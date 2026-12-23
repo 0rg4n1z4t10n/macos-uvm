@@ -857,12 +857,22 @@ fail:
 }
 
 void uvm_dump_vcpus(void);
+void uvm_ioapic_dump(void);
+void uvm_ahci_dump(void);
+
+static void
+uvm_dump_all(void)
+{
+	uvm_dump_vcpus();
+	uvm_ioapic_dump();
+	uvm_ahci_dump();
+}
 
 /* uvm: suspend the VM (kicks all vCPUs); give up and _exit after 10 s. */
 static void
 uvm_power_off(void)
 {
-	uvm_dump_vcpus();
+	uvm_dump_all();
 	xh_hv_pause(0);  /* a paused vCPU would never see the suspend */
 	(void) xh_vm_suspend(VM_SUSPEND_POWEROFF);
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
@@ -1114,7 +1124,7 @@ main(int argc, char *argv[])
 				dispatch_get_global_queue(0, 0));
 			dispatch_source_set_timer(tr, dispatch_time(DISPATCH_TIME_NOW, every * NSEC_PER_SEC),
 				(uint64_t) every * NSEC_PER_SEC, NSEC_PER_SEC / 10);
-			dispatch_source_set_event_handler(tr, ^{ uvm_dump_vcpus(); });
+			dispatch_source_set_event_handler(tr, ^{ uvm_dump_all(); });
 			dispatch_resume(tr);
 		}
 	}

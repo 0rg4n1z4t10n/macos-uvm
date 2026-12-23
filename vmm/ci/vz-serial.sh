@@ -11,7 +11,8 @@ OUT=${OUT:-$PWD/out-serial}; mkdir -p "$OUT"; cd "$OUT"
   codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi; }
 # stock/patched: Apple's own EFI ROM, drivers loaded from the shell.
 # ovmf: our OVMF build (patched driver built in) as the ROM, shell loads nothing.
-for variant in stock patched debug ovmf ovmfcode; do
+# VARIANTS (folders in $FW, as built by build-variants.sh) replaces the list.
+for variant in ${VARIANTS:-stock patched debug ovmf ovmfcode}; do
   rom=""; drv=$variant
   if [ "$variant" = ovmf ]; then rom="--rom $FW/OVMF.fd"; drv=patched; fi
   if [ "$variant" = ovmfcode ]; then rom="--rom $FW/OVMF_CODE.fd"; drv=patched; fi
@@ -43,8 +44,14 @@ NSH
   rm -f vars-serial.bin
   echo "== $variant drivers"
   "$here/shots.sh" 5901 "shots-serial-$variant" 85 &
+  # Host input: a line every second on the console's host side.
+  rm -f "console-in-$variant"; mkfifo "console-in-$variant"
+  (for i in $(seq 1 90); do printf 'UVM-HOST-IN-%02d\r\n' "$i"; sleep 1; done > "console-in-$variant") > /dev/null 2>&1 &
+  feeder=$!
+  [ -f "$FW/$drv/commit.txt" ] && cat "$FW/$drv/commit.txt"
   ./vzefi --vars vars-serial.bin --disk "$esp.cdr,virtio" --console "console-$variant.log" \
-    --seconds 90 --vnc 5901 $rom 2>&1 | tee "vz-serial-$variant.log"
+    --console-in "console-in-$variant" --seconds 90 --vnc 5901 $rom 2>&1 | tee "vz-serial-$variant.log"
+  kill "$feeder" 2>/dev/null; wait "$feeder" 2>/dev/null
   dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$esp.cdr" | awk '/Microsoft|Windows|EFI/ {print $1}' | tail -1)
   mp=$(mktemp -d)
   if [ -n "$dev" ] && mount -t msdos "$dev" "$mp"; then

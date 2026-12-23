@@ -2,7 +2,7 @@
 // Intel and Apple silicon hosts) and record what happens. Used to test whether
 // Apple's own VMM can run OpenCore and an x86_64 macOS guest on Intel Macs.
 //
-// vzefi --vars FILE [--disk PATH[,ro][,nvme|,usb|,virtio]]... [--console FILE]
+// vzefi --vars FILE [--disk PATH[,ro][,nvme|,usb|,virtio]]... [--console FILE] [--console-in FILE]
 //       [--cpus N] [--mem MiB] [--seconds N] [--shots DIR] [--window]
 //       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic] [--gfx virtio|linear|both|none]
 //
@@ -19,6 +19,7 @@ struct Opts {
     var vars = "efivars.bin"
     var disks: [(String, Bool, String)] = []
     var console: String?
+    var consoleIn: String?
     var cpus = 4
     var mem: UInt64 = 4096
     var seconds = 120.0
@@ -42,6 +43,7 @@ func parse() -> Opts {
             o.disks.append((parts[0], parts.contains("ro"),
                             parts.first(where: { ["nvme", "usb", "virtio"].contains($0) }) ?? "virtio"))
         case "--console": o.console = it.next()!
+        case "--console-in": o.consoleIn = it.next()!
         case "--cpus": o.cpus = Int(it.next()!)!
         case "--mem": o.mem = UInt64(it.next()!)!
         case "--seconds": o.seconds = Double(it.next()!)!
@@ -132,7 +134,8 @@ if let c = o.console {
     FileManager.default.createFile(atPath: c, contents: nil)
     let port = VZVirtioConsoleDeviceSerialPortConfiguration()
     port.attachment = VZFileHandleSerialPortAttachment(
-        fileHandleForReading: nil, fileHandleForWriting: FileHandle(forWritingAtPath: c)!)
+        fileHandleForReading: o.consoleIn.flatMap { FileHandle(forReadingAtPath: $0) },
+        fileHandleForWriting: FileHandle(forWritingAtPath: c)!)
     cfg.serialPorts = [port]
 }
 // Private objects that take scalar arguments: call through the IMP.

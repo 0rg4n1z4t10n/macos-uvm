@@ -1,2 +1,3 @@
-# Intel jobs a push runs (vz-boot, uvm-vmm). Edit to choose.
+# Intel jobs a push runs (see vmm.yml plan job)
 uvm-vmm
+vz-serial

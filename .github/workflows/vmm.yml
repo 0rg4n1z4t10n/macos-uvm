@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       jobs:
-        description: Which Intel jobs to run (vz-boot, uvm-vmm)
+        description: Which Intel jobs to run (vz-boot, uvm-vmm, vz-serial)
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**']
@@ -164,7 +164,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fw/
-          key: firmware-${{ hashFiles('vmm/firmware/**') }}
+          key: firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
       - if: steps.cache.outputs.cache-hit != 'true'
@@ -175,11 +175,27 @@ jobs:
           path: fw/
           retention-days: 30
 
+  # VirtioSerialDxe from our edk2 fork's commits (vmm/ci/edk2-variants).
+  variants:
+    name: Build VirtioSerialDxe variants from our edk2 fork
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'vz-serial')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - run: VARIANTS="$(grep -v '^#' vmm/ci/edk2-variants | tr '\n' ' ')" OUT=$PWD/fw vmm/firmware/build-variants.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-variants
+          path: fw/
+          retention-days: 30
+
   vz-serial:
     name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
-    needs: firmware
-    # Issue 10576 fix is confirmed; rerun on demand.
-    if: github.event_name == 'workflow_dispatch' && inputs.full
+    needs: [plan, variants]
+    if: contains(needs.plan.outputs.jobs, 'vz-serial')
     runs-on: macos-15-intel
     timeout-minutes: 20
     env:
@@ -188,14 +204,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: firmware
+          name: fw-variants
           path: fw
       - name: Fetch OSX-KVM (UEFI shell)
         run: |
           git init -q osx-kvm && cd osx-kvm
           git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
-      - run: FW=$PWD/fw vmm/ci/vz-serial.sh 2>&1 | tee serial.txt
+      - run: VARIANTS="$(grep -v '^#' vmm/ci/edk2-variants | cut -d= -f1 | tr '\n' ' ')" FW=$PWD/fw vmm/ci/vz-serial.sh 2>&1 | tee serial.txt
       - run: '{ echo "### VirtioSerialDxe on VZ"; echo "\`\`\`"; cat serial.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
       - uses: actions/upload-artifact@v4

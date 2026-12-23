@@ -78,6 +78,25 @@ status efi_main(void *image, system_table *sys) {
         puts16(u"serialtest: wrote ");
         putnum(len);
         puts16(r ? u" bytes, error\r\n" : u" bytes, ok\r\n");
+        // Host input: read for up to 3 s, show what arrived.
+        typedef status (*stall_fn)(u64);
+        u16 shown[130];
+        u64 got = 0;
+        for (int t = 0; t < 30 && got < 120; t++) {
+            u8 buf[64];
+            u64 n2 = sizeof buf;
+            if (s->read(s, &n2, buf) == 0 || n2) {
+                for (u64 k = 0; k < n2 && got < 120; k++)
+                    shown[got++] = (buf[k] >= 32 && buf[k] < 127) ? buf[k] : u'.';
+            }
+            ((stall_fn)st->bs->f[28])(100000);
+        }
+        shown[got] = 0;
+        puts16(u"serialtest: read ");
+        putnum(got);
+        puts16(u" bytes: ");
+        puts16(shown);
+        puts16(u"\r\n");
     }
     return 0;
 }

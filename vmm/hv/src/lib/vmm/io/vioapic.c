@@ -29,6 +29,7 @@
  */
 
 #include <stdint.h>
+#include <stdio.h>
 #include <stdbool.h>
 #include <errno.h>
 #include <assert.h>
@@ -82,6 +83,31 @@ pinstate_str(bool asserted)
 }
 #endif
 
+static struct vioapic *uvm_vioapic;
+static volatile uint32_t uvm_pin_sent[REDIR_ENTRIES];
+
+void uvm_ioapic_dump(void);
+void
+uvm_ioapic_dump(void)
+{
+	int pin;
+
+	if (!uvm_vioapic)
+		return;
+	for (pin = 0; pin < REDIR_ENTRIES; pin++) {
+		uint64_t r = uvm_vioapic->rtbl[pin].reg;
+		if ((r & IOART_INTMASK) == IOART_INTMSET && !uvm_pin_sent[pin] &&
+		    !uvm_vioapic->rtbl[pin].acnt)
+			continue;
+		fprintf(stderr, "uvm-vmm: ioapic pin%d vec=%llu %s %s%s acnt=%d sent=%u\n", pin,
+		    (unsigned long long) (r & IOART_INTVEC),
+		    (r & IOART_TRGRLVL) ? "level" : "edge",
+		    (r & IOART_INTMASK) == IOART_INTMSET ? "masked" : "unmasked",
+		    (r & IOART_REM_IRR) ? " remote-irr" : "",
+		    uvm_vioapic->rtbl[pin].acnt, uvm_pin_sent[pin]);
+	}
+}
+
 static void
 vioapic_send_intr(struct vioapic *vioapic, int pin)
 {
@@ -108,6 +134,7 @@ vioapic_send_intr(struct vioapic *vioapic, int pin)
 
 	vector = low & IOART_INTVEC;
 	dest = high >> APIC_ID_SHIFT;
+	uvm_pin_sent[pin]++;
 	vlapic_deliver_intr(vioapic->vm, level, dest, phys, delmode, vector);
 }
 
@@ -463,6 +490,7 @@ vioapic_init(struct vm *vm)
 	for (i = 0; i < REDIR_ENTRIES; i++)
 		vioapic->rtbl[i].reg = 0x0001000000010000UL;
 
+	uvm_vioapic = vioapic;
 	return (vioapic);
 }
 

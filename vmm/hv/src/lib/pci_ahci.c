@@ -222,6 +222,36 @@ static inline void lba_to_msf(uint8_t *buf, int lba)
  * generate HBA intr depending on whether or not ports within
  * the controller have an interrupt pending.
  */
+/* uvm: per-controller interrupt counters (index: PCI slot) */
+static struct pci_ahci_softc *uvm_ahci[32];
+static volatile uint64_t uvm_ahci_gen[32], uvm_ahci_msi[32], uvm_ahci_assert[32],
+    uvm_ahci_deassert[32], uvm_ahci_wr[32][4];
+
+void uvm_ahci_dump(void);
+void
+uvm_ahci_dump(void)
+{
+	int i, p;
+
+	for (i = 0; i < 32; i++) {
+		struct pci_ahci_softc *sc = uvm_ahci[i];
+		if (!sc)
+			continue;
+		fprintf(stderr, "uvm-vmm: ahci slot%d msi=%d ghc=%#x is=%#x lintr=%d gen=%llu msi_sent=%llu "
+		    "assert=%llu deassert=%llu writes(is,pis,pie,other)=%llu,%llu,%llu,%llu\n", i,
+		    pci_msi_enabled(sc->asc_pi), sc->ghc, sc->is, sc->lintr,
+		    (unsigned long long) uvm_ahci_gen[i], (unsigned long long) uvm_ahci_msi[i],
+		    (unsigned long long) uvm_ahci_assert[i], (unsigned long long) uvm_ahci_deassert[i],
+		    (unsigned long long) uvm_ahci_wr[i][0], (unsigned long long) uvm_ahci_wr[i][1],
+		    (unsigned long long) uvm_ahci_wr[i][2], (unsigned long long) uvm_ahci_wr[i][3]);
+		for (p = 0; p < sc->ports; p++) {
+			struct ahci_port *pr = &sc->port[p];
+			fprintf(stderr, "uvm-vmm: ahci slot%d port%d is=%#x ie=%#x cmd=%#x ci=%#x sact=%#x tfd=%#x ssts=%#x serr=%#x\n",
+			    i, p, pr->is, pr->ie, pr->cmd, pr->ci, pr->sact, pr->tfd, pr->ssts, pr->serr);
+		}
+	}
+}
+
 static void
 ahci_generate_intr(struct pci_ahci_softc *sc)
 {
@@ -229,6 +259,8 @@ ahci_generate_intr(struct pci_ahci_softc *sc)
 	int i;
 
 	pi = sc->asc_pi;
+	uvm_ahci[pi->pi_slot & 31] = sc;
+	uvm_ahci_gen[pi->pi_slot & 31]++;
 
 	for (i = 0; i < sc->ports; i++) {
 		struct ahci_port *pr;
@@ -244,6 +276,7 @@ ahci_generate_intr(struct pci_ahci_softc *sc)
 			/*
 			 * Generate an MSI interrupt on every edge
 			 */
+			uvm_ahci_msi[pi->pi_slot & 31]++;
 			pci_generate_msi(pi, 0);
 		} else if (!sc->lintr) {
 			/*
@@ -251,6 +284,7 @@ ahci_generate_intr(struct pci_ahci_softc *sc)
 			 * in progress
 			 */
 			sc->lintr = 1;
+			uvm_ahci_assert[pi->pi_slot & 31]++;
 			pci_lintr_assert(pi);
 		}
 	} else if (sc->lintr) {
@@ -258,6 +292,7 @@ ahci_generate_intr(struct pci_ahci_softc *sc)
 		 * No interrupts: deassert pin-based signal if it had
 		 * been asserted
 		 */
+		uvm_ahci_deassert[pi->pi_slot & 31]++;
 		pci_lintr_deassert(pi);
 		sc->lintr = 0;
 	}
@@ -2056,9 +2091,13 @@ pci_ahci_port_write(struct pci_ahci_softc *sc, uint64_t offset, uint64_t value)
 		p->fbu = (uint32_t) value;
 		break;
 	case AHCI_P_IS:
+		uvm_ahci_wr[sc->asc_pi->pi_slot & 31][1]++;
 		p->is &= ~value;
+		if (p->is & p->ie)
+			ahci_generate_intr(sc);
 		break;
 	case AHCI_P_IE:
+		uvm_ahci_wr[sc->asc_pi->pi_slot & 31][2]++;
 		p->ie = value & 0xFDC000FF;
 		ahci_generate_intr(sc);
 		break;
@@ -2157,6 +2196,7 @@ pci_ahci_host_write(struct pci_ahci_softc *sc, uint64_t offset, uint64_t value)
 		}
 		break;
 	case AHCI_IS:
+		uvm_ahci_wr[sc->asc_pi->pi_slot & 31][0]++;
 		sc->is &= ~value;
 		ahci_generate_intr(sc);
 		break;
