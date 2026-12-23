@@ -8,7 +8,7 @@
 Prints the command's output and exits with its exit code (124: timed out).
 Protocol: see vmm/recovery/shell.sh.
 """
-import argparse, base64, os, re, sys, time
+import argparse, base64, errno, fcntl, os, re, sys, time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("-d", "--vmdir", default=os.environ.get("VMDIR") or os.path.join(os.environ.get("OUT", "out"), "vm"))
@@ -18,7 +18,11 @@ ap.add_argument("cmd", nargs="*")
 a = ap.parse_args()
 
 log = os.path.join(a.vmdir, "serial.log")
-fifo = os.open(os.path.join(a.vmdir, "stdin"), os.O_WRONLY)
+try:
+    fifo = os.open(os.path.join(a.vmdir, "stdin"), os.O_WRONLY | os.O_NONBLOCK)
+except OSError as e:
+    sys.exit("vmsh: no VM running in %s (%s)" % (a.vmdir, errno.errorcode.get(e.errno, e.errno)))
+fcntl.fcntl(fifo, fcntl.F_SETFL, fcntl.fcntl(fifo, fcntl.F_GETFL) & ~os.O_NONBLOCK)
 fh = open(log, "rb")
 fh.seek(0, 2)
 buf = b""

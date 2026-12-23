@@ -23,9 +23,9 @@ if [ ! -f data.cdr ]; then
   diskutil eraseDisk "${DATA_FS:-JHFS+}" uvmdata GPT "$dd" >/dev/null && touch /Volumes/uvmdata/uvm-session
   hdiutil detach "$dd" >/dev/null || exit 1
 fi
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
+rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
   --boot-args "${BOOT_ARGS:-serial=3}" --log= ${OC_FLAGS:-} >/dev/null
-rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder oc oc
+rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc
 cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
