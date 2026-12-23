@@ -3,7 +3,7 @@
 # its serial shell (recovery/shell.sh); then use vmsh.py to run commands.
 # State in VMDIR (default $OUT/vm): serial.log, vmm.err, the stdin FIFO.
 # Env: FW (firmware dir), OSXKVM (OpenCore tree), CPUS, MEM (e.g. 4G),
-# FWNAME (BHYVE or BHYVE-min), NET=1 (virtio-net on vmnet; runs the VMM as
+# FWNAME (BHYVE or BHYVE-min), OC_LOG (OpenCore's log: serial, or empty for none), NET=1 (virtio-net on vmnet; runs the VMM as
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default HFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), REBUILD=1 (remake the disks).
 set -uo pipefail
@@ -21,7 +21,7 @@ if [ ! -f data.cdr ]; then
   hdiutil create -quiet -fs "${DATA_FS:-HFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
 fi
 rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
-  --boot-args "${BOOT_ARGS:-serial=3}" --log= ${OC_FLAGS:-} >/dev/null
+  --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc
 cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
@@ -37,6 +37,8 @@ nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u -w -c "$CPUS" -m "$MEM
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   sleep 1
   grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
+  # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
+  case $i in 45|90) grep -q "Darwin Kernel" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
   [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
 done
 python3 "$here/milestones.py" serial.log
