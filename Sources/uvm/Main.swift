@@ -11,7 +11,7 @@ struct UVM: AsyncParsableCommand {
         subcommands: [
             Run.self, Exec.self, Shell.self, Stop.self, Remove.self, List.self, IP.self, Logs.self,
             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
-            Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self,
+            Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self,
         ]
     )
 
@@ -135,9 +135,16 @@ func openStore() throws -> Store { try Store() }
 
 @MainActor
 func registerBackends() {
+    var list: [VMBackend] = []
     #if os(macOS) && arch(arm64)
-    Backends.registry = [VZBackend()]
+    list.append(VZBackend())
     #endif
+    // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
+    let me = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+    let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64], extraArguments: ["backend-qemu"])
+    qemu.availability = { (try? QEMU.locate(arch: Arch.host)) == nil ? "QEMU is not installed" : nil }
+    list.append(qemu)
+    Backends.registry = list
 }
 
 func requireMacOS() throws {

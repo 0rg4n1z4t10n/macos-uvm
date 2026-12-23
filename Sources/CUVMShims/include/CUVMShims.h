@@ -12,6 +12,9 @@ extern "C" {
 /// Returns the listening fd, or -1 with errno set.
 int uvm_vsock_listen(uint32_t port, int backlog);
 
+/// Creates a TCP listening socket on all IPv4 addresses. Returns the fd or -1.
+int uvm_tcp_listen(uint16_t port, int backlog);
+
 /// Spawns `path` with `argv` and `envp` (both NULL-terminated).
 /// If `use_pty` is non-zero, the child gets a new session with a pseudo-terminal
 /// as its controlling terminal; `*fd_in` and `*fd_out` are both the pty master

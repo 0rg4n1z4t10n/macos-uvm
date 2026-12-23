@@ -21,12 +21,15 @@ func log(_ message: String) {
 var arguments = Array(CommandLine.arguments.dropFirst())
 var port = AgentProtocol.port
 var unixPath: String?
+var tcpOnly = false
 while !arguments.isEmpty {
     let arg = arguments.removeFirst()
     switch arg {
     case "--port":
         guard let v = arguments.first.flatMap(UInt32.init) else { log("--port needs a number"); exit(2) }
         port = v; arguments.removeFirst()
+    case "--tcp":
+        tcpOnly = true
     case "--unix":
         guard let v = arguments.first else { log("--unix needs a path"); exit(2) }
         unixPath = v; arguments.removeFirst()
@@ -44,17 +47,27 @@ if let unixPath {
     do { listener = try UnixSocket.listen(path: unixPath) } catch { log("\(error)"); exit(1) }
     log("listening on \(unixPath)")
 } else {
-    // vsock may not be ready immediately after boot; retry for a while.
+    // virtio-vsock on Virtualization.framework. Hypervisors without it (QEMU on
+    // Intel, VMware, VirtualBox) reach the agent through a host-only TCP forward
+    // instead, so fall back to TCP when the guest has no vsock.
     var fd: Int32 = -1
-    for attempt in 0..<60 {
-        fd = uvm_vsock_listen(port, 16)
-        if fd >= 0 { break }
-        if attempt == 0 { log("vsock listen failed (\(String(cString: strerror(errno)))), retrying") }
-        sleep(1)
+    if !tcpOnly {
+        for attempt in 0..<20 {
+            fd = uvm_vsock_listen(port, 16)
+            if fd >= 0 { break }
+            if errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT { break }
+            if attempt == 0 { log("vsock listen failed (\(String(cString: strerror(errno)))), retrying") }
+            sleep(1)
+        }
     }
-    guard fd >= 0 else { log("cannot listen on vsock port \(port)"); exit(1) }
+    if fd >= 0 {
+        log("listening on vsock port \(port)")
+    } else {
+        fd = uvm_tcp_listen(UInt16(port), 16)
+        guard fd >= 0 else { log("cannot listen on vsock or TCP port \(port)"); exit(1) }
+        log("no vsock; listening on TCP port \(port)")
+    }
     listener = fd
-    log("listening on vsock port \(port)")
 }
 
 struct Account {

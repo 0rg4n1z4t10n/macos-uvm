@@ -62,6 +62,8 @@ public final class ExternalBackend: VMBackend {
     public let program: URL
     public let architectures: [String]
     public let extraArguments: [String]
+    /// Overrides the default check (that the program exists).
+    public var availability: (() -> String?)?
 
     public init(name: String, program: URL, architectures: [String], extraArguments: [String] = []) {
         self.name = name
@@ -71,7 +73,8 @@ public final class ExternalBackend: VMBackend {
     }
 
     public func unavailableReason() -> String? {
-        FileManager.default.isExecutableFile(atPath: program.path) ? nil : "\(program.path) is not installed"
+        if let availability { return availability() }
+        return FileManager.default.isExecutableFile(atPath: program.path) ? nil : "\(program.path) is not installed"
     }
 
     public func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle {
