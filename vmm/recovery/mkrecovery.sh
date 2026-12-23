@@ -50,6 +50,15 @@ sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" --add
 sudo mkdir -p "$sys/usr/local/uvm"
 sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$sys/usr/local/uvm/"
 echo "${MODE:-report}" | sudo tee "$sys/usr/local/uvm/mode" >/dev/null
+# EARLY=1: also start init from rc.cdrom.sh, the last of recovery's boot scripts,
+# which runs about 16 s before launchd starts its jobs (the launchd job stays as
+# a fallback; init runs once).
+if [ -n "${EARLY:-}" ]; then
+  rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
+  sudo chmod u+w "$rc"
+  printf '\n/usr/local/uvm/init.sh > /dev/console 2>&1 < /dev/null &\n' | sudo tee -a "$rc" >/dev/null
+  sudo chmod 555 "$rc"
+fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"

@@ -3,7 +3,8 @@
 # Recovery app. In an image made with MODE=session it serves commands on the
 # serial console at once (shell.sh); otherwise it reports what this environment
 # offers, runs uvm-run.sh from each data volume, and powers off.
-echo "UVM-INIT pid $$ up"
+mkdir /tmp/uvm-init.lock 2>/dev/null || { echo "UVM-INIT pid $$: already running"; exit 0; }
+echo "UVM-INIT pid $$ up (parent $PPID)"
 boot=$(sysctl -n kern.boottime | awk '{print $4}' | tr -d ,)
 step() { echo "UVM-STEP +$(( $(date +%s) - boot ))s $*"; }
 up() { echo "UVM-INIT up $(( $(date +%s) - boot )) s after kernel start"; }

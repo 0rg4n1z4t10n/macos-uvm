@@ -23,7 +23,7 @@ def program(job):
     return job.get("Program") or " ".join(job.get("ProgramArguments", [])[:3])
 
 def new_job(label, prog):
-    return {"Label": label, "ProgramArguments": [prog], "RunAtLoad": True, "KeepAlive": True,
+    return {"Label": label, "ProgramArguments": [prog], "RunAtLoad": True,
             "StandardOutPath": "/dev/console", "StandardErrorPath": "/dev/console",
             "UserName": "root", "POSIXSpawnType": "Interactive"}
 
