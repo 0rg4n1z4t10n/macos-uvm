@@ -28,6 +28,22 @@ cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OU
 git apply "$here"/patches/*.patch
 bld
 cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OUT/patched/"
+# Patched driver again, DEBUG, printing its debug messages on the screen
+# (UefiDebugLibConOut), for firmware that has no serial port of its own.
+python3 - <<'PY'
+p = "OvmfPkg/OvmfPkgX64.dsc"; s = open(p).read()
+s = s.replace("  OvmfPkg/VirtioSerialDxe/VirtioSerial.inf\n",
+  "  OvmfPkg/VirtioSerialDxe/VirtioSerial.inf {\n    <LibraryClasses>\n"
+  "      DebugLib|MdePkg/Library/UefiDebugLibConOut/UefiDebugLibConOut.inf\n"
+  "    <PcdsFixedAtBuild>\n      gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000046\n"
+  "      gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x07\n  }\n", 1)
+open(p, "w").write(s)
+PY
+mkdir -p "$OUT/debug"
+build -q -p OvmfPkg/OvmfPkgX64.dsc -a X64 -t GCC -b DEBUG -m OvmfPkg/VirtioSerialDxe/VirtioSerial.inf >/dev/null
+cp Build/OvmfX64/DEBUG_GCC/X64/VirtioSerialDxe.efi "$OUT/debug/"
+cp "$OUT/patched/"{Virtio10,TerminalDxe}.efi "$OUT/debug/"
+git checkout -q -- OvmfPkg/OvmfPkgX64.dsc
 if [ "${BUILD_OVMF:-1}" = 1 ]; then
   # Whole OVMF with the patched serial driver, to try as Virtualization.framework's
   # EFI ROM on Intel (-[VZEFIBootLoader _setROMImageURL:]).

@@ -11,22 +11,27 @@ OUT=${OUT:-$PWD/out-serial}; mkdir -p "$OUT"; cd "$OUT"
   codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi; }
 # stock/patched: Apple's own EFI ROM, drivers loaded from the shell.
 # ovmf: our OVMF build (patched driver built in) as the ROM, shell loads nothing.
-for variant in stock patched ovmf; do
+for variant in stock patched debug ovmf; do
   rom=""; drv=$variant
   if [ "$variant" = ovmf ]; then rom="--rom $FW/OVMF.fd"; drv=patched; fi
   esp=esp-$variant; rm -rf "$esp"; mkdir -p "$esp/EFI/BOOT"
   cp "$OSXKVM/OpenCore/EFI/OC/Tools/Shell.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
   cp "$FW/$drv/"*.efi "$FW/serialtest.efi" "$esp/"
+  # Command output goes to the screen (seen over VNC); each step is also
+  # logged to result.txt, so the last line there shows where a hang began.
   cat > "$esp/startup.nsh" <<'NSH'
 @echo -off
 fs0:
 echo "== before loading drivers" > result.txt
 serialtest.efi >> result.txt
-load Virtio10.efi >> result.txt
-load VirtioSerialDxe.efi >> result.txt
-load TerminalDxe.efi >> result.txt
-connect -r >> result.txt
-stall 2000000
+echo "load Virtio10" >> result.txt
+load Virtio10.efi
+echo "load VirtioSerialDxe" >> result.txt
+load VirtioSerialDxe.efi
+echo "load TerminalDxe" >> result.txt
+load TerminalDxe.efi
+echo "connect -r" >> result.txt
+connect -r
 echo "== after loading drivers" >> result.txt
 serialtest.efi >> result.txt
 stall 1000000
@@ -35,7 +40,7 @@ NSH
   rm -f "$esp.cdr"; hdiutil create -quiet -fs MS-DOS -volname ESP -size 32m -layout GPTSPUD -format UDTO -srcfolder "$esp" "$esp"
   rm -f vars-serial.bin
   echo "== $variant drivers"
-  "$here/shots.sh" 5901 "shots-serial-$variant" 60 &
+  "$here/shots.sh" 5901 "shots-serial-$variant" 85 &
   ./vzefi --vars vars-serial.bin --disk "$esp.cdr,virtio" --console "console-$variant.log" \
     --seconds 90 --vnc 5901 $rom 2>&1 | tee "vz-serial-$variant.log"
   dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$esp.cdr" | awk '/Microsoft|Windows|EFI/ {print $1}' | tail -1)
