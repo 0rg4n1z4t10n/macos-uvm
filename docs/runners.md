@@ -32,9 +32,9 @@ long-lived registration token exists anywhere.
   demand (`statistics.TotalAssignedJobs`) and creates JIT runners only when jobs are waiting, reporting max capacity 2.
   Workflows then use `runs-on: <scale set name>`. This avoids idle registered runners and is the protocol Actions Runner
   Controller uses.
-- **Fast start:** each job restores the slot's saved snapshot instead of cold-booting, so a VM is ready in about
-  2-5 s instead of 20-30 s, and still runs only one job. See [fast-start.md](fast-start.md). The JIT config is handed
-  over after resume, through the share or `uvm exec`.
+- **Fast start:** runners use the trimmed build-flavour image so a cold boot takes seconds instead of 20-30 s; jobs
+  that need Simulator or UI tests use the desktop flavour. See [boot-time.md](boot-time.md). Optionally (Pedro's
+  call), one spare VM is cold-booted ahead of the next job and never used before it, as CircleCI does.
 
 ## Keeping runners current
 
