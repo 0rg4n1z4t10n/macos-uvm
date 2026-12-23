@@ -1,4 +1,4 @@
-From a38a50794a022cf153f42a5e4c5d26aed26908bb Mon Sep 17 00:00:00 2001
+From ab007e5ed6bffe27c6495daa4a48e35561bae27e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:30:51 +0000
 Subject: [PATCH] uvm-vmm: e1000 network card (Intel 82545EM) on vmnet
@@ -11,11 +11,11 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/include/xhyve/net_vmnet.h          |   20 +
  .../src/include/xhyve/support/e1000_defines.h | 1616 +++++++++++
- vmm/hv/src/include/xhyve/support/e1000_regs.h |  752 ++++++
+ vmm/hv/src/include/xhyve/support/e1000_regs.h |  752 +++++
  vmm/hv/src/include/xhyve/support/mii.h        |  239 ++
  vmm/hv/src/lib/net_vmnet.c                    |  107 +
- vmm/hv/src/lib/pci_e82545.c                   | 2351 +++++++++++++++++
- 6 files changed, 5085 insertions(+)
+ vmm/hv/src/lib/pci_e82545.c                   | 2409 +++++++++++++++++
+ 6 files changed, 5143 insertions(+)
  create mode 100644 vmm/hv/src/include/xhyve/net_vmnet.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_defines.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_regs.h
@@ -2789,10 +2789,10 @@ index 0000000..1fa3e2c
 +}
 diff --git a/vmm/hv/src/lib/pci_e82545.c b/vmm/hv/src/lib/pci_e82545.c
 new file mode 100644
-index 0000000..9d7a853
+index 0000000..780323d
 --- /dev/null
 +++ b/vmm/hv/src/lib/pci_e82545.c
-@@ -0,0 +1,2351 @@
+@@ -0,0 +1,2409 @@
 +/*
 + * SPDX-License-Identifier: BSD-2-Clause
 + *
@@ -2824,6 +2824,7 @@ index 0000000..9d7a853
 + * SUCH DAMAGE.
 + */
 +
++#include <dispatch/dispatch.h>
 +#include <errno.h>
 +#include <limits.h>
 +#include <pthread.h>
@@ -3010,7 +3011,7 @@ index 0000000..9d7a853
 +/*
 + * Debug printf
 + */
-+static int e82545_debug = 0;
++static int e82545_debug;
 +#define WPRINTF(msg,params...) fprintf(stderr, "e82545: " msg "\n", ##params)
 +#define DPRINTF(msg,params...) if (e82545_debug) WPRINTF(msg, params)
 +
@@ -3103,6 +3104,10 @@ index 0000000..9d7a853
 +
 +	/* Shadow copy of MDIC */
 +	uint32_t mdi_control;
++	/* PHY */
++	uint16_t	phy[32];
++	bool		esc_link_down;
++
 +	/* Shadow copy of EECD */
 +	uint32_t eeprom_control;
 +	/* Latest NVM in/out */
@@ -3183,38 +3188,87 @@ index 0000000..9d7a853
 +	DPRINTF("eeprom checksum: 0x%x", checksum);
 +}
 +
++static void	e82545_icr_assert(struct e82545_softc *sc, uint32_t bits);
++
 +static void
-+e82545_write_mdi(struct e82545_softc *sc UNUSED, uint8_t reg_addr,
++e82545_phy_reset(struct e82545_softc *sc)
++{
++	memset(sc->phy, 0, sizeof(sc->phy));
++	sc->phy[PHY_CONTROL] = MII_CR_AUTO_NEG_EN | MII_CR_FULL_DUPLEX |
++	    MII_CR_SPEED_1000;
++	sc->phy[PHY_STATUS] = 0x7949 | MII_SR_LINK_STATUS |
++	    MII_SR_AUTONEG_COMPLETE;
++	sc->phy[PHY_ID1] = (M88E1011_I_PHY_ID >> 16) & 0xFFFF;
++	sc->phy[PHY_ID2] = (M88E1011_I_PHY_ID | E82545_REVISION_4) & 0xFFFF;
++	sc->phy[PHY_AUTONEG_ADV] = 0x0de1;
++	sc->phy[PHY_LP_ABILITY] = 0x41e1;
++	sc->phy[PHY_1000T_CTRL] = 0x0e00;
++	sc->phy[PHY_1000T_STATUS] = SR_1000T_LP_FD_CAPS |
++	    SR_1000T_LP_HD_CAPS | SR_1000T_REMOTE_RX_STATUS |
++	    SR_1000T_LOCAL_RX_STATUS;
++	sc->phy[M88E1000_PHY_SPEC_CTRL] = 0x0360;
++	sc->phy[M88E1000_PHY_SPEC_STATUS] = M88E1000_PSSR_1000MBS |
++	    M88E1000_PSSR_DPLX | M88E1000_PSSR_SPD_DPLX_RESOLVED |
++	    M88E1000_PSSR_LINK;
++	sc->phy[M88E1000_EXT_PHY_SPEC_CTRL] = 0x0d60;
++}
++
++/*
++ * macOS waits for the link interrupt that ends autonegotiation, and masks
++ * interrupts while it starts one, so the end has to come later.
++ */
++static void
++e82545_autoneg(struct e82545_softc *sc)
++{
++	sc->phy[PHY_STATUS] &= ~(MII_SR_LINK_STATUS | MII_SR_AUTONEG_COMPLETE);
++	sc->esc_link_down = true;
++	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200 * NSEC_PER_MSEC),
++	    dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
++		pthread_mutex_lock(&sc->esc_mtx);
++		if (sc->esc_link_down) {
++			sc->phy[PHY_STATUS] |= MII_SR_LINK_STATUS |
++			    MII_SR_AUTONEG_COMPLETE;
++			sc->esc_link_down = false;
++			e82545_icr_assert(sc, E1000_ICR_LSC);
++		}
++		pthread_mutex_unlock(&sc->esc_mtx);
++	});
++}
++
++static void
++e82545_write_mdi(struct e82545_softc *sc, uint8_t reg_addr,
 +    uint8_t phy_addr, uint32_t data)
 +{
 +	DPRINTF("Write mdi reg:0x%x phy:0x%x data: 0x%x", reg_addr, phy_addr, data);
++	switch (reg_addr) {
++	case PHY_CONTROL:
++		if (data & MII_CR_RESET)
++			e82545_phy_reset(sc);
++		else
++			sc->phy[PHY_CONTROL] = data &
++			    (uint32_t) ~MII_CR_RESTART_AUTO_NEG;
++		if (data & (MII_CR_RESET | MII_CR_RESTART_AUTO_NEG))
++			e82545_autoneg(sc);
++		break;
++	case PHY_STATUS:
++	case PHY_ID1:
++	case PHY_ID2:
++	case PHY_LP_ABILITY:
++	case PHY_1000T_STATUS:
++	case M88E1000_PHY_SPEC_STATUS:
++		break;
++	default:
++		sc->phy[reg_addr & 31] = (uint16_t) data;
++	}
 +}
 +
 +static uint32_t
-+e82545_read_mdi(struct e82545_softc *sc UNUSED, uint8_t reg_addr,
++e82545_read_mdi(struct e82545_softc *sc, uint8_t reg_addr,
 +    uint8_t phy_addr)
 +{
-+	//DPRINTF("Read mdi reg:0x%x phy:0x%x", reg_addr, phy_addr);
-+	switch (reg_addr) {
-+	case PHY_STATUS:
-+		return (MII_SR_LINK_STATUS | MII_SR_AUTONEG_CAPS |
-+			MII_SR_AUTONEG_COMPLETE);
-+	case PHY_AUTONEG_ADV:
-+		return NWAY_AR_SELECTOR_FIELD;
-+	case PHY_LP_ABILITY:
-+		return 0;
-+	case PHY_1000T_STATUS:
-+		return (SR_1000T_LP_FD_CAPS | SR_1000T_REMOTE_RX_STATUS |
-+			SR_1000T_LOCAL_RX_STATUS);
-+	case PHY_ID1:
-+		return (M88E1011_I_PHY_ID >> 16) & 0xFFFF;
-+	case PHY_ID2:
-+		return (M88E1011_I_PHY_ID | E82545_REVISION_4) & 0xFFFF;
-+	default:
-+		DPRINTF("Unknown mdi read reg:0x%x phy:0x%x", reg_addr, phy_addr);
-+		return 0;
-+	}
-+	/* not reached */
++	DPRINTF("Read mdi reg:0x%x phy:0x%x = 0x%x", reg_addr, phy_addr,
++	    sc->phy[reg_addr & 31]);
++	return (sc->phy[reg_addr & 31]);
 +}
 +
 +static void
@@ -4630,8 +4684,8 @@ index 0000000..9d7a853
 +		retval = sc->esc_CTRL;
 +		break;
 +	case E1000_STATUS:
-+		retval = E1000_STATUS_FD | E1000_STATUS_LU |
-+		    E1000_STATUS_SPEED_1000;
++		retval = E1000_STATUS_FD | E1000_STATUS_SPEED_1000 |
++		    (sc->esc_link_down ? 0 : E1000_STATUS_LU);
 +		break;
 +	case E1000_FCAL:
 +		retval = sc->esc_FCAL;
@@ -5015,6 +5069,9 @@ index 0000000..9d7a853
 +	sc->esc_LEDCTL = 0x07061302;
 +	sc->esc_PBA = 0x00100030;
 +
++	e82545_phy_reset(sc);
++	sc->esc_link_down = false;
++
 +	/* start nvm in opcode mode. */
 +	sc->nvm_opaddr = 0;
 +	sc->nvm_mode = E82545_NVM_MODE_OPADDR;
@@ -5091,6 +5148,7 @@ index 0000000..9d7a853
 +
 +	pi->pi_arg = sc;
 +	sc->esc_pi = pi;
++	e82545_debug = getenv("UVM_VMM_E1000_TRACE") != NULL;
 +
 +	pthread_mutex_init(&sc->esc_mtx, NULL);
 +	pthread_cond_init(&sc->esc_rx_cond, NULL);

@@ -64,7 +64,8 @@ start_uvm() { # tag
   sudo rm -f /var/db/dhcpd_leases
   export UVM_VMM_SMC=1 UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
   rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
-  sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+  [ -n "${NETTRACE:-}" ] && export UVM_VMM_E1000_TRACE=1
+  sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT,UVM_VMM_E1000_TRACE "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s "5,$nic" -s 31,lpc -l com1,stdio \
     -f bootrom,"$FW/BHYVE.fd" < stdin 2> "err-$1.log" | python3 "$VMM/ci/ts.py" "serial-$1.log" &
@@ -121,7 +122,8 @@ for var in ${@:-$(field "try.$hv")}; do
   echo "::notice title=macOS $ver on $hv ($var)::$(sed 's/^RESULT //' result.txt)"
   echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
   echo "-- serial, last lines"; tail -40 "serial-$tag.log" | cut -c1-200
-  echo "-- VMM messages"; grep -v "vmx_set_ctlreg\|uvm-vmm: \(vcpu\|ahci\|ioapic\)\|fbuf:" "err-$tag.log" 2>/dev/null | sed 30q
+  echo "-- VMM messages"; grep -v "^e82545\|vmx_set_ctlreg\|uvm-vmm: \(vcpu\|ahci\|ioapic\)\|fbuf:" "err-$tag.log" 2>/dev/null | sed 30q
+  grep -c "^e82545" "err-$tag.log"; grep "^e82545" "err-$tag.log" | awk '!n[$0]++' | head -${NETTRACE:-0}
   grep "picture changed" "err-$tag.log" | awk '{print $5}' | tr '\n' ' ' | cut -c1-600; echo; grep "fbuf: [Bh]" "err-$tag.log" | tail -4; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4
   sips -Z 900 -s format jpeg -s formatOptions 55 "last-$tag.png" --out "last-$tag.jpg" > /dev/null 2>&1
   attach "$ver-$hv-$tag.jpg" "last-$tag.jpg"

@@ -103,6 +103,7 @@ jobs:
       WORK: ${{ github.workspace }}/work
       SECS: ${{ matrix.job.secs || 300 }}
       VERBOSE: ${{ matrix.job.verbose }}
+      NETTRACE: ${{ matrix.job.nettrace }}
       IMAGE: ${{ matrix.job.image || 'recovery' }}
     steps:
       - uses: actions/checkout@v4
