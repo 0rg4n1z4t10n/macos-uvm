@@ -178,8 +178,11 @@ ttyread(struct ttyfd *tf)
 static void
 ttywrite(struct ttyfd *tf, unsigned char wb)
 {
+	/* uvm: the stdio backend reads stdin and must write stdout; writing to
+	 * fd 0 only works when stdin is a terminal (a pipe or FIFO is not). */
+	int fd = tf->fd == STDIN_FILENO ? STDOUT_FILENO : tf->fd;
 
-	(void)write(tf->fd, &wb, 1);
+	(void)write(fd, &wb, 1);
 }
 
 static void

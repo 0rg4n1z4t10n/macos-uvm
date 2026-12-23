@@ -42,7 +42,7 @@ for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver")
 PY
   echo "-- serial ($(wc -l < "serial-$fw.log") lines), head and tail"
   head -15 "serial-$fw.log" | cut -c1-160; echo ...; tail -25 "serial-$fw.log" | cut -c1-160
-  echo "-- stderr"; grep -v vmx_set_ctlreg "vmm-$fw.err" | tail -12
+  echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu" "vmm-$fw.err" | head -20; grep "uvm-vmm: vcpu" "vmm-$fw.err" | tail -4
   for f in "fb-$fw"/*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
   echo "-- screen text"; "$here/ocr.sh" "fb-$fw" | cut -c1-160 | tail -30
 done

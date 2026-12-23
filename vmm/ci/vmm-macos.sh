@@ -30,4 +30,4 @@ done
 python3 "$here/milestones.py" serial-vmm-macos.log | tee milestones-vmm-macos.txt
 for f in fb/*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
 echo "-- screen text"; "$here/ocr.sh" fb | cut -c1-160 | tail -60
-echo "-- serial tail"; tail -25 serial-vmm-macos.log; echo "-- stderr"; tail -25 vmm-macos.err
+echo "-- serial tail"; tail -25 serial-vmm-macos.log; echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu" vmm-macos.err | head -25; grep "uvm-vmm: vcpu" vmm-macos.err | tail -4

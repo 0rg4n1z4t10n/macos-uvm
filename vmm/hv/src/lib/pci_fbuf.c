@@ -66,8 +66,18 @@ fbuf_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
     int size, uint64_t value)
 {
 	struct fbuf_sc *sc = pi->pi_arg;
+	static int warned;
 	(void)vcpu;
 
+	/* BAR1 should be mapped straight into the guest; if an access still
+	 * traps here, serve it from the same memory (slow but correct). */
+	if (baridx == 1 && offset + (uint64_t)size <= FB_SIZE) {
+		if (!warned++)
+			fprintf(stderr, "fbuf: BAR1 access emulated (mapped at 0x%llx)\n",
+			    (unsigned long long) sc->fbaddr);
+		memcpy((uint8_t *)sc->fb + offset, &value, (size_t)size);
+		return;
+	}
 	if (baridx != 0 || offset + (uint64_t)size > DMEMSZ)
 		return;
 	pthread_mutex_lock(&sc->mtx);
@@ -83,6 +93,10 @@ fbuf_read(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
 	uint64_t value = 0;
 	(void)vcpu;
 
+	if (baridx == 1 && offset + (uint64_t)size <= FB_SIZE) {
+		memcpy(&value, (uint8_t *)sc->fb + offset, (size_t)size);
+		return (value);
+	}
 	if (baridx != 0 || offset + (uint64_t)size > DMEMSZ)
 		return (0);
 	pthread_mutex_lock(&sc->mtx);
@@ -96,6 +110,8 @@ fbuf_baraddr(struct pci_devinst *pi, int baridx, int enabled, uint64_t address)
 {
 	struct fbuf_sc *sc = pi->pi_arg;
 
+	fprintf(stderr, "fbuf: BAR%d %s at 0x%llx\n", baridx,
+	    enabled ? "on" : "off", (unsigned long long) address);
 	if (baridx != 1)
 		return;
 	if (sc->fbaddr) {
