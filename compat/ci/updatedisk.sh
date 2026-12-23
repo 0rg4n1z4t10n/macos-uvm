@@ -8,10 +8,14 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 ver=$1 out=$2
 url=$(python3 -c 'import json,sys; print(next(v["update"] for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]))' "$here/../versions.json" "$ver")
+detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
+  sync; for _ in 1 2 3 4 5; do hdiutil detach -quiet "$1" && return; sleep 2; done; hdiutil detach -force "$1"
+}
 d=$(mktemp -d); trap 'hdiutil detach -quiet "$d/vol" -force 2>/dev/null; hdiutil detach -quiet "$d/dmg" -force 2>/dev/null; sudo rm -rf "$d"' EXIT
 f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
 hdiutil create -quiet -size 6g -fs HFS+J -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
 hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.dmg"
+sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 mkdir -p "$d/x"
 case $f in
   *.tar)
@@ -23,7 +27,7 @@ case $f in
     pkg=$(find "$d/dmg" -maxdepth 1 -name '*.pkg' | head -1)
     pkgutil --expand "$pkg" "$d/x/pkg"
     find "$d/x/pkg" -name Payload | while read -r p; do sudo ditto -x -z "$p" "$d/vol"; done
-    hdiutil detach -quiet "$d/dmg" ;;
+    detach "$d/dmg" ;;
 esac
 rm -f "$f"
 sudo mkdir -p "$d/vol"/{dev,Volumes,Library/Preferences/SystemConfiguration,private/{etc,tmp,var/{db,log,run,tmp,vm}}}
@@ -42,7 +46,7 @@ if [ "$ver" = 10.4 ]; then
   curl -fsSL -o "$d/next.dmg" "$url"; mkdir -p "$d/dmg" "$d/next"
   hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/dmg" "$d/next.dmg"
   pkgutil --expand "$(find "$d/dmg" -maxdepth 1 -name '*.pkg' | head -1)" "$d/x/next"
-  hdiutil detach -quiet "$d/dmg"; rm "$d/next.dmg"
+  detach "$d/dmg"; rm "$d/next.dmg"
   find "$d/x/next" -name Payload | while read -r p; do gzip -dc "$p" | (cd "$d/next" && cpio -idm './System/Library/Extensions/IOACPIFamily.kext*' 2> /dev/null) || true; done
   sudo cp -R "$d/next/System/Library/Extensions/IOACPIFamily.kext" "$d/vol/System/Library/Extensions/"
 fi
@@ -64,6 +68,6 @@ sudo chmod -R go-w "$d/vol/System/Library/Extensions"
 sudo touch "$d/vol/System/Library/Extensions"
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" 2>&1 || true
 ls -la "$d/vol" "$d/vol/System/Library/CoreServices/boot.efi"; file "$d/vol/System/Library/CoreServices/boot.efi" "$d/vol/mach_kernel"
-hdiutil detach -quiet "$d/vol"
-hdiutil convert -quiet "$d/disk.dmg" -format UDTO -o "$d/raw"
+detach "$d/vol"
+hdiutil convert "$d/disk.dmg" -format UDTO -o "$d/raw"
 mv "$d/raw.cdr" "$out"

@@ -6,6 +6,7 @@ for v in "$@"; do
   echo "== macOS $v"
   d=$(mktemp -d); python3 "$here/fetch.py" "$v" "$d" || continue
   cd "$d" || exit 1
+  dmg2img -s recovery.dmg recovery.raw && python3 -I "$here/layout.py" recovery.raw && python3 -I "$here/todisk.py" recovery.raw disk.raw && python3 -I "$here/layout.py" disk.raw; rm -f recovery.raw disk.raw
   7z l recovery.dmg > outer.txt 2>&1; grep -E "^(Type|Method|Path) =" outer.txt | sort | uniq -c | head -8
   7z x -y -oouter recovery.dmg > /dev/null 2>&1
   find outer -maxdepth 2 | head -30

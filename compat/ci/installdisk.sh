@@ -9,6 +9,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 ver=$1 out=$2 size=${3:-14g} t0=$SECONDS
 field() { python3 -c 'import json,sys; print(next(v for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]).get(sys.argv[3],""))' "$here/../versions.json" "$ver" "$1"; }
 url=$(field installer); [ -n "$url" ] || { echo "no InstallESD installer for $ver"; exit 1; }
+detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
+  sync; for _ in 1 2 3 4 5; do hdiutil detach -quiet "$1" && return; sleep 2; done; hdiutil detach -force "$1"
+}
 d=$(mktemp -d "${WORK:-/tmp}/inst.XXXX")
 cleanup() { for m in vol esd dmg rec; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"; }
 trap cleanup EXIT
@@ -21,11 +24,12 @@ esd=$(find "$d/x" -name InstallESD.dmg | head -1)
 if [ -z "$esd" ]; then
   p=$(find "$d/x" -name Payload | head -1); mkdir "$d/y"; ditto -x -z "$p" "$d/y"; esd=$(find "$d/y" -name InstallESD.dmg | head -1)
 fi
-hdiutil detach -quiet "$d/dmg"; rm -f "$d/install.dmg"
+detach "$d/dmg"; rm -f "$d/install.dmg"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/esd" "$esd"
 echo "installer unpacked after $((SECONDS - t0)) s"; ls "$d/esd" "$d/esd/Packages" | head -60
 hdiutil create -quiet -size "$size" -type SPARSE -fs HFS+J -layout GPTSPUD -volname "Macintosh HD" "$d/disk"
 hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.sparseimage"
+sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSystemSoftware BSD AdditionalEssentials AdditionalSystemVoices CoreLSKD MediaFiles MediaFilesCDSupport Core CoreAppl X11redirect SmileData; do
   f=$d/esd/Packages/$p.pkg; [ -f "$f" ] || continue
   rm -rf "$d/p"; sudo pkgutil --expand-full "$f" "$d/p" || { echo "$p: cannot expand"; continue; }
@@ -40,6 +44,6 @@ sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" || true
 grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
 df -h "$d/vol" | tail -1
-hdiutil detach -quiet "$d/vol"
-hdiutil convert -quiet "$d/disk.sparseimage" -format UDTO -o "$d/raw"; mv "$d/raw.cdr" "$out"
+detach "$d/vol"
+hdiutil convert "$d/disk.sparseimage" -format UDTO -o "$d/raw"; mv "$d/raw.cdr" "$out"
 echo "disk ready after $((SECONDS - t0)) s"

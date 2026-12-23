@@ -11,9 +11,6 @@ HFS = uuid.UUID("48465300-0000-11AA-AA11-00306543ECAC").bytes_le
 
 
 def apm_hfs(f):
-    f.seek(0)
-    if f.read(2) != b"ER":
-        return None
     f.seek(SEC)
     first = f.read(SEC)
     if first[:2] != b"PM":
@@ -56,6 +53,9 @@ with open(sys.argv[1], "rb") as f:
     if part is None and is_volume(f):
         part = (0, os.path.getsize(sys.argv[1]) // SEC)
     if part is None:
+        f.seek(SEC)
+        if f.read(8) != b"EFI PART":
+            raise SystemExit("neither an Apple nor a GUID partition map")
         print("already a GPT disk")
         sys.exit(3)
     start = 2048
