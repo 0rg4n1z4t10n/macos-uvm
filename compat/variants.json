@@ -1,0 +1,19 @@
+{
+ "host": {
+  "cpu": "host"
+ },
+ "penryn": {
+  "cpu": "Penryn,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+ssse3,+sse4.2,+popcnt"
+ },
+ "plain": {},
+ "ivybridge": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A9060300000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    }
+   }
+  }
+ }
+}

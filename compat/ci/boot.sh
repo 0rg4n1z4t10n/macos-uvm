@@ -1,0 +1,104 @@
+#!/bin/bash
+# Boot Apple's recovery image of one macOS version and report how far it got.
+# boot.sh qemu|uvm VERSION [VARIANT...]
+# Needs WORK (from setup.sh), VMM, and FW (firmware dir) for uvm.
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+hv=$1 ver=$2; shift 2
+SECS=${SECS:-240}
+MEM=${MEM:-4096} CPUS=${CPUS:-4}
+osxkvm=$WORK/osx-kvm
+field() { python3 -c 'import json,sys
+v=next(x for x in json.load(open(sys.argv[1])) if x["version"]==sys.argv[2])
+for k in sys.argv[3].split("."): v=v.get(k,"") if isinstance(v,dict) else ""
+print(" ".join(v) if isinstance(v,list) else v)' "$here/../versions.json" "$ver" "$1"; }
+variant() { python3 -c 'import json,sys
+v=json.load(open(sys.argv[1])).get(sys.argv[2],{}).get(sys.argv[3],"")
+print(v if isinstance(v,str) else json.dumps(v))' "$here/../variants.json" "$1" "$2"; }
+now() { python3 -c 'import time; print(time.time())'; }
+
+dir=$WORK/$ver; mkdir -p "$dir"; cd "$dir" || exit 1
+if [ ! -f base.raw ]; then
+  python3 "$here/fetch.py" "$ver" . || exit 1
+  hdiutil convert -quiet recovery.dmg -format UDTO -o base || exit 1
+  rm -f recovery.dmg
+  python3 "$here/todisk.py" base.cdr base.raw; case $? in 3) mv base.cdr base.raw ;; 0) rm -f base.cdr ;; *) exit 1 ;; esac
+fi
+
+osk=()
+if [ "$hv" = qemu ]; then
+  clang -O2 -o "$WORK/smc-osk" "$VMM/tools/smc-osk.c" -framework IOKit 2>/dev/null && "$WORK/smc-osk" "$WORK/osk.bin" &&
+    osk=(-device "isa-applesmc,osk=$(cat "$WORK/osk.bin")")
+  rm -f "$WORK/osk.bin"
+fi
+
+start_qemu() { # cpu tag
+  cp "$osxkvm/OVMF_VARS-1920x1080.fd" vars.fd; rm -f mon.sock
+  qemu-system-x86_64 -accel hvf -cpu "$1" -machine q35 -m "$MEM" -smp "$CPUS,cores=2,sockets=1" \
+    ${osk[@]+"${osk[@]}"} -smbios type=2 \
+    -drive "if=pflash,format=raw,readonly=on,file=$osxkvm/OVMF_CODE_4M.fd" -drive if=pflash,format=raw,file=vars.fd \
+    -device ich9-ahci,id=sata \
+    -drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device ide-hd,bus=sata.0,drive=oc \
+    -drive id=bs,if=none,format=raw,snapshot=on,file=base.raw -device ide-hd,bus=sata.1,drive=bs \
+    -device VGA -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
+    -display none -serial stdio -monitor unix:mon.sock,server,nowait 2> "err-$2.log" |
+    python3 "$VMM/ci/ts.py" "serial-$2.log" &
+}
+start_uvm() { # tag
+  export UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
+  rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
+  "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+    -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
+    -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s 31,lpc -l com1,stdio \
+    -f bootrom,"$FW/BHYVE.fd" < stdin 2> "err-$1.log" | python3 "$VMM/ci/ts.py" "serial-$1.log" &
+}
+frame() { # tag -> newest screen as PNG
+  if [ "$hv" = qemu ]; then
+    echo "screendump $PWD/shots-$1/now.ppm" | nc -U -w 1 mon.sock > /dev/null 2>&1
+  else
+    local f; f=$(ls -t "shots-$1"/fb-*.ppm 2>/dev/null | sed -n 2p); [ -n "$f" ] && cp "$f" "shots-$1/now.ppm"
+  fi
+  [ -s "shots-$1/now.ppm" ] && sips -s format png "shots-$1/now.ppm" --out "last-$1.png" > /dev/null 2>&1
+}
+attach() { # name file: put a file in the job log, for joblog readers without artifact access
+  [ -s "$2" ] && { echo "@@FILE $1"; base64 -b 4000 -i "$2" | sed 's/^/@@/'; echo "@@END"; }
+}
+
+result=1
+for var in ${@:-$(field "try.$hv")}; do
+  tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
+  echo "== macOS $ver on $hv, $var ($(field product), $CPUS vCPUs, $MEM MB)"
+  python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$(field product)" --scan-policy 0x301 \
+    $([ "$hv" = uvm ] && echo --memory-mb "$MEM") \
+    --boot-args "-v keepsyms=1 debug=0x108 serial=3 msgbuf=1048576 $(field boot_args) $(variant "$var" boot_args)" > /dev/null
+  oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
+  rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$tag" oc
+  UVM_T0=$(now); export UVM_T0; stdin_pid=""
+  if [ "$hv" = qemu ]; then start_qemu "$(variant "$var" cpu)" "$tag"; else start_uvm "$tag"; fi
+  pid=$! gui="" why="time limit"
+  for ((i = 1; i <= SECS; i++)); do
+    sleep 1
+    kill -0 $pid 2>/dev/null || { why="VM exited at ${i}s"; break; }
+    grep -qaE 'panic\(' "serial-$tag.log" 2>/dev/null && { why="panic at ${i}s"; sleep 6; break; }
+    ((i == 100)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
+    if ((i > 30 && i % 15 == 0)); then
+      frame "$tag"; "$WORK/ocr" "last-$tag.png" > ocr.txt 2>/dev/null
+      if (($(wc -l < ocr.txt) < 40)) && grep -qE "Utilities|Reinstall|Continue|Language|language|Select your|mouse|Mouse|keyboard|Keyboard|Install" ocr.txt; then gui=$i why="recovery screen at ${i}s"; break; fi
+    fi
+  done
+  frame "$tag"
+  if [ "$hv" = qemu ]; then echo quit | nc -U -w 1 mon.sock > /dev/null 2>&1; sleep 2; pkill -f qemu-system-x86_64
+  else . "$VMM/ci/stopvmm.sh"; stopvmm uvm-vmm-core $pid; kill "$stdin_pid" 2>/dev/null; fi
+  wait $pid 2>/dev/null
+  python3 "$here/stage.py" "serial-$tag.log" "$ver" "$hv" "$var" "$gui" "$why"
+  echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
+  echo "-- serial, last lines"; tail -40 "serial-$tag.log" | cut -c1-200
+  echo "-- VMM messages"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf:" "err-$tag.log" | head -12; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4
+  sips -Z 900 -s format jpeg -s formatOptions 55 "last-$tag.png" --out "last-$tag.jpg" > /dev/null 2>&1
+  attach "$ver-$hv-$tag.jpg" "last-$tag.jpg"
+  gzip -9kf "serial-$tag.log"; attach "$ver-$hv-$tag.serial.gz" "serial-$tag.log.gz"
+  rm -rf "shots-$tag"
+  [ -n "$gui" ] && { result=0; break; }
+done
+cd "$WORK" && rm -rf "$dir"
+exit $result

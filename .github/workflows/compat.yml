@@ -16,12 +16,17 @@ permissions:
 concurrency:
   group: compat-${{ github.ref }}-${{ github.sha }}
 
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       inventory: ${{ steps.p.outputs.inventory }}
       inspect: ${{ steps.p.outputs.inspect }}
+      boot: ${{ steps.p.outputs.boot }}
+      vmm_ref: ${{ steps.p.outputs.vmm_ref }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -32,6 +37,8 @@ jobs:
           echo "$REQUEST" | jq .
           echo "inventory=$(jq -r '.inventory // false' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
           echo "inspect=$(jq -c '.inspect // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
+          echo "boot=$(jq -c '.boot // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
+          echo "vmm_ref=$(jq -r '.vmm_ref // ""' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
 
   inventory:
     needs: plan
@@ -55,3 +62,64 @@ jobs:
       - uses: actions/checkout@v4
       - run: command -v 7z || sudo apt-get install -y -qq p7zip-full
       - run: compat/ci/inspect.sh ${{ matrix.version }}
+
+  firmware:
+    needs: plan
+    if: contains(needs.plan.outputs.boot, 'uvm')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.vmm_ref }}
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: compat-firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld > /dev/null
+          BUILD_OVMF=0 OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: fw/
+          retention-days: 14
+
+  boot:
+    name: ${{ matrix.job.hv }} ${{ matrix.job.versions }}
+    needs: [plan, firmware]
+    if: ${{ !failure() && !cancelled() && needs.plan.outputs.boot != '[]' }}
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.boot) }}
+    env:
+      VMM: ${{ github.workspace }}/vmm-src/vmm
+      FW: ${{ github.workspace }}/fw
+      WORK: ${{ github.workspace }}/work
+      SECS: ${{ matrix.job.secs || 240 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.vmm_ref }}
+          path: vmm-src
+      - if: matrix.job.hv == 'uvm'
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: compat/ci/setup.sh ${{ matrix.job.hv }}
+      - name: Boot
+        run: |
+          for v in ${{ matrix.job.versions }}; do
+            compat/ci/boot.sh ${{ matrix.job.hv }} "$v" ${{ matrix.job.variants }} || failed="${failed:-} $v"
+          done
+          echo "not booted to the recovery screen:${failed:- none}"
+          [ -z "${failed:-}" ] || [ "${{ matrix.job.allow_fail }}" = true ]
