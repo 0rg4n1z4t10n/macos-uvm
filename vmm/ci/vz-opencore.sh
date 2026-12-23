@@ -17,10 +17,16 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-pm --log file,screen --du
 # access uses an instruction VZ can't decode. Suspect: the kernel's
 # framebuffer console. nov: no verbose text console, no OpenCore screen log.
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-nov --log file --boot-args "keepsyms=1" >/dev/null
+# Without a graphics device VZ runs on (no crash), but OpenCore's built-in
+# renderer needs a GOP; noscreen uses the firmware's text output instead.
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-noscreen --log file --text-renderer SystemText >/dev/null
+# novc: keep the GOP for OpenCore and boot.efi, but stop XNU's video console
+# from touching the framebuffer (VZ traps on its writes there).
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-novc --log file,screen --kernel-ret _initialize_screen >/dev/null
 # romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
 # case it is what trips VZ once the kernel takes over the framebuffer.
 # gfx none: no graphics device at all, so the kernel has no framebuffer.
-runs=${VZ_RUNS:-"apple:virtio:none:base apple:virtio:virtio:nov"}
+runs=${VZ_RUNS:-"apple:virtio:virtio:novc apple:virtio:none:noscreen"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
@@ -67,7 +73,7 @@ for run in $runs; do
       for f in opencore-*.txt; do mv "$f" "oc-vz-$tag-$f"; done
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
   fi
-  ls "oc-vz-$tag-"* 2>/dev/null && tail -15 "oc-vz-$tag-"opencore-*.txt
+  ls "oc-vz-$tag-"* 2>/dev/null && { grep -ahE "OCAK.*[Pp]atch|uvm:|GOP|Console" "oc-vz-$tag-"opencore-*.txt | head -12; tail -15 "oc-vz-$tag-"opencore-*.txt; }
   echo "-- console bytes: $(wc -c < "console-vz-$tag.log")"; head -c 2000 "console-vz-$tag.log" | cat -v | tail -30
   echo "-- screen text"; "$here/ocr.sh" "shots-vz-$tag" | cut -c1-160 | tail -60
   # A guest whose network came up asked VZ's NAT for a DHCP lease.

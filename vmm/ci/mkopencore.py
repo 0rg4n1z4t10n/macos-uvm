@@ -24,6 +24,10 @@ ap.add_argument("--dummy-pm", action="store_true",
                 help="Kernel.Emulate.DummyPowerManagement (no CPU power-management MSRs)")
 ap.add_argument("--quirk", action="append", default=[], metavar="NAME",
                 help="turn on a Kernel.Quirks entry, e.g. AppleXcpmCfgLock (repeatable)")
+ap.add_argument("--text-renderer", default=None,
+                help="UEFI.Output.TextRenderer, e.g. SystemText when the VM has no GOP")
+ap.add_argument("--kernel-ret", action="append", default=[], metavar="SYMBOL",
+                help="patch the kernel so SYMBOL returns at once (repeatable), e.g. _initialize_screen")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -76,5 +80,13 @@ if a.dummy_pm:
     cfg["Kernel"]["Emulate"]["DummyPowerManagement"] = True
 for q in a.quirk:
     cfg["Kernel"]["Quirks"][q] = True
-print("boot-args:", nv["Add"][guid]["boot-args"], "| dummy-pm:", a.dummy_pm, "| quirks:", a.quirk)
+if a.text_renderer:
+    cfg["UEFI"].setdefault("Output", {})["TextRenderer"] = a.text_renderer
+for sym in a.kernel_ret:
+    # Empty Find: OpenCore patches at the symbol itself. C3 = ret.
+    cfg["Kernel"].setdefault("Patch", []).append({
+        "Arch": "x86_64", "Base": sym, "Comment": "uvm: %s returns at once" % sym, "Count": 1,
+        "Enabled": True, "Find": b"", "Identifier": "kernel", "Limit": 0, "Mask": b"",
+        "MaxKernel": "", "MinKernel": "", "Replace": b"\xc3", "ReplaceMask": b"", "Skip": 0})
+print("boot-args:", nv["Add"][guid]["boot-args"], "| dummy-pm:", a.dummy_pm, "| quirks:", a.quirk, "| text:", a.text_renderer, "| ret:", a.kernel_ret)
 plistlib.dump(cfg, open(os.path.join(oc, "config.plist"), "wb"))
