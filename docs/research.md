@@ -109,9 +109,10 @@ actively maintained. Tart's on-registry format is the de-facto standard, so we r
 - **In-guest settings for CI:** auto-login, SSH, disable sleep and screen saver, disable Spotlight indexing and
   software update, accept Xcode licence, `DevToolsSecurity -enable`. SIP can only be changed from recoveryOS, which a
   VM can boot into, but leave it on unless a step needs it.
-- **Boot time:** a cold macOS boot is roughly 20-40 s. Save/restore cuts this to seconds, but the state is tied to one
-  host and one VM's identity, and restoring one snapshot into many clones duplicates entropy and network state. A pool
-  of pre-booted, never-used VMs gives most of the gain with none of those risks.
+- **Boot time:** a cold macOS boot takes about 20-30 s. Restoring saved state takes about 1.5-3.5 s for 1.2-1.3 GB
+  of state once tuned, but saved states are tied to one host, one OS build and the exact configuration (including the
+  MAC). [fast-start.md](fast-start.md) shows how per-host snapshots with fixed-MAC slots get runs and builds down to
+  seconds anyway.
 
 ## Sources
 

@@ -62,6 +62,24 @@ Everything lives in app-specific locations, per Pedro's preference:
 
 Features check the host version at run time and fail with a clear message when unavailable.
 
+## Fast start and fast builds
+
+Pedro's requirement: VMs start in a few seconds, and builds take a few seconds when the base is downloaded. Detail and
+numbers: [fast-start.md](fast-start.md). In short:
+
+- The hot path never cold-boots (20-30 s). `uvm run` restores a local **snapshot** (saved machine state + disk clone
+  frozen at the same moment) and resumes it: target 2-5 s.
+- Snapshots are per host and never pushed, because saved states break across OS updates and are tied to the host.
+  `uvm pull` and `uvm build` warm them up in the background with one cold boot.
+- Two **slots**, each with a fixed MAC, because restore requires the MAC from save time and only two VMs can run.
+  One snapshot per image and slot.
+- After resume the agent sets the clock, reseeds the guest RNG, sets the hostname and mounts volumes (the virtio-fs
+  share is swapped at run time).
+- Builds use a Docker-like step cache keyed by (parent snapshot, step digest); a changed step restores its parent's
+  snapshot instead of booting and saves its own when done.
+- Push still takes time proportional to used disk on raw disks; DiskImageKit overlays (macOS 27) make small changes
+  cheap to push.
+
 ## Images and clones
 
 - **Image store:** registry blobs by digest, plus one unpacked, read-only copy of each image (disk, aux storage,
@@ -186,12 +204,15 @@ the host-level runner for image builds.
 | D9 | JIT runner config per VM, one job per VM, pool capped at two | Licence and framework limit; no long-lived tokens |
 | D10 | Image builds on Pedro's host | Hosted runners cannot boot macOS guests |
 | D11 | Default branch `master` | Pedro's rule |
+| D12 | Hot path restores per-host snapshots; never cold-boots | Cold boot is 20-30 s; restore is seconds |
+| D13 | Two fixed-MAC slots, one snapshot per image and slot | Restore needs the saved MAC; at most two VMs run |
+| D14 | Docker-like step cache for builds | Unchanged steps cost nothing; changed steps start from a saved state |
 
 ## Open items
 
 - Fresh `VZMacMachineIdentifier` per instance: safe or not.
-- Warm standby VMs (booted, never used, not yet registered) to hide the 20-40 s boot. Needs a way to hand the JIT config
-  over after boot, for example `uvm exec` writing the config file.
+- The measurements listed at the end of [fast-start.md](fast-start.md), above all whether saved-state size follows
+  configured memory.
 - Runner scale sets (`actions/scaleset`) instead of plain JIT registration, for demand-based scaling.
 - DiskImageKit overlays versus APFS clones for Xcode-heavy I/O.
 - Unattended setup for macOS 26 and older guests built from IPSW.

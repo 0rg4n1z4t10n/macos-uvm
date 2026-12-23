@@ -32,8 +32,9 @@ long-lived registration token exists anywhere.
   demand (`statistics.TotalAssignedJobs`) and creates JIT runners only when jobs are waiting, reporting max capacity 2.
   Workflows then use `runs-on: <scale set name>`. This avoids idle registered runners and is the protocol Actions Runner
   Controller uses.
-- **Warm standby (later):** boot VMs ahead of time without registering them, and hand over the JIT config after boot
-  (for example with `uvm exec` writing the file). Hides the 20-40 s boot while keeping each VM single-use.
+- **Fast start:** each job restores the slot's saved snapshot instead of cold-booting, so a VM is ready in about
+  2-5 s instead of 20-30 s, and still runs only one job. See [fast-start.md](fast-start.md). The JIT config is handed
+  over after resume, through the share or `uvm exec`.
 
 ## Keeping runners current
 
