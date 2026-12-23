@@ -84,7 +84,7 @@ chmod -R a+rX "$SHARE" "$LIBEXEC"
 ENTITLEMENTS=$(codesign --display --entitlements - "$BIN_DIR/uvm" 2>&1)
 case "$ENTITLEMENTS" in *com.apple.security.virtualization*) ;; *) echo "uvm is missing the virtualization entitlement" >&2; exit 1 ;; esac
 for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
-  lipo -verify_arch arm64 x86_64 "$f" || { echo "$f is not universal" >&2; exit 1; }
+  lipo "$f" -verify_arch arm64 x86_64 || { echo "$f is not universal" >&2; exit 1; }
 done
 "$BIN_DIR/uvm" --version
 "$BIN_DIR/uvm" backends
