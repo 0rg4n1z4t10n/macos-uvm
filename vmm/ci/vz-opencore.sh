@@ -19,19 +19,25 @@ for run in $runs; do
   IFS=: read -r romname bus gfx ocv <<< "$run"; rom=""
   [ "$romname" = ovmf ] && rom="--rom $FW/OVMF.fd"
   echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx, OpenCore $ocv"
-  rm -f oc-vz.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
-    -format UDTO -srcfolder "oc-vz-$ocv" oc-vz
+  tag="$romname-$bus-$gfx-$ocv"
+  rm -f "oc-$tag.cdr"; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
+    -format UDTO -srcfolder "oc-vz-$ocv" "oc-$tag" || echo "hdiutil create failed"
   mkdir -p "shots-vz-$romname-$bus-$gfx-$ocv"; rm -f vars-vz.bin
   "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx-$ocv" "${SECS:-120}" &
-  ./vzefi --vars vars-vz.bin --disk oc-vz.cdr,virtio --disk "BaseSystem.cdr,ro,$bus" \
+  ./vzefi --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$romname-$bus-$gfx-$ocv.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
     2>&1 | tee "vz-$romname-$bus-$gfx-$ocv.log"
   # Why VZ stopped the VM: its own log in the unified log.
   echo "-- Virtualization.framework log"
-  log show --last 4m --style compact --predicate 'subsystem BEGINSWITH "com.apple.Virtualization" OR process BEGINSWITH "com.apple.Virtualization"' 2>/dev/null |
-    grep -viE "VNC|framebuffer|display|cursor" | tail -60 | cut -c1-260
+  log show --last 3m --info --debug --style compact --predicate 'process BEGINSWITH "com.apple.Virtualization"' 2>/dev/null |
+    grep -vE "xpc:connection|SkyLight|CFPrefs|processmanager|CoreAnalytics|TCC|libsystem_info" | tail -40 | cut -c1-300
+  # A crash of VZ's VM process leaves a report with the reason.
+  for r in $(ls -t ~/Library/Logs/DiagnosticReports/*Virtualization* /Library/Logs/DiagnosticReports/*Virtualization* 2>/dev/null | head -2); do
+    echo "-- crash report $r"; grep -aE '"asi"|abort|Assertion|exception|termination|"indicator"|reason|crashed' "$r" | head -20 | cut -c1-400
+    mv "$r" "$r.seen" 2>/dev/null || true
+  done
   # OpenCore's own log lands on the ESP.
-  if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage oc-vz.cdr | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
+  if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "oc-$tag.cdr" | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
     mp=$(mktemp -d); mount -t msdos "$dev" "$mp" 2>/dev/null && cp "$mp"/opencore-*.txt . 2>/dev/null && \
       for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$gfx-$ocv-$f"; done
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
