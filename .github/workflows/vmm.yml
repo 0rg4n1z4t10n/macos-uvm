@@ -184,6 +184,8 @@ jobs:
     needs: firmware
     runs-on: macos-15-intel
     timeout-minutes: 20
+    permissions:
+      contents: write  # beacon.sh pushes logs to vmm-logs/* in case the runner hangs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -199,6 +201,10 @@ jobs:
           git init -q osx-kvm && cd osx-kvm
           git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Start log beacon
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" > /dev/null 2>&1 &
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
