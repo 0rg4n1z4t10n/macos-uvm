@@ -200,7 +200,10 @@ log("starting: cpus=\(o.cpus) mem=\(o.mem)MiB")
 vm.start { r in
     switch r {
     case .success: log("VM started")
-    case .failure(let e): log("start failed: \(e)"); exit(1)
+    case .failure(let e):
+        let ns = e as NSError
+        log("start failed: \(ns.domain) \(ns.code): \(ns.localizedDescription) | \(ns.localizedFailureReason ?? "") | \(ns.userInfo)")
+        exit(1)
     }
 }
 var n = 0

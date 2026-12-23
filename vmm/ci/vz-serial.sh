@@ -11,9 +11,11 @@ OUT=${OUT:-$PWD/out-serial}; mkdir -p "$OUT"; cd "$OUT"
   codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi; }
 # stock/patched: Apple's own EFI ROM, drivers loaded from the shell.
 # ovmf: our OVMF build (patched driver built in) as the ROM, shell loads nothing.
-for variant in stock patched debug ovmf; do
+for variant in stock patched debug ovmf ovmfcode; do
   rom=""; drv=$variant
   if [ "$variant" = ovmf ]; then rom="--rom $FW/OVMF.fd"; drv=patched; fi
+  if [ "$variant" = ovmfcode ]; then rom="--rom $FW/OVMF_CODE.fd"; drv=patched; fi
+  [ -d "$FW/$drv" ] || { echo "== $variant: no $FW/$drv"; continue; }
   esp=esp-$variant; rm -rf "$esp"; mkdir -p "$esp/EFI/BOOT"
   cp "$OSXKVM/OpenCore/EFI/OC/Tools/Shell.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
   cp "$FW/$drv/"*.efi "$FW/serialtest.efi" "$esp/"

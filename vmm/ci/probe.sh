@@ -24,6 +24,8 @@ if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$d
   mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
   find "$mp" -maxdepth 3 \( -name 'BaseSystem.dmg' -o -name '*.chunklist' -o -name 'boot.efi' \) -exec ls -l {} \;
 else echo "no mountable Recovery volume"; fi
+echo "== Virtualization.framework files (EFI ROMs etc.)"
+find /System/Library/Frameworks/Virtualization.framework -maxdepth 6 \( -iname '*rom*' -o -iname '*efi*' -o -iname '*.fd' -o -iname '*.bin' -o -iname '*.img' \) -exec ls -l {} \; 2>/dev/null | head -20
 echo "== installed hypervisors"
 for c in qemu-system-x86_64 VBoxManage vmrun prlctl utmctl; do printf '%-20s %s\n' "$c" "$(command -v $c || echo -)"; done
 ls /Applications | grep -iE 'vmware|virtualbox|parallels|utm' || echo "none in /Applications"

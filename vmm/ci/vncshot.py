@@ -36,22 +36,40 @@ recv(16)
 recv(struct.unpack(">I", recv(4))[0])
 # 32 bpp, depth 24, little endian, true colour, R<<16 G<<8 B
 s.sendall(struct.pack(">B3xBBBBHHHBBB3x", 0, 32, 24, 0, 1, 255, 255, 255, 16, 8, 0))
-s.sendall(struct.pack(">BxHi", 2, 1, 0))
+# Raw plus the pseudo-encodings Virtualization.framework's server insists on
+# (it aborts the VM without them): DesktopSize, ExtendedDesktopSize, LastRect.
+encs = [0, -223, -308, -224]
+s.sendall(struct.pack(">BxH", 2, len(encs)) + b"".join(struct.pack(">i", e) for e in encs))
 s.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, w, h))
 fb = bytearray(w * h * 4)
-while True:
+got = False
+while not got:
     t = recv(1)[0]
     if t == 0:
         _, nrect = struct.unpack(">BH", recv(3))
         for _ in range(nrect):
             x, y, rw, rh, enc = struct.unpack(">HHHHi", recv(12))
+            if enc == -224:  # LastRect
+                break
+            if enc == -223:  # DesktopSize: new size, no data
+                w, h = rw, rh
+                fb = bytearray(w * h * 4)
+                continue
+            if enc == -308:  # ExtendedDesktopSize: screen list
+                nscreens = recv(4)[0]
+                recv(16 * nscreens)
+                w, h = rw, rh
+                fb = bytearray(w * h * 4)
+                continue
             if enc != 0:
                 raise SystemExit("unexpected encoding %d" % enc)
             data = recv(rw * rh * 4)
             for row in range(rh):
                 o = ((y + row) * w + x) * 4
                 fb[o:o + rw * 4] = data[row * rw * 4:(row + 1) * rw * 4]
-        break
+            got = True
+        if not got:  # only a resize so far: ask for the whole screen again
+            s.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, w, h))
     elif t == 2:
         continue
     elif t == 3:
