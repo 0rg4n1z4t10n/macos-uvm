@@ -104,6 +104,7 @@ jobs:
       SECS: ${{ matrix.job.secs || 300 }}
       VERBOSE: ${{ matrix.job.verbose }}
       NETTRACE: ${{ matrix.job.nettrace }}
+      OCDEBUG: ${{ matrix.job.ocdebug }}
       IMAGE: ${{ matrix.job.image || 'recovery' }}
     steps:
       - uses: actions/checkout@v4

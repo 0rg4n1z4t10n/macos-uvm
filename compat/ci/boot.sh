@@ -97,6 +97,14 @@ for var in ${@:-$(field "try.$hv")}; do
     --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null
   oc=$(field opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
+  if [ -n "${OCDEBUG:-}" ]; then
+    z=$WORK/opencore-debug.zip
+    [ -f "$z" ] || curl -fsSL -o "$z" https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.6/OpenCore-1.0.6-DEBUG.zip
+    echo "b6c527ee3d064b4b6e66a2eddd8dac8aa2a504c87bb08d64b25a9ac9c96948b2  $z" | shasum -a 256 -c - || exit 1
+    rm -rf ocd; mkdir ocd; unzip -q "$z" 'X64/EFI/OC/*' -d ocd; cp ocd/X64/EFI/OC/OpenCore.efi "oc-$tag/EFI/OC/"
+    for f in "oc-$tag"/EFI/OC/Drivers/*.efi; do cp "ocd/X64/EFI/OC/Drivers/$(basename "$f")" "$f"; done
+    python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" '{"Misc": {"Debug": {"DisplayLevel": 2151678018}}}'
+  fi
   rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$tag" oc
   UVM_T0=$(now); export UVM_T0; stdin_pid=""
   if [ "$hv" = qemu ]; then start_qemu "$(variant "$var" cpu)" "$tag"; else start_uvm "$tag"; fi

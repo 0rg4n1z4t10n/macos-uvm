@@ -1,1 +1,4 @@
-{"inspect": ["10.7", "10.8"]}
+{"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
+ "boot": [
+  {"hv": "qemu", "versions": ["10.7"], "variants": "penryn", "verbose": "1", "ocdebug": "1", "secs": "90"}
+ ]}
