@@ -640,7 +640,15 @@ vcpu_loop(int vcpu, uint64_t startrip)
 			exit(1);
 		}
 	}
-	fprintf(stderr, "vm_run error %d, errno %d\n", error, errno);
+	{
+		uint64_t rip = 0;
+		xh_vm_get_register(vcpu, VM_REG_GUEST_RIP, &rip);
+		fprintf(stderr, "vm_run error %d on vcpu %d: rip 0x%llx, exitcode %d, "
+		    "inst_emul gpa 0x%llx gla 0x%llx\n", error, vcpu,
+		    (unsigned long long)rip, vmexit[vcpu].exitcode,
+		    (unsigned long long)vmexit[vcpu].u.inst_emul.gpa,
+		    (unsigned long long)vmexit[vcpu].u.inst_emul.gla);
+	}
 }
 
 static int

@@ -47,6 +47,7 @@
 
 static const char *romfile;
 static uint64_t bootrom_gpa = (1ULL << 32);
+static char *bootrom_hva;
 
 int
 bootrom_init(const char *romfile_path)
@@ -114,6 +115,8 @@ uint64_t bootrom_load(void)
 		goto done;
 	}
 
+	bootrom_hva = ptr;
+
 	/* Read 'romfile' into the guest address space */
 	for (i = 0; i < sbuf.st_size / XHYVE_PAGE_SIZE; i++) {
 		rlen = read(fd, ptr + i * XHYVE_PAGE_SIZE, XHYVE_PAGE_SIZE);
@@ -137,4 +140,14 @@ bool
 bootrom_contains_gpa(uint64_t gpa)
 {
 	return (gpa >= bootrom_gpa && gpa < (1ULL << 32));
+}
+
+/* Host address of a range inside the boot ROM, so that instructions running
+ * from flash (SEC, PEI) can be fetched for MMIO emulation. */
+void *
+bootrom_gpa2hva(uint64_t gpa, size_t len)
+{
+	if (bootrom_hva == NULL || gpa < bootrom_gpa || gpa + len > (1ULL << 32))
+		return (NULL);
+	return (bootrom_hva + (gpa - bootrom_gpa));
 }

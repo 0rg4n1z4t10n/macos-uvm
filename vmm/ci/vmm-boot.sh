@@ -8,7 +8,7 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 cp "$FW/BHYVE.fd" fw.fd
 export UVM_T0=$(python3 -c 'import time; print(time.time())')
 "$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 31,lpc -l com1,stdio \
-  -f bootrom,"$PWD/fw.fd" < /dev/null 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
+  -f bootrom,"$PWD/fw.fd" < <(tail -f /dev/null) 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
 pid=$!
 for i in $(seq 60); do
   sleep 1

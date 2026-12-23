@@ -15,9 +15,10 @@ on:
 permissions:
   contents: read
 
+# Runs don't cancel each other: Intel macOS runners queue for a long time, and
+# each run is a separate experiment.
 concurrency:
-  group: vmm-${{ github.ref }}
-  cancel-in-progress: true
+  group: vmm-${{ github.ref }}-${{ github.sha }}
 
 env:
   # OSX-KVM provides OVMF builds and an OpenCore tree tuned for QEMU.

@@ -40,6 +40,7 @@
 #include <xhyve/vmm/vmm_callout.h>
 #include <xhyve/vmm/vmm_stat.h>
 #include <xhyve/vmm/vmm_api.h>
+#include <xhyve/firmware/bootrom.h>
 #include <xhyve/vmm/io/vatpic.h>
 #include <xhyve/vmm/io/vhpet.h>
 #include <xhyve/vmm/io/vioapic.h>
@@ -212,6 +213,9 @@ xh_vm_map_gpa(uint64_t gpa, size_t len)
 	if ((gpa < lowmem) && len <= lowmem && ((gpa + len) <= lowmem)) {
 		return ((void *) (((uintptr_t) lowmem_addr) + gpa));
 	}
+
+	if (gpa < (4ull << 30) && bootrom_contains_gpa(gpa))
+		return (bootrom_gpa2hva(gpa, len));
 
 	if (gpa >= (4ull << 30)) {
 		gpa -= (4ull << 30);

@@ -78,7 +78,9 @@ if graphics { FileHandle.standardError.write("uvm-vmm: no window yet; the frameb
 let proc = Process()
 proc.executableURL = URL(fileURLWithPath: core)
 proc.arguments = coreArgs
-proc.standardInput = FileHandle.nullDevice
+// The core polls stdin with kqueue, which rejects /dev/null; give it a pipe.
+let stdinPipe = Pipe()
+proc.standardInput = stdinPipe
 var cleanStop = false
 var proc_pid: pid_t = 0
 proc.terminationHandler = { p in

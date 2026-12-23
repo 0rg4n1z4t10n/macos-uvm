@@ -15,7 +15,7 @@ export UVM_T0=$(python3 -c 'import time; print(time.time())')
 "$VMM" -A -H -P -u -w -c 4 -m 4G -s 0:0,hostbridge \
   -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/BaseSystem.cdr" \
   -s 4,fbuf,w=1280,h=800,dump="$PWD/fb" -s 31,lpc -l com1,stdio \
-  -f bootrom,"$PWD/fw.fd" < /dev/null 2> vmm-macos.err | python3 "$here/ts.py" serial-vmm-macos.log &
+  -f bootrom,"$PWD/fw.fd" < <(tail -f /dev/null) 2> vmm-macos.err | python3 "$here/ts.py" serial-vmm-macos.log &
 pid=$!
 for i in $(seq "$SECS"); do
   sleep 1
