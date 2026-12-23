@@ -24,26 +24,32 @@ for run in $runs; do
     -format UDTO -srcfolder "oc-vz-$ocv" "oc-$tag" || echo "hdiutil create failed"
   mkdir -p "shots-vz-$romname-$bus-$gfx-$ocv"; rm -f vars-vz.bin
   "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx-$ocv" "${SECS:-120}" &
-  # VZ's private GDB stub: sample where vCPU 0 is every 2 s with lldb.
-  ( sleep 4; for i in $(seq 60); do
-      printf "%3ss " $((4 + i * 2))
-      lldb --batch -o "gdb-remote 127.0.0.1:5555" -o "register read rip cr0 cr3 cr4" -o "process detach" 2>&1 |
-        grep -oE "(rip|cr0|cr3|cr4) = 0x[0-9a-f]+" | tr '\n' ' '; echo
-      sleep 1.5
-    done > "rip-$tag.txt" 2>&1 ) &
-  sampler=$!
-  ./vzefi --gdb 5555 --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
+  # VZ's private GDB stub (VZ_GDB=1) samples vCPU 0 every 2 s; on Intel it
+  # makes VZ fail to start, so it is off by default.
+  gdb=""; sampler=""
+  if [ "${VZ_GDB:-0}" = 1 ]; then
+    gdb="--gdb 5555"
+    ( sleep 4; for i in $(seq 60); do
+        printf "%3ss " $((4 + i * 2))
+        lldb --batch -o "gdb-remote 127.0.0.1:5555" -o "register read rip cr0 cr3 cr4" -o "process detach" 2>&1 |
+          grep -oE "(rip|cr0|cr3|cr4) = 0x[0-9a-f]+" | tr '\n' ' '; echo
+        sleep 1.5
+      done > "rip-$tag.txt" 2>&1 ) &
+    sampler=$!
+  fi
+  ./vzefi $gdb --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$romname-$bus-$gfx-$ocv.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
     2>&1 | tee "vz-$romname-$bus-$gfx-$ocv.log"
-  kill $sampler 2>/dev/null
-  echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25
+  if [ -n "$sampler" ]; then kill $sampler 2>/dev/null
+    echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25; fi
   # Why VZ stopped the VM: its own log in the unified log.
   echo "-- Virtualization.framework log"
   log show --last 3m --info --debug --style compact --predicate 'process BEGINSWITH "com.apple.Virtualization"' 2>/dev/null |
     grep -vE "xpc:connection|SkyLight|CFPrefs|processmanager|CoreAnalytics|TCC|libsystem_info" | tail -40 | cut -c1-300
   # A crash of VZ's VM process leaves a report with the reason.
-  for r in $(ls -t ~/Library/Logs/DiagnosticReports/*Virtualization* /Library/Logs/DiagnosticReports/*Virtualization* 2>/dev/null | head -2); do
-    echo "-- crash report $r"; grep -aE '"asi"|abort|Assertion|exception|termination|"indicator"|reason|crashed' "$r" | head -20 | cut -c1-400
+  sleep 5  # ReportCrash writes the report a few seconds after the crash
+  for r in $(ls -t ~/Library/Logs/DiagnosticReports/*Virtualization*.ips /Library/Logs/DiagnosticReports/*Virtualization*.ips 2>/dev/null | head -2); do
+    echo "-- crash report $r"; python3 "$here/ips.py" "$r" | cut -c1-400
     mv "$r" "$r.seen" 2>/dev/null || true
   done
   # OpenCore's own log lands on the ESP.

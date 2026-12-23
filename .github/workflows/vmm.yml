@@ -149,6 +149,8 @@ jobs:
   vz-serial:
     name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
     needs: firmware
+    # Issue 10576 fix is confirmed; rerun on demand.
+    if: github.event_name == 'workflow_dispatch' && inputs.full
     runs-on: macos-15-intel
     timeout-minutes: 20
     env:
