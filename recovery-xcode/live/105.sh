@@ -1,3 +1,5 @@
+#now
+while pgrep -f "cmd-102.sh|cmd-104.sh" > /dev/null; do sleep 1; done; "$GITHUB_WORKSPACE/recovery-xcode/tools/vm.sh" stop
 cd "$OUT"; vmsh() { "$VMM/ci/vmsh.py" "$@"; }
 $GITHUB_WORKSPACE/recovery-xcode/tools/boot.sh
 vmsh -t 60 'sysctl hw.optional.avx2_0; launchctl managername; launchctl manageruid; id; df -h; ls /dev/disk*'
