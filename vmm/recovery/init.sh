@@ -12,7 +12,8 @@ case " $(sysctl -n kern.bootargs) " in
      # this early in the boot the serial driver may not have made the device yet
      n=0; while [ ! -e "$con" ] && [ $n -lt 300 ]; do sleep 0.1; n=$((n + 1)); done
      stty -f "$con" raw -echo 115200 2>/dev/null
-     exec > "$con" 2>&1 || { rmdir /tmp/uvm-init.lock; exit 1; }
+     ( : > "$con" ) 2>/dev/null || { rmdir /tmp/uvm-init.lock; exit 1; }
+     exec > "$con" 2>&1
      echo "UVM-INIT waited $n x 0.1 s for $con" ;;
 esac
 export UVM_CONSOLE=$con
