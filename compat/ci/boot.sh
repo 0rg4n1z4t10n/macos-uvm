@@ -125,7 +125,7 @@ for var in ${@:-$(field "try.$hv")}; do
   echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
   echo "-- serial, last lines"; tail -40 "serial-$tag.log" | cut -c1-200
   echo "-- VMM messages"; grep -v "^e82545\|vmx_set_ctlreg\|uvm-vmm: \(vcpu\|ahci\|ioapic\)\|fbuf:" "err-$tag.log" 2>/dev/null | sed 30q
-  grep -c "^e82545" "err-$tag.log"; grep "^e82545" "err-$tag.log" | awk '!n[$0]++' | head -${NETTRACE:-0}
+  grep -c "^e82545" "err-$tag.log"; grep "^e82545" "err-$tag.log" | awk -v m="${NETTRACE:-0}" '!n[$0]++ && c++ < m'
   grep "picture changed" "err-$tag.log" | awk '{print $5}' | tr '\n' ' ' | cut -c1-600; echo; grep "fbuf: [Bh]" "err-$tag.log" | tail -4; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4
   sips -Z 900 -s format jpeg -s formatOptions 55 "last-$tag.png" --out "last-$tag.jpg" > /dev/null 2>&1
   attach "$ver-$hv-$tag.jpg" "last-$tag.jpg"

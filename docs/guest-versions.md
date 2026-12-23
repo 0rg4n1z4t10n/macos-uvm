@@ -6,6 +6,23 @@ linked. **Read** means that a source says so and nobody here tried it. **Inferre
 
 <!-- RESULTS -->
 
+## Running the check again
+
+`.github/workflows/compat.yml` boots each version on an Intel runner and says how far it got. It never runs by itself for
+ordinary changes, because Intel runners are scarce and a full pass takes about two and a half machine hours. Start it:
+
+- by hand: **Actions > macOS guest versions > Run workflow**. Leave the box empty for the full check, or paste a request
+  such as `{"boot": [{"hv": "uvm", "versions": ["26", "10.15"]}]}` for a few versions. (The button appears once the
+  workflow is on `master`.)
+- from a work branch: change `compat/ci/request.json` and push.
+
+A request entry takes `hv` (`uvm` or `qemu`), up to five `versions`, and optionally `variants` (names in
+`compat/variants.json`), `secs` per boot, `verbose`, `nettrace` and `image: installed`. A version counts as booted when
+its recovery screen is on the display (read with text recognition) or, for the test disks, when launchd has started our
+first program. Each boot leaves its picture and serial log in the job log; `compat/ci/joblog.py` takes them out.
+
+What each version needs (Mac model, OpenCore settings, network card) is in `compat/versions.json`.
+
 ## Where each version comes from
 
 Only files that Apple itself serves are used, fetched from Apple at test time and never stored in this repository, a

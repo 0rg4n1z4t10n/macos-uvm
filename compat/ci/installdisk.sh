@@ -10,7 +10,13 @@ ver=$1 out=$2 size=${3:-14g} t0=$SECONDS
 field() { python3 -c 'import json,sys; print(next(v for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]).get(sys.argv[3],""))' "$here/../versions.json" "$ver" "$1"; }
 url=$(field installer); [ -n "$url" ] || { echo "no InstallESD installer for $ver"; exit 1; }
 detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
-  sync; for _ in 1 2 3 4 5; do hdiutil detach -quiet "$1" && return; sleep 2; done; hdiutil detach -force "$1"
+  sync
+  for i in 1 2 3 4 5 6; do
+    mount | grep -qF " on $(cd "$1/.." && pwd -P)/$(basename "$1") " || return 0
+    if [ "$i" -lt 5 ]; then hdiutil detach -quiet "$1" || true; else hdiutil detach -force "$1" || true; fi
+    sleep 2
+  done
+  echo "still mounted: $1"; return 1
 }
 d=$(mktemp -d "${WORK:-/tmp}/inst.XXXX")
 cleanup() { for m in vol esd dmg rec; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"; }

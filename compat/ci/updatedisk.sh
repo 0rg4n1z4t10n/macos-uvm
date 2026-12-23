@@ -9,9 +9,15 @@ here=$(cd "$(dirname "$0")" && pwd)
 ver=$1 out=$2
 url=$(python3 -c 'import json,sys; print(next(v["update"] for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]))' "$here/../versions.json" "$ver")
 detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
-  sync; for _ in 1 2 3 4 5; do hdiutil detach -quiet "$1" && return; sleep 2; done; hdiutil detach -force "$1"
+  sync
+  for i in 1 2 3 4 5 6; do
+    mount | grep -qF " on $(cd "$1/.." && pwd -P)/$(basename "$1") " || return 0
+    if [ "$i" -lt 5 ]; then hdiutil detach -quiet "$1" || true; else hdiutil detach -force "$1" || true; fi
+    sleep 2
+  done
+  echo "still mounted: $1"; return 1
 }
-d=$(mktemp -d); trap 'hdiutil detach -quiet "$d/vol" -force 2>/dev/null; hdiutil detach -quiet "$d/dmg" -force 2>/dev/null; sudo rm -rf "$d"' EXIT
+d=$(mktemp -d); trap 'for m in vol dmg; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"' EXIT
 f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
 hdiutil create -quiet -size 6g -fs HFS+J -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
 hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.dmg"
