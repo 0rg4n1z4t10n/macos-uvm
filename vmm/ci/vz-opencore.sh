@@ -56,7 +56,7 @@ for run in $runs; do
   ./vzefi $gdb --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$tag.log" --seconds "${SECS:-120}" $vnc --gfx "$gfx" $rom \
     2>&1 | tee "vz-$tag.log"
-  sleep 3; kill $catcher 2>/dev/null; echo "-- debugger on VZ's VM process"; grep -av "^(lldb) memory\|^Process .* stopped" "catch-$tag.txt" | head -40 | cut -c1-300
+  sleep 3; kill $catcher 2>/dev/null; echo "-- debugger on VZ's VM process"; cat "catch-$tag.txt.head" 2>/dev/null; grep -av "^(lldb) memory\|terminal type\|dumb terminal" "catch-$tag.txt" | head -60 | cut -c1-300
   if [ -n "$sampler" ]; then kill $sampler 2>/dev/null
     echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25; fi
   # Why VZ stopped the VM: its own log in the unified log.
