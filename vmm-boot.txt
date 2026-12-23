@@ -1,0 +1,436 @@
+== uvm-vmm + BHYVE.fd
+first output    10.372 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS             10.372 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+shell banner    10.427 s  UEFI Interactive Shell v2.2
+shell prompt    14.078 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- serial (       8 lines), head and tail
+  10.372 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.418 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.427 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.428 EDK II
+  10.433 UEFI v2.70 (BHYVE, 0x00010000)
+  10.439 [1m[33m[40mMapping table[0m[37m[40m
+  10.446 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  14.078 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+  10.372 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.418 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.427 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.428 EDK II
+  10.433 UEFI v2.70 (BHYVE, 0x00010000)
+  10.439 [1m[33m[40mMapping table[0m[37m[40m
+  10.446 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  14.078 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=620
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=641 0xfed00000=3742 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=72673 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1559
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 5 seconds to skip startup.nsh or any
+   other key to continue.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G, smp4
+first serial output     13.802 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               113.573 s  Dec 23 15:00:11 localhost opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, 
+kernel banner           27.139 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        32.414 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                35.577 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            35.577 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 36.145 s  load_init_program: attempting to load /sbin/launchd
+agent hello            -
+panic                  -
+serial lines           2339
+-- screen text
+   1.854394]:
+   100
+   kext submap [0x<ptr> - Bx<ptr›], kernel text [Ox<ptr> - Ax<ptr>]
+   3.357004]:
+   "vm_compressor_mode" is 4
+   3.3646931: VM bootstrap done: 48 maps, 113 entries and 119 holes left
+   3.472908]: Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   3.486935]: Long logs support configured: size: 16384
+   3.4934871: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   3.507368]: Firehose configured: 16 chunks, 8 io pages
+   3.514567]: [trap_telemetry] trap_telemetry_init
+   3.520690]: standard timeslicing quantum is 10000 us
+   3.527471]: standard background quantum is 2500 us
+   3.5341731: mig_table_max_displ = 54 mach_kobj_count = 379
+   4.317966]: kdp_core zlib memory 0x7000
+== fb-040.png: 31 lines
+== fb-045.png: 31 lines
+== fb-050.png: 31 lines
+== fb-055.png: 31 lines
+== fb-060.png: 31 lines
+== fb-065.png: 31 lines
+== fb-070.png: 31 lines
+== fb-075.png: 31 lines
+== fb-080.png: 31 lines
+== fb-085.png: 31 lines
+== fb-090.png: 31 lines
+== fb-095.png: 31 lines
+== fb-100.png: 31 lines
+== fb-105.png: 31 lines
+== fb-110.png: 31 lines
+== fb-115.png: 31 lines
+== fb-120.png: 31 lines
+== fb-125.png: 31 lines
+== fb-130.png: 31 lines
+== fb-135.png: 31 lines
+== fb-140.png: 31 lines
+== fb-145.png: 31 lines
+== fb-150.png: 31 lines
+== fb-155.png: 31 lines
+== fb-160.png: 31 lines
+-- kernel log
+  27.139 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  27.314 pmap_startup() delaying init/free of page nums > 0x200000
+  28.914 pmap_startup() init/release time: 1598460 microsec
+  28.922 pmap_startup() delayed init/release of 0 pages
+  28.935 vm_page_bootstrap: 845082 free pages, 195302 wired pages, (up to 0 of which are delayed free)
+  28.945 VM boostrap: 64 maps, 153 entries and 128 holes available
+  28.951 Maximum number of VM swap files: 100
+  28.961 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  30.459 "vm_compressor_mode" is 4
+  30.471 VM bootstrap done: 48 maps, 113 entries and 119 holes left
+  30.584 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  30.591 Long logs support configured: size: 16384
+  30.602 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  30.612 Firehose configured: 16 chunks, 8 io pages
+  30.617 [trap_telemetry] trap_telemetry_init
+  30.625 standard timeslicing quantum is 10000 us
+  30.631 standard background quantum is 2500 us
+  30.641 mig_table_max_displ = 54 mach_kobj_count = 379
+  31.420 kdp_core zlib memory 0x7000
+  32.380 Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  32.387 calling mpo_policy_init for AppleImage4
+  32.395 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  32.414 ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  32.478 ACPI: XSDT 0x00000000BFBFB000 00005C (v01 BHYVE  BVFACP   00000001      01000013)initUDIDEnforcement: /product node not found
+  32.485 AMFI: queried model name from device tree: ACPI
+  32.491 calling mpo_policy_init for AMFI
+  32.499 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  32.503 AMFI: Booted in a VM
+  32.507 calling mpo_policy_init for Sandbox
+  32.519 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  32.530 calling mpo_policy_init for Quarantine
+  32.537 Security policy loaded: Quarantine policy (Quarantine)
+  32.548 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  32.559 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  32.566 ACMTRM: isFastSimTarget: isFastSim = NO.
+  32.578 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  32.585 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  32.596 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  32.606 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+  32.616 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  32.624 AppleCredentialManager: initImpl: called, KE[1].
+  32.633 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  32.640 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  32.648 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  32.655 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  32.663 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  32.678 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+  32.686 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  32.694 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  32.702 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  32.713 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  32.722 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  32.728 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  32.736 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  32.744 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  32.751 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  32.761 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  32.768 ACMFirstResponderKernelService: init: called, .
+  32.775 ACMTRM-S: init: called, starting PersistentStore service.
+  32.784 ACMTRM-A: init: called, starting TRM Analytics service.
+  32.792 ACMTRM-C: init: called, starting AccessoryCache service.
+  32.803 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+  32.815 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+  32.824 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  32.831 ACMTRM: init: called, starting TRM service.
+  32.840 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  32.849 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  32.860 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  32.877 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  32.888 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  32.899 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  32.910 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  32.920 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  32.932 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  32.943 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  32.956 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  32.968 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+  32.979 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  32.992 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+  33.006 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+cut: stdout: Broken pipe
+-- serial tail
+ 163.360 com.apple.xpc.launchd|2026-12-23 15:01:02.698704 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = tccd[87], error = 3: No such process
+ 163.577 com.apple.xpc.launchd|2026-12-23 15:01:02.930708 (system) <Notice>: entering bootstrap mode
+ 163.714 com.apple.xpc.launchd|2026-12-23 15:01:02.930744 (system) <Notice>: exiting bootstrap mode
+ 163.747 com.apple.xpc.launchd|2026-12-23 15:01:02.937212 (system) <Notice>: Auxiliary bootstrapping is complete
+ 163.887 com.apple.xpc.launchd|2026-12-23 15:01:03.159264 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = diskarbitration[63], error = 3: No
+ 165.061 com.apple.xpc.launchd|2026-12-23 15:01:04.400962 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = diskarbitration[63], error = 3: No such process
+ 167.098 com.apple.xpc.launchd|2026-12-23 15:01:06.429785 (pid/131 [locationd]) <Notice>: shutting down
+ 167.130 com.apple.xpc.launchd|2026-12-23 15:01:06.429797 (pid/131 [locationd]) <Notice>: cleaning up
+ 167.159 com.apple.xpc.launchd|2026-12-23 15:01:06.429861 (system/com.apple.locationd [131]) <Notice>: exited due to exit(1), ran for 13969ms
+ 167.225 com.apple.xpc.launchd|2026-12-23 15:01:06.429865 (system/com.apple.locationd [131]) <Notice>: service state: exited
+ 167.260 com.apple.xpc.launchd|2026-12-23 15:01:06.429888 (system/com.apple.locationd [131]) <Notice>: internal event: EXITED, code = 0
+ 167.514 com.apple.xpc.launchd|2026-12-23 15:01:06.429890 (system) <Notice>: service inactive: com.apple.locationd
+ 167.565 com.apple.xpc.launchd|2026-12-23 15:01:06.429920 (system/com.apple.locationd [131]) <Notice>: service state: not running
+ 167.596 com.apple.xpc.launchd|2026-12-23 15:01:06.429923 (system/com.apple.locationd) <Notice>: internal event: WILL_SPAWN, code = 0
+ 167.732 com.apple.xpc.launchd|2026-12-23 15:01:06.429951 (system/com.apple.l
+-- stderr
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc0000000: 0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=43 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=21,21,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=51 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=25,25,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=111 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=55,55,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+grep: stdout: Broken pipe
+uvm-vmm: vcpu2 injected: v221=4034 v222=18720
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=217803 0xfec00000=102 0xfed00000=1 0xe0018000=6 0xc2001000=18688 0xc2000000=77
+uvm-vmm: vcpu2 io ports: 0x3fd=80739 0x3f8=79805 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=609864 last rip=0xffffff8027b3fcfe reason=48 qual=0xffffff8030860320 ioport=0x3fd | r1=15617 r7=8540 r10=100 r12=4473 r28=5 r30=97288 r31=11 r32=4 r40=207526 r48=276299 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3472 v222=19492
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=215863 0xe0000000=100 0xe00f8000=50 0xe0010000=83 0xe0018000=90 0xe0020000=85 0xc2001000=14083 0xfec00000=6 0xc2000000=9 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1 0xe0070000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=48907 0x3f8=48381
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 1 vCPUs, 4G, up1dpm
+vmm/ci/vmm-macos.sh: line 34: 12172 Abort trap: 6           "$VMM" -A -H -P -u -w -c "$ncpu" -m "$mem" -s 0:0,hostbridge -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/BaseSystem.cdr" -s 4,fbuf,w=1280,h=800,dump="$PWD/fb-$tag" -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" < vmm-stdin 2> "vmm-$tag.err"
+     12173 Done                    | python3 "$here/ts.py" "serial-$tag.log"
+uvm-vmm exited at 89s
+first serial output      6.976 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.199 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        22.408 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                26.780 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            26.780 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 27.582 s  load_init_program: attempting to load /sbin/launchd
+agent hello            -
+panic                  -
+serial lines           756
+-- screen text
+   2.0726621: pmap_startup() init/release time: 1855941 microsec
+   2.079272]: pmap_startup() delayed init/release of 0 pages
+   2.086141]:
+   2.104451]:
+   vm_page_bootstrap: 860442 free pages,
+   179942 wired pages,
+   (up to 0 of which are delayed free)
+   VM boostrap: 64 maps,
+   153 entries and 128 holes available
+   2.1161261:
+   2.1242861:
+   Maximum number of VM swap files:
+   100
+   kext submap [Bx<ptr> - Bx<ptr›1, kernel text IOx<ptr> - Ax<ptr›]
+   3.5477831:
+   "vm_compressor_mode" is 4
+   3.555064]: VM bootstrap done: 48 maps, 113 entries and 116 holes left
+   3.608155]: Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+   3.621846]: Long logs support configured: size: 16384
+   OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   3.6414671:
+   Firehose configured: 16 chunks, 8 io pages
+   3.648399]: [trap_telemetry] trap_telemetry_init
+   3.656201]: standard timeslicing quantum is 10000 us
+   3.662290]: standard background quantum is 2500 us
+   3.668974]: mig_table_max_displ = 54 mach_kobj_count = 379
+   4.281005]: kdp_core zlib memory 0x7000
+== fb-030.png: 32 lines
+== fb-035.png: 32 lines
+== fb-040.png: 32 lines
+== fb-045.png: 32 lines
+== fb-050.png: 32 lines
+== fb-055.png: 32 lines
+== fb-060.png: 32 lines
+== fb-065.png: 32 lines
+== fb-070.png: 32 lines
+== fb-075.png: 32 lines
+== fb-080.png: 32 lines
+== fb-085.png: 32 lines
+== fb-090.png: 32 lines
+-- kernel log
+  17.199 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  17.383 pmap_startup() delaying init/free of page nums > 0x200000
+  19.239 pmap_startup() init/release time: 1855941 microsec
+  19.245 pmap_startup() delayed init/release of 0 pages
+  19.262 vm_page_bootstrap: 860442 free pages, 179942 wired pages, (up to 0 of which are delayed free)
+  19.275 VM boostrap: 64 maps, 153 entries and 128 holes available
+  19.283 Maximum number of VM swap files: 100
+  19.296 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  20.712 "vm_compressor_mode" is 4
+  20.724 VM bootstrap done: 48 maps, 113 entries and 116 holes left
+  20.781 Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+  20.788 Long logs support configured: size: 16384
+  20.798 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  20.808 Firehose configured: 16 chunks, 8 io pages
+  20.815 [trap_telemetry] trap_telemetry_init
+  20.822 standard timeslicing quantum is 10000 us
+  20.829 standard background quantum is 2500 us
+  20.838 mig_table_max_displ = 54 mach_kobj_count = 379
+  21.446 kdp_core zlib memory 0x7000
+  22.408 ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  22.420 ACPI: XSDT 0x00000000BFBFB000 00005C (v01 BHYVE  BVFACP   00000001      01000013)
+  22.481 ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  22.486 calling mpo_policy_init for AppleImage4
+  22.527 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  22.539 initUDIDEnforcement: /product node not found
+  22.546 AMFI: queried model name from device tree: ACPI
+  22.551 calling mpo_policy_init for AMFI
+  22.561 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  22.565 AMFI: Booted in a VM
+  22.571 calling mpo_policy_init for Sandbox
+  22.581 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  22.588 calling mpo_policy_init for Quarantine
+  22.597 Security policy loaded: Quarantine policy (Quarantine)
+  22.609 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  22.620 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  22.625 ACMTRM: isFastSimTarget: isFastSim = NO.
+  22.638 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  22.644 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  22.659 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  22.670 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+  22.682 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  22.690 AppleCredentialManager: initImpl: called, KE[1].
+  22.701 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  22.708 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  22.719 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  22.730 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  22.740 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  22.758 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+  22.769 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  22.780 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  22.791 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  22.805 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  22.820 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  22.831 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  22.844 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  22.856 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  22.867 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  22.877 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  22.886 ACMFirstResponderKernelService: init: called, .
+  22.898 ACMTRM-S: init: called, starting PersistentStore service.
+  22.908 ACMTRM-A: init: called, starting TRM Analytics service.
+  22.920 ACMTRM-C: init: called, starting AccessoryCache service.
+  22.938 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+  22.955 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+  22.968 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  22.978 ACMTRM: init: called, starting TRM service.
+  22.990 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  23.002 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  23.027 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  23.047 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  23.097 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  23.107 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  23.119 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  23.130 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  23.143 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  23.159 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  23.170 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  23.182 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+  23.194 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  23.207 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+cut: stdout: Broken pipe
+-- serial tail
+  96.033 VMCS_GUEST_TR_BASE:            0xfffff68440085000
+  96.033 VMCS_GUEST_GDTR_LIMIT:         0x0000000000000097
+  96.033 VMCS_GUEST_GDTR_BASE:          0xfffff68440039000
+  96.033 VMCS_GUEST_IDTR_LIMIT:         0x0000000000000017
+  96.033 VMCS_GUEST_IDTR_BASE:          0xfffff68440086000
+  96.033 VMCS_GUEST_CR0:                0x0000000080010033
+  96.033 VMCS_GUEST_CR3:                0x00000001270b9831
+  96.033 VMCS_GUEST_CR4:                0x00000000000626e0
+  96.033 VMCS_GUEST_IA32_EFER:          0x0000000000000d01
+  96.033 
+  96.033 rip: 0x00007ff803ef165e rfl: 0x0000000000010202 cr2: 0x000000012e82cfff
+  96.033 rax: 0x000000012e445000 rbx: 0x0000000000001400 rcx: 0x0000000000000010 rdx: 0x00000000000003f0
+  96.033 rsi: 0x000000010c3cdfd0 rdi: 0x000000012e445fd0 rbp: 0x00007ff7bec39500 rsp: 0x00007ff7bec39500
+  96.033 r8:  0x0000000000001400 r9:  0x000000010c7b3c00 r10: 0x00007ff805f1507f r11: 0x0000000022078000
+  96.033 r12: 0x0000000000000320 r13: 0x0000000000000320 r14: 0x0000000000001400 r15: 0x000000010c3cd000
+-- stderr
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc0000000: 0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=111 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=55,55,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=279 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=139,139,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+uvm-vmm: vcpu0 injected: v64=783 v81=15 v82=6149 v221=4273
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=188745 0xfed00000=4737 0xc2002000=9 0xc0000000=5 0xc2000000=1960 0xc2001000=121842 0xfe036000=4 0xfe034000=4 0xfec00000=120 0xe00f8000=98 0xe0000000=100 0xe0010000=127 0xe0018000=127 0xe0020000=116 0xe00f0000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0x402=3 0x70=1194 0x71=809 0x408=67323 0xcf8=7923 0xcfe=268 0x3f8=52568 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30653 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=48599
+uvm-vmm: vcpu0 exits=896712 last rip=0xffffff8023b01106 reason=48 qual=0x2 ioport=0x3fd | r1=17379 r7=6705 r10=6439 r12=234 r28=1575 r30=219130 r31=2002 r32=11 r40=2447 r48=640788 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=783 v81=15 v82=6853 v221=4982
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=233801 0xfed00000=4737 0xc2002000=9 0xc0000000=5 0xc2000000=1960 0xc2001000=133388 0xfe036000=4 0xfe034000=4 0xfec00000=120 0xe00f8000=98 0xe0000000=100 0xe0010000=127 0xe0018000=127 0xe0020000=116 0xe00f0000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0x402=3 0x70=1194 0x71=809 0x408=67323 0xcf8=7923 0xcfe=268 0x3f8=54557 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30653 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=51056
