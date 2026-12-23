@@ -67,6 +67,7 @@ enum {
 	VIE_OP_TYPE_GROUP1,
 	VIE_OP_TYPE_STOS,
 	VIE_OP_TYPE_BITTEST,
+	VIE_OP_TYPE_ALU,	/* uvm: add/or/and/sub/xor/cmp/test, r/m forms */
 	VIE_OP_TYPE_LAST
 };
 
@@ -188,6 +189,110 @@ static const struct vie_op one_byte_opcodes[256] = {
 		.op_byte = 0x83,
 		.op_type = VIE_OP_TYPE_GROUP1,
 		.op_flags = VIE_OP_F_IMM8,
+	},
+	[0x00] = {
+		.op_byte = 0x00,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x01] = {
+		.op_byte = 0x01,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x02] = {
+		.op_byte = 0x02,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x03] = {
+		.op_byte = 0x03,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x08] = {
+		.op_byte = 0x08,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x09] = {
+		.op_byte = 0x09,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x0A] = {
+		.op_byte = 0x0A,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x0B] = {
+		.op_byte = 0x0B,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x20] = {
+		.op_byte = 0x20,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x21] = {
+		.op_byte = 0x21,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x22] = {
+		.op_byte = 0x22,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x28] = {
+		.op_byte = 0x28,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x29] = {
+		.op_byte = 0x29,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x2A] = {
+		.op_byte = 0x2A,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x30] = {
+		.op_byte = 0x30,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x31] = {
+		.op_byte = 0x31,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x32] = {
+		.op_byte = 0x32,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x33] = {
+		.op_byte = 0x33,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x38] = {
+		.op_byte = 0x38,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x39] = {
+		.op_byte = 0x39,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x3A] = {
+		.op_byte = 0x3A,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x84] = {
+		.op_byte = 0x84,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0x85] = {
+		.op_byte = 0x85,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
+	[0xF6] = {
+		/* Group 3: only TEST (/0, /1) */
+		.op_byte = 0xF6,
+		.op_type = VIE_OP_TYPE_ALU,
+		.op_flags = VIE_OP_F_IMM8,
+	},
+	[0xF7] = {
+		/* Group 3: only TEST (/0, /1) */
+		.op_byte = 0xF7,
+		.op_type = VIE_OP_TYPE_ALU,
+		.op_flags = VIE_OP_F_IMM,
 	},
 	[0x8F] = {
 		/* XXX Group 1A extended opcode - not just POP */
@@ -1320,6 +1425,128 @@ emulate_pop(void *vm, int vcpuid, uint64_t mmio_gpa, struct vie *vie,
 	return (error);
 }
 
+/*
+ * uvm: ALU forms bhyve's emulator lacked, which macOS drivers use on device
+ * memory: OP r/m,reg (00 01 08 09 20 21 28 29 30 31 38 39 84 85),
+ * OP reg,r/m (02 03 0A 0B 22 2A 32 33 3A) and TEST r/m,imm (F6/F7 /0).
+ * Even opcodes are the byte forms.
+ */
+static uint64_t
+alu_mask(int size)
+{
+	return (size == 8 ? ~0ULL : ((1ULL << (size * 8)) - 1));
+}
+
+static int
+emulate_alu(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
+	    mem_region_read_t memread, mem_region_write_t memwrite, void *arg)
+{
+	int error, size, kind, dst_is_reg, writes;
+	uint8_t op = vie->op.op_byte, b;
+	uint64_t a, c, r, m, rflags, f, sbit;
+	enum vm_reg_name reg;
+
+	size = vie->opsize;
+	if (op == 0xF6 || op == 0xF7) {
+		if ((vie->reg & 6) != 0)	/* /0 and /1 are TEST */
+			return (EINVAL);
+		if (op == 0xF6)
+			size = 1;
+		kind = 4;			/* and, no write-back */
+		dst_is_reg = 0;
+		writes = 0;
+	} else {
+		if ((op & 1) == 0)
+			size = 1;
+		switch (op & 0xF8) {
+		case 0x00: kind = 0; break;	/* add */
+		case 0x08: kind = 1; break;	/* or */
+		case 0x20: kind = 2; break;	/* and */
+		case 0x28: kind = 3; break;	/* sub */
+		case 0x30: kind = 5; break;	/* xor */
+		case 0x38: kind = 6; break;	/* cmp */
+		case 0x80: kind = 4; break;	/* test (84/85) */
+		default: return (EINVAL);
+		}
+		dst_is_reg = (op & 2) != 0 && op != 0x84 && op != 0x85;
+		writes = (kind != 4 && kind != 6);
+	}
+	m = alu_mask(size);
+
+	/* operand a = destination (or first source), c = source */
+	error = memread(vm, vcpuid, gpa, dst_is_reg ? &c : &a, size, arg);
+	if (error)
+		return (error);
+	if (op == 0xF6 || op == 0xF7) {
+		c = (uint64_t) vie->immediate;
+	} else if (size == 1) {
+		error = vie_read_bytereg(vm, vcpuid, vie, &b);
+		if (error)
+			return (error);
+		if (dst_is_reg)
+			a = b;
+		else
+			c = b;
+	} else {
+		reg = gpr_map[vie->reg];
+		error = vie_read_register(vm, vcpuid, reg, dst_is_reg ? &a : &c);
+		if (error)
+			return (error);
+	}
+	a &= m;
+	c &= m;
+	switch (kind) {
+	case 0: r = a + c; break;
+	case 1: r = a | c; break;
+	case 2: case 4: r = a & c; break;
+	case 3: case 6: r = a - c; break;
+	default: r = a ^ c; break;
+	}
+	r &= m;
+
+	if (writes) {
+		if (!dst_is_reg)
+			error = memwrite(vm, vcpuid, gpa, r, size, arg);
+		else if (size == 1)
+			error = vie_write_bytereg(vm, vcpuid, vie, (uint8_t) r);
+		else
+			error = vie_update_register(vm, vcpuid, gpr_map[vie->reg], r, size);
+		if (error)
+			return (error);
+	}
+
+	/* Flags. */
+	sbit = 1ULL << (size * 8 - 1);
+	f = 0;
+	if (r == 0)
+		f |= PSL_Z;
+	if (r & sbit)
+		f |= PSL_N;
+	if (!__builtin_parity((unsigned) (r & 0xff)))
+		f |= PSL_PF;
+	if (kind == 0) {		/* add */
+		if (r < a)
+			f |= PSL_C;
+		if (~(a ^ c) & (a ^ r) & sbit)
+			f |= PSL_V;
+		if ((a ^ c ^ r) & 0x10)
+			f |= PSL_AF;
+	} else if (kind == 3 || kind == 6) {	/* sub, cmp */
+		if (a < c)
+			f |= PSL_C;
+		if ((a ^ c) & (a ^ r) & sbit)
+			f |= PSL_V;
+		if ((a ^ c ^ r) & 0x10)
+			f |= PSL_AF;
+	}
+	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, &rflags);
+	if (error)
+		return (error);
+	rflags &= ~((uint64_t) RFLAGS_STATUS_BITS);
+	rflags |= f;
+	return (vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8));
+}
+
 static int
 emulate_group1(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
     UNUSED struct vm_guest_paging *paging, mem_region_read_t memread,
@@ -1448,6 +1675,10 @@ vmm_emulate_instruction(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		break;
 	case VIE_OP_TYPE_BITTEST:
 		error = emulate_bittest(vm, vcpuid, gpa, vie,
+		    memread, memwrite, memarg);
+		break;
+	case VIE_OP_TYPE_ALU:
+		error = emulate_alu(vm, vcpuid, gpa, vie,
 		    memread, memwrite, memarg);
 		break;
 	default:
