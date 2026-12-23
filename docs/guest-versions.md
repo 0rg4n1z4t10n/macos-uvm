@@ -56,7 +56,7 @@ Found while making them boot; the settings are in `compat/versions.json` and the
 `.github/workflows/compat.yml` boots each version on an Intel runner and says how far it got. It never runs by itself for
 ordinary changes, because Intel runners are scarce and a full pass takes about two and a half machine hours. Start it:
 
-- by hand: **Actions > macOS guest versions > Run workflow**. Leave the box empty for the full check, or paste a request
+- by hand: **Actions > macOS guest versions > Run workflow**. Leave the box empty for the full check (`compat/ci/full.json`), or paste a request
   such as `{"boot": [{"hv": "uvm", "versions": ["26", "10.15"]}]}` for a few versions. (The button appears once the
   workflow is on `master`.)
 - from a work branch: change `compat/ci/request.json` and push.

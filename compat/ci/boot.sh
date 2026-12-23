@@ -93,7 +93,7 @@ for var in ${@:-$(field "try.$hv")}; do
   tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
   mem=$(variant "$var" mem); mem=${mem:-$MEM}
   product=$(variant "$var" product); product=${product:-$(field product)}; vga=$(variant "$var" vga); vga=${vga:-VGA}
-  echo "== macOS $ver on $hv, $var ($product, $CPUS vCPUs, $mem MB)"
+  echo "== $(date -u +%H:%M:%S) macOS $ver on $hv, $var ($product, $CPUS vCPUs, $mem MB)"
   python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$product" --scan-policy 0x301 --kexts "$kexts" \
     $([ "$hv" = uvm ] && echo --memory-mb "$mem") \
     --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null

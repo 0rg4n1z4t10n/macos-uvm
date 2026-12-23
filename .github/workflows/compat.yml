@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       request:
-        description: 'Same JSON as compat/ci/request.json; empty uses that file'
+        description: 'JSON as in compat/ci/request.json; empty boots every version (compat/ci/full.json)'
         default: ''
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         env:
           REQUEST: ${{ inputs.request }}
         run: |
-          [ -n "$REQUEST" ] || REQUEST=$(cat compat/ci/request.json)
+          [ -n "$REQUEST" ] || REQUEST=$(cat compat/ci/$([ "$GITHUB_EVENT_NAME" = push ] && echo request || echo full).json)
           echo "$REQUEST" | jq .
           echo "inventory=$(jq -r '.inventory // false' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
           echo "inspect=$(jq -c '.inspect // []' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
