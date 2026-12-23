@@ -1,0 +1,10 @@
+first serial output     10.146 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           22.840 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        30.698 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           282
