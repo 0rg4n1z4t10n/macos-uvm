@@ -178,9 +178,10 @@ enum VMSession {
         let waitNow = config.agent && !recovery && (!command.isEmpty || detached || timing.enabled)
         if waitNow {
             do {
-                _ = try await runner.waitForAgent(timeout: agentTimeout)
+                let info = try await runner.waitForAgent(timeout: agentTimeout)
                 let seconds = Date().timeIntervalSince(bootStart)
                 timing.mark("boot")
+                timing.guest(start: bootStart, info: info)
                 try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
             } catch {
                 if !command.isEmpty { await runner.stop(timeout: 0, force: true); throw error }

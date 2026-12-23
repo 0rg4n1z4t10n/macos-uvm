@@ -69,10 +69,17 @@ public enum AgentProtocol {
         public var version: Int
         public var osVersion: String
         public var hostname: String
-        public init(version: Int, osVersion: String, hostname: String) {
+        /// Guest kernel boot time and agent start time (Unix seconds, guest clock,
+        /// which starts from the host's clock), for boot timelines.
+        public var kernelBootTime: Double?
+        public var agentStartTime: Double?
+        public init(version: Int, osVersion: String, hostname: String,
+                    kernelBootTime: Double? = nil, agentStartTime: Double? = nil) {
             self.version = version
             self.osVersion = osVersion
             self.hostname = hostname
+            self.kernelBootTime = kernelBootTime
+            self.agentStartTime = agentStartTime
         }
     }
 }

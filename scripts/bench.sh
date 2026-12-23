@@ -22,6 +22,31 @@ for i in $(seq "$RUNS"); do
 done
 
 echo
+echo "== boot time vs memory and CPUs =="
+for mem in 2G 4G 8G; do
+  for cpus in 2 4; do
+    line=$($UVM run --rm --timing --memory "$mem" --cpus "$cpus" "$IMAGE" -- /usr/bin/true 2>&1 | grep '^boot timeline' || echo "failed")
+    echo "memory $mem, cpus $cpus: $line"
+  done
+done
+
+echo
+echo "== what the guest runs at boot (processes, launchd jobs) =="
+$UVM run --rm "$IMAGE" -- /bin/sh -c 'echo "processes: $(ps ax | wc -l)"; echo "launchd jobs: $(launchctl list | wc -l)"; csrutil status; log show --last boot --style compact 2>/dev/null | grep -E "kernel|launchd" | head -5' || true
+
+echo
+echo "== boot while another VM runs =="
+OTHER=$($UVM run -d "$IMAGE")
+$UVM run --rm --timing "$IMAGE" -- /usr/bin/true 2>&1 | grep -E '^(timing|boot timeline)' || true
+echo
+echo "== stop: clean shutdown vs forced (sync first) =="
+t0=$(now); $UVM stop "$OTHER"; t1=$(now); echo "clean shutdown: $(elapsed "$t0" "$t1") s"
+$UVM rm -f "$OTHER"
+OTHER=$($UVM run -d "$IMAGE")
+t0=$(now); $UVM exec --user root "$OTHER" -- /bin/sync; $UVM stop --force "$OTHER"; t1=$(now); echo "sync + forced stop: $(elapsed "$t0" "$t1") s"
+$UVM rm -f "$OTHER"
+
+echo
 echo "== start with a shared directory =="
 SHARE=$(mktemp -d); echo hello > "$SHARE/file"
 t0=$(now)

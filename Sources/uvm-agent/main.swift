@@ -9,6 +9,7 @@ import Darwin
 import Glibc
 #endif
 
+let agentStartTime = Date().timeIntervalSince1970
 setvbuf(stdout, nil, _IOLBF, 0)
 signal(SIGPIPE, SIG_IGN)
 
@@ -80,6 +81,17 @@ func resolveExecutable(_ name: String, path: String) -> String? {
     return nil
 }
 
+func kernelBootTime() -> Double? {
+    #if os(macOS)
+    var tv = timeval()
+    var size = MemoryLayout<timeval>.size
+    guard sysctlbyname("kern.boottime", &tv, &size, nil, 0) == 0 else { return nil }
+    return Double(tv.tv_sec) + Double(tv.tv_usec) / 1e6
+    #else
+    return nil
+    #endif
+}
+
 func osVersion() -> String {
     #if os(macOS)
     let v = ProcessInfo.processInfo.operatingSystemVersion
@@ -112,7 +124,8 @@ final class Session: @unchecked Sendable {
         switch request.op {
         case .ping:
             let info = AgentProtocol.Info(version: AgentProtocol.version, osVersion: osVersion(),
-                                          hostname: ProcessInfo.processInfo.hostName)
+                                          hostname: ProcessInfo.processInfo.hostName,
+                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime)
             if let frame = try? Frame.json(.response, info) { try? channel.send(frame) }
         case .shutdown:
             try? channel.send(Frame(.response, Data("{}".utf8)))

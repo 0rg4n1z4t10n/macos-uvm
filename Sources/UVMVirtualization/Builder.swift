@@ -111,7 +111,12 @@ public final class ImageBuilder {
         let bootStart = Date()
         try await r.start()
         let info = try await r.waitForAgent(timeout: agentTimeout)
-        log("  booted macOS \(info.osVersion) in \(Self.seconds(since: bootStart))")
+        var detail = ""
+        if let k = info.kernelBootTime, let a = info.agentStartTime {
+            let s0 = bootStart.timeIntervalSince1970
+            detail = String(format: " (kernel +%.1fs, agent +%.1fs)", k - s0, a - s0)
+        }
+        log("  booted macOS \(info.osVersion) in \(Self.seconds(since: bootStart))\(detail)")
         runner = r
         if needsGrow {
             needsGrow = false

@@ -110,10 +110,23 @@ final class Timing {
         last = now
     }
 
+    private var guestLine: String?
+
+    /// Splits the boot into host start -> guest kernel -> agent started -> agent answered,
+    /// from the times the agent reports (the guest clock starts from the host's).
+    func guest(start: Date, info: AgentProtocol.Info) {
+        guard let kernel = info.kernelBootTime, let agent = info.agentStartTime else { return }
+        let s = start.timeIntervalSince1970
+        let now = Date().timeIntervalSince1970
+        func f(_ v: Double) -> String { String(format: "%.2f", v) }
+        guestLine = "boot timeline: kernel at +\(f(kernel - s))s, agent started +\(f(agent - s))s, agent answered +\(f(now - s))s (macOS \(info.osVersion))"
+    }
+
     func report() {
         guard enabled else { return }
         let parts = phases.map { "\($0.0) \(String(format: "%.2f", $0.1))s" }
         Console.info("timing: " + parts.joined(separator: ", ") + ", total \(String(format: "%.2f", Date().timeIntervalSince(start)))s")
+        if let guestLine { Console.info(guestLine) }
     }
 }
 
