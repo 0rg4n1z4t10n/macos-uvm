@@ -99,6 +99,28 @@ if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
     || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }
 fi
 
+# The release is public: nothing from Apple may ship (Recovery, kernels, boot.efi, Apple kexts or
+# Apple-signed programs). opencore.img holds only acidanthera's OpenCore, Lilu and VirtualSMC.
+if [ -d "$WORK/oc" ]; then
+  found=$(cd "$WORK/oc" && find . -type f | sed 's|^\./||' | grep -v '^EFI/OC/Kexts/\(Lilu\|VirtualSMC\)\.kext/' | sort | tr '\n' ' ')
+  want="EFI/BOOT/BOOTx64.efi EFI/OC/ACPI/SSDT-EC.aml EFI/OC/Drivers/OpenHfsPlus.efi EFI/OC/Drivers/OpenRuntime.efi EFI/OC/Drivers/ResetNvramEntry.efi EFI/OC/Drivers/ToggleSipEntry.efi EFI/OC/OpenCore.efi EFI/OC/config.plist "
+  [ "$found" = "$want" ] || { echo "opencore.img would hold unexpected files: $found" >&2; exit 1; }
+  for plist in $(find "$WORK/oc" -name Info.plist); do
+    id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$plist")
+    case "$id" in as.vit9696.*) ;; *) echo "unexpected kext $id in opencore.img" >&2; exit 1 ;; esac
+  done
+fi
+if find "$ROOT" "$WORK/oc" \( -iname 'boot.efi' -o -iname '*kernelcache*' -o -iname 'prelinkedkernel' -o -iname 'BaseSystem*' \
+     -o -iname '*.chunklist' -o -iname '*.dmg' -o -iname 'kernel' -o -iname '*.ipsw' \) 2>/dev/null | grep .; then
+  echo "Apple files in the payload" >&2; exit 1
+fi
+while IFS= read -r f; do
+  if file "$f" | grep -q Mach-O && codesign -dvv "$f" 2>&1 | grep -q "Authority=Software Signing"; then
+    echo "Apple-signed program in the payload: $f" >&2; exit 1
+  fi
+done < <(find "$ROOT" -type f)
+find "$ROOT" -type f | sed "s|^$ROOT/||" | sort
+
 mkdir -p dist
 pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
 productbuild --synthesize --package dist/component.pkg dist/distribution.xml
