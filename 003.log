@@ -1,0 +1,28 @@
+== 3
+total 5324008
+drwxr-xr-x  12 runner  staff         384 Dec 23 21:42 .
+drwxr-xr-x   7 runner  staff         224 Dec 23 21:44 ..
+-rw-r--r--   1 runner  staff  1342211584 Dec 23 21:40 BaseSystem.cdr
+-rw-------   1 runner  staff  8589934592 Dec 23 21:41 data.cdr
+-rw-r--r--   1 runner  staff       32227 Dec 23 21:40 facts.txt
+-rw-r--r--   1 runner  staff     4194304 Dec 23 21:42 fw.fd
+drwxr-xr-x   3 runner  staff          96 Dec 23 21:41 oc
+-rw-r--r--   1 runner  staff           0 Dec 23 21:42 serial.log
+prw-r--r--   1 runner  staff           0 Dec 23 21:42 stdin
+-rw-r--r--   1 runner  staff           5 Dec 23 21:42 stdin-holder.pid
+-rw-r--r--   1 runner  staff  1342211584 Dec 23 21:40 uvmrec.cdr
+-rw-r--r--   1 runner  staff          55 Dec 23 21:42 vmm.err
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+Could not open backing file: No such file or directory
+[exit 0 after 6 s]
