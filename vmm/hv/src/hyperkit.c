@@ -856,6 +856,19 @@ fail:
 	return -1;
 }
 
+/* uvm: suspend the VM (kicks all vCPUs); give up and _exit after 10 s. */
+static void
+uvm_power_off(void)
+{
+	xh_hv_pause(0);
+	(void) xh_vm_suspend(VM_SUSPEND_POWEROFF);
+	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
+		dispatch_get_global_queue(0, 0), ^{
+			fprintf(stderr, "uvm-vmm: vCPUs did not stop, exiting\n");
+			_exit(124);
+		});
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -1062,11 +1075,11 @@ main(int argc, char *argv[])
 	dispatch_source_t sigusr2_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGUSR2, 0, dispatch_get_global_queue(0, 0));
 
 	dispatch_source_set_event_handler(sigusr1_source, ^{
-			fprintf(stdout, "received sigusr1, pausing\n");
+			fprintf(stderr, "received sigusr1, pausing\n");
 			xh_hv_pause(1);
 		});
 	dispatch_source_set_event_handler(sigusr2_source, ^{
-			fprintf(stdout, "received sigusr2, unpausing\n");
+			fprintf(stderr, "received sigusr2, unpausing\n");
 			xh_hv_pause(0);
 		});
 
@@ -1075,6 +1088,31 @@ main(int argc, char *argv[])
 
 	dispatch_resume(sigusr1_source);
 	dispatch_resume(sigusr2_source);
+
+	/*
+	 * uvm: hard power-off. A process whose vCPU threads sit in
+	 * hv_vcpu_run() may never die from SIGKILL (seen on GitHub's Intel
+	 * runners), so SIGQUIT suspends the VM, which kicks every vCPU out
+	 * with hv_vcpu_interrupt() and exits through vmexit_suspend().
+	 * UVM_VMM_TIMEOUT=SECONDS does the same after that many seconds.
+	 */
+	dispatch_source_t sigquit_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGQUIT, 0, dispatch_get_global_queue(0, 0));
+	dispatch_source_set_event_handler(sigquit_source, ^{
+			fprintf(stderr, "uvm-vmm: power off (SIGQUIT)\n");
+			uvm_power_off();
+		});
+	signal(SIGQUIT, SIG_IGN);
+	dispatch_resume(sigquit_source);
+	if (getenv("UVM_VMM_TIMEOUT") != NULL) {
+		long secs = strtol(getenv("UVM_VMM_TIMEOUT"), NULL, 10);
+		if (secs > 0) {
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC),
+				dispatch_get_global_queue(0, 0), ^{
+					fprintf(stderr, "uvm-vmm: power off (timeout %lds)\n", secs);
+					uvm_power_off();
+				});
+		}
+	}
 
 	vcpu_add(BSP, BSP, rip);
 

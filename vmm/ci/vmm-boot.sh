@@ -6,6 +6,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 cp "$FW/BHYVE.fd" fw.fd
+export UVM_VMM_TIMEOUT=45  # the core powers itself off
 export UVM_T0=$(python3 -c 'import time; print(time.time())')
 mkdir -p fb-fw
 "$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 4,fbuf,w=1024,h=768,dump="$PWD/fb-fw" \
@@ -17,7 +18,7 @@ for i in $(seq 60); do
   grep -qE 'Shell> |UEFI Interactive Shell|Press ESC' serial-fw.log 2>/dev/null && { sleep 3; break; }
   kill -0 $pid 2>/dev/null || { echo "uvm-vmm exited at ${i}s"; break; }
 done
-pkill -9 -f "$VMM" 2>/dev/null; wait $pid 2>/dev/null  # -9: SIGTERM is the guest power button
+. "$here/stopvmm.sh"; stopvmm "$VMM" $pid
 python3 - serial-fw.log <<'PY'
 import re, sys
 lines = []

@@ -11,6 +11,7 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-dir >/dev/null
 rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
   -format UDTO -srcfolder oc-dir oc
 cp "$FW/BHYVE.fd" fw.fd
+export UVM_VMM_TIMEOUT=$((SECS + 15))  # the core powers itself off
 export UVM_T0=$(python3 -c 'import time; print(time.time())')
 "$VMM" -A -H -P -u -w -c 4 -m 4G -s 0:0,hostbridge \
   -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/BaseSystem.cdr" \
@@ -22,7 +23,7 @@ for i in $(seq "$SECS"); do
   grep -qE 'panic\(' serial-vmm-macos.log 2>/dev/null && { echo "panic at ${i}s"; sleep 5; break; }
   kill -0 $pid 2>/dev/null || { echo "uvm-vmm exited at ${i}s"; break; }
 done
-pkill -9 -f "$VMM" 2>/dev/null; wait $pid 2>/dev/null  # -9: SIGTERM is the guest power button
+. "$here/stopvmm.sh"; stopvmm "$VMM" $pid
 python3 "$here/milestones.py" serial-vmm-macos.log | tee milestones-vmm-macos.txt
 for f in fb/*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
 echo "-- screen text"; "$here/ocr.sh" fb | cut -c1-160 | tail -60

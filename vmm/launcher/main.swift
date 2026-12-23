@@ -148,9 +148,9 @@ while true {
     switch readLine(cfd) {
     case "STATUS": say(cfd, proc.isRunning ? "running" : "stopped"); close(cfd)
     case "STOP": cleanStop = true; kill(proc_pid, SIGTERM); say(cfd, "OK"); close(cfd)
-    case "KILL": cleanStop = true; kill(proc_pid, SIGKILL); say(cfd, "OK"); close(cfd)
-    case "PAUSE": say(cfd, kill(proc_pid, SIGSTOP) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
-    case "RESUME": say(cfd, kill(proc_pid, SIGCONT) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
+    case "KILL": cleanStop = true; kill(proc_pid, SIGQUIT); say(cfd, "OK"); close(cfd)  // core powers off; SIGKILL can leave vCPUs stuck
+    case "PAUSE": say(cfd, kill(proc_pid, SIGUSR1) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
+    case "RESUME": say(cfd, kill(proc_pid, SIGUSR2) == 0 ? "OK" : "ERR \(String(cString: strerror(errno)))"); close(cfd)
     case "AGENT":
         if let gfd = agentConnection() { say(cfd, "OK"); pipe(cfd, gfd) } else { say(cfd, "ERR guest vsock not reachable"); close(cfd) }
     case let other: say(cfd, "ERR unknown command \(other)"); close(cfd)
