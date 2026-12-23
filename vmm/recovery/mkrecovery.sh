@@ -16,8 +16,9 @@ cleanup() { hdiutil detach -force "$s" >/dev/null 2>&1 || true; [ -n "$disk" ] &
 trap cleanup EXIT
 mkdir -p "$s"
 key=(); case $src in *.cdr) key=(-imagekey diskimage-class=CRawDiskImage);; esac
-hdiutil attach -nobrowse -readonly -noverify "${key[@]}" -mountpoint "$s" "$src" >/dev/null
-{
+hdiutil attach -nobrowse -readonly -noverify -owners on "${key[@]}" -mountpoint "$s" "$src" >/dev/null
+(
+  set +e +o pipefail
   echo "== source volume"; diskutil info "$s" | grep -E "File System|Sealed|Volume Name|Role|Snapshot|Read-Only|Container Total|Volume Used"
   echo "== size"; sudo du -sh "$s" 2>/dev/null
   echo "== top level"; ls -la "$s"
@@ -31,7 +32,7 @@ hdiutil attach -nobrowse -readonly -noverify "${key[@]}" -mountpoint "$s" "$src"
   echo "== tools"; for t in bash zsh perl python3 ruby curl tar git xcodebuild clang make ssh rsync; do
     p=""; for dir in bin usr/bin sbin usr/sbin usr/local/bin; do [ -e "$s/$dir/$t" ] && p=/$dir/$t; done; echo "$t: ${p:-missing}"; done
   echo "== boot plist"; cat "$s/Library/Preferences/SystemConfiguration/com.apple.Boot.plist" 2>/dev/null
-} > "$facts" 2>&1
+) > "$facts" 2>&1
 lap "source inspected"
 rm -f "$out"; mkfile -n "$SIZE" "$out"
 disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$out" | awk 'NR==1 {print $1}')

@@ -12,6 +12,6 @@ print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"]
            if a["name"].startswith("actions-runner-osx-x64-") and a["name"].endswith(".tar.gz")))')
 echo "runner: $url"
 curl -fsSL "$url" | tar xz -C "$payload/actions-runner"
-"$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/recovery-facts.txt" "$payload"
+"$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/recovery-facts.txt" "$payload" || { echo "mkrecovery failed"; exit 1; }
 cat recovery-facts.txt
 DISK=$PWD/uvmrec.cdr RUNS=${RUNS:-"rec4:4G:4:--csr=0xFEF,--boot-args=serial=3,--log="} "$here/vmm-macos.sh"
