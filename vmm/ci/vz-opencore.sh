@@ -34,7 +34,12 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-novc --log file,screen --
 # romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
 # case it is what trips VZ once the kernel takes over the framebuffer.
 # gfx none: no graphics device at all, so the kernel has no framebuffer.
-runs=${VZ_RUNS:-"apple:virtio:none:noscreen"}
+# VZ's emulator can't do "bt imm8, [mem]" (0f ba /4), which XNU uses on
+# the xAPIC's MMIO registers. x2apic=1 makes XNU use the x2APIC MSRs (it
+# only does that by itself under VMware).
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-x2 --log file --text-renderer SystemText --extra-boot-args "x2apic=1" >/dev/null
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-x2g --log file,screen --extra-boot-args "x2apic=1" >/dev/null
+runs=${VZ_RUNS:-"apple:virtio:none:x2 apple:virtio:virtio:x2g"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
