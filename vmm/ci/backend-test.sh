@@ -12,7 +12,12 @@ SECS=${SECS:-120}
 lib=$PWD/libexec; rm -rf "$lib"; mkdir -p "$lib/firmware"
 cp "$here/../hv/build/uvm-vmm" "$here/../hv/build/uvm-vmm-core" "$lib/"
 cp "$FW/BHYVE.fd" "$lib/firmware/BHYVE.fd"
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" "$lib/opencore" --boot-args "serial=3" --log "" >/dev/null
+# opencore.img as the PKG will ship it: memory sizes are placeholders that
+# uvm-vmm overwrites in a clone of the image at start.
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-template --memory-template --boot-args "serial=3" --log "" >/dev/null
+rm -f oc-template.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
+  -format UDTO -srcfolder oc-template oc-template && mv oc-template.cdr "$lib/opencore.img"
+grep -c "<integer>999999</integer>" "$lib/opencore.img" | sed 's/^/memory placeholders in opencore.img: /'
 
 b=$PWD/bundle; rm -rf "$b"; mkdir -p "$b"
 cp -c BaseSystem.cdr "$b/disk.img" 2>/dev/null || cp BaseSystem.cdr "$b/disk.img"

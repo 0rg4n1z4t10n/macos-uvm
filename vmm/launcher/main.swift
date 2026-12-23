@@ -65,12 +65,38 @@ func pick(_ inBundle: String, _ installed: String) -> String {
 let fw = pick("firmware/fw.fd", "firmware/BHYVE.fd")
 let disk = dir.appendingPathComponent("disk.img").path
 for f in [fw, disk] where !fm.fileExists(atPath: f) { die("\(f) is missing") }
+let run = fm.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
+try? fm.createDirectory(at: run, withIntermediateDirectories: true)
+let vsockDir = run.appendingPathComponent("vsock").path
+try? fm.createDirectory(atPath: vsockDir, withIntermediateDirectories: true)
 let memoryMB = Int(cfg.memorySize >> 20)
 let oc: String = {
     let b = dir.appendingPathComponent("firmware/opencore.img").path
     if fm.fileExists(atPath: b) { return b }
+    let template = libexec.appendingPathComponent("opencore.img")
+    if fm.fileExists(atPath: template.path) { return openCoreFromTemplate(template, memoryMB: memoryMB) }
     return openCoreImage(tree: libexec.appendingPathComponent("opencore"), memoryMB: memoryMB)
 }()
+
+// The PKG's opencore.img carries placeholder memory sizes (mkopencore.py
+// --memory-template); a clone of it with the sizes written over them in place,
+// padded with spaces so the FAT file keeps its length, costs no time.
+func openCoreFromTemplate(_ template: URL, memoryMB: Int) -> String {
+    let img = run.appendingPathComponent("opencore.img")
+    try? fm.removeItem(at: img)
+    guard (try? fm.copyItem(at: template, to: img)) != nil,
+          let fh = FileHandle(forUpdatingAtPath: img.path) else { die("cannot copy \(template.path)") }
+    let data = fh.readDataToEndOfFile()
+    for (placeholder, value) in [("999999", memoryMB), ("99999999999999", memoryMB << 20)] {
+        let find = Data("<integer>\(placeholder)</integer>".utf8)
+        let repl = "<integer>\(value)</integer>"
+        guard let r = data.range(of: find), repl.utf8.count <= find.count else { die("\(template.path) has no memory placeholder \(placeholder)") }
+        fh.seek(toFileOffset: UInt64(r.lowerBound))
+        fh.write(Data((repl + String(repeating: " ", count: find.count - repl.utf8.count)).utf8))
+    }
+    fh.closeFile()
+    return img.path
+}
 
 // boot.efi takes the RAM size from SMBIOS, and bhyve's tables don't give it
 // one macOS accepts (XNU panics in PHYSMAP_PTOV); OpenCore's CustomMemory
@@ -120,10 +146,6 @@ func openCoreImage(tree: URL, memoryMB: Int) -> String {
     return img.path
 }
 
-let run = fm.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
-try? fm.createDirectory(at: run, withIntermediateDirectories: true)
-let vsockDir = run.appendingPathComponent("vsock").path
-try? fm.createDirectory(atPath: vsockDir, withIntermediateDirectories: true)
 
 let w = cfg.display?.width ?? 1280, h = cfg.display?.height ?? 800
 var coreArgs = ["-A", "-H", "-P", "-u", "-w",

@@ -30,6 +30,8 @@ ap.add_argument("--kernel-ret", action="append", default=[], metavar="SYMBOL",
                 help="patch the kernel so SYMBOL returns at once (repeatable), e.g. _initialize_screen")
 ap.add_argument("--memory-mb", type=int, default=0,
                 help="describe this much RAM in SMBIOS (PlatformInfo.CustomMemory): boot.efi passes it to XNU as PhysicalMemorySize")
+ap.add_argument("--memory-template", action="store_true",
+                help="CustomMemory with placeholder sizes (Size 999999, MaxCapacity 99999999999999) that uvm-vmm patches in the FAT image")
 ap.add_argument("--cpus", type=int, default=0,
                 help="add an SSDT with ACPI Processor objects for N CPUs (bhyve's DSDT has none; macOS needs them)")
 ap.add_argument("--kernel-replace", action="append", default=[], metavar="FIND:REPLACE",
@@ -117,12 +119,15 @@ if a.cpus:
     open(os.path.join(oc, "ACPI", "SSDT-UVMCPU.aml"), "wb").write(ssdt_cpus(a.cpus))
     cfg["ACPI"].setdefault("Add", []).append(
         {"Comment": "uvm: Processor objects for %d CPUs" % a.cpus, "Enabled": True, "Path": "SSDT-UVMCPU.aml"})
+if a.memory_template:
+    a.memory_mb = 999999
 if a.memory_mb:
     pi = cfg["PlatformInfo"]
     pi["CustomMemory"] = True
     pi["UpdateSMBIOS"] = True
     pi["Memory"] = {
-        "DataWidth": 64, "ErrorCorrection": 3, "FormFactor": 9, "MaxCapacity": a.memory_mb << 20,
+        "DataWidth": 64, "ErrorCorrection": 3, "FormFactor": 9,
+        "MaxCapacity": 99999999999999 if a.memory_template else a.memory_mb << 20,
         "TotalWidth": 64, "Type": 26, "TypeDetail": 128,
         "Devices": [{"AssetTag": "", "BankLocator": "BANK 0", "DeviceLocator": "DIMM 0",
                      "Manufacturer": "uvm", "PartNumber": "uvm-ram", "SerialNumber": "0",
