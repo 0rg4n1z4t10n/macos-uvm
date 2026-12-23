@@ -37,6 +37,20 @@ Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/514055
 [10.8 to 10.10 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51449536372). Pictures and serial logs are in the job logs.
 
 
+## What the versions needed
+
+Found while making them boot; the settings are in `compat/versions.json` and the VMM changes in `compat/vmm-patches/`.
+
+| Versions | What was in the way | What fixes it |
+|---|---|---|
+| 26 | The kernel must move away from memory that the firmware uses, and 26 no longer boots with a fixed address | OpenCore `ProvideCustomSlide` and `EnableSafeModeSlide` |
+| 10.15 and older | No virtio network driver | An Intel e1000 card. Patch 0001 gives ours the parts that Apple's driver checks: PHY registers, the link interrupt and the EEPROM signature |
+| 10.12 and older | The recovery images use Apple's old partition map, some with 2048-byte blocks | `compat/ci/todisk.py` copies the volume to a GPT disk |
+| 10.8 and 10.9 on QEMU | They hang with the host's processor model | `-cpu Penryn`. `uvm-vmm` needs nothing here |
+| 10.7 | OpenCore's HFS+ driver can't read a file that lies on the disk in more than eight pieces, and the kernel cache on Apple's recovery image does | `compat/ci/rewrite.sh` writes that one file again in one piece |
+| 10.7 and older | No kernel address randomization, so the kernel has one fixed place, which the firmware occupies | OpenCore `AllowRelocationBlock` |
+| 10.6 and older, 32-bit kernels | With PAE paging the processor loads four page directory pointers when paging starts, and the VMM has to do that when it emulates the register write | Patch 0002 |
+
 ## Running the check again
 
 `.github/workflows/compat.yml` boots each version on an Intel runner and says how far it got. It never runs by itself for
