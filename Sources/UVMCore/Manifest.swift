@@ -12,6 +12,11 @@ import Yams
 /// disk: 80GiB
 /// display: 1920x1200
 /// user: { name: admin, password: admin, autologin: true }
+/// sip: disabled              # turn System Integrity Protection off (via recoveryOS)
+/// recovery:                  # optional keystroke script for that, replaces the built-in ones
+///   - wait 45
+///   - key cmd+shift+t
+///   - type csrutil disable
 /// env: { CI: "true" }
 /// labels: { org.opencontainers.image.source: https://github.com/... }
 /// provision:
@@ -64,6 +69,10 @@ public struct BuildManifest: Equatable, Sendable {
     public var env: [String: String]
     public var labels: [String: String]
     public var steps: [Step]
+    /// nil leaves SIP as the base has it; false turns it off.
+    public var sipEnabled: Bool?
+    /// Custom recoveryOS keystroke script ("wait N", "key COMBO", "type TEXT").
+    public var recoveryScript: [String]?
     /// Directory relative paths are resolved against.
     public var baseDirectory: URL
 
@@ -98,7 +107,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery"]
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -125,7 +134,8 @@ public struct BuildManifest: Equatable, Sendable {
         }
 
         var manifest = BuildManifest(source: source, cpus: nil, memory: nil, disk: nil, display: nil,
-                                     user: User(), env: [:], labels: [:], steps: [], baseDirectory: baseDirectory)
+                                     user: User(), env: [:], labels: [:], steps: [], sipEnabled: nil,
+                                     recoveryScript: nil, baseDirectory: baseDirectory)
         if let cpus = root["cpus"] {
             guard let n = Int("\(cpus)"), n > 0 else { throw UVMError.usage("cpus must be a positive integer") }
             manifest.cpus = n
@@ -138,6 +148,20 @@ public struct BuildManifest: Equatable, Sendable {
             if let name = map["name"] { manifest.user.name = "\(name)" }
             if let password = map["password"] { manifest.user.password = "\(password)" }
             if let autologin = map["autologin"] { manifest.user.autologin = try bool(autologin, "user.autologin") }
+        }
+        if let sip = root["sip"] {
+            switch "\(sip)".lowercased() {
+            case "disabled", "off", "false": manifest.sipEnabled = false
+            case "enabled", "on", "true": manifest.sipEnabled = true
+            default: throw UVMError.usage("sip must be disabled or enabled")
+            }
+            if manifest.sipEnabled == true {
+                throw UVMError.usage("sip: enabled is the default for new installs; only `sip: disabled` is supported")
+            }
+        }
+        if let recovery = root["recovery"] {
+            guard let list = recovery as? [Any] else { throw UVMError.usage("recovery must be a list of steps") }
+            manifest.recoveryScript = list.map { "\($0)" }
         }
         manifest.env = try stringMap(root["env"], "env")
         manifest.labels = try stringMap(root["labels"], "labels")

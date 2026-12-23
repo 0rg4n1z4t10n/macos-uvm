@@ -41,7 +41,8 @@ public final class ImageBuilder {
         let started = Date()
         try FileManager.default.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
         let baseKey = try await baseCacheKey()
-        var keys = [Self.hash(baseKey, hardwareDescription())]
+        let sipText = manifest.sipEnabled == false ? "sip-off:" + (manifest.recoveryScript ?? []).joined(separator: "\n") : ""
+        var keys = [Self.hash(baseKey, hardwareDescription(), sipText)]
         for step in manifest.steps { keys.append(Self.hash(keys.last!, try describe(step))) }
         // The final image is the last step's disk after a clean shutdown.
         let finalKey = Self.hash(keys.last!, "final")
@@ -68,6 +69,7 @@ public final class ImageBuilder {
                 try VMBundle.copyFiles(from: cacheURL(keys[resume]), to: work.url)
             } else {
                 try await prepareBase()
+                if manifest.sipEnabled == false { try await disableSIP() }
                 try VMBundle.copyFiles(from: work.url, to: cacheURL(keys[0]))
                 resume = 0
             }
@@ -222,6 +224,24 @@ public final class ImageBuilder {
         config.macAddress = VMConfig.randomMACAddress()
         try work.writeConfig(config)
     }
+
+    private func disableSIP() async throws {
+        var config = try work.config()
+        if config.labels[Self.sipLabel] == "disabled" { return }
+        let scripts: [[Recovery.Action]]
+        if let custom = manifest.recoveryScript {
+            scripts = [try Recovery.parse(custom)]
+        } else {
+            scripts = Recovery.defaultScripts(user: manifest.user.name, password: manifest.user.password)
+        }
+        log("turning System Integrity Protection off")
+        try await Recovery.disableSIP(bundle: work, scripts: scripts, agentTimeout: agentTimeout, log: log)
+        config = try work.config()
+        config.labels[Self.sipLabel] = "disabled"
+        try work.writeConfig(config)
+    }
+
+    static let sipLabel = "dev.uvm.sip"
 
     private func applyHardware(_ config: inout VMConfig) throws {
         if let cpus = manifest.cpus { config.cpuCount = cpus }

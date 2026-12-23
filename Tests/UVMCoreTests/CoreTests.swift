@@ -131,6 +131,14 @@ final class ManifestTests: XCTestCase {
         XCTAssertThrowsError(try BuildManifest.parse("from: ipsw\nprovision:\n  - disable: [gui/x]", baseDirectory: base))
     }
 
+    func testSIP() throws {
+        let m = try BuildManifest.parse("from: ipsw\nsip: disabled\nrecovery: [wait 5, key cmd+shift+t, type csrutil disable]", baseDirectory: base)
+        XCTAssertEqual(m.sipEnabled, false)
+        XCTAssertEqual(m.recoveryScript, ["wait 5", "key cmd+shift+t", "type csrutil disable"])
+        XCTAssertNil(try BuildManifest.parse("from: ipsw", baseDirectory: base).sipEnabled)
+        XCTAssertThrowsError(try BuildManifest.parse("from: ipsw\nsip: maybe", baseDirectory: base))
+    }
+
     func testErrors() {
         XCTAssertThrowsError(try BuildManifest.parse("cpus: 2", baseDirectory: base))
         XCTAssertThrowsError(try BuildManifest.parse("from: ipsw\nbogus: 1", baseDirectory: base))

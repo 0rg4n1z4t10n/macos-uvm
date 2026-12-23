@@ -14,6 +14,9 @@ user:
   name: admin
   password: admin
   autologin: false          # no WindowServer session, Dock, Finder or login items at boot
+# Apple's launchd jobs can only be switched off for good with SIP off. uvm turns
+# it off once, in recoveryOS, while building this base; it stays off in the image.
+sip: disabled
 labels:
   org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm
   org.opencontainers.image.description: Minimal headless macOS base for uvm
