@@ -38,3 +38,100 @@ starts without them.
 | simctl + CoreSimulator | 239 | 3 | 220 |
 | CoreSimulator's services | 310 | 32 | 193 |
 | actool, ibtoold (assets, storyboards) | 620 | 235 | 227 |
+| xcodebuild with every plug-in it opened in a real build and test | 748 | 333 | 204 |
+
+All of these are in the host's shared cache, so replacing Recovery's cache with
+the host's supplies every one of them at once.
+
+## Chroot check (host kernel and services, not a VM result)
+
+`tools/chroot.sh` opens a Recovery root on the host and mounts Xcode into it
+over NFS. This shows missing files only. Run 51430721232, 2026-12-23.
+
+| Tried | Recovery as it is | With the additions below |
+|---|---|---|
+| clang, swiftc: compile and run a program | works | works |
+| swiftc for the iOS Simulator | works | works |
+| xcodebuild -version | works | works |
+| xcodebuild build | `Library not loaded: /usr/lib/libdtrace.dylib` | app builds for iPhone (arm64, Release, unsigned) in 43 s; app, unit and UI tests build for the Simulator in 27 s |
+| actool | `Library not loaded: CoreThemeDefinition` (first of several) | starts |
+| simctl | `Library not loaded: AVFoundation` | loads, then stops: no CoreSimulatorService in the host's launchd for a chroot |
+| Storyboard and asset catalog in the app | not tried | `iOS 18.5 Platform Not Installed`, because ibtool asks CoreSimulatorService |
+
+Swift macros (`@Observable`) needed `OTHER_SWIFT_FLAGS=-disable-sandbox` in the
+chroot: the compiler sandboxes the macro program and its answer was "malformed".
+Plain `sandbox-exec` works there, so this is probably the chroot's changed
+paths. To be checked in a VM.
+
+## What to add, in order
+
+| # | Addition | Size on disk | Gives | Seen to work |
+|---|---|---|---|---|
+| 1 | The host's shared cache in place of Recovery's (`CACHE=host tools/mkroot.sh`) | 1.8 GB instead of 0.35 GB | all 333 missing libraries | chroot |
+| 2 | Host paths in `added.txt` (framework resources, MobileDevice and its three companions, the /usr/bin shims), `tools/addhost.sh` | 0.28 GB | xcodebuild, xcrun, actool start | chroot |
+| 3 | Xcode 16.4, from a disk or read-only over NFS | 4.9 GB | the build | chroot, NFS |
+| 4 | /Library/Developer/PrivateFrameworks and the device types | 30 MB | CoreSimulator | loads in chroot |
+| 5 | One iOS runtime, plus its ready-made shared cache (made at first use otherwise) | 19 GB + 3.7 GB | storyboards, asset catalogs, the Simulator | not yet |
+| 6 | Services, below | small | the Simulator | not yet |
+| 7 | A Metal device in the VM, if the Simulator insists on one | - | drawing, UI tests | not yet |
+
+Only `KeyRecoveryAssistant` in Recovery links one of the four libraries that the
+host's cache lacks, so step 1 should not break Recovery's own services.
+
+### Services
+
+Service names found in CoreSimulator's and Xcode's binaries, against Recovery's
+launchd jobs (`tools/services.py`). A name in a binary is only a candidate.
+
+- CoreSimulator names 16; Recovery has 11, among them diskarbitrationd,
+  configd, securityd, storagekitd, cryptexd, lsd and hdiejectd. Missing:
+  Spotlight, `metadata.mds`, `cache_delete`, `oahd` (Rosetta) and the GPU
+  debugger's `gputools.service.simulator`. None looks essential.
+- Xcode names 27; Recovery has 12. The 15 missing serve Siri, games, the
+  App Store, accessibility and device profiling, except
+  `coresymbolicationd` (crash symbols) and `xctestd.remote.runner`.
+- Recovery has a launchd job for `testmanagerd` but not the program. iOS tests
+  use the one inside the iOS runtime; macOS UI tests would need it added.
+- `CoreSimulatorService` is an XPC service that launchd starts in the caller's
+  user domain, and it submits the root daemon `simdiskimaged` itself. Neither
+  has a plist to install. Whether Recovery's launchd gives root such a domain
+  is the first thing to check in a VM.
+- During the reference test on the host, launchd started only `cvmsServ` (OpenGL,
+  present in Recovery), `diagnosticd` and `roleaccountd` that could matter.
+
+### Open risks, to settle in the VM
+
+1. The user domain above, and `launchd_sim` starting without a login session.
+2. `CoreSimulatorService` runs an AppKit main loop; it may want WindowServer.
+3. Metal. On the runner the Simulator drew with Apple's paravirtual GPU
+   (`AppleParavirtGPUMetal` opened by `SimMetalHost`). uvm-vmm has no such
+   device, and Recovery lacks the driver (`AppleParavirtGPU.kext`). If software
+   drawing isn't enough, the device can be built on Apple's
+   ParavirtualizedGraphics framework, as QEMU's `apple-gfx-pci` does.
+4. Memory: the runner has 14 GB in all.
+
+## Reference on full macOS (the runner itself)
+
+`xcodebuild test` of `app/` on iPhone 16, iOS 18.5: 3 XCTest and 1 Swift Testing
+unit tests and 1 UI test pass, 8 min 43 s including the build and the
+Simulator's first boot, while file tracing was on. The first build took 21 min
+because the runner's disk reads slowly at first.
+
+## Practical notes
+
+- The runner's disk is slow on first reads and stalled for minutes while other
+  jobs copied files or formatted a 70 GB image. Copying Xcode to a VM disk got
+  nowhere in 5 minutes; NFS from the host reads only what is used.
+- Attach Recovery images with `hdiutil -nomount` and mount the volume by name.
+  With `-mountpoint`, the Preboot volume can land on the same folder.
+- The host has only the x86_64h cache, so the VM's CPU must offer AVX2.
+
+## Files
+
+- `app/`: the test app (SwiftUI, asset catalog, storyboard, unit and UI tests).
+- `added.txt`: host paths Recovery needs; names only, no Apple files.
+- `tools/`: inventory (`missing.py`, `services.py`, `trace.py`), images
+  (`mkroot.sh`, `growgpt.py`, `launchjobs.py`, `addhost.sh`, `mkxcode.sh`),
+  `chroot.sh`, and VM control (`vm.sh`, `guest.py`, `../guest/init.sh`; not run
+  yet).
+- `ci/live.sh`: keeps one runner and runs the scripts pushed to `live/`.
