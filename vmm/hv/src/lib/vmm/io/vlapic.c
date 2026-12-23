@@ -1023,7 +1023,11 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 	}
 
 	if (mode == APIC_DELMODE_INIT) {
-		if ((icrval & APIC_LEVEL_MASK) == APIC_LEVEL_DEASSERT)
+		/* uvm: only a level-triggered INIT with level clear is the old
+		 * "INIT level de-assert". XNU sends INIT as 0x500 (edge, level
+		 * bit clear), which modern CPUs treat as a plain INIT. */
+		if ((icrval & APIC_LEVEL_MASK) == APIC_LEVEL_DEASSERT &&
+		    (icrval & APIC_TRIGMOD_MASK) == APIC_TRIGMOD_LEVEL)
 			return (0);
 
 		if (vlapic->vcpuid == 0 && dest != 0 && dest < VM_MAXCPU) {
