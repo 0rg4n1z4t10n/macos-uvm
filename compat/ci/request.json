@@ -1,5 +1,6 @@
 {"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
  "boot": [
-  {"hv": "qemu", "versions": ["10.7"], "variants": "penryn", "verbose": "1"},
-  {"hv": "uvm", "versions": ["10.7"], "verbose": "1", "secs": "400"}
+  {"hv": "uvm", "versions": ["10.6"], "variants": "nehalem nehalem32 nehalem-2g nehalem-low", "verbose": "1", "ocdebug": "1", "secs": "200"},
+  {"hv": "qemu", "versions": ["10.6", "10.5"], "verbose": "1", "secs": "400"},
+  {"hv": "uvm", "versions": ["10.5", "10.4"], "verbose": "1", "secs": "400"}
  ]}

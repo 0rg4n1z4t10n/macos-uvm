@@ -25,15 +25,16 @@ got an address by DHCP.
 | 10.13 | 17G65 | menu, 451 s, net | menu, 225 s |
 | 10.12 | 16G29 | menu, 231 s, net | menu, 232 s, net |
 | 10.11 | 15G31 | menu, 211 s | menu, 184 s, net |
-| 10.10 | 14F27 | Apple logo and progress bar; stopped after 120 s | menu, 161 s, net |
-| 10.9 | 13F34 | not run yet | black screen with a busy pointer |
-| 10.8 | 12F45 | not run yet | menu, 112 s, net, with a Penryn CPU; stops at the desktop with the host's CPU |
+| 10.10 | 14F27 | menu, 202 s, net | menu, 161 s, net |
+| 10.9 | 13F34 | menu, 231 s, net | menu, 180 s, net, with a Penryn CPU; stays black with the host's CPU |
+| 10.8 | 12F45 | menu, 131 s, net | menu, 112 s, net, with a Penryn CPU; stops at the desktop with the host's CPU |
 | 10.7 | 11G63 | not run yet | Apple's boot loader can't read the kernel |
 | 10.6, 10.5, 10.4 | test disks | not run yet | not run yet |
 
 Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51405523719), [26 and 11 to 14 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51418169752),
 [10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734),
-[10.12, 10.13 and 10.15 with the e1000 card](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51443533983). Pictures and serial logs are in the job logs.
+[10.12, 10.13 and 10.15 with the e1000 card, 10.9 with a Penryn CPU](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51443533983),
+[10.8 to 10.10 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51449536372). Pictures and serial logs are in the job logs.
 
 
 ## Running the check again

@@ -67,7 +67,8 @@ fi
   IOBluetooth* *Modem* *Wacom* *Printer* iPod* webdav* smbfs* afpfs* autofs* *RAID* *Raid* ATTO* Arcmsr* Promise* HighPoint* ufs* udf* cd9660* cddafs* ntfs* \
   msdos* exfat* nfs* IOFireWire* AppleFW* IOSerial* Oxford* IOSCSIParallel* AppleUSB{Audio,Modem,Ethernet,Display,MergeNub}* AppleMobile* AppleBluetooth*)
 ls "$d/vol/System/Library/Extensions" | wc -l
-python3 "$here/kextplists.py" "$d/plists" "$(python3 -c "print({\"10.4\": 8, \"10.5\": 9}.get(\"$ver\", 10))")"
+case $ver in 10.4) darwin=8 ;; 10.5) darwin=9 ;; *) darwin=10 ;; esac
+python3 "$here/kextplists.py" "$d/plists" "$darwin"
 (cd "$d/plists" && find . -name Info.plist) | while read -r p; do
   k=$d/vol/System/Library/Extensions/${p#./}; b=$(dirname "$k")
   [ -d "$b" ] && [ ! -f "$k" ] && { echo "Info.plist added: ${p#./}"; sudo cp "$d/plists/$p" "$k"; }
