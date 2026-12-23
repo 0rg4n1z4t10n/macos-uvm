@@ -16,7 +16,7 @@ MARKS = [
 
 lines = []
 for raw in open(sys.argv[1], errors="replace"):
-    parts = raw.rstrip("\n").split(" ", 1)
+    parts = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", raw.strip()).split(" ", 1)
     try:
         lines.append((float(parts[0]), parts[1] if len(parts) > 1 else ""))
     except ValueError:

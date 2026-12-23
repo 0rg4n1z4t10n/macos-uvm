@@ -436,6 +436,32 @@ pci_emul_alloc_bar(struct pci_devinst *pdi, int idx, enum pcibar_type type,
  * Register (or unregister) the MMIO or I/O region associated with the BAR
  * register 'idx' of an emulated pci device.
  */
+static void modify_bar_registration(struct pci_devinst *pi, int idx, int registration);
+
+/* uvm: devices whose memory BARs stay decoded (see pe_always_decode). */
+static struct pci_devinst *always_decoded[4];
+
+/* Undecode any always-decoded BAR overlapping [base, base + size). */
+static int
+evict_always_decoded(uint64_t base, uint64_t size)
+{
+	int d, j, n = 0;
+	for (d = 0; d < 4; d++) {
+		struct pci_devinst *o = always_decoded[d];
+		if (o == NULL)
+			continue;
+		for (j = 0; j <= PCI_BARMAX; j++) {
+			struct pcibar *b = &o->pi_bar[j];
+			if (b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
+			    b->addr < base + size && base < b->addr + b->size) {
+				modify_bar_registration(o, j, 0);
+				n++;
+			}
+		}
+	}
+	return (n);
+}
+
 static void
 modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 {
@@ -453,6 +479,14 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 	if ((registration != 0) == (pi->pi_bar[idx].registered != 0))
 		return;
 	pi->pi_bar[idx].registered = registration;
+	if (pi->pi_d->pe_always_decode) {
+		int d;
+		for (d = 0; d < 4 && always_decoded[d] != pi; d++)
+			if (always_decoded[d] == NULL) {
+				always_decoded[d] = pi;
+				break;
+			}
+	}
 
 	switch (pi->pi_bar[idx].type) {
 	case PCIBAR_IO:
@@ -480,6 +514,10 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 			mr.arg1 = pi;
 			mr.arg2 = idx;
 			error = register_mem(&mr);
+			/* A real decode wins over an always-decoded one. */
+			if (error != 0 && !pi->pi_d->pe_always_decode &&
+			    evict_always_decoded(mr.base, mr.size) > 0)
+				error = register_mem(&mr);
 		} else
 			error = unregister_mem(&mr);
 		break;
@@ -488,7 +526,14 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 		error = EINVAL;
 		break;
 	}
-	assert(error == 0);
+	if (error != 0 && pi->pi_d->pe_always_decode) {
+		/* uvm: an always-decoded BAR can briefly overlap another device's
+		 * while the firmware is still assigning addresses; leave it
+		 * undecoded until its next move. */
+		pi->pi_bar[idx].registered = 0;
+		registration = 0;
+	} else
+		assert(error == 0);
 	if (pi->pi_d->pe_baraddr != NULL)
 		(*pi->pi_d->pe_baraddr)(pi, idx, registration, pi->pi_bar[idx].addr);
 }

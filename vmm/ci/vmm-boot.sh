@@ -31,7 +31,8 @@ for fw in BHYVE BHYVE-debug; do
 import re, sys
 lines = []
 for raw in open(sys.argv[1], errors="replace"):
-    t, _, s = raw.rstrip("\n").partition(" ")
+    t, _, s = raw.strip().partition(" ")
+    s = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", s)
     try: lines.append((float(t), s))
     except ValueError: pass
 for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver"),
