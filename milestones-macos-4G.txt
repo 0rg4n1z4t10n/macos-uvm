@@ -1,0 +1,10 @@
+first serial output     13.851 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           25.851 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   25.871 s  panic(cpu 0 caller 0xffffff8022f11671): PHYSMAP_PTOV bounds exceeded, 0xfffffea3ffbfe000, 
+serial lines           198

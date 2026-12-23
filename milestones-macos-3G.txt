@@ -1,0 +1,10 @@
+first serial output      7.430 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           15.857 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   16.209 s  panic(cpu 0 caller 0xffffff80107d8734): kmem_alloc(0xffffff804271d980, 262144, 0x20181): f
+serial lines           209

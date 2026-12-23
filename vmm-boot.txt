@@ -1,0 +1,389 @@
+== uvm-vmm + BHYVE.fd
+first output     8.725 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS              8.725 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+shell banner     8.777 s  UEFI Interactive Shell v2.2
+shell prompt    12.463 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- serial (       8 lines), head and tail
+   8.725 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+   8.769 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+   8.777 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+   8.778 EDK II
+   8.783 UEFI v2.70 (BHYVE, 0x00010000)
+   8.791 [1m[33m[40mMapping table[0m[37m[40m
+   8.800 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  12.463 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+   8.725 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+   8.769 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+   8.777 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+   8.778 EDK II
+   8.783 UEFI v2.70 (BHYVE, 0x00010000)
+   8.791 [1m[33m[40mMapping table[0m[37m[40m
+   8.800 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  12.463 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=127310 last rip=0x7fb5d07f reason=30 qual=0x408000b ioport=0x408 | r1=2110 r7=19 r10=3467 r12=51 r28=871 r30=97137 r31=1245 r32=2 r40=8785 r48=13623
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=159232 last rip=0x7fb5d0c9 reason=40 qual=0 ioport=0x408 | r1=2567 r7=19 r10=4175 r12=51 r28=1107 r30=112498 r31=1481 r32=2 r40=22883 r48=14449
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 4 seconds to skip startup.nsh or any
+   other key to continue.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G
+panic at 25s
+first serial output     13.851 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           25.851 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   25.871 s  panic(cpu 0 caller 0xffffff8022f11671): PHYSMAP_PTOV bounds exceeded, 0xfffffea3ffbfe000, 
+serial lines           198
+-- screen text
+== fb-010.png: 2 lines
+   TianoCore
+   Open Plattom Fimware Development
+== fb-020.png: 9 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> ‹"]">
+   #[EB.B.SBSISZ] 723512
+   #[ЕB|В:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+   #[EB.WL.PWLFNVI!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   #IEB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+   #[EB|WL:DT] Oxffffffff
+   #[EB.LD.LKCID] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"boot)|System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+   #IEB.LD.LKCIR.21 <"boot\System\Library\KernelCollections\BootKernelExtensions.kc*>
+== fb-025.png: 26 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> ‹"1">
+   #[EB.B.SBS|SZ] 723512
+   #[ЕB|B:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+   OXE E8. ML. -L uke-failure 7C136110-0B20-180 -1880-FE41995C9F2
+   #[EB.LD.LKFSI-?] Ok(0)
+   #[EB.LD.LKCI-?1 0k(0)
+   #[EBIBST:REV1]
+   #[EB|CSR:IN] 0x00000000
+   #[EB|CSR:OUT] 0x00000000
+   #[EB.BST.FBS|+]
+   #IEB.BST.FBSIADSZ] 0
+   #[EB.BST.FBS|KSSZ] 0
+   #IEBISB:SBGMFNS] x86legacyap. im4m
+   #IEBIRH:PF] usr\standalone\OS.dmg.root_hash
+   #IEBIRH:MF1 <"usr\(standalone)\0S.dmg.root_hash.x86legacyap.im4m*>
+   #IEB.LD.LF|IN] 0 1 <"usr|\standalonel\OS.dmg.root_hash"> <*0*>
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"usr)\standalone\\0S.dmg.root_hash">
+   #[EB.RH.LRHIP!] Err(0xE) <- EB.LD.LF
+   #[EB.BST.FBS|!] Err(OxE) <- EB.RH.LRH
+   #IEBILOG:DT] 2026-12-23T11:24:44
+   #IEBILOG:EXITBS:START] 2026-12-23T11:24:44
+== fb-030.png: 26 lines
+-- kernel log
+  25.851 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  25.871 panic(cpu 0 caller 0xffffff8022f11671): PHYSMAP_PTOV bounds exceeded, 0xfffffea3ffbfe000, 0xfffffea2c0000000, 0xfffffea3c0000000 @pmap.h:521
+  25.874 NULL thread->t_tro pointer
+  25.885 Backtrace (CPU 0), panicked thread: 0xffffff8023db9920, Frame : Return Address
+  25.896 0xffffff8022b999c0 : 0xffffff8022dd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  25.909 0xffffff8022b99a10 : 0xffffff8022f48426 mach_kernel : _kdp_i386_trap + 0x126
+  25.929 0xffffff8022b99a50 : 0xffffff8022f3757c mach_kernel : _kernel_trap + 0x75c
+  25.940 0xffffff8022b99b10 : 0xffffff8022d66971 mach_kernel : _return_from_trap + 0xc1
+  25.952 0xffffff8022b99b30 : 0xffffff8022dd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  25.963 0xffffff8022b99c30 : 0xffffff8022dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  25.972 0xffffff8022b99ca0 : 0xffffff80235d0c2d mach_kernel : _panic + 0x81
+  25.982 0xffffff8022b99d90 : 0xffffff8022f11671 mach_kernel : _pmap_pre_expand + 0x1e1
+  25.994 0xffffff8022b99de0 : 0xffffff8022ecb05e mach_kernel : _vm_page_free_queue_init + 0x21e
+  26.005 0xffffff8022b99e30 : 0xffffff80235d9fe6 mach_kernel : _vm_packing_pointer_invalid + 0x12bc
+  26.018 0xffffff8022b99e90 : 0xffffff80235d751d mach_kernel : _panic_with_thread_context + 0x66fb
+  26.031 0xffffff8022b99f00 : 0xffffff8022e11e0b mach_kernel : _max_valid_stack_address + 0x1bb
+  26.042 0xffffff8022b99f80 : 0xffffff8022f3cad4 mach_kernel : _machine_startup + 0xe4
+  26.049 0xffffff8022b99fa0 : 0xffffff8022f2996d mach_kernel : _i386_init + 0x57d
+  26.059 0xffffff8022b99ff0 : 0xffffff8022d661b8 mach_kernel : _x86_init_wrapper + 0x8
+  26.067          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  26.067 
+  26.076 Process name corresponding to current thread (0xffffff8023db9920): Unknown
+  26.085 Boot args: -v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576
+  26.085 
+  26.087 Mac OS version:
+  26.088 Not yet set
+  26.090 
+  26.092 Kernel version:
+  26.103 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  26.109 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+  26.111 roots installed: 0
+  26.116 KernelCache slide: 0x0000000022a00000
+  26.120 KernelCache base:  0xffffff8022c00000
+  26.125 Kernel slide:      0x0000000022ae8000
+  26.131 Kernel text base:  0xffffff8022ce8000
+  26.135 __HIB  text base: 0xffffff8022b00000
+  26.138 System shutdown begun: NO
+  26.147 Panic diags file unavailable, panic occurred prior to initialization
+  26.152 Hibernation exit count: 0
+  26.152 
+  26.156 System uptime in nanoseconds: 344543592
+  26.162 Warning: clock is not configured. Can't get time
+  26.171 Nested panic detected - entry count: 2 panic_caller: 0xffffff8022f37bda
+  26.174 Nested panic string:
+  26.184 Kernel trap at 0xffffff8022f3e9a2, type = 0=divide error, registers:
+  26.195 CR0: 0x0000000080010023, CR2: 0x0000000000000000, CR3: 0x0000000027144000, CR4: 0x00000000000200e0
+  26.208 RAX: 0x0000000000000000, RBX: 0x0000000000000000, RCX: 0x0000000000000000, RDX: 0x0000000000000000
+  26.219 RSP: 0xffffff8022b99640, RBP: 0xffffff8022b997c0, RSI: 0x0000000000000001, RDI: 0x0000000000000000
+  26.232 R8:  0xffffff8022df32b8, R9:  0x0000000000000001, R10: 0x0000000000000000, R11: 0x0000000000000000
+  26.244 R12: 0x0000000000000001, R13: 0x000000000000000f, R14: 0xffffff802363e4dc, R15: 0xffffff802363e4d8
+  26.257 RFL: 0x0000000000010046, RIP: 0xffffff8022f3e9a2, CS:  0x0000000000000008, SS:  0x0000000000000000
+  26.269 Fault CR2: 0x0000000000000000, Error code: 0x0000000000000000, Fault CPU: 0x0 VMM, PL: 4, VF: 0
+  26.269 
+  26.273 <end nested panic string>
+  26.294 panic(cpu 0 caller 0xffffff8022f11671): PHYSMAP_PTOV bounds exceeded, 0xffffff8027800000, 0xffffff8023bbd380, 0x13fbfe27a00000 @:664797184
+  26.298 NULL thread->t_tro pointer
+  26.308 Backtrace (CPU 0), panicked thread: 0xffffff8023db9920, Frame : Return Address
+  26.319 0xffffff8022b98ee0 : 0xffffff8022dd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  26.328 0xffffff8022b98f30 : 0xffffff8022f48426 mach_kernel : _kdp_i386_trap + 0x126
+  26.337 0xffffff8022b98f70 : 0xffffff8022f3757c mach_kernel : _kernel_trap + 0x75c
+  26.347 0xffffff8022b99030 : 0xffffff8022d66971 mach_kernel : _return_from_trap + 0xc1
+  26.357 0xffffff8022b99050 : 0xffffff8022dd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  26.370 0xffffff8022b99150 : 0xffffff8022dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  26.378 0xffffff8022b991c0 : 0xffffff80235d0c2d mach_kernel : _panic + 0x81
+  26.391 0xffffff8022b992b0 : 0xffffff8022f37bda mach_kernel : _sync_iss_to_iks + 0x3fa
+  26.403 0xffffff8022b99470 : 0xffffff8022f37789 mach_kernel : _kernel_trap + 0x969
+  26.413 0xffffff8022b99530 : 0xffffff8022d66971 mach_kernel : _return_from_trap + 0xc1
+  26.422 0xffffff8022b99550 : 0xffffff8022f3e9a2 mach_kernel : _paniclog_flush_internal + 0x972
+  26.431 0xffffff8022b997c0 : 0xffffff8022f3df95 mach_kernel : _panic_i386_backtrace + 0x715
+  26.441 0xffffff8022b99970 : 0xffffff8022f3d54e mach_kernel : _SavePanicInfo + 0x11e
+  26.452 0xffffff8022b999c0 : 0xffffff8022dd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  26.462 0xffffff8022b99a10 : 0xffffff8022f48426 mach_kernel : _kdp_i386_trap + 0x126
+  26.472 0xffffff8022b99a50 : 0xffffff8022f3757c mach_kernel : _kernel_trap + 0x75c
+  26.484 0xffffff8022b99b10 : 0xffffff8022d66971 mach_kernel : _return_from_trap + 0xc1
+  26.493 0xffffff8022b99b30 : 0xffffff8022dd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  26.506 0xffffff8022b99c30 : 0xffffff8022dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  26.514 0xffffff8022b99ca0 : 0xffffff80235d0c2d mach_kernel : _panic + 0x81
+  26.525 0xffffff8022b99d90 : 0xffffff8022f11671 mach_kernel : _pmap_pre_expand + 0x1e1
+  26.536 0xffffff8022b99de0 : 0xffffff8022ecb05e mach_kernel : _vm_page_free_queue_init + 0x21e
+  26.546 0xffffff8022b99e30 : 0xffffff80235d9fe6 mach_kernel : _vm_packing_pointer_invalid + 0x12bc
+-- serial tail
+  26.506 0xffffff8022b99c30 : 0xffffff8022dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  26.514 0xffffff8022b99ca0 : 0xffffff80235d0c2d mach_kernel : _panic + 0x81
+  26.525 0xffffff8022b99d90 : 0xffffff8022f11671 mach_kernel : _pmap_pre_expand + 0x1e1
+  26.536 0xffffff8022b99de0 : 0xffffff8022ecb05e mach_kernel : _vm_page_free_queue_init + 0x21e
+  26.546 0xffffff8022b99e30 : 0xffffff80235d9fe6 mach_kernel : _vm_packing_pointer_invalid + 0x12bc
+  26.558 0xffffff8022b99e90 : 0xffffff80235d751d mach_kernel : _panic_with_thread_context + 0x66fb
+  26.571 0xffffff8022b99f00 : 0xffffff8022e11e0b mach_kernel : _max_valid_stack_address + 0x1bb
+  26.582 0xffffff8022b99f80 : 0xffffff8022f3cad4 mach_kernel : _machine_startup + 0xe4
+  26.591 0xffffff8022b99fa0 : 0xffffff8022f2996d mach_kernel : _i386_init + 0x57d
+  26.602 0xffffff8022b99ff0 : 0xffffff8022d661b8 mach_kernel : _x86_init_wrapper + 0x8
+  26.617          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  26.618 
+  26.627 Process name corresponding to current thread (0xffffff8023db9920): Unknown
+  26.628 
+  26.643 Please go to https://panic.apple.com to report this panic
+-- stderr
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=76345 last rip=0xbea5aba9 reason=30 qual=0x408000b ioport=0x408 | r1=1352 r7=57 r10=2321 r28=491 r30=56219 r31=862 r32=2 r40=90 r48=14951
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=192523 last rip=0xbfb70fea reason=28 qual=0x18 ioport=0x2fd | r1=2314 r7=68 r10=7296 r12=44 r28=2126 r30=117022 r31=2502 r32=3 r40=888 r48=60259 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=287719 last rip=0xffffff8022dd1b00 reason=40 qual=0 ioport=0x3f8 | r1=3856 r7=73 r10=11720 r12=44 r28=3483 r30=134221 r31=3900 r32=8 r40=39482 r48=90931 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=312986 last rip=0xffffff8022dd1b00 reason=40 qual=0 ioport=0x3f8 | r1=4337 r7=73 r10=11720 r12=44 r28=3483 r30=134221 r31=3900 r32=8 r40=64268 r48=90931 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 3G
+panic at 16s
+first serial output      7.430 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           15.857 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   16.209 s  panic(cpu 0 caller 0xffffff80107d8734): kmem_alloc(0xffffff804271d980, 262144, 0x20181): f
+serial lines           209
+-- screen text
+== fb-005.png: 2 lines
+   TianoCore
+   Open Plattom Fimware Development
+== fb-010.png: 9 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> ‹"]">
+   #[EB.B.SBSISZ] 723512
+   #[ЕB|В:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+   #[EB.WL.PWLFNVI!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   #IEB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+   #[EB|WL:DT] Oxffffffff
+   #[EB.LD.LKCID] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"boot)|System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+   #IEB.LD.LKCIR.21 <"boot\System\Library\KernelCollections\BootKernelExtensions.kc*>
+== fb-015.png: 9 lines
+== fb-020.png: 26 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> ‹"1">
+   #[EB.B.SBS|SZ] 723512
+   #[ЕB|B:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+   OXE E8. ML. -L uke-failure 7C136110-0B20-180 -1880-FE41995C9F2
+   #[EB.LD.LKCIR.2] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc">
+   #[EB.LD.LKFSI-?] Ok(0)
+   #[EB.LD.LKCI-?1 0k(0)
+   #[EBIBST:REV1]
+   #[EB|CSR:IN] 0x00000000
+   #[EB|CSR:OUT] 0x00000000
+   #[EB.BST.FBS|+]
+   #IEB.BST.FBSIADSZ] 0
+   #[EB.BST.FBS|KSSZ] 0
+   #IEBISB:SBGMFNS] x86legacyap. im4m
+   #IEBIRH:PF] usr\standalone\OS.dmg.root_hash
+   #IEBIRH:MF1 <"usr\(standalone)\0S.dmg.root_hash.x86legacyap.im4m*>
+   #IEB.LD.LF|IN] 0 1 <"usr|\standalonel\OS.dmg.root_hash"> <*0*>
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"usr)\standalone\\0S.dmg.root_hash">
+   #[EB.RH.LRHIP!] Err(0xE) <- EB.LD.LF
+   #[EB.BST.FBS|!] Err(OxE) <- EB.RH.LRH
+   #IEBILOG:DT] 2026-12-23T11:25:21
+   #IEBILOG:EXITBS:START] 2026-12-23T11:25:21
+-- kernel log
+  15.857 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  16.028 pmap_startup() delaying init/free of page nums > 0x200000
+  16.093 pmap_startup() init/release time: 111916 microsec
+  16.099 pmap_startup() delayed init/release of 0 pages
+  16.115 vm_page_bootstrap: 691438 free pages, -691438 wired pages, (up to 0 of which are delayed free)
+  16.127 VM boostrap: 64 maps, 153 entries and 128 holes available
+  16.133 Maximum number of VM swap files: 100
+  16.146 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  16.179 "vm_compressor_mode" is 4
+  16.188 VM bootstrap done: 48 maps, 113 entries and 119 holes left
+  16.209 panic(cpu 0 caller 0xffffff80107d8734): kmem_alloc(0xffffff804271d980, 262144, 0x20181): failed with 3 @vm_kern.c:185
+  16.213 NULL thread->t_tro pointer
+  16.228 Backtrace (CPU 0), panicked thread: 0xffffff8010fb9920, Frame : Return Address
+  16.306 0xffffff800fd99980 : 0xffffff800ffd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  16.318 0xffffff800fd999d0 : 0xffffff8010148426 mach_kernel : _kdp_i386_trap + 0x126
+  16.332 0xffffff800fd99a10 : 0xffffff801013757c mach_kernel : _kernel_trap + 0x75c
+  16.345 0xffffff800fd99ad0 : 0xffffff800ff66971 mach_kernel : _return_from_trap + 0xc1
+  16.356 0xffffff800fd99af0 : 0xffffff800ffd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  16.366 0xffffff800fd99bf0 : 0xffffff800ffd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  16.374 0xffffff800fd99c60 : 0xffffff80107d0c2d mach_kernel : _panic + 0x81
+  16.385 0xffffff800fd99d50 : 0xffffff80107d8734 mach_kernel : _panic_with_thread_context + 0x7912
+  16.396 0xffffff800fd99d70 : 0xffffff8010089259 mach_kernel : _revalidate_text_page + 0xe49
+  16.425 0xffffff800fd99e30 : 0xffffff80107d13c8 mach_kernel : _panic_with_thread_context + 0x5a6
+  16.438 0xffffff800fd99e50 : 0xffffff80107d43d1 mach_kernel : _panic_with_thread_context + 0x35af
+  16.453 0xffffff800fd99e90 : 0xffffff80107d7699 mach_kernel : _panic_with_thread_context + 0x6877
+  16.465 0xffffff800fd99f00 : 0xffffff8010011e0b mach_kernel : _max_valid_stack_address + 0x1bb
+  16.478 0xffffff800fd99f80 : 0xffffff801013cad4 mach_kernel : _machine_startup + 0xe4
+  16.486 0xffffff800fd99fa0 : 0xffffff801012996d mach_kernel : _i386_init + 0x57d
+  16.497 0xffffff800fd99ff0 : 0xffffff800ff661b8 mach_kernel : _x86_init_wrapper + 0x8
+  16.505          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  16.505 
+  16.515 Process name corresponding to current thread (0xffffff8010fb9920): Unknown
+  16.523 Boot args: -v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576
+  16.523 
+  16.525 Mac OS version:
+  16.527 Not yet set
+  16.527 
+  16.529 Kernel version:
+  16.553 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  16.560 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+  16.564 roots installed: 0
+  16.570 KernelCache slide: 0x000000000fc00000
+  16.583 KernelCache base:  0xffffff800fe00000
+  16.594 Kernel slide:      0x000000000fce8000
+  16.608 Kernel text base:  0xffffff800fee8000
+  16.612 __HIB  text base: 0xffffff800fd00000
+  16.614 System shutdown begun: NO
+  16.622 Panic diags file unavailable, panic occurred prior to initialization
+  16.626 Hibernation exit count: 0
+  16.626 
+  16.632 System uptime in nanoseconds: 839183883
+  16.640 Warning: clock is not configured. Can't get time
+  16.649 Nested panic detected - entry count: 2 panic_caller: 0xffffff8010137bda
+  16.652 Nested panic string:
+  16.662 Kernel trap at 0xffffff801013e9a2, type = 0=divide error, registers:
+  16.688 CR0: 0x0000000080010023, CR2: 0x0000000000000000, CR3: 0x0000000014344000, CR4: 0x00000000000200e0
+  16.714 RAX: 0x0000000000000000, RBX: 0x0000000000000000, RCX: 0x0000000000000000, RDX: 0x0000000000000000
+  16.727 RSP: 0xffffff800fd99600, RBP: 0xffffff800fd99780, RSI: 0x0000000000000001, RDI: 0x0000000000000000
+  16.778 R8:  0xffffff800fff32b8, R9:  0x0000000000000001, R10: 0x0000000000000000, R11: 0x0000000000000000
+  16.793 R12: 0x0000000000000001, R13: 0x0000000000000010, R14: 0xffffff801083e4dc, R15: 0xffffff801083e4d8
+  16.808 RFL: 0x0000000000010046, RIP: 0xffffff801013e9a2, CS:  0x0000000000000008, SS:  0x0000000000000000
+  16.832 Fault CR2: 0x0000000000000000, Error code: 0x0000000000000000, Fault CPU: 0x0 VMM, PL: 3, VF: 0
+  16.834 
+  16.838 <end nested panic string>
+  16.858 panic(cpu 0 caller 0xffffff80107d8734): kmem_P�������}����(0xffffff8010089259, 0, 0x10f3f440): failed with 1073741824 @UH��H��k�:0
+  16.861 NULL thread->t_tro pointer
+  16.871 Backtrace (CPU 0), panicked thread: 0xffffff8010fb9920, Frame : Return Address
+  16.882 0xffffff800fd98ea0 : 0xffffff800ffd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  16.891 0xffffff800fd98ef0 : 0xffffff8010148426 mach_kernel : _kdp_i386_trap + 0x126
+  16.902 0xffffff800fd98f30 : 0xffffff801013757c mach_kernel : _kernel_trap + 0x75c
+  16.911 0xffffff800fd98ff0 : 0xffffff800ff66971 mach_kernel : _return_from_trap + 0xc1
+  16.921 0xffffff800fd99010 : 0xffffff800ffd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  16.931 0xffffff800fd99110 : 0xffffff800ffd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  16.940 0xffffff800fd99180 : 0xffffff80107d0c2d mach_kernel : _panic + 0x81
+  16.951 0xffffff800fd99270 : 0xffffff8010137bda mach_kernel : _sync_iss_to_iks + 0x3fa
+  16.961 0xffffff800fd99430 : 0xffffff8010137789 mach_kernel : _kernel_trap + 0x969
+  16.972 0xffffff800fd994f0 : 0xffffff800ff66971 mach_kernel : _return_from_trap + 0xc1
+  16.983 0xffffff800fd99510 : 0xffffff801013e9a2 mach_kernel : _paniclog_flush_internal + 0x972
+  17.013 0xffffff800fd99780 : 0xffffff801013df95 mach_kernel : _panic_i386_backtrace + 0x715
+  17.026 0xffffff800fd99930 : 0xffffff801013d54e mach_kernel : _SavePanicInfo + 0x11e
+-- serial tail
+  17.095 0xffffff800fd99c60 : 0xffffff80107d0c2d mach_kernel : _panic + 0x81
+  17.106 0xffffff800fd99d50 : 0xffffff80107d8734 mach_kernel : _panic_with_thread_context + 0x7912
+  17.116 0xffffff800fd99d70 : 0xffffff8010089259 mach_kernel : _revalidate_text_page + 0xe49
+  17.127 0xffffff800fd99e30 : 0xffffff80107d13c8 mach_kernel : _panic_with_thread_context + 0x5a6
+  17.139 0xffffff800fd99e50 : 0xffffff80107d43d1 mach_kernel : _panic_with_thread_context + 0x35af
+  17.150 0xffffff800fd99e90 : 0xffffff80107d7699 mach_kernel : _panic_with_thread_context + 0x6877
+  17.160 0xffffff800fd99f00 : 0xffffff8010011e0b mach_kernel : _max_valid_stack_address + 0x1bb
+  17.172 0xffffff800fd99f80 : 0xffffff801013cad4 mach_kernel : _machine_startup + 0xe4
+  17.179 0xffffff800fd99fa0 : 0xffffff801012996d mach_kernel : _i386_init + 0x57d
+  17.187 0xffffff800fd99ff0 : 0xffffff800ff661b8 mach_kernel : _x86_init_wrapper + 0x8
+  17.197          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  17.197 
+  17.205 Process name corresponding to current thread (0xffffff8010fb9920): Unknown
+  17.206 
+  17.214 Please go to https://panic.apple.com to report this panic
+-- stderr
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=155273 last rip=0xbff61b2a reason=1 qual=0 ioport=0x408 | r1=736 r7=40 r10=5093 r12=53 r28=1391 r30=113699 r31=1768 r32=3 r40=90 r48=32399 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=288545 last rip=0xffffff800ffd1b00 reason=40 qual=0 ioport=0x3f8 | r1=1619 r7=43 r10=9715 r12=53 r28=2815 r30=133485 r31=3232 r32=8 r40=48554 r48=89020 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=319418 last rip=0xffffff800ffd1b00 reason=40 qual=0 ioport=0x3f8 | r1=1706 r7=43 r10=9715 r12=53 r28=2815 r30=133485 r31=3232 r32=8 r40=79340 r48=89020 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
