@@ -1,0 +1,72 @@
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR1 access emulated (mapped at 0xc0000000)
+uvm-vmm: vcpu0 exits=144838 last rip=0xbfb710ed reason=28 qual=0x8 ioport=0x408 | r1=925 r7=39 r10=3527 r12=64 r28=869 r30=113495 r31=1246 r32=3 r40=162 r48=24507 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: vcpu0 exits=224949 last rip=0xffffff80086cb417 reason=48 qual=0x2 ioport=0x3f8 | r1=2547 r7=42 r10=6253 r12=64 r28=1661 r30=118901 r31=2078 r32=8 r40=821 r48=92573 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10082 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+fbuf: BAR0 off at 0xc2002000
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR1 on at 0xc0000000
+uvm-vmm: vcpu0 exits=292006 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=4256 r7=2156 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=125528 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=428305 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=5747 r7=46587 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=215905 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=560609 last rip=0xffffff80096a2df9 reason=48 qual=0xffffffd822c57008 ioport=0x3f8 | r1=7371 r7=89595 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=303577 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=689446 last rip=0xfffff69c000019f0 reason=1 qual=0 ioport=0x3f8 | r1=8906 r7=131567 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=388907 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x2 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=818792 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=9683 r7=173961 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=475082 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=957829 last rip=0xffffff800872f911 reason=7 qual=0 ioport=0x3f8 | r1=11159 r7=219342 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=567262 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1103567 last rip=0xffffff8008600a61 reason=7 qual=0 ioport=0x3f8 | r1=12421 r7=266990 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=664090 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1256898 last rip=0xffffff800872f911 reason=7 qual=0 ioport=0x3f8 | r1=13490 r7=317032 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=766310 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1367296 last rip=0xffffff80096a2df9 reason=48 qual=0xffffffd822c57008 ioport=0x3f8 | r1=15271 r7=352620 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=839339 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1478290 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=16541 r7=388624 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=913060 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1614291 last rip=0xffffff80096a2df9 reason=48 qual=0xffffffd822c57008 ioport=0x3f8 | r1=17554 r7=432892 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=1003779 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1760775 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=18511 r7=480705 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=1101493 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=1900960 last rip=0xffffff800872f911 reason=7 qual=0 ioport=0x3f8 | r1=19876 r7=526308 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=1194710 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=2064195 last rip=0xffffff800873fcfe reason=48 qual=0xffffffb11f13d0b0 ioport=0x3f8 | r1=21142 r7=579497 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=1303490 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=2136640 last rip=0xffffff800872f911 reason=7 qual=0 ioport=0x3f8 | r1=21462 r7=603225 r10=6280 r12=69 r28=1663 r30=149126 r31=2090 r32=11 r40=825 r48=1351888 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+thaw signal received, but we are not frozen
