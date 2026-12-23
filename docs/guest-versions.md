@@ -8,7 +8,7 @@ linked. **Read** means that a source says so and nobody here tried it. **Inferre
 ## Results
 
 All tested on `macos-15-intel` (Core i7-8700B, macOS 15.8.3 host), guests with 4 CPUs and 4 GB, `uvm-vmm` at 96323d9
-and QEMU 11 with `-accel hvf`. **Menu** means that Apple's recovery system came up to its first screen; the seconds count
+and QEMU 11.2.0 with `-accel hvf`. **Menu** means that Apple's recovery system came up to its first screen; the seconds count
 from power on to when the check saw it, and Apple's own boot loader takes a good part of them. "Net" means that the guest
 got an address by DHCP.
 
@@ -20,10 +20,10 @@ got an address by DHCP.
 | 13 | Darwin 22.5.0 | menu, 223 s | menu, 210 s |
 | 12 | Darwin 21.6.0 | menu, about 250 s | menu, 210 s |
 | 11 | 11.6 (20G165) | menu, 282 s | menu, 195 s |
-| 10.15 | 19H2 | desktop, no menu after 300 s | menu, 352 s, net |
+| 10.15 | 19H2 | menu, 294 s, net | menu, 352 s, net |
 | 10.14 | 18G87 | menu, 312 s | menu, 293 s, net |
-| 10.13 | 17G65 | desktop, no menu after 400 s | menu, 225 s |
-| 10.12 | 16G29 | Apple logo and progress bar; stopped after 120 s | menu, 232 s, net |
+| 10.13 | 17G65 | menu, 451 s, net | menu, 225 s |
+| 10.12 | 16G29 | menu, 231 s, net | menu, 232 s, net |
 | 10.11 | 15G31 | menu, 211 s | menu, 184 s, net |
 | 10.10 | 14F27 | Apple logo and progress bar; stopped after 120 s | menu, 161 s, net |
 | 10.9 | 13F34 | not run yet | black screen with a busy pointer |
@@ -32,7 +32,8 @@ got an address by DHCP.
 | 10.6, 10.5, 10.4 | test disks | not run yet | not run yet |
 
 Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51405523719), [26 and 11 to 14 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51418169752),
-[10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734). Pictures and serial logs are in the job logs.
+[10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734),
+[10.12, 10.13 and 10.15 with the e1000 card](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51443533983). Pictures and serial logs are in the job logs.
 
 
 ## Running the check again
