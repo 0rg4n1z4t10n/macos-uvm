@@ -39,7 +39,7 @@ for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
   [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
-  case $i in 45|90) grep -q "Darwin Kernel" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
+  case $i in 45|90) grep -q "Darwin Kernel\|UVM-INIT" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
 done
 python3 "$here/milestones.py" serial.log
 grep -a "UVM-INIT\|UVM-SHELL" serial.log | cut -c1-160
