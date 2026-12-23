@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Build an OpenCore EFI folder for fast, logged macOS guest boots.
+
+Usage: mkopencore.py SRC_OPENCORE_DIR OUT_DIR [--kexts Lilu,VirtualSMC] [--boot-args "..."]
+
+SRC is an OpenCore tree with EFI/ and config.plist (for example OSX-KVM's).
+The config is changed so that the guest boots straight away and logs:
+no picker, no timeout, verbose kernel log on the first serial port, only kexts
+and drivers that are present (and, with --kexts, only those named).
+"""
+import argparse, os, plistlib, shutil
+
+ap = argparse.ArgumentParser()
+ap.add_argument("src")
+ap.add_argument("out")
+ap.add_argument("--kexts", default="Lilu,VirtualSMC")
+ap.add_argument("--boot-args", default="-v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576")
+ap.add_argument("--log", default="serial", help="serial, file or serial,file")
+ap.add_argument("--product", default=None, help="SMBIOS SystemProductName")
+a = ap.parse_args()
+
+efi = os.path.join(a.out, "EFI")
+if os.path.exists(a.out):
+    shutil.rmtree(a.out)
+shutil.copytree(os.path.join(a.src, "EFI"), efi)
+cfg = plistlib.load(open(os.path.join(a.src, "config.plist"), "rb"))
+oc = os.path.join(efi, "OC")
+
+wanted = {k.strip() for k in a.kexts.split(",") if k.strip()}
+for k in cfg["Kernel"]["Add"]:
+    top = k["BundlePath"].split("/")[0]
+    present = os.path.exists(os.path.join(oc, "Kexts", k["BundlePath"]))
+    k["Enabled"] = present and top[:-5] in wanted
+print("kexts:", [k["BundlePath"] for k in cfg["Kernel"]["Add"] if k["Enabled"]])
+
+drv = []
+for d in cfg["UEFI"]["Drivers"]:
+    path = d["Path"] if isinstance(d, dict) else d
+    keep = os.path.exists(os.path.join(oc, "Drivers", path)) and path not in ("OpenCanopy.efi",)
+    if isinstance(d, dict):
+        d["Enabled"] = keep
+        drv.append(d)
+    elif keep:
+        drv.append(d)
+cfg["UEFI"]["Drivers"] = drv
+for t in cfg["Misc"].get("Tools", []):
+    t["Enabled"] = False
+for e in cfg["ACPI"].get("Add", []):
+    e["Enabled"] = e["Enabled"] and os.path.exists(os.path.join(oc, "ACPI", e["Path"]))
+
+boot = cfg["Misc"]["Boot"]
+boot.update({"Timeout": 0, "ShowPicker": False, "PickerMode": "Builtin", "PollAppleHotKeys": False,
+             "TakeoffDelay": 0})
+# Log OpenCore and boot.efi to the serial port too (Target: 0x01 on, 0x08 serial, 0x40 file on the ESP).
+target = 0x01 | (0x08 if "serial" in a.log else 0) | (0x40 if "file" in a.log else 0)
+cfg["Misc"]["Debug"].update({"Target": target, "DisplayLevel": 0x80000042, "AppleDebug": True})
+cfg["Misc"].setdefault("Serial", {})["Init"] = True
+nv = cfg["NVRAM"]
+guid = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
+nv["Add"][guid]["boot-args"] = a.boot_args
+nv["Delete"].setdefault(guid, [])
+if "boot-args" not in nv["Delete"][guid]:
+    nv["Delete"][guid].append("boot-args")
+cfg["Misc"]["Security"]["SecureBootModel"] = "Disabled"
+if a.product:
+    cfg["PlatformInfo"]["Generic"]["SystemProductName"] = a.product
+plistlib.dump(cfg, open(os.path.join(oc, "config.plist"), "wb"))
+print("boot-args:", a.boot_args)

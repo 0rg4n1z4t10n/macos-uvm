@@ -1,0 +1,30 @@
+#!/bin/bash
+# Report what this Intel macOS runner offers for running our own VMM.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+echo "== host"; sw_vers; uname -a
+sysctl -n hw.model machdep.cpu.brand_string hw.ncpu hw.memsize kern.hv_support 2>&1
+echo "features: $(sysctl -n machdep.cpu.features)"
+echo "leaf7: $(sysctl -n machdep.cpu.leaf7_features 2>/dev/null)"
+system_profiler SPHardwareDataType | sed -n '/Model/,/Memory/p'
+ioreg -l | grep -m3 -E '"(manufacturer|product-name|board-id)"' || true
+df -h / /System/Volumes/Data
+echo "== Hypervisor.framework"
+cd "$(mktemp -d)"
+clang -O2 -o vmxcap "$here/../tools/vmxcap.c" -framework Hypervisor
+codesign -f -s - --entitlements "$here/../tools/hv.entitlements" vmxcap
+./vmxcap; ./vmxcap | grep -E 'hv_|per exit'
+echo "== SMC"
+clang -O2 -o smc-osk "$here/../tools/smc-osk.c" -framework IOKit && ./smc-osk "$PWD/osk.bin"; rm -f osk.bin
+echo "== recovery volume"
+diskutil list | grep -iE 'recovery|apfs' || true
+dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
+if [ -n "$dev" ] && sudo diskutil mount "$dev" >/dev/null 2>&1; then
+  mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
+  find "$mp" -maxdepth 3 \( -name 'BaseSystem.dmg' -o -name '*.chunklist' -o -name 'boot.efi' \) -exec ls -l {} \;
+else echo "no mountable Recovery volume"; fi
+echo "== installed hypervisors"
+for c in qemu-system-x86_64 VBoxManage vmrun prlctl utmctl; do printf '%-20s %s\n' "$c" "$(command -v $c || echo -)"; done
+ls /Applications | grep -iE 'vmware|virtualbox|parallels|utm' || echo "none in /Applications"
+echo "== full installers offered"
+softwareupdate --list-full-installers 2>&1 | head -12
