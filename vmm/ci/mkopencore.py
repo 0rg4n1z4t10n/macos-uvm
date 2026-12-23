@@ -30,6 +30,8 @@ ap.add_argument("--kernel-ret", action="append", default=[], metavar="SYMBOL",
                 help="patch the kernel so SYMBOL returns at once (repeatable), e.g. _initialize_screen")
 ap.add_argument("--memory-mb", type=int, default=0,
                 help="describe this much RAM in SMBIOS (PlatformInfo.CustomMemory): boot.efi passes it to XNU as PhysicalMemorySize")
+ap.add_argument("--cpus", type=int, default=0,
+                help="add an SSDT with ACPI Processor objects for N CPUs (bhyve's DSDT has none; macOS needs them)")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -82,6 +84,37 @@ if a.dummy_pm:
     cfg["Kernel"]["Emulate"]["DummyPowerManagement"] = True
 for q in a.quirk:
     cfg["Kernel"]["Quirks"][q] = True
+def aml_pkglen(n):
+    # PkgLength covers itself: pick the encoding size first.
+    for size in (1, 2, 3, 4):
+        total = n + size
+        if size == 1 and total < 0x40:
+            return bytes([total])
+        if size > 1 and total < (1 << (4 + 8 * (size - 1))):
+            out = [((size - 1) << 6) | (total & 0x0F)]
+            total >>= 4
+            for _ in range(size - 1):
+                out.append(total & 0xFF); total >>= 8
+            return bytes(out)
+    raise ValueError(n)
+
+def ssdt_cpus(n):
+    procs = b""
+    for i in range(n):
+        body = ("CP%02X" % i).encode() + bytes([i]) + b"\0\0\0\0" + b"\0"
+        procs += b"\x5b\x83" + aml_pkglen(len(body)) + body
+    scope_body = b"\\_SB_" + procs
+    scope = b"\x10" + aml_pkglen(len(scope_body)) + scope_body
+    hdr = bytearray(b"SSDT" + (36 + len(scope)).to_bytes(4, "little") + b"\x02\x00" +
+                    b"UVM   " + b"UVMCPUS " + (1).to_bytes(4, "little") + b"UVM " + (1).to_bytes(4, "little"))
+    t = hdr + scope
+    t[9] = (-sum(t)) & 0xFF
+    return bytes(t)
+
+if a.cpus:
+    open(os.path.join(oc, "ACPI", "SSDT-UVMCPU.aml"), "wb").write(ssdt_cpus(a.cpus))
+    cfg["ACPI"].setdefault("Add", []).append(
+        {"Comment": "uvm: Processor objects for %d CPUs" % a.cpus, "Enabled": True, "Path": "SSDT-UVMCPU.aml"})
 if a.memory_mb:
     pi = cfg["PlatformInfo"]
     pi["CustomMemory"] = True

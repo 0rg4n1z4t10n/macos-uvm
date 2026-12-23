@@ -1,8 +1,7 @@
 #!/bin/bash
 # Boot this runner's macOS recoveryOS in uvm-vmm: bhyve UEFI -> OpenCore ->
 # boot.efi -> XNU, timed from the serial console. Needs FW and OSXKVM.
-# MEMS: guest memory sizes to try, one boot each (default "4G 3G": with 3G
-# all RAM sits below the PCI hole).
+# RUNS: boots to try, each NAME:MEM:VCPUS[:extra mkopencore flags, comma-separated].
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
@@ -11,20 +10,22 @@ SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
 cp "$FW/BHYVE.fd" fw.fd
-for mem in ${MEMS:-4G 3G}; do
-  tag="macos-$mem"
-  # boot.efi reads the RAM size from SMBIOS; describe it in OpenCore.
-  python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" "oc-$tag" --memory-mb $(( ${mem%G} * 1024 )) >/dev/null
+for run in ${RUNS:-"smp4:4G:4 up1dpm:4G:1:--dummy-pm"}; do
+  IFS=: read -r name mem ncpu extra <<< "$run"
+  tag="macos-$name"
+  # boot.efi reads the RAM size from SMBIOS; bhyve's DSDT declares no
+  # processors, which macOS needs: both go in through OpenCore.
+  python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" "oc-$tag" --memory-mb $(( ${mem%G} * 1024 )) --cpus "$ncpu" ${extra//,/ } >/dev/null
   rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
     -format UDTO -srcfolder "oc-$tag" oc
-  echo "== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, $mem"
+  echo "== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, $ncpu vCPUs, $mem, $name"
   mkdir -p "fb-$tag"
   export UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 15))  # the core powers itself off
   # The core wants a stdin it can kevent(); give it a FIFO held open by a tail
   # whose output goes nowhere else, so nothing keeps this step's pipe open.
   rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!
   export UVM_T0=$(python3 -c 'import time; print(time.time())')
-  "$VMM" -A -H -P -u -w -c 4 -m "$mem" -s 0:0,hostbridge \
+  "$VMM" -A -H -P -u -w -c "$ncpu" -m "$mem" -s 0:0,hostbridge \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/BaseSystem.cdr" \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/fb-$tag" -s 31,lpc -l com1,stdio \
     -f bootrom,"$PWD/fw.fd" < vmm-stdin 2> "vmm-$tag.err" | python3 "$here/ts.py" "serial-$tag.log" &

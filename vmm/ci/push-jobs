@@ -1,2 +1,2 @@
 # Intel jobs a push runs (vz-boot, uvm-vmm). Edit to choose.
-vz-boot
+uvm-vmm
