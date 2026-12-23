@@ -131,7 +131,6 @@ log "found a runner config; starting one job as $RUNNER_USER"
 # A restored VM's clock is as old as its saved state; GitHub needs it right.
 sntp -t 5 -sS time.apple.com >/dev/null 2>&1 || log "could not sync the clock"
 
-uid="$(id -u "$RUNNER_USER")"
 autologin="$(defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null || true)"
 if [ "$autologin" = "$RUNNER_USER" ]; then
 	# Give automatic login up to a minute so the job runs in a GUI session,
@@ -141,14 +140,63 @@ if [ "$autologin" = "$RUNNER_USER" ]; then
 		sleep 1
 	done
 fi
-cmd="cd '$RUNNER_DIR' && exec ./run.sh --jitconfig '$jit'"
+# Start the runner as a launchd job, as actions/runner's own service does:
+# in the user's GUI session when there is one, otherwise in a fresh security
+# session (SessionCreate) so keychain-based signing works without auto-login.
+job=dev.0rg4n1z4t10n.uvm-runner-job
+plist=/private/var/run/$job.plist
+uid="$(id -u "$RUNNER_USER")"
+home="$(dscl . -read "/Users/$RUNNER_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+[ -n "$home" ] || home="/Users/$RUNNER_USER"
 if [ "$(stat -f %Su /dev/console)" = "$RUNNER_USER" ]; then
-	launchctl asuser "$uid" su -l "$RUNNER_USER" -c "$cmd"
+	domain="gui/$uid"
+	who=""
 else
-	su -l "$RUNNER_USER" -c "$cmd"
+	domain=system
+	who="<key>UserName</key><string>$RUNNER_USER</string><key>GroupName</key><string>staff</string><key>SessionCreate</key><true/>"
 fi
-rc=$?
-log "runner exited with status $rc; powering off"
+umask 077
+cat >"$plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>$job</string>
+	$who
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string><string>-lc</string>
+		<string>cd '$RUNNER_DIR' &amp;&amp; exec ./run.sh --jitconfig '$jit'</string>
+	</array>
+	<key>WorkingDirectory</key><string>$RUNNER_DIR</string>
+	<key>EnvironmentVariables</key>
+	<dict><key>HOME</key><string>$home</string><key>USER</key><string>$RUNNER_USER</string></dict>
+	<key>ProcessType</key><string>Interactive</string>
+	<key>RunAtLoad</key><true/>
+	<key>StandardOutPath</key><string>/var/log/uvm-runner-job.log</string>
+	<key>StandardErrorPath</key><string>/var/log/uvm-runner-job.log</string>
+</dict>
+</plist>
+PLIST
+[ "$domain" = system ] || chown "$RUNNER_USER" "$plist"
+if ! launchctl bootstrap "$domain" "$plist"; then
+	rm -f "$plist"
+	log "could not start the runner job in $domain; powering off"
+	shutdown -h now
+	exit 1
+fi
+rm -f "$plist" # launchd has read it; the config must not stay on disk
+log "runner job started in $domain"
+sleep 2
+out=""
+while out="$(launchctl print "$domain/$job" 2>/dev/null)"; do
+	state="$(printf '%s\n' "$out" | sed -n 's/^[[:space:]]*state = //p' | head -n1)"
+	[ "$state" = "not running" ] && break
+	sleep 2
+done
+rc="$(printf '%s\n' "$out" | sed -n 's/^[[:space:]]*last exit code = //p' | head -n1)"
+launchctl bootout "$domain/$job" 2>/dev/null || true
+log "runner exited (${rc:-unknown}); powering off"
 shutdown -h now
 EOF
 chmod 755 /usr/local/libexec/uvm-runner-bootstrap

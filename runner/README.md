@@ -89,9 +89,20 @@ interactively: without a shared runner config the hook does nothing. Ephemeral r
 themselves, so rebuild the image at least monthly to stay on a supported
 runner version.
 
-If the image logs `RUNNER_USER` in automatically, jobs run inside that GUI
-session, as on GitHub-hosted runners (UI tests, keychain). Otherwise they run
-in a plain login shell.
+The hook starts the runner as a launchd job, the way the runner's own service
+does. If the image logs `RUNNER_USER` in automatically, the job runs in that
+GUI session (Simulator and UI tests). Otherwise it runs in a fresh security
+session, so keychain-based code signing still works without a login.
+
+To offer a fast minimal image and a desktop image side by side, give each its
+own pool and label; the two pools share the Mac's two VMs:
+
+```json
+"pools": [
+  { "name": "build",   "image": "ghcr.io/0rg4n1z4t10n/macos-build:latest",   "size": 1, "labels": ["macos-uvm", "macos-build"] },
+  { "name": "desktop", "image": "ghcr.io/0rg4n1z4t10n/macos-desktop:latest", "size": 1, "labels": ["macos-uvm", "macos-desktop"] }
+]
+```
 
 ## Configuration
 
