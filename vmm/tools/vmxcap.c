@@ -26,6 +26,9 @@ static uint64_t cap2ctrl(uint64_t cap, uint64_t ctrl) {
 #define CHECK(x) do { hv_return_t r_ = (x); if (r_ != HV_SUCCESS) { \
     printf("FAIL %s = 0x%x\n", #x, r_); exit(1); } } while (0)
 
+static volatile int g_stop, g_have_vcpu;
+static hv_vcpuid_t g_vcpu;
+
 static volatile unsigned long g_exits, g_last_reason;
 static volatile int g_done;
 
@@ -67,6 +70,7 @@ static int run_test(void) {
     hv_vcpuid_t vcpu;
     double t2 = now_us();
     CHECK(hv_vcpu_create(&vcpu, HV_VCPU_DEFAULT));
+    g_vcpu = vcpu; g_have_vcpu = 1;
     double t3 = now_us();
     printf("hv_vcpu_create: %.0f us\n", t3 - t2);
 
@@ -123,6 +127,7 @@ static int run_test(void) {
     for (;;) {
         hv_return_t r = hv_vcpu_run(vcpu);
         if (r != HV_SUCCESS) { printf("hv_vcpu_run failed 0x%x\n", r); return 1; }
+        if (g_stop) { printf("stopped by main thread\n"); return 3; }
         exits++; g_exits = exits;
         uint64_t reason, len, rip;
         hv_vmx_vcpu_read_vmcs(vcpu, VMCS_RO_EXIT_REASON, &reason);
@@ -171,5 +176,9 @@ int main(void) {
     for (int i = 0; i < 100 && !g_done; i++) usleep(100000);
     printf("vCPU did not finish within 10 s: %lu exits, last reason %lu\n", g_exits, g_last_reason);
     fflush(stdout);
+    // A process with a vCPU inside hv_vcpu_run can survive SIGKILL; kick it out first.
+    g_stop = 1;
+    if (g_have_vcpu) hv_vcpu_interrupt((hv_vcpuid_t *)&g_vcpu, 1);
+    for (int i = 0; i < 30 && !g_done; i++) usleep(100000);
     _exit(3);
 }
