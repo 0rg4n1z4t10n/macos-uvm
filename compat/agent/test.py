@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""test.py AGENT_BINARY: check the C agent against the protocol."""
+"""test.py AGENT_BINARY | HOST:PORT: check the C agent, here or in a guest, against the protocol."""
 import json, socket, struct, subprocess, sys, time
 
-port = 17070
-srv = subprocess.Popen([sys.argv[1], "--port", str(port)], stderr=subprocess.DEVNULL)
+addr, srv = ("127.0.0.1", 17070), None
+if ":" in sys.argv[1]:
+    host, port = sys.argv[1].rsplit(":", 1)
+    addr = host, int(port)
+else:
+    srv = subprocess.Popen([sys.argv[1], "--port", str(addr[1])], stderr=subprocess.DEVNULL)
 
 
 def call(req, stdin=None, after=()):
-    s = socket.create_connection(("127.0.0.1", port), 10)
+    s = socket.create_connection(addr, 10)
     f = lambda t, b=b"": s.sendall(struct.pack(">BI", t, len(b)) + b)
     f(1, json.dumps(req).encode())
     if stdin is not None:
@@ -32,12 +36,14 @@ def run(argv, stdin=b"", after=(), **kw):
 
 
 try:
-    for _ in range(50):
+    for _ in range(90 if srv is None else 50):
         try:
-            socket.create_connection(("127.0.0.1", port), 1).close()
+            socket.create_connection(addr, 1).close()
             break
         except OSError:
-            time.sleep(0.1)
+            time.sleep(0.1 if srv else 1)
+    if srv is None:
+        print(run(["sh", "-c", "sw_vers; uname -a; id; uptime"])[0].decode())
     fr = call({"op": "ping"})
     assert fr[0][0] == 10 and json.loads(fr[0][1])["version"] == 1, fr
     assert run(["echo", "hi / \"é\" 😀\n"])[:3] == ("hi / \"é\" 😀\n\n".encode(), b"", 0)
@@ -55,4 +61,5 @@ try:
     assert call({"op": "exec", "argv": ["true"], "user": "nobody-here"})[0][0] == 8
     print("agent: all checks passed")
 finally:
-    srv.kill()
+    if srv:
+        srv.kill()

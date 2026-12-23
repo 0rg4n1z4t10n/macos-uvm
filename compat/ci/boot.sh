@@ -56,7 +56,7 @@ start_qemu() { # cpu tag
     -drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device ide-hd,bus=sata.0,drive=oc \
     -drive id=bs,if=none,format=raw,snapshot=on,file=base.raw -device ide-hd,bus=sata.1,drive=bs \
     -device "$vga" -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
-    -netdev user,id=n0 -device "$nic,netdev=n0,mac=$mac" -object filter-dump,id=dump,netdev=n0,file=net.pcap \
+    -netdev user,id=n0,hostfwd=tcp:127.0.0.1:17071-:7070 -device "$nic,netdev=n0,mac=$mac" -object filter-dump,id=dump,netdev=n0,file=net.pcap \
     -display none -serial stdio -monitor unix:mon.sock,server,nowait 2> "err-$2.log" |
     python3 "$VMM/ci/ts.py" "serial-$2.log" &
 }
@@ -124,6 +124,10 @@ for var in ${@:-$(field "try.$hv")}; do
   done
   net=""
   [ -n "$gui" ] && for _ in 1 2 3 4 5 6; do net=$(dhcp); [ -n "$net" ] && break; sleep 5; done
+  if [ -n "$gui" ] && [ "${IMAGE:-recovery}" = installed ]; then
+    at=127.0.0.1:17071; [ "$hv" = uvm ] && at=$(sed -E 's/.*ip_address=([0-9.]+).*/\1/' <<< "$net"):7070
+    echo "-- agent in the guest, at $at"; python3 "$here/../agent/test.py" "$at" 2>&1 | tail -15; sleep 20
+  fi
   frame "$tag"
   if [ "$hv" = qemu ]; then echo quit | nc -U -w 1 mon.sock > /dev/null 2>&1; sleep 2; pkill -f qemu-system-x86_64
   else . "$VMM/ci/stopvmm.sh"; sudo pkill -QUIT -f build/uvm-vmm-core; stopvmm uvm-vmm-core $pid; kill "$stdin_pid" 2>/dev/null; fi

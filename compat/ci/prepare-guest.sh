@@ -24,7 +24,9 @@ for j in agent booted; do
 done
 here=$(cd "$(dirname "$0")" && pwd)
 ds=$root/private/var/db/dslocal/nodes/Default
-if [ -d "$ds" ]; then python3 "$here/adduser.py" "$ds" admin admin; else echo "no user database"; fi
+t=$root/System/Library/DirectoryServices/DefaultLocalDB/Default
+if [ ! -f "$ds/groups/admin.plist" ] && [ -d "$t" ]; then mkdir -p "$ds"; ditto "$t" "$ds"; chmod 700 "$root/private/var/db/dslocal" "$root/private/var/db/dslocal/nodes" "$ds"; fi
+if [ -f "$ds/groups/admin.plist" ]; then python3 "$here/adduser.py" "$ds" admin admin; else echo "no user database"; find "$root" -path "*dslocal*" -maxdepth 7 -o -path "*DefaultLocalDB*" -maxdepth 7 | head; fi
 $plb -c "Add :autoLoginUser string admin" "$root/Library/Preferences/com.apple.loginwindow.plist" > /dev/null
 python3 -c 'k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F]; import sys
 b=b"admin\0"; b+=b"\0"*(-len(b)%12); sys.stdout.buffer.write(bytes(c^k[i%11] for i,c in enumerate(b)))' > "$root/private/etc/kcpassword"

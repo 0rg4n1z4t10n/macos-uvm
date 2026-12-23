@@ -6,7 +6,7 @@
 # build's recovery image, and adds a user, uvm-agent and a boot marker.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-ver=$1 out=$2 size=${3:-14g} t0=$SECONDS
+ver=$1 out=$2 gb=${3:-8} t0=$SECONDS ram=""
 field() { python3 -c 'import json,sys; print(next(v for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]).get(sys.argv[3],""))' "$here/../versions.json" "$ver" "$1"; }
 url=$(field installer); [ -n "$url" ] || { echo "no InstallESD installer for $ver"; exit 1; }
 detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
@@ -19,7 +19,7 @@ detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
   echo "still mounted: $1"; return 1
 }
 d=$(mktemp -d "${WORK:-/tmp}/inst.XXXX")
-cleanup() { for m in vol esd dmg rec; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"; }
+cleanup() { for m in vol esd dmg rec; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; [ -z "$ram" ] || hdiutil detach -quiet "$ram" -force || true; sudo rm -rf "$d"; }
 trap cleanup EXIT
 mkdir "$d"/{vol,esd,dmg,rec,x}
 curl -fsSL -o "$d/install.dmg" "$url"
@@ -33,8 +33,12 @@ fi
 detach "$d/dmg"; rm -f "$d/install.dmg"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/esd" "$esd"
 echo "installer unpacked after $((SECONDS - t0)) s"; ls "$d/esd" "$d/esd/Packages" | head -60
-hdiutil create -quiet -size "$size" -type SPARSE -fs HFS+ -layout GPTSPUD -volname "Macintosh HD" "$d/disk"
-hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.sparseimage"
+# hundreds of thousands of small files: in memory this takes minutes, on the runner's disk most of an hour
+ram=$(hdiutil attach -nomount "ram://$((gb * 2097152))" | awk '{print $1}' | head -1)
+diskutil quiet partitionDisk "$ram" GPT HFS+ "Macintosh HD" R
+diskutil quiet unmountDisk "$ram"
+diskutil quiet mount -mountPoint "$d/vol" "$(diskutil list "$ram" | awk '/Macintosh HD/{print $NF}')"
+sudo diskutil quiet enableOwnership "$d/vol"
 sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSystemSoftware BSD AdditionalEssentials AdditionalSystemVoices CoreLSKD MediaFiles MediaFilesCDSupport Core CoreAppl X11redirect SmileData; do
   f=$d/esd/Packages/$p.pkg; [ -f "$f" ] || continue
@@ -55,7 +59,6 @@ sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" || true
 grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
 df -h "$d/vol" | tail -1
-detach "$d/vol"
-for _ in 1 2 3 4 5; do hdiutil convert "$d/disk.sparseimage" -format UDTO -o "$d/raw" && break; rm -f "$d/raw.cdr"; sleep 5; done
-mv "$d/raw.cdr" "$out"
+diskutil quiet unmountDisk "$ram" || diskutil unmountDisk force "$ram"
+sudo dd if="${ram/disk/rdisk}" of="$out" bs=4m 2>&1 | tail -1; sudo chown "$(id -u)" "$out"
 echo "disk ready after $((SECONDS - t0)) s"

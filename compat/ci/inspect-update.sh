@@ -29,3 +29,11 @@ ls System/Library/Extensions* | wc -l
 find . -name 'boot.efi*' -exec file {} +
 ls -la . System/Library/Extensions/IOPCIFamily.kext System/Library/Extensions/System.kext System/Library/Extensions/System.kext/PlugIns System/Library/Extensions/IOACPIFamily.kext 2>&1 | head -80
 ls usr/lib/*.dylib | wc -l; ls sbin usr/libexec System/Library/LaunchDaemons etc private/etc 2>/dev/null | tr '\n' ' '; ls System/Library/Extensions | tr '\n' ' '
+echo; echo "== who depends on what, and where IODTPlatformExpert comes from"
+E=System/Library/Extensions
+for k in AppleACPIPlatform AppleSMC AppleRTC AppleHPET IOPCIFamily IOACPIFamily AppleSMBIOS AppleEFIRuntime; do
+  p=$E/$k.kext/Contents/Info.plist; [ -f "$p" ] || p=$E/$k.kext/Info.plist; [ -f "$p" ] || continue
+  python3 -I -c 'import plistlib,sys; p=plistlib.load(open(sys.argv[1],"rb")); print(sys.argv[1].split("/")[3], p.get("CFBundleVersion"), {k:v for k,v in p.items() if k.startswith("OSBundle")})' "$p"
+done
+find $E/System.kext -type f | while read -r f; do printf '%s %s refs=%s\n' "$f" "$(file -b "$f" | head -1 | cut -c1-70)" "$(grep -c -a 'ZTV18IODTPlatformExpert' "$f")"; done
+[ -f $E/IOACPIFamily.kext/Contents/MacOS/IOACPIFamily ] && strings -a $E/IOACPIFamily.kext/Contents/MacOS/IOACPIFamily | grep -iE "version|^__ZT|com.apple" | sort -u | head -40
