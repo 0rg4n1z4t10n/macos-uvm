@@ -1,0 +1,183 @@
+== virtio kexts on this host
+AppleM2ScalerParavirtDriver.kext
+AppleParavirtGPU.kext
+AppleParavirtGPUIOGPUFamily.kext
+AppleParavirtGPUMetal.bundle
+AppleParavirtGPUMetalIOGPUFamily.bundle
+AppleParavirtIOSurface.kext
+AppleVideoToolboxParavirtualization.kext
+AppleVirtIO.kext
+AppleVirtIOBiometrics.kext
+AppleVirtIONeuralEngineDevice.kext
+AppleVirtIOStorage.kext
+AppleVirtualGraphics.kext
+AppleVirtualPlatform.kext
+com.apple.driver.AppleVirtIO	230.100.3	/System/Library/Extensions/AppleVirtIO.kext	
+com.apple.driver.AppleParavirtGPU	15.0.0	/System/Library/Extensions/AppleParavirtGPU.kext	
+com.apple.driver.AppleVirtualGraphics	230.100.3	/System/Library/Extensions/AppleVirtualGraphics.kext	
+== uvm-vmm + BHYVE.fd
+first output    15.628 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS             15.628 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+shell banner    15.710 s  UEFI Interactive Shell v2.2
+shell prompt    19.478 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- longest gaps between serial lines (s, line before -> line after)
+  3.74  map: No mapping found.  ->  Press ESC in 5 seconds to skip startup.nsh or any other key to continu
+  0.07  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8  ->  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4
+  0.01  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4  ->  UEFI Interactive Shell v2.2
+  0.01  Mapping table  ->  map: No mapping found.
+  0.01  UEFI v2.70 (BHYVE, 0x00010000)  ->  Mapping table
+  0.01  EDK II  ->  UEFI v2.70 (BHYVE, 0x00010000)
+  0.00  UEFI Interactive Shell v2.2  ->  EDK II
+-- serial (       8 lines), head and tail
+  15.628 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  15.699 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  15.710 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  15.711 EDK II
+  15.717 UEFI v2.70 (BHYVE, 0x00010000)
+  15.726 [1m[33m[40mMapping table[0m[37m[40m
+  15.737 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  19.478 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+  15.628 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  15.699 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  15.710 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  15.711 EDK II
+  15.717 UEFI v2.70 (BHYVE, 0x00010000)
+  15.726 [1m[33m[40mMapping table[0m[37m[40m
+  15.737 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  19.478 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.30 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=783
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=804 0xfed00000=4720 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=72015 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1614
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 2 lines
+== fb-015.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 4 seconds to skip startup.nsh or any
+   other key to continue.
+== uvm-vmm + BHYVE-debug.fd
+uvm-vmm exited at 24s
+first output     0.110 s  SecCoreStartupWithStack(0xFFFCC000, 0x820000)
+PEI/DXE          2.738 s  DiscoverPeimsAndOrderWithApriori(): Found 0x6 PEI FFS files in the 0th FV
+BDS             11.665 s  Loading driver at 0x0007FA46000 EntryPoint=0x0007FA5987C BdsDxe.efi
+shell banner   -
+shell prompt   -
+-- longest gaps between serial lines (s, line before -> line after)
+  2.44  SecCoreStartupWithStack(0xFFFCC000, 0x820000)  ->  Register PPI Notify: DCD0BE23-9586-40F4-B643-06522CED4EDE
+  0.86  AllocateMemoryTypeInformationBins: Allocated 0x7EB1B000 - 0x7FBFEFFF f  ->  InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 7FF5634
+  0.47  Bytes per pixel: 4  ->  GraphicsConsole video resolution 1024 x 768
+  0.23  HPET_TIMER0_MSI_ROUTE     = 0xFEE0000000000140  ->  InstallProtocolInterface: 26BACCB3-6F42-11D4-BCE7-0080C73C8881 7FB0300
+  0.21  InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 7F0E434  ->  Loading driver at 0x0007E86D000 EntryPoint=0x0007E871BC6 SdDxe.efi
+  0.16  InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 7EA0C06  ->  InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 7EA0C16
+  0.15  InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 7F145B1  ->  InstallProtocolInterface: 6A1EE763-D47A-43B4-AABE-EF1DE2AB56FC 7FABF07
+  0.15    - 0x000000007FAB2000 - 0x0000000000008000  ->  Ftw: FtwWorkSpaceLba - 0x40, WorkBlockSize  - 0x1000, FtwWorkSpaceBase
+  0.15  InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 7F0F3D4  ->  Loading driver at 0x0007E862000 EntryPoint=0x0007E8680C4 EmmcDxe.efi
+  0.15  Loading driver at 0x0007FABA000 EntryPoint=0x0007FABC4CE LogoDxe.efi  ->  InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 7F145B1
+  0.14  InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 7EA620C  ->  InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 7EA6204
+  0.11    - 0x000000007EA39000 - 0x0000000000008000  ->  Virtio input driver has been loaded.......................
+-- serial (    1354 lines), head and tail
+   0.110 SecCoreStartupWithStack(0xFFFCC000, 0x820000)
+   2.553 Register PPI Notify: DCD0BE23-9586-40F4-B643-06522CED4EDE
+   2.562 Install PPI: 8C8CE578-8A3D-4F1C-9935-896185C32DD3
+   2.574 Install PPI: 5473C07A-3DCB-4DCA-BD6F-1E9689E7349A
+   2.616 The 0th FV[6938079B-B503-4E3D-9D24-B28337A25806] start address is 0x00000820000, size is 0x000E0000, handle is 0x820000
+   2.633 Register PPI Notify: 49EDB1C1-BF21-4761-BB12-EB0031AABB39
+   2.650 Register PPI Notify: EA7CA24B-DED5-4DAD-A389-BF827E8F9B38
+   2.662 Install PPI: B9E0ABFE-5979-4914-977F-6DEE78C278A6
+   2.675 Install PPI: DBE23AA9-A345-4B97-85B6-B226F1617389
+   2.687 Install PPI: 138F9CF4-F0E7-4721-8F49-F5FFECF42D40
+   2.700 Install PPI: 869C711D-649C-44FE-8B9E-2CBB2911C3E6
+   2.718 Register PPI Notify: 605EA650-C65C-42E1-BA80-91A52AB618C6
+   2.738 DiscoverPeimsAndOrderWithApriori(): Found 0x6 PEI FFS files in the 0th FV
+   2.755 Loading PEIM 9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50
+   2.768 Loading PEIM at 0x0000082CA40 EntryPoint=0x0000082FA94 PcdPeim.efi
+...
+  24.174 [Bds]RegisterKeyNotify: 0017/0000 80000000/00 Success
+  24.183 [Bds]RegisterKeyNotify: 0000/000D 80000000/00 Success
+  24.208 InstallProtocolInterface: 864E1CA8-85EB-4D63-9DCC-6E0FC90FFD55 7F0EDC98
+  24.208 InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 7F0EDA98
+  24.221 InstallProtocolInterface: 215FDD18-BD50-4FEB-890B-58CA0B4739E9 7F0ED9B8
+  24.225 InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 7F0ED118
+  24.235 InstallProtocolInterface: 215FDD18-BD50-4FEB-890B-58CA0B4739E9 7F0ED3B8
+  24.261 InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 7F0EE518
+  24.284 InstallProtocolInterface: 215FDD18-BD50-4FEB-890B-58CA0B4739E9 7F0EE638
+  24.336 InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 7F0E8E98
+  24.364 InstallProtocolInterface: BB25CF6F-F1D4-11D2-9A0C-0090273FC1FD 7F0ED6A8
+  24.380 PciSioSerial: Create SIO child serial device - Success
+  24.411 Terminal - Mode 0, Column = 80, Row = 25
+  24.415 Terminal - Mode 1, Column = 80, Row = 50
+  24.428 Terminal - Mode 2, Column = 100, Row = 31
+  24.454 Terminal - Mode 3, Column = 128, Row = 40
+  24.457 Terminal - Mode 4, Column = 160, Row = 42
+  24.466 Terminal - Mode 5, Column = 240, Row = 56
+  24.487 [2J[001;001H[=3h[2J[001;001HInstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 7F0E72C0
+  24.499 InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 7F0E73B0
+  24.509 InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 7F0E72D8
+  24.522 InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 7F0E7E98
+  24.528 InstallProtocolInterface: D3B36F2C-D551-11D4-9A46-0090273FC14D 0
+  24.536 InstallProtocolInterface: D3B36F2D-D551-11D4-9A46-0090273FC14D 0
+  24.556 [2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HInstallProtocolInterface: D3B36F2B-D551-11D4-9A46-0090273FC14D 0
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.30 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=772
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=793 0xfed00000=4683 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=239 0x3f9=120 0x3f8=80484 0x3fd=80409 0x3ff=8 0x3fc=43 0x70=255 0x71=199 0x408=3558 0xcf8=3195 0xcfe=49 0x64=1773 0xcfc=932 0x510=21 0x7fc0=20 0x3fe=30
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G, smp4
