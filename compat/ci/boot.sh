@@ -38,6 +38,12 @@ fi
 kexts=""
 [ "$hv" = qemu ] && [ ${#osk[@]} = 0 ] && kexts=Lilu,VirtualSMC
 
+mac=52:54:00:75:76:6d
+case $hv-$(field nic) in qemu-virtio) nic=virtio-net-pci ;; qemu-e1000) nic=e1000-82545em ;; uvm-virtio) nic=virtio-net ;; *) nic=e1000 ;; esac
+dhcp() { # did the guest ask for an address (QEMU) or get one (vmnet)
+  if [ "$hv" = qemu ]; then python3 "$here/pcap.py" net.pcap; else sudo cat /var/db/dhcpd_leases 2>/dev/null | tr -d '\n\t'; fi
+}
+
 start_qemu() { # cpu tag
   cp "$osxkvm/OVMF_VARS-1920x1080.fd" vars.fd; rm -f mon.sock
   qemu-system-x86_64 -accel hvf -cpu "$1" -machine q35 -m "$MEM" -smp "$CPUS,cores=2,sockets=1" \
@@ -47,15 +53,17 @@ start_qemu() { # cpu tag
     -drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device ide-hd,bus=sata.0,drive=oc \
     -drive id=bs,if=none,format=raw,snapshot=on,file=base.raw -device ide-hd,bus=sata.1,drive=bs \
     -device VGA -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
+    -netdev user,id=n0 -device "$nic,netdev=n0,mac=$mac" -object filter-dump,id=dump,netdev=n0,file=net.pcap \
     -display none -serial stdio -monitor unix:mon.sock,server,nowait 2> "err-$2.log" |
     python3 "$VMM/ci/ts.py" "serial-$2.log" &
 }
 start_uvm() { # tag
+  sudo rm -f /var/db/dhcpd_leases
   export UVM_VMM_SMC=1 UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
   rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
-  "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+  sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
-    -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s 31,lpc -l com1,stdio \
+    -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s "5,$nic" -s 31,lpc -l com1,stdio \
     -f bootrom,"$FW/BHYVE.fd" < stdin 2> "err-$1.log" | python3 "$VMM/ci/ts.py" "serial-$1.log" &
 }
 frame() { # tag -> newest screen as PNG
@@ -93,11 +101,14 @@ for var in ${@:-$(field "try.$hv")}; do
       if (($(wc -l < ocr.txt) < 40)) && grep -qE "Utilities|Reinstall|Continue|Language|language|Select your|mouse|Mouse|keyboard|Keyboard|Install" ocr.txt; then gui=$i why="recovery screen at ${i}s"; break; fi
     fi
   done
+  net=""
+  [ -n "$gui" ] && for _ in 1 2 3 4 5 6; do net=$(dhcp); [ -n "$net" ] && break; sleep 5; done
   frame "$tag"
   if [ "$hv" = qemu ]; then echo quit | nc -U -w 1 mon.sock > /dev/null 2>&1; sleep 2; pkill -f qemu-system-x86_64
-  else . "$VMM/ci/stopvmm.sh"; stopvmm uvm-vmm-core $pid; kill "$stdin_pid" 2>/dev/null; fi
+  else . "$VMM/ci/stopvmm.sh"; sudo pkill -QUIT -f build/uvm-vmm-core; stopvmm uvm-vmm-core $pid; kill "$stdin_pid" 2>/dev/null; fi
   wait $pid 2>/dev/null
-  python3 "$here/stage.py" "serial-$tag.log" "$ver" "$hv" "$var" "$gui" "$why"
+  python3 "$here/stage.py" "serial-$tag.log" "$ver" "$hv" "$var" "$gui" "$why" "$nic: ${net:-nothing}" | tee result.txt
+  echo "::notice title=macOS $ver on $hv ($var)::$(sed 's/^RESULT //' result.txt)"
   echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
   echo "-- serial, last lines"; tail -40 "serial-$tag.log" | cut -c1-200
   echo "-- VMM messages"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf:" "err-$tag.log" | head -12; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4

@@ -88,11 +88,11 @@ jobs:
           retention-days: 14
 
   boot:
-    name: ${{ matrix.job.hv }} ${{ matrix.job.versions }}
+    name: ${{ matrix.job.hv }} ${{ join(matrix.job.versions, ' ') }}
     needs: [plan, firmware]
     if: ${{ !failure() && !cancelled() && needs.plan.outputs.boot != '[]' }}
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -113,13 +113,26 @@ jobs:
         with:
           name: firmware
           path: fw
+      - if: matrix.job.hv == 'qemu'
+        uses: actions/cache@v4
+        with:
+          path: qemu-cache
+          key: qemu-macports-macos15-x86_64-1
       - env:
           GITHUB_TOKEN: ${{ github.token }}
         run: compat/ci/setup.sh ${{ matrix.job.hv }}
-      - name: Boot
-        run: |
-          for v in ${{ matrix.job.versions }}; do
-            compat/ci/boot.sh ${{ matrix.job.hv }} "$v" ${{ matrix.job.variants }} || failed="${failed:-} $v"
-          done
-          echo "not booted to the recovery screen:${failed:- none}"
-          [ -z "${failed:-}" ] || [ "${{ matrix.job.allow_fail }}" = true ]
+      - name: Version 1
+        if: ${{ !cancelled() && matrix.job.versions[0] }}
+        run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[0] }} ${{ matrix.job.variants }}
+      - name: Version 2
+        if: ${{ !cancelled() && matrix.job.versions[1] }}
+        run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[1] }} ${{ matrix.job.variants }}
+      - name: Version 3
+        if: ${{ !cancelled() && matrix.job.versions[2] }}
+        run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[2] }} ${{ matrix.job.variants }}
+      - name: Version 4
+        if: ${{ !cancelled() && matrix.job.versions[3] }}
+        run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[3] }} ${{ matrix.job.variants }}
+      - name: Version 5
+        if: ${{ !cancelled() && matrix.job.versions[4] }}
+        run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[4] }} ${{ matrix.job.variants }}
