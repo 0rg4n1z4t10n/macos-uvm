@@ -158,10 +158,14 @@ public struct ImageTransfer: Sendable {
             UInt64($0.annotations![Annotation.chunkOffset]!)! < UInt64($1.annotations![Annotation.chunkOffset]!)!
         }
 
-        let nvram = try Data(contentsOf: bundle.nvramURL)
-        let nvramDigest = Digest.sha256(nvram)
-        try await client.pushBlob(nvram, digest: nvramDigest)
-        layers.append(Descriptor(mediaType: MediaType.auxStorage, digest: nvramDigest, size: Int64(nvram.count)))
+        // Intel guests boot UEFI firmware from the backend and have no auxiliary storage.
+        if let nvram = try? Data(contentsOf: bundle.nvramURL) {
+            let nvramDigest = Digest.sha256(nvram)
+            try await client.pushBlob(nvram, digest: nvramDigest)
+            layers.append(Descriptor(mediaType: MediaType.auxStorage, digest: nvramDigest, size: Int64(nvram.count)))
+        } else if Arch.normalize(config.arch) == Arch.arm64 {
+            throw UVMError.notFound("\(bundle.nvramURL.path) (Apple silicon images need their auxiliary storage)")
+        }
 
         let configData = try JSON.encoder().encode(config)
         let configDigest = Digest.sha256(configData)
@@ -286,10 +290,11 @@ public struct ImageTransfer: Sendable {
             counter.add(completed: UInt64(item.size), transferred: UInt64(blob.count))
         }
 
-        guard let nvramLayer = manifest.layers.first(where: { [MediaType.auxStorage, MediaType.tartNVRAM].contains($0.mediaType) }) else {
+        if let nvramLayer = manifest.layers.first(where: { [MediaType.auxStorage, MediaType.tartNVRAM].contains($0.mediaType) }) {
+            try await client.fetchBlob(nvramLayer).write(to: bundle.nvramURL)
+        } else if Arch.normalize(config.arch) == Arch.arm64 {
             throw UVMError("image has no auxiliary storage (NVRAM) layer")
         }
-        try await client.fetchBlob(nvramLayer).write(to: bundle.nvramURL)
         try bundle.writeConfig(config)
         return (digest, config)
     }

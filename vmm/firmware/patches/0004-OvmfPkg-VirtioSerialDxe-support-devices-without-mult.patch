@@ -1,0 +1,92 @@
+From 0ee4d631ca5c42ea75bf206874caafccfd399a8b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:11 +0000
+Subject: [PATCH 4/6] OvmfPkg/VirtioSerialDxe: support devices without
+ multiport
+
+virtio-1.2 section 5.3.2 says that only the virtqueues of port 0 exist when
+VIRTIO_CONSOLE_F_MULTIPORT isn't offered. The driver sets up the control
+virtqueues anyway, and waits for the device to announce port 0 there.
+
+That fails on a device that has only the two virtqueues, such as the
+consoles of Cloud Hypervisor and kvmtool. It works on QEMU with max_ports=1
+because QEMU has the control virtqueues in any case.
+
+Without multiport, leave the control virtqueues alone and use port 0 as a
+console right after DRIVER_OK, like the Linux driver does. No control
+messages can arrive then, so don't start the timer that polls for them.
+
+On QEMU with max_ports=1, this means that the driver no longer notices when
+port 0 is plugged in or unplugged while the firmware runs.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ OvmfPkg/VirtioSerialDxe/VirtioSerial.c | 30 ++++++++++++++++++--------
+ 1 file changed, 21 insertions(+), 9 deletions(-)
+
+diff --git a/OvmfPkg/VirtioSerialDxe/VirtioSerial.c b/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
+index b3b696536..42d025a05 100644
+--- a/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
++++ b/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
+@@ -313,22 +313,25 @@ VirtioSerialInit (
+       Dev->Config.MaxPorts
+       ));
+     MaxPorts = MIN (Dev->Config.MaxPorts, MAX_PORTS);
+-  }
+ 
+-  Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL, CTRL_RX_BUFSIZE);
+-  if (EFI_ERROR (Status)) {
+-    goto Failed;
+-  }
++    Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL, CTRL_RX_BUFSIZE);
++    if (EFI_ERROR (Status)) {
++      goto Failed;
++    }
+ 
+-  Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_TX_CTRL, CTRL_TX_BUFSIZE);
+-  if (EFI_ERROR (Status)) {
+-    goto Failed;
++    Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_TX_CTRL, CTRL_TX_BUFSIZE);
++    if (EFI_ERROR (Status)) {
++      goto Failed;
++    }
+   }
+ 
+   for (PortId = 0; PortId < MaxPorts; PortId++) {
+     Status = VirtioSerialPortInitRings (Dev, PortId);
+     if (EFI_ERROR (Status)) {
+       DEBUG ((DEBUG_ERROR, "%a:%d: port-id %d: %r\n", __func__, __LINE__, PortId, Status));
++      if (!(Features & VIRTIO_SERIAL_F_MULTIPORT)) {
++        goto Failed;
++      }
+     }
+   }
+ 
+@@ -352,6 +355,13 @@ VirtioSerialInit (
+     goto Failed;
+   }
+ 
++  if (!(Features & VIRTIO_SERIAL_F_MULTIPORT)) {
++    VirtioSerialPortAdd (Dev, 0);
++    Dev->Ports[0].DeviceOpen = TRUE;
++    VirtioSerialPortSetConsole (Dev, 0);
++    return EFI_SUCCESS;
++  }
++
+   VirtioSerialRingFillRx (Dev, VIRTIO_SERIAL_Q_RX_CTRL);
+   VirtioSerialTxControl (Dev, 0, VIRTIO_SERIAL_DEVICE_READY, 1);
+   for (Retries = 0; Retries < 100; Retries++) {
+@@ -416,7 +426,9 @@ VirtioSerialUninit (
+ {
+   UINT32  PortId;
+ 
+-  gBS->CloseEvent (Dev->Timer);
++  if (Dev->Timer != NULL) {
++    gBS->CloseEvent (Dev->Timer);
++  }
+ 
+   //
+   // Reset the virtual device -- see virtio-0.9.5, 2.2.2.1 Device Status. When
+-- 
+2.43.0
+

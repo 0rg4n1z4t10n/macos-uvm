@@ -144,7 +144,8 @@ func registerBackends() {
     #endif
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
     let me = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
-    let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64], extraArguments: ["backend-qemu"])
+    let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64],
+                              extraArguments: ["backend-qemu"], features: [.agent, .graphics])
     qemu.availability = { (try? QEMU.locate(arch: Arch.host)) == nil ? "QEMU is not installed" : nil }
     list.append(qemu)
     Backends.registry = list

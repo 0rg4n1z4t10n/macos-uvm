@@ -4,9 +4,9 @@ on:
   push:
     # master, plus the VM tool's work branch (other work branches run CI through pull requests).
     branches: [master, claude/project-thread-nnsngh]
-    paths-ignore: [vmm/**, .github/workflows/vmm.yml, docs/**]
+    paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
   pull_request:
-    paths-ignore: [vmm/**, .github/workflows/vmm.yml, docs/**]
+    paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -15,12 +15,20 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # OpenCore tree that goes into the Intel VMM's opencore.img.
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
 jobs:
+  firmware:
+    uses: ./.github/workflows/firmware.yml
+
   macos:
     name: macOS build, tests and PKG
     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
-    # silicon, and cross-builds the arm64 PKG. Apple silicon runners are often
+    # silicon, and builds the universal PKG. Apple silicon runners are often
     # short of capacity, so the arm64 job below is best effort.
+    needs: firmware
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
@@ -28,17 +36,48 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - name: Fetch OSX-KVM (OpenCore)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
       - name: Toolchain
         run: swift --version && sw_vers
       - name: Build and test (x86_64)
         run: swift build --build-tests && swift test --skip-build
-      - name: Package (arm64)
-        run: scripts/package.sh
+      - name: Package (universal, with the Intel VMM)
+        run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: macos-uvm-pkg
           path: dist/*.pkg
           retention-days: 14
+
+  vmm:
+    name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
+    needs: macos
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-uvm-pkg
+          path: pkg
+      - name: Install the PKG
+        run: sudo installer -pkg pkg/*.pkg -target / && pkgutil --files dev.uvm.macos-uvm | grep libexec
+      - name: Fetch OSX-KVM (recovery download fallback)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: End-to-end
+        run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
+      - if: always()
+        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -E "PASS|FAIL|after|Darwin|launchd" vmm-test.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   macos-arm64:
     name: Apple silicon build and tests (best effort)

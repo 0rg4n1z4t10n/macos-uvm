@@ -1,0 +1,41 @@
+name: bhyve firmware
+
+# bhyve UEFI (BHYVE.fd) for the Intel VMM, built from edk2 on Linux and cached.
+# Called by CI and Release; the artifact "bhyve-firmware" holds BHYVE.fd and
+# the licence texts of edk2 and its submodules.
+on:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/firmware
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: bhyve-fw-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**', '.github/workflows/firmware.yml') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: BUILD_OVMF=0 OUT=$PWD/fw WORK=$PWD/edk2 vmm/firmware/build-edk2.sh
+      - name: Licences
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p fw/licenses
+          cp edk2/License.txt fw/licenses/edk2.txt
+          git -C edk2 submodule foreach --quiet --recursive \
+            'for f in LICENSE LICENSE.txt LICENSE.md License.txt COPYING; do [ -f "$f" ] && cp "$f" "'"$PWD"'/fw/licenses/edk2-$(echo "$sm_path" | tr / -).txt" && break; done; true'
+          ls fw/licenses
+      - run: ls -l fw/BHYVE.fd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: |
+            fw/BHYVE.fd
+            fw/licenses/
+          retention-days: 14

@@ -246,8 +246,13 @@ struct Prune: AsyncParsableCommand {
 
 struct Import: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Import a VM bundle directory (config.json, disk.img, nvram.bin) as an image.",
-        discussion: "Use it for base images made outside uvm, such as a custom minimal macOS disk.")
+        abstract: "Import a VM bundle directory as an image.",
+        discussion: """
+        Apple silicon bundles hold config.json (with hardwareModel), disk.img and nvram.bin.
+        Intel bundles ("arch": "amd64" in config.json) need only config.json and a raw disk.img;
+        a firmware/ folder overrides the backend's installed firmware. Use it for base images
+        made outside uvm, such as a custom minimal macOS disk.
+        """)
 
     @Argument(help: "Bundle directory.") var directory: String
     @Argument(help: "Image name.") var image: String
@@ -256,11 +261,13 @@ struct Import: AsyncParsableCommand {
         let store = try openStore()
         let dir = URL(fileURLWithPath: (directory as NSString).expandingTildeInPath)
         let bundle = VMBundle(url: dir)
-        guard bundle.hasDisk, FileManager.default.fileExists(atPath: bundle.nvramURL.path) else {
-            throw UVMError.notFound("disk.img and nvram.bin in \(dir.path)")
-        }
+        guard bundle.hasDisk else { throw UVMError.notFound("disk.img in \(dir.path)") }
         let config = try bundle.config()
-        guard config.hardwareModel != nil else { throw UVMError("config.json has no hardwareModel") }
+        if Arch.normalize(config.arch) == Arch.arm64 {
+            guard FileManager.default.fileExists(atPath: bundle.nvramURL.path) else { throw UVMError.notFound("nvram.bin in \(dir.path)") }
+            guard config.hardwareModel != nil else { throw UVMError("config.json has no hardwareModel") }
+        }
+
         let ref = try ImageReference(parsing: image)
         try store.saveImage(from: bundle, as: ref, meta: ImageMeta(reference: ref.description, source: "import:\(dir.path)"))
         Console.output(ref.description)

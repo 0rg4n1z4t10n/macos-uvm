@@ -14,6 +14,9 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -35,10 +38,15 @@ jobs:
             echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  firmware:
     needs: check
     if: needs.check.outputs.needed == 'true'
-    # Intel Macs are reliably available; the PKG is cross-built for arm64.
+    uses: ./.github/workflows/firmware.yml
+
+  release:
+    needs: [check, firmware]
+    if: needs.check.outputs.needed == 'true'
+    # Intel Macs are reliably available; the PKG is universal (arm64 cross-built).
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
@@ -46,10 +54,18 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
+      - uses: actions/download-artifact@v4
+        with:
+          name: bhyve-firmware
+          path: fw
+      - name: Fetch OSX-KVM (OpenCore)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
       - name: Test
         run: swift build --build-tests && swift test --skip-build
       - name: Package
-        run: scripts/package.sh
+        run: UVM_REQUIRE_VMM=1 FW_DIR=$PWD/fw OSXKVM=$PWD/osx-kvm scripts/package.sh
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

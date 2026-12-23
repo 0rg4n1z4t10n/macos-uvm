@@ -35,15 +35,43 @@ public protocol VMHandle: AnyObject {
     func snapshotDisk(to directory: URL) async throws
 }
 
+/// What a backend can do besides booting the disk and stopping it.
+public enum BackendFeature: String, CaseIterable, Sendable {
+    /// A connection to uvm-agent in the guest (run COMMAND, exec, shell, build steps, clean shutdown).
+    case agent
+    /// Host folders shared into the guest (--volume).
+    case shares
+    /// A window with the VM's display (--graphics).
+    case graphics
+    /// Booting into macOS Recovery (--recovery).
+    case recovery
+
+    public var missingMessage: String {
+        switch self {
+        case .agent: return "can't reach the guest agent yet, so it can't run commands in the guest (run COMMAND, exec, shell, logs, build)"
+        case .shares: return "can't share host folders with the guest yet (--volume)"
+        case .graphics: return "can't show the VM's display yet (--graphics)"
+        case .recovery: return "can't boot into Recovery yet (--recovery)"
+        }
+    }
+}
+
 @MainActor
 public protocol VMBackend {
     /// "vz", "qemu", "vmware", "virtualbox", "parallels", "vmm".
     var name: String { get }
     /// Guest architectures it runs on this host.
     var architectures: [String] { get }
+    var features: Set<BackendFeature> { get }
     /// nil when usable here, else why not.
     func unavailableReason() -> String?
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
+}
+
+extension VMBackend {
+    public func require(_ feature: BackendFeature) throws {
+        guard features.contains(feature) else { throw UVMError.usage("the \(name) backend \(feature.missingMessage)") }
+    }
 }
 
 /// A backend that is a separate program. Contract (also what uvm-vmm implements):
@@ -57,6 +85,8 @@ public protocol VMBackend {
 ///   AGENT -> "OK" then the connection is a byte pipe to uvm-agent in the guest.
 /// - It exits when the VM stops: 0 after a clean stop, 75 when the host's VM
 ///   limit is reached, anything else on error (message on stderr).
+/// - Optionally, `<program> features` prints the BackendFeature names it
+///   supports, separated by spaces, and exits 0.
 public final class ExternalBackend: VMBackend {
     public let name: String
     public let program: URL
@@ -64,12 +94,41 @@ public final class ExternalBackend: VMBackend {
     public let extraArguments: [String]
     /// Overrides the default check (that the program exists).
     public var availability: (() -> String?)?
+    private let defaultFeatures: Set<BackendFeature>
+    private var probedFeatures: Set<BackendFeature>?
 
-    public init(name: String, program: URL, architectures: [String], extraArguments: [String] = []) {
+    public init(name: String, program: URL, architectures: [String], extraArguments: [String] = [],
+                features: Set<BackendFeature> = Set(BackendFeature.allCases)) {
         self.name = name
         self.program = program
         self.architectures = architectures
         self.extraArguments = extraArguments
+        self.defaultFeatures = features
+    }
+
+    /// What `<program> features` reports, or the default given at init when it doesn't answer.
+    public var features: Set<BackendFeature> {
+        if let probedFeatures { return probedFeatures }
+        var found = defaultFeatures
+        if extraArguments.isEmpty, FileManager.default.isExecutableFile(atPath: program.path) {
+            let p = Process()
+            p.executableURL = program
+            p.arguments = ["features"]
+            let out = Pipe()
+            p.standardOutput = out
+            p.standardError = FileHandle.nullDevice
+            p.standardInput = FileHandle.nullDevice
+            if (try? p.run()) != nil {
+                let data = out.fileHandleForReading.readDataToEndOfFile()
+                p.waitUntilExit()
+                if p.terminationStatus == 0 {
+                    found = Set(String(decoding: data, as: UTF8.self).split(whereSeparator: { $0 == " " || $0 == "\n" })
+                        .compactMap { BackendFeature(rawValue: String($0)) })
+                }
+            }
+        }
+        probedFeatures = found
+        return found
     }
 
     public func unavailableReason() -> String? {
@@ -225,16 +284,34 @@ public enum Backends {
                 else { continue }
                 guard !seen.contains(name) else { continue }
                 seen.insert(name)
-                found.append(ExternalBackend(name: name, program: dir.appendingPathComponent(file),
-                                             architectures: [Arch.arm64, Arch.amd64]))
+                let program = dir.appendingPathComponent(file)
+                if name == "vmm" {
+                    // uvm-vmm runs Intel guests on Hypervisor.framework, so only on Intel Macs.
+                    let vmm = ExternalBackend(name: name, program: program, architectures: [Arch.amd64], features: [])
+                    vmm.availability = {
+                        if Arch.host != Arch.amd64 { return "runs on Intel Macs only" }
+                        return FileManager.default.isExecutableFile(atPath: program.path) ? nil : "\(program.path) is not installed"
+                    }
+                    found.append(vmm)
+                } else {
+                    found.append(ExternalBackend(name: name, program: program, architectures: [Arch.arm64, Arch.amd64]))
+                }
             }
         }
         return found
     }
 
+    /// Registered backends, then the ones found on disk; uvm-vmm comes right after vz
+    /// because it is the fastest way to run Intel guests.
     public static func all() -> [VMBackend] {
         var list = registry
-        for b in discoverExternal() where !list.contains(where: { $0.name == b.name }) { list.append(b) }
+        for b in discoverExternal() where !list.contains(where: { $0.name == b.name }) {
+            if b.name == "vmm" {
+                list.insert(b, at: list.firstIndex(where: { $0.name == "vz" }).map { $0 + 1 } ?? 0)
+            } else {
+                list.append(b)
+            }
+        }
         return list
     }
 

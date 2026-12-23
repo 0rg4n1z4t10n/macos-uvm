@@ -21,6 +21,7 @@ struct Exec: AsyncParsableCommand {
         let store = try openStore()
         let instance = try store.instance(name)
         guard instance.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
+        try requireAgent(instance)
         let argv = command.first == "--" ? Array(command.dropFirst()) : command
         guard !argv.isEmpty else { throw UVMError.usage("no command given") }
         let config = try instance.bundle.config()
@@ -44,6 +45,7 @@ struct Shell: AsyncParsableCommand {
         let store = try openStore()
         let instance = try store.instance(name)
         guard instance.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
+        try requireAgent(instance)
         let config = try instance.bundle.config()
         let request = AgentProtocol.Request(op: .exec, argv: [], user: user ?? config.defaultUser, tty: isatty(0) != 0)
         let path = ControlSocket.path(for: instance.bundle.url, name: name)
@@ -52,6 +54,13 @@ struct Shell: AsyncParsableCommand {
         }.value
         throw ExitCodeError(code: status)
     }
+}
+
+/// Fails with a clear message when the instance's backend has no agent connection.
+func requireAgent(_ instance: Instance) throws {
+    guard instance.meta.agentReachable == false else { return }
+    let backend = instance.meta.backend ?? "VM"
+    throw UVMError.usage("instance \(instance.name) runs on the \(backend) backend, which \(BackendFeature.agent.missingMessage)")
 }
 
 /// Waits for an instance's owning process to release it.
@@ -184,13 +193,23 @@ struct IP: AsyncParsableCommand {
 }
 
 struct Logs: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Print the guest agent log of a running instance.")
+    static let configuration = CommandConfiguration(
+        abstract: "Print the guest agent log of a running instance, or its console output.",
+        discussion: "Without an agent connection (for example on the vmm backend) it prints the console output.")
 
+    @Flag(name: .long, help: "Print the VM's console (serial) output and the backend's messages.") var console = false
     @Argument(help: "Instance name.") var name: String
 
     func run() async throws {
         let store = try openStore()
         let inst = try store.instance(name)
+        if console || inst.meta.agentReachable == false {
+            guard let data = FileManager.default.contents(atPath: inst.logURL.path) else {
+                throw UVMError.notFound("console log of \(name)")
+            }
+            FileHandle.standardOutput.write(data)
+            return
+        }
         guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
         let path = ControlSocket.path(for: inst.bundle.url, name: name)
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/cat", "/var/log/uvm-agent.log"], user: "root")
@@ -220,8 +239,12 @@ struct BackendsCommand: AsyncParsableCommand {
 
     func run() async throws {
         let rows: [[String]] = await MainActor.run {
-            Backends.all().map { b in [b.name, b.architectures.joined(separator: ","), b.unavailableReason() ?? "yes"] }
+            Backends.all().map { b in
+                let missing = BackendFeature.allCases.filter { !b.features.contains($0) }.map(\.rawValue)
+                return [b.name, b.architectures.joined(separator: ","), b.unavailableReason() ?? "yes",
+                        missing.isEmpty ? "-" : missing.joined(separator: ",")]
+            }
         }
-        Table.print(["BACKEND", "GUESTS", "USABLE"], rows)
+        Table.print(["BACKEND", "GUESTS", "USABLE", "NOT YET"], rows)
     }
 }

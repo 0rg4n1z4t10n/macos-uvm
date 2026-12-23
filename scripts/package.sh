@@ -1,49 +1,121 @@
 #!/bin/bash
-# Builds dist/macos-uvm-<version>.pkg on macOS: uvm, uvm-agent and (if runner/ exists) uvm-runner.
-# Cross-builds arm64 on Intel Macs too. Binaries are ad-hoc signed; uvm needs the com.apple.security.virtualization entitlement.
+# Builds dist/macos-uvm-<version>.pkg on macOS: universal (Apple silicon and Intel) uvm,
+# uvm-agent and uvm-runner, plus the Intel VMM (uvm-vmm, uvm-vmm-core, bhyve UEFI and an
+# OpenCore image) when vmm/hv exists.
+#   FW_DIR  folder with BHYVE.fd (and licenses/) from vmm/firmware/build-edk2.sh
+#   OSXKVM  OSX-KVM checkout whose OpenCore tree goes into opencore.img
+#   UVM_REQUIRE_VMM=1  fail instead of leaving the VMM out when one of those is missing
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(tr -d ' \n' < VERSION)
 echo "let uvmVersion = \"$VERSION\"" > Sources/uvm/Version.swift
 
-swift build -c release --arch arm64 --product uvm
-swift build -c release --arch arm64 --product uvm-agent
-BIN=$(swift build -c release --arch arm64 --show-bin-path)
-
 ROOT=$(mktemp -d)
-trap 'rm -rf "$ROOT"' EXIT
-mkdir -p "$ROOT/usr/local/bin" "$ROOT/usr/local/libexec/macos-uvm"
-cp "$BIN/uvm" "$ROOT/usr/local/bin/uvm"
-cp "$BIN/uvm-agent" "$ROOT/usr/local/libexec/macos-uvm/uvm-agent"
-codesign --force --sign - --entitlements Resources/uvm.entitlements "$ROOT/usr/local/bin/uvm"
-codesign --force --sign - "$ROOT/usr/local/libexec/macos-uvm/uvm-agent"
+WORK=$(mktemp -d)
+trap 'rm -rf "$ROOT" "$WORK"' EXIT
+BIN_DIR="$ROOT/usr/local/bin"
+LIBEXEC="$ROOT/usr/local/libexec/macos-uvm"
+SHARE="$ROOT/usr/local/share/macos-uvm"
+mkdir -p "$BIN_DIR" "$LIBEXEC" "$SHARE/runner/guest" "$SHARE/licenses"
+
+for arch in arm64 x86_64; do
+  swift build -c release --arch "$arch" --product uvm
+  swift build -c release --arch "$arch" --product uvm-agent
+  bin=$(swift build -c release --arch "$arch" --show-bin-path)
+  cp "$bin/uvm" "$WORK/uvm-$arch"
+  cp "$bin/uvm-agent" "$WORK/uvm-agent-$arch"
+done
+lipo -create -output "$BIN_DIR/uvm" "$WORK/uvm-arm64" "$WORK/uvm-x86_64"
+lipo -create -output "$LIBEXEC/uvm-agent" "$WORK/uvm-agent-arm64" "$WORK/uvm-agent-x86_64"
+codesign --force --sign - --entitlements Resources/uvm.entitlements "$BIN_DIR/uvm"
+codesign --force --sign - "$LIBEXEC/uvm-agent"
+
+if [ -f runner/go.mod ]; then
+  for arch in arm64 amd64; do
+    (cd runner && GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$WORK/uvm-runner-$arch" ./cmd/uvm-runner)
+  done
+  lipo -create -output "$BIN_DIR/uvm-runner" "$WORK/uvm-runner-arm64" "$WORK/uvm-runner-amd64"
+  codesign --force --sign - "$BIN_DIR/uvm-runner"
+fi
+
+# Intel VMM. uvm finds uvm-vmm in libexec/macos-uvm and runs amd64 images with it.
+vmm_missing=""
+[ -d vmm/hv ] || vmm_missing="vmm/hv"
+[ -n "${FW_DIR:-}" ] && [ -f "${FW_DIR}/BHYVE.fd" ] || vmm_missing="$vmm_missing FW_DIR/BHYVE.fd"
+[ -n "${OSXKVM:-}" ] && [ -d "${OSXKVM}/OpenCore/EFI" ] || vmm_missing="$vmm_missing OSXKVM/OpenCore"
+if [ -z "$vmm_missing" ]; then
+  make -C vmm/hv -j"$(sysctl -n hw.ncpu)" ARCH=x86_64 VERSION="$VERSION" > "$WORK/vmm-make.log" 2>&1 \
+    || { grep -E -A3 "error" "$WORK/vmm-make.log" | head -60; exit 1; }
+  cp vmm/hv/build/uvm-vmm vmm/hv/build/uvm-vmm-core "$LIBEXEC/"
+  codesign --force --sign - "$LIBEXEC/uvm-vmm"
+  codesign --force --sign - --entitlements vmm/hv/uvm-vmm.entitlements "$LIBEXEC/uvm-vmm-core"
+  mkdir -p "$LIBEXEC/firmware"
+  cp "$FW_DIR/BHYVE.fd" "$LIBEXEC/firmware/BHYVE.fd"
+  # OpenCore image with placeholder memory sizes; uvm-vmm writes the VM's size into a clone at start.
+  python3 vmm/ci/mkopencore.py "$OSXKVM/OpenCore" "$WORK/oc" --memory-template --boot-args "serial=3" --log ""
+  python3 scripts/opencore-prune.py "$WORK/oc"
+  hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO \
+    -srcfolder "$WORK/oc" "$WORK/opencore"
+  mv "$WORK/opencore.cdr" "$LIBEXEC/opencore.img"
+  [ "$(grep -c '<integer>999999</integer>' "$LIBEXEC/opencore.img")" -ge 1 ] || { echo "opencore.img has no memory placeholders" >&2; exit 1; }
+  clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
+  codesign --force --sign - "$LIBEXEC/smc-osk"
+  cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"
+  [ -d "$FW_DIR/licenses" ] && cp "$FW_DIR"/licenses/* "$SHARE/licenses/"
+elif [ "${UVM_REQUIRE_VMM:-0}" = 1 ]; then
+  echo "missing for the Intel VMM:$vmm_missing" >&2; exit 1
+else
+  echo "leaving the Intel VMM out (missing:$vmm_missing)"
+fi
 
 # Example manifests, the runner's guest script (examples/runner refers to it
 # as ../../runner/guest/install-runner.sh) and the benchmark, for `uvm build
 # --example NAME` and `uvm bench`.
-SHARE="$ROOT/usr/local/share/macos-uvm"
-mkdir -p "$SHARE/runner/guest"
 cp -R examples "$SHARE/examples"
 cp scripts/bench.sh "$SHARE/bench.sh"
 [ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
-chmod -R a+rX "$SHARE"
+cp packaging/licenses/* "$SHARE/licenses/"
+for dep in swift-argument-parser:LICENSE.txt swift-crypto:LICENSE.txt swift-asn1:LICENSE.txt Yams:LICENSE; do
+  f=".build/checkouts/${dep%%:*}/${dep##*:}"
+  [ -f "$f" ] && cp "$f" "$SHARE/licenses/${dep%%:*}.txt"
+done
+chmod -R a+rX "$SHARE" "$LIBEXEC"
 
-if [ -f runner/go.mod ]; then
-  (cd runner && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$ROOT/usr/local/bin/uvm-runner" ./cmd/uvm-runner)
-  codesign --force --sign - "$ROOT/usr/local/bin/uvm-runner"
-fi
-
-ENTITLEMENTS=$(codesign --display --entitlements - "$ROOT/usr/local/bin/uvm" 2>&1)
+ENTITLEMENTS=$(codesign --display --entitlements - "$BIN_DIR/uvm" 2>&1)
 case "$ENTITLEMENTS" in *com.apple.security.virtualization*) ;; *) echo "uvm is missing the virtualization entitlement" >&2; exit 1 ;; esac
-if [ "$(uname -m)" = arm64 ]; then "$ROOT/usr/local/bin/uvm" --version; fi
-file "$ROOT/usr/local/bin/uvm" | grep -q arm64
+for f in "$BIN_DIR/uvm" "$LIBEXEC/uvm-agent"; do
+  lipo -verify_arch arm64 x86_64 "$f" || { echo "$f is not universal" >&2; exit 1; }
+done
+"$BIN_DIR/uvm" --version
+"$BIN_DIR/uvm" backends
+if [ -f "$LIBEXEC/uvm-vmm-core" ]; then
+  codesign --display --entitlements - "$LIBEXEC/uvm-vmm-core" 2>&1 | grep -q com.apple.security.hypervisor \
+    || { echo "uvm-vmm-core is missing the hypervisor entitlement" >&2; exit 1; }
+fi
 
 mkdir -p dist
 pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
-productbuild --package dist/component.pkg "dist/macos-uvm-$VERSION.pkg"
-rm dist/component.pkg
-for f in usr/local/bin/uvm usr/local/libexec/macos-uvm/uvm-agent usr/local/share/macos-uvm/bench.sh \
-         usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/runner/guest/install-runner.sh; do
-  pkgutil --payload-files "dist/macos-uvm-$VERSION.pkg" | grep -q "$f" || { echo "PKG is missing $f" >&2; exit 1; }
+productbuild --synthesize --package dist/component.pkg dist/distribution.xml
+# Native on both kinds of Mac, so Installer doesn't ask for Rosetta.
+python3 - dist/distribution.xml <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+if "hostArchitectures" not in s:
+    if "<options " in s:
+        s = s.replace("<options ", '<options hostArchitectures="x86_64,arm64" ', 1)
+    else:
+        s = re.sub(r"(<installer-gui-script[^>]*>)", r'\1\n    <options hostArchitectures="x86_64,arm64"/>', s, count=1)
+open(p, "w").write(s)
+PY
+productbuild --distribution dist/distribution.xml --package-path dist "dist/macos-uvm-$VERSION.pkg"
+rm dist/component.pkg dist/distribution.xml
+payload=$(pkgutil --payload-files "dist/macos-uvm-$VERSION.pkg")
+need="usr/local/bin/uvm usr/local/libexec/macos-uvm/uvm-agent usr/local/share/macos-uvm/bench.sh
+usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/runner/guest/install-runner.sh
+usr/local/share/macos-uvm/licenses/NOTICE.md"
+[ -f "$LIBEXEC/uvm-vmm" ] && need="$need usr/local/libexec/macos-uvm/uvm-vmm usr/local/libexec/macos-uvm/uvm-vmm-core
+usr/local/libexec/macos-uvm/firmware/BHYVE.fd usr/local/libexec/macos-uvm/opencore.img usr/local/share/macos-uvm/licenses/hyperkit.txt"
+for f in $need; do
+  grep -q "$f" <<< "$payload" || { echo "PKG is missing $f" >&2; exit 1; }
 done
 echo "dist/macos-uvm-$VERSION.pkg"

@@ -139,6 +139,11 @@ enum VMSession {
                     agentTimeout: Double, command: [String], user: String?, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
         let backend = try Backends.select(backendName, for: image.config)
+        if !shares.isEmpty { try backend.require(.shares) }
+        if graphics { try backend.require(.graphics) }
+        if recovery { try backend.require(.recovery) }
+        if !command.isEmpty { try backend.require(.agent) }
+        let agentReachable = image.config.agent && backend.features.contains(.agent)
         let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
         if detached { _ = setsid() }
         let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
@@ -153,7 +158,14 @@ enum VMSession {
             if ephemeral { try? store.deleteInstanceFiles(name) }
         }
         defer { cleanup() }
-        try store.updateInstanceMeta(name) { $0.pid = getpid() }
+        try store.updateInstanceMeta(name) {
+            $0.pid = getpid()
+            $0.backend = backend.name
+            $0.agentReachable = agentReachable
+        }
+        if image.config.agent && !agentReachable && !detached {
+            Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
+        }
 
         var options = LaunchOptions(controlPath: ControlSocket.path(for: instance.bundle.url, name: name))
         options.shares = shares
@@ -167,7 +179,7 @@ enum VMSession {
 
         // The boot time is until the agent answers. Wait for it when something
         // needs the guest; otherwise record it in the background for `uvm ls`.
-        let waitNow = config.agent && !recovery && (!command.isEmpty || detached || timing.enabled)
+        let waitNow = agentReachable && !recovery && (!command.isEmpty || detached || timing.enabled)
         if waitNow {
             do {
                 let info = try await runner.waitForAgent(timeout: agentTimeout)
@@ -179,7 +191,7 @@ enum VMSession {
                 if !command.isEmpty { await runner.stop(timeout: 0, force: true); throw error }
                 Console.info("uvm: \(error)")
             }
-        } else if config.agent && !recovery {
+        } else if agentReachable && !recovery {
             Task { @MainActor in
                 if (try? await runner.waitForAgent(timeout: agentTimeout)) != nil {
                     let seconds = Date().timeIntervalSince(bootStart)

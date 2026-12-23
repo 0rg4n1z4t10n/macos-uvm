@@ -10,6 +10,8 @@ public enum BundleFile {
     public static let config = "config.json"
     public static let disk = "disk.img"
     public static let nvram = "nvram.bin"
+    /// Backend files that override the installed ones (uvm-vmm: fw.fd, opencore.img).
+    public static let firmware = "firmware"
     public static let imageMeta = "image.json"
     public static let instanceMeta = "instance.json"
     public static let lock = "instance.lock"
@@ -76,6 +78,9 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
     public var pid: Int32?
     /// Seconds from starting the VM until its guest agent answered (the boot time).
     public var bootSeconds: Double?
+    /// Backend that runs the VM, and whether uvm can reach its guest agent.
+    public var backend: String?
+    public var agentReachable: Bool?
 
     public init(name: String, image: String, created: Date = Date(), ephemeral: Bool = false, shares: [Share] = [],
                 pid: Int32? = nil) {
@@ -117,7 +122,7 @@ public struct VMBundle: Sendable {
     public func clone(to destination: URL) throws -> VMBundle {
         let fm = FileManager.default
         try fm.createDirectory(at: destination, withIntermediateDirectories: true)
-        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram] {
+        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware] {
             let src = url.appendingPathComponent(name)
             guard fm.fileExists(atPath: src.path) else { continue }
             let dst = destination.appendingPathComponent(name)
@@ -131,7 +136,7 @@ public struct VMBundle: Sendable {
     public static func copyFiles(from src: URL, to dst: URL) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: dst, withIntermediateDirectories: true)
-        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram] {
+        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware] {
             let from = src.appendingPathComponent(name)
             guard fm.fileExists(atPath: from.path) else { continue }
             let to = dst.appendingPathComponent(name)

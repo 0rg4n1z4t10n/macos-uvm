@@ -1,0 +1,4 @@
+# VirtioSerialDxe variants from 0rg4n1z4t10n/edk2 for the vz-serial job: name=commit[:debug]
+stock=b37246cc400dba92e9e83cdece0ea544af20094e
+v3=bccf78f4514f09e393aa6152c24e16cb5ccc8468
+v3debug=bccf78f4514f09e393aa6152c24e16cb5ccc8468:debug
