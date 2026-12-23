@@ -1,197 +1,197 @@
 # macos-uvm design
 
-Status: proposed, v0. Read [research.md](research.md) for the evidence behind each decision.
+Status: v0, aligned with the CLI contract the VM tool and runner work agreed on 2026-12-23. Read
+[research.md](research.md) for the evidence behind each decision. Where this document and the code differ, the code
+wins and this document should be fixed.
 
 ## Goals
 
 1. A macOS environment that is **isolated** (a full VM per run, nothing shared with the host or other runs) and
    **reproducible** (built from a manifest with pinned inputs, identified by an OCI digest).
 2. **Registry-native:** `uvm push` / `uvm pull` against any OCI registry, GHCR by default.
-3. **Interactive use like Docker:** `uvm run --rm -it IMAGE`, `uvm exec`, volumes, port forwarding.
+3. **Interactive use like Docker:** `uvm run --rm IMAGE -- CMD`, `uvm exec`, `uvm shell`, volumes.
 4. **Ephemeral GitHub Actions runners:** one fresh VM per job, registered just in time, destroyed afterwards.
 5. Releases built and published only by GitHub Actions; users install a prebuilt PKG.
 
-Non-goals for v1: Linux guests, Intel hosts, more than two macOS VMs per host, GUI app.
+Non-goals for v1: Linux guests, Intel hosts, more than two macOS VMs per host, a GUI app.
 
 ## Components
 
 ```
-                         +-------------------------------+
-  Uvmfile ──uvm build──▶ |  content store (blobs, bases) | ◀──uvm pull── OCI registry (GHCR)
-                         +-------------------------------+ ──uvm push──▶
-                                      │ clone (APFS clonefile or DiskImageKit overlay)
-                                      ▼
-  uvm run / exec ───▶ uvmd (LaunchDaemon, owns the 2 VM slots) ───▶ VM ── vsock ── uvm-agent (in guest)
-                                      ▲
-  uvm-runnerd (scale-set listener) ───┘   GitHub: scale set, JIT config, job
+  uvm.yaml ──uvm build──▶  image store  ◀──uvm pull──  OCI registry (GHCR)
+                                │        ──uvm push──▶
+                                │ APFS clonefile (all hosts) or DiskImageKit overlay (macOS 27)
+                                ▼
+  uvm run / exec / shell ──▶ instance (owned by the uvm process that started it, control socket in its dir)
+                                │ virtio-vsock 7070            virtio-fs shares
+                                ▼                               ▼
+                             uvm-agent (LaunchDaemon in guest)  /Volumes/My Shared Files/<tag>
+  uvm-runner (per-user LaunchAgent, Go) ── calls the uvm CLI ── GitHub: scale set / JIT config
 ```
 
 | Component | Language | Runs as | Responsibility |
 |---|---|---|---|
-| `uvm` | Swift 6 | user | CLI: build, push, pull, run, exec, ps, stop, rm, images, rmi, login, inspect |
-| `uvmd` | Swift 6 | LaunchDaemon (root) with `com.apple.security.virtualization` | Owns VMs and the two-slot semaphore, content store, networks. Local API on a Unix socket |
-| `uvm-agent` | Swift 6 | LaunchDaemon inside the guest | Exec, file copy, readiness, runner bootstrap, over virtio-vsock |
-| `uvm-runnerd` | Go (uses `actions/scaleset`) | LaunchDaemon | Listens to GitHub scale sets and asks `uvmd` for VMs |
+| `uvm` | Swift 6 (SwiftPM, repo root) | the logged-in user | build, push, pull, run, exec, shell, ip, ls, images, stop, rm |
+| `uvm-agent` | Swift 6 | LaunchDaemon inside the guest | exec with stdio, file copy, readiness, over virtio-vsock port 7070 |
+| `uvm-runner` | Go (`runner/`, own go.mod) | per-user LaunchAgent in an auto-logged-in session | Ephemeral runner pool; talks to the VM tool only through the `uvm` CLI |
 
-Why a daemon: Virtualization.framework VMs die with their process, and slot accounting must be global (the CLI,
-image builds and runners all compete for the same two slots). The CLI is a thin client; `uvm run` without the daemon
-can fall back to running the VM in-process for development.
+No host daemon in v1. The process that runs a VM owns it and exposes a control socket in the instance directory, so
+`uvm stop`, `uvm exec` and `uvm ls` work from other shells. Running everything in the user's session follows Apple's
+guidance that macOS guests belong in a logged-in user session rather than a root daemon.
 
-Why Go for the runner listener: `actions/scaleset` is GitHub's own client for the scale-set protocol and will track
-protocol changes. Reimplementing it in Swift would be ours to maintain. `uvm-runnerd` talks to `uvmd` over the same
-local API as the CLI.
+Both binaries ship in one PKG at `/usr/local/bin`.
 
 ## Paths
 
-Per Pedro's preference, everything lives in app-specific locations:
+Everything lives in app-specific locations, per Pedro's preference:
 
 | What | Path |
 |---|---|
-| Daemon config | `/Library/Application Support/uvm/config.yaml` |
-| Runner config | `/Library/Application Support/uvm/runners.yaml` |
-| Content store, VMs, logs | `/Library/Application Support/uvm/{blobs,bases,vms,logs}` (must be APFS, one volume, for clones) |
-| Local API socket | `/var/run/uvm/uvmd.sock` (group `uvm`) |
-| CLI user settings and registry auth | `~/Library/Application Support/uvm/` (credentials in the login keychain) |
-| GitHub App key | System keychain item `uvm.github-app` |
+| State root (`UVM_HOME` overrides) | `~/Library/Application Support/macos-uvm` |
+| Image store, instances, logs | under the state root (must be APFS on one volume, so clones are instant) |
+| Registry credentials | login keychain |
+| Runner config and GitHub App key reference | under the state root (key itself in the keychain) |
+
+## Host versions
+
+| Host | What works |
+|---|---|
+| macOS 14-15 | Everything in v1 with raw disks and APFS clones: pull, push, run, exec, build from an existing image |
+| macOS 26 | Adds ASIF disks and vmnet networks (per-VM isolated NAT, port forwarding) |
+| macOS 27 | Adds DiskImageKit stacked images and unattended base installs from IPSW (`VZMacGuestProvisioningOptions`) |
+
+Features check the host version at run time and fail with a clear message when unavailable.
 
 ## Images and clones
 
-- **Content store:** registry blobs by digest under `blobs/sha256/`. A pulled or built image is unpacked once into
-  `bases/<manifest-digest>/` (disk, aux storage, config), marked read-only, and never booted directly.
-- **Clone on macOS 26:** `clonefile(2)` of the base disk into `vms/<id>/disk.img` (instant, copy-on-write at the APFS
-  level) plus a copy of aux storage.
-- **Clone on macOS 27:** DiskImageKit stack, shared read-only base plus a per-VM ASIF overlay. This is also how
-  layered (multi-stage) images are composed without flattening.
-- **Per clone:** new random MAC address. The machine identifier is kept from the image (Tart does the same and runs two
-  clones side by side); generating a fresh one per clone is an open item to test, because some guest state is tied to
-  it.
-- **Garbage collection:** `uvm image prune` removes bases with no tag and no running VM, then unreferenced blobs.
+- **Image store:** registry blobs by digest, plus one unpacked, read-only copy of each image (disk, aux storage,
+  config). Images are never booted directly.
+- **Instances:** `clonefile(2)` of the image disk plus a copy of aux storage (instant, copy-on-write). On macOS 27,
+  stacked images use a DiskImageKit stack instead: shared read-only base plus a per-instance ASIF overlay.
+- **Per instance:** new random MAC address. The machine identifier is kept from the image (Tart does the same and runs
+  two clones side by side). A fresh identifier per instance is an open item to test.
+- **Limit:** `uvm` checks the two-VM limit before boot, maps Virtualization's own limit error, and exits with code 75
+  and stderr starting `uvm: error: vm-limit-reached:`.
 
 ## Manifest
 
-The `Uvmfile` is declarative YAML. Full spec: [spec/manifest.md](spec/manifest.md). Example:
+Image manifests are YAML files named `uvm.yaml`. Full spec: [spec/manifest.md](spec/manifest.md). Example:
 
 ```yaml
-apiVersion: uvm/v1alpha1
-kind: Image
 name: ghcr.io/0rg4n1z4t10n/macos-uvm/runner
-tags: ["27.2-xcode27"]
 from:
   image: ghcr.io/0rg4n1z4t10n/macos-uvm/base:27.2@sha256:...
 hardware: { cpus: 4, memory: 8GiB, disk: 100GiB }
 provision:
-  - script: scripts/xcode.sh
-    env: { XCODE_VERSION: "27.1" }
-  - script: scripts/actions-runner.sh
-  - reboot: true
+  - run: sudo mdutil -a -i off
+  - script: ../runner/guest/install-runner.sh
+    env: { RUNNER_VERSION: "2.330.0" }
+  - copy: { src: files/sshd_config, dst: /etc/ssh/sshd_config }
 ```
 
-`uvm build` resolves every input to a digest and writes `Uvmfile.lock` next to the manifest. With the lock present,
-builds use exactly those inputs; `uvm build --update` refreshes it. The image config records the manifest digest, the
-lock and the `uvm` version, so any image can be traced back to its inputs.
+Steps run in the booted guest through `uvm-agent`, as root, in order. `script` paths are relative to the manifest and
+are copied in before running. Every image also gets the `uvm-agent` LaunchDaemon, an `admin` user with passwordless
+sudo, and SSH enabled.
 
-**Build flow:** clone the `from` image (or install from IPSW), boot headless, wait for the agent, run steps in order
-(each step's output streamed and logged), shut down cleanly, then layerize. On a macOS 27 host each step group can
-become its own ASIF overlay layer; by default the result is flattened so macOS 26 hosts can run it.
+Reproducibility comes from pinned inputs: `from` by digest or IPSW by SHA-256, scripts in the repository, tool
+versions in step `env`. A lock file that records resolved digests is proposed in the spec. macOS installs are never
+bit-identical, so the guarantee is "same inputs in, content-addressed image out".
 
-**Base images from IPSW:** needs host and guest on macOS 27, using `VZMacGuestProvisioningOptions` (user, auto-login,
-SSH). The first steps copy `uvm-agent` in through a virtio-fs share and install it over SSH; after that everything
-uses the agent. For macOS 26 guests, start `from:` an existing image, including Tart images through the importer.
+**Base images from IPSW** need host and guest on macOS 27 (`VZMacGuestProvisioningOptions` creates the user and turns
+on auto-login and SSH). For older guests, start `from:` an existing image, including Tart images pulled read-only.
 
 ## OCI format
 
 Full spec: [spec/oci-image.md](spec/oci-image.md). Summary:
 
 - OCI image manifest, `artifactType: application/vnd.uvm.vm.v1`.
-- Config blob `application/vnd.uvm.config.v1+json`: platform, hardware model, CPU/memory/display defaults, disk size,
-  OS version and build, chunk map (which chunk covers which offset, which are holes), provenance.
+- Config blob `application/vnd.uvm.config.v1+json`: platform, hardware model, CPU/memory defaults, disk size, OS version
+  and build, chunk map (which chunk covers which offset, which are holes), provenance.
 - Layers: disk chunks `application/vnd.uvm.disk.chunk.v1+lz4` (256 MiB uncompressed, fixed offsets, zero chunks
-  omitted), aux storage `application/vnd.uvm.auxstorage.v1`, optional ASIF overlay chunks.
-- Annotation `org.opencontainers.image.source` links the GHCR package to the repository.
-- Pull is resumable and parallel, skips chunks whose uncompressed digest already exists locally, and writes sparse files.
-- `uvm pull` also accepts Tart images and converts them on the way in.
-- Images are signed by the publishing workflow with cosign keyless (GitHub OIDC), stored as OCI referrers.
-  `uvm pull --verify` checks the signature against the workflow identity.
+  omitted), aux storage `application/vnd.uvm.auxstorage.v1`, optional ASIF overlay chunks for macOS 27.
+- `org.opencontainers.image.source` links the GHCR package to the repository.
+- Pull is parallel and resumable, skips chunks already present locally, and writes sparse files. `uvm pull` compares the
+  remote manifest digest with the local one and does nothing when they match.
+- Tart images (`ghcr.io/cirruslabs/...`) can be pulled read-only, converted on the way in. Experimental.
+- Optional later: cosign keyless signatures from the publishing workflow.
 
 ## Guest agent
 
-Full spec: [spec/agent-protocol.md](spec/agent-protocol.md). The agent is a LaunchDaemon in the guest that listens on
-virtio-vsock port 7070. The host connects through `VZVirtioSocketDevice`, so the agent works before networking is up
-and with networking switched off. It supports readiness, exec (stdio streams, TTY, signals, window size), file copy,
-environment, shutdown, clock sync, and runner bootstrap. SSH stays available as a fallback for debugging.
+Spec: [spec/agent-protocol.md](spec/agent-protocol.md). `uvm-agent` listens on virtio-vsock port 7070; the host
+connects through `VZVirtioSocketDevice`. It works before networking is up and with networking off. `uvm run IMAGE --
+CMD` and `uvm exec` use it to run commands and stream output. SSH stays available for debugging.
 
 ## Interactive use
 
 ```
-uvm run --rm -it ghcr.io/0rg4n1z4t10n/macos-uvm/runner:27.2       # shell in a fresh VM, deleted on exit
-uvm run -d --name dev -v ~/src:/Users/admin/src -p 8080:80 IMAGE   # detached, volume, port
-uvm exec -it dev zsh
-uvm run --gui IMAGE                                                 # opens a VZVirtualMachineView window
+uvm run --rm IMAGE -- sw_vers                           # fresh VM, run one command, exit with its status, delete
+uvm run --name dev -v ~/src:src IMAGE                   # keep running until the guest powers off
+uvm exec dev -- xcodebuild -version
+uvm shell dev
+uvm run --graphics IMAGE                                # window instead of headless
 uvm stop dev && uvm rm dev
 ```
 
-- `--rm` deletes the clone when the command exits; without it the VM stays as a named container-like instance.
-- Volumes: virtio-fs share; the agent runs `mount_virtiofs <tag> <guest path>` so the guest sees the requested path.
-- Ports: vmnet port forwarding on macOS 26+.
-- `--cpus`, `--memory`, `--env`, `--env-file`, `--user` mirror Docker.
+- `-v HOST_DIR:TAG[:ro]` shares a directory with virtio-fs; the guest sees `/Volumes/My Shared Files/TAG`.
+- `--rm` deletes the instance on every exit path. SIGINT/SIGTERM stop the guest gracefully, force after 30 s
+  (`--stop-timeout`), clean up, and exit 130/143.
+- Exit codes: 0 ok, 1 general, 2 usage, 3 not found, 4 name in use, 75 VM limit.
+- Later: port forwarding with vmnet on macOS 26+.
 
 ## Networking and isolation
 
-- Default: one vmnet shared-mode (NAT) network per VM, so VMs cannot reach each other.
-- Option `--network none`, and a host-level filter that blocks guest traffic to the host's private ranges
-  (RFC 1918, link-local) while allowing the internet. This matters for public-repo runners.
-- No host directories are shared unless `-v` asks for one. Runners get none.
-- Clipboard, USB and Apple Account are off.
+- v1: NAT per VM (`VZNATNetworkDeviceAttachment`).
+- macOS 26+: one vmnet shared-mode network per VM so VMs cannot reach each other, and port forwarding.
+- Recommended for public-repo runners: a host-level filter that blocks guest traffic to private ranges (RFC 1918,
+  link-local) while allowing the internet.
+- No host directories are shared unless `-v` asks. Clipboard, USB and Apple Account are off.
 
 ## Ephemeral GitHub runners
 
-Full detail: [runners.md](runners.md). In short:
-
-1. `runners.yaml` names scale sets: GitHub org or repo, runner group, image reference pinned by digest (or a tag that
-   `uvm-runnerd` re-resolves on a schedule), CPU/memory, and how many warm VMs to keep (0-2).
-2. `uvm-runnerd` creates the scale set with max capacity 2 minus slots reserved for builds, and long-polls.
-3. **Warm pool:** it keeps up to N clones booted, agent ready, runner not registered. A warm VM has never run a job,
-   so using it is still ephemeral.
-4. On demand (`TotalAssignedJobs`), it takes a warm VM (or clones and boots a new one), asks GitHub for a JIT config,
-   sends it to the agent, and the agent starts `run.sh --jitconfig` as the runner user.
-5. When the runner exits, `uvmd` stops and deletes the VM and refills the pool. A watchdog enforces a job timeout and
-   removes the GitHub runner if a VM dies first.
-
-Workflows use `runs-on: <scale set name>`.
+Detail: [runners.md](runners.md). `uvm-runner` keeps a pool of at most two single-use VMs, fetches a JIT runner config
+per VM, delivers it through a read-only shared directory, and an in-image LaunchDaemon runs exactly one job and powers
+the VM off. `uvm run --rm` then deletes the instance.
 
 ## CI and releases (this repository)
 
-- **Hosted macOS runners (`macos-26`, arm64):** build the Swift package, run unit tests, run OCI push/pull tests
-  against a local `zot` registry binary, build the PKG. They cannot boot a VM.
-- **Release:** on a tag or a `VERSION` bump on main, the workflow builds, packages and publishes the GitHub Release with
-  the PKG. Versions start at 0.0.1. Unsigned unless Pedro adds signing secrets later.
-- **Image pipeline (`images.yml`):** runs on a self-hosted runner on Pedro's Mac with label `uvm-builder`, on push to
-  `images/` on main and weekly. It runs `uvm build` and `uvm push` on the host itself, because macOS guests cannot nest.
-  Builds take one of the two VM slots through `uvmd`. Fork PRs never run it.
-- **E2E tests:** same self-hosted host, a smoke test that pulls, runs `uvm run --rm IMAGE sw_vers`, and checks exit codes.
+- The default branch is `master`. Workflows trigger on `master`; a release happens when `VERSION` changes on `master`.
+  Versions start at 0.0.1.
+- **Hosted macOS runners (arm64):** build the Swift package and `runner/` (Go, darwin/arm64, no cgo), run unit tests,
+  run OCI push/pull tests against a local registry binary such as zot, build the PKG, and publish the GitHub Release.
+  Unsigned unless Pedro adds signing secrets. These runners cannot boot a VM.
+- **Image pipeline (proposed):** a workflow that runs on Pedro's own Mac, because macOS guests cannot nest. It runs on
+  `master` pushes that touch image manifests and on a weekly schedule (new `actions/runner` releases), builds and pushes
+  to `ghcr.io/0rg4n1z4t10n/macos-uvm/*`. It needs a VM slot, so it either runs inside a uvm runner VM's host session
+  through a dedicated host-level runner, or the runner pool reserves a slot for it. Fork pull requests never run it.
+- **E2E tests:** on the same host: pull, `uvm run --rm IMAGE -- sw_vers`, check exit codes.
 
-One-time manual steps, because GitHub and macOS require a person: install the PKG on the host Mac, create and install
-the GitHub App for the org (or provide a token), register the `uvm-builder` runner once.
+One-time manual steps, because GitHub and macOS require a person: install the PKG on the host Mac, turn on auto-login
+for the user that runs `uvm-runner`, create and install the GitHub App for the org (or provide a token), and register
+the host-level runner for image builds.
 
 ## Decision log
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | VMs on Virtualization.framework, container-like UX | No macOS container isolation exists; `container` is Linux-only |
-| D2 | Host minimum macOS 26; macOS 27 for layered images and IPSW installs | ASIF + vmnet in 26; DiskImageKit and guest provisioning in 27 |
-| D3 | Swift for CLI, daemon and agent; Go only for the scale-set listener | Native framework access; reuse GitHub's official client |
-| D4 | Own OCI artifact format, Tart import on pull | Clean, documented format; reuse existing base images |
-| D5 | 256 MiB lz4 chunks, zero chunks omitted | Dedup across tags, fast decompress with system Compression |
-| D6 | APFS clonefile on 26, DiskImageKit overlays on 27 | Instant clones on both |
-| D7 | Guest agent over vsock | Works without network or SSH, needed for runner bootstrap |
-| D8 | Scale sets + JIT configs, max capacity 2 per host | Supported autoscaling protocol; licence and framework limit |
-| D9 | Warm pool of never-used VMs instead of restoring saved state | Hides boot time without sharing state between runs |
-| D10 | Image builds on Pedro's host via a self-hosted builder runner | Hosted runners cannot boot macOS guests |
+| D1 | VMs on Virtualization.framework with a container-like UX | No macOS container isolation exists; Apple `container` is Linux-only |
+| D2 | Host minimum macOS 14; macOS 26 and 27 features detected at run time | Clones and agent work everywhere; ASIF, vmnet, DiskImageKit and provisioning are additive |
+| D3 | Swift CLI and agent; Go runner service that only uses the CLI | Native framework access; clean boundary; Go fits GitHub's own runner tooling |
+| D4 | No host daemon in v1; the process that runs a VM owns it | Simpler, and macOS guests belong in a user session |
+| D5 | Own OCI artifact format, Tart pull for compatibility | Documented format; reuse existing base images |
+| D6 | 256 MiB lz4 chunks, zero chunks omitted, per-chunk uncompressed digests | Dedup across tags, fast decompression with the system Compression framework |
+| D7 | APFS clonefile everywhere, DiskImageKit overlays on macOS 27 | Instant clones |
+| D8 | Guest agent over vsock port 7070 | Works without network or SSH |
+| D9 | JIT runner config per VM, one job per VM, pool capped at two | Licence and framework limit; no long-lived tokens |
+| D10 | Image builds on Pedro's host | Hosted runners cannot boot macOS guests |
+| D11 | Default branch `master` | Pedro's rule |
 
 ## Open items
 
-- Test whether a fresh `VZMacMachineIdentifier` per clone is safe.
-- Measure DiskImageKit overlay vs clonefile I/O for Xcode builds.
-- Unattended setup for macOS 26 guests (keyboard automation) if Pedro needs 26 guests built from IPSW.
+- Fresh `VZMacMachineIdentifier` per instance: safe or not.
+- Warm standby VMs (booted, never used, not yet registered) to hide the 20-40 s boot. Needs a way to hand the JIT config
+  over after boot, for example `uvm exec` writing the config file.
+- Runner scale sets (`actions/scaleset`) instead of plain JIT registration, for demand-based scaling.
+- DiskImageKit overlays versus APFS clones for Xcode-heavy I/O.
+- Unattended setup for macOS 26 and older guests built from IPSW.
 - Redistribution of macOS images: Apple's licence does not clearly cover publishing macOS disk images. Tart's
-  publisher did so publicly for years, but this is Pedro's call; images can be kept as private GHCR packages instead.
+  publisher did so publicly for years, but this is Pedro's call; images can be kept as private GHCR packages.

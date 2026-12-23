@@ -1,5 +1,7 @@
 # uvm-agent protocol (v1)
 
+Proposal from the research work. The VM tool owns the agent, and its code is the source of truth.
+
 ## Transport
 
 - The guest agent (`/usr/local/libexec/uvm-agent`, LaunchDaemon `io.github.0rg4n1z4t10n.uvm.agent`, runs as root) listens on
@@ -37,12 +39,12 @@ Frames larger than 1 MiB are split. Unknown frame types close the connection.
 | `mount` | `tag`, `path`, `readOnly` | Runs `mount_virtiofs tag path` |
 | `env` | `set` | Persists default env for later execs |
 | `time` | `unixNanos` | Sets the guest clock (after host sleep or long pauses) |
-| `runner` | `jitConfig`, `user`, `runnerDir` | Writes the JIT config to a 0600 file, starts `run.sh --jitconfig` as `user`, returns at once; the runner's exit is reported on this connection as an `exit` frame |
+| `runner` | `jitConfig`, `user`, `runnerDir` | Writes the JIT config to a 0600 file, starts `run.sh --jitconfig` as `user`, returns at once; the runner's exit is reported on this connection as an `exit` frame. Optional: only needed for warm standby VMs, since v1 hands the config over through a read-only shared directory |
 | `shutdown` | `reboot` | Clean shutdown or reboot |
 
 ## Readiness
 
-`uvmd` treats a VM as ready when `hello` returns `ready: true`. The agent reports ready once the console user's
+`uvm` treats a VM as ready when `hello` returns `ready: true`. The agent reports ready once the console user's
 session exists (auto-login) and the default route is up, because Xcode and Simulator jobs need a GUI session.
 
 ## Install

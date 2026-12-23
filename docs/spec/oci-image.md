@@ -51,7 +51,7 @@ Registries that predate `artifactType` still accept the manifest; clients fall b
     "chunks": [ { "index": 0, "digest": "sha256:<uncompressed>" }, { "index": 1, "hole": true } ]
   },
   "overlays": [],
-  "provenance": { "uvm": "0.0.1", "uvmfileDigest": "sha256:…", "lockDigest": "sha256:…" }
+  "provenance": { "uvm": "0.0.1", "manifestDigest": "sha256:…", "lockDigest": "sha256:…" }
 }
 ```
 

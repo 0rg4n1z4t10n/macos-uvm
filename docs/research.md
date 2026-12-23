@@ -41,7 +41,7 @@ licence term, so working around it is not an option we should design for.
 environments per Apple-branded computer, for development, testing, macOS Server or personal non-commercial use, unless
 Apple grants otherwise in writing. Virtualization.framework refuses to start a third macOS guest.
 
-**Meaning for us:** target macOS 26 as the minimum host (ASIF + vmnet), and light up layered images and unattended
+**Meaning for us:** keep the core working on older hosts (clones and the agent need nothing new), use ASIF and vmnet on macOS 26, and light up layered images and unattended
 installs on macOS 27. Plan every scheduler around two VM slots per host.
 
 ## 3. Existing tools

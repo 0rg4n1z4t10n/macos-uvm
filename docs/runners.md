@@ -1,67 +1,49 @@
 # Ephemeral GitHub Actions runners
 
+The runner service is `uvm-runner` (Go, `runner/`), a per-user LaunchAgent in an auto-logged-in session. It never
+links the VM code; it drives the `uvm` CLI. This page records the research findings and recommendations around it.
+
 ## Credentials
 
 A GitHub App installed on the 0rg4n1z4t10n organization, with organization permission **Self-hosted runners: write**
-(and repository **Administration: write** only if repo-level scale sets are wanted). Its private key lives in the
-System keychain; `runners.yaml` holds the App ID and installation ID. A fine-grained token with the same permission
-also works for testing.
+(and repository **Administration: write** only for repository-level runners). The private key stays in the keychain.
+A fine-grained token with the same permission also works for testing. App tokens are short-lived and scoped, so no
+long-lived registration token exists anywhere.
 
-## Configuration
+## Lifecycle of one job
 
-`/Library/Application Support/uvm/runners.yaml`:
+1. Keep up to two slots filled (fewer if a slot is reserved for image builds).
+2. For a free slot: `POST /orgs/{org}/actions/runners/generate-jitconfig` with a unique name (`gha-<host>-<n>`), the
+   runner group and labels. GitHub returns `encoded_jit_config`.
+3. Write it to a fresh temporary directory and start
+   `uvm run --rm --name gha-… -v <dir>:runner:ro IMAGE`.
+4. In the guest, a LaunchDaemon reads `/Volumes/My Shared Files/runner/`, starts `run.sh --jitconfig …` as the runner
+   user, and powers the VM off when the runner exits.
+5. `uvm run` returns, the instance is deleted, the slot refills.
+6. Watchdog: if a VM passes the job timeout or dies, `uvm stop --force` / `uvm rm -f`, then
+   `DELETE /orgs/{org}/actions/runners/{id}` so no offline runner is left behind. On start, clean up leftovers whose
+   names start with `gha-`.
+7. Exit code 75 from `uvm run` means the two-VM limit was hit (for example by an interactive VM): back off and retry.
 
-```yaml
-github:
-  url: https://github.com/0rg4n1z4t10n       # org, or https://github.com/<owner>/<repo>
-  app: { id: 123456, installationId: 7890123, keychainItem: uvm.github-app }
-scaleSets:
-  - name: macos-uvm                           # the `runs-on` value
-    runnerGroup: Default
-    image: ghcr.io/0rg4n1z4t10n/macos-uvm/runner:27.2   # re-resolved to a digest every 6 hours
-    cpus: 4
-    memory: 8GiB
-    warm: 1                                   # VMs kept booted, never used, not registered
-    jobTimeout: 6h
-reserve:
-  builds: 0                                   # slots held back for image builds (0-2)
-```
+## Scaling options
 
-## Lifecycle
-
-```
-listener (actions/scaleset)                uvmd                              guest
-  │ create/update scale set, maxRunners = 2 - reserve
-  │ long-poll messages
-  │ TotalAssignedJobs = n ───────────────▶ ensure n VMs (warm first)
-  │                                         clone base, boot, wait hello.ready
-  │ GenerateJitRunnerConfig(name=vm id) ──▶ agent.runner(jitConfig) ─────────▶ run.sh --jitconfig
-  │                                                                           job runs, runner exits
-  │                                         VM stopped and deleted ◀────────── exit frame
-  │                                         refill warm pool
-```
-
-- Runner names are `uvm-<host>-<vm id>` so the GitHub UI shows which host ran a job.
-- If a VM dies or the job passes `jobTimeout`, `uvmd` kills the VM and `uvm-runnerd` deletes the runner through the
-  REST API (`DELETE /orgs/{org}/actions/runners/{id}`).
-- On daemon start, leftover VMs from a crash are deleted and stale runners named for this host are removed.
-- The image tag is re-resolved on a schedule; new warm VMs use the new digest, running jobs keep theirs.
+- **Pre-provisioned JIT runners (v1):** always keep two registered, idle runners. Simple, and each still runs one job.
+- **Runner scale sets (later):** GitHub's official Go client `actions/scaleset` (MIT, public preview) long-polls for
+  demand (`statistics.TotalAssignedJobs`) and creates JIT runners only when jobs are waiting, reporting max capacity 2.
+  Workflows then use `runs-on: <scale set name>`. This avoids idle registered runners and is the protocol Actions Runner
+  Controller uses.
+- **Warm standby (later):** boot VMs ahead of time without registering them, and hand over the JIT config after boot
+  (for example with `uvm exec` writing the file). Hides the 20-40 s boot while keeping each VM single-use.
 
 ## Keeping runners current
 
-Ephemeral runners can't update themselves, and GitHub stops sending jobs to runners that are too old. The image
-workflow rebuilds the runner image weekly and whenever `actions/runner` publishes a release, so a fresh digest is
-always available. `uvm-runnerd` logs a warning when its image's runner version is older than the latest release.
+Ephemeral runners run with updates off, and GitHub stops sending jobs to runners that are too far behind. The image
+pipeline should rebuild the runner image weekly and whenever `actions/runner` publishes a release, and `uvm-runner`
+should warn when its image's runner is out of date.
 
 ## Security posture for a public repository
 
-- Runner group "macos-uvm" restricted to selected repositories; public repositories allowed only explicitly.
-- Repository setting: require approval for workflows from fork pull requests (all outside contributors).
-- Each job gets a fresh VM with an isolated network that cannot reach the host's LAN; no host directories shared.
-- No credentials in the image. The JIT config is single-use and only reaches the guest over vsock.
-
-## Image builds on the same host
-
-`images.yml` runs on a separate, long-lived host-level runner labelled `uvm-builder` that only accepts jobs from
-`main` of this repository. Its `uvm build` asks `uvmd` for a slot, so builds and runner jobs never exceed two VMs.
-While a build runs, `uvm-runnerd` lowers the scale set's capacity by one.
+- Put these runners in their own runner group, limited to selected repositories.
+- Require approval for workflows from fork pull requests (all outside contributors).
+- Each job gets a fresh VM; no host directories besides the read-only config share; no credentials baked into images.
+- On macOS 26+, give each VM its own vmnet network and block guest access to the host's LAN.
