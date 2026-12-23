@@ -1,0 +1,34 @@
+uvm-vmm exited at 1s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+-- serial tail
+-- stderr
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+vm_run error 14 on vcpu 0: rip 0xfffce51b, exitcode 9, inst_emul gpa 0xfee000f0 gla 0xfee000f0
+-- screen text
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+uvm-vmm exited at 1s
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           0
+-- screen text
+-- serial tail
+-- stderr
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+vm_run error 14 on vcpu 0: rip 0xfffce51b, exitcode 9, inst_emul gpa 0xfee000f0 gla 0xfee000f0

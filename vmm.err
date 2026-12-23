@@ -1,0 +1,5 @@
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+vm_run error 14 on vcpu 0: rip 0xfffce51b, exitcode 9, inst_emul gpa 0xfee000f0 gla 0xfee000f0
