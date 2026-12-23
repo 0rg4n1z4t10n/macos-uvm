@@ -981,6 +981,11 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 
 	VLAPIC_CTR2(vlapic, "icrlo 0x%016llx triggered ipi %d", icrval, vec);
 
+	/* uvm: lowest-priority delivery goes to the first CPU in the set,
+	 * which is a valid choice (bhyve returned to userland and failed). */
+	if (mode == APIC_DELMODE_LOWPRIO)
+		mode = APIC_DELMODE_FIXED;
+
 	if (mode == APIC_DELMODE_FIXED || mode == APIC_DELMODE_NMI) {
 		switch (icrval & APIC_DEST_MASK) {
 		case APIC_DEST_DESTFLD:
@@ -1030,7 +1035,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 		    (icrval & APIC_TRIGMOD_MASK) == APIC_TRIGMOD_LEVEL)
 			return (0);
 
-		if (vlapic->vcpuid == 0 && dest != 0 && dest < VM_MAXCPU) {
+		/* uvm: any CPU may start another (XNU starts CPU n+1 from CPU n) */
+		if (dest != 0 && dest < VM_MAXCPU && (int) dest != vlapic->vcpuid) {
 			vlapic2 = vm_lapic(vlapic->vm, ((int) dest));
 
 			/* move from INIT to waiting-for-SIPI state */
@@ -1043,7 +1049,7 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 	}
 
 	if (mode == APIC_DELMODE_STARTUP) {
-		if (vlapic->vcpuid == 0 && dest != 0 && dest < VM_MAXCPU) {
+		if (dest != 0 && dest < VM_MAXCPU && (int) dest != vlapic->vcpuid) {
 			vlapic2 = vm_lapic(vlapic->vm, ((int) dest));
 
 			/*

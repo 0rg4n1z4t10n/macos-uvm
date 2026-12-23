@@ -55,6 +55,8 @@
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/dtrace.h>
 
+static void uvm_note_vector(int vcpu, int vector);
+
 #define PROCBASED_CTLS_WINDOW_SETTING \
 	(PROCBASED_INT_WINDOW_EXITING | \
 	 PROCBASED_NMI_WINDOW_EXITING)
@@ -966,6 +968,7 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 	info = VMCS_INTR_T_HWINTR | VMCS_INTR_VALID;
 	info |= (uint32_t) vector;
 	vmcs_write(vcpu, VMCS_ENTRY_INTR_INFO, info);
+	uvm_note_vector(vcpu, vector);
 
 	if (!extint_pending) {
 		/* Update the Local APIC ISR */
@@ -2183,6 +2186,50 @@ static volatile uint64_t uvm_cs_base[VM_MAXCPU], uvm_cr0[VM_MAXCPU], uvm_rflags[
 static volatile uint32_t uvm_cs_sel[VM_MAXCPU], uvm_activity[VM_MAXCPU], uvm_intr[VM_MAXCPU];
 static volatile uint8_t uvm_code[VM_MAXCPU][8];
 
+/* Histograms: injected vectors, MMIO pages and I/O ports per vCPU. */
+static volatile uint32_t uvm_vec[VM_MAXCPU][256];
+#define UVM_NSLOT 16
+static volatile uint64_t uvm_mmio_key[VM_MAXCPU][UVM_NSLOT], uvm_mmio_cnt[VM_MAXCPU][UVM_NSLOT];
+static volatile uint64_t uvm_io_key[VM_MAXCPU][UVM_NSLOT], uvm_io_cnt[VM_MAXCPU][UVM_NSLOT];
+
+static void
+uvm_note_vector(int vcpu, int vector)
+{
+	if (vcpu >= 0 && vcpu < VM_MAXCPU && vector >= 0 && vector < 256)
+		uvm_vec[vcpu][vector]++;
+}
+
+static void
+uvm_hist(volatile uint64_t *key, volatile uint64_t *cnt, uint64_t k)
+{
+	int i, low = 0;
+	for (i = 0; i < UVM_NSLOT; i++) {
+		if (cnt[i] && key[i] == k) {
+			cnt[i]++;
+			return;
+		}
+		if (cnt[i] < cnt[low])
+			low = i;
+	}
+	/* replace the least used slot (keeps the heavy hitters) */
+	key[low] = k;
+	cnt[low] = 1;
+}
+
+static void
+uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual);
+
+static void
+uvm_note_vmexit(int vcpu, struct vm_exit *vmexit, uint32_t reason)
+{
+	if (vcpu < 0 || vcpu >= VM_MAXCPU)
+		return;
+	if (vmexit->exitcode == VM_EXITCODE_INST_EMUL)
+		uvm_hist(uvm_mmio_key[vcpu], uvm_mmio_cnt[vcpu], vmexit->u.inst_emul.gpa & ~0xfffULL);
+	else if ((reason & 0xffff) == EXIT_REASON_INOUT)
+		uvm_hist(uvm_io_key[vcpu], uvm_io_cnt[vcpu], (vmexit->u.vmx.exit_qualification >> 16) & 0xffff);
+}
+
 static void
 uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
 {
@@ -2239,6 +2286,27 @@ uvm_dump_vcpus(void)
 		    (unsigned long long) uvm_rflags[v], uvm_activity[v], uvm_intr[v],
 		    uvm_code[v][0], uvm_code[v][1], uvm_code[v][2], uvm_code[v][3],
 		    uvm_code[v][4], uvm_code[v][5], uvm_code[v][6], uvm_code[v][7]);
+		{
+			char buf[512];
+			size_t m = 0;
+			int k;
+			for (k = 0; k < 256 && m < sizeof(buf) - 24; k++)
+				if (uvm_vec[v][k])
+					m += (size_t) snprintf(buf + m, sizeof(buf) - m, " v%d=%u", k, uvm_vec[v][k]);
+			fprintf(stderr, "uvm-vmm: vcpu%d injected:%s\n", v, m ? buf : " none");
+			m = 0;
+			for (k = 0; k < UVM_NSLOT && m < sizeof(buf) - 32; k++)
+				if (uvm_mmio_cnt[v][k])
+					m += (size_t) snprintf(buf + m, sizeof(buf) - m, " %#llx=%llu",
+					    (unsigned long long) uvm_mmio_key[v][k], (unsigned long long) uvm_mmio_cnt[v][k]);
+			fprintf(stderr, "uvm-vmm: vcpu%d mmio pages:%s\n", v, m ? buf : " none");
+			m = 0;
+			for (k = 0; k < UVM_NSLOT && m < sizeof(buf) - 32; k++)
+				if (uvm_io_cnt[v][k])
+					m += (size_t) snprintf(buf + m, sizeof(buf) - m, " %#llx=%llu",
+					    (unsigned long long) uvm_io_key[v][k], (unsigned long long) uvm_io_cnt[v][k]);
+			fprintf(stderr, "uvm-vmm: vcpu%d io ports:%s\n", v, m ? buf : " none");
+		}
 	}
 }
 
@@ -2303,6 +2371,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 			xhyve_abort("vmentry error\n");
 		}
 		vmx_exit_trace(vmx, vcpu, ((uint64_t) rip), exit_reason, handled);
+		uvm_note_vmexit(vcpu, vmexit, exit_reason);
 		uvm_note_exit(vcpu, vmexit->rip, exit_reason, vmexit->u.vmx.exit_qualification);
 		rip = (register_t) vmexit->rip;
 

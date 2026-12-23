@@ -287,7 +287,7 @@ vcpu_add(int fromcpu, int newcpu, uint64_t rip)
 {
 	int error;
 
-	assert(fromcpu == BSP);
+	(void) fromcpu;  /* uvm: XNU starts CPUs from APs too */
 
 	/*
 	 * The 'newcpu' must be activated in the context of 'fromcpu'. If
