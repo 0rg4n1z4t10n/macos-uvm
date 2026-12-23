@@ -1,0 +1,51 @@
+# uvm-agent protocol (v1)
+
+## Transport
+
+- The guest agent (`/usr/local/libexec/uvm-agent`, LaunchDaemon `io.github.0rg4n1z4t10n.uvm.agent`, runs as root) listens on
+  AF_VSOCK port **7070**.
+- The host connects through `VZVirtioSocketDevice.connect(toPort: 7070)`. Each operation uses its own connection, so
+  many execs and copies can run at once.
+- No authentication on the wire: only the host can open vsock connections to the guest. The agent never listens on
+  TCP.
+
+## Framing
+
+Every message is a frame: `u32 length (big-endian, covers type + payload) | u8 type | payload`.
+
+| Type | Name | Direction | Payload |
+|---|---|---|---|
+| 1 | request | host → guest | JSON object `{ "op": …, … }`, first frame on a connection |
+| 2 | response | guest → host | JSON object, `{ "ok": true, … }` or `{ "ok": false, "error": { "code", "message" } }` |
+| 3 | stdin | host → guest | raw bytes; empty payload = EOF |
+| 4 | stdout | guest → host | raw bytes |
+| 5 | stderr | guest → host | raw bytes |
+| 6 | exit | guest → host | JSON `{ "status": 0, "signal": null }` |
+| 7 | control | host → guest | JSON `{ "signal": "TERM" }` or `{ "resize": { "cols": 120, "rows": 40 } }` |
+| 8 | data | both | raw bytes for file transfer |
+
+Frames larger than 1 MiB are split. Unknown frame types close the connection.
+
+## Operations
+
+| op | Request fields | Behaviour |
+|---|---|---|
+| `hello` | `version` | Returns agent version, OS version and build, uptime, `ready` (login session up, network up) |
+| `exec` | `argv`, `env`, `cwd`, `user`, `tty`, `cols`, `rows` | Spawns the process (PTY if `tty`), streams stdio frames, ends with `exit` |
+| `put` | `path`, `mode`, `owner`, `size` | Host sends `data` frames, then an empty one; agent writes atomically |
+| `get` | `path` | Agent streams `data` frames, then an empty one |
+| `mount` | `tag`, `path`, `readOnly` | Runs `mount_virtiofs tag path` |
+| `env` | `set` | Persists default env for later execs |
+| `time` | `unixNanos` | Sets the guest clock (after host sleep or long pauses) |
+| `runner` | `jitConfig`, `user`, `runnerDir` | Writes the JIT config to a 0600 file, starts `run.sh --jitconfig` as `user`, returns at once; the runner's exit is reported on this connection as an `exit` frame |
+| `shutdown` | `reboot` | Clean shutdown or reboot |
+
+## Readiness
+
+`uvmd` treats a VM as ready when `hello` returns `ready: true`. The agent reports ready once the console user's
+session exists (auto-login) and the default route is up, because Xcode and Simulator jobs need a GUI session.
+
+## Install
+
+The agent ships inside the `uvm` PKG as a universal guest binary. `uvm build` copies it into new base images; Tart
+imports get it installed in the first build step over SSH (Tart images use admin/admin by default).
