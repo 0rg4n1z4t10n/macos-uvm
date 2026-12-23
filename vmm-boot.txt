@@ -1,0 +1,246 @@
+== uvm-vmm + BHYVE.fd
+first output    13.885 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS             13.885 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+shell banner    13.971 s  UEFI Interactive Shell v2.2
+shell prompt    17.601 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- serial (       8 lines), head and tail
+  13.885 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  13.958 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  13.971 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  13.972 EDK II
+  13.980 UEFI v2.70 (BHYVE, 0x00010000)
+  13.990 [1m[33m[40mMapping table[0m[37m[40m
+  14.000 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  17.601 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+  13.885 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  13.958 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  13.971 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  13.972 EDK II
+  13.980 UEFI v2.70 (BHYVE, 0x00010000)
+  13.990 [1m[33m[40mMapping table[0m[37m[40m
+  14.000 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  17.601 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=123083 last rip=0x7fb5d07f reason=30 qual=0x408000b ioport=0x408 | r1=2644 r7=39 r10=4523 r12=66 r28=1223 r30=93414 r31=1597 r32=2 r40=4720 r48=14855
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=151246 last rip=0x7fb5d07f reason=30 qual=0x408000b ioport=0x408 | r1=2975 r7=39 r10=5297 r12=66 r28=1481 r30=106897 r31=1855 r32=2 r40=16876 r48=15758
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-015.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 4 seconds to skip startup.nsh or any
+   other key to continue.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G
+panic at 32s
+first serial output     12.010 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           29.154 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   33.617 s  panic(cpu 0 caller 0xffffff8005f3fb3f): Local APIC version 0x10, 0x14 or more expected @la
+serial lines           228
+-- screen text
+== fb-005.png: 2 lines
+   TianoCore
+   Open Plattom Fimware Development
+== fb-010.png: 2 lines
+== fb-015.png: 9 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> ‹"]">
+   #[EB.B.SBSISZ] 723512
+   #[ЕB|В:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+   #[EB.WL.PWLFNVI!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   #IEB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+   #[EB|WL:DT] Oxffffffff
+   #[EB.LD.LKCID] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"boot)|System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+   #IEB.LD.LKCIR.21 <"boot\System\Library\KernelCollections\BootKernelExtensions.kc*>
+== fb-020.png: 9 lines
+== fb-025.png: 9 lines
+== fb-030.png: 26 lines
+   #IEB.LD.LF|IN] @ 1 <"(null string>"> <"1">
+   #[EB.B.SBS|SZ] 723512
+   #[EB.LD.LKFSI-?] Ok(0)
+   #[EB.LD.LKCI-?1 0k(0)
+   #[EBIBST:REV1]
+   #[EB|CSR:IN] 0x00000000
+   #[EB|CSR:OUT] 0x00000000
+   #[EB.BST.FBS|+]
+   #IEB.BST.FBSIADSZ] 0
+   #[EB.BST.FBS|KSSZ] 0
+   #IEBISB:SBGMFNS] x86legacyap. im4m
+   #[EBIRH:PF] usr\standalone\0S.cmg.root_hash
+   #IEBIRH:MF1 <"usr\(standalone)\0S.dmg.root_hash.x86legacyap. im4m*>
+   #IEB.LD.LF|IN] @ 1 <"usr|\standalone\\0S.dmg.root_hash"> <"0*>
+   #IEB.LD.OFS|OPEN!] Err(BxE) <"usr)(standalone\\OS.dmg.root_hash">
+   #[EB.RH.LRHIP!] Err(0xE) <- EB.LD.LF
+   #[EB.BST.FBS|!] Err(0xE) <- EB.RH.LRH
+   #IEBILOG:DT] 2026-12-23T11:33:41
+   #IEBILOG:EXITBS:START] 2026-12-23T11:33:41
+== fb-035.png: 26 lines
+-- kernel log
+  29.154 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  29.350 pmap_startup() delaying init/free of page nums > 0x200000
+  31.653 pmap_startup() init/release time: 2296545 microsec
+  31.724 pmap_startup() delayed init/release of 0 pages
+  31.725 vm_page_bootstrap: 983322 free pages, 57062 wired pages, (up to 0 of which are delayed free)
+  31.725 VM boostrap: 64 maps, 153 entries and 128 holes available
+  31.725 Maximum number of VM swap files: 100
+  31.725 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  33.356 "vm_compressor_mode" is 4
+  33.370 VM bootstrap done: 48 maps, 113 entries and 118 holes left
+  33.482 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  33.490 Long logs support configured: size: 16384
+  33.500 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  33.508 Firehose configured: 16 chunks, 8 io pages
+  33.514 [trap_telemetry] trap_telemetry_init
+  33.521 standard timeslicing quantum is 10000 us
+  33.529 standard background quantum is 2500 us
+  33.537 mig_table_max_displ = 54 mach_kobj_count = 379
+  33.617 panic(cpu 0 caller 0xffffff8005f3fb3f): Local APIC version 0x10, 0x14 or more expected @lapic_native.c:423
+  33.622 NULL thread->t_tro pointer
+  33.636 Backtrace (CPU 0), panicked thread: 0xffffff8006db9920, Frame : Return Address
+  33.649 0xffffff8005b99ac0 : 0xffffff8005dd18a1 mach_kernel : _handle_debugger_trap + 0x4c1
+  33.661 0xffffff8005b99b10 : 0xffffff8005f48426 mach_kernel : _kdp_i386_trap + 0x126
+  33.673 0xffffff8005b99b50 : 0xffffff8005f3757c mach_kernel : _kernel_trap + 0x75c
+  33.687 0xffffff8005b99c10 : 0xffffff8005d66971 mach_kernel : _return_from_trap + 0xc1
+  33.699 0xffffff8005b99c30 : 0xffffff8005dd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  33.713 0xffffff8005b99d30 : 0xffffff8005dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  33.725 0xffffff8005b99da0 : 0xffffff80065d0c2d mach_kernel : _panic + 0x81
+  33.737 0xffffff8005b99e90 : 0xffffff8005f3fb3f mach_kernel : _lapic_init + 0x2cf
+  33.747 0xffffff8005b99eb0 : 0xffffff8005f45ad8 mach_kernel : _i386_smp_init + 0x28
+  33.757 0xffffff8005b99ef0 : 0xffffff8005f418fa mach_kernel : _smp_init + 0x2a
+  33.771 0xffffff8005b99f00 : 0xffffff8005e12507 mach_kernel : _max_valid_stack_address + 0x8b7
+  33.784 0xffffff8005b99f80 : 0xffffff8005f3cad4 mach_kernel : _machine_startup + 0xe4
+  33.796 0xffffff8005b99fa0 : 0xffffff8005f2996d mach_kernel : _i386_init + 0x57d
+  33.810 0xffffff8005b99ff0 : 0xffffff8005d661b8 mach_kernel : _x86_init_wrapper + 0x8
+  33.822          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  33.822 
+  33.834 Process name corresponding to current thread (0xffffff8006db9920): Unknown
+  33.843 Boot args: -v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576
+  33.843 
+  33.846 Mac OS version:
+  33.848 Not yet set
+  33.848 
+  33.851 Kernel version:
+  33.870 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  33.880 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+  33.884 roots installed: 0
+  33.896 KernelCache slide: 0x0000000005a00000
+  33.904 KernelCache base:  0xffffff8005c00000
+  33.909 Kernel slide:      0x0000000005ae8000
+  33.918 Kernel text base:  0xffffff8005ce8000
+  33.949 __HIB  text base: 0xffffff8005b00000
+  33.949 System shutdown begun: NO
+  33.949 Panic diags file unavailable, panic occurred prior to initialization
+  33.949 Hibernation exit count: 0
+  33.949 
+  33.952 System uptime in nanoseconds: 4837123925
+  33.964 Warning: clock is not configured. Can't get time
+  33.976 Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+  33.978 Zone info:
+  33.986   Zone map: 0xffffff80359cb000 - 0xffffffa0359cb000
+  33.995   . PGZ   : 0xffffff80359cb000 - 0xffffff80361cc000
+  34.004   . VM    : 0xffffff80361cc000 - 0xffffff8502d64000
+  34.012   . RO    : 0xffffff8502d64000 - 0xffffff869c6a1000
+  34.020   . GEN0  : 0xffffff869c6a1000 - 0xffffff8b69239000
+  34.027   . GEN1  : 0xffffff8b69239000 - 0xffffff9035dd2000
+  34.035   . GEN2  : 0xffffff9035dd2000 - 0xffffff950296b000
+  34.043   . GEN3  : 0xffffff950296b000 - 0xffffff99cf504000
+  34.054   . DATA  : 0xffffff99cf504000 - 0xffffffa0359cb000
+  34.063   Metadata: 0xffffff8010dbb000 - 0xffffff8030dbb000
+  34.070   Bitmaps : 0xffffff8030dbb000 - 0xffffff80319bb000
+  34.074   Extra   : 0 - 0
+  34.074 
+  34.077 loaded kexts:
+  34.078 (none)
+  34.090 Nested panic detected - entry count: 2 panic_caller: 0xffffff8005f37bda
+  34.093 Nested panic string:
+  34.102 Kernel trap at 0xffffff8005d8ef83, type = 0=divide error, registers:
+  34.118 CR0: 0x0000000080010023, CR2: 0x0000000000000000, CR3: 0x000000000a144000, CR4: 0x00000000000200e0
+  34.134 RAX: 0x00000000ffffffff, RBX: 0x0000000000000001, RCX: 0x0000000000000000, RDX: 0x00000000ffffffff
+-- serial tail
+  34.460 0xffffff8005b99c30 : 0xffffff8005dd1b97 mach_kernel : _DebuggerTrapWithState + 0x67
+  34.479 0xffffff8005b99d30 : 0xffffff8005dd121b mach_kernel : _panic_trap_to_debugger + 0x1fb
+  34.491 0xffffff8005b99da0 : 0xffffff80065d0c2d mach_kernel : _panic + 0x81
+  34.503 0xffffff8005b99e90 : 0xffffff8005f3fb3f mach_kernel : _lapic_init + 0x2cf
+  34.522 0xffffff8005b99eb0 : 0xffffff8005f45ad8 mach_kernel : _i386_smp_init + 0x28
+  34.533 0xffffff8005b99ef0 : 0xffffff8005f418fa mach_kernel : _smp_init + 0x2a
+  34.548 0xffffff8005b99f00 : 0xffffff8005e12507 mach_kernel : _max_valid_stack_address + 0x8b7
+  34.559 0xffffff8005b99f80 : 0xffffff8005f3cad4 mach_kernel : _machine_startup + 0xe4
+  34.571 0xffffff8005b99fa0 : 0xffffff8005f2996d mach_kernel : _i386_init + 0x57d
+  34.585 0xffffff8005b99ff0 : 0xffffff8005d661b8 mach_kernel : _x86_init_wrapper + 0x8
+  34.598          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  34.598 
+  34.611 Process name corresponding to current thread (0xffffff8006db9920): Unknown
+  36.179 
+  36.189 Please go to https://panic.apple.com to report this panic
+-- stderr
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=100359 last rip=0xbea5aba9 reason=30 qual=0x408000b ioport=0x408 | r1=1465 r7=68 r10=2987 r28=713 r30=78266 r31=1084 r32=2 r40=55 r48=15719
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=198862 last rip=0xbfb283c9 reason=48 qual=0xfee000b0 ioport=0x2fd | r1=2481 r7=83 r10=8051 r12=39 r28=2376 r30=119430 r31=2754 r32=3 r40=1381 r48=62263 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x16 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=255412 last rip=0xffffff8005ecb405 reason=48 qual=0x2 ioport=0x3f8 | r1=4623 r7=88 r10=14299 r12=39 r28=4343 r30=125985 r31=4760 r32=8 r40=1381 r48=99885 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10082 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=327773 last rip=0xffffff8005dd1b00 reason=40 qual=0 ioport=0x3f8 | r1=5937 r7=88 r10=14299 r12=39 r28=4343 r30=140465 r31=4762 r32=8 r40=36724 r48=121107 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 3G
+uvm-vmm exited at 1s
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           0
+-- screen text
+-- kernel log
+-- serial tail
+-- stderr
+Could not open backing file: No such file or directory

@@ -1,0 +1,40 @@
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR1 access emulated (mapped at 0xc0000000)
+uvm-vmm: vcpu0 exits=100359 last rip=0xbea5aba9 reason=30 qual=0x408000b ioport=0x408 | r1=1465 r7=68 r10=2987 r28=713 r30=78266 r31=1084 r32=2 r40=55 r48=15719
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=198862 last rip=0xbfb283c9 reason=48 qual=0xfee000b0 ioport=0x2fd | r1=2481 r7=83 r10=8051 r12=39 r28=2376 r30=119430 r31=2754 r32=3 r40=1381 r48=62263 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x16 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: vcpu0 exits=255412 last rip=0xffffff8005ecb405 reason=48 qual=0x2 ioport=0x3f8 | r1=4623 r7=88 r10=14299 r12=39 r28=4343 r30=125985 r31=4760 r32=8 r40=1381 r48=99885 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10082 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=327773 last rip=0xffffff8005dd1b00 reason=40 qual=0 ioport=0x3f8 | r1=5937 r7=88 r10=14299 r12=39 r28=4343 r30=140465 r31=4762 r32=8 r40=36724 r48=121107 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+thaw signal received, but we are not frozen
