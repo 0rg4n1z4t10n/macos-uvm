@@ -3,7 +3,7 @@
 # Needs FW (build-edk2.sh output with BHYVE.fd).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-VMM=${VMM:-$here/../hv/build/uvm-vmm}
+VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 cp "$FW/BHYVE.fd" fw.fd
 export UVM_T0=$(python3 -c 'import time; print(time.time())')

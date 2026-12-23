@@ -3,7 +3,7 @@
 # boot.efi -> XNU, timed from the serial console. Needs FW and OSXKVM.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-VMM=${VMM:-$here/../hv/build/uvm-vmm}
+VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT/fb"; cd "$OUT"
 SECS=${SECS:-150}
 "$here/get-basesystem.sh"

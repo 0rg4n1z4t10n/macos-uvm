@@ -18,7 +18,7 @@ SRC := $(wildcard src/lib/vmm/*.c src/lib/vmm/intel/*.c src/lib/vmm/io/*.c) \
        $(wildcard src/lib/*.c src/lib/firmware/*.c) src/hyperkit.c
 OBJ := $(SRC:src/%.c=build/%.o)
 
-all: build/uvm-vmm
+all: build/uvm-vmm-core build/uvm-vmm
 
 src/include/xhyve/dtrace.h: src/lib/dtrace.d
 	dtrace -h -s $< -o $@
@@ -29,9 +29,15 @@ build/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INC) -MMD -c $< -o $@
 
-build/uvm-vmm: $(OBJ) uvm-vmm.entitlements
+build/uvm-vmm-core: $(OBJ) uvm-vmm.entitlements
 	$(CC) $(LDFLAGS) -o $@ $(OBJ)
 	codesign -f -s - --entitlements uvm-vmm.entitlements $@
+
+# uvm backend front end (bundle + control socket); runs uvm-vmm-core.
+build/uvm-vmm: ../launcher/main.swift
+	@mkdir -p build
+	swiftc -O -swift-version 5 -target $(ARCH)-apple-macos13 -o $@ $<
+	codesign -f -s - $@
 
 clean:
 	rm -rf build src/include/xhyve/dtrace.h
