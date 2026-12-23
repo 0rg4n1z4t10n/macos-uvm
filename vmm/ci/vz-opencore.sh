@@ -13,17 +13,20 @@ codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-base --log file,screen >/dev/null
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-pm --log file,screen --dummy-pm \
   --quirk AppleXcpmCfgLock --quirk AppleCpuPmCfgLock --extra-boot-args "cpus=1" >/dev/null
-runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:pm"}
+# romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
+# case it is what trips VZ once the kernel takes over the framebuffer.
+runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:base:novnc apple:virtio:virtio:pm"}
 
 for run in $runs; do
-  IFS=: read -r romname bus gfx ocv <<< "$run"; rom=""
+  IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
+  [ "$novnc" = novnc ] && vnc=""
   [ "$romname" = ovmf ] && rom="--rom $FW/OVMF.fd"
   echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx, OpenCore $ocv"
-  tag="$romname-$bus-$gfx-$ocv"
+  tag="$romname-$bus-$gfx-$ocv${novnc:+-$novnc}"
   rm -f "oc-$tag.cdr"; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
     -format UDTO -srcfolder "oc-vz-$ocv" "oc-$tag" || echo "hdiutil create failed"
-  mkdir -p "shots-vz-$romname-$bus-$gfx-$ocv"; rm -f vars-vz.bin
-  "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx-$ocv" "${SECS:-120}" &
+  mkdir -p "shots-vz-$tag"; rm -f vars-vz.bin
+  [ -n "$vnc" ] && "$here/shots.sh" 5901 "shots-vz-$tag" "${SECS:-120}" &
   # VZ's private GDB stub (VZ_GDB=1) samples vCPU 0 every 2 s; on Intel it
   # makes VZ fail to start, so it is off by default.
   gdb=""; sampler=""
@@ -38,8 +41,8 @@ for run in $runs; do
     sampler=$!
   fi
   ./vzefi $gdb --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
-    --console "console-vz-$romname-$bus-$gfx-$ocv.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
-    2>&1 | tee "vz-$romname-$bus-$gfx-$ocv.log"
+    --console "console-vz-$tag.log" --seconds "${SECS:-120}" $vnc --gfx "$gfx" $rom \
+    2>&1 | tee "vz-$tag.log"
   if [ -n "$sampler" ]; then kill $sampler 2>/dev/null
     echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25; fi
   # Why VZ stopped the VM: its own log in the unified log.
@@ -55,10 +58,10 @@ for run in $runs; do
   # OpenCore's own log lands on the ESP.
   if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "oc-$tag.cdr" | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
     mp=$(mktemp -d); mount -t msdos "$dev" "$mp" 2>/dev/null && cp "$mp"/opencore-*.txt . 2>/dev/null && \
-      for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$gfx-$ocv-$f"; done
+      for f in opencore-*.txt; do mv "$f" "oc-vz-$tag-$f"; done
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
   fi
-  ls "oc-vz-$romname-$bus-$gfx-$ocv-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-$gfx-$ocv-"opencore-*.txt
-  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus-$gfx-$ocv.log")"; head -c 2000 "console-vz-$romname-$bus-$gfx-$ocv.log" | cat -v | tail -30
-  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus-$gfx-$ocv" | cut -c1-160 | tail -60
+  ls "oc-vz-$tag-"* 2>/dev/null && tail -15 "oc-vz-$tag-"opencore-*.txt
+  echo "-- console bytes: $(wc -c < "console-vz-$tag.log")"; head -c 2000 "console-vz-$tag.log" | cat -v | tail -30
+  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$tag" | cut -c1-160 | tail -60
 done
