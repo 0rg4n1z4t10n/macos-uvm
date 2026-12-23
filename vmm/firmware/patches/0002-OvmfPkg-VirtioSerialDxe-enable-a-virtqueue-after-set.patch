@@ -1,0 +1,110 @@
+From d6e2f851e3fcacd8fb7c57f7799efa94214083d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:11 +0000
+Subject: [PATCH 2/6] OvmfPkg/VirtioSerialDxe: enable a virtqueue after setting
+ up its buffers
+
+VirtioSerialInitRing hands the ring to the device, and only then allocates
+and maps the data buffers. If one of these steps fails, it frees the ring,
+although the device goes on using the virtqueue until the next reset.
+
+Allocate and map the buffers first, so that nothing can fail once the
+virtqueue is enabled.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ OvmfPkg/VirtioSerialDxe/VirtioSerialRing.c | 55 ++++++++++++----------
+ 1 file changed, 30 insertions(+), 25 deletions(-)
+
+diff --git a/OvmfPkg/VirtioSerialDxe/VirtioSerialRing.c b/OvmfPkg/VirtioSerialDxe/VirtioSerialRing.c
+index a2707a114..f3115833a 100644
+--- a/OvmfPkg/VirtioSerialDxe/VirtioSerialRing.c
++++ b/OvmfPkg/VirtioSerialDxe/VirtioSerialRing.c
+@@ -98,18 +98,40 @@ VirtioSerialInitRing (
+     goto ReleaseQueue;
+   }
+ 
++  Ring->BufferCount = QueueSize;
++  Ring->BufferSize  = BufferSize;
++  Ring->BufferPages = EFI_SIZE_TO_PAGES (Ring->BufferCount * Ring->BufferSize);
++
++  Status = Dev->VirtIo->AllocateSharedPages (Dev->VirtIo, Ring->BufferPages, (VOID **)&Ring->Buffers);
++  if (EFI_ERROR (Status)) {
++    goto UnmapQueue;
++  }
++
++  Status = VirtioMapAllBytesInSharedBuffer (
++             Dev->VirtIo,
++             VirtioOperationBusMasterCommonBuffer,
++             Ring->Buffers,
++             EFI_PAGES_TO_SIZE (Ring->BufferPages),
++             &Ring->DeviceAddress,
++             &Ring->BufferMap
++             );
++  if (EFI_ERROR (Status)) {
++    goto ReleasePages;
++  }
++
+   //
+   // Additional steps for MMIO: align the queue appropriately, and set the
+-  // size. If anything fails from here on, we must unmap the ring resources.
++  // size. If anything fails from here on, we must unmap the ring resources
++  // and the buffers.
+   //
+   Status = Dev->VirtIo->SetQueueNum (Dev->VirtIo, QueueSize);
+   if (EFI_ERROR (Status)) {
+-    goto UnmapQueue;
++    goto UnmapBuffers;
+   }
+ 
+   Status = Dev->VirtIo->SetQueueAlign (Dev->VirtIo, EFI_PAGE_SIZE);
+   if (EFI_ERROR (Status)) {
+-    goto UnmapQueue;
++    goto UnmapBuffers;
+   }
+ 
+   //
+@@ -121,28 +143,7 @@ VirtioSerialInitRing (
+                           RingBaseShift
+                           );
+   if (EFI_ERROR (Status)) {
+-    goto UnmapQueue;
+-  }
+-
+-  Ring->BufferCount = QueueSize;
+-  Ring->BufferSize  = BufferSize;
+-  Ring->BufferPages = EFI_SIZE_TO_PAGES (Ring->BufferCount * Ring->BufferSize);
+-
+-  Status = Dev->VirtIo->AllocateSharedPages (Dev->VirtIo, Ring->BufferPages, (VOID **)&Ring->Buffers);
+-  if (EFI_ERROR (Status)) {
+-    goto UnmapQueue;
+-  }
+-
+-  Status = VirtioMapAllBytesInSharedBuffer (
+-             Dev->VirtIo,
+-             VirtioOperationBusMasterCommonBuffer,
+-             Ring->Buffers,
+-             EFI_PAGES_TO_SIZE (Ring->BufferPages),
+-             &Ring->DeviceAddress,
+-             &Ring->BufferMap
+-             );
+-  if (EFI_ERROR (Status)) {
+-    goto ReleasePages;
++    goto UnmapBuffers;
+   }
+ 
+   VirtioPrepare (&Ring->Ring, &Ring->Indices);
+@@ -150,6 +151,10 @@ VirtioSerialInitRing (
+ 
+   return EFI_SUCCESS;
+ 
++UnmapBuffers:
++  Dev->VirtIo->UnmapSharedBuffer (Dev->VirtIo, Ring->BufferMap);
++  Ring->BufferMap = NULL;
++
+ ReleasePages:
+   Dev->VirtIo->FreeSharedPages (
+                  Dev->VirtIo,
+-- 
+2.43.0
+

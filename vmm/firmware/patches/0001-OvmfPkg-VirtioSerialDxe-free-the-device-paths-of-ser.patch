@@ -1,0 +1,119 @@
+From 5188690847cfd3b5b580cb37970daf3340781415 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:11 +0000
+Subject: [PATCH 1/6] OvmfPkg/VirtioSerialDxe: free the device paths of serial
+ ports
+
+VirtioSerialIoInit builds the device path of a port in three steps, each of
+which allocates a new one, and frees none of them. Neither does
+VirtioSerialIoUninit. Every console port leaks three device paths, again
+each time the port is plugged in or the driver is started.
+
+Drop the first copy, since AppendDevicePathNode doesn't modify its input,
+free the intermediate path, and free the final one with the port, unless it
+is still installed because the protocols couldn't be uninstalled. Fail if
+either path can't be allocated.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ OvmfPkg/VirtioSerialDxe/VirtioSerialPort.c | 43 +++++++++++++++-------
+ 1 file changed, 30 insertions(+), 13 deletions(-)
+
+diff --git a/OvmfPkg/VirtioSerialDxe/VirtioSerialPort.c b/OvmfPkg/VirtioSerialDxe/VirtioSerialPort.c
+index d39e68c68..d8f1c9518 100644
+--- a/OvmfPkg/VirtioSerialDxe/VirtioSerialPort.c
++++ b/OvmfPkg/VirtioSerialDxe/VirtioSerialPort.c
+@@ -289,6 +289,7 @@ VirtioSerialIoInit (
+ {
+   VIRTIO_SERIAL_PORT         *Port = Dev->Ports + PortId;
+   VIRTIO_SERIAL_IO_PROTOCOL  *SerialIo;
++  EFI_DEVICE_PATH_PROTOCOL   *AcpiDevicePath;
+   EFI_STATUS                 Status;
+ 
+   SerialIo       = (VIRTIO_SERIAL_IO_PROTOCOL *)AllocateZeroPool (sizeof *SerialIo);
+@@ -305,16 +306,25 @@ VirtioSerialIoInit (
+   SerialIo->Dev                    = Dev;
+   SerialIo->PortId                 = PortId;
+ 
+-  SerialIo->DevicePath   = DuplicateDevicePath (Dev->DevicePath);
+   mAcpiSerialDevNode.UID = PortId;
+-  SerialIo->DevicePath   = AppendDevicePathNode (
+-                             SerialIo->DevicePath,
++  AcpiDevicePath         = AppendDevicePathNode (
++                             Dev->DevicePath,
+                              (EFI_DEVICE_PATH_PROTOCOL *)&mAcpiSerialDevNode
+                              );
++  if (AcpiDevicePath == NULL) {
++    Status = EFI_OUT_OF_RESOURCES;
++    goto FreeSerialIo;
++  }
++
+   SerialIo->DevicePath = AppendDevicePathNode (
+-                           SerialIo->DevicePath,
++                           AcpiDevicePath,
+                            (EFI_DEVICE_PATH_PROTOCOL *)&mUartDevNode
+                            );
++  FreePool (AcpiDevicePath);
++  if (SerialIo->DevicePath == NULL) {
++    Status = EFI_OUT_OF_RESOURCES;
++    goto FreeSerialIo;
++  }
+ 
+   LogDevicePath (DEBUG_INFO, __func__, L"UART", SerialIo->DevicePath);
+ 
+@@ -328,7 +338,7 @@ VirtioSerialIoInit (
+                   );
+   if (EFI_ERROR (Status)) {
+     DEBUG ((DEBUG_INFO, "%a:%d: ERROR: %r\n", __func__, __LINE__, Status));
+-    goto FreeSerialIo;
++    goto FreeDevicePath;
+   }
+ 
+   Status = gBS->OpenProtocol (
+@@ -356,6 +366,9 @@ UninstallProtocol:
+          NULL
+          );
+ 
++FreeDevicePath:
++  FreePool (SerialIo->DevicePath);
++
+ FreeSerialIo:
+   FreePool (Port->SerialIo);
+   Port->SerialIo = NULL;
+@@ -371,6 +384,7 @@ VirtioSerialIoUninit (
+ {
+   VIRTIO_SERIAL_DEV   *Dev  = SerialIo->Dev;
+   VIRTIO_SERIAL_PORT  *Port = Dev->Ports + SerialIo->PortId;
++  EFI_STATUS          Status;
+ 
+   DEBUG ((DEBUG_INFO, "%a:%d: %s\n", __func__, __LINE__, Port->Name));
+ 
+@@ -381,14 +395,17 @@ VirtioSerialIoUninit (
+          SerialIo->DeviceHandle
+          );
+ 
+-  gBS->UninstallMultipleProtocolInterfaces (
+-         SerialIo->DeviceHandle,
+-         &gEfiDevicePathProtocolGuid,
+-         SerialIo->DevicePath,
+-         &gEfiSerialIoProtocolGuid,
+-         &SerialIo->SerialIo,
+-         NULL
+-         );
++  Status = gBS->UninstallMultipleProtocolInterfaces (
++                  SerialIo->DeviceHandle,
++                  &gEfiDevicePathProtocolGuid,
++                  SerialIo->DevicePath,
++                  &gEfiSerialIoProtocolGuid,
++                  &SerialIo->SerialIo,
++                  NULL
++                  );
++  if (!EFI_ERROR (Status)) {
++    FreePool (SerialIo->DevicePath);
++  }
+ 
+   FreePool (SerialIo);
+   Port->SerialIo = NULL;
+-- 
+2.43.0
+

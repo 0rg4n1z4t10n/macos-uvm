@@ -25,7 +25,7 @@ bld() {
 }
 bld
 cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OUT/stock/"
-git apply "$here"/patches/*.patch
+for p in "$here"/patches/*.patch; do git apply "$p"; done
 bld
 cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OUT/patched/"
 # Patched driver again, DEBUG, printing its debug messages on the screen

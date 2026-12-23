@@ -85,11 +85,10 @@ What the runs showed (2026-12-23):
   c2 (below) skips the control queues and the timer without MULTIPORT, and
   works on VZ.
 
-Fix: `firmware/patches/0001-VirtioSerialDxe-set-up-port-queues-before-DRIVER_OK.patch`
-sets up the queues of every port before DRIVER_OK, keeps the control handshake
-whenever the device has control queues (MULTIPORT or not), and falls back to
-port 0 as a console when no port is announced. Result: the host's console file
-receives TerminalDxe's escape sequences and `UVM-SERIAL-OK from serialtest.efi`.
+First fix (2026-12-23 morning): one patch that set up every port's queues
+before DRIVER_OK and kept the control handshake. Replaced by the reviewed
+series below.
+
 Nothing was posted to edk2: Pedro's rule is to push only to our own repos.
 
 PR-ready version on our fork 0rg4n1z4t10n/edk2, branch
@@ -105,8 +104,13 @@ it back). Run 51347896033, 2026-12-23:
 | c2 a8850f9 (c1 + no control queues without MULTIPORT, port 0 is a console) | same | same |
 | c2 DEBUG | same; debug log on screen: "features ok: v1.0", port 0 UART created | 120 + 80 bytes |
 
-`firmware/patches/` still holds the first fix; it moves to the fork's
-commits once they are final.
+Reviewed series, fork commit bccf78f (6 commits on b37246c), run 51356269513:
+stock again 0 bytes both ways; bccf78f RELEASE and DEBUG: host got 106 bytes
+(escapes + both markers), guest read 120 + 80 (RELEASE) and 120 + 64 (DEBUG)
+bytes of `UVM-HOST-IN-…`, no hang ("features ok: v1.0", port 0 UART).
+`firmware/patches/` now holds its first four commits (the fifth only changes
+a log message elsewhere, the sixth adds a host unit test); they apply in
+order to the edk2 commit `build-edk2.sh` pins.
 
 ## What CI can't do
 
