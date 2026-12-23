@@ -19,6 +19,11 @@ ap.add_argument("--log", default="serial", help="any of serial, file, screen, co
 ap.add_argument("--scan-policy", type=lambda v: int(v, 0), default=0x101,
                 help="OpenCore ScanPolicy; default APFS only, so the OpenCore disk itself is never the default entry")
 ap.add_argument("--product", default=None, help="SMBIOS SystemProductName")
+ap.add_argument("--extra-boot-args", default="", help="appended to --boot-args")
+ap.add_argument("--dummy-pm", action="store_true",
+                help="Kernel.Emulate.DummyPowerManagement (no CPU power-management MSRs)")
+ap.add_argument("--quirk", action="append", default=[], metavar="NAME",
+                help="turn on a Kernel.Quirks entry, e.g. AppleXcpmCfgLock (repeatable)")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -59,7 +64,7 @@ cfg["Misc"]["Debug"].update({"Target": target, "DisplayLevel": 0x80000042, "Appl
 cfg["Misc"].setdefault("Serial", {})["Init"] = True
 nv = cfg["NVRAM"]
 guid = "7C436110-AB2A-4BBB-A880-FE41995C9F82"
-nv["Add"][guid]["boot-args"] = a.boot_args
+nv["Add"][guid]["boot-args"] = (a.boot_args + " " + a.extra_boot_args).strip()
 nv["Delete"].setdefault(guid, [])
 if "boot-args" not in nv["Delete"][guid]:
     nv["Delete"][guid].append("boot-args")
@@ -67,5 +72,9 @@ cfg["Misc"]["Security"]["SecureBootModel"] = "Disabled"
 cfg["Misc"]["Security"]["ScanPolicy"] = a.scan_policy
 if a.product:
     cfg["PlatformInfo"]["Generic"]["SystemProductName"] = a.product
+if a.dummy_pm:
+    cfg["Kernel"]["Emulate"]["DummyPowerManagement"] = True
+for q in a.quirk:
+    cfg["Kernel"]["Quirks"][q] = True
+print("boot-args:", nv["Add"][guid]["boot-args"], "| dummy-pm:", a.dummy_pm, "| quirks:", a.quirk)
 plistlib.dump(cfg, open(os.path.join(oc, "config.plist"), "wb"))
-print("boot-args:", a.boot_args)

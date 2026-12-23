@@ -8,20 +8,24 @@ OUT=${OUT:-$PWD/out-qemu}; cd "$OUT"
 swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framework AppKit
 codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz --log file,screen >/dev/null
-runs=${VZ_RUNS:-"apple:virtio:virtio apple:nvme:virtio"}
+# OpenCore variants: base, and pm (no CPU power-management MSRs, one CPU),
+# since the kernel is where VZ gives up.
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-base --log file,screen >/dev/null
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-pm --log file,screen --dummy-pm \
+  --quirk AppleXcpmCfgLock --quirk AppleCpuPmCfgLock --extra-boot-args "cpus=1" >/dev/null
+runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:pm"}
 
 for run in $runs; do
-  IFS=: read -r romname bus gfx <<< "$run"; rom=""
+  IFS=: read -r romname bus gfx ocv <<< "$run"; rom=""
   [ "$romname" = ovmf ] && rom="--rom $FW/OVMF.fd"
-  echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx"
+  echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx, OpenCore $ocv"
   rm -f oc-vz.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
-    -format UDTO -srcfolder oc-vz oc-vz
-  mkdir -p "shots-vz-$romname-$bus-$gfx"; rm -f vars-vz.bin
-  "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx" "${SECS:-120}" &
+    -format UDTO -srcfolder "oc-vz-$ocv" oc-vz
+  mkdir -p "shots-vz-$romname-$bus-$gfx-$ocv"; rm -f vars-vz.bin
+  "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx-$ocv" "${SECS:-120}" &
   ./vzefi --vars vars-vz.bin --disk oc-vz.cdr,virtio --disk "BaseSystem.cdr,ro,$bus" \
-    --console "console-vz-$romname-$bus-$gfx.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
-    2>&1 | tee "vz-$romname-$bus-$gfx.log"
+    --console "console-vz-$romname-$bus-$gfx-$ocv.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
+    2>&1 | tee "vz-$romname-$bus-$gfx-$ocv.log"
   # Why VZ stopped the VM: its own log in the unified log.
   echo "-- Virtualization.framework log"
   log show --last 4m --style compact --predicate 'subsystem BEGINSWITH "com.apple.Virtualization" OR process BEGINSWITH "com.apple.Virtualization"' 2>/dev/null |
@@ -29,10 +33,10 @@ for run in $runs; do
   # OpenCore's own log lands on the ESP.
   if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage oc-vz.cdr | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
     mp=$(mktemp -d); mount -t msdos "$dev" "$mp" 2>/dev/null && cp "$mp"/opencore-*.txt . 2>/dev/null && \
-      for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$gfx-$f"; done
+      for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$gfx-$ocv-$f"; done
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
   fi
-  ls "oc-vz-$romname-$bus-$gfx-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-$gfx-"opencore-*.txt
-  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus-$gfx.log")"; head -c 2000 "console-vz-$romname-$bus-$gfx.log" | cat -v | tail -30
-  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus-$gfx" | cut -c1-160 | tail -60
+  ls "oc-vz-$romname-$bus-$gfx-$ocv-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-$gfx-$ocv-"opencore-*.txt
+  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus-$gfx-$ocv.log")"; head -c 2000 "console-vz-$romname-$bus-$gfx-$ocv.log" | cat -v | tail -30
+  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus-$gfx-$ocv" | cut -c1-160 | tail -60
 done
