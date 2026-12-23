@@ -26,7 +26,7 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-novc --log file,screen --
 # romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
 # case it is what trips VZ once the kernel takes over the framebuffer.
 # gfx none: no graphics device at all, so the kernel has no framebuffer.
-runs=${VZ_RUNS:-"apple:virtio:virtio:novc apple:virtio:none:noscreen"}
+runs=${VZ_RUNS:-"apple:virtio:none:noscreen"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
@@ -41,6 +41,8 @@ for run in $runs; do
   # VZ's private GDB stub (VZ_GDB=1) samples vCPU 0 every 2 s; on Intel it
   # makes VZ fail to start, so it is off by default.
   gdb=""; sampler=""
+  "$here/vzcatch.sh" "catch-$tag.txt" &
+  catcher=$!
   if [ "${VZ_GDB:-0}" = 1 ]; then
     gdb="--gdb 5555"
     ( sleep 4; for i in $(seq 60); do
@@ -54,6 +56,7 @@ for run in $runs; do
   ./vzefi $gdb --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$tag.log" --seconds "${SECS:-120}" $vnc --gfx "$gfx" $rom \
     2>&1 | tee "vz-$tag.log"
+  sleep 3; kill $catcher 2>/dev/null; echo "-- debugger on VZ's VM process"; grep -av "^(lldb) memory\|^Process .* stopped" "catch-$tag.txt" | head -40 | cut -c1-300
   if [ -n "$sampler" ]; then kill $sampler 2>/dev/null
     echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25; fi
   # Why VZ stopped the VM: its own log in the unified log.
