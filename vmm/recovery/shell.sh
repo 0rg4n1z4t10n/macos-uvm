@@ -6,6 +6,8 @@
 # with "UVM-K ID SEQ" and the host waits for that before the next one.
 # Output lines go out as "UVM-O ID text", then "UVM-END ID rc=N".
 d=${UVM_SHELL_DIR:-/tmp/uvm-shell}; mkdir -p "$d"
+# recoveryOS has no base64 tool; perl is there
+unb64() { perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)'; }
 con=${UVM_CONSOLE:-/dev/console}
 stty -echo -onlcr < "$con" 2>/dev/null
 exec 3< "$con"
@@ -16,21 +18,21 @@ while IFS= read -r line <&3; do
     UVMX) printf '%s' "$4" >> "$d/$2.b64"; echo "UVM-K $2 $3" ;;
     UVMRUN)
       id=$2; t=${3:-600}
-      base64 -D -i "$d/$id.b64" -o "$d/$id.sh" 2>/dev/null || base64 -d < "$d/$id.b64" > "$d/$id.sh"
+      unb64 < "$d/$id.b64" > "$d/$id.sh"
       rm -f "$d/$id.b64"
       echo "UVM-BEGIN $id"
       echo 124 > "$d/$id.rc"
       { (cd "${UVM_WORK:-/}" && exec /bin/bash "$d/$id.sh") < /dev/null 2>&1; echo $? > "$d/$id.rc"; } |
         while IFS= read -r l; do printf 'UVM-O %s %s\n' "$id" "$l"; done &
       pid=$!
-      ( sleep "$t"; pkill -f "$d/$id.sh" ) & killer=$!
+      ( sleep "$t"; pkill -f "$d/$id.sh" ) 2>/dev/null & killer=$!; disown $killer
       wait $pid
       kill $killer 2>/dev/null
       echo "UVM-END $id rc=$(cat "$d/$id.rc")" ;;
     UVMPUT)
-      id=$2; dest=$(printf '%s' "$3" | base64 -D 2>/dev/null || printf '%s' "$3" | base64 -d)
+      id=$2; dest=$(printf '%s' "$3" | unb64)
       mkdir -p "$(dirname "$dest")"
-      if base64 -D -i "$d/$id.b64" -o "$dest" 2>/dev/null || base64 -d < "$d/$id.b64" > "$dest"; then
+      if unb64 < "$d/$id.b64" > "$dest"; then
         echo "UVM-END $id rc=0 $(wc -c < "$dest") bytes"; else echo "UVM-END $id rc=1"; fi
       rm -f "$d/$id.b64" ;;
     UVMPING) echo "UVM-PONG $2" ;;
