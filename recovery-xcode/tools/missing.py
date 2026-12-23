@@ -8,14 +8,16 @@ Dependencies of system libraries come from the running host's shared cache, so
 run this on a full macOS of the same version. Writes OUT_PREFIX-NAME.txt with
 one missing install name per line and what first needed it.
 """
-import os, re, struct, subprocess, sys
+import json, os, re, struct, subprocess, sys
 
 root, cache_map, prefix = sys.argv[1:4]
 MAGIC64, FAT, FAT64 = 0xFEEDFACF, 0xCAFEBABE, 0xCAFEBABF
 LOAD = {0xC: "", 0x80000018: "weak", 0x8000001F: "", 0x23 | 0x80000000: ""}
 
 
-def host_graph():
+def host_graph(cache="host-graph.json"):
+    if os.path.exists(cache):
+        return json.load(open(cache))
     graph, cur = {}, None
     out = subprocess.run(["dyld_info", "-all_dyld_cache", "-linked_dylibs"], capture_output=True, text=True).stdout
     if not out.strip():
@@ -28,6 +30,7 @@ def host_graph():
         m = re.match(r"^\s+(.*?)\s*(/\S.*|@\S.*)$", line)
         if m and cur is not None:
             cur.append((m.group(2).strip(), "weak" if "weak" in m.group(1) else ""))
+    json.dump(graph, open(cache, "w"))
     return graph
 
 
@@ -104,15 +107,16 @@ def norm(name):
     return alias[name]
 
 
-for spec in sys.argv[4:]:
-    group, paths = spec.split("=", 1)
-    missing, unresolved, done, queue = {}, {}, set(), []
-    for top in paths.split(":"):
-        for p in files(top):
-            queue.append((p, p, []))
-    n = 0
+XRP = [r for r in os.environ.get("EXTRA_RPATHS", "").split(":") if r]
+
+
+def follow(paths, weak_too):
+    """Every system library reached from the files in paths, and by what."""
+    need, unresolved, done, n = {}, {}, set(), 0
+    queue = [(p, []) for top in paths.split(":") for p in files(top)]
+    system = []
     while queue:
-        path, why, inherited = queue.pop()
+        path, inherited = queue.pop()
         if path in done:
             continue
         done.add(path)
@@ -122,43 +126,45 @@ for spec in sys.argv[4:]:
         n += 1
         kind, libs, rpaths = info
         here = os.path.dirname(path)
-        exe = here if kind == 2 else None
-        rp = [r.replace("@loader_path", here).replace("@executable_path", exe or here) for r in rpaths] + inherited
+        rp = [r.replace("@loader_path", here).replace("@executable_path", here) for r in rpaths] + inherited
         for name, weak in libs:
-            if name.startswith("/") and not os.path.exists(name) or name.startswith(("/usr/lib/", "/System/")):
-                sys_queue = [(norm(name), weak)]
-                while sys_queue:
-                    lib, w = sys_queue.pop()
-                    if ("sys", lib) in done:
-                        continue
-                    done.add(("sys", lib))
-                    if lib not in have and not os.path.exists(root + lib):
-                        if lib in graph or os.path.exists(lib):
-                            missing[lib] = (os.path.basename(path), w)
-                        elif not w:
-                            unresolved[lib] = os.path.basename(path)
-                    for dep, dw in graph.get(lib, []):
-                        sys_queue.append((norm(dep), w or dw))
+            if weak and not weak_too:
                 continue
-            cand = [name]
-            if name.startswith("@rpath/"):
-                cand = [os.path.join(r, name[7:]) for r in rp]
-            elif name.startswith("@"):
-                cand = [name.replace("@loader_path", here).replace("@executable_path", exe or here)]
-            hit = next((c for c in cand if os.path.exists(c)), None)
-            if hit:
-                queue.append((os.path.realpath(hit), path, rp))
-            elif name.startswith("@rpath/") and norm("/usr/lib/swift/" + name[7:]) in graph:
-                lib = "/usr/lib/swift/" + name[7:]
-                if lib not in have:
-                    missing[lib] = (os.path.basename(path), weak)
-            elif not weak:
-                unresolved[name] = os.path.basename(path)
+            if name.startswith("@"):
+                tail = name.split("/", 1)[1]
+                cand = [os.path.join(r, tail) for r in rp + XRP] if name.startswith("@rpath/") else [os.path.join(here, tail)]
+                hit = next((c for c in cand if os.path.exists(c)), None)
+                if hit:
+                    queue.append((os.path.realpath(hit), rp))
+                elif "/usr/lib/swift/" + tail in graph:
+                    system.append(("/usr/lib/swift/" + tail, path))
+                elif not weak:
+                    unresolved[name] = os.path.basename(path)
+            elif os.path.exists(name) and norm(name) not in graph:
+                queue.append((os.path.realpath(name), rp))
+            else:
+                system.append((norm(name), path))
+    while system:
+        lib, by = system.pop()
+        if lib in need:
+            continue
+        need[lib] = os.path.basename(by)
+        for dep, weak in graph.get(lib, []):
+            if weak_too or not weak:
+                system.append((norm(dep), lib))
+    return need, unresolved, n
+
+
+for spec in sys.argv[4:]:
+    group, paths = spec.split("=", 1)
+    out = {}
+    for weak_too in (False, True):
+        need, unresolved, n = follow(paths, weak_too)
+        out[weak_too] = {l: by for l, by in need.items() if l not in have and not os.path.exists(root + l)}
+        if not weak_too:
+            total, lost = len(need), unresolved
     with open("%s-%s.txt" % (prefix, group), "w") as f:
-        for lib, (by, w) in sorted(missing.items()):
-            f.write("%s\t%s\t%s\n" % (lib, by, w))
-    hard = [l for l, (_, w) in missing.items() if not w]
-    print("== %s: %d Mach-O files, %d system libraries missing in recovery (%d not only weakly linked), %d unresolved" %
-          (group, n, len(missing), len(hard), len(unresolved)))
-    for u, by in sorted(unresolved.items())[:15]:
-        print("   unresolved %s (%s)" % (u, by))
+        for lib, by in sorted(out[True].items()):
+            f.write("%s\t%s\t%s\n" % (lib, "needed" if lib in out[False] else "optional", out[False].get(lib, by)))
+    print("== %s: %d Mach-O files need %d system libraries, %d of them not in recovery; %d more are optional (weak links); %d unresolved %s" %
+          (group, n, total, len(out[False]), len(out[True]) - len(out[False]), len(lost), sorted(lost.items())[:4]))
