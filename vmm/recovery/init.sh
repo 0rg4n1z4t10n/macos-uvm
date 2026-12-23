@@ -4,20 +4,27 @@
 # on the serial console (shell.sh); otherwise reports what this environment
 # offers, runs uvm-run.sh from each volume, and powers off.
 echo "UVM-INIT pid $$ up"
-for d in /tmp /private/var/run /var/tmp; do
-  if mkdir "$d/uvm-init.lock" 2>/dev/null; then break
-  elif [ -d "$d/uvm-init.lock" ]; then echo "UVM-INIT pid $$ is a second copy, exiting"; exit 0; fi
-done
-step() { echo "UVM-STEP $*"; }
+boot=$(sysctl -n kern.boottime | awk '{print $4}' | tr -d ,)
+step() { echo "UVM-STEP +$(( $(date +%s) - boot ))s $*"; }
+up() { echo "UVM-INIT up $(( $(date +%s) - boot )) s after kernel start"; }
+up
+# The data volume is HFS+ (boot and Preboot volumes are APFS); mount it ourselves
+# rather than wait for diskarbitrationd.
 data=""
 i=0
-while [ $i -lt 40 ]; do
+while [ $i -lt 40 ] && [ -z "$data" ]; do
   i=$((i + 1))
   for v in /Volumes/*; do [ -e "$v/uvm-run.sh" ] || [ -e "$v/uvm-session" ] || [ -d "$v/actions-runner" ] && data=$v; done
   [ -n "$data" ] && break
-  [ "$i" = 10 ] && for dsk in $(diskutil list | awk '/^\/dev\/disk/ {print $1}'); do diskutil mountDisk "$dsk" >/dev/null 2>&1; done
-  sleep 0.5
+  mkdir -p /Volumes/uvmdata 2>/dev/null
+  for dev in /dev/disk[0-9]s[0-9] /dev/disk[0-9][0-9]s[0-9]; do
+    [ -e "$dev" ] || continue
+    mount -t hfs "$dev" /Volumes/uvmdata 2>/dev/null && { echo "UVM-INIT mounted $dev"; break; }
+  done
+  [ -e /Volumes/uvmdata/uvm-session ] || [ -e /Volumes/uvmdata/uvm-run.sh ] || [ -d /Volumes/uvmdata/actions-runner ] && data=/Volumes/uvmdata
+  [ -n "$data" ] || sleep 0.5
 done
+up
 echo "UVM-INIT data volume: ${data:-none} (after $i polls)"
 work=""
 for d in ${data:+$data/work} /private/var/tmp /tmp; do mkdir -p "$d" 2>/dev/null && touch "$d/.uvm-w" 2>/dev/null && { work=$d; break; }; done

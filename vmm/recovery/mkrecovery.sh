@@ -7,7 +7,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$1 out=$2 facts=$3
-DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser"}
+DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd"}
 sys=/tmp/uvm-rsys pre=/tmp/uvm-rpre
 t0=$SECONDS
 lap() { echo "mkrecovery: $1 at $((SECONDS - t0)) s"; }
