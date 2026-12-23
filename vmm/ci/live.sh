@@ -12,7 +12,7 @@ token=$GITHUB_TOKEN; unset GITHUB_TOKEN
 export OUT=$root/out; mkdir -p "$OUT/log"
 logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/vmm/ci/live-start"
-n=$((10#$first)) pid="" idle=$SECONDS sum=""
+n=$((10#$first)) pid="" idle=$SECONDS sum="" beat=0
 
 push() {
   local s; s=$(cd "$OUT/log" && find . -type f -exec stat -f '%N %z %m' {} + | md5)
@@ -40,6 +40,7 @@ while :; do
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
     pid=$!; n=$((n + 1))
   fi
+  ((SECONDS - beat >= 60)) && { beat=$SECONDS; date -u +%T > "$OUT/log/heartbeat.txt"; }
   push
   [ -z "$pid" ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
   sleep 4
