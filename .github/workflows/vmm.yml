@@ -10,7 +10,7 @@ on:
         default: "150"
   push:
     branches: ['claude/**']
-    paths: [vmm/**, .github/workflows/vmm.yml]
+    paths: [vmm/**, '!vmm/**/*.md', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
