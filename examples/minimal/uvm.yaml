@@ -1,0 +1,54 @@
+# A small macOS base for headless CI: no GUI login, no Spotlight, no Siri,
+# no photo/media analysis. Build it once on a Mac:
+#   uvm build -t ghcr.io/0rg4n1z4t10n/macos-minimal:latest examples/minimal
+#   uvm push ghcr.io/0rg4n1z4t10n/macos-minimal:latest
+# Then measure:  scripts/bench.sh ghcr.io/0rg4n1z4t10n/macos-minimal:latest
+apiVersion: uvm/v1alpha1
+kind: Image
+from: ipsw:latest
+cpus: 4
+memory: 4GiB
+disk: 48GiB
+display: 1024x768
+user:
+  name: admin
+  password: admin
+  autologin: false          # no WindowServer session, Dock, Finder or login items at boot
+labels:
+  org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm
+  org.opencontainers.image.description: Minimal headless macOS base for uvm
+provision:
+  # Runs on the host against the guest's Data volume before the first real boot.
+  - offline: ./strip-offline.sh
+  - run: |
+      mdutil -a -i off || true
+      pmset -a sleep 0 displaysleep 0 disksleep 0 powernap 0 standby 0 autorestart 0 || true
+      softwareupdate --schedule off || true
+      defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false
+      defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool false
+      defaults write /Library/Preferences/com.apple.commerce AutoUpdate -bool false
+  # Services a headless runner never needs. `launchctl disable` survives reboots
+  # and labels that don't exist on a given macOS version are ignored.
+  - disable:
+      - system/com.apple.metadata.mds
+      - system/com.apple.metadata.mds.index
+      - system/com.apple.metadata.mds.spindump
+      - system/com.apple.backupd
+      - system/com.apple.backupd-helper
+      - system/com.apple.softwareupdated
+      - system/com.apple.mobile.softwareupdated
+      - system/com.apple.ReportCrash.Root
+      - system/com.apple.analyticsd
+      - system/com.apple.photoanalysisd
+      - system/com.apple.mediaanalysisd
+      - user/com.apple.Siri.agent
+      - user/com.apple.assistantd
+      - user/com.apple.photoanalysisd
+      - user/com.apple.mediaanalysisd
+      - user/com.apple.ReportCrash
+      - user/com.apple.suggestd
+      - user/com.apple.knowledge-agent
+      - user/com.apple.Spotlight
+      - user/com.apple.cloudd
+      - user/com.apple.bird
+  - reboot: true

@@ -1,0 +1,58 @@
+name: Release
+
+# Publishes a release for the version in VERSION as soon as master has a
+# version without a release (v<VERSION> tag). No manual steps: bump VERSION on
+# master to release; a failed release is retried by the next push to master.
+on:
+  push:
+    branches: [master]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      needed: ${{ steps.version.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(tr -d ' \n' < VERSION)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "v$VERSION is already released"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Test
+        run: swift build --build-tests && swift test --skip-build
+      - name: Package
+        run: scripts/package.sh
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
+          gh release create "v$VERSION" dist/*.pkg dist/SHA256SUMS \
+            --target "$GITHUB_SHA" --title "macos-uvm $VERSION" --generate-notes

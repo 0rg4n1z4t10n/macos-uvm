@@ -1,0 +1,222 @@
+import Foundation
+import Yams
+
+/// A build manifest (uvm.yaml or Uvmfile).
+///
+/// ```yaml
+/// apiVersion: uvm/v1alpha1   # optional
+/// kind: Image                # optional
+/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, or an image reference
+/// cpus: 4
+/// memory: 8GiB
+/// disk: 80GiB
+/// display: 1920x1200
+/// user: { name: admin, password: admin, autologin: true }
+/// env: { CI: "true" }
+/// labels: { org.opencontainers.image.source: https://github.com/... }
+/// provision:
+///   - run: softwareupdate --install-rosetta --agree-to-license
+///   - script: ./scripts/install-tools.sh
+///     env: { TOOL_VERSION: "1.2" }
+///     user: admin           # default root
+///   - copy: { src: ./files, dst: /usr/local/share/files }
+///   - disable: [system/com.apple.Siri.agent, user/com.apple.photoanalysisd]
+///   - offline: ./strip.sh   # runs on the host with the guest's Data volume at $UVM_DATA (VM off, sudo)
+///   - reboot: true
+/// ```
+///
+/// `offline` and `disable` steps are how a minimal base is made: they remove or
+/// turn off services before the image is ever booted for real.
+public struct BuildManifest: Equatable, Sendable {
+    public enum Source: Equatable, Sendable {
+        /// Install from a restore image. nil means the latest one supported by the host.
+        case ipsw(String?, sha256: String?)
+        case image(ImageReference)
+        /// A directory with config.json, disk.img and nvram.bin made elsewhere.
+        case bundle(String)
+    }
+
+    public struct User: Equatable, Sendable {
+        public var name: String = "admin"
+        public var password: String = "admin"
+        public var autologin: Bool = true
+        public init() {}
+    }
+
+    public enum Step: Equatable, Sendable {
+        case run(command: String, env: [String: String], user: String?)
+        case script(path: String, args: [String], env: [String: String], user: String?)
+        case copy(src: String, dst: String, user: String?)
+        case reboot
+        /// Turns launchd jobs off persistently (`launchctl disable`).
+        /// Labels are "system/<label>" or "user/<label>" (for the image's user); bare labels mean system.
+        case disable(labels: [String])
+        /// Host-side script run against the guest's Data volume while the VM is off.
+        case offline(script: String?, command: String?, env: [String: String])
+    }
+
+    public var source: Source
+    public var cpus: Int?
+    public var memory: UInt64?
+    public var disk: UInt64?
+    public var display: VMConfig.Display?
+    public var user: User
+    public var env: [String: String]
+    public var labels: [String: String]
+    public var steps: [Step]
+    /// Directory relative paths are resolved against.
+    public var baseDirectory: URL
+
+    public static let defaultFileNames = ["uvm.yaml", "uvm.yml", "Uvmfile"]
+
+    public static func load(from url: URL) throws -> BuildManifest {
+        let text: String
+        do {
+            text = try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            throw UVMError.notFound("manifest \(url.path)")
+        }
+        return try parse(text, baseDirectory: url.deletingLastPathComponent())
+    }
+
+    public static func find(in directory: URL) -> URL? {
+        for name in defaultFileNames {
+            let url = directory.appendingPathComponent(name)
+            if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+        return nil
+    }
+
+    public static func parse(_ text: String, baseDirectory: URL) throws -> BuildManifest {
+        let node: Any?
+        do {
+            node = try Yams.load(yaml: text)
+        } catch {
+            throw UVMError.usage("manifest is not valid YAML: \(error)")
+        }
+        guard let root = node as? [String: Any] else {
+            throw UVMError.usage("manifest must be a YAML mapping")
+        }
+        let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
+                                  "env", "labels", "provision", "metadata"]
+        if let unknown = root.keys.first(where: { !known.contains($0) }) {
+            throw UVMError.usage("unknown manifest key '\(unknown)'")
+        }
+        if let kind = root["kind"] as? String, kind != "Image" {
+            throw UVMError.usage("unsupported manifest kind '\(kind)'")
+        }
+
+        guard let fromText = root["from"].map({ "\($0)" }), !fromText.isEmpty else {
+            throw UVMError.usage("manifest needs 'from' (ipsw:latest, ipsw:<url or path>, or an image reference)")
+        }
+        let source: Source
+        if fromText == "ipsw" || fromText.hasPrefix("ipsw:") {
+            var value = fromText == "ipsw" ? "latest" : String(fromText.dropFirst(5))
+            var sha: String?
+            if let hash = value.range(of: "#sha256=") {
+                sha = String(value[hash.upperBound...])
+                value = String(value[..<hash.lowerBound])
+            }
+            source = .ipsw(value == "latest" || value.isEmpty ? nil : value, sha256: sha)
+        } else if fromText.hasPrefix("disk:") {
+            source = .bundle(String(fromText.dropFirst(5)))
+        } else {
+            source = .image(try ImageReference(parsing: fromText))
+        }
+
+        var manifest = BuildManifest(source: source, cpus: nil, memory: nil, disk: nil, display: nil,
+                                     user: User(), env: [:], labels: [:], steps: [], baseDirectory: baseDirectory)
+        if let cpus = root["cpus"] {
+            guard let n = Int("\(cpus)"), n > 0 else { throw UVMError.usage("cpus must be a positive integer") }
+            manifest.cpus = n
+        }
+        if let memory = root["memory"] { manifest.memory = try ByteSize.parse("\(memory)") }
+        if let disk = root["disk"] { manifest.disk = try ByteSize.parse("\(disk)") }
+        if let display = root["display"] { manifest.display = try VMConfig.Display.parse("\(display)") }
+        if let user = root["user"] {
+            guard let map = user as? [String: Any] else { throw UVMError.usage("user must be a mapping") }
+            if let name = map["name"] { manifest.user.name = "\(name)" }
+            if let password = map["password"] { manifest.user.password = "\(password)" }
+            if let autologin = map["autologin"] { manifest.user.autologin = try bool(autologin, "user.autologin") }
+        }
+        manifest.env = try stringMap(root["env"], "env")
+        manifest.labels = try stringMap(root["labels"], "labels")
+
+        if let provision = root["provision"] {
+            guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
+            for (i, item) in list.enumerated() {
+                manifest.steps.append(try parseStep(item, index: i))
+            }
+        }
+        return manifest
+    }
+
+    private static func parseStep(_ item: Any, index: Int) throws -> Step {
+        let where_ = "provision[\(index)]"
+        if let s = item as? String { return .run(command: s, env: [:], user: nil) }
+        guard let map = item as? [String: Any] else { throw UVMError.usage("\(where_) must be a mapping") }
+        let env = try stringMap(map["env"], "\(where_).env")
+        let user = map["user"].map { "\($0)" }
+        if let run = map["run"] {
+            return .run(command: "\(run)", env: env, user: user)
+        }
+        if let script = map["script"] {
+            var args: [String] = []
+            if let a = map["args"] {
+                guard let list = a as? [Any] else { throw UVMError.usage("\(where_).args must be a list") }
+                args = list.map { "\($0)" }
+            }
+            return .script(path: "\(script)", args: args, env: env, user: user)
+        }
+        if let copy = map["copy"] {
+            guard let c = copy as? [String: Any], let src = c["src"], let dst = c["dst"] else {
+                throw UVMError.usage("\(where_).copy needs src and dst")
+            }
+            return .copy(src: "\(src)", dst: "\(dst)", user: user)
+        }
+        if let reboot = map["reboot"], try bool(reboot, "\(where_).reboot") {
+            return .reboot
+        }
+        if let disable = map["disable"] {
+            let labels: [String]
+            if let list = disable as? [Any] { labels = list.map { "\($0)" } } else { labels = ["\(disable)"] }
+            for label in labels {
+                let parts = label.split(separator: "/", maxSplits: 1)
+                if parts.count == 2, !["system", "user"].contains(parts[0]) {
+                    throw UVMError.usage("\(where_).disable: '\(label)' must be system/<label>, user/<label> or a bare label")
+                }
+            }
+            return .disable(labels: labels)
+        }
+        if let offline = map["offline"] {
+            let text = "\(offline)"
+            // A single line that names a file is a script; anything else is inline shell.
+            if !text.contains("\n"), text.hasSuffix(".sh") || text.hasPrefix("./") || text.hasPrefix("../") || text.hasPrefix("/") {
+                return .offline(script: text, command: nil, env: env)
+            }
+            return .offline(script: nil, command: text, env: env)
+        }
+        throw UVMError.usage("\(where_) must have one of run, script, copy, disable, offline or reboot")
+    }
+
+    private static func bool(_ value: Any, _ name: String) throws -> Bool {
+        if let b = value as? Bool { return b }
+        switch "\(value)".lowercased() {
+        case "true", "yes", "1": return true
+        case "false", "no", "0": return false
+        default: throw UVMError.usage("\(name) must be true or false")
+        }
+    }
+
+    private static func stringMap(_ value: Any?, _ name: String) throws -> [String: String] {
+        guard let value else { return [:] }
+        guard let map = value as? [String: Any] else { throw UVMError.usage("\(name) must be a mapping") }
+        return map.mapValues { "\($0)" }
+    }
+
+    public func resolve(_ path: String) -> URL {
+        if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
+        if path.hasPrefix("~") { return URL(fileURLWithPath: (path as NSString).expandingTildeInPath) }
+        return baseDirectory.appendingPathComponent(path).standardizedFileURL
+    }
+}

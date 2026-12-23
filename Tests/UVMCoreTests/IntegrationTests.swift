@@ -1,0 +1,158 @@
+import Foundation
+import XCTest
+@testable import UVMCore
+
+let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+/// Runs the real uvm-agent on a Unix socket (no VM needed) and drives it with AgentClient.
+final class AgentIntegrationTests: XCTestCase {
+    var process: Process!
+    var socketPath: String!
+
+    override func setUpWithError() throws {
+        let candidates = ["debug", "release"].map { packageRoot.appendingPathComponent(".build/\($0)/uvm-agent") }
+        guard let agent = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw XCTSkip("uvm-agent not built (run swift build first)")
+        }
+        socketPath = "/tmp/uvm-agent-test-\(UUID().uuidString.prefix(8)).sock"
+        process = Process()
+        process.executableURL = agent
+        process.arguments = ["--unix", socketPath]
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        for _ in 0..<50 where !FileManager.default.fileExists(atPath: socketPath) { usleep(100_000) }
+    }
+
+    override func tearDown() {
+        process?.terminate()
+        process?.waitUntilExit()
+        if let socketPath { unlink(socketPath) }
+    }
+
+    func connect() throws -> FrameChannel { FrameChannel(fd: try UnixSocket.connect(path: socketPath)) }
+
+    var me: String { ProcessInfo.processInfo.environment["USER"] ?? NSUserName() }
+
+    func testPing() throws {
+        let info = try AgentClient.ping(try connect())
+        XCTAssertEqual(info.version, AgentProtocol.version)
+    }
+
+    func testExecStdinStdoutStderrAndStatus() throws {
+        let out = Collector(), err = Collector()
+        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "tr a-z A-Z; echo oops >&2; exit 7"], user: me)
+        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: err.add),
+                                          stdinData: Data("hello world".utf8))
+        XCTAssertEqual(status, 7)
+        XCTAssertEqual(out.text, "HELLO WORLD")
+        XCTAssertEqual(err.text, "oops\n")
+    }
+
+    func testLargeStdin() throws {
+        let out = Collector()
+        let payload = Data(repeating: 0x61, count: 5 * 1024 * 1024)
+        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "wc -c | tr -d ' '"], user: me)
+        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: payload)
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(out.text.trimmingCharacters(in: .whitespacesAndNewlines), String(payload.count))
+    }
+
+    func testEnvironmentAndWorkdir() throws {
+        let out = Collector()
+        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "echo $FOO; pwd"], env: ["FOO": "bar"], user: me, cwd: "/tmp")
+        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(out.text, "bar\n/tmp\n")
+    }
+
+    func testTTY() throws {
+        let out = Collector()
+        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "test -t 0 && stty size"], user: me, tty: true, rows: 33, cols: 101)
+        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
+        XCTAssertEqual(status, 0)
+        XCTAssertTrue(out.text.contains("33 101"), out.text)
+    }
+
+    func testMissingCommand() throws {
+        let request = AgentProtocol.Request(op: .exec, argv: ["no-such-command-xyz"], user: me)
+        XCTAssertThrowsError(try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data()))
+    }
+}
+
+final class Collector: @unchecked Sendable {
+    private let lock = NSLock()
+    private var data = Data()
+    func add(_ d: Data) { lock.lock(); data.append(d); lock.unlock() }
+    var text: String { lock.lock(); defer { lock.unlock() }; return String(decoding: data, as: UTF8.self) }
+}
+
+/// Push and pull against a real registry. Set UVM_TEST_REGISTRY=localhost:5000
+/// (for example `docker run -d -p 5000:5000 registry:2`).
+final class RegistryIntegrationTests: XCTestCase {
+    func testPushPullRoundTrip() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else {
+            throw XCTSkip("UVM_TEST_REGISTRY not set")
+        }
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-reg-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let src = try makeFakeBundle(at: home.appendingPathComponent("src"))
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/image:\(UUID().uuidString.prefix(8).lowercased())")
+        let transfer = ImageTransfer(concurrency: 3)
+        let digest = try await transfer.push(bundle: src, to: ref, extraTags: ["also"])
+
+        let client = try RegistryClient(reference: ref)
+        let (manifest, fetched, _) = try await client.fetchManifest(reference: ref.reference)
+        XCTAssertEqual(fetched, digest)
+        XCTAssertEqual(manifest.artifactType, MediaType.artifact)
+        XCTAssertEqual(manifest.config.mediaType, MediaType.config)
+        let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
+        XCTAssertEqual(chunks.count, 3, "600 MiB disk = 3 chunks, all non-zero here")
+        let aliased = try await client.resolveDigest(reference: "also")
+        XCTAssertEqual(aliased, digest)
+
+        // Pushing again uploads nothing new.
+        let again = try await transfer.push(bundle: src, to: ref)
+        XCTAssertEqual(again, digest)
+
+        let dst = home.appendingPathComponent("dst")
+        let (pulledDigest, config) = try await transfer.pull(ref, into: dst)
+        XCTAssertEqual(pulledDigest, digest)
+        XCTAssertEqual(config.cpuCount, 2)
+        XCTAssertNil(config.macAddress, "per-instance identity is not published")
+        XCTAssertEqual(config.labels["test"], "yes")
+        let a = try Data(contentsOf: src.diskURL), b = try Data(contentsOf: VMBundle(url: dst).diskURL)
+        XCTAssertEqual(a.count, b.count)
+        XCTAssertTrue(a == b, "disk contents differ after round trip")
+        XCTAssertEqual(try Data(contentsOf: VMBundle(url: dst).nvramURL), Data("nvram-bytes".utf8))
+        // Sparse: far less allocated than the logical size.
+        XCTAssertLessThan(VMBundle(url: dst).allocatedSize(), 50 * 1024 * 1024)
+    }
+
+    func testZeroChunksAreSkipped() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else {
+            throw XCTSkip("UVM_TEST_REGISTRY not set")
+        }
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-reg-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let dir = home.appendingPathComponent("b")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let b = VMBundle(url: dir)
+        try VMBundle.createSparseFile(at: b.diskURL, size: 1024 * 1024 * 1024)
+        try DiskFile(url: b.diskURL, writable: true).write(Data([1]), offset: 700 * 1024 * 1024)
+        try Data("n".utf8).write(to: b.nvramURL)
+        var c = VMConfig(diskSize: 1024 * 1024 * 1024)
+        c.hardwareModel = "aHc="
+        try b.writeConfig(c)
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/sparse:1")
+        _ = try await ImageTransfer().push(bundle: b, to: ref)
+        let (manifest, _, _) = try await RegistryClient(reference: ref).fetchManifest(reference: "1")
+        let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
+        XCTAssertEqual(chunks.count, 1)
+        XCTAssertEqual(chunks.first?.annotations?[Annotation.chunkOffset], String(512 * 1024 * 1024))
+        let dst = home.appendingPathComponent("d")
+        _ = try await ImageTransfer().pull(ref, into: dst)
+        let pulled = try DiskFile(url: VMBundle(url: dst).diskURL, writable: false)
+        XCTAssertEqual(pulled.size, 1024 * 1024 * 1024)
+        XCTAssertEqual(try pulled.read(offset: 700 * 1024 * 1024, count: 1), Data([1]))
+    }
+}

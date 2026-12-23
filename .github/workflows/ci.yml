@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [master, 'claude/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS build and tests
+    # GitHub's hosted Apple silicon runners. They have no nested virtualization,
+    # so tests here cover everything except booting a VM.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Toolchain
+        run: swift --version && sw_vers
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test --skip-build
+      - name: Package
+        run: scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-uvm-pkg
+          path: dist/*.pkg
+          retention-days: 14
+
+  linux:
+    name: Portable core and registry round trip (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    services:
+      registry:
+        image: registry:2
+    env:
+      UVM_TEST_REGISTRY: registry:5000
+      UVM_INSECURE_REGISTRIES: registry:5000
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build --build-tests
+      - run: swift test --skip-build
+
+  runner:
+    name: uvm-runner
+    runs-on: ubuntu-latest
+    if: hashFiles('runner/go.mod') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Unit tests
+        working-directory: runner
+        run: go test -race ./...
+      - name: End-to-end (fake GitHub, fake uvm)
+        working-directory: runner
+        run: ./test/e2e.sh

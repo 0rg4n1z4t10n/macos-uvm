@@ -1,0 +1,157 @@
+import CUVMShims
+import Foundation
+#if canImport(Darwin)
+import Darwin
+#else
+import Glibc
+#endif
+
+/// The control socket of a running instance. The process that owns the VM
+/// listens on it; each connection starts with one command line:
+///   AGENT\n  -> "OK\n", then the connection is bridged to uvm-agent over vsock
+///   STOP\n   -> graceful stop;  KILL\n -> force stop;  STATUS\n -> "running\n"
+public enum ControlSocket {
+    public static func path(for instanceDirectory: URL, name: String) -> String {
+        let preferred = instanceDirectory.appendingPathComponent(BundleFile.control).path
+        // sockaddr_un.sun_path is 104 bytes on macOS.
+        if preferred.utf8.count < 100 { return preferred }
+        let dir = "/tmp/uvm-\(getuid())"
+        mkdir(dir, 0o700)
+        return "\(dir)/\(name).sock"
+    }
+
+    public static func command(_ path: String, _ command: String) throws -> String {
+        let fd = try UnixSocket.connect(path: path)
+        defer { close(fd) }
+        try FD.writeAll(fd, Data((command + "\n").utf8))
+        return readLine(fd: fd) ?? ""
+    }
+
+    /// Opens an agent connection through the control socket.
+    public static func openAgent(_ path: String) throws -> FrameChannel {
+        let fd = try UnixSocket.connect(path: path)
+        do {
+            try FD.writeAll(fd, Data("AGENT\n".utf8))
+            guard let line = readLine(fd: fd) else { throw UVMError("instance closed the control connection") }
+            guard line == "OK" else {
+                throw UVMError(line.hasPrefix("ERR ") ? String(line.dropFirst(4)) : "agent unavailable: \(line)", tag: "agent-unavailable")
+            }
+        } catch {
+            close(fd)
+            throw error
+        }
+        return FrameChannel(fd: fd)
+    }
+}
+
+public enum AgentClient {
+    /// Sends a ping and returns the guest's info.
+    public static func ping(_ channel: FrameChannel) throws -> AgentProtocol.Info {
+        try channel.send(Frame.json(.request, AgentProtocol.Request(op: .ping)))
+        guard let reply = try channel.receive() else { throw UVMError("agent closed the connection") }
+        if reply.type == .error { throw UVMError(String(decoding: reply.payload, as: UTF8.self)) }
+        guard reply.type == .response else { throw UVMError("unexpected agent reply") }
+        return try reply.decode(AgentProtocol.Info.self)
+    }
+
+    public static func shutdown(_ channel: FrameChannel) throws {
+        try channel.send(Frame.json(.request, AgentProtocol.Request(op: .shutdown)))
+        _ = try? channel.receive()
+    }
+
+    public struct IO {
+        /// Where stdin comes from (nil = no stdin, closed immediately).
+        public var stdin: Int32?
+        /// Called with output chunks. Default writes to this process's stdout/stderr.
+        public var stdout: (Data) -> Void
+        public var stderr: (Data) -> Void
+
+        public init(stdin: Int32? = nil,
+                    stdout: @escaping (Data) -> Void = { try? FD.writeAll(1, $0) },
+                    stderr: @escaping (Data) -> Void = { try? FD.writeAll(2, $0) }) {
+            self.stdin = stdin
+            self.stdout = stdout
+            self.stderr = stderr
+        }
+    }
+
+    /// Runs a command and returns its exit status. With `request.tty` and a
+    /// terminal on stdin, the terminal is put in raw mode and resizes are forwarded.
+    public static func exec(_ channel: FrameChannel, _ request: AgentProtocol.Request, io: IO = IO(),
+                            stdinData: Data? = nil) throws -> Int32 {
+        var request = request
+        let interactiveTTY = request.tty && io.stdin != nil && isatty(io.stdin!) != 0
+        if interactiveTTY {
+            var rows: UInt16 = 24, cols: UInt16 = 80
+            if uvm_get_winsize(io.stdin!, &rows, &cols) == 0, rows > 0 { request.rows = rows; request.cols = cols }
+        }
+        try channel.send(Frame.json(.request, request))
+
+        var savedTerm = termios()
+        var restoreTerm = false
+        var signalSources: [DispatchSourceSignal] = []
+        if interactiveTTY, tcgetattr(io.stdin!, &savedTerm) == 0 {
+            var raw = savedTerm
+            cfmakeraw(&raw)
+            tcsetattr(io.stdin!, TCSANOW, &raw)
+            restoreTerm = true
+            signal(SIGWINCH, SIG_IGN)
+            let src = DispatchSource.makeSignalSource(signal: SIGWINCH, queue: .global())
+            let fd = io.stdin!
+            src.setEventHandler {
+                var r: UInt16 = 0, c: UInt16 = 0
+                if uvm_get_winsize(fd, &r, &c) == 0, let f = try? Frame.json(.resize, AgentProtocol.Resize(rows: r, cols: c)) {
+                    try? channel.send(f)
+                }
+            }
+            src.resume()
+            signalSources.append(src)
+        } else {
+            // Forward Ctrl-C and termination to the guest command.
+            for sig in [SIGINT, SIGTERM, SIGHUP] {
+                signal(sig, SIG_IGN)
+                let src = DispatchSource.makeSignalSource(signal: sig, queue: .global())
+                src.setEventHandler {
+                    if let f = try? Frame.json(.signal, AgentProtocol.SignalMessage(signal: sig)) { try? channel.send(f) }
+                }
+                src.resume()
+                signalSources.append(src)
+            }
+        }
+        defer {
+            if restoreTerm { tcsetattr(io.stdin!, TCSANOW, &savedTerm) }
+            for s in signalSources { s.cancel() }
+            for sig in [SIGINT, SIGTERM, SIGHUP, SIGWINCH] { signal(sig, SIG_DFL) }
+        }
+
+        if let stdinData {
+            var offset = 0
+            while offset < stdinData.count {
+                let end = min(offset + 1024 * 1024, stdinData.count)
+                try channel.send(Frame(.stdin, stdinData.subdata(in: offset..<end)))
+                offset = end
+            }
+            try channel.send(Frame(.stdinClose))
+        } else if let input = io.stdin {
+            Thread.detachNewThread {
+                while let data = try? FD.read(input, max: 64 * 1024) {
+                    if (try? channel.send(Frame(.stdin, data))) == nil { return }
+                }
+                try? channel.send(Frame(.stdinClose))
+            }
+        } else {
+            try channel.send(Frame(.stdinClose))
+        }
+
+        while let frame = try channel.receive() {
+            switch frame.type {
+            case .stdout: io.stdout(frame.payload)
+            case .stderr: io.stderr(frame.payload)
+            case .exit: return try frame.decode(AgentProtocol.Exit.self).status
+            case .error: throw UVMError(String(decoding: frame.payload, as: UTF8.self), tag: "agent")
+            default: break
+            }
+        }
+        throw UVMError("agent connection closed before the command finished", tag: "agent")
+    }
+}

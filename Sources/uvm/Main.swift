@@ -1,0 +1,128 @@
+import ArgumentParser
+import Foundation
+import UVMCore
+
+@main
+struct UVM: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "uvm",
+        abstract: "Isolated, reproducible macOS VMs: build from a manifest, push and pull from OCI registries, run like containers.",
+        version: uvmVersion,
+        subcommands: [
+            Run.self, Exec.self, Shell.self, Stop.self, Remove.self, List.self, IP.self, Logs.self,
+            Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
+            Login.self, Logout.self, Prune.self,
+        ]
+    )
+
+    static func main() async {
+        do {
+            var command = try parseAsRoot()
+            if var async = command as? AsyncParsableCommand {
+                try await async.run()
+            } else {
+                try command.run()
+            }
+            Foundation.exit(0)
+        } catch let error as UVMError {
+            fail(error)
+        } catch let error as ExitCodeError {
+            Foundation.exit(error.code)
+        } catch {
+            let code = exitCode(for: error)
+            if code == .success {
+                self.exit(withError: error)
+            }
+            if code == .validationFailure {
+                FileHandle.standardError.write(Data((fullMessage(for: error) + "\n").utf8))
+                Foundation.exit(ExitCode.usage.rawValue)
+            }
+            if error is CleanExit || error is ArgumentParser.ExitCode {
+                self.exit(withError: error)
+            }
+            FileHandle.standardError.write(Data("uvm: error: \(error.localizedDescription)\n".utf8))
+            Foundation.exit(ExitCode.failure.rawValue)
+        }
+    }
+
+    static func fail(_ error: UVMError) -> Never {
+        FileHandle.standardError.write(Data("uvm: error: \(error.description)\n".utf8))
+        Foundation.exit(error.code.rawValue)
+    }
+}
+
+typealias ExitCode = UVMCore.ExitCode
+
+/// Thrown to exit with a specific status (for example a guest command's).
+struct ExitCodeError: Error {
+    var code: Int32
+}
+
+enum Console {
+    static func info(_ message: String) {
+        FileHandle.standardError.write(Data("\(message)\n".utf8))
+    }
+
+    static func output(_ message: String) {
+        FileHandle.standardOutput.write(Data("\(message)\n".utf8))
+    }
+
+    static func progress(_ label: String) -> ProgressHandler {
+        let state = ProgressState()
+        return { p in
+            guard state.shouldPrint(p) else { return }
+            let percent = p.totalBytes > 0 ? Int(Double(p.completedBytes) / Double(p.totalBytes) * 100) : 100
+            info("\(label) \(percent)% (\(ByteSize.format(p.completedBytes)) of \(ByteSize.format(p.totalBytes)), \(ByteSize.format(p.transferredBytes)) transferred)")
+        }
+    }
+}
+
+final class ProgressState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last = Date.distantPast
+    func shouldPrint(_ p: TransferProgress) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        let now = Date()
+        if p.completedBytes >= p.totalBytes || now.timeIntervalSince(last) > 3 {
+            last = now
+            return true
+        }
+        return false
+    }
+}
+
+enum OutputFormat: String, ExpressibleByArgument, CaseIterable {
+    case table, json
+}
+
+/// Measures phases for --timing.
+final class Timing {
+    private let start = Date()
+    private var last = Date()
+    private var phases: [(String, TimeInterval)] = []
+    let enabled: Bool
+
+    init(enabled: Bool) { self.enabled = enabled }
+
+    func mark(_ phase: String) {
+        let now = Date()
+        phases.append((phase, now.timeIntervalSince(last)))
+        last = now
+    }
+
+    func report() {
+        guard enabled else { return }
+        let parts = phases.map { "\($0.0) \(String(format: "%.2f", $0.1))s" }
+        Console.info("timing: " + parts.joined(separator: ", ") + ", total \(String(format: "%.2f", Date().timeIntervalSince(start)))s")
+    }
+}
+
+func openStore() throws -> Store { try Store() }
+
+func requireMacOS() throws {
+    #if !os(macOS)
+    throw UVMError("this command needs macOS on Apple silicon")
+    #endif
+}
+
+func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }

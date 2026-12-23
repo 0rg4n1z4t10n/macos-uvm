@@ -1,0 +1,261 @@
+import ArgumentParser
+import Foundation
+import UVMCore
+#if os(macOS)
+import UVMVirtualization
+#endif
+
+enum ImageOps {
+    /// Pulls `ref` unless the local copy already has the remote manifest digest.
+    static func pull(store: Store, ref: ImageReference, quiet: Bool) async throws -> LocalImage {
+        let remote = try ref.requireRemote()
+        let client = try RegistryClient(reference: remote)
+        let (manifest, digest, _) = try await client.fetchManifest(reference: remote.reference)
+        let image: LocalImage
+        if store.hasImage(remote), let local = try? store.image(remote), local.meta.manifestDigest == digest {
+            if !quiet { Console.info("\(remote) is up to date (\(digest.prefix(19)))") }
+            image = local
+        } else {
+            let staging = try store.paths.makeTemporaryDirectory(prefix: "pull")
+            do {
+                let transfer = ImageTransfer()
+                _ = try await transfer.pull(manifest: manifest, digest: digest, client: client, into: staging,
+                                            progress: quiet ? nil : Console.progress("pull"))
+                image = try store.commitImage(from: staging, as: remote,
+                                              meta: ImageMeta(reference: remote.description, manifestDigest: digest, source: remote.description))
+            } catch {
+                try? FileManager.default.removeItem(at: staging)
+                throw error
+            }
+            if !quiet { Console.info("pulled \(remote) (\(digest.prefix(19)))") }
+        }
+        return image
+    }
+}
+
+struct Pull: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Download an image from a registry (no-op when up to date).")
+
+    @Flag(name: [.customShort("q"), .long], help: "Only print errors.") var quiet = false
+    @Argument(help: "Image reference, for example ghcr.io/org/image:tag.") var image: String
+
+    func run() async throws {
+        let store = try openStore()
+        _ = try await ImageOps.pull(store: store, ref: try ImageReference(parsing: image), quiet: quiet)
+    }
+}
+
+struct Push: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Upload an image to a registry.")
+
+    @Option(name: .long, help: "Additional tags to point at the same manifest.") var tag: [String] = []
+    @Option(name: .long, help: "Parallel uploads.") var concurrency: Int = 4
+    @Argument(help: "Local image.") var image: String
+    @Argument(help: "Remote reference (default: the local name).") var target: String?
+
+    func run() async throws {
+        let store = try openStore()
+        let ref = try ImageReference(parsing: image)
+        let local = try store.image(ref)
+        let remote = try ImageReference(parsing: target ?? image).requireRemote()
+        let start = Date()
+        let digest = try await ImageTransfer(concurrency: max(1, concurrency))
+            .push(bundle: local.bundle, to: remote, extraTags: tag, progress: Console.progress("push"))
+        if remote == ref {
+            var meta = local.meta
+            meta.manifestDigest = digest
+            try JSON.write(meta, to: local.bundle.url.appendingPathComponent(BundleFile.imageMeta))
+        }
+        Console.info("pushed \(remote) in \(String(format: "%.0f", Date().timeIntervalSince(start))) s")
+        Console.output(digest)
+    }
+}
+
+struct ImageRow: Codable {
+    var reference: String
+    var digest: String?
+    var created: String
+    var os_version: String?
+    var cpus: Int
+    var memory_bytes: UInt64
+    var disk_bytes: UInt64
+    var on_disk_bytes: UInt64
+}
+
+struct Images: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "List local images.")
+
+    @Option(name: .long, help: "table or json.") var format: OutputFormat = .table
+
+    func run() async throws {
+        let store = try openStore()
+        let rows = store.images().map { img in
+            ImageRow(reference: img.reference.description, digest: img.meta.manifestDigest, created: iso(img.meta.created),
+                     os_version: img.config.osVersion, cpus: img.config.cpuCount, memory_bytes: img.config.memorySize,
+                     disk_bytes: img.config.diskSize, on_disk_bytes: img.bundle.allocatedSize())
+        }
+        switch format {
+        case .json:
+            Console.output(String(decoding: try JSON.encoder().encode(rows), as: UTF8.self))
+        case .table:
+            Table.print(["IMAGE", "MACOS", "DISK", "ON DISK", "CREATED"], rows.map {
+                [$0.reference, $0.os_version ?? "-", ByteSize.format($0.disk_bytes), ByteSize.format($0.on_disk_bytes), $0.created]
+            })
+        }
+    }
+}
+
+struct Tag: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Give an image another name (an instant clone).")
+    @Argument var source: String
+    @Argument var target: String
+
+    func run() async throws {
+        try openStore().tag(try ImageReference(parsing: source), as: try ImageReference(parsing: target))
+    }
+}
+
+struct RemoveImage: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "rmi", abstract: "Delete local images.")
+    @Argument var images: [String]
+
+    func run() async throws {
+        let store = try openStore()
+        for image in images { try store.removeImage(try ImageReference(parsing: image)) }
+    }
+}
+
+struct Inspect: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Print an image's or instance's configuration as JSON.")
+    @Argument var name: String
+
+    func run() async throws {
+        let store = try openStore()
+        struct Output: Encodable { var kind: String; var meta: AnyEncodable; var config: VMConfig; var path: String }
+        if let ref = try? ImageReference(parsing: name), store.hasImage(ref) {
+            let img = try store.image(ref)
+            let out = Output(kind: "image", meta: AnyEncodable(img.meta), config: img.config, path: img.bundle.url.path)
+            Console.output(String(decoding: try JSON.encoder().encode(out), as: UTF8.self))
+            return
+        }
+        let inst = try store.instance(name)
+        let out = Output(kind: "instance", meta: AnyEncodable(inst.meta), config: try inst.bundle.config(), path: inst.bundle.url.path)
+        Console.output(String(decoding: try JSON.encoder().encode(out), as: UTF8.self))
+    }
+}
+
+struct AnyEncodable: Encodable {
+    let value: Encodable
+    init(_ value: Encodable) { self.value = value }
+    func encode(to encoder: Encoder) throws { try value.encode(to: encoder) }
+}
+
+struct Build: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Build an image from a manifest (uvm.yaml or Uvmfile).",
+        discussion: "Each step's disk is cached: a rebuild boots the last unchanged step's disk and only runs what changed.")
+
+    @Option(name: [.customShort("f"), .long], help: "Manifest file (default: uvm.yaml or Uvmfile in the context directory).") var file: String?
+    @Option(name: [.customShort("t"), .long], help: "Name of the resulting image.") var tag: String
+    @Flag(name: .long, help: "Ignore the step cache.") var noCache = false
+    @Flag(name: .long, help: "Push the image after building.") var push = false
+    @Argument(help: "Context directory (default: current directory).") var context: String = "."
+
+    func run() async throws {
+        try requireMacOS()
+        #if os(macOS)
+        let store = try openStore()
+        let dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
+        let manifestURL: URL
+        if let file {
+            manifestURL = URL(fileURLWithPath: (file as NSString).expandingTildeInPath, relativeTo: URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
+        } else if let found = BuildManifest.find(in: dir) {
+            manifestURL = found
+        } else {
+            throw UVMError.notFound("uvm.yaml or Uvmfile in \(dir.path)")
+        }
+        var manifest = try BuildManifest.load(from: manifestURL)
+        if file != nil, context != "." { manifest.baseDirectory = dir }
+        let target = try ImageReference(parsing: tag)
+        let builder = await ImageBuilder(store: store, manifest: manifest, log: { Console.info($0) }) { ref in
+            try await ImageOps.pull(store: store, ref: ref, quiet: false)
+        }
+        await MainActor.run { builder.useCache = !noCache }
+        let image = try await builder.build(tag: target)
+        Console.output(image.reference.description)
+        if push {
+            var p = try Push.parse([target.description])
+            try await p.run()
+        }
+        #endif
+    }
+}
+
+struct Login: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Save registry credentials in the macOS Keychain.")
+
+    @Option(name: [.customShort("u"), .long]) var username: String
+    @Flag(name: .long, help: "Read the password or token from stdin.") var passwordStdin = false
+    @Argument(help: "Registry host, for example ghcr.io.") var registry: String
+
+    func run() async throws {
+        var password: String
+        if passwordStdin {
+            password = String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)
+        } else {
+            guard let p = getpass("Password or token: ") else { throw UVMError.usage("no password given") }
+            password = String(cString: p)
+        }
+        password = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !password.isEmpty else { throw UVMError.usage("empty password") }
+        try CredentialStore.save(host: registry, credentials: RegistryCredentials(username: username, password: password))
+        Console.info("saved credentials for \(registry)")
+    }
+}
+
+struct Logout: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Remove saved registry credentials.")
+    @Argument var registry: String
+
+    func run() async throws { try CredentialStore.remove(host: registry) }
+}
+
+struct Prune: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Free disk space: stopped ephemeral instances, temporary files and, optionally, the build cache.")
+
+    @Flag(name: .long, help: "Also delete the build step cache.") var buildCache = false
+    @Flag(name: .long, help: "Also delete downloaded IPSW files.") var ipsw = false
+
+    func run() async throws {
+        let store = try openStore()
+        for inst in store.instances() where inst.state == .stopped && inst.meta.ephemeral {
+            try? store.deleteInstanceFiles(inst.name)
+        }
+        store.pruneTemporary()
+        if buildCache { try? FileManager.default.removeItem(at: store.paths.cache.appendingPathComponent("build")) }
+        if ipsw { try? FileManager.default.removeItem(at: store.paths.ipswCache) }
+    }
+}
+
+struct Import: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Import a VM bundle directory (config.json, disk.img, nvram.bin) as an image.",
+        discussion: "Use it for base images made outside uvm, such as a custom minimal macOS disk.")
+
+    @Argument(help: "Bundle directory.") var directory: String
+    @Argument(help: "Image name.") var image: String
+
+    func run() async throws {
+        let store = try openStore()
+        let dir = URL(fileURLWithPath: (directory as NSString).expandingTildeInPath)
+        let bundle = VMBundle(url: dir)
+        guard bundle.hasDisk, FileManager.default.fileExists(atPath: bundle.nvramURL.path) else {
+            throw UVMError.notFound("disk.img and nvram.bin in \(dir.path)")
+        }
+        let config = try bundle.config()
+        guard config.hardwareModel != nil else { throw UVMError("config.json has no hardwareModel") }
+        let ref = try ImageReference(parsing: image)
+        try store.saveImage(from: bundle, as: ref, meta: ImageMeta(reference: ref.description, source: "import:\(dir.path)"))
+        Console.output(ref.description)
+    }
+}
