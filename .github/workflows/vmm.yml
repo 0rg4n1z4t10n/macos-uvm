@@ -43,10 +43,12 @@ jobs:
         with:
           sparse-checkout: vmm/ci
       - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"
           # a push that changes vmm/ci/live-start starts a live session and nothing else
-          elif jq -r '.commits[]? | (.added + .modified)[]' "$GITHUB_EVENT_PATH" | grep -qx vmm/ci/live-start; then j=live
+          elif gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' 2>/dev/null | grep -qx vmm/ci/live-start; then j=live
           else j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' '); fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
 
