@@ -1,0 +1,79 @@
+# vmm/: our own fast-boot VMM work
+
+Goal (Pedro, 2026-12-23): cold boot a purpose-built, trimmed macOS guest in about
+3 seconds, on Intel and Apple silicon, using Hypervisor.framework and/or
+Virtualization.framework, private APIs allowed. Experiments run on GitHub's Intel
+macOS runners (`macos-15-intel`), which give jobs nested VT-x. Workflow:
+[`.github/workflows/vmm.yml`](../.github/workflows/vmm.yml).
+
+## Three ways to run x86_64 macOS on an Intel Mac, all tried here
+
+| Path | What it is | Status |
+|---|---|---|
+| **VZ EFI** (`vzefi/`) | Apple's own VMM (Virtualization.framework) with its EFI boot loader, booting OpenCore, then macOS. Private SPI: custom EFI ROM, VNC server, GDB stub, pvpanic. | VZ's EFI on Intel is EDK II with virtio drivers built in; the UEFI shell boots from a virtio disk in under a second. macOS boot in progress. |
+| **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Builds on the runner. Boot in progress. |
+| **QEMU** (baseline) | QEMU with `-accel hvf`, OSX-KVM's OVMF and OpenCore. | QEMU 11.2 from MacPorts runs with hvf; boot in progress. |
+
+Why OpenCore: on Intel, the firmware is ours, so boot-args, kernel caches, kext
+injection and skipping boot stages are all possible (Apple silicon guests allow
+none of that). `ci/mkopencore.py` makes a config that boots at once (no picker,
+no timeout), loads only Lilu + VirtualSMC (so no SMC device is needed in the
+VMM), and logs verbose kernel output to the serial port.
+
+## Pieces
+
+- `hv/`: uvm-vmm-core, from [hyperkit](https://github.com/moby/hyperkit) (BSD).
+  Added: `pci_fbuf.c` (bhyve's framebuffer, mapped into the guest with
+  `hv_vm_map`; `dump=DIR` writes the screen every 5 s), CPUID leaf 0x40000010
+  (TSC and APIC bus kHz, which XNU reads under a hypervisor), instruction fetch
+  from the boot ROM for MMIO emulation, a BAR-mapping hook.
+- `launcher/`: `uvm-vmm`, the uvm backend front end:
+  `uvm-vmm run --bundle DIR --control SOCKET`. Bundle: `config.json` (arch
+  amd64), `disk.img`, `firmware/fw.fd` (bhyve UEFI), `firmware/opencore.img`.
+  Control: STATUS, STOP (ACPI power button), KILL, PAUSE/RESUME (stops the whole
+  VMM process), AGENT (guest vsock port 7070 through hyperkit's virtio-sock).
+- `vzefi/`: a small VZ EFI runner with the private SPI listed below.
+- `firmware/`: builds edk2 pieces on Linux: Virtio10, VirtioSerialDxe (stock and
+  patched), TerminalDxe, OVMF, bhyve UEFI; `serialtest.efi` writes a marker to
+  every serial port.
+- `tools/`: `vmxcap` (VMX capabilities and VM exit cost), `smc-osk` (reads the
+  host SMC's OSK keys at run time, so neither repo nor logs hold them), `ocr`
+  (Vision OCR of VM screens into CI logs).
+- `ci/`: the experiment scripts the workflow runs.
+
+## Private Virtualization.framework SPI on Intel
+
+Found by reading [Code-Hex/vz](https://github.com/Code-Hex/vz)'s generated
+bindings for amd64 (read only). Useful ones:
+
+- `-[VZEFIBootLoader _setROMImageURL:]`: our own EFI ROM.
+- `_VZBinaryBootLoader` / `_VZBinaryBootLoaderSegment`: load raw images at
+  addresses and jump to an entry point (own firmware or direct kernel boot).
+- `_VZLinearFramebufferGraphicsDeviceConfiguration`: a plain framebuffer.
+- `_VZVNCServer` (+ `_VZVNCNoSecuritySecurityConfiguration`): headless screen.
+  It aborts the VM if a client doesn't offer DesktopSize/ExtendedDesktopSize.
+- `_VZGDBDebugStubConfiguration` (`-[VZVirtualMachineConfiguration _setDebugStub:]`).
+- `_VZPvPanicDeviceConfiguration`, `_VZTemporaryRAMStorageDeviceAttachment`,
+  `_VZCustomMMIODeviceConfiguration`, `_VZPCIPassthroughDeviceConfiguration`,
+  `_VZSocketSerialPortAttachment`.
+
+## edk2 issue 10576 (Pedro's): VirtioSerialDxe on VZ
+
+Symptom: with VZ's virtio console, the driver sends but nothing arrives.
+Reading the driver: it enables each port's virtqueues only when the device
+announces the port, after DRIVER_OK. Virtio 1.0 (3.1.1) has the driver set up
+virtqueues before DRIVER_OK; Linux's virtio_console sets up every port's queues
+at probe time, which is why Linux works. Patch:
+`firmware/patches/0001-VirtioSerialDxe-set-up-port-queues-before-DRIVER_OK.patch`
+(all port queues before DRIVER_OK; without MULTIPORT, port 0 directly).
+Test (`ci/vz-serial.sh`): Apple's EFI, UEFI shell, load the drivers, write a
+marker to every serial port, read the console file. First result: the stock
+driver loads, then the first write never completes; the patched one stops
+during start. A DEBUG build that prints to the screen is the next step.
+Nothing is posted to edk2: Pedro's rule is to only push to our own repos.
+
+## What CI can't do
+
+Hosted runners can't `screencapture` (no screen-recording grant), and this
+project's sessions can't download Actions artifacts, so results go into the
+job logs: serial logs, milestones, OCR of the screen.
