@@ -13,7 +13,7 @@ wins and this document should be fixed.
 4. **Ephemeral GitHub Actions runners:** one fresh VM per job, registered just in time, destroyed afterwards.
 5. Releases built and published only by GitHub Actions; users install a prebuilt PKG.
 
-Non-goals for v1: Linux guests, Intel hosts, more than two macOS VMs per host, a GUI app.
+Non-goals for v1: Linux guests, Intel hosts (proposed as a second backend, see [hosts.md](hosts.md)), more than two macOS VMs per host, a GUI app.
 
 ## Components
 
@@ -203,6 +203,7 @@ the host-level runner for image builds.
 | D12 | No saved-state restore; fast cold boot from a trimmed base image | Pedro's rule; userland is where boot time goes |
 | D13 | Build and desktop image flavours of a trimmed real macOS (Pedro chose this option on 2026-12-23) | Builds need no GUI session; Simulator and UI tests do |
 | D14 | Docker-like step cache for builds | Unchanged steps cost nothing |
+| D15 | VM backend interface: `vz` (Apple Silicon) now, `hvf` (Intel, QEMU + OpenCore, guests up to macOS 26) proposed | Pedro wants Intel and Apple Silicon; VZ can't boot macOS on Intel ([hosts.md](hosts.md)) |
 
 ## Open items
 
