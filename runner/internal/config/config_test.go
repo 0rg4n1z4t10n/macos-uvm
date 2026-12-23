@@ -20,7 +20,7 @@ func TestParseDefaults(t *testing.T) {
 		t.Fatalf("bad defaults: %+v", c)
 	}
 	if p.Labels[0] != "macos-uvm" || p.WorkFolder != "_work" || p.MaxLifetime.Duration != 24*time.Hour ||
-		p.RecycleIdleAfter.Duration != 12*time.Hour || p.BootTimeout.Duration != 10*time.Minute {
+		p.RecycleIdleAfter.Duration != 12*time.Hour || p.BootTimeout.Duration != 5*time.Minute {
 		t.Fatalf("bad pool defaults: %+v", p)
 	}
 }

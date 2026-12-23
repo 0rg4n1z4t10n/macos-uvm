@@ -7,11 +7,11 @@
 #     - script: ../runner/guest/install-runner.sh
 #       env: { RUNNER_USER: admin }
 #
-# It installs the GitHub Actions runner and a boot hook. At boot the hook looks
-# for a one-time runner config that uvm-runner shares from the host
-# (/Volumes/My Shared Files/uvm-runner/jitconfig). If it finds one it runs
-# exactly one job and powers the VM off. If there is none, as when you start
-# the image yourself with `uvm run`, it does nothing.
+# It installs the GitHub Actions runner and a hook that watches for a one-time
+# runner config shared from the host (/Volumes/My Shared Files/uvm-runner/
+# jitconfig). When one appears, after a cold boot or a restore from saved
+# state, it runs exactly one job and powers the VM off. If none appears, as
+# when you start the image yourself with `uvm run`, it does nothing.
 #
 # Settings (environment variables):
 #   RUNNER_USER     account that runs jobs (default: admin)
@@ -20,7 +20,6 @@
 #                   the release notes; the install stops if it can't be checked)
 #   RUNNER_DIR      install directory (default: /Users/$RUNNER_USER/actions-runner)
 #   SHARE_TAG       virtio-fs tag uvm-runner uses (default: uvm-runner)
-#   CONFIG_WAIT     seconds the boot hook waits for a config (default: 90)
 set -euo pipefail
 
 if [ "$(id -u)" != 0 ]; then
@@ -31,7 +30,6 @@ RUNNER_USER="${RUNNER_USER:-admin}"
 RUNNER_VERSION="${RUNNER_VERSION:-latest}"
 RUNNER_DIR="${RUNNER_DIR:-/Users/$RUNNER_USER/actions-runner}"
 SHARE_TAG="${SHARE_TAG:-uvm-runner}"
-CONFIG_WAIT="${CONFIG_WAIT:-90}"
 LABEL=dev.0rg4n1z4t10n.uvm-runner-bootstrap
 
 say() { echo "install-runner: $*"; }
@@ -82,54 +80,65 @@ cat >/etc/uvm-runner.conf <<EOF
 RUNNER_USER='$RUNNER_USER'
 RUNNER_DIR='$RUNNER_DIR'
 SHARE_TAG='$SHARE_TAG'
-CONFIG_WAIT='$CONFIG_WAIT'
 EOF
 chmod 644 /etc/uvm-runner.conf
 
 mkdir -p /usr/local/libexec
 cat >/usr/local/libexec/uvm-runner-bootstrap <<'EOF'
 #!/bin/bash
-# uvm-runner boot hook: run one GitHub Actions job if the host shared a
-# runner config, then power off. Does nothing for interactive VMs.
+# uvm-runner hook: waits for the host to share a one-time runner config, runs
+# that one GitHub Actions job, then powers the VM off. It keeps watching
+# rather than checking once at boot, because a VM may be restored from a
+# saved state and get its config seconds later. VMs that never get a config
+# (interactive use) are left alone.
 set -u
 exec >>/var/log/uvm-runner-bootstrap.log 2>&1
 log() { echo "$(date '+%Y-%m-%dT%H:%M:%S') $*"; }
 
-RUNNER_USER=admin RUNNER_DIR=/Users/admin/actions-runner SHARE_TAG=uvm-runner CONFIG_WAIT=90
+RUNNER_USER=admin RUNNER_DIR=/Users/admin/actions-runner SHARE_TAG=uvm-runner
 [ -r /etc/uvm-runner.conf ] && . /etc/uvm-runner.conf
 
 mnt=/private/var/run/uvm-runner-share
+done_marker=/private/var/run/uvm-runner.done
+if [ -e "$done_marker" ]; then
+	log "this VM already ran its job; not starting another"
+	exit 0
+fi
+
 cfg=""
-deadline=$(( $(date +%s) + CONFIG_WAIT ))
-while [ "$(date +%s)" -lt "$deadline" ]; do
-	for d in "/Volumes/My Shared Files/$SHARE_TAG" "$mnt/$SHARE_TAG"; do
-		if [ -s "$d/jitconfig" ]; then cfg="$d/jitconfig"; break 2; fi
+n=0
+while [ -z "$cfg" ]; do
+	for f in "/Volumes/My Shared Files/$SHARE_TAG/jitconfig" "$mnt/$SHARE_TAG/jitconfig" /private/var/run/uvm-runner/jitconfig; do
+		if [ -s "$f" ]; then cfg="$f"; break; fi
 	done
-	# Mount the shares ourselves in case nobody has logged in to automount them.
-	if ! mount | grep -q " on $mnt "; then
+	[ -n "$cfg" ] && break
+	# Every few seconds, mount the shares ourselves in case nobody logged in
+	# to automount them or the share appeared after a restore.
+	if [ $((n % 5)) -eq 0 ] && ! mount | grep -q " on $mnt "; then
 		mkdir -p "$mnt"
 		mount_virtiofs com.apple.virtio-fs.automount "$mnt" 2>/dev/null || true
 	fi
-	sleep 2
+	n=$((n + 1))
+	sleep 1
 done
-if [ -z "$cfg" ]; then
-	log "no runner config shared with this VM; leaving it alone"
-	exit 0
-fi
 jit="$(cat "$cfg")"
 case "$jit" in
 	*[!A-Za-z0-9+/=]*) log "runner config is not base64; refusing to use it"; exit 1 ;;
 esac
+touch "$done_marker"
 log "found a runner config; starting one job as $RUNNER_USER"
+
+# A restored VM's clock is as old as its saved state; GitHub needs it right.
+sntp -t 5 -sS time.apple.com >/dev/null 2>&1 || log "could not sync the clock"
 
 uid="$(id -u "$RUNNER_USER")"
 autologin="$(defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null || true)"
 if [ "$autologin" = "$RUNNER_USER" ]; then
-	# Give automatic login a minute so the job runs in a GUI session, as on
-	# GitHub-hosted runners (UI tests, keychain access).
-	for _ in $(seq 1 30); do
+	# Give automatic login up to a minute so the job runs in a GUI session,
+	# as on GitHub-hosted runners (UI tests, keychain access).
+	for _ in $(seq 1 60); do
 		[ "$(stat -f %Su /dev/console)" = "$RUNNER_USER" ] && break
-		sleep 2
+		sleep 1
 	done
 fi
 cmd="cd '$RUNNER_DIR' && exec ./run.sh --jitconfig '$jit'"
@@ -158,6 +167,11 @@ cat >"/Library/LaunchDaemons/$LABEL.plist" <<EOF
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
 </dict>
 </plist>
 EOF
@@ -167,4 +181,9 @@ chown root:wheel "/Library/LaunchDaemons/$LABEL.plist"
 # Runners must not sleep in the middle of a job.
 pmset -a sleep 0 displaysleep 0 disksleep 0 >/dev/null 2>&1 || true
 
-say "done; the boot hook runs on the next boot"
+# Start watching now too, so an image saved from this running VM already has
+# the hook running when it is restored.
+launchctl bootstrap system "/Library/LaunchDaemons/$LABEL.plist" 2>/dev/null ||
+	launchctl kickstart -k "system/$LABEL" 2>/dev/null || true
+
+say "done; the runner hook is watching for a runner config"

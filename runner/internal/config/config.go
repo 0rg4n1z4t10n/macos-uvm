@@ -81,7 +81,7 @@ type Pool struct {
 	WorkFolder string   `json:"workFolder,omitempty"`
 	// MaxLifetime stops a VM that has run this long, job or not (default 24h).
 	MaxLifetime Duration `json:"maxLifetime,omitempty"`
-	// BootTimeout is how long a VM may take to come online with GitHub (default 10m).
+	// BootTimeout is how long a VM may take to come online with GitHub (default 5m).
 	BootTimeout Duration `json:"bootTimeout,omitempty"`
 	// RecycleIdleAfter replaces a runner that has waited this long without a
 	// job, so idle runners pick up image updates (default 12h, "0" disables).
@@ -154,7 +154,7 @@ func (c *Config) ApplyDefaults() {
 			p.MaxLifetime.Duration = 24 * time.Hour
 		}
 		if p.BootTimeout.Duration == 0 {
-			p.BootTimeout.Duration = 10 * time.Minute
+			p.BootTimeout.Duration = 5 * time.Minute
 		}
 		if p.RecycleIdleAfter == nil {
 			p.RecycleIdleAfter = &Duration{12 * time.Hour}

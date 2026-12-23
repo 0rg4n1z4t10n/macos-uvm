@@ -15,8 +15,11 @@ For each runner slot, in a loop:
 3. The one-time config is written to a private folder that `uvm run --rm`
    shares read-only with a fresh APFS clone of the image (virtio-fs tag
    `uvm-runner`).
-4. A boot hook in the image (installed by `guest/install-runner.sh`) reads the
-   config, runs `run.sh --jitconfig`, and powers the VM off when the job ends.
+4. A hook in the image (installed by `guest/install-runner.sh`) watches for
+   the config, runs `run.sh --jitconfig`, and powers the VM off when the job
+   ends. It keeps watching rather than checking once at boot, so it also works
+   when `uvm run` restores a VM from a saved state in a few seconds; it syncs
+   the guest clock first, since a restored clock is as old as the saved state.
    Once GitHub shows the runner online, the host deletes the config file.
 5. `uvm run --rm` deletes the clone. `uvm-runner` removes the registration if
    it is still there and starts the next VM.
@@ -81,8 +84,8 @@ provision:
 ```
 
 It downloads the GitHub Actions runner, verifies its checksum, and installs
-the boot hook. An image built this way still works interactively: without a
-shared runner config the hook does nothing. Ephemeral runners can't update
+and starts the runner hook. An image built this way still works
+interactively: without a shared runner config the hook does nothing. Ephemeral runners can't update
 themselves, so rebuild the image at least monthly to stay on a supported
 runner version.
 
@@ -112,7 +115,7 @@ in a plain login shell.
       "cpus": 4,
       "memory": "8G",
       "maxLifetime": "24h",
-      "bootTimeout": "10m",
+      "bootTimeout": "5m",
       "recycleIdleAfter": "12h",
       "pullInterval": "1h"
     }
