@@ -18,7 +18,7 @@ manifest alone describes how to rebuild the disk.
   "layers": [
     { "mediaType": "application/vnd.uvm.auxstorage.v1", "digest": "sha256:…", "size": 33554432 },
     { "mediaType": "application/vnd.uvm.disk.chunk.v1+lz4", "digest": "sha256:…", "size": 101236541,
-      "annotations": { "io.github.0rg4n1z4t10n.uvm.chunk.index": "0",
+      "annotations": { "io.github.0rg4n1z4t10n.uvm.chunk.offset": "0",
                        "io.github.0rg4n1z4t10n.uvm.chunk.uncompressed-digest": "sha256:…",
                        "io.github.0rg4n1z4t10n.uvm.chunk.uncompressed-size": "268435456" } }
   ],
@@ -70,7 +70,7 @@ Registries that predate `artifactType` still accept the manifest; clients fall b
 Rules:
 
 - Layer order: aux storage, base disk chunks by index, then overlay chunks grouped by overlay in stack order.
-- Each chunk layer carries the uncompressed digest and size annotations, so a puller can check its local cache before
+- Each chunk layer carries its offset and its uncompressed digest and size as annotations (the VM tool is the source of truth for the exact keys), so a puller can check its local cache before
   downloading, and a pusher can skip uploads with a `HEAD` on the blob.
 - Chunks are compressed independently, so pulls run in parallel and resume per chunk.
 
