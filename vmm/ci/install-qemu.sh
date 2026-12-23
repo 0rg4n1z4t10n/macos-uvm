@@ -5,8 +5,10 @@ set -euo pipefail
 if command -v qemu-system-x86_64 >/dev/null; then qemu-system-x86_64 --version | head -1; exit 0; fi
 major=$(sw_vers -productVersion | cut -d. -f1)
 case $major in 15) name=Sequoia ;; 14) name=Sonoma ;; 26) name=Tahoe ;; *) name="" ;; esac
-url=$(curl -fsSL https://api.github.com/repos/macports/macports-base/releases/latest |
-  python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('-$major-$name.pkg')))")
+auth=(); [ -n "${GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+url=$(curl -fsSL "${auth[@]}" https://api.github.com/repos/macports/macports-base/releases/latest 2>/dev/null |
+  python3 -c "import json,sys; r=json.load(sys.stdin); print(next(a['browser_download_url'] for a in r['assets'] if a['name'].endswith('-$major-$name.pkg')))" 2>/dev/null) ||
+  url=https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-$major-$name.pkg
 echo "MacPorts: $url"
 curl -fsSL -o /tmp/macports.pkg "$url"
 sudo installer -pkg /tmp/macports.pkg -target / >/dev/null

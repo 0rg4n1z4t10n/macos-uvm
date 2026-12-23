@@ -50,6 +50,8 @@ jobs:
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
       - name: Install QEMU (MacPorts binaries; Homebrew no longer has Intel bottles)
         timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: vmm/ci/install-qemu.sh
       - run: vmm/ci/qemu-recovery.sh
       - name: Summary
