@@ -73,6 +73,19 @@ the auto-login GUI session, Spotlight and friends. That is the part we can cut.
 - No source shows Xcode working on recoveryOS/BaseSystem, in a chroot container, or on Darling [V: rund issue 16,
   Darling report]. A minimal image has to keep the full sealed macOS system and trim what runs, not what exists.
 
+## Runner image constraints (from the runner work)
+
+The build flavour must keep: launchd running LaunchDaemons (`uvm-agent` on vsock, and the job launcher), `/bin/bash`,
+`su`, `stat`, `defaults`, `mount_virtiofs`, `shutdown`, optionally `sntp`; outbound HTTPS with working DNS and the system
+root certificates (github.com, `*.actions.githubusercontent.com`); and the runner user's home with a login shell.
+Option 1 keeps all of these, because it trims what runs, not what is installed. Options 2 and 3 would need each item
+checked.
+
+Without a GUI session, jobs run in a plain login shell. That is fine for builds and, contrary to a common assumption,
+for keychain-based signing too: Apple DTS says signing works over SSH once the job runs `security unlock-keychain` and
+`security set-key-partition-list -S apple: …` on a keychain holding both certificate and key, and does not sign as root
+(forum 712005). Only Simulator and UI tests need the desktop flavour.
+
 ## Options, ranked
 
 ### 1. Trimmed real macOS guest, two flavours (recommended to build and measure first)
