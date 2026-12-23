@@ -126,7 +126,10 @@ jobs:
         with:
           name: firmware
           path: fw
-      - run: make -C vmm/hv -j"$(sysctl -n hw.ncpu)" 2>&1 | grep -E "error|warning: (implicit|incompatible)" -A3 | head -80; test -x vmm/hv/build/uvm-vmm
+      - name: Build uvm-vmm
+        run: |
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -E -A3 "error" make.log | head -120; exit 1; }
+          grep -c "warning" make.log || true
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
