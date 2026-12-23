@@ -1,0 +1,238 @@
+== uvm-vmm + BHYVE.fd
+first output     9.635 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS              9.635 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+shell banner     9.827 s  UEFI Interactive Shell v2.2
+shell prompt    13.530 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- serial (       8 lines), head and tail
+   9.635 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+   9.814 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+   9.827 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+   9.830 EDK II
+   9.837 UEFI v2.70 (BHYVE, 0x00010000)
+   9.848 [1m[33m[40mMapping table[0m[37m[40m
+   9.857 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  13.530 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+   9.635 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+   9.814 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+   9.827 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+   9.830 EDK II
+   9.837 UEFI v2.70 (BHYVE, 0x00010000)
+   9.848 [1m[33m[40mMapping table[0m[37m[40m
+   9.857 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  13.530 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=110732 last rip=0x7fb283c9 reason=48 qual=0xfee000b0 ioport=0x408 | r1=1620 r7=43 r10=3371 r12=59 r28=838 r30=89003 r31=1213 r32=2 r40=1077 r48=13506
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=154578 last rip=0x7fb5d07f reason=30 qual=0x408000b ioport=0x408 | r1=2230 r7=43 r10=4325 r12=59 r28=1157 r30=110164 r31=1531 r32=2 r40=20443 r48=14624
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 5 seconds to skip startup.nsh or any
+   other key to continue.
+== uvm-vmm + BHYVE-debug.fd
+first output     0.101 s  SecCoreStartupWithStack(0xFFFCC000, 0x820000)
+PEI/DXE          1.297 s  DiscoverPeimsAndOrderWithApriori(): Found 0x6 PEI FFS files in the 0th FV
+BDS              7.423 s  Loading driver at 0x0007FA46000 EntryPoint=0x0007FA5987C BdsDxe.efi
+shell banner    21.862 s  UEFI Interactive Shell v2.2
+shell prompt    25.051 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- serial (    1417 lines), head and tail
+   0.101 SecCoreStartupWithStack(0xFFFCC000, 0x820000)
+   1.188 Register PPI Notify: DCD0BE23-9586-40F4-B643-06522CED4EDE
+   1.196 Install PPI: 8C8CE578-8A3D-4F1C-9935-896185C32DD3
+   1.213 Install PPI: 5473C07A-3DCB-4DCA-BD6F-1E9689E7349A
+   1.229 The 0th FV[6938079B-B503-4E3D-9D24-B28337A25806] start address is 0x00000820000, size is 0x000E0000, handle is 0x820000
+   1.237 Register PPI Notify: 49EDB1C1-BF21-4761-BB12-EB0031AABB39
+   1.247 Register PPI Notify: EA7CA24B-DED5-4DAD-A389-BF827E8F9B38
+   1.255 Install PPI: B9E0ABFE-5979-4914-977F-6DEE78C278A6
+   1.262 Install PPI: DBE23AA9-A345-4B97-85B6-B226F1617389
+   1.269 Install PPI: 138F9CF4-F0E7-4721-8F49-F5FFECF42D40
+   1.276 Install PPI: 869C711D-649C-44FE-8B9E-2CBB2911C3E6
+   1.286 Register PPI Notify: 605EA650-C65C-42E1-BA80-91A52AB618C6
+   1.297 DiscoverPeimsAndOrderWithApriori(): Found 0x6 PEI FFS files in the 0th FV
+   1.304 Loading PEIM 9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50
+   1.317 Loading PEIM at 0x0000082CA40 EntryPoint=0x0000082FA94 PcdPeim.efi
+...
+  21.637   09    00000008  00000008  00000008
+  21.648   00    00000004  00000000  00000004
+  21.658   06    00000024  000000B1  000000DD
+  21.665   05    00000030  0000003C  0000004B
+  21.670   03    00000180  00000399  0000047F
+  21.674   04    00000F00  00000CC7  00000F00
+  21.679 Memory Type Information settings change.
+  21.685 [Bds]Booting EFI Internal Shell
+  21.711 [Bds] Expand Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1) -> Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7
+  21.731 BdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  21.741 InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 7F0F0340
+  21.781 Loading driver at 0x0007E774000 EntryPoint=0x0007E79CD67 Shell.efi
+  21.792 InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 7F0B1F18
+  21.797 ProtectUefiImageCommon - 0x7F0F0340
+  21.803   - 0x000000007E774000 - 0x00000000000EE000
+  21.820 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  21.838 [2J[001;001HInstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 7F0AACA0
+  21.848 InstallProtocolInterface: 752F3136-4E16-4FDC-A22A-E5F46812F4CA 7F0ADF98
+  21.858 InstallProtocolInterface: 6302D008-7F9B-4F30-87AC-60C9FEF5DA4E 7E7F41E0
+  21.862 [001;001HUEFI Interactive Shell v2.2
+  21.863 EDK II
+  21.867 UEFI v2.70 (BHYVE, 0x00010000)
+  21.906 [1m[33m[40mMapping table[0m[37m[40m
+  21.918 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  25.051 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: power off (timeout 25s)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=329131 last rip=0x7fb4914a reason=30 qual=0x408000b ioport=0x408 | r1=2516 r7=22 r10=6941 r12=52 r28=2029 r30=276660 r31=2403 r32=2 r40=20496 r48=18010
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=329133 last rip=0x7fafffe9 reason=48 qual=0xfed00020 ioport=0x408 | r1=2516 r7=22 r10=6941 r12=52 r28=2030 r30=276660 r31=2403 r32=2 r40=20496 r48=18011
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+first serial output     86.222 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           74
+vmm/ci/vmm-macos.sh: line 30:  6776 Terminated: 15          tail -f /dev/null > vmm-stdin 2> /dev/null
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== fb-025.png: 0 lines
+== fb-030.png: 0 lines
+== fb-035.png: 0 lines
+== fb-040.png: 0 lines
+== fb-045.png: 0 lines
+== fb-050.png: 0 lines
+== fb-055.png: 0 lines
+== fb-060.png: 0 lines
+== fb-065.png: 0 lines
+== fb-070.png: 0 lines
+== fb-075.png: 0 lines
+== fb-080.png: 0 lines
+== fb-085.png: 0 lines
+== fb-090.png: 0 lines
+== fb-095.png: 0 lines
+== fb-100.png: 0 lines
+== fb-105.png: 0 lines
+== fb-110.png: 0 lines
+== fb-115.png: 0 lines
+== fb-120.png: 0 lines
+== fb-125.png: 0 lines
+== fb-130.png: 0 lines
+== fb-135.png: 0 lines
+== fb-140.png: 0 lines
+== fb-145.png: 0 lines
+== fb-150.png: 0 lines
+== fb-155.png: 0 lines
+-- serial tail
+ 149.516 00:273 00:011 AAPL: #[EB.LD.LF|IN] 0 1 <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist"> <"0">
+ 149.526 00:282 00:008 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+ 149.529 00:292 00:010 AAPL: #[EB.OPT.LXF|LF!] Err(0xE)
+ 149.535 00:295 00:002 AAPL: #[EB.OPT.LXF|F] <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist">
+ 149.543 00:301 00:006 AAPL: #[EB.LD.LF|IN] 0 1 <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist"> <"0">
+ 149.549 00:312 00:011 AAPL: #[EB|KF] <"">
+ 149.551 00:314 00:002 AAPL: #[EB|MBA:CL] <"">
+ 149.556 00:317 00:002 AAPL: #[EB|MBA:NV] <"-v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576">
+ 149.559 00:322 00:005 AAPL: #[EB|MBA:KF] <"">
+ 149.564 00:324 00:002 AAPL: #[EB|MBA:OUT] <"-v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576">
+ 149.569 00:331 00:007 AAPL: #[EB|LOG:VERBOSE] 2026-12-23T10:50:21
+ 149.571 00:334 00:003 AAPL: #[EB|OPT:BM] 0x80182
+ 149.574 00:337 00:002 AAPL: #[EB|P:CPR] N
+ 149.577 00:339 00:002 AAPL: #[EB|P:MPI] N
+ 149.579 00:342 00:003 AAPL: #[EB|P:BPI] N
+ 149.585 00:345 00:002 AAPL: #[EB.OPT.RKS|!] Err(0xE) <- BS.LocP EDB4A040-6D8A-11EC-8FAD-3E22FB93ADCF
+ 149.588 00:350 00:005 AAPL: #[EB|KMR] 203943936
+ 149.591 00:354 00:003 AAPL: #[EB.CS.CSKSD|+]
+ 149.599 00:356 00:002 AAPL: #[EB.CS.CSKSD|!] Err(0xE) <- RT.GV boot-info-payload 8D63D4FE-BD3C-4AAD-881D-86FD974BC1DF
+ 149.602 00:364 00:008 AAPL: #[EB|WL] 0 0 0x01 0x01   6 0x0E
+ 149.604 00:367 00:002 AAPL: #[EB.CS.LFC|+]
+ 149.612 00:370 00:002 AAPL: #[EB.LD.LF|IN] 0 1 <"System\\Library\\Caches\\com.apple.corestorage\\EncryptedRoot.plist.wipekey"> <"0">
+ 149.617 00:379 00:009 AAPL: #[EB.FS.AGSVH|PU] 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+ 149.624 00:383 00:004 AAPL: #[EB.FS.AGSVH|!] Err(0xE) <- BS.LocHB 59D76AE4-37E3-55A7-B460-EF13D46E6020
+ 149.628 00:390 00:006 AAPL: #[EB.G.CS|-?] Ok(0)
+-- stderr
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc2002000
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=2613714 last rip=0xbfb70fea reason=28 qual=0x18 ioport=0x3f8 | r1=11620 r7=35 r10=41807 r12=39 r28=13630 r30=112848 r31=14006 r32=3 r40=225 r48=2419500 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=2668048 last rip=0xbe98f3aa reason=48 qual=0xc00f596c ioport=0x3f8 | r1=11705 r7=35 r10=42485 r12=39 r28=13855 r30=112848 r31=14232 r32=3 r40=225 r48=2472620 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
