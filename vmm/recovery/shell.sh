@@ -25,7 +25,8 @@ while IFS= read -r line <&3; do
       rm -f "$d/$id.b64"
       echo "UVM-BEGIN $id"
       echo 124 > "$d/$id.rc"
-      { (cd "${UVM_WORK:-/}" && exec /bin/bash "$d/$id.sh") < /dev/null 2>&1; echo $? > "$d/$id.rc"; } |
+      w=/tmp; for v in /Volumes/*; do [ -e "$v/uvm-session" ] && mkdir -p "$v/work" 2>/dev/null && w=$v/work; done
+      { (cd "$w" && HOME=$w TMPDIR=$w/ exec /bin/bash "$d/$id.sh") < /dev/null 2>&1; echo $? > "$d/$id.rc"; } |
         while IFS= read -r l; do printf 'UVM-O %s %s\n' "$id" "$l"; done &
       pid=$!
       ( sleep "$t"; pkill -f "$d/$id.sh" ) 2>/dev/null & killer=$!; disown $killer
