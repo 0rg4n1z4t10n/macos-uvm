@@ -39,7 +39,14 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-novc --log file,screen --
 # only does that by itself under VMware).
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-x2 --log file --text-renderer SystemText --extra-boot-args "x2apic=1" >/dev/null
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-x2g --log file,screen --extra-boot-args "x2apic=1" >/dev/null
-runs=${VZ_RUNS:-"apple:virtio:none:x2 apple:virtio:virtio:x2g"}
+# x2apic=1 changed nothing (VZ likely offers no x2APIC). So patch the
+# instruction: "bt dword [rax],16; jb" -> "test byte [rax+2],1; jnz"
+# (same length, same bit, a form VZ's emulator may know).
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-bt --log file --text-renderer SystemText \
+  --kernel-replace 0fba20100f82:f64002010f85 >/dev/null
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-btg --log file,screen \
+  --kernel-replace 0fba20100f82:f64002010f85 >/dev/null
+runs=${VZ_RUNS:-"apple:virtio:none:bt apple:virtio:virtio:btg"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"

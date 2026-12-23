@@ -32,6 +32,8 @@ ap.add_argument("--memory-mb", type=int, default=0,
                 help="describe this much RAM in SMBIOS (PlatformInfo.CustomMemory): boot.efi passes it to XNU as PhysicalMemorySize")
 ap.add_argument("--cpus", type=int, default=0,
                 help="add an SSDT with ACPI Processor objects for N CPUs (bhyve's DSDT has none; macOS needs them)")
+ap.add_argument("--kernel-replace", action="append", default=[], metavar="FIND:REPLACE",
+                help="patch every occurrence of hex bytes FIND in the kernel with REPLACE (same length)")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -127,6 +129,13 @@ if a.memory_mb:
                      "Size": a.memory_mb, "Speed": 2666}]}
 if a.text_renderer:
     cfg["UEFI"].setdefault("Output", {})["TextRenderer"] = a.text_renderer
+for fr in a.kernel_replace:
+    f, r = (bytes.fromhex(x) for x in fr.split(":"))
+    assert len(f) == len(r), fr
+    cfg["Kernel"].setdefault("Patch", []).append({
+        "Arch": "x86_64", "Base": "", "Comment": "uvm: %s -> %s" % (f.hex(), r.hex()), "Count": 0,
+        "Enabled": True, "Find": f, "Identifier": "kernel", "Limit": 0, "Mask": b"",
+        "MaxKernel": "", "MinKernel": "", "Replace": r, "ReplaceMask": b"", "Skip": 0})
 for sym in a.kernel_ret:
     # Empty Find: OpenCore patches at the symbol itself. C3 = ret.
     cfg["Kernel"].setdefault("Patch", []).append({
