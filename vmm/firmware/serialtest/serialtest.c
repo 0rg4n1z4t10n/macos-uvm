@@ -70,6 +70,11 @@ status efi_main(void *image, system_table *sys) {
         if (((handle_fn)st->bs->f[16])(h[i], &serial_guid, (void **)&s) || !s) continue;
         u64 len = sizeof msg - 1;
         status r = s->write(s, &len, msg);
+        // Some drivers (edk2's VirtioSerialDxe) only send buffered bytes when
+        // the port is polled: GetControl flushes.
+        u32 ctl = 0;
+        typedef status (*getctl_fn)(void *, u32 *);
+        ((getctl_fn)s->get_control)(s, &ctl);
         puts16(u"serialtest: wrote ");
         putnum(len);
         puts16(r ? u" bytes, error\r\n" : u" bytes, ok\r\n");

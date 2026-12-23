@@ -4,7 +4,7 @@
 //
 // vzefi --vars FILE [--disk PATH[,ro][,nvme|,usb|,virtio]]... [--console FILE]
 //       [--cpus N] [--mem MiB] [--seconds N] [--shots DIR] [--window]
-//       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic]
+//       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic] [--gfx virtio|linear|both]
 //
 // Private SPI (from Virtualization.framework's own classes, as listed by
 // Code-Hex/vz's generated bindings): --rom replaces VZ's EFI ROM
@@ -28,6 +28,7 @@ struct Opts {
     var vnc: UInt16?
     var gdb: UInt16?
     var panic = false
+    var gfx = "virtio"
 }
 
 func parse() -> Opts {
@@ -50,6 +51,7 @@ func parse() -> Opts {
         case "--vnc": o.vnc = UInt16(it.next()!)!
         case "--gdb": o.gdb = UInt16(it.next()!)!
         case "--panic": o.panic = true
+        case "--gfx": o.gfx = it.next()!
         default: FileHandle.standardError.write("unknown option \(a)\n".data(using: .utf8)!); exit(2)
         }
     }
@@ -104,9 +106,21 @@ if !usb.isEmpty {
     cfg.usbControllers = [xhci]
 }
 
-let gfx = VZVirtioGraphicsDeviceConfiguration()
-gfx.scanouts = [VZVirtioGraphicsScanoutConfiguration(widthInPixels: 1280, heightInPixels: 800)]
-cfg.graphicsDevices = [gfx]
+// --gfx virtio | linear (private _VZLinearFramebufferGraphicsDeviceConfiguration) | both
+var gfxDevices: [VZGraphicsDeviceConfiguration] = []
+if o.gfx == "virtio" || o.gfx == "both" {
+    let gfx = VZVirtioGraphicsDeviceConfiguration()
+    gfx.scanouts = [VZVirtioGraphicsScanoutConfiguration(widthInPixels: 1280, heightInPixels: 800)]
+    gfxDevices.append(gfx)
+}
+if o.gfx == "linear" || o.gfx == "both" {
+    if let c = NSClassFromString("_VZLinearFramebufferGraphicsDeviceConfiguration") as? NSObject.Type,
+       let lin = c.init() as? VZGraphicsDeviceConfiguration {
+        gfxDevices.append(lin)
+        log("linear framebuffer device")
+    } else { log("no _VZLinearFramebufferGraphicsDeviceConfiguration") }
+}
+cfg.graphicsDevices = gfxDevices
 cfg.keyboards = [VZUSBKeyboardConfiguration()]
 cfg.pointingDevices = [VZUSBScreenCoordinatePointingDeviceConfiguration()]
 let net = VZVirtioNetworkDeviceConfiguration()

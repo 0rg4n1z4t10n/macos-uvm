@@ -15,7 +15,9 @@ ap.add_argument("src")
 ap.add_argument("out")
 ap.add_argument("--kexts", default="Lilu,VirtualSMC")
 ap.add_argument("--boot-args", default="-v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576")
-ap.add_argument("--log", default="serial", help="serial, file or serial,file")
+ap.add_argument("--log", default="serial", help="any of serial, file, screen, comma-separated")
+ap.add_argument("--scan-policy", type=lambda v: int(v, 0), default=0x101,
+                help="OpenCore ScanPolicy; default APFS only, so the OpenCore disk itself is never the default entry")
 ap.add_argument("--product", default=None, help="SMBIOS SystemProductName")
 a = ap.parse_args()
 
@@ -52,7 +54,7 @@ boot = cfg["Misc"]["Boot"]
 boot.update({"Timeout": 0, "ShowPicker": False, "PickerMode": "Builtin", "PollAppleHotKeys": False,
              "TakeoffDelay": 0})
 # Log OpenCore and boot.efi to the serial port too (Target: 0x01 on, 0x08 serial, 0x40 file on the ESP).
-target = 0x01 | (0x08 if "serial" in a.log else 0) | (0x40 if "file" in a.log else 0)
+target = 0x01 | (0x02 if "screen" in a.log else 0) | (0x08 if "serial" in a.log else 0) | (0x40 if "file" in a.log else 0)
 cfg["Misc"]["Debug"].update({"Target": target, "DisplayLevel": 0x80000042, "AppleDebug": True})
 cfg["Misc"].setdefault("Serial", {})["Init"] = True
 nv = cfg["NVRAM"]
@@ -62,6 +64,7 @@ nv["Delete"].setdefault(guid, [])
 if "boot-args" not in nv["Delete"][guid]:
     nv["Delete"][guid].append("boot-args")
 cfg["Misc"]["Security"]["SecureBootModel"] = "Disabled"
+cfg["Misc"]["Security"]["ScanPolicy"] = a.scan_policy
 if a.product:
     cfg["PlatformInfo"]["Generic"]["SystemProductName"] = a.product
 plistlib.dump(cfg, open(os.path.join(oc, "config.plist"), "wb"))

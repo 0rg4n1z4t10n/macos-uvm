@@ -8,27 +8,27 @@ OUT=${OUT:-$PWD/out-qemu}; cd "$OUT"
 swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framework AppKit
 codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz --log file >/dev/null
-runs="apple:virtio apple:nvme apple:usb"
-[ -n "${FW:-}" ] && [ -f "$FW/OVMF.fd" ] && runs="$runs ovmf:virtio ovmf:nvme"
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz --log file,screen >/dev/null
+runs="apple:virtio:virtio apple:nvme:virtio apple:virtio:linear apple:virtio:both"
+
 for run in $runs; do
-  romname=${run%%:*} bus=${run##*:}; rom=""
+  IFS=: read -r romname bus gfx <<< "$run"; rom=""
   [ "$romname" = ovmf ] && rom="--rom $FW/OVMF.fd"
-  echo "== VZ EFI ($romname ROM), recovery on $bus"
+  echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx"
   rm -f oc-vz.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
     -format UDTO -srcfolder oc-vz oc-vz
-  mkdir -p "shots-vz-$romname-$bus"; rm -f vars-vz.bin
-  "$here/shots.sh" 5901 "shots-vz-$romname-$bus" "${SECS:-120}" &
+  mkdir -p "shots-vz-$romname-$bus-$gfx"; rm -f vars-vz.bin
+  "$here/shots.sh" 5901 "shots-vz-$romname-$bus-$gfx" "${SECS:-120}" &
   ./vzefi --vars vars-vz.bin --disk oc-vz.cdr,virtio --disk "BaseSystem.cdr,ro,$bus" \
-    --console "console-vz-$romname-$bus.log" --seconds "${SECS:-120}" --vnc 5901 $rom \
-    2>&1 | tee "vz-$romname-$bus.log"
+    --console "console-vz-$romname-$bus-$gfx.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
+    2>&1 | tee "vz-$romname-$bus-$gfx.log"
   # OpenCore's own log lands on the ESP.
   if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage oc-vz.cdr | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
     mp=$(mktemp -d); mount -t msdos "$dev" "$mp" 2>/dev/null && cp "$mp"/opencore-*.txt . 2>/dev/null && \
-      for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$f"; done
+      for f in opencore-*.txt; do mv "$f" "oc-vz-$romname-$bus-$gfx-$f"; done
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
   fi
-  ls "oc-vz-$romname-$bus-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-"opencore-*.txt
-  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus.log")"; head -c 2000 "console-vz-$romname-$bus.log" | cat -v | tail -30
-  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus" | cut -c1-160 | tail -60
+  ls "oc-vz-$romname-$bus-$gfx-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-$gfx-"opencore-*.txt
+  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus-$gfx.log")"; head -c 2000 "console-vz-$romname-$bus-$gfx.log" | cat -v | tail -30
+  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus-$gfx" | cut -c1-160 | tail -60
 done

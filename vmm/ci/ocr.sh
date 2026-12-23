@@ -7,4 +7,4 @@ files=()
 for a in "$@"; do
   if [ -d "$a" ]; then while IFS= read -r f; do files+=("$f"); done < <(find "$a" -name '*.png' | sort); else files+=("$a"); fi
 done
-[ ${#files[@]} -gt 0 ] && "$bin" "${files[@]}"
+[ ${#files[@]} -gt 0 ] && "$bin" "${files[@]}" | awk '/^== / {print; next} !seen[$0]++'

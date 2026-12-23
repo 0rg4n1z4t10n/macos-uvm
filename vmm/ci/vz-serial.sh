@@ -30,11 +30,11 @@ echo "load Virtio10" >> result.txt
 load Virtio10.efi
 echo "load VirtioSerialDxe" >> result.txt
 load VirtioSerialDxe.efi
+echo "== after loading the serial driver" >> result.txt
+serialtest.efi >> result.txt
 echo "load TerminalDxe" >> result.txt
 load TerminalDxe.efi
-echo "connect -r" >> result.txt
-connect -r
-echo "== after loading drivers" >> result.txt
+echo "== after loading TerminalDxe" >> result.txt
 serialtest.efi >> result.txt
 stall 1000000
 reset -s

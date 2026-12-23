@@ -28,11 +28,39 @@ jobs:
   probe:
     name: Probe Intel runner
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: vmm/ci/probe.sh 2>&1 | tee probe.txt
-      - run: '{ echo "### Probe"; echo "\`\`\`"; cat probe.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - name: probe host
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh host 2>&1 | tee -a probe.txt
+      - name: probe hypervisorframework
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh hypervisorframework 2>&1 | tee -a probe.txt
+      - name: probe smc
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh smc 2>&1 | tee -a probe.txt
+      - name: probe recovery
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh recovery 2>&1 | tee -a probe.txt
+      - name: probe virtualizationframework
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh virtualizationframework 2>&1 | tee -a probe.txt
+      - name: probe installed
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh installed 2>&1 | tee -a probe.txt
+      - name: probe full
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh full 2>&1 | tee -a probe.txt
+      - if: always()
+        run: '{ echo "### Probe"; echo "\`\`\`"; cat probe.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   qemu:
     name: Boot macOS recovery in QEMU (hvf + OpenCore)
