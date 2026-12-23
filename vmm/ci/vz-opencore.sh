@@ -13,9 +13,11 @@ codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-base --log file,screen >/dev/null
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-pm --log file,screen --dummy-pm \
   --quirk AppleXcpmCfgLock --quirk AppleCpuPmCfgLock --extra-boot-args "cpus=1" >/dev/null
+# quiet: no kernel serial or debug boot-args, in case XNU's UART probe is what VZ trips on.
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-quiet --log file,screen --boot-args "-v keepsyms=1" >/dev/null
 # romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
 # case it is what trips VZ once the kernel takes over the framebuffer.
-runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:base:novnc apple:virtio:virtio:pm"}
+runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:quiet"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
@@ -52,7 +54,8 @@ for run in $runs; do
   # A crash of VZ's VM process leaves a report with the reason.
   sleep 5  # ReportCrash writes the report a few seconds after the crash
   for r in $(ls -t ~/Library/Logs/DiagnosticReports/*Virtualization*.ips /Library/Logs/DiagnosticReports/*Virtualization*.ips 2>/dev/null | head -2); do
-    echo "-- crash report $r"; python3 "$here/ips.py" "$r" | cut -c1-400
+    echo "-- crash report $r"; python3 "$here/ips.py" "$r" | grep -v "^ *[A-Z].*  *[0-9.]*[KMG] " | cut -c1-400
+    "$here/vzsym.sh" "$r"
     mv "$r" "$r.seen" 2>/dev/null || true
   done
   # OpenCore's own log lands on the ESP.
