@@ -72,3 +72,69 @@ jobs:
             out/*.png
             out/shots-*/
           retention-days: 14
+
+  firmware:
+    name: Build edk2 drivers and bhyve UEFI
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: fw/
+          retention-days: 30
+
+  vz-serial:
+    name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
+    needs: firmware
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      OUT: ${{ github.workspace }}/out-serial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: Fetch OSX-KVM (UEFI shell)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - run: FW=$PWD/fw vmm/ci/vz-serial.sh 2>&1 | tee serial.txt
+      - run: '{ echo "### VirtioSerialDxe on VZ"; echo "\`\`\`"; cat serial.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vz-serial
+          path: out-serial/
+          retention-days: 14
+
+  uvm-vmm:
+    name: Build uvm-vmm and boot bhyve UEFI
+    needs: firmware
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - run: make -C vmm/hv -j"$(sysctl -n hw.ncpu)" 2>&1 | grep -E "error|warning: (implicit|incompatible)" -A3 | head -80; test -x vmm/hv/build/uvm-vmm
+      - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
+      - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uvm-vmm
+          path: |
+            vmm/hv/build/uvm-vmm
+            out-vmm/
+          retention-days: 14

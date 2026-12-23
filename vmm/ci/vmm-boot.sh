@@ -1,0 +1,32 @@
+#!/bin/bash
+# Boot bhyve's UEFI firmware in uvm-vmm and time it from the serial console.
+# Needs FW (build-edk2.sh output with BHYVE.fd).
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+VMM=${VMM:-$here/../hv/build/uvm-vmm}
+OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
+cp "$FW/BHYVE.fd" fw.fd
+export UVM_T0=$(python3 -c 'import time; print(time.time())')
+"$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 31,lpc -l com1,stdio \
+  -f bootrom,"$PWD/fw.fd" < /dev/null 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
+pid=$!
+for i in $(seq 60); do
+  sleep 1
+  grep -qE 'Shell> |UEFI Interactive Shell|Press ESC' serial-fw.log 2>/dev/null && { sleep 3; break; }
+  kill -0 $pid 2>/dev/null || { echo "uvm-vmm exited at ${i}s"; break; }
+done
+pkill -f "$VMM" 2>/dev/null; wait $pid 2>/dev/null
+python3 - serial-fw.log <<'PY'
+import re, sys
+lines = []
+for raw in open(sys.argv[1], errors="replace"):
+    t, _, s = raw.rstrip("\n").partition(" ")
+    try: lines.append((float(t), s))
+    except ValueError: pass
+for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver"),
+                 ("BDS", r"BdsDxe|Boot0"), ("shell banner", r"UEFI Interactive Shell"),
+                 ("shell prompt", r"Shell>|Press ESC")]:
+    hit = next(((t, s) for t, s in lines if re.search(rx, s)), None)
+    print("%-14s %s" % (name, "%7.3f s  %s" % (hit[0], hit[1][:80]) if hit else "-"))
+PY
+echo "-- serial tail"; tail -15 serial-fw.log; echo "-- stderr"; tail -20 vmm.err

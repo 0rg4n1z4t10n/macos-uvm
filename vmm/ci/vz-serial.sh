@@ -1,0 +1,45 @@
+#!/bin/bash
+# Pedro's edk2 issue 10576: does edk2's VirtioSerialDxe reach a
+# Virtualization.framework serial console? Boots VZ's EFI into the UEFI shell,
+# loads the drivers, writes a marker to every serial port, then powers off.
+# Runs once with stock drivers and once with ours. Needs FW (build-edk2.sh
+# output) and OSXKVM (for the UEFI shell).
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+OUT=${OUT:-$PWD/out-serial}; mkdir -p "$OUT"; cd "$OUT"
+[ -x vzefi ] || { swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framework AppKit &&
+  codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi; }
+for variant in stock patched; do
+  esp=esp-$variant; rm -rf "$esp"; mkdir -p "$esp/EFI/BOOT"
+  cp "$OSXKVM/OpenCore/EFI/OC/Tools/Shell.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
+  cp "$FW/$variant/"*.efi "$FW/serialtest.efi" "$esp/"
+  cat > "$esp/startup.nsh" <<'NSH'
+@echo -off
+fs0:
+echo "== before loading drivers" > result.txt
+serialtest.efi >> result.txt
+load Virtio10.efi >> result.txt
+load VirtioSerialDxe.efi >> result.txt
+load TerminalDxe.efi >> result.txt
+connect -r >> result.txt
+stall 2000000
+echo "== after loading drivers" >> result.txt
+serialtest.efi >> result.txt
+stall 1000000
+reset -s
+NSH
+  rm -f "$esp.cdr"; hdiutil create -quiet -fs MS-DOS -volname ESP -size 32m -layout GPTSPUD -format UDTO -srcfolder "$esp" "$esp"
+  rm -f vars-serial.bin
+  echo "== $variant drivers"
+  ./vzefi --vars vars-serial.bin --disk "$esp.cdr,virtio" --console "console-$variant.log" \
+    --seconds 90 --shots "shots-serial-$variant" 2>&1 | tee "vz-serial-$variant.log"
+  dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$esp.cdr" | awk '/Microsoft|Windows|EFI/ {print $1}' | tail -1)
+  mp=$(mktemp -d)
+  if [ -n "$dev" ] && mount -t msdos "$dev" "$mp"; then
+    iconv -f UTF-16LE -t UTF-8 "$mp/result.txt" > "result-$variant.txt" 2>/dev/null || cp "$mp/result.txt" "result-$variant.txt"
+    umount "$mp"
+  fi
+  hdiutil detach -quiet "${dev%s*}" 2>/dev/null || true
+  echo "-- shell output ($variant)"; cat "result-$variant.txt" 2>/dev/null || echo "(no result.txt)"
+  echo "-- console bytes ($variant): $(wc -c < "console-$variant.log")"; head -c 600 "console-$variant.log" | cat -v; echo
+done
