@@ -7,18 +7,21 @@ VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 cp "$FW/BHYVE.fd" fw.fd
 export UVM_VMM_TIMEOUT=45  # the core powers itself off
+# The core wants a stdin it can kevent(); give it a FIFO held open by a tail
+# whose output goes nowhere else, so nothing keeps this step's pipe open.
+rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!
 export UVM_T0=$(python3 -c 'import time; print(time.time())')
 mkdir -p fb-fw
 "$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 4,fbuf,w=1024,h=768,dump="$PWD/fb-fw" \
   -s 31,lpc -l com1,stdio \
-  -f bootrom,"$PWD/fw.fd" < <(tail -f /dev/null) 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
+  -f bootrom,"$PWD/fw.fd" < vmm-stdin 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
 pid=$!
 for i in $(seq 60); do
   sleep 1
   grep -qE 'Shell> |UEFI Interactive Shell|Press ESC' serial-fw.log 2>/dev/null && { sleep 3; break; }
   kill -0 $pid 2>/dev/null || { echo "uvm-vmm exited at ${i}s"; break; }
 done
-. "$here/stopvmm.sh"; stopvmm "$VMM" $pid
+. "$here/stopvmm.sh"; stopvmm "$VMM" $pid; kill $stdin_pid 2>/dev/null
 python3 - serial-fw.log <<'PY'
 import re, sys
 lines = []
