@@ -1,0 +1,77 @@
+uvm-vmm exited at 47s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+vmm/ci/vmm-boot.sh: line 37:  3398 Terminated: 15          tail -f /dev/null > vmm-stdin 2> /dev/null
+-- serial tail
+-- stderr
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+uvm-vmm: power off (timeout 45s)
+thaw signal received, but we are not frozen
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== fb-025.png: 0 lines
+== fb-030.png: 0 lines
+== fb-035.png: 0 lines
+== fb-040.png: 0 lines
+== fb-045.png: 0 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           0
+vmm/ci/vmm-macos.sh: line 30:  5358 Terminated: 15          tail -f /dev/null > vmm-stdin 2> /dev/null
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== fb-025.png: 0 lines
+== fb-030.png: 0 lines
+== fb-035.png: 0 lines
+== fb-040.png: 0 lines
+== fb-045.png: 0 lines
+== fb-050.png: 0 lines
+== fb-055.png: 0 lines
+== fb-060.png: 0 lines
+== fb-065.png: 0 lines
+== fb-070.png: 0 lines
+== fb-075.png: 0 lines
+== fb-080.png: 0 lines
+== fb-085.png: 0 lines
+== fb-090.png: 0 lines
+== fb-095.png: 0 lines
+== fb-100.png: 0 lines
+== fb-105.png: 0 lines
+== fb-110.png: 0 lines
+== fb-115.png: 0 lines
+== fb-120.png: 0 lines
+== fb-125.png: 0 lines
+== fb-130.png: 0 lines
+== fb-135.png: 0 lines
+== fb-140.png: 0 lines
+== fb-145.png: 0 lines
+== fb-150.png: 0 lines
+== fb-155.png: 0 lines
+-- serial tail
+-- stderr
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen

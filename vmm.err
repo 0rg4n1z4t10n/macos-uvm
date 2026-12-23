@@ -1,0 +1,6 @@
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 1
+uvm-vmm: power off (timeout 45s)
+thaw signal received, but we are not frozen
