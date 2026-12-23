@@ -33,13 +33,46 @@ jobs:
       - run: vmm/ci/probe.sh 2>&1 | tee probe.txt
       - run: '{ echo "### Probe"; echo "\`\`\`"; cat probe.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
-  boot:
-    name: Boot macOS recovery (QEMU, VZ EFI)
-    needs: firmware
+  qemu:
+    name: Boot macOS recovery in QEMU (hvf + OpenCore)
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 45
     env:
       SECS: ${{ inputs.seconds || '150' }}
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch OSX-KVM (OVMF and OpenCore files)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Install QEMU (MacPorts binaries; Homebrew no longer has Intel bottles)
+        timeout-minutes: 20
+        run: vmm/ci/install-qemu.sh
+      - run: vmm/ci/qemu-recovery.sh
+      - name: Summary
+        if: always()
+        run: |
+          cd "$OUT" && { echo "### QEMU boot milestones"; for f in milestones-*.txt; do echo "#### $f"; echo '```'; cat "$f"; echo '```'; done; } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qemu-logs
+          path: |
+            out/*.log
+            out/*.txt
+            out/*.err
+            out/*.png
+          retention-days: 14
+
+  vz-boot:
+    name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
+    needs: firmware
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      SECS: ${{ inputs.seconds || '120' }}
       OUT: ${{ github.workspace }}/out
     steps:
       - uses: actions/checkout@v4
@@ -47,35 +80,22 @@ jobs:
         with:
           name: firmware
           path: fw
-      - run: echo "FW=$PWD/fw" >> "$GITHUB_ENV"
-      - name: Fetch OSX-KVM (OVMF and OpenCore files)
+      - name: Fetch OSX-KVM (OpenCore files)
         run: |
           git init -q osx-kvm && cd osx-kvm
-          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT"
-          git checkout -q FETCH_HEAD
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
-      - name: Install QEMU
-        run: brew install qemu >/dev/null && qemu-system-x86_64 --version | head -1
-      - name: QEMU + OpenCore
-        run: vmm/ci/qemu-recovery.sh
-      - name: Virtualization.framework EFI + OpenCore
+      - run: mkdir -p "$OUT" && cd "$OUT" && "$GITHUB_WORKSPACE/vmm/ci/get-basesystem.sh"
+      - run: FW=$PWD/fw vmm/ci/vz-opencore.sh 2>&1 | tee vz-boot.txt
+      - run: '{ echo "### VZ EFI + OpenCore"; echo "\`\`\`"; grep -vE "^ *[0-9.]+ disk" vz-boot.txt | tail -80; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
-        run: vmm/ci/vz-opencore.sh
-      - name: Summary
-        if: always()
-        run: |
-          cd "$OUT"
-          { echo "### Boot milestones"; for f in milestones-*.txt; do echo "#### $f"; echo '```'; cat "$f"; echo '```'; done
-            for f in vz-*.log; do echo "#### $f"; echo '```'; tail -8 "$f"; echo '```'; done; } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: boot-logs
+          name: vz-boot-logs
           path: |
             out/*.log
             out/*.txt
-            out/*.err
-            out/*.png
             out/shots-*/
             out/oc-vz-*
           retention-days: 14

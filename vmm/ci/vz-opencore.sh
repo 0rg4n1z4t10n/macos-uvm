@@ -1,7 +1,7 @@
 #!/bin/bash
 # Experiment: can Virtualization.framework on an Intel Mac run OpenCore and
-# boot x86_64 macOS (this runner's recoveryOS)? Run after qemu-recovery.sh
-# (reuses BaseSystem.cdr). Tries each disk bus macOS might have a driver for.
+# boot x86_64 macOS (this runner's recoveryOS)? Needs BaseSystem.cdr in $OUT
+# (get-basesystem.sh). Tries each ROM and each disk bus macOS might have a driver for.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$PWD/out-qemu}; cd "$OUT"
