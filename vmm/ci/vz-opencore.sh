@@ -29,5 +29,6 @@ for run in $runs; do
     umount "$mp" 2>/dev/null; hdiutil detach -quiet "${dev%s*}" || true
   fi
   ls "oc-vz-$romname-$bus-"* 2>/dev/null && tail -15 "oc-vz-$romname-$bus-"opencore-*.txt
-  wc -c "console-vz-$romname-$bus.log"; ls "shots-vz-$romname-$bus" | tail -3
+  echo "-- console bytes: $(wc -c < "console-vz-$romname-$bus.log")"; head -c 2000 "console-vz-$romname-$bus.log" | cat -v | tail -30
+  echo "-- screen text"; "$here/ocr.sh" "shots-vz-$romname-$bus" | cut -c1-160 | tail -60
 done

@@ -34,12 +34,16 @@ run() { # name cpu
     -drive id=bs,if=none,format=raw,snapshot=on,file=BaseSystem.cdr -device ide-hd,bus=sata.1,drive=bs \
     -device VGA -device qemu-xhci -device usb-kbd -device usb-tablet \
     -display none -serial stdio -monitor unix:mon.sock,server,nowait \
+    -debugcon "file:ovmf-$name.log" -global isa-debugcon.iobase=0x402 \
     2> "qemu-$name.err" | python3 "$here/ts.py" "serial-$name.log" &
   local pid=$!
   for i in $(seq "$SECS"); do
     sleep 1
     if (( i % 10 == 0 )) && [ -S mon.sock ]; then
       echo "screendump shot-$name-$(printf %03d "$i").ppm" | nc -U -w 1 mon.sock >/dev/null 2>&1 || true
+      # Where the vCPU is: firmware (0xFFFFxxxx / low), OpenCore, or the kernel (0xffffff80...).
+      printf "%4ss " "$i" >> "rip-$name.txt"
+      echo "info registers" | nc -U -w 1 mon.sock 2>/dev/null | grep -m1 -oE 'RIP=[0-9a-f]+' >> "rip-$name.txt" || echo >> "rip-$name.txt"
     fi
     grep -qE 'panic\(' "serial-$name.log" 2>/dev/null && { echo "panic at ${i}s"; break; }
     kill -0 $pid 2>/dev/null || { echo "qemu exited at ${i}s"; break; }
@@ -47,11 +51,14 @@ run() { # name cpu
   echo quit | nc -U -w 1 mon.sock >/dev/null 2>&1 || true
   sleep 2; pkill -f qemu-system-x86_64 || true; wait $pid 2>/dev/null || true
   python3 "$here/milestones.py" "serial-$name.log" | tee "milestones-$name.txt"
+  echo "-- vCPU 0 RIP every 10 s"; cat "rip-$name.txt" 2>/dev/null | tr '\n' ' '; echo
   tail -5 "qemu-$name.err" || true
+  echo "-- OVMF debug port: $(wc -c < "ovmf-$name.log" 2>/dev/null) bytes"; tail -c 1500 "ovmf-$name.log" 2>/dev/null | tr -d '\r' | tail -15
 }
 
 run host host
 run skylake "Skylake-Client,-hle,-rtm,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+ssse3,+sse4.2,+popcnt,+avx,+aes,+xsave,+xsaveopt"
 for f in shot-*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
+echo "== screen text (OCR)"; "$here/ocr.sh" shot-*.png 2>/dev/null | cut -c1-160
 rm -f osk.bin smc-osk
 ls -la

@@ -51,5 +51,6 @@ NSH
   fi
   hdiutil detach -quiet "${dev%s*}" 2>/dev/null || true
   echo "-- shell output ($variant)"; cat "result-$variant.txt" 2>/dev/null || echo "(no result.txt)"
+  echo "-- screen text ($variant)"; "$here/ocr.sh" "shots-serial-$variant" | cut -c1-160
   echo "-- console bytes ($variant): $(wc -c < "console-$variant.log")"; head -c 600 "console-$variant.log" | cat -v; echo
 done
