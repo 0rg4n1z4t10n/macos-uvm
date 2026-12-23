@@ -22,16 +22,9 @@ for j in agent booted; do
     -c "Add :RunAtLoad bool true" -c "Add :KeepAlive bool true" "$f" > /dev/null
   chown root:wheel "$f"; chmod 644 "$f"
 done
+here=$(cd "$(dirname "$0")" && pwd)
 ds=$root/private/var/db/dslocal/nodes/Default
-if [ -d "$ds" ]; then
-  dscl -f "$ds" localonly -create /Local/Target/Users/admin
-  for kv in "UniqueID 501" "PrimaryGroupID 20" "UserShell /bin/bash" "RealName admin" "NFSHomeDirectory /Users/admin"; do
-    # shellcheck disable=SC2086
-    dscl -f "$ds" localonly -create /Local/Target/Users/admin $kv
-  done
-  dscl -f "$ds" localonly -passwd /Local/Target/Users/admin admin || echo "password not set"
-  dscl -f "$ds" localonly -append /Local/Target/Groups/admin GroupMembership admin
-fi
+if [ -d "$ds" ]; then python3 "$here/adduser.py" "$ds" admin admin; else echo "no user database"; fi
 $plb -c "Add :autoLoginUser string admin" "$root/Library/Preferences/com.apple.loginwindow.plist" > /dev/null
 python3 -c 'k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F]; import sys
 b=b"admin\0"; b+=b"\0"*(-len(b)%12); sys.stdout.buffer.write(bytes(c^k[i%11] for i,c in enumerate(b)))' > "$root/private/etc/kcpassword"

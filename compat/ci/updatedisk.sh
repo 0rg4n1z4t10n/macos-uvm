@@ -19,7 +19,7 @@ detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
 }
 d=$(mktemp -d); trap 'for m in vol dmg; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"' EXIT
 f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
-hdiutil create -quiet -size 6g -fs HFS+J -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
+hdiutil create -quiet -size 6g -fs HFS+ -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
 hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.dmg"
 sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 mkdir -p "$d/x"

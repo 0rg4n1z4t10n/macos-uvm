@@ -33,13 +33,18 @@ fi
 detach "$d/dmg"; rm -f "$d/install.dmg"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/esd" "$esd"
 echo "installer unpacked after $((SECONDS - t0)) s"; ls "$d/esd" "$d/esd/Packages" | head -60
-hdiutil create -quiet -size "$size" -type SPARSE -fs HFS+J -layout GPTSPUD -volname "Macintosh HD" "$d/disk"
+hdiutil create -quiet -size "$size" -type SPARSE -fs HFS+ -layout GPTSPUD -volname "Macintosh HD" "$d/disk"
 hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.sparseimage"
 sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSystemSoftware BSD AdditionalEssentials AdditionalSystemVoices CoreLSKD MediaFiles MediaFilesCDSupport Core CoreAppl X11redirect SmileData; do
   f=$d/esd/Packages/$p.pkg; [ -f "$f" ] || continue
-  rm -rf "$d/p"; sudo pkgutil --expand-full "$f" "$d/p" || { echo "$p: cannot expand"; continue; }
-  sudo find "$d/p" -maxdepth 3 -name Payload -type d | while read -r pl; do sudo ditto "$pl" "$d/vol"; done
+  rm -rf "$d/p"; pkgutil --expand "$f" "$d/p" || { echo "$p: cannot expand"; continue; }
+  if find "$d/p" -maxdepth 3 -name Payload -exec head -c 4 {} \; | grep -q pbzx; then
+    rm -rf "$d/p"; sudo pkgutil --expand-full "$f" "$d/p"
+    find "$d/p" -maxdepth 3 -name Payload | while read -r pl; do sudo ditto "$pl" "$d/vol"; done
+  else
+    find "$d/p" -maxdepth 3 -name Payload | while read -r pl; do sudo ditto -x -z "$pl" "$d/vol"; done
+  fi
   sudo rm -rf "$d/p"; echo "$p unpacked after $((SECONDS - t0)) s"
 done
 python3 "$here/fetch.py" "$ver" "$d"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/rec" "$d/recovery.dmg"
