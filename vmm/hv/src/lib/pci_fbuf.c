@@ -208,5 +208,6 @@ static struct pci_devemu pci_fbuf = {
 	.pe_barwrite = fbuf_write,
 	.pe_barread = fbuf_read,
 	.pe_baraddr = fbuf_baraddr,
+	.pe_always_decode = 1,
 };
 PCI_EMUL_SET(pci_fbuf);

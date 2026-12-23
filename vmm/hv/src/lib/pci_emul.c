@@ -443,6 +443,17 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 	struct inout_port iop;
 	struct mem_range mr;
 
+	/* uvm: keep registration idempotent, and for always-decoded devices
+	 * never decode a BAR at an address that is not a real assignment
+	 * (0, or a sizing pattern up against the boot ROM and APIC). */
+	if (registration && pi->pi_d->pe_always_decode &&
+	    (pi->pi_bar[idx].type == PCIBAR_MEM32 || pi->pi_bar[idx].type == PCIBAR_MEM64) &&
+	    (pi->pi_bar[idx].addr == 0 || pi->pi_bar[idx].addr >= 0xfc000000ULL))
+		registration = 0;
+	if ((registration != 0) == (pi->pi_bar[idx].registered != 0))
+		return;
+	pi->pi_bar[idx].registered = registration;
+
 	switch (pi->pi_bar[idx].type) {
 	case PCIBAR_IO:
 		bzero(&iop, sizeof(struct inout_port));
@@ -1714,6 +1725,10 @@ pci_emul_cmdsts_write(struct pci_devinst *pi, int coff, uint32_t new, int bytes)
 	CFGWRITE(pi, coff, new, bytes);			/* update config */
 
 	cmd2 = pci_get_cfgdata16(pi, PCIR_COMMAND);	/* get updated value */
+	if (pi->pi_d->pe_always_decode && !(cmd2 & PCIM_CMD_MEMEN)) {
+		cmd2 |= PCIM_CMD_MEMEN;
+		pci_set_cfgdata16(pi, PCIR_COMMAND, cmd2);
+	}
 	changed = cmd ^ cmd2;
 
 	/*

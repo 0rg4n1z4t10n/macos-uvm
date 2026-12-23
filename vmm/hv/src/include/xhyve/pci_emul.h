@@ -60,6 +60,9 @@ struct pci_devemu {
 	/* BAR (un)mapped by the guest: lets a device map memory at the BAR */
 	void (*pe_baraddr)(struct pci_devinst *pi, int baridx, int enabled,
 		uint64_t address);
+	/* uvm: memory BARs stay decoded whatever the guest writes to the
+	 * command register (bhyve UEFI's GOP driver never enables them). */
+	int pe_always_decode;
 };
 
 #define PCI_EMUL_SET(x) DATA_SET(pci_devemu_set, x)
@@ -76,6 +79,7 @@ struct pcibar {
 	enum pcibar_type type; /* io or memory */
 	uint64_t size;
 	uint64_t addr;
+	int registered; /* uvm: currently registered with the MMIO/IO tables */
 };
 
 #define PI_NAMESZ 40
