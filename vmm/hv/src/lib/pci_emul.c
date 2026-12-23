@@ -1626,6 +1626,11 @@ pci_lintr_route(struct pci_devinst *pi)
 	 * Attempt to allocate an I/O APIC pin for this intpin if one
 	 * is not yet assigned.
 	 */
+	/* uvm: hyperkit's prebuilt DSDT routes slot N INTA to GSI 15 + N
+	 * (slots 1-8); allocating in device order disagreed with it. */
+	if (ii->ii_ioapic_irq == 0 && pi->pi_bus == 0 && pi->pi_lintr.pin == 1 &&
+	    pi->pi_slot >= 1 && pi->pi_slot <= 8)
+		ii->ii_ioapic_irq = 15 + pi->pi_slot;
 	if (ii->ii_ioapic_irq == 0)
 		ii->ii_ioapic_irq = ioapic_pci_alloc_irq();
 	assert(ii->ii_ioapic_irq > 0);
