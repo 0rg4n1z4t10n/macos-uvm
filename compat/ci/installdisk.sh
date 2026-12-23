@@ -55,6 +55,12 @@ python3 "$here/fetch.py" "$ver" "$d"; hdiutil attach -quiet -nobrowse -readonly 
 for k in System/Library/Caches/com.apple.kext.caches/Startup/kernelcache System/Library/PrelinkedKernels/prelinkedkernel; do
   [ -f "$d/rec/$k" ] && { sudo mkdir -p "$(dirname "$d/vol/$k")"; sudo cp "$d/rec/$k" "$d/vol/$k"; echo "kernel cache from recovery: $k"; }
 done
+# Apple's installer writes these itself, last
+for k in boot.efi SystemVersion.plist PlatformSupport.plist; do
+  k=System/Library/CoreServices/$k
+  [ -e "$d/vol/$k" ] || [ ! -f "$d/rec/$k" ] || { sudo cp -p "$d/rec/$k" "$d/vol/$k"; echo "from recovery: $k"; }
+done
+for k in mach_kernel bin/bash sbin/launchd usr/lib/dyld System/Library/CoreServices/loginwindow.app private/etc/passwd; do [ -e "$d/vol/$k" ] || echo "missing: $k"; done
 sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" || true
 grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
