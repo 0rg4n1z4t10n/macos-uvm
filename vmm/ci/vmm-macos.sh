@@ -10,7 +10,7 @@ SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
 cp "$FW/BHYVE.fd" fw.fd
-runs=${RUNS:-"smp4:4G:4 up1dpm:4G:1:--dummy-pm"}
+runs=${RUNS:-"smp4:4G:4 quiet4:4G:4:--boot-args=serial=3,--log="}
 for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"

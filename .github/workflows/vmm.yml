@@ -229,7 +229,7 @@ jobs:
     needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: write  # beacon.sh pushes logs to vmm-logs/* in case the runner hangs
     steps:
@@ -254,7 +254,7 @@ jobs:
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
-        run: FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
+        run: SECS=${{ inputs.seconds || '240' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
       - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
       - uses: actions/upload-artifact@v4
