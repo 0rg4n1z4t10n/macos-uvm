@@ -1,0 +1,1118 @@
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: picture changed at 0.28 s
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 on at 0xc0000000
+fbuf: hv_vm_map at 0xc0000000: 0
+fbuf: BAR1 write emulated at +0x0 (mapped at 0xc0000000); remap: unmap=0 map=0
+fbuf: BAR1 write emulated at +0x4 (mapped at 0xc0000000); remap: unmap=0 map=0
+fbuf: BAR1 write emulated at +0x8 (mapped at 0xc0000000); remap: unmap=0 map=0
+fbuf: BAR1 write emulated at +0xc (mapped at 0xc0000000); remap: unmap=0 map=0
+fbuf: picture changed at 3.28 s
+fbuf: picture changed at 8.41 s
+fbuf: picture changed at 9.53 s
+uvm-vmm: vcpu0 exits=125340 last rip=0xbea5abaa reason=1 qual=0 ioport=0x408 | r1=1173 r7=43 r10=3410 r12=46 r28=835 r30=100325 r31=1212 r32=3 r40=444 r48=17848 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=417
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=438 0xfed00000=2525 0xc2002000=9 0xc0000000=5 0xc2000000=1853 0xc2001000=1134 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=18 0x2fd=1 0x70=129 0x71=72 0x408=58659 0xcf8=7878 0xcfe=263 0x3f8=361 0xcfc=1850 0x510=21 0xbfc0=20 0x64=28696 0xcfd=259 0xcff=254 0x3ff=8 0x3fd=619
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=97 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=48,48,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=75 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=37,37,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 10.98 s
+fbuf: picture changed at 11.65 s
+fbuf: picture changed at 19.71 s
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+fbuf: picture changed at 19.99 s
+uvm-vmm: vcpu0 exits=231210 last rip=0xffffff800c7da023 reason=48 qual=0x2 ioport=0x3f8 | r1=2164 r7=46 r10=9817 r12=46 r28=2849 r30=122102 r31=3266 r32=8 r40=1219 r48=89692 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=1444 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2066 0xc2001000=19685 0xfe036000=4 0xfe034000=4 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0x3fc=1 0x70=713 0x71=364 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=8197 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=2065
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=111 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=55,55,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=1299 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=649,649,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+fbuf: picture changed at 24.04 s
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+fbuf: BAR0 off at 0xc2002000
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 off at 0xc0000000
+fbuf: hv_vm_unmap at 0xc0000000: 0
+fbuf: BAR1 on at 0xc0000000
+fbuf: hv_vm_map at 0xc0000000: 0
+uvm-vmm: vcpu0 exits=311408 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=3460 r7=259 r10=9844 r12=396 r28=2851 r30=155986 r31=3278 r32=11 r40=2763 r48=132558 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=167 v221=409 v222=192
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=9809 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=20739 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=24739 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=18612
+uvm-vmm: vcpu1 exits=15745 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3f8 | r1=217 r7=150 r10=1 r12=690 r28=5 r30=674 r31=11 r32=4 r40=2625 r48=11367 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=493 v222=362
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=10197 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=961
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=338 0x3f8=319
+uvm-vmm: vcpu2 exits=17424 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=208 r7=115 r10=1 r12=332 r28=5 r30=5276 r31=11 r32=4 r40=3166 r48=8305 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=235 v222=397
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=5869 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=544 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=2645 0x3f8=2627 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=15713 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3f8 | r1=183 r7=104 r10=1 r12=439 r28=5 r30=1864 r31=11 r32=4 r40=5866 r48=7235 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=244 v222=471
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=5855 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=155
+uvm-vmm: vcpu3 io ports: 0x3fd=933 0x3f8=931
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=167
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=1973 msi_sent=0 assert=167 deassert=167 writes(is,pis,pie,other)=818,817,337,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c517 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=378396 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=4607 r7=762 r10=9844 r12=1929 r28=2851 r30=174177 r31=3278 r32=11 r40=3693 r48=177242 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=1444 v221=725 v222=1068
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=26898 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=30140 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=33769 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=27772
+uvm-vmm: vcpu1 exits=41814 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=464 r7=316 r10=1 r12=1895 r28=5 r30=791 r31=11 r32=4 r40=3501 r48=34825 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=618 v222=1694
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=26052 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=6565
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=455 0x3f8=319
+uvm-vmm: vcpu2 exits=45423 last rip=0xffffff800bd01092 reason=48 qual=0x2 ioport=0x3fd | r1=448 r7=234 r10=1 r12=1451 r28=5 r30=7611 r31=11 r32=4 r40=3571 r48=32086 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x10206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=411 v222=1553
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=21494 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=5740 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=3883 0x3f8=3724 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=35864 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=495 r7=200 r10=1 r12=1552 r28=5 r30=2589 r31=11 r32=4 r40=6865 r48=24141 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=287 v222=1699
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=16305 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=1454
+uvm-vmm: vcpu3 io ports: 0x3fd=1304 0x3f8=1285
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=1444
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=7437 msi_sent=0 assert=1444 deassert=1444 writes(is,pis,pie,other)=2095,2094,2891,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c617 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=426526 last rip=0xffffff800c13fd1b reason=48 qual=0xffffffb142131310 ioport=0x3fd | r1=5203 r7=1048 r10=9844 r12=4386 r28=2851 r30=185013 r31=3278 r32=11 r40=3973 r48=210917 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10006 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=2913 v221=935 v222=2465
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=46715 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=39642 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=39145 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=33232
+uvm-vmm: vcpu1 exits=79521 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=1486 r7=392 r10=1 r12=3371 r28=5 r30=2696 r31=11 r32=4 r40=4846 r48=66708 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=731 v222=3259
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=42225 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=11448
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=1424 0x3f8=1255
+uvm-vmm: vcpu2 exits=81984 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=775 r7=328 r10=1 r12=2825 r28=5 r30=8516 r31=11 r32=4 r40=3851 r48=65667 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=552 v222=2952
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=42598 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=14912 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=4374 0x3f8=4138 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=52706 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3f8 | r1=673 r7=292 r10=1 r12=2465 r28=5 r30=5097 r31=11 r32=4 r40=7185 r48=36972 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=539 v222=2489
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=26003 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=1817
+uvm-vmm: vcpu3 io ports: 0x3fd=2671 0x3f8=2426
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=2913
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=13454 msi_sent=0 assert=2913 deassert=2913 writes(is,pis,pie,other)=3564,3562,5828,0
+uvm-vmm: ahci slot3 port0 is=0x8 ie=0 cmd=0x1d117 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=521311 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=6071 r7=1316 r10=9844 r12=5112 r28=2851 r30=261373 r31=3278 r32=11 r40=4944 r48=226509 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x282 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=3491 v221=1345 v222=3353
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=58124 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=43703 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=77307 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=71431
+uvm-vmm: vcpu1 exits=100055 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=1778 r7=511 r10=7 r12=4190 r28=5 r30=3203 r31=11 r32=4 r40=7029 r48=83316 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=1026 v222=4056
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=54674 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=13923
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=1787 0x3f8=1399
+uvm-vmm: vcpu2 exits=108375 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=1072 r7=490 r10=4 r12=3519 r28=5 r30=19842 r31=11 r32=4 r40=5879 r48=77548 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=738 v222=3759
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=52181 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=16322 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=10101 0x3f8=9737 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=77874 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=974 r7=364 r10=4 r12=2972 r28=5 r30=17104 r31=11 r32=4 r40=9605 r48=46830 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=636 v222=3152
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=33981 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=3244
+uvm-vmm: vcpu3 io ports: 0x3fd=8683 0x3f8=8421
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=3491
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=15806 msi_sent=0 assert=3491 deassert=3491 writes(is,pis,pie,other)=4142,4141,6985,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1da17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=576544 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb1421310b0 ioport=0x3f8 | r1=6786 r7=1736 r10=9853 r12=5345 r28=2851 r30=297312 r31=3278 r32=11 r40=10313 r48=239057 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=3569 v221=1731 v222=4080
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=68175 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=44280 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=95224 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=89452
+uvm-vmm: vcpu1 exits=146182 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=2491 r7=848 r10=28 r12=4370 r28=5 r30=27979 r31=11 r32=4 r40=14508 r48=95937 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=1333 v222=4776
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=64466 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=14269
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=14219 0x3f8=13743
+uvm-vmm: vcpu2 exits=133499 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=1694 r7=892 r10=37 r12=3805 r28=5 r30=22941 r31=11 r32=4 r40=12422 r48=91687 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=963 v222=4578
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=62810 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=16660 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=11702 0x3f8=11235 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=125992 last rip=0xffffff800c13fd44 reason=48 qual=0xffffffb142131300 ioport=0x3fd | r1=1868 r7=701 r10=40 r12=3055 r28=5 r30=45064 r31=11 r32=4 r40=15260 r48=59983 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=927 v222=3826
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=42645 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=3451
+uvm-vmm: vcpu3 io ports: 0x3fd=22686 0x3f8=22378
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=3569
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=16192 msi_sent=0 assert=3569 deassert=3569 writes(is,pis,pie,other)=4220,4219,7141,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d217 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=647487 last rip=0xffffff800d50e55f reason=1 qual=0 ioport=0x3fd | r1=8407 r7=3185 r10=9885 r12=5358 r28=2851 r30=313698 r31=3278 r32=11 r40=29371 r48=271441 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10297 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=3680 v221=2210 v222=6620
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=93405 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=45197 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=103409 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=97653
+uvm-vmm: vcpu1 exits=215544 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=3960 r7=2175 r10=44 r12=4409 r28=5 r30=44018 r31=11 r32=4 r40=33038 r48=127879 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=1804 v222=7445
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=89779 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=14408
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=22285 0x3f8=21716
+uvm-vmm: vcpu2 exits=201562 last rip=0xffffff800d09efd9 reason=48 qual=0xffffffcb3034d118 ioport=0x3f8 | r1=3161 r7=2293 r10=63 r12=3838 r28=5 r30=31381 r31=11 r32=4 r40=34236 r48=126570 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=1471 v222=7167
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=90392 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=17091 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=15958 0x3f8=15419 0x400=1 0x402=3
+uvm-vmm: vcpu3 exits=196125 last rip=0xffffff800bd01092 reason=48 qual=0x2 ioport=0x3f8 | r1=3478 r7=2144 r10=52 r12=3070 r28=5 r30=56947 r31=11 r32=4 r40=36472 r48=93941 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10286 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=1528 v222=6540
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=69879 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=3807
+uvm-vmm: vcpu3 io ports: 0x3fd=28705 0x3f8=28242
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=3680
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=16658 msi_sent=0 assert=3680 deassert=3680 writes(is,pis,pie,other)=4331,4330,7362,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0 cmd=0x1d817 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=741585 last rip=0xffffff800c795b9b reason=1 qual=0 ioport=0x3f8 | r1=10996 r7=6038 r10=9911 r12=5864 r28=2851 r30=327913 r31=3278 r32=11 r40=42540 r48=332181 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x286 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=4490 v221=2687 v222=11338
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=139139 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=51478 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=110490 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=104787
+uvm-vmm: vcpu1 exits=308849 last rip=0xffffff800c002e86 reason=1 qual=0 ioport=0x3fd | r1=6777 r7=4479 r10=74 r12=4505 r28=5 r30=58268 r31=11 r32=4 r40=47571 r48=187154 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=2398 v222=11978
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=134331 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=15778
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=29523 0x3f8=28728
+uvm-vmm: vcpu2 exits=293938 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb1421310b0 ioport=0x3fd | r1=5794 r7=4513 r10=106 r12=4227 r28=5 r30=46022 r31=11 r32=4 r40=48561 r48=184694 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=1914 v222=12013
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=137042 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=20089 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=23300 0x3f8=22694 0x400=1 0x402=3 0x70=12 0x71=12
+uvm-vmm: vcpu3 exits=286525 last rip=0xffffff800c700540 reason=1 qual=0 ioport=0x3fd | r1=6160 r7=4420 r10=74 r12=3464 r28=5 r30=69371 r31=11 r32=4 r40=51239 r48=151776 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x283 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=1979 v222=11502
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=115789 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=6645
+uvm-vmm: vcpu3 io ports: 0x3fd=34976 0x3f8=34395
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=4490
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=20074 msi_sent=0 assert=4490 deassert=4490 writes(is,pis,pie,other)=5141,5140,8983,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d117 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=838967 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb1421310b0 ioport=0x3f8 | r1=13422 r7=7552 r10=9934 r12=6053 r28=2851 r30=368332 r31=3278 r32=11 r40=50553 r48=376979 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=5190 v221=3218 v222=15363
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=170892 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=56798 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=130667 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=125029
+uvm-vmm: vcpu1 exits=384873 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb142131320 ioport=0x3fd | r1=9052 r7=5845 r10=96 r12=4839 r28=5 r30=67513 r31=11 r32=4 r40=61137 r48=236370 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=2987 v222=14851
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=170620 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=17973
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=34234 0x3f8=33262
+uvm-vmm: vcpu2 exits=375497 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=8304 r7=5964 r10=134 r12=4433 r28=5 r30=65812 r31=11 r32=4 r40=59673 r48=231156 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=2457 v222=15417
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=170354 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=21813 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=33260 0x3f8=32524 0x400=1 0x402=3 0x70=12 0x71=12
+uvm-vmm: vcpu3 exits=356147 last rip=0xffffff800c13fd1b reason=48 qual=0xffffffb142131310 ioport=0x3f8 | r1=8410 r7=5641 r10=102 r12=3857 r28=5 r30=81386 r31=11 r32=4 r40=62056 r48=194674 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=2466 v222=14424
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=147490 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=9622
+uvm-vmm: vcpu3 io ports: 0x3fd=41021 0x3f8=40365
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=5190
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=23212 msi_sent=0 assert=5190 deassert=5190 writes(is,pis,pie,other)=5841,5840,10383,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c117 ci=0 sact=0x3 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=914742 last rip=0xffffff800d09fbdc reason=48 qual=0xffffffcb3034d138 ioport=0x3fd | r1=16046 r7=8867 r10=9948 r12=6057 r28=2851 r30=386437 r31=3278 r32=11 r40=67222 r48=414023 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=5550 v221=3777 v222=17414
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=198109 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=60190 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=139648 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=134153
+uvm-vmm: vcpu1 exits=458368 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=11579 r7=6793 r10=106 r12=4845 r28=5 r30=82206 r31=11 r32=4 r40=83043 r48=269775 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=3481 v222=16828
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=195471 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=19061
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=41599 0x3f8=40590
+uvm-vmm: vcpu2 exits=450559 last rip=0xffffff800c795b89 reason=1 qual=0 ioport=0x3fd | r1=10910 r7=7041 r10=142 r12=4435 r28=5 r30=77366 r31=11 r32=4 r40=85843 r48=264801 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=2984 v222=17472
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=196723 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=22549 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=39075 0x3f8=38263 0x400=1 0x402=3 0x70=12 0x71=12
+uvm-vmm: vcpu3 exits=428978 last rip=0xffffff800c13fd3e reason=48 qual=0xffffffb142131310 ioport=0x3f8 | r1=10873 r7=6732 r10=117 r12=3863 r28=5 r30=93992 r31=11 r32=4 r40=84971 r48=228409 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3006 v222=16586
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=173615 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=10556
+uvm-vmm: vcpu3 io ports: 0x3fd=47368 0x3f8=46624
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked remote-irr acnt=1 sent=5551
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0x1 lintr=1 gen=24784 msi_sent=0 assert=5551 deassert=5550 writes(is,pis,pie,other)=6201,6200,11103,0
+uvm-vmm: ahci slot3 port0 is=0x8 ie=0x7c80004b cmd=0x1cb17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=972280 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=17469 r7=9999 r10=9963 r12=6106 r28=2851 r30=393948 r31=3278 r32=11 r40=88378 r48=440275 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=5826 v221=4178 v222=19097
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=218604 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=62455 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=143386 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=137926
+uvm-vmm: vcpu1 exits=517630 last rip=0xffffff800d50e580 reason=1 qual=0 ioport=0x3fd | r1=12953 r7=7722 r10=119 r12=4921 r28=5 r30=90562 r31=11 r32=4 r40=107992 r48=293340 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10212 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=3897 v222=18508
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=214778 0xfec00000=6 0xe00f8000=17 0xc2000000=51 0xc2001000=19886
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=45834 0x3f8=44711
+uvm-vmm: vcpu2 exits=507075 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=12447 r7=8025 r10=151 r12=4483 r28=5 r30=84078 r31=11 r32=4 r40=106028 r48=291842 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=3378 v222=19154
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=218339 0xfec00000=108 0xe00f8000=50 0xe0000000=100 0xc2001000=23557 0xe0010000=83 0xe0018000=96 0xe0020000=85 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=42451 0x3f8=41599 0x400=1 0x402=3 0x70=12 0x71=12
+uvm-vmm: vcpu3 exits=484135 last rip=0x7ff81e0e2c55 reason=1 qual=0 ioport=0x3fd | r1=12133 r7=7657 r10=129 r12=3937 r28=5 r30=100251 r31=11 r32=4 r40=105233 r48=254774 r55=1
+uvm-vmm: vcpu3 cs=0x2b base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3396 v222=18175
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=195046 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=11336
+uvm-vmm: vcpu3 io ports: 0x3fd=50542 0x3f8=49709
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=5826
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=26042 msi_sent=0 assert=5826 deassert=5826 writes(is,pis,pie,other)=6477,6476,11655,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d917 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=1022066 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3f8 | r1=18780 r7=10531 r10=9966 r12=6264 r28=2851 r30=394453 r31=3278 r32=11 r40=120429 r48=455501 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x2 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=5972 v221=4374 v222=19793
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=230378 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=63552 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=143619 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=138198
+uvm-vmm: vcpu1 exits=555248 last rip=0xffffff800c10fbfb reason=40 qual=0 ioport=0x3fd | r1=14317 r7=8148 r10=124 r12=5190 r28=5 r30=95523 r31=11 r32=4 r40=123050 r48=308875 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=4112 v222=19390
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=227046 0xfec00000=12 0xe00f8000=17 0xc2000000=51 0xc2001000=20432
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=48320 0x3f8=47132 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=547603 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3fd | r1=13495 r7=8536 r10=153 r12=4774 r28=5 r30=89568 r31=11 r32=4 r40=126023 r48=305033 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x2 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=3580 v222=20153
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=229731 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=24014 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=45188 0x3f8=44271 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=528553 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3fd | r1=13501 r7=8111 r10=133 r12=4117 r28=5 r30=104063 r31=11 r32=4 r40=130649 r48=267958 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x80010033 rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3599 v222=19108
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=205880 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=11768
+uvm-vmm: vcpu3 io ports: 0x3fd=52474 0x3f8=51589
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked remote-irr acnt=1 sent=5973
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0x1 lintr=1 gen=26692 msi_sent=0 assert=5973 deassert=5972 writes(is,pis,pie,other)=6623,6622,11947,0
+uvm-vmm: ahci slot3 port0 is=0x8 ie=0x7c80004b cmd=0x1cd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=1080755 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3fd | r1=19861 r7=11442 r10=9966 r12=6302 r28=2851 r30=398506 r31=3278 r32=11 r40=156338 r48=472198 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=6161 v221=4635 v222=21063
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=244506 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=65179 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=145619 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=140251
+uvm-vmm: vcpu1 exits=613974 last rip=0xffffff800bd01106 reason=48 qual=0x2 ioport=0x3fd | r1=15370 r7=8826 r10=132 r12=5208 r28=5 r30=101449 r31=11 r32=4 r40=157854 r48=325114 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=4380 v222=20523
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=241019 0xfec00000=12 0xe00f8000=17 0xc2000000=51 0xc2001000=21036
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=51290 0x3f8=50088 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=601781 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3fd | r1=14562 r7=9228 r10=162 r12=4816 r28=5 r30=92336 r31=11 r32=4 r40=157491 r48=323165 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=3857 v222=21138
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=245563 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=24378 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=46602 0x3f8=45625 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=586631 last rip=0xffffff800c10fbfb reason=40 qual=0 ioport=0x3fd | r1=14627 r7=8815 r10=136 r12=4152 r28=5 r30=108194 r31=11 r32=4 r40=165652 r48=285034 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3899 v222=20177
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=220547 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=12414
+uvm-vmm: vcpu3 io ports: 0x3fd=54568 0x3f8=53626
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=6161
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=27521 msi_sent=0 assert=6161 deassert=6161 writes(is,pis,pie,other)=6812,6811,12325,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d317 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: vcpu0 exits=1130034 last rip=0xffffff800bd01106 reason=48 qual=0x2 ioport=0x3fd | r1=21132 r7=12261 r10=9987 r12=6378 r28=2851 r30=405476 r31=3278 r32=11 r40=173435 r48=495223 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=15 v82=6407 v221=4933 v222=22109
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=260204 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2141 0xc2001000=67226 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=149069 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=143771
+uvm-vmm: vcpu1 exits=664691 last rip=0xffffff800c13fd1b reason=48 qual=0xffffffb142131310 ioport=0x3fd | r1=16548 r7=9384 r10=139 r12=5254 r28=5 r30=108602 r31=11 r32=4 r40=182980 r48=341763 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=4634 v222=21511
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=254180 0xfec00000=12 0xe00f8000=17 0xc2000000=51 0xc2001000=21767
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=54885 0x3f8=53646 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=650857 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb1421310b0 ioport=0x3fd | r1=15737 r7=9833 r10=172 r12=4912 r28=5 r30=100581 r31=11 r32=4 r40=177936 r48=341665 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=4140 v222=22292
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=260792 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=25415 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=57 0xe0030000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=50774 0x3f8=49698 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=639941 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb142131320 ioport=0x3f8 | r1=15753 r7=9370 r10=142 r12=4236 r28=5 r30=116928 r31=11 r32=4 r40=192836 r48=300655 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=4168 v222=21326
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=233663 0xe0010000=13 0xc2000000=96 0xfec00000=6 0xc2001000=13039
+uvm-vmm: vcpu3 io ports: 0x3fd=58949 0x3f8=57979
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked remote-irr acnt=1 sent=6408
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=176 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=72,71,33,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0x1 lintr=1 gen=28673 msi_sent=0 assert=6408 deassert=6407 writes(is,pis,pie,other)=7058,7057,12817,0
+uvm-vmm: ahci slot3 port0 is=0x8 ie=0x7c80004b cmd=0x1d117 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: BAR1 read emulated at +0x0 (mapped at 0xc0000000)
+fbuf: BAR1 read emulated at +0x3e7fff (mapped at 0xc0000000)
+fbuf: BAR1 read emulated at +0x1000 (mapped at 0xc0000000)
+fbuf: BAR1 read emulated at +0x1004 (mapped at 0xc0000000)
+fbuf: picture changed at 155.29 s
+uvm-vmm: vcpu0 exits=1207091 last rip=0xffffff800c13fcde reason=48 qual=0xffffffb142131320 ioport=0x3f8 | r1=23204 r7=13563 r10=10000 r12=6534 r28=2851 r30=432963 r31=3278 r32=11 r40=184655 r48=530030 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=17 v82=6651 v221=5336 v222=23906
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=289031 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2151 0xc2001000=69341 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=162750 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=157577
+uvm-vmm: vcpu1 exits=734853 last rip=0xffffff800bd01092 reason=48 qual=0x2 ioport=0x3f8 | r1=18303 r7=10519 r10=149 r12=5558 r28=5 r30=129708 r31=11 r32=4 r40=197425 r48=373170 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x80010033 rflags=0x10286 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=4957 v222=23721
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=279422 0xfec00000=12 0xe00f8000=17 0xc2000000=51 0xc2001000=22561 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=65461 0x3f8=64176 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=712168 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=17495 r7=10885 r10=184 r12=5321 r28=5 r30=119595 r31=11 r32=4 r40=186895 r48=371772 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=4466 v222=24481
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=285052 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=26244 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=60 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=60309 0x3f8=59177 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=694686 last rip=0xffffff800bfea5d8 reason=40 qual=0 ioport=0x3f8 | r1=17701 r7=10692 r10=161 r12=4502 r28=5 r30=120643 r31=11 r32=4 r40=206252 r48=334714 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x6 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=4523 v222=23624
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=262421 0xe0010000=13 0xc2000000=115 0xfec00000=6 0xc2001000=13699 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=60857 0x3f8=59786
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=17
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=6651
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=184 msi_sent=0 assert=17 deassert=17 writes(is,pis,pie,other)=74,73,37,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1ce17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=29815 msi_sent=0 assert=6651 deassert=6651 writes(is,pis,pie,other)=7302,7301,13305,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1cb17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 168.94 s
+fbuf: picture changed at 169.19 s
+fbuf: picture changed at 169.58 s
+fbuf: picture changed at 169.84 s
+fbuf: picture changed at 170.09 s
+uvm-vmm: vcpu0 exits=1268730 last rip=0xffffff800c795b88 reason=30 qual=0x3fd0008 ioport=0x3fd | r1=25546 r7=14477 r10=10033 r12=6643 r28=2851 r30=445188 r31=3278 r32=11 r40=199936 r48=560765 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=26 v82=6973 v221=5703 v222=25504
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=309504 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2261 0xc2001000=71828 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=168830 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=163722
+uvm-vmm: vcpu1 exits=797063 last rip=0xffffff800c10fbfb reason=40 qual=0 ioport=0x3fd | r1=20642 r7=11306 r10=164 r12=5662 r28=5 r30=146221 r31=11 r32=4 r40=212915 r48=400132 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=5338 v222=25457
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=299807 0xfec00000=12 0xe00f8000=17 0xc2000000=63 0xc2001000=23390 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=73765 0x3f8=72385 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=770718 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=19629 r7=11652 r10=208 r12=5438 r28=5 r30=130862 r31=11 r32=4 r40=200971 r48=401937 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=4843 v222=26187
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=305372 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=27115 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=71 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=65991 0x3f8=64762 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=755762 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=19620 r7=11422 r10=177 r12=4673 r28=5 r30=133642 r31=11 r32=4 r40=222012 r48=364195 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=4884 v222=25292
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=282304 0xe0010000=13 0xc2000000=126 0xfec00000=6 0xc2001000=14820 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=67377 0x3f8=66265
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=26
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=6973
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=220 msi_sent=0 assert=26 deassert=26 writes(is,pis,pie,other)=83,82,55,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1d717 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=31155 msi_sent=0 assert=6973 deassert=6973 writes(is,pis,pie,other)=7624,7623,13949,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c117 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 170.47 s
+fbuf: picture changed at 170.73 s
+fbuf: picture changed at 171.12 s
+fbuf: picture changed at 171.43 s
+fbuf: picture changed at 171.80 s
+fbuf: picture changed at 172.07 s
+fbuf: picture changed at 172.33 s
+fbuf: picture changed at 172.58 s
+fbuf: picture changed at 172.96 s
+fbuf: picture changed at 173.22 s
+fbuf: picture changed at 173.49 s
+fbuf: picture changed at 173.81 s
+fbuf: picture changed at 174.43 s
+uvm-vmm: vcpu0 exits=1328932 last rip=0xffffff800c13fd3e reason=48 qual=0xffffffb142131310 ioport=0x3f8 | r1=27705 r7=15418 r10=10035 r12=6761 r28=2851 r30=456577 r31=3278 r32=11 r40=217998 r48=588296 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10006 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=53 v82=7112 v221=6135 v222=27058
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=329861 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2474 0xc2001000=72928 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=174482 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=169459
+uvm-vmm: vcpu1 exits=856109 last rip=0xffffff800c13fcde reason=48 qual=0xffffffb142131320 ioport=0x3f8 | r1=22808 r7=12010 r10=179 r12=5737 r28=5 r30=160007 r31=11 r32=4 r40=230889 r48=424458 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=5731 v222=26937
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=318379 0xfec00000=12 0xe00f8000=17 0xc2000000=123 0xc2001000=23709 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=80675 0x3f8=79261 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=829327 last rip=0xffffff800c10fbfb reason=40 qual=0 ioport=0x3f8 | r1=22014 r7=12385 r10=214 r12=5536 r28=5 r30=145117 r31=11 r32=4 r40=217543 r48=426497 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=5232 v222=27741
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=324360 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=27595 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=172 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=73139 0x3f8=71869 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=814118 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb142131320 ioport=0x3fd | r1=22014 r7=12249 r10=189 r12=4749 r28=5 r30=142262 r31=11 r32=4 r40=241547 r48=391087 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=5318 v222=26856
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=303152 0xe0010000=13 0xc2000000=196 0xfec00000=6 0xc2001000=15235 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=71744 0x3f8=70518
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=53
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7112
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=332 msi_sent=0 assert=53 deassert=53 writes(is,pis,pie,other)=110,109,109,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1d617 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=31741 msi_sent=0 assert=7112 deassert=7112 writes(is,pis,pie,other)=7763,7762,14227,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1ca17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 181.67 s
+uvm-vmm: vcpu0 exits=1387098 last rip=0x7ff83c874e7f reason=1 qual=0 ioport=0x3f8 | r1=29472 r7=16313 r10=10078 r12=6778 r28=2851 r30=474914 r31=3278 r32=11 r40=231024 r48=612377 r55=2
+uvm-vmm: vcpu0 cs=0x2b base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7330 v221=6557 v222=28395
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=347635 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74675 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=183613 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=178665
+uvm-vmm: vcpu1 exits=914052 last rip=0xffffff800c795b9a reason=30 qual=0x3f80000 ioport=0x3f8 | r1=24460 r7=12873 r10=204 r12=5758 r28=5 r30=170465 r31=11 r32=4 r40=251706 r48=448565 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x80010033 rflags=0x282 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6096 v222=28488
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=337926 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24137 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=85923 0x3f8=84471 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=884590 last rip=0xffffff800c10fbfb reason=40 qual=0 ioport=0x3f8 | r1=23557 r7=13129 r10=243 r12=5546 r28=5 r30=155052 r31=11 r32=4 r40=235247 r48=451795 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=5597 v222=29297
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=343544 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28282 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=78139 0x3f8=76804 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=863961 last rip=0xffffff800bfeb110 reason=40 qual=0 ioport=0x3fd | r1=24309 r7=13061 r10=236 r12=4767 r28=5 r30=149662 r31=11 r32=4 r40=257522 r48=414383 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x2 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=5664 v222=28355
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=321506 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16043 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=75473 0x3f8=74189
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7330
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32675 msi_sent=0 assert=7330 deassert=7330 writes(is,pis,pie,other)=7981,7980,14663,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1c217 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 195.17 s
+fbuf: picture changed at 196.18 s
+fbuf: picture changed at 196.57 s
+fbuf: picture changed at 196.96 s
+fbuf: picture changed at 197.32 s
+fbuf: picture changed at 199.24 s
+fbuf: picture changed at 199.53 s
+fbuf: picture changed at 199.84 s
+uvm-vmm: vcpu0 exits=1421743 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=31273 r7=16909 r10=10126 r12=7076 r28=2851 r30=479774 r31=3278 r32=11 r40=238639 r48=631804 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=6869 v222=29521
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=362676 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=186006 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=181132
+uvm-vmm: vcpu1 exits=955281 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26167 r7=13560 r10=242 r12=6045 r28=5 r30=176304 r31=11 r32=4 r40=259553 r48=473389 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6375 v222=29820
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=354693 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=88886 0x3f8=87347 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=917640 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25052 r7=13666 r10=269 r12=5826 r28=5 r30=163044 r31=11 r32=4 r40=240705 r48=469057 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=5828 v222=30396
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=358001 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=82160 0x3f8=80775 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=898878 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25685 r7=13673 r10=279 r12=5074 r28=5 r30=155214 r31=11 r32=4 r40=267447 r48=431485 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=5927 v222=29531
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=336876 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78285 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 202.95 s
+fbuf: picture changed at 203.29 s
+fbuf: picture changed at 206.41 s
+fbuf: picture changed at 206.67 s
+fbuf: picture changed at 207.06 s
+uvm-vmm: vcpu0 exits=1432388 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=31512 r7=17104 r10=10126 r12=7538 r28=2851 r30=481345 r31=3278 r32=11 r40=239675 r48=638946 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7056 v222=30017
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=369816 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=186730 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=181979
+uvm-vmm: vcpu1 exits=964656 last rip=0xffffff800c13fd1b reason=48 qual=0xffffffb142131310 ioport=0x3fd | r1=26344 r7=13711 r10=242 r12=6462 r28=5 r30=176706 r31=11 r32=4 r40=261014 r48=480156 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6494 v222=30300
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=361120 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=89108 0x3f8=87527 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=926534 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25231 r7=13806 r10=269 r12=6219 r28=5 r30=163097 r31=11 r32=4 r40=242206 r48=475685 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=5935 v222=30837
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=364577 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=82213 0x3f8=80775 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=907040 last rip=0xffffff800c13fcde reason=48 qual=0xffffffb142131320 ioport=0x3fd | r1=25851 r7=13851 r10=279 r12=5474 r28=5 r30=155237 r31=11 r32=4 r40=269288 r48=437039 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6000 v222=30055
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=342430 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78308 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 210.32 s
+fbuf: picture changed at 210.57 s
+fbuf: picture changed at 213.65 s
+fbuf: picture changed at 213.96 s
+fbuf: picture changed at 217.25 s
+fbuf: picture changed at 217.63 s
+uvm-vmm: vcpu0 exits=1441080 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=31702 r7=17278 r10=10126 r12=7966 r28=2851 r30=481823 r31=3278 r32=11 r40=240918 r48=645125 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7149 v222=30535
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=375995 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=186955 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182232
+uvm-vmm: vcpu1 exits=973755 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26523 r7=13845 r10=242 r12=6886 r28=5 r30=177214 r31=11 r32=4 r40=262030 r48=486994 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6652 v222=30715
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=367923 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=89427 0x3f8=87716 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=934852 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25458 r7=13943 r10=269 r12=6642 r28=5 r30=163527 r31=11 r32=4 r40=243131 r48=481861 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6064 v222=31293
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=370753 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=82463 0x3f8=80955 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=914540 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26000 r7=13996 r10=279 r12=5888 r28=5 r30=155264 r31=11 r32=4 r40=270214 r48=442878 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6124 v222=30502
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=348268 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78335 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 220.72 s
+fbuf: picture changed at 220.97 s
+fbuf: picture changed at 221.32 s
+fbuf: picture changed at 224.42 s
+fbuf: picture changed at 224.68 s
+fbuf: picture changed at 227.99 s
+fbuf: picture changed at 228.24 s
+uvm-vmm: vcpu0 exits=1452734 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=31970 r7=17505 r10=10126 r12=8521 r28=2851 r30=481939 r31=3278 r32=11 r40=242313 r48=654218 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7347 v222=31142
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=385088 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=186955 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182348
+uvm-vmm: vcpu1 exits=985526 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3f8 | r1=26840 r7=14077 r10=242 r12=7357 r28=5 r30=177992 r31=11 r32=4 r40=263292 r48=495705 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6781 v222=31316
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=376634 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=89836 0x3f8=88085 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=945250 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25721 r7=14165 r10=269 r12=7152 r28=5 r30=163557 r31=11 r32=4 r40=244745 r48=489620 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6136 v222=31987
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=378512 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=82493 0x3f8=80955 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=924933 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26191 r7=14219 r10=279 r12=6474 r28=5 r30=155316 r31=11 r32=4 r40=272039 r48=450394 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6247 v222=31209
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=355784 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78387 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 231.36 s
+fbuf: picture changed at 231.61 s
+fbuf: picture changed at 235.06 s
+fbuf: picture changed at 235.32 s
+fbuf: picture changed at 238.40 s
+fbuf: picture changed at 238.65 s
+fbuf: picture changed at 239.01 s
+uvm-vmm: vcpu0 exits=1465032 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=32221 r7=17709 r10=10126 r12=9003 r28=2851 r30=482026 r31=3278 r32=11 r40=244123 r48=663682 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7519 v222=31683
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=394551 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=186955 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182435
+uvm-vmm: vcpu1 exits=996680 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=27007 r7=14319 r10=242 r12=7915 r28=5 r30=178063 r31=11 r32=4 r40=265013 r48=504100 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=6910 v222=32009
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=385029 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=89907 0x3f8=88085 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=956917 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=25894 r7=14414 r10=269 r12=7682 r28=5 r30=164447 r31=11 r32=4 r40=246843 r48=497347 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6263 v222=32670
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=386239 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=82969 0x3f8=81369 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=936017 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26374 r7=14444 r10=279 r12=7027 r28=5 r30=155350 r31=11 r32=4 r40=274264 r48=458258 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6329 v222=31930
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=363648 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78421 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 242.14 s
+fbuf: picture changed at 242.39 s
+fbuf: picture changed at 245.58 s
+fbuf: picture changed at 245.83 s
+fbuf: picture changed at 246.20 s
+fbuf: picture changed at 249.64 s
+fbuf: picture changed at 249.97 s
+uvm-vmm: vcpu0 exits=1476313 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=32544 r7=17960 r10=10126 r12=9466 r28=2851 r30=482837 r31=3278 r32=11 r40=245843 r48=671395 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7651 v222=32313
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=402264 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=187324 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182877
+uvm-vmm: vcpu1 exits=1006553 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=27270 r7=14557 r10=242 r12=8385 r28=5 r30=178347 r31=11 r32=4 r40=266452 r48=511279 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=7013 v222=32642
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=392209 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=90079 0x3f8=88197 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=966827 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26255 r7=14582 r10=269 r12=8040 r28=5 r30=164503 r31=11 r32=4 r40=248346 r48=504811 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6374 v222=33110
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=393703 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=83025 0x3f8=81369 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=945535 last rip=0xffffff800c13fcfe reason=48 qual=0xffffffb142131380 ioport=0x3fd | r1=26672 r7=14642 r10=279 r12=7491 r28=5 r30=155404 r31=11 r32=4 r40=276172 r48=464854 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6414 v222=32539
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=370245 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78475 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 252.87 s
+fbuf: picture changed at 253.24 s
+fbuf: picture changed at 256.55 s
+fbuf: picture changed at 256.80 s
+fbuf: picture changed at 257.05 s
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=1483639 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=32711 r7=18103 r10=10126 r12=9866 r28=2851 r30=482919 r31=3278 r32=11 r40=247135 r48=676637 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7768 v222=32751
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=407506 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=187324 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182959
+uvm-vmm: vcpu1 exits=1013147 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=27477 r7=14725 r10=242 r12=8683 r28=5 r30=178369 r31=11 r32=4 r40=267440 r48=516190 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=7058 v222=33082
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=397119 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=90101 0x3f8=88197 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=973453 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26396 r7=14721 r10=269 r12=8366 r28=5 r30=164897 r31=11 r32=4 r40=249559 r48=509224 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6428 v222=33542
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=398116 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=83239 0x3f8=81549 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
+uvm-vmm: vcpu3 exits=951755 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=27008 r7=14743 r10=279 r12=7722 r28=5 r30=155447 r31=11 r32=4 r40=276687 r48=469848 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=6496 v222=32807
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=375238 0xe0010000=13 0xc2000000=202 0xfec00000=6 0xc2001000=16074 0xc02f2000=1 0xc0299000=1 0xc029a000=1 0xc029b000=1 0xc029c000=1 0xc029d000=1 0xc029e000=1 0xc029f000=1 0xc02a0000=1 0xc02a1000=1 0xc02a2000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=78518 0x3f8=76929
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=55
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=7347
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=345 msi_sent=0 assert=55 deassert=55 writes(is,pis,pie,other)=112,111,113,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1dd17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=32744 msi_sent=0 assert=7347 deassert=7347 writes(is,pis,pie,other)=7998,7997,14697,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d417 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+thaw signal received, but we are not frozen
+uvm-vmm: power off (timeout 255s)
+uvm-vmm: vcpu0 exits=1483639 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=32711 r7=18103 r10=10126 r12=9866 r28=2851 r30=482919 r31=3278 r32=11 r40=247135 r48=676637 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1421 v81=55 v82=7347 v221=7768 v222=32751
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=407506 0xfed00000=8564 0xc2002000=9 0xc0000000=5 0xc2000000=2486 0xc2001000=74826 0xfe036000=4 0xfe034000=4 0xe0010000=31 0xe0018000=31 0xe0020000=31 0xe00f8000=31 0xc034d000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=24 0xa1=1 0x70=1110 0x71=761 0x408=64959 0xcf8=7923 0xcfe=268 0x3f8=187324 0xcfc=1850 0x510=21 0xbfc0=20 0x64=30648 0xcfd=264 0xcff=259 0x3ff=16 0x3fd=182959
+uvm-vmm: vcpu1 exits=1013147 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=27477 r7=14725 r10=242 r12=8683 r28=5 r30=178369 r31=11 r32=4 r40=267440 r48=516190 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=7058 v222=33082
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=397119 0xfec00000=12 0xe00f8000=17 0xc2000000=140 0xc2001000=24156 0xc03e6000=1 0xc03e7000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=90101 0x3f8=88197 0x3fb=23 0x3ff=11 0x3fa=9 0x3fc=4 0x3f9=7
+uvm-vmm: vcpu2 exits=973453 last rip=0xffffff800c139d28 reason=12 qual=0 ioport=0x3fd | r1=26396 r7=14721 r10=269 r12=8366 r28=5 r30=164897 r31=11 r32=4 r40=249559 r48=509224 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=6428 v222=33542
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=398116 0xfec00000=114 0xe00f8000=50 0xe0000000=100 0xc2001000=28356 0xe0010000=83 0xe0018000=96 0xe0020000=90 0xc2000000=184 0xc001d000=1 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu2 io ports: 0x3fd=83239 0x3f8=81549 0x400=1 0x402=3 0x70=12 0x71=12 0x2fb=23 0x2f8=17 0x2ff=11 0x2fa=9 0x2fc=4 0x2f9=7 0x2fd=10
