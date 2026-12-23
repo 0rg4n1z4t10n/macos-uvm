@@ -7,7 +7,9 @@ VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 cp "$FW/BHYVE.fd" fw.fd
 export UVM_T0=$(python3 -c 'import time; print(time.time())')
-"$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 31,lpc -l com1,stdio \
+mkdir -p fb-fw
+"$VMM" -A -H -P -u -w -c 2 -m 2G -s 0:0,hostbridge -s 4,fbuf,w=1024,h=768,dump="$PWD/fb-fw" \
+  -s 31,lpc -l com1,stdio \
   -f bootrom,"$PWD/fw.fd" < <(tail -f /dev/null) 2> vmm.err | python3 "$here/ts.py" serial-fw.log &
 pid=$!
 for i in $(seq 60); do
@@ -30,4 +32,5 @@ for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver")
     print("%-14s %s" % (name, "%7.3f s  %s" % (hit[0], hit[1][:80]) if hit else "-"))
 PY
 echo "-- serial tail"; tail -15 serial-fw.log; echo "-- stderr"; tail -20 vmm.err
-mkdir -p fb-fw; ls fb-fw >/dev/null
+for f in fb-fw/*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
+echo "-- screen text"; "$here/ocr.sh" fb-fw | cut -c1-160 | tail -40
