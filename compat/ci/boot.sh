@@ -28,6 +28,7 @@ elif [ ! -f base.raw ]; then
   hdiutil convert -quiet recovery.dmg -format UDTO -o base || exit 1
   rm -f recovery.dmg
   python3 "$here/todisk.py" base.cdr base.raw; case $? in 3) mv base.cdr base.raw ;; 0) rm -f base.cdr ;; *) exit 1 ;; esac
+  [ -z "$(field rewrite)" ] || "$here/rewrite.sh" base.raw "$(field rewrite)" || exit 1
 fi
 
 osk=()
