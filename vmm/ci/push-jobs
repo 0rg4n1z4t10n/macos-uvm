@@ -1,3 +1,2 @@
 # Intel jobs a push runs (see vmm.yml plan job)
 uvm-vmm
-vz-serial
