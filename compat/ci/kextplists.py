@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""kextplists.py DIR: Info.plists for the kexts whose executable is in Apple's
+"""kextplists.py DIR DARWIN: Info.plists for the kexts whose executable is in Apple's
 combo updates but whose Info.plist isn't, because it never changed."""
 import os, plistlib, sys
 
+DARWIN = int(sys.argv[2])
 KPI = {"com.apple.kpi.%s" % k: "8.0.0" for k in ("bsd", "iokit", "libkern", "mach", "unsupported")}
+ACPI = dict(KPI, **{"com.apple.kpi.private": "8.0.0"}) if DARWIN >= 10 else {
+    "com.apple.kernel.%s" % k: "1.1" for k in ("bsd", "iokit", "libkern", "mach")}
 KEXTS = {
     "IOACPIFamily": {
         "CFBundleIdentifier": "com.apple.iokit.IOACPIFamily", "CFBundleVersion": "1.3.0",
-        "OSBundleCompatibleVersion": "1.0.0d1", "IOKitPersonalities": {}, "OSBundleRequired": "Root"},
+        "OSBundleCompatibleVersion": "1.0.0d1", "IOKitPersonalities": {}, "OSBundleRequired": "Root",
+        "OSBundleLibraries": ACPI},
     "AppleAPIC": {
         "CFBundleIdentifier": "com.apple.driver.AppleAPIC", "CFBundleVersion": "1.4", "OSBundleRequired": "Root",
         "IOKitPersonalities": {"IOAPIC": {

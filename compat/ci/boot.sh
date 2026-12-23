@@ -49,7 +49,7 @@ dhcp() { # did the guest ask for an address (QEMU) or get one (vmnet)
 
 start_qemu() { # cpu tag
   cp "$osxkvm/OVMF_VARS-1920x1080.fd" vars.fd; rm -f mon.sock
-  qemu-system-x86_64 -accel hvf -cpu "$1" -machine q35 -m "$MEM" -smp "$CPUS,cores=2,sockets=1" \
+  qemu-system-x86_64 -accel hvf -cpu "$1" -machine q35 -m "$mem" -smp "$CPUS,cores=2,sockets=1" \
     ${osk[@]+"${osk[@]}"} -smbios type=2 \
     -drive "if=pflash,format=raw,readonly=on,file=$osxkvm/OVMF_CODE_4M.fd" -drive if=pflash,format=raw,file=vars.fd \
     -device ich9-ahci,id=sata \
@@ -65,7 +65,7 @@ start_uvm() { # tag
   export UVM_VMM_SMC=1 UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
   rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
   [ -n "${NETTRACE:-}" ] && export UVM_VMM_E1000_TRACE=1
-  sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT,UVM_VMM_E1000_TRACE "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+  sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT,UVM_VMM_E1000_TRACE "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${mem}M" -s 0:0,hostbridge \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s "5,$nic" -s 31,lpc -l com1,stdio \
     -f bootrom,"$FW/BHYVE.fd" < stdin 2> "err-$1.log" | python3 "$VMM/ci/ts.py" "serial-$1.log" &
@@ -90,10 +90,11 @@ if [ -n "${VERBOSE:-}" ]; then oclog=serial args="-v keepsyms=1 debug=0x108 seri
 result=1
 for var in ${@:-$(field "try.$hv")}; do
   tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
+  mem=$(variant "$var" mem); mem=${mem:-$MEM}
   product=$(variant "$var" product); product=${product:-$(field product)}; vga=$(variant "$var" vga); vga=${vga:-VGA}
-  echo "== macOS $ver on $hv, $var ($product, $CPUS vCPUs, $MEM MB)"
+  echo "== macOS $ver on $hv, $var ($product, $CPUS vCPUs, $mem MB)"
   python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$product" --scan-policy 0x301 --kexts "$kexts" \
-    $([ "$hv" = uvm ] && echo --memory-mb "$MEM") \
+    $([ "$hv" = uvm ] && echo --memory-mb "$mem") \
     --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null
   oc=$(field opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"

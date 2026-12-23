@@ -64,5 +64,54 @@
     }
    }
   }
+ },
+ "nehalem": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A5060100000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    }
+   }
+  }
+ },
+ "nehalem32": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A5060100000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    },
+    "Scheme": {
+     "KernelArch": "i386"
+    }
+   }
+  }
+ },
+ "nehalem-2g": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A5060100000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    }
+   }
+  },
+  "mem": "2048"
+ },
+ "nehalem-low": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A5060100000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    }
+   },
+   "Booter": {
+    "Quirks": {
+     "AllowRelocationBlock": false
+    }
+   }
+  }
  }
 }
