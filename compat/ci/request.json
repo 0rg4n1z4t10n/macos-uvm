@@ -1,1 +1,5 @@
-{"inspect": ["10.4","10.5","10.6"]} 
+{"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
+ "boot": [
+  {"hv": "qemu", "versions": "10.6 10.5 10.4"},
+  {"hv": "uvm", "versions": "10.6 10.5 10.4"}
+ ]}

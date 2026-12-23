@@ -21,6 +21,6 @@ for raw in open(log, errors="replace") if os.path.exists(log) else []:
         darwin = re.search(r"Darwin Kernel Version ([0-9.]+)", s).group(1)
     if not panic and re.search(r"panic\(", s):
         panic = s[:240]
-last = "gui" if gui else next((n for n, _ in reversed(STAGES) if n in seen), "nothing")
+last = ("first-program" if "ran our first program" in why else "gui") if gui else next((n for n, _ in reversed(STAGES) if n in seen), "nothing")
 print("RESULT " + json.dumps({"version": ver, "hv": hv, "variant": var, "reached": last, "why": why,
                               "darwin": darwin, "times": seen, "gui": gui or None, "panic": panic}))

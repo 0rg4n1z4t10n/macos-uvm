@@ -18,7 +18,9 @@ print(v if isinstance(v,str) else json.dumps(v))' "$here/../variants.json" "$1" 
 now() { python3 -c 'import time; print(time.time())'; }
 
 dir=$WORK/$ver; mkdir -p "$dir"; cd "$dir" || exit 1
-if [ ! -f base.raw ]; then
+if [ ! -f base.raw ] && [ -n "$(field update)" ]; then
+  "$here/updatedisk.sh" "$ver" "$PWD/base.raw" || exit 1
+elif [ ! -f base.raw ]; then
   python3 "$here/fetch.py" "$ver" . || exit 1
   hdiutil convert -quiet recovery.dmg -format UDTO -o base || exit 1
   rm -f recovery.dmg
@@ -31,6 +33,10 @@ if [ "$hv" = qemu ]; then
     osk=(-device "isa-applesmc,osk=$(cat "$WORK/osk.bin")")
   rm -f "$WORK/osk.bin"
 fi
+
+# The VM has an Apple SMC of its own, so OpenCore injects no kexts.
+kexts=""
+[ "$hv" = qemu ] && [ ${#osk[@]} = 0 ] && kexts=Lilu,VirtualSMC
 
 start_qemu() { # cpu tag
   cp "$osxkvm/OVMF_VARS-1920x1080.fd" vars.fd; rm -f mon.sock
@@ -45,7 +51,7 @@ start_qemu() { # cpu tag
     python3 "$VMM/ci/ts.py" "serial-$2.log" &
 }
 start_uvm() { # tag
-  export UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
+  export UVM_VMM_SMC=1 UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 20))
   rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
   "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
@@ -68,7 +74,7 @@ result=1
 for var in ${@:-$(field "try.$hv")}; do
   tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
   echo "== macOS $ver on $hv, $var ($(field product), $CPUS vCPUs, $MEM MB)"
-  python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$(field product)" --scan-policy 0x301 \
+  python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$(field product)" --scan-policy 0x301 --kexts "$kexts" \
     $([ "$hv" = uvm ] && echo --memory-mb "$MEM") \
     --boot-args "-v keepsyms=1 debug=0x108 serial=3 msgbuf=1048576 $(field boot_args) $(variant "$var" boot_args)" > /dev/null
   oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
@@ -80,6 +86,7 @@ for var in ${@:-$(field "try.$hv")}; do
     sleep 1
     kill -0 $pid 2>/dev/null || { why="VM exited at ${i}s"; break; }
     grep -qaE 'panic\(' "serial-$tag.log" 2>/dev/null && { why="panic at ${i}s"; sleep 6; break; }
+    grep -qa 'UVM-RC-ALIVE' "serial-$tag.log" && { gui=$i why="launchd ran our first program at ${i}s"; break; }
     ((i == 100)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
     if ((i > 30 && i % 15 == 0)); then
       frame "$tag"; "$WORK/ocr" "last-$tag.png" > ocr.txt 2>/dev/null

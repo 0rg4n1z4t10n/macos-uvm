@@ -15,5 +15,28 @@
     }
    }
   }
+ },
+ "penryn32": {
+  "cpu": "Penryn,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+ssse3,+sse4.2,+popcnt",
+  "opencore": {
+   "Kernel": {
+    "Scheme": {
+     "KernelArch": "i386"
+    }
+   }
+  }
+ },
+ "ivybridge32": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:A9060300000000000000000000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF000000000000000000000000"
+    },
+    "Scheme": {
+     "KernelArch": "i386"
+    }
+   }
+  }
  }
 }

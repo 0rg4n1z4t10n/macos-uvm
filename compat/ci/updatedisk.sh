@@ -1,0 +1,59 @@
+#!/bin/bash
+# updatedisk.sh VERSION OUT.raw: a test disk for a version that Apple offers no
+# installer for (10.4 to 10.6), made only from Apple's combo update for it. The
+# update holds the kernel, launchd, libSystem and nearly every kext, but not
+# the files that never changed since x.0, so this isn't a usable system: it
+# shows whether the kernel, the drivers and launchd run in our VMs.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+ver=$1 out=$2
+url=$(python3 -c 'import json,sys; print(next(v["update"] for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]))' "$here/../versions.json" "$ver")
+d=$(mktemp -d); trap 'hdiutil detach -quiet "$d/vol" -force 2>/dev/null; hdiutil detach -quiet "$d/dmg" -force 2>/dev/null; sudo rm -rf "$d"' EXIT
+f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
+hdiutil create -quiet -size 6g -fs HFS+J -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
+hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.dmg"
+mkdir -p "$d/x"
+case $f in
+  *.tar)
+    tar -C "$d/x" -xf "$f"
+    find "$d/x" -name '*.pkg.tar' | while read -r t; do tar -C "$d/x" -xf "$t"; done
+    find "$d/x" -name '*.pax.gz' | while read -r p; do (cd "$d/vol" && sudo pax -rz -p e -f "$p"); done ;;
+  *.dmg)
+    mkdir "$d/dmg"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/dmg" "$f"
+    pkg=$(find "$d/dmg" -maxdepth 1 -name '*.pkg' | head -1)
+    pkgutil --expand "$pkg" "$d/x/pkg"
+    find "$d/x/pkg" -name Payload | while read -r p; do sudo ditto -x -z "$p" "$d/vol"; done
+    hdiutil detach -quiet "$d/dmg" ;;
+esac
+rm -f "$f"
+sudo mkdir -p "$d/vol"/{dev,Volumes,Library/Preferences/SystemConfiguration,private/{etc,tmp,var/{db,log,run,tmp,vm}}}
+for l in etc tmp var; do [ -e "$d/vol/$l" ] || sudo ln -s "private/$l" "$d/vol/$l"; done
+if [ ! -f "$d/vol/System/Library/CoreServices/boot.efi" ]; then
+  b=$(sudo find "$d/vol" -name boot.efi | head -1); [ -n "$b" ] && sudo cp "$b" "$d/vol/System/Library/CoreServices/boot.efi"
+fi
+sudo tee "$d/vol/Library/Preferences/SystemConfiguration/com.apple.Boot.plist" > /dev/null <<'P'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>Kernel</key><string>mach_kernel</string><key>Kernel Flags</key><string></string></dict></plist>
+P
+python3 "$here/kextplists.py" "$d/plists"
+(cd "$d/plists" && find . -name Info.plist) | while read -r p; do
+  k=$d/vol/System/Library/Extensions/${p#./}; b=$(dirname "$k")
+  [ -d "$b" ] && [ ! -f "$k" ] && { echo "Info.plist added: ${p#./}"; sudo cp "$d/plists/$p" "$k"; }
+done
+# the first process after launchd says so on the console, then stays there
+sudo tee "$d/vol/private/etc/rc" > /dev/null <<'P'
+#!/bin/sh
+echo "UVM-RC-STARTED $(/usr/bin/uname -a)" > /dev/console
+/usr/bin/sw_vers > /dev/console
+while :; do /bin/sleep 5; echo "UVM-RC-ALIVE" > /dev/console; done
+P
+sudo chmod 755 "$d/vol/private/etc/rc"
+sudo chown -R root:wheel "$d/vol/System/Library/Extensions" "$d/vol/mach_kernel"
+sudo chmod -R go-w "$d/vol/System/Library/Extensions"
+sudo touch "$d/vol/System/Library/Extensions"
+sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" 2>&1 || true
+ls -la "$d/vol" "$d/vol/System/Library/CoreServices/boot.efi"; file "$d/vol/System/Library/CoreServices/boot.efi" "$d/vol/mach_kernel"
+hdiutil detach -quiet "$d/vol"
+hdiutil convert -quiet "$d/disk.dmg" -format UDTO -o "$d/raw"
+mv "$d/raw.cdr" "$out"
