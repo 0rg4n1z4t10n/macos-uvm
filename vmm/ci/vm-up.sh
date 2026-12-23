@@ -37,9 +37,9 @@ nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u -w -c "$CPUS" -m "$MEM
   ${NET:+-s 6,virtio-net} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
-  grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
-  pgrep -f "$VMM_CORE" >/dev/null || { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
   sleep 1
+  grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
+  [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
 done
 python3 "$here/milestones.py" serial.log
 grep -a "UVM-INIT\|UVM-SHELL" serial.log | cut -c1-160
