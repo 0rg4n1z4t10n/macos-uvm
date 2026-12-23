@@ -1,0 +1,23 @@
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 1
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: vcpu0 exits=1667 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=1666 r48=1
+uvm-vmm: vcpu0 exits=3388 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=3387 r48=1
+uvm-vmm: vcpu0 exits=5711 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=5710 r48=1
+uvm-vmm: vcpu0 exits=8444 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=8443 r48=1
+uvm-vmm: vcpu0 exits=11244 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=11243 r48=1
+uvm-vmm: vcpu0 exits=14283 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=14282 r48=1
+uvm-vmm: vcpu0 exits=18332 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=18331 r48=1
+uvm-vmm: vcpu0 exits=21292 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=21291 r48=1
+uvm-vmm: vcpu0 exits=23976 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=23975 r48=1
+uvm-vmm: vcpu0 exits=26235 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=26234 r48=1
+uvm-vmm: vcpu0 exits=27340 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=27339 r48=1
+uvm-vmm: vcpu0 exits=28613 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=28612 r48=1
+uvm-vmm: vcpu0 exits=30291 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=30290 r48=1
+uvm-vmm: vcpu0 exits=34984 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=34983 r48=1
+uvm-vmm: vcpu0 exits=38683 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=38682 r48=1
+uvm-vmm: vcpu0 exits=41236 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=41235 r48=1
+uvm-vmm: power off (timeout 165s)
+uvm-vmm: vcpu0 exits=42204 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=42203 r48=1
+thaw signal received, but we are not frozen
