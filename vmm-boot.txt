@@ -1,0 +1,126 @@
+== uvm-vmm + BHYVE.fd
+uvm-vmm exited at 22s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+-- serial (       0 lines), head and tail
+...
+-- stderr
+uvm-vmm: vcpu0 exits=562 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=561 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=902 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=901 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=1111 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=1110 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=1607 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=1606 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: power off (timeout 25s)
+uvm-vmm: vcpu0 exits=1609 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=1608 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+thaw signal received, but we are not frozen
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== uvm-vmm + BHYVE-debug.fd
+uvm-vmm exited at 22s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+-- serial (       0 lines), head and tail
+...
+-- stderr
+uvm-vmm: vcpu0 exits=494 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=493 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=1304 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=1303 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=2030 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=2029 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=2623 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=2622 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: power off (timeout 25s)
+uvm-vmm: vcpu0 exits=2623 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=2622 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+thaw signal received, but we are not frozen
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           0
+vmm/ci/vmm-macos.sh: line 30:  4814 Terminated: 15          tail -f /dev/null > vmm-stdin 2> /dev/null
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== fb-025.png: 0 lines
+== fb-030.png: 0 lines
+== fb-035.png: 0 lines
+== fb-040.png: 0 lines
+== fb-045.png: 0 lines
+== fb-050.png: 0 lines
+== fb-055.png: 0 lines
+== fb-060.png: 0 lines
+== fb-065.png: 0 lines
+== fb-070.png: 0 lines
+== fb-075.png: 0 lines
+== fb-080.png: 0 lines
+== fb-085.png: 0 lines
+== fb-090.png: 0 lines
+== fb-095.png: 0 lines
+== fb-100.png: 0 lines
+== fb-105.png: 0 lines
+== fb-110.png: 0 lines
+== fb-115.png: 0 lines
+== fb-120.png: 0 lines
+== fb-125.png: 0 lines
+== fb-130.png: 0 lines
+== fb-135.png: 0 lines
+== fb-140.png: 0 lines
+== fb-145.png: 0 lines
+== fb-150.png: 0 lines
+== fb-155.png: 0 lines
+== fb-160.png: 0 lines
+-- serial tail
+-- stderr
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=6187 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=6186 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=6618 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=6617 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=7132 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=7131 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=7771 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=7770 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=10254 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=10253 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=11338 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=11337 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=12001 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=12000 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: vcpu0 exits=12565 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=12564 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=13132 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=13131 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+thaw signal received, but we are not frozen
+uvm-vmm: power off (timeout 165s)
+uvm-vmm: vcpu0 exits=13133 last rip=0xfff0 reason=1 qual=0 ioport=0 | r1=13132 r48=1
+uvm-vmm: vcpu0 cs=0xf000 base=0xffff0000 cr0=0x30 rflags=0x10002 activity=0 intr=0 code=90 90 eb b4 90 90 90 90
+thaw signal received, but we are not frozen
