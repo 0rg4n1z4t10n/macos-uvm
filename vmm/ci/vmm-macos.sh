@@ -9,13 +9,16 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
-runs=${RUNS:-"quiet4:4G:4:--boot-args=serial=3,--log= min4:4G:4:--fw=BHYVE-min,--boot-args=serial=3,--log="}
+runs=${RUNS:-"quiet4:4G:4:--boot-args=serial=3,--log= min4:4G:4:--fw=BHYVE-min,--boot-args=serial=3,--log= smc4:4G:4:--smc,--fw=BHYVE-min,--boot-args=serial=3,--log="}
 for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"
   # CPUs come from the VMM's SSDT; --no-platform also leaves memory to its SMBIOS
   platform="--memory-mb $(( ${mem%G} * 1024 ))"
   case ",$extra," in *,--no-platform,*) platform=""; extra=${extra//--no-platform/} ;; esac
+  # --smc: the VMM's own Apple SMC (host's keys) instead of OpenCore's Lilu + VirtualSMC
+  unset UVM_VMM_SMC
+  case ",$extra," in *,--smc,*) export UVM_VMM_SMC=1; extra=$(echo ",$extra," | sed 's/,--smc,/,--kexts=,/; s/^,//; s/,$//') ;; esac
   fwfile=BHYVE
   case ",$extra," in *,--fw=*) fwfile=$(echo ",$extra," | sed 's/.*,--fw=\([^,]*\),.*/\1/'); extra=$(echo ",$extra," | sed 's/,--fw=[^,]*//; s/^,//; s/,$//') ;; esac
   cp "$FW/$fwfile.fd" fw.fd
