@@ -64,21 +64,17 @@ Features check the host version at run time and fail with a clear message when u
 
 ## Fast start and fast builds
 
-Pedro's requirement: VMs start in a few seconds, and builds take a few seconds when the base is downloaded. Detail and
-numbers: [fast-start.md](fast-start.md). In short:
+Pedro's requirement: a cold boot in about 3 s from a purpose-built minimal base image; no saved-state restore, no stock
+image full of UI. Detail and numbers: [boot-time.md](boot-time.md). In short:
 
-- The hot path never cold-boots (20-30 s). `uvm run` restores a local **snapshot** (saved machine state + disk clone
-  frozen at the same moment) and resumes it: target 2-5 s.
-- Snapshots are per host and never pushed, because saved states break across OS updates and are tied to the host.
-  `uvm pull` and `uvm build` warm them up in the background with one cold boot.
-- Two **slots**, each with a fixed MAC, because restore requires the MAC from save time and only two VMs can run.
-  One snapshot per image and slot.
-- After resume the agent sets the clock, reseeds the guest RNG, sets the hostname and mounts volumes (the virtio-fs
-  share is swapped at run time).
-- Builds use a Docker-like step cache keyed by (parent snapshot, step digest); a changed step restores its parent's
-  snapshot instead of booting and saves its own when done.
-- Push still takes time proportional to used disk on raw disks; DiskImageKit overlays (macOS 27) make small changes
-  cheap to push.
+- The best measured stock guest reaches SSH in about 11 s; VZ, AVPBooter, iBoot and the kernel take about 2-3 s; the
+  rest is userland, which is what we cut.
+- Two image flavours built from the same IPSW: **build** (SIP off in the guest, launchd trimmed to the services Xcode
+  builds and signing need, no auto-login, agent as an early LaunchDaemon; estimate 4-7 s, ~3 s best case) and
+  **desktop** (adds a minimal auto-login Aqua session for Simulator and UI tests; slower).
+- Custom kernels, kernel collections and booting without Apple's boot chain are not possible in VZ macOS guests.
+- Builds: Docker-like step cache; a changed step cold boots the build flavour, runs, syncs and stops.
+- Every boot records a timeline (VZ start, kernel, launchd, agent hello) so the number is measured, not guessed.
 
 ## Images and clones
 
@@ -204,15 +200,15 @@ the host-level runner for image builds.
 | D9 | JIT runner config per VM, one job per VM, pool capped at two | Licence and framework limit; no long-lived tokens |
 | D10 | Image builds on Pedro's host | Hosted runners cannot boot macOS guests |
 | D11 | Default branch `master` | Pedro's rule |
-| D12 | Hot path restores per-host snapshots; never cold-boots | Cold boot is 20-30 s; restore is seconds |
-| D13 | Two fixed-MAC slots, one snapshot per image and slot | Restore needs the saved MAC; at most two VMs run |
-| D14 | Docker-like step cache for builds | Unchanged steps cost nothing; changed steps start from a saved state |
+| D12 | No saved-state restore; fast cold boot from a trimmed base image | Pedro's rule; userland is where boot time goes |
+| D13 | Build and desktop image flavours | Builds need no GUI session; Simulator and UI tests do |
+| D14 | Docker-like step cache for builds | Unchanged steps cost nothing |
 
 ## Open items
 
 - Fresh `VZMacMachineIdentifier` per instance: safe or not.
-- The measurements listed at the end of [fast-start.md](fast-start.md), above all whether saved-state size follows
-  configured memory.
+- The measurements listed at the end of [boot-time.md](boot-time.md), above all the boot timeline of a trimmed guest.
+- Automating `csrutil disable` in the guest's recoveryOS during image builds.
 - Runner scale sets (`actions/scaleset`) instead of plain JIT registration, for demand-based scaling.
 - DiskImageKit overlays versus APFS clones for Xcode-heavy I/O.
 - Unattended setup for macOS 26 and older guests built from IPSW.
