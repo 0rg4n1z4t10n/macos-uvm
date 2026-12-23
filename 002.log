@@ -1,0 +1,13 @@
+== 2
+== host check of the test project (host, not recovery)
+
+real	20m45.086s
+user	0m4.455s
+sys	0m3.057s
+rc 0
+warning: All interface orientations must be supported unless the app requires full screen. (in target 'Probe' from project 'Probe')
+
+real	1m3.559s
+user	0m5.105s
+sys	0m3.195s
+rc 0

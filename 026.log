@@ -1,0 +1,63 @@
+== 26
+--- time xcodebuild -quiet -project app/Probe.xcodeproj -target Probe -configuration Release -sdk iphoneos SYMROOT=/uvm/work/b5 OBJROOT=/uvm/work/o5 CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-disable-sandbox EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+2026-12-23 21:24:53.419 xcodebuild[75646:191090] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc must be owned by root, not group writable, and no
+2026-12-23 21:24:53.420 xcodebuild[75646:191090] Failed to load CoreSimulatorService.  Access to simulator services will not be available.  Error=Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/c
+2026-12-23 21:24:53.421 xcodebuild[75646:191090]  IDESimulatorAvailability: startObservingSimulatorUpdates() FAILED to register SimDeviceSet observer
+warning: All interface orientations must be supported unless the app requires full screen. (in target 'Probe' from project 'Probe')
+
+real	0m43.219s
+user	0m2.132s
+sys	0m1.115s
+rc 0
+--- time xcodebuild -quiet -project app/Probe.xcodeproj -target Probe -target ProbeTests -target ProbeUITests -configuration Debug -sdk iphonesimulator ARCHS=x86_64 SYMROOT=/uvm/work/b6 OBJROOT=/uvm/work/o6 CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-disable-sandbox EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+warning: not stripping binary because it is signed: /uvm/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework/XCTAutomationSupport (in target 'ProbeUITests' from project 'Probe')
+error: the following command failed with exit code 0 but produced no further output
+Copy /uvm/work/b6/Debug-iphonesimulator/ProbeUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /uvm/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'ProbeUITests' from project 'Probe')
+warning: not stripping binary because it is signed: /uvm/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework/Testing (in target 'ProbeUITests' from project 'Probe')
+
+real	0m27.049s
+user	0m2.890s
+sys	0m1.806s
+rc 0
+--- time xcodebuild -quiet -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator ARCHS=x86_64 SYMROOT=/uvm/work/b7 OBJROOT=/uvm/work/o7 CODE_SIGNING_ALLOWED=NO OTHER_SWIFT_FLAGS=-disable-sandbox build
+2026-12-23 21:26:03.344 xcodebuild[77394:195323] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc must be owned by root, not group writable, and no
+2026-12-23 21:26:03.345 xcodebuild[77394:195323] Failed to load CoreSimulatorService.  Access to simulator services will not be available.  Error=Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/c
+2026-12-23 21:26:03.350 xcodebuild[77394:195323]  IDESimulatorAvailability: startObservingSimulatorUpdates() FAILED to register SimDeviceSet observer
+2026-12-23 21:26:07.951 ibtoold[74272:187640] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc must be owned by root, not group writable, and not w
+2026-12-23 21:26:07.951 ibtoold[74272:187640] Failed to load CoreSimulatorService.  Access to simulator services will not be available.  Error=Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.
+/* com.apple.ibtool.errors */
+/uvm/work/app/Probe/LaunchScreen.storyboard: error: iOS 18.5 Platform Not Installed.
+** BUILD FAILED **
+
+
+real	0m31.253s
+user	0m1.971s
+sys	0m0.972s
+rc 65
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.swiftmodule/arm64-apple-ios.swiftdoc
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.swiftmodule/arm64-apple-ios.swiftmodule
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.swiftmodule/arm64-apple-ios.abi.json
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.app/Info.plist
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.app/Probe
+/tmp/uvm-root/uvm/work/b5/Release-iphoneos/Probe.app/PkgInfo
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.abi.json
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.app/Info.plist
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.app/Probe
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/Probe.app/PkgInfo
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeTests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeTests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeTests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests-Runner.app/ProbeUITests-Runner
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests-Runner.app/Info.plist
+/tmp/uvm-root/uvm/work/b6/Debug-iphonesimulator/ProbeUITests-Runner.app/PkgInfo
+/tmp/uvm-root/uvm/work/b7/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+/tmp/uvm-root/uvm/work/b7/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+/tmp/uvm-root/uvm/work/b7/Debug-iphonesimulator/Probe.swiftmodule/x86_64-apple-ios-simulator.abi.json
+/tmp/uvm-root/uvm/work/b7/Debug-iphonesimulator/Probe.app/Probe
+[exit]
+[exit 0 after 104 s]

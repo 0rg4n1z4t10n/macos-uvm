@@ -1,0 +1,14 @@
+== 20
+--- /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b OBJROOT=/uvm/work/o CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /usr/lib/libdtrace.dylib
+  Referenced from: <420A6742-BF17-3557-BDD8-61B4D3404E21> /uvm/xcode/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/DVTInstrumentsFoundation
+  Reason: tried: '/usr/lib/libdtrace.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libdtrace.dylib' (no such file), '/usr/lib/libdtrace.dylib' (no such file, not in dyld cache))
+/bin/bash: line 1: 61219 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b OBJROOT=/uvm/work/o CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+rc 134
+
+real	0m0.588s
+user	0m0.095s
+sys	0m0.217s
+find: /tmp/uvm-root/uvm/work/b: No such file or directory
+[exit]
+[exit 0 after 6 s]

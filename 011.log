@@ -1,0 +1,757 @@
+== 11
+/dev/disk35s2       	41504653-0000-11AA-AA11-0030654	/private/tmp/rec
+services and jobs: host 2193, recovery 0
+== coresim names 16 services, 16 not in recovery
+com.apple.DiskArbitration.diskarbitrationd              LaunchDaemons no program in recovery /usr/libexec/diskarbitrationd  <- simdiskimaged
+com.apple.SecurityServer                                LaunchDaemons no program in recovery /usr/sbin/securityd  <- simdiskimaged
+com.apple.Spotlight                                     LaunchDaemons no program in recovery /System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight  <- CoreSimulatorBridge
+com.apple.SystemConfiguration.configd                   LaunchDaemons no program in recovery /usr/libexec/configd  <- simdiskimaged
+com.apple.TrustEvaluationAgent                          LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent  <- simdiskimaged
+com.apple.cache_delete.public                           LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/CacheDelete.framework/deleted  <- simdiskimaged
+com.apple.gputools.service.simulator                    LaunchDaemons no program in recovery /usr/libexec/gputoolsserviced  <- GPUToolsSimPortVendor
+com.apple.lsd.mapdb                                     LaunchDaemons no program in recovery /usr/libexec/lsd  <- simdiskimaged
+com.apple.metadata.mds                                  LaunchDaemons no program in recovery /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds  <- simdiskimaged
+com.apple.mobileassetd.v2                               LaunchDaemons no program in recovery /usr/libexec/mobileassetd  <- simdiskimaged
+com.apple.oahd                                          LaunchDaemons no program in recovery /usr/libexec/rosetta/oahd  <- CoreSimulator
+com.apple.security.cryptexd                             LaunchDaemons no program in recovery /usr/libexec/cryptexd  <- CoreSimulatorUtilities
+com.apple.storagekitd.dm                                LaunchDaemons no program in recovery /usr/libexec/storagekitd  <- simdiskimaged
+com.apple.system.hdiejectd                              LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiejectd  <- simdiskimaged
+com.apple.system.hdiejectd.xpc                          LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiejectd  <- simdiskimaged
+com.apple.windowserver.active                           LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer  <- simdiskimaged
+== xcode names 27 services, 27 not in recovery
+com.apple.AccessibilityVisualsAgent                     LaunchDaemons program in recovery    /System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Resources/AccessibilityVisualsAgent.app/Contents/MacOS/AccessibilityVisualsAgent  <- AccessibilityFoundation
+com.apple.KeyboardAccessAgent                           LaunchDaemons program in recovery    /System/Library/CoreServices/KeyboardAccessAgent.app/Contents/MacOS/KeyboardAccessAgent  <- AccessibilityFoundation
+com.apple.Spotlight                                     LaunchDaemons no program in recovery /System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight  <- AccessibilityFoundation
+com.apple.VoiceOver                                     LaunchDaemons program in recovery    /System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOver  <- AccessibilityFoundation
+com.apple.accessibility.AXVisualSupportAgent            LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app/Contents/MacOS/AXVisualSupportAgent  <- AccessibilityEvents, AccessibilityFoundation
+com.apple.amfi.lockdown                                 LaunchDaemons program in recovery    /usr/libexec/amfid  <- DTDeviceKitBase
+com.apple.assistant.cdm                                 LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/ContinuousDialogManagerService.framework/assistant_cdmd  <- ssu-cli-nlu
+com.apple.assistant.settings                            LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd  <- ssu-cli-nlu
+com.apple.cfprefsd.xpc.daemon                           LaunchDaemons program in recovery    /usr/sbin/cfprefsd  <- realitytool
+com.apple.controlcenter                                 LaunchDaemons no program in recovery /System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter  <- AccessibilityFoundation
+com.apple.coresymbolicationd                            LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd  <- CoreSymbolicationDT, SWBTaskExecution
+com.apple.dt.xctestd.remote.runner                      LaunchDaemons no program in recovery /usr/libexec/testmanagerd  <- XCUIAutomation
+com.apple.gamed                                         LaunchDaemons no program in recovery /usr/libexec/gamed  <- DVTInstrumentsFoundation
+com.apple.gamepolicyd.tool                              LaunchDaemons no program in recovery /usr/libexec/gamepolicyd  <- gamepolicyctl
+com.apple.gamepolicyd.tool.privileged                   LaunchDaemons no program in recovery /usr/libexec/gamepolicyd  <- gamepolicyctl
+com.apple.iconservices                                  LaunchDaemons program in recovery    /System/Library/CoreServices/iconservicesagent  <- placeholderutil
+com.apple.locationd.simulation                          LaunchDaemons program in recovery    /usr/libexec/locationd  <- DTServiceHub
+com.apple.lsd                                           LaunchDaemons program in recovery    /usr/libexec/lsd  <- SymbolicationDT
+com.apple.lsd.mapdb                                     LaunchDaemons program in recovery    /usr/libexec/lsd  <- SwiftPM
+com.apple.mobile.notification_proxy                     LaunchDaemons no program in recovery /usr/libexec/notification_proxy  <- DTDeviceKitBase, GPUToolsMobileFoundation
+com.apple.mobileasset.autoasset                         LaunchDaemons program in recovery    /usr/libexec/mobileassetd  <- ssu-cli-nlu
+com.apple.mobilegestalt.xpc                             LaunchDaemons no program in recovery /usr/libexec/MobileGestaltHelper  <- realitytool
+com.apple.ondemandd.devtools                            LaunchDaemons no program in recovery /System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent  <- DVTInstrumentsFoundation
+com.apple.storekit.configuration.xpc                    LaunchDaemons no program in recovery /System/Library/Frameworks/StoreKit.framework/Support/storekitagent  <- DVTInstrumentsFoundation
+com.apple.testmanagerd                                  LaunchDaemons no program in recovery /usr/libexec/testmanagerd  <- SWBTaskExecution, XCTDaemonControl, XCTHarness
+com.apple.testmanagerd.control                          LaunchDaemons no program in recovery /usr/libexec/testmanagerd  <- XCTDaemonControl
+com.apple.triald.namespace-management                   LaunchDaemons no program in recovery /usr/libexec/triald  <- ssu-cli-nlu
+
+real	0m19.451s
+user	0m3.122s
+sys	0m13.359s
+
+real	8m42.713s
+user	0m6.517s
+sys	0m4.289s
+rc 0
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.006 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+UVM-TEST iPhone 16, iOS 18.5
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.003 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.056 seconds).
+◇ Test run started.
+​​​✔ Test label(count:expected:) passed after 0.002 seconds.
+✔ Test run with 1 test passed after 0.008 seconds.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' started.
+Test Case '-[ProbeUITests.CounterUITests testTappingCounts]' passed (107.423 seconds).
+** TEST SUCCEEDED **
+== agents started by the test
+com.apple.mdworker.shared.01000000-0000-0000-0000-000000000000
+com.apple.mdworker.shared.02000000-0000-0000-0000-000000000000
+com.apple.mdworker.shared.03000000-0000-0000-0000-000000000000
+com.apple.mdworker.shared.04000000-0000-0000-0000-000000000000
+com.apple.mdworker.shared.06000000-0100-0000-0000-000000000000
+com.apple.mdworker.shared.0A000000-0500-0000-0000-000000000000
+com.apple.mdworker.shared.0B000000-0600-0000-0000-000000000000
+com.apple.mdworker.shared.0C000000-0000-0000-0000-000000000000
+com.apple.mdworker.shared.0F000000-0300-0000-0000-000000000000
+== daemons started by the test
+com.apple.cvmsServ
+com.apple.diagnosticd
+com.apple.fpsd.arcadeservice
+com.apple.xpc.roleaccountd
+dtrace: error on enabled probe ID 1 (ID 178: syscall::open:entry): invalid address (0x104b1c212) in action #2 at DIF offset 60
+dtrace: error on enabled probe ID 1 (ID 178: syscall::open:entry): invalid address (0x101613d4e) in action #2 at DIF offset 60
+dtrace: error on enabled probe ID 1 (ID 178: syscall::open:entry): invalid address (0x10bc9cd03) in action #2 at DIF offset 60
+  785683 opens.txt
+opened 95762 system paths, 42999 exist here and not in recovery
+/Library                                                                                                          2 files        0 KB  UserEventAgent,cfprefsd
+/Library/Apple/System/Library                                                                                     1 files        0 KB  launchd
+/Library/Apple/System/Library/PrivateFrameworks/DeviceInterface.framework                                         1 files     2396 KB  xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework                                                 1 files     2328 KB  xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework                                           15 files    44837 KB  launchd,xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/RemotePairing.framework                                          10 files    20722 KB  launchd,xcodebuild
+/Library/Application Support/CrashReporter                                                                        1 files        0 KB  CloudTelemetryService,rtcreportingd
+/Library/Application Support/Veertu/Anka/addons                                                                   1 files        3 KB  bash
+/Library/Audio/Plug-Ins/HAL                                                                                       1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver                                                                      1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents                                                             2 files        1 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents/Resources                                                   1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents/Resources/en.lproj                                          1 files        0 KB  SimAudioProcessorService
+/Library/Developer                                                                                                2 files        0 KB  UserEventAgent,xcodebuild
+/Library/Developer/CoreSimulator                                                                                  2 files        0 KB  UserEventAgent,xcodebuild
+/Library/Developer/CoreSimulator/Caches/dyld/24H241                                                               2 files        0 KB  AccessibilityControlsExtension,AccessibilityUIServer,AdaptiveMusicControl,AegirPoster,Ambi
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77             6 files  3910598 KB  AccessibilityControlsExtension,AccessibilityUIServer,AdaptiveMusicControl,AegirPoster,Ambi
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-6.22G86             1 files   878112 KB  AssetCatalogSimulatorAgent
+/Library/Developer/CoreSimulator/Cryptex/Images/bundle                                                            4 files        0 KB  storagekitd
+/Library/Developer/CoreSimulator/Profiles                                                                         1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation) (at 1080p).simdevicetype       8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation).simdevicetype                  8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation) (at 1080p).simdevicetype       8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation).simdevicetype                  8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (at 1080p).simdevicetype                        8 files        2 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K.simdevicetype                                   8 files        2 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV.simdevicetype                                      8 files        2 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype               7 files        2 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype                              7 files        2 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (40mm) (2nd generation).simdevicetype        8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (40mm).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (44mm) (2nd generation).simdevicetype        8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE (44mm).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (40mm).simdevicetype                       8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (44mm).simdevicetype                       8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 10 (42mm).simdevicetype                  8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 10 (46mm).simdevicetype                  8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (42mm).simdevicetype                  8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype                  8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 2 (38mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 2 (42mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 3 (38mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 3 (42mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 4 (40mm).simdevicetype                   8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 4 (44mm).simdevicetype                   8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 5 (40mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 5 (44mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 6 (40mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 6 (44mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 7 (41mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 7 (45mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 8 (41mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 8 (45mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 9 (41mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 9 (45mm).simdevicetype                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra (49mm).simdevicetype                      8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 2 (49mm).simdevicetype                    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 3 (49mm).simdevicetype                    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (10th generation).simdevicetype                        8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (5th generation).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (6th generation).simdevicetype                         8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (7th generation).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (8th generation).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (9th generation).simdevicetype                         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (A16).simdevicetype                                    8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (3rd generation).simdevicetype                     8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (4th generation).simdevicetype                     8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (5th generation).simdevicetype                     8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M2).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M3).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M2).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M3).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 2.simdevicetype                                    8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (10.5-inch).simdevicetype                          8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (1st generation).simdevicetype           8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (2nd generation).simdevicetype           8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (3rd generation).simdevicetype           8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation) (16GB).simdevicetype    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation).simdevicetype           8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (1st generation).simdevicetype         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (2nd generation).simdevicetype         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (3rd generation).simdevicetype         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (5th generation).simdevicetype         8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation) (16GB).simdevicetype    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation).simdevicetype         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (9.7-inch).simdevicetype                           8 files        3 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4) (16GB).simdevicetype                  8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5) (16GB).simdevicetype                  8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4) (16GB).simdevicetype                  8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5) (16GB).simdevicetype                  8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5).simdevicetype                         8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (5th generation).simdevicetype                    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (6th generation).simdevicetype                    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (A17 Pro).simdevicetype                           8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini 4.simdevicetype                                   8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 mini.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 mini.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Plus.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Plus.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Plus.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16.simdevicetype                                     9 files       10 KB  AccessibilityUIServer,AdaptiveMusicControl,AegirPoster,AmbientPhotoFramePosterProvider,Bar
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16e.simdevicetype                                    8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro Max.simdevicetype                             8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 6s Plus.simdevicetype                                8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 6s.simdevicetype                                     8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 7 Plus.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 7.simdevicetype                                      8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 8 Plus.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 8.simdevicetype                                      8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Air.simdevicetype                                    8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (1st generation).simdevicetype                    8 files        4 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (2nd generation).simdevicetype                    8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (3rd generation).simdevicetype                    8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone X.simdevicetype                                      8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xs Max.simdevicetype                                 8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xs.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Xʀ.simdevicetype                                     8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPod touch (7th generation).simdevicetype                   8 files        5 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes                                                                         11 files        0 KB  UserEventAgent,storagekitd
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77                                                                1 files        0 KB  UserEventAgent
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library                                                        1 files        0 KB  UserEventAgent
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer                                              1 files        0 KB  UserEventAgent
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator                                1 files        0 KB  UserEventAgent
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator/Profiles                       1 files        0 KB  UserEventAgent,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime 37899 files  7077097 KB  AccessibilityControlsExtension,AccessibilityUIServer,AdaptiveMusicControl,AegirPoster,Ambi
+/Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles                       1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime  530 files  2218910 KB  AssetCatalogSimulatorAgent,SimLaunchHost.x86,ibtoold,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23A8464/Library/Developer/CoreSimulator/Profiles                     1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23A8464/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.0.simruntime   10 files     1478 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23B86/Library/Developer/CoreSimulator/Profiles                       1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23B86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.1.simruntime   10 files     1478 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles                       1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime   10 files     1478 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_22L572/Library/Developer/CoreSimulator/Profiles                     1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_22L572/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 18.5.simruntime   10 files     1466 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_23J579/Library/Developer/CoreSimulator/Profiles                     1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_23J579/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.1.simruntime   10 files     1476 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles                      1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.2.simruntime   10 files     1476 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_22T572/Library/Developer/CoreSimulator/Profiles                  1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_22T572/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 11.5.simruntime   10 files     1406 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles                  1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.2.simruntime   10 files     1432 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S36/Library/Developer/CoreSimulator/Profiles                   1 files        0 KB  xcodebuild
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S36/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.1.simruntime   10 files     1432 KB  SimLaunchHost.x86,xcodebuild
+/Library/Developer/DeviceKit                                                                                      1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome                                                                              28 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone.devicechrome                                                            1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone.devicechrome/Contents                                                   2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone10.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone10.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone11.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone11.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone12.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone12.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone13.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone13.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone2.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone2.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone3.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone3.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone4.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone4.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone5.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone5.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone6.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone6.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone7.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone7.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone8.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone8.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone9.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/phone9.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet2.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet2.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet3.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet3.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet4.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet4.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet5.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tablet5.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tv.devicechrome                                                               1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/tv.devicechrome/Contents                                                      2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch.devicechrome                                                            1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch.devicechrome/Contents                                                   2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch2.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch2.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch2b.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch2b.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch3b.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch3b.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch3s.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch3s.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch4.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch4.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch5b.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch5b.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch5s.devicechrome                                                          1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch5s.devicechrome/Contents                                                 2 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch6.devicechrome                                                           1 files        0 KB  xcodebuild
+/Library/Developer/DeviceKit/Chrome/watch6.devicechrome/Contents                                                  2 files        0 KB  xcodebuild
+/Library/Developer/PrivateFrameworks/CoreDevice.framework                                                        12 files    34732 KB  launchd,xcodebuild
+/Library/Developer/PrivateFrameworks/CoreDeviceUtilities.framework                                                1 files    14678 KB  xcodebuild
+/Library/Developer/PrivateFrameworks/CoreSimulator.framework                                                    105 files    20088 KB  CoreSimulatorBridge,SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcess
+/Library/Developer/PrivateFrameworks/DVTDownloads.framework                                                       1 files     5027 KB  SimMetalHost,SimRenderServer,xcodebuild
+/Library/Developer/PrivateFrameworks/ROCKit.framework                                                             1 files     1017 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService,xcodebuild
+/Library/Keychains                                                                                                1 files       54 KB  xcodebuild
+/Library/OSAnalytics                                                                                              1 files        0 KB  ReportCrash
+/Library/Preferences                                                                                              4 files        1 KB  AssetCacheLocatorService,Probe,ReportCrash,ScreenTimeAgent,SpringBoard,StatusKitAgent,acco
+/Library/Preferences/SystemConfiguration                                                                          1 files        2 KB  AssetCacheLocatorService,identityservicesd
+/System/Applications/Clock.app                                                                                    1 files     1340 KB  runningboardd
+/System/Applications/FaceTime.app                                                                                 2 files        0 KB  swcd
+/System/Applications/FindMy.app                                                                                   2 files        0 KB  swcd
+/System/Applications/Freeform.app                                                                                 2 files        0 KB  swcd
+/System/Applications/Maps.app                                                                                     4 files        5 KB  swcd
+/System/Applications/Messages.app                                                                                 2 files        0 KB  swcd
+/System/Applications/News.app                                                                                     5 files     2470 KB  runningboardd,swcd
+/System/Applications/Passwords.app                                                                                2 files        0 KB  swcd
+/System/Applications/Photos.app                                                                                   8 files       17 KB  com.apple.quicklook.ThumbnailsAg,swcd
+/System/Applications/Reminders.app                                                                                2 files        0 KB  swcd
+/System/Applications/Shortcuts.app                                                                                3 files        0 KB  swcd
+/System/Applications/Stocks.app                                                                                   2 files        0 KB  swcd
+/System/Applications/Tips.app                                                                                     2 files        0 KB  swcd
+/System/Applications/Weather.app                                                                                  9 files     2808 KB  extensionkitservice,launchd,neagent,runningboardd,swcd
+/System/Cryptexes/OS/System/Library                                                                               1 files        0 KB  xcodebuild
+/System/Cryptexes/OS/System/Library/CoreServices                                                                  2 files        0 KB  mobileassetd,xcodebuild
+/System/Cryptexes/OS/System/Library/dyld                                                                          1 files   850320 KB  xcodebuild
+/System/Library                                                                                                   1 files        0 KB  mdbulkimport
+/System/Library/AppIntents                                                                                        2 files        0 KB  linkd
+/System/Library/AppIntents/Daemons                                                                                2 files        0 KB  linkd
+/System/Library/AppIntents/Frameworks                                                                             1 files        0 KB  linkd
+/System/Library/AssetTypeDescriptors                                                                              1 files        0 KB  ContextService
+/System/Library/AssetsV2                                                                                          4 files        0 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain                                                     1 files        1 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/058e1b31129b642e40598a87b55aa54b2a29e538.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/4ab058bc1c53034b8c0a9baca6fba2d2b78bb965.asset      1 files        0 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/4ab058bc1c53034b8c0a9baca6fba2d2b78bb965.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/68d8db6212b48d387d071ff7b905df796658e713.asset      1 files        0 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/68d8db6212b48d387d071ff7b905df796658e713.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset    1 files        0 KB  storagekitd
+/System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset/.AssetData/System/Library/CoreServices    1 files        0 KB  diskutil
+/System/Library/AssetsV2/com_apple_MobileAsset_TTSAXResourceModelAssets                                           1 files      540 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_VoiceServices_CombinedVocalizerVoices                              1 files       57 KB  mobileassetd
+/System/Library/AssetsV2/com_apple_MobileAsset_VoiceServices_CustomVoice                                          1 files       94 KB  mobileassetd
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.0/UsageAliases  131 files     1654 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.1/AssetSets   27 files      326 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.1/UsageAliases  189 files     2565 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.1/UsageAliases/Deprecated    3 files        3 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.2/AssetSets   27 files      329 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.2/UsageAliases  191 files     2591 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.2/UsageAliases/Deprecated    2 files        2 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.3/AssetSets   27 files      329 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.3/UsageAliases  191 files     2591 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.3/UsageAliases/Deprecated    2 files        2 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/AssetSets   25 files      329 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/AssetSets/Deprecated    1 files        1 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases   63 files     2862 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/Deprecated    2 files        2 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/com.apple.siri.assistant.assistantengine.language   43 files       72 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/com.apple.siri.assistant.hybrid.language   43 files       41 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/com.apple.siri.assistant.language   44 files       49 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/com.apple.siri.assistant.legacy.language   41 files       29 KB  STExtractionService.privileged
+/System/Library/AssetsV2/downloadDir/com_apple_MobileAsset_UAF_Siri_PlatformAssets.4161d631db79b40d7251133613cb886991927ba6.auto.7E54F883-9359-4E3B-8870-EBF4744C9598/AssetData/26.4/UsageAliases/com.apple.siri.nl.system.language   44 files       24 KB  STExtractionService.privileged
+/System/Library/AssetsV2/persisted/AutoAssetScheduler                                                             1 files        1 KB  mobileassetd
+/System/Library/Assistant                                                                                         1 files        0 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/AlarmFlowPlugin.bundle                                              4 files        4 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/AppLaunchPlugin.bundle                                              3 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/AudioFlowDelegatePlugin.bundle                                      5 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/CAMRootFlowPlugin.bundle                                            4 files        3 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/CalendarFlowDelegatePlugin.bundle                                   3 files        4 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/ClockFlowPlugin.bundle                                              4 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/ContactsFlowDelegatePlugin.bundle                                   3 files        4 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/ControlsFlowDelegatePlugin.bundle                                   3 files       11 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/DailyBriefingFlowPlugin.bundle                                      5 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/EdutainmentFlowPlugin.bundle                                        3 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/EmergencyFlowPlugin.bundle                                          4 files        3 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/FindMyFlowPlugin.bundle                                             3 files        4 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/GenerativeAssistantEnablementFlowPlugin.bundle                      3 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/GeoFlowDelegatePlugin.bundle                                        4 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/HealthFlowDelegatePlugin.bundle                                     4 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/HomeAutomationFlowDelegatePlugin.bundle                             3 files        6 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/IFFlowPlugin.bundle                                                 4 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/IdentityFlowPlugin.bundle                                           3 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/InformationFlowPlugin.bundle                                        4 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/MailFlowDelegatePlugin.bundle                                       3 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/MessagesFlowDelegatePlugin.bundle                                   3 files        3 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/NotebookFlowPlugin.bundle                                           3 files       10 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/NotificationsFlowDelegatePlugin.bundle                              3 files        3 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/PCSReadingFlowDelegatePlugin.bundle                                 3 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/PaymentsFlowDelegatePlugin.bundle                                   3 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/PhoneCallFlowDelegatePlugin.bundle                                  5 files        4 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/SafetySessionFlowPlugin.bundle                                      4 files        1 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/SettingsFlowDelegatePlugin.bundle                                   4 files       10 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/SiriLinkFlowPlugin.bundle                                           5 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/SiriSuggestionsFlowPlugin.bundle                                    4 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/SocialConversationFlowDelegatePlugin.bundle                         4 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/TimerFlowDelegatePlugin.bundle                                      4 files        5 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/TranslationFlowDelegatePlugin.bundle                                4 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/VideoFlowDelegatePlugin.bundle                                      3 files        2 KB  assistantd
+/System/Library/Assistant/FlowDelegatePlugins/WellnessFlowPlugin.bundle                                           4 files        2 KB  assistantd
+/System/Library/Caches                                                                                            2 files      144 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/CoreServices                                                                                      2 files        0 KB  ReportCrash,mobileassetd
+/System/Library/CoreServices/AOSUIPrefPaneLauncher.app                                                            2 files        0 KB  swcd
+/System/Library/CoreServices/CoreTypes.bundle                                                                    91 files      636 KB  fileproviderd,lsd,mobileassetd,profiled
+/System/Library/CoreServices/Coverage Details.app                                                                 2 files        0 KB  swcd
+/System/Library/CoreServices/Family.app                                                                           2 files        0 KB  swcd
+/System/Library/CoreServices/RawCamera.bundle                                                                     1 files        0 KB  ibtoold
+/System/Library/CoreServices/SystemAppearance.bundle                                                              3 files    16716 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/CoreServices/iCloud.app                                                                           5 files        3 KB  swcd
+/System/Library/DuetExpertCenter/Assets/Assets.bundle                                                             1 files       78 KB  duetexpertd
+/System/Library/Extensions/AppleParavirtGPUMetal.bundle                                                           4 files      728 KB  DTServiceHub,SimMetalHost (iPhone 16: default,SimMetalHost (iPhone 16: render-,SimMetalHos
+/System/Library/Filesystems                                                                                       1 files        0 KB  diskutil
+/System/Library/Filesystems/acfs.fs                                                                               1 files        0 KB  diskutil
+/System/Library/Filesystems/acfs.fs/Contents                                                                      2 files        1 KB  diskutil
+/System/Library/Filesystems/acfs.fs/Contents/Resources                                                            2 files        1 KB  diskutil
+/System/Library/Filesystems/apfs.fs/Contents/Resources                                                            1 files        8 KB  diskutil
+/System/Library/Filesystems/cd9660.fs/Contents/Resources                                                          1 files        4 KB  diskutil
+/System/Library/Filesystems/cddafs.fs/Contents/Resources                                                          1 files        1 KB  diskutil
+/System/Library/Filesystems/exfat.fs/Contents/Resources                                                           1 files        1 KB  diskutil
+/System/Library/Filesystems/hfs.fs/Contents/Resources                                                             1 files       20 KB  diskutil
+/System/Library/Filesystems/msdos.fs/Contents/Resources                                                           1 files        5 KB  diskutil
+/System/Library/Filesystems/nfs.fs/Contents/Resources                                                             1 files        2 KB  diskutil
+/System/Library/Filesystems/ntfs.fs/Contents/Resources                                                            1 files        3 KB  diskutil
+/System/Library/Filesystems/smbfs.fs/Contents/Resources                                                           1 files        8 KB  diskutil
+/System/Library/Filesystems/udf.fs/Contents/Resources                                                             1 files        2 KB  diskutil
+/System/Library/Filesystems/webdav.fs/Contents/Resources                                                          1 files        2 KB  diskutil
+/System/Library/Frameworks/AVFAudio.framework                                                                     3 files        1 KB  xcodebuild
+/System/Library/Frameworks/CoreFoundation.framework                                                               1 files       75 KB  SpringBoard
+/System/Library/Frameworks/CoreImage.framework                                                                    2 files        1 KB  xcodebuild
+/System/Library/Frameworks/CoreMIDI.framework                                                                     3 files        1 KB  xcodebuild
+/System/Library/Frameworks/CoreServices.framework                                                                 1 files     1108 KB  mdworker_shared
+/System/Library/Frameworks/CoreTelephony.framework                                                                5 files        5 KB  locationd
+/System/Library/Frameworks/FileProvider.framework                                                                19 files        9 KB  ibtoold,xcodebuild
+/System/Library/Frameworks/Foundation.framework                                                                   1 files      831 KB  SimRenderServer,nsurlsessiond
+/System/Library/Frameworks/Metal.framework                                                                        4 files      165 KB  MTLCompilerService
+/System/Library/Frameworks/MetalPerformanceShaders.framework                                                     28 files    17789 KB  SimRenderServer,xcodebuild
+/System/Library/Frameworks/OpenGL.framework                                                                       4 files        0 KB  SimStreamProcessorService,launchd
+/System/Library/Frameworks/Security.framework                                                                     2 files     1963 KB  git-credential-osxkeychain,xcodebuild
+/System/Library/Frameworks/SwiftData.framework                                                                    3 files        1 KB  xcodebuild
+/System/Library/Frameworks/UserNotifications.framework                                                            3 files        2 KB  xcodebuild
+/System/Library/GeoServicesData                                                                                   2 files     4933 KB  geod
+/System/Library/Input Methods/CharacterPalette.app                                                                3 files       10 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle                                                      1 files      236 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/LaunchAgents                                                                                      3 files       13 KB  linkd
+/System/Library/LaunchDaemons                                                                                     1 files      303 KB  runningboardd
+/System/Library/LinguisticData                                                                                    2 files        0 KB  spotlightknowledged
+/System/Library/LinguisticData/en                                                                                 1 files        0 KB  spotlightknowledged
+/System/Library/LocationBundles/AppleCameraLocalization.bundle                                                    5 files        1 KB  locationd
+/System/Library/LocationBundles/CarbonAnalytics.bundle                                                            1 files        1 KB  locationd
+/System/Library/LocationBundles/DestinationdLocationBundleiOS.bundle                                              3 files        1 KB  locationd
+/System/Library/LocationBundles/DoNotDisturb.bundle                                                               6 files        2 KB  locationd
+/System/Library/LocationBundles/MapsAnnouncements.bundle                                                          3 files        1 KB  locationd
+/System/Library/LocationBundles/Milod.bundle                                                                      3 files        1 KB  locationd
+/System/Library/LocationBundles/Oos.bundle                                                                        6 files        6 KB  locationd
+/System/Library/LocationBundles/Routine.bundle                                                                    6 files        3 KB  locationd
+/System/Library/LocationBundles/TimeZone.bundle                                                                   1 files        2 KB  locationd
+/System/Library/LocationBundles/Wea.bundle                                                                        6 files        7 KB  locationd
+/System/Library/LocationBundles/WifiCalling.bundle                                                                6 files        5 KB  locationd
+/System/Library/PrivateFrameworks/AFKUser.framework                                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/ANECompiler.framework                                                           3 files        1 KB  icloudmailagent
+/System/Library/PrivateFrameworks/AppPredictionClient.framework                                                   1 files        2 KB  duetexpertd
+/System/Library/PrivateFrameworks/AppStoreDaemon.framework                                                        5 files      898 KB  appstored
+/System/Library/PrivateFrameworks/AppleGVA.framework                                                              1 files       24 KB  SimRenderServer
+/System/Library/PrivateFrameworks/AppleMediaServices.framework                                                    3 files        1 KB  accountsd,adprivacyd,amsaccountsd,amsengagementd,appstored,assistant_service,fitcored,game
+/System/Library/PrivateFrameworks/AppleSystemInfo.framework                                                       1 files       12 KB  xcodebuild
+/System/Library/PrivateFrameworks/AudioAnalytics.framework                                                        3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/AudioSession.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CalendarMigration.framework                                                     1 files        0 KB  calaccessd,dataaccessd
+/System/Library/PrivateFrameworks/ChronoCore.framework                                                            4 files      157 KB  locationd,runningboardd
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework                                                   3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework                                                3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreFP.framework                                                               12 files    86338 KB  com.apple.CodeSigningHelper,com.apple.fpsd.arcadeservice,launchd,logd_helper
+/System/Library/PrivateFrameworks/CoreMaterial.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreParsec.framework                                                            5 files       14 KB  locationd
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework                                                      3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreTime.framework                                                              2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework                                                       3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/DataDetectorsCore.framework                                                     2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/DeviceManagement.framework                                                      5 files        3 KB  locationd
+/System/Library/PrivateFrameworks/DiskManagement.framework                                                        1 files     2625 KB  diskutil
+/System/Library/PrivateFrameworks/FMF.framework                                                                   5 files        3 KB  locationd
+/System/Library/PrivateFrameworks/FeatureFlags.framework                                                          2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/FindMyDevice.framework                                                          1 files        1 KB  locationd
+/System/Library/PrivateFrameworks/FramePacing.framework                                                           3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GPUCompiler.framework                                                           3 files      354 KB  MTLCompilerService
+/System/Library/PrivateFrameworks/GenerationalStorage.framework                                                   3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GeoServices.framework                                                           3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GeoServicesCore.framework                                                       3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GraphVisualizer.framework                                                       2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GraphicsServices.framework                                                      3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/HomeKitDaemon.framework                                                         5 files       10 KB  homed,locationd
+/System/Library/PrivateFrameworks/IO80211.framework                                                               2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/IPTelephony.framework                                                           2 files        0 KB  locationd
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework                                                 3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MIL.framework                                                                   3 files        0 KB  icloudmailagent
+/System/Library/PrivateFrameworks/MTLCompiler.framework                                                           4 files        1 KB  MTLCompilerService
+/System/Library/PrivateFrameworks/MacinTalk.framework                                                             9 files      143 KB  UserEventAgent,launchd,pkd
+/System/Library/PrivateFrameworks/MessageSecurity.framework                                                       2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MetalTools.framework                                                            3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MobileDevice.framework                                                          1 files    14829 KB  xcodebuild
+/System/Library/PrivateFrameworks/MobileSystemServices.framework                                                  3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework                                                   4 files        2 KB  locationd
+/System/Library/PrivateFrameworks/OTSVG.framework                                                                 3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/PhoneNumbers.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/PowerLog.framework                                                              3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/SearchFoundation.framework                                                      3 files        1 KB  Spotlight
+/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework                                                 3 files        3 KB  xcodebuild
+/System/Library/PrivateFrameworks/StorageKit.framework                                                            1 files       38 KB  diskutil
+/System/Library/PrivateFrameworks/StorageManagement.framework                                                     3 files        2 KB  xcodebuild
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework                                             3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/TextToSpeechMauiSupport.framework                                             152 files       73 KB  axassetsd,sirittsd
+/System/Library/PrivateFrameworks/Tightbeam.framework                                                             3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/UIIntelligenceIntents.framework                                                 4 files        1 KB  linkd
+/System/Library/PrivateFrameworks/UserActivity.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/VoiceServices.framework                                                         7 files        3 KB  AccessibilityUIServer,axassetsd,callservicesd,sirittsd
+/System/Library/PrivateFrameworks/VoiceShortcuts.framework                                                        2 files      169 KB  siriactionsd
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework                                                        3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/WirelessDiagnostics.framework                                                   5 files        4 KB  locationd
+/System/Library/PrivateFrameworks/WritingTools.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/perfdata.framework                                                              3 files        1 KB  xcodebuild
+/System/Library/SpeechBase                                                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices                                                                                14 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/AaronCompact.SpeechVoice                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/AaronCompact.SpeechVoice/Contents                                               3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/ArthurCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/ArthurCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/CatherineCompact.SpeechVoice                                                    1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/CatherineCompact.SpeechVoice/Contents                                           3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/DanCompact.SpeechVoice                                                          1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/DanCompact.SpeechVoice/Contents                                                 3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/GordonCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/GordonCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/HattoriCompact.SpeechVoice                                                      1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/HattoriCompact.SpeechVoice/Contents                                             3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/HelenaCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/HelenaCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/Li-MuCompact.SpeechVoice                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/Li-MuCompact.SpeechVoice/Contents                                               3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MarieCompact.SpeechVoice                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MarieCompact.SpeechVoice/Contents                                               3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MarthaCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MarthaCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MartinCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/MartinCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/NickyCompact.SpeechVoice                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/NickyCompact.SpeechVoice/Contents                                               3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/O-RenCompact.SpeechVoice                                                        1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/O-RenCompact.SpeechVoice/Contents                                               3 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/Yu-ShuCompact.SpeechVoice                                                       1 files        0 KB  axassetsd
+/System/Library/SpeechBase/Voices/Yu-ShuCompact.SpeechVoice/Contents                                              3 files        0 KB  axassetsd
+/System/Library/Spotlight                                                                                        10 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Archives.mdimporter                                                                     1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Archives.mdimporter/Contents                                                            3 files        2 KB  mdbulkimport
+/System/Library/Spotlight/Archives.mdimporter/Contents/MacOS                                                      1 files      134 KB  mdbulkimport
+/System/Library/Spotlight/Archives.mdimporter/Contents/Resources                                                 40 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Archives.mdimporter/Contents/_CodeSignature                                             1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Audio.mdimporter                                                                        1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Audio.mdimporter/Contents                                                               2 files        2 KB  mdbulkimport
+/System/Library/Spotlight/Audio.mdimporter/Contents/MacOS                                                         1 files      120 KB  mdbulkimport
+/System/Library/Spotlight/Audio.mdimporter/Contents/_CodeSignature                                                1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/MIDI.mdimporter                                                                         1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/MIDI.mdimporter/Contents                                                                2 files        2 KB  mdbulkimport
+/System/Library/Spotlight/MIDI.mdimporter/Contents/MacOS                                                          1 files      101 KB  mdbulkimport
+/System/Library/Spotlight/MIDI.mdimporter/Contents/_CodeSignature                                                 1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Office.mdimporter                                                                       1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/Office.mdimporter/Contents                                                              2 files        3 KB  mdbulkimport
+/System/Library/Spotlight/Office.mdimporter/Contents/MacOS                                                        1 files      132 KB  mdbulkimport
+/System/Library/Spotlight/Office.mdimporter/Contents/_CodeSignature                                               1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PDF.mdimporter                                                                          1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PDF.mdimporter/Contents                                                                 3 files        1 KB  mdbulkimport
+/System/Library/Spotlight/PDF.mdimporter/Contents/MacOS                                                           1 files      136 KB  mdbulkimport
+/System/Library/Spotlight/PDF.mdimporter/Contents/Resources                                                      40 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PDF.mdimporter/Contents/_CodeSignature                                                  1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PS.mdimporter                                                                           1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PS.mdimporter/Contents                                                                  3 files        1 KB  mdbulkimport
+/System/Library/Spotlight/PS.mdimporter/Contents/MacOS                                                            1 files      117 KB  mdbulkimport
+/System/Library/Spotlight/PS.mdimporter/Contents/Resources                                                       40 files        0 KB  mdbulkimport
+/System/Library/Spotlight/PS.mdimporter/Contents/_CodeSignature                                                   1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/RichText.mdimporter                                                                     1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/RichText.mdimporter/Contents                                                            2 files        2 KB  mdbulkimport
+/System/Library/Spotlight/RichText.mdimporter/Contents/MacOS                                                      1 files      136 KB  mdbulkimport
+/System/Library/Spotlight/RichText.mdimporter/Contents/_CodeSignature                                             1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto.mdimporter                                                                       1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto.mdimporter/Contents                                                              3 files        2 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto.mdimporter/Contents/MacOS                                                        1 files      234 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto.mdimporter/Contents/Resources                                                   40 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto.mdimporter/Contents/_CodeSignature                                               1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto8.mdimporter                                                                      1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto8.mdimporter/Contents                                                             1 files        2 KB  mdbulkimport
+/System/Library/Spotlight/iPhoto8.mdimporter/Contents/MacOS                                                       1 files      134 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter                                                                        1 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter/Contents                                                               3 files        6 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter/Contents/Frameworks/TSPersistence.framework                            5 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter/Contents/Frameworks/TSUtility.framework                                5 files        0 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter/Contents/MacOS                                                         1 files    13969 KB  mdbulkimport
+/System/Library/Spotlight/iWork.mdimporter/Contents/_CodeSignature                                                1 files        0 KB  mdbulkimport
+/System/Library/Trial/NamespaceDescriptors                                                                      206 files       87 KB  triald
+/System/Library/Video/Plug-Ins/AV1DecoderSW.bundle                                                                4 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleAVEEncoder.bundle                                                             5 files      278 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleAfterburnerProResDecoder.bundle                                               3 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleGVAHEVCDecoder.bundle                                                         3 files        4 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleGVAHEVCEncoder.bundle                                                         5 files      260 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleGVAVPXDecoder.bundle                                                          3 files        3 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleH263.bundle                                                                   4 files      447 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleH264SW.bundle                                                                 4 files     4275 KB  SimRenderServer,VTEncoderXPCService,launchd,logd_helper
+/System/Library/Video/Plug-Ins/AppleMCTF.bundle                                                                   3 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleMP4V.bundle                                                                   3 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleProResCodec.bundle                                                            4 files     2102 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleProResHWDecoder.bundle                                                        3 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleProResHWEncoder.bundle                                                        3 files        8 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleProResRAWCodec.bundle                                                         3 files        2 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleVideoDecoder.bundle                                                           3 files        6 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/AppleVideoEncoder.bundle                                                           3 files        4 KB  SimRenderServer,VTEncoderXPCService
+/System/Library/Video/Plug-Ins/VCPHEVC.bundle                                                                     7 files     6123 KB  SimRenderServer,VTEncoderXPCService
+/System/Volumes/Data/.fseventsd                                                                                  32 files     1161 KB  fseventsd
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/crypto    1 files        2 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/crypto    1 files        2 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/asm_avx2/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/crypto    1 files        2 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/VC-WIN32/no-asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/asm_avx2/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-armv4/no-asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/asm_avx2/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux-x86_64/no-asm/providers/common/include/prov    2 files        5 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/asm/providers/common/include/prov    8 files       33 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/linux64-s390x/no-asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/asm_avx2/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/crypto    1 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/include    1 files        4 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/include/crypto    2 files        1 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/include/internal    1 files       21 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/include/openssl   28 files      894 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/actions-runner/cached/externals/node24/include/node/openssl/archs/solaris64-x86_64-gcc/no-asm/providers/common/include/prov    9 files       39 KB  mds,mdworker_shared
+/System/Volumes/Data/Users/runner/work/macos-uvm/macos-uvm/out/app                                                1 files        0 KB  mds
+/System/Volumes/Data/private/var                                                                                  2 files        0 KB  UserEventAgent
+/System/Volumes/Preboot/Cryptexes/App/System/Library                                                              1 files        0 KB  launchd
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/System/DriverKit/System/Library                                     1 files        0 KB  logd_helper
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/System/DriverKit/System/Library/dyld                                1 files       14 KB  logd_helper
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/System/Library                                                      1 files        0 KB  logd_helper
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/System/Library/dyld                                                 1 files     1134 KB  logd_helper
+/System/Volumes/Preboot/Cryptexes/OS/System/DriverKit/System/Library                                              1 files        0 KB  logd_helper,xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/DriverKit/System/Library/dyld                                         3 files    21566 KB  logd_helper,xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/Library                                                               1 files        0 KB  logd_helper,xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld                                                          8 files  4864782 KB  logd_helper,xcodebuild
+/etc                                                                                                              2 files        1 KB  sudo,timed
+/etc/pam.d                                                                                                        1 files        0 KB  sudo
+/private/etc                                                                                                      1 files        0 KB  sudo
+/private/etc/sudoers.d                                                                                            2 files        0 KB  sudo
+/private/var/db/diagnostics                                                                                       1 files        0 KB  diagnosticd
+/private/var/db/diagnostics/Persist                                                                              21 files   199429 KB  logd
+/private/var/db/mds/messages                                                                                      1 files       32 KB  taskgated
+/private/var/db/mds/messages/501                                                                                  1 files       32 KB  git-credential-osxkeychain,xcodebuild
+/private/var/db/timezone/tz/2026f.1.0/zoneinfo                                                                    1 files        0 KB  notifyd
+/private/var/db/uuidtext                                                                                         19 files        0 KB  logd_helper
+/usr/bin                                                                                                          2 files     1528 KB  sudo,xcodebuild
+/usr/lib/pam                                                                                                      1 files      294 KB  sudo
+/usr/libexec                                                                                                      2 files     3696 KB  dasd,thermald
+/usr/local                                                                                                        1 files        0 KB  com.apple.dt.instruments.dtsecur
+/usr/local/Cellar/gettext/1.0/lib                                                                                 1 files      185 KB  git,git-credential-osxkeychain,git-remote-http
+/usr/local/Cellar/git/2.55.0                                                                                      1 files        0 KB  git,taskgated
+/usr/local/Cellar/git/2.55.0/bin                                                                                  1 files     3761 KB  git,taskgated
+/usr/local/Cellar/git/2.55.0/libexec                                                                              1 files        0 KB  git-credential-osxkeychain,git-remote-http,securityd,taskgated
+/usr/local/Cellar/git/2.55.0/libexec/git-core                                                                     2 files     4166 KB  git-credential-osxkeychain,git-remote-http,securityd,taskgated
+/usr/local/etc                                                                                                    1 files        0 KB  git,git-remote-http
+/usr/local/opt/gettext/lib                                                                                        1 files      185 KB  git,git-credential-osxkeychain,git-remote-http
+/usr/local/opt/git/libexec                                                                                        1 files        0 KB  git-credential-osxkeychain,git-remote-http
+/usr/local/opt/git/libexec/git-core                                                                               2 files     4166 KB  git-credential-osxkeychain,git-remote-http
+/usr/local/opt/git/share/git-core                                                                                 1 files        0 KB  git
+/usr/local/opt/git/share/git-core/templates                                                                       3 files        0 KB  git
+/usr/local/opt/git/share/git-core/templates/hooks                                                                14 files       26 KB  git
+/usr/local/opt/git/share/git-core/templates/info                                                                  1 files        0 KB  git
+/usr/local/opt/pcre2/lib                                                                                          1 files      591 KB  git,git-credential-osxkeychain,git-remote-http
+/usr/sbin                                                                                                         1 files      169 KB  provjobd588691099
+/usr/share/file                                                                                                   1 files     7102 KB  mdworker_shared
+/usr/share/i18n/esdb/UTF                                                                                          1 files        0 KB  git
+/usr/share/sandbox                                                                                                1 files       10 KB  mdworker_shared
+/usr/share/tokenizer/ja                                                                                           5 files   110939 KB  mds_stores
+/usr/share/zoneinfo                                                                                               2 files        3 KB  AccessibilityControlsExtension,AccessibilityUIServer,AdaptiveMusicControl,AegirPoster,Ambi
+[exit]

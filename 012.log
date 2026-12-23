@@ -1,0 +1,26 @@
+== 12
+host shared cache: 3258 libraries
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/missing.py", line 94, in <module>
+    have = {l.strip() for l in open(cache_map, errors="replace") if l.startswith("/")}
+                               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/rec/System/Library/dyld/dyld_shared_cache_x86_64.map'
+== clang needs
+grep: miss-clang.txt: No such file or directory
+
+== swift needs
+grep: miss-swift.txt: No such file or directory
+
+== xcodebuild needs
+grep: miss-xcodebuild.txt: No such file or directory
+
+== simctl needs
+grep: miss-simctl.txt: No such file or directory
+
+== simservice needs
+grep: miss-simservice.txt: No such file or directory
+
+== actool needs
+grep: miss-actool.txt: No such file or directory
+
+[exit]

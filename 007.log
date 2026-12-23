@@ -1,0 +1,91 @@
+== 7
+total 15064
+drwxr-xr-x  13 runner  staff          416 Dec 23 20:44 .
+drwxr-xr-x  23 runner  staff          736 Dec 23 20:36 ..
+drwxr-xr-x   7 runner  staff          224 Dec 23 20:39 app
+-rw-r--r--   1 runner  staff         2270 Dec 23 20:36 cmd-1.sh
+-rw-r--r--   1 runner  staff          453 Dec 23 20:39 cmd-2.sh
+-rw-r--r--   1 runner  staff         1578 Dec 23 20:39 cmd-3.sh
+-rw-r--r--   1 runner  staff           92 Dec 23 20:39 cmd-4.sh
+-rw-r--r--   1 runner  staff          443 Dec 23 20:39 cmd-5.sh
+-rw-r--r--   1 runner  staff          128 Dec 23 20:41 cmd-6.sh
+-rw-r--r--   1 runner  staff          182 Dec 23 20:44 cmd-7.sh
+drwxr-xr-x  10 runner  staff          320 Dec 23 20:44 log
+-rwxr-xr-x   1 runner  staff        42656 Dec 23 20:42 uvm-agent
+-rw-------   1 runner  staff  75161927680 Dec 23 20:44 xcode.raw
+  293     1   09:20   0.0 Ss   /usr/sbin/WirelessRadioManagerd
+  297     1   09:20   0.0 S    /usr/sbin/distnoted agent
+  316     1   09:17   0.0 SNs  /usr/sbin/netbiosd
+  323     1   09:17   0.0 Ss   /Library/Application Support/Veertu/Anka/addons/addonsd -l/var/run/anka
+  329     1   09:17   0.0 S    /usr/sbin/distnoted agent
+  330     1   09:17   0.0 U    /usr/sbin/cfprefsd agent
+  342     1   09:16   0.0 S    /usr/sbin/universalaccessd launchd -s
+  355     1   09:15   0.0 S    /usr/sbin/distnoted agent
+  357     1   09:15   0.0 Ss   /usr/sbin/filecoordinationd
+  378     1   09:15   0.0 Ss   automountd
+  408     1   09:13   0.0 S    /usr/sbin/usernoted
+  422     1   09:13   0.0 S    /Library/Application Support/Veertu/Anka/addons/ankarund
+  424     1   09:13   0.0 S    /Library/Application Support/Veertu/Anka/addons/ankacpd
+  426     1   09:13   0.0 S    /Library/Application Support/Veertu/Anka/addons/copypaste
+  447     1   09:12   0.0 Ss   /usr/sbin/systemsoundserverd
+  537     1   08:56   0.0 S    SafeEjectGPUAgent
+  695     1   08:46   0.0 S    /usr/sbin/distnoted agent
+  724    91   08:40   0.0 S    /usr/sbin/systemstats --logger-helper /private/var/db/systemstats
+  981     1   08:08   0.0 S<   /bin/bash /opt/hca/start_hca.sh
+  984   981   08:08   0.0 S<   /opt/hca/hosted-compute-agent
+  988   984   08:07   0.0 S<   sudo -n PROVJOBD_E2E=1 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd588691099
+  990   988   08:07  51.6 S<   /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd588691099
+  996   984   08:06   0.0 S<   /Users/runner/actions-runner/cached/bin/Runner.Listener run
+ 1002   996   08:04   0.4 S<   /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+ 3592  1002   07:29   0.0 S<   /bin/bash -e /Users/runner/work/_temp/27fdbf8a-0db1-4152-a795-e8d9c18ee47f.sh
+ 3593  3592   07:29   0.3 S<   /bin/bash recovery-xcode/ci/live.sh
+ 3629  3593   07:27   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-1.sh
+ 3797     1   07:13   0.0 S    /usr/sbin/cfprefsd agent
+ 3802     1   07:13   0.0 S    /usr/sbin/distnoted agent
+ 3841     1   07:09   0.2 U    /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulat
+ 3845     1   07:09   0.0 Ss   /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+ 3953     1   07:04   0.0 S    /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimLaunchHost.x86
+ 3954     1   07:04   0.0 S    /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/SimulatorTrampoline
+ 7134  3593   04:53   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-2.sh
+ 7150  7134   04:53   0.0 S<   /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -quiet -project Probe.xcodeproj -scheme Probe -destination generic/platform=iOS Simulator -derivedData
+ 7151  7134   04:53   0.0 S<   tail -30
+ 7306     1   04:49   0.0 S    /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/XPCServices/CoreDeviceService.xpc/Contents/MacOS/CoreDeviceService
+ 7331  3593   04:47   0.1 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-3.sh
+ 7339  7150   04:47   0.0 S<   /Applications/Xcode_16.4.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/MacOS/SWBBuildService
+ 7404  3593   04:41   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-4.sh
+ 7408  7404   04:41   0.0 S<   /bin/bash /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/mkxcode.sh /Users/runner/work/macos-uvm/macos-uvm/out/xcode.raw 70g
+ 7621  7408   04:37   0.0 S<   diskutil eraseDisk APFSX uvmdev GPT /dev/disk32
+ 7662  3593   04:33   0.1 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-5.sh
+10354     1   02:51   0.0 Ss   /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
+11172 10354   02:35   0.0 S    /bin/bash /Library/Application Support/Veertu/Anka/addons/ankaupd.sh
+11173 11172   02:35   0.0 S    diskutil info disk32s1
+11174 11172   02:35   0.0 S    grep Mount Point:
+11175 11172   02:35   0.0 S    sed -e s|Mount Point:||
+11176 11172   02:35   0.0 S    sed -e s|^[ \t]*||
+11901  7339   02:02   0.1 U<   /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iP
+11933     1   01:59   0.7 S<s  /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/ibtoold --sending-client-environment
+11946     1   01:56  30.4 S<s  /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/ibtoold --sending-client-environment
+11949  7339   01:56   0.0 S<   /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/macos-uvm/macos-uvm/out/app/Probe/Assets.xcassets --compile /Users/runner/work/macos-uv
+11950 11949   01:56   0.0 S<s  /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/ibtoold --sending-client-environment
+14627  7662   00:00   0.9 S<   sleep 2
+14628  7331   00:00   0.8 S<   sleep 2
+14644  3593   00:00   1.7 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-7.sh
+14653  3593   00:00   0.0 R<   (mktemp)
+14655 14644   00:00   0.0 R<   tail -60
+14656 14644   00:00   0.0 U<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-7.sh
+
+PID    COMMAND          %CPU TIME     #TH   #WQ #PORTS MEM    PURG  CMPRS PGRP  PPID  STATE    BOOSTS   %CPU_ME %CPU_OTHRS UID FAULTS   COW     MSGSENT  MSGRECV  SYSBSD   SYSMACH CSW      PAGEINS IDLEW  POWER INSTRS CYCLES JETPRI USER   #MREGS RPRVT VPRVT VSIZE KPRVT KSHRD
+14700  top              10.6 00:00.59 1/1   0   31+    2536K+ 0B    0B    981   14644 running  *0[1]    0.02942 0.00000    0   2360+    168+    146019+  73004+   5424+    79563+  22+      3       3+     10.6  0      0      180    root   N/A    N/A   N/A   N/A   N/A   N/A  
+990    provjobd58869109 1.5  00:48.48 11    1   41     14M    0B    0B    981   988   sleeping *0[1]    0.00000 0.00000    0   1190664+ 277329+ 15206+   7590+    718804+  7775+   203995+  0       848+   1.8   0      0      180    root   N/A    N/A   N/A   N/A   N/A   N/A  
+133    dasd             1.0  00:06.97 4     3   256+   3632K+ 24K   0B    133   1     sleeping *0[115+] 0.04939 0.27827    0   8599+    477     3828+    3133+    81582+   9017+   16892+   108     34+    1.0   0      0      140    root   N/A    N/A   N/A   N/A   N/A   N/A  
+0      kernel_task      0.7  00:46.62 166/4 0   0      292K   0B    0B    0     0     running   0[0]    0.00000 0.00000    0   11590    1600    1189832+ 1177900+ 0        0       1136972+ 64      44126+ 0.0   0      0      0      root   N/A    N/A   N/A   N/A   N/A   N/A  
+404    routined         0.5  00:00.90 5     4   180+   5820K+ 444K  0B    404   1     sleeping *0[20+]  0.00000 0.48969    501 8265+    609     1033+    344+     10281+   3641+   2504+    206     5      0.5   0      0      0      runner N/A    N/A   N/A   N/A   N/A   N/A  
+227    storagekitd      0.3  00:18.95 13    5   160    2944K  0B    0B    227   1     stuck    *2[1079] 0.00000 0.00000    0   52272    381     302609+  144442   1106174+ 297922+ 55813+   123     2179+  1.0   0      0      40     root   N/A    N/A   N/A   N/A   N/A   N/A  
+500    amsengagementd   0.3  00:03.22 7     4   159-   5908K+ 192K- 0B    500   1     stuck     0[39]   0.00116 0.04064    501 24648+   585     2082+    979+     77063+   19724+  7590+    1213    215+   0.5   0      0      40     runner N/A    N/A   N/A   N/A   N/A   N/A  
+3841   com.apple.CoreSi 0.3  00:02.41 5     3   241-   9572K+ 0B    0B    3841  1     stuck    *14[8]   0.00000 0.37221    501 6618+    493     1394     535      88796+   3462+   32043+   206     58+    0.4   0      0      40     runner N/A    N/A   N/A   N/A   N/A   N/A  
+             disk10              disk12              disk14       cpu    load average
+    KB/t  tps  MB/s     KB/t  tps  MB/s     KB/t  tps  MB/s  us sy id   1m   5m   15m
+    3.95  110  0.43    51.19    4  0.20     4.01  102  0.40  22 24 54  1.79 9.21 9.28
+    0.00    0  0.00   512.00    0  0.24     4.00    3  0.01   0  1 98  1.65 9.06 9.22
+    0.00    0  0.00     0.00    0  0.00     0.00    0  0.00   2  2 96  1.65 9.06 9.22
+[exit 0 after 23 s]

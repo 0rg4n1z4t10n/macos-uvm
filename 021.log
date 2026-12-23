@@ -1,0 +1,39 @@
+== 21
+copied in 79 s
+1.8G	/tmp/uvm-root/System/Library/dyld
+/usr/lib/dyld /tmp/uvm-root/usr/lib/dyld differ: char 1, line 1
+"disk36" ejected.
+hdiutil: detach failed - No such file or directory
+Exports list on localhost:
+/System/Volumes/Data/Library/Developer localhost
+/System/Volumes/Data/Applications/Xcode_16.4.app localhost
+chroot ready: /tmp/uvm-root
+--- sw_vers
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+rc 0
+--- /uvm/xcode/Contents/Developer/usr/bin/simctl list runtimes
+Install Failed: The file “uvm-root” couldn’t be opened because there is no such file.
+2026-12-23 21:18:19.237 simctl[64325:163838] Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc must be owned by root, not group writable, and not wo
+2026-12-23 21:18:19.242 simctl[64325:163838] Failed to load CoreSimulatorService.  Access to simulator services will not be available.  Error=Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.a
+Error getting a serviceContext: Error Domain=NSPOSIXErrorDomain Code=61 "Connection refused" UserInfo={NSLocalizedDescription=Unable to lookup com.apple.CoreSimulator.CoreSimulatorService (1051.17.8) in the bootstrap.  This can happen if running with a sandbox profile.  When running with a sandbox profile, /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc must be owned by root, not group writable, and not world writable.
+rc 72
+--- /uvm/xcode/Contents/Developer/usr/bin/actool --version
+dyld[64992]: Library not loaded: /System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice
+  Referenced from: <A97230AA-5B82-3039-BD9B-C408E0B9BA65> /uvm/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+  Reason: tried: '/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file), '/System/Cryptexes/OS/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file), '/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file, not in dyld cache)
+/bin/bash: line 1: 64992 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/actool --version
+rc 134
+--- /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b2 OBJROOT=/uvm/work/o2 CODE_SIGNING_ALLOWED=NO build
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice
+  Referenced from: <A97230AA-5B82-3039-BD9B-C408E0B9BA65> /uvm/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+  Reason: tried: '/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file), '/System/Cryptexes/OS/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file), '/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/MobileDevice' (no such file, not in dyld cache))
+/bin/bash: line 1: 65000 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b2 OBJROOT=/uvm/work/o2 CODE_SIGNING_ALLOWED=NO build
+rc 134
+
+real	0m0.342s
+user	0m0.097s
+sys	0m0.167s
+[exit]
+[exit 0 after 139 s]

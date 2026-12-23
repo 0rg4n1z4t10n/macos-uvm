@@ -1,0 +1,30 @@
+== 10
+  0B	/Volumes/uvmdev/Xcode.app
+"disk32" ejected.
+              disk0       cpu    load average
+    KB/t  tps  MB/s  us sy id   1m   5m   15m
+   50.25  218 10.72  14 19 67  2.02 3.48 6.08
+   14.19   49  0.67   2  2 96  2.02 3.45 6.06
+   14.44   39  0.55  10 19 71  2.10 3.45 6.04
+    4.24  248  1.02  16 21 63  2.10 3.45 6.04
+   83   19:46 Us   /usr/libexec/logd
+  158   19:45 Us   /usr/libexec/trustd
+  163   19:44 Us   /usr/libexec/mobileassetd
+  262   19:40 Us   /System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated
+  264   19:39 Ss   /System/Library/CoreServices/Software Update.app/Contents/Resources/suhelperd
+  281   19:37 Us   /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+  387   19:31 U    /System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd
+  405   19:30 U    /System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd
+  409   19:30 U    /usr/libexec/triald
+  450   19:28 U    /System/Library/PrivateFrameworks/CacheDelete.framework/deleted
+  500   19:21 U    /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+  515   19:17 UN   /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdbulkimport -s mdwork
+ 7919   14:39 U    /usr/libexec/duetexpertd
+18338   07:37 U    /System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/XPCServices/SetStoreUpdateService.xpc/Contents/MacOS/S
+18500   07:34 U    /System/Library/PrivateFrameworks/Categories.framework/Versions/A/XPCServices/CategoriesService.xpc/Contents/MacOS/Catego
+19009   07:05 U<   /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /
+19010   07:05 U<   /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -emi
+19423   06:42 U<   /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info -all_dyld_cache -li
+19737   06:29 U<s  /System/Library/PrivateFrameworks/DiskImages.framework/Resources/diskimages-helper -uuid 97D2FE38-79B5-4D2A-A968-0EEA3947
+20168   06:21 Us   /usr/sbin/spindump
+[exit 0 after 32 s]

@@ -1,0 +1,751 @@
+== 3
+hdiutil: attach failed - Resource temporarily unavailable
+host shared cache: 3258 libraries
+recovery shared cache: 681 libraries
+== xcrun: 3 Mach-O files, 202 system libraries missing in recovery (0 not only weakly linked), 0 unresolved
+== compilers: 24 Mach-O files, 196 system libraries missing in recovery (0 not only weakly linked), 0 unresolved
+== tools: 239 Mach-O files, 644 system libraries missing in recovery (169 not only weakly linked), 1 unresolved
+   unresolved /usr/lib/libimg4.dylib (DVTDownloads)
+== simulator: 46 Mach-O files, 277 system libraries missing in recovery (33 not only weakly linked), 9 unresolved
+   unresolved /System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices (CoreSimulatorBridge)
+   unresolved /System/Library/Frameworks/UIKit.framework/UIKit (CoreSimulatorUtilities)
+   unresolved /System/Library/PrivateFrameworks/CarouselServices.framework/CarouselServices (CoreSimulatorBridge)
+   unresolved /System/Library/PrivateFrameworks/DataMigration.framework/DataMigration (CoreSimulatorBridge)
+   unresolved /System/Library/PrivateFrameworks/IDSSimulatorSupport.framework/IDSSimulatorSupport (CoreSimulatorBridge)
+   unresolved /System/Library/PrivateFrameworks/NanoRegistry.framework/NanoRegistry (CoreSimulatorBridge)
+   unresolved /System/Library/PrivateFrameworks/SimFramebufferClient.framework/SimFramebufferClient (SimulatorHID)
+   unresolved /System/Library/PrivateFrameworks/SpringBoardServices.framework/SpringBoardServices (CoreSimulatorBridge)
+   unresolved /usr/lib/libimg4.dylib (CoreSimulatorUtilities)
+== xcodelib: 431 Mach-O files, 515 system libraries missing in recovery (127 not only weakly linked), 108 unresolved
+   unresolved /usr/lib/libimg4.dylib (DVTDownloads)
+   unresolved @rpath/AccessibilityAudit.framework/Versions/B/AccessibilityAudit (AccessibilityAuditCategories)
+   unresolved @rpath/AccessibilityEvents.framework/Versions/B/AccessibilityEvents (AccessibilitySupport)
+   unresolved @rpath/AccessibilityFoundation.framework/Versions/B/AccessibilityFoundation (AccessibilitySupport)
+   unresolved @rpath/AccessibilityKit.framework/Versions/B/AccessibilityKit (AccessibilitySupport)
+   unresolved @rpath/AccessibilitySupport.framework/Versions/B/AccessibilitySupport (AccessibilityAuditCategories)
+   unresolved @rpath/AccessibilityVisuals.framework/Versions/B/AccessibilityVisuals (AccessibilitySupport)
+   unresolved @rpath/AppThinning.framework/Versions/A/AppThinning (IDEDistribution)
+   unresolved @rpath/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation (AppResourceGeneration)
+   unresolved @rpath/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation (AppResourceGeneration)
+   unresolved @rpath/AssetCatalogKit.framework/Versions/A/AssetCatalogKit (AppResourceGeneration)
+   unresolved @rpath/CoreSymbolicationDT.framework/Versions/A/CoreSymbolicationDT (com.apple.dt.Xcode.SymbolicateXPCService)
+   unresolved @rpath/DTGTGraph.framework/Versions/A/DTGTGraph (DTMLOpGraph)
+   unresolved @rpath/DTGanache.framework/Versions/A/DTGanache (DTGTGraph)
+   unresolved @rpath/DTXConnectionServices.framework/Versions/A/DTXConnectionServices (RealityToolsDeviceSupport)
+== plugins: 317 Mach-O files, 512 system libraries missing in recovery (54 not only weakly linked), 145 unresolved
+   unresolved /usr/lib/libimg4.dylib (DVTDownloads)
+   unresolved /usr/lib/swift/libswiftWebKit.dylib (IDESourceControlUI)
+   unresolved @rpath/AppResourceGeneration.framework/Versions/A/AppResourceGeneration (IDESwiftPackageUI)
+   unresolved @rpath/AppShortcutsEditorUI.framework/Versions/A/AppShortcutsEditorUI (AppShortcutsEditor)
+   unresolved @rpath/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation (IDEInterfaceBuilderCocoaTouchIntegration)
+   unresolved @rpath/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation (IDEInterfaceBuilderCocoaTouchIntegration)
+   unresolved @rpath/AssetCatalogKit.framework/Versions/A/AssetCatalogKit (IDEInterfaceBuilderCocoaTouchIntegration)
+   unresolved @rpath/AssetRuntimeSupport.framework/Versions/A/AssetRuntimeSupport (IDEInterfaceBuilderCocoaTouchIntegration)
+   unresolved @rpath/CodeCompletionKit.framework/Versions/A/CodeCompletionKit (IDESourceEditor)
+   unresolved @rpath/CoreDocumentation.framework/Versions/A/CoreDocumentation (IDEDocumentationLivePreview)
+   unresolved @rpath/DNTDocumentationModel.framework/Versions/A/DNTDocumentationModel (IDEDocViewer)
+   unresolved @rpath/DNTDocumentationSupport.framework/Versions/A/DNTDocumentationSupport (IDEDocumentationLivePreview)
+   unresolved @rpath/DNTSourceKitSupport.framework/Versions/A/DNTSourceKitSupport (IDEQuickHelp)
+   unresolved @rpath/DNTTransformer.framework/Versions/A/DNTTransformer (IDEQuickHelp)
+   unresolved @rpath/DTDeviceKit.framework/Versions/A/DTDeviceKit (IDEInterfaceBuilderCocoaTouchIntegration)
+
+real	12m29.581s
+user	0m6.731s
+sys	0m15.679s
+     196 miss-compilers.txt
+     512 miss-plugins.txt
+     277 miss-simulator.txt
+     644 miss-tools.txt
+     515 miss-xcodelib.txt
+     202 miss-xcrun.txt
+    2346 total
+== xcrun
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	xcodebuild	weak
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	xcodebuild	weak
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	xcodebuild	weak
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	xcodebuild	weak
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	xcodebuild	weak
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	xcodebuild	weak
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	xcodebuild	weak
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	xcodebuild	weak
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	xcodebuild	weak
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	xcodebuild	weak
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	xcodebuild	weak
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	xcodebuild	weak
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	xcodebuild	weak
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	xcodebuild	weak
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	xcodebuild	weak
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	xcodebuild	weak
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	xcodebuild	weak
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	xcodebuild	weak
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	xcodebuild	weak
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	xcodebuild	weak
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	xcodebuild	weak
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	xcodebuild	weak
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	xcodebuild	weak
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	xcodebuild	weak
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	xcodebuild	weak
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	xcodebuild	weak
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	xcodebuild	weak
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	xcodebuild	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	xcodebuild	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	xcodebuild	weak
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	xcodebuild	weak
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	xcodebuild	weak
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	xcodebuild	weak
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	xcodebuild	weak
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	xcodebuild	weak
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	xcodebuild	weak
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	xcodebuild	weak
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	xcodebuild	weak
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	xcodebuild	weak
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	xcodebuild	weak
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	xcodebuild	weak
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreMaterial.framework/Versions/A/CoreMaterial	DVTSystemPrerequisites	weak
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	xcodebuild	weak
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	xcodebuild	weak
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	xcodebuild	weak
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	xcodebuild	weak
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	xcodebuild	weak
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	xcodebuild	weak
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	xcodebuild	weak
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	xcodebuild	weak
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	xcodebuild	weak
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	xcodebuild	weak
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	xcodebuild	weak
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	xcodebuild	weak
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	xcodebuild	weak
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	xcodebuild	weak
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	xcodebuild	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	xcodebuild	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	xcodebuild	weak
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	xcodebuild	weak
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	xcodebuild	weak
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	xcodebuild	weak
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	xcodebuild	weak
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	xcodebuild	weak
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	xcodebuild	weak
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	xcodebuild	weak
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	xcodebuild	weak
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	xcodebuild	weak
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	xcodebuild	weak
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	xcodebuild	weak
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	xcodebuild	weak
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	xcodebuild	weak
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	xcodebuild	weak
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	xcodebuild	weak
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	xcodebuild	weak
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	xcodebuild	weak
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	xcodebuild	weak
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	xcodebuild	weak
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	xcodebuild	weak
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	xcodebuild	weak
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	xcodebuild	weak
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	xcodebuild	weak
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	xcodebuild	weak
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	xcodebuild	weak
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	xcodebuild	weak
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	xcodebuild	weak
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	xcodebuild	weak
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	xcodebuild	weak
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	xcodebuild	weak
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	xcodebuild	weak
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	xcodebuild	weak
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	xcodebuild	weak
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	xcodebuild	weak
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	xcodebuild	weak
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	xcodebuild	weak
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	xcodebuild	weak
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	xcodebuild	weak
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	xcodebuild	weak
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	xcodebuild	weak
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	xcodebuild	weak
+/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework/Versions/A/SpeechRecognitionCore	DVTSystemPrerequisites	weak
+/System/Library/PrivateFrameworks/StorageManagement.framework/Versions/A/StorageManagement	DVTSystemPrerequisites	weak
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	xcodebuild	weak
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	xcodebuild	weak
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	xcodebuild	weak
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	xcodebuild	weak
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	xcodebuild	weak
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	xcodebuild	weak
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	xcodebuild	weak
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	xcodebuild	weak
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	xcodebuild	weak
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	xcodebuild	weak
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	xcodebuild	weak
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	xcodebuild	weak
+/System/Library/PrivateFrameworks/UserActivity.framework/Versions/A/UserActivity	DVTSystemPrerequisites	weak
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	xcodebuild	weak
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	xcodebuild	weak
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	xcodebuild	weak
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	xcodebuild	weak
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	xcodebuild	weak
+/System/Library/PrivateFrameworks/WritingTools.framework/Versions/A/WritingTools	DVTSystemPrerequisites	weak
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	xcodebuild	weak
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	xcodebuild	weak
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	xcodebuild	weak
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	xcodebuild	weak
+/usr/lib/libAudioStatistics.dylib	xcodebuild	weak
+/usr/lib/libCheckFix.dylib	xcodebuild	weak
+/usr/lib/libapp_launch_measurement.dylib	xcodebuild	weak
+/usr/lib/libcupolicy.dylib	xcodebuild	weak
+/usr/lib/libmis.dylib	xcodebuild	weak
+/usr/lib/libnetworkextension.dylib	xcodebuild	weak
+/usr/lib/libnwswifttls.dylib	xcodebuild	weak
+/usr/lib/libperfcheck.dylib	xcodebuild	weak
+/usr/lib/libquic.dylib	xcodebuild	weak
+/usr/lib/libtailspin.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftAVFoundation.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCompression.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCoreImage.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCoreLocation.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCoreMIDI.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCoreMedia.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftDataDetection.dylib	DVTSystemPrerequisites	weak
+/usr/lib/swift/libswiftMLCompute.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftMetal.dylib	xcodebuild	weak
+/usr/lib/swift/libswiftNaturalLanguage.dylib	xcodebuild	weak
+== compilers
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	dsymutil	weak
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	dsymutil	weak
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	dsymutil	weak
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	dsymutil	weak
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	dsymutil	weak
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	dsymutil	weak
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	dsymutil	weak
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	dsymutil	weak
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	dsymutil	weak
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	dsymutil	weak
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	dsymutil	weak
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	dsymutil	weak
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	dsymutil	weak
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	dsymutil	weak
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	dsymutil	weak
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	dsymutil	weak
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	dsymutil	weak
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	dsymutil	weak
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	dsymutil	weak
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	dsymutil	weak
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	dsymutil	weak
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	dsymutil	weak
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	dsymutil	weak
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	dsymutil	weak
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	dsymutil	weak
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	dsymutil	weak
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	dsymutil	weak
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	dsymutil	weak
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	dsymutil	weak
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	dsymutil	weak
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	dsymutil	weak
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	dsymutil	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	dsymutil	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	dsymutil	weak
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	dsymutil	weak
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	dsymutil	weak
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	dsymutil	weak
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	dsymutil	weak
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	dsymutil	weak
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	dsymutil	weak
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	dsymutil	weak
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	dsymutil	weak
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	dsymutil	weak
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	dsymutil	weak
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	dsymutil	weak
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	dsymutil	weak
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	dsymutil	weak
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	dsymutil	weak
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	dsymutil	weak
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	dsymutil	weak
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	dsymutil	weak
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	dsymutil	weak
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	dsymutil	weak
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	dsymutil	weak
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	dsymutil	weak
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	dsymutil	weak
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	dsymutil	weak
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	dsymutil	weak
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	dsymutil	weak
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	dsymutil	weak
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	dsymutil	weak
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	dsymutil	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	dsymutil	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	dsymutil	weak
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	dsymutil	weak
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	dsymutil	weak
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	dsymutil	weak
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	dsymutil	weak
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	dsymutil	weak
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	dsymutil	weak
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	dsymutil	weak
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	dsymutil	weak
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	dsymutil	weak
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	dsymutil	weak
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	dsymutil	weak
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	dsymutil	weak
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	dsymutil	weak
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	dsymutil	weak
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	dsymutil	weak
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	dsymutil	weak
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	dsymutil	weak
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	dsymutil	weak
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	dsymutil	weak
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	dsymutil	weak
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	dsymutil	weak
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	dsymutil	weak
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	dsymutil	weak
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	dsymutil	weak
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	dsymutil	weak
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	dsymutil	weak
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	dsymutil	weak
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	dsymutil	weak
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	dsymutil	weak
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	dsymutil	weak
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	dsymutil	weak
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	dsymutil	weak
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	dsymutil	weak
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	dsymutil	weak
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	dsymutil	weak
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	dsymutil	weak
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	dsymutil	weak
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	dsymutil	weak
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	dsymutil	weak
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	dsymutil	weak
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	dsymutil	weak
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	dsymutil	weak
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	dsymutil	weak
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	dsymutil	weak
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	dsymutil	weak
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	dsymutil	weak
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	dsymutil	weak
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	dsymutil	weak
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	dsymutil	weak
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	dsymutil	weak
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	dsymutil	weak
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	dsymutil	weak
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	dsymutil	weak
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	dsymutil	weak
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	dsymutil	weak
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	dsymutil	weak
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	dsymutil	weak
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	dsymutil	weak
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	dsymutil	weak
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	dsymutil	weak
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	dsymutil	weak
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	dsymutil	weak
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	dsymutil	weak
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	dsymutil	weak
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	dsymutil	weak
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	dsymutil	weak
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	dsymutil	weak
+/usr/lib/libAudioStatistics.dylib	dsymutil	weak
+/usr/lib/libCheckFix.dylib	dsymutil	weak
+/usr/lib/libapp_launch_measurement.dylib	dsymutil	weak
+/usr/lib/libcupolicy.dylib	dsymutil	weak
+/usr/lib/libmis.dylib	dsymutil	weak
+/usr/lib/libnetworkextension.dylib	dsymutil	weak
+/usr/lib/libnwswifttls.dylib	dsymutil	weak
+/usr/lib/libperfcheck.dylib	dsymutil	weak
+/usr/lib/libquic.dylib	dsymutil	weak
+/usr/lib/libtailspin.dylib	dsymutil	weak
+/usr/lib/swift/libswiftAVFoundation.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCompression.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCoreImage.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCoreLocation.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCoreMIDI.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCoreMedia.dylib	dsymutil	weak
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	dsymutil	weak
+/usr/lib/swift/libswiftMLCompute.dylib	dsymutil	weak
+/usr/lib/swift/libswiftMetal.dylib	dsymutil	weak
+/usr/lib/swift/libswiftNaturalLanguage.dylib	dsymutil	weak
+== simulator
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	SimFramebufferServer	weak
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	SimFramebufferServer	weak
+/System/Library/Frameworks/BrowserEngineCore.framework/Versions/A/BrowserEngineCore	CoreSimulator	weak
+/System/Library/Frameworks/ClassKit.framework/Versions/A/ClassKit	CoreSimulatorBridge	weak
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	SimFramebufferServer	weak
+/System/Library/Frameworks/Contacts.framework/Versions/A/Contacts	CoreSimulatorBridge	
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	SimFramebufferServer	weak
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	SimFramebufferServer	weak
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	SimFramebufferServer	weak
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	SimFramebufferServer	weak
+/System/Library/Frameworks/CoreSpotlight.framework/Versions/A/CoreSpotlight	CoreSimulatorBridge	
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	SimFramebufferServer	weak
+/System/Library/Frameworks/ExecutionPolicy.framework/Versions/A/ExecutionPolicy	simdiskimaged	weak
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	SimFramebufferServer	weak
+/System/Library/Frameworks/GLKit.framework/Versions/A/GLKit	SimFramebufferServer	weak
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	SimFramebufferServer	weak
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalFX.framework/Versions/A/MetalFX	CoreSimulatorBridge	weak
+/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	SimFramebufferServer	weak
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	SimFramebufferServer	weak
+/System/Library/Frameworks/ModelIO.framework/Versions/A/ModelIO	SimFramebufferServer	weak
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	SimFramebufferServer	weak
+/System/Library/Frameworks/Photos.framework/Versions/A/Photos	CoreSimulatorBridge	
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	SimFramebufferServer	weak
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	SimFramebufferServer	weak
+/System/Library/Frameworks/SceneKit.framework/Versions/A/SceneKit	CoreSimulator	weak
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	SimFramebufferServer	weak
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	SimFramebufferServer	weak
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	SimFramebufferServer	weak
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	SimFramebufferServer	weak
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	SimFramebufferServer	weak
+/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib	CoreSimulator	weak
+/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib	CoreSimulator	weak
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AVFoundationCF.framework/Versions/A/AVFoundationCF	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AccessibilityPlatformTranslation.framework/Versions/A/AccessibilityPlatformTranslation	CoreSimulator	weak
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleDepth.framework/Versions/A/AppleDepth	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/AppleDepthCore.framework/Versions/A/AppleDepthCore	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleLDAP.framework/Versions/A/AppleLDAP	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/AutoLoop.framework/Versions/A/AutoLoop	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/BackgroundSystemTasks.framework/Versions/A/BackgroundSystemTasks	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CPAnalytics.framework/Versions/A/CPAnalytics	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ChunkingLibrary.framework/Versions/A/ChunkingLibrary	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CloudDocs.framework/Versions/A/CloudDocs	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/CloudPhotoLibrary.framework/Versions/A/CloudPhotoLibrary	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CloudPhotoServices.framework/Versions/A/CloudPhotoServices	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CommunicationsFilter.framework/Versions/A/CommunicationsFilter	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ContactsFoundation.framework/Versions/A/ContactsFoundation	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/ContactsMetrics.framework/Versions/A/ContactsMetrics	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/ContactsPersistence.framework/Versions/A/ContactsPersistence	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreMaterial.framework/Versions/A/CoreMaterial	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreMediaStream.framework/Versions/A/CoreMediaStream	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CoreOptimization.framework/Versions/A/CoreOptimization	CoreSimulator	weak
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CorePrediction.framework/Versions/A/CorePrediction	CoreSimulator	weak
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/A/CoreSuggestions	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/DiagnosticRequest.framework/Versions/A/DiagnosticRequest	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/DifferentialPrivacy.framework/Versions/A/DifferentialPrivacy	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/EmbeddedAcousticRecognition.framework/Versions/A/EmbeddedAcousticRecognition	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/EmojiFoundation.framework/Versions/A/EmojiFoundation	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/FusionTracker.framework/Versions/A/FusionTracker	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IOPlatformPluginFamily.framework/Versions/A/IOPlatformPluginFamily	CoreSimulatorUtilities	weak
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/InstallCoordination.framework/Versions/A/InstallCoordination	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/IntlPreferences.framework/Versions/A/IntlPreferences	CoreSimulator	weak
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MMCS.framework/Versions/A/MMCS	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ManagedOrganizationContacts.framework/Versions/A/ManagedOrganizationContacts	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MediaConversionService.framework/Versions/A/MediaConversionService	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MediaStream.framework/Versions/A/MediaStream	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/MobileInstallation.framework/Versions/A/MobileInstallation	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/NLP.framework/Versions/A/NLP	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/NeutrinoCore.framework/Versions/A/NeutrinoCore	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/PhotoFoundation.framework/Versions/A/PhotoFoundation	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotoImaging.framework/Versions/A/PhotoImaging	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotoLibraryServices.framework/Versions/A/PhotoLibraryServices	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotoLibraryServicesCore.framework/Versions/A/PhotoLibraryServicesCore	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotosFormats.framework/Versions/A/PhotosFormats	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotosImagingFoundation.framework/Versions/A/PhotosImagingFoundation	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PhotosIntelligenceCore.framework/Versions/A/PhotosIntelligenceCore	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Portrait.framework/Versions/A/Portrait	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SDAPI.framework/Versions/A/SDAPI	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/SafariSafeBrowsing.framework/Versions/A/SafariSafeBrowsing	CoreSimulator	weak
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework/Versions/A/SpeechRecognitionCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/SystemStatus.framework/Versions/A/SystemStatus	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ToneLibrary.framework/Versions/A/ToneLibrary	CoreSimulatorBridge	
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/UIKitServices.framework/Versions/A/UIKitServices	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/USDLib_FormatLoaderProxy.framework/Versions/A/USDLib_FormatLoaderProxy	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/UserActivity.framework/Versions/A/UserActivity	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/VDAF.framework/Versions/A/VDAF	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/VFX.framework/Versions/A/VFX	CoreSimulatorBridge	weak
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU	CoreSimulator	weak
+/System/Library/PrivateFrameworks/WebInspectorUI.framework/Versions/A/WebInspectorUI	CoreSimulator	weak
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/WritingTools.framework/Versions/A/WritingTools	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	SimFramebufferServer	weak
+/System/Library/PrivateFrameworks/vCard.framework/Versions/A/vCard	CoreSimulatorBridge	
+/usr/lib/libAudioStatistics.dylib	SimFramebufferServer	weak
+/usr/lib/libCheckFix.dylib	SimFramebufferServer	weak
+/usr/lib/libSpatial.dylib	CoreSimulatorUtilities	weak
+/usr/lib/libapp_launch_measurement.dylib	SimFramebufferServer	weak
+/usr/lib/libcupolicy.dylib	SimFramebufferServer	weak
+/usr/lib/libmis.dylib	SimFramebufferServer	weak
+/usr/lib/libnetworkextension.dylib	SimFramebufferServer	weak
+/usr/lib/libnwswifttls.dylib	SimFramebufferServer	weak
+/usr/lib/libperfcheck.dylib	SimFramebufferServer	weak
+/usr/lib/libquic.dylib	SimFramebufferServer	weak
+/usr/lib/libtailspin.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftAVFoundation.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftAppleArchive.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCompression.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCoreImage.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCoreLocation.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCoreMIDI.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCoreMedia.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftDataDetection.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftGLKit.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftMLCompute.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftMetal.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftMetalKit.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftModelIO.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftNaturalLanguage.dylib	SimFramebufferServer	weak
+/usr/lib/swift/libswiftSceneKit.dylib	CoreSimulatorBridge	weak
+/usr/lib/swift/libswiftSpatial.dylib	CoreSimulatorUtilities	weak
+/usr/lib/swift/libswiftVideoToolbox.dylib	SimFramebufferServer	weak
+/usr/lib/usd/libusd_ms.dylib	SimFramebufferServer	weak
+== all, frameworks only
+     676 miss-all.txt
+Frameworks/_AuthenticationServices_SwiftUI.framework Frameworks/_QuickLook_SwiftUI.framework Frameworks/AddressBook.framework Frameworks/AppIntents.framework Frameworks/AppleScriptObjC.framework Frameworks/AuthenticationServices.framework Frameworks/Automator.framework Frameworks/AVFAudio.framework Frameworks/AVFoundation.framework Frameworks/AVKit.framework Frameworks/BrowserEngineCore.framework Frameworks/CallKit.framework Frameworks/Charts.framework Frameworks/ClassKit.framework Frameworks/CloudKit.framework Frameworks/Contacts.framework Frameworks/ContactsUI.framework Frameworks/CoreMediaIO.framework Frameworks/CoreMIDI.framework Frameworks/CoreML.framework Frameworks/CoreMotion.framework Frameworks/CoreSpotlight.framework Frameworks/CoreTelephony.framework Frameworks/CreateML.framework Frameworks/CreateMLComponents.framework Frameworks/DeviceActivity.framework Frameworks/DeviceCheck.framework Frameworks/DiscRecordingUI.framework Frameworks/EventKit.framework Frameworks/ExecutionPolicy.framework Frameworks/ExtensionKit.framework Frameworks/ExternalAccessory.framework Frameworks/FileProvider.framework Frameworks/GameplayKit.framework Frameworks/GLKit.framework Frameworks/GroupActivities.framework Frameworks/HealthKit.framework Frameworks/InstantMessage.framework Frameworks/Intents.framework Frameworks/LinkPresentation.framework Frameworks/ManagedSettings.framework Frameworks/MapKit.framework Frameworks/MediaLibrary.framework Frameworks/MetalFX.framework Frameworks/MetalKit.framework Frameworks/MetalPerformanceShaders.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework Frameworks/MetalPerformanceShadersGraph.framework Frameworks/MetricKit.framework Frameworks/MLCompute.framework Frameworks/ModelIO.framework Frameworks/MultipeerConnectivity.framework Frameworks/MusicKit.framework Frameworks/NaturalLanguage.framework Frameworks/OpenAL.framework Frameworks/OSAKit.framework Frameworks/PassKit.framework Frameworks/PencilKit.framework Frameworks/PHASE.framework Frameworks/Photos.framework Frameworks/PreferencePanes.framework Frameworks/PushKit.framework Frameworks/Quartz.framework Frameworks/Quartz.framework/Versions/A/Frameworks/QuartzComposer.framework Frameworks/Quartz.framework/Versions/A/Frameworks/QuartzFilters.framework Frameworks/QuickLook.framework Frameworks/QuickLookThumbnailing.framework Frameworks/QuickLookUI.framework Frameworks/RealityFoundation.framework Frameworks/RealityKit.framework Frameworks/ReplayKit.framework Frameworks/SafariServices.framework Frameworks/SceneKit.framework Frameworks/ScreenCaptureKit.framework Frameworks/ScriptingBridge.framework Frameworks/SensitiveContentAnalysis.framework Frameworks/SharedWithYouCore.framework Frameworks/ShazamKit.framework Frameworks/SoundAnalysis.framework Frameworks/Speech.framework Frameworks/SpriteKit.framework Frameworks/SwiftData.framework Frameworks/TabularData.framework Frameworks/TipKit.framework Frameworks/Translation.framework Frameworks/UserNotifications.framework Frameworks/Vision.framework Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework PrivateFrameworks/_JetEngine_SwiftUI.framework PrivateFrameworks/AAAFoundationSwift.framework PrivateFrameworks/AccelerateGPU.framework PrivateFrameworks/AccessibilityPlatformTranslation.framework PrivateFrameworks/AccountsDaemon.framework PrivateFrameworks/AcousticMaterials.framework PrivateFrameworks/AddressBookCore.framework PrivateFrameworks/AFKUser.framework PrivateFrameworks/AIMLExperimentationAnalytics.framework PrivateFrameworks/AIMLInstrumentationStreams.framework PrivateFrameworks/AlgosScoreFramework.framework PrivateFrameworks/ANECompiler.framework PrivateFrameworks/ANEServices.framework PrivateFrameworks/AnnotationKit.framework PrivateFrameworks/ANSTKit.framework PrivateFrameworks/Anvil.framework PrivateFrameworks/AOSAccounts.framework PrivateFrameworks/AOSUI.framework PrivateFrameworks/AppIntentSchemas.framework PrivateFrameworks/AppIntentsServices.framework PrivateFrameworks/AppleAccount.framework PrivateFrameworks/AppleAccountUI.framework PrivateFrameworks/AppleCVA.framework PrivateFrameworks/AppleDepth.framework PrivateFrameworks/AppleDepthCore.framework PrivateFrameworks/AppleFlatBuffers.framework PrivateFrameworks/AppleIDSSOAuthentication.framework PrivateFrameworks/AppleJPEGXL.framework PrivateFrameworks/AppleLDAP.framework PrivateFrameworks/AppleMediaServices.framework PrivateFrameworks/AppleMediaServicesKitInternal.framework PrivateFrameworks/AppleMediaServicesUI.framework PrivateFrameworks/AppleNeuralEngine.framework PrivateFrameworks/AppleVPA.framework PrivateFrameworks/AppPredictionClient.framework PrivateFrameworks/AppPredictionFoundation.framework PrivateFrameworks/AppSSO.framework PrivateFrameworks/AppSSOCore.framework PrivateFrameworks/AppStoreDaemon.framework PrivateFrameworks/AppSupport.framework PrivateFrameworks/AskPermission.framework PrivateFrameworks/AskToCore.framework PrivateFrameworks/AssistantServices.framework PrivateFrameworks/AudioAnalytics.framework PrivateFrameworks/AudioSession.framework PrivateFrameworks/AuthenticationServicesCore.framework PrivateFrameworks/AutoLoop.framework PrivateFrameworks/AutomationMode.framework PrivateFrameworks/AvailabilityKit.framework PrivateFrameworks/AvatarKit.framework PrivateFrameworks/AvatarKitContent.framework PrivateFrameworks/AvatarPersistence.framework PrivateFrameworks/AVConference.framework PrivateFrameworks/AVConference.framework/Frameworks/ICE.framework PrivateFrameworks/AVConference.framework/Frameworks/LegacyHandle.framework PrivateFrameworks/AVConference.framework/Frameworks/SimpleKeyExchange.framework PrivateFrameworks/AVConference.framework/Frameworks/snatmap.framework PrivateFrameworks/AVConference.framework/Frameworks/ViceroyTrace.framework PrivateFrameworks/AVFCapture.framework PrivateFrameworks/AVFCore.framework PrivateFrameworks/AVFoundationCF.framework PrivateFrameworks/AVKitCore.framework PrivateFrameworks/AXMediaUtilities.framework PrivateFrameworks/BackgroundSystemTasks.framework PrivateFrameworks/BiomeDSL.framework PrivateFrameworks/BiomeFlexibleStorage.framework PrivateFrameworks/BiomeFoundation.framework PrivateFrameworks/BiomeLibrary.framework PrivateFrameworks/BiomePubSub.framework PrivateFrameworks/BiomeStorage.framework PrivateFrameworks/BiomeStreams.framework PrivateFrameworks/BiomeSync.framework PrivateFrameworks/BiometricKit.framework PrivateFrameworks/BlastDoor.framework PrivateFrameworks/BulkSymbolication.framework PrivateFrameworks/C2.framework PrivateFrameworks/Calculate.framework PrivateFrameworks/CalDAV.framework PrivateFrameworks/CalendarDaemon.framework PrivateFrameworks/CalendarDatabase.framework PrivateFrameworks/CalendarFoundation.framework PrivateFrameworks/CallHistory.framework PrivateFrameworks/CallstackAnalysis.framework PrivateFrameworks/CaptiveNetwork.framework PrivateFrameworks/CascadeSets.framework PrivateFrameworks/Catalyst.framework PrivateFrameworks/Categories.framework PrivateFrameworks/CBORLibrary.framework PrivateFrameworks/CDMFoundation.framework PrivateFrameworks/CharacterPicker.framework PrivateFrameworks/Chirp.framework PrivateFrameworks/ChronoServices.framework PrivateFrameworks/ChunkingLibrary.framework PrivateFrameworks/CinematicFraming.framework PrivateFrameworks/CipherML.framework PrivateFrameworks/CloudAsset.framework PrivateFrameworks/CloudAssets.framework PrivateFrameworks/CloudDocs.framework PrivateFrameworks/CloudKitCode.framework PrivateFrameworks/CloudPhotoLibrary.framework PrivateFrameworks/CloudPhotoServices.framework PrivateFrameworks/CloudPhotoServicesConfiguration.framework PrivateFrameworks/CloudSettings.framework PrivateFrameworks/CloudSubscriptionFeatures.framework PrivateFrameworks/CMCapture.framework PrivateFrameworks/CMCaptureDevice.framework PrivateFrameworks/CMImaging.framework PrivateFrameworks/Coherence.framework PrivateFrameworks/CommerceKit.framework PrivateFrameworks/CommerceKit.framework/Versions/A/Frameworks/CommerceCore.framework PrivateFrameworks/CommunicationsFilter.framework PrivateFrameworks/ConfigProfileHelper.framework PrivateFrameworks/ConfigurationEngineModel.framework PrivateFrameworks/ConfigurationProfiles.framework PrivateFrameworks/ContactsAccounts.framework PrivateFrameworks/ContactsDonation.framework PrivateFrameworks/ContactsFoundation.framework PrivateFrameworks/ContactsMetrics.framework PrivateFrameworks/ContactsPersistence.framework PrivateFrameworks/ContactsUICore.framework PrivateFrameworks/ContextKit.framework PrivateFrameworks/ContextKitCore.framework PrivateFrameworks/ContextualSuggestionClient.framework PrivateFrameworks/CopresenceCore.framework PrivateFrameworks/CoreAppleCVA.framework PrivateFrameworks/CoreAudioOrchestration.framework PrivateFrameworks/CoreAVCHD.framework PrivateFrameworks/CoreCDP.framework PrivateFrameworks/CoreCDPInternal.framework PrivateFrameworks/CoreCDPUI.framework PrivateFrameworks/CoreDAV.framework PrivateFrameworks/CoreDuet.framework PrivateFrameworks/CoreDuetContext.framework PrivateFrameworks/CoreDuetDaemonProtocol.framework PrivateFrameworks/CoreFollowUp.framework PrivateFrameworks/CoreFollowUpUI.framework PrivateFrameworks/CoreHandwriting.framework PrivateFrameworks/CoreIK.framework PrivateFrameworks/CoreKDL.framework PrivateFrameworks/CoreKnowledge.framework PrivateFrameworks/CoreMaterial.framework PrivateFrameworks/CoreMediaStream.framework PrivateFrameworks/CoreOC.framework PrivateFrameworks/CoreOCModules.framework PrivateFrameworks/CoreOptimization.framework PrivateFrameworks/CoreParsec.framework PrivateFrameworks/CorePhoneNumbers.framework PrivateFrameworks/CorePhotogrammetry.framework PrivateFrameworks/CorePrediction.framework PrivateFrameworks/CoreRE.framework PrivateFrameworks/CoreRealityIO.framework PrivateFrameworks/CoreRecents.framework PrivateFrameworks/CoreRecognition.framework PrivateFrameworks/CoreRoutine.framework PrivateFrameworks/CoreSceneUnderstanding.framework PrivateFrameworks/CoreSDB.framework PrivateFrameworks/CoreSuggestions.framework PrivateFrameworks/CoreThemeDefinition.framework PrivateFrameworks/CoreTime.framework PrivateFrameworks/CoreUtilsExtras.framework PrivateFrameworks/CPAnalytics.framework PrivateFrameworks/CryptoKitPrivate.framework PrivateFrameworks/CSExattrCrypto.framework PrivateFrameworks/CVNLP.framework PrivateFrameworks/DAAPKit.framework PrivateFrameworks/Darwinup.framework PrivateFrameworks/DataAccessExpress.framework PrivateFrameworks/DataDetectors.framework PrivateFrameworks/Dendrite.framework PrivateFrameworks/DEPClientLibrary.framework PrivateFrameworks/DeviceLink.framework PrivateFrameworks/DeviceManagement.framework PrivateFrameworks/DiagnosticExtensions.framework PrivateFrameworks/DiagnosticExtensionsDaemon.framework PrivateFrameworks/DiagnosticRequest.framework PrivateFrameworks/DifferentialPrivacy.framework PrivateFrameworks/DirectResource.framework PrivateFrameworks/DistributedSensing.framework PrivateFrameworks/DMCEnrollmentLibrary.framework PrivateFrameworks/DMCUtilities.framework PrivateFrameworks/DoNotDisturb.framework PrivateFrameworks/DSExternalDisplay.framework PrivateFrameworks/DuetActivityScheduler.framework PrivateFrameworks/Email.framework PrivateFrameworks/EmailAddressing.framework PrivateFrameworks/EmailCore.framework PrivateFrameworks/EmailFoundation.framework PrivateFrameworks/EmbeddedAcousticRecognition.framework PrivateFrameworks/EmojiFoundation.framework PrivateFrameworks/Engram.framework PrivateFrameworks/EnhancedLoggingState.framework PrivateFrameworks/Espresso.framework PrivateFrameworks/FamilyCircle.framework PrivateFrameworks/FeatureFlagsSupport.framework PrivateFrameworks/FeatureStore.framework PrivateFrameworks/Feedback.framework PrivateFrameworks/FeedbackCore.framework PrivateFrameworks/FeedbackLogger.framework PrivateFrameworks/FeedbackService.framework PrivateFrameworks/FlexMusicKit.framework PrivateFrameworks/FontServices.framework PrivateFrameworks/FramePacing.framework PrivateFrameworks/FTAWD.framework PrivateFrameworks/FTClientServices.framework PrivateFrameworks/FTServices.framework PrivateFrameworks/FusionTracker.framework PrivateFrameworks/Futhark.framework PrivateFrameworks/GameCenterServerClient.framework PrivateFrameworks/GamePolicy.framework PrivateFrameworks/GameServices.framework PrivateFrameworks/GameServicesCore.framework PrivateFrameworks/GenerationalStorage.framework PrivateFrameworks/GenerativeAssistantCommon.framework PrivateFrameworks/GenerativeAssistantSettings.framework PrivateFrameworks/GenerativeFunctions.framework PrivateFrameworks/GenerativeFunctionsFoundation.framework PrivateFrameworks/GenerativeFunctionsInstrumentation.framework PrivateFrameworks/GenerativeModels.framework PrivateFrameworks/GenerativeModelsFoundation.framework PrivateFrameworks/GeoAnalytics.framework PrivateFrameworks/Geometry.framework PrivateFrameworks/GeoServices.framework PrivateFrameworks/GeoServicesCore.framework PrivateFrameworks/GPUCompiler.framework PrivateFrameworks/GraphComputeRT.framework PrivateFrameworks/GraphicsServices.framework PrivateFrameworks/GRDBInternal.framework PrivateFrameworks/HearingCore.framework PrivateFrameworks/HeroDataClient.framework PrivateFrameworks/IAP.framework PrivateFrameworks/iCalendar.framework PrivateFrameworks/icloudMCCKit.framework PrivateFrameworks/iCloudQuota.framework PrivateFrameworks/iCloudQuotaUI.framework PrivateFrameworks/IDS.framework PrivateFrameworks/IDSFoundation.framework PrivateFrameworks/IDSKVStore.framework PrivateFrameworks/iLifeMediaBrowser.framework PrivateFrameworks/IMCore.framework PrivateFrameworks/IMDPersistence.framework PrivateFrameworks/IMFoundation.framework PrivateFrameworks/IMSharedUtilities.framework PrivateFrameworks/IMTransferServices.framework PrivateFrameworks/InAppMessages.framework PrivateFrameworks/InAppMessagesCore.framework PrivateFrameworks/IncomingCallFilter.framework PrivateFrameworks/InertiaCam.framework PrivateFrameworks/InputAnalytics.framework PrivateFrameworks/InputToolKit.framework PrivateFrameworks/InputToolKitUI.framework PrivateFrameworks/InstallCoordination.framework PrivateFrameworks/InstalledContentLibrary.framework PrivateFrameworks/IntelligenceFlow.framework PrivateFrameworks/IntelligenceFlowContext.framework PrivateFrameworks/IntelligenceFlowPlannerSupport.framework PrivateFrameworks/IntelligenceFlowShared.framework PrivateFrameworks/IntelligencePlatform.framework PrivateFrameworks/IntelligencePlatformLibrary.framework PrivateFrameworks/IntentsCore.framework PrivateFrameworks/IntentsFoundation.framework PrivateFrameworks/IntentsServices.framework PrivateFrameworks/InternalSwiftProtobuf.framework PrivateFrameworks/InternationalTextSearch.framework PrivateFrameworks/IntlPreferences.framework PrivateFrameworks/IOKitten.framework PrivateFrameworks/IOPlatformPluginFamily.framework PrivateFrameworks/IsolatedCoreAudioClient.framework PrivateFrameworks/iTunesCloud.framework PrivateFrameworks/Jet.framework PrivateFrameworks/JetEngine.framework PrivateFrameworks/JetPack.framework PrivateFrameworks/JetUI.framework PrivateFrameworks/KnowledgeMonitor.framework PrivateFrameworks/Koa.framework PrivateFrameworks/kperf.framework PrivateFrameworks/kperfdata.framework PrivateFrameworks/ktrace.framework PrivateFrameworks/LearnedFeatures.framework PrivateFrameworks/Leonardo.framework PrivateFrameworks/LiftUI.framework PrivateFrameworks/LinkMetadata.framework PrivateFrameworks/LinkPresentationStyleSheetParsing.framework PrivateFrameworks/LinkServices.framework PrivateFrameworks/LLMCache.framework PrivateFrameworks/LocalAuthenticationCoreUI.framework PrivateFrameworks/LocalAuthenticationUI.framework PrivateFrameworks/LocalStatusKit.framework PrivateFrameworks/LockdownMode.framework PrivateFrameworks/Lookup.framework PrivateFrameworks/MachineSettings.framework PrivateFrameworks/MallocStackLogging.framework PrivateFrameworks/ManagedOrganizationContacts.framework PrivateFrameworks/ManagedSettingsObjC.framework PrivateFrameworks/ManagedSettingsSupport.framework PrivateFrameworks/Mangrove.framework PrivateFrameworks/Marco.framework PrivateFrameworks/MarkupUI.framework PrivateFrameworks/Marrs.framework PrivateFrameworks/MDMClientLibrary.framework PrivateFrameworks/MediaAnalysis.framework PrivateFrameworks/MediaAnalysisPhotosServices.framework PrivateFrameworks/MediaAnalysisServices.framework PrivateFrameworks/MediaConversionService.framework PrivateFrameworks/MediaRemote.framework PrivateFrameworks/MediaServices.framework PrivateFrameworks/MediaStream.framework PrivateFrameworks/MetalTools.framework PrivateFrameworks/MetricKitSource.framework PrivateFrameworks/MetricMeasurement.framework PrivateFrameworks/MIL.framework PrivateFrameworks/MLAssetIO.framework PrivateFrameworks/MLCompilerRuntime.framework PrivateFrameworks/MLCompilerServices.framework PrivateFrameworks/MLModelSpecification.framework PrivateFrameworks/MMCS.framework PrivateFrameworks/MobileDevice.framework PrivateFrameworks/MobileInstallation.framework PrivateFrameworks/MobileSystemServices.framework PrivateFrameworks/ModelCatalog.framework PrivateFrameworks/ModelManagerServices.framework PrivateFrameworks/Montreal.framework PrivateFrameworks/MorphunAssets.framework PrivateFrameworks/MorphunSwift.framework PrivateFrameworks/MusicKitInternal.framework PrivateFrameworks/MusicLibrary.framework PrivateFrameworks/Navigation.framework PrivateFrameworks/NearField.framework PrivateFrameworks/NeighborhoodActivityConduit.framework PrivateFrameworks/NetAppsUtilities.framework PrivateFrameworks/Netrb.framework PrivateFrameworks/NetworkServiceProxy.framework PrivateFrameworks/NeuralNetworks.framework PrivateFrameworks/NeutrinoCore.framework PrivateFrameworks/NewsCore.framework PrivateFrameworks/NewsFoundation.framework PrivateFrameworks/NewsTransport.framework PrivateFrameworks/NewsURLBucket.framework PrivateFrameworks/NLP.framework PrivateFrameworks/OAuth.framework PrivateFrameworks/OnBoardingKit.framework PrivateFrameworks/OpenAPIRuntimeInternal.framework PrivateFrameworks/Osprey.framework PrivateFrameworks/OTSVG.framework PrivateFrameworks/PacketFilter.framework PrivateFrameworks/PassKitCore.framework PrivateFrameworks/PassKitMacHelperTemp.framework PrivateFrameworks/PassKitUIFoundation.framework PrivateFrameworks/PegasusAPI.framework PrivateFrameworks/PegasusConfiguration.framework PrivateFrameworks/PegasusKit.framework PrivateFrameworks/perfdata.framework PrivateFrameworks/PerformanceTrace.framework PrivateFrameworks/PersonaKit.framework PrivateFrameworks/PersonaUI.framework PrivateFrameworks/PhoneNumbers.framework PrivateFrameworks/PhotoFoundation.framework PrivateFrameworks/PhotoImaging.framework PrivateFrameworks/PhotoLibraryServices.framework PrivateFrameworks/PhotoLibraryServicesCore.framework PrivateFrameworks/PhotosFormats.framework PrivateFrameworks/PhotosImagingFoundation.framework PrivateFrameworks/PhotosIntelligence.framework PrivateFrameworks/PhotosIntelligenceCore.framework PrivateFrameworks/PhysicsKit.framework PrivateFrameworks/PIP.framework PrivateFrameworks/PlatformSSO.framework PrivateFrameworks/PodcastsFoundation.framework PrivateFrameworks/PodcastsKit.framework PrivateFrameworks/PoirotSchematizer.framework PrivateFrameworks/PoirotSQLite.framework PrivateFrameworks/PoirotUDFs.framework PrivateFrameworks/Portrait.framework PrivateFrameworks/PowerLog.framework PrivateFrameworks/PowerlogControl.framework PrivateFrameworks/PreferencePanesSupport.framework PrivateFrameworks/PreviewsServices.framework PrivateFrameworks/PreviewsServicesUI.framework PrivateFrameworks/ProactiveContextClient.framework PrivateFrameworks/ProactiveDaemonSupport.framework PrivateFrameworks/ProactiveEventTracker.framework PrivateFrameworks/ProactiveSuggestionClientModel.framework PrivateFrameworks/ProactiveSummarizationClient.framework PrivateFrameworks/ProactiveSupport.framework PrivateFrameworks/PromptKit.framework PrivateFrameworks/Quagga.framework PrivateFrameworks/QuickLookNonBaseSystem.framework PrivateFrameworks/QuickLookSupport.framework PrivateFrameworks/Rapport.framework PrivateFrameworks/RealityFusion.framework PrivateFrameworks/RealityIO.framework PrivateFrameworks/RecapPerformanceTesting.framework PrivateFrameworks/RegulatoryDomain.framework PrivateFrameworks/RemoteConfiguration.framework PrivateFrameworks/RemoteManagement.framework PrivateFrameworks/RemoteManagementModel.framework PrivateFrameworks/RemoteManagementProtocol.framework PrivateFrameworks/RemoteManagementStore.framework PrivateFrameworks/RemoteUI.framework PrivateFrameworks/ReplicatorEngine.framework PrivateFrameworks/ReplicatorServices.framework PrivateFrameworks/RESync.framework PrivateFrameworks/Reveal.framework PrivateFrameworks/RevealCore.framework PrivateFrameworks/RTCReporting.framework PrivateFrameworks/RTTUtilities.framework PrivateFrameworks/SafariFoundation.framework PrivateFrameworks/SafariSafeBrowsing.framework PrivateFrameworks/SAObjects.framework PrivateFrameworks/ScreenTimeCore.framework PrivateFrameworks/ScreenTimeServiceUI.framework PrivateFrameworks/ScreenTimeUI.framework PrivateFrameworks/SDAPI.framework PrivateFrameworks/SearchFoundation.framework PrivateFrameworks/SensitiveContentAnalysisML.framework PrivateFrameworks/SentencePieceInternal.framework PrivateFrameworks/SEService.framework PrivateFrameworks/Settings.framework PrivateFrameworks/SetupAssistantFramework.framework PrivateFrameworks/ShaderGraph.framework PrivateFrameworks/SharedWebCredentials.framework PrivateFrameworks/ShazamCore.framework PrivateFrameworks/SidecarCore.framework PrivateFrameworks/SidecarUI.framework PrivateFrameworks/SignpostCollection.framework PrivateFrameworks/SignpostMetrics.framework PrivateFrameworks/SignpostNotification.framework PrivateFrameworks/SignpostSupport.framework PrivateFrameworks/SiriAnalytics.framework PrivateFrameworks/SiriCrossDeviceArbitration.framework PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework PrivateFrameworks/SiriEntityMatcher.framework PrivateFrameworks/SiriInformationTypes.framework PrivateFrameworks/SiriInstrumentation.framework PrivateFrameworks/SiriKitInvocation.framework PrivateFrameworks/SiriMessageTypes.framework PrivateFrameworks/SiriNaturalLanguageParsing.framework PrivateFrameworks/SiriNLUOverrides.framework PrivateFrameworks/SiriNLUTypes.framework PrivateFrameworks/SiriOntology.framework PrivateFrameworks/SiriOntologyProtobuf.framework PrivateFrameworks/SiriPowerInstrumentation.framework PrivateFrameworks/SiriReferenceResolution.framework PrivateFrameworks/SiriReferenceResolutionDataModel.framework PrivateFrameworks/SiriReferenceResolver.framework PrivateFrameworks/SiriRequestDispatcher.framework PrivateFrameworks/SiriTTS.framework PrivateFrameworks/SiriTTSService.framework PrivateFrameworks/SiriUtilities.framework PrivateFrameworks/Sleep.framework PrivateFrameworks/SleepHealth.framework PrivateFrameworks/SnippetKit.framework PrivateFrameworks/SpeechRecognitionCore.framework PrivateFrameworks/SpotlightFoundation.framework PrivateFrameworks/SpotlightIndex.framework PrivateFrameworks/SpotlightLinguistics.framework PrivateFrameworks/SpotlightReceiver.framework PrivateFrameworks/SPOwner.framework PrivateFrameworks/StatusKit.framework PrivateFrameworks/Stickers.framework PrivateFrameworks/StocksCore.framework PrivateFrameworks/StocksKit.framework PrivateFrameworks/StorageManagement.framework PrivateFrameworks/StoreFoundation.framework PrivateFrameworks/STSXPCHelperClient.framework PrivateFrameworks/SwiftSQLite.framework PrivateFrameworks/SymptomDiagnosticReporter.framework PrivateFrameworks/SymptomReporter.framework PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomPresentationFeed.framework PrivateFrameworks/SymptomShared.framework PrivateFrameworks/Synapse.framework PrivateFrameworks/SystemStatus.framework PrivateFrameworks/SystemWake.framework PrivateFrameworks/TailspinSymbolication.framework PrivateFrameworks/TeaDB.framework PrivateFrameworks/TeaFoundation.framework PrivateFrameworks/TeaSettings.framework PrivateFrameworks/TelephonyUtilities.framework PrivateFrameworks/TextRecognition.framework PrivateFrameworks/Tightbeam.framework PrivateFrameworks/TimeSync.framework PrivateFrameworks/TipKitCore.framework PrivateFrameworks/TokenGeneration.framework PrivateFrameworks/TokenGenerationCore.framework PrivateFrameworks/ToneKit.framework PrivateFrameworks/ToneLibrary.framework PrivateFrameworks/ToolKit.framework PrivateFrameworks/TranslationUIServices.framework PrivateFrameworks/Transparency.framework PrivateFrameworks/Trial.framework PrivateFrameworks/TrialProto.framework PrivateFrameworks/UIKitServices.framework PrivateFrameworks/UIUnderstanding.framework PrivateFrameworks/UnifiedAssetFramework.framework PrivateFrameworks/UniversalHID.framework PrivateFrameworks/UsageTracking.framework PrivateFrameworks/USDKit.framework PrivateFrameworks/USDLib_FormatLoaderProxy.framework PrivateFrameworks/UserActivity.framework PrivateFrameworks/UserNotificationsSettings.framework PrivateFrameworks/UserSafety.framework PrivateFrameworks/vCard.framework PrivateFrameworks/VDAF.framework PrivateFrameworks/VectorKit.framework PrivateFrameworks/VectorSearch.framework PrivateFrameworks/VFX.framework PrivateFrameworks/VideoProcessing.framework PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework PrivateFrameworks/VirtualGarage.framework PrivateFrameworks/VisionCore.framework PrivateFrameworks/VisionKitCore.framework PrivateFrameworks/VisualIntelligence.framework PrivateFrameworks/VisualUnderstanding.framework PrivateFrameworks/VoiceShortcutClient.framework PrivateFrameworks/WatchdogClient.framework PrivateFrameworks/WebGPU.framework PrivateFrameworks/WebInspectorUI.framework PrivateFrameworks/WiFiPeerToPeer.framework PrivateFrameworks/WirelessDiagnostics.framework PrivateFrameworks/WritingTools.framework PrivateFrameworks/XGBoostFramework.framework PrivateFrameworks/XprotectFramework.framework PrivateFrameworks/yara.framework 
+== in recovery's cache but not in the host's
+     681 rec-libs.txt
+    3258 host-libs.txt
+    3939 total
+/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/FontInfo_BaseSystem/libXTFontStaticRegistryData.dylib
+/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.mono.dylib
+/System/Library/PrivateFrameworks/AOSUILite.framework/Versions/A/AOSUILite
+/usr/lib/libemptyRecovery.dylib
+"disk36" ejected.

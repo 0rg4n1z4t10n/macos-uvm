@@ -1,0 +1,27 @@
+== 9
+no VM running
+  302     1   17:47   0.0 Ss   /usr/libexec/colorsync.displayservices
+  304     1   17:47   0.0 Ss   /usr/libexec/colorsyncd
+ 3629  3593   15:55   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-1.sh
+ 7134  3593   13:21   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-2.sh
+ 7150  7134   13:21   0.0 S<   /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -quiet -project Probe.xcodeproj -scheme Probe -destination generic/platf
+ 7331  3593   13:15   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-3.sh
+ 7404  3593   13:09   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-4.sh
+ 7408  7404   13:09   0.0 S<   /bin/bash /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/mkxcode.sh /Users/runner/work/macos-uvm/macos-uvm/out/xcode.raw 70g
+ 7662  3593   13:01   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-5.sh
+18870  7408   05:24   0.0 S<   sudo rsync -aE --exclude /Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs --exclude /Contents/Developer/Platforms/AppleTVSim
+18871 18870   05:24   0.3 U<   rsync -aE --exclude /Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs --exclude /Contents/Developer/Platforms/AppleTVSimulato
+18876 18871   05:24   0.0 S<   rsync --server -g -l -o -p -D -r -t -W --dirs --extended-attributes . /Volumes/uvmdev/Xcode.app/
+19380  7331   04:54   0.0 S<   /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /Users/runner/wor
+19423 19380   04:53   0.6 U<   /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info -all_dyld_cache -linked_dylibs
+19672  7662   04:40   0.0 S<   bash -x /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/mkroot.sh /Users/runner/work/macos-uvm/macos-uvm/out/BaseSystem.cdr /Us
+20320 19672   04:29   0.0 S<   diskutil apfs resizeContainer disk34s1 0
+21421  3629   03:51   0.1 U<   find /tmp/rec -name rc.*
+26092 26091   00:54   0.0 S    diskutil info disk32s2
+27654  3593   00:00   0.0 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-9.sh
+27667 27654   00:00   0.0 U<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-9.sh
+-rw-r--r--   1 runner  staff  17179869184 Dec 23 20:48 root-plain.raw
+-rw-------   1 runner  staff  75161927680 Dec 23 20:47 xcode.raw
+/dev/disk33s1 on /Volumes/uvmdev (apfs, local, nodev, nosuid, journaled, mounted by runner)
+/dev/disk37s1 on /private/tmp/rec (apfs, local, nodev, nosuid, read-only, journaled, nobrowse, mounted by runner)
+[exit 0 after 34 s]

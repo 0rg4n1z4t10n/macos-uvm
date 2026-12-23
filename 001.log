@@ -1,0 +1,762 @@
+== 1
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+hw.memsize: 15032385536
+hw.ncpu: 4
+machdep.cpu.brand_string: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+System Integrity Protection status: disabled.
+Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk1s5s1   325Gi    10Gi   104Gi    10%    426k  1.1G    0%   /
+/dev/disk1s1     325Gi   206Gi   104Gi    67%    2.3M  1.1G    0%   /System/Volumes/Data
+Mach Virtual Memory Statistics: (page size of 4096 bytes)
+Pages free:                             1123588.
+Pages active:                            670715.
+Pages inactive:                          765927.
+Pages speculative:                       801914.
+== xcodes
+lrwxr-xr-x  1 runner  admin  26 Dec 15 06:23 /Applications/Xcode_16.0.0.app -> /Applications/Xcode_16.app
+lrwxr-xr-x  1 runner  admin  26 Dec 15 06:23 /Applications/Xcode_16.0.app -> /Applications/Xcode_16.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_16.1.0.app -> /Applications/Xcode_16.1.app
+drwxr-xr-x  3 runner  staff  96 Oct 16  2024 /Applications/Xcode_16.1.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_16.2.0.app -> /Applications/Xcode_16.2.app
+drwxr-xr-x  3 runner  staff  96 Dec  7  2024 /Applications/Xcode_16.2.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_16.3.0.app -> /Applications/Xcode_16.3.app
+drwxr-xr-x  3 runner  staff  96 Mar 26  2025 /Applications/Xcode_16.3.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_16.4.0.app -> /Applications/Xcode_16.4.app
+drwxr-xr-x  3 runner  staff  96 May 13  2025 /Applications/Xcode_16.4.app
+drwxr-xr-x  3 runner  staff  96 Sep 14  2024 /Applications/Xcode_16.app
+drwxr-xr-x  3 runner  staff  96 Sep 17  2025 /Applications/Xcode_26.0.1.app
+lrwxr-xr-x  1 runner  admin  30 Dec 15 06:23 /Applications/Xcode_26.0.app -> /Applications/Xcode_26.0.1.app
+drwxr-xr-x  3 runner  staff  96 Nov  7  2025 /Applications/Xcode_26.1.1.app
+lrwxr-xr-x  1 runner  admin  30 Dec 15 06:23 /Applications/Xcode_26.1.app -> /Applications/Xcode_26.1.1.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_26.2.0.app -> /Applications/Xcode_26.2.app
+drwxr-xr-x  3 runner  staff  96 Dec  5  2025 /Applications/Xcode_26.2.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:23 /Applications/Xcode_26.3.0.app -> /Applications/Xcode_26.3.app
+drwxr-xr-x  3 runner  staff  96 Feb 21  2026 /Applications/Xcode_26.3.app
+lrwxr-xr-x  1 runner  admin  28 Dec 15 06:25 /Applications/Xcode.app -> /Applications/Xcode_16.4.app
+4.9G	/Applications/Xcode_16.4.app
+156M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/AppleTVOS.platform
+ 55M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/AppleTVSimulator.platform
+6.6M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/DriverKit.platform
+161M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform
+ 63M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform
+297M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform
+154M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchOS.platform
+ 67M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform
+ 72M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/XROS.platform
+ 61M	/Applications/Xcode_16.4.app/Contents/Developer/Platforms/XRSimulator.platform
+747M	/Applications/Xcode_16.4.app/Contents/SharedFrameworks
+ 73M	/Applications/Xcode_16.4.app/Contents/Frameworks
+170M	/Applications/Xcode_16.4.app/Contents/PlugIns
+247M	/Applications/Xcode_16.4.app/Contents/Applications
+2.0G	/Applications/Xcode_16.4.app/Contents/Developer/Toolchains
+119M	/Applications/Xcode_16.4.app/Contents/Developer/usr
+ 53M	/Applications/Xcode_16.4.app/Contents/Developer/Library
+/Applications/Xcode_16.4.app/Contents/Developer
+-rw-r--r--  1 root  wheel  456 Dec 15 05:34 /Library/Preferences/com.apple.dt.Xcode.plist
+{
+  "IDELastGMLicenseAgreedTo" => "EA1990"
+  "IDELastPTRLicenseAgreedTo" => "EA1990"
+  "IDEXcodeVersionForAgreedToGMLicense" => "26.3"
+  "IDEXcodeVersionForAgreedToPTRLicense" => "26.3"
+}
+== runtimes
+== Disk Images ==
+-- iOS --
+iOS 26.1 (23B86) - D777924D-4324-4645-9BA9-AB7EDFA033B8
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23B86
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/cdca48478e471f93a39560756c69068833e0d38d.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23B86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.1.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/cdca48478e471f93a39560756c69068833e0d38d.asset/AssetData
+iOS 26.2 (23C54) - 3C9BF026-D84E-4A04-8139-4165F3A79111
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23C54
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/a257ee54b043b745017ba5ac3d89a9aa75b37a87.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.7G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23C54/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/a257ee54b043b745017ba5ac3d89a9aa75b37a87.asset/AssetData
+iOS 18.5 (22F77) - C8EBCAFC-FA1F-4D5A-9F9C-8BA98CF16D6E
+    State: Ready
+    Image Kind: Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_22F77
+    Image Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-8FA82F45-C139-4159-AC53-2D9B3D4FC303/Restore/044-89417-100.dmg
+    Size: 8.2G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent ID: 8FA82F45-C139-4159-AC53-2D9B3D4FC303
+    Parent Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c0d3fd05106683ba0b3680d4d1afec65f098d700.asset/AssetData/044-89849-100.dmg
+    Parent Mount Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-8FA82F45-C139-4159-AC53-2D9B3D4FC303
+iOS 18.6 (22G86) - 4148205D-1802-4DF0-95F8-FD0E51296855
+    State: Ready
+    Image Kind: Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_22G86
+    Image Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-54659C6F-0D8A-48BF-BC4E-2A060E255413/Restore/043-19278-100.dmg
+    Size: 8.2G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_22G86/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.6.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent ID: 54659C6F-0D8A-48BF-BC4E-2A060E255413
+    Parent Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/7fd8477b73d7b67a321fff7d87723eed3c628424.asset/AssetData/043-18670-100.dmg
+    Parent Mount Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-54659C6F-0D8A-48BF-BC4E-2A060E255413
+iOS 26.0.1 (23A8464) - 60CB07B7-A17A-43D3-8041-0B6A1E30B3C2
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/iOS_23A8464
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/39434c057e7b18d2f1447aeb47e9bb6b6dbff077.asset/AssetData/Restore/iOSSimulatorRuntime_Cryptex.dmg
+    Size: 9.4G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/iOS_23A8464/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.0.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/39434c057e7b18d2f1447aeb47e9bb6b6dbff077.asset/AssetData
+-- tvOS --
+tvOS 26.2 (23K51) - 16FC4D8C-FC85-4229-B9DC-67DC1C96F631
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23K51
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/a42d0e6c8e42481b01f0aad2b6846a53c3dec14f.asset/AssetData/Restore/AppleTVOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.5G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23K51/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/a42d0e6c8e42481b01f0aad2b6846a53c3dec14f.asset/AssetData
+tvOS 18.5 (22L572) - B72FCB69-71D6-40A6-AE90-09AC4E8956A8
+    State: Ready
+    Image Kind: Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_22L572
+    Image Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-F9F21093-D47C-4377-A7B5-F65BB8CC374B/Restore/044-88787-079.dmg
+    Size: 4.1G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_22L572/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 18.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent ID: F9F21093-D47C-4377-A7B5-F65BB8CC374B
+    Parent Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/c355f70517ca008a3cfc8f7ba236baed0b3dff9f.asset/AssetData/044-89169-079.dmg
+    Parent Mount Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-F9F21093-D47C-4377-A7B5-F65BB8CC374B
+tvOS 26.1 (23J579) - 189EB318-B8C8-4B2F-8744-4BFD5CD564AA
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23J579
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/11d125efa6158c6af67cdf21b09029c558e85454.asset/AssetData/Restore/AppleTVOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.5G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/tvOS_23J579/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.1.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_appleTVOSSimulatorRuntime/11d125efa6158c6af67cdf21b09029c558e85454.asset/AssetData
+-- watchOS --
+watchOS 26.2 (23S303) - D4DB2427-370C-408F-851E-440C1808A18B
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S303
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/ff9afe561e34bb53c49e24f4a6ae05a2e597a659.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.8G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S303/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.2.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/ff9afe561e34bb53c49e24f4a6ae05a2e597a659.asset/AssetData
+watchOS 11.5 (22T572) - 42BCEC3D-0B19-4F41-A411-4FD489575F28
+    State: Ready
+    Image Kind: Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_22T572
+    Image Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-2EB92ADD-1306-4692-8A32-8328E7B0C3E4/Restore/044-88672-082.dmg
+    Size: 4.4G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_22T572/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 11.5.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent ID: 2EB92ADD-1306-4692-8A32-8328E7B0C3E4
+    Parent Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/4f193649c2f58e7eb94bdf77990a06cc1ff118f7.asset/AssetData/044-88931-082.dmg
+    Parent Mount Path: /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-2EB92ADD-1306-4692-8A32-8328E7B0C3E4
+watchOS 26.1 (23S36) - 8F5E95E6-BEA2-49E1-B9B6-A9046DFDDA37
+    State: Ready
+    Image Kind: Patchable Cryptex Disk Image
+    Signature State: Verified
+    Deletable: YES
+    Mounting Mode: Disk Image Mount
+    Mount Policy: Automatic
+    Mount Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S36
+    Image Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/c2990fc0ca04925ce84236ff4c6ddf1fb630451d.asset/AssetData/Restore/WatchOSSimulatorRuntime_Cryptex.dmg
+    Size: 4.8G
+    Bundle Path: /Library/Developer/CoreSimulator/Volumes/watchOS_23S36/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.1.simruntime
+    Supported Architectures: x86_64, arm64
+    Parent Mount Path: /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime/c2990fc0ca04925ce84236ff4c6ddf1fb630451d.asset/AssetData
+
+Total Disk Images: 11 (72.2G)
+== Runtimes ==
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+tvOS 18.5 (18.5 - 22L572) - com.apple.CoreSimulator.SimRuntime.tvOS-18-5
+tvOS 26.1 (26.1 - 23J579) - com.apple.CoreSimulator.SimRuntime.tvOS-26-1
+tvOS 26.2 (26.2 - 23K51) - com.apple.CoreSimulator.SimRuntime.tvOS-26-2
+watchOS 11.5 (11.5 - 22T572) - com.apple.CoreSimulator.SimRuntime.watchOS-11-5
+watchOS 26.1 (26.1 - 23S36) - com.apple.CoreSimulator.SimRuntime.watchOS-26-1
+watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2
+/Library/Developer:
+total 0
+drwxr-xr-x   8 root  wheel   256 Dec 15 06:23 .
+drwxr-xr-x  68 root  wheel  2176 Dec 15 07:30 ..
+drwxr-xr-x   5 root  wheel   160 Dec 15 04:43 CommandLineTools
+drwxr-xr-x   3 root  wheel    96 Sep 14  2024 CoreDevice
+drwxr-xr-x   7 root  admin   224 Dec 15 05:36 CoreSimulator
+drwxr-xr-x   6 root  wheel   192 Dec 15 06:23 DeveloperDiskImages
+drwxr-xr-x   5 root  admin   160 Dec 15 06:23 DeviceKit
+drwxr-xr-x   8 root  admin   256 Dec 15 05:35 PrivateFrameworks
+
+/Library/Developer/CommandLineTools:
+total 0
+drwxr-xr-x  5 root  wheel  160 Dec 15 04:43 .
+drwxr-xr-x  8 root  wheel  256 Dec 15 06:23 ..
+drwxr-xr-x  5 root  wheel  160 May 13  2025 Library
+drwxr-xr-x  7 root  wheel  224 Dec 15 04:45 SDKs
+drwxr-xr-x  7 root  wheel  224 May 13  2025 usr
+
+/Library/Developer/CoreDevice:
+total 0
+drwxr-xr-x   3 root  wheel   96 Sep 14  2024 .
+drwxr-xr-x   8 root  wheel  256 Dec 15 06:23 ..
+drwxr-xr-x  10 root  wheel  320 Dec 15 06:23 CandidateDDIs
+
+/Library/Developer/CoreSimulator:
+total 0
+drwxr-xr-x   7 root  admin  224 Dec 15 05:36 .
+drwxr-xr-x   8 root  wheel  256 Dec 15 06:23 ..
+drwxr-xr-x@  3 root  admin   96 Dec 15 05:39 Caches
+drwxr-xr-x   4 root  admin  128 Dec 15 05:36 Cryptex
+drwxr-xr-x@  5 root  admin  160 Dec 23 20:37 Images
+drwxr-xr-x   3 root  admin   96 Nov 11  2024 Profiles
+drwxr-xr-x@ 13 root  admin  416 Dec 15 06:22 Volumes
+
+/Library/Developer/CoreSimulator/Caches:
+total 0
+drwxr-xr-x@ 3 root  admin   96 Dec 15 05:39 .
+drwxr-xr-x  7 root  admin  224 Dec 15 05:36 ..
+drwxr-xr-x@ 3 root  admin   96 Dec 15 05:39 dyld
+
+/Library/Developer/CoreSimulator/Cryptex:
+total 0
+drwxr-xr-x  4 root  admin  128 Dec 15 05:36 .
+drwxr-xr-x  7 root  admin  224 Dec 15 05:36 ..
+drwxr-xr-x@ 2 root  admin   64 Dec 15 05:36 Caches
+drwxr-xr-x@ 5 root  admin  160 Dec 15 05:36 Images
+
+/Library/Developer/CoreSimulator/Images:
+total 32
+drwxr-xr-x@ 5 root  admin    160 Dec 23 20:37 .
+drwxr-xr-x  7 root  admin    224 Dec 15 05:36 ..
+-rw-r--r--  1 root  wheel  12788 Dec 23 20:37 images.plist
+drwxr-xr-x  2 root  admin     64 Dec 15 05:36 Inbox
+drwxr-xr-x  2 root  admin     64 Dec 15 06:22 mnt
+
+/Library/Developer/CoreSimulator/Profiles:
+total 0
+drwxr-xr-x    3 root  admin    96 Nov 11  2024 .
+drwxr-xr-x    7 root  admin   224 Dec 15 05:36 ..
+drwxr-xr-x  123 root  admin  3936 Dec 15 05:59 DeviceTypes
+
+/Library/Developer/CoreSimulator/Volumes:
+total 0
+drwxr-xr-x@ 13 root  admin  416 Dec 15 06:22 .
+drwxr-xr-x   7 root  admin  224 Dec 15 05:36 ..
+drwxr-xr-x   3 root  wheel   96 May 12  2025 iOS_22F77
+drwxr-xr-x   3 root  wheel   96 Jul 25  2025 iOS_22G86
+drwxr-xr-x   3 root  wheel   96 Oct 14  2025 iOS_23A8464
+drwxr-xr-x   3 root  wheel   96 Nov  8  2025 iOS_23B86
+drwxr-xr-x   3 root  wheel   96 Dec  6  2025 iOS_23C54
+drwxr-xr-x   3 root  wheel   96 May  1  2025 tvOS_22L572
+drwxr-xr-x   3 root  wheel   96 Oct 24  2025 tvOS_23J579
+drwxr-xr-x   3 root  wheel   96 Nov 21  2025 tvOS_23K51
+drwxr-xr-x   3 root  wheel   96 May  1  2025 watchOS_22T572
+drwxr-xr-x   3 root  wheel   96 Nov 20  2025 watchOS_23S303
+drwxr-xr-x   3 root  wheel   96 Oct 24  2025 watchOS_23S36
+
+/Library/Developer/DeveloperDiskImages:
+total 0
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-1.sh: line 6:  4050 Terminated: 15          sudo du -sh /Library/Developer/* /Library/Developer/CoreSimulator/* /Library/Developer/CoreSimulator/Caches/dyld/* /Library/Developer/CoreSimulator/Volumes/* 2> /dev/null
+/dev/disk3s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-8FA82F45-C139-4159-AC53-2D9B3D4FC303 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk5s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22F77 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk7s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_23S303 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk9s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23B86 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk11s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23C54 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk13s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-54659C6F-0D8A-48BF-BC4E-2A060E255413 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk15s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22G86 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk17s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-2EB92ADD-1306-4692-8A32-8328E7B0C3E4 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk19s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_22T572 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk21s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23A8464 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk23s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_23K51 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk25s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_23S36 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk27s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_23J579 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk29s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-F9F21093-D47C-4377-A7B5-F65BB8CC374B (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk31s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_22L572 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+== host dyld
+ls: /System/Library/dyld: No such file or directory
+/System/Cryptexes/:
+total 0
+drwxr-xr-x   4 root  wheel  128 Nov  5 07:31 .
+drwxr-xr-x@ 10 root  wheel  320 Nov  5 07:31 ..
+lrwxr-xr-x   1 root  wheel   42 Nov  5 07:31 App -> ../../System/Volumes/Preboot/Cryptexes/App
+lrwxr-xr-x@  1 root  wheel   41 Nov  5 07:31 OS -> ../../System/Volumes/Preboot/Cryptexes/OS
+
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld:
+total 3812144
+drwxr-xr-x  11 root  wheel        352 Nov  5 07:31 .
+drwxr-xr-x   9 root  wheel        288 Nov  5 07:31 ..
+-rwxr-xr-x   1 root  admin  870727680 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x   1 root  admin  804945920 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x   1 root  admin  789938176 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x   1 root  admin  753467392 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x   1 root  admin  765149184 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x   1 root  admin  779206656 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x   1 root  admin  216940544 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x   1 root  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x   1 root  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+== launchd jobs of the host that name simulators or tests
+/Library/LaunchAgents:
+com.veertu.anka.addons.ankacp.plist
+com.veertu.anka.addons.ankarun.plist
+com.veertu.anka.addons.autologin.plist
+com.veertu.anka.addons.copypaste.plist
+com.veertu.anka.addons.locale.plist
+com.veertu.anka.addons.screenunsaver.plist
+
+/Library/LaunchDaemons:
+change_hostname.plist
+com.veertu.anka.addons.ankaupd.plist
+com.veertu.anka.addons.plist
+com.veertu.anka.addons.proxy.plist
+com.veertu.anka.addons.ssh.plist
+com.veertu.anka.addons.systemsetup.plist
+SessionManagerPlugin.plist
+/System/Library/LaunchDaemons/com.apple.dt.automationmode-writer.plist
+/System/Library/LaunchDaemons/com.apple.dt.fetchsymbolsd.plist
+/System/Library/LaunchDaemons/com.apple.jetsamproperties.Mac.plist
+/System/Library/LaunchDaemons/com.apple.testmanagerd.plist
+/System/Library/LaunchAgents/com.apple.coreservices.useractivityd.plist
+/System/Library/LaunchAgents/com.apple.dt.AutomationModeUI.plist
+/System/Library/LaunchAgents/com.apple.dt.CommandLineTools.installondemand.plist
+/System/Library/LaunchAgents/com.apple.dt.previewsd.plist
+/System/Library/LaunchAgents/com.apple.gputoolsserviced.plist
+/System/Library/LaunchAgents/com.apple.testmanagerd.plist
+		    7381      - 	com.apple.dt.automationmode-writer
+		       0      - 	com.apple.testmanagerd.remote
+		    7313      - 	com.apple.dt.RemotePairingDataVaultHelper
+		    3845      - 	com.apple.CoreSimulator.simdiskimaged
+		       0      - 	com.apple.dt.fetchsymbolsd
+		 0xb2703    M   A   com.apple.dt.RemotePairingDataVaultHelper
+		 0xb335b    M   A   com.apple.dt.automationmode.reader
+		 0xb3007    M   A   com.apple.dt.automationmode.writer
+		  0xa103    M   A   com.apple.locationd.simulation
+		       0    M   D   com.apple.dt.xctestd.remote.target
+== recovery
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+Class Name: CRawDiskImage
+	Total Bytes: 1342211584
+	Total Non-Empty Bytes: 1342211584
+	Total Empty Bytes: 0
+partitions:
+	partition-scheme: GUID
+	partitions:
+			partition-name: Protective Master Boot Record
+			partition-start: 0
+			partition-synthesized: true
+			partition-length: 1
+			partition-hint: MBR
+			partition-name: GPT Header
+			partition-start: 1
+			partition-synthesized: true
+			partition-length: 1
+			partition-hint: Primary GPT Header
+			partition-name: GPT Partition Data
+			partition-start: 2
+			partition-synthesized: true
+/dev/disk36         	GUID_partition_scheme          	
+/dev/disk36s1       	Apple_APFS                     	
+/dev/disk37         	EF57347C-0000-11AA-AA11-0030654	
+/dev/disk37s1       	41504653-0000-11AA-AA11-0030654	/private/tmp/rec
+/dev/disk37s2       	41504653-0000-11AA-AA11-0030654	
+|   |   FileVault:                 No
+|   |
+|   +-> Volume disk35s2 2CAFC0F5-95A7-4391-B46D-910760898667
+|       ----------------------------------------------------
+|       APFS Volume Disk (Role):   disk35s2 (Preboot)
+|       Name:                      Preboot (Case-insensitive)
+|       Mount Point:               Not Mounted
+|       Capacity Consumed:         77946880 B (77.9 MB)
+|       Sealed:                    No
+|       FileVault:                 No
+|
++-- Container disk37 911D125B-5446-4F7C-ADB2-7483B81F17A1
+    =====================================================
+    APFS Container Reference:     disk37
+    Size (Capacity Ceiling):      1342177280 B (1.3 GB)
+    Capacity In Use By Volumes:   1211494400 B (1.2 GB) (90.3% used)
+    Capacity Not Allocated:       130682880 B (130.7 MB) (9.7% free)
+    |
+    +-< Physical Store disk36s1 2406DBDF-DEC0-458A-897D-ED15D4760AC7
+    |   ------------------------------------------------------------
+    |   APFS Physical Store Disk:   disk36s1
+    |   Size:                       1342177280 B (1.3 GB)
+    |
+    +-> Volume disk37s1 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+    |   ----------------------------------------------------
+    |   APFS Volume Disk (Role):   disk37s1 (System)
+    |   Name:                      macOS Base System (Case-insensitive)
+    |   Mount Point:               /private/tmp/rec
+    |   Capacity Consumed:         1119531008 B (1.1 GB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk37s2 2CAFC0F5-95A7-4391-B46D-910760898667
+        ----------------------------------------------------
+        APFS Volume Disk (Role):   disk37s2 (Preboot)
+        Name:                      Preboot (Case-insensitive)
+        Mount Point:               Not Mounted
+        Capacity Consumed:         77946880 B (77.9 MB)
+        Sealed:                    No
+        FileVault:                 No
+	<key>ProductBuildVersion</key>
+	<string>24H241</string>
+--
+	<key>ProductUserVisibleVersion</key>
+	<string>15.8.3</string>
+	<key>ProductVersion</key>
+	<string>15.8.3</string>
+	<key>iOSSupportVersion</key>
+	<string>18.8</string>
+/tmp/rec/System/Library/Templates/Data:
+cores
+Library
+opt
+private
+System
+Users
+
+/tmp/rec/System/Library/Templates/Data/cores:
+
+/tmp/rec/System/Library/Templates/Data/Library:
+Apple
+Application Support
+AppStore
+Caches
+ColorPickers
+Components
+Contextual Menu Items
+CoreAnalytics
+Documentation
+DriverExtensions
+Filesystems
+Fonts
+Frameworks
+Google
+GPUBundles
+Input Methods
+InstallerSandboxes
+Internet Plug-Ins
+KernelCollections
+Keyboard Layouts
+Keychains
+LaunchAgents
+LaunchDaemons
+Logs
+OpenDirectory
+PreferencePanes
+Preferences
+Printers
+QuickLook
+Receipts
+ScriptingAdditions
+Scripts
+Security
+StagedDriverExtensions
+StagedExtensions
+SystemExtensions
+SystemMigration
+SystemProfiler
+Updates
+User Template
+Video
+
+/tmp/rec/System/Library/Templates/Data/opt:
+
+/tmp/rec/System/Library/Templates/Data/private:
+etc
+tftpboot
+tmp
+var
+
+/tmp/rec/System/Library/Templates/Data/System:
+Library
+
+/tmp/rec/System/Library/Templates/Data/Users:
+Shared
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-1.sh: line 15: 21421 Terminated: 15          find /tmp/rec -name 'rc.*' 2> /dev/null
+== tools in recovery
+/tmp/rec/bin: [ bash cat chmod cp dash date dd df echo ed expr hostname kill launchctl link ln ls mkdir mv pax ps pwd realpath rm rmdir sh sleep stty sync test unlink wait4path  /tmp/rec/sbin: apfs_hfs_convert apfs_unlockfv disklabel dmesg dynamic_pager fibreconfig fsck fsck_apfs fsck_cs fsck_exfat fsck_fskit fsck_hfs fsck_msdos fsck_udf fstyp fstyp_hfs fstyp_msdos fstyp_ntfs fstyp_udf halt ifconfig kextload kextunload launchd md5 md5sum mknod mount mount_9p mount_afp mount_apfs mount_cd9660 mount_cddafs mount_devfs mount_exfat mount_fdesc mount_ftp mount_hfs mount_msdos mount_nfs mount_smbfs mount_tmpfs mount_udf mount_virtiofs mount_webdav mpioutil newfs_apfs newfs_exfat newfs_fskit newfs_hfs newfs_msdos newfs_udf nfsd nfsiod nologin pfctl ping ping6 quotacheck reboot route sha1 sha1sum sha224 sha224sum sha256 sha256sum sha384 sha384sum sha512 sha512sum shutdown umount  /tmp/rec/usr/bin: aa alias apply arch AssetCacheLocatorUtil assetutil awk b64decode b64encode banner basename bg bintrans bsdtar bzegrep bzfgrep bzgrep caffeinate cap_mkdb cd chflags cksum codesign col colldef colrm column comm command cpio csplit csrutil curl cut defaults derq devmodectl dig dirname ditto dns-sd dscl egrep env ex expand false fc fg fgrep find finger fmt fold fontrestore gencat getopt getopts grep groups hash hdid hdiutil head hexdump host hostinfo hpmdiagnose id IOSDebug jobs join jot jq kextutil killall kmutil lam last lastcomm layerutil less locale localedef locate lockf log logger login logname look lsvfs machine mkfifo mklocale mktemp more nbdst nc nice nl nohup notifyutil od paste perl perl5.34 pgrep pkill pl plutil pmset pr printenv printf psm read recoverydiagnose renice rev rs sample sandbox-exec scp script security sed seq sfltool shlock sntp sort split ssh stat stz su sw_vers system-override tabs tail tar tccutil tee time touch tr true truncate trustcachectl tset tty type ul ulimit umask umtool unalias uname unexpand uniq unvis unzip update_dyld_shared_cache uptime users uudecode uuencode uuidgen vi viewdiagnostic vim vis w wait wc what whereis which who whoami whois xar xargs xattr yaa yes zegrep zfgrep zgrep  /tmp/rec/usr/libexec: airportd amfid apfsd applekeystored AppleQEMUGuestAgent ApplicationFirewall AssetCacheAgent attach_automation_image audiomxd authopen autofsd automation_trampoline automountd bootinstalld bs-data-tasks bs-early-tasks bubbled cc_fips_test configd containermanagerd containermanagerd_system ContainerMigrationService corecaptured corestoraged corestoragehelperd create_automation_image_overlay cryptexd cups datastored dfrRecoveryd diagnosticd dirhelper dirs_cleaner diskarbitrationd diskimagesiod diskmanagementstartup displaypolicyd dp2hdmiupdater DumpPanicRecoveryOS efi-dump-logs efiupdater eoshostd findmydeviced firmwaresyncd FirmwareUpdateLauncher fskit_agent fskit_helper fskitd getty gkreport hidd init_data_protection installer-core ioupsd kcgend kernelmanager_helper kernelmanagerd KeychainStasher kuncd lightsoutmanagementRecoveryOSd locate.bigram locate.code locate.concatdb locate.mklocatedb locate.updatedb locationaccessstored locationd logd logd_helper logd_reporter logkextloadsd lsd mc_notifier mobile_obliterator mobile_storage_proxy mobileactivationd mobileassetd MobileStorageMounter mount_url MSUEarlyBootTask NRDUpdated od_user_homes opendirectoryd path_helper pboard pkd PlistBuddy pmudiagnose prebootensurer prng_seedctl ramrod rc_script_wrapper rc.basesystem_shutdown rc.prelogindata rc.temporaryDataVolume rc.temporaryDataVolume.sh recoverydiagnosed recoverylogd recoveryosd remotectl remoted reset-ssh-configuration rootless-init rpcsvchost runningboardd sandboxd sdfwupdater secd secinitd security-checksystem security-sysdiagnose securityd_system securityuploadd setlanguage SmartCardServices smcupdater smd softwareupdatemaccontrollerd srp-mdns-proxy ssdupdater ssh-apple-pkcs11 ssh-sk-helper sshd-keygen-wrapper sshd-session startupdiskhelper storagekitd taskgated timed tmp_cleaner trustd trustdFileHelper tzlinkd undoServerAppDNSPrefs upsshutdown usbcupdater UserEventAgent usermanagerd usermanagerhelper vbiosupdater wifiFirmwareLoader wps xartstorageremoted xpcproxy xpcroleaccountd  /tmp/rec/usr/sbin: appsleepd asr automount bless BlueTool bluetoothd BootCacheControl BTLEServer cfprefsd chown chroot ckksctl coreaudiod dev_mkdb DevToolsSecurity diskutil distnoted fdisk filecoordinationd filevaultRecovery firmwarepasswd gpt graphicssession gssd hdik installer ioalloccount ioclasscount ioreg ipconfig kcditto KernelEventAgent kextcache kextfind kextlibs kextstat klist_cdhashes lsof mDNSResponder mDNSResponderHelper mkextunpack netstat newsyslog notifyd nvram ocspd otctl pdisk pkgutil repairHomePermissions resetFileVaultPassword resetpassword rpcbind rpcinfo scselect scutil securityd smbd sntpd spctl spindump sshd sysctl syslogd systemkeychain systemsoundserverd traceroute universalaccessd vsdbutil xartutil 
+== kexts
+com.apple.AGDCPluginDisplayMetrics com.apple.AppleGPUWrangler com.apple.AppleGraphicsDeviceControl com.apple.audio.TSNCaptureInterface com.apple.driver.ACPI_SMC_PlatformPlugin com.apple.driver.AGDCBacklightControl com.apple.driver.AGPM com.apple.driver.Apple16X50ACPI com.apple.driver.Apple16X50Serial com.apple.driver.AppleBacklight com.apple.driver.AppleBacklightExpert com.apple.driver.AppleBridgeAudioController com.apple.driver.AppleEmbeddedOSSupportHost com.apple.driver.AppleFIVRDriver com.apple.driver.AppleFWOHCI com.apple.driver.AppleFireWireStorage com.apple.driver.AppleGraphicsControl com.apple.driver.AppleGraphicsDevicePolicy com.apple.driver.AppleHDA com.apple.driver.AppleHDAController com.apple.driver.AppleHDAHardwareConfigDriver com.apple.driver.AppleHV com.apple.driver.AppleIntelCFLGraphicsFramebuffer com.apple.driver.AppleIntelICLLPGraphicsFramebuffer com.apple.driver.AppleIntelKBLGraphicsFramebuffer com.apple.driver.AppleIntelLpssUARTCommon com.apple.driver.AppleIntelLpssUARTv0 com.apple.driver.AppleIntelLpssUARTv1 com.apple.driver.AppleIntelMCEReporter com.apple.driver.AppleIntelPCHPMC com.apple.driver.AppleIntelSlowAdaptiveClocking com.apple.driver.AppleLPC com.apple.driver.AppleMCCSControl com.apple.driver.AppleMGPUPowerControl com.apple.driver.AppleMikeyDriver com.apple.driver.AppleMikeyHIDDriver com.apple.driver.AppleMuxControl com.apple.driver.AppleMuxControl2 com.apple.driver.AppleOnboardSerial com.apple.driver.ApplePlatformEnabler com.apple.driver.ApplePolicyControl com.apple.driver.AppleSMBusController com.apple.driver.AppleSMBusPCI com.apple.driver.AppleSMCLMU com.apple.driver.AppleSMCPDRC com.apple.driver.AppleStorageDrivers com.apple.driver.AppleThunderboltDPAdapters com.apple.driver.AppleThunderboltEDMService com.apple.driver.AppleThunderboltEDMSink com.apple.driver.AppleThunderboltEDMSource com.apple.driver.AppleThunderboltIP com.apple.driver.AppleUSBAudio com.apple.driver.AppleVirtualGraphics com.apple.driver.BridgeAudioCommunication com.apple.driver.CanonEOS1D com.apple.driver.DiskImages.CryptoEncoding com.apple.driver.DspFuncLib com.apple.driver.FWPreferredProtocolSpeed com.apple.driver.FireWireStorageDeviceSpecifics com.apple.driver.IOFireWireSerialBusProtocolSansPhysicalUnit com.apple.driver.IOPlatformPluginFamily com.apple.driver.IOPlatformPluginLegacy com.apple.driver.IOUSBHIDDriver com.apple.driver.LSI_FW_500 com.apple.driver.Oxford_Semi com.apple.driver.QPSQueFire com.apple.driver.SMCMotionSensor com.apple.driver.SanyoIDShot com.apple.driver.Sony_XDCAM com.apple.driver.StorageLynx com.apple.driver.VMPlatformPlugin com.apple.driver.X86PlatformPlugin com.apple.driver.X86PlatformShim com.apple.driver.driverkit.serial com.apple.driver.initioFWBridge com.apple.driver.pmtelemetry com.apple.driver.usb.AppleUSBOpticalMouse com.apple.driver.usb.IOUSBHostHIDDeviceSafeBoot com.apple.driver.usb.cdc.acm com.apple.driver.usb.cdc.dmm com.apple.driver.usb.cdc.eem com.apple.driver.usb.cdc.wcm com.apple.driver.usb.serial com.apple.filesystems.autofs com.apple.filesystems.cd9660 com.apple.filesystems.cddafs com.apple.filesystems.exfat com.apple.filesystems.msdosfs com.apple.filesystems.nfs com.apple.filesystems.smbfs com.apple.filesystems.udf com.apple.filesystems.webdav com.apple.iokit.IOAVBFamily com.apple.iokit.IOAcceleratorFamily2 com.apple.iokit.IOFireWireAVC com.apple.iokit.IOFireWireFamily com.apple.iokit.IOFireWireSBP2 com.apple.iokit.IOFireWireSerialBusProtocolTransport com.apple.iokit.IOGraphicsFamily com.apple.iokit.IOHDAFamily com.apple.iokit.IOHIDEventDriverSafeBoot com.apple.iokit.IONDRVSupport com.apple.iokit.IOStreamFamily com.apple.iokit.IOStreamUserClient com.apple.iokit.IOUserEthernet com.apple.iokit.IOVideoDeviceUserClient com.apple.iokit.IOVideoFamily com.apple.kext.AMD10000Controller com.apple.kext.AMD9500Controller com.apple.kext.AMDFramebuffer com.apple.kext.AMDRadeonX6000Framebuffer com.apple.kext.AMDSupport com.apple.kext.OSvKernDSPLib com.apple.kext.mcx.alr com.apple.kext.triggers com.apple.nke.webcontentfilter com.apple.plugin.IOAVBControlPlugin com.apple.plugin.IOAVBDiscoveryPlugin com.apple.plugin.IOAVBStreamingPlugin com.apple.plugin.IOMRPPlugin com.apple.plugin.IOgPTPPlugin com.apple.security.SecureRemotePassword com.highpoint-tech.kext.HighPointIOP com.highpoint-tech.kext.HighPointRR com.apple.driver.SoftRAID
+acfs.kext
+acfsctl.kext
+afpfs.kext
+ALF.kext
+apfs.kext
+Apple16X50Serial.kext
+AppleACPIPlatform.kext
+AppleAHCIPort.kext
+AppleAPIC.kext
+AppleARMWatchdogTimer.kext
+AppleBacklight.kext
+AppleBacklightExpert.kext
+AppleBCMWLANBusInterfacePCIe.kext
+AppleBCMWLANCore.kext
+AppleBluetoothMultitouch.kext
+AppleBusPowerController.kext
+AppleConvergedIPCOLYBTControl.kext
+AppleConvergedPCI.kext
+AppleCredentialManager.kext
+AppleDiskImages2.kext
+AppleDisplayManager.kext
+AppleEffaceableBlockDevice.kext
+AppleEffaceableNOR.kext
+AppleEffaceableStorage.kext
+AppleEffaceableTDM.kext
+AppleEFIRuntime.kext
+AppleEmbeddedOSSupportHost.kext
+AppleFDEKeyStore.kext
+AppleFileSystemDriver.kext
+AppleFIVRDriver.kext
+AppleFSCompressionTypeDataless.kext
+AppleFSCompressionTypeZlib.kext
+AppleGraphicsControl.kext
+AppleGraphicsPowerManagement.kext
+AppleHDA.kext
+AppleHIDKeyboard.kext
+AppleHIDMouse.kext
+AppleHIDTransport.kext
+AppleHPET.kext
+AppleHPM.kext
+AppleHV.kext
+AppleImage4.kext
+AppleInputDeviceSupport.kext
+AppleIntelLpssDmac.kext
+AppleIntelLpssGspi.kext
+AppleIntelLpssI2C.kext
+AppleIntelLpssI2CController.kext
+AppleIntelLpssSpiController.kext
+AppleIntelLpssUARTCommon.kext
+AppleIntelLpssUARTv0.kext
+AppleIntelLpssUARTv1.kext
+AppleIntelMCEReporter.kext
+AppleIntelPCHPMC.kext
+AppleIntelSlowAdaptiveClocking.kext
+AppleIRController.kext
+AppleKeyStore.kext
+AppleLPC.kext
+AppleLSIFusionMPT.kext
+AppleM2ScalerCSC.kext
+AppleMatch.kext
+AppleMCCSControl.kext
+AppleMCP89RootPortPM.kext
+AppleMikeyHIDDriver.kext
+AppleMobileDispH11G.kext
+AppleMobileDispH13G-DCP.kext
+AppleMobileDispH13G-DFR.kext
+AppleMobileDispH13G.kext
+AppleMobileDispH14G-DCP.kext
+AppleMobileDispH14G-DFR.kext
+AppleMobileDispH14G.kext
+AppleMobileDispH14P-DCP.kext
+AppleMobileDispH15G-DCP.kext
+AppleMobileDispH15G.kext
+AppleMobileDispH16G-DCP.kext
+AppleMobileDispH16G.kext
+AppleMobileDispT600X-DCP.kext
+AppleMobileDispT600X.kext
+AppleMobileDispT602X-DCP.kext
+AppleMobileDispT602X.kext
+AppleMobileDispT603C-DCP.kext
+AppleMobileDispT603C.kext
+AppleMobileDispT603S-DCP.kext
+AppleMobileDispT603S.kext
+AppleMobileDispT604X-DCP.kext
+AppleMobileDispT604X.kext
+AppleMobileFileIntegrity.kext
+AppleMultitouchDriver.kext
+AppleOnboardSerial.kext
+ApplePIODMA.kext
+ApplePlatformEnabler.kext
+ApplePVPanic.kext
+AppleRAID.kext
+AppleRTC.kext
+AppleSDXC.kext
+AppleSEPManager.kext
+AppleSmartBatteryManager.kext
+AppleSMBIOS.kext
+AppleSMBusController.kext
+AppleSMBusPCI.kext
+AppleSMC.kext
+AppleSMCLMU.kext
+AppleSRP.kext
+AppleStockholmControl.kext
+AppleStorageDrivers.kext
+AppleSystemPolicy.kext
+AppleThunderboltDPAdapters.kext
+AppleThunderboltEDMService.kext
+AppleThunderboltIP.kext
+AppleThunderboltNHI.kext
+AppleThunderboltPCIAdapters.kext
+AppleThunderboltUTDM.kext
+AppleTopCase.kext
+AppleUSBACM.kext
+AppleUSBAudio.kext
+AppleUSBCDC.kext
+AppleUSBCommon.kext
+AppleUSBDisplays.kext
+AppleUSBDMM.kext
+AppleUSBECM.kext
+AppleUSBEEM.kext
+AppleUSBEthernet.kext
+AppleUSBNCM.kext
+AppleUSBNetworking.kext
+AppleUSBRealtek8153Patcher.kext
+AppleUSBSerial.kext
+AppleUSBWCM.kext
+AppleVADriver.bundle
+AppleVirtIO.kext
+AppleVirtualGraphics.kext
+AppleVPKeyStore.kext
+AppleXsanScheme.kext
+ArcMSR.kext
+asp_tcp.kext
+autofs.kext
+BCMWLANFirmware4378_Hashstore.kext
+BCMWLANFirmware4387_Hashstore.kext
+BootCache.kext
+BridgeAudioCommunication.kext
+BridgeAudioController.kext
+cd9660.kext
+cddafs.kext
+corecrypto.kext
+CoreStorage.kext
+CoreTrust.kext
+Dont Steal Mac OS X.kext
+EAP-RSA.ppp
+ExclaveSEPManagerProxy.kext
+exfat.kext
+HFS.kext
+HFSEncodings.kext
+InvalidateHmac.kext
+IOAccelerator2D.plugin
+IOAcceleratorFamily2.kext
+IOACPIFamily.kext
+IOAHCIFamily.kext
+IOATAFamily.kext
+IOAudioFamily.kext
+IOAVBFamily.kext
+IOBDStorageFamily.kext
+IOBufferCopyController.kext
+IOBufferCopyEngineFamily.kext
+IOCDStorageFamily.kext
+IODARTFamily.kext
+IOFireWireAVC.kext
+IOFireWireFamily.kext
+IOFireWireSBP2.kext
+IOFireWireSerialBusProtocolTransport.kext
+IOGraphicsFamily.kext
+IOHDIXController.kext
+IOHIDFamily.kext
+IOHIDPowerSource.kext
+IOMobileGraphicsFamily-DCP.kext
+IOMobileGraphicsFamily.kext
+IONDRVSupport.kext
+IONetworkFamily.kext
+IONetworkingFamily.kext
+IONVMeFamily.kext
+IOPCIFamily.kext
+IOPlatformPluginFamily.kext
+IOReportFamily.kext
+IOSCSIArchitectureModelFamily.kext
+IOSCSIParallelFamily.kext
+IOSerialFamily.kext
+IOSkywalkFamily.kext
+IOSlowAdaptiveClockingFamily.kext
+IOSMBusFamily.kext
+IOStorageFamily.kext
+IOStreamFamily.kext
+IOSurface.kext
+IOThunderboltFamily.kext
+IOTimeSyncFamily.kext
+IOUSBDeviceFamily.kext
+IOUSBFamily.kext
+IOUSBHostFamily.kext
+IOUSBMassStorageDriver.kext
+IOUserEthernet.kext
+IOUserSerial.kext
+IOVideoFamily.kext
+KextAudit.kext
+L2TP.kext
+Libm.kext
+lifs.kext
+mcxalr.kext
+msdosfs.kext
+nfs.kext
+NVMeSMARTLib.plugin
+NVSMU.kext
+OSvKernDSPLib.kext
+pmtelemetry.kext
+PPPoE.kext
+PromiseSTEX.kext
+pthread.kext
+Quarantine.kext
+SEPHibernation.kext
+SMARTLib.plugin
+smbfs.kext
+SMCMotionSensor.kext
+SoftRAID.kext
+System.kext
+tmpfs.kext
+triggers.kext
+udf.kext
+vecLib.kext
+watchdog.kext
+webdav_fs.kext
+WLANDriver.kext

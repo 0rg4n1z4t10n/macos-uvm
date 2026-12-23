@@ -1,0 +1,70 @@
+== 27
+	path = (submitted by com.apple.CoreS.3841)
+	type = Submitted
+	state = running
+	program = /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+	spawn type = interactive (4)
+	path = /System/Library/LaunchDaemons/com.apple.cvmsServ.plist
+	type = LaunchDaemon
+	state = running
+	program = /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMServer
+	spawn type = interactive (4)
+		    3954      - 	com.apple.CoreSimulator.SimulatorTrampoline
+		    3841      - 	com.apple.CoreSimulator.CoreSimulatorService
+		    3953      - 	com.apple.CoreSimulator.SimLaunchHost-x86
+		       0      - 	com.apple.CoreSimulator.SimLaunchHost-arm64
+		       0    M   D   com.apple.CoreSimulator.SimLaunchHost-arm64
+		 0xa6a7f    M   A   com.apple.CoreSimulator.SimLaunchHost-x86
+		 0xc221f    M   D   com.apple.gputools.service.simulator
+		 0x4f703    M   A   com.apple.coreservices.lsuseractivity.simulatorsupport
+		 0xadd03    M   A   com.apple.intelligenceplatform.KGSimulation
+		 0xa2603    M   A   com.apple.CoreSimulator.CoreSimulatorService
+  "XPCService" => {
+    "EnvironmentVariables" => {
+    }
+    "RunLoopType" => "_NSApplicationMain"
+    "ServiceType" => "User"
+  }
+}
+== who links recovery's four own libraries
+/tmp/rec/System/Installation/CDIS/KeyRecoveryAssistant.app/Contents/MacOS/KeyRecoveryAssistant
+== GPU
+AppleVirtualGraphics.kext
+AppleM2ScalerParavirtDriver.kext
+AppleParavirtGPU.kext
+AppleParavirtGPUIOGPUFamily.kext
+AppleParavirtGPUMetal.bundle
+AppleParavirtGPUMetalIOGPUFamily.bundle
+AppleParavirtIOSurface.kext
+AppleVideoToolboxParavirtualization.kext
+AppleVirtualGraphics.kext
+AppleVirtualPlatform.kext
+2026-12-23 21:26:46.423 system_profiler[79745:201002] Device PreExisted [00000001000002f4] Apple Paravirtual device
+Graphics/Displays:
+
+    Apple Paravirtualized Graphics Device:
+
+      Chipset Model: Apple Paravirtualized Graphics Device
+      Type: GPU
+      VRAM (Total): 64 MB
+      Vendor: Apple (0x106b)
+      Device ID: 0xeeee
+      Revision ID: 0x0000
+      Metal Support: Metal 2
+      Displays:
+        Display:
+          Resolution: 1920 x 1080 (1080p FHD - Full High Definition)
+          UI Looks like: 1920 x 1080 @ 30.00Hz
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Connection Type: Internal
+   97    0 0xffffff7f9580d000 0x17ffb    0x17ffb    com.apple.driver.AppleParavirtGPU (15.0.0) 735F0700-27AF-3C5F-8D81-FE705E8F6511 <96 95 94 84 18 8 
+== sizes
+ 25M	/Library/Developer/PrivateFrameworks
+5.0M	/Library/Developer/CoreSimulator/Profiles
+3.7G	/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77
+/dev/disk5s1     19786 19241       494    98%  559147 5066480   10%   /Library/Developer/CoreSimulator/Volumes/iOS_22F77
+[exit]
+[exit 0 after 12 s]

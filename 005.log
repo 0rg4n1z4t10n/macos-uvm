@@ -1,0 +1,303 @@
+== 5
+++ cd /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools
+++ pwd
++ here=/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools
++ src=/Users/runner/work/macos-uvm/macos-uvm/out/BaseSystem.cdr
++ out=/Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
++ SIZE=16g
++ DISABLE='WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant'
++ d=/tmp/uvm-root
++ t0=0
++ disk=
++ trap 'sudo umount "$d" 2>/dev/null; [ -n "$disk" ] && hdiutil detach -force "$disk" > /dev/null 2>&1 || true' EXIT
++ rm -f /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
++ cp -c /Users/runner/work/macos-uvm/macos-uvm/out/BaseSystem.cdr /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
++ chmod u+w /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
++ truncate -s 16g /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
++ python3 /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/growgpt.py /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
+GPT now covers 33554432 sectors
+++ hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw
+++ awk 'NR==1 {print $1}'
++ disk=/dev/disk34
+++ diskutil list /dev/disk34
+++ awk '/Apple_APFS/ {print $NF; exit}'
++ phys=disk34s1
++ diskutil apfs resizeContainer disk34s1 0
++ tail -1
+Finished APFS operation
+++ diskutil info disk34s1
+++ awk '/APFS Container:/ {print $NF}'
++ cont=disk35
+++ diskutil list disk35
+++ awk '/Base System/ {print $NF; exit}'
++ vol=disk35s1
++ mkdir -p /tmp/uvm-root
++ sudo mount -t apfs -o nobrowse,owners /dev/disk35s1 /tmp/uvm-root
++ lap 'root mounted (disk35s1)'
++ echo 'mkroot: root mounted (disk35s1) at 688 s'
+mkroot: root mounted (disk35s1) at 688 s
++ sudo mkdir -p /tmp/uvm-root/uvm /tmp/uvm-root/usr/local/uvm
++ sudo install -o root -g wheel -m 755 /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/../guest/init.sh /tmp/uvm-root/usr/local/uvm/init.sh
++ sudo install -o root -g wheel -m 755 /Users/runner/work/macos-uvm/macos-uvm/out/uvm-agent /tmp/uvm-root/usr/local/uvm/uvm-agent
++ t=/tmp/uvm-root/System/Library/Templates/Data
++ sudo mkdir -p /tmp/uvm-root/System/Library/Templates/Data/Library/Preferences /tmp/uvm-root/System/Library/Templates/Data/private/var/root/Library /tmp/uvm-root/System/Library/Templates/Data/private/var/db
++ sudo rm -rf /tmp/uvm-root/System/Library/Templates/Data/Library/Developer
++ sudo ln -s /uvm/Library/Developer /tmp/uvm-root/System/Library/Templates/Data/Library/Developer
++ sudo rm -rf /tmp/uvm-root/System/Library/Templates/Data/private/var/root/Library/Developer
++ sudo ln -s /uvm/root/Library/Developer /tmp/uvm-root/System/Library/Templates/Data/private/var/root/Library/Developer
++ sudo ln -sfn /uvm/Xcode.app/Contents/Developer /tmp/uvm-root/System/Library/Templates/Data/private/var/db/xcode_select_link
++ sudo ln -sfn /uvm/Xcode.app /tmp/uvm-root/Applications/Xcode.app
++ '[' -f /Library/Preferences/com.apple.dt.Xcode.plist ']'
++ sudo cp /Library/Preferences/com.apple.dt.Xcode.plist /tmp/uvm-root/System/Library/Templates/Data/Library/Preferences/
++ '[' '' = host ']'
++ '[' -n '' ']'
++ args=()
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ for p in '$DISABLE'
++ args+=(--disable "$p")
++ sudo python3 /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/launchjobs.py /tmp/uvm-root --disable WindowServer --disable /System/Installation/ --disable 'LCA\.app' --disable 'Recovery\.app' --disable loginwindow --disable Setup.Assistant --add dev.uvm.init=/usr/local/uvm/init.sh
++ head -3 /Users/runner/work/macos-uvm/macos-uvm/out/root-plain.raw.jobs.txt
+sections: {'AppExtensions': 16, 'LaunchDaemons': 225, 'AppRemovalServices': 0, 'SystemLibraryTreeState': 403, 'Symlinks': 402}
+     LaunchDaemons com.apple.mobile.usermanagerd                                /usr/libexec/usermanagerd -t 15
+     LaunchDaemons com.apple.runningboardd                                      /usr/libexec/runningboardd
++ df -h /tmp/uvm-root
++ tail -1
+/dev/disk35s1    16Gi   1.0Gi    15Gi     7%     59k  156M    0%   /private/tmp/uvm-root
++ sudo umount /tmp/uvm-root
++ hdiutil detach /dev/disk34
++ disk=
++ lap 'image written'
++ echo 'mkroot: image written at 692 s'
+mkroot: image written at 692 s
++ sudo umount /tmp/uvm-root
+sections: {'AppExtensions': 16, 'LaunchDaemons': 225, 'AppRemovalServices': 0, 'SystemLibraryTreeState': 403, 'Symlinks': 402}
+     LaunchDaemons com.apple.mobile.usermanagerd                                /usr/libexec/usermanagerd -t 15
+     LaunchDaemons com.apple.runningboardd                                      /usr/libexec/runningboardd
+     LaunchDaemons com.apple.coreservicesd                                      /System/Library/CoreServices/coreservicesd
+     LaunchDaemons com.apple.security.agent                                     /System/Library/Frameworks/Security.framework/Versions/A/MachServices/
+     LaunchDaemons com.apple.AssetCacheLocatorService                           /System/Library/PrivateFrameworks/AssetCacheServices.framework/Version
+     LaunchDaemons com.apple.recoveryosd                                        /usr/libexec/recoveryosd
+     LaunchDaemons com.apple.xpc.roleaccountd                                   /usr/libexec/xpcroleaccountd -launchd
+     LaunchDaemons com.apple.diskmanagementstartup                              /usr/libexec/diskmanagementstartup
+     LaunchDaemons com.apple.cvmsServ                                           /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMSe
+     LaunchDaemons com.apple.fontmover                                          /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Fr
+     LaunchDaemons com.apple.storagekitd                                        /usr/libexec/storagekitd
+     LaunchDaemons com.apple.cmio.LaunchCMIOUserExtensionsAgent                 /usr/bin/true
+     LaunchDaemons com.apple.asr                                                /usr/sbin/asr launched
+     LaunchDaemons com.apple.logd_helper                                        /usr/libexec/logd_helper
+     LaunchDaemons com.apple.pluginkit.pkd                                      /usr/libexec/pkd
+     LaunchDaemons com.apple.kernelmanager_helper                               /usr/libexec/kernelmanager_helper
+     LaunchDaemons com.apple.diagnosticservicesd                                /System/Library/CoreServices/diagnosticservicesd
+     LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+     LaunchDaemons com.apple.applekeystored                                     /usr/libexec/applekeystored
+     LaunchDaemons com.apple.trustd                                             /usr/libexec/trustd
+     LaunchDaemons com.apple.adid                                               /System/Library/PrivateFrameworks/CoreADI.framework/adid
+     LaunchDaemons com.apple.xartstorageremoted                                 /usr/libexec/xartstorageremoted
+     LaunchDaemons com.apple.appsleep                                           /usr/sbin/appsleepd
+     LaunchDaemons com.apple.security.authhost                                  /System/Library/Frameworks/Security.framework/Versions/A/MachServices/
+     LaunchDaemons com.apple.mobile.softwareupdated                             /System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Suppo
+     LaunchDaemons com.apple.FileCoordination                                   /usr/sbin/filecoordinationd
+     LaunchDaemons com.apple.AppleQEMUGuestAgent                                /usr/libexec/AppleQEMUGuestAgent
+     LaunchDaemons com.apple.storedownloadd                                     /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Res
+     LaunchDaemons com.apple.recoverylogd                                       /usr/libexec/recoverylogd
+     LaunchDaemons com.apple.fskit.fskit_helper                                 /usr/libexec/fskit_helper
+     LaunchDaemons com.apple.msrpc.srvsvc                                       /usr/libexec/rpcsvchost -launchd -sandbox
+     LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd eventSystem
+     LaunchDaemons com.apple.securityd                                          /usr/sbin/securityd -i
+     LaunchDaemons com.apple.BlueTool                                           /usr/sbin/BlueTool -R
+     LaunchDaemons com.apple.security.agent.login                               /System/Library/Frameworks/Security.framework/Versions/A/MachServices/
+     LaunchDaemons com.apple.xtyped                                             /System/Library/Frameworks/ApplicationServices.framework/Frameworks/AT
+     LaunchDaemons com.apple.netauth.user.gui                                   /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAg
+     LaunchDaemons com.apple.mobile.obliteration                                /usr/libexec/mobile_obliterator
+     LaunchDaemons com.apple.tccd                                               /System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+     LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+     LaunchDaemons com.apple.security.cryptexd                                  /usr/libexec/cryptexd
+     LaunchDaemons com.apple.backgroundtaskmanagement.agent                     /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/S
+     LaunchDaemons com.apple.MobileFileIntegrity                                /usr/libexec/amfid
+     LaunchDaemons com.apple.bridgeOSUpdateProxy                                /System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Sup
+     LaunchDaemons com.apple.storeuid                                           /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Res
+     LaunchDaemons com.apple.testmanagerd                                       /usr/libexec/testmanagerd
+     LaunchDaemons com.apple.storereceiptinstaller                              /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Res
+     LaunchDaemons com.apple.cvmsCompAgent3600_arm64_1                          /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/
+     LaunchDaemons com.apple.speech.speechsynthesisd.x86_64                     /System/Library/Frameworks/ApplicationServices.framework/Frameworks/Sp
+     LaunchDaemons com.apple.locationd                                          /usr/libexec/locationd
+     LaunchDaemons com.apple.Kerberos.kcm                                       /System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kcm --laun
+     LaunchDaemons com.apple.trustdFileHelper                                   /usr/libexec/trustdFileHelper
+     LaunchDaemons com.apple.osanalytics.osanalyticshelper                      /System/Library/CoreServices/osanalyticshelper server-init
+     LaunchDaemons com.apple.UserEventAgent-System                              /usr/libexec/UserEventAgent (System)
+     LaunchDaemons com.apple.xpc.uscwoap                                        /bin/bash
+     LaunchDaemons com.apple.cmio.registerassistantservice                      /System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/
+     LaunchDaemons com.apple.netauth.user.auth                                  /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSy
+     LaunchDaemons com.apple.ifdreader                                          /System/Library/CryptoTokenKit/com.apple.ifdreader.slotd/Contents/MacO
+     LaunchDaemons com.apple.mobile.storage_mounter_proxy                       /usr/libexec/mobile_storage_proxy
+     LaunchDaemons com.apple.findmymacmessenger                                 /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMy
+     LaunchDaemons com.apple.gkreport                                           /usr/libexec/gkreport
+     LaunchDaemons com.apple.filesystems.userfs_helper                          /System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_he
+     LaunchDaemons com.apple.cfprefsd.xpc.daemon                                /usr/sbin/cfprefsd daemon
+     LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd
+     LaunchDaemons com.apple.system_installd                                    /System/Library/PrivateFrameworks/PackageKit.framework/Resources/syste
+     LaunchDaemons com.apple.cvmsCompAgent3600_arm64                            /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/
+     LaunchDaemons com.apple.InstallerDiagnostics.installerdiagd                /System/Library/PrivateFrameworks/InstallerDiagnostics.framework/Versi
+     LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+     LaunchDaemons com.apple.installd.user                                      /System/Library/PrivateFrameworks/PackageKit.framework/Resources/insta
+     LaunchDaemons com.apple.universalaccessd                                   /usr/sbin/universalaccessd launchd -s
+     LaunchDaemons com.apple.bluetoothd                                         /usr/sbin/bluetoothd
+     LaunchDaemons com.apple.filesystems.userfsd                                /System/Library/PrivateFrameworks/UserFS.framework/userfsd -c -S
+     LaunchDaemons com.apple.distnoted.xpc.agent                                /usr/sbin/distnoted agent
+     LaunchDaemons com.apple.tccd.system                                        /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+     LaunchDaemons com.apple.AppSSODaemon                                       /System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemo
+     LaunchDaemons com.apple.xpc.smd                                            /usr/libexec/smd
+     LaunchDaemons com.apple.sandboxd                                           /usr/libexec/sandboxd
+     LaunchDaemons com.apple.netauth.sys.gui                                    /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAg
+     LaunchDaemons com.apple.notifyd                                            /usr/sbin/notifyd
+     LaunchDaemons com.apple.AssistiveControl                                   /System/Library/Input Methods/Assistive Control.app/Contents/MacOS/Ass
+     LaunchDaemons com.apple.afpfs_checkafp                                     /System/Library/Filesystems/AppleShare/check_afp.app/Contents/MacOS/ch
+     LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -tw
+     LaunchDaemons com.apple.diskimagesiod.spb                                  /usr/libexec/diskimagesiod
+     LaunchDaemons com.apple.installerauthagent                                 /System/Library/PrivateFrameworks/IASUtilities.framework/Versions/A/Re
+     LaunchDaemons com.apple.kernelmanagerd                                     /usr/libexec/kernelmanagerd
+     LaunchDaemons com.apple.powerd                                             /System/Library/CoreServices/powerd.bundle/powerd
+     LaunchDaemons com.apple.corecaptured                                       /usr/libexec/corecaptured
+     LaunchDaemons com.apple.fskit.fskit_agent                                  /usr/libexec/fskit_agent
+     LaunchDaemons com.apple.gssd                                               /usr/sbin/gssd
+     LaunchDaemons com.apple.mDNSResponder.reloaded                             /usr/sbin/mDNSResponder
+     LaunchDaemons com.apple.recoverydiagnosed                                  /usr/libexec/recoverydiagnosed
+     LaunchDaemons com.apple.KernelEventAgent                                   /usr/sbin/KernelEventAgent
+     LaunchDaemons com.apple.alf                                                /usr/libexec/ApplicationFirewall/socketfilterfw
+     LaunchDaemons com.apple.backgroundtaskmanagementd                          /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/R
+     LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent runAsRoot
+     LaunchDaemons com.apple.ioupsd                                             /usr/libexec/ioupsd
+     LaunchDaemons com.apple.SubmitDiagInfo                                     /System/Library/CoreServices/SubmitDiagInfo server-init
+     LaunchDaemons com.apple.startupdiskhelper                                  /usr/libexec/startupdiskhelper
+     LaunchDaemons com.apple.SCHelper                                           /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/He
+     LaunchDaemons com.apple.AppleCredentialManagerDaemon                       /System/Library/PrivateFrameworks/AppleCredentialManager.framework/App
+     LaunchDaemons com.apple.storeaccountd                                      /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Res
+     LaunchDaemons com.apple.efilogin-helper                                    /System/Library/PrivateFrameworks/EFILogin.framework/Resources/efilogi
+     LaunchDaemons com.apple.GSSCred                                            /System/Library/Frameworks/GSS.framework/Helpers/GSSCred
+     LaunchDaemons com.apple.airportd                                           /usr/libexec/airportd
+     LaunchDaemons com.apple.ReportCrash                                        /System/Library/CoreServices/ReportCrash agent
+     LaunchDaemons com.apple.diskimagesiod                                      /usr/libexec/diskimagesiod
+     LaunchDaemons com.apple.usbsmartcardreaderd                                /System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacO
+     LaunchDaemons com.apple.displaypolicyd                                     /usr/libexec/displaypolicyd -k 1
+     LaunchDaemons com.apple.bosreporter                                        /System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/R
+     LaunchDaemons com.apple.AppSSOAgent.login                                  /System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent
+     LaunchDaemons com.apple.CoreAuthentication.agent                           /System/Library/Frameworks/LocalAuthentication.framework/Support/corea
+     LaunchDaemons com.apple.diskimagesiod.ram                                  /usr/libexec/diskimagesiod --ram
+     LaunchDaemons com.apple.mobile.storage_mounter                             /usr/libexec/MobileStorageMounter
+     LaunchDaemons com.apple.CoreAuthentication.daemon                          /System/Library/Frameworks/LocalAuthentication.framework/Support/corea
+     LaunchDaemons com.apple.corestorage.corestoragehelperd                     /usr/libexec/corestoragehelperd
+     LaunchDaemons com.apple.CryptoTokenKit.ahp.agent                           /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Cont
+     LaunchDaemons com.apple.mDNSResponderHelper.reloaded                       /usr/sbin/mDNSResponderHelper
+     LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegist
+     LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegist
+     LaunchDaemons com.apple.mobileassetd                                       /usr/libexec/mobileassetd
+     LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -st
+     LaunchDaemons com.apple.UserEventAgent-CryptexContainer                    /usr/libexec/UserEventAgent (CryptexContainer)
+     LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+     LaunchDaemons com.apple.mobileactivationd                                  /usr/libexec/mobileactivationd
+     LaunchDaemons com.apple.coreservices.launchservicesd                       /System/Library/CoreServices/launchservicesd
+     LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+     LaunchDaemons com.apple.FontWorker                                         /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Fr
+     LaunchDaemons com.apple.configd                                            /usr/libexec/configd
+     LaunchDaemons com.apple.kcgend                                             /usr/libexec/kcgend
+     LaunchDaemons com.apple.ReportSystemMemory                                 /System/Library/CoreServices/ReportSystemMemory
+     LaunchDaemons com.apple.apsd                                               /System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+     LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent
+     LaunchDaemons com.apple.audio.coreaudiod                                   /usr/sbin/coreaudiod
+     LaunchDaemons com.apple.smbd                                               /usr/sbin/smbd
+     LaunchDaemons com.apple.security.authtrampoline                            /System/Library/Frameworks/Security.framework/authtrampoline
+     LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+     LaunchDaemons com.apple.imklaunchagent                                     /System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunc
+     LaunchDaemons com.apple.diagnosticd                                        /usr/libexec/diagnosticd
+     LaunchDaemons com.apple.scrod                                              /System/Library/PrivateFrameworks/ScreenReader.framework/Frameworks/Sc
+     LaunchDaemons com.apple.syslogd                                            /usr/sbin/syslogd
+     LaunchDaemons com.apple.ocspd                                              /usr/sbin/ocspd
+     LaunchDaemons com.apple.timed                                              /usr/libexec/timed
+     LaunchDaemons com.apple.bootinstalld                                       /usr/libexec/bootinstalld
+     LaunchDaemons com.apple.opendirectoryd                                     /usr/libexec/opendirectoryd
+     LaunchDaemons com.apple.distnoted.xpc.daemon                               /usr/sbin/distnoted daemon
+     LaunchDaemons com.apple.netauth.sys.auth                                   /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSy
+     LaunchDaemons com.apple.bsd.dirhelper                                      /usr/libexec/dirhelper
+     LaunchDaemons com.apple.findmymacd                                         /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMy
+     LaunchDaemons com.apple.TrustEvaluationAgent                               /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resou
+     LaunchDaemons com.apple.DumpPanicRecoveryOS                                /usr/libexec/DumpPanicRecoveryOS
+     LaunchDaemons com.apple.findmymacmessenger                                 /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMy
+     LaunchDaemons com.openssh.sshd                                             /usr/libexec/sshd-keygen-wrapper
+     LaunchDaemons com.apple.appleh16camerad                                    /usr/sbin/appleh16camerad
+     LaunchDaemons com.apple.newsyslog                                          /usr/sbin/newsyslog
+     LaunchDaemons com.apple.FilesystemUI                                       /System/Library/CoreServices/KernelEventAgent.bundle/Contents/Resource
+     LaunchDaemons com.apple.BTServer.le                                        /usr/sbin/BTLEServer
+     LaunchDaemons com.apple.cvmsCompAgent_arm64                                /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+     LaunchDaemons com.apple.kuncd                                              /usr/libexec/kuncd
+     LaunchDaemons com.apple.wifi.WiFiAgent                                     /System/Library/CoreServices/WiFiAgent.app/Contents/MacOS/WiFiAgent -B
+     LaunchDaemons com.apple.securityd.system                                   /usr/libexec/securityd_system
+     LaunchDaemons com.apple.mobile.NRDUpdated                                  /usr/libexec/NRDUpdated
+     LaunchDaemons com.apple.wifiFirmwareLoader                                 /usr/libexec/wifiFirmwareLoader
+     LaunchDaemons com.apple.cfprefsd.xpc.agent                                 /usr/sbin/cfprefsd agent
+     LaunchDaemons com.apple.icloud.findmydeviced                               /usr/libexec/findmydeviced
+     LaunchDaemons com.apple.locationaccessstored                               /usr/libexec/locationaccessstored
+     LaunchDaemons com.apple.trustd.agent                                       /usr/libexec/trustd --agent
+     LaunchDaemons com.apple.cvmsCompAgent_arm64_1                              /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+     LaunchDaemons com.apple.secinitd                                           /usr/libexec/secinitd
+     LaunchDaemons com.apple.lightsoutmanagementRecoveryOSd                     /usr/libexec/lightsoutmanagementRecoveryOSd
+     LaunchDaemons com.apple.dfrRecoveryd                                       /usr/libexec/dfrRecoveryd
+     LaunchDaemons com.apple.imklaunchdaemon                                    /System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunc
+     LaunchDaemons com.apple.TextInputMenuAgent                                 /System/Library/CoreServices/TextInputMenuAgent.app/Contents/MacOS/Tex
+     LaunchDaemons com.apple.ReportCrash.Root                                   /System/Library/CoreServices/ReportCrash daemon
+     LaunchDaemons com.apple.tmp_cleaner                                        /usr/libexec/tmp_cleaner
+     LaunchDaemons com.apple.security.KeychainStasher                           /usr/libexec/KeychainStasher
+     LaunchDaemons com.apple.TrustEvaluationAgent.system                        /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resou
+     LaunchDaemons com.apple.ServicesUIAgent                                    /System/Library/CoreServices/ServicesUIAgent
+     LaunchDaemons com.apple.remoted                                            /usr/libexec/remoted
+     LaunchDaemons com.apple.CryptoTokenKit.ahp                                 /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Cont
+     LaunchDaemons com.apple.logd                                               /usr/libexec/logd
+     LaunchDaemons com.apple.automation.trampoline                              /usr/libexec/automation_trampoline --launchd --output
+     LaunchDaemons com.apple.KeyboardAccessAgent                                /System/Library/CoreServices/KeyboardAccessAgent.app/Contents/MacOS/Ke
+     LaunchDaemons com.apple.powerd.swd                                         /System/Library/CoreServices/powerd.bundle/swd
+     LaunchDaemons com.apple.afpfs_afpLoad                                      /System/Library/Filesystems/AppleShare/afpLoad
+     LaunchDaemons com.apple.containermanagerd.system                           /usr/libexec/containermanagerd_system --runmode=privileged --user-cont
+     LaunchDaemons com.apple.powerchime                                         /System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime
+     LaunchDaemons com.apple.softwareupdatemaccontrollerd                       /usr/libexec/softwareupdatemaccontrollerd
+     LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd runAsRoot
+     LaunchDaemons com.apple.iconservices.iconservicesd                         /System/Library/CoreServices/iconservicesd
+     LaunchDaemons com.apple.DesktopServicesHelper                              /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Resour
+     LaunchDaemons com.apple.sntpd                                              /usr/sbin/sntpd
+     LaunchDaemons com.apple.DwellControl                                       /System/Library/CoreServices/Dwell Control.app/Contents/MacOS/Dwell Co
+     LaunchDaemons com.apple.VoiceOver                                          /System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOver la
+     LaunchDaemons com.apple.srp-mdns-proxy                                     /usr/libexec/srp-mdns-proxy
+     LaunchDaemons com.apple.macFieldDiags.DiagsLoader                          /Applications/DiagsLoader.app/Contents/MacOS/DiagsLoader
+     LaunchDaemons com.apple.installd                                           /System/Library/PrivateFrameworks/PackageKit.framework/Resources/insta
+     LaunchDaemons com.apple.InstallerProgress                                  /System/Library/CoreServices/Installer Progress.app/Contents/MacOS/Ins
+     LaunchDaemons com.apple.cvmsCompAgent_x86_64_1                             /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCo
+     LaunchDaemons com.apple.diskarbitrationd                                   /usr/libexec/diskarbitrationd
+     LaunchDaemons com.apple.logd_reporter                                      /usr/libexec/logd_reporter
+     LaunchDaemons com.apple.storeassetd                                        /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Res
+     LaunchDaemons com.apple.recoveryos_agent                                   /System/Library/CoreServices/RecoveryOS Agent.app/Contents/MacOS/Recov
+     LaunchDaemons com.apple.akd                                                /System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support
+     LaunchDaemons com.apple.audio.systemsoundserverd                           /usr/sbin/systemsoundserverd
+     LaunchDaemons com.apple.AccessibilityVisualsAgent                          /System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versi
+     LaunchDaemons com.apple.audiomxd                                           /usr/libexec/audiomxd
+     LaunchDaemons com.apple.fseventsd                                          /System/Library/Frameworks/CoreServices.framework/Versions/A/Framework
+     LaunchDaemons com.apple.filesystems.fskitd                                 /usr/libexec/fskitd
+     LaunchDaemons com.apple.secd                                               /usr/libexec/secd
+     LaunchDaemons com.apple.systemkeychain                                     /usr/sbin/systemkeychain -d
+     LaunchDaemons com.apple.containermanagerd                                  /usr/libexec/containermanagerd --runmode=agent --user-container-mode=c
+     LaunchDaemons com.apple.taskgated                                          /usr/libexec/taskgated
+     LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd
+     LaunchDaemons com.apple.airport.wps                                        /usr/libexec/wps
+     LaunchDaemons com.apple.SecureBackupDaemon                                 /System/Library/PrivateFrameworks/CloudServices.framework/Helpers/com.
+     LaunchDaemons com.apple.tzlinkd                                            /usr/libexec/tzlinkd
+     LaunchDaemons com.apple.hdiejectd                                          /System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiej
+     LaunchDaemons com.apple.TextInputSwitcher                                  /System/Library/CoreServices/TextInputSwitcher.app/Contents/MacOS/Text
+     LaunchDaemons com.apple.AssetCacheLocatorService                           /System/Library/PrivateFrameworks/AssetCacheServices.framework/Version
+     LaunchDaemons com.apple.cvmsCompAgent_x86_64                               /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCo
+new  LaunchDaemons dev.uvm.init                                                 /usr/local/uvm/init.sh

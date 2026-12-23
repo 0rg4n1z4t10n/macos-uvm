@@ -1,0 +1,65 @@
+== 19
+awk: syntax error at source line 1
+ context is
+	/image-path.*root-plain/ {f=1} f >>>  $T/chroot. <<< sh$T/chroot.sh /^\/dev\/disk[0-9]+[^s]/ {print $1; f=0}
+awk: bailing out at source line 1
+disk /dev/disk36, volume disk37s1
+/System/Volumes/Data/Applications/Xcode_16.4.app -maproot=root -alldirs localhost
+/System/Volumes/Data/Library/Developer -maproot=root -alldirs localhost
+nfsd is not running, can't verify exports permissions
+The nfsd service is already enabled.
+The nfsd service is already running.
+Exports list on localhost:
+/System/Volumes/Data/Library/Developer localhost
+/System/Volumes/Data/Applications/Xcode_16.4.app localhost
+chroot ready: /tmp/uvm-root
+--- sw_vers
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+rc 0
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang --version
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Target: x86_64-apple-darwin24.6.0
+Thread model: posix
+InstalledDir: /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+rc 0
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /uvm/xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk h.c -o h && ./h
+hello from C
+rc 0
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -version
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: x86_64-apple-macosx15.0
+rc 0
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -sdk /uvm/xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk h.swift -o hs && ./hs
+hello from Version 15.8.3 (Build 24H241)
+rc 0
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -sdk /uvm/xcode/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk -target x86_64-apple-ios17.0-simulator h.swift -o hi && file hi || ls -la hi
+/bin/bash: file: command not found
+-rwxr-xr-x  1 root  wheel  15416 Dec 23 21:15 hi
+rc 0
+--- /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -version
+Xcode 16.4
+Build version 16F6
+rc 0
+--- /uvm/xcode/Contents/Developer/usr/bin/simctl list runtimes
+Install Failed: The file “uvm-root” couldn’t be opened because there is no such file.
+dyld[60150]: Library not loaded: /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation
+  Referenced from: <18D145BB-5334-3459-960A-048CE2630B2D> /uvm/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl
+  Reason: tried: '/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file), '/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation' (no such file, not in dyld cache)
+/bin/bash: line 1: 60150 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/simctl list runtimes
+rc 134
+--- /uvm/xcode/Contents/Developer/usr/bin/actool --version
+dyld[60404]: Library not loaded: /System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition
+  Referenced from: <3F3872A2-7EED-35BF-BCCB-D96017E2559E> /uvm/xcode/Contents/Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation
+  Reason: tried: '/System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition' (no such file), '/System/Cryptexes/OS/System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition' (no such file), '/System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition' (no such file, not in dyld cache)Library not loaded: /System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook
+  Referenced from: <9299EEC5-CAF1-332C-B0FC-20E9C46F0984> /uvm/xcode/Contents/PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit
+  Reason: tried: '/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook' (no such file), '/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook' (no such file, not in dyld cache)Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  Referenced from: <95D92DDE-0C28-3B84-BE74-FE7731D48F8C> /uvm/xcode/Contents/Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit
+  Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache)Library not loaded: /System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications
+  Referenced from: <AABEC766-9005-33D1-A97C-C538851ED6C5> /uvm/xcode/Contents/Frameworks/IDEKit.framework/Versions/A/IDEKit
+  Reason: tried: '/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications' (no such file), '/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications' (no such file, not in dyld cache)
+/bin/bash: line 1: 60404 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/actool --version
+rc 134
+[exit]
+[exit 0 after 121 s]

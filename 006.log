@@ -1,0 +1,31 @@
+== 6
+total 14936
+drwxr-xr-x  11 runner  staff          352 Dec 23 20:41 .
+drwxr-xr-x  23 runner  staff          736 Dec 23 20:36 ..
+drwxr-xr-x   7 runner  staff          224 Dec 23 20:39 app
+-rw-r--r--   1 runner  staff         2270 Dec 23 20:36 cmd-1.sh
+-rw-r--r--   1 runner  staff          453 Dec 23 20:39 cmd-2.sh
+-rw-r--r--   1 runner  staff         1578 Dec 23 20:39 cmd-3.sh
+-rw-r--r--   1 runner  staff           92 Dec 23 20:39 cmd-4.sh
+-rw-r--r--   1 runner  staff          443 Dec 23 20:39 cmd-5.sh
+-rw-r--r--   1 runner  staff          128 Dec 23 20:41 cmd-6.sh
+drwxr-xr-x   9 runner  staff          288 Dec 23 20:41 log
+-rw-------   1 runner  staff  75161927680 Dec 23 20:41 xcode.raw
+/dev/disk1s1   325Gi   206Gi   104Gi    67%    2.3M  1.1G    0%   /System/Volumes/Data
+  PID ELAPSED  %CPU COMMAND
+10511   00:01  25.9 (diskutil)
+  114   06:40  11.1 /usr/libexec/diskarbitrationd
+  163   06:38  10.5 /usr/libexec/mobileassetd
+  236   06:36   9.9 /usr/libexec/nsurlsessiond --privileged
+ 3760   04:25   6.4 /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/XPCServices/com.apple.StreamingUnzipService.privileged.xpc/Contents/MacOS/com.apple.StreamingUnzipService.privileged
+    1   06:50   5.2 /sbin/launchd
+  158   06:39   3.9 /usr/libexec/trustd
+  223   06:37   3.8 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+  227   06:36   1.9 /usr/libexec/storagekitd
+  990   05:18   1.7 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd588691099
+  144   06:40   1.0 /usr/sbin/notifyd
+  152   06:39   0.9 /usr/libexec/runningboardd
+10512   00:01   0.7 (grep)
+   83   06:40   0.7 /usr/libexec/logd
+ps: stdout: Broken pipe
+[exit 0 after 30 s]

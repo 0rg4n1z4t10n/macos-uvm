@@ -1,0 +1,114 @@
+== 24
+--- time xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Release -sdk iphoneos SYMROOT=/uvm/work/b3 OBJROOT=/uvm/work/o3 CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:8:10: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+    func increment(by step: Int = 1) {
+         ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:12:9: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+    var label: String {
+        ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:5:13: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+final class Counter {
+            ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:5:13: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+final class Counter {
+            ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+
+Failed frontend command:
+/uvm/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /uvm/work/app/Probe/ProbeApp.swift /uvm/work/app/Probe/CounterView.swift /uvm/work/app/Probe/Counter.swift -supplementary-output-file-map /uvm/work/o3/Probe.build/Release-iphoneos/Probe.build/Objects-normal/arm64/supplementaryOutputs-1 -target arm64-apple-ios17.0 -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Devel
+** BUILD FAILED **
+
+
+The following build commands failed:
+	CompileSwift normal arm64 (in target 'Probe' from project 'Probe')
+	SwiftCompile normal arm64 Compiling\ ProbeApp.swift,\ CounterView.swift,\ Counter.swift /uvm/work/app/Probe/ProbeApp.swift /uvm/work/app/Probe/CounterView.swift /uvm/work/app/Probe/Counter.swift (in target 'Probe' from project 'Probe')
+(2 failures)
+
+real	0m21.171s
+user	0m1.596s
+sys	0m1.052s
+rc 65
+--- time xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b4 OBJROOT=/uvm/work/o4 CODE_SIGNING_ALLOWED=NO build
+final class Counter {
+            ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ Probe (in target 'Probe' from project 'Probe')
+Failed frontend command:
+/uvm/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-function-bodies-without-types /uvm/work/app/Probe/CounterView.swift /uvm/work/app/Probe/Counter.swift /uvm/work/app/Probe/ProbeApp.swift /uvm/work/o4/Probe.build/Debug-iphonesimulator/Probe.build/DerivedSources/GeneratedAssetSymbols.swift -target x86_64-apple-ios17.0-simulator -enable-objc-interop -sdk /uvm/Xcode.app/Contents/Developer/Platforms/iPh
+
+EmitSwiftModule normal x86_64 (in target 'Probe' from project 'Probe')
+    cd /uvm/work/app
+    
+/uvm/work/app/Probe/Counter.swift:6:22: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+    private(set) var value = 0
+                     ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:8:10: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+    func increment(by step: Int = 1) {
+         ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:12:9: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+    var label: String {
+        ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:5:13: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+final class Counter {
+            ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+/uvm/work/app/Probe/Counter.swift:5:13: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+final class Counter {
+            ^
+Observation.Observable:2:180: note: 'Observable()' declared here
+@attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+                                                                                                                                                                                   ^
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Probe (in target 'Probe' from project 'Probe')
+Command SwiftEmitModule failed with a nonzero exit code
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal x86_64 /uvm/work/app/Probe/Counter.swift (in target 'Probe' from project 'Probe')
+	SwiftEmitModule normal x86_64 Emitting\ module\ for\ Probe (in target 'Probe' from project 'Probe')
+	EmitSwiftModule normal x86_64 (in target 'Probe' from project 'Probe')
+	SwiftEmitModule normal arm64 Emitting\ module\ for\ Probe (in target 'Probe' from project 'Probe')
+(4 failures)
+
+real	0m15.693s
+user	0m1.701s
+sys	0m0.759s
+rc 65
+/tmp/uvm-root/uvm/work/b3
+/tmp/uvm-root/uvm/work/b3/Release-iphoneos
+/tmp/uvm-root/uvm/work/b3/Release-iphoneos/Probe.app
+/tmp/uvm-root/uvm/work/b3/Release-iphoneos/Probe.app/Info.plist
+/tmp/uvm-root/uvm/work/b3/Release-iphoneos/Probe.app/PkgInfo
+/tmp/uvm-root/uvm/work/b4
+/tmp/uvm-root/uvm/work/b4/Debug-iphonesimulator
+/tmp/uvm-root/uvm/work/b4/Debug-iphonesimulator/Probe.app
+[exit]

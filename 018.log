@@ -1,0 +1,33 @@
+== 18
+cp: /tmp/uvm-root/uvm/work/app: No such file or directory
+tee: /tmp/uvm-root/uvm/work/h.swift: No such file or directory
+tee: /tmp/uvm-root/uvm/work/h.c: No such file or directory
+--- sw_vers
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang --version
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /uvm/xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk h.c -o h && ./h
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -version
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -sdk /uvm/xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk h.swift -o hs && ./hs
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -sdk /uvm/xcode/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk -target x86_64-apple-ios17.0-simulator h.swift -o hi && file hi || ls -la hi
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -version
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/usr/bin/simctl list runtimes
+chroot: /usr/bin/env: No such file or directory
+rc 1
+--- /uvm/xcode/Contents/Developer/usr/bin/actool --version
+chroot: /usr/bin/env: No such file or directory
+rc 1
+[exit]
+[exit 0 after 24 s]

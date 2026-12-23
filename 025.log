@@ -1,0 +1,25 @@
+== 25
+--- xcrun --sdk iphonesimulator swiftc -typecheck -target x86_64-apple-ios17.0-simulator app/Probe/Counter.swift
+app/Probe/Counter.swift:5:13: error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+ 3 | 
+ 4 | @Observable
+ 5 | final class Counter {
+   |             `- error: external macro implementation type 'ObservationMacros.ObservableMacro' could not be found for macro 'Observable()'; '/uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server' produced malformed response
+ 6 |     private(set) var value = 0
+ 7 | 
+
+Observation.Observable:2:180: note: 'Observable()' declared here
+1 | @available(macOS 14.0, iOS 17.0, watchOS 10.0, tvOS 17.0, *)
+2 | @attached(member, names: named(_$observationRegistrar), named(access), named(withMutation)) @attached(memberAttribute) @attached(extension, conformances: Observable) public macro Observable() = #externalMacro(module: "ObservationMacros", type: "ObservableMacro")
+  |                                                                                                                                                                                    `- note: 'Observable()' declared here
+rc 1
+--- xcrun --sdk iphonesimulator swiftc -typecheck -target x86_64-apple-ios17.0-simulator app/Probe/Counter.swift -disable-sandbox
+rc 0
+--- sandbox-exec -p '(version 1)(allow default)' /bin/echo sandbox ok
+sandbox ok
+rc 0
+--- /uvm/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server < /dev/null; echo ended
+ended
+rc 0
+[exit]
+[exit 0 after 12 s]

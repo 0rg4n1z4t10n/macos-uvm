@@ -1,0 +1,29 @@
+== 22
+added 274 MB
+--- /uvm/xcode/Contents/Developer/usr/bin/actool --version
+dyld[68966]: Library not loaded: /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury
+  Referenced from: <A97230AA-5B82-3039-BD9B-C408E0B9BA65> /uvm/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+  Reason: tried: '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/System/Cryptexes/OS/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file)
+/bin/bash: line 1: 68966 Abort trap: 6           /uvm/xcode/Contents/Developer/usr/bin/actool --version
+rc 134
+--- xcrun --sdk iphonesimulator --show-sdk-path; xcrun --find swiftc
+xcrun: error: unable to find Xcode installation from active developer path "/uvm/xcode/Contents/Developer", use xcode-select to change
+xcrun: error: unable to find Xcode installation from active developer path "/uvm/xcode/Contents/Developer", use xcode-select to change
+rc 1
+--- /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -showsdks
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury
+  Referenced from: <A97230AA-5B82-3039-BD9B-C408E0B9BA65> /uvm/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+  Reason: tried: '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/System/Cryptexes/OS/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file))
+rc 255
+--- time /uvm/xcode/Contents/Developer/usr/bin/xcodebuild -project app/Probe.xcodeproj -target Probe -configuration Debug -sdk iphonesimulator SYMROOT=/uvm/work/b2 OBJROOT=/uvm/work/o2 CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='Assets.xcassets LaunchScreen.storyboard' ASSETCATALOG_COMPILER_APPICON_NAME= build
+Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/libxcodebuildLoader.dylib, 0x0001): Library not loaded: /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury
+  Referenced from: <A97230AA-5B82-3039-BD9B-C408E0B9BA65> /uvm/Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+  Reason: tried: '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/System/Cryptexes/OS/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file), '/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury' (no such file))
+
+real	0m0.219s
+user	0m0.083s
+sys	0m0.111s
+rc 255
+find: /tmp/uvm-root/uvm/work/b2: No such file or directory
+[exit]
+[exit 0 after 95 s]

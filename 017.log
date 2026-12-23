@@ -1,0 +1,196 @@
+== 17
+== host-side programs started
+5115 ps
+ 576 sed
+ 300 xpcproxy_sim
+ 293 grep
+ 291 diskutil
+ 222 git
+ 200 xpcproxy
+ 133 sleep
+  94 pgrep
+  78 date
+  53 siriactionsd
+  50 thermald
+  42 git-remote-http
+  39 stat
+  39 md5
+  39 find
+  28 pairedsyncd
+  19 mdworker_shared
+  19 managedappdistri
+  11 swift-frontend
+  10 MTLCompilerServi
+   8 bash
+   7 com.apple.migrat
+   7 clang
+   7 awk
+   6 ld
+   5 cp
+   4 swift-plugin-ser
+   4 sort
+   4 sandbox-exec
+   4 launchctl
+   4 actool
+   3 touch
+   3 sudo
+   3 SimMetalHost
+   3 sh
+   3 rm
+   3 mktemp
+   3 ibtool
+   3 HealthBalanceWid
+   3 git-credential-o
+   3 extensionkitserv
+   3 DTServiceHub
+   3 dirname
+   3 com.apple.dt.ins
+   3 cat
+   3 appintentsnltrai
+   3 appintentsmetada
+   2 xcodebuild
+   2 trustd
+   2 tail
+   2 spotlightknowled
+   2 profiled
+   2 Probe
+   2 PhotosReliveWidg
+   2 PassbookWidgetsE
+   2 NewsToday2
+   2 MercuryPosterExt
+   2 localspeechrecog
+   2 launchd_sim_tram
+   2 head
+   2 distnoted
+   2 diagnosticd
+   2 cut
+   2 containermanager
+   2 comm
+   1 xpcroleaccountd
+   1 WidgetRenderer_D
+   1 webbookmarksd
+   1 weatherd
+   1 wcd
+   1 wc
+   1 VTEncoderXPCServ
+   1 videosubscriptio
+   1 usernotification
+   1 UserFontManager
+   1 UserEventAgent
+   1 UsageTrackingAge
+   1 uptime
+   1 UnityPosterExten
+   1 Unity2025Poster
+   1 TypeToSiriWidget
+   1 TVRemoteWidgetEx
+   1 tvremoted
+   1 triald
+   1 testmanagerd
+   1 tccd
+   1 systemstatusd
+   1 syslogd
+   1 syncdefaultsd
+== programs that opened files (host side)
+STExtractionService:147079 lsd:100530 ps:71610 launchd_sim:55703 swift-frontend:38595 diskutil:37791 cfprefsd:35282 xcodebuild:18309 git:14454 PosterBoard:10571 installd:10398 SpringBoard:8526 EXEC:8022 mdworker_shared:6888 mobileassetd:6460 containermanagerd:6254 securityd:6179 taskgated:5852 assistant_service:5389 authd:5305 provjobd588691099:5115 sed:4608 xpcproxy_sim:4502 storagekitd:4158 STExtractionService.privileged:3942 trustd:3769 UserEventAgent:3761 triald:3742 suggestd:3512 Probe:2986 CollectionsPoster:2885 locationd:2869 chronod:2661 tccd:2531 assistantd:2527 mds_stores:2492 grep:2357 ProbeUITests-Runner:2097 runningboardd:2043 healthd:1915 biomed:1835 git-remote-http:1803 xpcproxy:1760 com.apple.migrationpluginwrapper:1719 logd:1709 siriactionsd:1687 SWBBuildService:1631 searchd:1631 swcd:1615 accountsd:1603 siriknowledged:1561 logd_helper:1432 MobileCal:1429 pairedsyncd:1372 callservicesd:1359 iconservicesagent:1347 passd:1337 pgrep:1316 backboardd:1278 cloudd:1271 
+   64560 opens-host.txt
+opened 4297 system paths, 300 exist here and not in recovery
+/Library/Apple/System/Library/PrivateFrameworks/DeviceInterface.framework                                         1 files     2396 KB  xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/Mercury.framework                                                 1 files     2328 KB  xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework                                            7 files    29659 KB  xcodebuild
+/Library/Apple/System/Library/PrivateFrameworks/RemotePairing.framework                                           5 files    12186 KB  xcodebuild
+/Library/Audio/Plug-Ins/HAL                                                                                       1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver                                                                      1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents                                                             2 files        1 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents/Resources                                                   1 files        0 KB  SimAudioProcessorService
+/Library/Audio/Plug-Ins/HAL/NullAudio.driver/Contents/Resources/en.lproj                                          1 files        0 KB  SimAudioProcessorService
+/Library/Keychains                                                                                                1 files       54 KB  xcodebuild
+/Library/Preferences                                                                                              2 files        0 KB  xcodebuild
+/System/Cryptexes/OS/System/Library                                                                               1 files        0 KB  xcodebuild
+/System/Cryptexes/OS/System/Library/CoreServices                                                                  1 files        0 KB  xcodebuild
+/System/Cryptexes/OS/System/Library/dyld                                                                          1 files   850320 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/058e1b31129b642e40598a87b55aa54b2a29e538.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/4ab058bc1c53034b8c0a9baca6fba2d2b78bb965.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/68d8db6212b48d387d071ff7b905df796658e713.asset/AssetData    1 files        0 KB  xcodebuild
+/System/Library/Caches                                                                                            2 files      144 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/CoreServices/RawCamera.bundle                                                                     1 files        0 KB  ibtoold
+/System/Library/CoreServices/SystemAppearance.bundle                                                              3 files    16716 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/Extensions/AppleParavirtGPUMetal.bundle                                                           4 files      728 KB  DTServiceHub,SimMetalHost (iPhone 16: default,SimMetalHost (iPhone 16: render-,SimMetalHos
+/System/Library/Frameworks/AVFAudio.framework                                                                     3 files        1 KB  xcodebuild
+/System/Library/Frameworks/CoreImage.framework                                                                    2 files        1 KB  xcodebuild
+/System/Library/Frameworks/CoreMIDI.framework                                                                     3 files        1 KB  xcodebuild
+/System/Library/Frameworks/FileProvider.framework                                                                19 files        9 KB  ibtoold,xcodebuild
+/System/Library/Frameworks/Foundation.framework                                                                   1 files      831 KB  SimRenderServer
+/System/Library/Frameworks/Metal.framework                                                                        4 files      165 KB  MTLCompilerService
+/System/Library/Frameworks/MetalPerformanceShaders.framework                                                     28 files    17789 KB  SimRenderServer,xcodebuild
+/System/Library/Frameworks/OpenGL.framework                                                                       2 files        0 KB  SimStreamProcessorService
+/System/Library/Frameworks/Security.framework                                                                     1 files      177 KB  xcodebuild
+/System/Library/Frameworks/SwiftData.framework                                                                    3 files        1 KB  xcodebuild
+/System/Library/Frameworks/UserNotifications.framework                                                            3 files        2 KB  xcodebuild
+/System/Library/Input Methods/CharacterPalette.app                                                                3 files       10 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle                                                      1 files      236 KB  SimAudioProcessorService,SimMetalHost,SimRenderServer,SimStreamProcessorService
+/System/Library/PrivateFrameworks/AFKUser.framework                                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/AppleGVA.framework                                                              1 files       24 KB  SimRenderServer
+/System/Library/PrivateFrameworks/AppleSystemInfo.framework                                                       1 files       12 KB  xcodebuild
+/System/Library/PrivateFrameworks/AudioAnalytics.framework                                                        3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/AudioSession.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework                                                   3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework                                                3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreMaterial.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework                                                      3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreTime.framework                                                              2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework                                                       3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/DataDetectorsCore.framework                                                     2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/FeatureFlags.framework                                                          2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/FramePacing.framework                                                           3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GPUCompiler.framework                                                           3 files      354 KB  MTLCompilerService
+/System/Library/PrivateFrameworks/GenerationalStorage.framework                                                   3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GeoServices.framework                                                           3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GeoServicesCore.framework                                                       3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GraphVisualizer.framework                                                       2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/GraphicsServices.framework                                                      3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/IO80211.framework                                                               2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework                                                 3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework                                               3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MTLCompiler.framework                                                           4 files        1 KB  MTLCompilerService
+/System/Library/PrivateFrameworks/MessageSecurity.framework                                                       2 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MetalTools.framework                                                            3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/MobileDevice.framework                                                          1 files    14829 KB  xcodebuild
+/System/Library/PrivateFrameworks/MobileSystemServices.framework                                                  3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/OTSVG.framework                                                                 3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/PhoneNumbers.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/PowerLog.framework                                                              3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework                                                 3 files        3 KB  xcodebuild
+/System/Library/PrivateFrameworks/StorageManagement.framework                                                     3 files        2 KB  xcodebuild
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework                                             3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/Tightbeam.framework                                                             3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/UserActivity.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework                                                        3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/WritingTools.framework                                                          3 files        1 KB  xcodebuild
+/System/Library/PrivateFrameworks/perfdata.framework                                                              3 files        1 KB  xcodebuild
+/System/Library/Video/Plug-Ins/AV1DecoderSW.bundle                                                                4 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleAVEEncoder.bundle                                                             5 files      278 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleAfterburnerProResDecoder.bundle                                               3 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleGVAHEVCDecoder.bundle                                                         3 files        4 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleGVAHEVCEncoder.bundle                                                         5 files      260 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleGVAVPXDecoder.bundle                                                          3 files        3 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleH263.bundle                                                                   4 files      447 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleH264SW.bundle                                                                 4 files     4275 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleMCTF.bundle                                                                   3 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleMP4V.bundle                                                                   3 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleProResCodec.bundle                                                            4 files     2102 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleProResHWDecoder.bundle                                                        3 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleProResHWEncoder.bundle                                                        3 files        8 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleProResRAWCodec.bundle                                                         3 files        2 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleVideoDecoder.bundle                                                           3 files        6 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/AppleVideoEncoder.bundle                                                           3 files        4 KB  SimRenderServer
+/System/Library/Video/Plug-Ins/VCPHEVC.bundle                                                                     7 files     6123 KB  SimRenderServer
+/System/Volumes/Preboot/Cryptexes/OS/System/DriverKit/System/Library                                              1 files        0 KB  xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/DriverKit/System/Library/dyld                                         3 files    21566 KB  xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/Library                                                               1 files        0 KB  xcodebuild
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld                                                          8 files  4864782 KB  xcodebuild
+/private/var/db/mds/messages/501                                                                                  1 files       32 KB  xcodebuild
+/usr/bin                                                                                                          1 files      116 KB  xcodebuild
+/usr/share/zoneinfo                                                                                               1 files        3 KB  DTServiceHub,MTLCompilerService,launchd_sim,testmanagerd
+[exit]
+[exit 0 after 33 s]
