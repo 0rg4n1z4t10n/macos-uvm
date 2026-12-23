@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 . "$here/stopvmm.sh"
-for fw in BHYVE BHYVE-debug; do
+for fw in BHYVE ${BOOT_DEBUG:+BHYVE-debug}; do
   [ -f "$FW/$fw.fd" ] || continue
   echo "== uvm-vmm + $fw.fd"
   cp "$FW/$fw.fd" "$fw.fd"
