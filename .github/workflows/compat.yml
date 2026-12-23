@@ -101,7 +101,8 @@ jobs:
       VMM: ${{ github.workspace }}/vmm-src/vmm
       FW: ${{ github.workspace }}/fw
       WORK: ${{ github.workspace }}/work
-      SECS: ${{ matrix.job.secs || 240 }}
+      SECS: ${{ matrix.job.secs || 300 }}
+      VERBOSE: ${{ matrix.job.verbose }}
       IMAGE: ${{ matrix.job.image || 'recovery' }}
     steps:
       - uses: actions/checkout@v4
@@ -115,13 +116,19 @@ jobs:
           name: firmware
           path: fw
       - if: matrix.job.hv == 'qemu'
-        uses: actions/cache@v4
+        id: qemu
+        uses: actions/cache/restore@v4
         with:
           path: qemu-cache
           key: qemu-macports-macos15-x86_64-1
       - env:
           GITHUB_TOKEN: ${{ github.token }}
         run: compat/ci/setup.sh ${{ matrix.job.hv }}
+      - if: matrix.job.hv == 'qemu' && steps.qemu.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: qemu-cache
+          key: qemu-macports-macos15-x86_64-1
       - name: Version 1
         if: ${{ !cancelled() && matrix.job.versions[0] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[0] }} ${{ matrix.job.variants }}

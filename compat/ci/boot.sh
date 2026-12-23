@@ -6,13 +6,13 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hv=$1 ver=$2; shift 2
-SECS=${SECS:-240}
+SECS=${SECS:-300}
 MEM=${MEM:-4096} CPUS=${CPUS:-4}
 osxkvm=$WORK/osx-kvm
 field() { python3 -c 'import json,sys
 v=next(x for x in json.load(open(sys.argv[1])) if x["version"]==sys.argv[2])
 for k in sys.argv[3].split("."): v=v.get(k,"") if isinstance(v,dict) else ""
-print(" ".join(v) if isinstance(v,list) else v)' "$here/../versions.json" "$ver" "$1"; }
+print(" ".join(v) if isinstance(v,list) else json.dumps(v) if isinstance(v,dict) else v)' "$here/../versions.json" "$ver" "$1"; }
 variant() { python3 -c 'import json,sys
 v=json.load(open(sys.argv[1])).get(sys.argv[2],{}).get(sys.argv[3],"")
 print(v if isinstance(v,str) else json.dumps(v))' "$here/../variants.json" "$1" "$2"; }
@@ -81,27 +81,33 @@ attach() { # name file: put a file in the job log, for joblog readers without ar
   [ -s "$2" ] && { echo "@@FILE $1"; base64 -b 4000 -i "$2" | sed 's/^/@@/'; echo "@@END"; }
 }
 
+# Every serial byte costs a VM exit: a verbose boot takes about twice as long.
+if [ -n "${VERBOSE:-}" ]; then oclog=serial args="-v keepsyms=1 debug=0x108 serial=3 msgbuf=1048576"; else oclog="" args="keepsyms=1 debug=0x100 serial=3"; fi
+
 result=1
 for var in ${@:-$(field "try.$hv")}; do
   tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
   echo "== macOS $ver on $hv, $var ($(field product), $CPUS vCPUs, $MEM MB)"
   python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$(field product)" --scan-policy 0x301 --kexts "$kexts" \
     $([ "$hv" = uvm ] && echo --memory-mb "$MEM") \
-    --boot-args "-v keepsyms=1 debug=0x108 serial=3 msgbuf=1048576 $(field boot_args) $(variant "$var" boot_args)" > /dev/null
+    --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null
+  oc=$(field opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$tag" oc
   UVM_T0=$(now); export UVM_T0; stdin_pid=""
   if [ "$hv" = qemu ]; then start_qemu "$(variant "$var" cpu)" "$tag"; else start_uvm "$tag"; fi
   pid=$! gui="" why="time limit"
-  for ((i = 1; i <= SECS; i++)); do
+  next=30 began=$SECONDS
+  while i=$((SECONDS - began)); ((i < SECS)); do
     sleep 1
     kill -0 $pid 2>/dev/null || { why="VM exited at ${i}s"; break; }
     grep -qaE 'panic\(' "serial-$tag.log" 2>/dev/null && { why="panic at ${i}s"; sleep 6; break; }
     grep -qa 'UVM-RC-ALIVE' "serial-$tag.log" && { gui=$i why="launchd ran our first program at ${i}s"; break; }
-    ((i == 100)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
-    if ((i > 30 && i % 15 == 0)); then
+    ((i >= 120)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
+    if ((i >= next)); then
+      next=$((i + 10))
       frame "$tag"; "$WORK/ocr" "last-$tag.png" > ocr.txt 2>/dev/null
-      if (($(wc -l < ocr.txt) < 40)) && grep -qE "Utilities|Reinstall|Continue|Language|language|Select your|mouse|Mouse|keyboard|Keyboard|Install" ocr.txt; then gui=$i why="recovery screen at ${i}s"; break; fi
+      if (($(wc -l < ocr.txt) < 40)) && grep -qE "macsetup|English|Utilities|Reinstall|Continue|Language|language|Select your|mouse|Mouse|keyboard|Keyboard|Install" ocr.txt; then gui=$i why="recovery screen at ${i}s"; break; fi
     fi
   done
   net=""
@@ -114,7 +120,8 @@ for var in ${@:-$(field "try.$hv")}; do
   echo "::notice title=macOS $ver on $hv ($var)::$(sed 's/^RESULT //' result.txt)"
   echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
   echo "-- serial, last lines"; tail -40 "serial-$tag.log" | cut -c1-200
-  echo "-- VMM messages"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf:" "err-$tag.log" | head -12; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4
+  echo "-- VMM messages"; grep -v "vmx_set_ctlreg\|uvm-vmm: \(vcpu\|ahci\|ioapic\)\|fbuf:" "err-$tag.log" 2>/dev/null | sed 30q
+  grep "picture changed" "err-$tag.log" | awk '{print $5}' | tr '\n' ' ' | cut -c1-600; echo; grep "fbuf: [Bh]" "err-$tag.log" | tail -4; grep "uvm-vmm: vcpu" "err-$tag.log" | tail -4
   sips -Z 900 -s format jpeg -s formatOptions 55 "last-$tag.png" --out "last-$tag.jpg" > /dev/null 2>&1
   attach "$ver-$hv-$tag.jpg" "last-$tag.jpg"
   gzip -9kf "serial-$tag.log"; attach "$ver-$hv-$tag.serial.gz" "serial-$tag.log.gz"

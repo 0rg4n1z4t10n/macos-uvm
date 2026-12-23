@@ -36,6 +36,16 @@ sudo tee "$d/vol/Library/Preferences/SystemConfiguration/com.apple.Boot.plist" >
 <!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>Kernel</key><string>mach_kernel</string><key>Kernel Flags</key><string></string></dict></plist>
 P
+if [ "$ver" = 10.4 ]; then
+  # 10.4.11's update leaves out IOACPIFamily altogether; 10.5.8's is the nearest Apple serves.
+  url=$(python3 -c 'import json,sys; print(next(v["update"] for v in json.load(open(sys.argv[1])) if v["version"]=="10.5"))' "$here/../versions.json")
+  curl -fsSL -o "$d/next.dmg" "$url"; mkdir -p "$d/dmg" "$d/next"
+  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/dmg" "$d/next.dmg"
+  pkgutil --expand "$(find "$d/dmg" -maxdepth 1 -name '*.pkg' | head -1)" "$d/x/next"
+  hdiutil detach -quiet "$d/dmg"; rm "$d/next.dmg"
+  find "$d/x/next" -name Payload | while read -r p; do gzip -dc "$p" | (cd "$d/next" && cpio -idm './System/Library/Extensions/IOACPIFamily.kext*' 2> /dev/null) || true; done
+  sudo cp -R "$d/next/System/Library/Extensions/IOACPIFamily.kext" "$d/vol/System/Library/Extensions/"
+fi
 python3 "$here/kextplists.py" "$d/plists"
 (cd "$d/plists" && find . -name Info.plist) | while read -r p; do
   k=$d/vol/System/Library/Extensions/${p#./}; b=$(dirname "$k")
