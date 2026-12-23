@@ -1,0 +1,45 @@
+#!/bin/bash
+# installdisk.sh VERSION OUT.raw [SIZE]: an installed system without running
+# the installer, for the versions whose installer is a set of plain packages on
+# an InstallESD image (10.7 to 10.12, Apple's InstallMacOSX.dmg/InstallOS.dmg).
+# Unpacks the packages on this Mac, takes the kernel cache from the same
+# build's recovery image, and adds a user, uvm-agent and a boot marker.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+ver=$1 out=$2 size=${3:-20g} t0=$SECONDS
+field() { python3 -c 'import json,sys; print(next(v for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]).get(sys.argv[3],""))' "$here/../versions.json" "$ver" "$1"; }
+url=$(field installer); [ -n "$url" ] || { echo "no InstallESD installer for $ver"; exit 1; }
+d=$(mktemp -d "${WORK:-/tmp}/inst.XXXX")
+cleanup() { for m in vol esd dmg rec; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"; }
+trap cleanup EXIT
+mkdir "$d"/{vol,esd,dmg,rec,x}
+curl -fsSL -o "$d/install.dmg" "$url"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/dmg" "$d/install.dmg"
+pkg=$(find "$d/dmg" -maxdepth 1 -name '*.pkg' | head -1)
+(cd "$d/x" && xar -xf "$pkg" && find . -maxdepth 3 | head)
+esd=$(find "$d/x" -name InstallESD.dmg | head -1)
+if [ -z "$esd" ]; then
+  p=$(find "$d/x" -name Payload | head -1); mkdir "$d/y"; ditto -x -z "$p" "$d/y"; esd=$(find "$d/y" -name InstallESD.dmg | head -1)
+fi
+hdiutil detach -quiet "$d/dmg"; rm -f "$d/install.dmg"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/esd" "$esd"
+echo "installer unpacked after $((SECONDS - t0)) s"; ls "$d/esd" "$d/esd/Packages" | head -60
+hdiutil create -quiet -size "$size" -type SPARSE -fs HFS+J -layout GPTSPUD -volname "Macintosh HD" "$d/disk"
+hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.sparseimage"
+for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSystemSoftware BSD AdditionalEssentials AdditionalSystemVoices CoreLSKD MediaFiles MediaFilesCDSupport Core CoreAppl X11redirect SmileData; do
+  f=$d/esd/Packages/$p.pkg; [ -f "$f" ] || continue
+  rm -rf "$d/p"; sudo pkgutil --expand-full "$f" "$d/p" || { echo "$p: cannot expand"; continue; }
+  sudo find "$d/p" -maxdepth 3 -name Payload -type d | while read -r pl; do sudo ditto "$pl" "$d/vol"; done
+  sudo rm -rf "$d/p"; echo "$p unpacked after $((SECONDS - t0)) s"
+done
+python3 "$here/fetch.py" "$ver" "$d"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/rec" "$d/recovery.dmg"
+for k in System/Library/Caches/com.apple.kext.caches/Startup/kernelcache System/Library/PrelinkedKernels/prelinkedkernel; do
+  [ -f "$d/rec/$k" ] && { sudo mkdir -p "$(dirname "$d/vol/$k")"; sudo cp "$d/rec/$k" "$d/vol/$k"; echo "kernel cache from recovery: $k"; }
+done
+sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
+sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" || true
+grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
+df -h "$d/vol" | tail -1
+hdiutil detach -quiet "$d/vol"
+hdiutil convert -quiet "$d/disk.sparseimage" -format UDTO -o "$d/raw"; mv "$d/raw.cdr" "$out"
+echo "disk ready after $((SECONDS - t0)) s"

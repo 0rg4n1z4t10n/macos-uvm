@@ -1,0 +1,83 @@
+# macOS guest versions
+
+Which macOS versions can run as guests of `uvm`, how far each one gets today, and what stops the others.
+Everything marked **tested** ran on GitHub's `macos-15-intel` runner through `.github/workflows/compat.yml`; the run is
+linked. **Read** means that a source says so and nobody here tried it. **Inferred** is our own conclusion.
+
+<!-- RESULTS -->
+
+## Where each version comes from
+
+Only files that Apple itself serves are used, fetched from Apple at test time and never stored in this repository, a
+release or a registry. Checked on 2026-12-23 by `compat/ci/inventory.py`.
+
+| Version | Bootable recovery image from Apple | Full installer from Apple |
+|---|---|---|
+| 10.4 Tiger | none | none; only the 10.4.11 combo update for Intel |
+| 10.5 Leopard | none | none; only the 10.5.8 combo update |
+| 10.6 Snow Leopard | none | none; only the 10.6.8 combo update |
+| 10.7 Lion | 10.7.5 (11G63) | `InstallMacOSX.dmg` on support.apple.com |
+| 10.8 Mountain Lion | 10.8.5 (12F45) | `InstallMacOSX.dmg` on support.apple.com |
+| 10.9 Mavericks | 10.9.5 (13F34) | none public (Apple's list of downloads leaves 10.9 out); Internet Recovery can install it |
+| 10.10 Yosemite | 10.10.5 (14F27) | `InstallMacOSX.dmg` on support.apple.com |
+| 10.11 El Capitan | 10.11.6 (15G31) | `InstallMacOSX.dmg` on support.apple.com |
+| 10.12 Sierra | 10.12.6 (16G29) | `InstallOS.dmg` on support.apple.com |
+| 10.13 High Sierra | 10.13.6 (17G65) | software update catalog |
+| 10.14 Mojave | 10.14.6 (18G87) | software update catalog |
+| 10.15 Catalina | 10.15 | software update catalog |
+| 11 Big Sur | 11.6 (20G165) | software update catalog (11.7.11) |
+| 12 Monterey | 12 | software update catalog (12.7.6) |
+| 13 Ventura | 13 | software update catalog (13.7.8) |
+| 14 Sonoma | 14 | software update catalog (14.8.10) |
+| 15 Sequoia | 15.4.1 (24E263) | software update catalog (15.8.5) |
+| 26 Tahoe | 26.6.2 (25G83) | software update catalog (26.7.5) |
+
+macOS 26 is the last version for Intel. macOS 27 runs on Apple silicon only.
+
+For a full 10.4, 10.5 or 10.6 guest, the disc has to come from its owner: a retail 10.5 or 10.6 DVD, or, for 10.4, the
+grey install discs that came with an Intel Mac (the retail 10.4 DVD is PowerPC only).
+
+## GitHub's runner software
+
+Read on 2026-12-23:
+
+- GitHub documents macOS 11 or later for self-hosted runners.
+- Runner 2.339.0 is built on .NET 8, whose supported list has macOS 14 and later; macOS 12 and 13 left it in 2024 and
+  2025.
+- The runner ships only Node 24, and Node 24's binaries need macOS 13.5 or later. JavaScript actions (`actions/checkout`
+  included) therefore can't start on anything older, even where the runner itself does.
+
+So macOS 14 is the oldest version that all three support, and 13.5 the oldest on which a normal workflow can be expected
+to run (inferred from the build target, not tested). Older guests are for interactive use and for tests driven through
+`uvm exec`, which doesn't need GitHub's runner inside the guest: a runner on the host, or in a newer guest, can start an
+old guest and run commands in it.
+
+## Apple silicon hosts
+
+Read only. Nothing here was tested, since no hosted Apple silicon machine can boot macOS guests (see `hosts.md`).
+Virtualization.framework decides this, not `uvm`, and it installs guests from Apple's IPSW files.
+
+| Guest | Hosts | Source |
+|---|---|---|
+| 11 and older | none: macOS guests start with macOS 12 | Eclectic Light |
+| 12, and 13.0 to 13.3 | macOS 12 or later. On M4, only with host macOS 15.2 or later | Eclectic Light |
+| 13.4 to 15 | a host of the same version or later | MacStadium |
+| 26 | macOS 15.6 or later; some 26.x builds also need a newer MobileDevice package (comes with Xcode) | MacStadium, Apple forum 819456 |
+| 27 | macOS 26.6.2 or later (MacStadium); Apple says 26.6. macOS 15 hosts can't | MacStadium, Apple forum 830118 |
+
+- `uvm` itself needs a macOS 14 host, so on Apple silicon its practical range is guests 12 to 27.
+- An M4 host can't update a macOS 15 guest older than 15.4 to 15.4 or later; make a new guest instead.
+- Installing an Xcode 27 beta on a macOS 26 host broke the installation of older guests in the summer of 2026
+  (error 10007, forum 831868).
+- Intel versions of macOS can't run under Virtualization.framework on Apple silicon at all.
+
+Sources:
+[MacStadium compatibility matrix](https://docs.macstadium.com/orka/orka-overview/compatibility-matrix),
+[Eclectic Light, April 2026](https://eclecticlight.co/2026/04/29/virtualisation-on-apple-silicon-macs-is-different/),
+[Eclectic Light on M4](https://eclecticlight.co/2025/04/21/the-perils-of-virtualisation-on-m4-macs/),
+Apple developer forum [830118](https://developer.apple.com/forums/thread/830118),
+[819456](https://developer.apple.com/forums/thread/819456),
+[831868](https://developer.apple.com/forums/thread/831868),
+[GitHub's runner requirements](https://docs.github.com/en/actions/reference/runners/self-hosted-runners),
+[Node 24 build targets](https://github.com/nodejs/node/blob/v24.x/BUILDING.md),
+[.NET 8 supported systems](https://github.com/dotnet/core/blob/main/release-notes/8.0/supported-os.md).

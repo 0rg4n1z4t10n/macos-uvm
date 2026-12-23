@@ -1,6 +1,7 @@
 #!/bin/bash
 # Boot Apple's recovery image of one macOS version and report how far it got.
 # boot.sh qemu|uvm VERSION [VARIANT...]
+# IMAGE=installed boots an installed system (installdisk.sh) instead.
 # Needs WORK (from setup.sh), VMM, and FW (firmware dir) for uvm.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +19,9 @@ print(v if isinstance(v,str) else json.dumps(v))' "$here/../variants.json" "$1" 
 now() { python3 -c 'import time; print(time.time())'; }
 
 dir=$WORK/$ver; mkdir -p "$dir"; cd "$dir" || exit 1
-if [ ! -f base.raw ] && [ -n "$(field update)" ]; then
+if [ ! -f base.raw ] && [ "${IMAGE:-recovery}" = installed ]; then
+  "$here/installdisk.sh" "$ver" "$PWD/base.raw" || { echo "::notice title=macOS $ver on $hv::no installed disk"; exit 1; }
+elif [ ! -f base.raw ] && [ -n "$(field update)" ]; then
   "$here/updatedisk.sh" "$ver" "$PWD/base.raw" || exit 1
 elif [ ! -f base.raw ]; then
   python3 "$here/fetch.py" "$ver" . || exit 1
