@@ -1,0 +1,53 @@
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc0000000
+fbuf: hv_vm_map at 0xc0000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: vcpu0 exits=39477 last rip=0x7ea5aba9 reason=30 qual=0x408000b ioport=0x408 | r1=1035 r7=24 r10=1751 r28=301 r30=24289 r31=672 r32=2 r48=11403
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=149
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=170 0xfed00000=916 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x3fc=1 0x70=105 0x71=60 0x408=12817 0xcf8=3255 0xcfe=54 0x3f8=115 0xcfc=934 0x510=21 0x7fc0=20 0x64=6415 0xcfd=50 0xcff=47 0x3ff=8 0x3fd=194
+uvm-vmm: vcpu0 exits=93904 last rip=0x7ea5aba9 reason=30 qual=0x408000b ioport=0x408 | r1=1923 r7=32 r10=3083 r28=745 r30=74046 r31=1116 r32=2 r48=12957
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=371
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=392 0xfed00000=2248 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=44237 0xcf8=4551 0xcfe=134 0x3f8=115 0xcfc=1126 0x510=21 0x7fc0=20 0x64=22161 0xcfd=130 0xcff=127 0x3ff=8 0x3fd=322
+uvm-vmm: vcpu0 exits=151465 last rip=0x7fb5d0c9 reason=40 qual=0 ioport=0x408 | r1=2439 r7=32 r10=4637 r12=58 r28=1261 r30=108007 r31=1635 r32=2 r40=18406 r48=14988
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x216 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=630
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=650 0xfed00000=3796 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=70857 0xcf8=4578 0xcfe=137 0x3f8=994 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1440
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=158728 last rip=0x7fb5d0c9 reason=40 qual=0 ioport=0x408 | r1=2536 r7=32 r10=4829 r12=58 r28=1325 r30=111553 r31=1699 r32=2 r40=21482 r48=15212
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=661
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=682 0xfed00000=3988 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=73936 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1610
+thaw signal received, but we are not frozen
