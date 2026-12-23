@@ -5,6 +5,35 @@ Everything marked **tested** ran on GitHub's `macos-15-intel` runner through `.g
 linked. **Read** means that a source says so and nobody here tried it. **Inferred** is our own conclusion.
 
 <!-- RESULTS -->
+## Results
+
+All tested on `macos-15-intel` (Core i7-8700B, macOS 15.8.3 host), guests with 4 CPUs and 4 GB, `uvm-vmm` at 96323d9
+and QEMU 11 with `-accel hvf`. **Menu** means that Apple's recovery system came up to its first screen; the seconds count
+from power on to when the check saw it, and Apple's own boot loader takes a good part of them. "Net" means that the guest
+got an address by DHCP.
+
+| Version | Build | uvm-vmm | QEMU |
+|---|---|---|---|
+| 26 | 26.6.2 (25G83) | menu, 278 s, net | menu, 276 s, net |
+| 15 | 15.4.1 (24E263) | menu, 132 s (`vmm.yml`) | menu, 140 s (`vmm.yml`) |
+| 14 | Darwin 23.6.0 | menu, 272 s | menu, 240 s |
+| 13 | Darwin 22.5.0 | menu, 223 s | menu, 210 s |
+| 12 | Darwin 21.6.0 | menu, about 250 s | menu, 210 s |
+| 11 | 11.6 (20G165) | menu, 282 s | menu, 195 s |
+| 10.15 | 19H2 | desktop, no menu after 300 s | menu, 352 s, net |
+| 10.14 | 18G87 | menu, 312 s | menu, 293 s, net |
+| 10.13 | 17G65 | desktop, no menu after 400 s | menu, 225 s |
+| 10.12 | 16G29 | Apple logo and progress bar; stopped after 120 s | menu, 232 s, net |
+| 10.11 | 15G31 | menu, 211 s | menu, 184 s, net |
+| 10.10 | 14F27 | Apple logo and progress bar; stopped after 120 s | menu, 161 s, net |
+| 10.9 | 13F34 | not run yet | black screen with a busy pointer |
+| 10.8 | 12F45 | not run yet | menu, 112 s, net, with a Penryn CPU; stops at the desktop with the host's CPU |
+| 10.7 | 11G63 | not run yet | Apple's boot loader can't read the kernel |
+| 10.6, 10.5, 10.4 | test disks | not run yet | not run yet |
+
+Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51405523719), [26 and 11 to 14 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51418169752),
+[10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734). Pictures and serial logs are in the job logs.
+
 
 ## Running the check again
 
