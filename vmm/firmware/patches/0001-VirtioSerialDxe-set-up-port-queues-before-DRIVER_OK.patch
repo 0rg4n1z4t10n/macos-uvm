@@ -1,5 +1,5 @@
 diff --git a/OvmfPkg/VirtioSerialDxe/VirtioSerial.c b/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
-index e0266ad..e3d112c 100644
+index e0266ad..3eb0feb 100644
 --- a/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
 +++ b/OvmfPkg/VirtioSerialDxe/VirtioSerial.c
 @@ -227,6 +227,7 @@ VirtioSerialInit (
@@ -10,39 +10,39 @@ index e0266ad..e3d112c 100644
  
    //
    // Execute virtio-0.9.5, 2.2.1 Device Initialization Sequence.
-@@ -307,14 +308,39 @@ VirtioSerialInit (
+@@ -307,14 +308,41 @@ VirtioSerialInit (
        ));
    }
  
--  Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL, CTRL_RX_BUFSIZE);
++  //
++  // Control queues. Apple's Virtualization.framework has them, and needs the
++  // control handshake, even though it doesn't offer VIRTIO_SERIAL_F_MULTIPORT;
++  // a device without them only has port 0 (virtio-1.0 5.3.2).
++  //
+   Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL, CTRL_RX_BUFSIZE);
 -  if (EFI_ERROR (Status)) {
 -    goto Failed;
-+  //
-+  // virtio-1.0 3.1.1: all virtqueues are set up before DRIVER_OK. Some
-+  // devices (Apple's Virtualization.framework) ignore queues that are only
-+  // enabled later, so set up the rings of every port now rather than when the
-+  // device announces the port. Without MULTIPORT there are no control queues
-+  // and port 0 is the only port.
-+  //
-+  if (Features & VIRTIO_SERIAL_F_MULTIPORT) {
-+    Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL, CTRL_RX_BUFSIZE);
-+    if (EFI_ERROR (Status)) {
-+      goto Failed;
-+    }
-+
++  if (!EFI_ERROR (Status)) {
 +    Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_TX_CTRL, CTRL_TX_BUFSIZE);
-+    if (EFI_ERROR (Status)) {
-+      goto Failed;
-+    }
-+
-+    Dev->MaxPorts = MIN (Dev->Config.MaxPorts, MAX_PORTS);
-+  } else {
-+    Dev->MaxPorts = 1;
    }
  
 -  Status = VirtioSerialInitRing (Dev, VIRTIO_SERIAL_Q_TX_CTRL, CTRL_TX_BUFSIZE);
--  if (EFI_ERROR (Status)) {
+   if (EFI_ERROR (Status)) {
 -    goto Failed;
++    VirtioSerialUninitRing (Dev, VIRTIO_SERIAL_Q_RX_CTRL);
++    VirtioSerialUninitRing (Dev, VIRTIO_SERIAL_Q_TX_CTRL);
++    if (Features & VIRTIO_SERIAL_F_MULTIPORT) {
++      goto Failed;
++    }
++  }
++
++  //
++  // virtio-1.0 3.1.1: the driver sets up its virtqueues before DRIVER_OK.
++  // Virtualization.framework ignores queues enabled afterwards, so set up the
++  // queues of every port now, not when the device announces the port.
++  //
++  Dev->MaxPorts = (Features & VIRTIO_SERIAL_F_MULTIPORT) ?
++                  MIN (Dev->Config.MaxPorts, MAX_PORTS) : 1;
 +  for (PortId = 0; PortId < Dev->MaxPorts; PortId++) {
 +    Status = VirtioSerialPortInitRings (Dev, PortId);
 +    if (EFI_ERROR (Status)) {
@@ -56,16 +56,35 @@ index e0266ad..e3d112c 100644
    }
  
    //
-@@ -337,9 +363,27 @@ VirtioSerialInit (
+@@ -337,17 +365,36 @@ VirtioSerialInit (
      goto Failed;
    }
  
 -  VirtioSerialRingFillRx (Dev, VIRTIO_SERIAL_Q_RX_CTRL);
 -  VirtioSerialTxControl (Dev, 0, VIRTIO_SERIAL_DEVICE_READY, 1);
 -  for (Retries = 0; Retries < 100; Retries++) {
-+  if (!(Features & VIRTIO_SERIAL_F_MULTIPORT)) {
+-    gBS->Stall (1000);
+-    VirtioSerialRxControl (Dev);
+-    if (Dev->NumPorts && (Dev->NumConsoles + Dev->NumNamedPorts == Dev->NumPorts)) {
+-      // port discovery complete
+-      break;
++  if (Dev->Rings[VIRTIO_SERIAL_Q_RX_CTRL].Ready) {
++    VirtioSerialRingFillRx (Dev, VIRTIO_SERIAL_Q_RX_CTRL);
++    VirtioSerialTxControl (Dev, 0, VIRTIO_SERIAL_DEVICE_READY, 1);
++    for (Retries = 0; Retries < 100; Retries++) {
++      gBS->Stall (1000);
++      VirtioSerialRxControl (Dev);
++      if (Dev->NumPorts && (Dev->NumConsoles + Dev->NumNamedPorts == Dev->NumPorts)) {
++        // port discovery complete
++        break;
++      }
+     }
+   }
+ 
++  if ((Dev->NumPorts == 0) && !(Features & VIRTIO_SERIAL_F_MULTIPORT)) {
 +    //
 +    // virtio-1.0 5.3.6: without MULTIPORT, port 0 exists and is a console.
++    // Tell a device with control queues that it is ready and open anyway.
 +    //
 +    Status = VirtioSerialPortAdd (Dev, 0);
 +    if (EFI_ERROR (Status)) {
@@ -73,20 +92,15 @@ index e0266ad..e3d112c 100644
 +    }
 +
 +    Dev->NumPorts++;
++    VirtioSerialTxControl (Dev, 0, VIRTIO_SERIAL_PORT_READY, 1);
 +    VirtioSerialPortSetConsole (Dev, 0);
 +    Dev->NumConsoles++;
-+    Dev->Ports[0].DeviceOpen = TRUE;
-+    Retries                  = 100;
-+  } else {
-+    VirtioSerialRingFillRx (Dev, VIRTIO_SERIAL_Q_RX_CTRL);
-+    VirtioSerialTxControl (Dev, 0, VIRTIO_SERIAL_DEVICE_READY, 1);
-+    Retries = 0;
++    VirtioSerialPortSetDeviceOpen (Dev, 0, 1);
 +  }
 +
-+  for ( ; Retries < 100; Retries++) {
-     gBS->Stall (1000);
-     VirtioSerialRxControl (Dev);
-     if (Dev->NumPorts && (Dev->NumConsoles + Dev->NumNamedPorts == Dev->NumPorts)) {
+   Status = gBS->CreateEvent (
+                   EVT_TIMER | EVT_NOTIFY_SIGNAL,
+                   TPL_NOTIFY,
 diff --git a/OvmfPkg/VirtioSerialDxe/VirtioSerial.h b/OvmfPkg/VirtioSerialDxe/VirtioSerial.h
 index 921bed8..9ad6c93 100644
 --- a/OvmfPkg/VirtioSerialDxe/VirtioSerial.h
