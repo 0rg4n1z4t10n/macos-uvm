@@ -43,7 +43,8 @@ jobs:
           perl -e 'alarm shift @ARGV; exec @ARGV' 120 ./probe vmlinuz initramfs | sed 's/^/RESULT: /' | tee result.txt || echo "RESULT: probe timed out or crashed" | tee -a result.txt
       - name: Summary
         if: always()
-        run: { echo "### Frameworks"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### Frameworks"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   qemu:
     name: QEMU with hvf
@@ -71,7 +72,8 @@ jobs:
           pkill -f qemu-system-x86_64 || true
       - name: Summary
         if: always()
-        run: { echo "### QEMU"; echo '```'; cat result.txt 2>/dev/null || echo "install failed"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### QEMU"; echo '```'; cat result.txt 2>/dev/null || echo "install failed"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   vmware:
     name: VMware Fusion
@@ -106,7 +108,8 @@ jobs:
           fi
       - name: Summary
         if: always()
-        run: { echo "### VMware Fusion"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### VMware Fusion"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   virtualbox:
     name: VirtualBox
@@ -140,7 +143,8 @@ jobs:
           fi
       - name: Summary
         if: always()
-        run: { echo "### VirtualBox"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### VirtualBox"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   parallels:
     name: Parallels Desktop
@@ -160,7 +164,8 @@ jobs:
           fi
       - name: Summary
         if: always()
-        run: { echo "### Parallels"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### Parallels"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   utm:
     name: UTM
@@ -179,4 +184,5 @@ jobs:
           fi
       - name: Summary
         if: always()
-        run: { echo "### UTM"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo "### UTM"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
