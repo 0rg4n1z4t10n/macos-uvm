@@ -201,7 +201,7 @@ the host-level runner for image builds.
 | D10 | Image builds on Pedro's host | Hosted runners cannot boot macOS guests |
 | D11 | Default branch `master` | Pedro's rule |
 | D12 | No saved-state restore; fast cold boot from a trimmed base image | Pedro's rule; userland is where boot time goes |
-| D13 | Build and desktop image flavours | Builds need no GUI session; Simulator and UI tests do |
+| D13 | Build and desktop image flavours of a trimmed real macOS (Pedro chose this option on 2026-12-23) | Builds need no GUI session; Simulator and UI tests do |
 | D14 | Docker-like step cache for builds | Unchanged steps cost nothing |
 
 ## Open items

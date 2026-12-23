@@ -6,6 +6,8 @@ saved-state plan in [fast-start.md](fast-start.md).
 
 Research date: 2026-12-23. **[V]** = read in the cited source. **[I]** = our inference.
 
+**Decision (Pedro, 2026-12-23): option 1, trimmed real macOS.**
+
 ## Bottom line
 
 - No public source shows real macOS (Apple's userland, so Xcode can run) cold-booting in ~3 s under
@@ -88,7 +90,7 @@ for keychain-based signing too: Apple DTS says signing works over SSH once the j
 
 ## Options, ranked
 
-### 1. Trimmed real macOS guest, two flavours (recommended to build and measure first)
+### 1. Trimmed real macOS guest, two flavours (chosen)
 
 Supported Virtualization.framework, Apple's signed boot chain, Apple's userland, Xcode works.
 
