@@ -56,5 +56,6 @@ sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/L
 grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
 df -h "$d/vol" | tail -1
 detach "$d/vol"
-hdiutil convert "$d/disk.sparseimage" -format UDTO -o "$d/raw"; mv "$d/raw.cdr" "$out"
+for _ in 1 2 3 4 5; do hdiutil convert "$d/disk.sparseimage" -format UDTO -o "$d/raw" && break; rm -f "$d/raw.cdr"; sleep 5; done
+mv "$d/raw.cdr" "$out"
 echo "disk ready after $((SECONDS - t0)) s"

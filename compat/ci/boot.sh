@@ -107,7 +107,7 @@ for var in ${@:-$(field "try.$hv")}; do
     kill -0 $pid 2>/dev/null || { why="VM exited at ${i}s"; break; }
     grep -qaE 'panic\(' "serial-$tag.log" 2>/dev/null && { why="panic at ${i}s"; sleep 6; break; }
     grep -qa 'UVM-RC-ALIVE' "serial-$tag.log" && { gui=$i why="launchd ran our first program at ${i}s"; break; }
-    [ -n "${VERBOSE:-}" ] && ((i >= 120)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
+    [ -n "${VERBOSE:-}" ] && ((i >= 240)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
     if ((i >= next)); then
       next=$((i + 10))
       frame "$tag"; "$WORK/ocr" "last-$tag.png" > ocr.txt 2>/dev/null
@@ -120,6 +120,7 @@ for var in ${@:-$(field "try.$hv")}; do
   if [ "$hv" = qemu ]; then echo quit | nc -U -w 1 mon.sock > /dev/null 2>&1; sleep 2; pkill -f qemu-system-x86_64
   else . "$VMM/ci/stopvmm.sh"; sudo pkill -QUIT -f build/uvm-vmm-core; stopvmm uvm-vmm-core $pid; kill "$stdin_pid" 2>/dev/null; fi
   wait $pid 2>/dev/null
+  case $why in "VM exited"*) echo "-- end of the VMM's own log"; tail -25 "err-$tag.log" | cut -c1-200 ;; esac
   python3 "$here/stage.py" "serial-$tag.log" "$ver" "$hv" "$var" "$gui" "$why" "$nic: ${net:-nothing}" | tee result.txt
   echo "::notice title=macOS $ver on $hv ($var)::$(sed 's/^RESULT //' result.txt)"
   echo "-- screen"; "$WORK/ocr" "last-$tag.png" 2>/dev/null | cut -c1-150 | tail -45
