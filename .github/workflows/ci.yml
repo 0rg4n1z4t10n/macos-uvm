@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [master, 'claude/**']
+    # master, plus the VM tool's work branch (other work branches run CI through pull requests).
+    branches: [master, claude/project-thread-nnsngh]
+    paths-ignore: [vmm/**, .github/workflows/vmm.yml, docs/**]
   pull_request:
+    paths-ignore: [vmm/**, .github/workflows/vmm.yml, docs/**]
 
 concurrency:
   group: ci-${{ github.ref }}
