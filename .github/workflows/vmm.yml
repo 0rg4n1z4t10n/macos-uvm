@@ -229,7 +229,7 @@ jobs:
     needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 55
     permissions:
       contents: write  # beacon.sh pushes logs to vmm-logs/* in case the runner hangs
     steps:
@@ -252,6 +252,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png" > /dev/null 2>&1 &
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
+      - name: uvm recovery image (our init in place of the Recovery app) in uvm-vmm
+        if: always()
+        run: SECS=180 FW=$PWD/fw vmm/ci/recovery-run.sh 2>&1 | tee -a vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
         run: SECS=${{ inputs.seconds || '150' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt

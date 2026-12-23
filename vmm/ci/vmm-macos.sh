@@ -9,7 +9,7 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
-runs=${RUNS:-"minlog4:4G:4:--fw=BHYVE-min,--boot-args=serial=3 smc4:4G:4:--smc,--fw=BHYVE-min,--boot-args=serial=3"}
+runs=${RUNS:-"fulllog4:4G:4:--boot-args=serial=3"}
 for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"
@@ -33,7 +33,7 @@ for run in $runs; do
   rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!
   export UVM_T0=$(python3 -c 'import time; print(time.time())')
   "$VMM" -A -H -P -u -w -c "$ncpu" -m "$mem" -s 0:0,hostbridge \
-    -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/BaseSystem.cdr" \
+    -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"${DISK:-$PWD/BaseSystem.cdr}" \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/fb-$tag" -s 31,lpc -l com1,stdio \
     -f bootrom,"$PWD/fw.fd" < vmm-stdin 2> "vmm-$tag.err" | python3 "$here/ts.py" "serial-$tag.log" &
   pid=$!
@@ -50,6 +50,7 @@ for run in $runs; do
   for t in 030 060 090 120 180; do [ -f "fb-$tag/fb-$t.png" ] && cp "fb-$tag/fb-$t.png" "at$t-$tag.png" && sips -Z 640 "at$t-$tag.png" >/dev/null 2>&1; done
   echo "-- screen text, last frame ($last)"; [ -n "$last" ] && "$here/ocr.sh" "$last" | cut -c1-160
   echo "-- kernel log"; sed -n '/Darwin Kernel/,$p' "serial-$tag.log" | cut -c1-200 | head -80
+  grep -q "UVM-INIT" "serial-$tag.log" && { echo "-- uvm init output"; sed -n '/UVM-INIT pid/,$p' "serial-$tag.log" | grep -v "com.apple.xpc.launchd|" | cut -c1-200 | head -250; }
   echo "-- serial tail"; tail -15 "serial-$tag.log" | cut -c1-200
   echo "-- screen changes (s since VM start)"; grep "picture changed" "vmm-$tag.err" | awk '{print $5}' | tr '\n' ' ' | fold -w 150; echo
   echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf: BAR\|picture changed" "vmm-$tag.err" | head -25; grep "uvm-vmm: vcpu" "vmm-$tag.err" | tail -8
