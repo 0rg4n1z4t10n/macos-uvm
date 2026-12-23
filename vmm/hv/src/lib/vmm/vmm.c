@@ -56,6 +56,7 @@
 #include <xhyve/vmm/io/vhpet.h>
 #include <xhyve/vmm/io/vpmtmr.h>
 #include <xhyve/vmm/io/vrtc.h>
+#include <xhyve/firmware/bootrom.h>
 
 struct vlapic;
 
@@ -564,6 +565,10 @@ vm_gpa2hva(struct vm *vm, uint64_t gpa, uint64_t len) {
 	uint64_t offset;
 
 	if (vm_get_memobj(vm, gpa, len, &offset, &base)) {
+		/* uvm: code running from the boot ROM (SEC/PEI) touching MMIO
+		 * needs its instruction fetched from the ROM mapping. */
+		if (gpa < (1ULL << 32) && bootrom_contains_gpa(gpa))
+			return (bootrom_gpa2hva(gpa, len));
 		return NULL;
 	}
 
