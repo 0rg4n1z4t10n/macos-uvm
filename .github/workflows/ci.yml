@@ -55,7 +55,6 @@ jobs:
   runner:
     name: uvm-runner
     runs-on: ubuntu-latest
-    if: hashFiles('runner/go.mod') != ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
