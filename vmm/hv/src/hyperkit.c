@@ -856,11 +856,14 @@ fail:
 	return -1;
 }
 
+void uvm_dump_vcpus(void);
+
 /* uvm: suspend the VM (kicks all vCPUs); give up and _exit after 10 s. */
 static void
 uvm_power_off(void)
 {
-	xh_hv_pause(0);
+	uvm_dump_vcpus();
+	xh_hv_pause(0);  /* a paused vCPU would never see the suspend */
 	(void) xh_vm_suspend(VM_SUSPEND_POWEROFF);
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
 		dispatch_get_global_queue(0, 0), ^{
@@ -1103,6 +1106,18 @@ main(int argc, char *argv[])
 		});
 	signal(SIGQUIT, SIG_IGN);
 	dispatch_resume(sigquit_source);
+	/* UVM_VMM_TRACE=SECONDS: print vCPU exit statistics that often. */
+	if (getenv("UVM_VMM_TRACE") != NULL) {
+		long every = strtol(getenv("UVM_VMM_TRACE"), NULL, 10);
+		if (every > 0) {
+			dispatch_source_t tr = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0,
+				dispatch_get_global_queue(0, 0));
+			dispatch_source_set_timer(tr, dispatch_time(DISPATCH_TIME_NOW, every * NSEC_PER_SEC),
+				(uint64_t) every * NSEC_PER_SEC, NSEC_PER_SEC / 10);
+			dispatch_source_set_event_handler(tr, ^{ uvm_dump_vcpus(); });
+			dispatch_resume(tr);
+		}
+	}
 	if (getenv("UVM_VMM_TIMEOUT") != NULL) {
 		long secs = strtol(getenv("UVM_VMM_TIMEOUT"), NULL, 10);
 		if (secs > 0) {

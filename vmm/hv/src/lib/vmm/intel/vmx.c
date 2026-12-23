@@ -2173,6 +2173,52 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 	return (handled);
 }
 
+/* uvm: per-vCPU exit statistics, so a guest that shows nothing can still be
+ * located (last RIP, exit reasons, last I/O port). Read racily on purpose. */
+#define UVM_NREASONS 70
+static volatile uint64_t uvm_exits[VM_MAXCPU][UVM_NREASONS];
+static volatile uint64_t uvm_last_rip[VM_MAXCPU], uvm_last_qual[VM_MAXCPU];
+static volatile uint32_t uvm_last_reason[VM_MAXCPU], uvm_last_ioport[VM_MAXCPU];
+
+static void
+uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
+{
+	uint32_t r = reason & 0xffff;
+	if (vcpu < 0 || vcpu >= VM_MAXCPU)
+		return;
+	uvm_exits[vcpu][r < UVM_NREASONS ? r : UVM_NREASONS - 1]++;
+	uvm_last_rip[vcpu] = rip;
+	uvm_last_reason[vcpu] = r;
+	uvm_last_qual[vcpu] = qual;
+	if (r == EXIT_REASON_INOUT)
+		uvm_last_ioport[vcpu] = (uint32_t) (qual >> 16) & 0xffff;
+}
+
+void uvm_dump_vcpus(void);
+void
+uvm_dump_vcpus(void)
+{
+	int v, r;
+	for (v = 0; v < VM_MAXCPU; v++) {
+		uint64_t total = 0;
+		char top[256] = "";
+		size_t n = 0;
+		for (r = 0; r < UVM_NREASONS; r++)
+			total += uvm_exits[v][r];
+		if (total == 0)
+			continue;
+		for (r = 0; r < UVM_NREASONS && n < sizeof(top) - 32; r++)
+			if (uvm_exits[v][r])
+				n += (size_t) snprintf(top + n, sizeof(top) - n, " r%d=%llu", r,
+				    (unsigned long long) uvm_exits[v][r]);
+		fprintf(stderr, "uvm-vmm: vcpu%d exits=%llu last rip=%#llx reason=%u qual=%#llx ioport=%#x |%s\n",
+		    v, (unsigned long long) total, (unsigned long long) uvm_last_rip[v],
+		    uvm_last_reason[v], (unsigned long long) uvm_last_qual[v],
+		    uvm_last_ioport[v], top);
+	}
+}
+
+
 static int
 vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	void *suspend_cookie)
@@ -2233,6 +2279,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 			xhyve_abort("vmentry error\n");
 		}
 		vmx_exit_trace(vmx, vcpu, ((uint64_t) rip), exit_reason, handled);
+		uvm_note_exit(vcpu, vmexit->rip, exit_reason, vmexit->u.vmx.exit_qualification);
 		rip = (register_t) vmexit->rip;
 
 		vm_check_for_unpause(vm, vcpu);

@@ -12,6 +12,9 @@ on:
         description: Also run the probe and the QEMU baseline (slow; the probe's vCPU test can hang the runner)
         type: boolean
         default: false
+      jobs:
+        description: Which Intel jobs to run (vz-boot, uvm-vmm)
+        default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**']
     paths: [vmm/**, '!vmm/**/*.md', .github/workflows/vmm.yml]
@@ -29,6 +32,21 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  # Intel macOS runners queue for a long time, so a push runs only the jobs
+  # named in vmm/ci/push-jobs (manual runs take the "jobs" input).
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/ci
+      - id: p
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"; else j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' '); fi
+          echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
+
   probe:
     name: Probe Intel runner
     if: github.event_name == 'workflow_dispatch' && inputs.full
@@ -105,6 +123,8 @@ jobs:
 
   vz-boot:
     name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'vz-boot')
     runs-on: macos-15-intel
     timeout-minutes: 45
     env:
@@ -134,12 +154,21 @@ jobs:
 
   firmware:
     name: Build edk2 drivers and bhyve UEFI
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || (github.event_name == 'workflow_dispatch' && inputs.full)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
-      - run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: firmware-${{ hashFiles('vmm/firmware/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
@@ -181,7 +210,8 @@ jobs:
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI
-    needs: firmware
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
     timeout-minutes: 20
     permissions:

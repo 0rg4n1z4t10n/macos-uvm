@@ -56,6 +56,9 @@ if [ "${BUILD_BHYVE:-1}" = 1 ]; then
   # bhyve's UEFI firmware, which uvm-vmm (hyperkit/bhyve devices) boots.
   build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b RELEASE -n "$(nproc)" >/dev/null
   cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE.fd"
+  # Debug flavour that logs to COM1, to see how far it gets.
+  build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b DEBUG -D DEBUG_ON_SERIAL_PORT -n "$(nproc)" >/dev/null
+  cp Build/BhyveX64/DEBUG_GCC/FV/BHYVE.fd "$OUT/BHYVE-debug.fd"
 fi
 clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
   -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \

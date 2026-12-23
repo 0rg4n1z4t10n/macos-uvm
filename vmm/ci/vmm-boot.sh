@@ -5,8 +5,9 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
-cp "$FW/BHYVE.fd" fw.fd
-export UVM_VMM_TIMEOUT=45  # the core powers itself off
+# The debug build logs every PEI/DXE step to COM1.
+cp "$FW/BHYVE-debug.fd" fw.fd 2>/dev/null || cp "$FW/BHYVE.fd" fw.fd
+export UVM_VMM_TRACE=5 UVM_VMM_TIMEOUT=45  # the core powers itself off
 # The core wants a stdin it can kevent(); give it a FIFO held open by a tail
 # whose output goes nowhere else, so nothing keeps this step's pipe open.
 rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!

@@ -11,7 +11,7 @@ python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-dir >/dev/null
 rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
   -format UDTO -srcfolder oc-dir oc
 cp "$FW/BHYVE.fd" fw.fd
-export UVM_VMM_TIMEOUT=$((SECS + 15))  # the core powers itself off
+export UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 15))  # the core powers itself off
 # The core wants a stdin it can kevent(); give it a FIFO held open by a tail
 # whose output goes nowhere else, so nothing keeps this step's pipe open.
 rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!
