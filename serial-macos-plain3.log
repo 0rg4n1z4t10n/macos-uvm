@@ -1,0 +1,110 @@
+   7.363 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   7.377 BdsDxe: starting Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+  21.254 #[EB|LOG:EXITBS:END] _
+  21.256 #[EB.BST.FBS|-]
+  21.258 #[EB|B:BOOT]
+  21.261 #[EB|LOG:HANDOFF TO XNU] _
+  21.266 ======== End of efiboot serial output. ========
+  21.354 mem_actual: 0x0
+  21.358  legacy sane_size: 0xc0000000
+  21.361 PMAP: PCID enabled
+  21.374 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  21.461 pmap_startup() delaying init/free of page nums > 0x200000
+  21.496 pmap_startup() init/release time: 35284 microsec
+  21.501 pmap_startup() delayed init/release of 0 pages
+  21.512 vm_page_bootstrap: 738029 free pages, -738029 wired pages, (up to 0 of which are delayed free)
+  21.519 VM boostrap: 64 maps, 153 entries and 128 holes available
+  21.524 Maximum number of VM swap files: 100
+  21.536 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  21.551 "vm_compressor_mode" is 4
+  21.558 VM bootstrap done: 48 maps, 113 entries and 120 holes left
+  21.570 panic(cpu 0 caller 0xffffff80051d8734): kmem_alloc(0xffffff8035cc13c0, 262144, 0x20181): failed with 3 @vm_kern.c:185
+  21.573 NULL thread->t_tro pointer
+  21.580 Backtrace (CPU 0), panicked thread: 0xffffff80059b9920, Frame : Return Address
+  21.586 0xffffff8004799980 : 0xffffff80049d18a1 
+  21.589 0xffffff80047999d0 : 0xffffff8004b48426 
+  21.593 0xffffff8004799a10 : 0xffffff8004b3757c 
+  21.597 0xffffff8004799ad0 : 0xffffff8004966971 
+  21.602 0xffffff8004799af0 : 0xffffff80049d1b97 
+  21.606 0xffffff8004799bf0 : 0xffffff80049d121b 
+  21.610 0xffffff8004799c60 : 0xffffff80051d0c2d 
+  21.614 0xffffff8004799d50 : 0xffffff80051d8734 
+  21.619 0xffffff8004799d70 : 0xffffff8004a89259 
+  21.623 0xffffff8004799e30 : 0xffffff80051d13c8 
+  21.628 0xffffff8004799e50 : 0xffffff80051d43d1 
+  21.633 0xffffff8004799e90 : 0xffffff80051d7699 
+  21.653 0xffffff8004799f00 : 0xffffff8004a11e0b 
+  21.658 0xffffff8004799f80 : 0xffffff8004b3cad4 
+  21.663 0xffffff8004799fa0 : 0xffffff8004b2996d 
+  21.668 0xffffff8004799ff0 : 0xffffff80049661b8 
+  21.681          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  21.681 
+  21.691 Process name corresponding to current thread (0xffffff80059b9920): Unknown
+  21.693 Boot args: serial=3
+  21.693 
+  21.695 Mac OS version:
+  21.697 Not yet set
+  21.697 
+  21.699 Kernel version:
+  21.710 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  21.716 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+  21.717 roots installed: 0
+  21.721 KernelCache slide: 0x0000000004600000
+  21.725 KernelCache base:  0xffffff8004800000
+  21.730 Kernel slide:      0x00000000046e8000
+  21.734 Kernel text base:  0xffffff80048e8000
+  21.738 __HIB  text base: 0xffffff8004700000
+  21.742 System shutdown begun: NO
+  21.750 Panic diags file unavailable, panic occurred prior to initialization
+  21.753 Hibernation exit count: 0
+  21.753 
+  21.758 System uptime in nanoseconds: 420938560
+  21.763 Warning: clock is not configured. Can't get time
+  21.770 Nested panic detected - entry count: 2 panic_caller: 0xffffff8004b37bda
+  21.773 Nested panic string:
+  21.780 Kernel trap at 0xffffff8004b3e9a2, type = 0=divide error, registers:
+  21.791 CR0: 0x0000000080010023, CR2: 0x0000000000000000, CR3: 0x0000000008d44000, CR4: 0x00000000000200e0
+  21.803 RAX: 0x0000000000000000, RBX: 0x0000000000000000, RCX: 0x0000000000000000, RDX: 0x0000000000000000
+  21.813 RSP: 0xffffff8004799600, RBP: 0xffffff8004799780, RSI: 0x0000000000000001, RDI: 0x0000000000000000
+  21.824 R8:  0xffffff80049f32b8, R9:  0x0000000000000001, R10: 0x0000000000000000, R11: 0x0000000000000000
+  21.835 R12: 0x0000000000000001, R13: 0x0000000000000010, R14: 0xffffff800523e4dc, R15: 0xffffff800523e4d8
+  21.845 RFL: 0x0000000000010046, RIP: 0xffffff8004b3e9a2, CS:  0x0000000000000008, SS:  0x0000000000000000
+  21.855 Fault CR2: 0x0000000000000000, Error code: 0x0000000000000000, Fault CPU: 0x0 VMM, PL: 3, VF: 0
+  21.855 
+  21.859 <end nested panic string>
+  21.873 panic(cpu 0 caller 0xffffff80051d8734): kmem_P�y���������(0xffffff8004a89259, 0, 0x593f440): failed with 1073741824 @UH��H��k�:0
+  21.875 NULL thread->t_tro pointer
+  21.885 Backtrace (CPU 0), panicked thread: 0xffffff80059b9920, Frame : Return Address
+  21.890 0xffffff8004798ea0 : 0xffffff80049d18a1 
+  21.894 0xffffff8004798ef0 : 0xffffff8004b48426 
+  21.899 0xffffff8004798f30 : 0xffffff8004b3757c 
+  21.904 0xffffff8004798ff0 : 0xffffff8004966971 
+  21.908 0xffffff8004799010 : 0xffffff80049d1b97 
+  21.913 0xffffff8004799110 : 0xffffff80049d121b 
+  21.918 0xffffff8004799180 : 0xffffff80051d0c2d 
+  21.922 0xffffff8004799270 : 0xffffff8004b37bda 
+  21.927 0xffffff8004799430 : 0xffffff8004b37789 
+  21.932 0xffffff80047994f0 : 0xffffff8004966971 
+  21.936 0xffffff8004799510 : 0xffffff8004b3e9a2 
+  21.941 0xffffff8004799780 : 0xffffff8004b3df95 
+  21.947 0xffffff8004799930 : 0xffffff8004b3d54e 
+  21.953 0xffffff8004799980 : 0xffffff80049d18a1 
+  21.958 0xffffff80047999d0 : 0xffffff8004b48426 
+  21.964 0xffffff8004799a10 : 0xffffff8004b3757c 
+  21.970 0xffffff8004799ad0 : 0xffffff8004966971 
+  21.975 0xffffff8004799af0 : 0xffffff80049d1b97 
+  21.980 0xffffff8004799bf0 : 0xffffff80049d121b 
+  21.984 0xffffff8004799c60 : 0xffffff80051d0c2d 
+  21.990 0xffffff8004799d50 : 0xffffff80051d8734 
+  21.995 0xffffff8004799d70 : 0xffffff8004a89259 
+  22.000 0xffffff8004799e30 : 0xffffff80051d13c8 
+  22.005 0xffffff8004799e50 : 0xffffff80051d43d1 
+  22.009 0xffffff8004799e90 : 0xffffff80051d7699 
+  22.014 0xffffff8004799f00 : 0xffffff8004a11e0b 
+  22.018 0xffffff8004799f80 : 0xffffff8004b3cad4 
+  22.023 0xffffff8004799fa0 : 0xffffff8004b2996d 
+  22.034 0xffffff8004799ff0 : 0xffffff80049661b8 
+  22.045          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+  22.046 
+  22.057 Process name corresponding to current thread (0xffffff80059b9920): Unknown
+  22.059 MACH Reboot
