@@ -1,13 +1,15 @@
-name: Probe hosted runners for virtualization
+name: Probe hypervisors on hosted runners
 
-# Manual only (plus a run when this file changes on a work branch). Reports per
-# runner label whether Hypervisor.framework works, whether Virtualization.framework
-# can boot a Linux guest and macOS guests are supported, and whether QEMU with
-# hvf acceleration boots.
+# Manual (plus a run when this file changes on the VM tool's branch). One job per
+# hypervisor on GitHub's Intel Mac runner, each with its own time limits, so a
+# hang in one can't hide the others. Each job prints lines starting "RESULT:"
+# and adds them to the run summary. macOS guests are covered by the VMM thread
+# (vmm/README.md); these jobs boot a small Linux guest to show whether each
+# hypervisor can run VMs on the runner at all.
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/**']
+    branches: [claude/project-thread-nnsngh]
     paths: [.github/workflows/probe-runners.yml, scripts/probe/**]
 
 permissions:
@@ -17,111 +19,164 @@ concurrency:
   group: probe-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ALPINE: https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/x86_64
+
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        label: [macos-15-intel, macos-14, macos-15, macos-26]
-    runs-on: ${{ matrix.label }}
-    timeout-minutes: 30
+  frameworks:
+    name: Hypervisor.framework and Virtualization.framework
+    runs-on: macos-15-intel
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch a small Linux kernel (Alpine netboot)
+      - name: Linux kernel
         run: |
-          if [ "$(uname -m)" = arm64 ]; then A=aarch64; else A=x86_64; fi
-          echo "ALPINE_ARCH=$A" >> "$GITHUB_ENV"
-          base="https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/$A/netboot"
-          curl -fsSL -o vmlinuz "$base/vmlinuz-virt"
-          curl -fsSL -o initramfs "$base/initramfs-virt"
-          # Virtualization.framework wants an uncompressed arm64 kernel.
-          if [ "$A" = aarch64 ] && file vmlinuz | grep -q gzip; then mv vmlinuz vmlinuz.gz && gunzip vmlinuz.gz; fi
-          file vmlinuz initramfs
+          curl -fsSL -o vmlinuz "$ALPINE/netboot/vmlinuz-virt"
+          curl -fsSL -o initramfs "$ALPINE/netboot/initramfs-virt"
       - name: Build probe
         run: |
           swiftc -O scripts/probe/probe.swift -o probe
           codesign --force --sign - --entitlements scripts/probe/probe.entitlements probe
-      - name: Hypervisor and Virtualization frameworks
-        run: ./probe vmlinuz initramfs | tee result.txt
-      - name: QEMU with hvf
+      - name: Run probe
+        timeout-minutes: 3
         run: |
-          brew install qemu >/dev/null 2>&1 || { echo "QEMU: brew install failed" | tee -a result.txt; exit 0; }
-          if [ "$ALPINE_ARCH" = aarch64 ]; then
-            cmd=(qemu-system-aarch64 -M virt,accel=hvf -cpu host -m 512 -kernel vmlinuz -initrd initramfs -append console=ttyAMA0 -nographic)
-          else
-            cmd=(qemu-system-x86_64 -accel hvf -cpu host -m 512 -kernel vmlinuz -initrd initramfs -append console=ttyS0 -nographic)
-          fi
-          ( "${cmd[@]}" > qemu.log 2>&1 & echo $! > qemu.pid )
-          for i in $(seq 60); do grep -q "Linux version" qemu.log && break; sleep 0.5; done
-          kill "$(cat qemu.pid)" 2>/dev/null || true
-          if grep -q "Linux version" qemu.log; then echo "QEMU hvf: Linux kernel booted" | tee -a result.txt
-          else echo "QEMU hvf: no boot. Log: $(tail -c 400 qemu.log)" | tee -a result.txt; fi
-      - name: Other hypervisors (VMware Fusion, VirtualBox, Parallels, UTM)
-        if: runner.arch == 'X64'
+          perl -e 'alarm shift @ARGV; exec @ARGV' 120 ./probe vmlinuz initramfs | sed 's/^/RESULT: /' | tee result.txt || echo "RESULT: probe timed out or crashed" | tee -a result.txt
+      - name: Summary
+        if: always()
+        run: { echo "### Frameworks"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  qemu:
+    name: QEMU with hvf
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Install QEMU
+        timeout-minutes: 15
+        run: brew install qemu >/dev/null 2>&1 && qemu-system-x86_64 --version | head -1
+      - name: Boot Linux
+        timeout-minutes: 3
         run: |
-          curl -fsSL -o alpine.iso https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/x86_64/alpine-virt-3.21.0-x86_64.iso || true
-          serial_check() { for i in $(seq 90); do grep -q "Linux version\|Welcome to Alpine" "$1" 2>/dev/null && return 0; sleep 1; done; return 1; }
-
-          echo "--- VMware Fusion" | tee -a result.txt
-          if brew install --cask vmware-fusion > vmware-install.log 2>&1; then
-            VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"
-            mkdir -p vmw && cat > vmw/probe.vmx <<VMX
-          .encoding = "UTF-8"
-          config.version = "8"
-          virtualHW.version = "19"
-          guestOS = "other5xlinux-64"
-          memsize = "512"
-          numvcpus = "1"
-          ide1:0.present = "TRUE"
-          ide1:0.deviceType = "cdrom-image"
-          ide1:0.fileName = "$PWD/alpine.iso"
-          serial0.present = "TRUE"
-          serial0.fileType = "file"
-          serial0.fileName = "$PWD/vmw/serial.log"
-          VMX
-            sed -i '' 's/^ *//' vmw/probe.vmx
-            if "$VMRUN" -T fusion start vmw/probe.vmx nogui > vmw/start.log 2>&1; then
-              if serial_check vmw/serial.log; then echo "VMware: Linux booted" | tee -a result.txt; else echo "VMware: started, no Linux output in 90 s" | tee -a result.txt; fi
-              "$VMRUN" -T fusion stop vmw/probe.vmx hard >/dev/null 2>&1 || true
-            else
-              echo "VMware: vmrun start failed: $(tail -c 300 vmw/start.log)" | tee -a result.txt
-            fi
+          curl -fsSL -o vmlinuz "$ALPINE/netboot/vmlinuz-virt"
+          curl -fsSL -o initramfs "$ALPINE/netboot/initramfs-virt"
+          start=$(date +%s)
+          perl -e 'alarm shift @ARGV; exec @ARGV' 60 qemu-system-x86_64 -accel hvf -cpu host -m 512 \
+            -kernel vmlinuz -initrd initramfs -append "console=ttyS0" -display none -serial file:serial.log \
+            -monitor none < /dev/null > qemu.log 2>&1 &
+          for i in $(seq 120); do grep -q "Linux version" serial.log 2>/dev/null && break; sleep 0.5; done
+          if grep -q "Linux version" serial.log 2>/dev/null; then
+            echo "RESULT: QEMU hvf: Linux kernel booted after $(( $(date +%s) - start )) s" | tee result.txt
           else
-            echo "VMware: install failed: $(tail -c 300 vmware-install.log)" | tee -a result.txt
+            echo "RESULT: QEMU hvf: no boot. $(tail -c 300 qemu.log)" | tee result.txt
           fi
+          pkill -f qemu-system-x86_64 || true
+      - name: Summary
+        if: always()
+        run: { echo "### QEMU"; echo '```'; cat result.txt 2>/dev/null || echo "install failed"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-          echo "--- VirtualBox" | tee -a result.txt
-          if brew install --cask virtualbox > vbox-install.log 2>&1; then
-            VBoxManage --version | tee -a result.txt || true
-            VBoxManage createvm --name probe --ostype Linux26_64 --register > vbox.log 2>&1 || true
-            VBoxManage modifyvm probe --memory 512 --uart1 0x3F8 4 --uartmode1 file "$PWD/vbox-serial.log" >> vbox.log 2>&1 || true
-            VBoxManage storagectl probe --name IDE --add ide >> vbox.log 2>&1 || true
-            VBoxManage storageattach probe --storagectl IDE --port 0 --device 0 --type dvddrive --medium "$PWD/alpine.iso" >> vbox.log 2>&1 || true
-            if VBoxManage startvm probe --type headless >> vbox.log 2>&1; then
-              if serial_check vbox-serial.log; then echo "VirtualBox: Linux booted" | tee -a result.txt; else echo "VirtualBox: started, no Linux output in 90 s" | tee -a result.txt; fi
-              VBoxManage controlvm probe poweroff >/dev/null 2>&1 || true
-            else
-              echo "VirtualBox: start failed: $(tail -c 400 vbox.log)" | tee -a result.txt
-            fi
+  vmware:
+    name: VMware Fusion
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Install
+        id: install
+        timeout-minutes: 15
+        continue-on-error: true
+        run: |
+          brew install --cask vmware-fusion > install.log 2>&1 || { echo "RESULT: VMware Fusion: install failed: $(tail -c 400 install.log | tr '\n' ' ')" | tee result.txt; exit 1; }
+          ls "/Applications/VMware Fusion.app/Contents/Library/vmrun"
+      - name: Boot Linux
+        if: steps.install.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          curl -fsSL -o alpine.iso "$ALPINE/alpine-virt-3.21.0-x86_64.iso"
+          VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"
+          mkdir -p vm
+          printf '%s\n' '.encoding = "UTF-8"' 'config.version = "8"' 'virtualHW.version = "19"' 'guestOS = "other5xlinux-64"' \
+            'memsize = "512"' 'numvcpus = "1"' 'ide1:0.present = "TRUE"' 'ide1:0.deviceType = "cdrom-image"' \
+            "ide1:0.fileName = \"$PWD/alpine.iso\"" 'serial0.present = "TRUE"' 'serial0.fileType = "file"' \
+            "serial0.fileName = \"$PWD/vm/serial.log\"" > vm/probe.vmx
+          if perl -e 'alarm shift @ARGV; exec @ARGV' 120 "$VMRUN" -T fusion start vm/probe.vmx nogui > start.log 2>&1; then
+            for i in $(seq 90); do grep -qa "Linux version\|Welcome to Alpine\|ISOLINUX" vm/serial.log 2>/dev/null && break; sleep 1; done
+            if grep -qa "Linux version\|Welcome to Alpine\|ISOLINUX" vm/serial.log 2>/dev/null; then echo "RESULT: VMware Fusion: VM booted" | tee result.txt
+            else echo "RESULT: VMware Fusion: VM started, no guest output in 90 s ($("$VMRUN" list | head -1))" | tee result.txt; fi
+            "$VMRUN" -T fusion stop vm/probe.vmx hard >/dev/null 2>&1 || true
           else
-            echo "VirtualBox: install failed: $(tail -c 300 vbox-install.log)" | tee -a result.txt
-          fi
-
-          echo "--- Parallels Desktop" | tee -a result.txt
-          if brew install --cask parallels > prl-install.log 2>&1; then
-            (prlctl --version || "/Applications/Parallels Desktop.app/Contents/MacOS/prlctl" --version) 2>&1 | tee -a result.txt
-            (prlctl list -a || true) 2>&1 | tail -3 | tee -a result.txt
-          else
-            echo "Parallels: install failed: $(tail -c 300 prl-install.log)" | tee -a result.txt
-          fi
-
-          echo "--- UTM" | tee -a result.txt
-          if brew install --cask utm > utm-install.log 2>&1; then
-            echo "UTM: installed ($(defaults read /Applications/UTM.app/Contents/Info CFBundleShortVersionString 2>/dev/null)); it drives QEMU, covered above" | tee -a result.txt
-          else
-            echo "UTM: install failed: $(tail -c 300 utm-install.log)" | tee -a result.txt
+            echo "RESULT: VMware Fusion: vmrun start failed: $(tail -c 400 start.log | tr '\n' ' ')" | tee result.txt
           fi
       - name: Summary
         if: always()
+        run: { echo "### VMware Fusion"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  virtualbox:
+    name: VirtualBox
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Install
+        id: install
+        timeout-minutes: 15
+        continue-on-error: true
         run: |
-          { echo "### ${{ matrix.label }}"; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          brew install --cask virtualbox > install.log 2>&1 || { echo "RESULT: VirtualBox: install failed: $(tail -c 400 install.log | tr '\n' ' ')" | tee result.txt; exit 1; }
+          VBoxManage --version
+      - name: Boot Linux
+        if: steps.install.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          curl -fsSL -o alpine.iso "$ALPINE/alpine-virt-3.21.0-x86_64.iso"
+          t() { perl -e 'alarm shift @ARGV; exec @ARGV' 60 "$@"; }
+          t VBoxManage createvm --name probe --ostype Linux26_64 --register > vbox.log 2>&1
+          t VBoxManage modifyvm probe --memory 512 --uart1 0x3F8 4 --uartmode1 file "$PWD/serial.log" >> vbox.log 2>&1
+          t VBoxManage storagectl probe --name IDE --add ide >> vbox.log 2>&1
+          t VBoxManage storageattach probe --storagectl IDE --port 0 --device 0 --type dvddrive --medium "$PWD/alpine.iso" >> vbox.log 2>&1
+          if t VBoxManage startvm probe --type headless >> vbox.log 2>&1; then
+            for i in $(seq 90); do grep -qa "Linux version\|Welcome to Alpine\|ISOLINUX" serial.log 2>/dev/null && break; sleep 1; done
+            if grep -qa "Linux version\|Welcome to Alpine\|ISOLINUX" serial.log 2>/dev/null; then echo "RESULT: VirtualBox: VM booted" | tee result.txt
+            else echo "RESULT: VirtualBox: VM started, no guest output in 90 s ($(t VBoxManage showvminfo probe --machinereadable | grep VMState=))" | tee result.txt; fi
+            t VBoxManage controlvm probe poweroff >/dev/null 2>&1 || true
+          else
+            echo "RESULT: VirtualBox: start failed: $(tail -c 400 vbox.log | tr '\n' ' ')" | tee result.txt
+          fi
+      - name: Summary
+        if: always()
+        run: { echo "### VirtualBox"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  parallels:
+    name: Parallels Desktop
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Install and check
+        timeout-minutes: 20
+        run: |
+          if brew install --cask parallels > install.log 2>&1; then
+            PRL="$(command -v prlctl || echo "/Applications/Parallels Desktop.app/Contents/MacOS/prlctl")"
+            v=$(perl -e 'alarm shift @ARGV; exec @ARGV' 60 "$PRL" --version 2>&1 | head -1)
+            l=$(perl -e 'alarm shift @ARGV; exec @ARGV' 60 "$PRL" list -a 2>&1 | tail -2 | tr '\n' ' ')
+            echo "RESULT: Parallels: installed ($v); prlctl list: $l" | tee result.txt
+          else
+            echo "RESULT: Parallels: install failed: $(tail -c 400 install.log | tr '\n' ' ')" | tee result.txt
+          fi
+      - name: Summary
+        if: always()
+        run: { echo "### Parallels"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  utm:
+    name: UTM
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Install and check
+        timeout-minutes: 20
+        run: |
+          if brew install --cask utm > install.log 2>&1; then
+            v=$(defaults read /Applications/UTM.app/Contents/Info CFBundleShortVersionString 2>/dev/null)
+            c=$(perl -e 'alarm shift @ARGV; exec @ARGV' 30 /Applications/UTM.app/Contents/MacOS/utmctl list 2>&1 | head -2 | tr '\n' ' ')
+            echo "RESULT: UTM: installed ($v); utmctl list: $c (UTM drives QEMU on Intel)" | tee result.txt
+          else
+            echo "RESULT: UTM: install failed: $(tail -c 400 install.log | tr '\n' ' ')" | tee result.txt
+          fi
+      - name: Summary
+        if: always()
+        run: { echo "### UTM"; echo '```'; cat result.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

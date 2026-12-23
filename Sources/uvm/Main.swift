@@ -1,6 +1,9 @@
 import ArgumentParser
 import Foundation
 import UVMCore
+#if os(macOS) && arch(arm64)
+import UVMVirtualization
+#endif
 
 @main
 struct UVM: AsyncParsableCommand {
