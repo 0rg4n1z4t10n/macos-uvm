@@ -55,6 +55,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <errno.h>
 
@@ -74,6 +75,7 @@
 #define MCFG_OFFSET		0x780
 #define FACS_OFFSET		0x7C0
 #define DSDT_OFFSET		0x800
+#define SSDT_OFFSET		0x1400	/* uvm: after the 0xa2c-byte DSDT */
 
 /* Sanity check for MADT size */
 #if (44 + 38 + 8 * VM_MAXCPU) > (FADT_OFFSET - MADT_OFFSET)
@@ -220,26 +222,27 @@ acpitbl_build_rsdt(void)
 	 * [02Ch 0044  4]       ACPI Table Address   2 : 00000000
 	 * [030h 0048  4]       ACPI Table Address   3 : 00000000
 	 */
-	static const uint8_t rsdt_tmpl[52] = {
-		0x52, 0x53, 0x44, 0x54, 0x34, 0x00, 0x00, 0x00,
+	static const uint8_t rsdt_tmpl[56] = {
+		0x52, 0x53, 0x44, 0x54, 0x38, 0x00, 0x00, 0x00,
 		0x01, 0x00, 0x42, 0x48, 0x59, 0x56, 0x45, 0x20,
 		0x42, 0x56, 0x52, 0x53, 0x44, 0x54, 0x20, 0x20,
 		0x01, 0x00, 0x00, 0x00, 0x49, 0x4E, 0x54, 0x4C,
 		0x28, 0x08, 0x14, 0x20, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		0x00, 0x00, 0x00, 0x00
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 	};
 
 	rsdt = (char *)tb + RSDT_OFFSET;
 	/* copy RSDT template to guest memory */
-	memcpy(rsdt, rsdt_tmpl, 52);
+	memcpy(rsdt, rsdt_tmpl, 56);
 	/* fixup table */
 	acpitbl_write32(rsdt, 0x24, (uint32_t)(XHYVE_ACPI_BASE + MADT_OFFSET));
 	acpitbl_write32(rsdt, 0x28, (uint32_t)(XHYVE_ACPI_BASE + FADT_OFFSET));
 	acpitbl_write32(rsdt, 0x2c, (uint32_t)(XHYVE_ACPI_BASE + HPET_OFFSET));
 	acpitbl_write32(rsdt, 0x30, (uint32_t)(XHYVE_ACPI_BASE + MCFG_OFFSET));
+	acpitbl_write32(rsdt, 0x34, (uint32_t)(XHYVE_ACPI_BASE + SSDT_OFFSET));
 	/* write checksum */
-	acpitbl_write8(rsdt, 0x9, acpitbl_checksum(rsdt, 52));
+	acpitbl_write8(rsdt, 0x9, acpitbl_checksum(rsdt, 56));
 }
 
 
@@ -263,12 +266,13 @@ acpitbl_build_xsdt(void)
 	 * [034h 0052  8]       ACPI Table Address   2 : 0000000000000000
 	 * [03Ch 0060  8]       ACPI Table Address   3 : 0000000000000000
 	 */
-	static const uint8_t xsdt_tmpl[68] = {
-		0x58, 0x53, 0x44, 0x54, 0x44, 0x00, 0x00, 0x00,
+	static const uint8_t xsdt_tmpl[76] = {
+		0x58, 0x53, 0x44, 0x54, 0x4C, 0x00, 0x00, 0x00,
 		0x01, 0x00, 0x42, 0x48, 0x59, 0x56, 0x45, 0x20,
 		0x42, 0x56, 0x58, 0x53, 0x44, 0x54, 0x20, 0x20,
 		0x01, 0x00, 0x00, 0x00, 0x49, 0x4E, 0x54, 0x4C,
 		0x28, 0x08, 0x14, 0x20, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -277,14 +281,15 @@ acpitbl_build_xsdt(void)
 
 	xsdt = (char *)tb + XSDT_OFFSET;
 	/* copy XSDT template to guest memory */
-	memcpy(xsdt, xsdt_tmpl, 68);
+	memcpy(xsdt, xsdt_tmpl, 76);
 	/* fixup table */
 	acpitbl_write64(xsdt, 0x24, (uint64_t)(XHYVE_ACPI_BASE + MADT_OFFSET));
 	acpitbl_write64(xsdt, 0x2c, (uint64_t)(XHYVE_ACPI_BASE + FADT_OFFSET));
 	acpitbl_write64(xsdt, 0x34, (uint64_t)(XHYVE_ACPI_BASE + HPET_OFFSET));
 	acpitbl_write64(xsdt, 0x3c, (uint64_t)(XHYVE_ACPI_BASE + MCFG_OFFSET));
+	acpitbl_write64(xsdt, 0x44, (uint64_t)(XHYVE_ACPI_BASE + SSDT_OFFSET));
 	/* write checksum */
-	acpitbl_write8(xsdt, 0x9, acpitbl_checksum(xsdt, 68));
+	acpitbl_write8(xsdt, 0x9, acpitbl_checksum(xsdt, 76));
 }
 
 
@@ -1094,6 +1099,39 @@ acpitbl_build_dsdt(void)
 	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, 2604));
 }
 
+/*
+ * uvm: bhyve's DSDT declares no processors and macOS's ACPI platform driver
+ * starts only CPUs it finds as ACPI Processor objects:
+ * Scope (\_SB) { Processor (CPnn, nn, 0, 0) {} ... }, one per MADT entry.
+ */
+static void
+acpitbl_build_ssdt(void)
+{
+	uint8_t *t = (uint8_t *)tb + SSDT_OFFSET, *scope;
+	size_t len, body;
+	int i;
+
+	memcpy(t, "SSDT\0\0\0\0\x02\0UVM   UVMCPUS \x01\0\0\0UVM \x01\0\0\0", 36);
+	scope = t + 36;
+	/* each Processor: 5B 83 PkgLength(1) NameSeg(4) ProcID(1) PblkAddr(4) PblkLen(1) */
+	body = 5 + (size_t)acpi_ncpu * 13;
+	scope[0] = 0x10;	/* ScopeOp */
+	scope[1] = (uint8_t)(0x40 | ((body + 2) & 0x0f));	/* 2-byte PkgLength */
+	scope[2] = (uint8_t)((body + 2) >> 4);
+	memcpy(scope + 3, "\\_SB_", 5);
+	for (i = 0; i < acpi_ncpu; i++) {
+		uint8_t *p = scope + 8 + 13 * i;
+		char name[5];
+		snprintf(name, sizeof name, "CP%02X", i);
+		p[0] = 0x5b; p[1] = 0x83; p[2] = 11;
+		memcpy(p + 3, name, 4);
+		p[7] = (uint8_t)i;
+		memset(p + 8, 0, 5);
+	}
+	len = 36 + 3 + body;
+	acpitbl_write32(t, 4, (uint32_t)len);
+	acpitbl_write8(t, 9, acpitbl_checksum(t, len));
+}
 
 int
 acpi_build(int ncpu)
@@ -1120,6 +1158,7 @@ acpi_build(int ncpu)
 	acpitbl_build_mcfg();
 	acpitbl_build_facs();
 	acpitbl_build_dsdt();
+	acpitbl_build_ssdt();
 
 	return (0);
 }

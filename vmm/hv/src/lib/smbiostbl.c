@@ -685,6 +685,8 @@ smbios_type17_initializer(struct smbios_structure *template_entry,
 	/* uvm: extended size is in MiB (was bytes: boot.efi then got a
 	 * nonsense PhysicalMemorySize and XNU panicked in PHYSMAP_PTOV). */
 	type17->xsize = (uint32_t)(guest_lomem >> 20);
+	if ((guest_lomem >> 20) < 0x7fff)
+		type17->size = (uint16_t)(guest_lomem >> 20);	/* MiB, no extended size */
 
 	if (guest_himem > 0) {
 		curaddr = *endaddr;
@@ -693,6 +695,8 @@ smbios_type17_initializer(struct smbios_structure *template_entry,
 		type17 = (struct smbios_table_type17 *)curaddr;
 		type17->arrayhand = type16_handle;
 		type17->xsize = (uint32_t)(guest_himem >> 20);
+		if ((guest_himem >> 20) < 0x7fff)
+			type17->size = (uint16_t)(guest_himem >> 20);
 	}
 
 	return (0);
