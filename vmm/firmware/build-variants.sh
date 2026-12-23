@@ -10,7 +10,8 @@ WORK=${WORK:-$PWD/edk2-fork}
 read -ra list <<< "${VARIANTS:?}"
 if [ ! -d "$WORK/.git" ]; then
   git init -q "$WORK"
-  for v in "${list[@]}"; do c=${v#*=}; git -C "$WORK" fetch -q --depth 1 "$REPO" "${c%%:*}"; done
+  commits=$(for v in "${list[@]}"; do c=${v#*=}; echo "${c%%:*}"; done | sort -u)
+  git -C "$WORK" fetch -q --depth 1 "$REPO" $commits
 fi
 cd "$WORK"
 first=${list[0]#*=}; git checkout -q "${first%%:*}"
