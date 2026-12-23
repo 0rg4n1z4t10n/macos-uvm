@@ -5,7 +5,7 @@ set -euo pipefail
 [ -f BaseSystem.cdr ] && exit 0
 dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
 src=""
-if [ -n "$dev" ] && sudo diskutil mount "$dev" >/dev/null 2>&1; then
+if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$dev" >/dev/null 2>&1; then
   mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
   src=$(sudo find "$mp" -maxdepth 3 -name BaseSystem.dmg | head -1)
 fi

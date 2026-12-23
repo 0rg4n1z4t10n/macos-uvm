@@ -130,7 +130,17 @@ int main(void) {
             continue;
         }
         if (reason == VMX_REASON_HLT) break;
-        if (reason == VMX_REASON_IRQ || reason == VMX_REASON_EPT_VIOLATION) continue;
+        if (exits > 1000000) {
+            printf("gave up after %lu exits (last reason %llu, io %lu)\n", exits, reason, io);
+            return 1;
+        }
+        if (reason == VMX_REASON_IRQ || reason == VMX_REASON_EPT_VIOLATION) {
+            if (reason == VMX_REASON_EPT_VIOLATION && exits < 4) {
+                uint64_t gpa; hv_vmx_vcpu_read_vmcs(vcpu, VMCS_GUEST_PHYSICAL_ADDRESS, &gpa);
+                printf("EPT violation at gpa 0x%llx\n", gpa);
+            }
+            continue;
+        }
         printf("unexpected exit reason %llu after %lu exits\n", reason, exits);
         return 1;
     }
