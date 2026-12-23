@@ -462,6 +462,31 @@ evict_always_decoded(uint64_t base, uint64_t size)
 	return (n);
 }
 
+/* uvm: every BAR move can free the range an always-decoded BAR was
+ * refused earlier (transient overlaps while firmware assigns addresses), so
+ * try those again. */
+static void
+retry_always_decoded(void)
+{
+	static int busy;
+	int d, j;
+	if (busy)
+		return;
+	busy = 1;
+	for (d = 0; d < 4; d++) {
+		struct pci_devinst *o = always_decoded[d];
+		if (o == NULL)
+			continue;
+		for (j = 0; j <= PCI_BARMAX; j++) {
+			struct pcibar *b = &o->pi_bar[j];
+			if (!b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
+			    b->addr != 0 && b->addr < 0xfc000000ULL)
+				modify_bar_registration(o, j, 1);
+		}
+	}
+	busy = 0;
+}
+
 static void
 modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 {
@@ -536,6 +561,10 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 		assert(error == 0);
 	if (pi->pi_d->pe_baraddr != NULL)
 		(*pi->pi_d->pe_baraddr)(pi, idx, registration, pi->pi_bar[idx].addr);
+	/* Only after a BAR has settled at its new place: retrying in the middle
+	 * of a move would re-register it at the old address. */
+	if (registration)
+		retry_always_decoded();
 }
 
 static void
