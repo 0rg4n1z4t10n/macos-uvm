@@ -39,7 +39,10 @@ for run in $runs; do
   stopvmm "$VMM" $pid; kill $stdin_pid 2>/dev/null; wait $stdin_pid 2>/dev/null
   python3 "$here/milestones.py" "serial-$tag.log" | tee "milestones-$tag.txt"
   for f in "fb-$tag"/*.ppm; do [ -f "$f" ] && sips -s format png "$f" --out "${f%.ppm}.png" >/dev/null 2>&1 && rm "$f"; done
-  echo "-- screen text"; "$here/ocr.sh" "fb-$tag" | grep -v ": 0 lines" | cut -c1-160 | tail -40
+  last=$(ls "fb-$tag"/*.png 2>/dev/null | sort | tail -1)
+  [ -n "$last" ] && cp "$last" "last-$tag.png" && sips -Z 960 "last-$tag.png" >/dev/null 2>&1
+  for t in 030 060 090 120 180; do [ -f "fb-$tag/fb-$t.png" ] && cp "fb-$tag/fb-$t.png" "at$t-$tag.png" && sips -Z 640 "at$t-$tag.png" >/dev/null 2>&1; done
+  echo "-- screen text, last frame ($last)"; [ -n "$last" ] && "$here/ocr.sh" "$last" | cut -c1-160
   echo "-- kernel log"; sed -n '/Darwin Kernel/,$p' "serial-$tag.log" | cut -c1-200 | head -80
   echo "-- serial tail"; tail -15 "serial-$tag.log" | cut -c1-200
   echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf: BAR" "vmm-$tag.err" | head -25; grep "uvm-vmm: vcpu" "vmm-$tag.err" | tail -8

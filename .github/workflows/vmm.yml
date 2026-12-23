@@ -250,11 +250,16 @@ jobs:
       - name: Start log beacon
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" > /dev/null 2>&1 &
+        run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png" > /dev/null 2>&1 &
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
         run: SECS=${{ inputs.seconds || '240' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
+      - name: Final log beacon
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ONCE=1 vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png"
       - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
       - uses: actions/upload-artifact@v4

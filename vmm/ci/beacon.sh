@@ -7,12 +7,14 @@
 br="vmm-logs/${GITHUB_RUN_ID:-local}-${GITHUB_JOB:-job}"
 url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
 patterns=("$@")
+# ONCE=1: push once now and exit (a job's last step).
 while true; do
-  sleep 20
+  [ -z "${ONCE:-}" ] && sleep 20
   tmp=$(mktemp -d)
   for p in "${patterns[@]}"; do for f in $p; do [ -f "$f" ] && cp "$f" "$tmp/" 2>/dev/null; done; done
   ( cd "$tmp" && date -u > beacon-time.txt && git init -q && git add -A &&
     git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" &&
     git push -qf "$url" HEAD:"refs/heads/$br" ) >/dev/null 2>&1
   rm -rf "$tmp"
+  [ -n "${ONCE:-}" ] && exit 0
 done
