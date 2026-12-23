@@ -4,8 +4,7 @@
 Usage: launchd-edit.py ROOT REPORT [--disable REGEX]... [--add LABEL=PROGRAM]
 
 launchd on macOS 11+ takes system jobs from the cache System/Library/xpc/launchd.plist,
-so jobs are disabled and added there (and an added job is also written to
-Library/LaunchDaemons). Every job is listed in REPORT with its program and
+so jobs are disabled and added there. Every job is listed in REPORT with its program and
 whether it was disabled.
 """
 import argparse, os, plistlib, re
@@ -51,15 +50,23 @@ if os.path.exists(cache):
     with open(cache, "wb") as f:
         plistlib.dump(cfg, f, fmt=plistlib.FMT_BINARY)
 else:
-    rep.write("no launchd cache at %s\n" % cache)
+    rep.write("no launchd cache at %s; editing System/Library/LaunchDaemons\n" % cache)
+    ld = os.path.join(a.root, "System/Library/LaunchDaemons")
+    off_dir = os.path.join(a.root, "System/Library/LaunchDaemons.uvm-disabled")
+    os.makedirs(off_dir, exist_ok=True)
+    for name in sorted(os.listdir(ld)):
+        with open(os.path.join(ld, name), "rb") as f:
+            job = plistlib.load(f)
+        off = any(p.search(program(job)) or p.search(job.get("Label", "")) for p in pats)
+        rep.write("%-8s %-60s %s\n" % ("DISABLED" if off else "", job.get("Label"), program(job)))
+        if off:
+            os.rename(os.path.join(ld, name), os.path.join(off_dir, name))
+    for spec in a.add:
+        label, prog = spec.split("=", 1)
+        with open(os.path.join(ld, label + ".plist"), "wb") as f:
+            plistlib.dump(new_job(label, prog), f)
 
-for d in ("System/Library/LaunchDaemons", "Library/LaunchDaemons"):
+for d in ("System/Library/LaunchDaemons",):
     full = os.path.join(a.root, d)
     n = len(os.listdir(full)) if os.path.isdir(full) else -1
     rep.write("%s: %d plists\n" % (d, n))
-for spec in a.add:
-    label, prog = spec.split("=", 1)
-    d = os.path.join(a.root, "Library/LaunchDaemons")
-    os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, label + ".plist"), "wb") as f:
-        plistlib.dump(new_job(label, prog), f)
