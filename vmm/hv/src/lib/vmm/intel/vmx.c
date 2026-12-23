@@ -2179,6 +2179,9 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 static volatile uint64_t uvm_exits[VM_MAXCPU][UVM_NREASONS];
 static volatile uint64_t uvm_last_rip[VM_MAXCPU], uvm_last_qual[VM_MAXCPU];
 static volatile uint32_t uvm_last_reason[VM_MAXCPU], uvm_last_ioport[VM_MAXCPU];
+static volatile uint64_t uvm_cs_base[VM_MAXCPU], uvm_cr0[VM_MAXCPU], uvm_rflags[VM_MAXCPU];
+static volatile uint32_t uvm_cs_sel[VM_MAXCPU], uvm_activity[VM_MAXCPU], uvm_intr[VM_MAXCPU];
+static volatile uint8_t uvm_code[VM_MAXCPU][8];
 
 static void
 uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
@@ -2192,6 +2195,22 @@ uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
 	uvm_last_qual[vcpu] = qual;
 	if (r == EXIT_REASON_INOUT)
 		uvm_last_ioport[vcpu] = (uint32_t) (qual >> 16) & 0xffff;
+	/* VMCS can only be read on the vCPU's own thread, which this is. */
+	uvm_cs_base[vcpu] = vmcs_read(vcpu, VMCS_GUEST_CS_BASE);
+	uvm_cs_sel[vcpu] = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_CS_SELECTOR);
+	uvm_cr0[vcpu] = vmcs_read(vcpu, VMCS_GUEST_CR0);
+	uvm_rflags[vcpu] = vmcs_read(vcpu, VMCS_GUEST_RFLAGS);
+	uvm_activity[vcpu] = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_ACTIVITY);
+	uvm_intr[vcpu] = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_INTERRUPTIBILITY);
+	{
+		/* Code bytes at CS:RIP when it is in the boot ROM (real/flat mode). */
+		uint64_t lin = uvm_cs_base[vcpu] + rip;
+		uint8_t *p = (lin < (1ULL << 32) && bootrom_contains_gpa(lin)) ?
+		    bootrom_gpa2hva(lin, 8) : NULL;
+		int k;
+		for (k = 0; k < 8; k++)
+			uvm_code[vcpu][k] = p ? p[k] : 0;
+	}
 }
 
 void uvm_dump_vcpus(void);
@@ -2215,6 +2234,11 @@ uvm_dump_vcpus(void)
 		    v, (unsigned long long) total, (unsigned long long) uvm_last_rip[v],
 		    uvm_last_reason[v], (unsigned long long) uvm_last_qual[v],
 		    uvm_last_ioport[v], top);
+		fprintf(stderr, "uvm-vmm: vcpu%d cs=%#x base=%#llx cr0=%#llx rflags=%#llx activity=%u intr=%#x code=%02x %02x %02x %02x %02x %02x %02x %02x\n",
+		    v, uvm_cs_sel[v], (unsigned long long) uvm_cs_base[v], (unsigned long long) uvm_cr0[v],
+		    (unsigned long long) uvm_rflags[v], uvm_activity[v], uvm_intr[v],
+		    uvm_code[v][0], uvm_code[v][1], uvm_code[v][2], uvm_code[v][3],
+		    uvm_code[v][4], uvm_code[v][5], uvm_code[v][6], uvm_code[v][7]);
 	}
 }
 
