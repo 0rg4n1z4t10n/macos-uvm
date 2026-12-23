@@ -270,7 +270,7 @@ public enum Backends {
     /// External backends found on disk: uvm-backend-<name> next to uvm or in
     /// libexec/macos-uvm, plus uvm-vmm.
     public static func discoverExternal() -> [VMBackend] {
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+        let exe = Executable.url.deletingLastPathComponent()
         let dirs = [exe, exe.deletingLastPathComponent().appendingPathComponent("libexec/macos-uvm"),
                     URL(fileURLWithPath: "/usr/local/libexec/macos-uvm")]
         var found: [VMBackend] = []

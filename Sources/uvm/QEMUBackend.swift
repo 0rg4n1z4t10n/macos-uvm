@@ -63,7 +63,7 @@ struct RunQEMU: AsyncParsableCommand {
 enum QEMU {
     static func locate(arch: String) throws -> URL {
         let name = arch == Arch.amd64 ? "qemu-system-x86_64" : "qemu-system-aarch64"
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+        let exe = Executable.url.deletingLastPathComponent()
         var dirs = [exe.deletingLastPathComponent().appendingPathComponent("libexec/macos-uvm/qemu/bin").path,
                     "/usr/local/libexec/macos-uvm/qemu/bin"]
         if let env = ProcessInfo.processInfo.environment["UVM_QEMU_DIR"] { dirs.insert(env, at: 0) }

@@ -84,7 +84,7 @@ struct Run: AsyncParsableCommand {
         var args = Array(CommandLine.arguments.dropFirst())
         args.removeAll { $0 == "-d" || $0 == "--detach" }
         if self.name == nil { args.insert(contentsOf: ["--name", name], at: 1) }
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let exe = Executable.url
         let logURL = store.paths.tmp.appendingPathComponent("\(name).start.log")
         FileManager.default.createFile(atPath: logURL.path, contents: nil)
         let logHandle = try FileHandle(forWritingTo: logURL)

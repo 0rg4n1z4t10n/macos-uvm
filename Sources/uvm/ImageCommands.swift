@@ -269,7 +269,12 @@ struct Import: AsyncParsableCommand {
         }
 
         let ref = try ImageReference(parsing: image)
-        try store.saveImage(from: bundle, as: ref, meta: ImageMeta(reference: ref.description, source: "import:\(dir.path)"))
+        let saved = try store.saveImage(from: bundle, as: ref, meta: ImageMeta(reference: ref.description, source: "import:\(dir.path)"))
+        if config.diskSize == 0, let size = (try? FileManager.default.attributesOfItem(atPath: saved.bundle.diskURL.path))?[.size] as? NSNumber {
+            var stored = try saved.bundle.config()
+            stored.diskSize = size.uint64Value
+            try saved.bundle.writeConfig(stored)
+        }
         Console.output(ref.description)
     }
 }
@@ -277,7 +282,7 @@ struct Import: AsyncParsableCommand {
 /// Files the PKG installs in /usr/local/share/macos-uvm (examples, bench.sh).
 enum SharedFiles {
     static func root() throws -> URL {
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let exe = Executable.url
         var candidates = [exe.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("share/macos-uvm"),
                           URL(fileURLWithPath: "/usr/local/share/macos-uvm")]
         if let env = ProcessInfo.processInfo.environment["UVM_SHARE"] { candidates.insert(URL(fileURLWithPath: env), at: 0) }
@@ -305,7 +310,7 @@ struct Bench: AsyncParsableCommand {
     func run() async throws {
         try requireMacOS()
         let script = try SharedFiles.root().appendingPathComponent("bench.sh")
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().path
+        let exe = Executable.url.path
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
         p.arguments = [script.path, image, String(max(1, runs))]
