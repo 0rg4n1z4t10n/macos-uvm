@@ -10,7 +10,8 @@ SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
 cp "$FW/BHYVE.fd" fw.fd
-for run in ${RUNS:-"smp4:4G:4 up1dpm:4G:1:--dummy-pm"}; do
+runs=${RUNS:-"smp4:4G:4 up1dpm:4G:1:--dummy-pm"}
+for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"
   # boot.efi reads the RAM size from SMBIOS; bhyve's DSDT declares no
