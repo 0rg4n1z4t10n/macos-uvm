@@ -1,0 +1,41 @@
+name: macOS guest versions
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/request.json, .github/workflows/compat.yml]
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'Same JSON as compat/ci/request.json; empty uses that file'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compat-${{ github.ref }}-${{ github.sha }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      inventory: ${{ steps.p.outputs.inventory }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: |
+          [ -n "$REQUEST" ] || REQUEST=$(cat compat/ci/request.json)
+          echo "$REQUEST" | jq .
+          echo "inventory=$(jq -r '.inventory // false' <<< "$REQUEST")" >> "$GITHUB_OUTPUT"
+
+  inventory:
+    needs: plan
+    if: needs.plan.outputs.inventory == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 compat/ci/inventory.py
