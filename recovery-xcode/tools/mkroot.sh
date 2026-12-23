@@ -43,7 +43,7 @@ if [ "${CACHE:-}" = host ]; then
   h=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; [ -d "$h" ] || h=/System/Library/dyld
   sudo rm -f "$d"/System/Library/dyld/dyld_shared_cache_*
   for f in "$h"/dyld_shared_cache_x86_64*; do
-    case $f in *.map|*.atlas|*.symbols) ;; *) sudo cp "$f" "$d/System/Library/dyld/" ;; esac
+    case $f in *.map|*.atlas|*.symbols) ;; *) sudo ditto "$f" "$d/System/Library/dyld/$(basename "$f")" ;; esac
   done
   sudo cp -p /usr/lib/dyld "$d/usr/lib/dyld"
   du -sh "$d/System/Library/dyld"; lap "host shared cache copied"
