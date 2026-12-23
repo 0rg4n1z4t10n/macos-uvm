@@ -1,4 +1,4 @@
-From ab007e5ed6bffe27c6495daa4a48e35561bae27e Mon Sep 17 00:00:00 2001
+From d8d92881a38c4bfb309c599e03f6986ca9d1558f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:30:51 +0000
 Subject: [PATCH] uvm-vmm: e1000 network card (Intel 82545EM) on vmnet
@@ -14,8 +14,8 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  vmm/hv/src/include/xhyve/support/e1000_regs.h |  752 +++++
  vmm/hv/src/include/xhyve/support/mii.h        |  239 ++
  vmm/hv/src/lib/net_vmnet.c                    |  107 +
- vmm/hv/src/lib/pci_e82545.c                   | 2409 +++++++++++++++++
- 6 files changed, 5143 insertions(+)
+ vmm/hv/src/lib/pci_e82545.c                   | 2413 +++++++++++++++++
+ 6 files changed, 5147 insertions(+)
  create mode 100644 vmm/hv/src/include/xhyve/net_vmnet.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_defines.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_regs.h
@@ -2789,10 +2789,10 @@ index 0000000..1fa3e2c
 +}
 diff --git a/vmm/hv/src/lib/pci_e82545.c b/vmm/hv/src/lib/pci_e82545.c
 new file mode 100644
-index 0000000..780323d
+index 0000000..18ef55e
 --- /dev/null
 +++ b/vmm/hv/src/lib/pci_e82545.c
-@@ -0,0 +1,2409 @@
+@@ -0,0 +1,2413 @@
 +/*
 + * SPDX-License-Identifier: BSD-2-Clause
 + *
@@ -3177,6 +3177,10 @@ index 0000000..780323d
 +	sc->eeprom_data[NVM_SUB_VEN_ID] = E82545_VENDOR_ID_INTEL;
 +	sc->eeprom_data[NVM_DEV_ID] = E82545_DEV_ID_82545EM_COPPER;
 +	sc->eeprom_data[NVM_VEN_ID] = E82545_VENDOR_ID_INTEL;
++
++	/* bits 15:14 of word 0x0a mark a valid EEPROM; macOS checks them */
++	sc->eeprom_data[0x0A] = 0x6403;
++	sc->eeprom_data[NVM_INIT_CONTROL2_REG] = 0x3040;
 +
 +	/* fill in the checksum */
 +        checksum = 0;

@@ -5,7 +5,7 @@ fetch.py VERSION OUT_DIR [--url-only]
 Writes OUT_DIR/recovery.dmg. The image is checked against Apple's signed
 chunk list (SHA-256 per chunk).
 """
-import argparse, hashlib, json, os, struct, sys
+import argparse, hashlib, json, os, struct, sys, time, urllib.error
 from inventory_api import UA, get, recovery
 
 ap = argparse.ArgumentParser()
@@ -18,7 +18,15 @@ v = next(x for x in json.load(open(os.path.join(here, "..", "versions.json"))) i
 if not v.get("recovery"):
     sys.exit("macOS %s: Apple serves no bootable image" % a.version)
 r = v["recovery"][0]
-info = recovery(r["board"], r.get("mlb", "0" * 17), r.get("os", "default"))
+for attempt in range(4):
+    try:
+        info = recovery(r["board"], r.get("mlb", "0" * 17), r.get("os", "default"))
+        break
+    except urllib.error.URLError as e:
+        if attempt == 3:
+            sys.exit("Apple's recovery service: %s" % e)
+        print("Apple's recovery service: %s, trying again" % e)
+        time.sleep(15)
 if a.url_only:
     print(info["AU"])
     sys.exit()
