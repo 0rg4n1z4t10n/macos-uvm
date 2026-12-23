@@ -65,7 +65,7 @@ Registries that predate `artifactType` still accept the manifest; clients fall b
 |---|---|
 | `application/vnd.uvm.auxstorage.v1` | `VZMacAuxiliaryStorage` file, uncompressed (small) |
 | `application/vnd.uvm.disk.chunk.v1+lz4` | One disk chunk, LZ4 frame (Apple `COMPRESSION_LZ4`) |
-| `application/vnd.uvm.disk.asif-overlay.v1+lz4` | One chunk of an ASIF overlay file (stacked images only) |
+| `application/vnd.uvm.disk.asif-overlay.v1+lz4` | One chunk of an ASIF overlay file (stacked images, after v1) |
 
 Rules:
 
@@ -74,7 +74,7 @@ Rules:
   downloading, and a pusher can skip uploads with a `HEAD` on the blob.
 - Chunks are compressed independently, so pulls run in parallel and resume per chunk.
 
-## Stacked images (macOS 27 hosts)
+## Stacked images (macOS 27 hosts, after v1)
 
 `overlays` in the config lists ASIF overlays in stack order, each `{ "digest": "sha256:<file digest>", "size": …,
 "chunks": <count> }`. A base image and its child share every base chunk blob, so a child push uploads only its

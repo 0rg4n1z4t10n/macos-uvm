@@ -31,8 +31,8 @@ Non-goals for v1: Linux guests, Intel hosts, more than two macOS VMs per host, a
 
 | Component | Language | Runs as | Responsibility |
 |---|---|---|---|
-| `uvm` | Swift 6 (SwiftPM, repo root) | the logged-in user | build, push, pull, run, exec, shell, ip, ls, images, stop, rm |
-| `uvm-agent` | Swift 6 | LaunchDaemon inside the guest | exec with stdio, file copy, readiness, over virtio-vsock port 7070 |
+| `uvm` | Swift (SwiftPM at repo root, 5.10 language mode, Swift 6 toolchain) | the logged-in user | build, push, pull, run, exec, shell, ip, ls, images, stop, rm |
+| `uvm-agent` | Swift | LaunchDaemon inside the guest | exec with stdio, file copy, readiness, over virtio-vsock port 7070 |
 | `uvm-runner` | Go (`runner/`, own go.mod) | per-user LaunchAgent in an auto-logged-in session | Ephemeral runner pool; talks to the VM tool only through the `uvm` CLI |
 
 No host daemon in v1. The process that runs a VM owns it and exposes a control socket in the instance directory, so
@@ -67,7 +67,7 @@ Features check the host version at run time and fail with a clear message when u
 - **Image store:** registry blobs by digest, plus one unpacked, read-only copy of each image (disk, aux storage,
   config). Images are never booted directly.
 - **Instances:** `clonefile(2)` of the image disk plus a copy of aux storage (instant, copy-on-write). On macOS 27,
-  stacked images use a DiskImageKit stack instead: shared read-only base plus a per-instance ASIF overlay.
+  stacked images use a DiskImageKit stack instead (after v1): shared read-only base plus a per-instance ASIF overlay.
 - **Per instance:** new random MAC address. The machine identifier is kept from the image (Tart does the same and runs
   two clones side by side). A fresh identifier per instance is an open item to test.
 - **Limit:** `uvm` checks the two-VM limit before boot, maps Virtualization's own limit error, and exits with code 75
@@ -75,13 +75,15 @@ Features check the host version at run time and fail with a clear message when u
 
 ## Manifest
 
-Image manifests are YAML files named `uvm.yaml`. Full spec: [spec/manifest.md](spec/manifest.md). Example:
+Image manifests are YAML files named `uvm.yaml` (`Uvmfile` also accepted). Full spec: [spec/manifest.md](spec/manifest.md). Example:
 
 ```yaml
 name: ghcr.io/0rg4n1z4t10n/macos-uvm/runner
 from:
   image: ghcr.io/0rg4n1z4t10n/macos-uvm/base:27.2@sha256:...
-hardware: { cpus: 4, memory: 8GiB, disk: 100GiB }
+cpus: 4
+memory: 8GiB
+disk: 100GiB
 provision:
   - run: sudo mdutil -a -i off
   - script: ../runner/guest/install-runner.sh
@@ -108,7 +110,7 @@ Full spec: [spec/oci-image.md](spec/oci-image.md). Summary:
 - Config blob `application/vnd.uvm.config.v1+json`: platform, hardware model, CPU/memory defaults, disk size, OS version
   and build, chunk map (which chunk covers which offset, which are holes), provenance.
 - Layers: disk chunks `application/vnd.uvm.disk.chunk.v1+lz4` (256 MiB uncompressed, fixed offsets, zero chunks
-  omitted), aux storage `application/vnd.uvm.auxstorage.v1`, optional ASIF overlay chunks for macOS 27.
+  omitted), aux storage `application/vnd.uvm.auxstorage.v1`, ASIF overlay chunks for macOS 27 come later (not in v1).
 - `org.opencontainers.image.source` links the GHCR package to the repository.
 - Pull is parallel and resumable, skips chunks already present locally, and writes sparse files. `uvm pull` compares the
   remote manifest digest with the local one and does nothing when they match.

@@ -1,7 +1,8 @@
 # Image manifest (`uvm.yaml`)
 
-The VM tool owns this format; this page describes it and marks proposed extensions. Unknown keys should be an error,
-so a typo never silently changes a build.
+The VM tool owns this format; this page describes it and marks proposed extensions. The default file name is
+`uvm.yaml`; `Uvmfile` is also accepted. `apiVersion: uvm/v1alpha1` and `kind: Image` are optional. Unknown keys should
+be an error, so a typo never silently changes a build.
 
 ## Core fields
 
@@ -16,10 +17,20 @@ from:                                            # exactly one of image / ipsw
   #   url: https://updates.cdn-apple.com/…/UniversalMac_27.2_…_Restore.ipsw
   #   sha256: "…"                                # macOS 27 host + guest for unattended setup
 
-hardware:
-  cpus: 4
-  memory: 8GiB
-  disk: 100GiB                                   # may grow a parent's disk, never shrink it
+cpus: 4
+memory: 8GiB
+disk: 100GiB                                     # may grow a parent's disk, never shrink it
+display: { width: 1920, height: 1080 }           # optional
+
+user:                                            # first user for IPSW installs (macOS 27 guest provisioning)
+  name: admin
+  password: { secret: UVM_BUILD_PASSWORD }       # proposed: from env or keychain, never a literal
+
+env:                                             # build-time env for every step
+  NONINTERACTIVE: "1"
+
+labels:                                          # extra OCI manifest annotations
+  org.opencontainers.image.description: macOS 27.2 runner image
 
 provision:                                       # run in the booted guest through uvm-agent, as root, in order
   - run: |
@@ -28,6 +39,7 @@ provision:                                       # run in the booted guest throu
   - script: ../runner/guest/install-runner.sh    # relative to this file; copied in, then run
     env: { RUNNER_VERSION: "2.330.0" }
   - copy: { src: files/runner.plist, dst: /Library/LaunchDaemons/dev.runner.plist }
+  - reboot: true                                 # waits for the agent to come back
 ```
 
 Every image also gets the `uvm-agent` LaunchDaemon, an `admin` user with passwordless sudo, and SSH on.
@@ -44,13 +56,11 @@ Every image also gets the `uvm-agent` LaunchDaemon, an `admin` user with passwor
 
 | Field | Purpose |
 |---|---|
-| `labels:` | Extra OCI manifest annotations (`org.opencontainers.image.description`, …) |
-| `user:` | First user for IPSW installs on macOS 27 (`VZMacGuestProvisioningOptions`): name, full name, password secret, auto-login, SSH |
 | `runtime:` | Defaults for `uvm run`: user, working directory, command |
-| `- reboot: true` | Reboot and wait for the agent to come back |
 | `timeout:` per step | Fail a hung step |
+| `user.autoLogin`, `user.ssh` | Map onto `VZMacGuestProvisioningOptions` on macOS 27 |
 
-## Proposed lock file (`uvm.lock`)
+## Lock file (later): `uvm.lock`
 
 `uvm build` would write it next to the manifest, and later builds would use exactly those inputs until
 `uvm build --update`:
