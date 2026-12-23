@@ -55,7 +55,7 @@ start_qemu() { # cpu tag
     -device ich9-ahci,id=sata \
     -drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device ide-hd,bus=sata.0,drive=oc \
     -drive id=bs,if=none,format=raw,snapshot=on,file=base.raw -device ide-hd,bus=sata.1,drive=bs \
-    -device VGA -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
+    -device "$vga" -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
     -netdev user,id=n0 -device "$nic,netdev=n0,mac=$mac" -object filter-dump,id=dump,netdev=n0,file=net.pcap \
     -display none -serial stdio -monitor unix:mon.sock,server,nowait 2> "err-$2.log" |
     python3 "$VMM/ci/ts.py" "serial-$2.log" &
@@ -87,8 +87,9 @@ if [ -n "${VERBOSE:-}" ]; then oclog=serial args="-v keepsyms=1 debug=0x108 seri
 result=1
 for var in ${@:-$(field "try.$hv")}; do
   tag=$var; rm -rf "shots-$tag"; mkdir -p "shots-$tag"; rm -f "last-$tag.png" "serial-$tag.log"
-  echo "== macOS $ver on $hv, $var ($(field product), $CPUS vCPUs, $MEM MB)"
-  python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$(field product)" --scan-policy 0x301 --kexts "$kexts" \
+  product=$(variant "$var" product); product=${product:-$(field product)}; vga=$(variant "$var" vga); vga=${vga:-VGA}
+  echo "== macOS $ver on $hv, $var ($product, $CPUS vCPUs, $MEM MB)"
+  python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$product" --scan-policy 0x301 --kexts "$kexts" \
     $([ "$hv" = uvm ] && echo --memory-mb "$MEM") \
     --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null
   oc=$(field opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"

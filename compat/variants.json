@@ -38,5 +38,21 @@
     }
    }
   }
+ },
+ "svga": {
+  "cpu": "host",
+  "vga": "vmware-svga"
+ },
+ "imac18": {
+  "cpu": "host",
+  "product": "iMac18,3"
+ },
+ "imac17": {
+  "cpu": "host",
+  "product": "iMac17,1"
+ },
+ "macpro5": {
+  "cpu": "host",
+  "product": "MacPro5,1"
  }
 }

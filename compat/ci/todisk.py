@@ -11,17 +11,19 @@ HFS = uuid.UUID("48465300-0000-11AA-AA11-00306543ECAC").bytes_le
 
 
 def apm_hfs(f):
-    f.seek(SEC)
-    first = f.read(SEC)
-    if first[:2] != b"PM":
-        return None
-    for i in range(struct.unpack(">I", first[4:8])[0]):
-        f.seek(SEC * (1 + i))
-        e = f.read(SEC)
-        start, count = struct.unpack(">II", e[8:16])
-        if e[48:80].rstrip(b"\0") in (b"Apple_HFS", b"Apple_HFSX"):
-            return start, count
-    raise SystemExit("no Apple_HFS partition")
+    for block in (512, 2048, 4096):
+        f.seek(block)
+        first = f.read(SEC)
+        if first[:2] != b"PM":
+            continue
+        for i in range(struct.unpack(">I", first[4:8])[0]):
+            f.seek(block * (1 + i))
+            e = f.read(SEC)
+            start, count = struct.unpack(">II", e[8:16])
+            if e[48:80].rstrip(b"\0") in (b"Apple_HFS", b"Apple_HFSX"):
+                return start * block // SEC, count * block // SEC
+        raise SystemExit("no Apple_HFS partition")
+    return None
 
 
 def is_volume(f):
