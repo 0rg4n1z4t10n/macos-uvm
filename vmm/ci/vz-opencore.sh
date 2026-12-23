@@ -9,7 +9,7 @@ swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framew
 codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz --log file,screen >/dev/null
-runs="apple:virtio:virtio apple:nvme:virtio apple:virtio:linear apple:virtio:both"
+runs=${VZ_RUNS:-"apple:virtio:virtio apple:nvme:virtio"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx <<< "$run"; rom=""
@@ -22,6 +22,10 @@ for run in $runs; do
   ./vzefi --vars vars-vz.bin --disk oc-vz.cdr,virtio --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$romname-$bus-$gfx.log" --seconds "${SECS:-120}" --vnc 5901 --gfx "$gfx" $rom \
     2>&1 | tee "vz-$romname-$bus-$gfx.log"
+  # Why VZ stopped the VM: its own log in the unified log.
+  echo "-- Virtualization.framework log"
+  log show --last 4m --style compact --predicate 'subsystem BEGINSWITH "com.apple.Virtualization" OR process BEGINSWITH "com.apple.Virtualization"' 2>/dev/null |
+    grep -viE "VNC|framebuffer|display|cursor" | tail -60 | cut -c1-260
   # OpenCore's own log lands on the ESP.
   if dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage oc-vz.cdr | awk '/Windows_FAT|Microsoft|EFI/ {print $1}' | tail -1); then
     mp=$(mktemp -d); mount -t msdos "$dev" "$mp" 2>/dev/null && cp "$mp"/opencore-*.txt . 2>/dev/null && \
