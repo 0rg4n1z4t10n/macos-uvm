@@ -7,7 +7,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$1 out=$2 facts=$3
-DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant"}
+DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser"}
 sys=/tmp/uvm-rsys pre=/tmp/uvm-rpre
 t0=$SECONDS
 lap() { echo "mkrecovery: $1 at $((SECONDS - t0)) s"; }
@@ -48,7 +48,7 @@ args=(); for p in $DISABLE; do args+=(--disable "$p"); done
 sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" --add com.github.uvm.init=/usr/local/uvm/init.sh
 { echo "== launchd jobs"; cat /tmp/uvm-jobs.txt; } >> "$facts"
 sudo mkdir -p "$sys/usr/local/uvm"
-sudo install -m 755 -o root -g wheel "$here/init.sh" "$sys/usr/local/uvm/init.sh"
+sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$sys/usr/local/uvm/"
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"

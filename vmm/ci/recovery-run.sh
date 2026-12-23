@@ -17,4 +17,4 @@ curl -fsSL "$url" | tar xz -C "$data/actions-runner"
 printf '#!/bin/sh\necho "hello from the data disk: $0"\ntouch "$(dirname "$0")/written-by-guest" && echo "data disk writable"\n' > "$data/uvm-run.sh"
 chmod +x "$data/uvm-run.sh"
 rm -f data.cdr; hdiutil create -quiet -fs APFS -volname uvmdata -size 4g -layout GPTSPUD -format UDTO -srcfolder "$data" data
-DISK=$PWD/uvmrec.cdr DISK2=$PWD/data.cdr RUNS=${RUNS:-"rec4:4G:4:--csr=0xFEF,--boot-args=serial=3,--log="} "$here/vmm-macos.sh"
+OUT=$PWD DISK=$PWD/uvmrec.cdr DISK2=$PWD/data.cdr RUNS=${RUNS:-"rec4:4G:4:--csr=0xFEF,--boot-args=serial=3,--log="} "$here/vmm-macos.sh"

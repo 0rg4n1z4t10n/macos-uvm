@@ -32,7 +32,9 @@ for run in $runs; do
   # whose output goes nowhere else, so nothing keeps this step's pipe open.
   rm -f vmm-stdin; mkfifo vmm-stdin; tail -f /dev/null > vmm-stdin 2>/dev/null & stdin_pid=$!
   export UVM_T0=$(python3 -c 'import time; print(time.time())')
-  "$VMM" -A -H -P -u -w -c "$ncpu" -m "$mem" -s 0:0,hostbridge \
+  # NET=1: a virtio-net card on vmnet (shared/NAT, host DHCP), which needs root
+  asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT,UVM_T0)
+  ${asroot[@]+"${asroot[@]}"} "$VMM" -A -H -P -u -w -c "$ncpu" -m "$mem" -s 0:0,hostbridge ${NET:+-s 6,virtio-net} \
     -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"${DISK:-$PWD/BaseSystem.cdr}" ${DISK2:+-s 5,ahci-hd,"$DISK2"} \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/fb-$tag" -s 31,lpc -l com1,stdio \
     -f bootrom,"$PWD/fw.fd" < vmm-stdin 2> "vmm-$tag.err" | python3 "$here/ts.py" "serial-$tag.log" &

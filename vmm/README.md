@@ -129,6 +129,64 @@ bytes of `UVM-HOST-IN-…`, no hang ("features ok: v1.0", port 0 UART).
 a log message elsewhere, the sixth adds a host unit test); they apply in
 order to the edk2 commit `build-edk2.sh` pins.
 
+## Recovery as the runner's base (in progress)
+
+Apple's recoveryOS (BaseSystem) is a small, unsealed macOS: 1.1 GB, with sh,
+bash, perl, curl, tar and ssh, but no zsh, python3, git, make or compilers.
+`recovery/` turns it into a boot disk that starts our own program instead of
+the Recovery app. Apple's files are never stored here: the disk is made on
+the runner from its own recovery volume, or from Apple's recovery service.
+
+- `recovery/mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt` copies the whole raw
+  recovery disk (its APFS container has the system volume and a Preboot
+  volume, and boot.efi reads the kernel collection from Preboot, so a freshly
+  made volume can't boot), mounts the system volume read-write, takes
+  WindowServer and the Recovery, installer and language apps out of launchd
+  (both its job cache `System/Library/xpc/launchd.plist` and the plists, through
+  `launchd-edit.py`), and adds `/usr/local/uvm/init.sh` as a launchd job whose
+  output goes to the console (the serial port with `serial=3`). FACTS.txt
+  lists the volumes, sizes, tools and every launchd job. Needs sudo.
+- `init.sh` waits up to 20 s for a data volume under `/Volumes` (one with
+  `uvm-session`, `uvm-run.sh` or `actions-runner/`). With `uvm-session` it
+  starts the serial shell (`shell.sh`); otherwise it reports the system and
+  runs `uvm-run.sh` from each volume, then powers the VM off.
+- `shell.sh` takes commands and files on the serial console and answers on
+  it, so it needs no network. `ci/vmsh.py` is its host side.
+
+### Live session: one Intel runner, many experiments
+
+A push that changes `vmm/ci/live-start` (`first=NNN`) starts the `live` job of
+`vmm.yml` and nothing else. It runs `vmm/live/NNN.sh`, then NNN+1 and so on
+as they are pushed (pushes under `vmm/live/` start no new run), with the
+working directory `$OUT` (`out/`), and pushes `$OUT/log/` (each script's
+output is `log/NNN.log`) to branch `vmm-logs/<run>-live` every few seconds.
+It ends 20 minutes after the last script finished, on a script that is just
+`stop`, or after 5 hours. Only accounts that can push to this repo can run
+anything, and nothing listens beyond the runner (the VM's network is vmnet's
+host-only NAT).
+
+In a live script:
+
+    "$GITHUB_WORKSPACE/vmm/ci/vm-up.sh"          # make the disks once, boot, wait for the shell
+    vmsh=$GITHUB_WORKSPACE/vmm/ci/vmsh.py
+    $vmsh 'sw_vers; mount'                       # runs with bash in the VM as root, exits with its code
+    $vmsh -t 1800 - < script.sh                  # a whole script, 30 min limit
+    $vmsh --put local.pkg /Volumes/uvmdata/x.pkg # copy a file in (about 1 MB a minute)
+    "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"        # power off; vm-up.sh again reboots
+
+`vm-up.sh` keeps its state in `$OUT/vm` (serial.log, vmm.err, the disks) and
+takes CPUS, MEM, FWNAME (BHYVE or BHYVE-min), NET=1 (virtio-net on vmnet, VMM
+as root), DATA_SIZE, BOOT_ARGS, OC_FLAGS and REBUILD=1. The boot disk is AHCI
+slot 3; the data disk (`uvmdata`, writable, 8 GB by default, holds
+`uvm-session`) is slot 5 and is where work files go. Recovery's own volume has
+about 125 MB free.
+
+To use it from another branch, check out this branch's commit into a folder
+and call the same scripts from there, with FW and OSXKVM set as in the
+`live` job.
+
+`ci/recovery-run.sh` is the one-shot version used by the `uvm-vmm` job.
+
 ## What CI can't do
 
 Hosted runners can't `screencapture` (no screen-recording grant), and this

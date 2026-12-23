@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**']
-    paths: [vmm/**, '!vmm/**/*.md', .github/workflows/vmm.yml]
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
@@ -44,7 +44,10 @@ jobs:
           sparse-checkout: vmm/ci
       - id: p
         run: |
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"; else j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' '); fi
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"
+          # a push that changes vmm/ci/live-start starts a live session and nothing else
+          elif jq -r '.commits[]? | (.added + .modified)[]' "$GITHUB_EVENT_PATH" | grep -qx vmm/ci/live-start; then j=live
+          else j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' '); fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
 
   probe:
@@ -155,7 +158,7 @@ jobs:
   firmware:
     name: Build edk2 drivers and bhyve UEFI
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'live') || (github.event_name == 'workflow_dispatch' && inputs.full)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -223,6 +226,38 @@ jobs:
             out-serial/*.txt
             out-serial/shots-*/
           retention-days: 14
+
+  # One Intel runner that runs vmm/live/NNN.sh as they are pushed (vmm/ci/live.sh),
+  # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
+  live:
+    name: Live session (vmm/live scripts)
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'live')
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    concurrency:
+      group: vmm-live
+      cancel-in-progress: false
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-live
+    env:
+      FW: ${{ github.workspace }}/fw
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - name: Scripts from vmm/live
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vmm/ci/live.sh
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI

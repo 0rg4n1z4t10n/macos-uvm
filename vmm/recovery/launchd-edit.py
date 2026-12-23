@@ -50,23 +50,27 @@ if os.path.exists(cache):
     with open(cache, "wb") as f:
         plistlib.dump(cfg, f, fmt=plistlib.FMT_BINARY)
 else:
-    rep.write("no launchd cache at %s; editing System/Library/LaunchDaemons\n" % cache)
-    ld = os.path.join(a.root, "System/Library/LaunchDaemons")
-    off_dir = os.path.join(a.root, "System/Library/LaunchDaemons.uvm-disabled")
-    os.makedirs(off_dir, exist_ok=True)
-    for name in sorted(os.listdir(ld)):
-        with open(os.path.join(ld, name), "rb") as f:
-            job = plistlib.load(f)
-        off = any(p.search(program(job)) or p.search(job.get("Label", "")) for p in pats)
-        rep.write("%-8s %-60s %s\n" % ("DISABLED" if off else "", job.get("Label"), program(job)))
-        if off:
-            os.rename(os.path.join(ld, name), os.path.join(off_dir, name))
-    for spec in a.add:
-        label, prog = spec.split("=", 1)
-        with open(os.path.join(ld, label + ".plist"), "wb") as f:
-            plistlib.dump(new_job(label, prog), f)
+    rep.write("no launchd cache at %s\n" % cache)
 
-for d in ("System/Library/LaunchDaemons",):
+# launchd in recoveryOS also bootstraps the plists themselves, so change both.
+for d in ("System/Library/LaunchDaemons", "System/Library/LaunchAgents"):
     full = os.path.join(a.root, d)
-    n = len(os.listdir(full)) if os.path.isdir(full) else -1
-    rep.write("%s: %d plists\n" % (d, n))
+    if not os.path.isdir(full):
+        continue
+    off_dir = full + ".uvm-disabled"
+    os.makedirs(off_dir, exist_ok=True)
+    for name in sorted(os.listdir(full)):
+        try:
+            with open(os.path.join(full, name), "rb") as f:
+                job = plistlib.load(f)
+        except Exception:
+            continue
+        off = any(p.search(program(job)) or p.search(job.get("Label", "")) for p in pats)
+        if off:
+            rep.write("DISABLED %-13s %-60s %s\n" % (d.split("/")[-1] + "/", job.get("Label"), program(job)))
+            os.rename(os.path.join(full, name), os.path.join(off_dir, name))
+    rep.write("%s: %d plists left\n" % (d, len(os.listdir(full))))
+for spec in a.add:
+    label, prog = spec.split("=", 1)
+    with open(os.path.join(a.root, "System/Library/LaunchDaemons", label + ".plist"), "wb") as f:
+        plistlib.dump(new_job(label, prog), f)
