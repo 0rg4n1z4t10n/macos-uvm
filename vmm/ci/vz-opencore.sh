@@ -5,6 +5,14 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$PWD/out-qemu}; cd "$OUT"
+# SIP is off on these runners: ask the unified log to keep private data,
+# so VZ's own error text is not "<private>".
+if csrutil status 2>/dev/null | grep -qi disabled; then
+  sudo mkdir -p /Library/Preferences/Logging
+  sudo defaults write /Library/Preferences/Logging/com.apple.system.logging Enable-Private-Data -bool true
+  sudo log config --mode "private_data:on" 2>/dev/null || true
+  sudo killall -9 logd 2>/dev/null || true; sleep 2
+fi
 swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framework AppKit
 codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 
@@ -56,7 +64,7 @@ for run in $runs; do
   ./vzefi $gdb --vars vars-vz.bin --disk "oc-$tag.cdr,virtio" --disk "BaseSystem.cdr,ro,$bus" \
     --console "console-vz-$tag.log" --seconds "${SECS:-120}" $vnc --gfx "$gfx" $rom \
     2>&1 | tee "vz-$tag.log"
-  sleep 3; kill $catcher 2>/dev/null; echo "-- debugger on VZ's VM process"; cat "catch-$tag.txt.head" 2>/dev/null; grep -av "^(lldb) memory\|terminal type\|dumb terminal" "catch-$tag.txt" | head -60 | cut -c1-300
+  sleep 3; kill $catcher 2>/dev/null; echo "-- debugger on VZ's VM process"; cat "catch-$tag.txt.head" 2>/dev/null; grep -av "terminal type\|dumb terminal" "catch-$tag.txt" | sed -n '/stop reason = EXC/,$p' | head -150 | cut -c1-300
   if [ -n "$sampler" ]; then kill $sampler 2>/dev/null
     echo "-- vCPU 0 (GDB stub, every 2 s)"; grep -v "s $" "rip-$tag.txt" | tail -25; fi
   # Why VZ stopped the VM: its own log in the unified log.
