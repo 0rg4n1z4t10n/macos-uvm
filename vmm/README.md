@@ -72,8 +72,7 @@ drivers, write a marker to every serial port, read the host's console file.
 What the runs showed (2026-12-23):
 - VZ's EFI on Intel is EDK II and already has edk2's virtio transport (6
   VIRTIO_DEVICE handles); it has no serial driver.
-- VZ's console device offers only VIRTIO_F_VERSION_1, not MULTIPORT, yet it has
-  the control queues and announces port 0 over them.
+- VZ's console device offers only VIRTIO_F_VERSION_1, not MULTIPORT.
 - Stock driver: a serial port appears and writes "succeed", but the host file
   gets 0 bytes (Pedro's bug, reproduced).
 - Cause: the driver enables each port's virtqueues when the device announces
@@ -81,7 +80,10 @@ What the runs showed (2026-12-23):
   1.0 3.1.1 puts queue setup before DRIVER_OK; Linux's virtio_console sets up
   every port's queues at probe time, which is why Linux works).
 - A first patch that skipped the control queues when MULTIPORT isn't offered
-  hung: VZ needs the control handshake anyway.
+  hung. That was not VZ needing the control handshake: the patch still left
+  the 10 ms timer reading the control ring it had never set up. Fork commit
+  c2 (below) skips the control queues and the timer without MULTIPORT, and
+  works on VZ.
 
 Fix: `firmware/patches/0001-VirtioSerialDxe-set-up-port-queues-before-DRIVER_OK.patch`
 sets up the queues of every port before DRIVER_OK, keeps the control handshake
@@ -89,6 +91,22 @@ whenever the device has control queues (MULTIPORT or not), and falls back to
 port 0 as a console when no port is announced. Result: the host's console file
 receives TerminalDxe's escape sequences and `UVM-SERIAL-OK from serialtest.efi`.
 Nothing was posted to edk2: Pedro's rule is to push only to our own repos.
+
+PR-ready version on our fork 0rg4n1z4t10n/edk2, branch
+virtio-serial-queues-before-driver-ok, tested by the `vz-serial` job
+(variants in `ci/edk2-variants`, built by `firmware/build-variants.sh`;
+the host side of the console now gets a line a second and serialtest reads
+it back). Run 51347896033, 2026-12-23:
+
+| Variant | Host got | Guest read from host |
+|---|---|---|
+| stock b37246c | 0 bytes | 0 bytes |
+| c1 2f11c40 (queues before DRIVER_OK, control queues kept) | 106 bytes: TerminalDxe's escapes + 2 markers | 120 + 64 bytes, `UVM-HOST-IN-01`… |
+| c2 a8850f9 (c1 + no control queues without MULTIPORT, port 0 is a console) | same | same |
+| c2 DEBUG | same; debug log on screen: "features ok: v1.0", port 0 UART created | 120 + 80 bytes |
+
+`firmware/patches/` still holds the first fix; it moves to the fork's
+commits once they are final.
 
 ## What CI can't do
 
