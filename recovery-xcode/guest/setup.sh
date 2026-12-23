@@ -1,32 +1,42 @@
 #!/bin/bash
-# In the VM: mount the work disk on /uvm, the Xcode disk (or the host's Xcode
-# over NFS), and the iOS runtime's disk where CoreSimulator looks for runtimes.
-# setup.sh [HOST_ADDRESS XCODE_PATH_ON_HOST]
-name() { /System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -p "$1" 2> /dev/null; }
-at() { # DEVICE FOLDER OPTIONS
-  mount | grep -q " $2 " && return
-  mount | grep -q "^$1 " && diskutil unmount force "$1"
-  mkdir -p "$2"; mount_apfs -o "$3" "$1" "$2"
+# In the VM: mount the work disk on /uvm, and find Xcode and the iOS runtime,
+# each on a disk of its own or, with "-n", over NFS from the VM's host:
+# setup.sh [-n XCODE_PATH_ON_HOST [RUNTIME_VOLUME_ON_HOST [SIM_CACHES_ON_HOST]]]
+CS=/Library/Developer/CoreSimulator
+vols() { # names and devices of all APFS volumes (diskutil hangs in Recovery)
+  ioreg -rw0 -c AppleAPFSVolume | sed -nE 's/.*"(FullName|BSD Name)" = "(.*)"/\2/p' | paste -d'|' - -
 }
-for dev in /dev/disk*s*; do
-  n=$(name "$dev"); echo "$dev: $n"
+at() { # DEVICE FOLDER OPTIONS
+  mount | grep -q " on $2 " && return
+  old=$(mount | sed -nE "s|^/dev/$1 on (.*) \(.*|\1|p"); [ -n "$old" ] && umount -f "$old"
+  mkdir -p "$2"; mount_apfs -o "$3" "/dev/$1" "$2"
+}
+nfs() { # HOST_PATH FOLDER
+  mount | grep -q " on $2 " && return
+  mkdir -p "$2"; mount_nfs -o ro,vers=3,nolocks,resvport,rsize=65536,actimeo=600 "$host:$1" "$2"
+}
+while IFS='|' read -r n dev; do
   case $n in
-    uvmdev) work=$dev ;;
+    uvmdev) at "$dev" /uvm noatime ;;
     uvmxcode) xcode=$dev ;;
     *[Ss]imulator*|iOS*) runtime=$dev ;;
   esac
-done
-at "$work" /uvm noatime
+done < <(vols)
 mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work
 if [ -n "$xcode" ]; then
   at "$xcode" /uvm/xcode noatime
   ln -sfn /uvm/xcode/Xcode.app /uvm/Xcode.app
-  [ -d /uvm/xcode/Caches ] && ln -sfn /uvm/xcode/Caches /Library/Developer/CoreSimulator/Caches
-elif [ -n "$1" ]; then
-  mkdir -p /uvm/Xcode.app; mount_nfs -o ro,vers=3,nolocks,resvport,rsize=65536 "$1:$2" /uvm/Xcode.app
+  [ -d /uvm/xcode/Caches ] && ln -sfn /uvm/xcode/Caches $CS/Caches
 fi
 [ -n "$runtime" ] && at "$runtime" /uvm/runtime rdonly,noatime
+if [ "$1" = -n ]; then
+  host=$(ipconfig getoption en0 router)
+  [ -n "$2" ] && nfs "$2" /uvm/Xcode.app
+  [ -n "$3" ] && nfs "$3" /uvm/runtime
+  [ -n "$4" ] && nfs "$4" /uvm/simcaches && rm -rf $CS/Caches && ln -sfn /uvm/simcaches $CS/Caches
+fi
+mkdir -p $CS/Profiles/Runtimes
 for r in /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
-  [ -d "$r" ] && ln -sfn "$r" "/Library/Developer/CoreSimulator/Profiles/Runtimes/$(basename "$r")"
+  [ -d "$r" ] && ln -sfn "$r" "$CS/Profiles/Runtimes/$(basename "$r")"
 done
-mount | grep uvm; ls -la /Library/Developer/CoreSimulator/Profiles/Runtimes
+mount | grep uvm; ls -la $CS/Profiles/Runtimes
