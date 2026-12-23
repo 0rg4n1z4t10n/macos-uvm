@@ -8,21 +8,24 @@ boot=$(sysctl -n kern.boottime | awk '{print $4}' | tr -d ,)
 step() { echo "UVM-STEP +$(( $(date +%s) - boot ))s $*"; }
 up() { echo "UVM-INIT up $(( $(date +%s) - boot )) s after kernel start"; }
 up
-# The data volume is HFS+ (boot and Preboot volumes are APFS); mount it ourselves
-# rather than wait for diskarbitrationd.
+# The data volume is HFS+ (the boot and Preboot volumes are APFS). Mount it
+# ourselves if diskarbitrationd hasn't yet; a mount on a device that isn't
+# ready can hang, so each try gets 3 s.
 data=""
 i=0
-while [ $i -lt 40 ] && [ -z "$data" ]; do
+while [ $i -lt 120 ] && [ -z "$data" ]; do
   i=$((i + 1))
   for v in /Volumes/*; do [ -e "$v/uvm-run.sh" ] || [ -e "$v/uvm-session" ] || [ -d "$v/actions-runner" ] && data=$v; done
   [ -n "$data" ] && break
-  mkdir -p /Volumes/uvmdata 2>/dev/null
-  for dev in /dev/disk[0-9]s[0-9] /dev/disk[0-9][0-9]s[0-9]; do
-    [ -e "$dev" ] || continue
-    mount -t hfs "$dev" /Volumes/uvmdata 2>/dev/null && { echo "UVM-INIT mounted $dev"; break; }
-  done
-  [ -e /Volumes/uvmdata/uvm-session ] || [ -e /Volumes/uvmdata/uvm-run.sh ] || [ -d /Volumes/uvmdata/actions-runner ] && data=/Volumes/uvmdata
-  [ -n "$data" ] || sleep 0.5
+  if [ $((i % 10)) = 1 ]; then
+    mkdir -p /Volumes/uvmdata 2>/dev/null
+    for dev in /dev/disk[0-9]s[0-9] /dev/disk[0-9][0-9]s[0-9]; do
+      [ -e "$dev" ] || continue
+      mount | grep -q "^$dev " && continue
+      perl -e 'alarm 3; exec @ARGV' mount -t hfs "$dev" /Volumes/uvmdata 2>/dev/null && { echo "UVM-INIT mounted $dev"; break; }
+    done
+  fi
+  sleep 0.5
 done
 up
 echo "UVM-INIT data volume: ${data:-none} (after $i polls)"
