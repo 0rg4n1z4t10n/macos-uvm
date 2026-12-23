@@ -9,14 +9,16 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
-cp "$FW/BHYVE.fd" fw.fd
-runs=${RUNS:-"smp4:4G:4 plain3:3G:4:--no-platform,--boot-args=serial=3,--log="}
+runs=${RUNS:-"quiet4:4G:4:--boot-args=serial=3,--log= min4:4G:4:--fw=BHYVE-min,--boot-args=serial=3,--log="}
 for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"
   # CPUs come from the VMM's SSDT; --no-platform also leaves memory to its SMBIOS
   platform="--memory-mb $(( ${mem%G} * 1024 ))"
   case ",$extra," in *,--no-platform,*) platform=""; extra=${extra//--no-platform/} ;; esac
+  fwfile=BHYVE
+  case ",$extra," in *,--fw=*) fwfile=$(echo ",$extra," | sed 's/.*,--fw=\([^,]*\),.*/\1/'); extra=$(echo ",$extra," | sed 's/,--fw=[^,]*//; s/^,//; s/,$//') ;; esac
+  cp "$FW/$fwfile.fd" fw.fd
   python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" "oc-$tag" $platform ${extra//,/ } >/dev/null
   rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
     -format UDTO -srcfolder "oc-$tag" oc

@@ -12,7 +12,7 @@ echo "== virtio kexts on this host"
 ls /System/Library/Extensions /System/Library/DriverExtensions 2>/dev/null | grep -i virt
 kmutil inspect -B /System/Library/KernelCollections/BootKernelExtensions.kc 2>/dev/null | grep -i virt
 kmutil inspect -S /System/Library/KernelCollections/SystemKernelExtensions.kc 2>/dev/null | grep -i virt
-for fw in BHYVE ${BOOT_DEBUG:+BHYVE-debug}; do
+for fw in BHYVE BHYVE-min ${BOOT_DEBUG:+BHYVE-debug}; do
   [ -f "$FW/$fw.fd" ] || continue
   echo "== uvm-vmm + $fw.fd"
   cp "$FW/$fw.fd" "$fw.fd"
@@ -41,7 +41,7 @@ for raw in open(sys.argv[1], errors="replace"):
     try: lines.append((float(t), s))
     except ValueError: pass
 for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver"),
-                 ("BDS", r"BdsDxe|Boot0"), ("shell banner", r"UEFI Interactive Shell"),
+                 ("BDS", r"BdsDxe|Boot0"), ("no boot device", r"No bootable|failed to load Boot|Boot Manager"), ("shell banner", r"UEFI Interactive Shell"),
                  ("shell prompt", r"Shell>|Press ESC")]:
     hit = next(((t, s) for t, s in lines if re.search(rx, s)), None)
     print("%-14s %s" % (name, "%7.3f s  %s" % (hit[0], hit[1][:80]) if hit else "-"))

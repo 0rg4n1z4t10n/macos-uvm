@@ -251,7 +251,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png" > /dev/null 2>&1 &
-      - run: BOOT_DEBUG=1 FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
+      - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
         run: SECS=${{ inputs.seconds || '150' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt

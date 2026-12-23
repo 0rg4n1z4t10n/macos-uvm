@@ -59,6 +59,28 @@ if [ "${BUILD_BHYVE:-1}" = 1 ]; then
   # Debug flavour that logs to COM1, to see how far it gets.
   build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b DEBUG -D DEBUG_ON_SERIAL_PORT -n "$(nproc)" >/dev/null
   cp Build/BhyveX64/DEBUG_GCC/FV/BHYVE.fd "$OUT/BHYVE-debug.fd"
+  # Trimmed flavour for fast boots: no PS/2 (hyperkit's 8042 never answers,
+  # so the drivers poll to their timeouts), USB, NVMe, SCSI, network, UDF,
+  # virtio-fs, logo, shell, TPM measurement or boot menu timeout.
+  python3 - <<'PY'
+p = "OvmfPkg/Bhyve/BhyveX64.fdf"; s = open(p).read()
+drop = ["Ps2KeyboardDxe", "Ps2MouseDxe", "UdfDxe", "VirtioFsDxe", "LogoDxe", "UhciDxe", "EhciDxe",
+        "XhciDxe", "UsbBusDxe", "UsbKbDxe", "UsbMassStorageDxe", "NvmExpressDxe", "VirtioScsi",
+        "ScsiBusDxe", "ScsiDiskDxe", "RamDiskDxe", "EbcDxe", "VirtioGpu", "TdTcg2Dxe",
+        "SmbiosMeasurementDxe", "VirtHstiDxe", "VirtioInput"]
+out = []
+for line in s.splitlines(keepends=True):
+    t = line.strip()
+    if t.startswith("INF") and any(t.endswith("/" + d + ".inf") for d in drop):
+        continue
+    out.append(line)
+open(p, "w").write("".join(out))
+PY
+  build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b RELEASE -n "$(nproc)" \
+    -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
+    --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 >/dev/null
+  cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-min.fd"
+  git checkout -q -- OvmfPkg/Bhyve/BhyveX64.fdf
 fi
 clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
   -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \
