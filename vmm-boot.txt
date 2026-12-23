@@ -1,0 +1,736 @@
+== virtio kexts on this host
+AppleM2ScalerParavirtDriver.kext
+AppleParavirtGPU.kext
+AppleParavirtGPUIOGPUFamily.kext
+AppleParavirtGPUMetal.bundle
+AppleParavirtGPUMetalIOGPUFamily.bundle
+AppleParavirtIOSurface.kext
+AppleVideoToolboxParavirtualization.kext
+AppleVirtIO.kext
+AppleVirtIOBiometrics.kext
+AppleVirtIONeuralEngineDevice.kext
+AppleVirtIOStorage.kext
+AppleVirtualGraphics.kext
+AppleVirtualPlatform.kext
+com.apple.driver.AppleVirtIO	230.100.3	/System/Library/Extensions/AppleVirtIO.kext	
+com.apple.driver.AppleVirtualGraphics	230.100.3	/System/Library/Extensions/AppleVirtualGraphics.kext	
+com.apple.driver.AppleParavirtGPU	15.0.0	/System/Library/Extensions/AppleParavirtGPU.kext	
+== uvm-vmm + BHYVE.fd
+first output    10.216 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS             10.216 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+no boot device -
+shell banner    10.297 s  UEFI Interactive Shell v2.2
+shell prompt    14.041 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- longest gaps between serial lines (s, line before -> line after)
+  3.70  map: No mapping found.  ->  Press ESC in 5 seconds to skip startup.nsh or any other key to continu
+  0.07  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8  ->  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4
+  0.03  Mapping table  ->  map: No mapping found.
+  0.01  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4  ->  UEFI Interactive Shell v2.2
+  0.01  UEFI v2.70 (BHYVE, 0x00010000)  ->  Mapping table
+  0.01  EDK II  ->  UEFI v2.70 (BHYVE, 0x00010000)
+  0.00  UEFI Interactive Shell v2.2  ->  EDK II
+-- serial (       8 lines), head and tail
+  10.216 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.284 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.297 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.298 EDK II
+  10.304 UEFI v2.70 (BHYVE, 0x00010000)
+  10.315 [1m[33m[40mMapping table[0m[37m[40m
+  10.341 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  14.041 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+  10.216 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.284 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.297 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.298 EDK II
+  10.304 UEFI v2.70 (BHYVE, 0x00010000)
+  10.315 [1m[33m[40mMapping table[0m[37m[40m
+  10.341 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  14.041 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.28 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=564
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=585 0xfed00000=3406 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=75740 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1519
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 5 seconds to skip startup.nsh or any
+   other key to continue.
+== uvm-vmm + BHYVE-min.fd
+uvm-vmm exited at 24s
+first output     2.169 s  [=3hBdsDxe: No bootable option or device was found.
+PEI/DXE        -
+BDS              2.169 s  [=3hBdsDxe: No bootable option or device was found.
+no boot device   2.169 s  [=3hBdsDxe: No bootable option or device was found.
+shell banner   -
+shell prompt   -
+-- longest gaps between serial lines (s, line before -> line after)
+  0.01  [=3hBdsDxe: No bootable option or device was found.  ->  BdsDxe: Press any key to enter the Boot Manager Menu.
+-- serial (       2 lines), head and tail
+   2.169 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001HBdsDxe: No bootable option or device w
+   2.177 BdsDxe: Press any key to enter the Boot Manager Menu.
+...
+   2.169 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001HBdsDxe: No bootable option or device w
+   2.177 BdsDxe: Press any key to enter the Boot Manager Menu.
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.30 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=1164 0xfed00000=6880 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=1164 0xfed00000=6880 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x3f9=7 0x70=105 0x71=60 0x2fd=1 0xcf8=5835 0xcfe=202 0x3f8=219 0xcfc=1350 0x510=11 0x7fc0=10 0x2ff=8 0xcfd=198 0xcff=195 0x3ff=8 0x3fd=1342
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x3f9=7 0x70=105 0x71=60 0x2fd=1 0xcf8=5835 0xcfe=202 0x3f8=219 0xcfc=1350 0x510=11 0x7fc0=10 0x2ff=8 0xcfd=198 0xcff=195 0x3ff=8 0x3fd=1342
+-- screen text
+== fb-005.png: 2 lines
+   Bdsbxe: No bootable option or device was found.
+   BdsDxe: Press any key to enter the Boot Manager Menu.
+== fb-010.png: 2 lines
+== fb-015.png: 2 lines
+== fb-020.png: 2 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+disk3s1	macOS Base System
+disk3s2	Preboot
+mkrecovery: recovery attached at 5 s
+mkrecovery: recovery inspected at 114 s
+mkrecovery: image changed at 114 s
+mkrecovery: image written at 116 s
+== volumes
+disk3s1	macOS Base System
+disk3s2	Preboot
+== system volume
+   Volume Name:               macOS Base System
+   File System Personality:   APFS
+   Volume Used Space:         1.1 GB (1119535104 Bytes) (exactly 2186592 512-Byte-Units)
+   Container Total Space:     1.3 GB (1342177280 Bytes) (exactly 2621440 512-Byte-Units)
+   Container Free Space:      130.7 MB (130678784 Bytes) (exactly 255232 512-Byte-Units)
+   Sealed:                    No
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.3Gi   1.0Gi   125Mi    90%     59k  1.3M    4%   /private/tmp/uvm-rsys
+/dev/disk3s2   1.3Gi    74Mi   125Mi    38%      46  1.3M    0%   /private/tmp/uvm-rpre
+== top level
+total 0
+drwxr-xr-x  24 root  wheel   768 Dec 23 22:11 .
+drwxrwxrwt   6 root  wheel   192 Dec 23 22:11 ..
+----------   1 root  admin     0 Oct 12 08:03 .file
+drwx------   3 root  wheel    96 Dec 23 22:11 .fseventsd
+drwxr-xr-x   2 root  wheel    64 Oct 12 08:03 .nofollow
+drwxr-xr-x   2 root  wheel    64 Oct 12 08:03 .resolve
+drwxr-xr-x   2 root  wheel    64 Oct 12 08:03 .vol
+lrwxr-xr-x   1 root  admin    36 Nov  5 08:22 .VolumeIcon.icns -> System/Volumes/Data/.VolumeIcon.icns
+drwxrwxr-x   5 root  admin   160 Nov  5 08:22 Applications
+drwxr-xr-x@ 35 root  wheel  1120 Nov  5 08:23 bin
+lrwxr-xr-x   1 root  admin    25 Nov  5 08:23 cores -> System/Volumes/Data/cores
+dr-xr-xr-x   2 root  wheel    64 Oct 12 08:03 dev
+lrwxr-xr-x@  1 root  wheel    11 Nov  5 08:23 etc -> private/etc
+drwxr-xr-x   3 root  wheel    96 Nov  5 08:22 Install macOS Sequoia.app
+lrwxr-xr-x   1 root  admin    27 Nov  5 08:22 Library -> System/Volumes/Data/Library
+lrwxr-xr-x   1 root  admin    23 Nov  5 08:23 opt -> System/Volumes/Data/opt
+lrwxr-xr-x   1 root  admin    27 Nov  5 08:23 private -> System/Volumes/Data/private
+drwxr-xr-x@ 75 root  wheel  2400 Nov  5 08:23 sbin
+drwxr-xr-x@ 10 root  admin   320 Nov  5 08:23 System
+lrwxr-xr-x@  1 root  wheel    11 Nov  5 08:23 tmp -> private/tmp
+lrwxr-xr-x   1 root  admin    25 Nov  5 08:23 Users -> System/Volumes/Data/Users
+drwxr-xr-x@  8 root  admin   256 Nov  5 08:23 usr
+lrwxr-xr-x@  1 root  wheel    11 Nov  5 08:23 var -> private/var
+drwxr-xr-x   2 root  wheel    64 Oct 12 06:03 Volumes
+== largest folders
+1041	/tmp/uvm-rsys
+891	/tmp/uvm-rsys/System
+818	/tmp/uvm-rsys/System/Library
+348	/tmp/uvm-rsys/System/Library/dyld
+134	/tmp/uvm-rsys/usr
+123	/tmp/uvm-rsys/System/Library/PrivateFrameworks
+84	/tmp/uvm-rsys/System/Library/Fonts
+76	/tmp/uvm-rsys/System/Library/KernelCollections
+69	/tmp/uvm-rsys/System/Library/Frameworks
+63	/tmp/uvm-rsys/usr/share
+41	/tmp/uvm-rsys/System/Library/CoreServices
+39	/tmp/uvm-rsys/usr/share/firmware
+33	/tmp/uvm-rsys/System/Cryptexes
+28	/tmp/uvm-rsys/usr/standalone/i386
+28	/tmp/uvm-rsys/usr/standalone
+20	/tmp/uvm-rsys/usr/libexec
+20	/tmp/uvm-rsys/System/Cryptexes/OS
+19	/tmp/uvm-rsys/System/Applications/Utilities
+19	/tmp/uvm-rsys/System/Applications
+16	/tmp/uvm-rsys/usr/share/icu
+15	/tmp/uvm-rsys/System/Installation/CDIS
+15	/tmp/uvm-rsys/System/Installation
+14	/tmp/uvm-rsys/System/Cryptexes/App
+13	/tmp/uvm-rsys/Install macOS Sequoia.app/Contents
+13	/tmp/uvm-rsys/Install macOS Sequoia.app
+12	/tmp/uvm-rsys/System/Library/Extensions
+11	/tmp/uvm-rsys/usr/sbin
+11	/tmp/uvm-rsys/usr/bin
+11	/tmp/uvm-rsys/System/Library/Audio
+10	/tmp/uvm-rsys/System/Library/LinguisticData
+8	/tmp/uvm-rsys/System/Library/Filesystems
+8	/tmp/uvm-rsys/System/DriverKit/System
+8	/tmp/uvm-rsys/System/DriverKit
+7	/tmp/uvm-rsys/System/Library/ScreenReader
+7	/tmp/uvm-rsys/System/Library/DriverExtensions
+7	/tmp/uvm-rsys/Install macOS Sequoia.app/Contents/Frameworks
+6	/tmp/uvm-rsys/Install macOS Sequoia.app/Contents/Resources
+5	/tmp/uvm-rsys/usr/share/langid
+5	/tmp/uvm-rsys/System/Library/Templates
+4	/tmp/uvm-rsys/usr/share/locale
+== kernel collections (system, then Preboot, which boot.efi reads)
+total 154512
+drwxr-xr-x   7 root  wheel       224 Nov  5 08:22 .
+drwxr-xr-x  71 root  admin      2272 Nov  5 08:23 ..
+-rwxr-xr-x   1 root  wheel  34340864 Nov  5 06:56 BaseSystemKernelExtensions.kc
+-rw-r--r--   1 root  wheel      4339 Nov  5 06:56 BaseSystemKernelExtensions.kc.bundles
+-rw-r--r--   1 root  wheel       702 Nov  5 06:56 BaseSystemKernelExtensions.kc.elides
+-rwxr-xr-x   1 root  wheel  66125824 Nov  5 06:56 BootKernelExtensions.kc
+-rw-r--r--   1 root  wheel       702 Nov  5 06:56 BootKernelExtensions.kc.elides
+-rwxr-xr-x  1 root  wheel  66125824 Nov  5 08:23 /tmp/uvm-rpre/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/boot/System/Library/KernelCollections/BootKernelExtensions.kc
+== dyld
+total 711384
+drwxr-xr-x   6 root  admin        192 Nov  5 08:23 .
+drwxr-xr-x  71 root  admin       2272 Nov  5 08:23 ..
+-rwxr-xr-x   1 root  admin  772734976 Nov  5 08:23 dyld_shared_cache_x86_64
+-rwxr-xr-x   1 root  admin  121618432 Nov  5 08:23 dyld_shared_cache_x86_64.01
+-rwxr-xr-x   1 root  admin     231709 Nov  5 08:23 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x   1 root  admin     188960 Nov  5 08:23 dyld_shared_cache_x86_64.map
+== libraries in the dyld cache (selected)
+ 509 /System/Library/Frameworks/CoreFoundation.framework
+ 258 /System/Library/Frameworks/CoreServices.framework
+ 431 /System/Library/Frameworks/Foundation.framework
+  22 /System/Library/Frameworks/GSS.framework
+  22 /System/Library/Frameworks/Kerberos.framework
+  36 /System/Library/Frameworks/Network.framework
+ 227 /System/Library/Frameworks/Security.framework
+  94 /System/Library/Frameworks/SystemConfiguration.framework
+ 212 /usr/lib/libc++.1.dylib
+  10 /usr/lib/libc++abi.dylib
+   9 /usr/lib/libcurl.4.dylib
+  64 /usr/lib/libicucore.A.dylib
+  36 /usr/lib/libsqlite3.dylib
+  26 /usr/lib/libxml2.2.dylib
+   1 /usr/lib/libxml2.dylib
+  67 /usr/lib/libz.1.dylib
+   3 /usr/lib/libz.dylib
+== tools
+sh: /bin/sh
+bash: /bin/bash
+zsh: missing
+perl: /usr/bin/perl
+python3: missing
+ruby: missing
+curl: /usr/bin/curl
+tar: /usr/bin/tar
+git: missing
+xcodebuild: missing
+clang: missing
+make: missing
+ssh: /usr/bin/ssh
+rsync: missing
+== boot plist
+cat: /tmp/uvm-rsys/Library/Preferences/SystemConfiguration/com.apple.Boot.plist: No such file or directory
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Kernel Flags</key>
+	<string></string>
+</dict>
+</plist>
+== launchd jobs
+         LaunchDaemons com.apple.mobile.usermanagerd                                /usr/libexec/usermanagerd -t 15
+         LaunchDaemons com.apple.runningboardd                                      /usr/libexec/runningboardd
+         LaunchDaemons com.apple.coreservicesd                                      /System/Library/CoreServices/coreservicesd
+         LaunchDaemons com.apple.security.agent                                     /System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent
+         LaunchDaemons com.apple.AssetCacheLocatorService                           /System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService -d
+         LaunchDaemons com.apple.recoveryosd                                        /usr/libexec/recoveryosd
+         LaunchDaemons com.apple.xpc.roleaccountd                                   /usr/libexec/xpcroleaccountd -launchd
+         LaunchDaemons com.apple.diskmanagementstartup                              /usr/libexec/diskmanagementstartup
+         LaunchDaemons com.apple.cvmsServ                                           /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMServer
+         LaunchDaemons com.apple.fontmover                                          /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontmover -d
+         LaunchDaemons com.apple.storagekitd                                        /usr/libexec/storagekitd
+DISABLED LaunchDaemons com.apple.WindowServer                                       /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+         LaunchDaemons com.apple.cmio.LaunchCMIOUserExtensionsAgent                 /usr/bin/true
+         LaunchDaemons com.apple.asr                                                /usr/sbin/asr launched
+         LaunchDaemons com.apple.logd_helper                                        /usr/libexec/logd_helper
+         LaunchDaemons com.apple.pluginkit.pkd                                      /usr/libexec/pkd
+         LaunchDaemons com.apple.kernelmanager_helper                               /usr/libexec/kernelmanager_helper
+         LaunchDaemons com.apple.diagnosticservicesd                                /System/Library/CoreServices/diagnosticservicesd
+         LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+         LaunchDaemons com.apple.applekeystored                                     /usr/libexec/applekeystored
+         LaunchDaemons com.apple.trustd                                             /usr/libexec/trustd
+         LaunchDaemons com.apple.adid                                               /System/Library/PrivateFrameworks/CoreADI.framework/adid
+         LaunchDaemons com.apple.xartstorageremoted                                 /usr/libexec/xartstorageremoted
+         LaunchDaemons com.apple.appsleep                                           /usr/sbin/appsleepd
+         LaunchDaemons com.apple.security.authhost                                  /System/Library/Frameworks/Security.framework/Versions/A/MachServices/authorizationhost.bundle/Contents/MacOS/authorizationhost
+         LaunchDaemons com.apple.mobile.softwareupdated                             /System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated
+         LaunchDaemons com.apple.FileCoordination                                   /usr/sbin/filecoordinationd
+         LaunchDaemons com.apple.AppleQEMUGuestAgent                                /usr/libexec/AppleQEMUGuestAgent
+         LaunchDaemons com.apple.storedownloadd                                     /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storedownloadd
+         LaunchDaemons com.apple.recoverylogd                                       /usr/libexec/recoverylogd
+         LaunchDaemons com.apple.fskit.fskit_helper                                 /usr/libexec/fskit_helper
+         LaunchDaemons com.apple.msrpc.srvsvc                                       /usr/libexec/rpcsvchost -launchd -sandbox
+         LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd eventSystem
+         LaunchDaemons com.apple.securityd                                          /usr/sbin/securityd -i
+         LaunchDaemons com.apple.BlueTool                                           /usr/sbin/BlueTool -R
+         LaunchDaemons com.apple.security.agent.login                               /System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent
+         LaunchDaemons com.apple.xtyped                                             /System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd
+         LaunchDaemons com.apple.netauth.user.gui                                   /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent
+         LaunchDaemons com.apple.mobile.obliteration                                /usr/libexec/mobile_obliterator
+DISABLED LaunchDaemons com.apple.loginwindowLite                                    /System/Library/CoreServices/loginwindowLite.app/Contents/MacOS/loginwindowLite
+         LaunchDaemons com.apple.tccd                                               /System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+         LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+         LaunchDaemons com.apple.security.cryptexd                                  /usr/libexec/cryptexd
+         LaunchDaemons com.apple.backgroundtaskmanagement.agent                     /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Support/BackgroundTaskManagementAgent.app/Contents/MacOS/BackgroundTaskManagementAgent
+         LaunchDaemons com.apple.MobileFileIntegrity                                /usr/libexec/amfid
+         LaunchDaemons com.apple.bridgeOSUpdateProxy                                /System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Support/bosUpdateProxy
+         LaunchDaemons com.apple.storeuid                                           /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeuid.app/Contents/MacOS/storeuid
+         LaunchDaemons com.apple.testmanagerd                                       /usr/libexec/testmanagerd
+         LaunchDaemons com.apple.storereceiptinstaller                              /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ReceiptInstaller
+         LaunchDaemons com.apple.cvmsCompAgent3600_arm64_1                          /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler 1
+         LaunchDaemons com.apple.speech.speechsynthesisd.x86_64                     /System/Library/Frameworks/ApplicationServices.framework/Frameworks/SpeechSynthesis.framework/Resources/com.apple.speech.speechsynthesisd
+         LaunchDaemons com.apple.locationd                                          /usr/libexec/locationd
+         LaunchDaemons com.apple.Kerberos.kcm                                       /System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kcm --launchd
+         LaunchDaemons com.apple.trustdFileHelper                                   /usr/libexec/trustdFileHelper
+         LaunchDaemons com.apple.osanalytics.osanalyticshelper                      /System/Library/CoreServices/osanalyticshelper server-init
+         LaunchDaemons com.apple.UserEventAgent-System                              /usr/libexec/UserEventAgent (System)
+         LaunchDaemons com.apple.xpc.uscwoap                                        /bin/bash
+         LaunchDaemons com.apple.cmio.registerassistantservice                      /System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/com.apple.cmio.registerassistantservice
+         LaunchDaemons com.apple.netauth.user.auth                                  /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent
+         LaunchDaemons com.apple.ifdreader                                          /System/Library/CryptoTokenKit/com.apple.ifdreader.slotd/Contents/MacOS/com.apple.ifdreader
+         LaunchDaemons com.apple.mobile.storage_mounter_proxy                       /usr/libexec/mobile_storage_proxy
+         LaunchDaemons com.apple.findmymacmessenger                                 /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacMessenger.app/Contents/MacOS/FindMyMacMessenger
+         LaunchDaemons com.apple.gkreport                                           /usr/libexec/gkreport
+         LaunchDaemons com.apple.filesystems.userfs_helper                          /System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_helper
+         LaunchDaemons com.apple.cfprefsd.xpc.daemon                                /usr/sbin/cfprefsd daemon
+         LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd
+         LaunchDaemons com.apple.system_installd                                    /System/Library/PrivateFrameworks/PackageKit.framework/Resources/system_installd
+         LaunchDaemons com.apple.cvmsCompAgent3600_arm64                            /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler 0
+         LaunchDaemons com.apple.InstallerDiagnostics.installerdiagd                /System/Library/PrivateFrameworks/InstallerDiagnostics.framework/Versions/A/Resources/installerdiagd
+         LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+         LaunchDaemons com.apple.installd.user                                      /System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd
+         LaunchDaemons com.apple.universalaccessd                                   /usr/sbin/universalaccessd launchd -s
+         LaunchDaemons com.apple.bluetoothd                                         /usr/sbin/bluetoothd
+         LaunchDaemons com.apple.filesystems.userfsd                                /System/Library/PrivateFrameworks/UserFS.framework/userfsd -c -S
+         LaunchDaemons com.apple.distnoted.xpc.agent                                /usr/sbin/distnoted agent
+         LaunchDaemons com.apple.tccd.system                                        /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+         LaunchDaemons com.apple.AppSSODaemon                                       /System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemon
+         LaunchDaemons com.apple.xpc.smd                                            /usr/libexec/smd
+         LaunchDaemons com.apple.sandboxd                                           /usr/libexec/sandboxd
+         LaunchDaemons com.apple.netauth.sys.gui                                    /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent --sys
+         LaunchDaemons com.apple.notifyd                                            /usr/sbin/notifyd
+         LaunchDaemons com.apple.AssistiveControl                                   /System/Library/Input Methods/Assistive Control.app/Contents/MacOS/Assistive Control launchd -s
+DISABLED LaunchDaemons com.apple.installandsetup.migration_mode_switcher            /System/Installation/CDIS/migrationModeSwitcher
+         LaunchDaemons com.apple.afpfs_checkafp                                     /System/Library/Filesystems/AppleShare/check_afp.app/Contents/MacOS/check_afp
+         LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -tw
+         LaunchDaemons com.apple.diskimagesiod.spb                                  /usr/libexec/diskimagesiod
+         LaunchDaemons com.apple.installerauthagent                                 /System/Library/PrivateFrameworks/IASUtilities.framework/Versions/A/Resources/installerauthagent
+         LaunchDaemons com.apple.kernelmanagerd                                     /usr/libexec/kernelmanagerd
+         LaunchDaemons com.apple.powerd                                             /System/Library/CoreServices/powerd.bundle/powerd
+         LaunchDaemons com.apple.corecaptured                                       /usr/libexec/corecaptured
+         LaunchDaemons com.apple.fskit.fskit_agent                                  /usr/libexec/fskit_agent
+         LaunchDaemons com.apple.gssd                                               /usr/sbin/gssd
+         LaunchDaemons com.apple.mDNSResponder.reloaded                             /usr/sbin/mDNSResponder
+         LaunchDaemons com.apple.recoverydiagnosed                                  /usr/libexec/recoverydiagnosed
+         LaunchDaemons com.apple.KernelEventAgent                                   /usr/sbin/KernelEventAgent
+         LaunchDaemons com.apple.alf                                                /usr/libexec/ApplicationFirewall/socketfilterfw
+         LaunchDaemons com.apple.backgroundtaskmanagementd                          /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd
+         LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent runAsRoot
+         LaunchDaemons com.apple.ioupsd                                             /usr/libexec/ioupsd
+         LaunchDaemons com.apple.SubmitDiagInfo                                     /System/Library/CoreServices/SubmitDiagInfo server-init
+         LaunchDaemons com.apple.startupdiskhelper                                  /usr/libexec/startupdiskhelper
+         LaunchDaemons com.apple.SCHelper                                           /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/Helpers/SCHelper
+         LaunchDaemons com.apple.AppleCredentialManagerDaemon                       /System/Library/PrivateFrameworks/AppleCredentialManager.framework/AppleCredentialManagerDaemon
+         LaunchDaemons com.apple.storeaccountd                                      /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeaccountd
+         LaunchDaemons com.apple.efilogin-helper                                    /System/Library/PrivateFrameworks/EFILogin.framework/Resources/efilogin-helper
+         LaunchDaemons com.apple.GSSCred                                            /System/Library/Frameworks/GSS.framework/Helpers/GSSCred
+         LaunchDaemons com.apple.airportd                                           /usr/libexec/airportd
+         LaunchDaemons com.apple.ReportCrash                                        /System/Library/CoreServices/ReportCrash agent
+         LaunchDaemons com.apple.diskimagesiod                                      /usr/libexec/diskimagesiod
+         LaunchDaemons com.apple.usbsmartcardreaderd                                /System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacOS/usbsmartcardreaderd
+         LaunchDaemons com.apple.displaypolicyd                                     /usr/libexec/displaypolicyd -k 1
+         LaunchDaemons com.apple.bosreporter                                        /System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/bosreporter
+         LaunchDaemons com.apple.AppSSOAgent.login                                  /System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent -l
+DISABLED LaunchDaemons com.apple.installer.instlogd                                 /System/Installation/CDIS/instlogd
+         LaunchDaemons com.apple.CoreAuthentication.agent                           /System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd
+         LaunchDaemons com.apple.diskimagesiod.ram                                  /usr/libexec/diskimagesiod --ram
+         LaunchDaemons com.apple.mobile.storage_mounter                             /usr/libexec/MobileStorageMounter
+         LaunchDaemons com.apple.CoreAuthentication.daemon                          /System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd
+         LaunchDaemons com.apple.corestorage.corestoragehelperd                     /usr/libexec/corestoragehelperd
+         LaunchDaemons com.apple.CryptoTokenKit.ahp.agent                           /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp
+         LaunchDaemons com.apple.mDNSResponderHelper.reloaded                       /usr/sbin/mDNSResponderHelper
+         LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegistrar -daemon
+         LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegistrar
+         LaunchDaemons com.apple.mobileassetd                                       /usr/libexec/mobileassetd
+         LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -st
+         LaunchDaemons com.apple.UserEventAgent-CryptexContainer                    /usr/libexec/UserEventAgent (CryptexContainer)
+         LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+         LaunchDaemons com.apple.mobileactivationd                                  /usr/libexec/mobileactivationd
+         LaunchDaemons com.apple.coreservices.launchservicesd                       /System/Library/CoreServices/launchservicesd
+         LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+         LaunchDaemons com.apple.FontWorker                                         /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontworker
+         LaunchDaemons com.apple.configd                                            /usr/libexec/configd
+         LaunchDaemons com.apple.kcgend                                             /usr/libexec/kcgend
+         LaunchDaemons com.apple.ReportSystemMemory                                 /System/Library/CoreServices/ReportSystemMemory
+         LaunchDaemons com.apple.apsd                                               /System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+         LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent
+         LaunchDaemons com.apple.audio.coreaudiod                                   /usr/sbin/coreaudiod
+         LaunchDaemons com.apple.smbd                                               /usr/sbin/smbd
+         LaunchDaemons com.apple.security.authtrampoline                            /System/Library/Frameworks/Security.framework/authtrampoline
+         LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+         LaunchDaemons com.apple.imklaunchagent                                     /System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunchagent
+         LaunchDaemons com.apple.diagnosticd                                        /usr/libexec/diagnosticd
+         LaunchDaemons com.apple.scrod                                              /System/Library/PrivateFrameworks/ScreenReader.framework/Frameworks/ScreenReaderOutput.framework/Resources/scrod
+         LaunchDaemons com.apple.syslogd                                            /usr/sbin/syslogd
+         LaunchDaemons com.apple.ocspd                                              /usr/sbin/ocspd
+         LaunchDaemons com.apple.timed                                              /usr/libexec/timed
+         LaunchDaemons com.apple.bootinstalld                                       /usr/libexec/bootinstalld
+         LaunchDaemons com.apple.opendirectoryd                                     /usr/libexec/opendirectoryd
+         LaunchDaemons com.apple.distnoted.xpc.daemon                               /usr/sbin/distnoted daemon
+         LaunchDaemons com.apple.netauth.sys.auth                                   /System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent --sys
+         LaunchDaemons com.apple.bsd.dirhelper                                      /usr/libexec/dirhelper
+         LaunchDaemons com.apple.findmymacd                                         /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacd
+         LaunchDaemons com.apple.TrustEvaluationAgent                               /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent
+         LaunchDaemons com.apple.DumpPanicRecoveryOS                                /usr/libexec/DumpPanicRecoveryOS
+         LaunchDaemons com.apple.findmymacmessenger                                 /System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacMessenger.app/Contents/MacOS/FindMyMacMessenger
+         LaunchDaemons com.openssh.sshd                                             /usr/libexec/sshd-keygen-wrapper
+         LaunchDaemons com.apple.appleh16camerad                                    /usr/sbin/appleh16camerad
+         LaunchDaemons com.apple.newsyslog                                          /usr/sbin/newsyslog
+         LaunchDaemons com.apple.FilesystemUI                                       /System/Library/CoreServices/KernelEventAgent.bundle/Contents/Resources/FileSystemUIAgent.app/Contents/MacOS/FileSystemUIAgent
+         LaunchDaemons com.apple.BTServer.le                                        /usr/sbin/BTLEServer
+         LaunchDaemons com.apple.cvmsCompAgent_arm64                                /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+         LaunchDaemons com.apple.kuncd                                              /usr/libexec/kuncd
+         LaunchDaemons com.apple.wifi.WiFiAgent                                     /System/Library/CoreServices/WiFiAgent.app/Contents/MacOS/WiFiAgent -BaseSystem
+         LaunchDaemons com.apple.securityd.system                                   /usr/libexec/securityd_system
+         LaunchDaemons com.apple.mobile.NRDUpdated                                  /usr/libexec/NRDUpdated
+         LaunchDaemons com.apple.wifiFirmwareLoader                                 /usr/libexec/wifiFirmwareLoader
+         LaunchDaemons com.apple.cfprefsd.xpc.agent                                 /usr/sbin/cfprefsd agent
+         LaunchDaemons com.apple.icloud.findmydeviced                               /usr/libexec/findmydeviced
+         LaunchDaemons com.apple.locationaccessstored                               /usr/libexec/locationaccessstored
+         LaunchDaemons com.apple.trustd.agent                                       /usr/libexec/trustd --agent
+         LaunchDaemons com.apple.cvmsCompAgent_arm64_1                              /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+         LaunchDaemons com.apple.secinitd                                           /usr/libexec/secinitd
+         LaunchDaemons com.apple.lightsoutmanagementRecoveryOSd                     /usr/libexec/lightsoutmanagementRecoveryOSd
+         LaunchDaemons com.apple.dfrRecoveryd                                       /usr/libexec/dfrRecoveryd
+         LaunchDaemons com.apple.imklaunchdaemon                                    /System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunchagent
+         LaunchDaemons com.apple.TextInputMenuAgent                                 /System/Library/CoreServices/TextInputMenuAgent.app/Contents/MacOS/TextInputMenuAgent
+         LaunchDaemons com.apple.ReportCrash.Root                                   /System/Library/CoreServices/ReportCrash daemon
+         LaunchDaemons com.apple.tmp_cleaner                                        /usr/libexec/tmp_cleaner
+         LaunchDaemons com.apple.security.KeychainStasher                           /usr/libexec/KeychainStasher
+         LaunchDaemons com.apple.TrustEvaluationAgent.system                        /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent
+         LaunchDaemons com.apple.ServicesUIAgent                                    /System/Library/CoreServices/ServicesUIAgent
+         LaunchDaemons com.apple.remoted                                            /usr/libexec/remoted
+         LaunchDaemons com.apple.CryptoTokenKit.ahp                                 /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp -d
+         LaunchDaemons com.apple.logd                                               /usr/libexec/logd
+         LaunchDaemons com.apple.automation.trampoline                              /usr/libexec/automation_trampoline --launchd --output
+         LaunchDaemons com.apple.KeyboardAccessAgent                                /System/Library/CoreServices/KeyboardAccessAgent.app/Contents/MacOS/KeyboardAccessAgent launchd -s
+         LaunchDaemons com.apple.powerd.swd                                         /System/Library/CoreServices/powerd.bundle/swd
+         LaunchDaemons com.apple.afpfs_afpLoad                                      /System/Library/Filesystems/AppleShare/afpLoad
+         LaunchDaemons com.apple.containermanagerd.system                           /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current
+         LaunchDaemons com.apple.powerchime                                         /System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime
+DISABLED LaunchDaemons com.apple.postupgraded                                       /System/Installation/CDIS/postupgraded
+         LaunchDaemons com.apple.softwareupdatemaccontrollerd                       /usr/libexec/softwareupdatemaccontrollerd
+         LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd runAsRoot
+         LaunchDaemons com.apple.iconservices.iconservicesd                         /System/Library/CoreServices/iconservicesd
+         LaunchDaemons com.apple.DesktopServicesHelper                              /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Resources/DesktopServicesHelper
+         LaunchDaemons com.apple.sntpd                                              /usr/sbin/sntpd
+         LaunchDaemons com.apple.DwellControl                                       /System/Library/CoreServices/Dwell Control.app/Contents/MacOS/Dwell Control launchd -s
+         LaunchDaemons com.apple.VoiceOver                                          /System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOver launchd -s
+         LaunchDaemons com.apple.srp-mdns-proxy                                     /usr/libexec/srp-mdns-proxy
+         LaunchDaemons com.apple.macFieldDiags.DiagsLoader                          /Applications/DiagsLoader.app/Contents/MacOS/DiagsLoader
+         LaunchDaemons com.apple.installd                                           /System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd
+DISABLED LaunchDaemons com.apple.InstallerProgress                                  /System/Library/CoreServices/Installer Progress.app/Contents/MacOS/Installer Progress --showProgress
+         LaunchDaemons com.apple.cvmsCompAgent_x86_64_1                             /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler 3
+         LaunchDaemons com.apple.diskarbitrationd                                   /usr/libexec/diskarbitrationd
+         LaunchDaemons com.apple.logd_reporter                                      /usr/libexec/logd_reporter
+         LaunchDaemons com.apple.storeassetd                                        /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeassetd
+         LaunchDaemons com.apple.recoveryos_agent                                   /System/Library/CoreServices/RecoveryOS Agent.app/Contents/MacOS/RecoveryOS Agent
+         LaunchDaemons com.apple.akd                                                /System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support/akd
+         LaunchDaemons com.apple.audio.systemsoundserverd                           /usr/sbin/systemsoundserverd
+         LaunchDaemons com.apple.AccessibilityVisualsAgent                          /System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Resources/AccessibilityVisualsAgent.app/Contents/MacOS/AccessibilityVisualsAgent
+         LaunchDaemons com.apple.audiomxd                                           /usr/libexec/audiomxd
+         LaunchDaemons com.apple.fseventsd                                          /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+         LaunchDaemons com.apple.filesystems.fskitd                                 /usr/libexec/fskitd
+         LaunchDaemons com.apple.secd                                               /usr/libexec/secd
+         LaunchDaemons com.apple.systemkeychain                                     /usr/sbin/systemkeychain -d
+         LaunchDaemons com.apple.containermanagerd                                  /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current
+         LaunchDaemons com.apple.taskgated                                          /usr/libexec/taskgated
+         LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd
+         LaunchDaemons com.apple.airport.wps                                        /usr/libexec/wps
+         LaunchDaemons com.apple.SecureBackupDaemon                                 /System/Library/PrivateFrameworks/CloudServices.framework/Helpers/com.apple.sbd
+         LaunchDaemons com.apple.tzlinkd                                            /usr/libexec/tzlinkd
+         LaunchDaemons com.apple.hdiejectd                                          /System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiejectd
+         LaunchDaemons com.apple.TextInputSwitcher                                  /System/Library/CoreServices/TextInputSwitcher.app/Contents/MacOS/TextInputSwitcher
+         LaunchDaemons com.apple.AssetCacheLocatorService                           /System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService -a
+         LaunchDaemons com.apple.cvmsCompAgent_x86_64                               /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler 2
+DISABLED LaunchDaemons/ com.apple.InstallerProgress                                  /System/Library/CoreServices/Installer Progress.app/Contents/MacOS/Installer Progress --showProgress
+DISABLED LaunchDaemons/ com.apple.WindowServer                                       /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+DISABLED LaunchDaemons/ com.apple.installandsetup.migration_mode_switcher            /System/Installation/CDIS/migrationModeSwitcher
+DISABLED LaunchDaemons/ com.apple.installer.instlogd                                 /System/Installation/CDIS/instlogd
+DISABLED LaunchDaemons/ com.apple.postupgraded                                       /System/Installation/CDIS/postupgraded
+System/Library/LaunchDaemons: 164 plists left
+DISABLED LaunchAgents/ com.apple.loginwindowLite                                    /System/Library/CoreServices/loginwindowLite.app/Contents/MacOS/loginwindowLite
+System/Library/LaunchAgents: 59 plists left
+== after
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.3Gi   1.0Gi   125Mi    90%     59k  1.3M    4%   /private/tmp/uvm-rsys
+runner: https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-osx-x64-2.339.1.tar.gz
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G, rec4
+uvm-vmm exited at 1s
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+-- screen text, last frame ()
+-- kernel log
+-- serial tail
+-- screen changes (s since VM start)
+
+-- stderr
+fbuf: hv_vm_map at 0xc2000000: 0
+Could not open backing file: No such file or directory
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G, fulllog4
+first serial output      9.444 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           84.304 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        93.519 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init                96.951 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            96.951 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 97.544 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1476
+-- screen text, last frame (fb-macos-fulllog4/fb-125.png)
+== fb-125.png: 0 lines
+-- kernel log
+  84.304 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  84.509 pmap_startup() delaying init/free of page nums > 0x200000
+  87.724 pmap_startup() init/release time: 3213581 microsec
+  87.731 pmap_startup() delayed init/release of 0 pages
+  87.743 vm_page_bootstrap: 830745 free pages, 209639 wired pages, (up to 0 of which are delayed free)
+  87.754 VM boostrap: 64 maps, 153 entries and 128 holes available
+  87.763 Maximum number of VM swap files: 100
+  87.772 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  90.832 "vm_compressor_mode" is 4
+  90.846 VM bootstrap done: 48 maps, 113 entries and 117 holes left
+  91.027 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  91.037 Long logs support configured: size: 16384
+  91.049 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  91.072 Firehose configured: 16 chunks, 8 io pages
+  91.079 [trap_telemetry] trap_telemetry_init
+  91.085 standard timeslicing quantum is 10000 us
+  91.091 standard background quantum is 2500 us
+  91.098 mig_table_max_displ = 54 mach_kobj_count = 379
+  93.519 ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  93.525 calling mpo_policy_init for AppleImage4
+  93.539 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  93.547 initUDIDEnforcement: /product node not found
+  93.554 AMFI: queried model name from device tree: ACPI
+  93.559 calling mpo_policy_init for AMFI
+  93.569 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  93.573 AMFI: Booted in a VM
+  93.578 calling mpo_policy_init for Sandbox
+  93.588 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  93.594 calling mpo_policy_init for Quarantine
+  93.601 Security policy loaded: Quarantine policy (Quarantine)
+  93.647 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  93.648 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  93.648 ACMTRM: isFastSimTarget: isFastSim = NO.
+  93.648 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  93.648 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  93.648 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  93.656 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+  93.665 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  93.671 AppleCredentialManager: initImpl: called, KE[1].
+  93.682 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  93.690 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  93.701 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  93.709 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  93.715 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  93.729 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+  93.738 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  93.745 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  93.752 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  93.761 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  93.769 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  93.778 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  93.786 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  93.794 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  93.803 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  93.811 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  93.819 ACMFirstResponderKernelService: init: called, .
+  93.827 ACMTRM-S: init: called, starting PersistentStore service.
+  93.834 ACMTRM-A: init: called, starting TRM Analytics service.
+  93.842 ACMTRM-C: init: called, starting AccessoryCache service.
+  93.854 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+  93.867 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+  93.878 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  93.883 ACMTRM: init: called, starting TRM service.
+  93.892 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  93.903 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  93.914 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  93.925 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  93.935 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  93.945 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  93.954 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  93.967 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  93.978 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  93.989 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  93.999 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  94.011 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+  94.021 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  94.033 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+  94.046 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+  94.061 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+  94.076 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+cut: stdout: Broken pipe
+-- serial tail
+ 161.581 com.apple.xpc.launchd|2026-12-23 22:24:29.745716 (pid/62 [kernelmanagerd]) <Notice>: uncorking exec source upfront
+ 161.591 com.apple.xpc.launchd|2026-12-23 22:24:29.745839 (pid/62 [kernelmanagerd]) <Notice>: created
+ 164.662 com.apple.xpc.launchd|2026-12-23 22:24:32.827375 (pid/67 [apsd]) <Notice>: uncorking exec source upfront
+ 164.675 com.apple.xpc.launchd|2026-12-23 22:24:32.827400 (pid/67 [apsd]) <Notice>: created
+ 165.618 com.apple.xpc.launchd|2026-12-23 22:24:33.778209 (system/com.apple.lightsoutmanagementRecoveryOSd [54]) <Notice>: exited due to exit(0), ran for 22613ms
+ 165.654 com.apple.xpc.launchd|2026-12-23 22:24:33.778425 (system/com.apple.lightsoutmanagementRecoveryOSd [54]) <Notice>: service state: exited
+ 165.655 com.apple.xpc.launchd|2026-12-23 22:24:33.778436 (system/com.apple.lightsoutmanagementRecoveryOSd [54]) <Notice>: internal event: EXITED, code = 0
+ 165.680 com.apple.xpc.launchd|2026-12-23 22:24:33.778438 (system) <Notice>: service inactive: com.apple.lightsoutmanagementRecoveryOSd
+ 165.703 com.apple.xpc.launchd|2026-12-23 22:24:33.778440 (system/com.apple.lightsoutmanagementRecoveryOSd [54]) <Notice>: service state: not running
+ 165.718 com.apple.xpc.launchd|2026-12-23 22:24:33.780288 (pid/54 [lightsoutmanage]) <Notice>: shutting down
+ 165.735 com.apple.xpc.launchd|2026-12-23 22:24:33.780294 (pid/54 [lightsoutmanage]) <Notice>: cleaning up
+ 165.749 com.apple.xpc.launchd|2026-12-23 22:24:33.780299 (system) <Notice>: removing child: pid/54
+ 165.785 com.apple.xpc.launchd|2026-12-23 22:24:33.781279 (system/com.apple.syslogd [65]) <Warning>: Endpoint has been activated through legacy launch(3) APIs. Please switch to XPC or bootstrap_check_
+ 165.813 com.apple.xpc.launchd|2026-12-23 22:24:33.783683 (system) <Warning>: failed lookup: name = com.apple.aslmanager, flags = 0x8, requestor = syslogd[65], error = 3: No such process
+ 165.826 Dec 23 22:24:33 localhost Installer Progress[64]: Progress UI App Starting
+-- screen changes (s since VM start)
+0.38 3.25 8.50 9.25 9.64 20.25 22.12 93.51 98.33 98.72 99.08 99.43 99.81 100.32 159.27 161.84 163.68 
+-- stderr
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc0000000: 0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=70 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=35,35,1,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0 cmd=0x1c017 ci=0x1 sact=0 tfd=0xd0 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=51 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=25,25,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=97 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=48,48,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+grep: stdout: Broken pipe
+uvm-vmm: vcpu2 injected: v221=1417 v222=6485
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=80339 0xfec00000=114 0xe0010000=13 0xc2000000=101 0xc2001000=17090 0xe0018000=7
+uvm-vmm: vcpu2 io ports: 0x3fd=48836 0x3f8=48353
+uvm-vmm: vcpu3 exits=181079 last rip=0xffffff802b339d28 reason=12 qual=0 ioport=0x3f8 | r1=4835 r7=1666 r10=71 r12=3848 r28=5 r30=39831 r31=11 r32=4 r40=33921 r48=96886 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=1393 v222=6085
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=70276 0xe0000000=100 0xe00f8000=50 0xe0010000=83 0xe0018000=83 0xe0020000=85 0xc2000000=27 0xc2001000=6069 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1 0xe0070000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=20108 0x3f8=19723
+memory placeholders in opencore.img: 1
+== uvm-vmm run (backend interface), 4 vCPUs, 4G
+STATUS running after 1.29 s
+PAUSE: OK
+RESUME: OK
+AGENT: OK
+KILL: OK
+uvm-vmm exit status 0
+first serial output      8.755 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-3A9A-3244-FA91" from PciRoot(0x0
+OpenCore               -
+kernel banner           18.164 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        24.151 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init                29.229 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            29.229 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 29.817 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           465
+-- stderr
+vsock init 5:0 = /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-vmm-24824/vsock, guest_cid = 00000003
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtsock: read from bad offset/size 28/1
+vtsock: read from bad offset/size 29/1
+vtsock: read from bad offset/size 30/1
+vtsock: read from bad offset/size 31/1
+received sigusr1, pausing

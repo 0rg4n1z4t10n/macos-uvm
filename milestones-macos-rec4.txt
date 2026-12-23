@@ -1,0 +1,12 @@
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
