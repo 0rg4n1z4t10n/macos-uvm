@@ -54,8 +54,14 @@ if [ -z "$vmm_missing" ]; then
   # OpenCore image with placeholder memory sizes; uvm-vmm writes the VM's size into a clone at start.
   python3 vmm/ci/mkopencore.py "$OSXKVM/OpenCore" "$WORK/oc" --memory-template --boot-args "serial=3" --log ""
   python3 scripts/opencore-prune.py "$WORK/oc"
-  hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO \
-    -srcfolder "$WORK/oc" "$WORK/opencore"
+  # hdiutil sometimes fails on CI runners with "Resource busy"; try again.
+  for try in 1 2 3; do
+    rm -f "$WORK/opencore.cdr"
+    hdiutil create -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO \
+      -srcfolder "$WORK/oc" "$WORK/opencore" && break
+    [ "$try" = 3 ] && { echo "hdiutil could not make opencore.img" >&2; exit 1; }
+    sleep 5
+  done
   mv "$WORK/opencore.cdr" "$LIBEXEC/opencore.img"
   [ "$(grep -c '<integer>999999</integer>' "$LIBEXEC/opencore.img")" -ge 1 ] || { echo "opencore.img has no memory placeholders" >&2; exit 1; }
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
