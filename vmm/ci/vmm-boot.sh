@@ -7,6 +7,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 VMM=${VMM:-$here/../hv/build/uvm-vmm-core}
 OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 . "$here/stopvmm.sh"
+# Which virtio drivers does x86 macOS have (agent transport)? The host is macOS 15 Intel.
+echo "== virtio kexts on this host"
+ls /System/Library/Extensions /System/Library/DriverExtensions 2>/dev/null | grep -i virt
+kmutil inspect -B /System/Library/KernelCollections/BootKernelExtensions.kc 2>/dev/null | grep -i virt
+kmutil inspect -S /System/Library/KernelCollections/SystemKernelExtensions.kc 2>/dev/null | grep -i virt
 for fw in BHYVE ${BOOT_DEBUG:+BHYVE-debug}; do
   [ -f "$FW/$fw.fd" ] || continue
   echo "== uvm-vmm + $fw.fd"
@@ -40,6 +45,10 @@ for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver")
                  ("shell prompt", r"Shell>|Press ESC")]:
     hit = next(((t, s) for t, s in lines if re.search(rx, s)), None)
     print("%-14s %s" % (name, "%7.3f s  %s" % (hit[0], hit[1][:80]) if hit else "-"))
+gaps = sorted(((lines[i][0] - lines[i - 1][0], lines[i - 1][1], lines[i][1]) for i in range(1, len(lines))), reverse=True)[:12]
+print("-- longest gaps between serial lines (s, line before -> line after)")
+for g, a, b in gaps:
+    print("%6.2f  %s  ->  %s" % (g, a[:70], b[:70]))
 PY
   echo "-- serial ($(wc -l < "serial-$fw.log") lines), head and tail"
   head -15 "serial-$fw.log" | cut -c1-160; echo ...; tail -25 "serial-$fw.log" | cut -c1-160
