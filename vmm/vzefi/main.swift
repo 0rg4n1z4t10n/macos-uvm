@@ -4,7 +4,7 @@
 //
 // vzefi --vars FILE [--disk PATH[,ro][,nvme|,usb|,virtio]]... [--console FILE]
 //       [--cpus N] [--mem MiB] [--seconds N] [--shots DIR] [--window]
-//       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic] [--gfx virtio|linear|both]
+//       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic] [--gfx virtio|linear|both|none]
 //
 // Private SPI (from Virtualization.framework's own classes, as listed by
 // Code-Hex/vz's generated bindings): --rom replaces VZ's EFI ROM
@@ -106,7 +106,7 @@ if !usb.isEmpty {
     cfg.usbControllers = [xhci]
 }
 
-// --gfx virtio | linear (private _VZLinearFramebufferGraphicsDeviceConfiguration) | both
+// --gfx virtio | linear (private _VZLinearFramebufferGraphicsDeviceConfiguration) | both | none
 var gfxDevices: [VZGraphicsDeviceConfiguration] = []
 if o.gfx == "virtio" || o.gfx == "both" {
     let gfx = VZVirtioGraphicsDeviceConfiguration()

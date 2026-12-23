@@ -13,15 +13,18 @@ codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-base --log file,screen >/dev/null
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-pm --log file,screen --dummy-pm \
   --quirk AppleXcpmCfgLock --quirk AppleCpuPmCfgLock --extra-boot-args "cpus=1" >/dev/null
-# quiet: no kernel serial or debug boot-args, in case XNU's UART probe is what VZ trips on.
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-quiet --log file,screen --boot-args "-v keepsyms=1" >/dev/null
+# VZ dies in its instruction emulator ("FIXME") once XNU runs: some MMIO
+# access uses an instruction VZ can't decode. Suspect: the kernel's
+# framebuffer console. nov: no verbose text console, no OpenCore screen log.
+python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-vz-nov --log file --boot-args "keepsyms=1" >/dev/null
 # romname:bus:gfx:ocv[:novnc]; novnc leaves VZ's private VNC server off, in
 # case it is what trips VZ once the kernel takes over the framebuffer.
-runs=${VZ_RUNS:-"apple:virtio:virtio:base apple:virtio:virtio:quiet"}
+# gfx none: no graphics device at all, so the kernel has no framebuffer.
+runs=${VZ_RUNS:-"apple:virtio:none:base apple:virtio:virtio:nov"}
 
 for run in $runs; do
   IFS=: read -r romname bus gfx ocv novnc <<< "$run"; rom=""; vnc="--vnc 5901"
-  [ "$novnc" = novnc ] && vnc=""
+  { [ "$novnc" = novnc ] || [ "$gfx" = none ]; } && vnc=""
   [ "$romname" = ovmf ] && rom="--rom $FW/OVMF.fd"
   echo "== VZ EFI ($romname ROM), recovery on $bus, graphics $gfx, OpenCore $ocv"
   tag="$romname-$bus-$gfx-$ocv${novnc:+-$novnc}"
@@ -67,4 +70,6 @@ for run in $runs; do
   ls "oc-vz-$tag-"* 2>/dev/null && tail -15 "oc-vz-$tag-"opencore-*.txt
   echo "-- console bytes: $(wc -c < "console-vz-$tag.log")"; head -c 2000 "console-vz-$tag.log" | cat -v | tail -30
   echo "-- screen text"; "$here/ocr.sh" "shots-vz-$tag" | cut -c1-160 | tail -60
+  # A guest whose network came up asked VZ's NAT for a DHCP lease.
+  echo "-- DHCP leases"; sudo cat /var/db/dhcpd_leases 2>/dev/null | grep -E "name|ip_address|lease" | tail -8
 done
