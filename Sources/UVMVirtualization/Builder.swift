@@ -160,9 +160,12 @@ public final class ImageBuilder {
     }
 
     private func hardwareDescription() -> String {
-        [manifest.cpus.map(String.init) ?? "", manifest.memory.map(String.init) ?? "",
-         manifest.display.map { "\($0.width)x\($0.height)" } ?? "", manifest.disk.map(String.init) ?? ""]
-            .joined(separator: ",")
+        var parts: [String] = []
+        parts.append(manifest.cpus.map { String($0) } ?? "")
+        parts.append(manifest.memory.map { String($0) } ?? "")
+        if let d = manifest.display { parts.append("\(d.width)x\(d.height)") } else { parts.append("") }
+        parts.append(manifest.disk.map { String($0) } ?? "")
+        return parts.joined(separator: ",")
     }
 
     /// Puts the base disk (never booted by this build) into the work bundle.
