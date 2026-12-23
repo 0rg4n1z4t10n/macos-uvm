@@ -24,7 +24,7 @@ sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
-(
+[ "${INSPECT:-1}" = 1 ] && (
   set +e +o pipefail
   echo "== volumes"; echo "$vols"
   echo "== system volume"; diskutil info "$sysvol" | grep -E "File System|Sealed|Volume Name|Role|Volume Used|Container Total|Container Free"

@@ -4,7 +4,7 @@
 # State in VMDIR (default $OUT/vm): serial.log, vmm.err, the stdin FIFO.
 # Env: FW (firmware dir), OSXKVM (OpenCore tree), CPUS, MEM (e.g. 4G),
 # FWNAME (BHYVE or BHYVE-min), NET=1 (virtio-net on vmnet; runs the VMM as
-# root), DATA_SIZE (data disk, default 8g), BOOT_ARGS, OC_FLAGS (more
+# root), DATA_SIZE (data disk, default 8g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), REBUILD=1 (remake the disks).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -15,11 +15,12 @@ VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr
 "$here/get-basesystem.sh"
-[ -f uvmrec.cdr ] || "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
+[ -f uvmrec.cdr ] || INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
 if [ ! -f data.cdr ]; then
   mkfile -n "${DATA_SIZE:-8g}" data.cdr
   dd=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage data.cdr | awk 'NR==1 {print $1}')
-  diskutil eraseDisk APFS uvmdata GPT "$dd" >/dev/null && touch /Volumes/uvmdata/uvm-session
+  # APFS on a large sparse file can stall the runner's disk for minutes (it unmaps the whole range)
+  diskutil eraseDisk "${DATA_FS:-JHFS+}" uvmdata GPT "$dd" >/dev/null && touch /Volumes/uvmdata/uvm-session
   hdiutil detach "$dd" >/dev/null || exit 1
 fi
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \

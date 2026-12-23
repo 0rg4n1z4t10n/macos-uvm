@@ -1,6 +1,7 @@
 # Boot recovery into our serial shell and look around.
 set -x
 time "$GITHUB_WORKSPACE/vmm/ci/vm-up.sh"
+cp vm/serial.log log/serial-boot.log
 cp "$OUT/vm/facts.txt" log/facts.txt
 vmsh() { "$GITHUB_WORKSPACE/vmm/ci/vmsh.py" "$@"; }
 vmsh 'sw_vers; uname -a; id; mount; df -h; ls /Volumes; ls -la /usr/local/uvm'
