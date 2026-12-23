@@ -57,6 +57,9 @@ struct pci_devemu {
 		uint64_t offset, int size, uint64_t value);
 	uint64_t (*pe_barread)(int vcpu, struct pci_devinst *pi, int baridx,
 		uint64_t offset, int size);
+	/* BAR (un)mapped by the guest: lets a device map memory at the BAR */
+	void (*pe_baraddr)(struct pci_devinst *pi, int baridx, int enabled,
+		uint64_t address);
 };
 
 #define PCI_EMUL_SET(x) DATA_SET(pci_devemu_set, x)

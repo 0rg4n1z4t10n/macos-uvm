@@ -8,23 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$PWD/out-qemu}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 
-if [ ! -f BaseSystem.cdr ]; then
-  dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
-  src=""
-  if [ -n "$dev" ] && sudo diskutil mount "$dev" >/dev/null 2>&1; then
-    mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
-    src=$(sudo find "$mp" -maxdepth 3 -name BaseSystem.dmg | head -1)
-  fi
-  if [ -z "$src" ]; then
-    echo "no local recovery image; fetching from Apple's recovery service"
-    python3 "$OSXKVM/fetch-macOS-v2.py" -s sequoia -o "$OUT/rec" >/dev/null
-    src=$OUT/rec/BaseSystem.dmg
-  fi
-  echo "recovery image: $src ($(sudo du -h "$src" | cut -f1))"
-  sudo cp "$src" BaseSystem.dmg && sudo chown "$USER" BaseSystem.dmg
-  hdiutil convert -quiet BaseSystem.dmg -format UDTO -o BaseSystem
-  rm BaseSystem.dmg
-fi
+"$here/get-basesystem.sh"
 
 python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-dir
 rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \

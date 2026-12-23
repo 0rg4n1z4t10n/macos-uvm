@@ -9,10 +9,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$PWD/out-serial}; mkdir -p "$OUT"; cd "$OUT"
 [ -x vzefi ] || { swiftc -O -o vzefi "$here/../vzefi/main.swift" -framework Virtualization -framework AppKit &&
   codesign -f -s - --entitlements "$here/../vzefi/vz.entitlements" vzefi; }
-for variant in stock patched; do
+# stock/patched: Apple's own EFI ROM, drivers loaded from the shell.
+# ovmf: our OVMF build (patched driver built in) as the ROM, shell loads nothing.
+for variant in stock patched ovmf; do
+  rom=""; drv=$variant
+  if [ "$variant" = ovmf ]; then rom="--rom $FW/OVMF.fd"; drv=patched; fi
   esp=esp-$variant; rm -rf "$esp"; mkdir -p "$esp/EFI/BOOT"
   cp "$OSXKVM/OpenCore/EFI/OC/Tools/Shell.efi" "$esp/EFI/BOOT/BOOTX64.EFI"
-  cp "$FW/$variant/"*.efi "$FW/serialtest.efi" "$esp/"
+  cp "$FW/$drv/"*.efi "$FW/serialtest.efi" "$esp/"
   cat > "$esp/startup.nsh" <<'NSH'
 @echo -off
 fs0:
@@ -31,8 +35,9 @@ NSH
   rm -f "$esp.cdr"; hdiutil create -quiet -fs MS-DOS -volname ESP -size 32m -layout GPTSPUD -format UDTO -srcfolder "$esp" "$esp"
   rm -f vars-serial.bin
   echo "== $variant drivers"
+  "$here/shots.sh" 5901 "shots-serial-$variant" 60 &
   ./vzefi --vars vars-serial.bin --disk "$esp.cdr,virtio" --console "console-$variant.log" \
-    --seconds 90 --shots "shots-serial-$variant" 2>&1 | tee "vz-serial-$variant.log"
+    --seconds 90 --vnc 5901 $rom 2>&1 | tee "vz-serial-$variant.log"
   dev=$(hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$esp.cdr" | awk '/Microsoft|Windows|EFI/ {print $1}' | tail -1)
   mp=$(mktemp -d)
   if [ -n "$dev" ] && mount -t msdos "$dev" "$mp"; then

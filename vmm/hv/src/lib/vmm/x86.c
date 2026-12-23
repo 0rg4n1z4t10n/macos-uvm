@@ -37,9 +37,21 @@
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/x86.h>
 
-#define	CPUID_VM_HIGH		0x40000000
+#define	CPUID_VM_HIGH		0x40000010
 
 static const char bhyve_id[12] = "bhyve bhyve ";
+
+#include <sys/sysctl.h>
+static uint64_t
+uvm_host_tsc_hz(void)
+{
+	static uint64_t hz;
+	size_t len = sizeof hz;
+
+	if (hz == 0 && sysctlbyname("machdep.tsc.frequency", &hz, &len, NULL, 0) != 0)
+		hz = 0;
+	return (hz);
+}
 
 static volatile u_long bhyve_xcpuids;
 
@@ -456,6 +468,18 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 			bcopy(bhyve_id, &regs[1], 4);
 			bcopy(bhyve_id + 4, &regs[2], 4);
 			bcopy(bhyve_id + 8, &regs[3], 4);
+			break;
+
+		case 0x40000010:
+			/*
+			 * Generic VMM timing leaf (VMware's convention, read by
+			 * XNU and Linux): TSC and local APIC bus frequency in
+			 * kHz. macOS guests need it to calibrate time.
+			 */
+			regs[0] = (uint32_t)(uvm_host_tsc_hz() / 1000);
+			regs[1] = (uint32_t)(128 * 1024 * 1024 / 1000);
+			regs[2] = 0;
+			regs[3] = 0;
 			break;
 
 		default:

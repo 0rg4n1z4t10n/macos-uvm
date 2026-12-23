@@ -4,6 +4,13 @@
 //
 // vzefi --vars FILE [--disk PATH[,ro][,nvme|,usb|,virtio]]... [--console FILE]
 //       [--cpus N] [--mem MiB] [--seconds N] [--shots DIR] [--window]
+//       [--rom FILE] [--vnc PORT] [--gdb PORT] [--panic]
+//
+// Private SPI (from Virtualization.framework's own classes, as listed by
+// Code-Hex/vz's generated bindings): --rom replaces VZ's EFI ROM
+// (-[VZEFIBootLoader _setROMImageURL:]), --vnc starts _VZVNCServer without
+// authentication on localhost, --gdb attaches _VZGDBDebugStubConfiguration,
+// --panic adds _VZPvPanicDeviceConfiguration.
 import AppKit
 import Foundation
 import Virtualization
@@ -17,6 +24,10 @@ struct Opts {
     var seconds = 120.0
     var shots: String?
     var window = false
+    var rom: String?
+    var vnc: UInt16?
+    var gdb: UInt16?
+    var panic = false
 }
 
 func parse() -> Opts {
@@ -35,6 +46,10 @@ func parse() -> Opts {
         case "--seconds": o.seconds = Double(it.next()!)!
         case "--shots": o.shots = it.next()!
         case "--window": o.window = true
+        case "--rom": o.rom = it.next()!
+        case "--vnc": o.vnc = UInt16(it.next()!)!
+        case "--gdb": o.gdb = UInt16(it.next()!)!
+        case "--panic": o.panic = true
         default: FileHandle.standardError.write("unknown option \(a)\n".data(using: .utf8)!); exit(2)
         }
     }
@@ -61,6 +76,12 @@ do {
 } catch { log("EFI variable store: \(error)"); exit(1) }
 let loader = VZEFIBootLoader()
 loader.variableStore = store
+if let rom = o.rom {
+    let sel = NSSelectorFromString("_setROMImageURL:")
+    guard loader.responds(to: sel) else { log("this VZ has no _setROMImageURL:"); exit(1) }
+    loader.perform(sel, with: URL(fileURLWithPath: rom))
+    log("EFI ROM: \(rom)")
+}
 cfg.bootLoader = loader
 
 var storage: [VZStorageDeviceConfiguration] = []
@@ -99,6 +120,26 @@ if let c = o.console {
     port.attachment = VZFileHandleSerialPortAttachment(
         fileHandleForReading: nil, fileHandleForWriting: FileHandle(forWritingAtPath: c)!)
     cfg.serialPorts = [port]
+}
+// Private objects that take scalar arguments: call through the IMP.
+func privateObject(_ cls: String, _ initSel: String, port: UInt16? = nil) -> NSObject? {
+    guard let c = NSClassFromString(cls) as? NSObject.Type else { log("no class \(cls)"); return nil }
+    let obj = c.perform(NSSelectorFromString("alloc")).takeUnretainedValue() as! NSObject
+    let sel = NSSelectorFromString(initSel)
+    guard obj.responds(to: sel) else { log("\(cls) has no \(initSel)"); return nil }
+    if let p = port {
+        typealias F = @convention(c) (AnyObject, Selector, UInt16) -> AnyObject?
+        let f = unsafeBitCast(obj.method(for: sel), to: F.self)
+        return f(obj, sel, p) as? NSObject
+    }
+    return obj.perform(sel).takeUnretainedValue() as? NSObject
+}
+if let p = o.gdb, let stub = privateObject("_VZGDBDebugStubConfiguration", "initWithPort:", port: p) {
+    cfg.perform(NSSelectorFromString("_setDebugStub:"), with: stub)
+    log("gdb stub on port \(p)")
+}
+if o.panic, let dev = privateObject("_VZPvPanicDeviceConfiguration", "init") {
+    cfg.perform(NSSelectorFromString("_setPanicDevice:"), with: dev)
 }
 do { try cfg.validate() } catch { log("invalid configuration: \(error)"); exit(1) }
 
@@ -141,6 +182,20 @@ func shoot(_ n: Int) {
     }
 }
 
+var vncServer: NSObject?
+if let p = o.vnc, let sec = privateObject("_VZVNCNoSecuritySecurityConfiguration", "init"),
+   let c = NSClassFromString("_VZVNCServer") as? NSObject.Type {
+    let obj = c.perform(NSSelectorFromString("alloc")).takeUnretainedValue() as! NSObject
+    let sel = NSSelectorFromString("initWithPort:queue:securityConfiguration:")
+    typealias F = @convention(c) (AnyObject, Selector, UInt16, DispatchQueue, AnyObject) -> AnyObject?
+    let f = unsafeBitCast(obj.method(for: sel), to: F.self)
+    if let srv = f(obj, sel, p, DispatchQueue.main, sec) as? NSObject {
+        srv.perform(NSSelectorFromString("setVirtualMachine:"), with: vm)
+        srv.perform(NSSelectorFromString("start"))
+        vncServer = srv
+        log("VNC on port \(p)")
+    }
+}
 log("starting: cpus=\(o.cpus) mem=\(o.mem)MiB")
 vm.start { r in
     switch r {

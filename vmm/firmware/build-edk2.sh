@@ -2,7 +2,7 @@
 # Build the edk2 virtio drivers we load into firmware we don't control (for
 # example Virtualization.framework's EFI on Intel), stock and with our patches.
 # Linux (Ubuntu) with gcc, nasm, iasl, uuid-dev, python3, clang, lld.
-# Output: $OUT/{stock,patched}/*.efi, $OUT/serialtest.efi and $OUT/BHYVE.fd
+# Output: $OUT/{stock,patched}/*.efi, $OUT/serialtest.efi, $OUT/OVMF*.fd and $OUT/BHYVE.fd
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 EDK2_COMMIT=${EDK2_COMMIT:-362814fcbcf89b4915bdecb40920688d80171b22}
@@ -28,6 +28,13 @@ cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OU
 git apply "$here"/patches/*.patch
 bld
 cp Build/OvmfX64/RELEASE_GCC/X64/{VirtioSerialDxe,Virtio10,TerminalDxe}.efi "$OUT/patched/"
+if [ "${BUILD_OVMF:-1}" = 1 ]; then
+  # Whole OVMF with the patched serial driver, to try as Virtualization.framework's
+  # EFI ROM on Intel (-[VZEFIBootLoader _setROMImageURL:]).
+  build -q -p OvmfPkg/OvmfPkgX64.dsc -a X64 -t GCC -b RELEASE -n "$(nproc)" >/dev/null
+  cp Build/OvmfX64/RELEASE_GCC/FV/OVMF.fd "$OUT/OVMF.fd"
+  cp Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd "$OUT/OVMF_CODE.fd"
+fi
 git checkout -q -- .
 if [ "${BUILD_BHYVE:-1}" = 1 ]; then
   # bhyve's UEFI firmware, which uvm-vmm (hyperkit/bhyve devices) boots.

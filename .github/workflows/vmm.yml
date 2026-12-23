@@ -35,6 +35,7 @@ jobs:
 
   boot:
     name: Boot macOS recovery (QEMU, VZ EFI)
+    needs: firmware
     runs-on: macos-15-intel
     timeout-minutes: 60
     env:
@@ -42,6 +43,11 @@ jobs:
       OUT: ${{ github.workspace }}/out
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - run: echo "FW=$PWD/fw" >> "$GITHUB_ENV"
       - name: Fetch OSX-KVM (OVMF and OpenCore files)
         run: |
           git init -q osx-kvm && cd osx-kvm
@@ -71,6 +77,7 @@ jobs:
             out/*.err
             out/*.png
             out/shots-*/
+            out/oc-vz-*
           retention-days: 14
 
   firmware:
@@ -112,7 +119,10 @@ jobs:
         if: always()
         with:
           name: vz-serial
-          path: out-serial/
+          path: |
+            out-serial/*.log
+            out-serial/*.txt
+            out-serial/shots-*/
           retention-days: 14
 
   uvm-vmm:
@@ -130,7 +140,15 @@ jobs:
         run: |
           make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -E -A3 "error" make.log | head -120; exit 1; }
           grep -c "warning" make.log || true
+      - name: Fetch OSX-KVM (OpenCore files)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
+      - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
+        if: always()
+        run: FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
       - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
         if: always()
       - uses: actions/upload-artifact@v4
@@ -139,5 +157,8 @@ jobs:
           name: uvm-vmm
           path: |
             vmm/hv/build/uvm-vmm
-            out-vmm/
+            out-vmm/*.log
+            out-vmm/*.err
+            out-vmm/*.txt
+            out-vmm/fb/
           retention-days: 14

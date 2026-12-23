@@ -478,6 +478,8 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 		break;
 	}
 	assert(error == 0);
+	if (pi->pi_d->pe_baraddr != NULL)
+		(*pi->pi_d->pe_baraddr)(pi, idx, registration, pi->pi_bar[idx].addr);
 }
 
 static void
