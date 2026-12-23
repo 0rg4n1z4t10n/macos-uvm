@@ -9,10 +9,14 @@ import argparse, os, plistlib, re
 ap = argparse.ArgumentParser()
 ap.add_argument("root")
 ap.add_argument("--disable", action="append", default=[])
+ap.add_argument("--disable-file", help="more regular expressions, one a line")
 ap.add_argument("--keep")
 ap.add_argument("--jobs")
 ap.add_argument("--add", action="append", default=[])
 a = ap.parse_args()
+if a.disable_file:
+    with open(a.disable_file) as f:
+        a.disable += [l.strip() for l in f if l.strip()]
 cache = os.path.join(a.root, "System/Library/xpc/launchd.plist")
 with open(cache, "rb") as f:
     cfg = plistlib.load(f)

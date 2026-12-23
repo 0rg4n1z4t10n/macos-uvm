@@ -56,7 +56,7 @@ if [ -n "${ADD:-}" ]; then
 fi
 
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
-sudo python3 "$here/launchjobs.py" "$d" "${args[@]}" ${KEEP:+--keep "$KEEP"} ${JOBS:+--jobs "$JOBS"} --add com.github.uvm.init=/usr/local/uvm/init.sh > "$out.jobs.txt"
+sudo python3 "$here/launchjobs.py" "$d" "${args[@]}" --disable-file "$here/drop.txt" ${KEEP:+--keep "$KEEP"} ${JOBS:+--jobs "$JOBS"} --add com.github.uvm.init=/usr/local/uvm/init.sh > "$out.jobs.txt"
 head -3 "$out.jobs.txt"
 df -h "$d" | tail -1
 sudo umount "$d"; hdiutil detach "$disk" > /dev/null; disk=""
