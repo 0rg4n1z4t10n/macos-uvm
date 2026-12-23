@@ -254,7 +254,10 @@ jobs:
       - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
       - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
         if: always()
-        run: SECS=${{ inputs.seconds || '240' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
+        run: SECS=${{ inputs.seconds || '150' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
+      - name: uvm-vmm through the uvm backend interface
+        if: always()
+        run: SECS=60 FW=$PWD/fw vmm/ci/backend-test.sh 2>&1 | tee -a vmm-boot.txt
       - name: Final log beacon
         if: always()
         env:

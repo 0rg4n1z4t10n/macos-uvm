@@ -4,8 +4,9 @@
 //
 //   uvm-vmm run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]... [--graphics] [--recovery]
 //
-// Bundle: config.json (uvm VMConfig), disk.img (raw), and firmware/ with
-// fw.fd (bhyve UEFI) and opencore.img (FAT image with OpenCore). Console goes to
+// Bundle: config.json (uvm VMConfig), disk.img (raw), and optionally firmware/
+// with fw.fd (bhyve UEFI) and opencore.img (FAT image with OpenCore); without
+// them the installed firmware is used and an OpenCore image is made per memory size. Console goes to
 // stdout (uvm's vm.log). Control commands: STATUS, STOP (ACPI power button),
 // KILL, PAUSE/RESUME (the whole VMM process is stopped, so the disk is quiet),
 // AGENT (byte pipe to uvm-agent on guest vsock port 7070).
@@ -54,10 +55,70 @@ let me = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath(
 let core = ProcessInfo.processInfo.environment["UVM_VMM_CORE"]
     ?? me.deletingLastPathComponent().appendingPathComponent("uvm-vmm-core").path
 guard fm.isExecutableFile(atPath: core) else { die("\(core) is missing") }
-let fw = dir.appendingPathComponent("firmware/fw.fd").path
-let oc = dir.appendingPathComponent("firmware/opencore.img").path
+// Firmware: the bundle's own if it has one, else what the PKG installed next
+// to this program (libexec/macos-uvm/firmware/BHYVE.fd, libexec/macos-uvm/opencore/EFI).
+let libexec = me.deletingLastPathComponent()
+func pick(_ inBundle: String, _ installed: String) -> String {
+    let b = dir.appendingPathComponent(inBundle).path
+    return fm.fileExists(atPath: b) ? b : libexec.appendingPathComponent(installed).path
+}
+let fw = pick("firmware/fw.fd", "firmware/BHYVE.fd")
 let disk = dir.appendingPathComponent("disk.img").path
-for f in [fw, oc, disk] where !fm.fileExists(atPath: f) { die("\(f) is missing") }
+for f in [fw, disk] where !fm.fileExists(atPath: f) { die("\(f) is missing") }
+let memoryMB = Int(cfg.memorySize >> 20)
+let oc: String = {
+    let b = dir.appendingPathComponent("firmware/opencore.img").path
+    if fm.fileExists(atPath: b) { return b }
+    return openCoreImage(tree: libexec.appendingPathComponent("opencore"), memoryMB: memoryMB)
+}()
+
+// boot.efi takes the RAM size from SMBIOS, and bhyve's tables don't give it
+// one macOS accepts (XNU panics in PHYSMAP_PTOV); OpenCore's CustomMemory
+// does. One FAT image per memory size, cached.
+func openCoreImage(tree: URL, memoryMB: Int) -> String {
+    let src = tree.appendingPathComponent("EFI/OC/config.plist")
+    guard let plistData = try? Data(contentsOf: src) else { die("\(src.path) is missing") }
+    let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("macos-uvm")
+    try? fm.createDirectory(at: caches, withIntermediateDirectories: true)
+    var h: UInt64 = 1469598103934665603
+    for b in plistData { h = (h ^ UInt64(b)) &* 1099511628211 }
+    let img = caches.appendingPathComponent(String(format: "opencore-%016llx-%d.img", h, memoryMB))
+    if fm.fileExists(atPath: img.path) { return img.path }
+
+    guard var cfg = (try? PropertyListSerialization.propertyList(from: plistData, options: .mutableContainersAndLeaves, format: nil)) as? [String: Any]
+    else { die("cannot parse \(src.path)") }
+    var pi = cfg["PlatformInfo"] as? [String: Any] ?? [:]
+    pi["CustomMemory"] = true
+    pi["UpdateSMBIOS"] = true
+    pi["Memory"] = [
+        "DataWidth": 64, "ErrorCorrection": 3, "FormFactor": 9, "MaxCapacity": memoryMB << 20,
+        "TotalWidth": 64, "Type": 26, "TypeDetail": 128,
+        "Devices": [["AssetTag": "", "BankLocator": "BANK 0", "DeviceLocator": "DIMM 0",
+                     "Manufacturer": "uvm", "PartNumber": "uvm-ram", "SerialNumber": "0",
+                     "Size": memoryMB, "Speed": 2666]],
+    ] as [String: Any]
+    cfg["PlatformInfo"] = pi
+
+    let stage = fm.temporaryDirectory.appendingPathComponent("uvm-oc-\(getpid())")
+    try? fm.removeItem(at: stage)
+    do {
+        try fm.createDirectory(at: stage, withIntermediateDirectories: true)
+        try fm.copyItem(at: tree.appendingPathComponent("EFI"), to: stage.appendingPathComponent("EFI"))
+        let out = try PropertyListSerialization.data(fromPropertyList: cfg, format: .xml, options: 0)
+        try out.write(to: stage.appendingPathComponent("EFI/OC/config.plist"))
+    } catch { die("cannot stage OpenCore: \(error)") }
+    let tmpImg = caches.appendingPathComponent("opencore-\(getpid()).tmp")
+    let hd = Process()
+    hd.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+    hd.arguments = ["create", "-quiet", "-fs", "MS-DOS", "-volname", "OPENCORE", "-size", "64m",
+                    "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", stage.path, tmpImg.path]
+    do { try hd.run() } catch { die("cannot run hdiutil: \(error)") }
+    hd.waitUntilExit()
+    try? fm.removeItem(at: stage)
+    let made = tmpImg.appendingPathExtension("cdr")
+    guard hd.terminationStatus == 0, (try? fm.moveItem(at: made, to: img)) != nil else { die("cannot build the OpenCore image") }
+    return img.path
+}
 
 let run = fm.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
 try? fm.createDirectory(at: run, withIntermediateDirectories: true)
