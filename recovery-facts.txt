@@ -1,0 +1,49 @@
+== source volume
+   Volume Name:               Preboot
+   File System Personality:   APFS
+   Volume Used Space:         77.9 MB (77946880 Bytes) (exactly 152240 512-Byte-Units)
+   Container Total Space:     1.3 GB (1342177280 Bytes) (exactly 2621440 512-Byte-Units)
+   Media Read-Only:           Yes
+   Volume Read-Only:          Yes (read-only mount flag set)
+   Sealed:                    No
+== size
+ 74M	/tmp/uvm-rsrc
+== top level
+total 0
+drwxr-xr-x@ 3 root  wheel   96 Nov  5 08:23 .
+drwxrwxrwt  5 root  wheel  160 Dec 23 20:30 ..
+drwxr-xr-x  7 root  wheel  224 Nov  5 08:23 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+== largest folders
+75	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+75	/tmp/uvm-rsrc
+64	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/boot/System
+64	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/boot
+11	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/usr/standalone
+11	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/usr
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/var/db
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/var
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/System/Library
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/System
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/Library/Preferences
+1	/tmp/uvm-rsrc/6AD8D0E2-EF2D-48D7-944B-470389D3FF1F/Library
+== kernel collections
+ls: /tmp/uvm-rsrc/System/Library/KernelCollections: No such file or directory
+== dyld
+ls: /tmp/uvm-rsrc/System/Library/dyld: No such file or directory
+ls: /tmp/uvm-rsrc/System/Volumes/Preboot/Cryptexes: No such file or directory
+== libraries in the dyld cache (selected)
+== tools
+bash: missing
+zsh: missing
+perl: missing
+python3: missing
+ruby: missing
+curl: missing
+tar: missing
+git: missing
+xcodebuild: missing
+clang: missing
+make: missing
+ssh: missing
+rsync: missing
+== boot plist

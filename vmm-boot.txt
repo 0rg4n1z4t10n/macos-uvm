@@ -1,0 +1,331 @@
+== virtio kexts on this host
+AppleM2ScalerParavirtDriver.kext
+AppleParavirtGPU.kext
+AppleParavirtGPUIOGPUFamily.kext
+AppleParavirtGPUMetal.bundle
+AppleParavirtGPUMetalIOGPUFamily.bundle
+AppleParavirtIOSurface.kext
+AppleVideoToolboxParavirtualization.kext
+AppleVirtIO.kext
+AppleVirtIOBiometrics.kext
+AppleVirtIONeuralEngineDevice.kext
+AppleVirtIOStorage.kext
+AppleVirtualGraphics.kext
+AppleVirtualPlatform.kext
+com.apple.driver.AppleVirtIO	230.100.3	/System/Library/Extensions/AppleVirtIO.kext	
+com.apple.driver.AppleParavirtGPU	15.0.0	/System/Library/Extensions/AppleParavirtGPU.kext	
+com.apple.driver.AppleVirtualGraphics	230.100.3	/System/Library/Extensions/AppleVirtualGraphics.kext	
+== uvm-vmm + BHYVE.fd
+first output    10.910 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+PEI/DXE        -
+BDS             10.910 s  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AA
+no boot device -
+shell banner    10.973 s  UEFI Interactive Shell v2.2
+shell prompt    15.010 s  Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ES
+-- longest gaps between serial lines (s, line before -> line after)
+  4.02  map: No mapping found.  ->  Press ESC in 5 seconds to skip startup.nsh or any other key to continu
+  0.06  [=3hBdsDxe: loading Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8  ->  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4
+  0.01  Mapping table  ->  map: No mapping found.
+  0.01  BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4  ->  UEFI Interactive Shell v2.2
+  0.01  UEFI v2.70 (BHYVE, 0x00010000)  ->  Mapping table
+  0.00  EDK II  ->  UEFI v2.70 (BHYVE, 0x00010000)
+  0.00  UEFI Interactive Shell v2.2  ->  EDK II
+-- serial (       8 lines), head and tail
+  10.910 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.966 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.973 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.974 EDK II
+  10.979 UEFI v2.70 (BHYVE, 0x00010000)
+  10.984 [1m[33m[40mMapping table[0m[37m[40m
+  10.992 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  15.010 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+...
+  10.910 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "EFI Internal
+  10.966 BdsDxe: starting Boot0001 "EFI Internal Shell" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+  10.973 [2J[001;001H[001;001HUEFI Interactive Shell v2.2
+  10.974 EDK II
+  10.979 UEFI v2.70 (BHYVE, 0x00010000)
+  10.984 [1m[33m[40mMapping table[0m[37m[40m
+  10.992 [1m[37m[40mmap[0m[37m[40m: No mapping found.
+  15.010 [006;001HPress [1m[37m[40mESC[0m[37m[40m in 5 seconds to skip [1m[33m[40mstartup.nsh[0m[37m[40m or any other key to continue.[006;001HPre
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.28 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=594
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=615 0xfed00000=3586 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=82261 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1529
+-- screen text
+== fb-005.png: 2 lines
+   TianoCorel
+   Open Platform Firmware Development
+== fb-010.png: 9 lines
+   UEFI Interactive Shell v2.2
+   EDK I1
+   UEFI v2.70 (BHYVE, 0x00010000)
+   Mapping table
+   map: No mapping
+   found.
+   Press ESC
+   in 5 seconds to skip startup.nsh or any
+   other key to continue.
+== uvm-vmm + BHYVE-min.fd
+uvm-vmm exited at 25s
+first output     2.234 s  [=3hBdsDxe: No bootable option or device was found.
+PEI/DXE        -
+BDS              2.234 s  [=3hBdsDxe: No bootable option or device was found.
+no boot device   2.234 s  [=3hBdsDxe: No bootable option or device was found.
+shell banner   -
+shell prompt   -
+-- longest gaps between serial lines (s, line before -> line after)
+  0.01  [=3hBdsDxe: No bootable option or device was found.  ->  BdsDxe: Press any key to enter the Boot Manager Menu.
+-- serial (       2 lines), head and tail
+   2.234 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001HBdsDxe: No bootable option or device w
+   2.244 BdsDxe: Press any key to enter the Boot Manager Menu.
+...
+   2.234 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001H[2J[001;001H[8;040;128t[2J[001;001HBdsDxe: No bootable option or device w
+   2.244 BdsDxe: Press any key to enter the Boot Manager Menu.
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: picture changed at 0.26 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=1346
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=1367 0xfed00000=8098 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x3f9=7 0x70=105 0x71=60 0x2fd=1 0xcf8=5835 0xcfe=202 0x3f8=219 0xcfc=1350 0x510=11 0x7fc0=10 0x2ff=8 0xcfd=198 0xcff=195 0x3ff=8 0x3fd=1520
+-- screen text
+== fb-005.png: 2 lines
+   Bdsbxe: No bootable option or device was found.
+   BdsDxe: Press any key to enter the Boot Manager Menu.
+== fb-010.png: 2 lines
+== fb-015.png: 2 lines
+== fb-020.png: 2 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+runner: https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-osx-x64-2.339.1.tar.gz
+mkrecovery failed
+== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, 4G, fulllog4
+first serial output     10.252 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               134.318 s  Dec 23 20:33:03 localhost opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, 
+kernel banner           29.458 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        35.781 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage
+BSD init                41.150 s  BSD root: disk2s1, major 1, minor 5
+root mounted            41.150 s  BSD root: disk2s1, major 1, minor 5
+launchd                 41.805 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           2163
+-- screen text, last frame (fb-macos-fulllog4/fb-130.png)
+== fb-130.png: 0 lines
+-- kernel log
+  29.458 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  29.623 pmap_startup() delaying init/free of page nums > 0x200000
+  32.077 pmap_startup() init/release time: 2451255 microsec
+  32.084 pmap_startup() delayed init/release of 0 pages
+  32.095 vm_page_bootstrap: 964889 free pages, 75495 wired pages, (up to 0 of which are delayed free)
+  32.105 VM boostrap: 64 maps, 153 entries and 128 holes available
+  32.110 Maximum number of VM swap files: 100
+  32.123 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  33.982 "vm_compressor_mode" is 4
+  33.997 VM bootstrap done: 48 maps, 113 entries and 118 holes left
+  34.105 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  34.111 Long logs support configured: size: 16384
+  34.120 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  34.128 Firehose configured: 16 chunks, 8 io pages
+  34.133 [trap_telemetry] trap_telemetry_init
+  34.139 standard timeslicing quantum is 10000 us
+  34.144 standard background quantum is 2500 us
+  34.151 mig_table_max_displ = 54 mach_kobj_count = 379
+  35.781 ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  35.787 calling mpo_policy_init for AppleImage4
+  35.794 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  35.895 RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  35.903 ACPI: XSDT 0x00000000BFBFC000 00005C (v01 BHYVE  BVFACP   00000001      01000013)
+  35.931 initUDIDEnforcement: /product node not found
+  35.946 ACPI: FACP 0x00000000BFBF7000 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+  35.958 ACPI: DSDT 0x00000000BFBF3000 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+  35.961 ACPI: FACS 0x00000000BFBFE000 000040
+  35.975 ACPI: APIC 0x00000000BFBF8000 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+  35.986 ACPI: HPET 0x00000000BFBF6000 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+  36.022 ACPI: MCFG 0x00000000BFBF5000 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+  36.035 ACPI: SSDT 0x00000000BFBF4000 000060 (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+  36.048 ACPI: BGRT 0x00000000BE4E9000 000038 (v01 INTEL  EDK2     00000002      01000013)
+  36.063 ACPI: SSDT 0x00000000BFBFD000 00010B (v02 ACDT   SsdtEC   00001000 INTL 20190509)
+  36.075 ACPI Error: [\_SB_.PCI0] Namespace lookup failure, AE_NOT_FOUND (20160930/dswload-292)
+  36.088 ACPI Exception: AE_NOT_FOUND, During name lookup/catalog (20160930/psobject-310)
+  36.101 ACPI Exception: AE_NOT_FOUND, (SSDT:  SsdtEC) while loading table (20160930/tbxfload-319)
+  36.112 ACPI Error: 1 table load failures, 2 successful (20160930/tbxfload-342)
+  36.120 AMFI: queried model name from device tree: iMac19,1
+  36.125 calling mpo_policy_init for AMFI
+  36.135 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  36.139 AMFI: Booted in a VM
+  36.148 calling mpo_policy_init for Sandbox
+  36.159 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  36.166 calling mpo_policy_init for Quarantine
+  36.172 Security policy loaded: Quarantine policy (Quarantine)
+  36.207 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  36.216 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+  36.222 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+  36.229 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+  36.245 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+  36.525 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+  36.536 ASP: initializing bastion sandbox callback
+  36.550 no external trust caches found (segment length is zero)
+  36.555 IOAPIC: Version 0x11 Vectors 64:87
+  36.563 ACPI: Executed 1 blocks of module-level executable AML code
+  36.589 ACPI: sleep states S5
+  36.598 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  36.607 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  36.610 [ PCI configuration begin ]
+  36.620 [IOPCIConfigurator::configure()] PCI configuration PC00
+  36.625 RTC: Only single RAM bank (128 bytes)
+  36.628 HPET: probeHPET() failed
+  36.633 console relocated to 0xc0000000
+  36.640 [ PCI configuration end, bridges 1, devices 5 ]
+  36.776 Lilu    config: @ automatically disabling on an unsupported operating system
+  36.786 Lilu    config: @ found a disabling argument or no arguments, exiting
+  36.793 VirtualSMC      init: @ failed to call parent 7
+  36.803 VirtualSMC     efend: @ failed to load efi rt services for status
+  36.812 VirtualSMC      prov: @ legacy mode, most of the features are disabled!
+  36.822 VirtualSMC      vsmc: @ ignoring booter rev info due to forced gen 1
+  36.832 VirtualSMC     efend: @ failed to load efi rt services for serials
+  36.843 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  36.852 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  36.863 Lilu       rtc: @ rtc read failure 1 bytes from 180 E00002C2
+  36.875 VirtualSMC     efend: @ no extra rtc memory is present for key erase
+  37.154 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  37.155 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  37.368 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  37.383 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  37.397 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+cut: stdout: Broken pipe
+-- serial tail
+ 162.570 com.apple.xpc.launchd|2026-12-23 20:33:33.490145 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: xpcproxy spawned with pid 129
+ 162.611 com.apple.xpc.launchd|2026-12-23 20:33:33.490178 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: internal event: SPAWNED, code = 0
+ 162.761 com.apple.xpc.launchd|2026-12-23 20:33:33.490181 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: service state: xpcproxy
+ 162.785 com.apple.xpc.launchd|2026-12-23 20:33:33.490197 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 162.970 com.apple.xpc.launchd|2026-12-23 20:33:33.771648 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = launchservicesd[68], error = 3: No such process
+ 162.994 com.apple.xpc.launchd|2026-12-23 20:33:33.944365 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: service state: running
+ 163.016 com.apple.xpc.launchd|2026-12-23 20:33:33.944377 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: internal event: INIT, code = 0
+ 163.039 com.apple.xpc.launchd|2026-12-23 20:33:33.944384 (system/com.apple.mDNSResponderHelper.reloaded [129]) <Notice>: Successfully spawned mDNSResponderHelper[129] because ipc (mach)
+ 163.320 com.apple.xpc.launchd|2026-12-23 20:33:34.183029 (pid/129 [mDNSResponderHe]) <Notice>: uncorking exec source upfront
+ 163.344 com.apple.xpc.launchd|2026-12-23 20:33:34.183041 (pid/129 [mDNSResponderHe]) <Notice>: created
+ 163.406 com.apple.xpc.launchd|2026-12-23 20:33:34.208443 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = mDNSResponderHe[129], error = 3: N
+ 163.562 com.apple.xpc.launchd|2026-12-23 20:33:34.222247 (system/com.apple.coreservices.launchservicesd [68]) <Notice>: job state = running
+ 163.585 com.apple.xpc.launchd|2026-12-23 20:33:34.227252 (system) <Warning>: denied lookup: name = com.apple.CoreLocation.agent, flags = 0x1, requestor = locationd[128], error = 159: Sandbox restrict
+ 164.615 com.apple.xpc.launchd|2026-12-23 20:33:36.334251 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = kernelmanager_h[123], error = 3: No such process
+ 165.101 com.apple.xpc.launchd|2026-12-23 20:33:36.591624 (system) <Warning>: denied lookup: name = com.apple.PowerManagement.control, flags = 0x9, requestor = locationd[128], error = 159: Sandbox re
+-- screen changes (s since VM start)
+0.32 4.06 9.31 10.15 10.42 12.91 14.03 35.63 40.59 41.34 41.59 41.84 42.49 43.06 106.01 108.71 110.91 121.97 136.29 148.75 
+-- stderr
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc0000000: 0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=43 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=21,21,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000000 is=0 lintr=0 gen=51 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=25,25,1,0
+uvm-vmm: ahci slot3 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=111 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=55,55,1,0
+uvm-vmm: ahci slot2 port0 is=0x1 ie=0 cmd=0x10006 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+grep: stdout: Broken pipe
+uvm-vmm: vcpu2 injected: v221=3748 v222=15094
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=177790 0xfec00000=12 0xe00f8000=44 0xe0000000=89 0xe0010000=76 0xe0018000=89 0xe0020000=74 0xc2001000=13415 0xc2000000=88
+uvm-vmm: vcpu2 io ports: 0x404=3 0xb2=1 0x402=13 0x3fd=55969 0x3f8=55128
+uvm-vmm: vcpu3 exits=623853 last rip=0xffffff800a739d28 reason=12 qual=0 ioport=0x3fd | r1=13037 r7=6718 r10=115 r12=3881 r28=5 r30=124155 r31=11 r32=4 r40=246729 r48=229197 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=3658 v222=15037
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=179837 0xfec00000=102 0xc2001000=11474
+uvm-vmm: vcpu3 io ports: 0x70=400 0x71=400 0x3fd=62044 0x3f8=61311
+memory placeholders in opencore.img: 1
+== uvm-vmm run (backend interface), 4 vCPUs, 4G
+STATUS running after 1.37 s
+PAUSE: OK
+RESUME: OK
+AGENT: OK
+KILL: OK
+uvm-vmm exit status 0
+first serial output      9.415 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-4DB0-85F1-93C1" from PciRoot(0x0
+OpenCore               -
+kernel banner           18.152 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        22.575 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                26.420 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            26.420 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 27.330 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1245
+-- stderr
+vsock init 5:0 = /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-vmm-10572/vsock, guest_cid = 00000003
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtsock: read from bad offset/size 28/1
+vtsock: read from bad offset/size 29/1
+vtsock: read from bad offset/size 30/1
+vtsock: read from bad offset/size 31/1
+received sigusr1, pausing
