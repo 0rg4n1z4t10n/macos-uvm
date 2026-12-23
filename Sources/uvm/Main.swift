@@ -133,7 +133,7 @@ final class Timing {
 func openStore() throws -> Store { try Store() }
 
 func requireMacOS() throws {
-    #if !os(macOS)
+    #if !(os(macOS) && arch(arm64))
     throw UVMError("this command needs macOS on Apple silicon")
     #endif
 }

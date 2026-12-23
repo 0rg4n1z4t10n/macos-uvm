@@ -1,4 +1,4 @@
-#if os(macOS)
+#if os(macOS) && arch(arm64)
 import Foundation
 import UVMCore
 

@@ -1,8 +1,9 @@
 import ArgumentParser
 import Foundation
 import UVMCore
-#if os(macOS)
+#if os(macOS) && arch(arm64)
 import UVMVirtualization
+import Virtualization
 #endif
 
 struct Run: AsyncParsableCommand {
@@ -42,7 +43,7 @@ struct Run: AsyncParsableCommand {
 
     func run() async throws {
         try requireMacOS()
-        #if os(macOS)
+        #if os(macOS) && arch(arm64)
         let timing = Timing(enabled: self.timing)
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
@@ -132,9 +133,7 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
     return env
 }
 
-#if os(macOS)
-import Virtualization
-
+#if os(macOS) && arch(arm64)
 /// Runs one VM in this process from creation to cleanup.
 @MainActor
 enum VMSession {

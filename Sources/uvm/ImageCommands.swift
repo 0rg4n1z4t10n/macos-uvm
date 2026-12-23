@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
 import UVMCore
-#if os(macOS)
+#if os(macOS) && arch(arm64)
 import UVMVirtualization
 #endif
 
@@ -163,7 +163,7 @@ struct Build: AsyncParsableCommand {
 
     func run() async throws {
         try requireMacOS()
-        #if os(macOS)
+        #if os(macOS) && arch(arm64)
         let store = try openStore()
         let dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
         let manifestURL: URL

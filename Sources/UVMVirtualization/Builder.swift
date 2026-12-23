@@ -1,4 +1,4 @@
-#if os(macOS)
+#if os(macOS) && arch(arm64)
 import Foundation
 import UVMCore
 import Virtualization
@@ -10,6 +10,22 @@ import Virtualization
 /// memory state is kept). The cache key chains the parent key with the step's
 /// content, so a rebuild cold boots the deepest unchanged snapshot and only
 /// runs the steps after it. A build where nothing changed is a cache lookup.
+/// Prints "label N%" every 10 %, from any thread.
+final class PercentReporter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last = -1
+    let label: String
+    init(label: String) { self.label = label }
+    func report(_ fraction: Double) {
+        let p = Int(fraction * 100)
+        lock.lock()
+        let print = p / 10 != last / 10
+        if print { last = p }
+        lock.unlock()
+        if print { FileHandle.standardError.write(Data("\(label) \(p)%\n".utf8)) }
+    }
+}
+
 @MainActor
 public final class ImageBuilder {
     public let store: Store
@@ -177,14 +193,8 @@ public final class ImageBuilder {
         switch manifest.source {
         case let .ipsw(source, sha):
             log("resolving restore image \(source ?? "latest")")
-            var lastPercent = -1
-            let ipsw = try await RestoreImages.resolve(source, sha256: sha, paths: store.paths) { fraction in
-                let p = Int(fraction * 100)
-                if p / 10 != lastPercent / 10 {
-                    lastPercent = p
-                    FileHandle.standardError.write(Data("  downloading IPSW \(p)%\n".utf8))
-                }
-            }
+            let reporter = PercentReporter(label: "  downloading IPSW")
+            let ipsw = try await RestoreImages.resolve(source, sha256: sha, paths: store.paths) { reporter.report($0) }
             let restoreImage = try await RestoreImages.load(ipsw)
             (_, config) = try MacOSInstall.createBundle(
                 at: work.url, restoreImage: restoreImage, cpus: manifest.cpus, memory: manifest.memory,

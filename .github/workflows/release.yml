@@ -38,7 +38,9 @@ jobs:
   release:
     needs: check
     if: needs.check.outputs.needed == 'true'
-    runs-on: macos-15
+    # Intel Macs are reliably available; the PKG is cross-built for arm64.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

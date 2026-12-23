@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds dist/macos-uvm-<version>.pkg on macOS: uvm, uvm-agent and (if runner/ exists) uvm-runner.
-# Binaries are ad-hoc signed; uvm needs the com.apple.security.virtualization entitlement.
+# Cross-builds arm64 on Intel Macs too. Binaries are ad-hoc signed; uvm needs the com.apple.security.virtualization entitlement.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION=$(tr -d ' \n' < VERSION)
@@ -25,7 +25,8 @@ fi
 
 ENTITLEMENTS=$(codesign --display --entitlements - "$ROOT/usr/local/bin/uvm" 2>&1)
 case "$ENTITLEMENTS" in *com.apple.security.virtualization*) ;; *) echo "uvm is missing the virtualization entitlement" >&2; exit 1 ;; esac
-"$ROOT/usr/local/bin/uvm" --version
+if [ "$(uname -m)" = arm64 ]; then "$ROOT/usr/local/bin/uvm" --version; fi
+file "$ROOT/usr/local/bin/uvm" | grep -q arm64
 
 mkdir -p dist
 pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
