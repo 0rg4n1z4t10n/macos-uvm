@@ -10,9 +10,9 @@ macOS runners (`macos-15-intel`), which give jobs nested VT-x. Workflow:
 
 | Path | What it is | Status |
 |---|---|---|
-| **VZ EFI** (`vzefi/`) | Apple's own VMM (Virtualization.framework) with its EFI boot loader, booting OpenCore, then macOS. Private SPI: custom EFI ROM, VNC server, GDB stub, pvpanic. | VZ's EFI on Intel is EDK II with virtio drivers built in; the UEFI shell boots from a virtio disk in under a second. macOS boot in progress. |
+| **VZ EFI** (`vzefi/`) | Apple's own VMM (Virtualization.framework) with its EFI boot loader, booting OpenCore, then macOS. Private SPI: custom EFI ROM, VNC server, GDB stub, pvpanic. | VZ's EFI on Intel is EDK II with virtio built in; the UEFI shell boots in under a second. OpenCore → Apple's boot.efi loads the kernel collection and calls ExitBootServices; then VZ stops the VM ("internal virtualization error"). Reason under investigation. |
 | **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Builds on the runner. Boot in progress. |
-| **QEMU** (baseline) | QEMU with `-accel hvf`, OSX-KVM's OVMF and OpenCore. | QEMU 11.2 from MacPorts runs with hvf; boot in progress. |
+| **QEMU** (baseline) | QEMU with `-accel hvf`, OSX-KVM's OVMF and OpenCore. | Boots macOS 15 recoveryOS to the Recovery app: kernel at ~20 s, app at ~140 s (nested virtualization on the runner). QEMU from MacPorts (Homebrew has no Intel bottles). |
 
 Why OpenCore: on Intel, the firmware is ours, so boot-args, kernel caches, kext
 injection and skipping boot stages are all possible (Apple silicon guests allow
@@ -57,20 +57,32 @@ bindings for amd64 (read only). Useful ones:
   `_VZCustomMMIODeviceConfiguration`, `_VZPCIPassthroughDeviceConfiguration`,
   `_VZSocketSerialPortAttachment`.
 
-## edk2 issue 10576 (Pedro's): VirtioSerialDxe on VZ
+## edk2 issue 10576 (Pedro's): VirtioSerialDxe on VZ — fixed
 
-Symptom: with VZ's virtio console, the driver sends but nothing arrives.
-Reading the driver: it enables each port's virtqueues only when the device
-announces the port, after DRIVER_OK. Virtio 1.0 (3.1.1) has the driver set up
-virtqueues before DRIVER_OK; Linux's virtio_console sets up every port's queues
-at probe time, which is why Linux works. Patch:
-`firmware/patches/0001-VirtioSerialDxe-set-up-port-queues-before-DRIVER_OK.patch`
-(all port queues before DRIVER_OK; without MULTIPORT, port 0 directly).
-Test (`ci/vz-serial.sh`): Apple's EFI, UEFI shell, load the drivers, write a
-marker to every serial port, read the console file. First result: the stock
-driver loads, then the first write never completes; the patched one stops
-during start. A DEBUG build that prints to the screen is the next step.
-Nothing is posted to edk2: Pedro's rule is to only push to our own repos.
+Symptom: with VZ's virtio console, the driver sends but nothing arrives. Test
+(`ci/vz-serial.sh`): VZ's own EFI on an Intel runner, UEFI shell, load the
+drivers, write a marker to every serial port, read the host's console file.
+
+What the runs showed (2026-12-23):
+- VZ's EFI on Intel is EDK II and already has edk2's virtio transport (6
+  VIRTIO_DEVICE handles); it has no serial driver.
+- VZ's console device offers only VIRTIO_F_VERSION_1, not MULTIPORT, yet it has
+  the control queues and announces port 0 over them.
+- Stock driver: a serial port appears and writes "succeed", but the host file
+  gets 0 bytes (Pedro's bug, reproduced).
+- Cause: the driver enables each port's virtqueues when the device announces
+  the port, after DRIVER_OK. VZ ignores queues enabled after DRIVER_OK (virtio
+  1.0 3.1.1 puts queue setup before DRIVER_OK; Linux's virtio_console sets up
+  every port's queues at probe time, which is why Linux works).
+- A first patch that skipped the control queues when MULTIPORT isn't offered
+  hung: VZ needs the control handshake anyway.
+
+Fix: `firmware/patches/0001-VirtioSerialDxe-set-up-port-queues-before-DRIVER_OK.patch`
+sets up the queues of every port before DRIVER_OK, keeps the control handshake
+whenever the device has control queues (MULTIPORT or not), and falls back to
+port 0 as a console when no port is announced. Result: the host's console file
+receives TerminalDxe's escape sequences and `UVM-SERIAL-OK from serialtest.efi`.
+Nothing was posted to edk2: Pedro's rule is to push only to our own repos.
 
 ## What CI can't do
 
