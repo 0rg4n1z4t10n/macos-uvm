@@ -1,0 +1,30 @@
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+uvm-vmm: vcpu0 exits=54588 last rip=0x7fb28270 reason=48 qual=0xfed00020 ioport=0x408 | r1=1054 r7=25 r10=1823 r28=326 r30=39174 r31=696 r32=2 r48=11488
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=103770 last rip=0x7ea5aac0 reason=30 qual=0x640008 ioport=0x64 | r1=1711 r7=33 r10=3257 r28=803 r30=83630 r31=1174 r32=2 r48=13160
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=146628 last rip=0x7fb5d07f reason=30 qual=0x408000b ioport=0x408 | r1=2405 r7=34 r10=4631 r12=49 r28=1259 r30=105703 r31=1633 r32=2 r40=15931 r48=14981
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x293 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+thaw signal received, but we are not frozen
