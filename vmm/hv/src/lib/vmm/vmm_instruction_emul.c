@@ -32,6 +32,8 @@
 #include <stdbool.h>
 #include <strings.h>
 #include <errno.h>
+#include <string.h>
+#include <Hypervisor/hv.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/support/atomic.h>
 #include <xhyve/support/psl.h>
@@ -68,6 +70,7 @@ enum {
 	VIE_OP_TYPE_STOS,
 	VIE_OP_TYPE_BITTEST,
 	VIE_OP_TYPE_ALU,	/* uvm: add/or/and/sub/xor/cmp/test, r/m forms */
+	VIE_OP_TYPE_SSEMOV,	/* uvm: 128-bit SSE loads/stores */
 	VIE_OP_TYPE_LAST
 };
 
@@ -79,6 +82,16 @@ enum {
 #define	VIE_OP_F_NO_GLA_VERIFICATION (1 << 4)
 
 static const struct vie_op two_byte_opcodes[256] = {
+	/* uvm: movups/movupd/movss/movsd, movaps/movapd, movntps/pd,
+	 * movdqa/movdqu, movntdq: user space copies into framebuffers with these */
+	[0x10] = { .op_byte = 0x10, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x11] = { .op_byte = 0x11, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x28] = { .op_byte = 0x28, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x29] = { .op_byte = 0x29, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x2B] = { .op_byte = 0x2B, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x6F] = { .op_byte = 0x6F, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0x7F] = { .op_byte = 0x7F, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0xE7] = { .op_byte = 0xE7, .op_type = VIE_OP_TYPE_SSEMOV },
 	[0xB6] = {
 		.op_byte = 0xB6,
 		.op_type = VIE_OP_TYPE_MOVZX,
@@ -606,6 +619,67 @@ emulate_mov(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 	}
 
 	return (error);
+}
+
+/*
+ * uvm: 128-bit SSE moves between an XMM register and MMIO. XMM state comes
+ * from Hypervisor.framework's FP state (FXSAVE layout: XMM0 at byte 160).
+ * Called on the vCPU's own thread, as Hypervisor.framework requires.
+ */
+static int
+emulate_ssemov(int vcpuid, uint64_t gpa, struct vie *vie,
+    mem_region_read_t memread, mem_region_write_t memwrite, void *vm, void *arg)
+{
+	static __thread uint8_t fp[4096] __attribute__((aligned(64)));
+	uint8_t op = vie->op.op_byte;
+	int store, len = 16, error, xmm = vie->reg & 0xf;
+	uint64_t lo = 0, hi = 0;
+	uint8_t *x;
+
+	if (vie->opsize_override && vie->repz_present)
+		return (EINVAL);
+	if (op == 0x6F || op == 0x7F) {
+		/* MMX movq has no 66/F3 prefix */
+		if (!vie->opsize_override && !vie->repz_present)
+			return (EINVAL);
+	} else if (op == 0xE7) {
+		if (!vie->opsize_override)
+			return (EINVAL);
+	} else if ((op == 0x10 || op == 0x11) && (vie->repz_present || vie->repnz_present)) {
+		len = vie->repz_present ? 4 : 8;	/* movss / movsd */
+	} else if (vie->repz_present || vie->repnz_present) {
+		return (EINVAL);
+	}
+	store = (op == 0x11 || op == 0x29 || op == 0x2B || op == 0x7F || op == 0xE7);
+
+	if (hv_vcpu_read_fpstate((hv_vcpuid_t) vcpuid, fp, sizeof(fp)) != HV_SUCCESS)
+		return (EFAULT);
+	x = fp + 160 + 16 * xmm;
+
+	if (store) {
+		memcpy(&lo, x, 8);
+		memcpy(&hi, x + 8, 8);
+		if (len == 4)
+			return (memwrite(vm, vcpuid, gpa, lo & 0xffffffff, 4, arg));
+		error = memwrite(vm, vcpuid, gpa, lo, 8, arg);
+		if (!error && len == 16)
+			error = memwrite(vm, vcpuid, gpa + 8, hi, 8, arg);
+		return (error);
+	}
+
+	error = memread(vm, vcpuid, gpa, &lo, len == 4 ? 4 : 8, arg);
+	if (!error && len == 16)
+		error = memread(vm, vcpuid, gpa + 8, &hi, 8, arg);
+	if (error)
+		return (error);
+	if (len == 4)
+		lo &= 0xffffffff;
+	/* movss/movsd from memory zero the rest of the register */
+	memcpy(x, &lo, 8);
+	memcpy(x + 8, &hi, 8);
+	if (hv_vcpu_write_fpstate((hv_vcpuid_t) vcpuid, fp, sizeof(fp)) != HV_SUCCESS)
+		return (EFAULT);
+	return (0);
 }
 
 static int
@@ -1652,6 +1726,9 @@ vmm_emulate_instruction(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 	case VIE_OP_TYPE_MOVZX:
 		error = emulate_movx(vm, vcpuid, gpa, vie,
 				     memread, memwrite, memarg);
+		break;
+	case VIE_OP_TYPE_SSEMOV:
+		error = emulate_ssemov(vcpuid, gpa, vie, memread, memwrite, vm, memarg);
 		break;
 	case VIE_OP_TYPE_MOVS:
 		error = emulate_movs(vm, vcpuid, gpa, vie, paging, memread,
