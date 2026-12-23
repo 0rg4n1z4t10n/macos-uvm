@@ -214,3 +214,14 @@ enum Table {
         }
     }
 }
+
+struct BackendsCommand: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "backends", abstract: "List the VM backends on this Mac.")
+
+    func run() async throws {
+        let rows: [[String]] = await MainActor.run {
+            Backends.all().map { b in [b.name, b.architectures.joined(separator: ","), b.unavailableReason() ?? "yes"] }
+        }
+        Table.print(["BACKEND", "GUESTS", "USABLE"], rows)
+    }
+}

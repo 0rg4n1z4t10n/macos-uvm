@@ -25,6 +25,7 @@ struct Run: AsyncParsableCommand {
     @Flag(name: .long, help: "Run without a window (default).") var headless = false
     @Flag(name: .long, help: "Show the VM's display in a window.") var graphics = false
     @Flag(name: .long, help: "Boot into macOS Recovery.") var recovery = false
+    @Option(name: .long, help: "VM backend (see `uvm backends`; default: the first that runs the image here).") var backend: String?
     @Flag(name: .long, help: "Print how long each start phase took.") var timing = false
     @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
     @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
@@ -42,8 +43,6 @@ struct Run: AsyncParsableCommand {
     }
 
     func run() async throws {
-        try requireMacOS()
-        #if os(macOS) && arch(arm64)
         let timing = Timing(enabled: self.timing)
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
@@ -75,9 +74,8 @@ struct Run: AsyncParsableCommand {
             store: store, image: localImage, name: instanceName, ephemeral: rm, shares: shares,
             cpus: cpus, memory: memoryBytes, graphics: graphics, recovery: recovery,
             stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user,
-            env: try parseEnv(env), tty: tty, timing: timing)
+            env: try parseEnv(env), tty: tty, timing: timing, backendName: backend)
         throw ExitCodeError(code: status)
-        #endif
     }
 
     /// Re-runs this command in a new session with output to the instance log,
@@ -133,14 +131,14 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
     return env
 }
 
-#if os(macOS) && arch(arm64)
 /// Runs one VM in this process from creation to cleanup.
 @MainActor
 enum VMSession {
     static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], cpus: Int?,
                     memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
                     agentTimeout: Double, command: [String], user: String?, env: [String: String], tty: Bool,
-                    timing: Timing) async throws -> Int32 {
+                    timing: Timing, backendName: String?) async throws -> Int32 {
+        let backend = try Backends.select(backendName, for: image.config)
         let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
         if detached { _ = setsid() }
         let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
@@ -157,20 +155,15 @@ enum VMSession {
         defer { cleanup() }
         try store.updateInstanceMeta(name) { $0.pid = getpid() }
 
-        let control = ControlSocket.path(for: instance.bundle.url, name: name)
-        var options = RunOptions()
+        var options = LaunchOptions(controlPath: ControlSocket.path(for: instance.bundle.url, name: name))
         options.shares = shares
         options.graphics = graphics
+        options.recovery = recovery
+        options.logPath = instance.logURL.path
         let config = try instance.bundle.config()
-        let runner = try VMRunner(bundle: instance.bundle, config: config, options: options, controlPath: control)
-        timing.mark("configure")
         let bootStart = Date()
-        do {
-            try await runner.start(recovery: recovery)
-        } catch {
-            throw VMFactory.translate(error)
-        }
-        timing.mark("start")
+        let runner = try await backend.launch(bundle: instance.bundle, config: config, options: options)
+        timing.mark("start (\(backend.name))")
 
         // The boot time is until the agent answers. Wait for it when something
         // needs the guest; otherwise record it in the background for `uvm ls`.
@@ -219,10 +212,9 @@ enum VMSession {
         if !command.isEmpty {
             let request = AgentProtocol.Request(op: .exec, argv: command, env: env, user: user ?? config.defaultUser,
                                                 tty: tty && isatty(0) != 0)
-            let channelPath = control
+            let channel = try await runner.connectAgent()
             let status: Int32 = try await Task.detached {
-                let channel = try ControlSocket.openAgent(channelPath)
-                return try AgentClient.exec(channel, request, io: .init(stdin: 0))
+                try AgentClient.exec(channel, request, io: .init(stdin: 0))
             }.value
             timing.mark("command")
             exitStatus = status
@@ -232,21 +224,24 @@ enum VMSession {
         }
 
         timing.report()
-        if graphics, !runner.stopped {
-            let window = VMWindow(vm: runner.vm, title: "\(name) (\(image.reference))", config: config) {
-                Task { @MainActor in await runner.stop(timeout: stopTimeout) }
+        #if os(macOS) && arch(arm64)
+        if graphics, !runner.stopped, let vz = runner as? VMRunner {
+            let window = VMWindow(vm: vz.vm, title: "\(name) (\(image.reference))", config: config) {
+                Task { @MainActor in await vz.stop(timeout: stopTimeout, force: false) }
             }
-            runner.onStop = { error in
+            vz.onStop = { error in
                 _ = window
                 cleanup()
                 exit(error == nil ? (interruptedBy != 0 ? 128 + interruptedBy : 0) : ExitCode.failure.rawValue)
             }
             VMWindow.runEventLoop()
         }
+        #endif
 
         await runner.waitUntilStopped()
         for s in signalSources { s.cancel() }
         if let error = runner.stopError {
+            if let e = error as? UVMError, e.code == .vmLimitReached { throw e }
             Console.info("uvm: the VM stopped with an error: \(error.localizedDescription)")
             return ExitCode.failure.rawValue
         }
@@ -255,4 +250,3 @@ enum VMSession {
         return 0
     }
 }
-#endif

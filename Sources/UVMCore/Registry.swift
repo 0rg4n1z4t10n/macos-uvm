@@ -174,7 +174,9 @@ public final class RegistryClient: NSObject, URLSessionTaskDelegate, @unchecked 
 
     // MARK: Manifests
 
-    public func fetchManifest(reference: String) async throws -> (manifest: OCIManifest, digest: String, raw: Data) {
+    /// Fetches the image manifest for `reference`. When the tag is an index of
+    /// several architectures, the entry for `arch` (default: this Mac's) is used.
+    public func fetchManifest(reference: String, arch: String = Arch.host) async throws -> (manifest: OCIManifest, digest: String, raw: Data) {
         var req = URLRequest(url: url("manifests/\(reference)"))
         req.setValue([MediaType.ociManifest, MediaType.dockerManifest, MediaType.ociIndex].joined(separator: ", "),
                      forHTTPHeaderField: "Accept")
@@ -186,16 +188,41 @@ public final class RegistryClient: NSObject, URLSessionTaskDelegate, @unchecked 
         }
         if let index = try? JSONDecoder().decode(OCIIndex.self, from: data), index.manifests.first != nil,
            (try? JSONDecoder().decode(OCIManifest.self, from: data)) == nil {
-            guard let pick = index.manifests.first(where: { $0.platform?.architecture == "arm64" }) ?? index.manifests.first else {
-                throw UVMError.notFound("arm64 manifest in index \(reference)")
+            guard let pick = index.manifests.first(where: { $0.platform?.architecture == arch }) else {
+                let have = index.manifests.compactMap { $0.platform?.architecture }.joined(separator: ", ")
+                throw UVMError("\(host)/\(repository):\(reference) has no \(arch) image (it has: \(have.isEmpty ? "none" : have))",
+                               code: .notFound, tag: "not-found")
             }
-            return try await fetchManifest(reference: pick.digest)
+            return try await fetchManifest(reference: pick.digest, arch: arch)
         }
         do {
             return (try JSONDecoder().decode(OCIManifest.self, from: data), digest, data)
         } catch {
             throw UVMError("\(host)/\(repository):\(reference) is not a VM image manifest")
         }
+    }
+
+    /// The raw document behind a tag: an index, a manifest, or nil if there is none.
+    public func fetchRaw(reference: String) async throws -> (data: Data, mediaType: String)? {
+        var req = URLRequest(url: url("manifests/\(reference)"))
+        req.setValue([MediaType.ociManifest, MediaType.dockerManifest, MediaType.ociIndex].joined(separator: ", "),
+                     forHTTPHeaderField: "Accept")
+        let (data, http) = try await send(req, push: true)
+        if http.statusCode == 404 { return nil }
+        try check(http, data, "manifest \(reference)")
+        let type = http.value(forHTTPHeaderField: "Content-Type")?.split(separator: ";").first.map(String.init) ?? ""
+        return (data, type)
+    }
+
+    @discardableResult
+    public func putIndex(_ index: OCIIndex, reference: String) async throws -> String {
+        let data = try JSON.encoder().encode(index)
+        var req = URLRequest(url: url("manifests/\(reference)"))
+        req.httpMethod = "PUT"
+        req.setValue(MediaType.ociIndex, forHTTPHeaderField: "Content-Type")
+        let (body, http) = try await send(req, body: data, push: true)
+        try check(http, body, "upload of index \(reference)", ok: [200, 201])
+        return Digest.sha256(data)
     }
 
     /// Returns the manifest digest without downloading layers.

@@ -40,6 +40,7 @@ public struct Descriptor: Codable, Equatable, Sendable {
     public struct Platform: Codable, Equatable, Sendable {
         public var architecture: String
         public var os: String
+        public init(architecture: String, os: String) { self.architecture = architecture; self.os = os }
     }
 
     public init(mediaType: String, digest: String, size: Int64, annotations: [String: String]? = nil) {
@@ -68,8 +69,11 @@ public struct OCIManifest: Codable, Equatable, Sendable {
 }
 
 public struct OCIIndex: Codable, Sendable {
-    public var schemaVersion: Int
+    public var schemaVersion: Int = 2
+    public var mediaType: String? = MediaType.ociIndex
     public var manifests: [Descriptor]
+
+    public init(manifests: [Descriptor]) { self.manifests = manifests }
 }
 
 public enum Digest {

@@ -11,11 +11,12 @@ struct UVM: AsyncParsableCommand {
         subcommands: [
             Run.self, Exec.self, Shell.self, Stop.self, Remove.self, List.self, IP.self, Logs.self,
             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
-            Login.self, Logout.self, Prune.self, Bench.self,
+            Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self,
         ]
     )
 
     static func main() async {
+        await MainActor.run { registerBackends() }
         do {
             var command = try parseAsRoot()
             if var async = command as? AsyncParsableCommand {
@@ -131,6 +132,13 @@ final class Timing {
 }
 
 func openStore() throws -> Store { try Store() }
+
+@MainActor
+func registerBackends() {
+    #if os(macOS) && arch(arm64)
+    Backends.registry = [VZBackend()]
+    #endif
+}
 
 func requireMacOS() throws {
     #if !(os(macOS) && arch(arm64))

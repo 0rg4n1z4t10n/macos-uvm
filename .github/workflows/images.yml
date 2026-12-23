@@ -1,0 +1,49 @@
+name: Images
+
+# Builds and pushes the VM images on a self-hosted Apple silicon Mac, since no
+# hosted runner can boot a macOS VM. It runs only when the repository variable
+# UVM_IMAGE_BUILDER is "true", which you set once the Mac's runner (labels:
+# self-hosted, macOS, ARM64, uvm-builder) is registered, so nothing queues
+# before then. The Mac needs the macos-uvm PKG installed.
+on:
+  push:
+    branches: [master]
+    paths: [examples/**, runner/guest/**, .github/workflows/images.yml]
+  schedule:
+    - cron: "0 6 1 * *"   # monthly, to pick up macOS updates
+  workflow_dispatch:
+
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  arm64:
+    if: vars.UVM_IMAGE_BUILDER == 'true'
+    runs-on: [self-hosted, macOS, ARM64, uvm-builder]
+    timeout-minutes: 360
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REGISTRY: ghcr.io/${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: uvm version
+        run: uvm --version && uvm backends
+      - name: Build the minimal base
+        run: uvm build -t "$REGISTRY/macos-minimal:latest" examples/minimal
+      - name: Measure it
+        run: uvm run --rm --timing "$REGISTRY/macos-minimal:latest" -- /usr/bin/true
+      - name: Push the minimal base
+        run: |
+          uvm push "$REGISTRY/macos-minimal:latest" --tag "$(date +%Y.%m.%d)"
+      - name: Build and push the runner image
+        run: |
+          uvm build -t "$REGISTRY/macos-runner:latest" examples/runner
+          uvm push "$REGISTRY/macos-runner:latest" --tag "$(date +%Y.%m.%d)"
+      - name: Clean up
+        if: always()
+        run: uvm prune

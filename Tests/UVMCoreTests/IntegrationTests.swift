@@ -102,13 +102,13 @@ final class RegistryIntegrationTests: XCTestCase {
         let digest = try await transfer.push(bundle: src, to: ref, extraTags: ["also"])
 
         let client = try RegistryClient(reference: ref)
-        let (manifest, fetched, _) = try await client.fetchManifest(reference: ref.reference)
+        let (manifest, fetched, _) = try await client.fetchManifest(reference: ref.reference, arch: Arch.arm64)
         XCTAssertEqual(fetched, digest)
         XCTAssertEqual(manifest.artifactType, MediaType.artifact)
         XCTAssertEqual(manifest.config.mediaType, MediaType.config)
         let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
         XCTAssertEqual(chunks.count, 3, "600 MiB disk = 3 chunks, all non-zero here")
-        let aliased = try await client.resolveDigest(reference: "also")
+        let aliased = try await client.fetchManifest(reference: "also", arch: Arch.arm64).digest
         XCTAssertEqual(aliased, digest)
 
         // Pushing again uploads nothing new.
@@ -116,7 +116,7 @@ final class RegistryIntegrationTests: XCTestCase {
         XCTAssertEqual(again, digest)
 
         let dst = home.appendingPathComponent("dst")
-        let (pulledDigest, config) = try await transfer.pull(ref, into: dst)
+        let (pulledDigest, config) = try await transfer.pull(ref, into: dst, arch: Arch.arm64)
         XCTAssertEqual(pulledDigest, digest)
         XCTAssertEqual(config.cpuCount, 2)
         XCTAssertNil(config.macAddress, "per-instance identity is not published")
@@ -127,6 +127,37 @@ final class RegistryIntegrationTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: VMBundle(url: dst).nvramURL), Data("nvram-bytes".utf8))
         // Sparse: far less allocated than the logical size.
         XCTAssertLessThan(VMBundle(url: dst).allocatedSize(), 50 * 1024 * 1024)
+    }
+
+    func testMultiArchitectureTag() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else {
+            throw XCTSkip("UVM_TEST_REGISTRY not set")
+        }
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-reg-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let arm = try makeFakeBundle(at: home.appendingPathComponent("arm"), diskSize: 8 * 1024 * 1024)
+        let intel = try makeFakeBundle(at: home.appendingPathComponent("intel"), diskSize: 8 * 1024 * 1024)
+        var c = try intel.config()
+        c.arch = Arch.amd64
+        c.labels["flavour"] = "intel"
+        try intel.writeConfig(c)
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/multi:\(UUID().uuidString.prefix(8).lowercased())")
+        let armDigest = try await ImageTransfer().push(bundle: arm, to: ref)
+        let intelDigest = try await ImageTransfer().push(bundle: intel, to: ref)
+        // Pushing arm64 again replaces only the arm64 entry.
+        _ = try await ImageTransfer().push(bundle: arm, to: ref)
+
+        let client = try RegistryClient(reference: ref)
+        let raw = try await client.fetchRaw(reference: ref.reference)
+        let index = try JSONDecoder().decode(OCIIndex.self, from: XCTUnwrap(raw).data)
+        XCTAssertEqual(index.manifests.compactMap { $0.platform?.architecture }, ["amd64", "arm64"])
+        let pickedARM = try await client.fetchManifest(reference: ref.reference, arch: Arch.arm64)
+        XCTAssertEqual(pickedARM.digest, armDigest)
+        let pickedIntel = try await client.fetchManifest(reference: ref.reference, arch: Arch.amd64)
+        XCTAssertEqual(pickedIntel.digest, intelDigest)
+        let (_, pulled) = try await ImageTransfer().pull(ref, into: home.appendingPathComponent("p"), arch: Arch.amd64)
+        XCTAssertEqual(pulled.arch, Arch.amd64)
+        XCTAssertEqual(pulled.labels["flavour"], "intel")
     }
 
     func testZeroChunksAreSkipped() async throws {
@@ -146,12 +177,12 @@ final class RegistryIntegrationTests: XCTestCase {
         try b.writeConfig(c)
         let ref = try ImageReference(parsing: "\(registry)/uvm-test/sparse:1")
         _ = try await ImageTransfer().push(bundle: b, to: ref)
-        let (manifest, _, _) = try await RegistryClient(reference: ref).fetchManifest(reference: "1")
+        let (manifest, _, _) = try await RegistryClient(reference: ref).fetchManifest(reference: "1", arch: Arch.arm64)
         let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
         XCTAssertEqual(chunks.count, 1)
         XCTAssertEqual(chunks.first?.annotations?[Annotation.chunkOffset], String(512 * 1024 * 1024))
         let dst = home.appendingPathComponent("d")
-        _ = try await ImageTransfer().pull(ref, into: dst)
+        _ = try await ImageTransfer().pull(ref, into: dst, arch: Arch.arm64)
         let pulled = try DiskFile(url: VMBundle(url: dst).diskURL, writable: false)
         XCTAssertEqual(pulled.size, 1024 * 1024 * 1024)
         XCTAssertEqual(try pulled.read(offset: 700 * 1024 * 1024, count: 1), Data([1]))

@@ -105,6 +105,28 @@ public struct VMConfig: Codable, Equatable, Sendable {
     }
 }
 
+/// CPU architecture names as OCI uses them: "arm64" (Apple silicon) and "amd64" (Intel).
+public enum Arch {
+    public static let arm64 = "arm64"
+    public static let amd64 = "amd64"
+
+    public static var host: String {
+        #if arch(arm64)
+        return arm64
+        #else
+        return amd64
+        #endif
+    }
+
+    public static func normalize(_ name: String) -> String {
+        switch name.lowercased() {
+        case "x86_64", "amd64", "intel": return amd64
+        case "arm64", "aarch64", "apple": return arm64
+        default: return name.lowercased()
+        }
+    }
+}
+
 public enum JSON {
     public static func encoder() -> JSONEncoder {
         let e = JSONEncoder()

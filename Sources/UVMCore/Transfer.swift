@@ -174,20 +174,53 @@ public struct ImageTransfer: Sendable {
         let manifest = OCIManifest(
             config: Descriptor(mediaType: MediaType.config, digest: configDigest, size: Int64(configData.count)),
             layers: layers, annotations: annotations)
-        let digest = try await client.putManifest(manifest, reference: ref.reference)
-        for tag in extraTags { try await client.putManifest(manifest, reference: tag) }
+        let manifestData = try JSON.encoder().encode(manifest)
+        let digest = Digest.sha256(manifestData)
+        // Store the manifest by digest, then point each tag at an index that
+        // holds one manifest per architecture, keeping the other architectures
+        // the tag already had. So pushing an arm64 and an amd64 build to the
+        // same tag gives a multi-architecture image.
+        try await client.putManifest(manifest, reference: digest)
+        let entry = Descriptor(mediaType: MediaType.ociManifest, digest: digest, size: Int64(manifestData.count))
+        for tag in [ref.reference] + extraTags where !tag.hasPrefix("sha256:") {
+            try await updateIndex(client: client, tag: tag, entry: entry, arch: Arch.normalize(config.arch))
+        }
         return digest
+    }
+
+    func updateIndex(client: RegistryClient, tag: String, entry: Descriptor, arch: String) async throws {
+        var entries: [Descriptor] = []
+        if let existing = try await client.fetchRaw(reference: tag) {
+            if let index = try? JSONDecoder().decode(OCIIndex.self, from: existing.data),
+               existing.mediaType == MediaType.ociIndex || (try? JSONDecoder().decode(OCIManifest.self, from: existing.data)) == nil {
+                entries = index.manifests
+            } else if let old = try? JSONDecoder().decode(OCIManifest.self, from: existing.data),
+                      old.config.mediaType == MediaType.config,
+                      let cfg = try? JSON.decoder().decode(VMConfig.self, from: await client.fetchBlob(old.config)) {
+                var d = Descriptor(mediaType: MediaType.ociManifest, digest: Digest.sha256(existing.data), size: Int64(existing.data.count))
+                d.platform = .init(architecture: Arch.normalize(cfg.arch), os: "darwin")
+                d.artifactType = MediaType.artifact
+                entries = [d]
+            }
+        }
+        var mine = entry
+        mine.platform = .init(architecture: arch, os: "darwin")
+        mine.artifactType = MediaType.artifact
+        entries.removeAll { $0.platform?.architecture == arch }
+        entries.append(mine)
+        entries.sort { ($0.platform?.architecture ?? "") < ($1.platform?.architecture ?? "") }
+        try await client.putIndex(OCIIndex(manifests: entries), reference: tag)
     }
 
     // MARK: Pull
 
     /// Downloads `reference` into `destination` (an empty directory).
     /// Returns the manifest digest.
-    public func pull(_ reference: ImageReference, into destination: URL,
+    public func pull(_ reference: ImageReference, into destination: URL, arch: String = Arch.host,
                      progress: ProgressHandler? = nil) async throws -> (digest: String, config: VMConfig) {
         let ref = try reference.requireRemote()
         let client = try RegistryClient(reference: ref)
-        let (manifest, digest, _) = try await client.fetchManifest(reference: ref.reference)
+        let (manifest, digest, _) = try await client.fetchManifest(reference: ref.reference, arch: arch)
         return try await pull(manifest: manifest, digest: digest, client: client, into: destination, progress: progress)
     }
 
@@ -223,8 +256,9 @@ public struct ImageTransfer: Sendable {
         default:
             throw UVMError("unsupported image config type \(manifest.config.mediaType)")
         }
-        guard config.os == "darwin", config.arch == "arm64" else {
-            throw UVMError("image is \(config.os)/\(config.arch), only darwin/arm64 is supported")
+        config.arch = Arch.normalize(config.arch)
+        guard config.os == "darwin", [Arch.arm64, Arch.amd64].contains(config.arch) else {
+            throw UVMError("image is \(config.os)/\(config.arch); macOS images for arm64 or amd64 are supported")
         }
         let diskSize = max(config.diskSize, plan.map { $0.1 + UInt64($0.2) }.max() ?? 0)
         config.diskSize = diskSize

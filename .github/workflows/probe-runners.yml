@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   probe:
     strategy:
@@ -52,6 +56,72 @@ jobs:
           kill "$(cat qemu.pid)" 2>/dev/null || true
           if grep -q "Linux version" qemu.log; then echo "QEMU hvf: Linux kernel booted" | tee -a result.txt
           else echo "QEMU hvf: no boot. Log: $(tail -c 400 qemu.log)" | tee -a result.txt; fi
+      - name: Other hypervisors (VMware Fusion, VirtualBox, Parallels, UTM)
+        if: runner.arch == 'X64'
+        run: |
+          curl -fsSL -o alpine.iso https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/x86_64/alpine-virt-3.21.0-x86_64.iso || true
+          serial_check() { for i in $(seq 90); do grep -q "Linux version\|Welcome to Alpine" "$1" 2>/dev/null && return 0; sleep 1; done; return 1; }
+
+          echo "--- VMware Fusion" | tee -a result.txt
+          if brew install --cask vmware-fusion > vmware-install.log 2>&1; then
+            VMRUN="/Applications/VMware Fusion.app/Contents/Library/vmrun"
+            mkdir -p vmw && cat > vmw/probe.vmx <<VMX
+          .encoding = "UTF-8"
+          config.version = "8"
+          virtualHW.version = "19"
+          guestOS = "other5xlinux-64"
+          memsize = "512"
+          numvcpus = "1"
+          ide1:0.present = "TRUE"
+          ide1:0.deviceType = "cdrom-image"
+          ide1:0.fileName = "$PWD/alpine.iso"
+          serial0.present = "TRUE"
+          serial0.fileType = "file"
+          serial0.fileName = "$PWD/vmw/serial.log"
+          VMX
+            sed -i '' 's/^ *//' vmw/probe.vmx
+            if "$VMRUN" -T fusion start vmw/probe.vmx nogui > vmw/start.log 2>&1; then
+              if serial_check vmw/serial.log; then echo "VMware: Linux booted" | tee -a result.txt; else echo "VMware: started, no Linux output in 90 s" | tee -a result.txt; fi
+              "$VMRUN" -T fusion stop vmw/probe.vmx hard >/dev/null 2>&1 || true
+            else
+              echo "VMware: vmrun start failed: $(tail -c 300 vmw/start.log)" | tee -a result.txt
+            fi
+          else
+            echo "VMware: install failed: $(tail -c 300 vmware-install.log)" | tee -a result.txt
+          fi
+
+          echo "--- VirtualBox" | tee -a result.txt
+          if brew install --cask virtualbox > vbox-install.log 2>&1; then
+            VBoxManage --version | tee -a result.txt || true
+            VBoxManage createvm --name probe --ostype Linux26_64 --register > vbox.log 2>&1 || true
+            VBoxManage modifyvm probe --memory 512 --uart1 0x3F8 4 --uartmode1 file "$PWD/vbox-serial.log" >> vbox.log 2>&1 || true
+            VBoxManage storagectl probe --name IDE --add ide >> vbox.log 2>&1 || true
+            VBoxManage storageattach probe --storagectl IDE --port 0 --device 0 --type dvddrive --medium "$PWD/alpine.iso" >> vbox.log 2>&1 || true
+            if VBoxManage startvm probe --type headless >> vbox.log 2>&1; then
+              if serial_check vbox-serial.log; then echo "VirtualBox: Linux booted" | tee -a result.txt; else echo "VirtualBox: started, no Linux output in 90 s" | tee -a result.txt; fi
+              VBoxManage controlvm probe poweroff >/dev/null 2>&1 || true
+            else
+              echo "VirtualBox: start failed: $(tail -c 400 vbox.log)" | tee -a result.txt
+            fi
+          else
+            echo "VirtualBox: install failed: $(tail -c 300 vbox-install.log)" | tee -a result.txt
+          fi
+
+          echo "--- Parallels Desktop" | tee -a result.txt
+          if brew install --cask parallels > prl-install.log 2>&1; then
+            (prlctl --version || "/Applications/Parallels Desktop.app/Contents/MacOS/prlctl" --version) 2>&1 | tee -a result.txt
+            (prlctl list -a || true) 2>&1 | tail -3 | tee -a result.txt
+          else
+            echo "Parallels: install failed: $(tail -c 300 prl-install.log)" | tee -a result.txt
+          fi
+
+          echo "--- UTM" | tee -a result.txt
+          if brew install --cask utm > utm-install.log 2>&1; then
+            echo "UTM: installed ($(defaults read /Applications/UTM.app/Contents/Info CFBundleShortVersionString 2>/dev/null)); it drives QEMU, covered above" | tee -a result.txt
+          else
+            echo "UTM: install failed: $(tail -c 300 utm-install.log)" | tee -a result.txt
+          fi
       - name: Summary
+        if: always()
         run: |
           { echo "### ${{ matrix.label }}"; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

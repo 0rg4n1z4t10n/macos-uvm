@@ -6,7 +6,7 @@ import Virtualization
 /// Owns one running VM: starts it, serves its control socket, and stops it.
 /// All Virtualization.framework calls happen on the main queue.
 @MainActor
-public final class VMRunner: NSObject, VZVirtualMachineDelegate {
+public final class VMRunner: NSObject, VZVirtualMachineDelegate, VMHandle {
     public let bundle: VMBundle
     public let config: VMConfig
     public let controlPath: String
@@ -116,7 +116,9 @@ public final class VMRunner: NSObject, VZVirtualMachineDelegate {
 
     /// Asks the guest to shut down (through the agent, else the power button),
     /// and forces it off after `timeout` seconds.
-    public func stop(timeout: TimeInterval, force: Bool = false) async {
+    public func stop(timeout: TimeInterval) async { await stop(timeout: timeout, force: false) }
+
+    public func stop(timeout: TimeInterval, force: Bool) async {
         if stopped { return }
         if !force {
             var asked = false
