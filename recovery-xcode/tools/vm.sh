@@ -1,36 +1,41 @@
 #!/bin/bash
-# vm.sh start NAME ROOT.raw [XCODE_DISK.raw] | vm.sh wait NAME [SECONDS] | vm.sh stop NAME | vm.sh ip NAME
-# One VM at a time, in uvm-vmm, left running in the background.
-# Needs VMM, FW, OSXKVM. MEM (MiB), CPUS, HOURS_MAX (seconds), BOOT_ARGS, CSR.
+# vm.sh start ROOT.raw [DISK[,ro]...] | wait [SECONDS] | stop
+# Boot a recovery root (mkroot.sh) in uvm-vmm in the background, with more
+# disks (images, or /dev/rdiskN read-only) and a vmnet network card. State in
+# $OUT/vm, laid out as the VMM's vm-up.sh does, so its vmsh.py works.
+# Needs VMM, FW, OSXKVM. MEM (MiB), CPUS, LIFE (seconds), BOOT_ARGS, OC_FLAGS.
 set -uo pipefail
-cmd=$1 name=$2
-work=${VMDIR:-$OUT/vm}; mkdir -p "$work"; cd "$work" || exit 1
-serial=$work/$name.serial
-case $cmd in
+VMDIR=${VMDIR:-$OUT/vm}; mkdir -p "$VMDIR/fb"; cd "$VMDIR" || exit 1
+CORE=$VMM/hv/build/uvm-vmm-core
+. "$VMM/ci/stopvmm.sh"
+case $1 in
   start)
-    root=$3 disk=${4:-}
-    MEM=${MEM:-8192} CPUS=${CPUS:-4}
-    python3 "$VMM/ci/mkopencore.py" "$OSXKVM/OpenCore" "oc-$name" --product iMac19,1 --kexts "" --memory-mb "$MEM" \
-      --log "" --csr "${CSR:-0xFEF}" --boot-args "keepsyms=1 debug=0x100 serial=3 ${BOOT_ARGS:-}" > "$name.oc.txt" || { cat "$name.oc.txt"; exit 1; }
-    rm -f "$name-oc.cdr"; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$name" "$name-oc"
-    export UVM_VMM_SMC=1 UVM_VMM_TIMEOUT=${LIFE:-7200} UVM_T0; UVM_T0=$(python3 -c 'import time; print(time.time())')
-    echo "$UVM_T0" > "$name.t0"
-    rm -f stdin; mkfifo stdin; nohup tail -f /dev/null > stdin 2> /dev/null &
+    shift; root=$1; shift
+    pgrep -f "$CORE" > /dev/null && { echo "a VM is already running"; exit 1; }
+    MEM=${MEM:-8192} CPUS=${CPUS:-4}; echo "$MEM" > mem
+    rm -rf ocdir; python3 "$VMM/ci/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb "$MEM" --csr 0xFEF \
+      --boot-args "serial=3 ${BOOT_ARGS:-}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} > oc.txt || { cat oc.txt; exit 1; }
+    rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc
+    disks=() slot=5
+    for x in "$@"; do disks+=(-s "$slot,ahci-hd,$x"); slot=$((slot + 1)); done
+    cp "$FW/BHYVE.fd" fw.fd; rm -f stdin serial.log vmm.err fb/*; mkfifo stdin
+    nohup sleep 100000 > stdin 2> /dev/null & echo $! > stdin-holder.pid
     sudo rm -f /var/db/dhcpd_leases
-    mkdir -p "$name-fb"; rm -f "$name-fb"/*
-    nohup sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TIMEOUT "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
-      -s 2,ahci-hd,"$work/$name-oc.cdr" -s 3,ahci-hd,"$root" ${disk:+-s 6,ahci-hd,"$disk"} \
-      -s 4,fbuf,w=1280,h=800,dump="$work/$name-fb" -s 5,virtio-net -s 31,lpc -l com1,stdio \
-      -f bootrom,"$FW/BHYVE.fd" < stdin 2> "$name.err" | nohup python3 "$VMM/ci/ts.py" "$serial" > /dev/null 2>&1 &
-    sleep 2; pgrep -f build/uvm-vmm-core > /dev/null || { echo "VM did not start"; head -20 "$name.err"; exit 1; } ;;
+    export UVM_VMM_TRACE=60 UVM_VMM_TIMEOUT=${LIFE:-14000} UVM_T0; UVM_T0=$(python3 -c 'import time; print(time.time())')
+    nohup sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$CORE" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+      -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$root" ${disks[@]+"${disks[@]}"} \
+      -s 4,fbuf,w=1280,h=800,dump="$PWD/fb" -s 20,virtio-net -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
+      < stdin 2> vmm.err | nohup python3 "$VMM/ci/ts.py" serial.log > /dev/null 2>&1 & ;;
   wait)
-    for _ in $(seq "${3:-240}"); do
-      grep -a "UVM-READY" "$serial" && exit 0
-      grep -aq 'panic(' "$serial" && { echo "guest panic"; sleep 5; grep -a -A25 'panic(' "$serial" | cut -c1-200 | head -60; exit 1; }
-      pgrep -f build/uvm-vmm-core > /dev/null || { echo "VM gone"; tail -20 "$name.err"; exit 1; }
+    for i in $(seq "${2:-240}"); do
       sleep 1
+      grep -aq "UVM-SHELL ready" serial.log 2> /dev/null && break
+      grep -aq 'panic(' serial.log 2> /dev/null && { sleep 5; grep -a -A25 'panic(' serial.log | cut -c1-220 | head -50; break; }
+      [ "$i" -gt 5 ] && ! pgrep -f "$CORE" > /dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
+      case $i in 45|90) grep -aq "Darwin Kernel" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
     done
-    echo "no UVM-READY after ${3:-240} s"; tail -40 "$serial" | cut -c1-200; exit 1 ;;
-  ip) grep -a "UVM-READY" "$serial" | tail -1 | sed 's/.*ip=//' ;;
-  stop) . "$VMM/ci/stopvmm.sh"; sudo pkill -QUIT -f build/uvm-vmm-core; stopvmm uvm-vmm-core $$ ; pkill -f "tail -f /dev/null" ;;
+    python3 "$VMM/ci/milestones.py" serial.log
+    grep -aq "UVM-SHELL ready" serial.log || { tail -40 serial.log | cut -c1-200; exit 1; } ;;
+  stop)
+    sudo pkill -QUIT -f "$CORE"; stopvmm "$CORE" ""; kill "$(cat stdin-holder.pid 2> /dev/null)" 2> /dev/null; true ;;
 esac

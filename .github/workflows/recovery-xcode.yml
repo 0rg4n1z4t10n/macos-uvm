@@ -16,7 +16,7 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 4f8db51a67f3ddf8f32550fb540a0d7d24a3a99b
+  VMM_REF: aa22dcef5329fd3ab9ff9bcce51a904e6d422668
   COMPAT_REF: refs/heads/claude/project-thread-yqp5jv
 
 jobs:

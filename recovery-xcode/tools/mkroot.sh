@@ -1,6 +1,7 @@
 #!/bin/bash
 # mkroot.sh BASESYSTEM.cdr OUT.raw: a writable copy of this Mac's recoveryOS
-# that starts guest/init.sh instead of the Recovery app.
+# that starts the VMM's serial shell (vmm/recovery) instead of the Recovery app.
+# Needs VMM (checkout of vmm/).
 # ADD=FILE       copy the host paths listed in FILE into it
 # CACHE=host     replace its shared cache with the host's full one (and dyld)
 # KEEP=REGEX     launchd jobs that stay although DISABLE matches them
@@ -8,8 +9,8 @@
 # JOBS=DIR       extra launchd plists, added to launchd's job cache
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-src=$1 out=$2 SIZE=${SIZE:-16g}
-DISABLE=${DISABLE-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant"}
+src=$1 out=$2 SIZE=${SIZE:-6g}
+DISABLE=${DISABLE-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd"}
 d=/tmp/uvm-root
 t0=$SECONDS; lap() { echo "mkroot: $1 at $((SECONDS - t0)) s"; }
 disk=""
@@ -29,12 +30,13 @@ mkdir -p "$d"; sudo mount -t apfs -o nobrowse,owners "/dev/$vol" "$d"
 lap "root mounted ($vol)"
 
 sudo mkdir -p "$d/uvm" "$d/usr/local/uvm"
-sudo install -o root -g wheel -m 755 "$here/../guest/init.sh" "$d/usr/local/uvm/init.sh"
-sudo install -o root -g wheel -m 755 "$AGENT" "$d/usr/local/uvm/uvm-agent"
+sudo install -o root -g wheel -m 755 "$VMM/recovery/init.sh" "$VMM/recovery/shell.sh" "$here/../guest/setup.sh" "$d/usr/local/uvm/"
+echo session | sudo tee "$d/usr/local/uvm/mode" > /dev/null
 t=$d/System/Library/Templates/Data
-sudo mkdir -p "$t/Library/Preferences" "$t/private/var/root/Library" "$t/private/var/db"
-sudo rm -rf "$t/Library/Developer"; sudo ln -s /uvm/Library/Developer "$t/Library/Developer"
-sudo rm -rf "$t/private/var/root/Library/Developer"; sudo ln -s /uvm/root/Library/Developer "$t/private/var/root/Library/Developer"
+sudo mkdir -p "$t/Library/Preferences" "$t/private/var/root/Library" "$t/private/var/db" "$t/Library/Developer/CoreSimulator/Profiles/Runtimes"
+sudo ditto /Library/Developer/PrivateFrameworks "$t/Library/Developer/PrivateFrameworks"
+sudo ditto /Library/Developer/CoreSimulator/Profiles/DeviceTypes "$t/Library/Developer/CoreSimulator/Profiles/DeviceTypes"
+sudo ln -sfn /uvm/root/Library/Developer "$t/private/var/root/Library/Developer"
 sudo ln -sfn /uvm/Xcode.app/Contents/Developer "$t/private/var/db/xcode_select_link"
 sudo ln -sfn /uvm/Xcode.app "$d/Applications/Xcode.app"
 [ -f /Library/Preferences/com.apple.dt.Xcode.plist ] && sudo cp /Library/Preferences/com.apple.dt.Xcode.plist "$t/Library/Preferences/"
@@ -49,16 +51,12 @@ if [ "${CACHE:-}" = host ]; then
   du -sh "$d/System/Library/dyld"; lap "host shared cache copied"
 fi
 if [ -n "${ADD:-}" ]; then
-  while IFS= read -r p; do
-    [ -e "$p" ] || { echo "not on the host: $p"; continue; }
-    sudo mkdir -p "$d$(dirname "$p")"
-    sudo rsync -aE --ignore-existing "$p" "$d$(dirname "$p")/" 2>&1 | grep -v "^$" | head -3 || true
-  done < "$ADD"
+  "$here/addhost.sh" "$d" "$ADD"
   lap "host paths added"
 fi
 
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
-sudo python3 "$here/launchjobs.py" "$d" "${args[@]}" ${KEEP:+--keep "$KEEP"} ${JOBS:+--jobs "$JOBS"} --add dev.uvm.init=/usr/local/uvm/init.sh > "$out.jobs.txt"
+sudo python3 "$here/launchjobs.py" "$d" "${args[@]}" ${KEEP:+--keep "$KEEP"} ${JOBS:+--jobs "$JOBS"} --add com.github.uvm.init=/usr/local/uvm/init.sh > "$out.jobs.txt"
 head -3 "$out.jobs.txt"
 df -h "$d" | tail -1
 sudo umount "$d"; hdiutil detach "$disk" > /dev/null; disk=""

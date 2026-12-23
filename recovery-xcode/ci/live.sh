@@ -6,7 +6,7 @@
 # script, or on a script that contains only "stop". A script whose first line
 # is "#now" starts while the previous one is still running.
 set -uo pipefail
-IDLE_MIN=${IDLE_MIN:-20}
+IDLE_MIN=${IDLE_MIN:-25}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
 token=$GITHUB_TOKEN; unset GITHUB_TOKEN
 export OUT=$root/out; mkdir -p "$OUT/log"

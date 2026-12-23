@@ -45,7 +45,7 @@ for spec in a.add:
     label, prog = spec.split("=", 1)
     cfg["LaunchDaemons"]["/System/Library/LaunchDaemons/%s.plist" % label] = {
         "Label": label, "ProgramArguments": [prog], "RunAtLoad": True, "UserName": "root",
-        "ProcessType": "Interactive"}
+        "StandardOutPath": "/dev/console", "StandardErrorPath": "/dev/console", "POSIXSpawnType": "Interactive"}
     print("%-4s %-13s %-60s %s" % ("new", "LaunchDaemons", label, prog))
 with open(cache, "wb") as f:
     plistlib.dump(cfg, f, fmt=plistlib.FMT_BINARY)
