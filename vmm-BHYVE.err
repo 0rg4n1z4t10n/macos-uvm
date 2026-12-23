@@ -1,0 +1,54 @@
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: picture changed at 0.30 s
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc0000000
+fbuf: hv_vm_map at 0xc0000000: 0
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR0 on at 0xc2000000
+fbuf: picture changed at 4.00 s
+uvm-vmm: vcpu0 exits=41300 last rip=0x7ea5aac0 reason=30 qual=0x640008 ioport=0x64 | r1=770 r7=13 r10=1751 r28=301 r30=26388 r31=672 r32=2 r48=11403
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=149
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=170 0xfed00000=916 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x3fc=1 0x70=105 0x71=60 0x408=14224 0xcf8=3255 0xcfe=54 0x3f8=115 0xcfc=934 0x510=21 0x7fc0=20 0x64=7125 0xcfd=50 0xcff=47 0x3ff=8 0x3fd=188
+uvm-vmm: vcpu0 exits=106307 last rip=0x7fb6fc30 reason=12 qual=0 ioport=0x2fd | r1=1587 r7=16 r10=3251 r12=2 r28=801 r30=86323 r31=1172 r32=2 r48=13153
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=399
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=420 0xfed00000=2416 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=52446 0xcf8=4578 0xcfe=137 0x3f8=115 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=303
+fbuf: picture changed at 10.23 s
+fbuf: picture changed at 11.37 s
+fbuf: picture changed at 12.47 s
+fbuf: picture changed at 13.33 s
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=150171 last rip=0x7fb5d0c9 reason=40 qual=0 ioport=0x408 | r1=1916 r7=16 r10=4535 r12=64 r28=1227 r30=107791 r31=1601 r32=2 r40=18149 r48=14870
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x202 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=612
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=633 0xfed00000=3694 0xc2000000=9 0xc02ff000=1 0xc0001000=1 0xc0002000=1 0xc0003000=1 0xc0004000=1 0xc0005000=1 0xc0006000=1 0xc0007000=1 0xc0008000=1 0xc0009000=1 0xc000a000=1 0xc000b000=1 0xc000c000=1
+uvm-vmm: vcpu0 io ports: 0x3fb=13 0x2fd=1 0x70=105 0x71=60 0x408=70602 0xcf8=4578 0xcfe=137 0x3f8=1132 0xcfc=1126 0x510=21 0x7fc0=20 0x64=26274 0xcfd=133 0xcff=130 0x3ff=8 0x3fd=1533
+thaw signal received, but we are not frozen

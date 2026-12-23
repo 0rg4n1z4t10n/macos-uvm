@@ -1,0 +1,95 @@
+== source volume
+   Volume Name:               macOS Base System
+   File System Personality:   APFS
+   Volume Used Space:         1.1 GB (1119531008 Bytes) (exactly 2186584 512-Byte-Units)
+   Container Total Space:     1.3 GB (1342177280 Bytes) (exactly 2621440 512-Byte-Units)
+   Media Read-Only:           Yes
+   Volume Read-Only:          Yes (read-only mount flag set)
+   Sealed:                    No
+== size
+1.0G	/tmp/uvm-rsrc
+== top level
+total 0
+drwxr-xr-x  23 runner  staff   736 Nov  5 08:23 .
+drwxrwxrwt   5 root    wheel   160 Dec 23 20:13 ..
+----------   1 runner  staff     0 Oct 12 08:03 .file
+drwxr-xr-x   2 runner  staff    64 Oct 12 08:03 .nofollow
+drwxr-xr-x   2 runner  staff    64 Oct 12 08:03 .resolve
+drwxr-xr-x   2 runner  staff    64 Oct 12 08:03 .vol
+lrwxr-xr-x   1 runner  staff    36 Nov  5 08:22 .VolumeIcon.icns -> System/Volumes/Data/.VolumeIcon.icns
+drwxrwxr-x   5 runner  staff   160 Nov  5 08:22 Applications
+drwxr-xr-x@ 35 runner  staff  1120 Nov  5 08:23 bin
+lrwxr-xr-x   1 runner  staff    25 Nov  5 08:23 cores -> System/Volumes/Data/cores
+dr-xr-xr-x   2 runner  staff    64 Oct 12 08:03 dev
+lrwxr-xr-x@  1 runner  staff    11 Nov  5 08:23 etc -> private/etc
+drwxr-xr-x   3 runner  staff    96 Nov  5 08:22 Install macOS Sequoia.app
+lrwxr-xr-x   1 runner  staff    27 Nov  5 08:22 Library -> System/Volumes/Data/Library
+lrwxr-xr-x   1 runner  staff    23 Nov  5 08:23 opt -> System/Volumes/Data/opt
+lrwxr-xr-x   1 runner  staff    27 Nov  5 08:23 private -> System/Volumes/Data/private
+drwxr-xr-x@ 75 runner  staff  2400 Nov  5 08:23 sbin
+drwxr-xr-x@ 10 runner  staff   320 Nov  5 08:23 System
+lrwxr-xr-x@  1 runner  staff    11 Nov  5 08:23 tmp -> private/tmp
+lrwxr-xr-x   1 runner  staff    25 Nov  5 08:23 Users -> System/Volumes/Data/Users
+drwxr-xr-x@  8 runner  staff   256 Nov  5 08:23 usr
+lrwxr-xr-x@  1 runner  staff    11 Nov  5 08:23 var -> private/var
+drwxr-xr-x   2 runner  staff    64 Oct 12 06:03 Volumes
+== largest folders
+1041	/tmp/uvm-rsrc
+891	/tmp/uvm-rsrc/System
+818	/tmp/uvm-rsrc/System/Library
+348	/tmp/uvm-rsrc/System/Library/dyld
+134	/tmp/uvm-rsrc/usr
+123	/tmp/uvm-rsrc/System/Library/PrivateFrameworks
+84	/tmp/uvm-rsrc/System/Library/Fonts
+76	/tmp/uvm-rsrc/System/Library/KernelCollections
+69	/tmp/uvm-rsrc/System/Library/Frameworks
+63	/tmp/uvm-rsrc/usr/share
+41	/tmp/uvm-rsrc/System/Library/CoreServices
+39	/tmp/uvm-rsrc/usr/share/firmware
+33	/tmp/uvm-rsrc/System/Cryptexes
+28	/tmp/uvm-rsrc/usr/standalone/i386
+28	/tmp/uvm-rsrc/usr/standalone
+20	/tmp/uvm-rsrc/usr/libexec
+20	/tmp/uvm-rsrc/System/Cryptexes/OS
+19	/tmp/uvm-rsrc/System/Applications/Utilities
+19	/tmp/uvm-rsrc/System/Applications
+16	/tmp/uvm-rsrc/usr/share/icu
+15	/tmp/uvm-rsrc/System/Installation/CDIS
+15	/tmp/uvm-rsrc/System/Installation
+14	/tmp/uvm-rsrc/System/Cryptexes/App
+13	/tmp/uvm-rsrc/Install macOS Sequoia.app/Contents
+13	/tmp/uvm-rsrc/Install macOS Sequoia.app
+12	/tmp/uvm-rsrc/System/Library/Extensions
+11	/tmp/uvm-rsrc/usr/sbin
+11	/tmp/uvm-rsrc/usr/bin
+11	/tmp/uvm-rsrc/System/Library/Audio
+10	/tmp/uvm-rsrc/System/Library/LinguisticData
+8	/tmp/uvm-rsrc/System/Library/Filesystems
+8	/tmp/uvm-rsrc/System/DriverKit/System
+8	/tmp/uvm-rsrc/System/DriverKit
+7	/tmp/uvm-rsrc/System/Library/ScreenReader
+7	/tmp/uvm-rsrc/System/Library/DriverExtensions
+7	/tmp/uvm-rsrc/Install macOS Sequoia.app/Contents/Frameworks
+6	/tmp/uvm-rsrc/Install macOS Sequoia.app/Contents/Resources
+5	/tmp/uvm-rsrc/usr/share/langid
+5	/tmp/uvm-rsrc/System/Library/Templates
+4	/tmp/uvm-rsrc/usr/share/locale
+== kernel collections
+total 154512
+drwxr-xr-x   7 runner  staff       224 Nov  5 08:22 .
+drwxr-xr-x  71 runner  staff      2272 Nov  5 08:23 ..
+-rwxr-xr-x   1 runner  staff  34340864 Nov  5 06:56 BaseSystemKernelExtensions.kc
+-rw-r--r--   1 runner  staff      4339 Nov  5 06:56 BaseSystemKernelExtensions.kc.bundles
+-rw-r--r--   1 runner  staff       702 Nov  5 06:56 BaseSystemKernelExtensions.kc.elides
+-rwxr-xr-x   1 runner  staff  66125824 Nov  5 06:56 BootKernelExtensions.kc
+-rw-r--r--   1 runner  staff       702 Nov  5 06:56 BootKernelExtensions.kc.elides
+== dyld
+ls: /tmp/uvm-rsrc/System/Volumes/Preboot/Cryptexes: No such file or directory
+/tmp/uvm-rsrc/System/Library/dyld:
+total 711384
+drwxr-xr-x   6 runner  staff        192 Nov  5 08:23 .
+drwxr-xr-x  71 runner  staff       2272 Nov  5 08:23 ..
+-rwxr-xr-x   1 runner  staff  772734976 Nov  5 08:23 dyld_shared_cache_x86_64
+-rwxr-xr-x   1 runner  staff  121618432 Nov  5 08:23 dyld_shared_cache_x86_64.01
+-rwxr-xr-x   1 runner  staff     231709 Nov  5 08:23 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x   1 runner  staff     188960 Nov  5 08:23 dyld_shared_cache_x86_64.map
