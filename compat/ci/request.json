@@ -1,9 +1,10 @@
 {"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
  "boot": [
-  {"hv": "uvm", "versions": ["10.13", "10.14", "10.10", "10.9"], "nettrace": "200"},
-  {"hv": "uvm", "versions": ["10.6", "10.5", "10.4", "10.8", "10.7"], "verbose": "1"},
-  {"hv": "qemu", "versions": ["10.12", "10.11"], "variants": "svga imac18 imac17"},
-  {"hv": "qemu", "versions": ["10.6", "10.5", "10.4", "10.14"], "verbose": "1"},
-  {"hv": "qemu", "versions": ["10.10", "10.9", "10.8", "10.7"], "verbose": "1"},
+  {"hv": "uvm", "versions": ["10.13", "10.14", "10.12", "10.11"], "nettrace": "200", "secs": "400"},
+  {"hv": "uvm", "versions": ["10.10", "10.9", "10.8", "10.7"], "variants": "plain", "secs": "400"},
+  {"hv": "uvm", "versions": ["10.6", "10.5", "10.4"], "verbose": "1"},
+  {"hv": "qemu", "versions": ["10.12", "10.11", "10.10", "10.9"], "variants": "host", "secs": "400"},
+  {"hv": "qemu", "versions": ["10.6", "10.5", "10.4"], "verbose": "1"},
+  {"hv": "qemu", "versions": ["10.14", "10.15", "10.8", "10.7"], "secs": "400"},
   {"hv": "uvm", "image": "installed", "versions": ["10.8", "10.7"], "verbose": "1"}
  ]}

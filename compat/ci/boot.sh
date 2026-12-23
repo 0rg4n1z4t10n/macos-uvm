@@ -83,6 +83,8 @@ attach() { # name file: put a file in the job log, for joblog readers without ar
 }
 
 # Every serial byte costs a VM exit: a verbose boot takes about twice as long.
+# Up to 10.12 a quiet kernel says nothing on the serial port, and a verbose one
+# leaves the screen on its early text.
 if [ -n "${VERBOSE:-}" ]; then oclog=serial args="-v keepsyms=1 debug=0x108 serial=3 msgbuf=1048576"; else oclog="" args="keepsyms=1 debug=0x100 serial=3"; fi
 
 result=1
@@ -105,7 +107,7 @@ for var in ${@:-$(field "try.$hv")}; do
     kill -0 $pid 2>/dev/null || { why="VM exited at ${i}s"; break; }
     grep -qaE 'panic\(' "serial-$tag.log" 2>/dev/null && { why="panic at ${i}s"; sleep 6; break; }
     grep -qa 'UVM-RC-ALIVE' "serial-$tag.log" && { gui=$i why="launchd ran our first program at ${i}s"; break; }
-    ((i >= 120)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
+    [ -n "${VERBOSE:-}" ] && ((i >= 120)) && ! grep -qa 'Darwin Kernel Version' "serial-$tag.log" && { why="no kernel after ${i}s"; break; }
     if ((i >= next)); then
       next=$((i + 10))
       frame "$tag"; "$WORK/ocr" "last-$tag.png" > ocr.txt 2>/dev/null
