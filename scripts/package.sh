@@ -102,7 +102,7 @@ fi
 # The release is public: nothing from Apple may ship (Recovery, kernels, boot.efi, Apple kexts or
 # Apple-signed programs). opencore.img holds only acidanthera's OpenCore, Lilu and VirtualSMC.
 if [ -d "$WORK/oc" ]; then
-  found=$(cd "$WORK/oc" && find . -type f | sed 's|^\./||' | grep -v '^EFI/OC/Kexts/\(Lilu\|VirtualSMC\)\.kext/' | LC_ALL=C sort | tr '\n' ' ')
+  found=$(cd "$WORK/oc" && find . -type f | sed 's|^\./||' | grep -Ev '^EFI/OC/Kexts/(Lilu|VirtualSMC)\.kext/' | LC_ALL=C sort | tr '\n' ' ')
   want="EFI/BOOT/BOOTx64.efi EFI/OC/ACPI/SSDT-EC.aml EFI/OC/Drivers/OpenHfsPlus.efi EFI/OC/Drivers/OpenRuntime.efi EFI/OC/Drivers/ResetNvramEntry.efi EFI/OC/Drivers/ToggleSipEntry.efi EFI/OC/OpenCore.efi EFI/OC/config.plist "
   [ "$found" = "$want" ] || { echo "opencore.img would hold unexpected files: $found" >&2; exit 1; }
   for plist in $(find "$WORK/oc" -name Info.plist); do
