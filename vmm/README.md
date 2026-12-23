@@ -11,7 +11,7 @@ macOS runners (`macos-15-intel`), which give jobs nested VT-x. Workflow:
 | Path | What it is | Status |
 |---|---|---|
 | **VZ EFI** (`vzefi/`) | Apple's own VMM (Virtualization.framework) with its EFI boot loader, booting OpenCore, then macOS. Private SPI: custom EFI ROM, VNC server, GDB stub, pvpanic. | VZ's EFI on Intel is EDK II with virtio built in; the UEFI shell boots in under a second. OpenCore → Apple's boot.efi loads the kernel collection and calls ExitBootServices; then VZ stops the VM ("internal virtualization error"). Cause (from VZ's own unredacted log, SIP is off on the runner): VZ's x86 instruction emulator for device memory is minimal. XNU's `bt $16,(%rax)` on MMIO hits `FIXME: "Two bytes opcode 0xba"`; patching it to `testb $1,2(%rax)` hits `FIXME: "Opcode 0xf6"`. VZ on Intel only emulates plain moves, so a macOS guest would need every MMIO access in the kernel and kexts rewritten. Parked in favour of uvm-vmm. |
-| **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Builds on the runner. Boot in progress. |
+| **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Boots macOS 15 recoveryOS to its graphical screen on the runner (4 vCPUs, 4 GiB, logging mostly off, run 51384709610): kernel 21 s, launchd 36 s, WindowServer 80 s, Recovery screen ~132 s. Firmware to OpenCore ~10 s and boot.efi ~11 s are the next targets. |
 | **QEMU** (baseline) | QEMU with `-accel hvf`, OSX-KVM's OVMF and OpenCore. | Boots macOS 15 recoveryOS to the Recovery app: kernel at ~20 s, app at ~140 s (nested virtualization on the runner). QEMU from MacPorts (Homebrew has no Intel bottles). |
 
 Why OpenCore: on Intel, the firmware is ours, so boot-args, kernel caches, kext
@@ -24,12 +24,29 @@ VMM), and logs verbose kernel output to the serial port.
 
 - `hv/`: uvm-vmm-core, from [hyperkit](https://github.com/moby/hyperkit) (BSD).
   Added: `pci_fbuf.c` (bhyve's framebuffer, mapped into the guest with
-  `hv_vm_map`; `dump=DIR` writes the screen every 5 s), CPUID leaf 0x40000010
-  (TSC and APIC bus kHz, which XNU reads under a hypervisor), instruction fetch
-  from the boot ROM for MMIO emulation, a BAR-mapping hook.
+  `hv_vm_map`; `dump=DIR` writes the screen every 5 s and logs each picture
+  change), CPUID leaf 0x40000010 (TSC and APIC bus kHz, which XNU reads under a
+  hypervisor), instruction fetch from the boot ROM for MMIO emulation, a
+  BAR-mapping hook, `applesmc.c` (Apple SMC; OSK keys read from the host's SMC
+  at run time; declared in ACPI only with `UVM_VMM_SMC=1`), an SSDT with one
+  ACPI Processor per vCPU, and instruction emulation for the ALU/TEST forms and
+  128-bit SSE moves on device memory.
+  Fixed for macOS guests: VMX controls seeded from a stray read (vCPU stuck at
+  the reset vector), LAPIC version 0x14, INIT/SIPI from any CPU and
+  lowest-priority delivery, PCI INTx routed to the GSI hyperkit's DSDT names
+  (it was off by one, so the second AHCI disk never got its interrupts), MSI
+  address/data refreshed after enable, BARs that stay decoded across firmware
+  moves, SMBIOS memory sizes in MiB. Debug aids: per-vCPU exit, vector, MMIO
+  and I/O histograms, IOAPIC and AHCI state (`UVM_VMM_TRACE=SECONDS`).
+  boot.efi still needs OpenCore's CustomMemory: with SMBIOS memory alone XNU
+  panics in PHYSMAP_PTOV.
 - `launcher/`: `uvm-vmm`, the uvm backend front end:
-  `uvm-vmm run --bundle DIR --control SOCKET`. Bundle: `config.json` (arch
-  amd64), `disk.img`, `firmware/fw.fd` (bhyve UEFI), `firmware/opencore.img`.
+  `uvm-vmm run --bundle DIR --control SOCKET`, and `uvm-vmm features`. Bundle:
+  `config.json` (arch amd64), `disk.img`, optionally `firmware/fw.fd` and
+  `firmware/opencore.img`; otherwise it uses the installed
+  `firmware/BHYVE.fd` and clones the installed `opencore.img` (made by
+  `ci/mkopencore.py --memory-template`), writing the VM's memory size over the
+  placeholders. `ci/backend-test.sh` drives it the way uvm does.
   Control: STATUS, STOP (ACPI power button), KILL (hard power-off: SIGQUIT to
   the core, which suspends the VM and kicks every vCPU out of `hv_vcpu_run`),
   PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2), AGENT (guest vsock
