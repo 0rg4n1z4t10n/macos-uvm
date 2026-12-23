@@ -1,0 +1,57 @@
+name: Probe hosted runners for virtualization
+
+# Manual only (plus a run when this file changes on a work branch). Reports per
+# runner label whether Hypervisor.framework works, whether Virtualization.framework
+# can boot a Linux guest and macOS guests are supported, and whether QEMU with
+# hvf acceleration boots.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/probe-runners.yml, scripts/probe/**]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-15-intel, macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch a small Linux kernel (Alpine netboot)
+        run: |
+          if [ "$(uname -m)" = arm64 ]; then A=aarch64; else A=x86_64; fi
+          echo "ALPINE_ARCH=$A" >> "$GITHUB_ENV"
+          base="https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/$A/netboot"
+          curl -fsSL -o vmlinuz "$base/vmlinuz-virt"
+          curl -fsSL -o initramfs "$base/initramfs-virt"
+          # Virtualization.framework wants an uncompressed arm64 kernel.
+          if [ "$A" = aarch64 ] && file vmlinuz | grep -q gzip; then mv vmlinuz vmlinuz.gz && gunzip vmlinuz.gz; fi
+          file vmlinuz initramfs
+      - name: Build probe
+        run: |
+          swiftc -O scripts/probe/probe.swift -o probe
+          codesign --force --sign - --entitlements scripts/probe/probe.entitlements probe
+      - name: Hypervisor and Virtualization frameworks
+        run: ./probe vmlinuz initramfs | tee result.txt
+      - name: QEMU with hvf
+        run: |
+          brew install qemu >/dev/null 2>&1 || { echo "QEMU: brew install failed" | tee -a result.txt; exit 0; }
+          if [ "$ALPINE_ARCH" = aarch64 ]; then
+            cmd=(qemu-system-aarch64 -M virt,accel=hvf -cpu host -m 512 -kernel vmlinuz -initrd initramfs -append console=ttyAMA0 -nographic)
+          else
+            cmd=(qemu-system-x86_64 -accel hvf -cpu host -m 512 -kernel vmlinuz -initrd initramfs -append console=ttyS0 -nographic)
+          fi
+          ( "${cmd[@]}" > qemu.log 2>&1 & echo $! > qemu.pid )
+          for i in $(seq 60); do grep -q "Linux version" qemu.log && break; sleep 0.5; done
+          kill "$(cat qemu.pid)" 2>/dev/null || true
+          if grep -q "Linux version" qemu.log; then echo "QEMU hvf: Linux kernel booted" | tee -a result.txt
+          else echo "QEMU hvf: no boot. Log: $(tail -c 400 qemu.log)" | tee -a result.txt; fi
+      - name: Summary
+        run: |
+          { echo "### ${{ matrix.label }}"; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
