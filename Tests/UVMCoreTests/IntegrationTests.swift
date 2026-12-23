@@ -62,7 +62,8 @@ final class AgentIntegrationTests: XCTestCase {
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "echo $FOO; pwd"], env: ["FOO": "bar"], user: me, cwd: "/tmp")
         let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
         XCTAssertEqual(status, 0)
-        XCTAssertEqual(out.text, "bar\n/tmp\n")
+        // /tmp is a symlink to /private/tmp on macOS.
+        XCTAssertTrue(["bar\n/tmp\n", "bar\n/private/tmp\n"].contains(out.text), out.text)
     }
 
     func testTTY() throws {
