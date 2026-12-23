@@ -21,8 +21,9 @@ case $1 in
 esac
 # the plain C agent, as old as this Xcode can target
 for min in 10.6 10.9 10.13; do
-  clang -arch x86_64 -mmacosx-version-min=$min -Os -Wall -o "$WORK/uvm-agent-$min" "$here/../agent/uvm-agent.c" 2> "$WORK/agent.err" &&
+  start=""; [ $min = 10.6 ] && start="$here/../agent/start-10.6.c -nostartfiles -Wl,-ld_classic,-no_new_main,-e,start"
+  clang -arch x86_64 -mmacosx-version-min=$min -Os -Wall -Wunguarded-availability -o "$WORK/uvm-agent-$min" "$here/../agent/uvm-agent.c" $start 2> "$WORK/agent.err" &&
     otool -l "$WORK/uvm-agent-$min" | grep -A3 -E "LC_VERSION_MIN|LC_BUILD_VERSION|LC_MAIN|LC_UNIXTHREAD|DYLD_CHAINED|DYLD_INFO" | grep -E "cmd |version|minos|sdk" | tr -s ' \n' ' ' && echo "<- agent for $min"
   head -5 "$WORK/agent.err"
 done
-[ "$(uname -m)" = x86_64 ] && python3 "$here/../agent/test.py" "$WORK/uvm-agent-10.13" || true
+if [ "$(uname -m)" = x86_64 ]; then for min in 10.6 10.13; do echo "-- agent for $min"; python3 "$here/../agent/test.py" "$WORK/uvm-agent-$min" || true; done; fi
