@@ -1,3 +1,4 @@
+#now
 cd "$GITHUB_WORKSPACE/recovery-xcode"
 hdiutil detach -force /tmp/rec 2>/dev/null
 echo "== host check of the test project (host, not recovery)"

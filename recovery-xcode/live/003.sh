@@ -1,4 +1,5 @@
-cd "$OUT"; T=$GITHUB_WORKSPACE/recovery-xcode/tools
+#now
+cd "$OUT"; while [ ! -s "$OUT/BaseSystem.cdr" ]; do sleep 2; done; T=$GITHUB_WORKSPACE/recovery-xcode/tools
 hdiutil attach -nobrowse -readonly -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/rec BaseSystem.cdr | tail -2
 X=/Applications/Xcode.app/Contents; D=$X/Developer; TC=$D/Toolchains/XcodeDefault.xctoolchain/usr/bin; CS=/Library/Developer/PrivateFrameworks/CoreSimulator.framework
 time python3 $T/missing.py /tmp/rec /tmp/rec/System/Library/dyld/dyld_shared_cache_x86_64.map miss \
