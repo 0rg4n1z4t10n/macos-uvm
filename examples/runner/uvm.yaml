@@ -1,5 +1,5 @@
 # GitHub Actions runner image on top of the minimal base.
-#   uvm build -t ghcr.io/0rg4n1z4t10n/macos-runner:latest examples/runner
+#   uvm build --example runner -t ghcr.io/0rg4n1z4t10n/macos-runner:latest
 from: ghcr.io/0rg4n1z4t10n/macos-minimal:latest
 labels:
   org.opencontainers.image.source: https://github.com/0rg4n1z4t10n/macos-uvm

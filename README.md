@@ -31,8 +31,12 @@ uvm stop dev && uvm rm dev
 ```
 
 `uvm run --timing` prints how long cloning, starting and booting took.
-`scripts/bench.sh IMAGE` measures start, share, two-VM and build-cache times on
+`uvm bench IMAGE` measures start, share, two-VM, stop and build-cache times on
 your Mac.
+
+The PKG also installs the example manifests: `uvm build --example minimal -t NAME`
+builds the trimmed base, `uvm build --example runner -t NAME` the runner image
+(files in /usr/local/share/macos-uvm).
 
 Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
 `/Volumes/My Shared Files/TAG`.

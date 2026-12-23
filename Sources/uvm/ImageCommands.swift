@@ -159,13 +159,20 @@ struct Build: AsyncParsableCommand {
     @Option(name: [.customShort("t"), .long], help: "Name of the resulting image.") var tag: String
     @Flag(name: .long, help: "Ignore the step cache.") var noCache = false
     @Flag(name: .long, help: "Push the image after building.") var push = false
+    @Option(name: .long, help: "Build one of the installed example manifests (minimal, runner) instead of a directory.") var example: String?
     @Argument(help: "Context directory (default: current directory).") var context: String = "."
 
     func run() async throws {
         try requireMacOS()
         #if os(macOS) && arch(arm64)
         let store = try openStore()
-        let dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
+        var dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
+        if let example {
+            dir = try SharedFiles.root().appendingPathComponent("examples").appendingPathComponent(example)
+            guard FileManager.default.fileExists(atPath: dir.path) else {
+                throw UVMError.notFound("example \(example) (available: \(SharedFiles.examples().joined(separator: ", ")))")
+            }
+        }
         let manifestURL: URL
         if let file {
             manifestURL = URL(fileURLWithPath: (file as NSString).expandingTildeInPath, relativeTo: URL(fileURLWithPath: FileManager.default.currentDirectoryPath))
@@ -257,5 +264,49 @@ struct Import: AsyncParsableCommand {
         let ref = try ImageReference(parsing: image)
         try store.saveImage(from: bundle, as: ref, meta: ImageMeta(reference: ref.description, source: "import:\(dir.path)"))
         Console.output(ref.description)
+    }
+}
+
+/// Files the PKG installs in /usr/local/share/macos-uvm (examples, bench.sh).
+enum SharedFiles {
+    static func root() throws -> URL {
+        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        var candidates = [exe.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("share/macos-uvm"),
+                          URL(fileURLWithPath: "/usr/local/share/macos-uvm")]
+        if let env = ProcessInfo.processInfo.environment["UVM_SHARE"] { candidates.insert(URL(fileURLWithPath: env), at: 0) }
+        guard let found = candidates.first(where: { FileManager.default.fileExists(atPath: $0.appendingPathComponent("examples").path) }) else {
+            throw UVMError.notFound("macos-uvm shared files (examples); reinstall the PKG")
+        }
+        return found
+    }
+
+    static func examples() -> [String] {
+        guard let root = try? root() else { return [] }
+        let dirs = (try? FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("examples").path)) ?? []
+        return dirs.filter { !$0.hasPrefix(".") }.sorted()
+    }
+}
+
+struct Bench: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Measure start, share, two-VM, stop and build-cache times for an image on this Mac.",
+        discussion: "Runs the installed bench.sh. Starts and deletes its own instances; nothing is left behind.")
+
+    @Option(name: .long, help: "Runs per measurement.") var runs: Int = 5
+    @Argument(help: "Image to measure.") var image: String
+
+    func run() async throws {
+        try requireMacOS()
+        let script = try SharedFiles.root().appendingPathComponent("bench.sh")
+        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().path
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = [script.path, image, String(max(1, runs))]
+        var env = ProcessInfo.processInfo.environment
+        env["UVM"] = exe
+        p.environment = env
+        try p.run()
+        p.waitUntilExit()
+        throw ExitCodeError(code: p.terminationStatus)
     }
 }

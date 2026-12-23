@@ -1,8 +1,8 @@
 # A small macOS base for headless CI: no GUI login, no Spotlight, no Siri,
 # no photo/media analysis. Build it once on a Mac:
-#   uvm build -t ghcr.io/0rg4n1z4t10n/macos-minimal:latest examples/minimal
+#   uvm build --example minimal -t ghcr.io/0rg4n1z4t10n/macos-minimal:latest
 #   uvm push ghcr.io/0rg4n1z4t10n/macos-minimal:latest
-# Then measure:  scripts/bench.sh ghcr.io/0rg4n1z4t10n/macos-minimal:latest
+# Then measure:  uvm bench ghcr.io/0rg4n1z4t10n/macos-minimal:latest
 apiVersion: uvm/v1alpha1
 kind: Image
 from: ipsw:latest

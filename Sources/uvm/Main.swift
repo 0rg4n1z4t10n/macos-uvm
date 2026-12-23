@@ -11,7 +11,7 @@ struct UVM: AsyncParsableCommand {
         subcommands: [
             Run.self, Exec.self, Shell.self, Stop.self, Remove.self, List.self, IP.self, Logs.self,
             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
-            Login.self, Logout.self, Prune.self,
+            Login.self, Logout.self, Prune.self, Bench.self,
         ]
     )
 

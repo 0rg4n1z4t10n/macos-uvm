@@ -18,6 +18,16 @@ cp "$BIN/uvm-agent" "$ROOT/usr/local/libexec/macos-uvm/uvm-agent"
 codesign --force --sign - --entitlements Resources/uvm.entitlements "$ROOT/usr/local/bin/uvm"
 codesign --force --sign - "$ROOT/usr/local/libexec/macos-uvm/uvm-agent"
 
+# Example manifests, the runner's guest script (examples/runner refers to it
+# as ../../runner/guest/install-runner.sh) and the benchmark, for `uvm build
+# --example NAME` and `uvm bench`.
+SHARE="$ROOT/usr/local/share/macos-uvm"
+mkdir -p "$SHARE/runner/guest"
+cp -R examples "$SHARE/examples"
+cp scripts/bench.sh "$SHARE/bench.sh"
+[ -f runner/guest/install-runner.sh ] && cp runner/guest/install-runner.sh "$SHARE/runner/guest/"
+chmod -R a+rX "$SHARE"
+
 if [ -f runner/go.mod ]; then
   (cd runner && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$ROOT/usr/local/bin/uvm-runner" ./cmd/uvm-runner)
   codesign --force --sign - "$ROOT/usr/local/bin/uvm-runner"
@@ -32,4 +42,8 @@ mkdir -p dist
 pkgbuild --root "$ROOT" --identifier dev.uvm.macos-uvm --version "$VERSION" --install-location / dist/component.pkg
 productbuild --package dist/component.pkg "dist/macos-uvm-$VERSION.pkg"
 rm dist/component.pkg
+for f in usr/local/bin/uvm usr/local/libexec/macos-uvm/uvm-agent usr/local/share/macos-uvm/bench.sh \
+         usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/runner/guest/install-runner.sh; do
+  pkgutil --payload-files "dist/macos-uvm-$VERSION.pkg" | grep -q "$f" || { echo "PKG is missing $f" >&2; exit 1; }
+done
 echo "dist/macos-uvm-$VERSION.pkg"
