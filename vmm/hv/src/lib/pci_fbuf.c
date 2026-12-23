@@ -72,9 +72,16 @@ fbuf_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
 	/* BAR1 should be mapped straight into the guest; if an access still
 	 * traps here, serve it from the same memory (slow but correct). */
 	if (baridx == 1 && offset + (uint64_t)size <= FB_SIZE) {
-		if (!warned++)
-			fprintf(stderr, "fbuf: BAR1 access emulated (mapped at 0x%llx)\n",
-			    (unsigned long long) sc->fbaddr);
+		if (warned++ < 4) {
+			hv_return_t u = -1, m = -1;
+			if (sc->fbaddr) {
+				u = hv_vm_unmap(sc->fbaddr, FB_SIZE);
+				m = hv_vm_map(sc->fb, sc->fbaddr, FB_SIZE,
+				    HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
+			}
+			fprintf(stderr, "fbuf: BAR1 write emulated at +0x%llx (mapped at 0x%llx); remap: unmap=%#x map=%#x\n",
+			    (unsigned long long) offset, (unsigned long long) sc->fbaddr, u, m);
+		}
 		memcpy((uint8_t *)sc->fb + offset, &value, (size_t)size);
 		return;
 	}
@@ -94,6 +101,10 @@ fbuf_read(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,
 	(void)vcpu;
 
 	if (baridx == 1 && offset + (uint64_t)size <= FB_SIZE) {
+		static int rwarned;
+		if (rwarned++ < 4)
+			fprintf(stderr, "fbuf: BAR1 read emulated at +0x%llx (mapped at 0x%llx)\n",
+			    (unsigned long long) offset, (unsigned long long) sc->fbaddr);
 		memcpy(&value, (uint8_t *)sc->fb + offset, (size_t)size);
 		return (value);
 	}
@@ -115,15 +126,16 @@ fbuf_baraddr(struct pci_devinst *pi, int baridx, int enabled, uint64_t address)
 	if (baridx != 1)
 		return;
 	if (sc->fbaddr) {
-		hv_vm_unmap(sc->fbaddr, FB_SIZE);
+		fprintf(stderr, "fbuf: hv_vm_unmap at 0x%llx: %#x\n",
+		    (unsigned long long) sc->fbaddr, hv_vm_unmap(sc->fbaddr, FB_SIZE));
 		sc->fbaddr = 0;
 	}
 	if (enabled && address) {
-		if (hv_vm_map(sc->fb, address, FB_SIZE,
-		    HV_MEMORY_READ | HV_MEMORY_WRITE) == HV_SUCCESS)
+		hv_return_t r = hv_vm_map(sc->fb, address, FB_SIZE,
+		    HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
+		if (r == HV_SUCCESS)
 			sc->fbaddr = address;
-		else
-			fprintf(stderr, "fbuf: hv_vm_map at 0x%llx failed\n", address);
+		fprintf(stderr, "fbuf: hv_vm_map at 0x%llx: %#x\n", address, r);
 	}
 }
 
