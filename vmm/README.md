@@ -30,8 +30,12 @@ VMM), and logs verbose kernel output to the serial port.
 - `launcher/`: `uvm-vmm`, the uvm backend front end:
   `uvm-vmm run --bundle DIR --control SOCKET`. Bundle: `config.json` (arch
   amd64), `disk.img`, `firmware/fw.fd` (bhyve UEFI), `firmware/opencore.img`.
-  Control: STATUS, STOP (ACPI power button), KILL, PAUSE/RESUME (stops the whole
-  VMM process), AGENT (guest vsock port 7070 through hyperkit's virtio-sock).
+  Control: STATUS, STOP (ACPI power button), KILL (hard power-off: SIGQUIT to
+  the core, which suspends the VM and kicks every vCPU out of `hv_vcpu_run`),
+  PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2), AGENT (guest vsock
+  port 7070 through hyperkit's virtio-sock). `UVM_VMM_TIMEOUT=SECONDS` makes
+  the core power itself off. Never SIGKILL the core: a vCPU inside
+  `hv_vcpu_run` may keep the process alive.
 - `vzefi/`: a small VZ EFI runner with the private SPI listed below.
 - `firmware/`: builds edk2 pieces on Linux: Virtio10, VirtioSerialDxe (stock and
   patched), TerminalDxe, OVMF, bhyve UEFI; `serialtest.efi` writes a marker to
@@ -53,6 +57,8 @@ bindings for amd64 (read only). Useful ones:
 - `_VZVNCServer` (+ `_VZVNCNoSecuritySecurityConfiguration`): headless screen.
   It aborts the VM if a client doesn't offer DesktopSize/ExtendedDesktopSize.
 - `_VZGDBDebugStubConfiguration` (`-[VZVirtualMachineConfiguration _setDebugStub:]`).
+  On the Intel runner (macOS 15) VZ fails to start with it: VZ's VM process
+  dies with an illegal instruction.
 - `_VZPvPanicDeviceConfiguration`, `_VZTemporaryRAMStorageDeviceAttachment`,
   `_VZCustomMMIODeviceConfiguration`, `_VZPCIPassthroughDeviceConfiguration`,
   `_VZSocketSerialPortAttachment`.
@@ -88,4 +94,10 @@ Nothing was posted to edk2: Pedro's rule is to push only to our own repos.
 
 Hosted runners can't `screencapture` (no screen-recording grant), and this
 project's sessions can't download Actions artifacts, so results go into the
-job logs: serial logs, milestones, OCR of the screen.
+job logs: serial logs, milestones, OCR of the screen. The uvm-vmm job also
+pushes its logs every 20 s to a `vmm-logs/<run>-<job>` branch
+(`ci/beacon.sh`), so a job that times out still leaves them.
+
+CI pitfall found the hard way: a background `tail -f` used to keep the core's
+stdin open inherited the step's stderr, so `| tee` never saw end of file and
+the step ran until the job timeout. The scripts now use a FIFO.
