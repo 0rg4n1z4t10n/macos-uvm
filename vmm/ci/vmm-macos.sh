@@ -9,7 +9,7 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
-runs=${RUNS:-"quiet4:4G:4:--boot-args=serial=3,--log= min4:4G:4:--fw=BHYVE-min,--boot-args=serial=3,--log= smc4:4G:4:--smc,--fw=BHYVE-min,--boot-args=serial=3,--log="}
+runs=${RUNS:-"minlog4:4G:4:--fw=BHYVE-min,--boot-args=serial=3 smc4:4G:4:--smc,--fw=BHYVE-min,--boot-args=serial=3"}
 for run in $runs; do
   IFS=: read -r name mem ncpu extra <<< "$run"
   tag="macos-$name"
