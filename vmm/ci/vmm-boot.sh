@@ -15,7 +15,7 @@ for i in $(seq 60); do
   grep -qE 'Shell> |UEFI Interactive Shell|Press ESC' serial-fw.log 2>/dev/null && { sleep 3; break; }
   kill -0 $pid 2>/dev/null || { echo "uvm-vmm exited at ${i}s"; break; }
 done
-pkill -f "$VMM" 2>/dev/null; wait $pid 2>/dev/null
+pkill -9 -f "$VMM" 2>/dev/null; wait $pid 2>/dev/null  # -9: SIGTERM is the guest power button
 python3 - serial-fw.log <<'PY'
 import re, sys
 lines = []
@@ -30,3 +30,4 @@ for name, rx in [("first output", r"\S"), ("PEI/DXE", r"DXE|PEI|Loading driver")
     print("%-14s %s" % (name, "%7.3f s  %s" % (hit[0], hit[1][:80]) if hit else "-"))
 PY
 echo "-- serial tail"; tail -15 serial-fw.log; echo "-- stderr"; tail -20 vmm.err
+mkdir -p fb-fw; ls fb-fw >/dev/null
