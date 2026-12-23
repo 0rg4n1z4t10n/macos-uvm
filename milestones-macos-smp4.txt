@@ -1,0 +1,10 @@
+first serial output     20.670 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           35.727 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        42.440 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                   44.542 s  panic(cpu 0 caller 0xffffff8028937bda): Kernel trap at 0xffffff80295b1c80, type = 14=page 
+serial lines           367

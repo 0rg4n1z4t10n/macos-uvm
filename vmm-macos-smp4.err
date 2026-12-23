@@ -1,0 +1,56 @@
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR1 access emulated (mapped at 0xc0000000)
+uvm-vmm: vcpu0 exits=28950 last rip=0xbea5abaa reason=1 qual=0 ioport=0x408 | r1=2028 r7=30 r10=1349 r28=167 r30=13670 r31=538 r32=2 r48=11166
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=114642 last rip=0xbfb6fc30 reason=12 qual=0 ioport=0x2fd | r1=3921 r7=36 r10=3029 r12=18 r28=727 r30=90052 r31=1098 r32=2 r40=40 r48=15719
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=194421 last rip=0xbff61b2a reason=48 qual=0x2 ioport=0x2fd | r1=5039 r7=47 r10=6948 r12=29 r28=2009 r30=117821 r31=2386 r32=3 r40=968 r48=59170 r55=1
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+uvm-vmm: vcpu0 exits=262583 last rip=0xffffff8028501106 reason=48 qual=0x2 ioport=0x3f8 | r1=6482 r7=49 r10=10193 r12=29 r28=2967 r30=123614 r31=3393 r32=11 r40=968 r48=114875 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+uvm-vmm: vcpu0 exits=353567 last rip=0xffffff80287d1b00 reason=40 qual=0 ioport=0x3f8 | r1=8882 r7=50 r10=10193 r12=29 r28=2967 r30=153116 r31=3394 r32=11 r40=54774 r48=120149 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 exits=65213 last rip=0xffffff80289424b0 reason=40 qual=0 ioport=0 | r1=380 r10=1 r12=1 r28=5 r31=11 r32=4 r40=64790 r48=20 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=354465 last rip=0xffffff80287d1b00 reason=40 qual=0 ioport=0x3f8 | r1=8961 r7=50 r10=10193 r12=29 r28=2967 r30=153116 r31=3394 r32=11 r40=55593 r48=120149 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x86 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 exits=66095 last rip=0xffffff80289424b0 reason=40 qual=0 ioport=0 | r1=452 r10=1 r12=1 r28=5 r31=11 r32=4 r40=65600 r48=20 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+thaw signal received, but we are not frozen
