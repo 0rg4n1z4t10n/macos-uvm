@@ -54,5 +54,15 @@
  "macpro5": {
   "cpu": "host",
   "product": "MacPro5,1"
+ },
+ "penryn-low": {
+  "cpu": "Penryn,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on,+ssse3,+sse4.2,+popcnt",
+  "opencore": {
+   "Booter": {
+    "Quirks": {
+     "AllowRelocationBlock": false
+    }
+   }
+  }
  }
 }
