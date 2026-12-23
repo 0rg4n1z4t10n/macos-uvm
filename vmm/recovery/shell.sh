@@ -6,8 +6,11 @@
 # with "UVM-K ID SEQ" and the host waits for that before the next one.
 # Output lines go out as "UVM-O ID text", then "UVM-END ID rc=N".
 d=${UVM_SHELL_DIR:-/tmp/uvm-shell}; mkdir -p "$d"
-# recoveryOS has no base64 tool; perl is there
-unb64() { perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)'; }
+# recoveryOS has neither base64 nor perl's MIME::Base64: decode through unpack("u")
+unb64() {
+  perl -0777 -ne 'tr|A-Za-z0-9+/||cd; tr|A-Za-z0-9+/| -_|; binmode STDOUT;
+    for ($i = 0; $i < length; $i += 60) { $c = substr($_, $i, 60); print unpack("u", chr(32 + int(length($c) * 3 / 4)) . $c) }'
+}
 con=${UVM_CONSOLE:-/dev/console}
 stty -echo -onlcr < "$con" 2>/dev/null
 exec 3< "$con"
