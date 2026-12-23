@@ -83,6 +83,26 @@ shares: SSH host keys, caches, the machine identifier. Anything per-run must be 
 JIT config, secrets, hostname. Runner identity is therefore not a problem, because registration only happens after
 resume.
 
+## Two risks checked against sources
+
+**Restore with a different disk path: very likely fine, still to test.** Apple documents restore failures only for an
+unreadable file, a configuration whose content is incompatible with the saved state, or a VM that isn't stopped. The
+known incompatibilities are device-level (MAC, devices, mounts, CPU, memory). Tart relies on a moved disk path working:
+`tart clone` copies `state.vzvmsave` into the new VM's own directory and deliberately keeps the MAC when the source is
+suspended (`generateMAC` is false for suspended sources), so the clone resumes from a disk at a different path. Keep the
+disk's size, format, read-only flag, caching and synchronization modes identical.
+
+**Swapping the virtio-fs share at run time: supported API, unproven for macOS guests.** `VZVirtioFileSystemDevice.share`
+is a settable property on the running device (`virtualMachine.directorySharingDevices`), and Apple's forum answer says
+runtime changes must go through it, recommending `VZMultipleDirectoryShare` for flexibility. No public source shows it
+working with a macOS guest's automount (`/Volumes/My Shared Files`), and none shows it after a restore. Plan for both
+outcomes:
+
+- Runners need no swap: each slot's snapshot shares a fixed per-slot directory, and the JIT config is written into it
+  before restore, so the configuration at restore is identical to the one at save.
+- `uvm run -v` tries the swap after resume and checks in the guest that the new directory is visible. If not, fall back
+  to copying in with the agent (`put`) for small inputs, or to a cold boot with the real shares.
+
 ## Runners with snapshots
 
 Per job: restore the slot's snapshot (2-5 s), deliver the JIT config through the share or `uvm exec`, start the runner,
@@ -141,6 +161,8 @@ What can't be fast:
 - Apple, `validateSaveRestoreSupport()`: https://developer.apple.com/documentation/virtualization/vzvirtualmachineconfiguration/validatesaverestoresupport().md
 - Apple forums, restore error 12 (MAC mismatch, OS updates, locked session): https://developer.apple.com/forums/thread/782007
 - Apple forums, save/restore speed and tuning: https://developer.apple.com/forums/thread/828750
+- Apple forums, changing shares while a VM runs: https://developer.apple.com/forums/thread/732128
+- Apple, `VZVirtioFileSystemDevice`: https://developer.apple.com/documentation/virtualization/vzvirtiofilesystemdevice.md
 - Apple forums, VM boot time 20-30 s: https://developer.apple.com/forums/thread/830124
 - Eclectic Light, what happens when a macOS VM starts: https://eclecticlight.co/2023/10/21/what-happens-when-you-run-a-macos-vm-on-apple-silicon/
 - Tart source (suspend, clone and MAC handling): https://github.com/openai/tart
