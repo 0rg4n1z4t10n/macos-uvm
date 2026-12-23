@@ -28,6 +28,8 @@ ap.add_argument("--text-renderer", default=None,
                 help="UEFI.Output.TextRenderer, e.g. SystemText when the VM has no GOP")
 ap.add_argument("--kernel-ret", action="append", default=[], metavar="SYMBOL",
                 help="patch the kernel so SYMBOL returns at once (repeatable), e.g. _initialize_screen")
+ap.add_argument("--memory-mb", type=int, default=0,
+                help="describe this much RAM in SMBIOS (PlatformInfo.CustomMemory): boot.efi passes it to XNU as PhysicalMemorySize")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -80,6 +82,16 @@ if a.dummy_pm:
     cfg["Kernel"]["Emulate"]["DummyPowerManagement"] = True
 for q in a.quirk:
     cfg["Kernel"]["Quirks"][q] = True
+if a.memory_mb:
+    pi = cfg["PlatformInfo"]
+    pi["CustomMemory"] = True
+    pi["UpdateSMBIOS"] = True
+    pi["Memory"] = {
+        "DataWidth": 64, "ErrorCorrection": 3, "FormFactor": 9, "MaxCapacity": a.memory_mb << 20,
+        "TotalWidth": 64, "Type": 26, "TypeDetail": 128,
+        "Devices": [{"AssetTag": "", "BankLocator": "BANK 0", "DeviceLocator": "DIMM 0",
+                     "Manufacturer": "uvm", "PartNumber": "uvm-ram", "SerialNumber": "0",
+                     "Size": a.memory_mb, "Speed": 2666}]}
 if a.text_renderer:
     cfg["UEFI"].setdefault("Output", {})["TextRenderer"] = a.text_renderer
 for sym in a.kernel_ret:

@@ -10,12 +10,13 @@ OUT=${OUT:-$PWD/out-vmm}; mkdir -p "$OUT"; cd "$OUT"
 SECS=${SECS:-150}
 . "$here/stopvmm.sh"
 "$here/get-basesystem.sh"
-python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" oc-dir >/dev/null
-rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
-  -format UDTO -srcfolder oc-dir oc
 cp "$FW/BHYVE.fd" fw.fd
 for mem in ${MEMS:-4G 3G}; do
   tag="macos-$mem"
+  # boot.efi reads the RAM size from SMBIOS; describe it in OpenCore.
+  python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" "oc-$tag" --memory-mb $(( ${mem%G} * 1024 )) >/dev/null
+  rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD \
+    -format UDTO -srcfolder "oc-$tag" oc
   echo "== uvm-vmm: bhyve UEFI -> OpenCore -> macOS recovery, 4 vCPUs, $mem"
   mkdir -p "fb-$tag"
   export UVM_VMM_TRACE=10 UVM_VMM_TIMEOUT=$((SECS + 15))  # the core powers itself off
