@@ -1,0 +1,158 @@
+== uvm-vmm + BHYVE.fd
+uvm-vmm exited at 24s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+-- serial (       0 lines), head and tail
+...
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR0 on at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+uvm-vmm: power off (timeout 25s)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=263576 last rip=0x7e98f3aa reason=48 qual=0xc00dd0f4 ioport=0xcf8 | r1=3331 r7=25 r10=7487 r28=2213 r30=4241 r31=2584 r32=2 r48=243693
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=263576 last rip=0x7e98f3aa reason=48 qual=0xc00dd0f4 ioport=0xcf8 | r1=3331 r7=25 r10=7487 r28=2213 r30=4241 r31=2584 r32=2 r48=243693
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== uvm-vmm + BHYVE-debug.fd
+uvm-vmm exited at 24s
+first output   -
+PEI/DXE        -
+BDS            -
+shell banner   -
+shell prompt   -
+-- serial (    1307 lines), head and tail
+   0.070 SecCoreStartupWithStack(0xFFFCC000, 0x820000)
+   0.794 Register PPI Notify: DCD0BE23-9586-40F4-B643-06522CED4EDE
+   0.807 Install PPI: 8C8CE578-8A3D-4F1C-9935-896185C32DD3
+   0.822 Install PPI: 5473C07A-3DCB-4DCA-BD6F-1E9689E7349A
+   0.862 The 0th FV[6938079B-B503-4E3D-9D24-B28337A25806] start address is 0x00000820000, size is 0x000E0000, handle is 0x820000
+   0.875 Register PPI Notify: 49EDB1C1-BF21-4761-BB12-EB0031AABB39
+   0.893 Register PPI Notify: EA7CA24B-DED5-4DAD-A389-BF827E8F9B38
+   0.901 Install PPI: B9E0ABFE-5979-4914-977F-6DEE78C278A6
+   0.908 Install PPI: DBE23AA9-A345-4B97-85B6-B226F1617389
+   0.915 Install PPI: 138F9CF4-F0E7-4721-8F49-F5FFECF42D40
+   0.922 Install PPI: 869C711D-649C-44FE-8B9E-2CBB2911C3E6
+   0.930 Register PPI Notify: 605EA650-C65C-42E1-BA80-91A52AB618C6
+   0.940 DiscoverPeimsAndOrderWithApriori(): Found 0x6 PEI FFS files in the 0th FV
+   0.948 Loading PEIM 9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50
+   0.958 Loading PEIM at 0x0000082CA40 EntryPoint=0x0000082FA94 PcdPeim.efi
+...
+  15.199 BHYVE GOP: Using mmio bar @ 0xC2000000
+  15.207 BHYVE Get Memregs, size -1 width 65535 height 65535
+  15.218 BHYVE GOP: Using frame-buffer bar @ 0xC0000000
+  15.230 BHYVE GOP: Framebuf addr 0xC0000000, size FFFFFFFF
+  15.236 BHYVE Gop Constructor
+  15.254 InstallProtocolInterface: 9042A9DE-23DC-4A38-96FB-7ADED080516A 7F0F09B0
+  15.267 65535x65535 PixelBlueGreenRedReserved8BitPerColor
+  15.277 1024x768 PixelBlueGreenRedReserved8BitPerColor
+  15.290 800x600 PixelBlueGreenRedReserved8BitPerColor
+  15.299 640x480 PixelBlueGreenRedReserved8BitPerColor
+  15.305 BHYVE framebuffer device started
+  15.314 InstallVbeShim: VBE shim installed to C000:200
+  15.323 65535x65535 PixelBlueGreenRedReserved8BitPerColor
+  15.326 BHYVE GopSetMode 0
+  15.337 65535x65535 PixelBlueGreenRedReserved8BitPerColor
+  15.350 BHYVE GOP FrameBufferBase: 0xC0000000, FrameBufferSize: 0xFFFFFFFF
+  15.359 BHYVE Set Graphics Mode: w 65535, h 65535
+  15.366 0: shl:0 shr:0 mask:FF0000
+  15.370 1: shl:0 shr:0 mask:FF00
+  15.375 2: shl:0 shr:0 mask:FF
+  15.378 Bytes per pixel: 4
+  15.383 0: shl:0 shr:0 mask:FF0000
+  15.387 1: shl:0 shr:0 mask:FF00
+  15.391 2: shl:0 shr:0 mask:FF
+  15.396 Bytes per pixel: 4
+-- stderr
+fbuf: BAR0 on at 0xc0000000
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000000
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR0 on at 0xc2000000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc2000000
+fbuf: BAR1 off at 0xc0000000
+uvm-vmm: power off (timeout 25s)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=303656 last rip=0x7fb001c7 reason=48 qual=0xfee000b0 ioport=0x3f8 | r1=1676 r7=17 r10=7475 r28=2208 r30=159915 r31=2580 r32=2 r48=129783
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=303658 last rip=0x7faffee3 reason=48 qual=0xfed000f0 ioport=0x3f8 | r1=1676 r7=17 r10=7475 r28=2208 r30=159915 r31=2580 r32=2 r48=129785
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+first serial output    -
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+agent hello            -
+panic                  -
+serial lines           0
+vmm/ci/vmm-macos.sh: line 30:  5630 Terminated: 15          tail -f /dev/null > vmm-stdin 2> /dev/null
+-- screen text
+== fb-005.png: 0 lines
+== fb-010.png: 0 lines
+== fb-015.png: 0 lines
+== fb-020.png: 0 lines
+== fb-025.png: 0 lines
+== fb-030.png: 0 lines
+== fb-035.png: 0 lines
+== fb-040.png: 0 lines
+== fb-045.png: 0 lines
+== fb-050.png: 0 lines
+== fb-055.png: 0 lines
+== fb-060.png: 0 lines
+== fb-065.png: 0 lines
+== fb-070.png: 0 lines
+== fb-075.png: 0 lines
+== fb-080.png: 0 lines
+== fb-085.png: 0 lines
+== fb-090.png: 0 lines
+== fb-095.png: 0 lines
+== fb-100.png: 0 lines
+== fb-105.png: 0 lines
+== fb-110.png: 0 lines
+== fb-115.png: 0 lines
+== fb-120.png: 0 lines
+== fb-125.png: 0 lines
+== fb-130.png: 0 lines
+== fb-135.png: 0 lines
+== fb-140.png: 0 lines
+== fb-145.png: 0 lines
+== fb-150.png: 0 lines
+== fb-155.png: 0 lines
+-- serial tail
+-- stderr
+fbuf: BAR0 on at 0xc0000800
+fbuf: BAR1 on at 0xc2000000
+fbuf: BAR0 off at 0xc0000800
+fbuf: BAR1 off at 0xc2000000
+fbuf: BAR0 on at 0xc2002000
+fbuf: BAR1 on at 0xc0000000
+fbuf: BAR0 off at 0xc2002000
+fbuf: BAR1 off at 0xc0000000
+uvm-vmm: power off (SIGQUIT)
+thaw signal received, but we are not frozen
+uvm-vmm: vcpu0 exits=2580073 last rip=0xbe98f3aa reason=48 qual=0xc096ee4c ioport=0xcf8 | r1=9370 r7=29 r10=29471 r28=9541 r30=5921 r31=9912 r32=2 r48=2515827
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 exits=2637995 last rip=0xbe98f3aa reason=48 qual=0xc09a60f8 ioport=0xcf8 | r1=9458 r7=29 r10=29945 r28=9699 r30=5921 r31=10070 r32=2 r48=2572871
+uvm-vmm: vcpu0 cs=0x38 base=0 cr0=0x80010033 rflags=0x10246 activity=0 intr=0 code=00 00 00 00 00 00 00 00
