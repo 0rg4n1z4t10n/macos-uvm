@@ -38,6 +38,11 @@ if [ -d $r ]; then
   cd /
 else echo "no runner in image"; fi
 step bash-job; bash -c 'set -e; echo hello from bash $BASH_VERSION; d=$(mktemp -d); echo x > $d/f; shasum -a 256 $d/f; tar czf $d/a.tgz -C $d f && ls -l $d' 2>&1
+step volumes; diskutil list 2>&1 | head -40
+for v in /Volumes/*; do
+  [ -x "$v/uvm-run.sh" ] || continue
+  step "run $v/uvm-run.sh"; "$v/uvm-run.sh" 2>&1; echo "uvm-run.sh rc=$?"
+done
 step done
 echo "UVM-INIT done"
 sync

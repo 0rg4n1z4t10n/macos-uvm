@@ -14,4 +14,6 @@ echo "runner: $url"
 curl -fsSL "$url" | tar xz -C "$payload/actions-runner"
 "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/recovery-facts.txt" "$payload" || { echo "mkrecovery failed"; exit 1; }
 cat recovery-facts.txt
-DISK=$PWD/uvmrec.cdr RUNS=${RUNS:-"rec4:4G:4:--csr=0xFEF,--boot-args=serial=3,--log="} "$here/vmm-macos.sh"
+rm -rf disk2 && mkdir disk2 && printf '#!/bin/sh\necho "hello from the second disk: $0"\ntouch "$(dirname "$0")/written-by-guest" && echo "second disk writable"\n' > disk2/uvm-run.sh && chmod +x disk2/uvm-run.sh
+rm -f disk2.cdr; hdiutil create -quiet -fs APFS -volname uvmdata -size 1g -layout GPTSPUD -format UDTO -srcfolder disk2 disk2
+DISK=$PWD/uvmrec.cdr DISK2=$PWD/disk2.cdr RUNS=${RUNS:-"rec4:4G:4:--csr=0xFEF,--boot-args=serial=3,--log="} "$here/vmm-macos.sh"
