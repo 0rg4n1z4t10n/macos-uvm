@@ -6,8 +6,11 @@
 set -euo pipefail
 d=/tmp/uvm-root; mkdir -p "$d"
 xcode=/System/Volumes/Data$(readlink -f /Applications/Xcode.app)
-disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$1" | awk '/Apple_APFS|41504653/ {print $1}')
-vol=$(for v in $(echo "$disk" | sed 's#/dev/##'); do diskutil info "$v" | grep -q "Volume Name.*Base System" && echo "$v"; done | head -1)
+disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$1" | awk 'NR==1 {print $1}')
+phys=$(diskutil list "$disk" | awk '/Apple_APFS/ {print $NF; exit}')
+cont=$(diskutil info "$phys" | awk '/APFS Container:/ {print $NF}')
+vol=$(diskutil list "$cont" | awk '/Base System/ {print $NF; exit}')
+echo "disk $disk, volume $vol"
 sudo mount -t apfs -o nobrowse,owners "/dev/$vol" "$d"
 sudo ditto "$d/System/Library/Templates/Data" "$d/System/Volumes/Data"
 sudo mount -t devfs devfs "$d/dev"
