@@ -30,6 +30,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -146,12 +147,29 @@ fbuf_dumper(void *arg)
 	char path[1024];
 	int n = 0;
 
-	for (;;) {
-		sleep(5);
-		n += 5;
+	uint64_t last = 0;
+	struct timespec t0;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	for (int tick = 1;; tick++) {
+		/* every 250 ms: note when the picture changes, for boot timing
+		 * without a serial console; every 5 s: dump it */
+		usleep(250000);
 		unsigned w = sc->regs.width, h = sc->regs.height;
 		if (w == 0 || h == 0 || (size_t)w * h * 4 > FB_SIZE)
 			continue;
+		uint64_t sum = 1469598103934665603ULL;
+		for (size_t i = 0; i < (size_t)w * h; i += 61)
+			sum = (sum ^ ((uint32_t *)sc->fb)[i]) * 1099511628211ULL;
+		if (sum != last) {
+			struct timespec t;
+			clock_gettime(CLOCK_MONOTONIC, &t);
+			fprintf(stderr, "fbuf: picture changed at %.2f s\n",
+			    (double)(t.tv_sec - t0.tv_sec) + (double)(t.tv_nsec - t0.tv_nsec) / 1e9);
+			last = sum;
+		}
+		if (tick % 20)
+			continue;
+		n += 5;
 		snprintf(path, sizeof path, "%s/fb-%03d.ppm", sc->dumpdir, n);
 		FILE *f = fopen(path, "wb");
 		if (!f)

@@ -45,5 +45,6 @@ for run in $runs; do
   echo "-- screen text, last frame ($last)"; [ -n "$last" ] && "$here/ocr.sh" "$last" | cut -c1-160
   echo "-- kernel log"; sed -n '/Darwin Kernel/,$p' "serial-$tag.log" | cut -c1-200 | head -80
   echo "-- serial tail"; tail -15 "serial-$tag.log" | cut -c1-200
-  echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf: BAR" "vmm-$tag.err" | head -25; grep "uvm-vmm: vcpu" "vmm-$tag.err" | tail -8
+  echo "-- screen changes (s since VM start)"; grep "picture changed" "vmm-$tag.err" | awk '{print $5}' | tr '\n' ' ' | fold -w 150; echo
+  echo "-- stderr"; grep -v "vmx_set_ctlreg\|uvm-vmm: vcpu\|fbuf: BAR\|picture changed" "vmm-$tag.err" | head -25; grep "uvm-vmm: vcpu" "vmm-$tag.err" | tail -8
 done
