@@ -1,4 +1,4 @@
-From 3eac1749ae6f44e0231eceff2e2e1ce6d50ebcbc Mon Sep 17 00:00:00 2001
+From a38a50794a022cf153f42a5e4c5d26aed26908bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:30:51 +0000
 Subject: [PATCH] uvm-vmm: e1000 network card (Intel 82545EM) on vmnet
@@ -13,9 +13,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  .../src/include/xhyve/support/e1000_defines.h | 1616 +++++++++++
  vmm/hv/src/include/xhyve/support/e1000_regs.h |  752 ++++++
  vmm/hv/src/include/xhyve/support/mii.h        |  239 ++
- vmm/hv/src/lib/net_vmnet.c                    |  109 +
+ vmm/hv/src/lib/net_vmnet.c                    |  107 +
  vmm/hv/src/lib/pci_e82545.c                   | 2351 +++++++++++++++++
- 6 files changed, 5087 insertions(+)
+ 6 files changed, 5085 insertions(+)
  create mode 100644 vmm/hv/src/include/xhyve/net_vmnet.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_defines.h
  create mode 100644 vmm/hv/src/include/xhyve/support/e1000_regs.h
@@ -2676,10 +2676,10 @@ index 0000000..37545e6
 +#endif /* _DEV_MII_MII_H_ */
 diff --git a/vmm/hv/src/lib/net_vmnet.c b/vmm/hv/src/lib/net_vmnet.c
 new file mode 100644
-index 0000000..18e904f
+index 0000000..1fa3e2c
 --- /dev/null
 +++ b/vmm/hv/src/lib/net_vmnet.c
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,107 @@
 +#include <dispatch/dispatch.h>
 +#include <stdio.h>
 +#include <stdlib.h>
@@ -2702,7 +2702,6 @@ index 0000000..18e904f
 +{
 +	__block vmnet_return_t status = VMNET_FAILURE;
 +	__block size_t max_frame = 0;
-+	__block uint8_t m[6];
 +	struct net_vmnet *n;
 +	dispatch_semaphore_t done;
 +	dispatch_queue_t q;
@@ -2727,7 +2726,7 @@ index 0000000..18e904f
 +		if (s == VMNET_SUCCESS && p != NULL) {
 +			str = xpc_dictionary_get_string(p, vmnet_mac_address_key);
 +			if (str == NULL || sscanf(str, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx",
-+			    &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]) != 6)
++			    &mac[0], &mac[1], &mac[2], &mac[3], &mac[4], &mac[5]) != 6)
 +				status = VMNET_FAILURE;
 +			max_frame = (size_t) xpc_dictionary_get_uint64(p,
 +				vmnet_max_packet_size_key);
@@ -2743,7 +2742,6 @@ index 0000000..18e904f
 +		free(n);
 +		return (NULL);
 +	}
-+	memcpy(mac, m, 6);
 +	n->max_frame = max_frame;
 +	vmnet_interface_set_event_callback(n->iface, VMNET_INTERFACE_PACKETS_AVAILABLE,
 +		q, ^(UNUSED interface_event_t e, UNUSED xpc_object_t ev) { readable(arg); });
@@ -2791,7 +2789,7 @@ index 0000000..18e904f
 +}
 diff --git a/vmm/hv/src/lib/pci_e82545.c b/vmm/hv/src/lib/pci_e82545.c
 new file mode 100644
-index 0000000..5995d09
+index 0000000..9d7a853
 --- /dev/null
 +++ b/vmm/hv/src/lib/pci_e82545.c
 @@ -0,0 +1,2351 @@
@@ -3892,7 +3890,7 @@ index 0000000..5995d09
 +		if (desc == 0) {
 +			switch (dtype) {
 +			case E1000_TXD_TYP_C:
-+				DPRINTF("tx ctxt desc idx %d: %016jx "
++				DPRINTF("tx ctxt desc idx %d: %016llx "
 +				    "%08x%08x",
 +				    head, dsc->td.buffer_addr,
 +				    dsc->td.upper.data, dsc->td.lower.data);
@@ -4894,7 +4892,7 @@ index 0000000..5995d09
 +{
 +	struct e82545_softc *sc;
 +
-+	//DPRINTF("Write bar:%d offset:0x%lx value:0x%lx size:%d", baridx, offset, value, size);
++	//DPRINTF("Write bar:%d offset:0x%llx value:0x%llx size:%d", baridx, offset, value, size);
 +
 +	sc = pi->pi_arg;
 +
@@ -4905,33 +4903,33 @@ index 0000000..5995d09
 +		switch (offset) {
 +		case E82545_IOADDR:
 +			if (size != 4) {
-+				DPRINTF("Wrong io addr write sz:%d value:0x%lx", size, value);
++				DPRINTF("Wrong io addr write sz:%d value:0x%llx", size, value);
 +			} else
 +				sc->io_addr = (uint32_t)value;
 +			break;
 +		case E82545_IODATA:
 +			if (size != 4) {
-+				DPRINTF("Wrong io data write size:%d value:0x%lx", size, value);
++				DPRINTF("Wrong io data write size:%d value:0x%llx", size, value);
 +			} else if (sc->io_addr > E82545_IO_REGISTER_MAX) {
-+				DPRINTF("Non-register io write addr:0x%x value:0x%lx", sc->io_addr, value);
++				DPRINTF("Non-register io write addr:0x%x value:0x%llx", sc->io_addr, value);
 +			} else
 +				e82545_write_register(sc, sc->io_addr,
 +						      (uint32_t)value);
 +			break;
 +		default:
-+			DPRINTF("Unknown io bar write offset:0x%lx value:0x%lx size:%d", offset, value, size);
++			DPRINTF("Unknown io bar write offset:0x%llx value:0x%llx size:%d", offset, value, size);
 +			break;
 +		}
 +		break;
 +	case E82545_BAR_REGISTER:
 +		if (size != 4) {
-+			DPRINTF("Wrong register write size:%d offset:0x%lx value:0x%lx", size, offset, value);
++			DPRINTF("Wrong register write size:%d offset:0x%llx value:0x%llx", size, offset, value);
 +		} else
 +			e82545_write_register(sc, (uint32_t)offset,
 +					      (uint32_t)value);
 +		break;
 +	default:
-+		DPRINTF("Unknown write bar:%d off:0x%lx val:0x%lx size:%d",
++		DPRINTF("Unknown write bar:%d off:0x%llx val:0x%llx size:%d",
 +			baridx, offset, value, size);
 +	}
 +
@@ -4945,7 +4943,7 @@ index 0000000..5995d09
 +	struct e82545_softc *sc;
 +	uint64_t retval;
 +
-+	//DPRINTF("Read  bar:%d offset:0x%lx size:%d", baridx, offset, size);
++	//DPRINTF("Read  bar:%d offset:0x%llx size:%d", baridx, offset, size);
 +	sc = pi->pi_arg;
 +	retval = 0;
 +
@@ -4971,20 +4969,20 @@ index 0000000..5995d09
 +				retval = e82545_read_register(sc, sc->io_addr);
 +			break;
 +		default:
-+			DPRINTF("Unknown io bar read offset:0x%lx size:%d",
++			DPRINTF("Unknown io bar read offset:0x%llx size:%d",
 +				offset, size);
 +			break;
 +		}
 +		break;
 +	case E82545_BAR_REGISTER:
 +		if (size != 4) {
-+			DPRINTF("Wrong register read size:%d offset:0x%lx",
++			DPRINTF("Wrong register read size:%d offset:0x%llx",
 +				size, offset);
 +		} else
 +			retval = e82545_read_register(sc, (uint32_t)offset);
 +		break;
 +	default:
-+		DPRINTF("Unknown read bar:%d offset:0x%lx size:%d",
++		DPRINTF("Unknown read bar:%d offset:0x%llx size:%d",
 +			baridx, offset, size);
 +		break;
 +	}

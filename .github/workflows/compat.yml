@@ -121,7 +121,8 @@ jobs:
         with:
           path: qemu-cache
           key: qemu-macports-macos15-x86_64-1
-      - env:
+      - id: setup
+        env:
           GITHUB_TOKEN: ${{ github.token }}
         run: compat/ci/setup.sh ${{ matrix.job.hv }}
       - if: matrix.job.hv == 'qemu' && steps.qemu.outputs.cache-hit != 'true'
@@ -130,17 +131,17 @@ jobs:
           path: qemu-cache
           key: qemu-macports-macos15-x86_64-1
       - name: Version 1
-        if: ${{ !cancelled() && matrix.job.versions[0] }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[0] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[0] }} ${{ matrix.job.variants }}
       - name: Version 2
-        if: ${{ !cancelled() && matrix.job.versions[1] }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[1] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[1] }} ${{ matrix.job.variants }}
       - name: Version 3
-        if: ${{ !cancelled() && matrix.job.versions[2] }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[2] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[2] }} ${{ matrix.job.variants }}
       - name: Version 4
-        if: ${{ !cancelled() && matrix.job.versions[3] }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[3] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[3] }} ${{ matrix.job.variants }}
       - name: Version 5
-        if: ${{ !cancelled() && matrix.job.versions[4] }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.job.versions[4] }}
         run: compat/ci/boot.sh ${{ matrix.job.hv }} ${{ matrix.job.versions[4] }} ${{ matrix.job.variants }}

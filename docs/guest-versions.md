@@ -37,6 +37,25 @@ macOS 26 is the last version for Intel. macOS 27 runs on Apple silicon only.
 For a full 10.4, 10.5 or 10.6 guest, the disc has to come from its owner: a retail 10.5 or 10.6 DVD, or, for 10.4, the
 grey install discs that came with an Intel Mac (the retail 10.4 DVD is PowerPC only).
 
+## Guest agent and image build
+
+`uvm` drives a guest through `uvm-agent` (see `spec/agent-protocol.md`). `uvm exec`, the build steps of `uvm.yaml` and the
+runner host all go through it, so where the agent runs, commands and builds work, whatever GitHub's runner needs.
+
+<!-- AGENT -->
+
+| Guest | Agent | How a base disk can be made on Intel |
+|---|---|---|
+| 14 to 26 | Swift agent as shipped (built for macOS 14) | Apple's installer, run once in a VM. The system volume is sealed, so it can't be assembled from packages |
+| 11 to 13 | C agent (`compat/agent`). Swift one only if its deployment target is lowered | same |
+| 10.13 to 10.15 | C agent | unpack Apple's packages, or run the installer once |
+| 10.7, 10.8, 10.10 to 10.12 | C agent | `compat/ci/installdisk.sh` unpacks Apple's packages into a disk with no VM and no clicks |
+| 10.9 | C agent | an installer that its owner downloaded, or Internet Recovery inside the VM |
+| 10.4 to 10.6 | C agent, 64-bit build from 10.6 up; 10.4 and 10.5 need an older Xcode for a 32-bit build | the owner's install disc |
+
+`uvm build` itself starts from an IPSW, which exists only for Apple silicon. On Intel it starts from an existing disk or
+image (`from: disk:` or an image reference), which is what the scripts above produce.
+
 ## GitHub's runner software
 
 Read on 2026-12-23:
