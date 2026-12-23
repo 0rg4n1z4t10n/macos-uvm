@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <pthread.h>
+#include <unistd.h>
 
 static double now_us(void) {
     static mach_timebase_info_data_t tb;
@@ -24,7 +26,10 @@ static uint64_t cap2ctrl(uint64_t cap, uint64_t ctrl) {
 #define CHECK(x) do { hv_return_t r_ = (x); if (r_ != HV_SUCCESS) { \
     printf("FAIL %s = 0x%x\n", #x, r_); exit(1); } } while (0)
 
-int main(void) {
+static volatile unsigned long g_exits, g_last_reason;
+static volatile int g_done;
+
+static int run_test(void) {
     double t0 = now_us();
     CHECK(hv_vm_create(HV_VM_DEFAULT));
     double t1 = now_us();
@@ -118,10 +123,10 @@ int main(void) {
     for (;;) {
         hv_return_t r = hv_vcpu_run(vcpu);
         if (r != HV_SUCCESS) { printf("hv_vcpu_run failed 0x%x\n", r); return 1; }
-        exits++;
+        exits++; g_exits = exits;
         uint64_t reason, len, rip;
         hv_vmx_vcpu_read_vmcs(vcpu, VMCS_RO_EXIT_REASON, &reason);
-        reason &= 0xffff;
+        reason &= 0xffff; g_last_reason = reason;
         if (reason == VMX_REASON_IO) {
             io++;
             hv_vmx_vcpu_read_vmcs(vcpu, VMCS_RO_VMEXIT_INSTR_LEN, &len);
@@ -148,4 +153,23 @@ int main(void) {
     printf("io exits: %lu in %.0f us = %.2f us per exit (total exits %lu)\n",
            io, t5 - t4, (t5 - t4) / (double)io, exits);
     return 0;
+}
+
+static void *worker(void *arg) {
+    (void)arg;
+    int rc = run_test();
+    fflush(stdout);
+    g_done = 1;
+    _exit(rc);
+}
+
+int main(void) {
+    // Hypervisor.framework runs a vCPU on the thread that made it; keep the
+    // main thread free to give up if the guest never comes back.
+    pthread_t t;
+    pthread_create(&t, NULL, worker, NULL);
+    for (int i = 0; i < 100 && !g_done; i++) usleep(100000);
+    printf("vCPU did not finish within 10 s: %lu exits, last reason %lu\n", g_exits, g_last_reason);
+    fflush(stdout);
+    _exit(3);
 }
