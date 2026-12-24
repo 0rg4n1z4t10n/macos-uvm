@@ -149,7 +149,7 @@ pids+=($!)
 failures=()
 status=0
 vmm_command "$arguments"
-timeout --foreground -k 5 "$limit" "${run[@]}" < "$sockets/stdin" 2>&1 | tee "$log" || status=${PIPESTATUS[0]}
+timeout --foreground -s QUIT -k 10 "$limit" "${run[@]}" < "$sockets/stdin" 2>&1 | tee "$log" || status=${PIPESTATUS[0]}
 sed -i 's/\r//g' "$log"
 [ "$status" -lt 124 ] || failures+=("the VMM ended with status $status (124: over $limit s)")
 grep -q '^DONE pass=[1-9][0-9]* fail=0 ' "$log" || failures+=("no DONE line without failures")
@@ -173,7 +173,7 @@ fi
 if [ -z "$only" ] && [ ${#failures[@]} -eq 0 ]; then
 	status=0
 	vmm_command "$arguments uvm.mode=reboot"
-	timeout --foreground -k 5 "$limit" "${run[@]}" < /dev/null > "$out/reboot.txt" 2>&1 || status=$?
+	timeout --foreground -s QUIT -k 10 "$limit" "${run[@]}" < /dev/null > "$out/reboot.txt" 2>&1 || status=$?
 	if grep -q '^DONE' "$out/reboot.txt" && [ "$status" -eq "$reboot_status" ]; then
 		echo "ok reboot VMM status $status"
 	else

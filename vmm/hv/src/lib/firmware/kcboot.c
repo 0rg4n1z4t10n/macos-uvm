@@ -32,6 +32,7 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
+#define LC_UNIXTHREAD 5
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -216,7 +217,7 @@ kcboot(void)
 {
 	struct stat st;
 	const uint8_t *kc;
-	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
+	uint64_t lo = ~0ull, hi = 0, mh_vm = 0, entry = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -252,10 +253,13 @@ kcboot(void)
 			}
 			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
 				mh_vm = vmaddr;
+		} else if (cmd == LC_UNIXTHREAD) {
+			entry = *(const uint64_t *)(lc + 16 + 16 * 8);
 		}
 		lc += size;
 	}
 	uint64_t kaddr = lo - KERNEL_BASE;
+	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
 	/* UVM_VMM_RAMDISK=FILE: a disk in memory; rd=md0 makes it the root. */
 	uint64_t disk[2] = {area, 0};
@@ -439,11 +443,11 @@ kcboot(void)
 	xh_vm_set_register(0, VM_REG_GUEST_CR0, 0x21);
 	xh_vm_set_register(0, VM_REG_GUEST_RFLAGS, 0x2);
 	xh_vm_set_register(0, VM_REG_GUEST_RAX, ba_pa);
-	xh_vm_set_register(0, VM_REG_GUEST_RIP, kaddr);
+	xh_vm_set_register(0, VM_REG_GUEST_RIP, entry);
 
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
 	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
 	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
-	return kaddr;
+	return entry;
 }
