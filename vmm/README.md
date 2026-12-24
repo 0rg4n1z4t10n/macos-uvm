@@ -146,6 +146,12 @@ the runner from its own recovery volume, or from Apple's recovery service.
   `launchd-edit.py`), and adds `/usr/local/uvm/init.sh` as a launchd job whose
   output goes to the console (the serial port with `serial=3`). FACTS.txt
   lists the volumes, sizes, tools and every launchd job. Needs sudo.
+- With `EARLY=1` (vm-up.sh's default) init also starts from `rc.cdrom.sh`, the
+  last of recovery's boot scripts (its template is on the image), about 20 s
+  before launchd would start it: launchd first runs its boot tasks (mounting
+  the VM volume, building the RAM data volume from a template, recovery's
+  scripts) and then starts ~27 always-on daemons one at a time, stalling while
+  it flushes its log to the serial console.
 - `init.sh` waits up to 20 s for a data volume under `/Volumes` (one with
   `uvm-session`, `uvm-run.sh` or `actions-runner/`). With `uvm-session` it
   starts the serial shell (`shell.sh`); otherwise it reports the system and
