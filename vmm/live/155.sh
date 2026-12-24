@@ -19,7 +19,7 @@ P
   ) & local w=$!
   sleep 2; python3 -c 'import time; print(time.time())' > vm/t1; uc exec --timeout 10 -- /bin/kill -USR1 1; wait $w; }
 image amfid JOB="agent net dns" TRIM=1 KEEP='^com\.apple\.MobileFileIntegrity$' BOOT_ARGS=serial=0; grep -a "accept\|no room" vm/vm-up.out
-prep; echo "before: $(node)"; over; echo "amfid only: $(node)"; uc exec -- /bin/sh -c 'launchctl list; ps axo pid,ppid,etime,command'
+prep; echo "before: $(node)"; over; uc exec --timeout 60 -- /bin/sh -c 'until launchctl list 2> /dev/null | grep -q "^[0-9].*MobileFileIntegrity"; do sleep 0.5; done'; since "amfid runs"; echo "amfid only: $(node)"; uc exec -- /bin/sh -c 'launchctl list; ps axo pid,ppid,etime,command'
 for j in trustd notifyd securityd cfprefsd.xpc.daemon syslogd logd opendirectoryd; do
   uc exec -- /bin/sh -c "launchctl bootstrap system /System/Library/LaunchDaemons.uvm-disabled/com.apple.$j.plist 2>&1"; sleep 1; r=$(node); echo "+ $j: $r"; case $r in *"exit 0"*) break;; esac
 done

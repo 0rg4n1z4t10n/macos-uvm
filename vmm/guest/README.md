@@ -1,12 +1,13 @@
 # vmm/guest/: the first process and base services of the macOS guest
 
-One small C program, `uvm-init`, installed as `/sbin/launchd` of the recovery-based image
-(`PID1=uvm` for `vmm/recovery/mkrecovery.sh`; Apple's launchd stays as `/sbin/launchd.apple`).
-It uses libSystem only, so it needs none of Apple's services.
+One small C program, `uvm-init`, and on Intel a tiny static one, `uvm-pid1`, installed as
+`/sbin/launchd` of the recovery-based image (`PID1=uvm` for `vmm/recovery/mkrecovery.sh`; Apple's
+launchd stays as `/sbin/launchd.apple`). `uvm-init` uses libSystem only, so it needs none of Apple's
+services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
 
 | Part | What it does | Why the base can't do without it |
 |---|---|---|
-| process 1 (`init.c`) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
+| process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
 | `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out | the only way in |
 | `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
@@ -41,6 +42,20 @@ Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.h
 `uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
+
+## Libraries at the start of a program
+
+Every program that started looked for a file behind each of the 1000 libraries in dyld's cache, to
+notice one that somebody has replaced. macOS does this unless its root volume is a snapshot, as a
+sealed system's is. Process 1's dyld finds that out and tells the others in `kern.dyld_flags`, after a
+search of its own, which took about 1 s of waiting for the disk at boot (kernel trace, live script 148).
+
+`uvm-pid1` has no dyld, so there is no such search in process 1. It sets the flags itself, for a volume
+that is just as read-only. After a hand-over to launchd, our agent takes the "root is writable" flag out
+again. If someone mounts the root volume writable and puts a library where a cached one belongs, it is ignored.
+
+`build/ktrace` prints what the kernel recorded since boot, with paths, for a boot with
+`trace=300000 trace_typefilter=C3,C4,C1f,S0130`; Apple's `fs_usage` and `dtrace` don't run here.
 
 ## Which channel
 
