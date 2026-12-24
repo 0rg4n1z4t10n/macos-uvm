@@ -1,9 +1,7 @@
-# UVM_VMM_LAZY_TIMER: whether every timer still goes off on time (guest/naps.c), without it and with it, and its time.
+# UVM_VMM_CLOCK_LATER: the kernel doesn't wait for the driver of the clock, and process 1 sets the time. Without the start's own code to give back
+# (kld), that wait is what holds the root disk up. A new disk image, for process 1. Is the time right, and what does it save?
+rm -f "$OUT/trace/hfs/disk.img"
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-naps() {
-  local d=vm-hfs-$1-n; HELD=1 try "$1" n; [ -s "$d/ready.json" ] || return 1
-  sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
-  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
-}
-naps best; naps best+lazy && grep -q "50.0 s" "$main/log/naps-best+lazy.txt" && turns 3 best best+lazy
-grep -h "kcboot: the timer" "$main/log/vmm-best+lazy-n.txt"; cat log/rows.txt
+export FIRSTCMD='date -u; /usr/sbin/sysctl kern.boottime'
+pages best+clock best+kld+clock; echo "HOST TIME $(date -u)"; cat log/after-best*clock-p.txt
+grep -h "clock's driver" "$main"/log/vmm-best*clock-p.txt; TURN=c turns 5 best best+kld+clock; cat log/rows.txt

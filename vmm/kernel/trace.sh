@@ -87,6 +87,7 @@ as() {
       old) env+="HFS=hfsold"$'\n' ;;
       tables) env+="UVM_VMM_FRESH_TABLES=1"$'\n' ;;
       kld) env+="UVM_VMM_KEEP_KLD=1"$'\n' ;;
+      clock) env+="UVM_VMM_CLOCK_LATER=1"$'\n' ;;
       logs) args+=" lq_nslots=2" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;

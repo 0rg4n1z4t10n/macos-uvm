@@ -535,6 +535,36 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * UVM_VMM_CLOCK_LATER=1: IOKitInitializeTime() waits up to 30 s each for the drivers of the clock and of the NVRAM. The clock's driver reads its
+ * chip about 1,500 times first, two exits each, while the start waits. Both waits become 0 s, and process 1 sets the time from uvm.clock.
+ */
+static void
+clock_later(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	if (symbol_range(kc, kc_size, "_IOKitInitializeTime", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + 7 <= end - start; i++)
+			if (p[i] == 0xc7 && p[i + 1] == 0x45 && memcmp(p + i + 3, "\x1e\0\0", 4) == 0) {
+				place = p + i;
+				found++;
+			}
+	}
+	if (found == 1) {
+		struct timeval now;
+		char *line;
+		place[3] = 0;
+		gettimeofday(&now, NULL);
+		if (asprintf(&line, "%s uvm.clock=%lld", config.cmdline, now.tv_sec * 1000LL + now.tv_usec / 1000) > 0)
+			config.cmdline = line;
+	}
+	fprintf(stderr, "kcboot: the wait for the clock's driver found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+}
+
+/*
  * UVM_VMM_KEEP_KLD=1: OSKext::removeKextBootstrap() zeroes the start's own code and data (__KLD, __KLDDATA) and gives them back page by page,
  * with a message to every processor for each. It leaves out a segment whose size is 0.
  */
@@ -986,6 +1016,8 @@ kcboot(void)
 		skip_zeroing_tables(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_KEEP_KLD") != NULL && *getenv("UVM_VMM_KEEP_KLD") == '1')
 		keep_bootstrap(kc);
+	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
+		clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
 	if (later > 0 || priority > 0)

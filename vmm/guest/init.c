@@ -12,6 +12,7 @@
  *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
+ *   uvm.clock=MS     the time at the VM's start, in milliseconds since 1970, for a kernel that didn't wait for its clock
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -474,6 +475,21 @@ static void raise_buffers(void)
 		say("UVM-PID1 the limit for disk buffers stays: %s\n", strerror(errno));
 }
 
+static void set_clock(void)
+{
+	char v[24];
+	struct timeval now;
+	if (!bootarg("uvm.clock", v, sizeof v))
+		return;
+	long long start = strtoll(v, NULL, 10), ms = start + (long long)(now_ns() / 1000000);
+	if (gettimeofday(&now, NULL) == 0 && now.tv_sec >= start / 1000 - 1)
+		return;
+	now.tv_sec = ms / 1000;
+	now.tv_usec = (int)(ms % 1000) * 1000;
+	if (settimeofday(&now, NULL) < 0)
+		say("UVM-PID1 the time stays: %s\n", strerror(errno));
+}
+
 static void keep_limit(void)
 {
 	uint64_t now = now_ns();
@@ -610,6 +626,7 @@ int init_main(int argc, char **argv)
 		strcpy(name, "uvm");
 	sethostname(name, (int)strlen(name));
 	limit_at = 1;
+	set_clock();
 	keep_limit();
 	raise_buffers();
 	mount_data();
