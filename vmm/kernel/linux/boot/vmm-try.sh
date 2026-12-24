@@ -14,5 +14,5 @@ sleep 0.3
 kill $vmm 2>/dev/null || true
 wait $vmm 2>/dev/null || true
 echo "== ${1##*/}, ${SMP:-4} processors, ${MEM:-4096} MB, low ${UVM_VMM_LOWMEM:-3072}: $3"
-tr -d '\r' < "$out/log" | grep -aE "not zero|delayed init|INIT (free|lock|wrong|fillers|touched|pages|vnodes|network|done)|UVM-TEST|kcboot: (page chunk|no __LINKEDIT|__LINKEDIT)|panic\(" | cut -c1-140
+tr -d '\r' < "$out/log" | grep -aE "not zero|delayed init|INIT (free|lock|wrong|fillers|touched|pages|vnodes|network|done)|UVM-TEST|kcboot: (page chunk|pmap_init|no pmap_init|no __LINKEDIT|__LINKEDIT)|panic\(" | cut -c1-140
 grep -qa "UVM-INIT done" "$out/log"

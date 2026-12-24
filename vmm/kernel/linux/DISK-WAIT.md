@@ -44,7 +44,7 @@ Seconds in the profiled starts of run 51563408947 [M]:
 | "quick" (1 GB step in the way) | 5.74 | about 4.29 | 5.83 | 6.68 | none: the disk was late |
 
 `IOBSD` is taken from the first sample in `dtrace_postinit`, the call after `bsd_autoconf`. With serial output the same shows in every start that has the lines:
-in 61 of 61, on two dozen Macs and with BSD's start anywhere between 5 and 65 s, APFS's first line comes after the first line of another driver that waits for `IOBSD`, median 0.15 s
+in 61 of 61, in 12 runs and with BSD's start anywhere between 5 and 65 s, APFS's first line comes after the first line of another driver that waits for `IOBSD`, median 0.15 s
 later, never before it. BSD then waits a median 0.39 s for the root volume. So the condition is either in APFS's entry in the kext list (`IOResourceMatch`)
 or in its code [I]. `collection/kclist.py KC` on a Mac now prints which drivers have it.
 
@@ -78,7 +78,7 @@ and XNU gives up after that one page (vm_resident.c:1770). A request without a l
 | `delay_above_gb=1` and | Limit 4 GB | No limit |
 |---|---|---|
 | `max_valid_dma_addr=512` | 262,145 | 262,145, if it comes first |
-| 512 MB below 4 GB | 1 | 262,146 |
+| 512 MB below 4 GB | 1 | 262,145 |
 
 Which kind AppleVirtIO asks for can't be seen from here. `UVM_VMM_WATCH=vm_delayed_count` on a Mac would show it.
 
@@ -98,11 +98,10 @@ From the buffer headers to `IOBSD` took 0.2 to 0.6 s in the profiles [M]. The pa
 
 `/defaults` is a node of the device tree that XNU asks for some sizes (`PE_get_default`). kcboot writes it from
 `UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512"` with `proposals/kcboot.diff`. Our kernel took all of them
-(`UVM-INIT vnodes`, `network clusters`), and with KVM:
+and passed the memory test with them. In uvm-vmm with KVM they save nothing that can be measured: 335 to 336 ms instead of 338 with one processor, 276 to 280 instead of 277 with
+four, 11 to 14 and 7 to 9 of 20 rounds faster (run 51588061407). There the first use of memory is nearly free. On GitHub's Macs it isn't, so only a Mac can say what they're worth.
 
-@TABLES@
-
-The Mac figures are single profiles with other work going on at the same time, so take them as an order of magnitude.
+The Mac figures above are single profiles with other work going on at the same time, so take them as an order of magnitude.
 While APFS waits for `IOBSD`, each of the first four counts in full; once it doesn't, only as far as BSD is later than the disk.
 
 ## 6. What to try on a Mac, in this order

@@ -93,6 +93,8 @@ def main():
         cmd, size = struct.unpack_from("<II", data, pos)
         if data[pos + 8 : pos + 18] == b"__LINKEDIT":
             linkedit_at = pos + 24
+        if cmd == LC_SYMTAB:
+            symtab_at = pos + 8
         if cmd == LC_SEGMENT_64:
             segs.append((data[pos + 8 : pos + 24].rstrip(b"\0").decode(), *struct.unpack_from("<4Q", data, pos + 24)))
         elif cmd == LC_UNIXTHREAD:
@@ -138,6 +140,9 @@ def main():
         kext_offset = links_offset
         links_offset += PAGE
         chained += kext(kext_at, links_at, links_offset, page_up(len(links)), kext_offset)
+    struct.pack_into("<Q", image, linkedit_at + 16 + text[1] - low, links_offset)
+    for at in symtab_at + text[1] - low, symtab_at + 8 + text[1] - low:
+        struct.pack_into("<I", image, at, struct.unpack_from("<I", image, at)[0] - linkedit[3] + links_offset)
     commands = [
         segment("__TEXT", header_at, PAGE, 0, PAGE, R),
         segment("__PRELINK_TEXT", low, len(image), offsets[0], len(image), R | W | X, [("__text", len(image))]),
