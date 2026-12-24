@@ -9,7 +9,7 @@ git -C "$repo" fetch -q --no-tags --depth 1 origin claude/project-thread-zzi2w0:
 src=$(mktemp -d)
 for b in vmm kernel; do
   git -C "$repo" worktree add -q --detach "$src/$b" refs/loader/$b || exit 1
-  git -C "$src/$b" apply --index "$here"/../vmm-patches/000[34]-*.patch || exit 1
+  git -C "$src/$b" apply --index "$here"/../vmm-patches/000[346]-*.patch || exit 1
   echo "loader $b: $(git -C "$repo" rev-parse --short refs/loader/$b) with our patches"
   hv=$src/$b/vmm/hv
   cc -std=gnu11 -w -g -D_GNU_SOURCE -fsanitize=address,undefined -fno-sanitize=alignment -include "$hv/linux/include/compat.h" -I"$hv/linux/include" \
@@ -52,6 +52,7 @@ one "shorter driver list" UVM_VMM_TRIM=1 "UVM_VMM_DROP_CLASSES=$classes"
 python3 -I "$here/prelink-list.py" "$d/kernel" "$d/memory" || failed=1
 arguments=serial=0 one "symbols left out" UVM_VMM_LINKEDIT=0
 one "drivers left out" UVM_VMM_TRIM=1 "UVM_VMM_KEXTS=$src/kernel/vmm/kernel/sets/loaded.txt"
+python3 -I "$here/netkey-room.py" "$d/kernel" 2> /dev/null
 echo "CHANGE network card names: $(python3 -I "$src/vmm/vmm/guest/netkey.py" "$d/kernel" com.apple.security.uvm-names-network-interfaces 2>&1 | tail -1 | sed "s|$d/||")"
 [ $failed = 0 ] && echo "loader $v: good" || echo "loader $v: WRONG"
 exit $failed

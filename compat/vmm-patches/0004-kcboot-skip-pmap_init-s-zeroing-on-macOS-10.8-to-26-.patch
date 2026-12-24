@@ -1,4 +1,4 @@
-From 341ef901038ec99f72c8f8155892d32b0b640a5e Mon Sep 17 00:00:00 2001
+From 101454106b930a9690a3bf6e9b7b8463298f098b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:50:27 +0000
 Subject: [PATCH 4/4] kcboot: skip pmap_init's zeroing on macOS 10.8 to 26, not
@@ -11,9 +11,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/lib/firmware/kcboot.c |  46 ++++++---
  vmm/hv/tests/kcload.c            |  53 ++++++++++
- vmm/hv/tests/kcload_check.py     | 138 ++++++++++++++++++++++++++
+ vmm/hv/tests/kcload_check.py     | 141 ++++++++++++++++++++++++++
  vmm/hv/tests/test_kcboot.py      | 165 +++++++++++++++++++++++++++++++
- 4 files changed, 391 insertions(+), 11 deletions(-)
+ 4 files changed, 394 insertions(+), 11 deletions(-)
  create mode 100644 vmm/hv/tests/kcload.c
  create mode 100644 vmm/hv/tests/kcload_check.py
  create mode 100644 vmm/hv/tests/test_kcboot.py
@@ -150,17 +150,18 @@ index 0000000..0963415
 +}
 diff --git a/vmm/hv/tests/kcload_check.py b/vmm/hv/tests/kcload_check.py
 new file mode 100644
-index 0000000..94999e5
+index 0000000..1db9bef
 --- /dev/null
 +++ b/vmm/hv/tests/kcload_check.py
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,141 @@
 +#!/usr/bin/env python3
 +"""Is a kernel in guest memory as it should be? kcload_check.py KERNEL MEMORY REGISTERS [CHANGES]
 +
 +KERNEL is the file given to kcload, MEMORY and REGISTERS what kcload made of it with UVM_VMM_TRIM off, CHANGES the most
 +bytes that may differ from the file, all inside pmap_init (0). Prints what it found and ends with 1 if something is wrong.
 +"""
-+import mmap, re, struct, sys
++import mmap, struct, sys
++import xml.etree.ElementTree as ET
 +
 +BASE = 0xFFFFFF8000000000
 +wrong = 0
@@ -276,13 +277,15 @@ index 0000000..94999e5
 +info = b"" if fileset else next((k[fo:fo + fs] for s, _, _, fo, fs in segs if s == "__PRELINK_INFO"), b"").rstrip(b"\0")
 +if info:
 +    text = next((va, vs) for s, va, vs, *_ in segs if s == "__PRELINK_TEXT")
-+    numbers = {}
-+    for size, i, v in re.findall(rb'<integer size="(\d+)" ID="(\d+)">([^<]*)<', info):
-+        numbers[i] = int(v, 0)
-+    value = lambda part, key: next((int(a, 0) if a else numbers[b] for a, b in re.findall(rb"<key>" + key + rb'</key>\s*<integer(?:[^>]*[^/])?(?:>([^<]*)<|\s+IDREF="(\d+)"/>)', part)), None)
++    listing = ET.fromstring(info)
++    numbers = {e.get("ID"): e.text for e in listing.iter("integer") if e.get("ID")}
 +    kexts = moved = bad = 0
-+    for part in info.split(b"<key>_PrelinkBundlePath</key>")[1:]:
-+        source, load, size = (value(part, x) for x in (rb"_PrelinkExecutableSourceAddr", rb"_PrelinkExecutableLoadAddr", rb"_PrelinkExecutableSize"))
++    for kext in listing.iter("dict"):
++        number = {}
++        for key, value in zip(kext, list(kext)[1:]):
++            if key.tag == "key" and value.tag == "integer":
++                number[key.text] = int(value.text or numbers[value.get("IDREF")], 0)
++        source, load, size = (number.get("_PrelinkExecutable" + x) for x in ("SourceAddr", "LoadAddr", "Size"))
 +        if not source or not size:
 +            continue
 +        kexts += 1
@@ -294,7 +297,7 @@ index 0000000..94999e5
 +sys.exit(wrong != 0)
 diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
 new file mode 100644
-index 0000000..459e048
+index 0000000..8626259
 --- /dev/null
 +++ b/vmm/hv/tests/test_kcboot.py
 @@ -0,0 +1,165 @@
@@ -351,7 +354,7 @@ index 0000000..459e048
 +    driver = struct.pack("<I", 0xFEEDFACF) + os.urandom(0xFFC)
 +    listing = b"""<dict><key>_PrelinkInfoDictionary</key><array><dict><key>_PrelinkBundlePath</key><string>a</string>
 +<key>CFBundleIdentifier</key><string>com.apple.test</string><key>_PrelinkExecutableSize</key><integer size="64" ID="1">0x1000</integer>
-+<key>_PrelinkExecutableSourceAddr</key><integer size="64" ID="2">%#x</integer>
++<key>_PrelinkExecutableSourceAddr</key><integer ID="2" size="64">%#x</integer>
 +<key>_PrelinkExecutableLoadAddr</key><integer size="64" ID="3">0xffffff7f80800000</integer></dict></array></dict>""" % (BASE + 0x300000)
 +    info = listing.ljust(0x1000, b"\0")
 +    hib = b"\xfa\xfc" + bytes(0xFFE)
