@@ -85,8 +85,11 @@ void platform_init(void)
 		cpuid(0x40000000, 0, r);
 		memcpy(platform.hypervisor, &r[1], 12);
 		platform.tcg = !memcmp(platform.hypervisor, "TCG", 3);
+		platform.kvm = !memcmp(platform.hypervisor, "KVMKVMKVM", 9);
 		platform.bhyve = !memcmp(platform.hypervisor, "bhyve", 5);
 	}
+	cpuid(0x80000002, 0, r);
+	platform.tcg_cpu = !memcmp(r, "QEMU TCG", 8);
 	for (unsigned i = 0; i < 16; i++)
 		platform.irq_gsi[i] = i;
 	platform.irq_gsi[0] = 2;

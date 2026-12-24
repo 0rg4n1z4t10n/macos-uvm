@@ -269,7 +269,7 @@ CHECK(129, trap_xm, "trap-xm")
 	bool taken = TRAP("xorps %%xmm1, %%xmm1\n\tpcmpeqd %%xmm0, %%xmm0\n\tpsrld $25, %%xmm0\n\t"
 			  "pslld $23, %%xmm0\n\tdivss %%xmm1, %%xmm0", ::: "r11", "xmm0", "xmm1");
 	asm volatile("ldmxcsr %0" :: "m"(old));
-	SKIP_IF(!taken && platform.tcg, "QEMU TCG has no SIMD exceptions");
+	SKIP_IF(!taken && platform.tcg_cpu, "QEMU TCG has no SIMD exceptions");
 	EXPECT_TRAP(taken, 19);
 	return OK;
 }

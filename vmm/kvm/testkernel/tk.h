@@ -107,7 +107,7 @@ void delay_us(uint64_t us);
 	})
 
 struct platform {
-	bool acpi, hpet, pm_timer32, tcg, bhyve;
+	bool acpi, hpet, pm_timer32, tcg, tcg_cpu, kvm, bhyve;
 	uint32_t pm_timer, pm1a_control, pm1a_event, reset_port;
 	uint32_t ioapic, hpet_base, lapic;
 	uint32_t cpus;

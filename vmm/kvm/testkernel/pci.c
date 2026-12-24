@@ -346,5 +346,6 @@ CHECK(322, port_string_pages, "port-io-string-two-pages")
 	REQUIRE(taken && trap.vector == 14 && trap.cr2 == va + 4096 && trap.error == 2,
 	    "missing second page: trap %u vector %u cr2 %lx error %lx", taken, trap.vector, trap.cr2, trap.error);
 	note("stopped with %lu of 8 left at +%lx", cx, (uintptr_t)di - va);
-	return cx == 4 && (uintptr_t)di == va + 4096;
+	/* KVM starts the whole instruction again, hardware goes on from the fault. */
+	return (cx == 4 || cx == 8) && (uintptr_t)di == va + 4096 + 16 - 4 * cx;
 }

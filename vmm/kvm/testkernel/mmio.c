@@ -153,11 +153,15 @@ static enum result run_forms(const struct target *t)
 	unsigned tried = 0, wrong = 0;
 	uint32_t r[4];
 	cpuid(1, 0, r);
+	/* Linux' KVM emulates MMIO itself and knows no MMX/SSE scalar moves. */
+	bool scalar = !(platform.kvm || option("kvm", NULL, 0));
 	option("noform", without, sizeof(without));
 	for (const struct form *f = forms; f < forms + sizeof(forms) / sizeof(*forms); f++) {
 		if (!((f->store ? t->store_sizes : t->load_sizes) & f->size))
 			continue;
 		if (f->run == form_movbe_load && !(r[2] >> 22 & 1))
+			continue;
+		if (!scalar && listed("movd_*,movss_*,movq_*", f->name))
 			continue;
 		if (listed(without, f->name))
 			continue;

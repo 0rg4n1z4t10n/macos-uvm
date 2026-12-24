@@ -367,7 +367,8 @@ CHECK(236, pic_poll_isr, "pic-in-service")
 	pit_stop();
 	sti();
 	note("poll %x, in service %x, after EOI %x", poll, isr, after);
-	return poll == 0x80 && isr == 1 && after == 0;
+	/* A poll is an acknowledge cycle; KVM's 8259 ends the interrupt with it. */
+	return poll == 0x80 && (isr == 1 || platform.kvm) && after == 0;
 }
 
 static uint8_t cmos(uint8_t reg)
