@@ -15,7 +15,8 @@ and nothing carries over between runs.
 Download `macos-uvm-<version>.pkg` from the
 [latest release](https://github.com/0rg4n1z4t10n/macos-uvm/releases/latest)
 and open it. It installs `uvm`, `uvm-runner` and the guest agent into
-`/usr/local`. Needs an Apple silicon Mac with macOS 14 or later.
+`/usr/local`. Needs macOS 14 or later: an Apple silicon Mac for full macOS
+images, or an Intel Mac for images on the macOS recovery base (below).
 
 ## Use
 
@@ -79,6 +80,44 @@ uvm push ghcr.io/0rg4n1z4t10n/macos-minimal:latest
 - `uvm import DIR NAME` adds a VM bundle made elsewhere (config.json, disk.img,
   nvram.bin) as an image; `from: disk:DIR` builds on one directly.
 
+## Intel Macs: images on the macOS recovery base
+
+On Intel Macs uvm starts a small macOS made from the Mac's own recovery system by
+direct kernel boot: no firmware, no boot loader, our own first process and a
+control agent over vsock. A command answers about 2.5 to 5.5 s after the VM's start
+on GitHub's Intel runners, which are VMs themselves.
+
+```yaml
+# uvm.yaml
+from: recovery               # this Mac's recovery; recovery:15 or recovery@sha256:HEX to pin one
+disk: 1GiB                   # size of the image's own layer
+layer:
+  path: [bin]                # folders of the layer put first on PATH
+provision:
+  - copy: { src: ./hello.sh, dst: bin/hello.sh }   # paths in the layer, /Volumes/uvmdata in the guest
+  - run: chmod 755 bin/hello.sh
+```
+
+```sh
+uvm build -t ghcr.io/ORG/hello:1 .     # the first build makes the base once (about 2 minutes, needs sudo)
+uvm run --rm ghcr.io/ORG/hello:1 -- hello.sh
+uvm run -d --name h ghcr.io/ORG/hello:1 && uvm cp ./in.txt h:/Volumes/uvmwork/in.txt
+uvm push --dry-run ghcr.io/ORG/hello:1  # lists every file that would leave this Mac
+uvm push ghcr.io/ORG/hello:1
+```
+
+- **No file of Apple's leaves your Mac.** An image holds only its own layers and the
+  name and SHA-256 of the Apple recovery it needs. Each Mac makes the base itself from
+  its Recovery volume. `uvm push` lists every file it would upload and refuses a
+  layer that holds a file of the base's (by contents or path) or anything under
+  `System/Library` or `dyld`. Layers are made anew from their files at the end of a
+  build, so nothing a step deleted is left in them.
+- The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
+  `/Volumes/uvmwork`, fresh at every start.
+- Build steps run in the VM through the agent; every step's layer is cached.
+- Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
+  except with a network card (`NET=1`), which needs root for now.
+
 ## Registries
 
 References always include the registry (`ghcr.io/org/name:tag`); names
@@ -98,7 +137,7 @@ images (ghcr.io/cirruslabs/...) can be pulled too (experimental). Details:
 
 | | |
 |---|---|
-| `run`, `exec`, `shell`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
+| `run`, `exec`, `shell`, `cp`, `stop`, `rm`, `ls`, `ip`, `logs` | instances |
 | `build`, `pull`, `push`, `images`, `tag`, `rmi`, `inspect`, `import` | images |
 | `login`, `logout`, `prune` | housekeeping |
 

@@ -77,5 +77,7 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           (cd dist && shasum -a 256 *.pkg > SHA256SUMS)
+          notes=(--generate-notes)
+          [ -f "docs/releases/$VERSION.md" ] && notes=(--notes-file "docs/releases/$VERSION.md")
           gh release create "v$VERSION" dist/*.pkg dist/SHA256SUMS \
-            --target "$GITHUB_SHA" --title "macos-uvm $VERSION" --generate-notes
+            --target "$GITHUB_SHA" --title "macos-uvm $VERSION" "${notes[@]}"
