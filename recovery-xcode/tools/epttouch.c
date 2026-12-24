@@ -4,6 +4,8 @@
 // (2 MiB host pages), RUN: run (hv_vcpu_run) or until (hv_vcpu_run_until).
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
+#include <pthread.h>
+#include <unistd.h>
 #include <mach/mach.h>
 #include <mach/mach_time.h>
 #include <mach/mach_vm.h>
@@ -22,8 +24,21 @@ static double now_us(void) {
 static uint64_t cap2ctrl(uint64_t cap, uint64_t ctrl) { return (ctrl | (cap & 0xffffffff)) & (cap >> 32); }
 #define CHECK(x) do { hv_return_t r_ = (x); if (r_ != HV_SUCCESS) { printf("FAIL %s = 0x%x\n", #x, r_); exit(1); } } while (0)
 
+static hv_vcpuid_t vcpu;
+static volatile int stop, ready;
+// A process with a vCPU inside hv_vcpu_run can survive SIGKILL: kick it out.
+static void *watchdog(void *arg) {
+    (void)arg;
+    sleep(40); stop = 1;
+    printf("gave up after 40 s\n");
+    for (int i = 0; i < 50; i++) { if (ready) hv_vcpu_interrupt(&vcpu, 1); usleep(100000); }
+    _exit(3);
+}
+
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "plain", *how = argc > 2 ? argv[2] : "run";
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    pthread_t w; pthread_create(&w, NULL, watchdog, NULL);
     size_t mib = argc > 3 ? atoi(argv[3]) : 512, memsz = (mib + 4) << 20;
     uint32_t end = (uint32_t)memsz;
     uint8_t *mem;
@@ -49,8 +64,7 @@ int main(int argc, char **argv) {
     CHECK(hv_vmx_read_capability(HV_VMX_CAP_PROCBASED2, &proc2));
     CHECK(hv_vmx_read_capability(HV_VMX_CAP_ENTRY, &entry));
     CHECK(hv_vmx_read_capability(HV_VMX_CAP_EXIT, &exitc));
-    hv_vcpuid_t vcpu;
-    CHECK(hv_vcpu_create(&vcpu, HV_VCPU_DEFAULT));
+    CHECK(hv_vcpu_create(&vcpu, HV_VCPU_DEFAULT)); ready = 1;
     hv_vmx_vcpu_write_vmcs(vcpu, VMCS_CTRL_PIN_BASED, cap2ctrl(pin, 0));
     hv_vmx_vcpu_write_vmcs(vcpu, VMCS_CTRL_CPU_BASED,
         cap2ctrl(proc, CPU_BASED_HLT | CPU_BASED_SECONDARY_CTLS));
@@ -103,6 +117,7 @@ int main(int argc, char **argv) {
             CHECK(!strcmp(how, "until") ? hv_vcpu_run_until(vcpu, HV_DEADLINE_FOREVER) : hv_vcpu_run(vcpu));
             uint64_t reason; hv_vmx_vcpu_read_vmcs(vcpu, VMCS_RO_EXIT_REASON, &reason); reason &= 0xffff;
             exits++;
+            if (stop) { printf("stopped: %lu exits, %lu for memory, last reason %llu\n", exits, ept, reason); hv_vcpu_destroy(vcpu); _exit(3); }
             if (reason == VMX_REASON_HLT) break;
             if (reason == VMX_REASON_EPT_VIOLATION) { ept++; continue; }
             if (reason != VMX_REASON_IRQ) { printf("exit reason %llu\n", reason); return 1; }
@@ -111,5 +126,6 @@ int main(int argc, char **argv) {
         printf("%s %s %zu MiB pass %d: %.0f ms, %.1f us a page, %lu exits, %lu for memory (host touch %.0f ms, map %.0f ms)\n",
                mode, how, mib, pass + 1, t / 1000, t / (mib * 256.0), exits, ept, host / 1000, map / 1000);
     }
-    return 0;
+    hv_vcpu_destroy(vcpu); hv_vm_destroy();
+    _exit(0);
 }
