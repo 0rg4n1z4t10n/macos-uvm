@@ -1,5 +1,3 @@
-# The last script of a session: does it help that one waiting processor uses the pages first (ahead1), on a slow Mac too? A Mac was lost at a start
-# with two of them, so nothing comes after this, and everything else is saved before.
-ls "$OUT"/log/509-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+# 508 for two more rounds.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=o; lists full; turns 6 full ahead1; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
+TURN=d turns 2 low256 buf full low hash; cat log/rows.txt

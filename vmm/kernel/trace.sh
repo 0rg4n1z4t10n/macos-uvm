@@ -79,6 +79,7 @@ as() {
       clump2) args+=" clump_size=2" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
+      apple) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=0"$'\n' ;;
       thread) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
       late) env+="UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
       here) env+="UVM_VMM_READ_NOW=128"$'\n' ;;

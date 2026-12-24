@@ -1,8 +1,10 @@
-# The two smaller tables (page structs for 512 or 256 MB) one by one on top of the full set, and 2048 disk buffers instead of 21,000. Then two boot arguments that let
-# the kernel take freed pages again before never used ones: by default each processor keeps up to colors * 64 pages of its own (here colors is
-# 32, so 8 MB) and fetches the next ones by colour, and a freed page counts as good as new only once all 4 of its 16 KB are free.
-# colors1: one colour; clump2: 2 pages. A program with 200 MB runs twice: is the second faster?
+# Can most+link become the default? Its page structs come 5 s later and process 1 raises the limit for wired memory meanwhile. Locks close to the
+# kernel's limit and above it, nearly all of the memory for one program, and five that lock 500 MB each at once: the same answers as with Apple's timing (most+link+apple)?
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=b turns 3 full hash low low256 buf
-export FIRST=200 MEMNOW=200 AFTER=120; TURN=g turns 1 full colors1+clump2; unset FIRST MEMNOW AFTER
-TURN=c turns 3 full colors1 colors1+clump2; cat log/rows.txt
+near() {
+  local d=vm-hfs-$1-w mb; HELD=1 FIRST=${2:-} try "$1" w; [ -s "$d/ready.json" ] || return 1
+  for mb in 2600 2900; do sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 400 -- /tmp/memnow -n $mb | sed "s/^/NEAR $1 /"; done
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec -- /usr/sbin/sysctl vm.global_user_wire_limit vm.page_wire_count; down "hfs-$1-w"
+}
+A=most+link; near $A; near $A+apple
+export AFTER=500; for s in $A $A+apple; do FIRST=3600 try $s all; FIRSTCMD='for i in 1 2 3 4 5; do /tmp/memnow -n 500 & done; wait' try $s many; done; cat log/rows.txt
