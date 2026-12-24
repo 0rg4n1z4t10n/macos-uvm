@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make a multiboot file that starts our own XNU in QEMU or any multiboot loader, with boot.efi's hand-over.
 
-    mkboot.py KERNEL OUT [--args BOOT_ARGS]      then: qemu-system-x86_64 -kernel OUT ...
+    mkboot.py KERNEL OUT [--args BOOT_ARGS] [--ramdisk FILE]      then: qemu-system-x86_64 -kernel OUT ...
 
 The hand-over follows kcboot (vmm/hv/src/lib/firmware/kcboot.c). KERNEL is our own build, a plain Mach-O file or
 a kernel collection made from it. Apple's kernel and collections don't belong here: macOS's licence keeps them on Macs.
@@ -90,7 +90,7 @@ SMBIOS = "EB9D2D31-2D88-11D3-9A16-0090273FC14D"
 RSDP_MARK, SMBIOS_MARK = 0x5F50534452565555, 0x5F534F49424D5355
 
 
-def device_tree(args, runtime_services):
+def device_tree(args, runtime_services, ramdisk):
     t = Tree()
     root = t.root
     for k in ("name", "compatible", "model"):
@@ -100,7 +100,9 @@ def device_tree(args, runtime_services):
     t.prop(chosen, "random-seed", os.urandom(64))
     t.prop(chosen, "booter-name", "uvm-mkboot")
     t.prop(chosen, "machine-signature", u32(0))
-    t.node(chosen, "memory-map")
+    memory_map = t.node(chosen, "memory-map")
+    if ramdisk:
+        t.prop(memory_map, "RAMDisk", u64(ramdisk[0]) + u64(ramdisk[1]))
     efi = t.node(root, "efi")
     t.prop(efi, "firmware-vendor", utf16("uvm"))
     t.prop(efi, "firmware-revision", u32(0x10000))
@@ -172,14 +174,17 @@ def main():
     p.add_argument("kernel")
     p.add_argument("out")
     p.add_argument("--args", default="serial=3 debug=0x8 startup_debug=1 -v")
+    p.add_argument("--ramdisk", help="file the kernel gets as md0; boot with rd=md0 to use it as the root")
     o = p.parse_args()
     data = pathlib.Path(o.kernel).read_bytes()
     filetype, entry, segs = segments(data)
     low = min(s[1] for s in segs) - BASE
-    area = page_up(max(s[1] + s[2] for s in segs) - BASE)
+    kernel_end = page_up(max(s[1] + s[2] for s in segs) - BASE)
+    disk = pathlib.Path(o.ramdisk).read_bytes() if o.ramdisk else b""
+    area = kernel_end + page_up(len(disk))
     at = {"boot_args": area, "device_tree": area + PAGE, "memory_map": area + 5 * PAGE, "runtime": area + 7 * PAGE}
     end = area + 9 * PAGE
-    tree = device_tree(o.args, at["runtime"] + 0x100)
+    tree = device_tree(o.args, at["runtime"] + 0x100, (kernel_end, page_up(len(disk))) if disk else None)
     assert len(tree) <= 4 * PAGE
     collection = next(s[1] for s in segs if s[0] == "__TEXT") if filetype == MH_FILESET else 0
     args = boot_args(o.args, kaddr=low, ksize=end - low, device_tree_size=len(tree), collection=collection, **at)
@@ -196,6 +201,8 @@ def main():
     chunks = [(s[1] - BASE, data[s[3] : s[3] + s[4]], s[2]) for s in segs]
     chunks += [(at["boot_args"], bytes(args), PAGE), (at["device_tree"], tree, 4 * PAGE), (at["memory_map"], b"", 2 * PAGE),
                (at["runtime"], bytes(rt_data), PAGE), (at["runtime"] + PAGE, bytes(rt_code), PAGE)]
+    if disk:
+        chunks.append((kernel_end, disk, page_up(len(disk))))
     stub = build_stub(end, handover)
     chunks.append((end, stub, len(stub) + 2 * PAGE))
     chunks.sort()

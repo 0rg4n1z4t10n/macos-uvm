@@ -1,14 +1,16 @@
 # Building and starting the kernel on Linux
 
 Our own XNU (`xnu-11417.140.69`, x86_64, RELEASE) builds, links and starts on Linux with nothing of Apple's closed
-parts. In QEMU it goes from the first line through `OSKextRemoveKextBootstrap`, `machine_lockdown` and most of
-`bsd_init`, and then waits for a root disk. One start takes about a second.
+parts. In QEMU, with KVM or without, it goes from the first line through `OSKextRemoveKextBootstrap`,
+`machine_lockdown` and `bsd_init` to process 1, a small program of ours on a disk in memory. That program prints, reads
+sysctls, forks, waits and restarts the machine.
 
     apt-get install clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh qemu-system-x86 bc
     conda create -p cctools --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3
     git clone https://github.com/PureDarwin/PureDarwin          # commit 03eebbd9
     CCTOOLS=$PWD/cctools PUREDARWIN=$PWD/PureDarwin ./build.sh /tmp/k
-    SMP=4 ARGS="serial=3 debug=0x8 startup_debug=1" boot/try.sh /tmp/k
+    CCTOOLS=$PWD/cctools init/build.sh /tmp/k/init
+    SMP=4 INIT=/tmp/k/init boot/try.sh /tmp/k
 
 `.github/workflows/kernel-linux.yml` does the same on a GitHub Linux runner with KVM.
 
@@ -19,6 +21,7 @@ parts. In QEMU it goes from the first line through `OSKextRemoveKextBootstrap`, 
 | `open/` | Our code for what Apple keeps closed, and `mkpatch.sh`, which adds it to XNU |
 | `boot/mkcollection.py` | Wraps the kernel in a collection (`MH_FILESET`) without drivers; XNU doesn't start without one |
 | `boot/mkboot.py`, `boot/stub.c` | A multiboot file with the same hand-over as kcboot (`vmm/hv/src/lib/firmware/kcboot.c`) |
+| `init/` | Process 1: a static program without a C library |
 | `boot/try.sh` | One start in QEMU: the serial output, and names for a panic's addresses |
 
 Timings here say nothing about a Mac: other processor features, other hypervisor, no drivers, no disk.
@@ -27,6 +30,7 @@ Timings here say nothing about a Mac: other processor features, other hypervisor
 
 | Apple's | Ours, in `open/` | Not there |
 |---|---|---|
+| corecrypto's headers | `corecrypto/`, `corecrypto-internal/` (see the licences below) | What XNU doesn't use |
 | corecrypto | `uvm_crypto.c`, `uvm_prng.c`: hashes, HMAC, AES, ChaCha20-Poly1305, random numbers; `selftest/run.sh` | DES, RSA: they panic |
 | pthread | `uvm_pthread.c`: hooks that do nothing | Threads in user space |
 | AppleMobileFileIntegrity, AppleImage4, CoreTrust | `uvm_trust.c`: no trust caches, everything allowed | Any real check |
@@ -34,7 +38,11 @@ Timings here say nothing about a Mac: other processor features, other hypervisor
 | `iig`'s output for DriverKit | PureDarwin's generated files, fetched by `setup.sh` | Correct message numbers; two functions are stubs |
 | Three compiler builtins | Macros in `files/tools/clang.real` | Allocation zones by type |
 
-Out of reach without Apple's drivers: PCI, disks, APFS and HFS, networking, and so anything after the root disk.
+The disk in memory is XNU's own `md0`, and the file system on it is XNU's own `mockfs`, a build option that shows the whole
+disk as `/sbin/launchd`. `mkpatch.sh` turns it on and fixes two faults in it.
+
+Out of reach without Apple's drivers: PCI, disks, APFS and HFS, networking. Apple's `launchd` and `dyld` stay on Macs by
+the rule above, and would need the real pthread too.
 
 ## Licences: run it, don't publish it
 
@@ -50,11 +58,21 @@ or not. For a published one it asks for:
 XNU's version of the notice adds that the rights may not be used to make unlicensed copies of an Apple operating system
 or to get round its licence.
 
-**One part is different.** The 42 corecrypto headers in `EXTERNAL_HEADERS/corecrypto` and two in `osfmk/corecrypto` carry
-only Apple's corecrypto licence: internal use, on computers you own or control, to verify security, and no
-redistribution. The 37 other files of `osfmk/corecrypto` carry both texts. Every XNU build includes these files, the
-one on the Mac too. So no kernel binary goes into an artifact, a cache, a branch or an image until these files are
-replaced with our own. This is a reading of the texts, not legal advice.
+**One part of the source is different.** The 42 corecrypto headers in `EXTERNAL_HEADERS/corecrypto` and two in
+`osfmk/corecrypto` carry only Apple's corecrypto licence: internal use, on computers you own or control, to verify
+security, and no redistribution. The 37 other files of `osfmk/corecrypto` carry both texts. An unchanged XNU build
+includes the 44, the one on the Mac too.
+
+`mkpatch.sh` takes them out and puts 24 of our own in their place. `open/corecrypto/` replaces
+`EXTERNAL_HEADERS/corecrypto`, and the two files of `open/corecrypto-internal/` go over the ones of the same name in
+`osfmk/corecrypto`. They hold the names, layouts and constants that XNU's open files use, and nothing more.
+`open/corecrypto/check.sh XNU BUILD` compares them with Apple's: 587 facts about layouts and 69 macros are the same, and
+of 368 object files 366 come out byte for byte the same; the other two swap bytes with a compiler builtin instead.
+That covers x86_64 only. They were written with Apple's headers at hand to check against, so this is not a clean-room
+rewrite in the strict sense.
+
+Until someone decides otherwise, no kernel binary goes into an artifact, a cache, a branch or an image. `mkpatch.sh`'s
+output quotes the headers it removes, so it stays on the machine too. This is a reading of the texts, not legal advice.
 
 ## Sources
 

@@ -28,6 +28,12 @@ public:
 	const OSSymbol *getCPUName(void) APPLE_KEXT_OVERRIDE;
 };
 
+/* The kernel looks this class up without checking that IOStorageFamily is there. */
+class IOMedia : public IOService
+{
+	OSDeclareDefaultStructors(IOMedia);
+};
+
 class UVMPlatformExpert : public IOPlatformExpert
 {
 	OSDeclareDefaultStructors(UVMPlatformExpert);
@@ -41,6 +47,7 @@ public:
 };
 
 OSDefineMetaClassAndStructors(UVMCPU, IOCPU);
+OSDefineMetaClassAndStructors(IOMedia, IOService);
 OSDefineMetaClassAndStructors(UVMPlatformExpert, IOPlatformExpert);
 
 UVMCPU *
@@ -152,7 +159,9 @@ UVMPlatformExpert::getMachineName(char *name, int maxLength)
 int
 UVMPlatformExpert::haltRestart(unsigned int type)
 {
-	__asm__ volatile ("outb %b0, %w1" : : "a" (0xfe), "Nd" (0x64));
+	if (type == kPEHaltCPU || type == kPERestartCPU || type == kPEPanicRestartCPU) {
+		__asm__ volatile ("outb %b0, %w1" : : "a" (0xfe), "Nd" (0x64));
+	}
 	return 0;
 }
 

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Usage: mkpatch.sh XNU OUT    Makes one patch that adds the files of this folder to an XNU checkout and to its build.
+# Usage: mkpatch.sh XNU OUT    Makes one patch that adds the files of this folder to an XNU checkout and to its build,
+# and puts our corecrypto headers in the place of Apple's. OUT quotes Apple's headers: keep it on the machine.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P) xnu=$1 out=$2 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
@@ -16,7 +17,10 @@ add uvm_crypto.h osfmk/uvm/uvm_crypto.h
 add uvm_crypto.h bsd/uvm/uvm_crypto.h
 add uvm_platform.cpp iokit/Kernel/uvm_platform.cpp
 line iokit iokit/Kernel/uvm_platform.cpp "optional iokitcpp"
-mkdir -p "$t"/{a,b}/iokit
+mkdir -p "$t"/{a,b}/{EXTERNAL_HEADERS/corecrypto,osfmk/corecrypto,iokit}
+cp "$xnu"/EXTERNAL_HEADERS/corecrypto/* "$t/a/EXTERNAL_HEADERS/corecrypto/"
+cp "$here"/corecrypto/*.h "$t/b/EXTERNAL_HEADERS/corecrypto/"
+for f in "$here"/corecrypto-internal/*.h; do cp "$xnu/osfmk/corecrypto/${f##*/}" "$t/a/osfmk/corecrypto/"; cp "$f" "$t/b/osfmk/corecrypto/"; done
 cp "$xnu/iokit/KernelConfigTables.cpp" "$t/a/iokit/"
 python3 -I - "$t" <<'E2'
 import sys
@@ -25,5 +29,21 @@ entry = "".join(f'    "{l}"\n' for l in ("   {", "     'IOClass'         = UVMPl
 assert s.count('    "("\n') == 1
 open(sys.argv[1] + "/b/iokit/KernelConfigTables.cpp", "w").write(s.replace('    "("\n', '    "("\n' + entry))
 E2
-(cd "$t" && git diff --no-index --no-color a b >patch) || true
-sed -E 's#^(diff --git a/)a/(.*) b/b/#\1\2 b/#; s#^--- a/a/#--- a/#; s#^\+\+\+ b/b/#+++ b/#; s#^(diff --git a/)b/(.*) b/b/#\1\2 b/#' "$t/patch" >"$out"
+sed 's/^\(# *RELEASE = .*[^ ]\) *\]/\1 mockfs ]/' "$xnu/config/MASTER.x86_64" >"$t/master"
+cmp -s "$t/master" "$xnu/config/MASTER.x86_64" && { echo "MASTER.x86_64: no RELEASE line" >&2; exit 1; }
+mkdir -p "$t"/{a,b}/config
+cp "$xnu/config/MASTER.x86_64" "$t/a/config/"
+mv "$t/master" "$t/b/config/MASTER.x86_64"
+mkdir -p "$t"/{a,b}/bsd/miscfs/mockfs
+cp "$xnu"/bsd/miscfs/mockfs/mockfs_{fsnode,vfsops}.c "$t/a/bsd/miscfs/mockfs/"
+# XNU's own file allocates and frees the size of a pointer there.
+sed 's/\(k[a-z]*_type(\)mockfs_fsnode_t,/\1struct mockfs_fsnode,/' "$t/a/bsd/miscfs/mockfs/mockfs_fsnode.c" >"$t/b/bsd/miscfs/mockfs/mockfs_fsnode.c"
+# The device reports its base cut to 32 bits, which on x86_64 loses the kernel address: read through the device instead.
+sed 's/\(mockfs_memory_backed = \)memdev_info.mi_mdev;/\1FALSE;/' "$t/a/bsd/miscfs/mockfs/mockfs_vfsops.c" >"$t/b/bsd/miscfs/mockfs/mockfs_vfsops.c"
+for f in fsnode vfsops; do cmp -s "$t"/{a,b}"/bsd/miscfs/mockfs/mockfs_$f.c" && { echo "mockfs_$f.c: nothing to change" >&2; exit 1; }; done
+export GIT_AUTHOR_NAME=uvm GIT_AUTHOR_EMAIL=uvm@localhost GIT_COMMITTER_NAME=uvm GIT_COMMITTER_EMAIL=uvm@localhost
+git init -q "$t/a"
+git -C "$t/a" add -A
+git -C "$t/a" -c commit.gpgsign=false commit -q -m a
+git --git-dir="$t/a/.git" --work-tree="$t/b" add -A
+git -C "$t/a" diff --cached --no-renames >"$out"
