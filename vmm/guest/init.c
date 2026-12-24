@@ -53,13 +53,18 @@ static uint64_t now_ns(void)
 	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 }
 
-static void mark(const char *name)
+static void mark_at(const char *name, uint64_t ns)
 {
-	uint64_t us = now_ns() / 1000;
+	uint64_t us = ns / 1000;
 	int n = snprintf(marks + marks_len, sizeof marks - marks_len, "%s %llu.%06llu\n", name,
 	    us / 1000000, us % 1000000);
 	if (n > 0 && marks_len + (size_t)n < sizeof marks)
 		marks_len += (size_t)n;
+}
+
+static void mark(const char *name)
+{
+	mark_at(name, now_ns());
 }
 
 /* The console is opened for each message: a session leader that had it as its
@@ -394,6 +399,10 @@ int init_main(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
+	const char *exec = getenv("UVM_START_NS");
+	if (exec)
+		mark_at("exec", strtoull(exec, NULL, 10));
+	unsetenv("UVM_START_NS");
 	mark("start");
 	if (getpid() != 1) {
 		fputs("init: only as process 1\n", stderr);
