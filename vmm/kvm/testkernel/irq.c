@@ -92,38 +92,66 @@ CHECK(214, tsc_deadline, "timer-tsc-deadline")
 	return got && us >= 4900 && rdmsr(0x6e0) == 0;
 }
 
+/* The 8254 ticks every 55 ms while a check halts by itself, so that a wake-up
+   that never comes is a FAIL and no hang. */
+static uint32_t guard_ticks;
+void guard_start(void)
+{
+	guard_ticks = irqs[0][VEC_GUARD_PIT];
+	isa_route(0, VEC_GUARD_PIT);
+	pit_set(2, 0);
+}
+void guard_stop(void)
+{
+	isa_mask(0);
+	pit_stop();
+}
+static bool guard_ran_twice(uint32_t from) { return irqs[0][VEC_GUARD_PIT] - from >= 2; }
+
 CHECK(215, timer_hlt, "sti-hlt-wakeup")
 {
-	uint32_t before = irqs[0][VEC_TIMER];
+	uint32_t before = irqs[0][VEC_TIMER], lost = 0;
 	uint64_t t0 = now_ns();
-	for (uint32_t i = 1; i <= 100; i++) {
+	guard_start();
+	for (uint32_t i = 1; i <= 100 && !lost; i++) {
+		uint32_t guard = irqs[0][VEC_GUARD_PIT];
 		cli();
 		timer_start(VEC_TIMER, false, TIMER_COUNT / 4);
-		while (irqs[0][VEC_TIMER] - before < i)
+		while (irqs[0][VEC_TIMER] - before < i && !guard_ran_twice(guard))
 			asm volatile("sti; hlt; cli" ::: "memory");
+		if (irqs[0][VEC_TIMER] - before < i)
+			lost = i;
 		sti();
 	}
+	uint32_t irr = lapic_read(0x200 + VEC_TIMER / 32 * 16), left = lapic_read(0x390);
 	timer_stop();
+	guard_stop();
+	REQUIRE(!lost, "wake-up %u never came: irr %x, timer at %u, lvt %x", lost, irr, left, lapic_read(0x320));
 	note("100 wake-ups in %lu us", (now_ns() - t0) / 1000);
 	return irqs[0][VEC_TIMER] - before == 100;
 }
 
 CHECK(216, hlt_pending, "sti-hlt-pending")
 {
-	uint32_t before = irqs[0][VEC_IPI];
-	uint32_t self = lapic_read(0x20) >> 24;
-	for (uint32_t i = 1; i <= 100; i++) {
+	uint32_t before = irqs[0][VEC_IPI], self = lapic_read(0x20) >> 24, lost = 0;
+	uint64_t slowest = 0;
+	guard_start();
+	for (uint32_t i = 1; i <= 100 && !lost; i++) {
 		cli();
 		lapic_ipi(self, VEC_IPI);
+		uint64_t t0 = now_ns();
 		asm volatile("sti; hlt; cli" ::: "memory");
-		if (irqs[0][VEC_IPI] - before != i) {
-			sti();
-			note("woke %u times for %u interrupts", irqs[0][VEC_IPI] - before, i);
-			return FAIL;
-		}
+		uint64_t t = now_ns() - t0;
+		if (t > slowest)
+			slowest = t;
+		if (irqs[0][VEC_IPI] - before != i)
+			lost = i;
+		sti();
 	}
-	sti();
-	return OK;
+	guard_stop();
+	REQUIRE(!lost, "hlt number %u returned after %u interrupts", lost, irqs[0][VEC_IPI] - before);
+	note("slowest wake-up %lu us", slowest / 1000);
+	return slowest < 20 * NS_PER_MS || irqs[0][VEC_GUARD_PIT] == guard_ticks;
 }
 
 static volatile uint64_t shadow_rip;
@@ -198,19 +226,22 @@ CHECK(219, tpr_mask, "tpr-mask")
 CHECK(220, tpr_hlt, "tpr-hlt-unmask")
 {
 	uint32_t self = lapic_read(0x20) >> 24, before = irqs[0][VEC_IPI], guard = irqs[0][VEC_IPI_HIGH];
+	guard_start();
 	cli();
 	write_cr8(VEC_IPI >> 4);
 	lapic_ipi(self, VEC_IPI);
 	timer_start(VEC_IPI_HIGH, false, TIMER_COUNT);
-	while (irqs[0][VEC_IPI_HIGH] == guard)
+	uint64_t end = now_ns() + 200 * NS_PER_MS;
+	while (irqs[0][VEC_IPI_HIGH] == guard && now_ns() < end)
 		asm volatile("sti; hlt; cli" ::: "memory");
-	bool early = irqs[0][VEC_IPI] != before;
+	bool early = irqs[0][VEC_IPI] != before, woke = irqs[0][VEC_IPI_HIGH] != guard;
 	timer_stop();
+	guard_stop();
 	write_cr8(0);
 	sti();
 	bool late = WAIT_FOR(irqs[0][VEC_IPI] - before == 1, 100);
-	note("masked one %s", early ? "came early" : "held during hlt");
-	return !early && late;
+	note("masked one %s; higher one %s", early ? "came early" : "held during hlt", woke ? "woke hlt" : "lost");
+	return !early && late && woke;
 }
 
 static volatile unsigned order_seen[4], order_count;
@@ -325,6 +356,12 @@ CHECK(234, pit_oneshot, "pit-mode0-once")
 	return one && got == 1;
 }
 
+static uint8_t pic_irr(void)
+{
+	outb(0x20, 0x0a);
+	return inb(0x20);
+}
+
 /* Lets a tick arrive while the 8259 is being set up again, as macOS' and
    Linux' timer probes do. The next tick has to come through afterwards. */
 CHECK(235, pic_reinit, "pic-reinit-pending")
@@ -335,12 +372,10 @@ CHECK(235, pic_reinit, "pic-reinit-pending")
 	lapic_write(0x350, 0x700);
 	pic_mask(0xfffe);
 	pit_set(2, 2386);
-	delay_us(6000);
-	outb(0x20, 0x0a);
-	uint8_t irr = inb(0x20);
+	WAIT_FOR(pic_irr() & 1, 200);
+	uint8_t irr = pic_irr();
 	pic_init();
-	outb(0x20, 0x0a);
-	uint8_t irr_after = inb(0x20);
+	uint8_t irr_after = pic_irr();
 	pic_mask(0xfffe);
 	sti();
 	bool all = sleep_until(&irqs[0][VEC_PIC], before + 10, 500);
@@ -364,7 +399,7 @@ CHECK(236, pic_poll_isr, "pic-in-service")
 	pic_mask(0xfffe);
 	cli();
 	pit_set(2, 2386);
-	delay_us(5000);
+	WAIT_FOR(pic_irr() & 1, 200);
 	outb(0x20, 0x0c);
 	uint8_t poll = inb(0x20);
 	outb(0x20, 0x0b);

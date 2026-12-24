@@ -336,7 +336,9 @@ CHECK(510, smp_timers, "smp-timers")
 	static uint32_t got[MAX_CPUS];
 	for (unsigned c = 1; c < platform.cpus; c++)
 		cpu_run(c, ap_timer, &got[c]);
+	guard_start();
 	ap_timer(&got[0]);
+	guard_stop();
 	for (unsigned c = 0; c < platform.cpus; c++) {
 		REQUIRE(!c || cpu_wait(c, 3000), "cpu %u never finished", c);
 		REQUIRE(got[c] >= 50, "cpu %u: %u ticks", c, got[c]);

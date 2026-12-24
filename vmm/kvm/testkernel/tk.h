@@ -50,6 +50,7 @@ enum {
 	VEC_MSI = 0x70,
 	VEC_IPI = 0x80,
 	VEC_IPI_HIGH = 0xc0,
+	VEC_GUARD_PIT = 0xd0,
 	VEC_SPURIOUS = 0xff,
 };
 
@@ -139,6 +140,8 @@ void pic_mask(uint16_t mask);
 void timer_start(unsigned vector, bool periodic, uint32_t count);
 void timer_stop(void);
 void interrupts_quiet(void);
+void guard_start(void);
+void guard_stop(void);
 void pit_set(unsigned mode, unsigned count);
 void pit_stop(void);
 bool sleep_until(volatile uint32_t *counter, uint32_t target, unsigned ms);
