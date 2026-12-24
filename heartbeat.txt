@@ -1,0 +1,14 @@
+09:59:44
+System-wide memory free percentage: 91%
+Pages free:                              810144.
+Pages wired down:                        317154.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    98Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+58309 158340 117.3   00:03 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 2G -s 0:0,hostbridge -s 2,
+ 3590   1376   1.9   28:12 /bin/bash vmm/ci/live.sh
+58371   1052   1.5   00:00 ps -axo pid,rss,%cpu,etime,command -r
+58372    544   1.2   00:00 head -6
+58366    540   0.9   00:00 sleep 0.02
+ps: stdout: Broken pipe

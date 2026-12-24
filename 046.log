@@ -1,0 +1,32 @@
+== 46
+no VM running
+uvm-vmm 40955: apple.dmg, system-id 687ed4cfff5fb227aad08702403de4a2, serial in /Users/runner/work/macos-uvm/macos-uvm/out/dvm2/serial.log
+2:Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+167:Copyright (c) 1982, 1986, 1989, 1991, 1993
+217:Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSConBSD root: disk1s1, major 1, minor 3
+242:load_init_program: attempting to load /sbin/launchd
+247:shared_region: 0x13f710d10b484c17 [1(launchd)] check_np(0x7ff7b1b52d28) vm_shared_region_start_address() failed
+254:libignition: 1:   program             : launchd
+283:libignition: 1:        hello: hello from launchd.1
+294:apfs_log_op_with_proc:3233: disk1s2 mounting volume Preboot, requested by: launchd (pid 1); parent: kernel_task (pid 0)
+300:apfs_log_op_with_proc:3233: disk1s2 mount-complete volume Preboot, requested by: launchd (pid 1); parent: kernel_task (pid 0)
+306:shared_region: 0x13f710d10b484c17 [1(launchd)] check_np(0x7ff7b1b51cd8) vm_shared_region_start_address() failed
+311:com.apple.xpc.launchd|2026-12-24 09:50:57.143184 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+312:com.apple.xpc.launchd|2026-12-24 09:50:57.151617 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.1~4/launchd/RELEASE_X86_64
+grep: stdout: Broken pipe
+ags = 0x8, requestor = locationd[71], error = 3: No such process
+com.apple.xpc.launchd|2026-12-24 09:51:59.508814 (pid/124 [applekeystored]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-24 09:51:59.508828 (pid/124 [applekeystored]) <Notice>: created
+com.apple.xpc.launchd|2026-12-24 09:51:59.616677 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = cfprefsd[86], error = 3: No such process
+KextLog: kernelmanagerd is not active
+com.apple.xpc.launchd|2026-12-24 09:52:00.346898 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = mDNSResponderHe[123], error = 3: No such process
+com.apple.xpc.launchd|2026-12-24 09:52:00.902002 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = securityd[70], error = 3: No such process
+vfs_xattr: doubleagentd port not valid
+vfs_xattr: doubleagentd port not valid
+vfs_xattr: doubleagentd port not valid
+vfs_xattr: doubleagentd port not valid
+com.apple.xpc.launchd|2026-12-24 09:52:01.074584 (system) <Warning>: failed lookvfs_xattr: doubleagentd port not valid
+up: name = com.apple.nehelper, flags = 0x8, requestor = mDNSResponder[105], error = 3: No such process
+com.apple.xpc.launchd|2026-12-24 09:52:01.251619 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = coreservicesd[90], error = 3: No such process
+no VM running
+[exit 0 after 85 s]

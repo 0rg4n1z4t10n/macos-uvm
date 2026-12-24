@@ -1,0 +1,32 @@
+== 45
+uvm-vmm 32155: rec-quiet.cdr, system-id e7c71461a3c7c754e94d50c03f0fb606, serial in /Users/runner/work/macos-uvm/macos-uvm/out/dvm1/serial.log
+15.8.3
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; 
+747934E9-FD01-36AB-8E97-06A578AB22F9
+      "IOPlatformUUID" = "82C3D37B-02E1-5D6D-B343-D4692493BAD9"
+first command answered 11.57 s after direct-boot.sh started
+e7c71461a3c7c754e94d50c03f0fb606
+uvm-vmm still running 20 s after SIGQUIT:
+  PID STAT      TIME COMMAND
+32155 S<     0:00.02 sudo --preserve-env=UVM_VMM_SYSTEM_ID UVM_VMM_SMC /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,ahci-hd,/Users/runner/work/macos-uvm/macos-uvm/out/rec-quiet.cdr -s 6,virtio-net -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/vsock -s 31,lpc -l com1,stdio -f
+32160 S<     0:14.84 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,ahci-hd,/Users/runner/work/macos-uvm/macos-uvm/out/rec-quiet.cdr -s 6,virtio-net -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/vsock -s 31,lpc -l com1,stdio -f kcboot,/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/boot.kc,EB9BC580-9D56-4876-9829-9AA9A7355AD3,serial=0
+total 129184
+drwxr-xr-x   9 runner  staff       288 Dec 24 09:46 .
+drwxr-xr-x  10 runner  staff       320 Dec 24 09:46 ..
+-rw-r--r--   1 runner  staff        37 Dec 24 09:46 boot-uuid
+-rwxr-xr-x   1 runner  staff  66125824 Dec 24 09:46 boot.kc
+-rw-r--r--   1 runner  staff         0 Dec 24 09:46 serial.log
+-rw-r--r--   1 runner  staff        32 Dec 24 09:46 system-id
+-rw-r--r--   1 runner  staff         6 Dec 24 09:46 uvm-vmm.pid
+-rw-r--r--   1 runner  staff      2129 Dec 24 09:46 vmm.err
+drwxr-xr-x   3 runner  staff        96 Dec 24 09:46 vsock
+-rw-r--r--@ 1 runner  staff  871371373 Dec 24 09:46 apple.dmg
+another VM is still running, not starting a second one: 32160 uvm-vmm-core 
+grep: dvm2/serial.log: No such file or directory
+tail: dvm2/serial.log: No such file or directory
+uvm-vmm still running 20 s after SIGQUIT:
+  PID STAT      TIME COMMAND
+32155 S<     0:00.02 sudo --preserve-env=UVM_VMM_SYSTEM_ID UVM_VMM_SMC /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,ahci-hd,/Users/runner/work/macos-uvm/macos-uvm/out/rec-quiet.cdr -s 6,virtio-net -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/vsock -s 31,lpc -l com1,stdio -f
+32160 S<     0:15.28 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,ahci-hd,/Users/runner/work/macos-uvm/macos-uvm/out/rec-quiet.cdr -s 6,virtio-net -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/vsock -s 31,lpc -l com1,stdio -f kcboot,/Users/runner/work/macos-uvm/macos-uvm/out/dvm1/boot.kc,EB9BC580-9D56-4876-9829-9AA9A7355AD3,serial=0
+cp: dvm2/serial.log: No such file or directory
+[exit 1 after 194 s]

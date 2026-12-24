@@ -1,0 +1,5 @@
+== 48
+ROW tag                fw kernel  load1  ready    cmd
+ROW marks               -      -      -   8.45   8.83 | guest: start 7.077404 mounted 7.085613 data 7.269232 services 7.321419 net 9.690 disk 7.785  start 7.66 listen 7.66 now 7.68 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+ROW m2-a                -      -      -   7.60   8.04 | guest: start 6.321391 mounted 6.327842 data 6.449872 services 6.487514 net 9.083 disk 6.983  start 6.89 listen 6.89 now 6.91 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=2G
+ROW c2-a                -      -      -   8.67   9.05 | guest: start 7.693462 mounted 7.700064 data 7.829538 services 7.872464 net 9.839 disk 8.102  start 8.03 listen 8.03 now 8.04 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces CPUS=2

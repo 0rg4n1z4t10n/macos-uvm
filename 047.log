@@ -1,0 +1,8 @@
+== 47
+ROW tag                fw kernel  load1  ready    cmd
+ROW kb2-1               -      -      -   8.47   8.90 | guest: start 7.109524 mounted 7.119521 data 7.273359 services 7.315280 net 9.029 disk 7.700  start 7.63 listen 7.63 now 7.64 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+ROW kb2-2               -      -      -   8.66   8.95 | guest: start 7.520680 mounted 7.528494 data 7.669947 services 7.703705 net 9.404 disk 8.072  start 7.97 listen 7.97 now 7.98 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+ROW kb2-3               -      -      -   7.84   8.20 | guest: start 6.840625 mounted 6.846845 data 6.984917 services 7.020354 net 8.812 disk 7.263  start 7.21 listen 7.21 now 7.21 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+ROW kb2-4               -      -      -   9.26   9.70 | guest: start 7.941763 mounted 7.947189 data 8.099462 services 8.147281 net 9.797 disk 8.469  start 8.41 listen 8.41 now 8.42 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+ROW kb2-5               -      -      -   8.54   8.98 | guest: start 7.243678 mounted 7.253242 data 7.411851 services 7.454574 net 9.254 disk 7.884  start 7.77 listen 7.78 now 7.79 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces UVM_VMM_MARKS=1
+[exit 0 after 69 s]

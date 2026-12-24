@@ -1,0 +1,13 @@
+== 44
+ROW tag                fw kernel  load1  ready    cmd
+ROW quiet-a         11.49      -      -  30.30  30.76 | guest: start 8.486426 mounted 8.491578 data 8.638141 services 8.677628 net 9.075 disk 9.083  start 8.97 listen 8.97 now 8.98 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 314 s
+ROW kc-1                -      -      -   8.91   9.22 | guest: start 7.549840 mounted 7.560958 data 7.710743 services 7.743997 net 9.941 disk 8.094  start 8.03 listen 8.04 now 8.04 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW kc-2                -      -      -  11.70  12.19 | guest: start 9.889135 mounted 9.899785 data 10.106215 services 10.232659 net 12.743 disk 10.780  start 10.69 listen 10.69 now 10.70 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW kc-3                -      -      -  11.64  11.95 | guest: start 10.291586 mounted 10.298280 data 10.412261 services 10.447133 net 12.632 disk 10.781  start 10.71 listen 10.71 now 10.72 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW kc-4                -      -      -  12.81  13.38 | guest: start 10.877925 mounted 10.888648 data 11.090085 services 11.138145 net 14.647 disk 11.763  start 11.68 listen 11.69 now 11.69 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW kc-5                -      -      -   9.85  10.24 | guest: start 8.326248 mounted 8.333227 data 8.461801 services 8.501458 net 10.378 disk 9.018  start 8.95 listen 8.95 now 8.96 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW fw-1             8.54      -      -  26.29  26.69 | guest: start 8.414417 mounted 8.421606 data 8.622895 services 8.702873 net 9.051 disk 9.045  start 8.97 listen 8.98 now 8.98 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW fw-2             8.24      -      -  22.24  22.60 | guest: start 6.080907 mounted 6.085923 data 6.212597 services 6.244933 net 6.932 disk 6.915  start 6.85 listen 6.85 now 6.86 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+[exit 0 after 543 s]
