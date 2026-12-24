@@ -123,5 +123,41 @@
     }
    }
   }
+ },
+ "no-ec": {
+  "opencore": {
+   "ACPI": {
+    "Add": [
+     {
+      "Comment": "uvm CPUs",
+      "Enabled": true,
+      "Path": "SSDT-UVMCPU.aml"
+     }
+    ]
+   }
+  }
+ },
+ "no-ec-hpet": {
+  "opencore": {
+   "ACPI": {
+    "Add": [
+     {
+      "Comment": "uvm CPUs",
+      "Enabled": true,
+      "Path": "SSDT-UVMCPU.aml"
+     }
+    ],
+    "Delete": [
+     {
+      "All": true,
+      "Comment": "HPET",
+      "Enabled": true,
+      "OemTableId": "hex:0000000000000000",
+      "TableLength": 0,
+      "TableSignature": "hex:48504554"
+     }
+    ]
+   }
+  }
  }
 }

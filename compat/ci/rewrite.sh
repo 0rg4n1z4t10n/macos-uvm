@@ -18,7 +18,7 @@ if [ -n "${DIAG:-}" ] && [ -f "$m/private/etc/rc.cdrom" ]; then
   sudo python3 - "$m/private/etc/rc.cdrom" <<'P'
 import sys
 l = open(sys.argv[1], encoding="latin-1").read().split("\n")
-l.insert(1, """(for t in 50 60 60; do sleep $t; echo "UVM-DIAG $t"; ps axo pid,ppid,stat,wchan,command; echo "UVM-DIAG busy"; ioreg -l -w0 | grep -E "busy [1-9]"; ls /Library/Logs /var/log; tail -20 /var/log/system.log; done > /dev/console 2>&1) &""")
+l.insert(1, """(for t in 60 90; do sleep $t; echo "UVM-DIAG $t"; ps axo pid,ppid,stat,wchan,command; echo "UVM-DIAG busy"; ioreg -l -w0 | grep -E "busy [1-9]"; ioreg -w0 -d 4 | cut -c1-110 | head -90; ioreg -l -w0 | grep -E "IOPlatformUUID|IONVRAM|AppleEFINVRAM|IORTC"; kextstat | cut -c1-90; dmesg | tail -5; done > /dev/console 2>&1) &""")
 open(sys.argv[1], "w", encoding="latin-1").write("\n".join(l))
 P
   sudo sed -n 1,12p "$m/private/etc/rc.cdrom" | cut -c1-120; ls "$m/bin/ps" "$m/usr/sbin/ioreg" || true
