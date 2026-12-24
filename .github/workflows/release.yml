@@ -43,8 +43,13 @@ jobs:
     if: needs.check.outputs.needed == 'true'
     uses: ./.github/workflows/firmware.yml
 
+  linux-checks:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    uses: ./.github/workflows/linux-checks.yml
+
   release:
-    needs: [check, firmware]
+    needs: [check, linux-checks, firmware]
     if: needs.check.outputs.needed == 'true'
     # Intel Macs are reliably available; the PKG is universal (arm64 cross-built).
     runs-on: macos-15-intel

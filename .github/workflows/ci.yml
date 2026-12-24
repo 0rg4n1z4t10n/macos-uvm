@@ -20,6 +20,9 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
   firmware:
     uses: ./.github/workflows/firmware.yml
 
@@ -28,7 +31,7 @@ jobs:
     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
     # silicon, and builds the universal PKG. Apple silicon runners are often
     # short of capacity, so the arm64 job below is best effort.
-    needs: firmware
+    needs: [check, firmware]
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:

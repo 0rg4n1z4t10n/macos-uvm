@@ -14,7 +14,7 @@ while true; do
   for p in "${patterns[@]}"; do for f in $p; do [ -f "$f" ] && cp "$f" "$tmp/" 2>/dev/null; done; done
   ( cd "$tmp" && date -u > beacon-time.txt && git init -q && git add -A &&
     git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" &&
-    git push -qf "$url" HEAD:"refs/heads/$br" ) >/dev/null 2>&1
+    perl -e 'alarm 30; exec @ARGV' git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf "$url" HEAD:"refs/heads/$br" ) >/dev/null 2>&1
   rm -rf "$tmp"
   [ -n "${ONCE:-}" ] && exit 0
 done

@@ -5,7 +5,7 @@
 # answer over vsock (when the VM has VSOCK=1 and the image runs vsockd.pl).
 here=$(cd "$(dirname "$0")" && pwd)
 tag=$1; shift
-VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
+VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"
 "$here/vm-down.sh" > /dev/null 2>&1
 rm -f "$VMDIR/t0" "$VMDIR/vsock.t"
 ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do sleep 0.05; done
