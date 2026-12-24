@@ -36,6 +36,7 @@ vmm = cmd + t0 - float(read("vmm.t")) if cmd and read("vmm.t").strip() else None
 print("ROW %-14s %s | guest: %sagent %s" % (tag, " ".join("%.2f" % x if x else "-" for x in (ready, cmd, vmm)), read("marks.txt"), " ".join("%s %.6f" % (k[:-2], told[k] / 1e9) for k in ("startNs", "listenNs", "nowNs") if k in told)))
 P
   grep -a "kcboot:\|changed since\|map of host" "$dir/vmm.err" | head -4
+  sed "s/^/$tag /" "$dir/ready.json" >> log/ready.txt
   cp "$dir/serial.log" "log/serial-$tag.log" 2> /dev/null; cp "$dir/vmm.err" "log/vmm-$tag.err" 2> /dev/null
   [ -s "$dir/ready.json" ] || { echo "last lines of $tag:"; tail -c 3000 "$dir/serial.log"; }
 }
