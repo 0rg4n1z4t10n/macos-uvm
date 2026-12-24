@@ -12,9 +12,30 @@ It uses libSystem only, so it needs none of Apple's services.
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
 | `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
 
-Everything else (launchd, configd, mDNSResponder, diskarbitrationd, trustd, amfid, ...) is for
-layers that need it: `kill -USR1 1` hands process 1 over to Apple's launchd, and the agent's open
-connections survive that.
+No service of Apple's is in the base. Everything else (launchd, configd, mDNSResponder,
+diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
+
+## Without launchd, and launchd on demand
+
+Tried in one VM with none of Apple's services, then again after the hand-over (live scripts 135, 140):
+
+| Works without | Needs launchd's jobs |
+|---|---|
+| sh, perl, tar, curl over https, name lookups | programs signed by a developer (GitHub's own `node`): killed, `amfid` checks them |
+| ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
+| `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
+| `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+| | `dscl`: `opendirectoryd` |
+
+`kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
+has. Open connections and running commands go on. Our agent goes on too, until launchd has
+started its job for a new one, which takes the port over (`agent --take-over PIDFILE`). It has to,
+because only programs started by the new one find launchd's services. `net` and `dns` go on when the
+image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
+`uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
+
+The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
+loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
 `uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
