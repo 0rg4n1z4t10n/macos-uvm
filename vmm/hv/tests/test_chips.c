@@ -140,6 +140,46 @@ test_lapic_nonsense(void)
 	chips_free(vm);
 }
 
+/* Dates that make no sense, and a new century while an alarm is set. */
+static void
+test_rtc(void)
+{
+	struct vm *vm = chips_new();
+
+	pic_init(vm);
+	io_out(vm, 0x21, 1, 0xfb);
+	io_out(vm, 0xa1, 1, 0xfe);
+
+	rtc_put(vm, 11, 0x82);
+	rtc_put(vm, 8, 0x99);
+	rtc_put(vm, 10, 0x26);
+	rtc_put(vm, 11, 0x42);
+	CHECK(rtc_get(vm, 8) == 0x99);
+	CHECK(cpu_wait_intr(vm, 0, 100) == 0x28);
+	(void)rtc_get(vm, 12);
+	rtc_put(vm, 11, 0x02);
+
+	rtc_put(vm, 11, 0x82);
+	rtc_put(vm, 8, 0x12);
+	for (int reg = 1; reg <= 5; reg += 2)
+		rtc_put(vm, (uint8_t)reg, 0xff);
+	rtc_put(vm, 11, 0x22);
+	CHECK(rtc_get(vm, 8) >= 1 && rtc_get(vm, 8) <= 0x12);
+	rtc_put(vm, 0x32, 0x99);
+	rtc_put(vm, 0x32, 0xff);
+	usleep(1100000);
+	rtc_put(vm, 0x32, 0x20);
+	(void)rtc_get(vm, 12);
+	io_out(vm, 0xa0, 1, 0x20);
+	io_out(vm, 0x20, 1, 0x20);
+	(void)cpu_intr(vm, 0);
+	(void)rtc_get(vm, 12);
+	io_out(vm, 0xa0, 1, 0x20);
+	io_out(vm, 0x20, 1, 0x20);
+	CHECK(cpu_wait_intr(vm, 0, 1500) == 0x28);
+	chips_free(vm);
+}
+
 /* The timer goes on counting the ticks it has left, at the new rate. */
 static void
 test_lapic_divisor(void)
@@ -169,6 +209,7 @@ main(void)
 	RUN(test_ports());
 	RUN(test_pic_init_again());
 	RUN(test_lapic_nonsense());
+	RUN(test_rtc());
 	RUN(test_lapic_divisor());
 	return (0);
 }
