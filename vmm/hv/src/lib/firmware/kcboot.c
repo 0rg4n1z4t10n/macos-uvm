@@ -327,6 +327,25 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
+/* UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy. */
+static void
+set_variables(const uint8_t *kc, size_t kc_size, const char *list)
+{
+	char name[64] = "_";
+	unsigned value;
+	uint64_t start, end;
+	int used;
+
+	for (; sscanf(list, "%60[^=,]=%u%n", name + 1, &value, &used) == 2; list += used, list += *list == ',') {
+		if (symbol_range(kc, kc_size, name, &start, &end) && start >= KERNEL_BASE && start % 4 == 0 &&
+		    end - start >= 4 && start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == 0) {
+			*(uint32_t *)gpa(start - KERNEL_BASE) = value;
+			fprintf(stderr, "kcboot: %s = %u\n", name + 1, value);
+		} else
+			fprintf(stderr, "kcboot: %s left as it is\n", name + 1);
+	}
+}
+
 /* The one call in the code from START to END that goes to TARGET. */
 static uint8_t *
 call_to(uint64_t start, uint64_t end, uint64_t target)
@@ -693,6 +712,9 @@ kcboot(void)
 
 	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
 		small_page_chunks(kc, (size_t)st.st_size);
+
+	if (getenv("UVM_VMM_SET") != NULL)
+		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
