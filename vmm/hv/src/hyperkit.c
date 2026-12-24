@@ -41,6 +41,7 @@
 #include <ctype.h>
 #include <inttypes.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <sys/types.h>
 #include <sys/mman.h>
 #include <sys/time.h>
@@ -950,6 +951,23 @@ uvm_power_off(void)
 		});
 }
 
+/*
+ * On GitHub's Macs, which are VMs themselves, a vCPU's thread sometimes gets the guest's page fault just after hv_vcpu_run: a
+ * SIGSEGV at one of the guest's kernel addresses, on an instruction of ours that reads memory which is there. No pointer of ours
+ * can be such an address, so the instruction runs again.
+ */
+static void
+guests_fault(int sig, siginfo_t *info, UNUSED void *context)
+{
+	static const char text[] = "uvm-vmm: got a page fault of the guest's, went on\n";
+	static atomic_int seen;
+
+	if ((uintptr_t)info->si_addr >= 0xffff800000000000ull && atomic_fetch_add(&seen, 1) < 1000)
+		(void)!write(STDERR_FILENO, text, sizeof(text) - 1);
+	else
+		signal(sig, SIG_DFL);
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -1081,6 +1099,9 @@ main(int argc, char *argv[])
 		perror("sigaction(SIGPIPE)");
 		exit(1);
 	}
+	struct sigaction sa_fault = { .sa_sigaction = guests_fault, .sa_flags = SA_SIGINFO };
+	(void)sigaction(SIGSEGV, &sa_fault, NULL);
+	(void)sigaction(SIGBUS, &sa_fault, NULL);
 
 #ifdef HAVE_OCAML
 	caml_startup(argv) ;

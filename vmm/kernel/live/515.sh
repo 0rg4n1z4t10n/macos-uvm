@@ -1,5 +1,9 @@
-# The last script of a session: does it help that one waiting processor uses the pages first (ahead1), on a slow Mac too? A Mac was lost at a start
-# with two of them, so nothing comes after this, and everything else is saved before.
-ls "$OUT"/log/515-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+# UVM_VMM_LAZY_TIMER: whether every timer still goes off on time (guest/naps.c), without it and with it, and its time.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=o; lists full; turns 6 full ahead1; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
+naps() {
+  local d=vm-hfs-$1-n; HELD=1 try "$1" n; [ -s "$d/ready.json" ] || return 1
+  sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
+}
+naps full; naps lazy && grep -q "50.0 s" "$main/log/naps-lazy.txt" && turns 2 full lazy
+grep -h "kcboot: the timer" "$main/log/vmm-lazy-n.txt"; cat log/rows.txt
