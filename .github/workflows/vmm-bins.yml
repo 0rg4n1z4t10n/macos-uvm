@@ -1,0 +1,53 @@
+name: VMM binaries
+
+# Firmware and OpenCore built on Linux for the live sessions, pushed to branch
+# vmm-logs/bins-<firmware tree>-<opencore tree> (vmm/ci/get-bins.sh fetches it).
+on:
+  push:
+    branches: ['claude/fast-firmware-*']
+    paths: [vmm/firmware/**, vmm/opencore/**, .github/workflows/vmm-bins.yml]
+
+concurrency:
+  group: vmm-bins-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld llvm >/dev/null
+      - id: general
+        uses: actions/cache@v4
+        with:
+          path: fw-general/
+          key: fw-general-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - name: Firmware
+        run: |
+          mkdir -p bins
+          if [ -f fw-general/BHYVE-min.fd ]; then
+            cp fw-general/*.fd bins/
+            BUILD_ONLY=uvm WORK=$RUNNER_TEMP/edk2 OUT=$PWD/bins vmm/firmware/build-edk2.sh
+          else
+            BUILD_OVMF=0 WORK=$RUNNER_TEMP/edk2 OUT=$PWD/bins vmm/firmware/build-edk2.sh
+            mkdir -p fw-general && cp bins/BHYVE.fd bins/BHYVE-min.fd fw-general/
+          fi
+          rm -rf bins/stock bins/patched bins/debug bins/OVMF* bins/BHYVE-debug.fd
+      - name: OpenCore
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          TREE=$PWD/osx-kvm/OpenCore WORK=$RUNNER_TEMP/oc OUT=$PWD/bins/oc vmm/opencore/build.sh
+      - name: Push
+        run: |
+          name=bins-$(git rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git rev-parse HEAD:vmm/opencore | cut -c1-12)
+          cd bins && ls -lR . | head -60
+          git init -q && git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "$name"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$name"

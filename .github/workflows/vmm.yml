@@ -160,7 +160,7 @@ jobs:
   firmware:
     name: Build edk2 drivers and bhyve UEFI
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'live') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || (github.event_name == 'workflow_dispatch' && inputs.full)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -233,7 +233,7 @@ jobs:
   # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
   live:
     name: Live session (vmm/live scripts)
-    needs: [plan, firmware]
+    needs: plan
     if: contains(needs.plan.outputs.jobs, 'live')
     runs-on: macos-15-intel
     timeout-minutes: 300
@@ -243,14 +243,10 @@ jobs:
     permissions:
       contents: write  # logs go to vmm-logs/<run>-live
     env:
-      FW: ${{ github.workspace }}/fw
+      FW: ${{ github.workspace }}/out/bins
       OSXKVM: ${{ github.workspace }}/osx-kvm
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: firmware
-          path: fw
       - name: OpenCore files and uvm-vmm
         run: |
           git init -q osx-kvm
