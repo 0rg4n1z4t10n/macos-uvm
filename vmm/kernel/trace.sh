@@ -63,9 +63,9 @@ with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { c
   SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
   KIT=kit-$kc "$@"; SYM=''; }
 # turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
-# with +, on top of the full set; best (the product's set), most and all are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
+# with +, on top of the full set; next (best and what is tried on top), best (the product's set), most and all are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
 as() {
-  local part set='' rest all=${1//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env=''
+  local part set='' rest all=${1//next/best+tables+kld+logs+low256}; all=${all//best/most+link+prod} args=$bootargs; all=${all//most/all+buf+kexts}; all=${all//all/hash+low+read256+here+late}; env=''
   for part in ${all//+/ }; do
     case $part in
       full) ;;
@@ -85,6 +85,9 @@ as() {
       clump2) args+=" clump_size=2" ;;
       reuse) args+=" colors=1 clump_size=2" ;;
       old) env+="HFS=hfsold"$'\n' ;;
+      tables) env+="UVM_VMM_FRESH_TABLES=1"$'\n' ;;
+      kld) env+="UVM_VMM_KEEP_KLD=1"$'\n' ;;
+      logs) args+=" lq_nslots=2" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
       apple) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=0"$'\n' ;;

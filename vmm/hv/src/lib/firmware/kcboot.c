@@ -510,6 +510,55 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * UVM_VMM_FRESH_TABLES=1: vstart() zeroes the 500 page tables it sets aside for the kernel's first GB (ALLOCPAGES(NKPT):
+ * movl $500 * 4096, %esi, then a call), of which a start uses few. They come after the boot arguments, where nothing has written.
+ */
+static void
+skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t code[] = {0xbe, 0x00, 0x40, 0x1f, 0x00};
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	if (symbol_range(kc, kc_size, "_vstart", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x10000) {
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + sizeof(code) + 12 <= end - start; i++)
+			if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 12) != NULL) {
+				place = p + i;
+				found++;
+			}
+	}
+	if (found == 1)
+		memset(place + 1, 0, 4);
+	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+}
+
+/*
+ * UVM_VMM_KEEP_KLD=1: OSKext::removeKextBootstrap() zeroes the start's own code and data (__KLD, __KLDDATA) and gives them back page by page,
+ * with a message to every processor for each. It leaves out a segment whose size is 0.
+ */
+static void
+keep_bootstrap(const uint8_t *kc)
+{
+	const uint8_t *lc = kc + 32;
+	uint64_t header = 0, kept = 0;
+
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY && strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+			header = *(const uint64_t *)(lc + 8);
+	if (header >= KERNEL_BASE && header - KERNEL_BASE < lowmem - 0x10000) {
+		uint8_t *mh = gpa(header - KERNEL_BASE), *at = mh + 32;
+		for (uint32_t i = 0; i < ((uint32_t *)mh)[4]; i++, at += ((uint32_t *)at)[1])
+			if (((uint32_t *)at)[0] == LC_SEGMENT_64 && (strncmp((char *)at + 8, "__KLD", 16) == 0 || strncmp((char *)at + 8, "__KLDDATA", 16) == 0)) {
+				kept += *(uint64_t *)(at + 32);
+				*(uint64_t *)(at + 32) = 0;
+			}
+	}
+	fprintf(stderr, "kcboot: %llu KB of the kernel's start stay in memory\n", (unsigned long long)kept / 1024);
+}
+
+/*
  * UVM_VMM_FAST_IPI=1: before each interrupt to another processor the kernel reads the APIC's command register, two exits,
  * to wait until the last one is out, unless it has an x2APIC (lapic_send_ipi). Ours is always out, so it never waits.
  */
@@ -933,6 +982,10 @@ kcboot(void)
 	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
 	if (fresh != NULL && *fresh == '1')
 		skip_zeroing(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_FRESH_TABLES") != NULL && *getenv("UVM_VMM_FRESH_TABLES") == '1')
+		skip_zeroing_tables(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_KEEP_KLD") != NULL && *getenv("UVM_VMM_KEEP_KLD") == '1')
+		keep_bootstrap(kc);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
 	if (later > 0 || priority > 0)
