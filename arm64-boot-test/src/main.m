@@ -431,10 +431,12 @@ static const variant logs[] = {
     {"with its log, Apple's first process", 1, 4096, 500, .log = true},
     {"with its log, our first process and command", 1, 4096, 500, .log = true, .command = true},
     {"with its log, a set of keys for each process", 1, 4096, 500, .log = true, .own_keys = true},
+    {"with its log and every device of Apple's tree", 1, 4096, 500, .log = true, .full_tree = true},
 };
 
 static const variant quiet[] = {
-    {"as in 0.0.5", 4, 4096, 500},
+    {"as in 0.0.5", 4, 4096, 500, .words = "+sleep"},
+    {"settings without waits", 4, 4096, 500},
     {"disk mapped", 4, 4096, 500, .map_disk = true},
     {"disk and kernel mapped", 4, 4096, 500, .map_disk = true, .map_kernel = true},
     {"our first process", 4, 4096, 500, .map_disk = true, .map_kernel = true, .command = true},
@@ -509,7 +511,7 @@ static int report(void) {
             printf("%s", out.UTF8String);
             break;
         }
-        if (i == 2 || i == 3) printf("-- detail of the last one\n%s--\n", last.UTF8String);
+        if (i == 3 || i == 4) printf("-- detail of the last one\n%s--\n", last.UTF8String);
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
     printf("\nend of report\n");
