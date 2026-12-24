@@ -14,6 +14,9 @@ logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/recovery-xcode/ci/start"
 n=$((10#$first)) pid="" idle=$SECONDS sum=""
 
+# starting a VM's network can cut a git connection, which would then hang
+tgit() { perl -e 'alarm 30; exec @ARGV' git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 "$@"; }
+
 push() {
   local s; s=$(cd "$OUT/log" && find . -type f -exec stat -f '%N %z %m' {} + | md5)
   [ "$s" = "$sum" ] && return
@@ -21,7 +24,7 @@ push() {
   local t; t=$(mktemp -d); cp -R "$OUT/log/." "$t/"
   ( cd "$t" && git init -q && git add -A &&
     git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" &&
-    git push -qf "$logurl" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-xcode" ) > /dev/null 2>&1 || sum=""
+    tgit push -qf "$logurl" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-xcode" ) > /dev/null 2>&1 || sum=""
   rm -rf "$t"
 }
 
@@ -30,7 +33,7 @@ while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
     wait "$pid"; echo "[exit $? after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
   fi
-  git -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
+  tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
   f=$root/recovery-xcode/live/$(printf %03d $n).sh
   if [ -f "$f" ] && { [ -z "$pid" ] || [ "$(head -1 "$f")" = "#now" ]; }; then
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
