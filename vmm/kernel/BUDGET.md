@@ -118,6 +118,27 @@ for the first use of a page there; on the quick Mac 36 to 38 ms and 1.35 to 1.9 
 
 A start that waits for a layer that never comes gives its first command after 15 s (`509-lost2.log`): the agent holds commands back for up to 13 s.
 
+The disk image with hashes for the code only and a shorter list of what to read in advance (`c4df134`), against the one before, taking turns on another ordinary Mac (`513.log` on
+`vmm-logs/51657793070-kernel`): 2.49, 2.59, 2.83, 2.84, 4.00, median **2.83**, against 2.74, 2.94, 3.03, 3.07, 3.72, median 3.03; quicker in four of five rounds, and 17,569 first uses of a page instead of 19,534.
+
+### Four more cuts, and what the start waits for
+
+`515.log` on `vmm-logs/51657793070-kernel`. Pages as below; then five rounds of all four against the product's set, on a Mac that went from quick to slow meanwhile (38 to 54 ms).
+
+| On top of the product's set | Pages | First command, s, one start |
+|---|---|---|
+| Nothing | 17,569 | |
+| Page tables that `vstart()` zeroes, left as they are (`UVM_VMM_FRESH_TABLES=1`) | 17,489 | 2.41 |
+| The start's own code kept (`UVM_VMM_KEEP_KLD=1`), without its 80 messages to every processor | 17,651 | 2.37 |
+| Two log buffers per processor (`lq_nslots=2`) | 17,308 | 2.25 |
+| 256 MB of page structs at the start (`UVM_VMM_LOWMEM=256`) | 16,438 | 3.48 |
+| All four | 16,319 | 2.86; then 2.55, 2.93, 3.12, 3.23, 3.61 against 2.21, 2.79, 3.28, 4.77, 6.06 |
+
+No clear gain: median 3.12 against 3.28. In the trace (`514.log`) `removeKextBootstrap()` hides the reason. While it gives the start's code back, AppleRTC reads the VM's clock chip: about 1,500
+bytes, two exits each, 990 of them the register that says whether an update is under way. `IOKitInitializeTime()` waits for that driver (`IORTC`) right after, so without the first the start waits for the second.
+`UVM_VMM_CLOCK_LATER=1` takes that wait out, and process 1 sets the time from `uvm.clock` (518). BSD's own setup comes next, 0.3 s in a row on one processor, most of it first uses: disk buffer headers 0.08,
+network buffers 0.08, name cache 0.04.
+
 ### What the smaller tables cost a long job
 
 `511.log`, the same Mac, two starts each.
