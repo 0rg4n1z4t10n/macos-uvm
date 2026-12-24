@@ -11,11 +11,13 @@ hfsimage() { sudo rm -rf "$1"; sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc
 "$B/get-basesystem.sh"; rm -f "$W/vmm/guest/build/warm"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 [ -f hfs/disk.img ] || mounted hfsimage hfs
-BOOT_ARGS="$KCARGS" one hfs-list; guest hfs-list 'ps axo pid,ppid,command'
-sudo python3 "$B/uvmctl.py" --vsock vm-hfs-list put "$W/vmm/guest/build/resident" /tmp/resident; mkdir -p lists; args=()
-for f in /System/Library/dyld/dyld_shared_cache_x86_64 /System/Library/dyld/dyld_shared_cache_x86_64.01 /usr/local/uvm/uvm-init /usr/lib/dyld /usr/local/uvm/uvm-net /bin/sh /bin/bash /usr/bin/true; do
-  l=lists/$(basename $f); guest hfs-list "chmod 755 /tmp/resident; /tmp/resident -l $f" 2> $l.err > $l; tail -1 $l.err; args+=("$f=$l")
+python3 "$B/cachemap.py" /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64{,.0?}
+BOOT_ARGS="$KCARGS" one hfs-list; vm() { sudo python3 "$B/uvmctl.py" --vsock vm-hfs-list "$@"; }
+vm put "$W/vmm/guest/build/resident" /tmp/resident; vm exec -- /bin/chmod 755 /tmp/resident; mkdir -p lists; args=()
+for f in /usr/lib/dyld /usr/local/uvm/uvm-init /System/Library/dyld/dyld_shared_cache_x86_64 /System/Library/dyld/dyld_shared_cache_x86_64.01 /usr/local/uvm/uvm-net /bin/sh /bin/bash /usr/bin/true; do
+  l=lists/$(basename $f); vm exec -- /tmp/resident -l $f 2> $l.err > $l; tail -1 $l.err; args+=("$f=$l")
 done
+guest hfs-list 'ps axo pid,ppid,command'
 python3 "$B/warm.py" "${args[@]}" > "$W/vmm/guest/build/warm"; wc -lc "$W/vmm/guest/build/warm"; awk '!/^\//{s += $2} END {print s / 1024 " MB listed"}' "$W/vmm/guest/build/warm"; cp "$W/vmm/guest/build/warm" log/warm.txt
 down hfs-list; mounted hfsimage hfs
 for r in 1 2 3 4 5 6; do
