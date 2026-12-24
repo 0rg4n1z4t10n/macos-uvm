@@ -7,17 +7,22 @@ All times are from GitHub's macos-15-intel runners, where uvm-vmm runs inside a 
 costs about 100 µs there. A Mac that isn't a VM itself should pay far less, so the memory rows may be worth little on it. Nobody has
 measured that yet.
 
-| Gain | Size | How sure | With Apple's kernel |
+Our own build is the instrument: a source change shows what a saving is worth, then we look for a way to give it to Apple's kernel.
+There are four ways: a boot argument, what the VMM hands over (memory layout, device tree, a shorter kext list, disks), a few changed
+instructions in the loaded copy, or none.
+
+| Saving | With our kernel | With Apple's shipped kernel | How, and why not more |
 |---|---|---|---|
-| No firmware, OpenCore or boot.efi | about 10 s to the first command with our kernel, about 8 s with Apple's | 5 boots against 4, taking turns, our kernel only on the direct side; Apple's shipped collection on the direct boot in another session, 10.28 s (5 of 5) | Done: `kcboot` starts Apple's collection |
-| Our kernel instead of Apple's, all else equal | 1.0 s | 4 boots against 5, taking turns, spread as large as the gain; one of ours hung | Not explained yet |
-| Messages in whole strings (0001) | 3.7 s from kernel to shell with `serial=3` | 3 rounds of 3 | `serial=0` prints nothing, so there is nothing to save |
-| Boot memory freed in runs (0003) | none seen | 3 rounds of 3 | Not needed: the direct boot loads the kernel low, without the gap that this patch frees faster |
-| `pmap_init`'s tables not cleared (0202) | about 1.2 s | 1 to 2 boots, stopped early; to be repeated with its second version | The VMM's memory is zero already (0 of 10,633 pages weren't). `kcboot` takes the flag out of the loaded copy with `UVM_VMM_FRESH_MEMORY=1`; Apple's 15.8.3 kernel has the place exactly once. Not booted yet |
-| Page structs set up later (0201) | small alone, about 0.6 s on top of 0202 | the same 2 rounds | `delay_above_gb=3` delays the top 1 GB, but `kernel_bootstrap_thread` then does the work before process 1. Skipping that call is a change in memory, and it needs what 0201's review found (free-memory targets, compressor, `mlock`) |
-| Less memory, or less address space | not measured on the direct boot | queued | The VMM's choice. `pmap_init`'s tables cover everything up to the last address: 5 GB for a 4 GB guest, because 1 GB of it sits above 4 GiB, but 3 GB for a 3 GB guest |
-| Fewer drivers | 0.5 s with 79 of them (9.81 s against 10.28) | 5 boots each, taking turns, one slow outlier |  `kmutil create` with Apple's kernel from the debug kit works, but the kit can't be shipped. Without it: leave drivers out through the device tree or `kcboot`'s copy of the collection |
-| Process 1's start | about 2 s from `load_init_program` to its `main` | one log | Not the kernel's work. Mapping the library cache and checking its signature takes 0.6 s, `dyld` 1.1 s after that. XNU also starts x86_64 programs without `dyld` (`mach_loader.c`, "x86_64 static binaries allowed"), so a static process 1 could prepare disks and network while the library cache is mapped for the agent. Not tried |
+| No firmware, OpenCore or boot.efi | 8.2 s to the first command (5 of 5) against 18.1 to 18.8 | **Yes**: 10.3 s (5 of 5), another session | Hand-over. `kcboot` starts Apple's collection |
+| Page structs set up later | 0201: from 256 MB on, in the background; about 0.6 s on top of the next row (2 rounds) | **Yes**: memory setup 4.4 s down to 2.8 (5 boots each) | Boot arguments `delay_above_gb=1 max_valid_dma_addr=512`. The kernel accepts no limit below 1 GB; `UVM_VMM_LOWMEM=512`, which moves the memory above 4 GB, gets around that (not timed yet) |
+| The work that was put off comes back in 1 GB steps | not needed with 0201 | **Yes**: the root disk is there 0.3 to 0.4 s sooner (3 boots against 3) | Two constants in the loaded copy, `UVM_VMM_PAGE_CHUNK=1` |
+| `pmap_init`'s tables not cleared | 0202: about 1.2 s (1 to 2 boots) | **Yes**: 1.3 s of memory setup (5 boots each) | One byte in the loaded copy, `UVM_VMM_FRESH_MEMORY=1`. Right only because a new VM's memory is zero |
+| The collection's `__LINKEDIT` given back page by page | 0003 frees it in runs: no gain seen (3 rounds) | **Yes**: 1.3 to 1.5 s between the CPUs and BSD (5 boots each) | `keepsyms=1`, which costs 13.3 MB, or leaving it out from the start (`UVM_VMM_LINKEDIT=0`) |
+| A shorter kext list | the same list, so the same | **Yes**: read in 0.1 s instead of 0.7 to 0.9; about half of that is waited for later | Hand-over, `UVM_VMM_TRIM=1`: 0.64 MB instead of 4.33 |
+| Fewer drivers in the collection | with the kit's `kmutil` | **Partly**: 0.5 s with 79 drivers (5 boots each), but that collection needs Apple's debug kit, which we can't ship | The list can drop a driver's matching entries (`UVM_VMM_DROP_DRIVERS`); its code still gets loaded into memory |
+| Messages in whole strings | 0001: 3.7 s with `serial=3` (3 rounds) | **Not needed** | `serial=0` prints nothing |
+| Our build itself, all else equal | 1.0 s (4 boots against 5, spread as large as the gain; one of ours hung) | open | Being repeated with today's settings, by stage (scripts 469 to 473) |
+| Process 1's start | the same | the same, about 1.4 to 2.2 s from exec to `main` | Not the kernel's work: the library cache is mapped and checked, then `dyld` runs |
 
 ## The time before process 1, Apple's kernel
 
