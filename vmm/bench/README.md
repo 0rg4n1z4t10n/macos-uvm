@@ -48,13 +48,14 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - The early start of the serial shell (entry 3): it starts nothing that answers over vsock.
 - The machine ID with the settings store (13): without them the kernel doesn't start.
 - The interrupt routes for more disks (41): they aren't for speed.
+- Bash started by the agent itself (44): only shell commands gain, and the benchmark's first command is none.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
 `uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.
 
 ## When the finished set changes
 
-Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", such as `nbuf=2048` and `UVM_VMM_AHEAD`. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
+Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", such as `UVM_VMM_AHEAD`. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 
 Change `FINISHED`, `ADD` and `OFF_SETTINGS`, `OFF_IMAGES` or `TRY` in `bench.py`. `test.sh` checks on Linux, in under a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
 scripts or the VMM read each setting, and that the entries exist in the record. It then runs `run.sh` with the real `direct-boot.sh` around a stand-in for the VMM (`standin/`), including a Mac lost

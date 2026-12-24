@@ -1,8 +1,8 @@
 # Boot time: what we changed, why, and what each change gave
 
-From over a minute to 2 to 3 seconds, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
+From over a minute to about 2 seconds on a quick Mac, 3 to 4 on a slow one, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-24, 20:45 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, 8806680) unless an entry says otherwise.
+State of 2026-12-24, 22:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, c32d1fb) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -36,12 +36,13 @@ How to read it:
 | Timers and memory layout fixed on Linux | 9.0 s (8.2 to 9.7) | 5 | `047.log` on 51554522371-kboot |
 | Less memory set up by the kernel, disks on virtio | 6.2 s (6.0, 6.4) | 2 | `061.log` on 51582079753-kboot |
 | Everything, with an HFS+ root and a process 1 without libraries | 4.0 s (3.6 to 4.4) | 4 | `071.log` on 51600046191-kboot |
-| Without 132 drivers, with fewer pages used at the start (entry 42, and `nbuf=2048`) | 2.4 s (1.9 to 2.8) | 4 | `509.log` and `512.log` on 51641235054-kernel, a quick Mac |
+| Without 132 drivers, with fewer pages used at the start (entry 42) | 2.4 s (1.9 to 2.8) | 4 | `509.log` and `512.log` on 51641235054-kernel, a quick Mac |
+| The same with entry 43, today's defaults | 1.8 s (1.77 to 1.79) | 4 | `096.log` on 51667413330-kboot, a quick, steady Mac |
 
-Middle values up to the firmware rows, averages after that. Different Macs, so the steps are only roughly comparable. In that last session the defaults of that time took 5.8 s (5.0 to 6.3), taking turns.
+Middle values up to the firmware rows, averages after that. Different Macs, so the steps are only roughly comparable. In the session of `071.log` the defaults of that time took 5.8 s (5.0 to 6.3), taking turns.
 On a second, slower Mac everything together took 4.9 s (4.2 to 6.2) against 7.0 (6.1 to 7.8), four boots each (`071.log` on 51601790695-kboot).
-The best series before the last row was 3.55 s (3.50 to 4.01, six boots, `007.log` on 51597726132-hostbase), on another Mac.
-The set of the last row took 2.6 and 3.0 s on an ordinary Mac, against 5.5 and 7.9 with the set before it, in turns (`513.log` on 51641235054-kernel). None of these starts has entry 43 yet.
+The best series before the last two rows was 3.55 s (3.50 to 4.01, six boots, `007.log` on 51597726132-hostbase), on another Mac.
+The set of the last row but one took 2.6 and 3.0 s on an ordinary Mac, against 5.5 and 7.9 with the set before it, in turns (`513.log` on 51641235054-kernel). None of those starts has entry 43. With today's defaults a slower Mac took 3.6 s (2.6 to 4.7, `094.log` on 51664709093-kboot).
 
 Where the time of one start goes today, stretch by stretch, is in
 [`vmm/kernel/BUDGET.md`](../vmm/kernel/BUDGET.md).
@@ -86,13 +87,14 @@ Where the time of one start goes today, stretch by stretch, is in
 | 34 | [Our own kernel](#34-our-own-kernel) | dropped as the product's | nothing | not used |
 | 35 | [Tried and dropped](#35-tried-and-dropped) | dropped | | |
 | 36 | [Written, not settled](#36-written-not-settled) | open | | off unless set |
-| 37 | [Files asked for ahead](#37-process-1-asks-for-files-ahead-and-copies-itself) | default on the guest branch | 0.4 s from process 1 on | `uvm.fork=0`, `uvm.warm=0` |
-| 38 | [Name lookups without libnetwork](#38-name-lookups-without-libnetwork) | default on the guest branch | 2.2 s to the first web answer | `LIBNETWORK=1` |
+| 37 | [Files asked for ahead](#37-process-1-asks-for-files-ahead-and-copies-itself) | default | 0.4 s from process 1 on | `uvm.fork=0`, `uvm.warm=0` |
+| 38 | [Name lookups without libnetwork](#38-name-lookups-without-libnetwork) | default, never in a registry's image | 1.2 s to the first web answer | `LIBNETWORK=1` |
 | 39 | [One program to start a VM](#39-one-program-to-start-a-prepared-vm) | default for the uvm tool | 0.1 s before the VMM starts | `direct-boot.sh` |
 | 40 | [No exit at each PAUSE](#40-no-exit-at-each-pause) | default | not clear: three starts each | `PAUSE_EXIT=1` |
 | 41 | [Interrupt routes for slots 9 to 30](#41-interrupt-routes-for-slots-9-to-30) | default | nothing; more than two disks need it | no switch |
 | 42 | [The kernel thread's product setup](#42-the-kernel-threads-product-setup-by-default) | default | about 1.7 s | each variable set to nothing |
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
+| 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
 
 ## 1. Apple's recovery system as the base
 
@@ -448,6 +450,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | Unpacking only the often read parts of the library cache | less disk space than entry 10 | from process 1 to the first command 5.3 s against 4.5 packed and 3.3 unpacked (`122.log` on 51537969821-live) |
 | The kernel maps a file while it's still being read (`UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1`) | the library loader waited 168 ms for that in a trace | 1.08 s from process 1's making to the first command, against 1.09 without: middle of five starts each, in turns (`170.log` on 51617151300-live, `map` and `quiet`) |
 | Helpers hand the library cache's signature to the kernel (`uvm.warm=32`) | the kernel reads and copies 3.6 MB when it's first asked for | with the row above 1.23 s, slower than without either in four of five (the same, `sign`) |
+| A shell that does nothing, started beside process 1 (`uvm.warm=1024`) | the first command's shell would find its memory in use already | first command 2.48 s against 2.35, middle of four rounds in turns, sooner in one (`rows.txt` on 51666170510-live, `shell` and `new`). Taken out with 48b047d |
+| The disk's reads asked for by another process beside process 1 (`uvm.warm=64`) | process 1 would go on at once | from process 1's making to the first command 0.63 s against 0.60, middle of five rounds in turns, sooner in three; the whole start 2.46 s against 2.38 (the same, `aside`). Taken out with 48b047d |
 | Network, disks and names 150 ms after the agent (`uvm.later=150`) | the first command wouldn't share the processors with them | with both rows above 1.10 s, faster than without any in two of five (the same, `later`) |
 | Reading files ahead from process 1, one after the other | the disk would be busy earlier | it moved the work: 27.7 s with and without (`125.log` and `126.log` on 51545914872-live). Taken out with 6e7c7ca |
 | launchd's restore mode; launchd with its boot tasks cut | launchd without its long start | slower than our process 1, entry 4 |
@@ -482,7 +486,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Measured:** from process 1's making to the first command 1.09 s against 1.46, middle of four rounds in turns, faster in all four (`rows.txt` on 51617151300-live, `mix` and `old`, rounds 21 to 24). The time of the whole start didn't
   show it: 5.0 s against 4.1, as this Mac's starts differ by seconds.
 - **Turn it off:** boot arguments `uvm.fork=0` and `uvm.warm=0`.
-- **State:** default on that branch.
+- **State:** default. The list is shorter since entry 43.
 
 ## 38. Name lookups without libnetwork
 
@@ -490,9 +494,12 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Problem:** the first name lookup loads 212 libraries, 20 MB, to wake a VPN and for networks without IPv4, before it asks anything.
 - **Why this way, risks:** in `vmm/guest/DECISIONS.md`. A VPN that starts by name won't work, and an image with the change isn't meant for a registry; it says so in its `image.json`.
 - **Measured:** the first answer from the web after 5.13 s against 7.34, middle of six rounds in turns, sooner in five of six. The lookup itself takes 0.03 s against 1.2 to 1.7 (`169.log` on 51617151300-live, `quiet` and `apple`).
-  From process 1's making to the first command that side was slower, 1.17 s against 0.99, in five of six rounds. The order in which the two images were made may be why; script 173 repeats it the other way round.
+  Again with entry 42's setup: 4.55 s against 5.72, middle of six rounds in turns, sooner in five of six. A lookup took 0.03 to 0.07 s against 1.1 to 1.3 (`192-lost1.log` and `192.log` on 51666170510-live).
+  The first command doesn't change: 3.28 s against 3.35 there. An earlier series had it slower from process 1 on, 1.17 s against 0.99; the later one shows 0.83 against 0.80, which is within the spread.
+  Both sides gave the same results for names with IPv4, with IPv6 only, unknown names and a server that doesn't answer.
+- **Limit for registries:** an image that is pushed must never have the change, as it alters a file of Apple's. Each Mac makes it for itself when it makes the disk.
 - **Turn it off:** `LIBNETWORK=1` when the disk is made.
-- **State:** default on that branch.
+- **State:** default.
 
 ## 39. One program to start a prepared VM
 
@@ -531,12 +538,35 @@ Off unless set, except those marked "now 42", which became default with entry 42
   - The VMM goes on after a page fault of the guest's that hits one of its own threads (the kernel thread's b6507f7), which ended some starts of this set with a SIGSEGV.
 - **Problem:** the guest touches some 26,700 pages before the first command and the host hands them out one at a time at 0.11 to 0.13 ms; the setup saves about 6,900 of them, and the start of BSD and the memory setup take half as long.
 - **Measured:** by the kernel thread, median 3.62 against 5.31 s over seven starts on two Macs (`505.log` on 51620132560-kernel); 1.92 to 2.80 s with the product's list on a quick Mac (`512.log` on 51641235054-kernel). Through plain `uvm-start` with no switches (before `nbuf=2048`): 2.27, 2.44, 2.46, 3.03 and 3.77 s from the VMM's start, median 2.46 (`092.log` on 51660402005-kboot); with `nbuf=2048`, on a slower Mac that slowed during the session, 2.63 to 4.72, median 3.60, and 2.42 to 7.54 with a read-only layer (`094.log` on 51664709093-kboot). In turns on one quick, steady Mac, the default with and without `nbuf=2048`: 1.77, 1.78, 1.79, 1.79 s against 1.92, 1.93, 1.96, 1.96, faster in 4 of 4 (`096.log` on 51667413330-kboot).
-  The best of these sets isn't quite the default: it also has `nbuf=2048` (entry 36), worth about 0.17 s by its pages.
   Each piece's own count of pages is in [`vmm/kernel/BUDGET.md`](../vmm/kernel/BUDGET.md).
 - **Risks and limits:** a driver that was left out stays out until the VM starts again. [`vmm/kernel/KEXTS.md`](../vmm/kernel/KEXTS.md) says what stops working without each group; a VM with a window needs `sets/window.txt`, which hasn't been started yet.
   Reading a file that is in memory takes about twice as long with the smaller table of page buckets (200 MB in 0.037 to 0.054 s against 0.018 to 0.035, the kernel thread's figure, not checked).
 - **Turn it off:** set the variable to nothing, for instance `UVM_VMM_KEXTS=` for every bundle of the collection.
 - **State:** default.
+
+## 43. Hashes for the code only, and a shorter list to read ahead
+
+- **What and where:** two changes to the image, c4df134, 24 Dec 20:13. The library cache's signature has hashes only up to the end of the code, 2.9 MB in place of 4.3 (`code_pages()` in `vmm/hostbase/hostfs.c`, `vmm/recovery/resign.py`).
+  And the list of files that process 1 asks for ahead (entry 37) names only pages that a start really used, 7.2 MB in place of 16.5 (`vmm/ci/warmlist.sh`).
+- **Problem:** the kernel reads the whole signature before the first program with libraries runs, and uses new memory for it twice. The old list held everything that was in memory after a start, also what the kernel had only read
+  around the pages it needed.
+- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)).
+- **Measured:** five rounds in turns, middle values: first command 3.33 s against 5.31 with neither, faster in four of five; from process 1's making to the first command 0.58 s against 1.07, faster in all five (`rows.txt` on 51646760006-live,
+  `both` and `all`, rounds 151 to 155). The hashes alone: 0.72 s from process 1, faster in four of four. The list alone: 0.90 s, faster in two of four. The 2 s in the whole start are mostly this Mac's spread; the
+  half second from process 1 on is the change. An earlier comparison of the hashes alone had shown no gain.
+- **Risks and limits:** damage to the data part of the library cache isn't noticed any more when a page is read. An image from a registry is checked as a whole. The list belongs to one macOS build.
+- **Turn it off:** when the image is made, `CACHE_HASHES=all`, and `WARM=` with the old list (`vmm/kernel/sets/warm-before.txt`).
+- **State:** default.
+
+## 44. The agent starts bash itself
+
+- **What and where:** when a command asks for `/bin/sh`, the agent starts `/bin/bash` under that name (`shell_itself()` in `vmm/guest/agent_exec.c`). On `claude/guest-init-zojnqy`: 48b047d, 24 Dec 21:52.
+- **Problem:** Apple's `/bin/sh` is a small program that only looks up which shell to use and starts that one, so each shell command started two programs.
+- **Measured:** from "agent ready" to the end of a first `true` in a shell 0.06 s against 0.12, middle of five rounds in turns, sooner in all five (`rows.txt` on 51666170510-live, `bash` and `new`, the last rounds 161 to 165). That
+  series asked for `/bin/bash` by name; the agent doing it by itself hasn't been timed yet.
+- **Risks and limits:** none known. If the Mac's setting for `/bin/sh` names another shell, Apple's program runs as before. Commands that aren't shell commands don't change.
+- **Turn it off:** no switch.
+- **State:** default on that branch.
 
 ## The benchmark
 
@@ -556,17 +586,3 @@ No reason is missing any more. These have a reason but no comparison of their ow
 | `vmm/firmware/README.md` | BHYVE's shell after 32.6 s, 5 boots | 31.9 s; one of the five never got a shell (`171.log`) |
 | `vmm/README.md` | virtio disks about 0.9 s faster | 0.8 s on average in one session, nothing clear in the other |
 | `vmm/recovery/README.md` | process 1: first command about 5 s sooner than with a trimmed launchd | 5.0 s in one session, 2.7 to 3.2 in the next |
-
-## 43. Hashes for the code only, and a shorter list to read ahead
-
-- **What and where:** two changes to the image, c4df134, 24 Dec 20:13. The library cache's signature has hashes only up to the end of the code, 2.9 MB in place of 4.3 (`code_pages()` in `vmm/hostbase/hostfs.c`, `vmm/recovery/resign.py`).
-  And the list of files that process 1 asks for ahead (entry 37) names only pages that a start really used, 7.2 MB in place of 16.5 (`vmm/ci/warmlist.sh`).
-- **Problem:** the kernel reads the whole signature before the first program with libraries runs, and uses new memory for it twice. The old list held everything that was in memory after a start, also what the kernel had only read
-  around the pages it needed.
-- **Why this way:** a signature in two parts, the large one handed over later, saved about the same but needs a boot argument that loosens the kernel's checks, and more code ([`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md)).
-- **Measured:** five rounds in turns, middle values: first command 3.33 s against 5.31 with neither, faster in four of five; from process 1's making to the first command 0.58 s against 1.07, faster in all five (`rows.txt` on 51646760006-live,
-  `both` and `all`, rounds 151 to 155). The hashes alone: 0.72 s from process 1, faster in four of four. The list alone: 0.90 s, faster in two of four. The 2 s in the whole start are mostly this Mac's spread; the
-  half second from process 1 on is the change. An earlier comparison of the hashes alone had shown no gain.
-- **Risks and limits:** damage to the data part of the library cache isn't noticed any more when a page is read. An image from a registry is checked as a whole. The list belongs to one macOS build.
-- **Turn it off:** when the image is made, `CACHE_HASHES=all`, and `WARM=` with the old list (`vmm/kernel/sets/warm-before.txt`).
-- **State:** default.

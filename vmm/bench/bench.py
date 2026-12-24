@@ -149,6 +149,7 @@ LEFT_OUT = [
     (13, "Machine ID and settings store", "no boot without them"),
     (16, "Disk says it is an SSD", "only among the steps: the finished set's disk is on virtio, which it doesn't touch"),
     (41, "Interrupt routes for slots 9 to 30", "not for speed: a VM with more than two disks needs them"),
+    (44, "The agent starts bash itself", "only for shell commands, and the first command here is none; it has no switch"),
 ]
 
 
