@@ -91,16 +91,16 @@ its old value once the VM is up. Worth trying 65536, 131072 and 262144. This one
 
 ### What the first programs read, and fetching it all at once
 
-On the HFS+ base with the static process 1, from `warm.txt` in the logs of run 51600237646: 15.9 MB up to the agent, in 76 ranges, in this order: `dyld` (0.6 MB), `uvm-init` (0.1), the
-cache's signature (3.6), 54 ranges of the library cache (9.1, most of them 60 to 140 KB), 11 of its second file (1.8), `uvm-net`. At 32 KB per page fault that is up to some 400 requests.
+On the HFS+ base with the static process 1, from `warm.txt` in the logs of run 51600237646: 15.9 MB up to the first command, in 69 ranges of 7 files, in this order: `dyld` (0.6 MB), `uvm-init` (0.1), the
+cache's signature (3.6), 48 ranges of the library cache (9.1, most of them 60 to 140 KB), 11 of its second file (1.8), `uvm-net`, the shell (0.5). At 32 KB per page fault that is up to some 400 requests.
 
 - **Another layout of the image doesn't help.** A request never spans two files, and inside the cache the kernel asks by the
   cache's own offsets. The files are in one piece each already.
 - **Reading ahead in the VMM doesn't help on GitHub**: the host has the image in its file cache, and the time goes into the exits around each request.
-- **What helps is that the guest asks once for much.** `pid1.c` has three helpers that `pread` the list in pieces of 64 KB: some 250 requests, each with a wait, a
+- **What helps is that the guest asks once for much.** `pid1.c` has three helpers that `pread` the list in pieces of 64 KB: up to 284 requests, each with a wait, a
   copy that nobody needs, and two switches between threads.
 - `fcntl(fd, F_RDADVISE, &(struct radvisory){offset, count})` instead (`bsd/sys/fcntl.h:540`): the kernel starts the reads and returns without waiting or copying
-  (`advisory_read_ext`, `bsd/vfs/vfs_cluster.c`, asynchronous, up to 1 MB per request, 512 KB on an SSD). Process 1 can do that itself, without helpers: 76 calls, about 80 to 90 requests, most of
+  (`advisory_read_ext`, `bsd/vfs/vfs_cluster.c`, asynchronous, up to 1 MB per request, 512 KB on an SSD). Process 1 can do that itself, without helpers: 69 calls, about 75 requests, most of
   them under way before `uvm-init` runs. Whoever needs a page that's still on its way waits for just that one.
 - Ranges with less than 256 KB between them can become one. Pages that nobody uses cost the guest no exit.
 - The files should stay open until `uvm-init` runs. That HFS+ takes this call, as its own code hands it to `advisory_read`, is from memory of Apple's `hfs` source, not looked up.
