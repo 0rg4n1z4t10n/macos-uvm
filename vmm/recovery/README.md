@@ -41,7 +41,7 @@ In the guest image only; the Mac's own system is never touched.
 | `/usr/lib/dyld` | stored unpacked, same content | every program starts with it | `UNCOMPRESS=` |
 | `/sbin/launchd` | moved to `/sbin/launchd.apple`; our `uvm-init` in its place | first command about 5 s sooner than with a trimmed launchd | `PID1=` |
 | `/System/Library/xpc/launchd.plist` | recovery's own apps disabled, our agent (and with `JOB="agent net dns"` our network services) added as jobs | for the time after a hand-over to launchd | `KEEP=REGEX` leaves only the Apple jobs whose label matches; `DISABLE=.` none |
-| kernel collection, a copy outside the image (`boot.kc`) | the two places where IONetworkingFamily asks for the entitlement to name a network card accept ours too; 80 bytes in the unused end of a driver's code (`netkey.py`) | the network is ready 0.2 s after process 1's services start, not up to 9 s | `NETKEY=`; `uvm-net` then goes through configd |
+| kernel collection, a copy outside the image (`boot.kc`) | the two places where IONetworkingFamily asks for the entitlement to name a network card accept ours too; 80 bytes in unused space before that driver's code (`netkey.py`) | the network is ready 0.2 s after process 1's services start, not up to 9 s | `NETKEY=`; `uvm-net` then goes through configd |
 | `/usr/local/uvm/` | new folder with our programs | | |
 
 With `TRIM=1` (only for launchd as process 1) also: `apfs_boot_util`, `cc_fips_test` and

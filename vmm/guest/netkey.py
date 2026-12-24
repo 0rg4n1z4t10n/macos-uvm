@@ -5,14 +5,13 @@ collection that is started directly (kcboot), so that nothing checks its signatu
 netkey.py KERNEL_COLLECTION KEY
 
 IONetworkingFamily asks IOUserClient::copyClientEntitlement for Apple's entitlement in two places. Both
-calls go to a few instructions put into the unused end of a driver's code instead, which ask for ours if
+calls go to a few instructions put into unused space before the driver's code instead, which ask for ours if
 the program doesn't have Apple's.
 """
 import mmap, struct, sys
 
 APPLE = b"com.apple.networking.ionetworkstack.user-client\0"
-USED = ["com.apple.iokit." + n for n in ("IONetworkingFamily", "IOPCIFamily", "IOStorageFamily", "IOACPIFamily")] + [
-    "com.apple.kec.corecrypto", "com.apple.kec.Libm", "com.apple.kec.pthread", "com.apple.filesystems.apfs"]
+DRIVER = b"com.apple.iokit.IONetworkingFamily\0"
 LEA_RSI, CALL = b"\x48\x8d\x35", 0xE8
 
 
@@ -32,17 +31,16 @@ def segments(m, header=0):
 
 
 def room(m, size):
-    """Zeros after the code of a driver that is always in use, in a page that holds code."""
-    parts = {}
+    """The zeros between the driver's load commands and its code: address, file offset."""
     for at in commands(m, 0, 0x80000035):
         header, name = struct.unpack_from("<QI", m, at + 16)
-        parts[m[at + name:m.find(b"\0", at + name)].decode()] = header
-    for kext in USED:
-        for address, offset, length, prot in segments(m, parts[kext]) if kext in parts else ():
-            used = len(m[offset:offset + length].rstrip(b"\0"))
-            where = (used + 31) & ~15
-            if prot & 4 and used and where + size <= length and (used - 1) >> 12 == (where + size - 1) >> 12:
-                return address + where, offset + where, kext
+        if m[at + name:].startswith(DRIVER):
+            address, offset, _, _ = next(segments(m, header))
+            first = min(struct.unpack_from("<I", m, s + 72 + 48)[0] for s in commands(m, header, 0x19)
+                        if struct.unpack_from("<I", m, s + 64)[0] and struct.unpack_from("<Q", m, s + 40)[0] == offset)
+            where = (first - size) & ~15
+            if where >= header + 32 + struct.unpack_from("<I", m, header + 20)[0] and not any(m[where:where + size]):
+                return address + where - offset, where
     sys.exit("no room for the second check")
 
 
@@ -77,11 +75,11 @@ def main(path, key):
         seg, found = next(((s, c) for s in segs if s[3] & 4 for c in [list(calls(m, s, apple))] if c), (None, []))
         if not found or len({to for _, to in found}) != 1:
             sys.exit("%s: found %d checks of the entitlement" % (path, len(found)))
-        to, at, kext = room(m, 32 + len(key))
+        to, at = room(m, 32 + len(key))
         m[at:at + 32 + len(key)] = stub(to, apple, to + 32, found[0][1]) + key
         for call, _ in found:
             m[call + 1:call + 5] = struct.pack("<i", to - (seg[0] + call + 5 - seg[1]))
-    print("%s: %d checks accept %s too, by code after %s's" % (path, len(found), key[:-1].decode(), kext))
+    print("%s: %d checks accept %s too" % (path, len(found), key[:-1].decode()))
 
 
 main(*sys.argv[1:])
