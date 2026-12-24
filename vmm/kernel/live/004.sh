@@ -1,22 +1,22 @@
-# Memory: how its size and the way the host backs it change the boot. Three rounds, interleaved.
-# "fast" is the firmware thread's uvm-vmm-core (branch claude/fast-firmware-d8azl1).
-cd "$OUT"
-T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
+# 001 and 002 again: their first boot failed on a missing folder.
+cd "$OUT"; . ./kdkroot.txt; K="$GITHUB_WORKSPACE/vmm/kernel"
+"$GITHUB_WORKSPACE/vmm/ci/trial.sh" first REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+"$GITHUB_WORKSPACE/vmm/ci/vmsh.py" -t 60 'kmutil showloaded 2>/dev/null | sed -E "s/ +/ /g" | cut -d" " -f7- ' > log/loaded.txt; wc -l log/loaded.txt
+"$GITHUB_WORKSPACE/vmm/ci/vmsh.py" -t 60 'sw_vers; ls /System/Library/Extensions | wc -l; ls /System/Library/Extensions/apfs.kext/Contents/MacOS 2>&1'
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
+mkdir -p kc; "$K/kc.sh" get vm/uvmrec.cdr kc/apple.kc
+python3 "$K/kcinfo.py" kc/apple.kc --kdk "$KDKROOT" --names > log/apple-kc.txt; head -20 log/apple-kc.txt; tail -1 log/apple-kc.txt
+python3 "$K/kcset.py" "$KDKROOT" "$K/sets/minimal.txt" --out kc/minimal.txt
+cd "$OUT"; . ./kdkroot.txt; mkdir -p prof
+T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"; P="$GITHUB_WORKSPACE/vmm/tools/kprof.py"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
-git clone -q --depth 1 -b claude/fast-firmware-d8azl1 "https://github.com/$GITHUB_REPOSITORY" fast && git -C fast log -1 --oneline
-make -C fast/vmm/hv -j"$(sysctl -n hw.ncpu)" build/uvm-vmm-core > fast.log 2>&1 || grep -A3 error fast.log | head -20
-F=$OUT/fast/vmm/hv/build/uvm-vmm-core
 echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
-for v in a b c; do
-  "$T" 4g-$v "${base[@]}"
-  "$T" 3g-$v "${base[@]}" MEM=3G
-  "$T" 2g-$v "${base[@]}" MEM=2G
-  "$T" delay3-$v "${base[@]}" BOOT_ARGS="serial=3 delay_above_gb=3"
-  [ -x "$F" ] || continue
-  export VMM_CORE=$F
-  "$T" fast-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1
-  "$T" fast2m-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=2048
-  grep -h -i "superpage\|2 MB" vm/vmm.err | head -3
-  "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; unset VMM_CORE
-done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
-for f in 4g fast fast2m delay3; do echo "== $f"; grep -h "init/release time\|delaying init" log/serial-$f-?.log; done
+"$T" plain "${base[@]}"
+for m in 4 3; do
+  "$T" prof${m}g "${base[@]}" MEM=${m}G UVM_VMM_PROF=$OUT/prof/$m.prof
+  "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; sudo chmod a+r prof/$m.prof; ls -la prof/$m.prof
+  k=$(awk '/Darwin Kernel Version/ {print $1; exit}' log/serial-prof${m}g.log); s=$(awk '/UVM-SHELL ready/ {print $1; exit}' log/serial-prof${m}g.log)
+  python3 "$P" prof/$m.prof --images > log/images-${m}g.txt 2>&1; head -5 log/images-${m}g.txt
+  python3 "$P" prof/$m.prof --kdk "$KDKROOT" --t0 @vm/t0 --from "$k" --to "$s" --top 60 > log/prof-${m}g.txt 2>&1
+  echo "== ${m}G kernel banner $k, shell $s"; tail -120 log/prof-${m}g.txt
+done
