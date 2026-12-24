@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Name the kext and nearest symbol for addresses in a kernel collection
 (loaded at its link address, as -f kcboot does), or print a symbol's address.
-Usage: kcsym.py KC ADDR|SYMBOL..."""
+Usage: kcsym.py KC ADDR|SYMBOL|/REGEX..."""
 import bisect, struct, sys
 
 kc = open(sys.argv[1], "rb").read()
@@ -40,6 +40,14 @@ keys = [s[0] for s in syms]
 print("%d symbols" % len(syms))
 byname = {n: v for v, n in syms}
 for a in sys.argv[2:]:
+    if a.startswith("/"):
+        import re
+        rx = re.compile(a[1:])
+        for v, n in syms:
+            if rx.search(n):
+                r = next(("%s" % x[2] for x in ranges if x[0] <= v < x[1]), "?")
+                print("%#x %s  (%s)" % (v, n, r))
+        continue
     if not a.startswith("0x"):
         print("%s = %#x" % (a, byname.get(a, 0)))
         continue
