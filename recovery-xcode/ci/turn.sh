@@ -3,12 +3,14 @@
 # turn.sh RUN: while our session in RUN still waits for its Mac, cancels RUN as soon as a boot job waits too.
 # After vmm/hostbase/ci/turn.sh. Needs gh with GH_TOKEN (actions: read, or write with RUN) and GITHUB_REPOSITORY.
 set -uo pipefail
-api=repos/$GITHUB_REPOSITORY/actions mine=${1:-}
+api=repos/$GITHUB_REPOSITORY/actions mine=${1:-} edk2=repos/${GITHUB_REPOSITORY%/*}/edk2/actions
 boot='zzi2w0|zojnqy|e8u16e' others='b2nk1c|nnsngh|edk2'
+# gh prints an error's text on stdout, so its output counts only if it succeeds
+get() { local o; o=$(gh api "$1" --jq "$2") && echo "$o"; }
 runs() { # BRANCHES PATHS
-  gh api "$api/runs?per_page=60" --jq ".workflow_runs[] | select(.status != \"completed\" and (.head_branch | test(\"$1\")) and (.path | test(\"$2\"))) | .id"
+  get "$api/runs?per_page=60" ".workflow_runs[] | select(.status != \"completed\" and (.head_branch | test(\"$1\")) and (.path | test(\"$2\"))) | .id"
 }
-jobs() { gh api "$api/runs/$1/jobs?per_page=60" --jq "$2"; }
+jobs() { get "${3:-$api}/runs/$1/jobs?per_page=60" "$2"; }
 booting() {
   local r
   for r in $(runs "$boot" 'vmm.yml|kernel.yml'); do
@@ -18,9 +20,13 @@ booting() {
   done
 }
 sharing() {
-  local r
+  # shellcheck disable=SC2016
+  local r mac='.jobs[] | select(.status != "completed" and ((.labels | join(",")) | test("macos"))) | "\(.run_id) \(.name)"'
   for r in $(runs "$others" '.'); do
-    jobs "$r" '.jobs[] | select(.status != "completed" and ((.labels | join(",")) | test("macos"))) | "\(.run_id) \(.name)"'
+    jobs "$r" "$mac"
+  done
+  for r in $(get "$edk2/runs?per_page=30" '.workflow_runs[] | select(.status != "completed") | .id'); do
+    jobs "$r" "$mac" "$edk2"
   done
 }
 if [ -n "$mine" ]; then
