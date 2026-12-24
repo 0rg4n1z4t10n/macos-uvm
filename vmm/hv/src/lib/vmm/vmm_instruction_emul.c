@@ -601,8 +601,8 @@ emulate_mov(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		 * REX + C6/0	mov r/m8, imm8
 		 */
 		size = 1;	/* override for byte operation */
-		error = memwrite(vm, vcpuid, gpa, ((uint64_t) vie->immediate), size,
-			arg);
+		val = ((uint64_t) vie->immediate) & size2mask[size];
+		error = memwrite(vm, vcpuid, gpa, val, size, arg);
 		break;
 	case 0xC7:
 		/*
@@ -1031,6 +1031,7 @@ emulate_stos(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 
 	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RAX, &val);
 	KASSERT(!error, ("%s: error %d getting rax", __func__, error));
+	val &= size2mask[opsize];
 
 	error = memwrite(vm, vcpuid, gpa, val, opsize, arg);
 	if (error)
@@ -1129,7 +1130,7 @@ emulate_and(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		 * perform the operation with the pre-fetched immediate
 		 * operand and write the result
 		 */
-                result = val1 & ((uint64_t) vie->immediate);
+                result = val1 & ((uint64_t) vie->immediate) & size2mask[size];
                 error = memwrite(vm, vcpuid, gpa, result, size, arg);
 		break;
 	default:
@@ -1192,7 +1193,7 @@ emulate_or(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		 * perform the operation with the pre-fetched immediate
 		 * operand and write the result
 		 */
-                result = val1 | ((uint64_t) vie->immediate);
+                result = (val1 | ((uint64_t) vie->immediate)) & size2mask[size];
                 error = memwrite(vm, vcpuid, gpa, result, size, arg);
 		break;
 	default:

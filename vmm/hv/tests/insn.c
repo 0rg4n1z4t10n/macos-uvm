@@ -171,6 +171,7 @@ mmio_write(void *vm, int c, uint64_t gpa, uint64_t v, int size, void *arg)
 	uint64_t off = gpa - (uint64_t)insn_mmio;
 
 	(void)vm, (void)c, (void)arg;
+	CHECK(size == 8 || v >> (8 * size) == 0);
 	if (off <= INSN_MMIO - (uint64_t)size)
 		memcpy(cpu->mmio + off, &v, (size_t)size);
 	return (0);
