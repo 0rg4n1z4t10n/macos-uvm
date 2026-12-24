@@ -81,6 +81,7 @@ as() {
       link) env+="UVM_VMM_LINKEDIT=0"$'\n'; args=${args/ keepsyms=1/} ;;
       kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
       prod) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/product.txt"$'\n' ;;
+      nortc) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/noclock.txt"$'\n' ;;
       buf) args+=" nbuf=2048" ;;
       nbuf1) args=${args/ nbuf=2048/ nbuf=1024} ;;
       pool) args+=" mbuf_pool=64" ;;
