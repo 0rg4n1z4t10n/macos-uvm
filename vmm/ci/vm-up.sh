@@ -37,6 +37,10 @@ if [ ! -f data.cdr ]; then
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
 fi
 [ "${SMC-1}" = 1 ] && export UVM_VMM_SMC=1 && OC_FLAGS="--kexts= ${OC_FLAGS:-}"
+if ! python3 "$here/../recovery/apfsjs.py" uvmrec.cdr; then
+  [ -f apfs.efi ] || python3 "$here/../recovery/apfsjs.py" BaseSystem.cdr apfs.efi
+  OC_FLAGS="${OC_FLAGS:-} --apfs-driver $PWD/apfs.efi"
+fi
 rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc

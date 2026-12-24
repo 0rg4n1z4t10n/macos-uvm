@@ -35,8 +35,7 @@ prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
-  [ -e "$sys/$p" ] || continue
-  sudo ditto --nohfsCompression --noPreserveHFSCompression "$sys/$p" "$sys/$p.uvm" && sudo rm -rf "${sys:?}/$p" && sudo mv "$sys/$p.uvm" "$sys/$p" || { echo "could not unpack $p"; exit 1; }
+  [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"

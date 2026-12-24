@@ -1,18 +1,7 @@
-# launchd on demand from a process 1 boot: plain hand-over, the userspace-reboot variable, and with recovery's own services there.
+# Our process 1 against Apple's launchd with only our agent as its job, plain and with its boot tasks trimmed; three boots each, interleaved.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-hand() {
-  local tag=$1; shift
-  image $tag JOB=agent "$@"
-  sudo rm -f vm/vsock/00000002.*
-  python3 "$B/uvmctl.py" --vsock vm wait-ready --timeout 60 > vm/ready2.json 2>&1 & w=$!
-  sleep 1; python3 -c 'import time; print(time.time())' > vm/t1
-  uc exec --timeout 10 -- /bin/kill -USR1 1
-  wait $w; cat vm/ready2.json; python3 -c 'import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== '$tag': agent back under launchd %.2f s after the signal" % (r["host_time"]-t))' 2>/dev/null || tail -c 2500 vm/serial.log
-  uc --wait 10 exec --timeout 20 -- /bin/sh -c 'ps -p 1 -o comm=; launchctl list | wc -l; ps ax | wc -l; mount | head'
-  cp vm/serial.log log/serial-$tag.log
-  grep -a -E "boot-task|Skipping|ondemand|Early boot|exec" vm/serial.log | cut -c1-170 | tail -25
-}
-hand handover-trim TRIM=1 DISABLE=.
-hand handover-env TRIM=1 DISABLE=. BOOT_ARGS="serial=3 uvm.reboot-env=1"
-hand handover-services TRIM=1
-sleep 20; uc exec --timeout 60 -- /bin/sh -c 'launchctl list | wc -l; launchctl list | head -60; /usr/local/uvm/lookup github.com | head -4; curl -sS -m 15 -o /dev/null -w "%{http_code} dns %{time_namelookup}\n" https://github.com; scutil --dns | head -12'
+image uvm
+image trim PID1= TRIM=1 JOB=agent DISABLE=.
+image launchd PID1= EARLY= JOB=agent DISABLE=.
+grep -a -E "boot-task|Early boot|Doing boot" vm/serial.log | cut -c1-170 | tail -40
+for v in b c; do boot uvm uvm-$v; boot trim trim-$v PID1=; boot launchd launchd-$v PID1=; done

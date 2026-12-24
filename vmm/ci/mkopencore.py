@@ -38,6 +38,8 @@ ap.add_argument("--kernel-replace", action="append", default=[], metavar="FIND:R
                 help="patch every occurrence of hex bytes FIND in the kernel with REPLACE (same length)")
 ap.add_argument("--csr", type=lambda v: int(v, 0), default=None,
                 help="csr-active-config (SIP flags), e.g. 0xFEF to turn SIP off")
+ap.add_argument("--apfs-driver", metavar="FILE",
+                help="load this APFS driver instead of the one in the container, for containers that have none")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -63,6 +65,11 @@ for d in cfg["UEFI"]["Drivers"]:
         drv.append(d)
     elif keep:
         drv.append(d)
+if a.apfs_driver:
+    shutil.copy(a.apfs_driver, os.path.join(oc, "Drivers", "apfs.efi"))
+    entry = {"Arguments": "", "Comment": "", "Enabled": True, "LoadEarly": False, "Path": "apfs.efi"}
+    drv.insert(0, entry if not drv or isinstance(drv[0], dict) else "apfs.efi")
+    cfg["UEFI"]["APFS"]["EnableJumpstart"] = False
 cfg["UEFI"]["Drivers"] = drv
 for t in cfg["Misc"].get("Tools", []):
     t["Enabled"] = False
