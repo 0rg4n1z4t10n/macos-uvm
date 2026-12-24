@@ -103,6 +103,30 @@ Everything is: `kexts+link`, 512 MB of page structs at the start, an eighth of t
 `UVM_VMM_FAST_IPI=1`, and the rest of the page structs 5 s later by a thread that gives way. The one slow start of 6.61 s was slow in every stage from the root disk on, not in one
 place. The agent answers 0.1 s before the first command does. The memory setup shrinks from 1.8 to 0.9 s, the start of BSD from 1.0 to 0.4.
 
+### The product's setup, with layers
+
+`512.log` and `509.log` on `vmm-logs/51641235054-kernel`, one quick Mac, `sets/product.txt`, vmnet, from the start of our VMM to the first command's answer. The set before took 3.32, 2.91 and 2.91 s there.
+
+| Extra disks | First command, s |
+|---|---|
+| None waited for | 1.92, 1.99, 2.73, 2.80 |
+| One layer, `uvm.layers=1` | 2.08, 2.47 |
+| Two layers, `uvm.layers=2` | 2.23, 2.60 |
+
+A start that waits for a layer that never comes gives its first command after 15 s (`509-lost2.log`): the agent holds commands back for up to 13 s.
+
+### What the smaller tables cost a long job
+
+`511.log`, the same Mac, two starts each.
+
+| | All disk buffers | 2,048 | 2,048, and process 1 raises `kern.maxnbuf` to 16,384 |
+|---|---|---|---|
+| First walk over all 66,422 files (`find / -ls`), s | 15.4, 15.4 | 15.8, 15.3 | 14.7, 16.2 |
+| Second walk, s | 3.8, 3.8 | 7.0, 6.5 | 3.9, 3.7 |
+
+The kernel makes buffer headers one at a time while it has fewer than `kern.maxnbuf`, so starting with few costs nothing once process 1 has raised the limit (`raise_buffers()` in
+`vmm/guest/init.c`). An eighth of the page buckets makes reading a file that is in memory half as fast: 200 MB in 0.037 to 0.054 s instead of 0.018 to 0.035.
+
 ### Pages that each change saves
 
 First uses of a page up to the first command's answer, one start each on one quick Mac (`508.log` on `vmm-logs/51641235054-kernel`, `UVM_VMM_TOUCHED`, `vmm/tools/pages.py`). The host hands them out one at a time,
