@@ -5,6 +5,9 @@
 # instead of one queue wait each. Stops after IDLE_MIN minutes without a new
 # script, or on a script that contains only "stop". A script whose first line
 # is "#now" starts while others still run; any other waits for all of them.
+# On a re-run (session-watch.yml starts one when the Mac is lost) it takes the logs
+# so far, runs the scripts in ci/start's setup="NNN NNN" again and goes on with the
+# script that was cut off.
 set -uo pipefail
 IDLE_MIN=${IDLE_MIN:-25}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
@@ -12,6 +15,7 @@ token=$GITHUB_TOKEN; unset GITHUB_TOKEN
 export OUT=$root/out; mkdir -p "$OUT/log"
 logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
 . "$root/recovery-xcode/ci/start"
+attempt=${GITHUB_RUN_ATTEMPT:-1} todo=()
 n=$((10#$first)) pids=" " idle=$SECONDS sum=""
 
 # starting a VM's network can cut a git connection, which would then hang
@@ -28,23 +32,61 @@ push() {
   rm -rf "$t"
 }
 
+# Syntax errors in script FILE and the Python in it; fails if there are any.
+sound() {
+  bash -n "$root/$1" 2>&1 || return
+  local found rc
+  found=$(python3 "$root/vmm/ci/check/scripts.py" --live "$root" "$1" 2> /dev/null); rc=$?
+  [ -n "$found" ] && echo "$found"
+  [ -z "$found" ] || [ "$rc" != 1 ]
+}
+
+if [ "$attempt" -gt 1 ] && tgit clone -q --depth 1 -b "vmm-logs/$GITHUB_RUN_ID-xcode" "https://github.com/$GITHUB_REPOSITORY" "$OUT/before" 2> /dev/null; then
+  rm -rf "$OUT/before/.git"; cp -R "$OUT/before/." "$OUT/log/"; rm -rf "$OUT/before"
+  mv "$OUT/log/ready.txt" "$OUT/log/ready-$((attempt - 1)).txt"
+  tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
+  while [ -f "$OUT/log/$(printf %03d $n).log" ]; do
+    cut=$OUT/log/$(printf %03d $n).log
+    if ! grep -q '^\[exit ' "$cut" && [ "$(head -1 "$root/recovery-xcode/live/$(printf %03d $n).sh")" != "#now" ]; then
+      break
+    fi
+    n=$((n + 1))
+  done
+  for cut in "$OUT"/log/[0-9][0-9][0-9].log; do
+    s=${cut##*/}; s=${s%.log}
+    [ -f "$cut" ] && [ $((10#$s)) -ge $n ] && mv "$cut" "${cut%.log}-lost$((attempt - 1)).log"
+  done
+  for s in ${setup:-}; do [ $((10#$s)) -lt $n ] && todo+=("$s"); done
+fi
 echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
 while :; do
   for p in $pids; do
     kill -0 "${p%%:*}" 2>/dev/null && { idle=$SECONDS; continue; }
-    IFS=: read -r id num began <<< "$p"; l=$OUT/log/$(printf %03d "$num").log
+    IFS=: read -r id num began <<< "$p"; l=$OUT/log/$num.log
     wait "$id"; echo "[exit $? after $((SECONDS - began)) s]" >> "$l"; cat "$l"; pids=${pids/ $p / }; idle=$SECONDS
   done
   tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
+  if [ "$pids" = " " ] && [ ${#todo[@]} -gt 0 ]; then
+    k=${todo[0]}; log=$OUT/log/$k-again$((attempt - 1)).log
+    echo "== $k again, on a new Mac" > "$log"; cp "$root/recovery-xcode/live/$k.sh" "$OUT/cmd-$k-again.sh"
+    ( cd "$OUT" && exec bash "$OUT/cmd-$k-again.sh" ) >> "$log" 2>&1 < /dev/null &
+    pids="$pids$!:${todo[0]}-again$((attempt - 1)):$SECONDS "; todo=(${todo[@]:1}); push; continue
+  fi
   f=$root/recovery-xcode/live/$(printf %03d $n).sh
   if [ -f "$f" ] && { [ "$pids" = " " ] || [ "$(head -1 "$f")" = "#now" ]; }; then
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
-    log=$OUT/log/$(printf %03d $n).log
-    echo "== $n" > "$log"
+    new=$OUT/log/$(printf %03d $n).log
+    echo "== $n" > "$new"
+    if ! sound "${f#"$root/"}" >> "$new"; then
+      printf 'not run: fix it and push it as script %d\n[exit 2 after 0 s]\n' $((n + 1)) >> "$new"
+      cat "$new"; n=$((n + 1)) idle=$SECONDS; push; continue
+    fi
+    log=$new
     cp "$f" "$OUT/cmd-$n.sh"
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
-    pids="$pids$!:$n:$SECONDS "; n=$((n + 1))
+    pids="$pids$!:$(printf %03d $n):$SECONDS "; n=$((n + 1))
   fi
+  date -u "+%H:%M" > "$OUT/log/heartbeat.txt"
   push
   [ "$pids" = " " ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
   sleep 4

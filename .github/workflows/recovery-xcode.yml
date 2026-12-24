@@ -20,6 +20,23 @@ env:
   COMPAT_REF: refs/heads/claude/project-thread-yqp5jv
 
 jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  patched-vmm:
+    name: uvm-vmm with vmm.patch compiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VMM_REF }}
+          path: vmm-src
+      - run: |
+          git -C vmm-src apply "$PWD/recovery-xcode/vmm.patch"
+          vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile
+
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -43,7 +60,12 @@ jobs:
           retention-days: 7
 
   live:
-    needs: firmware
+    name: xcode (ask ${{ matrix.ask }})
+    needs: [check, patched-vmm, firmware]
+    strategy:
+      fail-fast: false
+      matrix:
+        ask: [0, 1]
     runs-on: macos-15-intel
     timeout-minutes: 340
     permissions:
@@ -55,25 +77,34 @@ jobs:
       COMPAT: ${{ github.workspace }}/compat-src/compat
     steps:
       - uses: actions/checkout@v4
+      - id: claim
+        run: vmm/ci/claim.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
       - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
         with:
           ref: ${{ env.COMPAT_REF }}
           path: compat-src
       - uses: actions/download-artifact@v4
+        if: steps.claim.outputs.won
         with:
           name: xcode-firmware
           path: fw
       - name: OpenCore files and uvm-vmm
+        if: steps.claim.outputs.won
         run: |
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
           git -C "$VMM/.." apply "$GITHUB_WORKSPACE/recovery-xcode/vmm.patch"
           make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
       - name: Scripts from recovery-xcode/live
+        if: steps.claim.outputs.won
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: recovery-xcode/ci/live.sh
