@@ -1,1 +1,2 @@
-first=125  # control channel and process 1, session 7
+first=128  # control channel and process 1, session 8: direct boot
+setup="128"
