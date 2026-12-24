@@ -1,18 +1,15 @@
-# launchd on demand from a process 1 boot: plain hand-over, the userspace-reboot variable, and with recovery's own services there.
-. "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-hand() {
-  local tag=$1; shift
-  image $tag JOB=agent "$@"
-  sudo rm -f vm/vsock/00000002.*
-  python3 "$B/uvmctl.py" --vsock vm wait-ready --timeout 60 > vm/ready2.json 2>&1 & w=$!
-  sleep 1; python3 -c 'import time; print(time.time())' > vm/t1
-  uc exec --timeout 10 -- /bin/kill -USR1 1
-  wait $w; cat vm/ready2.json; python3 -c 'import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== '$tag': agent back under launchd %.2f s after the signal" % (r["host_time"]-t))' 2>/dev/null || tail -c 2500 vm/serial.log
-  uc --wait 10 exec --timeout 20 -- /bin/sh -c 'ps -p 1 -o comm=; launchctl list | wc -l; ps ax | wc -l; mount | head'
-  cp vm/serial.log log/serial-$tag.log
-  grep -a -E "boot-task|Skipping|ondemand|Early boot|exec" vm/serial.log | cut -c1-170 | tail -25
-}
-hand handover-trim TRIM=1 DISABLE=.
-hand handover-env TRIM=1 DISABLE=. BOOT_ARGS="serial=3 uvm.reboot-env=1"
-hand handover-services TRIM=1
-sleep 20; uc exec --timeout 60 -- /bin/sh -c 'launchctl list | wc -l; launchctl list | head -60; /usr/local/uvm/lookup github.com | head -4; curl -sS -m 15 -o /dev/null -w "%{http_code} dns %{time_namelookup}\n" https://github.com; scutil --dns | head -12'
+#now
+# Why growing the image's APFS container fails, and which size works.
+R="$GITHUB_WORKSPACE/vmm/recovery"
+for size in 2048 1600 3000; do
+  echo "== $size MB"; rm -f grow.cdr; cp -c vm/BaseSystem.cdr grow.cdr
+  python3 "$R/gptgrow.py" grow.cdr $((size << 20))
+  d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage grow.cdr | awk 'NR==1 {print $1}')
+  s=$(diskutil list "$d" | awk '$2 == "Apple_APFS" {print $NF; exit}'); began=$(date '+%Y-%m-%d %H:%M:%S')
+  diskutil apfs resizeContainer "$s" 0 2>&1 | tail -4
+  log show --start "$began" --style compact --predicate '(sender CONTAINS "apfs") OR (process == "diskmanagementd") OR (eventMessage CONTAINS "spaceman") OR (process CONTAINS "apfs")' 2>/dev/null | grep -v -i "keybag\|mount-complete\|xattr" | cut -c1-230 | tail -${LINES_MAX:-25}
+  diskutil info "$s" | grep -i "disk size"; hdiutil detach "$d" > /dev/null
+done
+d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage vm/BaseSystem.cdr | awk 'NR==1 {print $1}'); v=$(python3 "$R/volumes.py" "$d" | awk -F'\t' '$2 ~ /Base System/ {print $1}')
+diskutil apfs list | head -40; sudo mkdir -p /tmp/bs; sudo mount -t apfs -o rdonly "/dev/$v" /tmp/bs
+echo "== where the space goes (MB)"; sudo du -xm -d 3 /tmp/bs | sort -rn | head -45; sudo umount /tmp/bs; hdiutil detach "$d" > /dev/null
