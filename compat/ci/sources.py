@@ -145,5 +145,6 @@ def kept(host):
             print("KEPT %s %s %s %s" % (r[0], r[3], r[5], r[1]))
 
 
-for what in sys.argv[1:]:
+if __name__ == "__main__":
+  for what in sys.argv[1:]:
     kept(what[5:]) if what.startswith("kept-") else globals()[what]()
