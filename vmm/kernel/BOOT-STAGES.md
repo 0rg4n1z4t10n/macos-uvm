@@ -32,6 +32,34 @@ There is no calibration loop, self test or sleep of a millisecond or more on the
 
 The inference is that edk2 and boot.efi had already touched the top of RAM in the 2 GB guest and never touch memory above 4 GiB. It fits all logs but was not tested directly. The page work itself is cheap: about 40 ns per page.
 
+## Profile, 2026-12-24
+
+`UVM_VMM_PROF` samples every vCPU; `vmm/tools/kprof.py` names the functions with the kernel debug kit. One 4 GB boot, banner at 16.6 s, shell at 32.0 s (branch `vmm-logs/51491198646-kernel`, `prof-4g.txt`): 15.4 s of wall time, 27.0 s of vCPU time that is not idle.
+
+| Time from VMM start | What vCPU 0 is doing |
+|---|---|
+| 16.6 to 18.0 | `pmap_startup`: first touch of the `vm_page` array |
+| 18.0 to 19.5 | `__bzero` in `kmem_alloc_guard_internal`: first touch of `pmap_init`'s tables |
+| 19.5 to 20.3 | Kext property lists: `OSUnserializeXMLparse`, `readStartupExtensions` |
+| 20.3 to 21.6 | Serial console, nearly all of it `AcpiOsVprintf` in AppleACPIPlatform's start |
+| 21.6 to 22.3 | PCI and AHCI start; `mp_rendezvous_action` holds the other vCPUs |
+| 22.3 to 23.3 | `bsd_bufferinit` (0.7 s) and `m_clalloc`: first touch again |
+| 23.9 to 24.9 | `vm_free_delayed_pages`: gives back the page structs of the 1 GB hole under 4 GiB, one 4 KB page and one interrupt to every other CPU at a time |
+| 25.2 to 25.7 | Serial console, from `writev` |
+| 25.7 to 27.0 | Reads of LZVN-compressed files. Recovery's 773 MB dyld shared cache is stored compressed (`ls -lO`) |
+| 29.7 to 31.2 | 85% idle, waiting for single disk reads |
+
+| Cost | vCPU time |
+|---|---|
+| First touch of pages | 6.7 s |
+| Serial output, 30,244 bytes and two exits each | 4.8 s |
+| LAPIC timer, 14,700 settings and 3 to 4 exits each | 3.7 s |
+| Decompression | 2.5 s |
+| Interrupts between processors, 5,500 | 2.0 s |
+| Lock waiting | about 2 s |
+| `mp_rendezvous_action` | 1.3 s |
+| `pmap_flush_tlbs` | 0.7 s |
+
 ## 1. Stages
 
 Times are seconds. "4 GB" is run 028 and "2 GB" is mem2g-a, both from the banner. A stage's lines come from several threads after matching starts, so later stages overlap.
