@@ -39,6 +39,8 @@ sudo ditto /Library/Developer/CoreSimulator/Profiles/DeviceTypes "$t/Library/Dev
 sudo ln -sfn /uvm/root/Library/Developer "$t/private/var/root/Library/Developer"
 sudo ln -sfn /uvm/Xcode.app/Contents/Developer "$t/private/var/db/xcode_select_link"
 sudo ln -sfn /uvm/Xcode.app "$d/Applications/Xcode.app"
+r=Library/Apple/System/Library/Receipts; sudo mkdir -p "$t/$r"
+sudo cp -p /$r/com.apple.pkg.{MobileDevice,CoreTypes,XcodeSystemResources}* "$t/$r/"
 [ -f /Library/Preferences/com.apple.dt.Xcode.plist ] && sudo cp /Library/Preferences/com.apple.dt.Xcode.plist "$t/Library/Preferences/"
 
 if [ "${CACHE:-}" = host ]; then
