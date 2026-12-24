@@ -21,8 +21,6 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
 | Process 1 asks the disk for all it knows will be needed (`F_RDADVISE`), then three helpers read it on idle processors (`/usr/local/uvm/warm`) | A page that a program meets first is a wait of about 2 ms for the disk, one after the other | reading in order as it's needed | 0.37 s from process 1 to the first command with the row above: 1.09 s against 1.46, faster in 4 of 4 rounds (live 169) | The list belongs to one macOS build; with another it helps less or not at all, nothing fails | `uvm.warm=0`; `WARM=` empty leaves the list out |
 | `/etc/ssh` is a folder of links | Copying Apple's files to the Data volume at each start read them all | copying `/etc` | not measured by itself | A program that changes a file there has to replace the link | `uvm.etc=copy` |
 | Name lookups don't load libnetwork (`quiet_lookup()` in `hostbase/hostfs.c`, one byte of the library cache) | `getaddrinfo` loads it and 212 libraries with it, 20 MB, to wake a VPN and for networks without IPv4, before it asks anything: 1.3 of the 1.35 s of a first lookup (live 168) | reading those libraries ahead: 0.19 s a lookup, but 0.4 s more to the first command (live 169) | 30 ms a first lookup against 1.57 s, web answer 5.1 s after the VM's start against 7.3 (live 169, medians of six starts each) | A VPN that starts by name, or an IPv6-only network with an address typed as IPv4, won't work; the byte is found by the code around it and left alone where that differs. Such an image isn't for a registry: `image.json` (`disk.changed`) and `/usr/local/uvm/changed` name the change | `LIBNETWORK=1` when the image or map is made |
-| The kernel maps a file while it's still being read (`vm_object_copy_delayed_paging_wait_disable`) | dyld's private mapping of the library cache waited until no read of the file was running, and our own reads ahead keep some running: 168 ms (kernel trace, live 168) | not reading ahead until dyld has mapped the file | being measured (live 170) | On macOS the wait keeps reads and writes of the file's pages that have begun out of a private mapping; xnu doesn't say more, and never waits on iOS. POSIX leaves open whether a private mapping shows later writes. `mapwrite.c` checks that nothing else changes | leave it out of `UVM_VMM_SET`; it's set in memory only |
-| Helpers hand the library cache's signature to the kernel (`uvm.warm=32`) | The kernel reads and copies 3.6 MB when dyld first asks, 186 ms, and keeps it for later callers | dyld alone, once `uvm-init` is loaded | being measured (live 170) | If dyld comes first, both read it | `uvm.warm=7` |
 
 Tried and left out:
 
@@ -34,5 +32,10 @@ Tried and left out:
 - `trace`, `ktrace.c` and `resident.c` are test tools and not in the image's start.
 - The first lookup by our own service in the background (`uvm.look=1`, off): halves the next one, 0.63 s against 1.27, at the cost of
   the same work for starts that never look up a name.
+- Two waits seen in a kernel trace (live 168) of a start with helpers but without the disk's reads asked for first: dyld's
+  private mapping of the library cache waits until no read of the file is running (168 ms), and the kernel reads and copies
+  the cache's signature (186 ms). Mapping without waiting (`UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1`) saved 6 ms with today's settings, and
+  handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
+- Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured: network, disks and name service some ms after the agent (`uvm.later=MS`, off).
+Being measured: the disk's reads asked for by another process beside `uvm-init`'s start (`uvm.warm=64`).

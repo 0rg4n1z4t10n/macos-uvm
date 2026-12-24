@@ -1,4 +1,4 @@
-# What the first requests to the agent take one by one, and kernel traces of a start with today's settings, with the disk's reads asked for by a process of its own (now) and the signatures by helpers (sign). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
+# What the first requests to the agent take one by one, and kernel traces of a start with today's settings, and with the disk's reads asked for by a process of its own (aside). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
@@ -18,9 +18,9 @@ probe() { # what single requests take right after the agent is ready
 }
 for i in 1 2 3 4; do probe first$i uvm.warm=7; done
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
-for v in now sign; do
-  a="uvm.warm=71"; [ $v = now ] || a="uvm.warm=103"; t=hfs-trace-$v
-  UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1 BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
+for v in now aside; do
+  a=uvm.warm=7; [ $v = now ] || a=uvm.warm=71; t=hfs-trace-$v
+  BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
   vm $t put "$W/vmm/guest/build/ktrace" /tmp/ktrace; guest $t 'chmod 755 /tmp/ktrace; /tmp/ktrace' > trace.txt; wc -l trace.txt; gzip -c trace.txt > log/trace-$v.txt.gz; down $t
 done
 rm -rf hfs hfsall hfsnet hfsjobs; LIBNETWORK=1 mounted hfsimage hfsnet; mounted hfsimage hfsall; cat hfsall/disk.img hfsnet/disk.img > /dev/null
