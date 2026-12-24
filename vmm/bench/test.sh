@@ -14,7 +14,8 @@ check "the plan, the settings and the table" python3 "$here/test_bench.py" -q
 
 export GITHUB_WORKSPACE=$root GITHUB_RUN_ID=7 GITHUB_TOKEN=secret-token BENCH_URL=$dir/logs.git
 git init -q --bare "$BENCH_URL"; git init -q "$dir/got"
-fetch() { git -C "$dir/got" fetch -q "$BENCH_URL" '+refs/heads/vmm-logs/*-bench:refs/bench/*'; }
+fetch() { (cd "$dir/got" && "$here/fetch.sh" "file://$BENCH_URL"); }
+check "no results yet" fetch
 left() { fetch; python3 "$here/bench.py" plan "git:$dir/got" | python3 -c 'import json, sys; print(*json.load(sys.stdin)["blocks"])'; }
 bins=bins-$(git -C "$root" rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git -C "$root" rev-parse HEAD:vmm/opencore | cut -c1-12)
 block() { mkdir -p "$dir/$1"; echo "$bins" > "$dir/$1/bins.name"; OUT=$dir/$1 GITHUB_REPOSITORY=none/none "$here/run.sh" "$1" > "$dir/$1.txt" 2>&1; }

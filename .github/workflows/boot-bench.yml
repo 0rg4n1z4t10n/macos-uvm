@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          git fetch -q --depth 1 origin '+refs/heads/vmm-logs/*-bench:refs/bench/*'
+          vmm/bench/fetch.sh
           vmm/bench/bench.py table git:. | tee table.md >> "$GITHUB_STEP_SUMMARY"
           cat table.md
           set=$(sed -n 's/^set=\([a-z0-9.]*\).*/\1/p' vmm/bench/start)

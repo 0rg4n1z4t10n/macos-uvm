@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: plan
         run: |
-          git fetch -q --depth 1 origin '+refs/heads/vmm-logs/*-bench:refs/bench/*'
+          vmm/bench/fetch.sh
           plan=$(vmm/bench/bench.py plan git:.)
           jq -r '"\(.blocks | length) of \(.all) blocks to run, \(.parallel) Macs at a time"' <<< "$plan"
           jq -r '"blocks=\(.blocks | tojson)", "parallel=\(.parallel)", "where=\(.where)"' <<< "$plan" >> "$GITHUB_OUTPUT"
