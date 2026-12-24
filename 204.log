@@ -1,0 +1,8 @@
+== 204
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  9045 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW fallback-3          2.0   12.0   23.5   35.1   36.2 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE-min BOOT_TIMEOUT=100
+command ran in boot 3
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+[exit 0 after 75 s]
