@@ -21,7 +21,7 @@ done; [ -d bins/oc ] || exit 1
 ) & collections=$!
 (
   cd best/vm && "$GITHUB_WORKSPACE/vmm/ci/get-basesystem.sh" &&
-  UNCOMPRESS=System/Library/dyld MODE=session EARLY=1 INSPECT=0 PID1=uvm "$GITHUB_WORKSPACE/vmm/recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$OUT/best/rec-dyld.cdr" "$PWD/facts.txt" &&
+  : > empty.txt && WARM=$PWD/empty.txt UNCOMPRESS=System/Library/dyld MODE=session EARLY=1 INSPECT=0 PID1=uvm "$GITHUB_WORKSPACE/vmm/recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$OUT/best/rec-dyld.cdr" "$PWD/facts.txt" &&
   "$K/kc.sh" get "$OUT/best/rec-dyld.cdr" "$OUT/kc/image.kc"
 )
 wait $collections; [ -f best/rec-dyld.cdr ] || exit 1
