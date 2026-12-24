@@ -8,7 +8,9 @@ import bisect, collections, os, re, socket, subprocess, sys, time
 
 work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
 WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
-         "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait", "panic", "IOLog"]
+         "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait"]
+MATCHES = ["IOService22waitForMatchingService", "IOService14waitForService"]
+TEXTS = ["panic", "IOLog", "kprintf"]
 lay, impdef, kexts = {}, {}, []
 for line in open(f"{work}/layout.txt"):
     k, *v = line.split()
@@ -76,8 +78,24 @@ def read64(a):
 
 
 def text(a):
-    r = cmd(f"m{a:x},60")
+    r = cmd(f"m{a:x},a0")
     return bytes.fromhex(r).split(b"\0")[0].decode("latin1") if len(r) % 2 == 0 and r[0] != "E" else "?"
+
+
+def formatted():
+    """The text of an IOLog-like call: Apple passes the arguments after the format on the stack."""
+    fmt, args = text(reg(0)), reg(31)
+    def one(m):
+        nonlocal args
+        if m.group(0) == "%%": return "%"
+        v = (read64(args) or [0])[0]
+        args += 8
+        c = m.group(0)[-1]
+        if c == "s": return text(v) if v else "(null)"
+        if c == "c": return chr(v & 127)
+        if c in "di": return str(v - (1 << 64) if v >> 63 and "l" in m.group(0) else (v & 0xffffffff) - ((v & 0x80000000) << 1) if "l" not in m.group(0) else v)
+        return f"{v:#x}"
+    return re.sub(r"%[-+ #0-9.*]*(?:hh|h|ll|l|z|j|q)?[a-zA-Z%]", one, fmt).strip()
 
 
 def trace(depth=9):
@@ -93,7 +111,8 @@ def trace(depth=9):
 cmd("qSupported")
 actions = {va: ("reg", w) for va, w in impdef.items()}
 for a, n in syms:
-    if n in WAITS: actions[a] = ("wait", n)
+    if n in WAITS or any(m in n for m in MATCHES): actions[a] = ("wait", n)
+    elif n in TEXTS: actions[a] = ("text", n)
 for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = actions[va]
 for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names", flush=True)
@@ -128,11 +147,13 @@ while time.time() < deadline:
         if w >> 21 & 1 and w & 31 != 31: setreg(w & 31, 0)
         setreg(32, pc + 4)
         continue
-    key = tuple(trace(5 if kind[1] != "panic" else 12))
-    if not seen[key] and len(seen) < 160:
-        what = f' "{text(reg(0)).strip()}"' if kind[1] in ("IOLog", "panic") else ""
-        print(f"{time.time() - start:7.2f} {kind[1]}{what} < " + " < ".join(key), flush=True)
-    seen[key] += 1
+    if kind[0] == "text":
+        if seen["text"] < 400: print(f"{time.time() - start:7.2f} {kind[1]}: {formatted()}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" else ""), flush=True)
+        seen["text"] += 1
+    else:
+        key = (kind[1], *trace(5))
+        if not seen[key] and len(seen) < 160: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
+        seen[key] += 1
     cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
 
 pc = reg(32)

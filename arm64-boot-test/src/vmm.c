@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #define MAX_CPUS 16
+#define PSCI_ON 0xc4000003ull
 
 typedef struct {
     int id;
@@ -320,7 +321,11 @@ static void hypercall(cpu_t *c) {
     case 0xc4000003: case 0x84000003: r = psci_on(reg(c, 1), reg(c, 2), reg(c, 3)); break;
     case 0x84000008: stop("the guest powered off"); r = 0; break;
     case 0x84000009: stop("the guest restarted"); r = 0; break;
-    case 0x8400000a: r = 0; break;
+    case 0x8400000a: {
+        uint64_t q = reg(c, 1);
+        if (q == 0x84000000 || q == 0x84000002 || q == PSCI_ON || q == 0x84000003 || q == 0xc4000004 || q == 0x84000008 || q == 0x84000009) r = 0;
+        break;
+    }
     case 0xc4000004: r = reg(c, 1) < (uint64_t)M->cpus && cpus[reg(c, 1)].started ? 0 : 1; break;
     default: {
         static int told;
@@ -330,22 +335,27 @@ static void hypercall(cpu_t *c) {
     set_reg(c, 0, r);
 }
 
-typedef struct { uint32_t key; uint64_t pc, n; } reg_count;
+typedef struct { uint32_t key; uint64_t pc, n, value; } reg_count;
 static reg_count regs_seen[64];
 
 static void system_register(cpu_t *c, uint64_t esr) {
     unsigned rt = esr >> 5 & 31;
-    uint32_t key = (uint32_t)esr & 0x3ffc1f;
+    uint32_t key = (uint32_t)esr & 0x3ffc1e;
     bool read = esr & 1;
+    uint64_t value = 0;
     n_sysreg++;
+    pthread_mutex_lock(&lock);
     for (int i = 0; i < 64; i++) {
         if (regs_seen[i].n && regs_seen[i].key != key) continue;
         if (!regs_seen[i].n++) regs_seen[i].pc = pc_of(c), regs_seen[i].key = key;
+        if (!read) regs_seen[i].value = reg(c, rt);
+        value = regs_seen[i].value;
         break;
     }
+    pthread_mutex_unlock(&lock);
     unsigned op0 = esr >> 20 & 3, op2 = esr >> 17 & 7, op1 = esr >> 14 & 7, crn = esr >> 10 & 15, crm = esr >> 1 & 15;
     bool counter = op0 == 3 && op1 == 3 && crn == 14 && crm == 0 && (op2 == 1 || op2 == 5);
-    if (read) set_reg(c, rt, counter ? mach_absolute_time() - clock_offset : 0);
+    if (read) set_reg(c, rt, counter ? mach_absolute_time() - clock_offset : value);
     set_pc(c, pc_of(c) + 4);
 }
 
@@ -411,7 +421,7 @@ static void *cpu_main(void *arg) {
         case 0x01:
             n_wfx++;
             set_pc(c, pc + 4);
-            usleep(200);
+            if (!(esr & 1)) usleep(50);
             break;
         case 0x16: if ((esr & 0xffff) == 1) key_call(c); else hypercall(c); break;
         case 0x17: set_reg(c, 0, (uint64_t)-1); set_pc(c, pc + 4); break;
@@ -502,8 +512,8 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     printf("\n");
     for (int i = 0; i < 64 && regs_seen[i].n; i++) {
         uint32_t k = regs_seen[i].key;
-        printf("register s%u_%u_c%u_c%u_%u %s %llu times, first from %#llx\n", k >> 20 & 3, k >> 14 & 7, k >> 10 & 15, k >> 1 & 15,
-               k >> 17 & 7, k & 1 ? "read" : "written", regs_seen[i].n, regs_seen[i].pc);
+        printf("register s%u_%u_c%u_c%u_%u used %llu times, first from %#llx, value %#llx\n", k >> 20 & 3, k >> 14 & 7, k >> 10 & 15,
+               k >> 1 & 15, k >> 17 & 7, regs_seen[i].n, regs_seen[i].pc, regs_seen[i].value);
     }
     for (int i = 0; i < 64 && seen[i].page; i++)
         printf("device %#llx reads=%llu writes=%llu\n", seen[i].page, seen[i].reads, seen[i].writes);

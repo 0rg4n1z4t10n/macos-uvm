@@ -62,7 +62,8 @@ Details: [vz-boot-chain.md](apple-silicon/vz-boot-chain.md)
 
 ### 2. Our own monitor on Hypervisor.framework
 Details: [kernel-entry.md](apple-silicon/kernel-entry.md), [qemu-vmapple.md](apple-silicon/qemu-vmapple.md),
-[precedents.md](apple-silicon/precedents.md), [direct-boot-notes.md](apple-silicon/direct-boot-notes.md)
+[precedents.md](apple-silicon/precedents.md), [direct-boot-notes.md](apple-silicon/direct-boot-notes.md), [asahi-m1n1.md](apple-silicon/asahi-m1n1.md),
+[asahi-boot-facts.md](apple-silicon/asahi-boot-facts.md)
 
 - **Entry:** EL1, MMU off, x0 = physical address of `boot_args`. The kernel applies its own fixups, and the loader picks the
   random slide by where it places the kernel [V].
@@ -102,6 +103,11 @@ Details: [process-1-and-control.md](apple-silicon/process-1-and-control.md)
   libraries failed when the first process was bash [V, our logs].
 - Vsock should work from the first process on. Let the guest connect out to the host, and keep the serial port for debugging,
   because it slows the boot [I]. A monitor that isn't Apple's has already driven macOS's own vsock driver [V].
+
+- **Try second: launchd's restore mode.** In a published Apple restore boot of a macOS 12 VM, launchd skipped the disk checks, mounts
+  and self-tests and started its first program 11.7 ms after its own first line [V]. The device tree setting
+  `osenvironment` = `upgrade` and the boot argument `-restore` select it, and our loader sets both. Our own job in that mode is
+  untested.
 
 ### 5. Two macOS guests at a time
 Details: [limits-and-licences.md](apple-silicon/limits-and-licences.md)

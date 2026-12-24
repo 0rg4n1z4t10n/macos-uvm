@@ -15,7 +15,7 @@
 #define VERSION "dev"
 #endif
 
-static const char *BASE_ARGS = "rd=md0 -noprogress -nobsdmgroot wdt=-1 keepsyms=1";
+static const char *BASE_ARGS = "rd=md0 -restore -noprogress -nobsdmgroot";
 
 #ifdef __arm64__
 static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
@@ -85,7 +85,7 @@ static int boot(int argc, char **argv) {
     alarm((unsigned)o.seconds + 15);
     vm_defaults(&m, (uint64_t)mem, cpus);
     m.minimal_tree = minimal;
-    NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v", extra];
+    NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v wdt=-1 keepsyms=1", extra];
     uint8_t *ram;
     boot_layout l;
     if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), &ram, &l)) return 1;
@@ -131,7 +131,7 @@ static int place(const char *dir, const char *extra) {
                  .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .minimal_tree = 1};
     uint8_t *ram;
     boot_layout l;
-    NSString *args = [NSString stringWithFormat:@"%s serial=3 -v %s", BASE_ARGS, extra];
+    NSString *args = [NSString stringWithFormat:@"%s serial=3 -v wdt=-1 keepsyms=1 %s", BASE_ARGS, extra];
     if (load(&m, args.UTF8String, 3, &ram, &l)) return 1;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);

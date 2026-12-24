@@ -1,2 +1,2 @@
 plain
-iokit io=0x1c kextlog=0x7
+quiet io=0x4 iocthreads=2

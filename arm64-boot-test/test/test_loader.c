@@ -54,6 +54,10 @@ static blob make_tree(void) {
     dt_set(dt_ensure(r, "arm-io"), "ranges", ranges, 24);
     dt_ensure(r, "arm-io/gic");
     dt_ensure(r, "arm-io/avp-ctrr");
+    dt_ensure(r, "arm-io/avp-sealed-registers");
+    dt_ensure(r, "arm-io/avp-rtc");
+    dt_ensure(r, "arm-io/pl031-rtc");
+    dt_ensure(r, "options");
     dt_setstr(r, "serial-number", "syscfg/SrNm/20,zeroes/20");
     dt_get(r, "serial-number")->placeholder = 1;
     blob b = {calloc(1, dt_size(r)), dt_size(r)};
@@ -103,6 +107,7 @@ int main(void) {
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
     assert(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->len == 0x10000 && !memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
+    assert(dt_path(t, "arm-io/avp-sealed-registers") && dt_path(t, "arm-io/avp-rtc") && !dt_path(t, "arm-io/pl031-rtc"));
     dt_node *map = dt_path(t, "chosen/memory-map");
     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);

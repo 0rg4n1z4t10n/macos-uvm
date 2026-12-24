@@ -145,13 +145,14 @@ static void absent(dt_node *n, const char *name) {
 static void set_nvram(dt_node *chosen) {
     uint8_t *b = malloc(NVRAM_BANK);
     memset(b, 0xff, NVRAM_BANK);
-    uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x000100fe, 0x4000, 0xc000};
+    uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
     memcpy(b, head, sizeof head);
     dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-count", 2);
     dt_set32(chosen, "nvram-current-bank", 0);
     dt_set32(chosen, "nvram-total-size", 2 * NVRAM_BANK);
+    dt_set32(chosen, "nvram-raw", 0);
     free(b);
 }
 
@@ -227,23 +228,17 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (!gic) return -1;
     uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
     dt_set(gic, "reg", greg, sizeof greg);
-    static const char *drop[] = {"gfx", "iosurface-mapper", "avp-ctrr", NULL};
-    for (int i = 0; drop[i]; i++) dt_remove_child(io, drop[i]);
+    static const char *never[] = {"gfx", "iosurface-mapper", "avp-ctrr"};
+    static const char *extra[] = {"aes", "avp-rtc", "pvpanic", "pcie", "pl061-buttons"};
+    for (size_t i = 0; i < sizeof never / sizeof *never; i++) dt_remove_child(io, never[i]);
     if (m->minimal_tree) {
-        for (uint32_t i = 0; i < io->nkids; i++) {
-            dt_node *n = io->kids[i];
-            dt_prop *c = dt_get(n, "compatible"), *reg = dt_get(n, "reg");
-            if (!c || !reg || reg->len < 16) continue;
-            if (strstr((char *)c->data, "pl011")) dt_setrange(n, "reg", m->uart - soc, 0x1000);
-            else if (strstr((char *)c->data, "pl031")) dt_setrange(n, "reg", m->rtc - soc, 0x1000);
-            else if (n != gic) {
-                char name[64];
-                snprintf(name, sizeof name, "%s", dt_name(n));
-                dt_remove_child(io, name);
-                i--;
-            }
-        }
+        for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
+        dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
+    } else {
+        dt_remove_child(io, "pl031-rtc");
     }
+    dt_setrange(dt_child(io, "uart0"), "reg", m->uart - soc, 0x1000);
+    if (!dt_path(root, "options")) return -1;
     return 0;
 }
 
