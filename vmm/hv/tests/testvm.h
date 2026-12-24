@@ -12,7 +12,9 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 
+#ifndef RAM_SIZE
 #define RAM_SIZE (96u << 20)
+#endif
 extern uint8_t *vm_ram;
 
 enum irq_mode { IRQ_INTX, IRQ_MSI, IRQ_MSIX };
