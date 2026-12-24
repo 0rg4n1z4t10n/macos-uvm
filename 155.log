@@ -1,0 +1,59 @@
+== 155
+ROW tag                fw kernel  load1  ready    cmd
+ROW amfid-a             -      -      -  11.38  11.85 | guest: start 9.583243 mounted 9.596696 services 9.634656 data 9.982104 net 10.261 disk 10.147  start 10.00 listen 10.01 now 10.02 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 KEEP=^com\.apple\.MobileFileIntegrity$ BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 34 s
+boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+before: /bin/sh: line 1:    21 Killed: 9               ./node --version 2>&1  exit 137 
+  55 lookups in new commands over 20 s, 0 failed, longest gap 3.49 s
+ 18.45 s amfid runs
+amfid only: /bin/sh: line 1:   267 Killed: 9               ./node --version 2>&1  exit 137 
+PID	Status	Label
+56	0	com.github.uvm.net
+59	0	com.github.uvm.agent
+57	0	com.apple.MobileFileIntegrity
+58	0	com.github.uvm.dns
+  PID  PPID ELAPSED COMMAND
+    1     0   00:35 /sbin/launchd.apple
+    4     1   00:33 /usr/local/uvm/uvm-init dns
+    5     1   00:33 /usr/local/uvm/uvm-net net en0
+   56     1   00:16 /usr/local/uvm/uvm-net follow net en0
+   57     1   00:16 /usr/libexec/amfid
+   58     1   00:16 /usr/local/uvm/uvm-init follow dns
+   59     1   00:16 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.pid
+  268    59   00:00 /bin/sh -c launchctl list; ps axo pid,ppid,etime,command
+  270   268   00:00 ps axo pid,ppid,etime,command
++ trustd: /bin/sh: line 1:   277 Killed: 9               ./node --version 2>&1  exit 137 
++ notifyd: /bin/sh: line 1:   284 Killed: 9               ./node --version 2>&1  exit 137 
++ securityd: /bin/sh: line 1:   293 Killed: 9               ./node --version 2>&1  exit 137 
++ cfprefsd.xpc.daemon: /bin/sh: line 1:   300 Killed: 9               ./node --version 2>&1  exit 137 
++ syslogd: /bin/sh: line 1:   308 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 5: Input/output error
++ logd: /bin/sh: line 1:   315 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 5: Input/output error
++ opendirectoryd: /bin/sh: line 1:   322 Killed: 9               ./node --version 2>&1  exit 137 
+PID	Status	Label
+303	0	com.apple.syslogd
+288	0	com.apple.securityd
+56	0	com.github.uvm.net
+59	0	com.github.uvm.agent
+287	0	com.apple.notifyd
+-	0	com.apple.trustd
+-	0	com.apple.cfprefsd.xpc.daemon
+57	0	com.apple.MobileFileIntegrity
+58	0	com.github.uvm.dns
+com.apple.adid.plist com.apple.afpfs_afpLoad.plist com.apple.afpfs_checkafp.plist com.apple.airport.wps.plist com.apple.airportd.plist com.apple.akd.plist com.apple.alf.agent.plist com.apple.AppleCredentialManagerDaemon.plist com.apple.appleh16camerad.recovery.plist com.apple.applekeystored.plist com.apple.AppleQEMUGuestAgent.plist com.apple.AppSSOAgent.login.plist com.apple.AppSSODaemon.plist com.apple.apsd.plist com.apple.asr.plist com.apple.AssetCacheLocatorService.plist com.apple.audio.AudioComponentRegistrar.daemon.plist com.apple.audio.coreaudiod.plist com.apple.audio.systemsoundserverd.plist com.apple.audiomxd.plist com.apple.automation.trampoline.plist com.apple.backgroundtaskmanagementd.plist com.apple.BlueTool.plist com.apple.bluetoothd.plist com.apple.bootinstalld.plist com.apple.bosreporter.plist com.apple.bridgeOSUpdateProxy.plist com.apple.bsd.dirhelper.plist com.apple.BTServer.le.plist com.apple.cfprefsd.xpc.daemon.plist com.apple.cmio.registerassistantservice.plist com.apple.configd.plist com.apple.containermanagerd.system.plist com.apple.ContainerMigrationService.plist com.apple.CoreAuthentication.daemon.plist com.apple.corecaptured.plist com.apple.coreservices.launchservicesd.plist com.apple.coreservices.sharedfilelistd.plist com.apple.coreservicesd.plist com.apple.corestorage.corestoragehelperd.installer.plist com.apple.CryptoTokenKit.ahp.plist com.apple.ctkd.plist com.apple.cvmsServ.plist com.apple.DesktopServicesHelper.plist com.apple.dfrRecoveryd.plist com.apple.diagnosticd.plist com.apple.diagnosticservicesd.plist com.apple.diskarbitrationd.plist com.apple.diskimagesiod.plist com.apple.diskimagesiod.ram.plist com.apple.diskimagesiod.spb.plist com.apple.diskmanagementstartup.plist com.apple.displaypolicyd.plist com.apple.distnoted.xpc.daemon.plist com.apple.DumpPanicRecoveryOS.plist com.apple.efilogin-helper.plist com.apple.FileCoordination.plist com.apple.filesystems.fskitd.plist com.apple.filesystems.userfs_helper.plist com.apple.filesystems.userfsd.plist com.apple.findmymac.plist com.apple.findmymacmessenger.plist com.apple.fontmover.plist com.apple.fseventsd.plist com.apple.fskit.fskit_helper.plist com.apple.gkreport.plist com.apple.GSSCred.plist com.apple.gssd.plist com.apple.hdiejectd.plist com.apple.hidd.darwinos.plist com.apple.hidd.plist com.apple.icloud.findmydeviced.FMM_recovery.plist com.apple.iconservices.iconservicesagent.plist com.apple.iconservices.iconservicesd.plist com.apple.ifdreader.plist com.apple.imklaunchdaemon.plist com.apple.installandsetup.migrationModeSwitcher.plist com.apple.installd.plist com.apple.installer.instlogd.plist com.apple.InstallerDiagnostics.installerdiagd.BaseSystem.plist com.apple.InstallerProgress.plist com.apple.ioupsd.plist com.apple.kcgend.plist com.apple.Kerberos.kcm.plist com.apple.KernelEventAgent.plist com.apple.kernelmanager_helper.plist com.apple.kernelmanagerd.plist com.apple.kuncd.plist com.apple.lightsoutmanagementRecoveryOSd.plist com.apple.locationd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.lsd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.mobile.NRDUpdated.plist com.apple.mobile.obliteration.plist com.apple.mobile.softwareupdated.plist com.apple.mobile.storage_mounter_proxy.plist com.apple.mobile.storage_mounter.plist com.apple.mobile.usermanagerd.plist com.apple.mobileactivationd.plist com.apple.mobileassetd.plist com.apple.msrpc.srvsvc.plist com.apple.netauth.sys.auth.plist com.apple.netauth.sys.gui.plist com.apple.newsyslog.plist com.apple.notifyd.plist com.apple.ocspd.plist com.apple.opendirectorydInstaller.plist com.apple.osanalytics.osanalyticshelper.plist com.apple.pboard.plist com.apple.pluginkit.pkd.plist com.apple.postupgraded.plist com.apple.powerd.plist com.apple.powerd.swd.plist com.apple.recovery.storeaccountd.plist com.apple.recovery.storeassetd.plist com.apple.recovery.storedownloadd.plist com.apple.recovery.storeuid.plist com.apple.recoverydiagnosed.plist com.apple.recoverylogd.plist com.apple.recoveryosd.plist com.apple.remoted.plist com.apple.ReportCrash.Root.plist com.apple.ReportSystemMemory.plist com.apple.runningboardd.plist com.apple.sandboxd.plist com.apple.SCHelper.plist com.apple.scrod.plist com.apple.secinitd.plist com.apple.SecureBackupDaemon.recovery.plist com.apple.security.agent.login.plist com.apple.security.authhost.plist com.apple.security.authtrampoline.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.smbd.mac-sharing-mode.plist com.apple.sntpd.plist com.apple.softwareupdatemaccontrollerd.plist com.apple.srp-mdns-proxy.plist com.apple.startupdiskhelper.plist com.apple.storagekitd.plist com.apple.storereceiptinstaller.plist com.apple.SubmitDiagInfo.plist com.apple.syslogd.plist com.apple.system_installd.plist com.apple.systemkeychain.plist com.apple.taskgated.plist com.apple.tccd.system.plist com.apple.timed.plist com.apple.tmp_cleaner.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist com.apple.TrustEvaluationAgent.system.plist com.apple.tzlinkd.plist com.apple.usbsmartcardreaderd.plist com.apple.UserEventAgent-System.plist com.apple.wifi.WiFiAgent.BaseSystem.plist com.apple.wifiFirmwareLoader.plist com.apple.WindowServer.plist com.apple.xartstorageremoted.plist com.apple.xpc.roleaccountd.plist com.apple.xpc.smd.plist com.apple.xpc.uscwoap.plist ssh.plist ROW amfid-time          -      -      -  10.36  10.74 | guest: start 9.070822 mounted 9.085013 services 9.119763 data 9.445374 net 9.588 disk 9.659  start 9.47 listen 9.48 now 9.48 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+  7.75 s /bin/sh: line 1:    39 Killed: 9               ./node --version 2>&1  exit 137 
+  8.81 s /bin/sh: line 1:    44 Killed: 9               ./node --version 2>&1  exit 137 
+  9.80 s /bin/sh: line 1:    49 Killed: 9               ./node --version 2>&1  exit 137 
+ 10.77 s /bin/sh: line 1:    54 Killed: 9               ./node --version 2>&1  exit 137 
+ 11.74 s /bin/sh: line 1:    59 Killed: 9               ./node --version 2>&1  exit 137 
+ 12.73 s /bin/sh: line 1:    64 Killed: 9               ./node --version 2>&1  exit 137 
+ 13.98 s /bin/sh: line 1:    69 Killed: 9               ./node --version 2>&1  exit 137 
+ 14.92 s /bin/sh: line 1:    74 Killed: 9               ./node --version 2>&1  exit 137 
+ 15.89 s /bin/sh: line 1:    79 Killed: 9               ./node --version 2>&1  exit 137 
+ 16.97 s /bin/sh: line 1:    84 Killed: 9               ./node --version 2>&1  exit 137 
+ 18.01 s /bin/sh: line 1:    89 Killed: 9               ./node --version 2>&1  exit 137 
+ 19.05 s /bin/sh: line 1:    94 Killed: 9               ./node --version 2>&1  exit 137 
+ 20.07 s /bin/sh: line 1:    99 Killed: 9               ./node --version 2>&1  exit 137 
+[exit 0 after 297 s]

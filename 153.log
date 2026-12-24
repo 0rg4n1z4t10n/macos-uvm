@@ -1,0 +1,99 @@
+== 153
+ROW tag                fw kernel  load1  ready    cmd
+ROW dynamic-a           -      -      -  16.86  17.32 | guest: start 14.705894 mounted 14.719904 services 14.816578 data 15.125923 net 15.331 disk 15.332  start 15.17 listen 15.18 now 15.19 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm-init
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 118 s
+sysctl: unknown oid 'kern.dyld_system_flags'
+System Integrity Protection status: unknown (Custom Configuration).
+
+Configuration:
+	Apple Internal: disabled
+	Kext Signing: disabled
+	Filesystem Protections: disabled
+	Debugging Restrictions: disabled
+	DTrace Restrictions: disabled
+	NVRAM Protections: disabled
+	BaseSystem Verification: disabled
+
+This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init agent --ready 7071
+    3     1 /usr/local/uvm/uvm-init dns
+    4     1 /usr/local/uvm/uvm-net net en0
+   13     2 /bin/sh -c sysctl kern.dyld_system_flags; csrutil status; ps ax -o pid,ppid,command | head -12; for i in 1 2 3 4 5 6; do perl -MTime::HiRes=time -e "\$t = time; system(\"/usr/bin/true\") for 1 .. 20; printf \"%.1f ms \", (time - \$t) * 50"; done; echo "for /usr/bin/true"; for i in 1 2 3; do perl -MTime::HiRes=time -e "\$t = time; system(\"/usr/local/uvm/uvm-init 2> /dev/null\") for 1 .. 20; printf \"%.1f ms \", (time - \$t) * 50"; done; echo "for uvm-init"
+   16    13 ps ax -o pid,ppid,command
+   17    13 head -12
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+for /usr/bin/true
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+for uvm-init
+ROW static-a            -      -      -  46.50  48.35 | guest: start 38.974324 mounted 39.347453 services 39.983421 data 45.380077 net 47.165 disk 46.671  start 45.47 listen 45.67 now 45.68 | REBUILD=1 BOOT_TIMEOUT=100
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 24 s
+sysctl: unknown oid 'kern.dyld_system_flags'
+System Integrity Protection status: unknown (Custom Configuration).
+
+Configuration:
+	Apple Internal: disabled
+	Kext Signing: disabled
+	Filesystem Protections: disabled
+	Debugging Restrictions: disabled
+	DTrace Restrictions: disabled
+	NVRAM Protections: disabled
+	BaseSystem Verification: disabled
+
+This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init init
+    3     2 /usr/local/uvm/uvm-init agent --ready 7071
+    4     2 /usr/local/uvm/uvm-init dns
+    5     2 /usr/local/uvm/uvm-net net en0
+   14     3 /bin/sh -c sysctl kern.dyld_system_flags; csrutil status; ps ax -o pid,ppid,command | head -12; for i in 1 2 3 4 5 6; do perl -MTime::HiRes=time -e "\$t = time; system(\"/usr/bin/true\") for 1 .. 20; printf \"%.1f ms \", (time - \$t) * 50"; done; echo "for /usr/bin/true"; for i in 1 2 3; do perl -MTime::HiRes=time -e "\$t = time; system(\"/usr/local/uvm/uvm-init 2> /dev/null\") for 1 .. 20; printf \"%.1f ms \", (time - \$t) * 50"; done; echo "for uvm-init"
+   17    14 ps ax -o pid,ppid,command
+   18    14 head -12
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+for /usr/bin/true
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+for uvm-init
+sysctl: unknown oid 'kern.dyld_system_flags'
+ROW dynamic-1           -      -      -  11.78  12.21 | guest: start 10.219690 mounted 10.235228 services 10.296725 data 10.658849 net 10.867 disk 10.916  start 10.68 listen 10.70 now 10.71 | BOOT_TIMEOUT=100 PID1=uvm-init
+ROW static-1            -      -      -  11.80  12.22 | guest: start 10.083202 mounted 10.097659 services 10.138224 data 10.422511 net 10.554 disk 10.527  start 10.43 listen 10.44 now 10.45 | BOOT_TIMEOUT=100
+ROW dynamic-2           -      -      -   9.71  10.01 | guest: start 8.586547 mounted 8.595012 services 8.645505 data 8.916562 net 9.022 disk 9.006  start 8.93 listen 8.93 now 8.94 | BOOT_TIMEOUT=100 PID1=uvm-init
+ROW static-2            -      -      -  11.04  11.46 | guest: start 9.959965 mounted 9.978585 services 10.013544 data 10.281952 net 10.599 disk 10.373  start 10.29 listen 10.30 now 10.31 | BOOT_TIMEOUT=100
+[exit 0 after 395 s]

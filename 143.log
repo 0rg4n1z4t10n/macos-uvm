@@ -1,0 +1,32 @@
+== 143
+ROW tag                fw kernel  load1  ready    cmd
+ROW old-a               -      -      -  13.10      - | guest:  start 12.12 listen 12.12 now 12.28 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 13 s
+ROW new-a               -      -      -   9.15      - | guest:  start 8.28 listen 8.28 now 8.29 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld usr/lib/dyld BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 105 s
+ROW new-1               -      -      -   8.25      - | guest:  start 7.53 listen 7.54 now 7.55 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+old-1: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW old-1               -      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW new-2               -      -      -   8.91      - | guest:  start 8.19 listen 8.19 now 8.20 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+old-2: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW old-2               -      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+
+real	0m7.089s
+user	0m0.170s
+sys	0m2.894s
+cleared, zstd -3 -T0:  744610245 bytes in 9 s
+cleared, zstd -9 -T0:  693266090 bytes in 17 s
+[exit 0 after 494 s]

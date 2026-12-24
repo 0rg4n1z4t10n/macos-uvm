@@ -1,0 +1,63 @@
+== 159
+ROW tag                fw kernel  load1  ready    cmd
+ROW trace-uvm-init-a      -      -      -  11.57  11.91 | guest: start 10.225267 mounted 10.237224 services 10.288510 data 10.542179 net 10.751 disk 10.715  start 10.59 listen 10.59 now 10.60 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm-init BOOT_ARGS=serial=0 trace=300000 trace_typefilter=C3,C4,C1f,S0130
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 14 s
+start 10.225267 mounted 10.237224 services 10.288510 data 10.542179 
+kern.dyld_flags: 1
+65 1 lookups from 8252.546 to 8252.546 /dev
+132 4 lookups from 8365.514 to 8451.489 /System/Library/Security/HardeningExceptions.plist
+133 661 lookups from 8613.749 to 10545.085 /dev/console
+13c 1354 lookups from 10214.795 to 11181.717 /usr/lib/updaters/libPS190Updater.dylib
+13d 27 lookups from 10264.873 to 10586.013 /dev/null
+13e 33 lookups from 10267.243 to 10592.992 ../var/run/resolv.conf
+13f 43 lookups from 10290.936 to 10751.940 ._uvm-net.txt
+140 61 lookups from 10297.290 to 12371.667 /dev
+147 4 lookups from 10811.423 to 10833.283 /usr/lib/dyld
+148 24 lookups from 10841.739 to 10867.917 System/Volumes/Data/private/var/db/os_variant_override
+14a 4 lookups from 11162.957 to 11182.117 /usr/lib/dyld
+14b 27 lookups from 11186.337 to 11230.018 /usr/lib/dyld
+14d 44 lookups from 11235.307 to 11518.368 uvm-disks.txt
+14e 2 lookups from 11471.096 to 11480.081 /usr/lib/dyld
+14f 26 lookups from 11484.888 to 11511.790 uvm-init.txt
+150 1 lookups from 11529.219 to 11529.219 /bin/cat
+151 2 lookups from 11541.704 to 11542.051 /usr/lib/dyld
+152 26 lookups from 11546.092 to 11555.343 uvm-net.txt
+153 5 lookups from 11572.845 to 11589.757 /usr/bin/cut
+154 2 lookups from 11601.362 to 11611.483 /usr/lib/dyld
+8365.514 132                  LOOKUP /sbin/launchd
+8630.257 133                  LOOKUP /sbin/launchd
+9011.191 133                  LOOKUP /sbin/launchd
+grep: stdout: Broken pipe
+ROW trace-uvm-a         -      -      -   9.94  10.32 | guest: start 8.684437 mounted 8.701426 services 8.740647 data 9.009368 net 9.219 disk 9.228  start 9.02 listen 9.04 now 9.05 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm BOOT_ARGS=serial=0 trace=300000 trace_typefilter=C3,C4,C1f,S0130
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 162 s
+start 8.684437 mounted 8.701426 services 8.740647 data 9.009368 
+kern.dyld_flags: 1
+65 1 lookups from 7316.551 to 7316.551 /dev
+131 2 lookups from 7431.054 to 7470.072 /System/Library/Security/OSLaunchPolicyData
+13b 3 lookups from 7546.953 to 7574.270 /System/Library/Security/HardeningExceptions.plist
+13c 316 lookups from 7674.044 to 9012.870 /dev/console
+13d 27 lookups from 8712.075 to 9024.800 /dev/null
+13e 33 lookups from 8716.211 to 9039.338 ../var/run/resolv.conf
+13f 43 lookups from 8741.791 to 9220.332 ._uvm-net.txt
+140 56 lookups from 8751.055 to 10727.360 /dev
+147 4 lookups from 9320.345 to 9341.073 /usr/lib/dyld
+148 24 lookups from 9344.889 to 9365.803 System/Volumes/Data/private/var/db/os_variant_override
+14a 4 lookups from 9861.274 to 9898.147 /usr/lib/dyld
+14b 27 lookups from 9903.054 to 9945.622 /usr/lib/dyld
+14d 44 lookups from 9951.364 to 10156.281 uvm-disks.txt
+14e 2 lookups from 10133.400 to 10141.234 /usr/lib/dyld
+14f 26 lookups from 10145.004 to 10150.988 uvm-init.txt
+150 1 lookups from 10169.531 to 10169.531 /bin/cat
+151 2 lookups from 10178.508 to 10178.956 /usr/lib/dyld
+152 26 lookups from 10182.416 to 10191.297 uvm-net.txt
+153 5 lookups from 10202.589 to 10211.070 /usr/bin/cut
+156 2 lookups from 10219.638 to 10227.195 /usr/lib/dyld
+7431.054 131                  LOOKUP /sbin/launchd
+7546.953 13b                  LOOKUP /usr/local/uvm/uvm-init
+7692.492 13c                  LOOKUP /usr/local/uvm/uvm-init
+grep: stdout: Broken pipe
+[exit 0 after 247 s]

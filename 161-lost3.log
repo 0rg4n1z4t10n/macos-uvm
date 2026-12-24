@@ -1,0 +1,9 @@
+== 161
+ROW tag                fw kernel  load1  ready    cmd
+ROW static-a            -      -      -  17.42  17.73 | guest: start 15.090583 mounted 15.103800 services 15.136188 data 15.385170 net 15.550 disk 15.525  start 15.40 listen 15.41 now 15.41 | REBUILD=1 BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 15 s
+ROW dynamic-6           -      -      -  14.51  15.09 | guest: start 12.780316 mounted 12.795039 services 12.868462 data 13.225322 net 13.594 disk 13.351  start 13.25 listen 13.25 now 13.27 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-6      started 15.01 | lookup (2477 ms) 17.48 | connected 17.55 | answer HTTP/1.1 301 17.62
+  first packets after the start: 

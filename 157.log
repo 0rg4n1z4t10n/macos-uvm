@@ -1,0 +1,14 @@
+== 157
+ROW tag                fw kernel  load1  ready    cmd
+ROW dynamic-3           -      -      -  12.69  13.39 | guest: start 11.245031 mounted 11.255323 services 11.313368 data 11.613852 net 12.009 disk 11.950  start 11.64 listen 11.64 now 11.65 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-3      started 13.53 | lookup (30487 ms) 44.02 | connected 44.09 | answer HTTP/1.1 301 44.15
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 5: 42974 Terminated: 15          outside "$t"
+ROW dynamic-4           -      -      -  10.01  10.45 | guest: start 8.561242 mounted 8.572170 services 8.616198 data 8.899391 net 9.091 disk 9.044  start 8.96 listen 8.96 now 8.97 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-4      started 10.41 | lookup (1757 ms) 12.16 | connected 12.23 | answer HTTP/1.1 301 12.30
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 5: 44668 Terminated: 15          outside "$t"
+ROW dynamic-5           -      -      -   9.90  10.31 | guest: start 8.439652 mounted 8.448996 services 8.492308 data 8.738997 net 8.971 disk 8.992  start 8.76 listen 8.77 now 8.78 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-5      started 10.25 | lookup (2118 ms) 12.36 | connected 12.43 | answer HTTP/1.1 301 12.49
+no image static
+[exit 0 after 103 s]

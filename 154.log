@@ -1,0 +1,64 @@
+== 154
+ROW tag                fw kernel  load1  ready    cmd
+ROW snap-a              -      -      -  11.68  12.05 | guest: start 10.206996 mounted 10.219903 services 10.254615 data 10.495025 net 10.651 disk 10.612  start 10.51 listen 10.51 now 10.52 | REBUILD=1 BOOT_TIMEOUT=100 SNAPROOT= JOB=agent net dns TRIM=1 KEEP=^com\.apple\.MobileFileIntegrity$
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 19 s
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+kern.dyld_flags: 1
+0.219
+0.057
+0.079
+0.070
+0.061
+0.058
+for /usr/bin/true
+  PID  PPID ELAPSED COMMAND
+    1     0   00:06 /sbin/launchd
+    2     1   00:06 /usr/local/uvm/uvm-init init
+    3     2   00:04 /usr/local/uvm/uvm-init agent --ready 7071
+    4     2   00:04 /usr/local/uvm/uvm-init dns
+    5     2   00:04 /usr/local/uvm/uvm-net net en0
+    6     2   00:04 /usr/local/uvm/uvm-init disks
+   14     3   00:03 /bin/bash -c x() { TIMEFORMAT=%R; time (for k in 1 2 3 4 5 6 7 8 9 10; do $1 > /dev/null 2>&1; done) }; exec 2>&1; mount | head -1; sysctl kern.dyld_flags; for i in 1 2 3 4 5 6; do x "/usr/bin/true"; done; echo "for /usr/bin/true"; ps ax -o pid,ppid,etime,command | tail -12
+   84    14   00:00 ps ax -o pid,ppid,etime,command
+   85    14   00:00 /bin/bash -c x() { TIMEFORMAT=%R; time (for k in 1 2 3 4 5 6 7 8 9 10; do $1 > /dev/null 2>&1; done) }; exec 2>&1; mount | head -1; sysctl kern.dyld_flags; for i in 1 2 3 4 5 6; do x "/usr/bin/true"; done; echo "for /usr/bin/true"; ps ax -o pid,ppid,etime,command | tail -12
+== after the hand-over
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+kern.dyld_flags: 1
+0.130
+0.076
+0.079
+0.075
+0.086
+0.098
+for /usr/bin/true
+  PID  PPID ELAPSED COMMAND
+    1     0   00:19 /sbin/launchd.apple
+    4     1   00:17 /usr/local/uvm/uvm-init dns
+    5     1   00:17 /usr/local/uvm/uvm-net net en0
+  102     1   00:10 /usr/local/uvm/uvm-net follow net en0
+  103     1   00:10 /usr/libexec/amfid
+  104     1   00:10 /usr/local/uvm/uvm-init follow dns
+  105     1   00:10 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.pid
+  106   105   00:00 /bin/bash -c x() { TIMEFORMAT=%R; time (for k in 1 2 3 4 5 6 7 8 9 10; do $1 > /dev/null 2>&1; done) }; exec 2>&1; mount | head -1; sysctl kern.dyld_flags; for i in 1 2 3 4 5 6; do x "/usr/bin/true"; done; echo "for /usr/bin/true"; ps ax -o pid,ppid,etime,command | tail -12
+  176   106   00:00 ps ax -o pid,ppid,etime,command
+  177   106   00:00 tail -12
+snap1-a: not ready
+mkrecovery: recovery inspected at 81 s
+/tmp/uvm-rsys/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util
+Can't use snapshot options on non ARV volume
+Snapshot manipulation failed 
+Couldn't bless the APFS preboot volume for volume mounted at /private/tmp/uvm-rsys: No such file or directory
+ROW snap1-a             -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 SNAPROOT=1 JOB=agent net dns TRIM=1 KEEP=^com\.apple\.MobileFileIntegrity$
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 80 s
+Can't use snapshot options on non ARV volume
+Snapshot manipulation failed 
+Couldn't bless the APFS preboot volume for volume mounted at /private/tmp/uvm-rsys: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+== after the hand-over
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+[exit 255 after 249 s]

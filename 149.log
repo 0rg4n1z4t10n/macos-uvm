@@ -1,0 +1,36 @@
+== 149
+ROW tag                fw kernel  load1  ready    cmd
+ROW base-a              -      -      -  27.77  28.20 | guest: start 22.447549 mounted 22.460125 services 22.485442 data 22.688991 net 25.874 disk 22.795  start 22.70 listen 22.71 now 22.71 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 43 s
+ROW ssd-ahci-hd         -      -      -  10.85  11.29 | guest: start 9.275022 mounted 9.288144 services 9.295684 data 9.471026 net disk 9.540  start 9.48 listen 9.48 now 9.49 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 uvm.net=0 RECDEV=ahci-hd
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+disk0 solid state: 1
+disk1 solid state: 1
+disk2 solid state: 1
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x100000197, registered, matched, active, busy 0 (857 ms), retain 7>
+      "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+      "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-2AF7-B1F4-9F98","Product Revision Level"="001     "}
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x100000193, registered, matched, active, busy 0 (1157 ms), retain 7>
+      "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+      "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-2726-8A3D-6621","Product Revision Level"="001     "}
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x10000018f, registered, matched, active, busy 0 (919 ms), retain 7>
+      "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+      "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-16B7-9A4A-F296","Product Revision Level"="001     "}
+ROW ssd-virtio-blk      -      -      -   7.79   8.14 | guest: start 6.819869 mounted 6.828920 services 6.835239 data 6.977315 net disk 7.036  start 6.98 listen 6.98 now 6.99 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 uvm.net=0 RECDEV=virtio-blk
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+disk0 solid state: 1
+disk1 solid state: 1
+disk2 solid state: 1
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x100000199, registered, matched, active, busy 0 (643 ms), retain 7>
+      "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+      "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-2AF7-B1F4-9F98","Product Revision Level"="001     "}
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000184, registered, matched, active, busy 0 (1025 ms), retain 7>
+      "Device Characteristics" = {"Medium Type"="Solid State"}
+      "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x100000190, registered, matched, active, busy 0 (694 ms), retain 7>
+      "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+      "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-16B7-9A4A-F296","Product Revision Level"="001     "}
+[exit 0 after 223 s]

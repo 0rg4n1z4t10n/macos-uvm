@@ -1,0 +1,6 @@
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on bridge100, link-type EN10MB (Ethernet), snapshot length 524288 bytes
+tcpdump: pcap_loop: The interface disappeared
+5 packets captured
+31 packets received by filter
+0 packets dropped by kernel

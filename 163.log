@@ -1,0 +1,13 @@
+== 163
+ROW tag                fw kernel  load1  ready    cmd
+ROW least-a             -      -      -   9.88  10.24 | guest: start 8.714615 mounted 8.729385 services 8.757692 data 8.983711 net 9.158 disk 9.111  start 9.00 listen 9.01 now 9.02 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 KEEP=MobileFileIntegrity|trustd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 15 s
+100 short commands across it
+went on across it
+24 s: asked
+24 s: launchctl list answers:        7
+24 s: amfid runs
+uvmctl: timed out
+[exit 124 after 316 s]

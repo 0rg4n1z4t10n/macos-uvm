@@ -1,0 +1,78 @@
+== 150
+ROW tag                fw kernel  load1  ready    cmd
+ROW few-a               -      -      -   9.32   9.63 | guest: start 8.068521 mounted 8.080468 services 8.112684 data 8.308267 net 11.062 disk 8.407  start 8.32 listen 8.32 now 8.33 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 BOOT_ARGS=serial=0 DISABLE=^(?!.*(amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd))
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 50 s
+no room for the second check
+== agent back under launchd 2.10 s after the signal
+uvmctl: timed out
+names found 18.3 s after the signal
+== a small set
+v24.22.1
+   ^ /Volumes/x/node --version
+200 name 0.408758 s, all 3.419507 s
+   ^ curl -sS -m 10 -o /dev/null -w %{http_code} name %{time_namelookup} s, all %{time_total} s
+ https://github.com
+15.8.3
+   ^ defaults read /System/Library/CoreServices/SystemVersion ProductVersion
+created: /tmp/t.dmg
+   ^ hdiutil create -size 10m -fs HFS+ -volname t /tmp/t.dmg
+keychain: "/System/Library/Keychains/SystemRootCertificates.keychain"
+version: 256
+   ^ security find-certificate -c Apple Root CA /System/Library/Keychains/SystemRootCertificates.keychain
+<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)
+   ^ dscl . -read /Users/root UserShell
+      32
+      29
+	inet 192.168.65.3 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fe80::1cad:8a91:910:7951%en0 prefixlen 64 secured scopeid 0x4 
+	inet6 fd15:505a:760d:1c85:144f:929e:92ee:f1d2 prefixlen 64 autoconf secured 
+nameserver 192.168.65.1
+PID	Status	Label
+64	0	com.apple.coreservicesd
+111	0	com.apple.hdiejectd
+78	0	com.apple.storagekitd
+47	0	com.apple.syslogd
+49	0	com.apple.securityd
+41	0	com.apple.UserEventAgent-System
+-	0	com.apple.diskimagesiod
+55	0	com.apple.tccd.system
+45	0	com.apple.kernelmanagerd
+65	0	com.apple.mDNSResponderHelper.reloaded
+-	0	com.apple.secinitd
+-	0	com.apple.diskimagesiod.spb
+74	0	com.apple.authd
+44	0	com.apple.installer.instlogd
+-	0	com.apple.containermanagerd.system
+-	0	com.apple.logd_helper
+42	0	com.apple.configd
+68	0	com.apple.trustdFileHelper
+-	0	com.apple.diskimagesiod.ram
+51	0	com.github.uvm.agent
+53	0	com.apple.notifyd
+66	0	com.apple.trustd
+-	0	com.apple.logd_reporter
+50	0	com.apple.distnoted.xpc.daemon
+57	0	com.apple.mDNSResponder.reloaded
+52	0	com.apple.bsd.dirhelper
+56	0	com.apple.cfprefsd.xpc.daemon
+43	0	com.apple.MobileFileIntegrity
+46	0	com.apple.diskarbitrationd
+48	0	com.apple.opendirectoryd
+-	0	com.apple.CodeSigningHelper
+== which programs run, without and with amfi_allow_any_signature=1
+sig/adhoc: replacing existing signature
+sig/apple-ent: replacing existing signature
+ROW sig                 -      -      -  11.29  11.67 | guest: start 9.961342 mounted 9.975509 services 10.013379 data 10.236601 net 13.509 disk 10.335  start 10.25 listen 10.25 now 10.26 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+adhoc: answer HTTP/1.1 301  1 
+apple-ent:  1 
+unsigned: answer HTTP/1.1 301  0 
+tampered: answer HTTP/1.1 301  1 
+developer:  1 
+ROW sig-any             -      -      -  11.06  11.45 | guest: start 9.725700 mounted 9.739297 services 9.780895 data 10.055066 net 13.394 disk 10.179  start 10.07 listen 10.08 now 10.09 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_allow_any_signature=1
+adhoc: answer HTTP/1.1 301  1 
+apple-ent:  1 
+unsigned: answer HTTP/1.1 301  0 
+tampered: answer HTTP/1.1 301  1 
+developer: v24.22.1  1 
+[exit 0 after 237 s]

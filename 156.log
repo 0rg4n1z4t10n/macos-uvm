@@ -1,0 +1,91 @@
+== 156
+ROW tag                fw kernel  load1  ready    cmd
+ROW dynamic-a           -      -      -  12.03  12.45 | guest: start 10.513488 mounted 10.524984 services 10.577155 data 10.853880 net 11.050 disk 11.070  start 10.90 listen 10.91 now 10.92 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm-init
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 101 s
+kern.dyld_flags: 1
+System Integrity Protection status: unknown (Custom Configuration).
+
+Configuration:
+	Apple Internal: disabled
+	Kext Signing: disabled
+	Filesystem Protections: disabled
+	Debugging Restrictions: disabled
+	DTrace Restrictions: disabled
+	NVRAM Protections: disabled
+	BaseSystem Verification: disabled
+
+This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init agent --ready 7071
+    3     1 /usr/local/uvm/uvm-init dns
+    4     1 /usr/local/uvm/uvm-net net en0
+    5     1 /usr/local/uvm/uvm-init disks
+   13     2 /bin/bash -c x() { TIMEFORMAT=%R; time (for k in 1 2 3 4 5 6 7 8 9 10; do $1 > /dev/null 2>&1; done) }; exec 2>&1; sysctl kern.dyld_flags; csrutil status; ps ax -o pid,ppid,command | head -12; for i in 1 2 3 4 5 6; do x "/usr/bin/true"; done; echo "for /usr/bin/true"; for i in 1 2 3; do x "/usr/local/uvm/uvm-init"; done; echo "for uvm-init"
+   16    13 ps ax -o pid,ppid,command
+   17    13 head -12
+0.160
+0.090
+0.084
+0.124
+0.129
+0.113
+for /usr/bin/true
+0.103
+0.104
+0.089
+for uvm-init
+== with the search
+sysctl: kern.dyld_flags=34359738369: Operation not permitted
+kern.dyld_flags: 1
+kern.dyld_flags: 1
+System Integrity Protection status: unknown (Custom Configuration).
+
+Configuration:
+	Apple Internal: disabled
+	Kext Signing: disabled
+	Filesystem Protections: disabled
+	Debugging Restrictions: disabled
+	DTrace Restrictions: disabled
+	NVRAM Protections: disabled
+	BaseSystem Verification: disabled
+
+This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init agent --ready 7071
+    3     1 /usr/local/uvm/uvm-init dns
+    4     1 /usr/local/uvm/uvm-net net en0
+  118     2 /bin/bash -c x() { TIMEFORMAT=%R; time (for k in 1 2 3 4 5 6 7 8 9 10; do $1 > /dev/null 2>&1; done) }; exec 2>&1; sysctl kern.dyld_flags; csrutil status; ps ax -o pid,ppid,command | head -12; for i in 1 2 3 4 5 6; do x "/usr/bin/true"; done; echo "for /usr/bin/true"; for i in 1 2 3; do x "/usr/local/uvm/uvm-init"; done; echo "for uvm-init"
+  121   118 ps ax -o pid,ppid,command
+  122   118 head -12
+0.080
+0.068
+0.084
+0.085
+0.060
+0.063
+for /usr/bin/true
+0.069
+0.094
+0.080
+for uvm-init
+static-a: not ready
+/dev/disk3s1      2871 1566      1219    57%   59310 12488520    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 18 s
+mkrecovery: recovery inspected at 18 s
+mkrecovery: image changed at 47 s
+hdiutil: couldn't eject "disk2" - Resource busy
+ROW static-a            -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 17 s
+tail: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+ROW dynamic-1           -      -      -  11.51  11.94 | guest: start 9.928206 mounted 9.949814 services 10.060917 data 10.394634 net 10.571 disk 10.544  start 10.41 listen 10.42 now 10.43 | BOOT_TIMEOUT=100 PID1=uvm-init
+no image static
+ROW dynamic-2           -      -      -  11.84  12.22 | guest: start 10.559350 mounted 10.571080 services 10.624104 data 10.869210 net 11.051 disk 11.058  start 10.92 listen 10.92 now 10.93 | BOOT_TIMEOUT=100 PID1=uvm-init
+no image static
+[exit 0 after 275 s]

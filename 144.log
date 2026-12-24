@@ -1,0 +1,59 @@
+== 144
+ROW tag                fw kernel  load1  ready    cmd
+ROW panic            0.73   0.74   8.07  10.20      - | guest:  start 9.48 listen 9.49 now 9.49 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 -v
+boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+OSError: [Errno 9] Bad file descriptor
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+344:  10.315 panic(cpu 3 caller 0xffffff8000537bda): Kernel trap at 0xffffff8000cf9c80, type = 14=page fault, registers:
+353:  10.329 Panicked task 0xffffff9b7137b980: 1 threads: pid 4: uvm-net
+354:  10.331 Backtrace (CPU 3), panicked thread: 0xffffffa03de46b30, Frame : Return Address
+  10.315 panic(cpu 3 caller 0xffffff8000537bda): Kernel trap at 0xffffff8000cf9c80, type = 14=page fault, registers:
+  10.315 CR0: 0x0000000080010023, CR2: 0xffffff8000cf9c80, CR3: 0x00000001383d5004, CR4: 0x00000000000606e0
+  10.315 RAX: 0xffffff9b7137b980, RBX: 0xffffffa03e2333a0, RCX: 0xffffff80002aae10, RDX: 0x0000000f950b19c0
+  10.315 RSP: 0xffffffb03df77b88, RBP: 0xffffffb03df77bc0, RSI: 0xffffff800263bd77, RDI: 0xffffff9b7137b980
+  10.315 R8:  0xffffff96a4d3f6f0, R9:  0x0000000000000000, R10: 0xffffffb03df779c0, R11: 0xffffff8007e60528
+  10.315 R12: 0xffffffa50ad6b1f0, R13: 0xffffffa03e076740, R14: 0xffffffa03e076740, R15: 0xffffffa03e2333a0
+  10.315 RFL: 0x0000000000010287, RIP: 0xffffff8000cf9c80, CS:  0x0000000000000008, SS:  0x0000000000000010
+  10.316 Fault CR2: 0xffffff8000cf9c80, Error code: 0x0000000000000010, Fault CPU: 0x3 VMM, PL: 0, VF: 2
+  10.329 
+  10.329 Panicked task 0xffffff9b7137b980: 1 threads: pid 4: uvm-net
+  10.331 Backtrace (CPU 3), panicked thread: 0xffffffa03de46b30, Frame : Return Address
+  10.339 0xffffffb03df77420 : 0xffffff80003d18a1 
+  10.340 0xffffffb03df77470 : 0xffffff8000548426 
+  10.372 0xffffffb03df774b0 : 0xffffff800053757c 
+  10.379 0xffffffb03df77570 : 0xffffff8000366971 
+  10.386 0xffffffb03df77590 : 0xffffff80003d1b97 
+  10.390 0xffffffb03df77690 : 0xffffff80003d121b 
+  10.442 0xffffffb03df77700 : 0xffffff8000bd0c2d 
+  10.450 0xffffffb03df777f0 : 0xffffff8000537bda 
+  10.455 0xffffffb03df779b0 : 0xffffff8000537789 
+  10.460 0xffffffb03df77a70 : 0xffffff8000366971 
+  10.467 0xffffffb03df77a90 : 0xffffff8000cf9c80 
+  10.489 0xffffffb03df77bc0 : 0xffffff8000b3a7be 
+  10.489 0xffffffb03df77cd0 : 0xffffff80004e8e14 
+  10.489 0xffffffb03df77d00 : 0xffffff80003ae09c 
+  10.489 0xffffffb03df77da0 : 0xffffff80003c1117 
+  10.489 0xffffffb03df77df0 : 0xffffff80003c17aa 
+  10.493 0xffffffb03df77ee0 : 0xffffff800051b584 
+  10.497 0xffffffb03df77fa0 : 0xffffff8000366dd6 
+  10.497 
+  10.506 Process name corresponding to current thread (0xffffffa03de46b30): uvm-net
+  10.511 Boot args: serial=3 -v
+  10.511 
+  10.511 Mac OS version:
+  10.513 Not yet set
+  10.513 
+  10.515 Kernel version:
+  10.529 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  10.542 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+  10.542 roots installed: 0
+  10.542 KernelCache slide: 0x0000000000000000
+  10.542 KernelCache base:  0xffffff8000200000
+  10.556 Kernel slide:      0x00000000000e8000
+  10.556 Kernel text base:  0xffffff80002e8000
+  10.556 __HIB  text base: 0xffffff8000100000
+[exit 0 after 24 s]

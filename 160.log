@@ -1,0 +1,10 @@
+== 160
+ROW tag                fw kernel  load1  ready    cmd
+ROW least-a             -      -      -  12.29  12.63 | guest: start 10.260390 mounted 10.271896 services 10.303576 data 10.512668 net 10.635 disk 10.608  start 10.52 listen 10.53 now 10.53 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 KEEP=MobileFileIntegrity|trustd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 13 s
+14 s: asked
+16 s: launchctl list answers:        0
+uvmctl: the guest stopped answering: nobody is listening in the guest (connection closed without an answer)
+[exit 255 after 119 s]

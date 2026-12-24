@@ -1,0 +1,74 @@
+== 161
+ROW tag                fw kernel  load1  ready    cmd
+ROW least-a          1.35   1.37  10.95  12.50  12.82 | guest: start 10.901062 mounted 10.913632 services 10.981639 data 11.147205 net 11.351 disk 11.261  start 11.15 listen 11.16 now 11.17 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=3 KEEP=MobileFileIntegrity|trustd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 301 s
+11 s: asked
+12 s: launchctl list answers:        0
+uvmctl: the guest stopped answering: nobody is listening in the guest (connection closed without an answer)
+== the end of the serial log
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+  23.759 com.apple.xpc.launchd|2026-12-24 13:35:04.699003 (system) <Notice>: exiting bootstrap mode
+  23.775 com.apple.xpc.launchd|2026-12-24 13:35:04.699010 (cache-tag) <Notice>: Skipping boot-task
+  23.801 [System Event] [22449339444] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+  23.821 com.apple.xpc.launchd|2026-12-24 13:35:04.699011 (system) <Notice>: exiting ondemand mode
+  23.842 com.apple.xpc.launchd|2026-12-24 13:35:04.699031 (system/com.github.uvm.net) <Notice>: internal event: WILL_SPAWN, code = 0
+  23.865 com.apple.xpc.launchd|2026-12-24 13:35:04.703256 (system/com.github.uvm.net) <Notice>: service state: spawn scheduled
+  23.884 com.apple.xpc.launchd|2026-12-24 13:35:04.703258 (system/com.github.uvm.net) <Notice>: service state: spawning
+  23.905 com.apple.xpc.launchd|2026-12-24 13:35:04.703310 (system/com.github.uvm.net) <Notice>: launching: speculative
+  23.930 com.apple.xpc.launchd|2026-12-24 13:35:04.746250 (system/com.github.uvm.net [61]) <Notice>: xpcproxy spawned with pid 61
+  23.953 com.apple.xpc.launchd|2026-12-24 13:35:04.746304 (system/com.github.uvm.net [61]) <Notice>: internal event: SPAWNED, code = 0
+  23.968 com.apple.xpc.launchd|2026-12-24 13:35:04.746348 (system/com.github.uvm.net [61]) <Notice>: service state: xpcproxy
+  23.987 com.apple.xpc.launchd|2026-12-24 13:35:04.746794 (system/com.apple.MobileFileIntegrity) <Notice>: internal event: WILL_SPAWN, code = 0
+  24.006 com.apple.xpc.launchd|2026-12-24 13:35:04.746801 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawn scheduled
+  24.024 com.apple.xpc.launchd|2026-12-24 13:35:04.746802 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawning
+  24.044 com.apple.xpc.launchd|2026-12-24 13:35:04.746854 (system/com.apple.MobileFileIntegrity) <Notice>: launching: speculative
+  24.061 com.apple.xpc.launchd|2026-12-24 13:35:04.787880 (system/com.apple.MobileFileIntegrity [62]) <Notice>: xpcproxy spawned with pid 62
+  24.121 com.apple.xpc.launchd|2026-12-24 13:35:04.787901 (system/com.apple.MobileFileIntegrity [62]) <Notice>: internal event: SPAWNED, code = 0
+  24.143 com.apple.xpc.launchd|2026-12-24 13:35:04.787916 (system/com.apple.MobileFileIntegrity [62]) <Notice>: service state: xpcproxy
+  24.163 com.apple.xpc.launchd|2026-12-24 13:35:04.787923 (system/com.github.uvm.dns) <Notice>: internal event: WILL_SPAWN, code = 0
+  24.180 com.apple.xpc.launchd|2026-12-24 13:35:04.787929 (system/com.github.uvm.dns) <Notice>: service state: spawn scheduled
+  24.198 com.apple.xpc.launchd|2026-12-24 13:35:04.787930 (system/com.github.uvm.dns) <Notice>: service state: spawning
+  24.216 com.apple.xpc.launchd|2026-12-24 13:35:04.787963 (system/com.github.uvm.dns) <Notice>: launching: speculative
+  24.240 com.apple.xpc.launchd|2026-12-24 13:35:04.788910 (system/com.github.uvm.dns [64]) <Notice>: xpcproxy spawned with pid 64
+  24.264 com.apple.xpc.launchd|2026-12-24 13:35:04.788933 (system/com.github.uvm.dns [64]) <Notice>: internal event: SPAWNED, code = 0
+  24.287 com.apple.xpc.launchd|2026-12-24 13:35:04.788938 (system/com.github.uvm.dns [64]) <Notice>: service state: xpcproxy
+  24.312 com.apple.xpc.launchd|2026-12-24 13:35:04.788943 (system/com.github.uvm.agent) <Notice>: internal event: WILL_SPAWN, code = 0
+  24.334 com.apple.xpc.launchd|2026-12-24 13:35:04.788948 (system/com.github.uvm.agent) <Notice>: service state: spawn scheduled
+  24.356 com.apple.xpc.launchd|2026-12-24 13:35:04.788950 (system/com.github.uvm.agent) <Notice>: service state: spawning
+  24.378 com.apple.xpc.launchd|2026-12-24 13:35:04.788971 (system/com.github.uvm.agent) <Notice>: launching: speculative
+  24.430 com.apple.xpc.launchd|2026-12-24 13:35:04.789945 (system/com.github.uvm.agent [65]) <Notice>: xpcproxy spawned with pid 65
+  24.474 com.apple.xpc.launchd|2026-12-24 13:35:04.789956 (system/com.github.uvm.agent [65]) <Notice>: internal event: SPAWNED, code = 0
+  24.497 com.apple.xpc.launchd|2026-12-24 13:35:04.789959 (system/com.github.uvm.agent [65]) <Notice>: service state: xpcproxy
+  24.522 com.apple.xpc.launchd|2026-12-24 13:35:04.789987 (system/com.github.uvm.net [61]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  24.548 com.apple.xpc.launchd|2026-12-24 13:35:04.790386 (system/com.apple.MobileFileIntegrity [62]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  24.567 com.apple.xpc.launchd|2026-12-24 13:35:04.790391 (system/com.github.uvm.dns [64]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  24.587 com.apple.xpc.launchd|2026-12-24 13:35:04.790394 (system/com.github.uvm.agent [65]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  24.603 com.apple.xpc.launchd|2026-12-24 13:35:04.888342 (system/com.github.uvm.dns [64]) <Notice>: service state: running
+  24.619 com.apple.xpc.launchd|2026-12-24 13:35:04.888346 (system/com.github.uvm.dns [64]) <Notice>: internal event: INIT, code = 0
+  24.637 com.apple.xpc.launchd|2026-12-24 13:35:04.888350 (system/com.github.uvm.dns [64]) <Notice>: Successfully spawned uvm-init[64] because speculative
+  24.652 com.apple.xpc.launchd|2026-12-24 13:35:04.905249 (system/com.github.uvm.agent [65]) <Notice>: service state: running
+  24.673 com.apple.xpc.launchd|2026-12-24 13:35:04.905253 (system/com.github.uvm.agent [65]) <Notice>: internal event: INIT, code = 0
+  24.706 com.apple.xpc.launchd|2026-12-24 13:35:04.905258 (system/com.github.uvm.agent [65]) <Notice>: Successfully spawned uvm-init[65] because speculative
+  24.713 com.apple.xpc.launchd|2026-12-24 13:35:04.918607 (pid/64 [uvm-init]) <Notice>: uncorking exec source upfront
+  24.725 com.apple.xpc.launchd|2026-12-24 13:35:04.918617 (pid/64 [uvm-init]) <Notice>: created
+  24.742 com.apple.xpc.launchd|2026-12-24 13:35:04.937097 (pid/65 [uvm-init]) <Notice>: uncorking exec source upfront
+  24.753 com.apple.xpc.launchd|2026-12-24 13:35:04.937106 (pid/65 [uvm-init]) <Notice>: created
+  24.772 com.apple.xpc.launchd|2026-12-24 13:35:04.945688 (system/com.github.uvm.net [61]) <Notice>: service state: running
+  24.795 com.apple.xpc.launchd|2026-12-24 13:35:04.945693 (system/com.github.uvm.net [61]) <Notice>: internal event: INIT, code = 0
+  24.837 com.apple.xpc.launchd|2026-12-24 13:35:04.945698 (system/com.github.uvm.net [61]) <Notice>: Successfully spawned uvm-net[61] because speculative
+  24.867 com.apple.xpc.launchd|2026-12-24 13:35:04.947161 (system/com.apple.MobileFileIntegrity [62]) <Notice>: service state: running
+  24.892 com.apple.xpc.launchd|2026-12-24 13:35:04.947165 (system/com.apple.MobileFileIntegrity [62]) <Notice>: internal event: INIT, code = 0
+  24.914 com.apple.xpc.launchd|2026-12-24 13:35:04.947168 (system/com.apple.MobileFileIntegrity [62]) <Notice>: Successfully spawned amfid[62] because speculative
+  24.930 com.apple.xpc.launchd|2026-12-24 13:35:04.957406 (pid/61 [uvm-net]) <Notice>: uncorking exec source upfront
+  24.944 com.apple.xpc.launchd|2026-12-24 13:35:04.957419 (pid/61 [uvm-net]) <Notice>: created
+  24.958 com.apple.xpc.launchd|2026-12-24 13:35:07.287570 <Notice>: Flushed 77 logs [limit: 20]
+  24.975 com.apple.xpc.launchd|2026-12-24 13:35:05.272052 (pid/62 [amfid]) <Notice>: uncorking exec source upfront
+  24.988 com.apple.xpc.launchd|2026-12-24 13:35:05.272062 (pid/62 [amfid]) <Notice>: created
+  25.012 com.apple.xpc.launchd|2026-12-24 13:35:05.291133 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = amfid[62], error = 3: No such process
+  25.040 com.apple.xpc.launchd|2026-12-24 13:35:05.292938 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = amfid[62], error = 3: No such process
+  25.067 com.apple.xpc.launchd|2026-12-24 13:35:06.269551 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = amfid[62], error = 3: No such process
+[exit 0 after 472 s]

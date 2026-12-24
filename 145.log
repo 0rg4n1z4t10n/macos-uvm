@@ -1,0 +1,104 @@
+== 145
+ROW tag                fw kernel  load1  ready    cmd
+ROW trace               -      -      -   8.44   8.70 | guest: start 7.430815 mounted 7.438906 services 7.455158 data 7.623892 net disk 7.785  start 7.70 listen 7.70 now 7.71 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 uvm.net=0
+ls: /usr/bin/fs_usage: No such file or directory
+ls: /usr/bin/ktrace: No such file or directory
+ls: /usr/sbin/dtrace: No such file or directory
+-rwxr-xr-x  1 root  wheel  -                      292736 Dec 24 11:43 /sbin/launchd
+-rwxr-xr-x  1 root  wheel  restricted,compressed 1022320 Oct 12 09:36 /usr/lib/dyld
+/bin/sh: line 1:    37 Abort trap: 6           ./fs_usage -w -f filesys > fs.txt 2>&1
+/var/run/mDNSResponder: No such file or directory
+/etc/resolv.conf: No such file or directory
+lo0: 127.0.0.1
+lo0: ::1
+route to 1.1.1.1: Network is unreachable
+getaddrinfo            x: 1595.22 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      x: 0.32 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG x: 0.08 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          x: 2.36 ms, Unknown host
+res_query              x: 31.47 ms, -1 bytes
+
+/var/run/mDNSResponder: No such file or directory
+/etc/resolv.conf: No such file or directory
+lo0: 127.0.0.1
+lo0: ::1
+route to 1.1.1.1: Network is unreachable
+getaddrinfo            x: 11.56 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      x: 0.09 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG x: 0.07 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          x: 1.02 ms, Unknown host
+res_query              x: 1.60 ms, -1 bytes
+/bin/sh: line 0: kill: %1: no such job
+       3 fs.txt
+    2316 dyld.txt
+    2319 total
+== fs_usage
+dyld[37]: Library not loaded: /System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace
+  Referenced from: <8B0F4F99-8ADD-3643-A771-354AF2FEEF1E> /Volumes/x/fs_usage
+  Reason: tried: '/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace' (no such file), '/System/Cryptexes/OS/System/Library/PrivateFrameworks/ktrace.fram
+== dyld
+dyld[49]: PrebuiltLoader 0x7ff987d8cb5c found for /usr/bin/true in the dyld cache
+dyld[49]: using PrebuiltLoader 0x7ff987d8cb5c for /usr/bin/true
+dyld[49]: find path "/usr/lib/libSystem.B.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8e78 for /usr/lib/libSystem.B.dylib
+dyld[49]: find path "/usr/lib/system/libcache.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8c50 for /usr/lib/system/libcache.dylib
+dyld[49]: find path "/usr/lib/system/libcommonCrypto.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7608 for /usr/lib/system/libcommonCrypto.dylib
+dyld[49]: find path "/usr/lib/system/libcompiler_rt.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7ef8 for /usr/lib/system/libcompiler_rt.dylib
+dyld[49]: find path "/usr/lib/system/libcopyfile.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7cb0 for /usr/lib/system/libcopyfile.dylib
+dyld[49]: find path "/usr/lib/system/libcorecrypto.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3740 for /usr/lib/system/libcorecrypto.dylib
+dyld[49]: find path "/usr/lib/system/libdispatch.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3be8 for /usr/lib/system/libdispatch.dylib
+dyld[49]: find path "/usr/lib/system/libdyld.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4be0 for /usr/lib/system/libdyld.dylib
+dyld[49]: find path "/usr/lib/system/libkeymgr.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae87e0 for /usr/lib/system/libkeymgr.dylib
+dyld[49]: find path "/usr/lib/system/libmacho.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae71c0 for /usr/lib/system/libmacho.dylib
+dyld[49]: find path "/usr/lib/system/libquarantine.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5210 for /usr/lib/system/libquarantine.dylib
+dyld[49]: find path "/usr/lib/system/libremovefile.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae85b0 for /usr/lib/system/libremovefile.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_asl.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada4e8 for /usr/lib/system/libsystem_asl.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_blocks.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3010 for /usr/lib/system/libsystem_blocks.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_c.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad40a0 for /usr/lib/system/libsystem_c.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_collections.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8138 for /usr/lib/system/libsystem_collections.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_configuration.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae26b8 for /usr/lib/system/libsystem_configuration.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_containermanager.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae06b0 for /usr/lib/system/libsystem_containermanager.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_coreservices.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae63e8 for /usr/lib/system/libsystem_coreservices.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_darwin.dylib"
+== dtrace
+dyld[57]: Library not loaded: /usr/lib/libdtrace.dylib
+  Referenced from: <3FC346A0-2BA2-3037-8A76-00A8D32EBAA6> /Volumes/x/dtrace
+  Reason: tried: '/usr/lib/libdtrace.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libdtrace.dylib' (no such file), '/usr/lib/libdtrace.dylib' (no such file, not in dyld cache)
+[exit 0 after 42 s]

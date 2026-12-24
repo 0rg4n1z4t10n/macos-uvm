@@ -1,0 +1,29 @@
+== 165
+ROW tag                fw kernel  load1  ready    cmd
+ROW least-a          1.01   1.03  14.29  16.15  16.50 | guest: start 14.818702 mounted 14.831509 services 14.903535 data 15.127186 net 15.356 disk 15.273  start 15.14 listen 15.16 now 15.17 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=3 KEEP=MobileFileIntegrity|trustd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 19 s
+com.apple.configd.plist
+com.apple.mDNSResponder.plist
+com.apple.mDNSResponderHelper.plist
+com.apple.notifyd.plist
+com.apple.SecureBackupDaemon.recovery.plist
+com.apple.security.agent.login.plist
+com.apple.security.authhost.plist
+com.apple.security.authtrampoline.plist
+com.apple.security.cryptexd.plist
+com.apple.securityd.plist
+com.apple.securityd.system.plist
+com.apple.srp-mdns-proxy.plist
+uvmctl: timed out
+== asked for in vain
+   1 amfid com.apple.system.notification_center
+   1 amfid com.apple.system.logger
+   1 amfid com.apple.logd
+  31.385 com.apple.xpc.launchd|2026-12-24 13:50:43.319232 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.trustd.plist, error = 37: Operation already in progress
+  31.456 com.apple.xpc.launchd|2026-12-24 13:50:43.319235 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.trustdFileHelper.plist, error = 37: Operation already in progress
+  32.568 com.apple.xpc.launchd|2026-12-24 13:50:43.707138 (system/com.apple.MobileFileIntegrity [50]) <Notice>: Successfully spawned amfid[50] because speculative
+  32.582 com.apple.xpc.launchd|2026-12-24 13:50:43.925431 (pid/50 [amfid]) <Notice>: uncorking exec source upfront
+  32.595 com.apple.xpc.launchd|2026-12-24 13:50:43.925441 (pid/50 [amfid]) <Notice>: created
+[exit 0 after 269 s]

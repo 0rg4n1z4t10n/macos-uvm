@@ -1,0 +1,32 @@
+== 158
+ROW tag                fw kernel  load1  ready    cmd
+ROW less-a              -      -      -  10.40  10.78 | guest: start 8.353160 mounted 8.365860 services 8.396550 data 8.622467 net 8.766 disk 8.748  start 8.63 listen 8.64 now 8.65 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=0 KEEP=MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd|CodeSigningHelper|instlogd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 14 s
+all jobs: runs
+/Volumes/x/less.sh: line 2:   177 Killed: 9               ./node --version > out.txt 2>&1
+needed: com.apple.MobileFileIntegrity | [  197.834071]: AMFI: code signature validation failed. [  197.834078]: AMFI: When validating /Volumes/x/node: 
+/Volumes/x/less.sh: line 2:   260 Killed: 9               ./node --version > out.txt 2>&1
+needed: com.apple.trustd | [  206.485613]: AMFI: code signature validation failed. [  206.526976]: AMFI: When validating /Volumes/x/node: 
+/Volumes/x/less.sh: line 2:   272 Killed: 9               ./node --version > out.txt 2>&1
+  and not back: 
+/Volumes/x/less.sh: line 2:   280 Killed: 9               ./node --version > out.txt 2>&1
+needed: com.apple.trustdFileHelper | [  208.557773]: AMFI: code signature validation failed. [  208.594255]: AMFI: When validating /Volumes/x/node: 
+/Volumes/x/less.sh: line 2:   292 Killed: 9               ./node --version > out.txt 2>&1
+  and not back: 
+/Volumes/x/less.sh: line 2:   300 Killed: 9               ./node --version > out.txt 2>&1
+needed: com.apple.UserEventAgent-System | [  210.630123]: AMFI: code signature validation failed. [  210.672957]: AMFI: When validating /Volumes/x/node: 
+/Volumes/x/less.sh: line 2:   313 Killed: 9               ./node --version > out.txt 2>&1
+  and not back: 
+not needed: com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.containermanagerd.system com.apple.coreservicesd com.apple.diskarbitrationd com.apple.diskimagesiod com.apple.diskimagesiod.ram com.apple.diskimagesiod.spb com.apple.distnoted.xpc.daemon com.apple.hdiejectd com.apple.kernelmanagerd com.apple.logd_helper com.apple.logd_reporter com.apple.logd com.apple.notifyd com.apple.opendirectorydInstaller com.apple.recoverylogd com.apple.secinitd com.apple.securityd com.apple.securityd.system com.apple.storagekitd com.apple.syslogd com.apple.tccd.system
+PID	Status	Label
+308	0	com.apple.UserEventAgent-System
+32	0	com.github.uvm.net
+-	0	com.apple.trustdFileHelper
+41	0	com.github.uvm.agent
+-	0	com.apple.trustd
+185	0	com.apple.MobileFileIntegrity
+36	0	com.github.uvm.dns
+/Volumes/x/less.sh: line 2:   319 Killed: 9               ./node --version > out.txt 2>&1
+[exit 137 after 292 s]

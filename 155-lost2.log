@@ -1,0 +1,33 @@
+== 155
+ROW tag                fw kernel  load1  ready    cmd
+ROW amfid-a             -      -      -  10.82  11.24 | guest: start 9.091900 mounted 9.107054 services 9.155534 data 9.523534 net 9.702 disk 9.664  start 9.54 listen 9.55 now 9.56 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 KEEP=^com\.apple\.MobileFileIntegrity$ BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 33 s
+boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+before: /bin/sh: line 1:    21 Killed: 9               ./node --version 2>&1  exit 137 
+  67 lookups in new commands over 20 s, 0 failed, longest gap 4.29 s
+amfid only: /bin/sh: line 1:   302 Killed: 9               ./node --version 2>&1  exit 137 
+  PID  PPID ELAPSED COMMAND
+    1     0   00:39 /sbin/launchd.apple
+    3     1   00:37 /usr/local/uvm/uvm-init agent --ready 7071
+    4     1   00:37 /usr/local/uvm/uvm-init dns
+    5     1   00:37 /usr/local/uvm/uvm-net net en0
+  153     1   00:13 /bin/sh /usr/libexec/rc.temporaryDataVolume.sh
+  178   153   00:12 /bin/sh /usr/libexec/rc.temporaryDataVolume.sh
+  179   153   00:12 /bin/sh /usr/libexec/rc.temporaryDataVolume.sh
+  188   179   00:11 xargs -0 mkdir -p
+  193   178   00:11 find . -type d ! -path ./private/etc* -print0
+  303     3   00:04 /bin/sh -c launchctl list; ps axo pid,ppid,etime,command
+  305   303   00:01 ps axo pid,ppid,etime,command
+Bootstrap failed: 141: Reentrancy avoided
++ trustd: /bin/sh: line 1:   312 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 141: Reentrancy avoided
++ notifyd: /bin/sh: line 1:   319 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 141: Reentrancy avoided
++ securityd: /bin/sh: line 1:   334 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 141: Reentrancy avoided
++ cfprefsd.xpc.daemon: uvmctl: the guest stopped answering: nobody is listening in the guest (connection closed without an answer) 
++ syslogd: /bin/sh: line 1:   353 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 5: Input/output error
++ logd: /bin/sh: line 1:   360 Killed: 9               ./node --version 2>&1  exit 137 
+Bootstrap failed: 5: Input/output error

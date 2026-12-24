@@ -1,0 +1,207 @@
+== 148
+ROW tag                fw kernel  load1  ready    cmd
+ROW trace-a             -      -      -   9.52   9.85 | guest: start 8.243800 mounted 8.254867 services 8.302104 data 8.585822 net 11.419 disk 8.825  start 8.72 listen 8.72 now 8.73 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 trace=300000 trace_typefilter=C3,C4,C1f,S0130
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 15 s
+  277706 log/ktrace.txt
+start 8.243800
+mounted 8.254867
+services 8.302104
+data 8.585822
+10708
+== lookups
+6631.891 65                  LOOKUP /dev
+6685.337 132                  LOOKUP /sbin/launchd
+6725.515 132                  LOOKUP /System/Library/Security/OSLaunchPolicyData
+6735.488 132                  LOOKUP /usr/lib/dyld
+6745.676 132                  LOOKUP /System/Library/Security/HardeningExceptions.plist
+6876.094 133                  LOOKUP /usr/lib/dyld
+6890.508 133                  LOOKUP /sbin/launchd
+6890.513 133                  LOOKUP /usr/lib/dyld
+6894.186 133                  LOOKUP /dev/null
+6896.813 133                  LOOKUP /dev/null
+6897.388 133                  LOOKUP /dev/null
+6897.402 133                  LOOKUP /dev/console
+6901.467 133                  LOOKUP /dev/console
+6903.837 133                  LOOKUP /System/Library/dyld
+6905.854 133                  LOOKUP dyld_shared_cache_x86_64h
+6905.869 133                  LOOKUP dyld_shared_cache_x86_64
+6906.169 133                  LOOKUP dyld_shared_cache_x86_64
+7100.662 133                  LOOKUP dyld_shared_cache_x86_64.01
+7135.239 133                  LOOKUP /System/Library/dyld/dyld_shared_cache_x86_64
+7135.519 133                  LOOKUP /System/Library/dyld
+7135.531 133                  LOOKUP /System/Library/dyld
+7150.103 133                  LOOKUP /System/Library/dyld/dyld_shared_cache_x86_64
+7158.301 133                  LOOKUP /usr/lib/system/libsystem_kernel.dylib
+7162.868 133                  LOOKUP /usr/lib/system/libsystem_kernel.dylib
+7172.982 133                  LOOKUP /usr/lib/system/libsystem_platform.dylib
+7173.006 133                  LOOKUP /usr/lib/system/libsystem_platform.dylib
+7184.304 133                  LOOKUP /usr/lib/system/libsystem_pthread.dylib
+7184.329 133                  LOOKUP /usr/lib/system/libsystem_pthread.dylib
+7190.797 133                  LOOKUP /dev/console
+7204.208 133                  LOOKUP /sbin/launchd
+7204.222 133                  LOOKUP /sbin/launchd
+7204.272 133                  LOOKUP /sbin/launchd
+7208.119 133                  LOOKUP /usr/lib/libSystem.B.dylib
+7246.409 133                  LOOKUP /usr/lib/libobjc.A.dylib
+7246.416 133                  LOOKUP /usr/lib/system/libsystem_blocks.dylib
+7246.419 133                  LOOKUP /usr/lib/system/libxpc.dylib
+7246.422 133                  LOOKUP /usr/lib/system/libsystem_trace.dylib
+7246.426 133                  LOOKUP /usr/lib/system/libcorecrypto.dylib
+7246.429 133                  LOOKUP /usr/lib/system/libsystem_malloc.dylib
+7246.432 133                  LOOKUP /usr/lib/system/libdispatch.dylib
+7246.435 133                  LOOKUP /usr/lib/system/libsystem_featureflags.dylib
+7246.438 133                  LOOKUP /usr/lib/system/libsystem_c.dylib
+7246.441 133                  LOOKUP /usr/lib/libc++.1.dylib
+7246.444 133                  LOOKUP /usr/lib/libc++abi.dylib
+7246.450 133                  LOOKUP /usr/lib/system/libsystem_kernel.dylib
+7246.480 133                  LOOKUP /usr/lib/system/libsystem_kernel.dylib
+7246.540 133                  LOOKUP /usr/lib/system/libsystem_pthread.dylib
+7246.552 133                  LOOKUP /usr/lib/system/libsystem_pthread.dylib
+7246.583 133                  LOOKUP /usr/lib/system/libdyld.dylib
+7246.587 133                  LOOKUP /usr/lib/system/libsystem_platform.dylib
+7246.632 133                  LOOKUP /usr/lib/system/libsystem_platform.dylib
+7246.667 133                  LOOKUP /usr/lib/system/libsystem_info.dylib
+7271.272 133                  LOOKUP /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+7278.545 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Launc
+7283.181 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+7304.966 133                  LOOKUP /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+7304.984 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+7312.622 133                  LOOKUP /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+7312.636 133                  LOOKUP /usr/lib/libCRFSuite.dylib
+7314.816 133                  LOOKUP /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+7317.072 133                  LOOKUP /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+7326.044 133                  LOOKUP /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+7330.701 133                  LOOKUP /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+7333.033 133                  LOOKUP /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+7340.160 133                  LOOKUP /System/Library/Frameworks/Security.framework/Versions/A/Security
+7340.177 133                  LOOKUP /usr/lib/libicucore.A.dylib
+7340.181 133                  LOOKUP /usr/lib/system/libsystem_darwin.dylib
+7342.457 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCor
+7351.396 133                  LOOKUP /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+7356.010 133                  LOOKUP /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+7363.019 133                  LOOKUP /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+7363.031 133                  LOOKUP /usr/lib/system/libsystem_notify.dylib
+7367.356 133                  LOOKUP /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+7373.914 133                  LOOKUP /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv
+7373.926 133                  LOOKUP /usr/lib/libboringssl.dylib
+7374.034 133                  LOOKUP /usr/lib/libnetwork.dylib
+7381.018 133                  LOOKUP /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+7381.031 133                  LOOKUP /usr/lib/system/libsystem_networkextension.dylib
+7381.035 133                  LOOKUP /usr/lib/libenergytrace.dylib
+7381.038 133                  LOOKUP /usr/lib/libMobileGestalt.dylib
+7381.040 133                  LOOKUP /usr/lib/system/libsystem_asl.dylib
+7389.950 133                  LOOKUP /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+7394.791 133                  LOOKUP /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+7397.823 133                  LOOKUP /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+7402.472 133                  LOOKUP /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+7413.845 133                  LOOKUP /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HI
+7416.433 133                  LOOKUP /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+7425.811 133                  LOOKUP /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+7425.828 133                  LOOKUP /usr/lib/libsqlite3.dylib
+7428.182 133                  LOOKUP /System/Library/Frameworks/Accounts.framework/Versions/A/Accounts
+7433.649 133                  LOOKUP /System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities
+7436.206 133                  LOOKUP /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+7438.587 133                  LOOKUP /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+7438.745 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+7438.753 133                  LOOKUP /usr/lib/libdns_services.dylib
+7438.758 133                  LOOKUP /usr/lib/system/libsystem_symptoms.dylib
+7441.074 133                  LOOKUP /System/Library/Frameworks/Network.framework/Versions/A/Network
+7446.105 133                  LOOKUP /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+7446.128 133                  LOOKUP /usr/lib/libDiagnosticMessagesClient.dylib
+7453.936 133                  LOOKUP /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+7456.475 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+7458.743 133                  LOOKUP /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+7459.278 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+7464.565 133                  LOOKUP /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+7464.619 133                  LOOKUP /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources
+7467.109 133                  LOOKUP /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI
+7472.165 133                  LOOKUP /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+7472.214 133                  LOOKUP /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFO
+7474.518 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+7476.913 133                  LOOKUP /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/Share
+7476.943 133                  LOOKUP /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+7476.948 133                  LOOKUP /usr/lib/libxml2.2.dylib
+7479.477 133                  LOOKUP /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+7485.310 133                  LOOKUP /System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsu
+7488.184 133                  LOOKUP /System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService
+7493.768 133                  LOOKUP /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+7493.856 133                  LOOKUP /usr/lib/system/libsystem_containermanager.dylib
+7493.883 133                  LOOKUP /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+7499.387 133                  LOOKUP /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+7501.956 133                  LOOKUP /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+7504.780 133                  LOOKUP /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+7509.391 133                  LOOKUP /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+7519.277 133                  LOOKUP /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+7522.604 133                  LOOKUP /System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG
+7525.909 133                  LOOKUP /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+7529.556 133                  LOOKUP /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+7529.639 133                  LOOKUP /usr/lib/system/libsystem_configuration.dylib
+7529.647 133                  LOOKUP /usr/lib/system/libsystem_sandbox.dylib
+7532.923 133                  LOOKUP /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+7536.022 133                  LOOKUP /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+7536.095 133                  LOOKUP /usr/lib/liblangid.dylib
+7542.803 133                  LOOKUP /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+7546.244 133                  LOOKUP /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+7546.261 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+7546.266 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+7549.457 133                  LOOKUP /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+7549.482 133                  LOOKUP /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+7549.500 133                  LOOKUP /System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN
+7552.470 133                  LOOKUP /System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils
+7555.468 133                  LOOKUP /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+7558.176 133                  LOOKUP /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+7562.676 133                  LOOKUP /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+7567.325 133                  LOOKUP /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+7567.337 133                  LOOKUP /usr/lib/system/libquarantine.dylib
+7567.340 133                  LOOKUP /usr/lib/libcoretls.dylib
+7567.454 133                  LOOKUP /usr/lib/libbsm.0.dylib
+7567.463 133                  LOOKUP /usr/lib/libmecab.dylib
+7567.466 133                  LOOKUP /usr/lib/libgermantok.dylib
+7567.474 133                  LOOKUP /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebr
+7569.653 133                  LOOKUP /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+grep: stdout: Broken pipe
+== kinds
+76683 end
+67562 start
+36773 0
+5956 1
+5194 76
+4077 133
+3894 cd
+3772 142
+2617 13a178f9fd6daf13
+2393 2
+2388 7ff8
+2048 3
+1737 13c
+1662 a5
+1615 6
+1305 a7
+1166 13a178fb971cbe5b
+1104 6d8fb383806c01e3
+ 949 66
+ 864 8
+ 855 140
+ 845 13d
+ 832 6d8fb383803dc55b
+ 815 13f
+ 768 13e
+ 761 13a178f9fd6dc013
+ 757 13a178f9fd6da413
+ 720 a3
+ 601 5
+ 486 4
+ 414 65
+ 414 13a179153309c2eb
+ 411 13a178f9fd6db013
+ 409 78
+ 392 13a178f9fd76c813
+ 344 7
+ 334 94
+ 323 14a
+ 265 7ff9
+ 223 68
+sort: Broken pipe
+[exit 0 after 51 s]

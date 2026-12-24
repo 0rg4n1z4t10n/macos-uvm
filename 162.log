@@ -1,0 +1,101 @@
+== 162
+ROW tag                fw kernel  load1  ready    cmd
+ROW dynamic-a           -      -      -  12.41  12.78 | guest: start 10.911078 mounted 10.925445 services 10.981678 data 11.380027 net 11.599 disk 11.629  start 11.41 listen 11.43 now 11.44 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm-init NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 20 s
+static-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW static-a            -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 18 s
+ROW dynamic-6           -      -      -  10.73  11.37 | guest: start 9.054346 mounted 9.063055 services 9.103935 data 9.333225 net 9.495 disk 9.528  start 9.35 listen 9.36 now 9.37 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-6      started 11.38 | lookup (2479 ms) 13.86 | connected 13.93 | answer HTTP/1.1 301 13.99
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                                                      ~~~~~~~~~^^^
+IndexError: list index out of range
+  first packets after the start: 
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-162.sh: line 6: 27171 Terminated: 15          outside "$t"
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                           ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'vm/t0'
+  first packets after the start: 
+ROW dynamic-7           -      -      -   9.63   9.97 | guest: start 8.452046 mounted 8.463336 services 8.503763 data 8.818412 net 8.928 disk 8.998  start 8.83 listen 8.85 now 8.87 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-7      started 9.92 | lookup (2292 ms) 12.21 | connected 12.29 | answer HTTP/1.1 301 12.35
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                                                      ~~~~~~~~~^^^
+IndexError: list index out of range
+  first packets after the start: 
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-162.sh: line 6: 28273 Terminated: 15          outside "$t"
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                           ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'vm/t0'
+  first packets after the start: 
+ROW dynamic-8           -      -      -  11.48  12.03 | guest: start 10.114028 mounted 10.125570 services 10.176356 data 10.467171 net 10.671 disk 10.644  start 10.53 listen 10.54 now 10.54 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-8      started 11.98 | lookup (2222 ms) 14.20 | connected 14.27 | answer HTTP/1.1 301 14.33
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                                                      ~~~~~~~~~^^^
+IndexError: list index out of range
+  first packets after the start: 
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-162.sh: line 6: 29162 Terminated: 15          outside "$t"
+0 packets dropped by kernel
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                           ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'vm/t0'
+  first packets after the start: 
+ROW dynamic-9           -      -      -  10.41  10.86 | guest: start 9.072851 mounted 9.087968 services 9.152904 data 9.430329 net 9.578 disk 9.532  start 9.46 listen 9.46 now 9.47 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-9      started 10.82 | lookup (2357 ms) 13.17 | connected 13.24 | answer HTTP/1.1 301 13.31
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                                                                                      ~~~~~~~~~^^^
+IndexError: list index out of range
+  first packets after the start: 
+no image static
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-162.sh: line 6: 30192 Terminated: 15          outside "$t"
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; t0 = float(open("vm/t0").read()); print(" | ".join("%.2f %s" % (float(l.split()[0]) - t0, " ".join(l.split()[2:9])[:70]) for l in list(open(sys.argv[1]))[:14]))
+                           ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'vm/t0'
+  first packets after the start: 
+[exit 0 after 300 s]

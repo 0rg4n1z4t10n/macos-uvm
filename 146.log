@@ -1,0 +1,94 @@
+== 146
+ROW tag                fw kernel  load1  ready    cmd
+ROW few-a               -      -      -   9.75      - | guest:  start 8.80 listen 8.80 now 8.81 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 BOOT_ARGS=serial=0 DISABLE=^(?!.*(amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd))
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 18 s
+boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== agent back under launchd %.2f s after the signal" % (r["host_time"]-t))
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+== a small set
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+== which programs run, without and with amfi_allow_any_signature=1
+sig/adhoc: replacing existing signature
+sig/apple-ent: replacing existing signature
+ROW sig                 -      -      -   8.34      - | guest:  start 7.58 listen 7.59 now 7.59 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+adhoc: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+apple-ent: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+unsigned: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+tampered: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+developer: 
+ROW sig-any             -      -      -   8.56      - | guest:  start 7.82 listen 7.83 now 7.83 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_allow_any_signature=1
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+adhoc: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+apple-ent: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+unsigned: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+tampered: 
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+developer: 
+[exit 0 after 175 s]

@@ -1,0 +1,23 @@
+== 164
+ROW tag                fw kernel  load1  ready    cmd
+ROW static-a         1.05   1.07  13.73  16.05  16.51 | guest: start 14.608168 mounted 14.630658 services 14.722522 data 14.984127 net 15.192 disk 15.160  start 15.00 listen 15.02 now 15.02 | REBUILD=1 BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=3
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 16 s
+ROW static-11           -      -      -  16.19  17.15 | guest: start 14.620644 mounted 14.634519 services 14.666204 data 15.231421 net 15.412 disk 15.366  start 15.25 listen 15.27 now 15.28 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET static-11      started 16.88 | lookup (2950 ms) 19.82 | connected 19.91 | answer HTTP/1.1 301 19.97
+ROW dynamic-11          -      -      -  16.38  16.82 | guest: start 14.369006 mounted 14.379550 services 14.436017 data 14.751426 net 14.966 disk 14.900  start 14.79 listen 14.80 now 14.81 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-11     started 16.78 | lookup (2675 ms) 19.45 | connected 19.53 | answer HTTP/1.1 301 19.60
+ROW static-12           -      -      -  10.61  11.53 | guest: start 9.163547 mounted 9.177713 services 9.210693 data 9.605750 net 10.120 disk 10.034  start 9.63 listen 9.66 now 9.66 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET static-12      started 11.45 | lookup (2675 ms) 14.12 | connected 14.20 | answer HTTP/1.1 301 14.26
+ROW dynamic-12          -      -      -  12.72  13.17 | guest: start 11.516861 mounted 11.526420 services 11.575688 data 11.809097 net 12.021 disk 11.988  start 11.86 listen 11.87 now 11.87 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-12     started 13.05 | lookup (2250 ms) 15.30 | connected 15.37 | answer HTTP/1.1 301 15.44
+ROW static-13           -      -      -  10.30  10.93 | guest: start 8.972746 mounted 8.983837 services 9.021873 data 9.300396 net 9.616 disk 9.599  start 9.31 listen 9.34 now 9.34 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET static-13      started 10.84 | lookup (2243 ms) 13.08 | connected 13.15 | answer HTTP/1.1 301 13.22
+ROW dynamic-13          -      -      -  13.13  13.59 | guest: start 11.455104 mounted 11.469204 services 11.527135 data 11.822933 net 12.198 disk 12.196  start 11.92 listen 11.93 now 11.94 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-13     started 13.52 | lookup (2326 ms) 15.84 | connected 15.91 | answer HTTP/1.1 301 15.98
+ROW static-14           -      -      -  13.65  14.14 | guest: start 12.115866 mounted 12.132575 services 12.171918 data 12.452344 net 12.817 disk 12.828  start 12.46 listen 12.49 now 12.50 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET static-14      started 14.07 | lookup (2424 ms) 16.50 | connected 16.58 | answer HTTP/1.1 301 16.64
+ROW dynamic-14          -      -      -  14.20  14.75 | guest: start 12.458073 mounted 12.477498 services 12.543543 data 12.875454 net 13.178 disk 13.061  start 12.90 listen 12.91 now 12.91 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0 PID1=uvm-init
+NET dynamic-14     started 14.59 | lookup (2377 ms) 16.97 | connected 17.05 | answer HTTP/1.1 301 17.12
+[exit 0 after 230 s]

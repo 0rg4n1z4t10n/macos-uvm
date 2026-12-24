@@ -1,0 +1,13 @@
+== 128 again, on a new Mac
+ROW tag                fw kernel  load1  ready    cmd
+base-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW base-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 347 s
+no image base
+[exit 0 after 567 s]

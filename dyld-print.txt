@@ -1,0 +1,2316 @@
+dyld[49]: PrebuiltLoader 0x7ff987d8cb5c found for /usr/bin/true in the dyld cache
+dyld[49]: using PrebuiltLoader 0x7ff987d8cb5c for /usr/bin/true
+dyld[49]: find path "/usr/lib/libSystem.B.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8e78 for /usr/lib/libSystem.B.dylib
+dyld[49]: find path "/usr/lib/system/libcache.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8c50 for /usr/lib/system/libcache.dylib
+dyld[49]: find path "/usr/lib/system/libcommonCrypto.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7608 for /usr/lib/system/libcommonCrypto.dylib
+dyld[49]: find path "/usr/lib/system/libcompiler_rt.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7ef8 for /usr/lib/system/libcompiler_rt.dylib
+dyld[49]: find path "/usr/lib/system/libcopyfile.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7cb0 for /usr/lib/system/libcopyfile.dylib
+dyld[49]: find path "/usr/lib/system/libcorecrypto.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3740 for /usr/lib/system/libcorecrypto.dylib
+dyld[49]: find path "/usr/lib/system/libdispatch.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3be8 for /usr/lib/system/libdispatch.dylib
+dyld[49]: find path "/usr/lib/system/libdyld.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4be0 for /usr/lib/system/libdyld.dylib
+dyld[49]: find path "/usr/lib/system/libkeymgr.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae87e0 for /usr/lib/system/libkeymgr.dylib
+dyld[49]: find path "/usr/lib/system/libmacho.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae71c0 for /usr/lib/system/libmacho.dylib
+dyld[49]: find path "/usr/lib/system/libquarantine.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5210 for /usr/lib/system/libquarantine.dylib
+dyld[49]: find path "/usr/lib/system/libremovefile.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae85b0 for /usr/lib/system/libremovefile.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_asl.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada4e8 for /usr/lib/system/libsystem_asl.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_blocks.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3010 for /usr/lib/system/libsystem_blocks.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_c.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad40a0 for /usr/lib/system/libsystem_c.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_collections.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8138 for /usr/lib/system/libsystem_collections.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_configuration.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae26b8 for /usr/lib/system/libsystem_configuration.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_containermanager.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae06b0 for /usr/lib/system/libsystem_containermanager.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_coreservices.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae63e8 for /usr/lib/system/libsystem_coreservices.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_darwin.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad7b18 for /usr/lib/system/libsystem_darwin.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_darwindirectory.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b38298 for /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_dnssd.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8a00 for /usr/lib/system/libsystem_dnssd.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_eligibility.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b384e8 for /usr/lib/system/libsystem_eligibility.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_featureflags.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3e40 for /usr/lib/system/libsystem_featureflags.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_info.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5080 for /usr/lib/system/libsystem_info.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_m.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae6d60 for /usr/lib/system/libsystem_m.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_malloc.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3998 for /usr/lib/system/libsystem_malloc.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_networkextension.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9e18 for /usr/lib/system/libsystem_networkextension.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_notify.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad87a8 for /usr/lib/system/libsystem_notify.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_sandbox.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae2900 for /usr/lib/system/libsystem_sandbox.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_sanitizers.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b38728 for /usr/lib/system/libsystem_sanitizers.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_secinit.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae8368 for /usr/lib/system/libsystem_secinit.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_kernel.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4768 for /usr/lib/system/libsystem_kernel.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_platform.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4e40 for /usr/lib/system/libsystem_platform.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_pthread.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad49a0 for /usr/lib/system/libsystem_pthread.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_symptoms.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adca60 for /usr/lib/system/libsystem_symptoms.dylib
+dyld[49]: find path "/usr/lib/system/libsystem_trace.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad34d0 for /usr/lib/system/libsystem_trace.dylib
+dyld[49]: find path "/usr/lib/system/libunwind.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7858 for /usr/lib/system/libunwind.dylib
+dyld[49]: find path "/usr/lib/system/libxpc.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad3260 for /usr/lib/system/libxpc.dylib
+dyld[49]: find path "/usr/lib/libobjc.A.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad2ba4 for /usr/lib/libobjc.A.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/XPCSupport.framework/Versions/A/XPCSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2eca8 for /System/Library/PrivateFrameworks/XPCSupport.framework/Versions/A/XPCSupport
+dyld[49]: find path "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad52d8 for /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[49]: find path "/usr/lib/swift/libswiftCore.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af2a88 for /usr/lib/swift/libswiftCore.dylib
+dyld[49]: find path "/usr/lib/libc++abi.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4538 for /usr/lib/libc++abi.dylib
+dyld[49]: find path "/usr/lib/libRosetta.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b31268 for /usr/lib/libRosetta.dylib
+dyld[49]: find path "/usr/lib/libobjc-env.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libc++.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad4308 for /usr/lib/libc++.1.dylib
+dyld[49]: find path "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad6658 for /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[49]: find path "/usr/lib/swift/libswiftObjectiveC.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b002d8 for /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad8020 for /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[49]: find path "/usr/lib/liboah.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae7a90 for /usr/lib/liboah.dylib
+dyld[49]: find path "/usr/lib/libfakelink.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9108 for /usr/lib/libfakelink.dylib
+dyld[49]: find path "/usr/lib/libicucore.A.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad78e8 for /usr/lib/libicucore.A.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9328 for /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af8af8 for /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[49]: find path "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad7650 for /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[49]: find path "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CacheDelete.framework/Versions/A/CacheDelete"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af57a8 for /System/Library/PrivateFrameworks/CacheDelete.framework/Versions/A/CacheDelete
+dyld[49]: find path "/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad8538 for /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[49]: find path "/System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afd7f0 for /System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages
+dyld[49]: find path "/System/Library/Frameworks/NetFS.framework/Versions/A/NetFS"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b05288 for /System/Library/Frameworks/NetFS.framework/Versions/A/NetFS
+dyld[49]: find path "/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9490 for /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv
+dyld[49]: find path "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9b70 for /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adf0a8 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad7d78 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987add718 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae6638 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9e00 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adc5a0 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5550 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeb2c0 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[49]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adf320 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[49]: find path "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5f70 for /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[49]: find path "/usr/lib/libapple_nghttp2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aea4f0 for /usr/lib/libapple_nghttp2.dylib
+dyld[49]: find path "/usr/lib/libcompression.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeabb8 for /usr/lib/libcompression.dylib
+dyld[49]: find path "/usr/lib/libsqlite3.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adb990 for /usr/lib/libsqlite3.dylib
+dyld[49]: find path "/usr/lib/libz.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae6b58 for /usr/lib/libz.1.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accounts.framework/Versions/A/Accounts"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adbbc0 for /System/Library/Frameworks/Accounts.framework/Versions/A/Accounts
+dyld[49]: find path "/System/Library/PrivateFrameworks/AOSKit.framework/Versions/A/AOSKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0bb78 for /System/Library/PrivateFrameworks/AOSKit.framework/Versions/A/AOSKit
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adcfb0 for /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[49]: find path "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adacb0 for /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+dyld[49]: find path "/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/GSS.framework/Versions/A/GSS"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af5090 for /System/Library/Frameworks/GSS.framework/Versions/A/GSS
+dyld[49]: find path "/System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af2058 for /System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adc310 for /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/StreamingExtractor"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2c710 for /System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/StreamingExtractor
+dyld[49]: find path "/System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b00078 for /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip
+dyld[49]: find path "/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libenergytrace.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada078 for /usr/lib/libenergytrace.dylib
+dyld[49]: find path "/System/Library/Frameworks/Network.framework/Versions/A/Network"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adccc0 for /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[49]: find path "/usr/lib/libDiagnosticMessagesClient.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987add260 for /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[49]: find path "/usr/lib/libbsm.0.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5668 for /usr/lib/libbsm.0.dylib
+dyld[49]: find path "/usr/lib/system/libkxld.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae73e0 for /usr/lib/system/libkxld.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b21f08 for /System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore
+dyld[49]: find path "/usr/lib/libCoreEntitlements.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b30568 for /usr/lib/libCoreEntitlements.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b28e70 for /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[49]: find path "/System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adb718 for /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[49]: find path "/usr/lib/libMobileGestalt.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada298 for /usr/lib/libMobileGestalt.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5f58 for /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[49]: find path "/usr/lib/libcoretls.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5448 for /usr/lib/libcoretls.dylib
+dyld[49]: find path "/usr/lib/libcoretls_cfhelpers.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeb770 for /usr/lib/libcoretls_cfhelpers.dylib
+dyld[49]: find path "/usr/lib/libpam.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aea998 for /usr/lib/libpam.2.dylib
+dyld[49]: find path "/usr/lib/libxar.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aebbe0 for /usr/lib/libxar.1.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adf5c0 for /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[49]: find path "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987add9b8 for /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[49]: find path "/usr/lib/libarchive.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9bd0 for /usr/lib/libarchive.2.dylib
+dyld[49]: find path "/usr/lib/libxml2.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adf828 for /usr/lib/libxml2.2.dylib
+dyld[49]: find path "/usr/lib/liblangid.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3008 for /usr/lib/liblangid.dylib
+dyld[49]: find path "/System/Library/Frameworks/Combine.framework/Versions/A/Combine"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af79b8 for /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[49]: find path "/System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b24470 for /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[49]: find path "/System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2b440 for /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[49]: find path "/System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2b6d0 for /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[49]: find path "/usr/lib/swift/libswiftCoreFoundation.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b08760 for /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftDarwin.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b05910 for /usr/lib/swift/libswiftDarwin.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftDispatch.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afb108 for /usr/lib/swift/libswiftDispatch.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftIOKit.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b08c08 for /usr/lib/swift/libswiftIOKit.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftSystem.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b35a38 for /usr/lib/swift/libswiftSystem.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftXPC.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b089b8 for /usr/lib/swift/libswiftXPC.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_Builtin_float.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b36118 for /usr/lib/swift/libswift_Builtin_float.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_Concurrency.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b36358 for /usr/lib/swift/libswift_Concurrency.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_StringProcessing.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b36a20 for /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_errno.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b36ea8 for /usr/lib/swift/libswift_errno.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_math.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b370d0 for /usr/lib/swift/libswift_math.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_signal.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b372f8 for /usr/lib/swift/libswift_signal.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_stdio.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b37528 for /usr/lib/swift/libswift_stdio.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_time.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b37758 for /usr/lib/swift/libswift_time.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftos.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b00538 for /usr/lib/swift/libswiftos.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftsys_time.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b37988 for /usr/lib/swift/libswiftsys_time.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftunistd.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b37bb8 for /usr/lib/swift/libswiftunistd.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae2da8 for /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afca00 for /System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi
+dyld[49]: find path "/System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b08030 for /System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af5538 for /System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset
+dyld[49]: find path "/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9210 for /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+dyld[49]: find path "/System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae01a8 for /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+dyld[49]: find path "/usr/lib/libboringssl.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9730 for /usr/lib/libboringssl.dylib
+dyld[49]: find path "/usr/lib/libcupolicy.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libdns_services.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adc828 for /usr/lib/libdns_services.dylib
+dyld[49]: find path "/usr/lib/libnetworkextension.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libnwswifttls.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libpcap.A.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9570 for /usr/lib/libpcap.A.dylib
+dyld[49]: find path "/usr/lib/libquic.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libusrtcp.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af2858 for /usr/lib/libusrtcp.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftDistributed.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b350e8 for /usr/lib/swift/libswiftDistributed.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftObservation.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b35348 for /usr/lib/swift/libswiftObservation.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftSynchronization.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b357d8 for /usr/lib/swift/libswiftSynchronization.dylib
+dyld[49]: find path "/usr/lib/libnetwork.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad9970 for /usr/lib/libnetwork.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b10920 for /System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aea298 for /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afc530 for /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+dyld[49]: find path "/System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b16e90 for /System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication
+dyld[49]: find path "/System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afc290 for /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+dyld[49]: find path "/usr/lib/libAppleArchive.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b30110 for /usr/lib/libAppleArchive.dylib
+dyld[49]: find path "/usr/lib/libbz2.1.0.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae61c8 for /usr/lib/libbz2.1.0.dylib
+dyld[49]: find path "/usr/lib/liblzma.5.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeb560 for /usr/lib/liblzma.5.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3e58 for /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[49]: find path "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae0908 for /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[49]: find path "/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aecb40 for /System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5a90 for /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[49]: find path "/usr/lib/libmrc.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b33b80 for /usr/lib/libmrc.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/IPConfiguration.framework/Versions/A/IPConfiguration"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b27a88 for /System/Library/PrivateFrameworks/IPConfiguration.framework/Versions/A/IPConfiguration
+dyld[49]: find path "/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b27830 for /System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211
+dyld[49]: find path "/System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afb370 for /System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae4ab0 for /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[49]: find path "/usr/lib/libgermantok.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5aa8 for /usr/lib/libgermantok.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3490 for /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[49]: find path "/System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adc090 for /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+dyld[49]: find path "/System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afb608 for /System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae4840 for /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afcc88 for /System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae21a8 for /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+dyld[49]: find path "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada9b0 for /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+dyld[49]: find path "/System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae1518 for /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af8d48 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[49]: find path "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ada750 for /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[49]: find path "/System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b01168 for /System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator
+dyld[49]: find path "/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad6ba8 for /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+dyld[49]: find path "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae1290 for /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+dyld[49]: find path "/System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae0b58 for /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+dyld[49]: find path "/System/Library/Frameworks/Metal.framework/Versions/A/Metal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae0dc8 for /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+dyld[49]: find path "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adfa58 for /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+dyld[49]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aefef8 for /System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport
+dyld[49]: find path "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987addeb8 for /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+dyld[49]: find path "/System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2af28 for /System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary
+dyld[49]: find path "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0160 for /System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftOSLog.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b169e0 for /usr/lib/swift/libswiftOSLog.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftQuartzCore.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b11008 for /usr/lib/swift/libswiftQuartzCore.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b14a60 for /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftsimd.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0a848 for /usr/lib/swift/libswiftsimd.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae45c8 for /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+dyld[49]: find path "/System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae2b40 for /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+dyld[49]: find path "/System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeb990 for /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[49]: find path "/usr/lib/libutil.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aebe00 for /usr/lib/libutil.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2cbd0 for /System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987addc28 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af8640 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aec470 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/Libraries/libCGInterfaces.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0bdd8 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/Libraries/libCGInterfaces.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5818 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afeff8 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+dyld[49]: find path "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adaf70 for /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+dyld[49]: find path "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad70e0 for /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af3480 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adb1d0 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af1b60 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af4bb0 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af4920 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af31c8 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3c00 for /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[49]: find path "/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b26c10 for /System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ade148 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0cc18 for /System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0f538 for /System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect
+dyld[49]: find path "/System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afdcc8 for /System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery
+dyld[49]: find path "/System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0c288 for /System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor
+dyld[49]: find path "/usr/lib/libbootpolicy.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b096d8 for /usr/lib/libbootpolicy.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afdf48 for /System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC
+dyld[49]: find path "/usr/lib/libFDR.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0ed78 for /usr/lib/libFDR.dylib
+dyld[49]: find path "/usr/lib/libamsupport.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b13698 for /usr/lib/libamsupport.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b212a0 for /System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport
+dyld[49]: find path "/usr/lib/libpartition2_dynamic.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b15190 for /usr/lib/libpartition2_dynamic.dylib
+dyld[49]: find path "/usr/lib/libhvf.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b332f8 for /usr/lib/libhvf.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2a710 for /System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal
+dyld[49]: find path "/usr/lib/swift/libswiftRegexBuilder.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b35590 for /usr/lib/swift/libswiftRegexBuilder.dylib
+dyld[49]: find path "/usr/lib/swift/libswift_RegexParser.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b367e0 for /usr/lib/swift/libswift_RegexParser.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aefa48 for /System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG
+dyld[49]: find path "/usr/lib/libexpat.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aed6c0 for /usr/lib/libexpat.1.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0628 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0880 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af16a8 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aefca0 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib
+dyld[49]: find path "/usr/lib/libate.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aec6f8 for /usr/lib/libate.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af11e0 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib
+dyld[49]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0f98 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1b808 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae2438 for /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+dyld[49]: find path "/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2a990 for /System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1bcb8 for /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL
+dyld[49]: find path "/System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1cd48 for /System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL
+dyld[49]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aee4f8 for /System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1c648 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1c188 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1c8a0 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1c3f0 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1bf20 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1ba58 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af1428 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI
+dyld[49]: find path "/usr/lib/libcups.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af4490 for /usr/lib/libcups.2.dylib
+dyld[49]: find path "/System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af4e40 for /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos
+dyld[49]: find path "/usr/lib/libresolv.9.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af3710 for /usr/lib/libresolv.9.dylib
+dyld[49]: find path "/usr/lib/libiconv.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae9790 for /usr/lib/libiconv.2.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeebf8 for /System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal
+dyld[49]: find path "/System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aff778 for /System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib
+dyld[49]: find path "/usr/lib/libheimdal-asn1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aed8d0 for /usr/lib/libheimdal-asn1.dylib
+dyld[49]: find path "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adeba8 for /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[49]: find path "/System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af52e0 for /System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth
+dyld[49]: find path "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adee10 for /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[49]: find path "/usr/lib/libcharset.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae6fa0 for /usr/lib/libcharset.1.dylib
+dyld[49]: find path "/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b04770 for /System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities
+dyld[49]: find path "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af2f48 for /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox
+dyld[49]: find path "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad73b8 for /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+dyld[49]: find path "/System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af9400 for /System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility
+dyld[49]: find path "/System/Library/PrivateFrameworks/AttributeGraph.framework/Versions/A/AttributeGraph"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b0d8e0 for /System/Library/PrivateFrameworks/AttributeGraph.framework/Versions/A/AttributeGraph
+dyld[49]: find path "/usr/lib/libAXSafeCategoryBundle.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b2fee0 for /usr/lib/libAXSafeCategoryBundle.dylib
+dyld[49]: find path "/usr/lib/libAccessibility.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b04a48 for /usr/lib/libAccessibility.dylib
+dyld[49]: find path "/usr/lib/libperfcheck.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b19be8 for /System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags
+dyld[49]: find path "/System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad6e40 for /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+dyld[49]: find path "/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libAudioStatistics.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae1040 for /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+dyld[49]: find path "/usr/lib/libAudioToolboxUtility.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af03f0 for /usr/lib/libAudioToolboxUtility.dylib
+dyld[49]: find path "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aee760 for /System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libAudioStatistics.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b06c50 for /System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy
+dyld[49]: find path "/usr/lib/libmis.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3978 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeb048 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5cd0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aea718 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aeade0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae36f8 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[49]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad5cf0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0d40 for /System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler
+dyld[49]: find path "/System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af0ad8 for /System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment
+dyld[49]: find path "/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af1900 for /System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore
+dyld[49]: find path "/usr/lib/libspindump.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aee9c8 for /usr/lib/libspindump.dylib
+dyld[49]: find path "/System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b1ecf0 for /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aecdc0 for /System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b17ce0 for /System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/HID.framework/Versions/A/HID"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b038f8 for /System/Library/PrivateFrameworks/HID.framework/Versions/A/HID
+dyld[49]: find path "/System/Library/Frameworks/OSLog.framework/Versions/A/OSLog"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b17a90 for /System/Library/Frameworks/OSLog.framework/Versions/A/OSLog
+dyld[49]: find path "/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aed468 for /System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA
+dyld[49]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adb488 for /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+dyld[49]: find path "/System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adff38 for /System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService
+dyld[49]: find path "/System/Library/PrivateFrameworks/FindMyDevice.framework/Versions/A/FindMyDevice"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b06ec0 for /System/Library/PrivateFrameworks/FindMyDevice.framework/Versions/A/FindMyDevice
+dyld[49]: find path "/System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adbe20 for /System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities
+dyld[49]: find path "/System/Library/PrivateFrameworks/DeviceIdentity.framework/Versions/A/DeviceIdentity"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b142c0 for /System/Library/PrivateFrameworks/DeviceIdentity.framework/Versions/A/DeviceIdentity
+dyld[49]: find path "/System/Library/PrivateFrameworks/Bom.framework/Versions/A/Bom"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aef7f8 for /System/Library/PrivateFrameworks/Bom.framework/Versions/A/Bom
+dyld[49]: find path "/usr/lib/libParallelCompression.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af3dc8 for /usr/lib/libParallelCompression.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MultiverseSupport.framework/Versions/A/MultiverseSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af3b50 for /System/Library/PrivateFrameworks/MultiverseSupport.framework/Versions/A/MultiverseSupport
+dyld[49]: find path "/System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afb878 for /System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit
+dyld[49]: find path "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afbae8 for /System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication
+dyld[49]: find path "/System/Library/PrivateFrameworks/LocalAuthenticationCore.framework/Versions/A/LocalAuthenticationCore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b28440 for /System/Library/PrivateFrameworks/LocalAuthenticationCore.framework/Versions/A/LocalAuthenticationCore
+dyld[49]: find path "/System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afbd90 for /System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils
+dyld[49]: find path "/System/Library/PrivateFrameworks/FMCoreLite.framework/Versions/A/FMCoreLite"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b01e68 for /System/Library/PrivateFrameworks/FMCoreLite.framework/Versions/A/FMCoreLite
+dyld[49]: find path "/usr/lib/libCheckFix.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae3228 for /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[49]: find path "/System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987add490 for /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[49]: find path "/usr/lib/libmecab.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae5888 for /usr/lib/libmecab.dylib
+dyld[49]: find path "/usr/lib/libCRFSuite.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad61f0 for /usr/lib/libCRFSuite.dylib
+dyld[49]: find path "/usr/lib/libThaiTokenizer.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aea080 for /usr/lib/libThaiTokenizer.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ad82c0 for /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[49]: find path "/usr/lib/libapp_launch_measurement.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libxslt.1.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aec020 for /usr/lib/libxslt.1.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae4d28 for /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[49]: find path "/usr/lib/libTLE.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b31918 for /usr/lib/libTLE.dylib
+dyld[49]: find path "/System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afa278 for /System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording
+dyld[49]: find path "/usr/lib/libcurl.4.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afe8d0 for /usr/lib/libcurl.4.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afa4e8 for /System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit
+dyld[49]: find path "/usr/lib/libcrypto.46.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b32a80 for /usr/lib/libcrypto.46.dylib
+dyld[49]: find path "/usr/lib/libssl.48.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b33fc8 for /usr/lib/libssl.48.dylib
+dyld[49]: find path "/System/Library/Frameworks/LDAP.framework/Versions/A/LDAP"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afcf10 for /System/Library/Frameworks/LDAP.framework/Versions/A/LDAP
+dyld[49]: find path "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afd158 for /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent
+dyld[49]: find path "/usr/lib/libsasl2.2.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af3930 for /usr/lib/libsasl2.2.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af46c8 for /System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth
+dyld[49]: find path "/System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987adfcb8 for /System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/Sharing.framework/Versions/A/Sharing"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af68c8 for /System/Library/PrivateFrameworks/Sharing.framework/Versions/A/Sharing
+dyld[49]: find path "/System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aedd68 for /System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Apple80211"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afc7a0 for /System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Apple80211
+dyld[49]: find path "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/AuthKit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae68c8 for /System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/AuthKit
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae4340 for /System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils
+dyld[49]: find path "/System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae40d0 for /System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN
+dyld[49]: find path "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af9da0 for /System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth
+dyld[49]: find path "/System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af6ba8 for /System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth
+dyld[49]: find path "/usr/lib/swift/libswiftCoreAudio.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b084f8 for /usr/lib/swift/libswiftCoreAudio.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftCoreImage.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftCoreLocation.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aedaf8 for /System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation
+dyld[49]: find path "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ade3f8 for /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI
+dyld[49]: find path "/System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af1df8 for /System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987ae1f48 for /System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG
+dyld[49]: find path "/usr/lib/swift/libswiftAccelerate.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b14cd8 for /usr/lib/swift/libswiftAccelerate.dylib
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/usr/lib/libIOReport.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aec918 for /usr/lib/libIOReport.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afa740 for /System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement
+dyld[49]: find path "/System/Library/PrivateFrameworks/AppleIDAuthSupport.framework/Versions/A/AppleIDAuthSupport"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afa008 for /System/Library/PrivateFrameworks/AppleIDAuthSupport.framework/Versions/A/AppleIDAuthSupport
+dyld[49]: find path "/System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b203f8 for /System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation
+dyld[49]: find path "/System/Library/PrivateFrameworks/KeychainCircle.framework/Versions/A/KeychainCircle"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af5a20 for /System/Library/PrivateFrameworks/KeychainCircle.framework/Versions/A/KeychainCircle
+dyld[49]: find path "/System/Library/PrivateFrameworks/URLFormatting.framework/Versions/A/URLFormatting"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b04508 for /System/Library/PrivateFrameworks/URLFormatting.framework/Versions/A/URLFormatting
+dyld[49]: find path "/usr/lib/libcsfde.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afe690 for /usr/lib/libcsfde.dylib
+dyld[49]: find path "/usr/lib/libCoreStorage.dylib"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aed238 for /usr/lib/libCoreStorage.dylib
+dyld[49]: find path "/System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Versions/A/ProtectedCloudStorage"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987af72e0 for /System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Versions/A/ProtectedCloudStorage
+dyld[49]: find path "/System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/EFILogin"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afe430 for /System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/EFILogin
+dyld[49]: find path "/System/Library/PrivateFrameworks/CloudServices.framework/Versions/A/CloudServices"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987b03690 for /System/Library/PrivateFrameworks/CloudServices.framework/Versions/A/CloudServices
+dyld[49]: find path "/System/Library/PrivateFrameworks/OctagonTrust.framework/Versions/A/OctagonTrust"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987afac28 for /System/Library/PrivateFrameworks/OctagonTrust.framework/Versions/A/OctagonTrust
+dyld[49]: find path "/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras"
+dyld[49]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[49]: find path "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit"
+dyld[49]:   found: prebuilt-loader-dylib matching path
+dyld[49]: using PrebuiltLoader 0x7ff987aff9b8 for /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+dyld[50]: using JustInTimeLoader 0x7ff849c3a090 for /usr/local/uvm/lookup
+dyld[50]: find path "/usr/lib/libSystem.B.dylib"
+dyld[50]:   possible path(original path on disk): "/usr/lib/libSystem.B.dylib"
+dyld[50]:   possible path(cryptex prefix): "/System/Cryptexes/OS/usr/lib/libSystem.B.dylib"
+dyld[50]:   possible path(original path): "/usr/lib/libSystem.B.dylib"
+dyld[50]:   found: prebuilt-dylib-from-cache: (0x0093) "/usr/lib/libSystem.B.dylib"
+dyld[50]: using PrebuiltLoader 0x7ff987ae8e78 for /usr/lib/libSystem.B.dylib
+dyld[50]: find path "/usr/lib/system/libcache.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae8c50 for /usr/lib/system/libcache.dylib
+dyld[50]: find path "/usr/lib/system/libcommonCrypto.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae7608 for /usr/lib/system/libcommonCrypto.dylib
+dyld[50]: find path "/usr/lib/system/libcompiler_rt.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae7ef8 for /usr/lib/system/libcompiler_rt.dylib
+dyld[50]: find path "/usr/lib/system/libcopyfile.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae7cb0 for /usr/lib/system/libcopyfile.dylib
+dyld[50]: find path "/usr/lib/system/libcorecrypto.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3740 for /usr/lib/system/libcorecrypto.dylib
+dyld[50]: find path "/usr/lib/system/libdispatch.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3be8 for /usr/lib/system/libdispatch.dylib
+dyld[50]: find path "/usr/lib/system/libdyld.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad4be0 for /usr/lib/system/libdyld.dylib
+dyld[50]: find path "/usr/lib/system/libkeymgr.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae87e0 for /usr/lib/system/libkeymgr.dylib
+dyld[50]: find path "/usr/lib/system/libmacho.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae71c0 for /usr/lib/system/libmacho.dylib
+dyld[50]: find path "/usr/lib/system/libquarantine.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5210 for /usr/lib/system/libquarantine.dylib
+dyld[50]: find path "/usr/lib/system/libremovefile.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae85b0 for /usr/lib/system/libremovefile.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_asl.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ada4e8 for /usr/lib/system/libsystem_asl.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_blocks.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3010 for /usr/lib/system/libsystem_blocks.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_c.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad40a0 for /usr/lib/system/libsystem_c.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_collections.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae8138 for /usr/lib/system/libsystem_collections.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_configuration.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae26b8 for /usr/lib/system/libsystem_configuration.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_containermanager.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae06b0 for /usr/lib/system/libsystem_containermanager.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_coreservices.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae63e8 for /usr/lib/system/libsystem_coreservices.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_darwin.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad7b18 for /usr/lib/system/libsystem_darwin.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_darwindirectory.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b38298 for /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_dnssd.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae8a00 for /usr/lib/system/libsystem_dnssd.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_eligibility.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b384e8 for /usr/lib/system/libsystem_eligibility.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_featureflags.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3e40 for /usr/lib/system/libsystem_featureflags.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_info.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5080 for /usr/lib/system/libsystem_info.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_m.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae6d60 for /usr/lib/system/libsystem_m.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_malloc.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3998 for /usr/lib/system/libsystem_malloc.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_networkextension.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9e18 for /usr/lib/system/libsystem_networkextension.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_notify.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad87a8 for /usr/lib/system/libsystem_notify.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_sandbox.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae2900 for /usr/lib/system/libsystem_sandbox.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_sanitizers.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b38728 for /usr/lib/system/libsystem_sanitizers.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_secinit.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae8368 for /usr/lib/system/libsystem_secinit.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_kernel.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad4768 for /usr/lib/system/libsystem_kernel.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_platform.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad4e40 for /usr/lib/system/libsystem_platform.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_pthread.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad49a0 for /usr/lib/system/libsystem_pthread.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_symptoms.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adca60 for /usr/lib/system/libsystem_symptoms.dylib
+dyld[50]: find path "/usr/lib/system/libsystem_trace.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad34d0 for /usr/lib/system/libsystem_trace.dylib
+dyld[50]: find path "/usr/lib/system/libunwind.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae7858 for /usr/lib/system/libunwind.dylib
+dyld[50]: find path "/usr/lib/system/libxpc.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad3260 for /usr/lib/system/libxpc.dylib
+dyld[50]: find path "/usr/lib/libobjc.A.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad2ba4 for /usr/lib/libobjc.A.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/XPCSupport.framework/Versions/A/XPCSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2eca8 for /System/Library/PrivateFrameworks/XPCSupport.framework/Versions/A/XPCSupport
+dyld[50]: find path "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad52d8 for /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[50]: find path "/usr/lib/swift/libswiftCore.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af2a88 for /usr/lib/swift/libswiftCore.dylib
+dyld[50]: find path "/usr/lib/libc++abi.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad4538 for /usr/lib/libc++abi.dylib
+dyld[50]: find path "/usr/lib/libRosetta.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b31268 for /usr/lib/libRosetta.dylib
+dyld[50]: find path "/usr/lib/libobjc-env.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libc++.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad4308 for /usr/lib/libc++.1.dylib
+dyld[50]: find path "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad6658 for /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[50]: find path "/usr/lib/swift/libswiftObjectiveC.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b002d8 for /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad8020 for /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[50]: find path "/usr/lib/liboah.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae7a90 for /usr/lib/liboah.dylib
+dyld[50]: find path "/usr/lib/libfakelink.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9108 for /usr/lib/libfakelink.dylib
+dyld[50]: find path "/usr/lib/libicucore.A.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad78e8 for /usr/lib/libicucore.A.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9328 for /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af8af8 for /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[50]: find path "/System/Library/Frameworks/Security.framework/Versions/A/Security"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad7650 for /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[50]: find path "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CacheDelete.framework/Versions/A/CacheDelete"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af57a8 for /System/Library/PrivateFrameworks/CacheDelete.framework/Versions/A/CacheDelete
+dyld[50]: find path "/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad8538 for /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[50]: find path "/System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afd7f0 for /System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages
+dyld[50]: find path "/System/Library/Frameworks/NetFS.framework/Versions/A/NetFS"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b05288 for /System/Library/Frameworks/NetFS.framework/Versions/A/NetFS
+dyld[50]: find path "/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9490 for /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv
+dyld[50]: find path "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9b70 for /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adf0a8 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad7d78 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987add718 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae6638 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9e00 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adc5a0 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5550 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeb2c0 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[50]: find path "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adf320 for /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[50]: find path "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5f70 for /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[50]: find path "/usr/lib/libapple_nghttp2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aea4f0 for /usr/lib/libapple_nghttp2.dylib
+dyld[50]: find path "/usr/lib/libcompression.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeabb8 for /usr/lib/libcompression.dylib
+dyld[50]: find path "/usr/lib/libsqlite3.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adb990 for /usr/lib/libsqlite3.dylib
+dyld[50]: find path "/usr/lib/libz.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae6b58 for /usr/lib/libz.1.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accounts.framework/Versions/A/Accounts"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adbbc0 for /System/Library/Frameworks/Accounts.framework/Versions/A/Accounts
+dyld[50]: find path "/System/Library/PrivateFrameworks/AOSKit.framework/Versions/A/AOSKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0bb78 for /System/Library/PrivateFrameworks/AOSKit.framework/Versions/A/AOSKit
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adcfb0 for /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[50]: find path "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adacb0 for /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+dyld[50]: find path "/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/GSS.framework/Versions/A/GSS"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af5090 for /System/Library/Frameworks/GSS.framework/Versions/A/GSS
+dyld[50]: find path "/System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af2058 for /System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adc310 for /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/StreamingExtractor"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2c710 for /System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/StreamingExtractor
+dyld[50]: find path "/System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b00078 for /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip
+dyld[50]: find path "/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libenergytrace.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ada078 for /usr/lib/libenergytrace.dylib
+dyld[50]: find path "/System/Library/Frameworks/Network.framework/Versions/A/Network"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adccc0 for /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[50]: find path "/usr/lib/libDiagnosticMessagesClient.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987add260 for /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[50]: find path "/usr/lib/libbsm.0.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5668 for /usr/lib/libbsm.0.dylib
+dyld[50]: find path "/usr/lib/system/libkxld.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae73e0 for /usr/lib/system/libkxld.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b21f08 for /System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore
+dyld[50]: find path "/usr/lib/libCoreEntitlements.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b30568 for /usr/lib/libCoreEntitlements.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b28e70 for /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[50]: find path "/System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adb718 for /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[50]: find path "/usr/lib/libMobileGestalt.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ada298 for /usr/lib/libMobileGestalt.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5f58 for /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[50]: find path "/usr/lib/libcoretls.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5448 for /usr/lib/libcoretls.dylib
+dyld[50]: find path "/usr/lib/libcoretls_cfhelpers.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeb770 for /usr/lib/libcoretls_cfhelpers.dylib
+dyld[50]: find path "/usr/lib/libpam.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aea998 for /usr/lib/libpam.2.dylib
+dyld[50]: find path "/usr/lib/libxar.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aebbe0 for /usr/lib/libxar.1.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adf5c0 for /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[50]: find path "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987add9b8 for /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[50]: find path "/usr/lib/libarchive.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9bd0 for /usr/lib/libarchive.2.dylib
+dyld[50]: find path "/usr/lib/libxml2.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adf828 for /usr/lib/libxml2.2.dylib
+dyld[50]: find path "/usr/lib/liblangid.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3008 for /usr/lib/liblangid.dylib
+dyld[50]: find path "/System/Library/Frameworks/Combine.framework/Versions/A/Combine"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af79b8 for /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[50]: find path "/System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b24470 for /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[50]: find path "/System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2b440 for /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[50]: find path "/System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2b6d0 for /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[50]: find path "/usr/lib/swift/libswiftCoreFoundation.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b08760 for /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftDarwin.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b05910 for /usr/lib/swift/libswiftDarwin.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftDispatch.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afb108 for /usr/lib/swift/libswiftDispatch.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftIOKit.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b08c08 for /usr/lib/swift/libswiftIOKit.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftSystem.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b35a38 for /usr/lib/swift/libswiftSystem.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftXPC.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b089b8 for /usr/lib/swift/libswiftXPC.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_Builtin_float.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b36118 for /usr/lib/swift/libswift_Builtin_float.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_Concurrency.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b36358 for /usr/lib/swift/libswift_Concurrency.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_StringProcessing.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b36a20 for /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_errno.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b36ea8 for /usr/lib/swift/libswift_errno.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_math.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b370d0 for /usr/lib/swift/libswift_math.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_signal.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b372f8 for /usr/lib/swift/libswift_signal.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_stdio.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b37528 for /usr/lib/swift/libswift_stdio.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_time.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b37758 for /usr/lib/swift/libswift_time.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftos.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b00538 for /usr/lib/swift/libswiftos.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftsys_time.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b37988 for /usr/lib/swift/libswiftsys_time.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftunistd.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b37bb8 for /usr/lib/swift/libswiftunistd.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae2da8 for /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afca00 for /System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi
+dyld[50]: find path "/System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b08030 for /System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af5538 for /System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset
+dyld[50]: find path "/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9210 for /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+dyld[50]: find path "/System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae01a8 for /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+dyld[50]: find path "/usr/lib/libboringssl.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9730 for /usr/lib/libboringssl.dylib
+dyld[50]: find path "/usr/lib/libcupolicy.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libdns_services.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adc828 for /usr/lib/libdns_services.dylib
+dyld[50]: find path "/usr/lib/libnetworkextension.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libnwswifttls.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libpcap.A.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9570 for /usr/lib/libpcap.A.dylib
+dyld[50]: find path "/usr/lib/libquic.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libusrtcp.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af2858 for /usr/lib/libusrtcp.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftDistributed.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b350e8 for /usr/lib/swift/libswiftDistributed.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftObservation.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b35348 for /usr/lib/swift/libswiftObservation.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftSynchronization.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b357d8 for /usr/lib/swift/libswiftSynchronization.dylib
+dyld[50]: find path "/usr/lib/libnetwork.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad9970 for /usr/lib/libnetwork.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b10920 for /System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aea298 for /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afc530 for /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+dyld[50]: find path "/System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b16e90 for /System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication
+dyld[50]: find path "/System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afc290 for /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+dyld[50]: find path "/usr/lib/libAppleArchive.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b30110 for /usr/lib/libAppleArchive.dylib
+dyld[50]: find path "/usr/lib/libbz2.1.0.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae61c8 for /usr/lib/libbz2.1.0.dylib
+dyld[50]: find path "/usr/lib/liblzma.5.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeb560 for /usr/lib/liblzma.5.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3e58 for /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[50]: find path "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae0908 for /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[50]: find path "/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aecb40 for /System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5a90 for /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[50]: find path "/usr/lib/libmrc.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b33b80 for /usr/lib/libmrc.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/IPConfiguration.framework/Versions/A/IPConfiguration"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b27a88 for /System/Library/PrivateFrameworks/IPConfiguration.framework/Versions/A/IPConfiguration
+dyld[50]: find path "/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b27830 for /System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211
+dyld[50]: find path "/System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afb370 for /System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae4ab0 for /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[50]: find path "/usr/lib/libgermantok.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5aa8 for /usr/lib/libgermantok.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3490 for /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[50]: find path "/System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adc090 for /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+dyld[50]: find path "/System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afb608 for /System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae4840 for /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afcc88 for /System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae21a8 for /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+dyld[50]: find path "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ada9b0 for /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+dyld[50]: find path "/System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae1518 for /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af8d48 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[50]: find path "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ada750 for /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[50]: find path "/System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b01168 for /System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator
+dyld[50]: find path "/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad6ba8 for /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+dyld[50]: find path "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae1290 for /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+dyld[50]: find path "/System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae0b58 for /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+dyld[50]: find path "/System/Library/Frameworks/Metal.framework/Versions/A/Metal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae0dc8 for /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+dyld[50]: find path "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adfa58 for /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+dyld[50]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aefef8 for /System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport
+dyld[50]: find path "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987addeb8 for /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+dyld[50]: find path "/System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2af28 for /System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary
+dyld[50]: find path "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0160 for /System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftOSLog.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b169e0 for /usr/lib/swift/libswiftOSLog.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftQuartzCore.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b11008 for /usr/lib/swift/libswiftQuartzCore.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b14a60 for /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftsimd.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0a848 for /usr/lib/swift/libswiftsimd.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae45c8 for /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+dyld[50]: find path "/System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae2b40 for /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+dyld[50]: find path "/System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeb990 for /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[50]: find path "/usr/lib/libutil.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aebe00 for /usr/lib/libutil.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2cbd0 for /System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987addc28 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af8640 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aec470 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/Libraries/libCGInterfaces.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0bdd8 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/Libraries/libCGInterfaces.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5818 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afeff8 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+dyld[50]: find path "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adaf70 for /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+dyld[50]: find path "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad70e0 for /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af3480 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adb1d0 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af1b60 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af4bb0 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af4920 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af31c8 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3c00 for /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[50]: find path "/System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b26c10 for /System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ade148 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0cc18 for /System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0f538 for /System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect
+dyld[50]: find path "/System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afdcc8 for /System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery
+dyld[50]: find path "/System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0c288 for /System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor
+dyld[50]: find path "/usr/lib/libbootpolicy.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b096d8 for /usr/lib/libbootpolicy.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afdf48 for /System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC
+dyld[50]: find path "/usr/lib/libFDR.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0ed78 for /usr/lib/libFDR.dylib
+dyld[50]: find path "/usr/lib/libamsupport.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b13698 for /usr/lib/libamsupport.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b212a0 for /System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport
+dyld[50]: find path "/usr/lib/libpartition2_dynamic.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b15190 for /usr/lib/libpartition2_dynamic.dylib
+dyld[50]: find path "/usr/lib/libhvf.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b332f8 for /usr/lib/libhvf.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2a710 for /System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal
+dyld[50]: find path "/usr/lib/swift/libswiftRegexBuilder.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b35590 for /usr/lib/swift/libswiftRegexBuilder.dylib
+dyld[50]: find path "/usr/lib/swift/libswift_RegexParser.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b367e0 for /usr/lib/swift/libswift_RegexParser.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aefa48 for /System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG
+dyld[50]: find path "/usr/lib/libexpat.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aed6c0 for /usr/lib/libexpat.1.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0628 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0880 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af16a8 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aefca0 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib
+dyld[50]: find path "/usr/lib/libate.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aec6f8 for /usr/lib/libate.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af11e0 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib
+dyld[50]: find path "/System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0f98 for /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1b808 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae2438 for /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+dyld[50]: find path "/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2a990 for /System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1bcb8 for /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL
+dyld[50]: find path "/System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1cd48 for /System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL
+dyld[50]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aee4f8 for /System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1c648 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1c188 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1c8a0 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1c3f0 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1bf20 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1ba58 for /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af1428 for /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI
+dyld[50]: find path "/usr/lib/libcups.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af4490 for /usr/lib/libcups.2.dylib
+dyld[50]: find path "/System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af4e40 for /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos
+dyld[50]: find path "/usr/lib/libresolv.9.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af3710 for /usr/lib/libresolv.9.dylib
+dyld[50]: find path "/usr/lib/libiconv.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae9790 for /usr/lib/libiconv.2.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeebf8 for /System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal
+dyld[50]: find path "/System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aff778 for /System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib
+dyld[50]: find path "/usr/lib/libheimdal-asn1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aed8d0 for /usr/lib/libheimdal-asn1.dylib
+dyld[50]: find path "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adeba8 for /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[50]: find path "/System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af52e0 for /System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth
+dyld[50]: find path "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adee10 for /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[50]: find path "/usr/lib/libcharset.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae6fa0 for /usr/lib/libcharset.1.dylib
+dyld[50]: find path "/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b04770 for /System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities
+dyld[50]: find path "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af2f48 for /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox
+dyld[50]: find path "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad73b8 for /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+dyld[50]: find path "/System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af9400 for /System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility
+dyld[50]: find path "/System/Library/PrivateFrameworks/AttributeGraph.framework/Versions/A/AttributeGraph"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b0d8e0 for /System/Library/PrivateFrameworks/AttributeGraph.framework/Versions/A/AttributeGraph
+dyld[50]: find path "/usr/lib/libAXSafeCategoryBundle.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b2fee0 for /usr/lib/libAXSafeCategoryBundle.dylib
+dyld[50]: find path "/usr/lib/libAccessibility.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b04a48 for /usr/lib/libAccessibility.dylib
+dyld[50]: find path "/usr/lib/libperfcheck.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b19be8 for /System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags
+dyld[50]: find path "/System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad6e40 for /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+dyld[50]: find path "/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libAudioStatistics.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae1040 for /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+dyld[50]: find path "/usr/lib/libAudioToolboxUtility.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af03f0 for /usr/lib/libAudioToolboxUtility.dylib
+dyld[50]: find path "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aee760 for /System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libAudioStatistics.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b06c50 for /System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy
+dyld[50]: find path "/usr/lib/libmis.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3978 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeb048 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5cd0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aea718 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aeade0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae36f8 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[50]: find path "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad5cf0 for /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0d40 for /System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler
+dyld[50]: find path "/System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af0ad8 for /System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment
+dyld[50]: find path "/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af1900 for /System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore
+dyld[50]: find path "/usr/lib/libspindump.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aee9c8 for /usr/lib/libspindump.dylib
+dyld[50]: find path "/System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b1ecf0 for /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aecdc0 for /System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b17ce0 for /System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/HID.framework/Versions/A/HID"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b038f8 for /System/Library/PrivateFrameworks/HID.framework/Versions/A/HID
+dyld[50]: find path "/System/Library/Frameworks/OSLog.framework/Versions/A/OSLog"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b17a90 for /System/Library/Frameworks/OSLog.framework/Versions/A/OSLog
+dyld[50]: find path "/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aed468 for /System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA
+dyld[50]: find path "/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adb488 for /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+dyld[50]: find path "/System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adff38 for /System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService
+dyld[50]: find path "/System/Library/PrivateFrameworks/FindMyDevice.framework/Versions/A/FindMyDevice"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b06ec0 for /System/Library/PrivateFrameworks/FindMyDevice.framework/Versions/A/FindMyDevice
+dyld[50]: find path "/System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adbe20 for /System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities
+dyld[50]: find path "/System/Library/PrivateFrameworks/DeviceIdentity.framework/Versions/A/DeviceIdentity"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b142c0 for /System/Library/PrivateFrameworks/DeviceIdentity.framework/Versions/A/DeviceIdentity
+dyld[50]: find path "/System/Library/PrivateFrameworks/Bom.framework/Versions/A/Bom"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aef7f8 for /System/Library/PrivateFrameworks/Bom.framework/Versions/A/Bom
+dyld[50]: find path "/usr/lib/libParallelCompression.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af3dc8 for /usr/lib/libParallelCompression.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MultiverseSupport.framework/Versions/A/MultiverseSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af3b50 for /System/Library/PrivateFrameworks/MultiverseSupport.framework/Versions/A/MultiverseSupport
+dyld[50]: find path "/System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afb878 for /System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit
+dyld[50]: find path "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afbae8 for /System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication
+dyld[50]: find path "/System/Library/PrivateFrameworks/LocalAuthenticationCore.framework/Versions/A/LocalAuthenticationCore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b28440 for /System/Library/PrivateFrameworks/LocalAuthenticationCore.framework/Versions/A/LocalAuthenticationCore
+dyld[50]: find path "/System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afbd90 for /System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils
+dyld[50]: find path "/System/Library/PrivateFrameworks/FMCoreLite.framework/Versions/A/FMCoreLite"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b01e68 for /System/Library/PrivateFrameworks/FMCoreLite.framework/Versions/A/FMCoreLite
+dyld[50]: find path "/usr/lib/libCheckFix.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae3228 for /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[50]: find path "/System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987add490 for /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[50]: find path "/usr/lib/libmecab.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae5888 for /usr/lib/libmecab.dylib
+dyld[50]: find path "/usr/lib/libCRFSuite.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad61f0 for /usr/lib/libCRFSuite.dylib
+dyld[50]: find path "/usr/lib/libThaiTokenizer.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aea080 for /usr/lib/libThaiTokenizer.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ad82c0 for /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[50]: find path "/usr/lib/libapp_launch_measurement.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libxslt.1.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aec020 for /usr/lib/libxslt.1.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae4d28 for /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[50]: find path "/usr/lib/libTLE.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b31918 for /usr/lib/libTLE.dylib
+dyld[50]: find path "/System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afa278 for /System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording
+dyld[50]: find path "/usr/lib/libcurl.4.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afe8d0 for /usr/lib/libcurl.4.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afa4e8 for /System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit
+dyld[50]: find path "/usr/lib/libcrypto.46.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b32a80 for /usr/lib/libcrypto.46.dylib
+dyld[50]: find path "/usr/lib/libssl.48.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b33fc8 for /usr/lib/libssl.48.dylib
+dyld[50]: find path "/System/Library/Frameworks/LDAP.framework/Versions/A/LDAP"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afcf10 for /System/Library/Frameworks/LDAP.framework/Versions/A/LDAP
+dyld[50]: find path "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afd158 for /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent
+dyld[50]: find path "/usr/lib/libsasl2.2.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af3930 for /usr/lib/libsasl2.2.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af46c8 for /System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth
+dyld[50]: find path "/System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987adfcb8 for /System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/Sharing.framework/Versions/A/Sharing"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af68c8 for /System/Library/PrivateFrameworks/Sharing.framework/Versions/A/Sharing
+dyld[50]: find path "/System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aedd68 for /System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Apple80211"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afc7a0 for /System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Apple80211
+dyld[50]: find path "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/AuthKit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae68c8 for /System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/AuthKit
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae4340 for /System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils
+dyld[50]: find path "/System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae40d0 for /System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN
+dyld[50]: find path "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af9da0 for /System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth
+dyld[50]: find path "/System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af6ba8 for /System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth
+dyld[50]: find path "/usr/lib/swift/libswiftCoreAudio.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b084f8 for /usr/lib/swift/libswiftCoreAudio.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftCoreImage.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftCoreLocation.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aedaf8 for /System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation
+dyld[50]: find path "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ade3f8 for /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI
+dyld[50]: find path "/System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af1df8 for /System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987ae1f48 for /System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG
+dyld[50]: find path "/usr/lib/swift/libswiftAccelerate.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b14cd8 for /usr/lib/swift/libswiftAccelerate.dylib
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/swift/libswiftMetal.dylib"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/usr/lib/libIOReport.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aec918 for /usr/lib/libIOReport.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afa740 for /System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement
+dyld[50]: find path "/System/Library/PrivateFrameworks/AppleIDAuthSupport.framework/Versions/A/AppleIDAuthSupport"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afa008 for /System/Library/PrivateFrameworks/AppleIDAuthSupport.framework/Versions/A/AppleIDAuthSupport
+dyld[50]: find path "/System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b203f8 for /System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation
+dyld[50]: find path "/System/Library/PrivateFrameworks/KeychainCircle.framework/Versions/A/KeychainCircle"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af5a20 for /System/Library/PrivateFrameworks/KeychainCircle.framework/Versions/A/KeychainCircle
+dyld[50]: find path "/System/Library/PrivateFrameworks/URLFormatting.framework/Versions/A/URLFormatting"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b04508 for /System/Library/PrivateFrameworks/URLFormatting.framework/Versions/A/URLFormatting
+dyld[50]: find path "/usr/lib/libcsfde.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afe690 for /usr/lib/libcsfde.dylib
+dyld[50]: find path "/usr/lib/libCoreStorage.dylib"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aed238 for /usr/lib/libCoreStorage.dylib
+dyld[50]: find path "/System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Versions/A/ProtectedCloudStorage"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987af72e0 for /System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Versions/A/ProtectedCloudStorage
+dyld[50]: find path "/System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/EFILogin"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afe430 for /System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/EFILogin
+dyld[50]: find path "/System/Library/PrivateFrameworks/CloudServices.framework/Versions/A/CloudServices"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987b03690 for /System/Library/PrivateFrameworks/CloudServices.framework/Versions/A/CloudServices
+dyld[50]: find path "/System/Library/PrivateFrameworks/OctagonTrust.framework/Versions/A/OctagonTrust"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987afac28 for /System/Library/PrivateFrameworks/OctagonTrust.framework/Versions/A/OctagonTrust
+dyld[50]: find path "/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras"
+dyld[50]:   not found: weak-linked and pre-built-as-missing dylib
+dyld[50]: find path "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit"
+dyld[50]:   found: prebuilt-loader-dylib matching path
+dyld[50]: using PrebuiltLoader 0x7ff987aff9b8 for /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+/var/run/mDNSResponder: No such file or directory
+/etc/resolv.conf: No such file or directory
+lo0: 127.0.0.1
+lo0: ::1
+route to 1.1.1.1: Network is unreachable
+dyld[50]: find path "/usr/lib/libnetwork.dylib"
+dyld[50]:   possible path(original path on disk): "/usr/lib/libnetwork.dylib"
+dyld[50]:   found: already-loaded-by-path: "/usr/lib/libnetwork.dylib"
+getaddrinfo            x: 16.97 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      x: 0.13 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG x: 0.53 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          x: 2.09 ms, Unknown host
+dyld[50]: find path "/usr/lib/libresolv.9.dylib"
+dyld[50]:   possible path(original path on disk): "/usr/lib/libresolv.9.dylib"
+dyld[50]:   found: already-loaded-by-path: "/usr/lib/libresolv.9.dylib"
+res_query              x: 4.29 ms, -1 bytes

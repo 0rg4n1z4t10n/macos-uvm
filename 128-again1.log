@@ -1,0 +1,13 @@
+== 128 again, on a new Mac
+ROW tag                fw kernel  load1  ready    cmd
+base-a: not ready
+/dev/disk3s1      2871 1565      1220    57%   59310 12494280    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 365 s
+mkrecovery: recovery inspected at 365 s
+mkrecovery: image changed at 419 s
+hdiutil: couldn't eject "disk2" - Resource busy
+ROW base-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 364 s
+no image base
+[exit 0 after 512 s]

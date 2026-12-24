@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'vm/boot.kc'
+/Users/runner/actions-runner/cached/externals/node20/bin/node
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+Executable=/Users/runner/actions-runner/cached/externals/node20/bin/node
+CodeDirectory v=20500 size=715888 flags=0x10000(runtime) hashes=22361+7 location=embedded
+Authority=Developer ID Application: Node.js Foundation (HX7739G8FX)
+Executable=/Users/runner/actions-runner/cached/externals/node24/bin/node
+CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded
+Authority=Developer ID Application: Node.js Foundation (HX7739G8FX)
