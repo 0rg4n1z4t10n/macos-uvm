@@ -18,7 +18,8 @@ SRC := $(wildcard src/lib/vmm/*.c src/lib/vmm/intel/*.c src/lib/vmm/io/*.c) \
        $(wildcard src/lib/*.c src/lib/firmware/*.c) src/hyperkit.c
 OBJ := $(SRC:src/%.c=build/%.o)
 
-ifeq ($(shell uname -s),Linux)
+# ZIG is set where ci/check.sh compiles the macOS build on Linux.
+ifeq ($(shell uname -s)$(ZIG),Linux)
 include linux/linux.mk
 else
 
