@@ -44,9 +44,6 @@ rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
-rm -f stdin serial.log vmm.err; mkfifo stdin
-nohup sleep 100000 > stdin 2>/dev/null &
-echo $! > stdin-holder.pid
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_TIMELINE,UVM_VMM_RUN_UNTIL,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_MEM_THREADS,UVM_VMM_FASTBLK,UVM_VMM_VMCS_FULL,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID)
 mkdir -p fb vsock
 fwarg=(-f bootrom,"$PWD/fw.fd")
@@ -54,15 +51,30 @@ fwarg=(-f bootrom,"$PWD/fw.fd")
 IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1} PAUSE_EXIT=${PAUSE_EXIT-1}; [ "$PAUSE_EXIT" = 0 ] && PAUSE_EXIT=; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
-stage "vm-up: starting the VMM${NET:+, vmnet}"
-nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H ${PAUSE_EXIT:+-P} -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
-  -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
-  ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
-  < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
+rm -f vmm-silent.*
+start() {
+  rm -f stdin serial.log vmm.err; mkfifo stdin
+  nohup sleep 100000 > stdin 2>/dev/null &
+  echo $! > stdin-holder.pid
+  stage "vm-up: starting the VMM${NET:+, vmnet}"
+  nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H ${PAUSE_EXIT:+-P} -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
+    -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
+    ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
+    < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
+}
+# Two firmware starts printed nothing while the VMM ran on (runs 51498685485, 51491573145), cause unknown: keep what shows where it is, then start again.
+restart_silent() {
+  echo "no output after $i s: starting again"; stage "vm-up: no output, starting again"
+  for p in $(pgrep -f "$VMM_CORE"); do sudo -n sample "$p" 2 2>/dev/null; done > vmm-silent.sample
+  cp vmm.err vmm-silent.err
+  "$here/vm-down.sh"; start
+}
+start
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   sleep 1
   grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
   [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
+  [ "$i" = 25 ] && [ -z "${KCBOOT:-}" ] && [ ! -s serial.log ] && restart_silent
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
   case $i in 45|90) grep -q "Darwin Kernel\|UVM-INIT" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
 done

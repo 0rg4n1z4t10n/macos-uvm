@@ -30,6 +30,10 @@ for l in open(ser, errors="replace"):
             names.add(n); out.append("%s=%.0f" % (n, float(l.split()[0]) * 1000))
 print("MARKS %-14s %s" % (tag, " ".join(out)))
 P
+[ -f "$VMDIR/vmm-silent.err" ] && {
+  echo "SILENT $1: first start printed nothing, started again"; tail -40 "$VMDIR/vmm-silent.err" | cut -c1-400
+  sed -n '/Call graph/,/Total number/p' "$VMDIR/vmm-silent.sample" | cut -c1-160 | head -70
+}
 [ -s "$VMDIR/serial.log" ] || {
   echo "SILENT $1: no output at all"; pgrep -fl build/uvm-vmm-core; tail -40 "$VMDIR/vmm.err" | cut -c1-400
   for p in $(pgrep -f build/uvm-vmm-core); do sudo sample "$p" 2 2>/dev/null | sed -n '/Call graph/,/Total number/p' | cut -c1-160 | head -70; done
