@@ -4,3 +4,4 @@
 *.pkg
 .build-*/
 arm64-boot-test/build/
+__pycache__/

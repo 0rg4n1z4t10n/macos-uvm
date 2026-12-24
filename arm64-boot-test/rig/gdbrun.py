@@ -11,6 +11,13 @@ WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep"
          "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait"]
 MATCHES = ["IOService22waitForMatchingService", "IOService14waitForService"]
 TEXTS = ["panic", "IOLog", "kprintf"]
+# Lookups by name: the function, which argument holds the name, and what a miss returns.
+LOOKUPS = {"SecureDTGetProperty": (1, 0xffffffff), "DTGetProperty": (1, 0xffffffff), "SecureDTLookupEntry": (1, 0xffffffff),
+           "DTLookupEntry": (1, 0xffffffff), "PE_parse_boot_argn": None, "PE_get_default": (0, 0),
+           "_ZNK15IORegistryEntry11getPropertyEPKc": (1, 0), "_ZNK15IORegistryEntry12copyPropertyEPKc": (1, 0),
+           "_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej": (1, 0),
+           "_ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej": (1, 0),
+           "_ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_": (0, 0)}
 lay, impdef, kexts = {}, {}, []
 for line in open(f"{work}/layout.txt"):
     k, *v = line.split()
@@ -113,11 +120,13 @@ actions = {va: ("reg", w) for va, w in impdef.items()}
 for a, n in syms:
     if n in WAITS or any(m in n for m in MATCHES): actions[a] = ("wait", n)
     elif n in TEXTS: actions[a] = ("text", n)
+    elif LOOKUPS.get(n): actions[a] = ("lookup", n)
 for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = actions[va]
 for a in actions: cmd(f"Z0,{a:x},4")
-print(f"started, {len(actions)} stops, {len(syms)} names", flush=True)
+print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
 deadline, state, seen = start + seconds, "time limit", collections.Counter()
+pending = {}
 
 
 def look():
@@ -138,6 +147,18 @@ while time.time() < deadline:
     if r is None: s.sendall(b"\x03"); recv(5); break
     pc = reg(32)
     kind = actions.get(pc)
+    if pc in pending:
+        sp = reg(31)
+        for w in [w for w in pending[pc] if w[0] == sp]:
+            pending[pc].remove(w)
+            if reg(0) & (0xffffffff if w[2] else ~0) == w[2] and not seen[w[1]]:
+                print(f"{time.time() - start:7.2f} missing {w[1][1]!r} ({w[1][0]}) asked by {where(pc)}", flush=True)
+                seen[w[1]] += 1
+        if not pending[pc]: del pending[pc]
+        if not kind:
+            cmd(f"z0,{pc:x},4")
+            if pc in pending: cmd("s"); cmd(f"Z0,{pc:x},4")
+            continue
     if not kind: state = f"unexpected stop {r} at {where(pc)}"; break
     if kind[0] == "reg":
         w = kind[1]
@@ -150,13 +171,21 @@ while time.time() < deadline:
     if kind[0] == "text":
         if seen["text"] < 400: print(f"{time.time() - start:7.2f} {kind[1]}: {formatted()}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" else ""), flush=True)
         seen["text"] += 1
+    elif kind[0] == "lookup":
+        arg, miss = LOOKUPS[kind[1]]
+        seen["lookup"] += 1
+        back = reg(30) | 0xffff800000000000
+        if seen["lookup"] < 60000:
+            if back not in pending and back not in actions: cmd(f"Z0,{back:x},4")
+            pending.setdefault(back, []).append((reg(31), (kind[1].split("Entry")[-1][:22], text(reg(arg))), miss))
     else:
         key = (kind[1], *trace(5))
-        if not seen[key] and len(seen) < 160: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
+        if not seen[key] and len(seen) < 900: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
         seen[key] += 1
     cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
 
 pc = reg(32)
+print(f"{seen['lookup']} lookups by name")
 print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
 m = socket.socket(socket.AF_UNIX); m.connect(mon); m.settimeout(2)
 
