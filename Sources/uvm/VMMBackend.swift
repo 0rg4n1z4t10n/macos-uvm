@@ -115,6 +115,9 @@ final class VMMSession: @unchecked Sendable {
     let config: VMConfig
     let control: String
     let isRecoveryImage: Bool
+    /// Read-only folders, each given to the guest as a disk made at start (volume name = tag),
+    /// readable only by this user and deleted with the run directory.
+    let shares: [(tag: String, path: String)]
     let runDirectory: URL
     let shell: SerialShell?
     private let process = Process()
@@ -139,7 +142,20 @@ final class VMMSession: @unchecked Sendable {
             throw UVMError("the vmm backend runs amd64 guests; this image is \(config.arch)")
         }
         isRecoveryImage = config.base != nil
-        guard shares.isEmpty else { throw UVMError("the vmm backend doesn't support shared folders yet") }
+        guard shares.isEmpty || isRecoveryImage else { throw UVMError("the vmm backend shares folders only with recovery-based images") }
+        self.shares = try shares.map { spec in
+            guard let eq = spec.firstIndex(of: "=") else { throw UVMError.usage("bad share \(spec)") }
+            var path = String(spec[spec.index(after: eq)...])
+            guard path.hasSuffix(":ro") else {
+                throw UVMError.usage("the vmm backend shares folders read-only for now: add :ro to the volume (\(spec))")
+            }
+            path.removeLast(3)
+            let tag = String(spec[..<eq])
+            guard !tag.isEmpty, tag.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else {
+                throw UVMError.usage("share tags for the vmm backend use letters, digits, '-', '_' and '.' (\(tag))")
+            }
+            return (tag, path)
+        }
         if recovery, !isRecoveryImage { throw UVMError("--recovery is not supported by the vmm backend yet") }
         if graphics { FileHandle.standardError.write(Data("uvm-vmm: no window yet; the framebuffer is headless\n".utf8)) }
         runDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-vmm-\(getpid())")
@@ -169,8 +185,12 @@ final class VMMSession: @unchecked Sendable {
             throw UVMError("\(f) is missing")
         }
         try? fm.removeItem(at: runDirectory)
-        try fm.createDirectory(at: runDirectory, withIntermediateDirectories: true)
+        try fm.createDirectory(at: runDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? fm.removeItem(at: runDirectory) }
+        var shareDisks: [VMM.Disk] = []
+        for share in shares {
+            shareDisks.append(VMM.Disk(path: try makeShareDisk(tag: share.tag, folder: share.path), readOnly: true))
+        }
         let memoryMB = Int(config.memorySize >> 20)
         let openCore = try openCoreImage(coreDir: coreDir, memoryMB: memoryMB)
         if !isRecoveryImage {
@@ -179,7 +199,7 @@ final class VMMSession: @unchecked Sendable {
             vsockDirectory = dir.path
         }
         let args = try VMM.coreArguments(
-            cpus: config.cpuCount, memoryMB: memoryMB, openCore: openCore, disk: disk, extraDisks: extraDisks,
+            cpus: config.cpuCount, memoryMB: memoryMB, openCore: openCore, disk: disk, extraDisks: extraDisks + shareDisks,
             firmware: firmware, framebuffer: isRecoveryImage ? nil : (config.display.width, config.display.height),
             vsockDirectory: vsockDirectory)
 
@@ -292,14 +312,36 @@ final class VMMSession: @unchecked Sendable {
         }
     }
 
+    private func makeShareDisk(tag: String, folder: String) throws -> String {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue else {
+            throw UVMError.notFound("folder \(folder)")
+        }
+        let out = runDirectory.appendingPathComponent("share-\(tag)")
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+        p.arguments = ["create", "-quiet", "-fs", "JHFS+", "-volname", tag, "-layout", "GPTSPUD", "-format", "UDTO",
+                       "-srcfolder", folder, out.path]
+        try p.run()
+        p.waitUntilExit()
+        let image = out.appendingPathExtension("cdr")
+        guard p.terminationStatus == 0, FileManager.default.fileExists(atPath: image.path) else {
+            throw UVMError("could not make a disk from \(folder)")
+        }
+        chmod(image.path, 0o600)
+        return image.path
+    }
+
     /// The guest mounts the data disks a little after its shell starts; commands
     /// wait for them so nothing is written to the throwaway root by mistake.
     private func waitForDataDisks() {
         guard let shell else { return }
-        if !config.disks.isEmpty {
-            let script = "for i in $(seq 480); do for v in /Volumes/*; do [ -e \"$v/uvm-session\" ] && exit 0; done; sleep 0.25; done; exit 1\n"
-            let status = (try? shell.run(Data(script.utf8), timeout: 150) { _ in }) ?? 1
-            if status != 0 { FileHandle.standardError.write(Data("uvm-vmm: the guest did not mount its data disk\n".utf8)) }
+        if !config.disks.isEmpty || !shares.isEmpty {
+            var checks = config.disks.isEmpty ? [] : ["ls /Volumes/*/uvm-session >/dev/null 2>&1"]
+            checks += shares.map { "[ -d '/Volumes/\($0.tag)' ]" }
+            let script = "for i in $(seq 1200); do \(checks.joined(separator: " && ")) && exit 0; sleep 0.25; done; exit 1\n"
+            let status = (try? shell.run(Data(script.utf8), timeout: 330) { _ in }) ?? 1
+            if status != 0 { FileHandle.standardError.write(Data("uvm-vmm: the guest did not mount its disks in time\n".utf8)) }
         }
         locked {
             dataReady = true

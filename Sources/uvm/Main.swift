@@ -146,7 +146,7 @@ func registerBackends() {
     let vmm = ExternalBackend(name: "vmm", program: me, architectures: [Arch.amd64],
                               extraArguments: ["backend-vmm"], features: [.agent])
     vmm.availability = { VMM.unavailableReason() }
-    vmm.imageFeatures = { config, features in config.base == nil ? features.subtracting([.agent]) : features }
+    vmm.imageFeatures = { config, features in config.base == nil ? features.subtracting([.agent]) : features.union([.shares]) }
     list.append(vmm)
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
     let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64],
