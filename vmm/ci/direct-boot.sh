@@ -35,10 +35,16 @@ fi
 src=$(dirname "$image")
 if grep -qs '^media=' "$src/boot-uuid" && [ -f "$src/boot.kc" ] && [ "$src" != "$PWD" ]; then
   cp "$src/boot-uuid" boot-uuid
-  if [ ! -f boot.kc ] || [ "$src/boot.kc" -nt boot.kc ]; then
-    cp "$src/boot.kc" boot.kc; chmod u+w boot.kc
-    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
+  kc=$src/boot.kc
+  if [ -n "${NETKEY:-}" ]; then
+    # Patched once for each key, beside the base: patching a 66 MB collection takes seconds.
+    kc=$src/boot-$(printf %s "$NETKEY" | shasum | cut -c1-12).kc
+    if [ ! -f "$kc" ] || [ "$src/boot.kc" -nt "$kc" ]; then
+      cp "$src/boot.kc" "$kc.new" && chmod u+w "$kc.new"
+      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null && mv "$kc.new" "$kc"
+    fi
   fi
+  [ "$(readlink boot.kc 2> /dev/null)" = "$kc" ] || ln -sf "$kc" boot.kc
 fi
 # hostbase/hostbase.sh puts boot.kc and boot-uuid (media=UUID) here itself.
 if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; }; then
