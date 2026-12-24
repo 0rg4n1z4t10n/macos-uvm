@@ -15,6 +15,7 @@ w=$!
 env "$@" BOOT_TIMEOUT=${BOOT_TIMEOUT:-240} "$here/vm-up.sh" > "$VMDIR/vm-up.out" 2>&1
 python3 -c 'import time; print(time.time())' > "$VMDIR/ready.t"
 for i in $(seq 100); do [ -f "$VMDIR/vsock.t" ] || ! kill -0 $w 2>/dev/null && break; sleep 0.2; done
+kill $w 2>/dev/null; sudo pkill -f "vsock.py -d $VMDIR -w" 2>/dev/null
 mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log"
 python3 - "$tag" "$VMDIR" "$*" <<'P'
 import os, re, sys
