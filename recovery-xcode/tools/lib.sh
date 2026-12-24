@@ -50,11 +50,11 @@ tolaunchd() {
   g "launchctl list | wc -l" && echo "launchd up after about $((SECONDS - t)) s"
 }
 
-# simvm: the VM with Xcode's layer, launchd and the disks, unless it already runs
+# simvm: the VM with Xcode's layer, launchd and the disks (two.sh), unless it already runs
 simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
-  up "${ROOTMAP:-all}" xcode/disk.map "$("$T/runtimedisk.sh"),ro" work.dmg || return
+  up one second.raw || return
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh; echo "set up in $((SECONDS - t)) s"
 }

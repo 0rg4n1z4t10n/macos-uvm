@@ -23,6 +23,7 @@ while read -r at dev; do
     /uvm/runtime) mkdir -p "$at"; mount_apfs -o rdonly,noatime "$dev" "$at" ;;
   esac || echo "can't mount $dev on $at"
 done < <(printf '%s\n' "${found[@]}" | sort)
+[ -d /usr/local/uvm/xcode ] && { rm -rf /uvm/xcode; ln -s /usr/local/uvm/xcode /uvm/xcode; }
 [ -f /uvm/.uvm-work ] || { echo "no work disk"; ls /dev/disk*; exit 1; }
 mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work $CS/Profiles/Runtimes $CS/Caches/dyld /var/root/Library /var/db /Library/Preferences
 [ -d $D/PrivateFrameworks ] || cp -Rp /uvm/xcode/add/Developer/. $D/

@@ -3,6 +3,7 @@
 #   cache  full macOS's library cache in place of recovery's
 #   jobs   recovery's launchd jobs for launchd on demand, without those in drop.txt (DEMAND=1: none starts by itself)
 #   files  the host paths in added.txt, and our scripts of guest/
+#   xcode  what the next form puts on a disk of its own, in /usr/local/uvm/xcode: the fast start shows the VM only two disks
 # mkmap.sh NAME xcode: a disk with Xcode (iOS and macOS SDKs), CoreSimulator, the device types and iOS 18.5's library cache
 set -euo pipefail
 T=$(cd "$(dirname "$0")" && pwd) name=$1; shift
@@ -16,19 +17,19 @@ each() { # HOST_FOLDER GUEST_FOLDER SKIP_REGEX: the folder's entries but those t
     else line file "$p" "$2/${p##*/}"; fi
   done
 }
-xcode() {
+xcode() { # FOLDER on the disk
+  local at=$1
   local x c p; x=$(readlink -f "${XCODE:-/Applications/Xcode.app}")
-  line volume uvmxcode
-  line file "$T/../added.txt" /.uvm-xcode
-  each "$x/Contents" /Xcode.app/Contents 'Applications|Developer'
-  each "$x/Contents/Developer" /Xcode.app/Contents/Developer 'Documentation|Platforms'
-  for p in iPhoneOS iPhoneSimulator MacOSX; do line tree "$x/Contents/Developer/Platforms/$p.platform" "/Xcode.app/Contents/Developer/Platforms/$p.platform" all; done
-  line tree /Library/Developer/PrivateFrameworks /add/Developer/PrivateFrameworks all
-  line tree /Library/Developer/CoreSimulator/Profiles/DeviceTypes /add/Developer/CoreSimulator/Profiles/DeviceTypes all
+  line file "$T/../added.txt" $at/.uvm-xcode
+  each "$x/Contents" $at/Xcode.app/Contents 'Applications|Developer'
+  each "$x/Contents/Developer" $at/Xcode.app/Contents/Developer 'Documentation|Platforms'
+  for p in iPhoneOS iPhoneSimulator MacOSX; do line tree "$x/Contents/Developer/Platforms/$p.platform" "$at/Xcode.app/Contents/Developer/Platforms/$p.platform" all; done
+  line tree /Library/Developer/PrivateFrameworks $at/add/Developer/PrivateFrameworks all
+  line tree /Library/Developer/CoreSimulator/Profiles/DeviceTypes $at/add/Developer/CoreSimulator/Profiles/DeviceTypes all
   c=/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)
-  for p in "$c"/*iOS-18-5.22F77; do line tree "$p" "/caches/dyld/${c##*/}/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77" all; done
-  for p in /Library/Apple/System/Library/Receipts/com.apple.pkg.{MobileDevice,CoreTypes,XcodeSystemResources}*; do line file "$p" "/add/Receipts/${p##*/}"; done
-  line file /Library/Preferences/com.apple.dt.Xcode.plist /add/com.apple.dt.Xcode.plist 644
+  for p in "$c"/*iOS-18-5.22F77; do line tree "$p" "$at/caches/dyld/${c##*/}/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77" all; done
+  for p in /Library/Apple/System/Library/Receipts/com.apple.pkg.{MobileDevice,CoreTypes,XcodeSystemResources}*; do line file "$p" "$at/add/Receipts/${p##*/}"; done
+  line file /Library/Preferences/com.apple.dt.Xcode.plist $at/add/com.apple.dt.Xcode.plist 644
 }
 extra() {
   local what p d
@@ -51,12 +52,13 @@ extra() {
       done < "$T/../added.txt"
       grep '^/Library/Apple/' "$T/../added.txt" > "$name.links"; line file "$PWD/$name.links" /usr/local/uvm/xcode-links 644
       for p in "$T"/../guest/*; do line file "$p" "/usr/local/uvm/${p##*/}" 755; done ;;
+    xcode) xcode /usr/local/uvm/xcode ;;
     *) echo "mkmap.sh: $what?" >&2; exit 64 ;;
   esac; done
 }
 t0=$SECONDS
 rm -rf "$name.new"; mkdir -p "$name.new"
-if [ "${1:-}" = xcode ]; then xcode > "$name.new/spec"
+if [ "${1:-}" = xcode ]; then { line volume uvmxcode; xcode ""; } > "$name.new/spec"
 else
   extra "$@" > "$name.new/extra"
   ROOT=$PWD/mnt EXTRA=$PWD/$name.new/extra "$VMM/hostbase/base-spec.sh" recovery > "$name.new/spec"
