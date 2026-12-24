@@ -143,6 +143,24 @@ final class DirectBootSupervisorTests: XCTestCase {
         }
     }
 
+    func testPowerOffReachesAProcessStartedFromAThreadThatBlocksSignals() throws {
+        let spec = supervisor("hang").spec
+        var made: DirectBootProcess?
+        let done = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            var all = sigset_t()
+            sigfillset(&all)
+            pthread_sigmask(SIG_BLOCK, &all, nil)
+            made = try? DirectBootProcess(spec)
+            done.signal()
+        }
+        done.wait()
+        let process = try XCTUnwrap(made)
+        usleep(500_000)
+        process.powerOff()
+        XCTAssertEqual(process.wait(timeout: 5), .poweredOff)
+    }
+
     func testBadArgumentsAreNotRetried() throws {
         let s = supervisor("bad")
         XCTAssertThrowsError(try s.start())

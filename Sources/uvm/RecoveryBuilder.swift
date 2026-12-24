@@ -309,11 +309,14 @@ enum DiskContents {
                           "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, disk.path])
         defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
         var entries: [Entry] = []
-        let e = FileManager.default.enumerator(at: mount, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey])
+        let root = mount.resolvingSymlinksInPath().path
+        let e = FileManager.default.enumerator(at: mount.resolvingSymlinksInPath(), includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey])
         while let item = e?.nextObject() as? URL {
             let values = try? item.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
             guard values?.isRegularFile == true else { continue }
-            let rel = String(item.path.dropFirst(mount.path.count))
+            let path = item.resolvingSymlinksInPath().path
+            guard path.hasPrefix(root + "/") else { continue }
+            let rel = String(path.dropFirst(root.count))
             if rel.hasPrefix("/.fseventsd") || rel.hasPrefix("/.Spotlight") || rel.hasPrefix("/.Trashes") { continue }
             if try appleSigned(item) {
                 throw UVMError("\(disk.lastPathComponent) holds a program signed by Apple (\(rel)); Apple's files can't be pushed",

@@ -169,10 +169,24 @@ public final class DirectBootProcess: @unchecked Sendable {
         posix_spawn_file_actions_adddup2(&actions, 1, 2)
         posix_spawn_file_actions_adddup2(&actions, fds[1], eventsFD)
 
+        #if canImport(Darwin)
+        var attributes: posix_spawnattr_t? = nil
+        #else
+        var attributes = posix_spawnattr_t()
+        #endif
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        var none = sigset_t(), all = sigset_t()
+        sigemptyset(&none)
+        sigfillset(&all)
+        posix_spawnattr_setsigmask(&attributes, &none)
+        posix_spawnattr_setsigdefault(&attributes, &all)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF))
+
         var child: pid_t = 0
         let rc = withCStringArray(argv) { cargv in
             withCStringArray(env.map { "\($0.key)=\($0.value)" }) { cenv in
-                posix_spawn(&child, spec.uvmStart.path, &actions, nil, cargv, cenv)
+                posix_spawn(&child, spec.uvmStart.path, &actions, &attributes, cargv, cenv)
             }
         }
         close(fds[1])
