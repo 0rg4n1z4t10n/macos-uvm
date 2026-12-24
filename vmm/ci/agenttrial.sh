@@ -7,14 +7,15 @@ here=$(cd "$(dirname "$0")" && pwd)
 tag=$1; shift
 export VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
 mkdir -p "$VMDIR"; "$here/vm-down.sh" > /dev/null 2>&1
-rm -f "$VMDIR/t0" "$VMDIR/cmd.t" "$VMDIR/ready.json"
+rm -f "$VMDIR/serial.log" "$VMDIR/t0" "$VMDIR/cmd.t" "$VMDIR/ready.json"
 ( until [ -s "$VMDIR/ready.json" ]; do sleep 0.02; done
   sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec -- /usr/bin/true && python3 -c 'import time; print(time.time())' > "$VMDIR/cmd.t" ) 2>/dev/null &
 w=$!
 env WAIT=agent FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W PID1=uvm "$@" "$here/vm-up.sh" > "$VMDIR/vm-up.out" 2>&1
+[ -s "$VMDIR/ready.json" ] || { echo "$tag: not ready"; tail -5 "$VMDIR/vm-up.out"; }
 for i in $(seq 50); do kill -0 $w 2>/dev/null || break; sleep 0.2; done
 kill $w 2>/dev/null; wait $w 2>/dev/null
-mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log"
+mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log" 2>/dev/null
 marks=$(sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec --timeout 10 -- /bin/cat /var/run/uvm-init.txt 2>/dev/null | tr '\n' ' ')
 python3 - "$tag" "$VMDIR" "$*" "$marks" <<'P'
 import json, os, re, sys

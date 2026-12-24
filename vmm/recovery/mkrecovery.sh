@@ -23,17 +23,21 @@ trap cleanup EXIT
 rm -f "$out"; cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
 [ -n "$size" ] && truncate -s "$size" "$out"
 disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$out" | awk 'NR==1 {print $1}')
+if [ -n "$size" ]; then
+  store=$(diskutil list "$disk" | awk '$2 == "Apple_APFS" {print $NF; exit}')
+  diskutil apfs resizeContainer "$store" 0 > /tmp/uvm-resize.txt 2>&1 || { cat /tmp/uvm-resize.txt; exit 1; }
+  lap "container grown"
+fi
 vols=$(python3 "$here/volumes.py" "$disk")
 echo "$vols"
 sysvol=$(echo "$vols" | awk -F'\t' '$2 != "Preboot" && $2 != "Recovery" && $2 != "VM" && $2 != "Update" {print $1; exit}')
 prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
+[ -n "${UNCOMPRESS:-}" ] && df -m "$sys" | tail -1
 if [ -n "${UNCOMPRESS:-}" ]; then
-  store=$(diskutil list "$disk" | awk '$2 == "Apple_APFS" {print $NF; exit}')
-  diskutil apfs resizeContainer "$store" 0 > /tmp/uvm-resize.txt 2>&1 || { cat /tmp/uvm-resize.txt; exit 1; }
   for p in $UNCOMPRESS; do
-    sudo ditto --nohfsCompression "$sys/$p" "$sys/$p.uvm" && sudo rm -rf "${sys:?}/$p" && sudo mv "$sys/$p.uvm" "$sys/$p"
+    sudo ditto --nohfsCompression "$sys/$p" "$sys/$p.uvm" && sudo rm -rf "${sys:?}/$p" && sudo mv "$sys/$p.uvm" "$sys/$p" || { echo "could not unpack $p"; exit 1; }
   done
   lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1
 fi
@@ -85,6 +89,7 @@ if [ -n "${PID1:-}" ]; then
 fi
 if [ -n "${TRIM:-}" ]; then
   sudo find "$sys/System/Library/Filesystems/apfs.fs" "$sys/usr/libexec" -name apfs_boot_util -print -exec cp "$sys/usr/bin/true" {} \;
+  for p in usr/libexec/cc_fips_test usr/sbin/BootCacheControl; do [ -e "$sys/$p" ] && sudo cp "$sys/usr/bin/true" "$sys/$p"; done
   rc=$sys/usr/libexec/rc.temporaryDataVolume.sh
   sudo cp "$here/datavolume.sh" "$rc" && sudo chmod 755 "$rc"
   rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
