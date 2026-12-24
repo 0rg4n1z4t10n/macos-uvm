@@ -1,0 +1,1034 @@
+{
+ "builds": [
+  {
+   "major": "10.4",
+   "which": "oldest",
+   "version": "10.4.4",
+   "build": "8G1165",
+   "date": "2006-01-10",
+   "arch": "i386",
+   "note": "on the first Intel Macs only"
+  },
+  {
+   "major": "10.4",
+   "which": "newest",
+   "version": "10.4.11 + Security Update 2009-005",
+   "build": "8S2525",
+   "date": "2009-09-10",
+   "arch": "i386",
+   "note": "10.4.11 itself is 8S2167"
+  },
+  {
+   "major": "10.5",
+   "which": "oldest",
+   "version": "10.5",
+   "build": "9A581",
+   "date": "2007-10-26",
+   "arch": "i386, x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.5",
+   "which": "newest",
+   "version": "10.5.8 + Security Update 2012-003",
+   "build": "unknown",
+   "date": "2012-05-14",
+   "arch": "i386, x86_64",
+   "note": "10.5.8 itself is 9L30"
+  },
+  {
+   "major": "10.6",
+   "which": "oldest",
+   "version": "10.6",
+   "build": "10A432",
+   "date": "2009-08-28",
+   "arch": "i386, x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.6",
+   "which": "newest",
+   "version": "10.6.8 + Security Update 2013-004",
+   "build": "10K1136",
+   "date": "2013-09-12",
+   "arch": "i386, x86_64",
+   "note": "10.6.8 v1.1 itself is 10K549"
+  },
+  {
+   "major": "10.7",
+   "which": "oldest",
+   "version": "10.7",
+   "build": "11A511",
+   "date": "2011-07-20",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.7",
+   "which": "newest",
+   "version": "10.7.5 + Security Update 2014-004",
+   "build": "11G1120",
+   "date": "2014-09-17",
+   "arch": "x86_64",
+   "note": "10.7.5 itself is 11G63"
+  },
+  {
+   "major": "10.8",
+   "which": "oldest",
+   "version": "10.8",
+   "build": "12A269",
+   "date": "2012-07-25",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.8",
+   "which": "newest",
+   "version": "10.8.5 + Security Update 2015-006",
+   "build": "12F2560",
+   "date": "2015-08-13",
+   "arch": "x86_64",
+   "note": "10.8.5 itself is 12F45"
+  },
+  {
+   "major": "10.9",
+   "which": "oldest",
+   "version": "10.9",
+   "build": "13A603",
+   "date": "2013-10-22",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.9",
+   "which": "newest",
+   "version": "10.9.5 + Security Update 2016-004",
+   "build": "13F1911",
+   "date": "2016-07-18",
+   "arch": "x86_64",
+   "note": "10.9.5 itself is 13F34"
+  },
+  {
+   "major": "10.10",
+   "which": "oldest",
+   "version": "10.10",
+   "build": "14A389",
+   "date": "2014-10-16",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.10",
+   "which": "newest",
+   "version": "10.10.5 + Security Update 2017-003",
+   "build": "14F2511",
+   "date": "2017-07-19",
+   "arch": "x86_64",
+   "note": "10.10.5 itself is 14F27"
+  },
+  {
+   "major": "10.11",
+   "which": "oldest",
+   "version": "10.11",
+   "build": "15A284",
+   "date": "2015-09-30",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.11",
+   "which": "newest",
+   "version": "10.11.6 + Security Update 2018-004",
+   "build": "15G22010",
+   "date": "2018-07-09",
+   "arch": "x86_64",
+   "note": "10.11.6 itself is 15G31"
+  },
+  {
+   "major": "10.12",
+   "which": "oldest",
+   "version": "10.12",
+   "build": "16A323",
+   "date": "2016-09-20",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.12",
+   "which": "newest",
+   "version": "10.12.6 + Security Update 2019-005",
+   "build": "16G2136",
+   "date": "2019-09-26",
+   "arch": "x86_64",
+   "note": "10.12.6 itself is 16G29"
+  },
+  {
+   "major": "10.13",
+   "which": "oldest",
+   "version": "10.13",
+   "build": "17A365",
+   "date": "2017-09-25",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.13",
+   "which": "newest",
+   "version": "10.13.6 + Security Update 2020-006",
+   "build": "17G14042",
+   "date": "2020-11-12",
+   "arch": "x86_64",
+   "note": "10.13.6 itself is 17G65, or 17G66 in the installer"
+  },
+  {
+   "major": "10.14",
+   "which": "oldest",
+   "version": "10.14",
+   "build": "18A391",
+   "date": "2018-09-24",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.14",
+   "which": "newest",
+   "version": "10.14.6 + Security Update 2021-005",
+   "build": "18G9323",
+   "date": "2021-07-21",
+   "arch": "x86_64",
+   "note": "the installer has 18G103"
+  },
+  {
+   "major": "10.15",
+   "which": "oldest",
+   "version": "10.15",
+   "build": "19A583",
+   "date": "2019-10-07",
+   "arch": "x86_64",
+   "note": ""
+  },
+  {
+   "major": "10.15",
+   "which": "newest",
+   "version": "10.15.8",
+   "build": "19H2036",
+   "date": "2026-02-02",
+   "arch": "x86_64",
+   "note": "the installer has 10.15.7, 19H15"
+  },
+  {
+   "major": "11",
+   "which": "oldest",
+   "version": "11.0.1",
+   "build": "20B29",
+   "date": "2020-11-12",
+   "arch": "x86_64, arm64",
+   "note": "11.0 (20A2411) came only on the first M1 Macs"
+  },
+  {
+   "major": "11",
+   "which": "newest",
+   "version": "11.7.11",
+   "build": "20G1443",
+   "date": "2026-02-02",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "12",
+   "which": "oldest",
+   "version": "12.0.1",
+   "build": "21A559",
+   "date": "2021-10-25",
+   "arch": "x86_64, arm64",
+   "note": "12.0 (21A344) came only on new MacBook Pros"
+  },
+  {
+   "major": "12",
+   "which": "newest",
+   "version": "12.7.6",
+   "build": "21H1320",
+   "date": "2024-07-29",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "13",
+   "which": "oldest",
+   "version": "13.0",
+   "build": "22A380",
+   "date": "2022-10-24",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "13",
+   "which": "newest",
+   "version": "13.7.8",
+   "build": "22H730",
+   "date": "2025-08-20",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "14",
+   "which": "oldest",
+   "version": "14.0",
+   "build": "23A344",
+   "date": "2023-09-26",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "14",
+   "which": "newest",
+   "version": "14.8.10",
+   "build": "23J643",
+   "date": "2026-12-21",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "15",
+   "which": "oldest",
+   "version": "15.0",
+   "build": "24A335",
+   "date": "2024-09-16",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "15",
+   "which": "newest",
+   "version": "15.8.5",
+   "build": "24H350",
+   "date": "2026-12-21",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "26",
+   "which": "oldest",
+   "version": "26.0",
+   "build": "25A354",
+   "date": "2025-09-15",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "26",
+   "which": "newest",
+   "version": "26.7.5",
+   "build": "25G450",
+   "date": "2026-12-21",
+   "arch": "x86_64, arm64",
+   "note": ""
+  },
+  {
+   "major": "27",
+   "which": "oldest",
+   "version": "27.0",
+   "build": "26A428",
+   "date": "2026-09-14",
+   "arch": "arm64",
+   "note": ""
+  },
+  {
+   "major": "27",
+   "which": "newest",
+   "version": "27.3.1",
+   "build": "26C91",
+   "date": "2026-12-21",
+   "arch": "arm64",
+   "note": ""
+  }
+ ],
+ "addresses": [
+  {
+   "major": "10.4",
+   "version": "10.4.11",
+   "build": "8S2167",
+   "kind": "update",
+   "url": "https://download.info.apple.com/Mac_OS_X/061-4048.20071114.6Gn4g/MacOSXUpdCombo10.4.11Intel.dmg"
+  },
+  {
+   "major": "10.5",
+   "version": "10.5.8",
+   "build": "9L30",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-85213-20191017-1c7ca848-489c-4562-9a6a-2cfe4e04ccb0/MacOSXUpdCombo10.5.8.dmg"
+  },
+  {
+   "major": "10.6",
+   "version": "10.6.8 v1.1",
+   "build": "10K549",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-98151-20191017-dd149ff4-aa3a-4b37-8737-f3741b94d9f9/MacOSXUpdCombo10.6.8.dmg"
+  },
+  {
+   "major": "10.6",
+   "version": "10.6.8 SU 2013-004",
+   "build": "10K1136",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-91753-20191011-d7d48033-9455-4979-89fa-5004de91b471/SecUpd2013-004.dmg"
+  },
+  {
+   "major": "10.7",
+   "version": "10.7.5",
+   "build": "11G63",
+   "kind": "installer",
+   "url": "https://updates.cdn-apple.com/2021/macos/041-7683-20210614-E610947E-C7CE-46EB-8860-D26D71F0D3EA/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.7",
+   "version": "10.7.5",
+   "build": "11G63",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-98159-20191017-3c8e5351-e2b9-4684-855c-88c762dd68dc/MacOSXUpdCombo10.7.5.dmg"
+  },
+  {
+   "major": "10.7",
+   "version": "10.7.5 SU 2014-004",
+   "build": "11G1120",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-84814-20191010-643704ec-7509-4a27-8853-ff5c50dd0e59/SecUpd2014-004Lion.dmg"
+  },
+  {
+   "major": "10.8",
+   "version": "10.8.x",
+   "build": "",
+   "kind": "installer",
+   "url": "https://updates.cdn-apple.com/2021/macos/031-0627-20210614-90D11F33-1A65-42DD-BBEA-E1D9F43A6B3F/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.8",
+   "version": "10.8.5",
+   "build": "12F37",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-84796-20191010-91ff67da-0340-4efd-b300-9e10cd10379c/OSXUpdCombo10.8.5.dmg"
+  },
+  {
+   "major": "10.8",
+   "version": "10.8.5 Supplemental",
+   "build": "12F45",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-84792-20191010-46d33aee-e55b-4d6f-84c5-1cec67b6492e/OSXUpd10.8.5Supp.dmg"
+  },
+  {
+   "major": "10.8",
+   "version": "10.8.5 SU 2015-006",
+   "build": "12F2560",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-88225-20191011-94ae13f5-2226-4099-b301-8a26df2689bf/SecUpd2015-006MtLion.dmg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.x",
+   "build": "",
+   "kind": "recovery",
+   "url": "http://oscdn.apple.com/content/downloads/33/62/031-10295/gho4r94w66f5v4ujm0sz7k1m0hua68i6oo/RecoveryImage/RecoveryImage.dmg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.x",
+   "build": "",
+   "kind": "recovery",
+   "url": "http://oscdn.apple.com/content/downloads/33/62/031-10295/gho4r94w66f5v4ujm0sz7k1m0hua68i6oo/OSInstaller/InstallESD.dmg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.5",
+   "build": "13F34",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple69/v4/a6/b2/66/a6b26643-7d56-d42f-1b0f-e605e094c8fa/encrypted1094904501970168333.pfpkg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.5",
+   "build": "13F34",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple49/v4/a5/ef/b4/a5efb468-7f48-1395-d8e4-2194ba4d688a/encrypted5063122388219779779.pkg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.5",
+   "build": "13F34",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-84842-20191010-6cd58113-6c02-49ec-8f4b-9557ecd838c2/OSXUpdCombo10.9.5.dmg"
+  },
+  {
+   "major": "10.9",
+   "version": "10.9.5 SU 2016-004",
+   "build": "13F1911",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-88472-20191011-dc4b6fe9-ce71-4b63-80fd-e252d1f3fd33/SecUpd2016-004Mavericks.dmg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5",
+   "build": "14F27",
+   "kind": "installer",
+   "url": "http://updates-http.cdn-apple.com/2019/cert/061-41343-20191023-02465f92-3ab5-4c92-bfe2-b725447a070d/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5",
+   "build": "14F27",
+   "kind": "installer",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-41343-20191023-02465f92-3ab5-4c92-bfe2-b725447a070d/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5",
+   "build": "14F27",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple49/v4/15/89/37/1589378d-0b6e-ef90-5533-b2f3bb2fe491/encrypted1202238309850061611.pfpkg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5",
+   "build": "14F27",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple69/v4/61/cb/04/61cb0419-ba73-70c1-02ce-b1cee2f2269c/encrypted8769637421434146660.pkg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5",
+   "build": "14F27",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-88380-20191011-c5bbb3ec-7f37-4b44-8cb4-753810df3edc/OSXUpdCombo10.10.5.dmg"
+  },
+  {
+   "major": "10.10",
+   "version": "10.10.5 SU 2017-003",
+   "build": "14F2511",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-89039-20191011-24e9e414-a496-4614-985c-0d2711758b08/SecUpd2017-003Yosemite.dmg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11",
+   "build": "15A284",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple3/v4/74/d2/82/74d28291-9db9-7ae2-305d-9b8b3f5fd463/ftk3252456602304584541.pkg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6",
+   "build": "15G31",
+   "kind": "installer",
+   "url": "http://updates-http.cdn-apple.com/2019/cert/061-41424-20191024-218af9ec-cf50-4516-9011-228c78eda3d2/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6",
+   "build": "15G31",
+   "kind": "installer",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-41424-20191024-218af9ec-cf50-4516-9011-228c78eda3d2/InstallMacOSX.dmg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6",
+   "build": "15G31",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple60/v4/45/df/86/45df865d-d24d-01d6-2b2c-c003317293ac/signed.dcr.6112397842917719871.pfpkg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6",
+   "build": "15G31",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple20/v4/dc/94/05/dc940501-f06f-2a91-555e-3dc272653af5/izt4803713449411067066.pkg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6",
+   "build": "15G31",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-88497-20191011-7c5dfb9c-fb81-4d22-afe6-230cd077c850/OSXUpdCombo10.11.6.dmg"
+  },
+  {
+   "major": "10.11",
+   "version": "10.11.6 SU 2018-004",
+   "build": "15G22010",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-90801-20191011-d72312e9-c765-400a-b3bb-889f86d2ac7d/SecUpd2018-004ElCapitan.dmg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12",
+   "build": "16A323",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple62/v4/a3/a3/14/a3a31405-6063-cb0e-5af4-fdeb8fc39491/signed.dcr.6908747036561828369.pfpkg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12",
+   "build": "16A323",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple62/v4/af/5f/9d/af5f9d8e-cf9c-8147-c51c-c3c1fececb99/jze1425880974225146329.pkg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6",
+   "build": "16G29",
+   "kind": "installer",
+   "url": "http://updates-http.cdn-apple.com/2019/cert/061-39476-20191023-48f365f4-0015-4c41-9f44-39d3d2aca067/InstallOS.dmg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6",
+   "build": "16G29",
+   "kind": "installer",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-39476-20191023-48f365f4-0015-4c41-9f44-39d3d2aca067/InstallOS.dmg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6",
+   "build": "16G29",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple128/v4/a2/a1/31/a2a13149-048e-a4eb-4593-aeb1f0cc7405/signed.dcr.9202330646221877297.pfpkg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6",
+   "build": "16G29",
+   "kind": "installer",
+   "url": "http://osxapps.itunes.apple.com/apple-assets-us-std-000001/Purple118/v4/1a/a1/74/1aa174fe-90b0-eb1f-c96a-3c13cf191052/par759846163980697280.pkg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6",
+   "build": "16G29",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-90765-20191011-837e856d-b522-4865-b64c-641048ed77c4/macOSUpdCombo10.12.6.dmg"
+  },
+  {
+   "major": "10.12",
+   "version": "10.12.6 SU 2019-005",
+   "build": "",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-41806-20191024-434f1d05-63d4-477f-b70d-d0e716f88e87/SecUpd2019-005Sierra.dmg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G65",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/29/03/091-94326/45lbgwa82gbgt7zbgeqlaurw2t9zxl8ku7/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G65",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/29/03/091-94326/45lbgwa82gbgt7zbgeqlaurw2t9zxl8ku7/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G65",
+   "kind": "recovery",
+   "url": "http://swcdn.apple.com/content/downloads/29/03/091-94326/45lbgwa82gbgt7zbgeqlaurw2t9zxl8ku7/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G66",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/06/50/041-91758-A_M8T44LH2AW/b5r4og05fhbgatve4agwy4kgkzv07mdid9/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G66",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/06/50/041-91758-A_M8T44LH2AW/b5r4og05fhbgatve4agwy4kgkzv07mdid9/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G66",
+   "kind": "recovery",
+   "url": "https://swcdn.apple.com/content/downloads/06/50/041-91758-A_M8T44LH2AW/b5r4og05fhbgatve4agwy4kgkzv07mdid9/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6",
+   "build": "17G65",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/041-91759-20191011-01650bca-c2ef-42de-b8a8-63c3fd7d55bc/macOSUpdCombo10.13.6.dmg"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.6 SU 2020-006",
+   "build": "",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2020/macos/001-72527-20201102-6b739fd5-5685-4d8d-96ca-50f762cab6c3/SecUpd2020-006HighSierra.dmg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14",
+   "build": "18A391",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/49/44/041-08708/vtip954dc6zbkpdv16iw18jmilcqdt8uot/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14",
+   "build": "18A391",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/49/44/041-08708/vtip954dc6zbkpdv16iw18jmilcqdt8uot/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14",
+   "build": "18A391",
+   "kind": "recovery",
+   "url": "http://swcdn.apple.com/content/downloads/49/44/041-08708/vtip954dc6zbkpdv16iw18jmilcqdt8uot/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6",
+   "build": "18G103",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/17/32/061-26589-A_8GJTCGY9PC/25fhcu905eta7wau7aoafu8rvdm7k1j4el/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6",
+   "build": "18G103",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/17/32/061-26589-A_8GJTCGY9PC/25fhcu905eta7wau7aoafu8rvdm7k1j4el/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6",
+   "build": "18G103",
+   "kind": "recovery",
+   "url": "https://swcdn.apple.com/content/downloads/17/32/061-26589-A_8GJTCGY9PC/25fhcu905eta7wau7aoafu8rvdm7k1j4el/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6",
+   "build": "18G84",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-41412-20191024-da84aefe-51e5-4548-99fb-b1f7e0a6455f/macOSUpdCombo10.14.6.dmg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6 Supplemental",
+   "build": "18G103",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2019/cert/061-41408-20191024-e12bb1d6-b267-4836-9a00-2d3d3341646f/macOSUpd10.14.6Supplemental.dmg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.6 SU 2021-005",
+   "build": "",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2021/macos/071-44388-20210729-E9ABD965-02E6-4DDB-B671-C9791D4F5006/SecUpd2021-005Mojave.dmg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.6",
+   "build": "19G73",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/41/56/061-94403-A_5AM6QB8TGK/ijdhki76d4rw19t579eblaqc26ngzlhu1p/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.6",
+   "build": "19G73",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/41/56/061-94403-A_5AM6QB8TGK/ijdhki76d4rw19t579eblaqc26ngzlhu1p/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.6",
+   "build": "19G73",
+   "kind": "recovery",
+   "url": "http://swcdn.apple.com/content/downloads/41/56/061-94403-A_5AM6QB8TGK/ijdhki76d4rw19t579eblaqc26ngzlhu1p/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7",
+   "build": "19H15",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/26/37/001-68446/r1dbqtmf3mtpikjnd04cq31p4jk91dceh8/InstallAssistantAuto.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7",
+   "build": "19H15",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/26/37/001-68446/r1dbqtmf3mtpikjnd04cq31p4jk91dceh8/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7",
+   "build": "19H15",
+   "kind": "recovery",
+   "url": "https://swcdn.apple.com/content/downloads/26/37/001-68446/r1dbqtmf3mtpikjnd04cq31p4jk91dceh8/RecoveryHDMetaDmg.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7",
+   "build": "19H2",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2020/macos/001-51036-20200922-5a779a62-abfc-47ae-96a0-f801a4e0d634/macOSUpdCombo10.15.7.dmg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7 Supplemental",
+   "build": "19H15",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2020/macos/001-69961-20201103-fe1663ca-c874-4f17-b1ee-07b1dce871ab/macOSUpd10.15.7Supplemental.dmg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.7 SU 2022-005",
+   "build": "",
+   "kind": "update",
+   "url": "https://updates.cdn-apple.com/2022/macos/012-08542-20220714-C1883E50-94A6-426E-94D3-DFB49BBC62BE/SecUpd2022-005Catalina.dmg"
+  },
+  {
+   "major": "11",
+   "version": "11.0.1",
+   "build": "20B29",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/50/49/001-79699-A_93OMDU5KFG/dkjnjkq9eax1n2wpf8rik5agns2z43ikqu/InstallAssistant.pkg"
+  },
+  {
+   "major": "11",
+   "version": "11.7.10",
+   "build": "20G1427",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/14/38/042-45246-A_NLFOFLCJFZ/jk992zbv98sdzz3rgc7mrccjl3l22ruk1c/InstallAssistant.pkg"
+  },
+  {
+   "major": "11",
+   "version": "11.7.11",
+   "build": "20G1443",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/10/18/047-32248-A_Y7S9K47C9M/rqg3zuwb6dkofsdilmz22awvxtq2sxwr15/InstallAssistant.pkg"
+  },
+  {
+   "major": "12",
+   "version": "12.0.1",
+   "build": "21A559",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/39/60/002-23774-A_KNETE2LDIN/4ll6ahj3st7jhqfzzjt1bjp1nhwl4p4zx7/InstallAssistant.pkg"
+  },
+  {
+   "major": "12",
+   "version": "12.7.4",
+   "build": "21H1123",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/46/57/052-60131-A_KM2RH04C2D/9yzvba1uvpem2wuo95r459qno57qaizwf2/InstallAssistant.pkg"
+  },
+  {
+   "major": "12",
+   "version": "12.7.6",
+   "build": "21H1320",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/24/16/062-40406-A_LQ4WW26M04/j7bl9ygay5prezturwh72ai10fvseh2uhw/InstallAssistant.pkg"
+  },
+  {
+   "major": "13",
+   "version": "13.0",
+   "build": "22A380",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/25/16/012-92138-A_KGGGN26YQB/d0kr042ixfvkboeft8qt2i3aclr5bx1e6p/InstallAssistant.pkg"
+  },
+  {
+   "major": "13",
+   "version": "13.7.2",
+   "build": "22H313",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/51/51/072-36728-A_N5X8ANWQ9J/l4lowuoc3s3tj1et0c2qphkdpu9qznon7k/InstallAssistant.pkg"
+  },
+  {
+   "major": "13",
+   "version": "13.7.8",
+   "build": "22H730",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/09/46/093-22004-A_QNZEDC334I/phigx2zvoggml6sh79my4y51fnvgy8hix4/InstallAssistant.pkg"
+  },
+  {
+   "major": "14",
+   "version": "14.0",
+   "build": "23A344",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/26/09/042-58988-A_114Q05ZS90/yudaal746aeavnzu5qdhk26uhlphm3r79u/InstallAssistant.pkg"
+  },
+  {
+   "major": "14",
+   "version": "14.8.2",
+   "build": "23J126",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/43/05/093-92756-A_8KCV583EO6/rk4pkpm81lfh7ee76z8qupc8jtoo4nrde1/InstallAssistant.pkg"
+  },
+  {
+   "major": "14",
+   "version": "14.8.10",
+   "build": "23J643",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/57/63/142-25748-A_9TJ4EWAV9X/kai6jx18zkb0vhaxe8wss69i17hx7furqv/InstallAssistant.pkg"
+  },
+  {
+   "major": "15",
+   "version": "15.0",
+   "build": "24A335",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/11/43/062-78429-A_DAI7Y9IP98/qxbabjzemiel7guag7q09xxe0631iie45p/InstallAssistant.pkg"
+  },
+  {
+   "major": "15",
+   "version": "15.7.9",
+   "build": "24G830",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/16/08/140-85388-A_3LX3Q36I6P/zxod6nr7zkovvsml6s628z44gdbc4exa5p/InstallAssistant.pkg"
+  },
+  {
+   "major": "15",
+   "version": "15.8.5",
+   "build": "24H350",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/22/47/142-82567-A_VLNBW2YORC/8j0gj24j4tvu2yj5flu5uw1989rs4i4yjc/InstallAssistant.pkg"
+  },
+  {
+   "major": "26",
+   "version": "26.0",
+   "build": "25A354",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/26/38/093-37779-A_Y4733G5GHI/adlxnkoqzyrrzfl1r5krg7ql0cod8vpl5e/InstallAssistant.pkg"
+  },
+  {
+   "major": "26",
+   "version": "26.6.2",
+   "build": "25G83",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/37/33/140-93587-A_GRFFH93NOL/f944yaqo1cjhh2m0kxrl0zhcpg9yb9qphv/InstallAssistant.pkg"
+  },
+  {
+   "major": "26",
+   "version": "26.7.5",
+   "build": "25G450",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/56/25/142-76409-A_12GDBACTIY/h1z8je5npxmtjlll9qr3pnc4gsm5b6dnmf/InstallAssistant.pkg"
+  },
+  {
+   "major": "27",
+   "version": "27.0",
+   "build": "26A428",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/01/05/142-15488-A_9XNIAXWVVL/5ajxcy8xk014o98zz1uut0zrlaj2nx91ln/InstallAssistant.pkg"
+  },
+  {
+   "major": "27",
+   "version": "27.3.1",
+   "build": "26C91",
+   "kind": "installer",
+   "url": "https://swcdn.apple.com/content/downloads/33/00/142-85179-A_BI2UYQKGIR/5bgv9y58t2u9sspnqybpcwqutkyzysmlb1/InstallAssistant.pkg"
+  },
+  {
+   "major": "11",
+   "version": "11.0.1",
+   "build": "20B29",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2020FallFCS/fullrestores/001-79706/93A4C43C-2B45-47AF-84EA-794F8886B85C/UniversalMac_11.0.1_20B29_Restore.ipsw"
+  },
+  {
+   "major": "11",
+   "version": "11.6",
+   "build": "20G165",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/071-97388/C361BF5E-0E01-47E5-8D30-5990BC3C9E29/UniversalMac_11.6_20G165_Restore.ipsw"
+  },
+  {
+   "major": "12",
+   "version": "12.0.1",
+   "build": "21A559",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw"
+  },
+  {
+   "major": "12",
+   "version": "12.6.1",
+   "build": "21G217",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-66032/8D8D90C6-A876-4FFF-BBF4-D158939B3841/UniversalMac_12.6.1_21G217_Restore.ipsw"
+  },
+  {
+   "major": "13",
+   "version": "13.0",
+   "build": "22A380",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-92188/2C38BCD1-2BFF-4A10-B358-94E8E28BE805/UniversalMac_13.0_22A380_Restore.ipsw"
+  },
+  {
+   "major": "13",
+   "version": "13.6",
+   "build": "22G120",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-55833/C0830847-A2F8-458F-B680-967991820931/UniversalMac_13.6_22G120_Restore.ipsw"
+  },
+  {
+   "major": "14",
+   "version": "14.0",
+   "build": "23A344",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw"
+  },
+  {
+   "major": "14",
+   "version": "14.6.1",
+   "build": "23G93",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2024SummerFCS/fullrestores/062-52859/932E0A8F-6644-4759-82DA-F8FA8DEA806A/UniversalMac_14.6.1_23G93_Restore.ipsw"
+  },
+  {
+   "major": "15",
+   "version": "15.0",
+   "build": "24A335",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/062-78489/BDA44327-C79E-4608-A7E0-455A7E91911F/UniversalMac_15.0_24A335_Restore.ipsw"
+  },
+  {
+   "major": "15",
+   "version": "15.6.1",
+   "build": "24G90",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2025SummerFCS/fullrestores/093-10809/CFD6DD38-DAF0-40DA-854F-31AAD1294C6F/UniversalMac_15.6.1_24G90_Restore.ipsw"
+  },
+  {
+   "major": "26",
+   "version": "26.0",
+   "build": "25A354",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-37622/CE01FAB2-7F26-48EE-AEE4-5E57A7F6D8BB/UniversalMac_26.0_25A354_Restore.ipsw"
+  },
+  {
+   "major": "26",
+   "version": "26.6.2",
+   "build": "25G83",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw"
+  },
+  {
+   "major": "27",
+   "version": "27.0",
+   "build": "26A428",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2026FallFCS/afcfc88e-bbe6-44bf-a5da-07c56eebc06c/UniversalMac_27.0_26A428_Restore.ipsw"
+  },
+  {
+   "major": "27",
+   "version": "27.3.1",
+   "build": "26C91",
+   "kind": "ipsw",
+   "url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw"
+  }
+ ]
+}

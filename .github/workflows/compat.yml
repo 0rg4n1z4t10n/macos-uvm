@@ -48,6 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 compat/ci/inventory.py
+      - run: curl -fsS -o /tmp/boards.json https://raw.githubusercontent.com/acidanthera/OpenCorePkg/master/Utilities/macrecovery/boards.json && python3 compat/ci/offers.py /tmp/boards.json
 
   inspect:
     needs: plan
@@ -60,8 +61,8 @@ jobs:
         version: ${{ fromJSON(needs.plan.outputs.inspect) }}
     steps:
       - uses: actions/checkout@v4
-      - run: command -v dmg2img || sudo apt-get install -y -qq p7zip-full dmg2img sleuthkit
-      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; install-*) v=${{ matrix.version }}; compat/ci/compare-install.sh ${v#install-} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
+      - run: sudo apt-get install -y -qq p7zip-full dmg2img sleuthkit lzfse
+      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; facts-*) v=${{ matrix.version }}; compat/ci/fastpath-facts.sh ${v#facts-} ;; install-*) v=${{ matrix.version }}; compat/ci/compare-install.sh ${v#install-} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
 
   firmware:
     needs: plan
