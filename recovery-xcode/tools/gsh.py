@@ -6,13 +6,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument("-t", type=float, default=120); ap.add_argument("-i"); ap.add_argument("-o"); ap.add_argument("cmd")
 a = ap.parse_args()
 cmd = (sys.stdin.read() if a.cmd == "-" else a.cmd).encode()
-leases = open("/var/db/dhcpd_leases").read()
-ip = os.environ.get("VMIP") or re.findall(r"ip_address=(\S+)", leases)[0]
+def ip():
+    try: return os.environ.get("VMIP") or re.findall(r"ip_address=(\S+)", open("/var/db/dhcpd_leases").read())[0]
+    except IndexError: raise OSError("no DHCP lease yet")
 end = time.time() + a.t
 while True:
-    try: s = socket.create_connection((ip, 7000), 5); break
+    try: s = socket.create_connection((ip(), 7000), 5); break
     except OSError as e:
-        if time.time() > end: sys.exit("gsh: no connection to %s: %s" % (ip, e))
+        if time.time() > end: sys.exit("gsh: no connection: %s" % e)
         time.sleep(1)
 def feed():
     try:
