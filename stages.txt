@@ -1,0 +1,15 @@
+07:49:24 vm-down: done
+07:49:24 vm-up: preparing
+07:49:24 vm-up: copying BaseSystem
+07:49:47 vm-up: making the recovery disk
+07:50:14 vm-up: starting the VMM
+07:50:48 vm-up: wait over
+07:51:20 vm-down: stopping the VMM
+07:51:22 vm-down: done
+07:51:22 vm-up: preparing
+07:51:23 vm-up: starting the VMM
+07:51:53 vm-up: wait over
+07:52:28 vm-down: stopping the VMM
+07:52:31 vm-down: done
+07:52:31 vm-up: preparing
+07:52:34 vm-up: starting the VMM

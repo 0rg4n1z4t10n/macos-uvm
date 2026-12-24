@@ -1,0 +1,14 @@
+07:52:28
+System-wide memory free percentage: 91%
+Pages free:                              873475.
+Pages wired down:                        320493.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  378  46628  98.7   05:05 /usr/libexec/secinitd
+  390  26792  57.4   05:05 /System/Library/CoreServices/iconservicesagent
+  987  32876  24.3   03:57 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1472638099
+  170  33196  10.7   05:17 /usr/libexec/mobileassetd
+  427  14128   8.5   05:03 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/ContextStoreAgent
+ps: stdout: Broken pipe

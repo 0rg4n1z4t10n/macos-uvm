@@ -1,0 +1,13 @@
+== 161
+bins-0e4031d39ef1-49c0777b81f8
+START min-a at 07:49:15
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW min-a               2.3   11.5   21.1   32.6   32.9 vsock      -  | REBUILD=1 PID1=1 FB=0 UVM_VMM_RUN_UNTIL=1 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+MARKS min-a          VCPU=48 EBVER=2978 LKC=3532 LKFS=11274 XNU=11486
+START uvm-a at 07:51:12
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW uvm-a               0.3    8.9   19.2   27.7   28.2 vsock      -  | PID1=1 FB=0 UVM_VMM_RUN_UNTIL=1 FWNAME=BHYVE-uvm-prof UVM_VMM_TIMELINE=1
+MARKS uvm-a          VCPU=45 SECS=50 PEIS=52 DXES=59 DXEE=119 BDSS=119 LDOS=128 XBSS=8746 XBSE=8747 EBVER=355 LKC=835 LKFS=8546 XNU=8910
+START uvm-minimal-a at 07:52:20
