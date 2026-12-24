@@ -1,0 +1,66 @@
+name: Mac session
+
+# A live session (vmm/ci/live.sh) on whichever of the Macs asked for comes first.
+# Call it from a job with `concurrency`, so a branch has one session at a time.
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Session name; logs go to vmm-logs/<run>-<name>, and vmm/ci/<name>-start holds the first script's number
+        type: string
+        required: true
+      dir:
+        description: Folder with the numbered scripts
+        type: string
+        required: true
+      labels:
+        description: The two runners to ask for, a JSON list. macos-15-intel twice where times are compared
+        type: string
+        default: '["macos-15-intel", "macos-15-intel"]'
+      firmware:
+        description: Artifact with the firmware, if the workflow made one (otherwise the scripts call get-bins.sh)
+        type: string
+        default: ""
+
+permissions:
+  contents: write  # logs and claim.sh
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  session:
+    name: ${{ inputs.name }} (ask ${{ matrix.ask }})
+    strategy:
+      fail-fast: false
+      matrix:
+        ask: [0, 1]
+    runs-on: ${{ fromJSON(inputs.labels)[matrix.ask] }}
+    timeout-minutes: 330
+    env:
+      FW: ${{ github.workspace }}/${{ inputs.firmware && 'fw' || 'out/bins' }}
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - id: claim
+        run: vmm/ci/claim.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.claim.outputs.won && inputs.firmware
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.firmware }}
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        if: steps.claim.outputs.won
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - name: Scripts from ${{ inputs.dir }}
+        if: steps.claim.outputs.won
+        env:
+          LIVE_DIR: ${{ inputs.dir }}
+          LIVE_NAME: ${{ inputs.name }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: vmm/ci/live.sh
