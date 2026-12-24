@@ -23,6 +23,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdarg.h>
@@ -330,13 +331,13 @@ static void fill_data(void)
 		{"usr/local", 0755}, {"opt", 0755},
 	};
 	char v[16];
-	umask(0);
 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
 		char p[256];
 		snprintf(p, sizeof p, DATA "/%s", dirs[i].path);
 		mkdir(p, dirs[i].mode);
+		if (dirs[i].mode & 01022)
+			chmod(p, dirs[i].mode);
 	}
-	umask(022);
 	if (bootarg("uvm.etc", v, sizeof v) && !strcmp(v, "copy"))
 		copy_tree(TEMPLATE "/private/etc", DATA "/private/etc");
 	else
@@ -375,6 +376,14 @@ static void start_all(void)
 	for (int i = 0; i < SERVICES; i++)
 		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until <= now)
 			start(&services[i]);
+}
+
+static void *start_rest(void *unused)
+{
+	for (int i = NET; i <= DISKS; i++)
+		if (services[i].enabled)
+			start(&services[i]);
+	return unused;
 }
 
 static void ended(struct service *s, int status)
@@ -591,15 +600,26 @@ int init_main(int argc, char **argv)
 		gate_end = ends[1];
 		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
 		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
-		start_all();
+		/* The agent first: the network's program and the disks start beside the folders' setup, and the name service after it,
+		 * whose socket is there before any command. */
+		start(&services[AGENT]);
 		mark("services");
 	}
+	pthread_t rest;
+	bool beside = gate >= 0 && !wait && on("uvm.beside", true) && pthread_create(&rest, NULL, start_rest, NULL) == 0;
+	if (gate >= 0 && !beside)
+		start_all();
 	fill_data();
 	if (services[DNS].enabled && services[DNS].pid <= 0 && on("uvm.fork", true))
 		dns_listen();
+	if (beside) {
+		close(ends[1]);
+		pthread_join(rest, NULL);
+	}
 	if (gate >= 0) {
 		close(ends[0]);
-		close(ends[1]);
+		if (!beside)
+			close(ends[1]);
 		gate = -1;
 	}
 	bool written = false;

@@ -1,4 +1,4 @@
-# The library cache's signature in two parts (CACHE_HASHES=later, guest/pid1.c): first whether it starts at all, what the kernel knows of it before and after, and what a hardened program does in between. Then five starts each in turns: today's image (all), the same with the boot argument that this needs (arg), and the signature in two parts, the second after the first command (later) or at once beside uvm-init (beside). Then a job of 300 short programs and 12 different ones right after the first command, four starts each. Last, what lookups answer in an image with Apple's way of them and in ours: IPv4, IPv6 only, both, no such name, no server that answers; and four starts each of those two.
+# The library cache's signature in two parts (CACHE_HASHES=later, guest/pid1.c): first whether it starts at all, what the kernel knows of it before and after, and what a hardened program does in between. Then five starts each in turns: today's image (all), the same with the boot argument that this needs (arg), and the signature in two parts, the second after the first command (later) or at once beside uvm-init (beside), and today's with the network's program and the disks started before the folders are set up, as until now (old). Then a job of 300 short programs and 12 different ones right after the first command, four starts each. Last, what lookups answer in an image with Apple's way of them and in ours: IPv4, IPv6 only, both, no such name, no server that answers; and four starts each of those two.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
@@ -27,7 +27,7 @@ turns() { # ROUNDS VARIANTS: starts in turns
   local r i v n; k=($2); n=${#k[@]}
   for r in $1; do for ((i = 0; i < n; i++)); do
     v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
-    case $v in arg) a=cs_enforcement_disable=1;; later) HFS=hfslater a=cs_enforcement_disable=1;; beside) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287";; apple) HFS=hfsnet;; esac
+    case $v in arg) a=cs_enforcement_disable=1;; later) HFS=hfslater a=cs_enforcement_disable=1;; beside) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287";; old) a=uvm.beside=0;; apple) HFS=hfsnet;; esac
     HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; ${3:-net} hfs-$v-$r
     [ $HFS != hfslater ] || echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)"
     [ "$r" != 97 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/171-$v.txt 2>&1
@@ -37,8 +37,8 @@ turns() { # ROUNDS VARIANTS: starts in turns
 storm() { # NAME: many programs right after the first command
   echo "STORM $1 $(guest "$1" '{ time -p /bin/sh -c "exec > /dev/null 2>&1; i=0; while [ \$i -lt 300 ]; do /usr/bin/true; i=\$((i + 1)); done"; } 2>&1 | grep real; { time -p /bin/sh -c "exec > /dev/null 2>&1; cd /; ls -l /usr/bin | sort | tail -1; date; echo a | sed s/a/b/; echo a | awk 1; echo a | grep a; perl -e 1; curl --version; tar --version; find /etc; ps -A; id"; } 2>&1 | grep real' 2>&1 | tr '\n' ' ')"
 }
-rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later beside"
-python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later beside; python3 "$H/ci/hostspeed.py" <(grep -- "-9[1-5] " log/rows.txt) log all arg later beside; grep -E "(NET|SIGNED).*-9[1-5] " log/171-boots.txt
+rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later beside old"
+python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later beside old; python3 "$H/ci/hostspeed.py" <(grep -- "-9[1-5] " log/rows.txt) log all arg later beside old; grep -E "(NET|SIGNED).*-9[1-5] " log/171-boots.txt
 turns "101 102 103 104" "all later beside" storm; grep STORM log/171-boots.txt
 rm -rf hfslater; LIBNETWORK=1 mounted hfsimage hfsnet; cat hfsnet/disk.img hfsall/disk.img > /dev/null; turns "96 97 98 99" "apple quiet"
 python3 "$H/ci/marks.py" <(grep -- "-9[6-9] " log/rows.txt) apple quiet; python3 "$H/ci/hostspeed.py" <(grep -- "-9[6-9] " log/rows.txt) log apple quiet; grep "NET.*-9[6-9] " log/171-boots.txt
