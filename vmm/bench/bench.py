@@ -108,10 +108,10 @@ OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 # Not in the finished set: each is added to it in the same rounds.
 TRY = {
     "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"}),
-    "ready": (45, "The kernel kept ready for the next start", {"UVM_VMM_READY": "../ready.kc"}),
-    "cuts": (46, "Eight smaller cuts in the kernel's start, together", {
-        "UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1", "UVM_VMM_LOWMEM": "256",
-        "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2 mbuf_pool=64",
+    "ready": (45, "The kernel kept ready for the next start", {"UVM_VMM_READY": "1"}),
+    "cuts": (46, "Six smaller cuts in the kernel's start, together", {
+        "UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1",
+        "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2",
     }),
 }
 
@@ -206,7 +206,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
+                turned = pieces[1 * r % len(pieces):] + pieces[:1 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):

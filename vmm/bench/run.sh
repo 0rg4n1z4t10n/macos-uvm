@@ -80,7 +80,7 @@ while read -r line <&3; do
   tag=$pos-${config//:/-}
   echo "== $(date -u +%T) $tag: $*"
   guard
-  if [[ " $* " = *" UVM_VMM_READY="* && ! -e ready.kc ]]; then start "make-$tag" "$@" > "log/make-$tag.txt" 2>&1 < /dev/null; guard; fi
+  if [[ " $* " = *" UVM_VMM_READY="* && ! -e $(echo ready-*.mem) ]]; then start "make-$tag" "$@" > "log/make-$tag.txt" 2>&1 < /dev/null; guard; fi
   start "$tag" "$@" 2>&1 < /dev/null | tee "log/start-$tag.txt"
   "$here/bench.py" row "$pos" "$config" "log/web-$tag.txt" < "log/start-$tag.txt" >> log/bench.txt
   tail -1 log/bench.txt; push

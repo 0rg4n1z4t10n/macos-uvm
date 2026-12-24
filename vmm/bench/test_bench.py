@@ -141,6 +141,9 @@ class Settings(unittest.TestCase):
             self.assertLessEqual(len({bench.configuration(c)["IMAGE"] for c in block}), 5)
 
 
+MACS = len(bench.blocks(6, 3))
+
+
 class Table(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -186,16 +189,19 @@ class Table(unittest.TestCase):
         self.assertEqual(sorted(json.loads(run("plan", self.logs))["blocks"]), ["add1-3", "off2s1"])
         self.assertIn("Still to run: ", run("table", self.logs))
 
+    def test_the_readme_counts_right(self):
+        self.assertIn("takes %d Macs in turn" % MACS, read("vmm", "bench", "README.md"))
+
     def test_nothing_yet(self):
         os.makedirs(self.logs)
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
-        self.assertIn("0 of 81", run("table", self.logs))
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), MACS)
+        self.assertIn("0 of %d" % MACS, run("table", self.logs))
 
     def test_another_set_starts_anew(self):
         made_up(self.logs, bench.blocks(6, 3))
         with open(os.environ["BENCH_START"], "w") as f:
             f.write("set=later\n")
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), MACS)
 
 
 if __name__ == "__main__":

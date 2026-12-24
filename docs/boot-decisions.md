@@ -2,7 +2,7 @@
 
 From over a minute to about 2 seconds on a quick Mac, 3 to 4 on a slow one, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-24, 22:40 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, c32d1fb) unless an entry says otherwise.
+State of 2026-12-24, 23:45 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, 75d750c) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -95,8 +95,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 42 | [The kernel thread's product setup](#42-the-kernel-threads-product-setup-by-default) | default | about 1.7 s | each variable set to nothing |
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
-| 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | open, on its way to the default | 0.15 s of the VMM's own work | leave `UVM_VMM_READY` out |
-| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | open | about 0.4 s for the first six on a slow Mac | off unless set |
+| 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | open, a Mac was lost with it | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
+| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six chosen, one waits, one dropped | 0.45 s on a slow Mac; not the same on every Mac | off unless set |
 
 ## 1. Apple's recovery system as the base
 
@@ -448,6 +448,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | Page tables that the kernel zeroes at its start left as they are (`UVM_VMM_FRESH_TABLES=1`) | a new VM's memory is zero already, as in entry 22 | 80 pages fewer of 17,569: nothing to see (`515.log` on 51657793070-kernel, one start) |
 | A quarter of the page buckets, not an eighth | the smaller table of entry 42 makes reading from memory slower | no difference in three rounds here: first command 2.5 to 4.7 s against 3.3 to 4.5 (`516.log` on 51657793070-kernel). The eighth stays |
 | No driver for the clock at all (AppleRTC left out) | the kernel's start waits for it, see entry 46 | the kernel stops before process 1 (`524.log` on 51671074067-kernel, one start) |
+| 24 more drivers left out for runners (`vmm/kernel/sets/runner.txt`) | fewer pages at the start | the start stops before the disk (`525.log` on 51671074067-kernel) |
 | x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone: one good boot, 7.3 s, then the Mac was lost at the next start, which was without them (`496-lost2.log` on 51597840138-kernel). Stopped |
 | `nbuf=1024` and `nbuf=4096`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 was slower too: 9.9 and 13.8 s against 5.9 and 7.7, two boots each (`494.log` on 51597840138-kernel, `nbuf` and `best`) |
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
@@ -575,39 +576,53 @@ Off unless set, except those marked "now 42", which became default with entry 42
 
 ## 45. The kernel kept ready for the next start
 
-- **What and where:** `UVM_VMM_READY=FILE`. The VMM keeps the kernel as it leaves it in the guest's memory, 51 MB, and the next start maps that file in place of the memory, privately (`vmm/hv/src/lib/firmware/ready.c`). 500f4b6, 24 Dec 21:39.
-- **Problem:** each start copied the same collection, shortened its lists and changed the same places: 0.16 to 0.33 s of the VMM's time in this session.
-- **Why this way:** nothing of a running system is saved, only what the VMM prepares before the kernel runs, so each start is still a cold one.
+- **What and where:** `UVM_VMM_READY` (`vmm/hv/src/lib/firmware/ready.c`; 500f4b6, 24 Dec 21:39, one file for each set of settings since e0269c0). The VMM keeps the kernel as it leaves it in the guest's memory, about 51 MB, and the
+  next start maps that file in place of the memory, privately. With `1` the files lie beside the kernel collection, so VMs whose folders are new each time find them; with `DIR/` they lie in DIR.
+- **Problem:** each start copied the same collection, shortened its lists and changed the same places: 0.16 to 0.33 s of the VMM's time.
+- **Why this way:** nothing of a running system is saved, only what the VMM prepares before the kernel runs, so each start is still a cold one. Everything of one VM is written after the mapping, new at each start: the machine ID, the kernel's random
+  seed, the memory map, the boot arguments and the time. No VM can write to the file, and two first starts at once each get a whole one.
 - **Measured:** middle of five rounds in turns: first command 2.90 s against 3.42, faster in all five. The kernel is prepared 0.04 to 0.07 s after the VMM's start against 0.18 to 0.48 (`523.log` on 51671074067-kernel). So 0.15 s of the half
   second is the VMM's work on most starts; the rest is unexplained or this Mac's spread.
-- **Risks and limits:** the file belongs to one collection, one VMM and one set of settings. A key in its first page holds them all, with the files' inode and change time, and with another key the file is made again; a start that makes it is no faster (`522.log`,
-  where each start had a copy of the collection of its own: 3.7 s against 3.9, faster in three of five). The file holds Apple's kernel, so it stays on the Mac that made it and never goes into an image, a release or a log.
-- **Turn it off:** leave the variable out.
-- **State:** open. The kernel thread hands it to the VMM thread for the default.
+- **Risks and limits:** a file is named by everything that its content depends on: size and times of the collection, the kexts file and the VMM, both memory sizes, and the settings that change the loaded kernel. A new setting of that kind has to be added
+  to `ready_key()` in `kcboot.c`, or a start takes a file made with another value. With a new name the file is made again, and such a start is no faster (`522.log`, where each start had a copy of the collection of its own: 3.7 s against 3.9,
+  faster in three of five). The four files used last are kept. They hold Apple's kernel, so they stay on the Mac that made them and never go into an image, a release or a log.
+- **Turn it off:** `UVM_VMM_READY=`.
+- **State:** open, off by default since 0b1d8d5, 24 Dec 23:09. The kernel thread wants it as a default. But in the VMM thread's session the Mac was lost at the second start, the first one that mapped the file (`098.log` on 51678303673-kboot).
+  In the kernel thread's sessions more than 15 such starts went well, and GitHub's Macs are lost without it too, so the cause isn't known. Script 100 tries it again.
 
 ## 46. Eight smaller cuts in the kernel's start
 
-- **What and where:** switches of the VMM (`kcboot.c`) and boot arguments, on `claude/own-kernel-e8u16e`, 24 Dec from 20:54. All change only the loaded copy of the kernel.
+- **What and where:** switches of the VMM (`kcboot.c`) and boot arguments, 24 Dec from 20:54. All change only the loaded copy of the kernel.
 
-| Switch | What | Why |
-|---|---|---|
-| `UVM_VMM_CLOCK_LATER=1` | the kernel doesn't wait for the clock's driver; process 1 sets the time from the boot argument `uvm.clock`, which the VMM adds | the driver reads its chip about 1,500 times before it is ready, and each read stops the VM twice |
-| `UVM_VMM_KEEP_KLD=1` | the start's own code, 320 KB, stays in memory | giving it back sends every processor a message for each page |
-| `UVM_VMM_FRESH_PANIC=1` | 1 MB kept for a panic isn't zeroed | a new VM's memory is zero already |
-| `lq_nslots=2` | two log buffers for each processor, not nine | about 260 pages fewer |
-| `nbuf=1024` | half of entry 42's disk buffers | fewer to set up; process 1 raises the number again |
-| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start |
-| `UVM_VMM_WHOLE_NEST=1` | the library cache's region ends after 31 GB, not at 32 GB less 32 MB | the odd end takes 496 page tables that stay empty; the cache ends within 9 GB |
-| `UVM_VMM_LOWMEM=256` | page records for 256 MB at the start, not 512 | the rest is set up later, as in entry 29 |
+| Switch | What | Why | State |
+|---|---|---|---|
+| `UVM_VMM_CLOCK_LATER=1` | the kernel doesn't wait for the clock's driver; process 1 sets the time from the boot argument `uvm.clock`, which the VMM adds | the driver reads its chip about 1,500 times before it is ready, and each read stops the VM twice | chosen |
+| `UVM_VMM_KEEP_KLD=1` | the start's own code, 320 KB, stays in memory | giving it back sends every processor a message for each page | chosen |
+| `UVM_VMM_FRESH_PANIC=1` | 1 MB kept for a panic isn't zeroed | a new VM's memory is zero already | chosen |
+| `UVM_VMM_WHOLE_NEST=1` | the library cache's region ends after 31 GB, not at 32 GB less 32 MB | the odd end takes 496 page tables that stay empty; the cache ends within 9 GB | chosen |
+| `lq_nslots=2` | two log buffers for each processor, not nine | about 260 pages fewer | chosen |
+| `nbuf=1024` | half of entry 42's disk buffers | fewer to set up; process 1 raises the number again | chosen |
+| `mbuf_pool=64` | a smaller pool of network buffers | a 32nd of the pool is written at the start | waits for a test with a heavy network load, as it halves the most memory these buffers can take |
+| `UVM_VMM_LOWMEM=256` | page records for 256 MB at the start, not 512 | the rest is set up later, as in entry 29 | dropped: 600 pages fewer, but no time saved |
 
-- **Measured:** the first six together: 3.54 s against 3.99 for the defaults, middle of five rounds in turns on a slow Mac, faster in four (`521.log` on 51671074067-kernel, `cut` and `best`). The step in which the start's code goes back
-  takes 0.21 to 0.37 s with them against 0.34 to 1.36. The time in the VM is right to the second.
-  Pages used up to the first command, one start each: 16,780 with the six, 15,848 with `UVM_VMM_WHOLE_NEST` too, 15,258 with the six and `UVM_VMM_LOWMEM=256` (`521.log`, `524.log`). All eight and entry 45 in one round on a quick Mac: 2.20 s, against 2.30 with
-  the six and 2.54 for the defaults (`524.log`).
+- **Measured:** middle values of starts in turns, first command from the VMM's start (all on 51671074067-kernel):
+
+| Session | Today's defaults | With | |
+|---|---|---|---|
+| `521.log`, a slow Mac, five rounds | 3.99 s | 3.54 s | without `UVM_VMM_WHOLE_NEST` and `UVM_VMM_LOWMEM`; faster in four |
+| `524.log`, an ordinary Mac, five rounds | 4.65 s (2.96 to 7.07) | 2.93 s (2.73 to 3.47) | without `UVM_VMM_LOWMEM`, with entry 45; faster in all five |
+| the same | 4.65 s | 2.92 s (2.69 to 6.12) | all eight, with entry 45; faster in four |
+| `524-lost3.log`, another ordinary Mac, four rounds until the Mac was lost | 3.19 s | 3.48 s (2.44 to 4.18) | all eight, with entry 45: **slower**, faster in two of four |
+| the same, three of its rounds | 3.30 s | 3.02 s | without `UVM_VMM_WHOLE_NEST`, `UVM_VMM_LOWMEM` and entry 45; faster in two |
+
+  So the gain isn't the same on every Mac, and the 1.7 s of `524.log` come mostly from two very slow starts of the defaults: the three quick ones took 2.96 to 4.65 s. The chosen six without entry 45 and without `mbuf_pool=64`, which is what would
+  become the default now, haven't been timed by themselves.
+  The step in which the start's code goes back takes 0.21 to 0.37 s with them against 0.34 to 1.36 (`521.log`), and the time in the VM is right to the second.
+  Pages used up to the first command, one start each: 16,780 with the first set, 15,848 with `UVM_VMM_WHOLE_NEST` too, 15,258 with the first set and `UVM_VMM_LOWMEM=256`.
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
-- **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs process 1 from the same branch, or the VM's clock starts in 1970. `mbuf_pool=64` halves the most memory that network buffers can take; a test with a heavy load is to come (script 526).
+- **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
 - **Turn it off:** leave them out.
-- **State:** open. Five rounds of everything together are queued.
+- **State:** open. The kernel thread chose the six marked so on 24 Dec, 23:28; `direct-boot.sh` doesn't set them yet.
 
 ## The benchmark
 

@@ -54,8 +54,8 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 Three things aren't in the finished set. Each is added to it in the same rounds, and they have a table of their own:
 
 - `uvm-start` (39), in `direct-boot.sh`'s place.
-- The kernel kept ready for the next start (45). A start that doesn't count makes the file first, so what's measured is every start but the first.
-- Eight smaller cuts in the kernel's start (46), all together. Once some are chosen, each goes into `OFF_SETTINGS` by itself. They need a disk with process 1 of this branch, which sets the clock.
+- The kernel kept ready for the next start (45). A start that doesn't count makes the file first, so what's measured is every start but the first. A Mac was lost at such a start once: settle that before the benchmark runs, or take the piece out.
+- Six smaller cuts in the kernel's start (46), those that the kernel thread chose, together. Once `direct-boot.sh` sets them, each goes into `OFF_SETTINGS` by itself. They need a disk with process 1 of this branch, which sets the clock.
 
 ## When the finished set changes
 
