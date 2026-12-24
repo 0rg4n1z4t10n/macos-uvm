@@ -1,0 +1,97 @@
+== 497
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 604 s:  "disk": {"volume": "465231B5-BC21-8423-BBEB-D4A4378D0D38", "disk": 2193465344, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1991998234, "ownBytes": 26986355, "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2193465344 Dec 24 15:04 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 24 14:54 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 24 14:54 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 24 14:54 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 24 14:54 system-id
+-rw-r--r--  1 runner  staff         6 Dec 24 14:54 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 24 14:54 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 24 14:54 vsock
+ROW hfs-a1         6.74 7.12 | guest: start 4.090061 mounted 4.096413 services 4.118255 data 4.310060 net 4.456 
+kcboot: kext list 636383 bytes, was 4326396 (158 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+3.095 pmap_initialized | 3.617 kernproc | 3.737 gIOCatalogue | 3.861 kernelcache_uuid_valid | 4.060 real_ncpus | 4.064 real_ncpus | 4.812 nbuf_headers | 4.815 nbuf_headers | 5.161 rootdev | 5.162 rootvp | 5.209 rootvnode | 
+ROW hfs-a1         6.74 7.12 | guest: start 4.090061 mounted 4.096413 services 4.118255 data 4.310060 net 4.456 
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 15: 26642 Terminated: 15          python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-both-1     - - | guest: 
+kcboot: kext list 636383 bytes, was 4326396 (48 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+last lines of hfs-both-1:
+
+uvmctl: cannot connect to vm-hfs-both-1/vsock/connect: Connection refused
+uvmctl: cannot connect to vm-hfs-both-1/vsock/connect: Connection refused
+-rw-r--r--  1 runner  staff  0 Dec 24 15:04 vm-hfs-both-1/kt
+ROW hfs-both-1     - - | guest: 
+-rw-r--r--  1 runner  staff  8008 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-both-1.prof.json.gz
+-rw-r--r--  1 runner  staff   797 Dec 24 15:04 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-both-1.txt
+ROW hfs-a2         3.96 4.44 | guest: start 2.990001 mounted 2.996798 services 3.021331 data 3.232742 net 3.324 
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.320 pmap_initialized | 1.582 kernproc | 1.668 gIOCatalogue | 1.776 kernelcache_uuid_valid | 1.964 real_ncpus | 1.967 real_ncpus | 2.505 nbuf_headers | 2.771 rootdev | 2.772 rootvp | 2.802 rootvnode | 
+ROW hfs-a2         3.96 4.44 | guest: start 2.990001 mounted 2.996798 services 3.021331 data 3.232742 net 3.324 
+ROW hfs-kt-1       4.86 5.30 | guest: start 4.057510 mounted 4.066685 services 4.103156 data 4.278267 net 4.395 
+kcboot: kext list 636383 bytes, was 4326396 (38 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.100 pmap_initialized | 2.362 kernproc | 2.422 gIOCatalogue | 2.490 kernelcache_uuid_valid | 2.659 real_ncpus | 2.662 real_ncpus | 3.170 nbuf_headers | 3.430 rootdev | 3.430 rootvp | 3.470 rootvnode | 
+-rw-r--r--  1 runner  staff  7787824 Dec 24 15:05 vm-hfs-kt-1/kt
+ROW hfs-kt-1       4.86 5.30 | guest: start 4.057510 mounted 4.066685 services 4.103156 data 4.278267 net 4.395 
+-rw-r--r--  1 runner  staff  475144 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-kt-1.kt.xz
+-rw-r--r--  1 runner  staff    1011 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-kt-1.txt
+ROW hfs-a3         4.00 4.54 | guest: start 3.118805 mounted 3.124860 services 3.152257 data 3.353392 net 3.478 
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.264 pmap_initialized | 1.510 kernproc | 1.580 gIOCatalogue | 1.661 kernelcache_uuid_valid | 1.863 real_ncpus | 1.866 real_ncpus | 2.424 nbuf_headers | 2.720 rootdev | 2.722 rootvp | 2.755 rootvnode | 
+ROW hfs-a3         4.00 4.54 | guest: start 3.118805 mounted 3.124860 services 3.152257 data 3.353392 net 3.478 
+ROW hfs-prof-1     4.45 4.97 | guest: start 3.419807 mounted 3.426592 services 3.455394 data 3.661687 net 3.753 
+kcboot: kext list 636383 bytes, was 4326396 (53 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.470 pmap_initialized | 1.754 kernproc | 1.834 gIOCatalogue | 1.970 kernelcache_uuid_valid | 2.145 real_ncpus | 2.148 real_ncpus | 2.776 nbuf_headers | 3.077 rootdev | 3.079 rootvp | 3.123 rootvnode | 
+ROW hfs-prof-1     4.45 4.97 | guest: start 3.419807 mounted 3.426592 services 3.455394 data 3.661687 net 3.753 
+-rw-r--r--  1 runner  staff  189474 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-prof-1.prof.json.gz
+-rw-r--r--  1 runner  staff    1012 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-prof-1.txt
+ROW hfs-a4         4.13 4.58 | guest: start 3.171731 mounted 3.178248 services 3.206999 data 3.403238 net 3.525 
+kcboot: kext list 636383 bytes, was 4326396 (36 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.380 pmap_initialized | 1.649 kernproc | 1.721 gIOCatalogue | 1.835 kernelcache_uuid_valid | 2.017 real_ncpus | 2.020 real_ncpus | 2.023 real_ncpus | 2.588 nbuf_headers | 2.861 rootdev | 2.865 rootvp | 2.896 rootvnode | 
+ROW hfs-a4         4.13 4.58 | guest: start 3.171731 mounted 3.178248 services 3.206999 data 3.403238 net 3.525 
+ROW hfs-both-2     6.04 6.53 | guest: start 4.892977 mounted 4.904983 services 4.937903 data 5.129345 net 5.255 
+kcboot: kext list 636383 bytes, was 4326396 (96 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.700 pmap_initialized | 3.337 kernproc | 3.424 gIOCatalogue | 3.514 kernelcache_uuid_valid | 3.731 real_ncpus | 4.328 nbuf_headers | 4.644 rootdev | 4.648 rootvp | 4.691 rootvnode | 
+-rw-r--r--  1 runner  staff  8098480 Dec 24 15:05 vm-hfs-both-2/kt
+ROW hfs-both-2     6.04 6.53 | guest: start 4.892977 mounted 4.904983 services 4.937903 data 5.129345 net 5.255 
+-rw-r--r--  1 runner  staff  524376 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-both-2.kt.xz
+-rw-r--r--  1 runner  staff  292860 Dec 24 15:06 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-both-2.prof.json.gz
+-rw-r--r--  1 runner  staff    1012 Dec 24 15:05 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-both-2.txt
+ROW hfs-a1         6.74 7.12 | guest: start 4.090061 mounted 4.096413 services 4.118255 data 4.310060 net 4.456 
+ROW hfs-both-1     - - | guest: 
+ROW hfs-a2         3.96 4.44 | guest: start 2.990001 mounted 2.996798 services 3.021331 data 3.232742 net 3.324 
+ROW hfs-kt-1       4.86 5.30 | guest: start 4.057510 mounted 4.066685 services 4.103156 data 4.278267 net 4.395 
+ROW hfs-a3         4.00 4.54 | guest: start 3.118805 mounted 3.124860 services 3.152257 data 3.353392 net 3.478 
+ROW hfs-prof-1     4.45 4.97 | guest: start 3.419807 mounted 3.426592 services 3.455394 data 3.661687 net 3.753 
+ROW hfs-a4         4.13 4.58 | guest: start 3.171731 mounted 3.178248 services 3.206999 data 3.403238 net 3.525 
+ROW hfs-both-2     6.04 6.53 | guest: start 4.892977 mounted 4.904983 services 4.937903 data 5.129345 net 5.255 
+[exit 0 after 725 s]

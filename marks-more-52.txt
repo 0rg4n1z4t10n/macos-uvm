@@ -1,0 +1,19 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark     112 us (+   112) options
+uvm-vmm: mark     699 us (+   587) VM
+uvm-vmm: mark    2527 us (+  1827) memory
+uvm-vmm: mark    3487 us (+   960) chips
+uvm-vmm: mark    3521 us (+    33) hostbridge
+uvm-vmm: mark    3865 us (+   344) virtio-blk
+uvm-vmm: mark    4124 us (+   259) virtio-blk
+uvm-vmm: mark    4357 us (+   232) virtio-blk
+uvm-vmm: mark    4437 us (+    80) virtio-net
+uvm-vmm: mark    4821 us (+   383) virtio-sock
+uvm-vmm: mark    4959 us (+   138) lpc
+uvm-vmm: mark    5019 us (+    60) SMBIOS
+uvm-vmm: mark    5080 us (+    60) ACPI
+uvm-vmm: mark    5143 us (+    63) signals
+uvm-vmm: mark    6426 us (+  1282) first processor
+uvm-vmm: mark    7859 us (+  1433) other processors
+uvm-vmm: mark   78990 us (+ 71130) kernel collection copied
+uvm-vmm: mark  113565 us (+ 34575) hand-over

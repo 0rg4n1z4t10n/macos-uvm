@@ -1,0 +1,60 @@
+== 499
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 781 s:  "disk": {"volume": "946F1977-4405-8776-808A-1494B9F92EFE", "disk": 2193465344, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1991998234, "ownBytes": 26986355, "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2193465344 Dec 24 15:51 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 24 15:38 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 24 15:38 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 24 15:38 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 24 15:38 system-id
+-rw-r--r--  1 runner  staff         6 Dec 24 15:38 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 24 15:38 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 24 15:38 vsock
+make: `build/hostfs' is up to date.
+ROW hfs-full-b1    4.05 4.61 | guest: start 2.968812 mounted 2.974061 services 2.998738 data 3.206913 net 3.409 
+kcboot: kext list 636383 bytes, was 4326396 (30 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.374 pmap_initialized | 1.611 kernproc | 1.674 gIOCatalogue | 1.749 kernelcache_uuid_valid | 1.926 real_ncpus | 2.442 nbuf_headers | 2.665 rootdev | 2.671 rootvp | 2.696 rootvnode | 
+AFTER full-b1 5.46 mlock 4.732 Resource temporarily unavailable | 5.47 started | 6.49 lookup (1013 ms) | 6.52 connected | 6.54 answer HTTP/1.1 301
+AFTER full-b1 5.46 mlock 4.732 Resource temporarily unavailable | 5.47 started | 6.49 lookup (1013 ms) | 6.52 connected | 6.54 answer HTTP/1.1 301
+ROW hfs-read256-b1 3.23 3.56 | guest: start 2.522397 mounted 2.526392 services 2.549087 data 2.673478 net 2.749 
+kcboot: kext list 636383 bytes, was 4326396 (37 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.109 pmap_initialized | 1.320 kernproc | 1.377 gIOCatalogue | 1.480 kernelcache_uuid_valid | 1.651 real_ncpus | 2.087 nbuf_headers | 2.088 nbuf_headers | 2.339 rootdev | 2.339 rootvp | 2.366 rootvnode | 
+AFTER read256-b1 4.67 mlock 4.134 Resource temporarily unavailable | 4.68 started | 5.40 lookup (722 ms) | 5.43 connected | 5.45 answer HTTP/1.1 301
+AFTER read256-b1 4.67 mlock 4.134 Resource temporarily unavailable | 4.68 started | 5.40 lookup (722 ms) | 5.43 connected | 5.45 answer HTTP/1.1 301
+ROW hfs-read256-b2 3.65 4.09 | guest: start 2.787276 mounted 2.791734 services 2.809320 data 2.983068 net 3.068 
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.258 pmap_initialized | 1.478 kernproc | 1.558 gIOCatalogue | 1.642 kernelcache_uuid_valid | 1.828 real_ncpus | 1.832 real_ncpus | 2.432 nbuf_headers | 2.701 rootdev | 2.703 rootvp | 2.732 rootvnode | 
+AFTER read256-b2 5.09 mlock 4.445 Resource temporarily unavailable | 5.10 started | 5.87 lookup (773 ms) | 5.90 connected | 5.92 answer HTTP/1.1 301
+AFTER read256-b2 5.09 mlock 4.445 Resource temporarily unavailable | 5.10 started | 5.87 lookup (773 ms) | 5.90 connected | 5.92 answer HTTP/1.1 301
+ROW hfs-full-b2    3.65 4.08 | guest: start 2.882694 mounted 2.887515 services 2.908197 data 3.058951 net 3.161 
+kcboot: kext list 636383 bytes, was 4326396 (35 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.119 pmap_initialized | 1.341 kernproc | 1.403 gIOCatalogue | 1.510 kernelcache_uuid_valid | 1.708 real_ncpus | 1.711 real_ncpus | 1.711 real_ncpus | 2.352 nbuf_headers | 2.580 rootdev | 2.584 rootvp | 2.627 rootvnode | 
+AFTER full-b2 5.05 mlock 4.481 Resource temporarily unavailable | 5.07 started | 6.13 lookup (1060 ms) | 6.15 connected | 6.18 answer HTTP/1.1 301
+AFTER full-b2 5.05 mlock 4.481 Resource temporarily unavailable | 5.07 started | 6.13 lookup (1060 ms) | 6.15 connected | 6.18 answer HTTP/1.1 301
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: preheat_min_bytes = 262144
+ROW hfs-full-b1    4.05 4.61 | guest: start 2.968812 mounted 2.974061 services 2.998738 data 3.206913 net 3.409 
+AFTER full-b1 5.46 mlock 4.732 Resource temporarily unavailable | 5.47 started | 6.49 lookup (1013 ms) | 6.52 connected | 6.54 answer HTTP/1.1 301
+ROW hfs-read256-b1 3.23 3.56 | guest: start 2.522397 mounted 2.526392 services 2.549087 data 2.673478 net 2.749 
+AFTER read256-b1 4.67 mlock 4.134 Resource temporarily unavailable | 4.68 started | 5.40 lookup (722 ms) | 5.43 connected | 5.45 answer HTTP/1.1 301
+ROW hfs-read256-b2 3.65 4.09 | guest: start 2.787276 mounted 2.791734 services 2.809320 data 2.983068 net 3.068 
+AFTER read256-b2 5.09 mlock 4.445 Resource temporarily unavailable | 5.10 started | 5.87 lookup (773 ms) | 5.90 connected | 5.92 answer HTTP/1.1 301
+ROW hfs-full-b2    3.65 4.08 | guest: start 2.882694 mounted 2.887515 services 2.908197 data 3.058951 net 3.161 
+AFTER full-b2 5.05 mlock 4.481 Resource temporarily unavailable | 5.07 started | 6.13 lookup (1060 ms) | 6.15 connected | 6.18 answer HTTP/1.1 301
+[exit 0 after 837 s]

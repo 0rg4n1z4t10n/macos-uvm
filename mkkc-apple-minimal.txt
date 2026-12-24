@@ -1,0 +1,20 @@
+Merged LINKEDIT:
+  weak bindings size:          0KB
+  exports info size:           0KB
+  bindings size:               0KB
+  lazy bindings size:          0KB
+  function starts size:       38KB
+  data in code size:           0KB
+  symbol table size:        1321KB (41092 exports, 22659 imports)
+  symbol string pool size:  2163KB
+LINKEDITS optimized from 11MB to 3MB
+time to layout cache: 25ms
+time to copy cached dylibs into buffer: 23ms
+time to adjust segments for new split locations: 57ms
+time to bind all images: 136ms
+time to optimize Objective-C: 0ms
+time to do stub elimination: 0ms
+time to optimize LINKEDITs: 81ms
+time to compute slide info: 72ms
+time to compute UUID and codesign cache file: 80ms
+-rwxr--r--  1 runner  staff  30949376 Dec 24 15:32 kc/apple-minimal.kc

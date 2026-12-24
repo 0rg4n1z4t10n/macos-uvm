@@ -1,0 +1,41 @@
+== 493
+-rwxr--r--  1 runner  staff  26574848 Dec 24 13:52 kc/apple-lean.kc
+-rwxr--r--  1 runner  staff  36012032 Dec 24 13:51 kc/apple-loaded.kc
+-rwxr--r--  1 runner  staff  30949376 Dec 24 13:52 kc/apple-minimal.kc
+-rwxrwxrwx  1 runner  staff  66125824 Dec 24 13:56 kc/image.kc
+-rwxr--r--  1 runner  staff  35782656 Dec 24 14:02 kc/serial-loaded.kc
+ROW tag                fw kernel  load1  ready    cmd
+ROW ours-3              -      -      -   4.17   4.44 | guest: exec 2.169996 start 3.279888 mounted 3.285142 services 3.321779 data 3.568980 net 3.654 disk 3.640  start 3.57 listen 3.58 now 3.59 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET ours-3         address 4.57 lookup 5.85 answer 5.90
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.118 pmap_initialized 0x1 | 1.272 kernproc 0x854f1a8 | 1.327 gIOCatalogue 0xd51c5e20 | 1.367 kernelcache_uuid_valid 0x1 | 1.507 real_ncpus 0x2 | 1.510 real_ncpus 0x4 | 1.864 nbuf_headers 0x34e0 | 1.867 nbuf_headers 0x4000 | 2.556 rootvp 0x840df80 | 2.648 rootvnode 0x840da58 | 
+29936  kernel collection copied 29, 10793  hand-over 10, 46 ms in the VMM before the kernel
+ROW apple-3             -      -      -   4.38   4.72 | guest: exec 2.255926 start 3.396295 mounted 3.401759 services 3.428039 data 3.663699 net 3.908 disk 3.830  start 3.73 listen 3.74 now 3.74 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET apple-3        address 4.82 lookup 5.89 answer 5.93
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.190 pmap_initialized 0x1 | 1.355 kernproc 0xd69cf1a0 | 1.414 gIOCatalogue 0xa3527e20 | 1.459 kernelcache_uuid_valid 0x1 | 1.614 real_ncpus 0x2 | 1.616 real_ncpus 0x3 | 1.617 real_ncpus 0x4 | 2.044 nbuf_headers 0x8d8 | 2.045 nbuf_headers 0x4000 | 2.704 rootvp 0x9fdbad8 | 2.790 rootvnode 0x9fdb5b0 | 
+29696  kernel collection copied 29, 12459  hand-over 12, 50 ms in the VMM before the kernel
+ROW apple-4             -      -      -   4.57   4.83 | guest: exec 2.526629 start 3.738422 mounted 3.744160 services 3.774401 data 3.936015 net 4.072 disk 4.036  start 3.98 listen 3.98 now 3.99 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET apple-4        address 4.99 lookup 6.05 answer 6.10
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.087 pmap_initialized 0x1 | 1.248 kernproc 0xfe7b31a0 | 1.309 gIOCatalogue 0x984ccbb0 | 1.348 kernelcache_uuid_valid 0x1 | 1.517 real_ncpus 0x2 | 1.519 real_ncpus 0x4 | 2.092 nbuf_headers 0x261c | 2.093 nbuf_headers 0x4000 | 2.891 rootvp 0x9874d848 | 2.988 rootvnode 0x9874df80 | 
+30823  kernel collection copied 30, 9752  hand-over 9, 46 ms in the VMM before the kernel
+ROW ours-4              -      -      -   4.61   5.11 | guest: exec 2.185183 start 3.421873 mounted 3.428233 services 3.461167 data 3.908683 net 4.404 disk 4.290  start 4.02 listen 4.06 now 4.07 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET ours-4         address 5.55 lookup 6.87 answer 6.92
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.033 pmap_initialized 0x1 | 1.193 kernproc 0x39ce51a8 | 1.248 gIOCatalogue 0x39d15c40 | 1.290 kernelcache_uuid_valid 0x1 | 1.429 real_ncpus 0x3 | 1.429 real_ncpus 0x4 | 1.800 nbuf_headers 0x4000 | 2.508 rootvp 0x39ab4218 | 2.630 rootvnode 0x39ab4e78 | 
+17597  kernel collection copied 17, 10911  hand-over 10, 38 ms in the VMM before the kernel
+apple        ready           4.34   4.59   4.38   4.57  avg   4.47  min   4.34  max   4.59   +0.00  (4 of 4 boots)
+apple        first command   4.82   4.91   4.72   4.83  avg   4.82  min   4.72  max   4.91   +0.00  (4 of 4 boots)
+apple        address         4.90   5.03   4.82   4.99  avg   4.94  min   4.82  max   5.03   +0.00  (4 of 4 boots)
+apple        name lookup     6.15   6.17   5.89   6.05  avg   6.06  min   5.89  max   6.17   +0.00  (4 of 4 boots)
+apple        web answer      6.20   6.22   5.93   6.10  avg   6.11  min   5.93  max   6.22   +0.00  (4 of 4 boots)
+ours         ready           5.33   4.57   4.17   4.61  avg   4.67  min   4.17  max   5.33   +0.20  (4 of 4 boots)
+ours         first command   5.66   4.95   4.44   5.11  avg   5.04  min   4.44  max   5.66   +0.22  (4 of 4 boots)
+ours         address         5.93   5.04   4.57   5.55  avg   5.27  min   4.57  max   5.93   +0.34  (4 of 4 boots)
+ours         name lookup     7.75   6.15   5.85   6.87  avg   6.66  min   5.85  max   7.75   +0.59  (4 of 4 boots)
+ours         web answer      7.80   6.19   5.90   6.92  avg   6.70  min   5.90  max   7.80   +0.59  (4 of 4 boots)
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apple            4           1.09           0.26           0.16           0.51           0.73           0.09           1.20           4.82
+ours             4           1.15           0.26           0.15           0.40           0.81           0.11           1.26           5.04
+[exit 0 after 44 s]

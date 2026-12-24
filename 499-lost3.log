@@ -1,0 +1,37 @@
+== 499
+make: `build/hostfs' is up to date.
+ROW hfs-full-1     4.48 5.05 | guest: start 3.386640 mounted 3.398650 services 3.449077 data 3.672888 net 3.774 
+kcboot: kext list 636383 bytes, was 4326396 (56 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.455 pmap_initialized | 1.713 kernproc | 1.791 gIOCatalogue | 1.875 kernelcache_uuid_valid | 2.091 real_ncpus | 2.095 real_ncpus | 2.678 nbuf_headers | 2.679 nbuf_headers | 2.683 nbuf_headers | 3.040 rootdev | 3.052 rootvp | 3.092 rootvnode | 
+ROW hfs-full-1     4.48 5.05 | guest: start 3.386640 mounted 3.398650 services 3.449077 data 3.672888 net 3.774 
+ROW hfs-read256-1  4.96 5.69 | guest: start 3.777273 mounted 3.785755 services 3.834711 data 4.134042 net 4.384 
+kcboot: kext list 636383 bytes, was 4326396 (49 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.367 pmap_initialized | 1.632 kernproc | 1.701 gIOCatalogue | 1.810 kernelcache_uuid_valid | 2.049 real_ncpus | 2.052 real_ncpus | 2.056 real_ncpus | 2.565 nbuf_headers | 2.917 rootdev | 2.917 rootvp | 2.952 rootvnode | 
+ROW hfs-read256-1  4.96 5.69 | guest: start 3.777273 mounted 3.785755 services 3.834711 data 4.134042 net 4.384 
+ROW hfs-read256-2  4.19 4.61 | guest: start 3.224752 mounted 3.229619 services 3.261277 data 3.483583 net 3.564 
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.350 pmap_initialized | 1.601 kernproc | 1.672 gIOCatalogue | 1.796 kernelcache_uuid_valid | 1.983 real_ncpus | 1.988 real_ncpus | 2.657 nbuf_headers | 2.658 nbuf_headers | 2.965 rootdev | 2.965 rootvp | 2.997 rootvnode | 
+ROW hfs-read256-2  4.19 4.61 | guest: start 3.224752 mounted 3.229619 services 3.261277 data 3.483583 net 3.564 
+ROW hfs-full-2     4.85 5.27 | guest: start 3.878219 mounted 3.885049 services 3.916196 data 4.128090 net 4.252 
+kcboot: kext list 636383 bytes, was 4326396 (46 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.323 pmap_initialized | 1.587 kernproc | 1.692 gIOCatalogue | 1.784 kernelcache_uuid_valid | 2.012 real_ncpus | 2.015 real_ncpus | 3.079 nbuf_headers | 3.080 nbuf_headers | 3.438 rootdev | 3.442 rootvp | 3.486 rootvnode | 
+ROW hfs-full-2     4.85 5.27 | guest: start 3.878219 mounted 3.885049 services 3.916196 data 4.128090 net 4.252 
+ROW hfs-full-3     3.84 4.24 | guest: start 2.947392 mounted 2.953244 services 2.992956 data 3.132810 net 3.259 
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.288 pmap_initialized | 1.512 kernproc | 1.572 gIOCatalogue | 1.681 kernelcache_uuid_valid | 1.841 real_ncpus | 1.843 real_ncpus | 1.845 real_ncpus | 2.409 nbuf_headers | 2.410 nbuf_headers | 2.663 rootdev | 2.664 rootvp | 2.704 rootvnode | 
+ROW hfs-full-3     3.84 4.24 | guest: start 2.947392 mounted 2.953244 services 2.992956 data 3.132810 net 3.259 

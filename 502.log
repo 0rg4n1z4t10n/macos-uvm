@@ -1,0 +1,15 @@
+== 502
+ROW hfs-full-1     3.85 4.20 | guest: start 2.990998 mounted 3.002235 services 3.052026 data 3.216885 net 3.317 
+kcboot: kext list 636383 bytes, was 4326396 (37 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.191 pmap_initialized | 1.437 kernproc | 1.497 gIOCatalogue | 1.569 kernelcache_uuid_valid | 1.753 real_ncpus | 1.756 real_ncpus | 2.279 nbuf_headers | 2.602 rootdev | 2.603 rootvp | 2.636 rootvnode | 
+AFTER full-1 5.02 mlock 4.416 Resource temporarily unavailable | 5.05 started | 6.11 lookup (1062 ms) | 6.14 connected | 6.16 answer HTTP/1.1 301
+AFTER full-1 5.02 mlock 4.416 Resource temporarily unavailable | 5.05 started | 6.11 lookup (1062 ms) | 6.14 connected | 6.16 answer HTTP/1.1 301
+ROW hfs-hash-1     3.60 4.17 | guest: start 2.723734 mounted 2.728289 services 2.748687 data 2.911140 net 3.013 
+kcboot: kext list 636383 bytes, was 4326396 (40 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.091 pmap_initialized | 1.324 kernproc | 1.418 gIOCatalogue | 1.493 kernelcache_uuid_valid | 1.668 real_ncpus | 1.671 real_ncpus | 1.674 real_ncpus | 2.301 nbuf_headers | 2.543 rootdev | 2.545 rootvp | 2.575 rootvnode | 
