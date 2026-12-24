@@ -123,6 +123,7 @@ final class RecoveryBuilder {
             try? FileManager.default.removeItem(at: bundle.diskURL(named: dataDisk))
             try FileManager.default.copyItem(at: clean, to: bundle.diskURL(named: dataDisk))
         }
+        try Self.remake(layer: bundle.diskURL(named: dataDisk), name: dataDisk, size: dataSize, log: log)
         var final = try bundle.config()
         final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
         try bundle.writeConfig(final)
@@ -130,6 +131,32 @@ final class RecoveryBuilder {
                                         meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
         log("built \(tag) in \(Self.seconds(since: start))")
         return image
+    }
+
+    /// Makes the layer anew from its files, so that nothing a step wrote and deleted is left in its free space.
+    static func remake(layer url: URL, name: String, size: UInt64, log: (String) -> Void) throws {
+        #if os(macOS)
+        let fm = FileManager.default
+        let mount = fm.temporaryDirectory.appendingPathComponent("uvm-layer-\(getpid())")
+        try? fm.removeItem(at: mount)
+        try fm.createDirectory(at: mount, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: mount) }
+        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-owners", "on",
+                          "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, url.path])
+        var attached = true
+        defer { if attached { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) } }
+        let out = url.deletingLastPathComponent().appendingPathComponent("fresh-\(getpid())")
+        try? fm.removeItem(at: out.appendingPathExtension("cdr"))
+        let mb = max(64, size / (1024 * 1024))
+        try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", name, "-size", "\(mb)m", "-layout", "GPTSPUD",
+                          "-format", "UDTO", "-srcfolder", mount.path, out.path], sudo: true)
+        try HostTool.run(["/usr/sbin/chown", "\(getuid())", out.appendingPathExtension("cdr").path], sudo: true)
+        _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true)
+        attached = false
+        try fm.removeItem(at: url)
+        try fm.moveItem(at: out.appendingPathExtension("cdr"), to: url)
+        log("layer \(name) made anew from its files")
+        #endif
     }
 
     private func makeDataDisk(at url: URL, size: UInt64) throws {

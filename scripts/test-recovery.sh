@@ -25,17 +25,43 @@ uvm build -t local/recovery-test "$here/examples/recovery" > rebuild.log 2>&1; s
 cat rebuild.log
 check "cached rebuild ($(t "$t0") s)" '[ $st = 0 ] && grep -q "from cache" rebuild.log'
 
-if [ "$PUSH" = 1 ]; then
+store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
+layer() { find "$store/images" -path "*disks/uvmdata.img" 2>/dev/null | head -1; }
+marker() { f=$(layer); [ -n "$f" ] && LC_ALL=C grep -a -c "UVM-DELETED-MARKER" "$f" || true; }
+
+uvm push --dry-run local/recovery-test 2>&1 | tee push.log; st=${PIPESTATUS[0]}
+files=$(sed -n 's/^  \(\/[^ ]*\) (.*/\1/p' push.log | sort | tr '\n' ' ')
+echo "layer files: $files"
+check "push --dry-run lists the layer's files, no Apple files" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
+check "the layer holds exactly the four expected files" '[ "$files" = "/bin/hello.sh /built.txt /uvm-layer.json /uvm-session " ]'
+n=$(marker)
+check "nothing of a deleted file is left in the layer (marker found $n times)" '[ "$n" = 0 ]'
+
+for bad in apple-copy dyld-path; do
+  uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" > "refused-$bad.log" 2>&1; bst=$?
+  uvm push --dry-run "local/refused-$bad" >> "refused-$bad.log" 2>&1; st=$?
+  tail -3 "refused-$bad.log"
+  check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
+  uvm rmi "local/refused-$bad" > /dev/null 2>&1
+done
+
+if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
+  t0=$(python3 -c 'import time; print(time.time())')
   uvm push local/recovery-test "$REF" 2>&1 | tee push.log; st=${PIPESTATUS[0]}
-  check "push (lists the data disk, no Apple files)" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
+  check "push to $REF ($(t "$t0") s)" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
   uvm rmi local/recovery-test
+  rm -rf "$store/cache/recovery-steps" "$store/cache/bases" "$store/cache/build-logs" "$store/cache/vmm-tree"
+  check "nothing of the build is left on this Mac" '[ -z "$(layer)" ] && [ ! -d "$store/cache/bases" ]'
   t0=$(python3 -c 'import time; print(time.time())')
   uvm pull "$REF"; st=$?
-  check "pull ($(t "$t0") s)" '[ $st = 0 ]'
+  check "pull, with the base made again from Apple's file ($(t "$t0") s)" '[ $st = 0 ]'
+  n=$(marker)
+  check "the pulled layer has nothing of the deleted file (marker found $n times)" '[ "$n" = 0 ]'
   IMG=$REF
+elif [ "$PUSH" = 1 ]; then
+  echo "not pushing: an earlier check failed"
+  exit 1
 else
-  uvm push --dry-run local/recovery-test 2>&1 | tee push.log; st=${PIPESTATUS[0]}
-  check "push --dry-run lists the layer's files, no Apple files" '[ $st = 0 ] && grep -q "disk uvmdata:" push.log'
   IMG=local/recovery-test
 fi
 

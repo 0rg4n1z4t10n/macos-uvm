@@ -11,3 +11,6 @@ layer:
 provision:
   - copy: { src: ./hello.sh, dst: bin/hello.sh }
   - run: chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+  # A step that writes data and a later one that deletes it: nothing of it may be left in the pushed layer.
+  - run: i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+  - run: rm scratch.txt && sync
