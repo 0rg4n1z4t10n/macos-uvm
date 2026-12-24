@@ -391,10 +391,10 @@ vatpic_ocw3(struct vatpic *vatpic, struct atpic *atpic, uint8_t val)
 	if (val & OCW3_RR) {
 		/* read register command */
 		atpic->rd_cmd_reg = val & OCW3_RIS;
-
-		/* Polling mode */
-		atpic->poll = ((val & OCW3_P) != 0);
 	}
+
+	/* Polling mode */
+	atpic->poll = ((val & OCW3_P) != 0);
 
 	return (0);
 }
