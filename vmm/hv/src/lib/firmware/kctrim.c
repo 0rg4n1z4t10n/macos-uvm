@@ -298,20 +298,40 @@ link_ids(struct trim *s)
 	return 1;
 }
 
-/* The kernel refuses the whole list when a dictionary has a key twice. */
+static int
+by_value(const void *a, const void *b)
+{
+	uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
+
+	return x < y ? -1 : x > y;
+}
+
+/* The kernel refuses the whole list when a dictionary has a key twice. Apple's has one with thousands of keys, so this compares hashes. */
 static int
 keys_differ(const struct trim *s)
 {
+	uint64_t *hashes = malloc((s->count + 1) * sizeof(*hashes));
+
+	if (hashes == NULL)
+		return 0;
 	for (uint32_t i = 0; i < s->count; i++) {
+		uint32_t keys = 0;
 		if (s->n[i].kind != DICT)
 			continue;
 		for (uint32_t k = i + 1; k < s->n[i].next; k = s->n[k + 1].next) {
-			uint32_t len = s->n[k].body_end - s->n[k].body;
-			for (uint32_t j = i + 1; j < k; j = s->n[j + 1].next)
-				if (s->n[j].body_end - s->n[j].body == len && memcmp(s->text + s->n[j].body, s->text + s->n[k].body, len) == 0)
-					return 0;
+			uint64_t hash = 0xcbf29ce484222325ull;
+			for (uint32_t p = s->n[k].body; p < s->n[k].body_end; p++)
+				hash = (hash ^ (uint8_t)s->text[p]) * 0x100000001b3ull;
+			hashes[keys++] = hash;
 		}
+		qsort(hashes, keys, sizeof(*hashes), by_value);
+		for (uint32_t k = 1; k < keys; k++)
+			if (hashes[k] == hashes[k - 1]) {
+				free(hashes);
+				return 0;
+			}
 	}
+	free(hashes);
 	return 1;
 }
 

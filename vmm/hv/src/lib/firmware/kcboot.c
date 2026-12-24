@@ -537,8 +537,9 @@ trim_kext_list(const uint8_t *segment)
 		return;
 	char *list = gpa(at - KERNEL_BASE);
 	size_t room = vmaddr + vmsize - at, was = strnlen(list, room);
+	double before = seconds();
 	size_t now = kc_trim_prelink_info(list, room, classes != NULL ? may_go : NULL, classes);
-	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu\n", now, was);
+	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
 uint64_t
@@ -596,6 +597,7 @@ kcboot(void)
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
+		double before = seconds();
 		if (linkedit == NULL || *linkedit != '0' || strstr(config.cmdline, "keepsyms=1") != NULL || link_vm < hi ||
 		    kc_drop_linkedit(guest, lowmem, kc, (size_t)st.st_size, mh_vm - KERNEL_BASE, &why) != 0) {
 			load_segment(fd, link_vm, link_off, link_file);
@@ -604,7 +606,7 @@ kcboot(void)
 			if (linkedit != NULL)
 				fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
 		} else
-			fprintf(stderr, "kcboot: no __LINKEDIT in memory\n");
+			fprintf(stderr, "kcboot: no __LINKEDIT in memory (%.0f ms)\n", (seconds() - before) * 1e3);
 	}
 	uvm_mark("kernel collection copied");
 	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
