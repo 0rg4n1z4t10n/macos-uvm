@@ -53,6 +53,12 @@ seconds from the kernel's first line:
 boots can show. On the firmware path the kernel sits at a random address and frees all memory below it page by page (505 and
 571 MB in two boots, `pmap_lowmem_finalize`); the direct boot has no such gap.
 
+With the direct boot and `serial=3`, setting up memory is 3.4 of the 5.2 s between the kernel's first line and process 1
+(`serial-warm-2.log`, run 51538120331): `pmap_startup` 1.92 s, the tables of `pmap_init` 1.46 s. Both are first writes to
+memory that the Mac hasn't given the VM yet. Patch 0004 adds two boot arguments against it, not timed yet:
+`uvm_early_mb=N` sets up the page structs of the first N MB and leaves the rest to the kernel's own background step, and
+`uvm_zero_ram=1` doesn't clear the tables. The second is only right with the direct boot, where all of memory starts as zero.
+
 `build-xnu.sh` uses open replacements for Apple's corecrypto headers (`linux/open/corecrypto`), whose licence allows no
 redistribution. `APPLE_CORECRYPTO=1` keeps Apple's, for comparing.
 

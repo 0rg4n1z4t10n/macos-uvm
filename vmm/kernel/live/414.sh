@@ -1,9 +1,20 @@
-# The same kernel with the open replacements for Apple's corecrypto headers: compare the objects, then boot it in turns with the first.
-. ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work; K="$GITHUB_WORKSPACE/vmm/kernel"
-CC=$(xcrun -f clang) JOBS=4 "$K/linux/open/corecrypto/check.sh" "$WORK/variants/patched/xnu" "$WORK/variants/patched/obj-lto0" 2>&1 | tail -30 | cut -c1-300
-VARIANT=open PATCHES=$(echo "$K"/patches/0001-*.patch "$K"/patches/0002-*.patch) "$K/build-xnu.sh" kernel check > kernel-open.txt 2> log/xnu-build-open.txt || { tail -30 log/xnu-build-open.txt | cut -c1-300; exit 1; }
-"$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-open.txt)" "$K/sets/loaded.txt" kc/open-loaded.kc > log/mkkc-open.txt 2>&1; ls -la kc/*.kc
+# On the direct boot: which drivers, how much memory and how many processors. Three boots each, in turns.
+K="$GITHUB_WORKSPACE/vmm/kernel"; . ./kdkroot.txt; export KDKROOT
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; VMDIR=$OUT/best/vm "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
+for s in minimal lean; do
+  python3 "$K/kcset.py" "$KDKROOT" "$K/sets/$s.txt" --out kc/$s.txt | tail -1; cat "$K/sets/extra.txt" >> kc/$s.txt; sort -u -o kc/$s.txt kc/$s.txt
+  "$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-serial.txt)" kc/$s.txt kc/serial-$s.kc > log/mkkc-$s.txt 2>&1 || grep -iE "error|could not|missing|not found|undefined" log/mkkc-$s.txt | head | cut -c1-300
+done; ls -la kc/*.kc
 . "$K/direct.sh"
-try() { case $1 in ref) direct serial-loaded "refo-$2" ;; open) direct open-loaded "open-$2" ;; esac; }
-turns 2 ref open
+try() {
+  case $1 in
+    ref) direct mem-loaded "ref-$2" ;;
+    minimal|lean) direct "serial-$1" "$1-$2" ;;
+    3g) direct mem-loaded "3g-$2" MEM=3G ;;
+    2g) direct mem-loaded "2g-$2" MEM=2G ;;
+    cpu2) direct mem-loaded "cpu2-$2" CPUS=2 ;;
+    cpu1) direct mem-loaded "cpu1-$2" CPUS=1 ;;
+  esac
+}
+turns 3 ref minimal lean 3g 2g cpu2 cpu1
 "$B/vm-down.sh"
