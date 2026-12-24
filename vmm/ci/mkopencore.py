@@ -69,6 +69,8 @@ if a.log is None:
     a.log = "" if a.minimal else "serial"
 if a.booter_cfg is None and a.minimal and not a.log:
     a.booter_cfg = QUIET_BOOTER
+if a.booter_cfg:
+    a.booter_cfg = a.booter_cfg.replace(",", " ")
 kernel_changes = bool(a.kexts or a.dummy_pm or a.quirk or a.kernel_ret or a.kernel_replace)
 if a.leave_kc is None:
     a.leave_kc = a.minimal and not kernel_changes
