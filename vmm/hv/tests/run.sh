@@ -21,7 +21,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
 units=${UNITS:-"vsock console block ahci callout chips mevent uart board net_vmnet net_tap"}
-targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd"
+targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board"
 
 sources() {
   lib=
@@ -49,6 +49,7 @@ sources() {
     virtio_sock) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_sock.c"; d="-DDEV_sock -DRAM_SIZE=(1u<<20)" ;;
     ahci_hd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="-DATAPI=0 -DRAM_SIZE=(1u<<20)" ;;
     ahci_cd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="-DATAPI=1 -DRAM_SIZE=(1u<<20)" ;;
+    board) t="board.c fuzz/fuzz_board.c"; v="$board"; d="" ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
   esac
 }
