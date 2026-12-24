@@ -2,6 +2,9 @@
 """gsh.py [-t SECONDS] [-i LOCAL_FILE] [-o LOCAL_FILE] 'SCRIPT' | -: run a bash
 script in the VM over TCP (guest/tcpd.pl); -i is its stdin, -o takes its output."""
 import argparse, os, re, socket, sys, threading, time
+# macOS 15 answers "No route to host" to programs without the Local Network
+# permission; root doesn't need it.
+if sys.platform == "darwin" and os.geteuid(): os.execvp("sudo", ["sudo", sys.executable] + sys.argv)
 ap = argparse.ArgumentParser()
 ap.add_argument("-t", type=float, default=120); ap.add_argument("-i"); ap.add_argument("-o"); ap.add_argument("cmd")
 a = ap.parse_args()
