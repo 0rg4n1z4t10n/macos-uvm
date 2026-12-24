@@ -7,8 +7,8 @@
 # Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
 # makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
-# (default 3072) made by repack.sh: macOS's files
-# are compressed, and unpacking the dyld shared cache costs seconds at boot.
+# (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
+# dyld shared cache costs seconds at boot. A path that doesn't exist only makes the image larger.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,10 +22,11 @@ cleanup() { sudo umount "$sys" "$pre" >/dev/null 2>&1 || true; [ -n "$disk" ] &&
 trap cleanup EXIT
 rm -f "$out"
 if [ -n "${UNCOMPRESS:-}" ]; then
-  "$here/repack.sh" "$src" "$out" "${SIZE_MB:-3072}"
-else
-  cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
+  big=${src%.cdr}-${SIZE_MB:-3072}m.cdr
+  [ -f "$big" ] || { "$here/repack.sh" "$src" "$big.new" "${SIZE_MB:-3072}" && mv "$big.new" "$big"; }
+  src=$big
 fi
+cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
 disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$out" | awk 'NR==1 {print $1}')
 vols=$(python3 "$here/volumes.py" "$disk")
 echo "$vols"
@@ -33,6 +34,11 @@ sysvol=$(echo "$vols" | awk -F'\t' '$2 != "Preboot" && $2 != "Recovery" && $2 !=
 prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
+for p in ${UNCOMPRESS:-}; do
+  [ -e "$sys/$p" ] || continue
+  sudo ditto --nohfsCompression --noPreserveHFSCompression "$sys/$p" "$sys/$p.uvm" && sudo rm -rf "${sys:?}/$p" && sudo mv "$sys/$p.uvm" "$sys/$p" || { echo "could not unpack $p"; exit 1; }
+done
+[ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
 [ "${INSPECT:-1}" = 1 ] && (

@@ -1,21 +1,15 @@
-# Channel comparison in one process 1 boot: vsock, virtio console, the serial console's shell and ssh.
+#now
+pkill -f cmd-112.sh; pkill -f agenttrial.sh; pkill -f vm-up.sh; pkill -f mkrecovery.sh; pkill -f repack.sh; pkill ditto; "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh" > /dev/null 2>&1; sleep 5
+sudo umount /tmp/uvm-rsys /tmp/uvm-rpre /tmp/uvm-pack-*/* 2>/dev/null; hdiutil info | awk '/^image-path/ {ok = /\.cdr$|\.new$/} ok && /^\/dev\/disk[0-9]+[ \t]/ {print $1; ok=0}' | while read -r d; do hdiutil detach -force "$d"; done; rm -f rec-*.cdr
+# System files stored unpacked in a newly made image against Apple's compressed ones; three interleaved boots each.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-[ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
-image channels VCON=1 SSHKEY=$OUT/sshkey.pub BOOT_ARGS="serial=3 amfi_get_out_of_my_way=1 uvm.shell=1"
-uc exec -- /bin/sh -c 'ls -la /dev/cu* /dev/tty.* /dev/console; ioreg -l -w0 | grep -i -E "virtio.*(console|serial|port)|IOSerialBSD" | head -5'
-dev=$(uc exec -- /bin/sh -c 'ls /dev/cu.* 2>/dev/null' | grep -v -i serial | head -1); echo "console device: $dev"
-[ -n "$dev" ] && (uc exec -- /usr/local/uvm/uvm-init agent --no-vsock --mux "$dev" > log/mux-agent.txt 2>&1 &)
-(uc exec -- /usr/sbin/sshd -D -e -f /usr/local/uvm/sshd_config > log/sshd.txt 2>&1 &)
-sleep 3
-ip=$(uc exec -- /bin/sh -c 'ifconfig en0' | awk '$1 == "inet" {print $2}'); echo "guest address: $ip"
-timeout 600 sudo python3 "$B/chanbench.py" --vsock vm ${dev:+--stream console=vm/vcon.sock} ${ip:+--ssh root@$ip --ssh-key sshkey --ssh-vsock vm} --json log/channels.json
-cat log/mux-agent.txt log/sshd.txt | head -20
-echo "== serial console's shell"
-python3 - "$B/vmsh.py" <<'P'
-import subprocess, sys, time
-def run(*a):
-    t = time.time(); r = subprocess.run([sys.executable, sys.argv[1], "-d", "vm", "-t", "60", *a], capture_output=True); return time.time() - t, r
-ts = sorted(run("true")[0] for _ in range(10)); print("true: median %.1f ms" % (ts[5] * 1e3))
-t, r = run("dd if=/dev/zero bs=1k count=24 2>/dev/null | tr '\\0' 'a' | fold -w 80"); print("24 KB out: %.2f s, exit %d, %d bytes" % (t, r.returncode, len(r.stdout)))
-t, r = run("echo out; echo err >&2; exit 3"); print("exit %d stdout %r stderr %r" % (r.returncode, r.stdout, r.stderr))
-P
+C=/System/Library/dyld/dyld_shared_cache_x86_64
+more() { cat vm/vm-up.out | grep -a -E "^repack|^mkrecovery|^/dev|^volume|bless|rror"; grep -a "net: en0" vm/serial.log | cut -c1-200; }
+image room UNCOMPRESS=nothing; more; tail -c 1500 vm/serial.log | tail -5
+uc exec -- /usr/local/uvm/resident $C $C.01 /usr/lib/dyld /bin/sh /bin/bash /usr/libexec/configd
+uc exec -- /bin/sh -c "/usr/local/uvm/resident -l $C" > log/113-hot.txt; uc exec -- /bin/sh -c "/usr/local/uvm/resident -l $C.01" > log/113-hot-01.txt
+uc exec --timeout 60 -- /bin/sh -c 'curl -sS -m 15 -o /dev/null https://github.com; ls / > /dev/null; /usr/local/uvm/lookup github.com > /dev/null'; uc exec -- /usr/local/uvm/resident $C $C.01
+image dyld UNCOMPRESS=System/Library/dyld; more; uc exec -- /bin/sh -c 'ls -laO /System/Library/dyld'
+image all UNCOMPRESS="System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec"; more
+image plain; grep -a "net: en0" vm/serial.log | cut -c1-200
+for v in b c; do for k in dyld all plain room; do boot $k $k-$v; grep -a "net: en0" vm/serial.log | cut -c1-200; done; boot dyld quiet-$v BOOT_ARGS=serial=0; done; boot dyld quiet-a BOOT_ARGS=serial=0

@@ -1,8 +1,6 @@
 #!/bin/bash
 # Make a new, larger raw disk image with the same system as Apple's recovery image, because
-# diskutil can't grow that one's APFS container. Files are copied as they are (compressed
-# ones stay so), except those in UNCOMPRESS="PATH...", which are stored unpacked.
-# Usage: [UNCOMPRESS=...] repack.sh SRC.cdr OUT.cdr SIZE_MB. Needs sudo.
+# diskutil can't grow that one's APFS container. Usage: repack.sh SRC.cdr OUT.cdr SIZE_MB. Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$1 out=$2 size=$3
@@ -20,22 +18,28 @@ uuid() { diskutil info -plist "$1" | plutil -extract VolumeUUID raw -; }
 sudo mkdir -p "$from/sys" "$from/pre" "$to/sys" "$to/pre"
 sd=$(attach -readonly "$src"); ssys=$(vol "$sd" sys) spre=$(vol "$sd" Preboot)
 name=$(diskutil info -plist "$ssys" | plutil -extract VolumeName raw -)
-sudo mount -t apfs -o rdonly "/dev/$ssys" "$from/sys"; sudo mount -t apfs -o rdonly "/dev/$spre" "$from/pre"
+sudo mount -t apfs -o rdonly,nobrowse "/dev/$ssys" "$from/sys"; sudo mount -t apfs -o rdonly,nobrowse "/dev/$spre" "$from/pre"
 rm -f "$out"; truncate -s "${size}m" "$out"; od=$(attach "$out")
-diskutil partitionDisk "$od" GPT APFS "$name" R > /tmp/uvm-pack.txt 2>&1 || { cat /tmp/uvm-pack.txt; exit 1; }
-osys=$(vol "$od" sys); cont=${osys%s*}
-diskutil apfs addVolume "$cont" APFS Preboot -role B -nomount >> /tmp/uvm-pack.txt 2>&1 || { cat /tmp/uvm-pack.txt; exit 1; }
-opre=$(vol "$od" Preboot)
-diskutil unmount "$osys" > /dev/null 2>&1 || true
-diskutil apfs changeVolumeRole "$osys" S >> /tmp/uvm-pack.txt 2>&1 || tail -2 /tmp/uvm-pack.txt
-sudo mount -t apfs "/dev/$osys" "$to/sys"; sudo mount -t apfs "/dev/$opre" "$to/pre"
+{ diskutil partitionDisk "$od" GPT APFS uvm-first R
+  first=$(vol "$od" sys) cont=$(vol "$od" sys | sed -E 's/s[0-9]+$//')
+  diskutil apfs addVolume "$cont" APFS "$name" -role S -nomount
+  diskutil apfs addVolume "$cont" APFS Preboot -role B -nomount
+  diskutil apfs deleteVolume "$first"; } > /tmp/uvm-pack.txt 2>&1 || { cat /tmp/uvm-pack.txt; exit 1; }
+osys=$(vol "$od" sys) opre=$(vol "$od" Preboot)
+sudo mount -t apfs -o nobrowse "/dev/$osys" "$to/sys"; sudo mount -t apfs -o nobrowse "/dev/$opre" "$to/pre"
 lap "volumes made ($osys, $opre)"
-sudo ditto "$from/sys" "$to/sys"
-lap "system copied"
-for p in ${UNCOMPRESS:-}; do
-  sudo rm -rf "${to:?}/sys/$p"; sudo ditto --nohfsCompression "$from/sys/$p" "$to/sys/$p"
-done
-[ -n "${UNCOMPRESS:-}" ] && lap "unpacked $UNCOMPRESS"
+( cd "$from/sys"
+  sudo mkdir -p "$to/sys/System/Library" "$to/sys/usr"; sudo chmod 755 "$to/sys" "$to/sys/System" "$to/sys/System/Library" "$to/sys/usr"
+  { sudo find . -mindepth 1 -maxdepth 1 ! -type l ! -name System ! -name usr -print0
+    sudo find System usr -mindepth 1 -maxdepth 1 ! -type l ! -path System/Library -print0
+    sudo find System/Library -mindepth 1 -maxdepth 1 ! -type l ! -name PrivateFrameworks ! -name Frameworks -print0; } |
+    sudo xargs -0 -P 6 -I{} ditto {} "$to/sys/{}"
+  sudo find . System usr System/Library -mindepth 1 -maxdepth 1 -type l -exec cp -RP {} "$to/sys/{}" \;
+  for d in PrivateFrameworks Frameworks; do
+    sudo mkdir -p "$to/sys/System/Library/$d"; sudo chmod 755 "$to/sys/System/Library/$d"
+    sudo find "System/Library/$d" -mindepth 1 -maxdepth 1 -print0 | sudo xargs -0 -P 6 -I{} ditto {} "$to/sys/{}"
+  done )
+lap "system copied: $(sudo find -x "$from/sys" | wc -l) files, now $(sudo find -x "$to/sys" ! -path '*/.fseventsd*' | wc -l)"
 su=$(uuid "$ssys") ou=$(uuid "$osys"); echo "volume $su is now $ou"
 for d in "$from/pre"/*; do
   n=$(basename "$d"); case $n in .*) continue ;; esac
