@@ -1,0 +1,76 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark     116 us (+   116) options
+uvm-vmm: mark     773 us (+   656) VM
+uvm-vmm: mark    1690 us (+   917) memory
+uvm-vmm: mark    2572 us (+   882) chips
+uvm-vmm: mark    2618 us (+    46) hostbridge
+uvm-vmm: mark    2995 us (+   376) virtio-blk
+uvm-vmm: mark    3065 us (+    70) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/vm-hfs-look2-1/vsock, guest_cid = 00000003
+uvm-vmm: mark    3247 us (+   182) virtio-sock
+uvm-vmm: mark    3346 us (+    99) lpc
+uvm-vmm: mark    3385 us (+    39) SMBIOS
+uvm-vmm: mark    3422 us (+    36) ACPI
+uvm-vmm: mark    3489 us (+    66) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    4200 us (+   710) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    6235 us (+  2035) other processors
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+uvm-vmm: mark   67483 us (+ 61247) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 60000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2492 bytes
+uvm-vmm: mark   88258 us (+ 20775) hand-over
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+watch    1.027 pmap_initialized 0x1
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    1.215 kernproc 0x3bb431a0
+watch    1.274 gIOCatalogue 0x871f0a0
+watch    1.360 kernelcache_uuid_valid 0x1
+watch    1.511 real_ncpus 0x2
+watch    1.513 real_ncpus 0x4
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+watch    1.908 nbuf_headers 0x333e
+watch    1.910 nbuf_headers 0x4000
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    2.112 rootdev 0x1000001
+watch    2.112 rootvp 0x8628be0
+watch    2.137 rootvnode 0x8627320

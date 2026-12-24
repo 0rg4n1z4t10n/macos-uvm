@@ -1,0 +1,856 @@
+lookup (7 ms)
+lookup (8 ms)
+lookup (17 ms)
+dyld[18]: <EEBAFA36-26B5-3BA3-94F6-8B7923EB96BE> /usr/local/uvm/lookup
+dyld[18]: <7BB66B40-0533-36A1-9DCC-E4CBAAAE1F75> /usr/lib/libSystem.B.dylib
+dyld[18]: <48DD00BB-1398-308D-B695-DA9E04F09D6A> /usr/lib/system/libcache.dylib
+dyld[18]: <BB8CD5F4-1ECF-392C-BBBA-1299CF1A9989> /usr/lib/system/libcommonCrypto.dylib
+dyld[18]: <24D86E58-E1F8-34F0-A2D5-840152CDF366> /usr/lib/system/libcompiler_rt.dylib
+dyld[18]: <345D4BAB-7C15-3BA2-857E-2A973C5F3AFC> /usr/lib/system/libcopyfile.dylib
+dyld[18]: <443D0E20-AD75-3969-BBB3-5CD7064E9F6C> /usr/lib/system/libcorecrypto.dylib
+dyld[18]: <9BC18302-2A6A-38A7-8A59-F571D6721BDC> /usr/lib/system/libdispatch.dylib
+dyld[18]: <F8E4A613-3A94-3605-BD79-2D015126379D> /usr/lib/system/libdyld.dylib
+dyld[18]: <C08F04C2-7C21-345C-ACEC-0E86D6B792AA> /usr/lib/system/libkeymgr.dylib
+dyld[18]: <27C000F3-D932-3064-9934-D506175D58B9> /usr/lib/system/libmacho.dylib
+dyld[18]: <C8EA99ED-3278-385F-BB2C-6F08A9F02504> /usr/lib/system/libquarantine.dylib
+dyld[18]: <1C6BD407-ED6C-3A18-AE5D-E42A4A36DA8E> /usr/lib/system/libremovefile.dylib
+dyld[18]: <93231D3F-89EB-3837-8C48-CBC20D1BDEFC> /usr/lib/system/libsystem_asl.dylib
+dyld[18]: <D01A0A23-0FD7-36DC-AC90-32A6EDF52FDD> /usr/lib/system/libsystem_blocks.dylib
+dyld[18]: <6B1481E5-A9C4-3315-8ADE-BE0EDA06B6EC> /usr/lib/system/libsystem_c.dylib
+dyld[18]: <7B31E45C-5048-3220-BFEB-4D384FF8D635> /usr/lib/system/libsystem_collections.dylib
+dyld[18]: <9F90190A-44C2-32C2-B5E4-ECB1988786FA> /usr/lib/system/libsystem_configuration.dylib
+dyld[18]: <9B9B0694-80EF-3B68-B76D-E43CEFDE7B4D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[18]: <C67D084B-6DA2-34E1-B7A7-3BE7347948CE> /usr/lib/system/libsystem_coreservices.dylib
+dyld[18]: <EEC0A038-2B93-3873-9E2B-91B68969CBF6> /usr/lib/system/libsystem_darwin.dylib
+dyld[18]: <E73FDFE5-8EB1-33BE-8B80-4668EB16B4EC> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[18]: <2DE35C99-3CF8-35B9-AE80-D36DDF332916> /usr/lib/system/libsystem_dnssd.dylib
+dyld[18]: <4F540AE6-9874-342E-AA2A-11F13F584504> /usr/lib/system/libsystem_eligibility.dylib
+dyld[18]: <4634F62C-4B50-3C32-B51E-F13929343C2F> /usr/lib/system/libsystem_featureflags.dylib
+dyld[18]: <45A6A3B5-7B87-3BD4-A274-B6622B382F7B> /usr/lib/system/libsystem_info.dylib
+dyld[18]: <D017D81D-AB4B-3592-8508-50D5CE32219F> /usr/lib/system/libsystem_m.dylib
+dyld[18]: <7359A848-D4D8-3EF1-9DCF-E7EB41A819A0> /usr/lib/system/libsystem_malloc.dylib
+dyld[18]: <89399ED8-5BD9-3717-AAA3-B3599EF40465> /usr/lib/system/libsystem_networkextension.dylib
+dyld[18]: <78921675-2609-30DF-A921-F75FAFA20E82> /usr/lib/system/libsystem_notify.dylib
+dyld[18]: <0E9F2FF3-BC33-3398-A174-CF26470AC0CE> /usr/lib/system/libsystem_sandbox.dylib
+dyld[18]: <010EEE9D-BA86-3DBC-A719-667D24CDC50F> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[18]: <835E06C5-30A7-3565-89C4-F226F346CBA3> /usr/lib/system/libsystem_secinit.dylib
+dyld[18]: <42669B25-D200-3F98-924A-47C1135D8BF4> /usr/lib/system/libsystem_kernel.dylib
+dyld[18]: <308F812C-0A9C-39F7-B900-E26DAAD2DEF2> /usr/lib/system/libsystem_platform.dylib
+dyld[18]: <2410DCD3-4D92-30B2-96EC-4BD6F78139D4> /usr/lib/system/libsystem_pthread.dylib
+dyld[18]: <C1852672-2252-3EB0-819F-64984AF215DD> /usr/lib/system/libsystem_symptoms.dylib
+dyld[18]: <222959FA-DC7D-3C77-A634-963AFFA191AF> /usr/lib/system/libsystem_trace.dylib
+dyld[18]: <F9D4D8F7-CAAE-3086-BB26-766F6B194DC4> /usr/lib/system/libunwind.dylib
+dyld[18]: <591ED204-F496-3057-80CC-C2301160C487> /usr/lib/system/libxpc.dylib
+dyld[18]: <59F10A34-CA60-3FFE-9AB0-682A682F6AD2> /usr/lib/libobjc.A.dylib
+dyld[18]: <B749584B-5DDF-319C-9154-B7704411D88F> /System/Library/PrivateFrameworks/XPCSupport.framework/Versions/A/XPCSupport
+dyld[18]: <438C3EAA-1EB3-301E-81F8-91382B1EF565> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[18]: <E8B64E30-6049-3813-83C2-49B92AF8C4C5> /usr/lib/swift/libswiftCore.dylib
+dyld[18]: <99BD15AF-6384-3543-853A-C0B9D442805E> /usr/lib/libc++abi.dylib
+dyld[18]: <A7484538-A51A-3402-8897-670EEAC80FC9> /usr/lib/libRosetta.dylib
+dyld[18]: <8B12A903-6375-38A8-88C7-1DB258194767> /usr/lib/libc++.1.dylib
+dyld[18]: <851DAD3F-B3C0-3690-A61F-B9CDF2E9DD09> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[18]: <5BC1AA7A-AA05-3157-B5FE-10B05AC31DDC> /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[18]: <3BCEC8C0-2624-3648-BBA2-8053CCAEB911> /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[18]: <A7484538-A51A-3402-8897-670EEAC80FC9> /usr/lib/liboah.dylib
+dyld[18]: <5AEE935E-84AA-3F08-931E-B6DC7C2B3DC6> /usr/lib/libfakelink.dylib
+dyld[18]: <E408B242-AF1A-39E3-9B9A-F0960F0CACB7> /usr/lib/libicucore.A.dylib
+dyld[18]: <3BCE690C-890C-3EA2-A691-8B86D8AE03DC> /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[18]: <07852E40-A7BC-3DFE-A349-7AF57CA0B7D2> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[18]: <9CB23F6C-7730-3D17-869D-9DBA09EFD9C6> /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[18]: <2A3A99F3-F7AE-39BF-82AC-0634A10C3BAE> /System/Library/PrivateFrameworks/CacheDelete.framework/Versions/A/CacheDelete
+dyld[18]: <4CE185DC-B51E-37E0-A9BA-4373500B30CA> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[18]: <325DED8F-4AD3-3298-9667-E300B7382E70> /System/Library/PrivateFrameworks/DiskImages.framework/Versions/A/DiskImages
+dyld[18]: <0DA0017B-CB6E-3BF4-945A-23FB751BC009> /System/Library/Frameworks/NetFS.framework/Versions/A/NetFS
+dyld[18]: <ADA70E82-3705-3003-ABB9-D24630DB2DB8> /System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Versions/A/DesktopServicesPriv
+dyld[18]: <F660A98D-AB9E-3FAF-B365-8CCACDD385B9> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[18]: <15A6E196-F051-3123-A605-7FC3313C170B> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[18]: <89713834-E5A0-30D8-A0DD-61E862E72A98> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[18]: <924E4C93-D1A7-3F5B-84CD-4ABDB104AC89> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[18]: <0F84B1EC-9149-30C7-A050-DDA8512076E5> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[18]: <9BBBA496-FEC6-3A9A-90CC-AEDB83082112> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[18]: <A5C8357F-3CED-3131-B9D8-F7F87B869648> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[18]: <7681AA34-D170-3D7F-9DEB-074BF9ABB081> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[18]: <352ACCC2-4097-32B7-B18B-FFA0D188F465> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[18]: <8A729C5F-94EF-345E-AC1C-C8A7C067A413> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[18]: <D0A90A67-B251-3BC6-B979-1D2AB31F1DF4> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[18]: <0537EAA2-CBAE-392B-8EC1-EA222ADA2E33> /usr/lib/libapple_nghttp2.dylib
+dyld[18]: <729BA3AA-1D54-3491-AF74-0C3FC226CE56> /usr/lib/libcompression.dylib
+dyld[18]: <82CCAE9F-D650-3111-8B88-EC7EA88F135B> /usr/lib/libsqlite3.dylib
+dyld[18]: <F631D076-22FE-3436-93BD-9FA79A835F2A> /usr/lib/libz.1.dylib
+dyld[18]: <D808D381-1362-381F-B190-E08BBBA8F40E> /System/Library/Frameworks/Accounts.framework/Versions/A/Accounts
+dyld[18]: <60210FD6-6284-3674-A9B0-8C3AC0F50293> /System/Library/PrivateFrameworks/AOSKit.framework/Versions/A/AOSKit
+dyld[18]: <1C3D4E01-DFD8-3D89-A0E2-D4F7106D4E0D> /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[18]: <6B0B5655-56B3-3EA0-B4BD-E9F184FC90E9> /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+dyld[18]: <71195DF3-29CB-308F-BBEF-4423C8E0E675> /System/Library/Frameworks/GSS.framework/Versions/A/GSS
+dyld[18]: <B3AC359A-4DDE-39F3-8F89-3ADECBC116D0> /System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport
+dyld[18]: <96F0A9A9-FC85-3848-A9EA-1268C75E3B2F> /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+dyld[18]: <F55C62E6-CD67-3FF7-969F-BF443A839599> /System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/StreamingExtractor
+dyld[18]: <FB43C213-B4D1-3AC6-93C7-598115B86001> /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/StreamingZip
+dyld[18]: <056692C1-CFAF-3F43-9CED-550CB2E4412A> /usr/lib/libenergytrace.dylib
+dyld[18]: <D3DC4037-DD90-3242-ADC5-F76689CC26AC> /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[18]: <2C33D87F-C618-3F91-950A-2FAD065A7D42> /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[18]: <1543AE46-3195-3C5B-84E2-AC4C3AC49C49> /usr/lib/libbsm.0.dylib
+dyld[18]: <747EB24D-21D9-3514-A1F5-841DC2761E64> /usr/lib/system/libkxld.dylib
+dyld[18]: <0712A4B5-A7B5-3735-8ED9-9F7D5BF94B3F> /System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore
+dyld[18]: <3782F7AB-AEE9-31B8-B32F-6902D980A57A> /usr/lib/libCoreEntitlements.dylib
+dyld[18]: <43F38A11-7DD7-3244-BFA2-3BBB4B00A3A1> /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[18]: <7B7141B3-499B-3941-AD26-2C6B584F1B4B> /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[18]: <D5041E2B-50BF-3C7B-A8B2-6D1FE6078E75> /usr/lib/libMobileGestalt.dylib
+dyld[18]: <33A35EB2-3E5A-3BE1-8EA7-B22F56393BB4> /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[18]: <D608407B-7AB5-3711-9BF3-9A911870453E> /usr/lib/libcoretls.dylib
+dyld[18]: <1E1A1C85-BCA4-39A3-8424-2E647B9CB654> /usr/lib/libcoretls_cfhelpers.dylib
+dyld[18]: <931A6EED-C157-3B49-B6C2-B9AF2630A789> /usr/lib/libpam.2.dylib
+dyld[18]: <19AF2715-EA36-3AF2-B706-BDC5489F39C5> /usr/lib/libxar.1.dylib
+dyld[18]: <88CE9191-0277-359A-A6AE-225B30288FDA> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[18]: <2D9EF5BD-17D1-3544-BF2F-39AE517923AC> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[18]: <18175480-62A1-37DB-892C-9EFA833673C7> /usr/lib/libarchive.2.dylib
+dyld[18]: <7DC6D526-282A-3E3C-8115-16FC2DC2637F> /usr/lib/libxml2.2.dylib
+dyld[18]: <67B0CBFA-6F28-3AA8-96FD-1FA905D9CE43> /usr/lib/liblangid.dylib
+dyld[18]: <CEC15027-81A0-3A9E-8AEB-810B082B0FF8> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[18]: <FF4277F7-6505-320C-B8B1-10B6873D9548> /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[18]: <246417A0-7815-3484-AD69-E204519D865E> /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[18]: <3AE6C11E-BD1D-301F-BEF4-F665A103FE15> /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[18]: <5C06598F-BECA-3861-A1E3-D078DEBC8E82> /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[18]: <36E13DCA-AEA3-3B44-AB8C-5D454C97F86E> /usr/lib/swift/libswiftDarwin.dylib
+dyld[18]: <92CDE918-E276-3C2E-A28B-E54E994D9BC1> /usr/lib/swift/libswiftDispatch.dylib
+dyld[18]: <41184BC5-A5ED-3868-B1AF-86809B50880D> /usr/lib/swift/libswiftIOKit.dylib
+dyld[18]: <A62C3EE7-DF58-3DC8-8CF2-46F714A4D6D0> /usr/lib/swift/libswiftSystem.dylib
+dyld[18]: <5845182D-F43D-3760-B591-32BAAFBA0A7C> /usr/lib/swift/libswiftXPC.dylib
+dyld[18]: <61B4D6E8-83F8-3EF0-BB26-48747FF0288F> /usr/lib/swift/libswift_Builtin_float.dylib
+dyld[18]: <5E9A0824-B885-3F55-BD6F-6A72C32CF888> /usr/lib/swift/libswift_Concurrency.dylib
+dyld[18]: <CB1D24F7-6A23-38E7-8C33-7899283A6C25> /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[18]: <929354FA-5411-378A-88B2-C6013EDFBF33> /usr/lib/swift/libswift_errno.dylib
+dyld[18]: <B8409739-F23A-364B-9D40-DA63B6180369> /usr/lib/swift/libswift_math.dylib
+dyld[18]: <BCF64B51-F85D-3508-BE0B-A41E5118CB35> /usr/lib/swift/libswift_signal.dylib
+dyld[18]: <A17F5118-843D-31C7-9F5A-05EE2D74D3AB> /usr/lib/swift/libswift_stdio.dylib
+dyld[18]: <7EB27BF2-E46F-3756-92D0-B48EE0D1466A> /usr/lib/swift/libswift_time.dylib
+dyld[18]: <B82270AC-5C4B-3E66-B9FE-B402A2565A0D> /usr/lib/swift/libswiftos.dylib
+dyld[18]: <3A41360D-A016-3885-BB73-27CEFEACCD67> /usr/lib/swift/libswiftsys_time.dylib
+dyld[18]: <A705C0EF-52EC-330F-A9A8-A7823267A879> /usr/lib/swift/libswiftunistd.dylib
+dyld[18]: <B8EE3F66-C106-3EA6-AAD7-66FDBA6141F5> /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[18]: <9206DD9A-2BD5-3118-8641-F58E05F907AC> /System/Library/PrivateFrameworks/CoreWiFi.framework/Versions/A/CoreWiFi
+dyld[18]: <86EFD78E-1871-3D1A-A56B-D4C65BEE1DFE> /System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport
+dyld[18]: <51A60B99-D605-3DA4-9535-EE48B24D59E2> /System/Library/PrivateFrameworks/MobileAsset.framework/Versions/A/MobileAsset
+dyld[18]: <ECE0498E-B11B-3D81-981F-D5A7387321F7> /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+dyld[18]: <B3500930-EFAB-38C2-90C6-BDBD766B0989> /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+dyld[18]: <438E3DA6-86B3-3AC9-9FBF-CF883EF0137F> /usr/lib/libboringssl.dylib
+dyld[18]: <1301A2DB-9796-31ED-95E1-74780C240381> /usr/lib/libdns_services.dylib
+dyld[18]: <435ADC8F-4C04-38B4-8C09-6D86174D3CC1> /usr/lib/libpcap.A.dylib
+dyld[18]: <A8F99C41-B4D6-38AD-8B76-145120DA079B> /usr/lib/libusrtcp.dylib
+dyld[18]: <938336AD-49E6-36F4-A45C-836DB75841AC> /usr/lib/swift/libswiftDistributed.dylib
+dyld[18]: <72A0600D-829B-33C1-B67C-2EC3646823DA> /usr/lib/swift/libswiftObservation.dylib
+dyld[18]: <A40A407D-655B-3797-A663-04930AC9CE91> /usr/lib/swift/libswiftSynchronization.dylib
+dyld[18]: <82B48D5D-61EA-3C2D-A85E-F73BC86E6E8A> /usr/lib/libnetwork.dylib
+dyld[18]: <9294B6CC-DEDF-3A77-B6B7-FF184D6177A5> /System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics
+dyld[18]: <A1EF9A02-25FF-3A7E-A1B3-6DE10D73CEA8> /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[18]: <8B0BAD1F-E9FF-3E9D-94E6-9D4F9272DA11> /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+dyld[18]: <BE5B0467-858E-3A45-AF6F-F6BCD5724861> /System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication
+dyld[18]: <09C6AE94-BC4A-3F06-AF4B-550F2924602A> /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+dyld[18]: <9B047B55-1CDF-37D2-8677-F309F4A9CA5F> /usr/lib/libAppleArchive.dylib
+dyld[18]: <180351E1-EABD-31F6-9456-9A31F9AB4459> /usr/lib/libbz2.1.0.dylib
+dyld[18]: <AA4C5402-7DF8-300D-85B9-1AEBD7DF02CB> /usr/lib/liblzma.5.dylib
+dyld[18]: <AD00063F-FBF2-3595-8945-45CCAFC285FE> /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[18]: <259F5979-6BF4-3C01-A3F1-30E77F4065AD> /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[18]: <1FC07CCD-175B-3CE5-8449-94027A554D3B> /System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport
+dyld[18]: <B5B2C5C7-C954-3A3B-8C69-FC759D44117F> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[18]: <3D3B957A-6858-3DCB-99F8-B3811B88976E> /usr/lib/libmrc.dylib
+dyld[18]: <060741A0-7A3E-364E-B9EC-AF0FDAA20994> /System/Library/PrivateFrameworks/IPConfiguration.framework/Versions/A/IPConfiguration
+dyld[18]: <C58F2EB3-2EC0-300F-AB83-5F407AE8B09A> /System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211
+dyld[18]: <A98DB84A-2B97-36C4-8DCB-D9E099C53D50> /System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices
+dyld[18]: <D7B5E448-4B32-330C-B50B-A1A935831B14> /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[18]: <C98E57A8-CA38-3885-BE70-0700FEF55031> /usr/lib/libgermantok.dylib
+dyld[18]: <C2143230-0188-3948-8F71-B2D0A30DF67F> /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[18]: <1E94C3A4-6498-3C2B-BE58-25F1D3BFC8FB> /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+dyld[18]: <3F4A86F9-C463-3D64-8C5B-202D0ADB8459> /System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices
+dyld[18]: <1FC3FE2A-5C4A-3D94-A78C-7A9777EEE0F0> /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+dyld[18]: <2A48864E-A0B3-3B2B-A2CB-2BDEE1880F6E> /System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices
+dyld[18]: <60742A0D-A7AD-3192-958E-D4B452F2222B> /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+dyld[18]: <9E345008-24E3-32C8-9C57-81298BF2FA5F> /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+dyld[18]: <948D821E-649F-3E25-BBD3-6A35C74E702C> /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+dyld[18]: <F24B3DDD-ECB5-3941-AA1E-BE588E87849D> /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[18]: <E37E55EE-27E5-35B0-9657-C601337A4611> /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[18]: <D5B55DB3-DB74-330A-A70D-989235D571CD> /System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator
+dyld[18]: <37573E08-0E1B-3981-988C-0AFBCA6C9AA7> /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+dyld[18]: <907B6CC1-9377-3C13-9564-B279CB488F03> /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+dyld[18]: <F87A946F-379E-36FF-AFDD-EF3925E8D8DC> /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+dyld[18]: <4A132D4E-FA43-3B46-A846-CA330057E205> /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+dyld[18]: <22FD1D52-0196-352F-AD17-BDE6958E3265> /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+dyld[18]: <1BA84D7A-CB14-3F26-912F-6AE00AE76786> /System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport
+dyld[18]: <BBBB7B0F-8559-32D1-AAD1-B88D54BFB865> /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+dyld[18]: <B16E902B-3D92-3175-9E6E-C4DE0EC84219> /System/Library/PrivateFrameworks/ProDisplayLibrary.framework/Versions/A/ProDisplayLibrary
+dyld[18]: <BDE8B3B5-A5DD-309C-A9BC-CD116D0D6DF6> /System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox
+dyld[18]: <6C1C8A3F-D38F-34FD-94E5-9F0B002653B0> /usr/lib/swift/libswiftOSLog.dylib
+dyld[18]: <43D7478C-5B7F-38D1-8148-6FCABE1AA1D8> /usr/lib/swift/libswiftQuartzCore.dylib
+dyld[18]: <7667724D-836A-3BA6-8338-88620A55C1EB> /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib
+dyld[18]: <F66783A4-E3CB-362D-AC65-9B2D5D0B6263> /usr/lib/swift/libswiftsimd.dylib
+dyld[18]: <2EC506AB-C5F5-3594-9373-176B1AF2C2B9> /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+dyld[18]: <3916B336-2233-3A93-A69C-8092A3E168B1> /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+dyld[18]: <D772592B-2214-318F-861B-1D042FFC5EE3> /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[18]: <19628F7A-AA73-35DA-8B7D-3F93D3C7B3B5> /usr/lib/libutil.dylib
+dyld[18]: <118D9F32-80D7-3AB4-A6C9-51EBF19195AB> /System/Library/PrivateFrameworks/SwiftASN1Internal.framework/Versions/A/SwiftASN1Internal
+dyld[18]: <3BDC5E8F-BC49-32D5-878E-B31DDB0B3E99> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[18]: <3CA26D39-3DC8-3142-BC2D-924F1ABD8272> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[18]: <EC892011-79C9-368A-BDBE-F5579CD80E67> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[18]: <BCC5AABA-E3E7-311B-ABEE-11D70242203F> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/Libraries/libCGInterfaces.dylib
+dyld[18]: <45FE5357-58B6-3B43-B380-1FCE875AD742> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[18]: <8FBA6EC5-17FB-34C6-B1BD-6DCDBFC40638> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+dyld[18]: <E26D0872-E04A-352B-9547-CF4F324D41D7> /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+dyld[18]: <7C0CB4E1-5F5F-39CB-A7F9-2C4AEB6AEF94> /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+dyld[18]: <37B6CA7D-AD7A-3B4E-B920-8209E66D6DC5> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS
+dyld[18]: <E9528FED-D3F6-3F6B-8773-6A4BBBEFEFD2> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices
+dyld[18]: <B49C6FE4-D746-34E6-9A8E-A0ABB53E2288> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore
+dyld[18]: <CF99085D-3CCD-3AFD-BE47-E6076429C9FB> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD
+dyld[18]: <3DA00DD8-521F-35C2-8EE7-09C7DD963799> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy
+dyld[18]: <75CC5AF9-7628-3C95-B9B6-3E9CFD14495C> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis
+dyld[18]: <EFE1F6C1-3DB7-3BA3-9B47-EB93FCC72BC5> /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[18]: <A5D1B544-03CC-3F2E-AFDC-D5237C41842B> /System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices
+dyld[18]: <B7845481-5E34-3DE7-B2F9-B6E52035A9C7> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib
+dyld[18]: <A63F5DA6-9730-3CD1-A28F-CD1A195C2A42> /System/Library/PrivateFrameworks/SoftwareUpdateCoreSupport.framework/Versions/A/SoftwareUpdateCoreSupport
+dyld[18]: <9F8F6A68-BCAB-32BF-9F57-B6C0D5D62792> /System/Library/PrivateFrameworks/SoftwareUpdateCoreConnect.framework/Versions/A/SoftwareUpdateCoreConnect
+dyld[18]: <E4949087-95C5-3D1D-B166-F0A98D87F7CD> /System/Library/PrivateFrameworks/RemoteServiceDiscovery.framework/Versions/A/RemoteServiceDiscovery
+dyld[18]: <BAA9FC67-74D6-3EAE-9A14-99FFE15C5A0B> /System/Library/PrivateFrameworks/MSUDataAccessor.framework/Versions/A/MSUDataAccessor
+dyld[18]: <9CF0BA47-8DD9-367A-A74F-FE5B706972D2> /usr/lib/libbootpolicy.dylib
+dyld[18]: <41A8DE9A-41F3-3744-9FCD-0CDF8BF26059> /System/Library/PrivateFrameworks/RemoteXPC.framework/Versions/A/RemoteXPC
+dyld[18]: <11B556F3-E9F2-3578-8AE4-D858E2BE6054> /usr/lib/libFDR.dylib
+dyld[18]: <804E4E5E-B88C-389F-8AC4-BDB45CB8C8BA> /usr/lib/libamsupport.dylib
+dyld[18]: <E04D0CA8-F6CB-3248-AA9E-66A53253440B> /System/Library/PrivateFrameworks/AppleDeviceQuerySupport.framework/Versions/A/AppleDeviceQuerySupport
+dyld[18]: <1598D5D0-240F-316F-86B5-452B5FAC6845> /usr/lib/libpartition2_dynamic.dylib
+dyld[18]: <88562827-1656-392C-85EF-1B3244A2BFD2> /usr/lib/libhvf.dylib
+dyld[18]: <F764CCD4-DE7E-38CD-B0D6-DED2C7126243> /System/Library/PrivateFrameworks/ParsingInternal.framework/Versions/A/ParsingInternal
+dyld[18]: <E0470F1D-7890-33F6-9230-22F3233B5B7E> /usr/lib/swift/libswiftRegexBuilder.dylib
+dyld[18]: <A41298BA-CB8D-341D-AAFB-37F8113ED8BE> /usr/lib/swift/libswift_RegexParser.dylib
+dyld[18]: <968E65DD-FEE2-38D5-9D33-2CD9E3195DFB> /System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG
+dyld[18]: <75334A48-0D92-34FA-93B9-7B8F918291B4> /usr/lib/libexpat.1.dylib
+dyld[18]: <65627327-AA9D-30EA-90F4-B35241310B21> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib
+dyld[18]: <E9E37324-CD74-39B9-B64B-ACE0E2851F9C> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib
+dyld[18]: <C78FCCD1-41D9-37FE-92F0-6193C5FCE741> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib
+dyld[18]: <BFE1E771-8F3F-3C2D-829E-4495EB699A58> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib
+dyld[18]: <9C4BE61B-5FC9-377B-9808-DB808321C0DF> /usr/lib/libate.dylib
+dyld[18]: <ABF00A4B-9878-3821-A9B6-0EF1AF9D26F9> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib
+dyld[18]: <8404F99D-6374-3C9B-90C2-AB961F56D00B> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib
+dyld[18]: <CAD92ECE-1A50-397B-9BCC-F915CF279A1D> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib
+dyld[18]: <02820CCF-69A3-3F69-A092-567FA7B327A4> /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+dyld[18]: <96F2511A-226F-3F2D-AC31-B691D15FD4F2> /System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing
+dyld[18]: <FA7A30A7-0A0F-37EE-8355-21DC10510291> /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL
+dyld[18]: <56AFC05D-B20A-3F73-B9A1-47031E5F27A1> /System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL
+dyld[18]: <15A907B9-4944-337D-99A2-7C2F6B83BCEF> /System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer
+dyld[18]: <D55D9FFF-DE39-368E-B06C-41A01F14A5DC> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib
+dyld[18]: <05A8B937-52ED-39F9-8F34-A7547B548A2B> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib
+dyld[18]: <FBF4389F-E642-3916-A64B-6114F5DF28BD> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib
+dyld[18]: <1341A257-6DFE-3FE9-97AA-A2EC191CA6B5> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib
+dyld[18]: <E53BC42A-722A-31A1-86D1-59005325D4D6> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib
+dyld[18]: <5255BFD6-0DAB-35C0-818C-478A997BE14B> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib
+dyld[18]: <29986F8D-E575-34C7-9807-5CF6FA3CA547> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI
+dyld[18]: <D3A63BB3-5DC6-3B97-98D8-06107BB6926B> /usr/lib/libcups.2.dylib
+dyld[18]: <1E8F607E-2727-3862-A2BF-05E28FBB2289> /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos
+dyld[18]: <13E9D6A2-681D-3980-966F-14B0E7A60F7F> /usr/lib/libresolv.9.dylib
+dyld[18]: <DEB1FC0E-E2E8-3C99-92E5-86A272EDF3AD> /usr/lib/libiconv.2.dylib
+dyld[18]: <E3B969A2-41D2-345B-B195-46323DE6BD2E> /System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal
+dyld[18]: <B0C70E51-2322-329F-A582-00E6985C62BA> /System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib
+dyld[18]: <767DFF2C-F413-3645-8508-829DC16F024E> /usr/lib/libheimdal-asn1.dylib
+dyld[18]: <678EC7F4-F47B-39F4-8BFC-D7B55A60B3CC> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[18]: <D8512FF1-6686-3F3B-BAFF-3C3A7EFE6952> /System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth
+dyld[18]: <FB0225BB-D186-341C-B143-87A8D61E3BFA> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[18]: <BDEC4851-8BAF-376B-B616-7FAA1B21353F> /usr/lib/libcharset.1.dylib
+dyld[18]: <1FF26118-13D7-3B18-AC9D-4C7B2B6F5DA0> /System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities
+dyld[18]: <FE23D24E-E4BE-3A20-B540-C36231E6FAC7> /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox
+dyld[18]: <69BAAF2C-2D23-3CB1-B721-5C0B09A027E0> /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+dyld[18]: <C609A93E-AAF4-344D-96CE-405A93C0E1E8> /System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility
+dyld[18]: <C6579AB6-6CCC-36A7-8F9B-927B2BE4CA61> /System/Library/PrivateFrameworks/AttributeGraph.framework/Versions/A/AttributeGraph
+dyld[18]: <E4A1E4A1-7BAE-3BF5-B08E-4B206B8EC5C0> /usr/lib/libAXSafeCategoryBundle.dylib
+dyld[18]: <1FABD19E-1A28-33C4-B78A-238E8537A86D> /usr/lib/libAccessibility.dylib
+dyld[18]: <C26B0B33-92CB-34F2-A95C-309A27C01897> /System/Library/PrivateFrameworks/FeatureFlags.framework/Versions/A/FeatureFlags
+dyld[18]: <05577B7A-4D9F-35DB-8FF0-F330D59C4402> /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+dyld[18]: <684B920A-BD31-31C3-A5AA-B63B6654CDA3> /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+dyld[18]: <55357A67-1CEF-37D6-B7A3-9DB1FDE6C89D> /usr/lib/libAudioToolboxUtility.dylib
+dyld[18]: <349960B5-BD0D-3371-98D7-8EFB596852B6> /System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport
+dyld[18]: <7FA3F5C7-BF53-330B-AF92-A29FF5D97528> /System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy
+dyld[18]: <9BADA747-B9B0-37FB-BB75-ADF89859BBBE> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[18]: <1EDF8B4F-E633-36E0-AD3B-A3186BD727CC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[18]: <EFC9DA53-E9FA-3C90-9E3E-D7BAD57D06A5> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[18]: <5FA93AFD-6A95-32CA-8C64-18A1E0D09A90> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[18]: <E9E6E867-8412-3095-B68B-3055DFCE6A30> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[18]: <0F1D71BC-A6BB-3CAC-9457-4B13ECA20F07> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[18]: <1DA80B79-D484-3524-BDF0-5D3C71583498> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[18]: <CA9B47B1-F0EF-38E6-AEE1-A9461AD4B35F> /System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler
+dyld[18]: <B34081F5-C298-3EEA-90F8-FD3CA79A41B7> /System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment
+dyld[18]: <5666D98E-CD48-353A-81F0-560BC321052D> /System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore
+dyld[18]: <AF829582-804F-3AAB-B8D7-2C5FB16873AF> /usr/lib/libspindump.dylib
+dyld[18]: <4E1DF9F7-BB8A-36A5-9211-744DB3D5F0C7> /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation
+dyld[18]: <8CF79C54-66D7-34E7-9DD3-2101F010DFED> /System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit
+dyld[18]: <92EED0F9-76F9-3C5D-9B4B-CBF6BFB1988B> /System/Library/PrivateFrameworks/HIDDisplay.framework/Versions/A/HIDDisplay
+dyld[18]: <BF5C0474-C747-3B56-BBD0-4DF021AB3DD3> /System/Library/PrivateFrameworks/HID.framework/Versions/A/HID
+dyld[18]: <840AF8FC-9A05-38C9-905A-FC01D99D3CCF> /System/Library/Frameworks/OSLog.framework/Versions/A/OSLog
+dyld[18]: <CA555AC3-E717-33A0-9488-3C1F9B2563D7> /System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA
+dyld[18]: <4DC21382-1455-3162-A04D-E14FC8262D45> /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+dyld[18]: <3212D141-082E-381A-934B-1876893E243E> /System/Library/PrivateFrameworks/ApplePushService.framework/Versions/A/ApplePushService
+dyld[18]: <F2A1F1B4-9059-3706-AAF5-C41BFDEBA784> /System/Library/PrivateFrameworks/FindMyDevice.framework/Versions/A/FindMyDevice
+dyld[18]: <10CDA879-4F34-3ECC-8496-2974FF228621> /System/Library/PrivateFrameworks/CommonUtilities.framework/Versions/A/CommonUtilities
+dyld[18]: <612A1876-A41B-34AC-AD68-63997DF8C1EF> /System/Library/PrivateFrameworks/DeviceIdentity.framework/Versions/A/DeviceIdentity
+dyld[18]: <C07F3860-9216-3695-AF55-478091E2E188> /System/Library/PrivateFrameworks/Bom.framework/Versions/A/Bom
+dyld[18]: <ACD14577-D12D-3D33-B129-5FA8A3179E79> /usr/lib/libParallelCompression.dylib
+dyld[18]: <E07D77C3-DBCD-32FD-AE49-0E2854111886> /System/Library/PrivateFrameworks/MultiverseSupport.framework/Versions/A/MultiverseSupport
+dyld[18]: <8B2224CA-01BC-3809-BBB1-303CA9712318> /System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit
+dyld[18]: <222356ED-B465-3C3D-9206-50CCAACFBA58> /System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication
+dyld[18]: <47E20869-85BE-3895-89FF-09DCE76DB5A9> /System/Library/PrivateFrameworks/LocalAuthenticationCore.framework/Versions/A/LocalAuthenticationCore
+dyld[18]: <63CDBDFB-FB6D-375F-8B36-FAD264615E2F> /System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils
+dyld[18]: <A19A2C0F-52ED-37B8-9D65-5E03984ECDF1> /System/Library/PrivateFrameworks/FMCoreLite.framework/Versions/A/FMCoreLite
+dyld[18]: <08CF0322-8EEF-3DE6-87B7-714E5EE56859> /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[18]: <FA53AD47-2BD9-3244-985E-73D47BE27CEE> /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[18]: <0D1614BD-FAC3-36D5-9ED2-E10343790FB7> /usr/lib/libmecab.dylib
+dyld[18]: <57978AFE-5AEC-370D-8F3E-F18A9F5AD8D6> /usr/lib/libCRFSuite.dylib
+dyld[18]: <B7E31B77-FED2-3D87-90DE-762C7BC47464> /usr/lib/libThaiTokenizer.dylib
+dyld[18]: <85A2B52F-7A14-361A-A91B-67B3B3B4DF47> /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[18]: <7BA4CF6D-5BB9-3B5D-BC91-8DAF19241733> /usr/lib/libxslt.1.dylib
+dyld[18]: <2FB2678A-77AF-3F27-802D-5D94267CB0D8> /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[18]: <D3F30CF0-C3DE-362A-955F-DD1C68CDBADF> /usr/lib/libTLE.dylib
+dyld[18]: <79A02CFA-CF3B-3181-99B2-51A2396DA24D> /System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording
+dyld[18]: <0CB080A3-780C-32D6-A4B6-ED90CB4B3935> /usr/lib/libcurl.4.dylib
+dyld[18]: <2A98B4FF-3048-3814-A087-5C8CF6377574> /System/Library/PrivateFrameworks/MediaKit.framework/Versions/A/MediaKit
+dyld[18]: <8552F4EE-8478-3A6A-AEA7-5369E0F7D632> /usr/lib/libcrypto.46.dylib
+dyld[18]: <CD841F25-95BF-3C89-9774-7414DEA7EEBE> /usr/lib/libssl.48.dylib
+dyld[18]: <2E7E5619-FBD2-3DC6-98B1-6D1D0B336BCB> /System/Library/Frameworks/LDAP.framework/Versions/A/LDAP
+dyld[18]: <9CC1C9F6-81A1-38B6-9B4F-0C44A9D8823B> /System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Versions/A/TrustEvaluationAgent
+dyld[18]: <73E35DB9-EC13-367B-B101-F5AF2260D705> /usr/lib/libsasl2.2.dylib
+dyld[18]: <0A60BC37-0057-3D5D-94B7-632D58583B8B> /System/Library/PrivateFrameworks/NetAuth.framework/Versions/A/NetAuth
+dyld[18]: <3D73AF91-2529-3640-83E7-647C64BBE1BB> /System/Library/PrivateFrameworks/login.framework/Versions/A/Frameworks/loginsupport.framework/Versions/A/loginsupport
+dyld[18]: <223499D5-D68F-3080-8641-27F16150407F> /System/Library/PrivateFrameworks/Sharing.framework/Versions/A/Sharing
+dyld[18]: <51C2996C-28B3-3E88-ACB7-DA2A1B578087> /System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices
+dyld[18]: <3D4CE913-4347-3FD1-8A07-031D6055A3CA> /System/Library/PrivateFrameworks/Apple80211.framework/Versions/A/Apple80211
+dyld[18]: <A8FC031F-A60A-3930-ABBA-504E27CDD84D> /System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/AuthKit
+dyld[18]: <30732D37-7597-36BE-A404-E22E8EB6DC49> /System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils
+dyld[18]: <B4D14152-602E-333E-9EFC-4E9BBBF024CA> /System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN
+dyld[18]: <D30A739F-FB59-369D-957C-8AB4F8C04A9E> /System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth
+dyld[18]: <7156818A-9CF7-337A-8B0B-2324F6574A97> /System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth
+dyld[18]: <353C6542-2935-3CF4-8EF4-FDC37B1CC7A9> /usr/lib/swift/libswiftCoreAudio.dylib
+dyld[18]: <9751FB43-9049-3FDE-8DC6-B7BDF8A9E99C> /System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation
+dyld[18]: <9D2082DD-0236-30BE-8165-7258E80C509A> /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI
+dyld[18]: <A39D3E4B-6058-380B-B95D-EC9CB1EED7C8> /System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO
+dyld[18]: <7FD335F6-4C5F-3230-8F87-00F50F528C5C> /System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG
+dyld[18]: <11423743-CFE1-309F-A216-32816562B2CD> /usr/lib/swift/libswiftAccelerate.dylib
+dyld[18]: <F52E615D-0500-3E63-AFB6-8A9E1A8A7237> /usr/lib/libIOReport.dylib
+dyld[18]: <0EF298C9-0792-3CDC-B5ED-87DAB826F6BD> /System/Library/PrivateFrameworks/DiskManagement.framework/Versions/A/DiskManagement
+dyld[18]: <4ECA420A-182F-3531-AC80-4E7E2FE9F615> /System/Library/PrivateFrameworks/AppleIDAuthSupport.framework/Versions/A/AppleIDAuthSupport
+dyld[18]: <0EF8561D-7D18-3ABF-9D8D-B7F72043DB0F> /System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation
+dyld[18]: <6B9EE749-FB58-3C30-90C3-3218F35114F0> /System/Library/PrivateFrameworks/KeychainCircle.framework/Versions/A/KeychainCircle
+dyld[18]: <7174D73A-9A8A-37FD-BD81-5C90BB9A71E5> /System/Library/PrivateFrameworks/URLFormatting.framework/Versions/A/URLFormatting
+dyld[18]: <BB56C328-DD90-3CE4-908E-E012EC95F0E1> /usr/lib/libcsfde.dylib
+dyld[18]: <556D3F38-9E65-388A-838C-27F1CCBB8933> /usr/lib/libCoreStorage.dylib
+dyld[18]: <3F7BEE7C-E79B-343E-9D2D-D67B31CC35A9> /System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Versions/A/ProtectedCloudStorage
+dyld[18]: <C862E06E-19F3-3235-98C0-91ED242BE560> /System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/EFILogin
+dyld[18]: <4E0CB53B-CD48-385D-907E-718EDA38BAA7> /System/Library/PrivateFrameworks/CloudServices.framework/Versions/A/CloudServices
+dyld[18]: <774520FA-C7CB-3C4A-953B-539A5038A8A9> /System/Library/PrivateFrameworks/OctagonTrust.framework/Versions/A/OctagonTrust
+dyld[18]: <27040BAB-D17F-3F46-8986-3318F60FED57> /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+dyld[18]: move loaded to delayed: XPCSupport
+dyld[18]: move loaded to delayed: CoreFoundation
+dyld[18]: move loaded to delayed: libswiftCore.dylib
+dyld[18]: move loaded to delayed: Foundation
+dyld[18]: move loaded to delayed: libswiftObjectiveC.dylib
+dyld[18]: move loaded to delayed: CoreServicesInternal
+dyld[18]: move loaded to delayed: liboah.dylib
+dyld[18]: move loaded to delayed: libfakelink.dylib
+dyld[18]: move loaded to delayed: libicucore.A.dylib
+dyld[18]: move loaded to delayed: SoftLinking
+dyld[18]: move loaded to delayed: CoreServices
+dyld[18]: move loaded to delayed: Security
+dyld[18]: move loaded to delayed: CacheDelete
+dyld[18]: move loaded to delayed: IOKit
+dyld[18]: move loaded to delayed: DiskImages
+dyld[18]: move loaded to delayed: NetFS
+dyld[18]: move loaded to delayed: DesktopServicesPriv
+dyld[18]: move loaded to delayed: CFNetwork
+dyld[18]: move loaded to delayed: FSEvents
+dyld[18]: move loaded to delayed: CarbonCore
+dyld[18]: move loaded to delayed: Metadata
+dyld[18]: move loaded to delayed: OSServices
+dyld[18]: move loaded to delayed: SearchKit
+dyld[18]: move loaded to delayed: AE
+dyld[18]: move loaded to delayed: LaunchServices
+dyld[18]: move loaded to delayed: DictionaryServices
+dyld[18]: move loaded to delayed: SharedFileList
+dyld[18]: move loaded to delayed: SystemConfiguration
+dyld[18]: move loaded to delayed: libapple_nghttp2.dylib
+dyld[18]: move loaded to delayed: libcompression.dylib
+dyld[18]: move loaded to delayed: libsqlite3.dylib
+dyld[18]: move loaded to delayed: libz.1.dylib
+dyld[18]: move loaded to delayed: Accounts
+dyld[18]: move loaded to delayed: AOSKit
+dyld[18]: move loaded to delayed: CoreAnalytics
+dyld[18]: move loaded to delayed: CoreGraphics
+dyld[18]: move loaded to delayed: GSS
+dyld[18]: move loaded to delayed: InternationalSupport
+dyld[18]: move loaded to delayed: RunningBoardServices
+dyld[18]: move loaded to delayed: StreamingExtractor
+dyld[18]: move loaded to delayed: StreamingZip
+dyld[18]: move loaded to delayed: libenergytrace.dylib
+dyld[18]: move loaded to delayed: Network
+dyld[18]: move loaded to delayed: libDiagnosticMessagesClient.dylib
+dyld[18]: move loaded to delayed: libbsm.0.dylib
+dyld[18]: move loaded to delayed: libkxld.dylib
+dyld[18]: move loaded to delayed: AppleKeyStore
+dyld[18]: move loaded to delayed: libCoreEntitlements.dylib
+dyld[18]: move loaded to delayed: MessageSecurity
+dyld[18]: move loaded to delayed: ProtocolBuffer
+dyld[18]: move loaded to delayed: libMobileGestalt.dylib
+dyld[18]: move loaded to delayed: AppleFSCompression
+dyld[18]: move loaded to delayed: libcoretls.dylib
+dyld[18]: move loaded to delayed: libcoretls_cfhelpers.dylib
+dyld[18]: move loaded to delayed: libpam.2.dylib
+dyld[18]: move loaded to delayed: libxar.1.dylib
+dyld[18]: move loaded to delayed: CoreAutoLayout
+dyld[18]: move loaded to delayed: DiskArbitration
+dyld[18]: move loaded to delayed: libarchive.2.dylib
+dyld[18]: move loaded to delayed: libxml2.2.dylib
+dyld[18]: move loaded to delayed: liblangid.dylib
+dyld[18]: move loaded to delayed: Combine
+dyld[18]: move loaded to delayed: CollectionsInternal
+dyld[18]: move loaded to delayed: ReflectionInternal
+dyld[18]: move loaded to delayed: RuntimeInternal
+dyld[18]: move loaded to delayed: libswiftCoreFoundation.dylib
+dyld[18]: move loaded to delayed: libswiftDarwin.dylib
+dyld[18]: move loaded to delayed: libswiftDispatch.dylib
+dyld[18]: move loaded to delayed: libswiftIOKit.dylib
+dyld[18]: move loaded to delayed: libswiftSystem.dylib
+dyld[18]: move loaded to delayed: libswiftXPC.dylib
+dyld[18]: move loaded to delayed: libswift_Builtin_float.dylib
+dyld[18]: move loaded to delayed: libswift_Concurrency.dylib
+dyld[18]: move loaded to delayed: libswift_StringProcessing.dylib
+dyld[18]: move loaded to delayed: libswift_errno.dylib
+dyld[18]: move loaded to delayed: libswift_math.dylib
+dyld[18]: move loaded to delayed: libswift_signal.dylib
+dyld[18]: move loaded to delayed: libswift_stdio.dylib
+dyld[18]: move loaded to delayed: libswift_time.dylib
+dyld[18]: move loaded to delayed: libswiftos.dylib
+dyld[18]: move loaded to delayed: libswiftsys_time.dylib
+dyld[18]: move loaded to delayed: libswiftunistd.dylib
+dyld[18]: move loaded to delayed: AppleSystemInfo
+dyld[18]: move loaded to delayed: CoreWiFi
+dyld[18]: move loaded to delayed: LoggingSupport
+dyld[18]: move loaded to delayed: MobileAsset
+dyld[18]: move loaded to delayed: UniformTypeIdentifiers
+dyld[18]: move loaded to delayed: UserManagement
+dyld[18]: move loaded to delayed: libboringssl.dylib
+dyld[18]: move loaded to delayed: libdns_services.dylib
+dyld[18]: move loaded to delayed: libpcap.A.dylib
+dyld[18]: move loaded to delayed: libusrtcp.dylib
+dyld[18]: move loaded to delayed: libswiftDistributed.dylib
+dyld[18]: move loaded to delayed: libswiftObservation.dylib
+dyld[18]: move loaded to delayed: libswiftSynchronization.dylib
+dyld[18]: move loaded to delayed: libnetwork.dylib
+dyld[18]: move loaded to delayed: OSAnalytics
+dyld[18]: move loaded to delayed: AppleSauce
+dyld[18]: move loaded to delayed: CoreSymbolication
+dyld[18]: move loaded to delayed: Symbolication
+dyld[18]: move loaded to delayed: DebugSymbols
+dyld[18]: move loaded to delayed: libAppleArchive.dylib
+dyld[18]: move loaded to delayed: libbz2.1.0.dylib
+dyld[18]: move loaded to delayed: liblzma.5.dylib
+dyld[18]: move loaded to delayed: IOMobileFramebuffer
+dyld[18]: move loaded to delayed: IOSurface
+dyld[18]: move loaded to delayed: CrashReporterSupport
+dyld[18]: move loaded to delayed: Lexicon
+dyld[18]: move loaded to delayed: libmrc.dylib
+dyld[18]: move loaded to delayed: IPConfiguration
+dyld[18]: move loaded to delayed: IO80211
+dyld[18]: move loaded to delayed: FrontBoardServices
+dyld[18]: move loaded to delayed: SecurityFoundation
+dyld[18]: move loaded to delayed: libgermantok.dylib
+dyld[18]: move loaded to delayed: LinguisticData
+dyld[18]: move loaded to delayed: BaseBoard
+dyld[18]: move loaded to delayed: BoardServices
+dyld[18]: move loaded to delayed: AssertionServices
+dyld[18]: move loaded to delayed: BackBoardServices
+dyld[18]: move loaded to delayed: ImageIO
+dyld[18]: move loaded to delayed: SkyLight
+dyld[18]: move loaded to delayed: libFontParser.dylib
+dyld[18]: move loaded to delayed: Accelerate
+dyld[18]: move loaded to delayed: TCC
+dyld[18]: move loaded to delayed: IOSurfaceAccelerator
+dyld[18]: move loaded to delayed: CoreDisplay
+dyld[18]: move loaded to delayed: CoreMedia
+dyld[18]: move loaded to delayed: IOAccelerator
+dyld[18]: move loaded to delayed: Metal
+dyld[18]: move loaded to delayed: CoreVideo
+dyld[18]: move loaded to delayed: MultitouchSupport
+dyld[18]: move loaded to delayed: QuartzCore
+dyld[18]: move loaded to delayed: ProDisplayLibrary
+dyld[18]: move loaded to delayed: VideoToolbox
+dyld[18]: move loaded to delayed: libswiftOSLog.dylib
+dyld[18]: move loaded to delayed: libswiftQuartzCore.dylib
+dyld[18]: move loaded to delayed: libswiftUniformTypeIdentifiers.dylib
+dyld[18]: move loaded to delayed: libswiftsimd.dylib
+dyld[18]: move loaded to delayed: MobileKeyBag
+dyld[18]: move loaded to delayed: AggregateDictionary
+dyld[18]: move loaded to delayed: APFS
+dyld[18]: move loaded to delayed: libutil.dylib
+dyld[18]: move loaded to delayed: SwiftASN1Internal
+dyld[18]: move loaded to delayed: vImage
+dyld[18]: move loaded to delayed: vecLib
+dyld[18]: move loaded to delayed: libvMisc.dylib
+dyld[18]: move loaded to delayed: libCGInterfaces.dylib
+dyld[18]: move loaded to delayed: libBLAS.dylib
+dyld[18]: move loaded to delayed: ApplicationServices
+dyld[18]: move loaded to delayed: ColorSync
+dyld[18]: move loaded to delayed: CoreText
+dyld[18]: move loaded to delayed: ATS
+dyld[18]: move loaded to delayed: HIServices
+dyld[18]: move loaded to delayed: PrintCore
+dyld[18]: move loaded to delayed: QD
+dyld[18]: move loaded to delayed: ColorSyncLegacy
+dyld[18]: move loaded to delayed: SpeechSynthesis
+dyld[18]: move loaded to delayed: CoreEmoji
+dyld[18]: move loaded to delayed: FontServices
+dyld[18]: move loaded to delayed: libFontRegistry.dylib
+dyld[18]: move loaded to delayed: SoftwareUpdateCoreSupport
+dyld[18]: move loaded to delayed: SoftwareUpdateCoreConnect
+dyld[18]: move loaded to delayed: RemoteServiceDiscovery
+dyld[18]: move loaded to delayed: MSUDataAccessor
+dyld[18]: move loaded to delayed: libbootpolicy.dylib
+dyld[18]: move loaded to delayed: RemoteXPC
+dyld[18]: move loaded to delayed: libFDR.dylib
+dyld[18]: move loaded to delayed: libamsupport.dylib
+dyld[18]: move loaded to delayed: AppleDeviceQuerySupport
+dyld[18]: move loaded to delayed: libpartition2_dynamic.dylib
+dyld[18]: move loaded to delayed: libhvf.dylib
+dyld[18]: move loaded to delayed: ParsingInternal
+dyld[18]: move loaded to delayed: libswiftRegexBuilder.dylib
+dyld[18]: move loaded to delayed: libswift_RegexParser.dylib
+dyld[18]: move loaded to delayed: AppleJPEG
+dyld[18]: move loaded to delayed: libexpat.1.dylib
+dyld[18]: move loaded to delayed: libPng.dylib
+dyld[18]: move loaded to delayed: libTIFF.dylib
+dyld[18]: move loaded to delayed: libGIF.dylib
+dyld[18]: move loaded to delayed: libJP2.dylib
+dyld[18]: move loaded to delayed: libate.dylib
+dyld[18]: move loaded to delayed: libJPEG.dylib
+dyld[18]: move loaded to delayed: libRadiance.dylib
+dyld[18]: move loaded to delayed: libCoreFSCache.dylib
+dyld[18]: move loaded to delayed: CoreImage
+dyld[18]: move loaded to delayed: PhotosensitivityProcessing
+dyld[18]: move loaded to delayed: OpenGL
+dyld[18]: move loaded to delayed: OpenCL
+dyld[18]: move loaded to delayed: GraphVisualizer
+dyld[18]: move loaded to delayed: libGLU.dylib
+dyld[18]: move loaded to delayed: libGFXShared.dylib
+dyld[18]: move loaded to delayed: libGL.dylib
+dyld[18]: move loaded to delayed: libGLImage.dylib
+dyld[18]: move loaded to delayed: libCVMSPluginSupport.dylib
+dyld[18]: move loaded to delayed: libCoreVMClient.dylib
+dyld[18]: move loaded to delayed: ATSUI
+dyld[18]: move loaded to delayed: libcups.2.dylib
+dyld[18]: move loaded to delayed: Kerberos
+dyld[18]: move loaded to delayed: libresolv.9.dylib
+dyld[18]: move loaded to delayed: libiconv.2.dylib
+dyld[18]: move loaded to delayed: Heimdal
+dyld[18]: move loaded to delayed: libHeimdalProxy.dylib
+dyld[18]: move loaded to delayed: libheimdal-asn1.dylib
+dyld[18]: move loaded to delayed: OpenDirectory
+dyld[18]: move loaded to delayed: CommonAuth
+dyld[18]: move loaded to delayed: CFOpenDirectory
+dyld[18]: move loaded to delayed: libcharset.1.dylib
+dyld[18]: move loaded to delayed: AXCoreUtilities
+dyld[18]: move loaded to delayed: AudioToolbox
+dyld[18]: move loaded to delayed: CoreAudio
+dyld[18]: move loaded to delayed: MediaAccessibility
+dyld[18]: move loaded to delayed: AttributeGraph
+dyld[18]: move loaded to delayed: libAXSafeCategoryBundle.dylib
+dyld[18]: move loaded to delayed: libAccessibility.dylib
+dyld[18]: move loaded to delayed: FeatureFlags
+dyld[18]: move loaded to delayed: AudioToolboxCore
+dyld[18]: move loaded to delayed: caulk
+dyld[18]: move loaded to delayed: libAudioToolboxUtility.dylib
+dyld[18]: move loaded to delayed: AppServerSupport
+dyld[18]: move loaded to delayed: SystemPolicy
+dyld[18]: move loaded to delayed: libvDSP.dylib
+dyld[18]: move loaded to delayed: libLAPACK.dylib
+dyld[18]: move loaded to delayed: libLinearAlgebra.dylib
+dyld[18]: move loaded to delayed: libSparseBLAS.dylib
+dyld[18]: move loaded to delayed: libQuadrature.dylib
+dyld[18]: move loaded to delayed: libBNNS.dylib
+dyld[18]: move loaded to delayed: libSparse.dylib
+dyld[18]: move loaded to delayed: GPUWrangler
+dyld[18]: move loaded to delayed: IOPresentment
+dyld[18]: move loaded to delayed: CMCaptureCore
+dyld[18]: move loaded to delayed: libspindump.dylib
+dyld[18]: move loaded to delayed: ExtensionFoundation
+dyld[18]: move loaded to delayed: PlugInKit
+dyld[18]: move loaded to delayed: HIDDisplay
+dyld[18]: move loaded to delayed: HID
+dyld[18]: move loaded to delayed: OSLog
+dyld[18]: move loaded to delayed: AppleVA
+dyld[18]: move loaded to delayed: CoreData
+dyld[18]: move loaded to delayed: ApplePushService
+dyld[18]: move loaded to delayed: FindMyDevice
+dyld[18]: move loaded to delayed: CommonUtilities
+dyld[18]: move loaded to delayed: DeviceIdentity
+dyld[18]: move loaded to delayed: Bom
+dyld[18]: move loaded to delayed: libParallelCompression.dylib
+dyld[18]: move loaded to delayed: MultiverseSupport
+dyld[18]: move loaded to delayed: CryptoTokenKit
+dyld[18]: move loaded to delayed: LocalAuthentication
+dyld[18]: move loaded to delayed: LocalAuthenticationCore
+dyld[18]: move loaded to delayed: SharedUtils
+dyld[18]: move loaded to delayed: FMCoreLite
+dyld[18]: move loaded to delayed: CoreNLP
+dyld[18]: move loaded to delayed: MetadataUtilities
+dyld[18]: move loaded to delayed: libmecab.dylib
+dyld[18]: move loaded to delayed: libCRFSuite.dylib
+dyld[18]: move loaded to delayed: libThaiTokenizer.dylib
+dyld[18]: move loaded to delayed: CoreServicesStore
+dyld[18]: move loaded to delayed: libxslt.1.dylib
+dyld[18]: move loaded to delayed: BackgroundTaskManagement
+dyld[18]: move loaded to delayed: libTLE.dylib
+dyld[18]: move loaded to delayed: DiscRecording
+dyld[18]: move loaded to delayed: libcurl.4.dylib
+dyld[18]: move loaded to delayed: MediaKit
+dyld[18]: move loaded to delayed: libcrypto.46.dylib
+dyld[18]: move loaded to delayed: libssl.48.dylib
+dyld[18]: move loaded to delayed: LDAP
+dyld[18]: move loaded to delayed: TrustEvaluationAgent
+dyld[18]: move loaded to delayed: libsasl2.2.dylib
+dyld[18]: move loaded to delayed: NetAuth
+dyld[18]: move loaded to delayed: loginsupport
+dyld[18]: move loaded to delayed: Sharing
+dyld[18]: move loaded to delayed: IconServices
+dyld[18]: move loaded to delayed: Apple80211
+dyld[18]: move loaded to delayed: AuthKit
+dyld[18]: move loaded to delayed: CoreUtils
+dyld[18]: move loaded to delayed: CoreWLAN
+dyld[18]: move loaded to delayed: CoreBluetooth
+dyld[18]: move loaded to delayed: IOBluetooth
+dyld[18]: move loaded to delayed: libswiftCoreAudio.dylib
+dyld[18]: move loaded to delayed: IconFoundation
+dyld[18]: move loaded to delayed: CoreUI
+dyld[18]: move loaded to delayed: TextureIO
+dyld[18]: move loaded to delayed: CoreSVG
+dyld[18]: move loaded to delayed: libswiftAccelerate.dylib
+dyld[18]: move loaded to delayed: libIOReport.dylib
+dyld[18]: move loaded to delayed: DiskManagement
+dyld[18]: move loaded to delayed: AppleIDAuthSupport
+dyld[18]: move loaded to delayed: AAAFoundation
+dyld[18]: move loaded to delayed: KeychainCircle
+dyld[18]: move loaded to delayed: URLFormatting
+dyld[18]: move loaded to delayed: libcsfde.dylib
+dyld[18]: move loaded to delayed: libCoreStorage.dylib
+dyld[18]: move loaded to delayed: ProtectedCloudStorage
+dyld[18]: move loaded to delayed: EFILogin
+dyld[18]: move loaded to delayed: CloudServices
+dyld[18]: move loaded to delayed: OctagonTrust
+dyld[18]: move loaded to delayed: AudioUnit
+started
+dyld[18]: move delayed to loaded: CoreFoundation
+dyld[18]: move delayed to loaded: libswiftCore.dylib
+dyld[18]: move delayed to loaded: Foundation
+dyld[18]: move delayed to loaded: libswiftObjectiveC.dylib
+dyld[18]: move delayed to loaded: CoreServicesInternal
+dyld[18]: move delayed to loaded: liboah.dylib
+dyld[18]: move delayed to loaded: libfakelink.dylib
+dyld[18]: move delayed to loaded: libicucore.A.dylib
+dyld[18]: move delayed to loaded: SoftLinking
+dyld[18]: move delayed to loaded: CoreServices
+dyld[18]: move delayed to loaded: Security
+dyld[18]: move delayed to loaded: IOKit
+dyld[18]: move delayed to loaded: DiskImages
+dyld[18]: move delayed to loaded: NetFS
+dyld[18]: move delayed to loaded: CFNetwork
+dyld[18]: move delayed to loaded: FSEvents
+dyld[18]: move delayed to loaded: CarbonCore
+dyld[18]: move delayed to loaded: Metadata
+dyld[18]: move delayed to loaded: OSServices
+dyld[18]: move delayed to loaded: SearchKit
+dyld[18]: move delayed to loaded: AE
+dyld[18]: move delayed to loaded: LaunchServices
+dyld[18]: move delayed to loaded: DictionaryServices
+dyld[18]: move delayed to loaded: SharedFileList
+dyld[18]: move delayed to loaded: SystemConfiguration
+dyld[18]: move delayed to loaded: libapple_nghttp2.dylib
+dyld[18]: move delayed to loaded: libcompression.dylib
+dyld[18]: move delayed to loaded: libsqlite3.dylib
+dyld[18]: move delayed to loaded: libz.1.dylib
+dyld[18]: move delayed to loaded: CoreAnalytics
+dyld[18]: move delayed to loaded: CoreGraphics
+dyld[18]: move delayed to loaded: GSS
+dyld[18]: move delayed to loaded: RunningBoardServices
+dyld[18]: move delayed to loaded: libenergytrace.dylib
+dyld[18]: move delayed to loaded: Network
+dyld[18]: move delayed to loaded: libDiagnosticMessagesClient.dylib
+dyld[18]: move delayed to loaded: libbsm.0.dylib
+dyld[18]: move delayed to loaded: libkxld.dylib
+dyld[18]: move delayed to loaded: AppleKeyStore
+dyld[18]: move delayed to loaded: libCoreEntitlements.dylib
+dyld[18]: move delayed to loaded: MessageSecurity
+dyld[18]: move delayed to loaded: ProtocolBuffer
+dyld[18]: move delayed to loaded: libMobileGestalt.dylib
+dyld[18]: move delayed to loaded: AppleFSCompression
+dyld[18]: move delayed to loaded: libcoretls.dylib
+dyld[18]: move delayed to loaded: libcoretls_cfhelpers.dylib
+dyld[18]: move delayed to loaded: libpam.2.dylib
+dyld[18]: move delayed to loaded: libxar.1.dylib
+dyld[18]: move delayed to loaded: CoreAutoLayout
+dyld[18]: move delayed to loaded: DiskArbitration
+dyld[18]: move delayed to loaded: libarchive.2.dylib
+dyld[18]: move delayed to loaded: libxml2.2.dylib
+dyld[18]: move delayed to loaded: liblangid.dylib
+dyld[18]: move delayed to loaded: Combine
+dyld[18]: move delayed to loaded: CollectionsInternal
+dyld[18]: move delayed to loaded: ReflectionInternal
+dyld[18]: move delayed to loaded: RuntimeInternal
+dyld[18]: move delayed to loaded: libswiftCoreFoundation.dylib
+dyld[18]: move delayed to loaded: libswiftDarwin.dylib
+dyld[18]: move delayed to loaded: libswiftDispatch.dylib
+dyld[18]: move delayed to loaded: libswiftIOKit.dylib
+dyld[18]: move delayed to loaded: libswiftSystem.dylib
+dyld[18]: move delayed to loaded: libswiftXPC.dylib
+dyld[18]: move delayed to loaded: libswift_Builtin_float.dylib
+dyld[18]: move delayed to loaded: libswift_Concurrency.dylib
+dyld[18]: move delayed to loaded: libswift_StringProcessing.dylib
+dyld[18]: move delayed to loaded: libswift_errno.dylib
+dyld[18]: move delayed to loaded: libswift_math.dylib
+dyld[18]: move delayed to loaded: libswift_signal.dylib
+dyld[18]: move delayed to loaded: libswift_stdio.dylib
+dyld[18]: move delayed to loaded: libswift_time.dylib
+dyld[18]: move delayed to loaded: libswiftos.dylib
+dyld[18]: move delayed to loaded: libswiftsys_time.dylib
+dyld[18]: move delayed to loaded: libswiftunistd.dylib
+dyld[18]: move delayed to loaded: AppleSystemInfo
+dyld[18]: move delayed to loaded: LoggingSupport
+dyld[18]: move delayed to loaded: UniformTypeIdentifiers
+dyld[18]: move delayed to loaded: UserManagement
+dyld[18]: move delayed to loaded: libboringssl.dylib
+dyld[18]: move delayed to loaded: libdns_services.dylib
+dyld[18]: move delayed to loaded: libusrtcp.dylib
+dyld[18]: move delayed to loaded: libswiftDistributed.dylib
+dyld[18]: move delayed to loaded: libswiftObservation.dylib
+dyld[18]: move delayed to loaded: libswiftSynchronization.dylib
+dyld[18]: move delayed to loaded: libnetwork.dylib
+dyld[18]: move delayed to loaded: OSAnalytics
+dyld[18]: move delayed to loaded: AppleSauce
+dyld[18]: move delayed to loaded: CoreSymbolication
+dyld[18]: move delayed to loaded: Symbolication
+dyld[18]: move delayed to loaded: DebugSymbols
+dyld[18]: move delayed to loaded: libAppleArchive.dylib
+dyld[18]: move delayed to loaded: libbz2.1.0.dylib
+dyld[18]: move delayed to loaded: liblzma.5.dylib
+dyld[18]: move delayed to loaded: IOMobileFramebuffer
+dyld[18]: move delayed to loaded: IOSurface
+dyld[18]: move delayed to loaded: CrashReporterSupport
+dyld[18]: move delayed to loaded: Lexicon
+dyld[18]: move delayed to loaded: SecurityFoundation
+dyld[18]: move delayed to loaded: libgermantok.dylib
+dyld[18]: move delayed to loaded: LinguisticData
+dyld[18]: move delayed to loaded: BaseBoard
+dyld[18]: move delayed to loaded: BoardServices
+dyld[18]: move delayed to loaded: AssertionServices
+dyld[18]: move delayed to loaded: ImageIO
+dyld[18]: move delayed to loaded: SkyLight
+dyld[18]: move delayed to loaded: libFontParser.dylib
+dyld[18]: move delayed to loaded: Accelerate
+dyld[18]: move delayed to loaded: TCC
+dyld[18]: move delayed to loaded: IOSurfaceAccelerator
+dyld[18]: move delayed to loaded: CoreDisplay
+dyld[18]: move delayed to loaded: CoreMedia
+dyld[18]: move delayed to loaded: IOAccelerator
+dyld[18]: move delayed to loaded: Metal
+dyld[18]: move delayed to loaded: CoreVideo
+dyld[18]: move delayed to loaded: MultitouchSupport
+dyld[18]: move delayed to loaded: QuartzCore
+dyld[18]: move delayed to loaded: ProDisplayLibrary
+dyld[18]: move delayed to loaded: VideoToolbox
+dyld[18]: move delayed to loaded: libswiftOSLog.dylib
+dyld[18]: move delayed to loaded: libswiftQuartzCore.dylib
+dyld[18]: move delayed to loaded: libswiftUniformTypeIdentifiers.dylib
+dyld[18]: move delayed to loaded: libswiftsimd.dylib
+dyld[18]: move delayed to loaded: MobileKeyBag
+dyld[18]: move delayed to loaded: AggregateDictionary
+dyld[18]: move delayed to loaded: APFS
+dyld[18]: move delayed to loaded: libutil.dylib
+dyld[18]: move delayed to loaded: SwiftASN1Internal
+dyld[18]: move delayed to loaded: vImage
+dyld[18]: move delayed to loaded: vecLib
+dyld[18]: move delayed to loaded: libvMisc.dylib
+dyld[18]: move delayed to loaded: libBLAS.dylib
+dyld[18]: move delayed to loaded: ColorSync
+dyld[18]: move delayed to loaded: CoreText
+dyld[18]: move delayed to loaded: FontServices
+dyld[18]: move delayed to loaded: libFontRegistry.dylib
+dyld[18]: move delayed to loaded: libhvf.dylib
+dyld[18]: move delayed to loaded: ParsingInternal
+dyld[18]: move delayed to loaded: libswiftRegexBuilder.dylib
+dyld[18]: move delayed to loaded: libswift_RegexParser.dylib
+dyld[18]: move delayed to loaded: AppleJPEG
+dyld[18]: move delayed to loaded: libexpat.1.dylib
+dyld[18]: move delayed to loaded: libPng.dylib
+dyld[18]: move delayed to loaded: libTIFF.dylib
+dyld[18]: move delayed to loaded: libGIF.dylib
+dyld[18]: move delayed to loaded: libJP2.dylib
+dyld[18]: move delayed to loaded: libate.dylib
+dyld[18]: move delayed to loaded: libJPEG.dylib
+dyld[18]: move delayed to loaded: libRadiance.dylib
+dyld[18]: move delayed to loaded: libCoreFSCache.dylib
+dyld[18]: move delayed to loaded: CoreImage
+dyld[18]: move delayed to loaded: PhotosensitivityProcessing
+dyld[18]: move delayed to loaded: OpenGL
+dyld[18]: move delayed to loaded: OpenCL
+dyld[18]: move delayed to loaded: GraphVisualizer
+dyld[18]: move delayed to loaded: libGLU.dylib
+dyld[18]: move delayed to loaded: libGFXShared.dylib
+dyld[18]: move delayed to loaded: libGL.dylib
+dyld[18]: move delayed to loaded: libGLImage.dylib
+dyld[18]: move delayed to loaded: libCVMSPluginSupport.dylib
+dyld[18]: move delayed to loaded: libCoreVMClient.dylib
+dyld[18]: move delayed to loaded: Kerberos
+dyld[18]: move delayed to loaded: libresolv.9.dylib
+dyld[18]: move delayed to loaded: libiconv.2.dylib
+dyld[18]: move delayed to loaded: Heimdal
+dyld[18]: move delayed to loaded: libHeimdalProxy.dylib
+dyld[18]: move delayed to loaded: libheimdal-asn1.dylib
+dyld[18]: move delayed to loaded: OpenDirectory
+dyld[18]: move delayed to loaded: CommonAuth
+dyld[18]: move delayed to loaded: CFOpenDirectory
+dyld[18]: move delayed to loaded: libcharset.1.dylib
+dyld[18]: move delayed to loaded: AudioToolbox
+dyld[18]: move delayed to loaded: CoreAudio
+dyld[18]: move delayed to loaded: AudioToolboxCore
+dyld[18]: move delayed to loaded: caulk
+dyld[18]: move delayed to loaded: libAudioToolboxUtility.dylib
+dyld[18]: move delayed to loaded: AppServerSupport
+dyld[18]: move delayed to loaded: SystemPolicy
+dyld[18]: move delayed to loaded: libvDSP.dylib
+dyld[18]: move delayed to loaded: libLAPACK.dylib
+dyld[18]: move delayed to loaded: libLinearAlgebra.dylib
+dyld[18]: move delayed to loaded: libSparseBLAS.dylib
+dyld[18]: move delayed to loaded: libQuadrature.dylib
+dyld[18]: move delayed to loaded: libBNNS.dylib
+dyld[18]: move delayed to loaded: libSparse.dylib
+dyld[18]: move delayed to loaded: GPUWrangler
+dyld[18]: move delayed to loaded: IOPresentment
+dyld[18]: move delayed to loaded: CMCaptureCore
+dyld[18]: move delayed to loaded: libspindump.dylib
+dyld[18]: move delayed to loaded: ExtensionFoundation
+dyld[18]: move delayed to loaded: PlugInKit
+dyld[18]: move delayed to loaded: HIDDisplay
+dyld[18]: move delayed to loaded: HID
+dyld[18]: move delayed to loaded: OSLog
+dyld[18]: move delayed to loaded: AppleVA
+dyld[18]: move delayed to loaded: CoreNLP
+dyld[18]: move delayed to loaded: MetadataUtilities
+dyld[18]: move delayed to loaded: libmecab.dylib
+dyld[18]: move delayed to loaded: libCRFSuite.dylib
+dyld[18]: move delayed to loaded: libThaiTokenizer.dylib
+dyld[18]: move delayed to loaded: CoreServicesStore
+dyld[18]: move delayed to loaded: libxslt.1.dylib
+dyld[18]: move delayed to loaded: BackgroundTaskManagement
+dyld[18]: move delayed to loaded: libTLE.dylib
+dyld[18]: move delayed to loaded: DiscRecording
+dyld[18]: move delayed to loaded: libcurl.4.dylib
+dyld[18]: move delayed to loaded: MediaKit
+dyld[18]: move delayed to loaded: libcrypto.46.dylib
+dyld[18]: move delayed to loaded: libssl.48.dylib
+dyld[18]: move delayed to loaded: LDAP
+dyld[18]: move delayed to loaded: TrustEvaluationAgent
+dyld[18]: move delayed to loaded: libsasl2.2.dylib
+dyld[18]: move delayed to loaded: NetAuth
+dyld[18]: move delayed to loaded: loginsupport
+lookup (1093 ms)
+connected
+answer HTTP/1.1 301

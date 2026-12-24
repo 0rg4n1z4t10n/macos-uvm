@@ -1,0 +1,53 @@
+== 170
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+24H241
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 547 s:  "disk": {"volume": "9685EFE1-015A-81F5-9E33-D2A4FD580689", "disk": 2193485824, "files": 47447,
+20
+             init    start services   listen      now  command start on
+quiet         188      676      721      772      777     1088     4010  5 starts, first command faster than quiet in 0 of 5
+map           204      650      700      746      752     1082     4040  5 starts, first command faster than quiet in 4 of 5
+sign          202      764      806      857      861     1231     4110  5 starts, first command faster than quiet in 1 of 5
+later         194      751      755      790      794     1104     4000  5 starts, first command faster than quiet in 2 of 5
+NET hfs-later-71 address 8.78 started 8.82 lookup_(41_ms) 8.86 connected 8.89 answer_HTTP/1.1_301 8.92
+NET hfs-quiet-71 address 5.43 started 5.46 lookup_(25_ms) 5.49 connected 5.52 answer_HTTP/1.1_301 5.54
+NET hfs-map-71 address 4.53 started 4.55 lookup_(23_ms) 4.57 connected 4.60 answer_HTTP/1.1_301 4.63
+NET hfs-sign-71 address 4.60 started 4.62 lookup_(23_ms) 4.64 connected 4.68 answer_HTTP/1.1_301 4.70
+NET hfs-quiet-72 address 4.41 started 4.44 lookup_(26_ms) 4.47 connected 4.50 answer_HTTP/1.1_301 4.52
+NET hfs-later-72 address 4.04 started 4.07 lookup_(39_ms) 4.11 connected 4.14 answer_HTTP/1.1_301 4.18
+NET hfs-sign-72 address 5.89 started 5.92 lookup_(27_ms) 5.95 connected 5.98 answer_HTTP/1.1_301 6.01
+NET hfs-map-72 address 5.43 started 5.45 lookup_(24_ms) 5.47 connected 5.51 answer_HTTP/1.1_301 5.54
+NET hfs-map-73 address 3.98 started 4.01 lookup_(25_ms) 4.03 connected 4.06 answer_HTTP/1.1_301 4.09
+NET hfs-sign-73 address 4.27 started 4.28 lookup_(20_ms) 4.30 connected 4.33 answer_HTTP/1.1_301 4.35
+NET hfs-later-73 address 4.27 started 4.29 lookup_(22_ms) 4.31 connected 4.34 answer_HTTP/1.1_301 4.37
+NET hfs-quiet-73 address 4.69 started 4.70 lookup_(27_ms) 4.73 connected 4.76 answer_HTTP/1.1_301 4.78
+NET hfs-sign-74 address 5.21 started 5.25 lookup_(201_ms) 5.45 connected 5.53 answer_HTTP/1.1_301 5.59
+NET hfs-map-74 address 5.79 started 5.80 lookup_(20_ms) 5.82 connected 5.85 answer_HTTP/1.1_301 5.88
+NET hfs-quiet-74 address 5.52 started 5.54 lookup_(37_ms) 5.57 connected 5.61 answer_HTTP/1.1_301 5.68
+NET hfs-later-74 address 5.35 started 5.38 lookup_(41_ms) 5.42 connected 5.47 answer_HTTP/1.1_301 5.50
+NET hfs-later-75 address 5.78 started 5.81 lookup_(28_ms) 5.84 connected 5.87 answer_HTTP/1.1_301 5.90
+NET hfs-quiet-75 address 5.37 started 5.43 lookup_(41_ms) 5.47 connected 5.54 answer_HTTP/1.1_301 5.60
+NET hfs-map-75 address 4.85 started 4.86 lookup_(34_ms) 4.90 connected 4.93 answer_HTTP/1.1_301 4.96
+NET hfs-sign-75 address 6.40 started 6.45 lookup_(35_ms) 6.48 connected 6.52 answer_HTTP/1.1_301 6.55
+ROW hfs-write-waits 3.99 4.52 4.36 | guest: start 2.912021 p
+kcboot: kext list 636383 bytes, was 4326396 (50 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.367 pmap_initialized | 1.598 kernproc | 1.660 gIOCatalogue
+sysctl: unknown oid 'vm.vm_object_copy_delayed_paging_wait_disable'
+/dev/disk1s1 on /Volumes/layer1 (hfs, local)
+3 rounds, 9071 mappings, the slowest took 1880.8 ms, 0 wrong
+libnetwork
+ROW hfs-write-doesnt 4.13 5.11 4.76 | guest: start 3.060880 
+kcboot: kext list 636383 bytes, was 4326396 (55 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.581 pmap_initialized | 1.854 kernproc | 1.918 gIOCatalogue
+sysctl: unknown oid 'vm.vm_object_copy_delayed_paging_wait_disable'
+mapwrite: No such file or directory
+libnetwork
+[exit 127 after 852 s]

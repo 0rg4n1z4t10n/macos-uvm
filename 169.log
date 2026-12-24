@@ -1,0 +1,42 @@
+== 169
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+24H241
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 155 s:  "disk": {"volume": "2C23E0C1-D84E-895E-96A9-7792C5CD44AB", "disk": 2193473536, "files": 47446,
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnet made in 60 s:  "disk": {"volume": "2C23E0C1-D84E-895E-96A9-7792C5CD44AB", "disk": 2193473536, "files": 47446, 
+12
+             init    start services   listen      now  command
+apple         221      609      647      685      690      993  6 starts, first command faster than apple in 0 of 6
+quiet         196      774      815      856      861     1166  6 starts, first command faster than apple in 1 of 6
+NET hfs-quiet-41 address 5.73 started 5.75 lookup_(30_ms) 5.78 connected 5.82 answer_HTTP/1.1_301 5.84
+NET hfs-apple-41 address 7.24 started 7.27 lookup_(1699_ms) 8.97 connected 8.99 answer_HTTP/1.1_301 9.02
+NET hfs-apple-42 address 5.12 started 5.16 lookup_(1684_ms) 6.84 connected 6.87 answer_HTTP/1.1_301 6.90
+NET hfs-quiet-42 address 4.76 started 4.78 lookup_(25_ms) 4.80 connected 4.83 answer_HTTP/1.1_301 4.85
+NET hfs-quiet-43 address 7.17 started 7.21 lookup_(31_ms) 7.24 connected 7.27 answer_HTTP/1.1_301 7.29
+NET hfs-apple-43 address 4.60 started 4.61 lookup_(1458_ms) 6.07 connected 6.10 answer_HTTP/1.1_301 6.12
+NET hfs-apple-44 address 6.56 started 6.57 lookup_(1212_ms) 7.79 connected 7.82 answer_HTTP/1.1_301 7.84
+NET hfs-quiet-44 address 4.41 started 4.44 lookup_(29_ms) 4.47 connected 4.49 answer_HTTP/1.1_301 4.51
+NET hfs-quiet-45 address 4.12 started 4.13 lookup_(27_ms) 4.16 connected 4.19 answer_HTTP/1.1_301 4.21
+NET hfs-apple-45 address 4.32 started 4.35 lookup_(1679_ms) 6.03 connected 6.06 answer_HTTP/1.1_301 6.08
+NET hfs-apple-46 address 6.27 started 6.30 lookup_(1429_ms) 7.73 connected 7.76 answer_HTTP/1.1_301 7.78
+NET hfs-quiet-46 address 5.28 started 5.32 lookup_(39_ms) 5.36 connected 5.39 answer_HTTP/1.1_301 5.41
+==> log/169-quiet.txt <==
+/usr/bin/curl
+/usr/bin/nc
+/usr/bin/perl
+4.236.95.112
+HTTP/2 200 
+date: Thu, 24 Dec 2026 16:18:54 GMT
+content-type: text/html; charset=utf-8
+
+==> log/169-apple.txt <==
+/usr/bin/curl
+/usr/bin/nc
+/usr/bin/perl
+4.236.95.112
+HTTP/2 200 
+date: Thu, 24 Dec 2026 16:19:05 GMT
+content-type: text/html; charset=utf-8
+[exit 0 after 413 s]

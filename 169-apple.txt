@@ -1,0 +1,7 @@
+/usr/bin/curl
+/usr/bin/nc
+/usr/bin/perl
+4.236.95.112
+HTTP/2 200 
+date: Thu, 24 Dec 2026 16:19:05 GMT
+content-type: text/html; charset=utf-8

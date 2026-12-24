@@ -1,0 +1,20 @@
+ROW hfs-plain-1    3.31 3.53 | guest: start 2.729919 process-1 2.107622 init 2.185777 mounted 2.731703 services 2.756024 data 2.787913 net 2.842 agent start 2.789574 listen 2.793717 now 2.796485
+NET hfs-plain-1 address 4.07 started 4.08 lookup_(1032_ms) 5.11 connected 5.18 answer_HTTP/1.1_301 5.24
+ROW hfs-look2-1    2.84 3.17 | guest: start 2.222371 process-1 1.613162 init 1.690875 mounted 2.224960 services 2.256063 data 2.298323 net 2.376 agent start 2.300521 listen 2.305502 now 2.308728
+NET hfs-look2-1 address 4.77 started 4.83 lookup_(1645_ms) 6.47 connected 6.54 answer_HTTP/1.1_301 6.61
+ROW hfs-look2-2    3.61 3.99 | guest: start 2.789177 process-1 2.021650 init 2.126632 mounted 2.791648 services 2.823117 data 2.868778 net 2.946 agent start 2.871558 listen 2.880258 now 2.888243
+NET hfs-look2-2 address 4.88 started 4.93 lookup_(701_ms) 5.63 connected 5.70 answer_HTTP/1.1_301 5.77
+ROW hfs-plain-2    8.00 8.51 | guest: start 6.826207 process-1 4.927230 init 5.057816 mounted 6.830134 services 6.881590 data 7.161528 net 7.514 agent start 7.165408 listen 7.174554 now 7.202787
+NET hfs-plain-2 address 10.20 started 10.23 lookup_(3675_ms) 13.90 connected 13.97 answer_HTTP/1.1_301 14.04
+ROW hfs-plain-3    5.05 5.50 | guest: start 3.032154 process-1 2.240730 init 2.352087 mounted 3.034550 services 3.073362 data 3.136265 net 3.285 agent start 3.138600 listen 3.146731 now 3.191335
+NET hfs-plain-3 address 6.27 started 6.29 lookup_(2723_ms) 9.06 connected 9.17 answer_HTTP/1.1_301 9.25
+ROW hfs-look2-3    3.52 3.76 | guest: start 2.633015 process-1 2.033792 init 2.130834 mounted 2.634848 services 2.665146 data 2.705306 net 2.800 agent start 2.707653 listen 2.714857 now 2.717665
+NET hfs-look2-3 address 4.48 started 4.52 lookup_(626_ms) 5.15 connected 5.22 answer_HTTP/1.1_301 5.28
+ROW hfs-look2-4    3.40 3.69 | guest: start 2.738282 process-1 2.048836 init 2.141090 mounted 2.740116 services 2.772214 data 2.821337 net 2.893 agent start 2.823288 listen 2.831708 now 2.836062
+NET hfs-look2-4 address 4.43 started 4.46 lookup_(545_ms) 5.01 connected 5.08 answer_HTTP/1.1_301 5.14
+ROW hfs-plain-4    3.67 3.93 | guest: start 3.025782 process-1 2.403422 init 2.496489 mounted 3.027701 services 3.050791 data 3.107933 net 3.218 agent start 3.109957 listen 3.121140 now 3.126382
+NET hfs-plain-4 address 4.50 started 4.52 lookup_(1083_ms) 5.60 connected 5.67 answer_HTTP/1.1_301 5.74
+ROW hfs-plain-5    3.87 4.17 | guest: start 2.918449 process-1 1.929660 init 2.053754 mounted 2.920306 services 2.953051 data 2.996516 net 3.098 agent start 3.000413 listen 3.009233 now 3.015855
+NET hfs-plain-5 address 4.74 started 4.75 lookup_(1267_ms) 6.02 connected 6.09 answer_HTTP/1.1_301 6.15
+ROW hfs-look2-5    3.31 3.60 | guest: start 2.510080 process-1 1.823488 init 1.906638 mounted 2.512303 services 2.549126 data 2.592564 net 2.667 agent start 2.595219 listen 2.601797 now 2.611302
+NET hfs-look2-5 address 4.46 started 4.53 lookup_(552_ms) 5.07 connected 5.14 answer_HTTP/1.1_301 5.20

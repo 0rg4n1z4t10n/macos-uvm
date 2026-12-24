@@ -1,0 +1,4 @@
+/System/Library/dyld/dyld_shared_cache_x86_64: 12.6 of 734.8 MB in memory, 49 ranges, in 241 parts of 64 KB (15.1 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 1.8 of 115.6 MB in memory, 11 ranges, in 39 parts of 64 KB (2.4 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64: 31.8 of 734.8 MB in memory, 372 ranges, in 784 parts of 64 KB (49.0 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 3.2 of 115.6 MB in memory, 60 ranges, in 100 parts of 64 KB (6.2 MB)

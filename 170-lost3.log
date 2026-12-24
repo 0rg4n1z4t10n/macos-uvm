@@ -1,0 +1,3 @@
+== 170
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+24H241

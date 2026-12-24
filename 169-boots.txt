@@ -1,0 +1,84 @@
+ROW hfs-quiet-41   4.49 4.83 | guest: start 3.437507 process-1 2.635441 init 2.827487 mounted 3.440055 services 3.480926 data 3.515170 net 3.625 agent start 3.516701 listen 3.529314 now 3.536302
+kcboot: kext list 636383 bytes, was 4326396 (40 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.637 pmap_initialized | 1.897 kernproc | 1.971 gIOCatalogue | 2.057 kernelcache_uuid_valid | 2.299 real_ncpus | 2.303 real_ncpus | 2.905 nbuf_headers | 3.545 rootdev | 3.545 rootvp | 3.580 rootvnode | 
+NET hfs-quiet-41 address 5.73 started 5.75 lookup_(30_ms) 5.78 connected 5.82 answer_HTTP/1.1_301 5.84
+ROW hfs-apple-41   6.12 6.48 | guest: start 5.198145 process-1 4.230614 init 4.540079 mounted 5.204966 services 5.263777 data 5.305573 net 5.396 agent start 5.307407 listen 5.315056 now 5.319568
+kcboot: kext list 636383 bytes, was 4326396 (58 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.627 pmap_initialized | 2.329 kernproc | 2.448 gIOCatalogue | 2.573 kernelcache_uuid_valid | 2.877 real_ncpus | 2.882 real_ncpus | 4.531 nbuf_headers | 4.532 nbuf_headers | 4.532 nbuf_headers | 4.974 rootdev | 4.978 rootvp | 5.018 rootvnode | 
+NET hfs-apple-41 address 7.24 started 7.27 lookup_(1699_ms) 8.97 connected 8.99 answer_HTTP/1.1_301 9.02
+ROW hfs-apple-42   4.19 4.49 | guest: start 3.029307 process-1 2.420446 init 2.630222 mounted 3.035336 services 3.072651 data 3.101409 net 3.179 agent start 3.102908 listen 3.110788 now 3.116890
+kcboot: kext list 636383 bytes, was 4326396 (130 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.758 pmap_initialized | 2.042 kernproc | 2.132 gIOCatalogue | 2.252 kernelcache_uuid_valid | 2.447 real_ncpus | 2.451 real_ncpus | 3.127 nbuf_headers | 3.128 nbuf_headers | 3.131 nbuf_headers | 3.428 rootdev | 3.429 rootvp | 3.484 rootvnode | 
+NET hfs-apple-42 address 5.12 started 5.16 lookup_(1684_ms) 6.84 connected 6.87 answer_HTTP/1.1_301 6.90
+ROW hfs-quiet-42   3.74 4.11 | guest: start 2.855038 process-1 2.221611 init 2.410589 mounted 2.858389 services 2.888923 data 2.920069 net 3.011 agent start 2.925025 listen 2.933232 now 2.937965
+kcboot: kext list 636383 bytes, was 4326396 (58 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.477 pmap_initialized | 1.761 kernproc | 1.844 gIOCatalogue | 1.937 kernelcache_uuid_valid | 2.125 real_ncpus | 2.129 real_ncpus | 2.132 real_ncpus | 2.676 nbuf_headers | 2.680 nbuf_headers | 2.975 rootdev | 2.977 rootvp | 3.012 rootvnode | 
+NET hfs-quiet-42 address 4.76 started 4.78 lookup_(25_ms) 4.80 connected 4.83 answer_HTTP/1.1_301 4.85
+ROW hfs-quiet-43   5.08 5.95 | guest: start 3.958089 process-1 2.785699 init 3.042499 mounted 3.961955 services 4.010717 data 4.046921 net 4.474 agent start 4.049504 listen 4.058197 now 4.062601
+kcboot: kext list 636383 bytes, was 4326396 (65 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.932 pmap_initialized | 2.349 kernproc | 2.472 gIOCatalogue | 2.606 kernelcache_uuid_valid | 2.804 real_ncpus | 2.808 real_ncpus | 3.428 nbuf_headers | 3.429 nbuf_headers | 3.431 nbuf_headers | 3.742 rootdev | 3.745 rootvp | 3.791 rootvnode | 
+NET hfs-quiet-43 address 7.17 started 7.21 lookup_(31_ms) 7.24 connected 7.27 answer_HTTP/1.1_301 7.29
+ROW hfs-apple-43   3.69 3.97 | guest: start 2.870731 process-1 2.261896 init 2.493540 mounted 2.874846 services 2.904643 data 2.932636 net 3.011 agent start 2.933654 listen 2.940731 now 2.945224
+kcboot: kext list 636383 bytes, was 4326396 (58 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.509 pmap_initialized | 1.765 kernproc | 1.839 gIOCatalogue | 1.925 kernelcache_uuid_valid | 2.135 real_ncpus | 2.138 real_ncpus | 2.691 nbuf_headers | 2.694 nbuf_headers | 2.960 rootdev | 2.960 rootvp | 2.998 rootvnode | 
+NET hfs-apple-43 address 4.60 started 4.61 lookup_(1458_ms) 6.07 connected 6.10 answer_HTTP/1.1_301 6.12
+ROW hfs-apple-44   5.26 5.62 | guest: start 4.465882 process-1 3.994863 init 4.164616 mounted 4.468066 services 4.498958 data 4.528099 net 4.632 agent start 4.535114 listen 4.542250 now 4.551043
+kcboot: kext list 636383 bytes, was 4326396 (47 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.993 pmap_initialized | 2.656 kernproc | 2.738 gIOCatalogue | 2.828 kernelcache_uuid_valid | 3.022 real_ncpus | 3.025 real_ncpus | 4.128 nbuf_headers | 4.132 nbuf_headers | 4.630 rootdev | 4.636 rootvp | 4.686 rootvnode | 
+NET hfs-apple-44 address 6.56 started 6.57 lookup_(1212_ms) 7.79 connected 7.82 answer_HTTP/1.1_301 7.84
+ROW hfs-quiet-44   3.52 3.81 | guest: start 2.786025 process-1 2.185382 init 2.347296 mounted 2.787974 services 2.813347 data 2.845502 net 2.935 agent start 2.846714 listen 2.855701 now 2.859473
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.246 pmap_initialized | 1.518 kernproc | 1.603 gIOCatalogue | 1.712 kernelcache_uuid_valid | 1.913 real_ncpus | 1.915 real_ncpus | 1.916 real_ncpus | 2.529 nbuf_headers | 2.530 nbuf_headers | 2.531 nbuf_headers | 2.799 rootdev | 2.802 rootvp | 2.837 rootvnode | 
+NET hfs-quiet-44 address 4.41 started 4.44 lookup_(29_ms) 4.47 connected 4.49 answer_HTTP/1.1_301 4.51
+ROW hfs-quiet-45   3.19 3.46 | guest: start 2.532511 process-1 1.776681 init 2.017889 mounted 2.534505 services 2.561938 data 2.585693 net 2.651 agent start 2.588524 listen 2.594988 now 2.597932
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.153 pmap_initialized | 1.374 kernproc | 1.441 gIOCatalogue | 1.514 kernelcache_uuid_valid | 1.670 real_ncpus | 2.107 nbuf_headers | 2.325 rootdev | 2.327 rootvp | 2.357 rootvnode | 
+NET hfs-quiet-45 address 4.12 started 4.13 lookup_(27_ms) 4.16 connected 4.19 answer_HTTP/1.1_301 4.21
+ROW hfs-apple-45   3.31 3.64 | guest: start 2.543056 process-1 1.970088 init 2.128615 mounted 2.545609 services 2.585458 data 2.613410 net 2.697 agent start 2.614471 listen 2.623353 now 2.628785
+kcboot: kext list 636383 bytes, was 4326396 (43 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.294 pmap_initialized | 1.543 kernproc | 1.608 gIOCatalogue | 1.686 kernelcache_uuid_valid | 1.857 real_ncpus | 1.859 real_ncpus | 2.356 nbuf_headers | 2.620 rootdev | 2.620 rootvp | 2.646 rootvnode | 
+NET hfs-apple-45 address 4.32 started 4.35 lookup_(1679_ms) 6.03 connected 6.06 answer_HTTP/1.1_301 6.08
+ROW hfs-apple-46   5.13 5.50 | guest: start 4.216428 process-1 3.372497 init 3.656397 mounted 4.219354 services 4.257448 data 4.293134 net 4.397 agent start 4.298500 listen 4.308336 now 4.314010
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.563 pmap_initialized | 1.856 kernproc | 1.949 gIOCatalogue | 2.076 kernelcache_uuid_valid | 2.658 real_ncpus | 2.660 real_ncpus | 2.662 real_ncpus | 3.800 nbuf_headers | 4.120 rootdev | 4.123 rootvp | 4.175 rootvnode | 
+NET hfs-apple-46 address 6.27 started 6.30 lookup_(1429_ms) 7.73 connected 7.76 answer_HTTP/1.1_301 7.78
+ROW hfs-quiet-46   4.06 4.46 | guest: start 3.114177 process-1 2.322829 init 2.522530 mounted 3.117761 services 3.169544 data 3.220785 net 3.374 agent start 3.224089 listen 3.235148 now 3.243663
+kcboot: kext list 636383 bytes, was 4326396 (69 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.518 pmap_initialized | 1.792 kernproc | 1.869 gIOCatalogue | 1.958 kernelcache_uuid_valid | 2.195 real_ncpus | 2.199 real_ncpus | 2.817 nbuf_headers | 3.095 rootdev | 3.095 rootvp | 3.133 rootvnode | 
+NET hfs-quiet-46 address 5.28 started 5.32 lookup_(39_ms) 5.36 connected 5.39 answer_HTTP/1.1_301 5.41
