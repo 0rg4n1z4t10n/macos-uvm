@@ -40,6 +40,13 @@ diskutil quiet unmountDisk "$ram"
 diskutil quiet mount -mountPoint "$d/vol" "$(diskutil list "$ram" | awk '/Macintosh HD/{print $NF}')"
 sudo diskutil quiet enableOwnership "$d/vol"
 sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
+python3 "$here/fetch.py" "$ver" "$d"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/rec" "$d/recovery.dmg"
+# BaseSystemResources has no payload, only a list: Apple's installer copies those files from the recovery system
+rm -rf "$d/p"
+if [ -f "$d/esd/Packages/BaseSystemResources.pkg" ] && pkgutil --expand "$d/esd/Packages/BaseSystemResources.pkg" "$d/p" && bom=$(find "$d/p" -name Bom | head -1) && [ -n "$bom" ]; then
+  echo "BaseSystemResources lists $(lsbom -s "$bom" | wc -l) entries"; sudo ditto --bom "$bom" "$d/rec" "$d/vol"
+  echo "copied from recovery after $((SECONDS - t0)) s"
+fi
 for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSystemSoftware BSD AdditionalEssentials AdditionalSystemVoices CoreLSKD MediaFiles MediaFilesCDSupport Core CoreAppl X11redirect SmileData; do
   f=$d/esd/Packages/$p.pkg; [ -f "$f" ] || continue
   rm -rf "$d/p"; pkgutil --expand "$f" "$d/p" || { echo "$p: cannot expand"; continue; }
@@ -51,7 +58,6 @@ for p in BaseSystemBinaries BaseSystemResources OSInstall Essentials EssentialSy
   fi
   sudo rm -rf "$d/p"; echo "$p unpacked after $((SECONDS - t0)) s"
 done
-python3 "$here/fetch.py" "$ver" "$d"; hdiutil attach -quiet -nobrowse -readonly -mountpoint "$d/rec" "$d/recovery.dmg"
 for k in System/Library/Caches/com.apple.kext.caches/Startup/kernelcache System/Library/PrelinkedKernels/prelinkedkernel; do
   [ -f "$d/rec/$k" ] && { sudo mkdir -p "$(dirname "$d/vol/$k")"; sudo cp "$d/rec/$k" "$d/vol/$k"; echo "kernel cache from recovery: $k"; }
 done
@@ -63,7 +69,7 @@ done
 for k in master.passwd passwd group hosts services protocols shells ttys localtime; do
   [ -e "$d/vol/private/etc/$k" ] || [ ! -e "$d/rec/private/etc/$k" ] || { sudo cp -a "$d/rec/private/etc/$k" "$d/vol/private/etc/$k"; echo "from recovery: private/etc/$k"; }
 done
-for k in mach_kernel bin/bash sbin/launchd usr/lib/dyld System/Library/CoreServices/loginwindow.app private/etc/passwd; do [ -e "$d/vol/$k" ] || echo "missing: $k"; done
+for k in mach_kernel bin/bash sbin/launchd usr/lib/dyld System/Library/CoreServices/loginwindow.app private/etc/passwd System/Library/LaunchDaemons/com.apple.{kextd,configd,syslogd,securityd,diskarbitrationd}.plist "System/Library/Extensions/Dont Steal Mac OS X.kext"; do [ -e "$d/vol/$k" ] || echo "missing: $k"; done
 sudo DIAG="${DIAG:-}" "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
 # the booter only takes a kernel cache dated one second after the newer of the kernel and the driver folder
 sudo python3 - "$d/vol" <<'P'
