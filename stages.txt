@@ -1,0 +1,86 @@
+08:35:44 vm-down: done
+08:35:44 vm-up: preparing
+08:35:44 vm-up: copying BaseSystem
+08:35:56 vm-up: making the recovery disk
+08:36:12 vm-up: starting the VMM
+08:36:25 vm-up: wait over
+08:36:58 vm-down: stopping the VMM
+08:37:00 vm-down: done
+08:37:00 vm-up: preparing
+08:37:01 vm-up: starting the VMM
+08:37:14 vm-up: wait over
+08:37:46 vm-down: stopping the VMM
+08:37:47 vm-down: done
+08:37:47 vm-up: preparing
+08:37:49 vm-up: starting the VMM
+08:38:01 vm-up: wait over
+08:38:33 vm-down: stopping the VMM
+08:38:35 vm-down: done
+08:38:35 vm-up: preparing
+08:38:36 vm-up: starting the VMM
+08:38:50 vm-up: wait over
+08:39:27 vm-down: stopping the VMM
+08:39:28 vm-down: done
+08:39:28 vm-up: preparing
+08:39:30 vm-up: starting the VMM
+08:39:44 vm-up: wait over
+08:40:20 vm-down: stopping the VMM
+08:40:22 vm-down: done
+08:40:22 vm-up: preparing
+08:40:23 vm-up: starting the VMM
+08:40:36 vm-up: wait over
+08:41:12 vm-down: stopping the VMM
+08:41:14 vm-down: done
+08:41:14 vm-up: preparing
+08:41:15 vm-up: starting the VMM
+08:41:29 vm-up: wait over
+08:42:03 vm-down: stopping the VMM
+08:42:05 vm-down: done
+08:42:05 vm-up: preparing
+08:42:06 vm-up: starting the VMM
+08:42:22 vm-up: wait over
+08:42:57 vm-down: stopping the VMM
+08:42:58 vm-down: done
+08:42:59 vm-up: preparing
+08:43:00 vm-up: starting the VMM
+08:43:14 vm-up: wait over
+08:43:50 vm-down: stopping the VMM
+08:43:52 vm-down: done
+08:43:52 vm-up: preparing
+08:44:15 vm-up: starting the VMM
+08:44:29 vm-up: wait over
+08:45:05 vm-down: stopping the VMM
+08:45:06 vm-down: done
+08:45:06 vm-up: preparing
+08:45:07 vm-up: starting the VMM
+08:45:21 vm-up: wait over
+08:45:57 vm-down: stopping the VMM
+08:45:58 vm-down: done
+08:45:58 vm-up: preparing
+08:46:00 vm-up: starting the VMM
+08:46:13 vm-up: wait over
+08:46:48 vm-down: stopping the VMM
+08:46:49 vm-down: done
+08:46:49 vm-up: preparing
+08:46:50 vm-up: starting the VMM
+08:47:04 vm-up: wait over
+08:47:39 vm-down: stopping the VMM
+08:47:40 vm-down: done
+08:47:40 vm-up: preparing
+08:47:42 vm-up: starting the VMM
+08:47:56 vm-up: wait over
+08:48:32 vm-down: stopping the VMM
+08:48:33 vm-down: done
+08:48:33 vm-up: preparing
+08:48:35 vm-up: starting the VMM
+08:48:48 vm-up: wait over
+08:49:23 vm-down: stopping the VMM
+08:49:24 vm-down: done
+08:49:24 vm-up: preparing
+08:49:25 vm-up: starting the VMM
+08:49:39 vm-up: wait over
+08:50:14 vm-down: stopping the VMM
+08:50:15 vm-down: done
+08:50:15 vm-up: preparing
+08:50:17 vm-up: starting the VMM
+08:50:30 vm-up: wait over

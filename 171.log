@@ -1,0 +1,53 @@
+== 171
+bins-d1d4b3c41f36-49c0777b81f8
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-1    0.3    5.8   15.4   21.8   22.2 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-1    1.9   10.8   19.3   27.2   28.2 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-1       7.5   16.5   24.4   30.1   30.5 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-2    0.3   11.0   25.0   31.9   32.5 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-2    2.1   13.3   23.2   30.0   30.5 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-2       8.6   18.7   27.9   34.3   35.3 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-3    0.3    7.4   15.7   22.1   22.6 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-3    2.6   17.8   27.8   36.8   37.4 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-3       9.0   22.4   33.0      -      - vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-4    0.4   12.4   25.8   32.9   33.3 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-4    2.3   10.5   18.8   24.8   25.2 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-4       8.1   16.4   24.5   30.6   31.1 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-5    0.2    6.9   15.3   20.7   21.0 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-5    2.1   10.0   18.5   26.9   27.7 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-5       8.5   17.4   25.1   32.1   32.6 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-uvm-6    0.3    5.9   14.2   20.0   20.4 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-uvm UVM_VMM_TIMELINE=1
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW start-BHYVE-min-6    2.3   11.0   20.3   24.7   25.1 vsock      -  | PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1

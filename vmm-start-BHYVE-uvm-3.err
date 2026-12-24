@@ -1,0 +1,274 @@
+uvm-time: 61.771 main
+uvm-time: 62.630 VM created
+uvm-time: 65.028 memory set up
+uvm-time: 67.266 init_pci done
+uvm-time: 67.369 tables done
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-time: 68.904 firmware loaded
+uvm-time: 68.935 first vCPU run
+uvm-time: 75.880 mark SECS 0
+uvm-time: 75.923 vcpu0 host 0.2 guest 6.8 idle 0.0 ms; 12 exits cpuid=1 cr=3 io=1 wrmsr=1 ept=6 (ept in ram=6); top ram16M 0=3 ram16M 0xff000000=3 io 0xb1d4=1
+uvm-time: 77.347 mark PEIS 0
+uvm-time: 77.382 vcpu0 host 0.7 guest 0.8 idle 0.0 ms; 14 exits cpuid=2 io=12; top io 0x70=5 io 0x71=5 io 0xb1d0=1 io 0xb1d4=1
+uvm-time: 84.190 mark DXES 0
+uvm-time: 84.250 vcpu0 host 0.2 guest 6.6 idle 0.0 ms; 45 exits io=1 ept=44 (ept in ram=44); top ram16M 0xff000000=22 ram16M 0xbf000000=21 io 0xb1d4=1 ram16M 0xbc000000=1
+uvm-time: 122.664 mark DXEE 0
+uvm-time: 122.712 vcpu0 host 0.7 guest 37.7 idle 0.0 ms; 329 exits irq=4 io=98 ept=227 (ept in ram=223); top ram16M 0xbf000000=161 ram16M 0xff000000=58 io 0xcf8=47 io 0xcfc=42 io 0xcfe=5 ram16M 0=4; fast disk 3 reqs 0 KB 0.0 ms
+uvm-time: 122.904 mark BDSS 0
+uvm-time: 122.924 vcpu0 host 0.1 guest 0.1 idle 0.0 ms; 1 exits io=1; top io 0xb1d4=1
+uvm-time: 128.988 mark LDOS 0
+uvm-time: 129.046 vcpu0 host 0.5 guest 5.6 idle 0.0 ms; 69 exits io=36 ept=33 (ept in ram=33); top io 0xb1d0=35 ram16M 0xbf000000=33 io 0xb1d4=1; fast disk 35 reqs 161 KB 0.2 ms
+uvm-time: 346.737 vcpu0 host 12.4 guest 205.3 idle 0.0 ms; 2162 exits irq=11 cpuid=44 io=906 rdmsr=1 wrmsr=1 ept=1198 xsetbv=1 (ept in ram=1182); top ram16M 0xbf000000=846 io 0x3f8=638 ram16M 0xbe000000=336 io 0xb1d0=152 io 0x3fd=51 io 0xcf8=15; fast disk 152 reqs 3083 KB 2.4 ms
+uvm-time: 621.779 vcpu0 host 44.1 guest 230.9 idle 0.0 ms; 4320 exits irq=8 cpuid=10 io=4281 ept=21 (ept in ram=1); top io 0x3f8=3987 io 0x3fd=294 mmio 0xfee00000=20 ram16M 0xbe000000=1
+uvm-time: 881.637 vcpu0 host 73.6 guest 186.2 idle 0.0 ms; 2607 exits irq=7 irqwin=2 cpuid=2 io=2230 ept=366 (ept in ram=355); top io 0x3f8=1975 ram16M 0xba000000=302 io 0x3fd=150 io 0xb1d0=81 ram16M 0xbf000000=53 mmio 0xfee00000=12; fast disk 81 reqs 65304 KB 50.1 ms
+uvm-time: 1163.563 vcpu0 host 2.5 guest 279.4 idle 0.0 ms; 1981 exits irq=10 io=9 ept=1962 (ept in ram=1952); top ram16M 0xba000000=1387 ram16M 0xbb000000=565 mmio 0xfee00000=10 io 0x3fd=9
+uvm-time: 1477.788 vcpu0 host 3.0 guest 311.3 idle 0.0 ms; 2303 exits irq=14 io=11 ept=2278 (ept in ram=2266); top ram16M 0xbb000000=1044 ram16M 0xbf000000=704 ram16M 0xbe000000=388 ram16M 0xbd000000=130 io 0x3fd=11 mmio 0xfee00000=11
+uvm-time: 1847.587 vcpu0 host 3.6 guest 366.2 idle 0.0 ms; 2832 exits irq=21 io=15 ept=2796 (ept in ram=2777); top ram16M 0xba000000=1134 ram16M 0xbf000000=975 ram16M 0xbb000000=357 ram16M 0xbe000000=310 mmio 0xfee00000=19 io 0x3fd=15
+uvm-time: 2223.124 vcpu0 host 5.7 guest 369.8 idle 0.0 ms; 2272 exits irq=174 io=15 ept=2083 (ept in ram=2063); top ram16M 0xba000000=1272 ram16M 0xb9000000=788 mmio 0xfee00000=20 io 0x3fd=15 ram16M 0xbe000000=3
+uvm-time: 2534.424 vcpu0 host 3.2 guest 308.1 idle 0.0 ms; 2453 exits irq=38 io=13 ept=2402 (ept in ram=2387); top ram16M 0xbe000000=909 ram16M 0xbc000000=858 ram16M 0xb9000000=608 mmio 0xfee00000=16 io 0x3fd=13 ram16M 0xbd000000=12
+uvm-time: 2824.574 vcpu0 host 2.2 guest 287.9 idle 0.0 ms; 1714 exits irq=12 io=11 ept=1691 (ept in ram=1677); top ram16M 0xbd000000=1649 ram16M 0xbc000000=28 mmio 0xfee00000=14 io 0x3fd=11
+uvm-time: 3177.540 vcpu0 host 2.3 guest 350.7 idle 0.0 ms; 1719 exits irq=16 io=13 ept=1690 (ept in ram=1674); top ram16M 0xbd000000=1675 mmio 0xfee00000=15 io 0x3fd=13
+uvm-time: 3552.787 vcpu0 host 3.0 guest 372.2 idle 0.0 ms; 2284 exits irq=378 io=17 ept=1889 (ept in ram=1866); top ram16M 0xbe000000=1235 ram16M 0xbd000000=630 mmio 0xfee00000=23 io 0x3fd=17
+uvm-time: 3833.477 vcpu0 host 2.2 guest 278.4 idle 0.0 ms; 1638 exits irq=25 io=13 ept=1600 (ept in ram=1581); top ram16M 0xb000000=1063 ram16M 0xbe000000=519 mmio 0xfee00000=19 io 0x3fd=13
+uvm-time: 4096.800 vcpu0 host 2.7 guest 260.6 idle 0.0 ms; 2103 exits irq=14 io=10 ept=2079 (ept in ram=2067); top ram16M 0xb000000=1848 ram16M 0xbb000000=218 mmio 0xfee00000=12 io 0x3fd=10
+uvm-time: 4348.002 vcpu0 host 2.5 guest 248.7 idle 0.0 ms; 2041 exits irq=8 io=9 ept=2025 (ept in ram=2015); top ram16M 0xb000000=1185 ram16M 0xbb000000=527 ram16M 0xc000000=303 mmio 0xfee00000=11 io 0x3fd=9
+uvm-time: 4598.643 vcpu0 host 2.6 guest 248.0 idle 0.0 ms; 1711 exits irq=31 io=13 ept=1667 (ept in ram=1649); top ram16M 0xbb000000=824 ram16M 0xc000000=569 ram16M 0xa000000=256 mmio 0xfee00000=17 io 0x3fd=13
+uvm-time: 4863.476 vcpu0 host 2.6 guest 262.2 idle 0.0 ms; 2045 exits irq=14 io=10 ept=2021 (ept in ram=2008); top ram16M 0xc000000=1004 ram16M 0xbb000000=561 ram16M 0xbc000000=443 mmio 0xfee00000=13 io 0x3fd=10
+uvm-time: 5118.610 vcpu0 host 2.7 guest 252.4 idle 0.0 ms; 1981 exits irq=25 io=14 ept=1942 (ept in ram=1925); top ram16M 0xc000000=964 ram16M 0xbc000000=961 mmio 0xfee00000=17 io 0x3fd=14
+uvm-time: 5369.396 vcpu0 host 2.4 guest 248.4 idle 0.0 ms; 1688 exits irq=34 io=13 ept=1641 (ept in ram=1626); top ram16M 0xbc000000=814 ram16M 0xc000000=813 mmio 0xfee00000=15 io 0x3fd=13
+uvm-time: 5623.596 vcpu0 host 2.4 guest 251.8 idle 0.0 ms; 1510 exits irq=68 io=9 ept=1433 (ept in ram=1423); top ram16M 0xbc000000=711 ram16M 0xc000000=443 ram16M 0xd000000=268 mmio 0xfee00000=10 io 0x3fd=9
+uvm-time: 5967.156 vcpu0 host 5.7 guest 337.9 idle 0.0 ms; 1643 exits irq=96 io=17 ept=1530 (ept in ram=1505); top ram16M 0xd000000=1226 ram16M 0xbc000000=280 mmio 0xfee00000=25 io 0x3fd=17
+uvm-time: 6356.137 vcpu0 host 6.3 guest 382.6 idle 0.0 ms; 2127 exits irq=98 io=15 ept=2014 (ept in ram=1995); top ram16M 0xd000000=1994 mmio 0xfee00000=19 io 0x3fd=15
+uvm-time: 6610.366 vcpu0 host 4.4 guest 249.8 idle 0.0 ms; 1355 exits irq=253 io=13 ept=1089 (ept in ram=1069); top ram16M 0xd000000=608 ram16M 0xe000000=462 mmio 0xfee00000=20 io 0x3fd=13
+uvm-time: 6882.752 vcpu0 host 3.4 guest 269.0 idle 0.0 ms; 2167 exits irq=261 io=14 ept=1892 (ept in ram=1873); top ram16M 0xe000000=1873 mmio 0xfee00000=19 io 0x3fd=14
+uvm-time: 7179.356 vcpu0 host 2.7 guest 293.9 idle 0.0 ms; 2198 exits irq=23 io=14 ept=2161 (ept in ram=2151); top ram16M 0xe000000=1760 ram16M 0xf000000=390 io 0x3fd=11 mmio 0xfee00000=10 io 0x3f8=3
+uvm-time: 7255.485 mark XBSS 0
+uvm-time: 7255.518 vcpu0 host 11.7 guest 64.5 idle 0.0 ms; 1039 exits irq=4 cpuid=3 io=1016 ept=16 (ept in ram=10); top io 0x3f8=946 io 0x3fd=69 ram16M 0xf000000=10 mmio 0xfee00000=6 io 0xb1d4=1
+uvm-time: 7255.902 mark XBSE 0
+uvm-time: 7255.926 vcpu0 host 0.2 guest 0.3 idle 0.0 ms; 4 exits io=2 ept=2; top mmio 0xfee00000=2 io 0xb1d0=1 io 0xb1d4=1; fast disk 1 reqs 0 KB 0.0 ms
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-time: 7530.127 vcpu0 host 14.4 guest 259.8 idle 0.0 ms; 2582 exits irq=10 cpuid=287 cr=4 io=542 rdmsr=11 wrmsr=5 ept=1723 (ept in ram=1719); top ram16M 0x13f000000=1199 ram16M 0xf000000=520 io 0x3f8=263 io 0x3fd=259 io 0x3fb=6 io 0x3f9=4
+uvm-time: 7863.038 vcpu0 host 4.1 guest 328.9 idle 0.0 ms; 2377 exits irq=271 io=118 ept=1989 (ept in ram=1989); top ram16M 0x13f000000=1989 io 0x3f8=59 io 0x3fd=59
+uvm-time: 8255.253 vcpu0 host 3.5 guest 388.8 idle 0.0 ms; 2786 exits irq=34 ept=2752 (ept in ram=2752); top ram16M 0x13e000000=2099 ram16M 0x13f000000=654
+uvm-time: 8552.739 vcpu0 host 2.5 guest 294.9 idle 0.0 ms; 2096 exits irq=7 ept=2089 (ept in ram=2089); top ram16M 0x13e000000=1997 ram16M 0x13d000000=92
+uvm-time: 8929.550 vcpu0 host 3.5 guest 373.3 idle 0.0 ms; 2861 exits irq=11 ept=2850 (ept in ram=2850); top ram16M 0x13d000000=2850
+uvm-time: 9185.598 vcpu0 host 2.3 guest 253.7 idle 0.0 ms; 1945 exits irq=184 ept=1761 (ept in ram=1761); top ram16M 0x13d000000=1154 ram16M 0x13c000000=607
+uvm-time: 9463.215 vcpu0 host 8.7 guest 268.9 idle 0.0 ms; 2795 exits irq=6 io=714 ept=2076 (ept in ram=2076); top ram16M 0x13c000000=1911 io 0x3f8=357 io 0x3fd=357 ram16M 0x139000000=165
+uvm-time: 9846.701 vcpu0 host 3.6 guest 379.8 idle 0.0 ms; 2859 exits irq=23 ept=2836 (ept in ram=2836); top ram16M 0x13a000000=1548 ram16M 0x139000000=1288
+uvm-vmm: vcpu0 exits=74421 last rip=0xffffff800af01106 reason=48 qual=0xd82 ioport=0x3f8 | r1=2688 r7=2 r10=349 r28=7 r30=10226 r31=12 r32=7 r48=61129 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x80010033 rflags=0x10046 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v32=379
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=391 0xfe036000=4 0xfe034000=4
+uvm-vmm: vcpu0 io ports: 0xb1d4=8 0xb1d0=273 0x70=22 0x71=18 0xcf8=62 0xcfc=42 0xcfe=10 0x3fb=13 0x3fc=1 0x3f8=8228 0x3fd=1504 0x73=4 0x72=8 0xcfd=5 0xcff=5 0x3ff=8
+uvm-time: 10146.795 vcpu0 host 2.8 guest 297.3 idle 0.0 ms; 2134 exits irq=496 ept=1639 (ept in ram=1639); top ram16M 0x13a000000=1638
+uvm-time: 10397.067 vcpu0 host 2.5 guest 247.8 idle 0.0 ms; 2055 exits irq=208 ept=1847 (ept in ram=1847); top ram16M 0x13b000000=938 ram16M 0x13a000000=910
+uvm-time: 10784.681 vcpu0 host 3.5 guest 384.1 idle 0.0 ms; 2710 exits irq=18 ept=2692 (ept in ram=2692); top ram16M 0x13b000000=2691
+uvm-time: 11098.066 vcpu0 host 4.4 guest 309.0 idle 0.0 ms; 2358 exits irq=15 io=218 ept=2125 (ept in ram=2125); top ram16M 0x13c000000=988 ram16M 0x139000000=670 ram16M 0x13b000000=467 io 0x3f8=109 io 0x3fd=109
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+uvm-time: 11348.387 vcpu0 host 8.3 guest 242.0 idle 0.0 ms; 1984 exits irq=9 cpuid=27 cr=2 io=758 rdmsr=11 wrmsr=3 pause=2 ept=1171 xsetbv=1 (ept in ram=1144); top ram16M 0x139000000=1144 io 0x3f8=379 io 0x3fd=379 mmio 0xfee00000=27 ram16M 0=1
+uvm-time: 11634.126 vcpu0 host 1.8 guest 284.0 idle 0.0 ms; 1690 exits irq=242 ept=1448 (ept in ram=1436); top ram16M 0x139000000=829 ram16M 0x138000000=607 mmio 0xfee00000=12
+uvm-time: 11887.586 vcpu0 host 0.7 guest 252.7 idle 0.0 ms; 437 exits irq=118 ept=319 (ept in ram=319); top ram16M 0x138000000=318
+uvm-time: 12176.360 vcpu0 host 0.8 guest 288.0 idle 0.0 ms; 404 exits irq=102 ept=302 (ept in ram=302); top ram16M 0x138000000=302
+uvm-time: 12438.334 vcpu0 host 13.8 guest 248.1 idle 0.0 ms; 2356 exits irq=10 irqwin=1 io=1479 ept=866 (ept in ram=610); top io 0x3fd=740 io 0x3f8=739 ram16M 0x138000000=610 mmio 0xfee00000=256
+uvm-time: 12688.561 vcpu0 host 34.6 guest 215.6 idle 0.0 ms; 3610 exits irq=58 io=3470 ept=82 (ept in ram=2); top io 0x3f8=1735 io 0x3fd=1735 mmio 0xfee00000=80 ram16M 0x138000000=2
+uvm-time: 12938.757 vcpu0 host 34.2 guest 216.0 idle 0.0 ms; 4386 exits irq=6 io=4326 ept=54; top io 0x3f8=2163 io 0x3fd=2163 mmio 0xfee00000=54
+uvm-time: 13330.696 vcpu0 host 49.5 guest 342.4 idle 0.0 ms; 6109 exits irq=200 io=5841 ept=68; top io 0x3f8=2921 io 0x3fd=2920 mmio 0xfee00000=68
+uvm-time: 13582.657 vcpu0 host 32.8 guest 219.2 idle 0.0 ms; 3864 exits irq=113 io=3660 ept=91 (ept in ram=9); top io 0x3f8=1830 io 0x3fd=1830 mmio 0xfee00000=82 ram16M 0x138000000=9
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+uvm-time: 13968.720 vcpu0 host 56.2 guest 304.6 idle 25.3 ms; 4210 exits irq=20 irqwin=13 hlt=50 io=1959 rdmsr=1 pause=543 ept=1624 (ept in ram=368); top mmio 0xfee00000=1103 io 0x3f8=889 io 0x3fd=889 ram16M 0x137000000=186 ram16M 0x138000000=182 io 0x304=121
+uvm-time: 14263.846 vcpu0 host 6.6 guest 288.6 idle 0.0 ms; 1670 exits irq=61 irqwin=5 ept=1604 (ept in ram=1203); top ram16M 0x137000000=1203 mmio 0xfee00000=257 mmio 0xc0000000=145
+uvm-time: 14602.365 vcpu0 host 11.0 guest 326.4 idle 1.1 ms; 2725 exits irq=59 irqwin=3 hlt=1 io=612 pause=10 ept=2041 (ept in ram=1702); top ram16M 0x137000000=1143 ram16M 0x11000000=512 io 0x3f8=297 io 0x3fd=297 mmio 0xfee00000=259 mmio 0xc0000000=80
+uvm-time: 14971.763 vcpu0 host 11.0 guest 135.7 idle 222.6 ms; 1507 exits irq=8 irqwin=8 hlt=28 io=814 pause=31 ept=618 (ept in ram=240); top io 0x3f8=407 io 0x3fd=407 mmio 0xfee00000=342 ram16M 0x137000000=237 mmio 0xc0000000=35 ram16M 0x136000000=3
+uvm-time: 15223.243 vcpu0 host 15.1 guest 142.9 idle 93.4 ms; 2216 exits irq=8 irqwin=24 hlt=54 io=1216 pause=24 ept=890 (ept in ram=44); top io 0x3f8=608 io 0x3fd=608 mmio 0xfee00000=533 mmio 0xc0000000=313 ram16M 0x137000000=44
+uvm-time: 15481.977 vcpu0 host 21.6 guest 194.0 idle 43.2 ms; 3434 exits irq=15 irqwin=50 hlt=57 io=2076 pause=40 ept=1196 (ept in ram=37); top io 0x3f8=1038 io 0x3fd=1038 mmio 0xfee00000=751 mmio 0xc0000000=408 ram16M 0x137000000=37
+uvm-time: 15863.019 vcpu0 host 32.7 guest 298.3 idle 50.0 ms; 4950 exits irq=14 irqwin=26 hlt=26 io=2442 pause=583 ept=1859 (ept in ram=95); top mmio 0xfee00000=1581 io 0x3fd=1222 io 0x3f8=1220 mmio 0xc0000000=183 ram16M 0x137000000=95
+uvm-time: 16223.081 vcpu0 host 20.5 guest 231.2 idle 108.4 ms; 2909 exits irq=14 irqwin=12 hlt=21 io=1711 pause=13 ept=1138 (ept in ram=681); top io 0x3fd=858 io 0x3f8=853 ram16M 0x134000000=650 mmio 0xfee00000=324 mmio 0xc0000000=133 ram16M 0x137000000=31
+uvm-time: 16602.540 vcpu0 host 29.1 guest 345.2 idle 5.1 ms; 4567 exits irq=371 irqwin=6 hlt=6 io=2988 pause=5 ept=1191 (ept in ram=992); top io 0x3f8=1494 io 0x3fd=1494 ram16M 0x134000000=992 mmio 0xfee00000=151 mmio 0xc0000000=48
+uvm-time: 16854.317 vcpu0 host 3.6 guest 246.2 idle 2.0 ms; 1736 exits irq=78 irqwin=2 hlt=2 pause=22 ept=1632 (ept in ram=1421); top ram16M 0x134000000=857 ram16M 0x133000000=565 mmio 0xfee00000=141 mmio 0xc0000000=70
+uvm-time: 17106.090 vcpu0 host 2.6 guest 249.1 idle 0.0 ms; 1602 exits irq=28 ept=1574 (ept in ram=1487); top ram16M 0x133000000=787 ram16M 0x134000000=699 mmio 0xfee00000=76 mmio 0xc0000000=11
+uvm-time: 17362.567 vcpu0 host 7.2 guest 239.6 idle 9.7 ms; 1623 exits irq=58 irqwin=3 hlt=8 io=352 ept=1202 (ept in ram=978); top ram16M 0x133000000=978 io 0x3f8=176 io 0x3fd=176 mmio 0xfee00000=155 mmio 0xc0000000=69
+uvm-time: 17721.734 vcpu0 host 11.1 guest 291.8 idle 56.3 ms; 2198 exits irq=68 irqwin=27 hlt=58 io=174 pause=35 ept=1836 (ept in ram=807); top ram16M 0x133000000=807 mmio 0xfee00000=638 mmio 0xc0000000=391 io 0x3f8=87 io 0x3fd=87
+uvm-time: 18097.095 vcpu0 host 24.0 guest 229.5 idle 121.9 ms; 2231 exits irq=68 irqwin=66 hlt=111 pause=64 ept=1922 (ept in ram=36); top mmio 0xfee00000=1195 mmio 0xc0000000=691 ram16M 0x133000000=36
+uvm-time: 18347.319 vcpu0 host 10.7 guest 173.4 idle 66.1 ms; 1757 exits irq=43 irqwin=62 hlt=76 pause=37 ept=1539 (ept in ram=80); top mmio 0xfee00000=926 mmio 0xc0000000=533 ram16M 0x133000000=76 ram16M 0x132000000=4
+uvm-time: 18648.931 vcpu0 host 13.9 guest 220.3 idle 67.5 ms; 2778 exits irq=36 irqwin=105 hlt=95 pause=85 ept=2457 (ept in ram=228); top mmio 0xfee00000=1437 mmio 0xc0000000=792 ram16M 0x133000000=228
+uvm-time: 18908.637 vcpu0 host 8.4 guest 219.2 idle 32.1 ms; 2101 exits irq=16 irqwin=29 hlt=38 pause=78 ept=1940 (ept in ram=924); top mmio 0xfee00000=621 ram16M 0x133000000=475 ram16M 0x132000000=450 mmio 0xc0000000=395
+uvm-time: 19160.320 vcpu0 host 5.1 guest 152.4 idle 94.1 ms; 1483 exits irq=15 irqwin=14 hlt=36 pause=6 ept=1412 (ept in ram=763); top ram16M 0x132000000=721 mmio 0xfee00000=371 mmio 0xc0000000=278 ram16M 0x133000000=41
+uvm-time: 19520.364 vcpu0 host 3.3 guest 44.7 idle 312.1 ms; 617 exits irq=3 irqwin=5 hlt=50 io=10 ept=549; top mmio 0xfee00000=344 mmio 0xc0000000=205 io 0x3fd=10
+uvm-time: 19847.200 vcpu0 host 7.8 guest 191.4 idle 127.7 ms; 1976 exits irq=294 irqwin=16 hlt=36 io=5 pause=151 ept=1474 (ept in ram=416); top mmio 0xfee00000=747 mmio 0xc0000000=312 ram16M 0x131000000=244 ram16M 0x132000000=168 io 0x3fd=5 ram16M 0x133000000=4
+uvm-time: 20098.466 vcpu0 host 10.2 guest 184.5 idle 56.5 ms; 2025 exits irq=50 irqwin=52 hlt=69 io=9 pause=131 ept=1714 (ept in ram=195); top mmio 0xfee00000=1067 mmio 0xc0000000=453 ram16M 0x131000000=160 ram16M 0x132000000=35 io 0x3fd=9
+uvm-vmm: vcpu0 exits=158679 last rip=0xffffff800af01092 reason=48 qual=0xd82 ioport=0x3fd | r1=5141 r7=588 r10=376 r12=882 r28=9 r30=44354 r31=24 r32=10 r40=1930 r48=105363 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v32=379 v81=15 v82=784 v84=15 v221=175 v222=876
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=14953 0xfe036000=4 0xfe034000=4 0xfec00000=12 0xe00f8000=48 0xe0010000=31 0xe0018000=31 0xe0028000=31 0xc0000000=5893
+uvm-vmm: vcpu0 io ports: 0xb1d4=8 0xb1d0=273 0x70=31 0x71=27 0xcf8=62 0xcfc=42 0xcfe=10 0x3fb=13 0x402=13 0x3f8=25173 0x3fd=18488 0x300=1 0x72=8 0xcfd=5 0xcff=5 0x3ff=8
+uvm-vmm: vcpu1 exits=30277 last rip=0xffffff800b339d28 reason=12 qual=0 ioport=0x3fd | r1=343 r7=258 r10=1 r12=791 r28=5 r30=10281 r31=11 r32=4 r40=2499 r48=16083 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=80 v222=1211
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=11463 0xc0000000=3132
+uvm-vmm: vcpu1 io ports: 0x70=1238 0x71=1238 0x72=264 0x73=264 0x3fd=3661 0x3f8=3616
+uvm-vmm: vcpu2 exits=17911 last rip=0xffffff800b30fbfb reason=40 qual=0 ioport=0x3f8 | r1=327 r7=148 r10=1 r12=545 r28=5 r30=2680 r31=11 r32=4 r40=1659 r48=12530 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=93 v222=735
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=8807 0xfec00000=114 0xfed00000=1 0xe0010000=13 0xc0000000=2205 0xe0028000=6 0xe0018000=13
+uvm-vmm: vcpu2 io ports: 0x3fd=1292 0x3f8=1234 0x400=1 0x402=3 0x304=79 0x300=69 0x31e=2
+uvm-vmm: vcpu3 exits=22355 last rip=0xffffff800c29d39c reason=48 qual=0xd82 ioport=0x3fd | r1=389 r7=145 r10=1 r12=938 r28=5 r30=1188 r31=11 r32=4 r40=1907 r48=17766 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=44 v222=1220
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=11389 0xe0000000=100 0xe00f8000=50 0xe0010000=83 0xe0018000=83 0xc0000000=2228 0xe0028000=90 0xfec00000=6 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1 0xe0070000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=596 0x3f8=592
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=784
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=15
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=3246 msi_sent=0 assert=784 deassert=784 writes(is,pis,pie,other)=786,785,1570,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d717 ci=0 sact=0x800000 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-time: 20496.200 vcpu0 host 16.7 guest 279.4 idle 101.7 ms; 3010 exits irq=48 irqwin=92 hlt=111 io=11 pause=141 ept=2607 (ept in ram=123); top mmio 0xfee00000=1743 mmio 0xc0000000=739 ram16M 0x131000000=115 io 0x3fd=11 ram16M 0x132000000=8
+uvm-time: 20828.604 vcpu0 host 6.9 guest 78.6 idle 246.9 ms; 865 exits irq=14 irqwin=8 hlt=43 io=6 pause=14 ept=780 (ept in ram=16); top mmio 0xfee00000=509 mmio 0xc0000000=255 ram16M 0x131000000=16 io 0x3fd=6
+uvm-time: 21097.081 vcpu0 host 1.5 guest 25.2 idle 241.8 ms; 360 exits irq=5 irqwin=8 hlt=25 io=6 pause=7 ept=309; top mmio 0xfee00000=235 mmio 0xc0000000=75 io 0x3fd=6
+uvm-time: 21348.336 vcpu0 host 1.5 guest 24.2 idle 225.5 ms; 346 exits irq=2 irqwin=2 hlt=25 io=10 ept=307; top mmio 0xfee00000=219 mmio 0xc0000000=87 io 0x3fd=10
+uvm-time: 21722.870 vcpu0 host 1.6 guest 25.1 idle 347.9 ms; 353 exits irq=2 irqwin=3 hlt=26 io=9 ept=313; top mmio 0xfee00000=220 mmio 0xc0000000=93 io 0x3fd=9
+uvm-time: 21981.325 vcpu0 host 1.8 guest 29.9 idle 226.7 ms; 354 exits irq=4 irqwin=5 hlt=28 io=7 ept=310; top mmio 0xfee00000=255 mmio 0xc0000000=55 io 0x3fd=7
+uvm-time: 22363.105 vcpu0 host 8.9 guest 289.8 idle 83.1 ms; 2237 exits irq=54 irqwin=39 hlt=45 pause=127 ept=1972 (ept in ram=720); top mmio 0xfee00000=929 ram16M 0x130000000=404 mmio 0xc0000000=323 ram16M 0x131000000=316
+uvm-time: 22702.670 vcpu0 host 8.8 guest 219.0 idle 111.7 ms; 2030 exits irq=33 irqwin=34 hlt=58 io=7 pause=99 ept=1799 (ept in ram=339); top mmio 0xfee00000=968 mmio 0xc0000000=493 ram16M 0x130000000=308 ram16M 0x12f000000=31 io 0x3fd=7
+uvm-time: 22986.070 vcpu0 host 0.7 guest 9.7 idle 273.1 ms; 134 exits irqwin=1 hlt=7 io=1 ept=125 (ept in ram=1); top mmio 0xfee00000=84 mmio 0xc0000000=39 io 0x3fd=1 ram16M 0x130000000=1
+uvm-time: 23362.031 vcpu0 host 0.2 guest 3.1 idle 372.6 ms; 37 exits hlt=3 pause=2 ept=32; top mmio 0xfee00000=32
+uvm-time: 23722.393 vcpu0 host 0.1 guest 1.4 idle 358.9 ms; 16 exits hlt=2 ept=14; top mmio 0xfee00000=14
+uvm-time: 23993.714 vcpu0 host 0.4 guest 31.9 idle 239.1 ms; 188 exits hlt=2 pause=1 ept=185 (ept in ram=156); top ram16M 0x130000000=152 mmio 0xfee00000=29 ram16M 0x12f000000=4
+uvm-time: 24518.048 vcpu0 host 0.2 guest 3.2 idle 521.0 ms; 34 exits irq=1 hlt=2 ept=31; top mmio 0xfee00000=31
+uvm-time: 24862.661 vcpu0 host 0.2 guest 5.8 idle 338.6 ms; 45 exits hlt=2 pause=1 ept=42 (ept in ram=8); top mmio 0xfee00000=34 ram16M 0x130000000=8
+uvm-time: 25473.026 vcpu0 host 0.2 guest 14.5 idle 595.7 ms; 81 exits irq=1 hlt=3 pause=1 ept=76 (ept in ram=54); top ram16M 0x130000000=30 ram16M 0x12f000000=24 mmio 0xfee00000=22
+uvm-time: 25869.338 vcpu0 host 0.5 guest 5.6 idle 390.2 ms; 79 exits irqwin=1 hlt=5 io=4 ept=69; top mmio 0xfee00000=69 io 0x3fd=4
+uvm-time: 26223.735 vcpu0 host 0.7 guest 10.6 idle 343.2 ms; 122 exits irq=1 hlt=6 io=5 ept=110 (ept in ram=14); top mmio 0xfee00000=96 ram16M 0x130000000=8 ram16M 0x12f000000=6 io 0x3fd=5
+uvm-time: 26597.606 vcpu0 host 0.7 guest 16.7 idle 356.5 ms; 129 exits irq=3 hlt=8 io=6 ept=112 (ept in ram=12); top mmio 0xfee00000=100 ram16M 0x130000000=8 io 0x3fd=6 ram16M 0x12f000000=4
+uvm-time: 26865.824 vcpu0 host 0.4 guest 3.8 idle 264.0 ms; 49 exits hlt=3 io=3 ept=43; top mmio 0xfee00000=43 io 0x3fd=3
+uvm-time: 27165.845 vcpu0 host 0.9 guest 16.9 idle 282.2 ms; 163 exits irq=1 hlt=9 io=7 pause=1 ept=145 (ept in ram=24); top mmio 0xfee00000=121 ram16M 0x130000000=20 io 0x3fd=7 ram16M 0x12f000000=4
+uvm-time: 27434.979 vcpu0 host 0.5 guest 5.0 idle 263.6 ms; 71 exits irq=3 hlt=4 io=4 ept=60; top mmio 0xfee00000=60 io 0x3fd=4
+uvm-time: 27722.539 vcpu0 host 2.5 guest 29.6 idle 255.4 ms; 112 exits irq=7 irqwin=1 hlt=6 io=4 pause=1 ept=93; top mmio 0xfee00000=93 io 0x3fd=4
+uvm-time: 27972.919 vcpu0 host 2.0 guest 5.9 idle 242.5 ms; 51 exits irq=2 hlt=3 io=3 ept=43; top mmio 0xfee00000=43 io 0x3fd=3
+uvm-time: 28346.822 vcpu0 host 1.0 guest 12.2 idle 360.7 ms; 118 exits irq=2 irqwin=1 hlt=7 io=6 pause=2 ept=100; top mmio 0xfee00000=100 io 0x3fd=6
+uvm-time: 28662.138 vcpu0 host 1.2 guest 14.0 idle 300.1 ms; 115 exits irq=2 hlt=7 io=7 ept=99; top mmio 0xfee00000=99 io 0x3fd=7
+uvm-time: 28913.080 vcpu0 host 0.6 guest 9.2 idle 241.2 ms; 104 exits hlt=8 io=5 ept=91; top mmio 0xfee00000=91 io 0x3fd=5
+uvm-time: 29195.529 vcpu0 host 0.2 guest 2.1 idle 280.2 ms; 34 exits hlt=2 io=2 ept=30; top mmio 0xfee00000=30 io 0x3fd=2
+uvm-time: 29463.894 vcpu0 host 0.6 guest 12.3 idle 255.5 ms; 90 exits hlt=6 io=4 ept=80 (ept in ram=2); top mmio 0xfee00000=78 io 0x3fd=4 ram16M 0x12f000000=2
+uvm-time: 29822.420 vcpu0 host 0.4 guest 4.8 idle 353.3 ms; 64 exits hlt=4 io=4 ept=56; top mmio 0xfee00000=56 io 0x3fd=4
+uvm-time: 30072.673 vcpu0 host 0.5 guest 6.6 idle 243.1 ms; 84 exits hlt=5 io=4 ept=75; top mmio 0xfee00000=75 io 0x3fd=4
+uvm-vmm: vcpu0 exits=168575 last rip=0xffffff800b339d28 reason=12 qual=0 ioport=0x3fd | r1=5300 r7=726 r10=376 r12=1288 r28=9 r30=44472 r31=24 r32=10 r40=2257 r48=114111 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v32=379 v81=15 v82=1023 v84=15 v221=315 v222=1127
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=20480 0xfe036000=4 0xfe034000=4 0xfec00000=12 0xe00f8000=48 0xe0010000=31 0xe0018000=31 0xe0028000=31 0xc0000000=7704
+uvm-vmm: vcpu0 io ports: 0xb1d4=8 0xb1d0=273 0x70=31 0x71=27 0xcf8=62 0xcfc=42 0xcfe=10 0x3fb=13 0x402=13 0x3f8=25173 0x3fd=18606 0x300=1 0x72=8 0xcfd=5 0xcff=5 0x3ff=8
+uvm-vmm: vcpu1 exits=39340 last rip=0xffffff800b339d28 reason=12 qual=0 ioport=0x3fd | r1=510 r7=321 r10=1 r12=1102 r28=5 r30=10524 r31=11 r32=4 r40=2834 r48=24027 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=156 v222=1564
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=16608 0xc0000000=4462
+uvm-vmm: vcpu1 io ports: 0x70=1238 0x71=1238 0x72=264 0x73=264 0x3fd=3816 0x3f8=3704
+uvm-vmm: vcpu2 exits=23653 last rip=0xffffff800b339d28 reason=12 qual=0 ioport=0x3f8 | r1=480 r7=206 r10=1 r12=800 r28=5 r30=2890 r31=11 r32=4 r40=2008 r48=17247 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=112 v222=1074
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=11952 0xfec00000=114 0xfed00000=1 0xe0010000=13 0xc0000000=2524 0xe0028000=6 0xe0018000=13
+uvm-vmm: vcpu2 io ports: 0x3fd=1400 0x3f8=1336 0x400=1 0x402=3 0x304=79 0x300=69 0x31e=2
+uvm-vmm: vcpu3 exits=42857 last rip=0xffffff800b339d28 reason=12 qual=0 ioport=0x3fd | r1=593 r7=212 r10=1 r12=1190 r28=5 r30=14443 r31=11 r32=4 r40=2283 r48=24114 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=90 v222=1570
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=14776 0xe0000000=100 0xe00f8000=50 0xe0010000=83 0xe0018000=83 0xc0000000=2716 0xe0028000=90 0xfec00000=6 0xe0038000=1 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1 0xe0070000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=7227 0x3f8=7216
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=1023
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=15
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=4244 msi_sent=0 assert=1023 deassert=1023 writes(is,pis,pie,other)=1025,1024,2048,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1cf17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-time: 30446.117 vcpu0 host 0.4 guest 3.6 idle 369.5 ms; 53 exits hlt=3 io=3 ept=47; top mmio 0xfee00000=47 io 0x3fd=3
+uvm-time: 30746.447 vcpu0 host 0.7 guest 9.4 idle 290.3 ms; 114 exits hlt=8 io=6 ept=100; top mmio 0xfee00000=100 io 0x3fd=6
+uvm-time: 31075.806 vcpu0 host 0.4 guest 13.8 idle 315.2 ms; 99 exits irq=1 irqwin=1 hlt=4 io=3 pause=5 ept=85 (ept in ram=24); top mmio 0xfee00000=61 ram16M 0x12f000000=16 ram16M 0x130000000=8 io 0x3fd=3
+uvm-time: 31471.792 vcpu0 host 0.8 guest 53.0 idle 342.2 ms; 100 exits irq=2 hlt=6 io=6 ept=86; top mmio 0xfee00000=86 io 0x3fd=6
+uvm-time: 31731.422 vcpu0 host 1.5 guest 50.0 idle 208.2 ms; 108 exits irq=7 hlt=6 io=3 pause=1 ept=91 (ept in ram=4); top mmio 0xfee00000=87 ram16M 0x12f000000=4 io 0x3fd=3
+uvm-time: 32096.743 vcpu0 host 0.1 guest 1.9 idle 363.3 ms; 21 exits hlt=3 ept=18; top mmio 0xfee00000=18
+uvm-time: 32347.912 vcpu0 host 0.5 guest 5.2 idle 245.5 ms; 69 exits irq=1 irqwin=1 hlt=4 io=3 pause=1 ept=59; top mmio 0xfee00000=59 io 0x3fd=3
+uvm-time: 32628.674 vcpu0 host 0.5 guest 6.3 idle 274.0 ms; 83 exits hlt=5 io=5 ept=73; top mmio 0xfee00000=73 io 0x3fd=5
+uvm-time: 32935.152 vcpu0 host 0.7 guest 16.2 idle 289.6 ms; 130 exits irq=23 hlt=7 io=5 ept=95 (ept in ram=4); top mmio 0xfee00000=91 io 0x3fd=5 ram16M 0x12f000000=4
+uvm-time: 33227.756 vcpu0 host 0.3 guest 3.0 idle 289.3 ms; 49 exits hlt=3 io=3 ept=43; top mmio 0xfee00000=43 io 0x3fd=3
+uvm-time: 33596.387 vcpu0 host 1.0 guest 16.0 idle 351.7 ms; 139 exits irqwin=1 hlt=8 io=7 pause=2 ept=121; top mmio 0xfee00000=121 io 0x3fd=7
+uvm-time: 33859.732 vcpu0 host 1.2 guest 16.8 idle 245.3 ms; 116 exits irq=3 irqwin=1 hlt=5 io=5 pause=3 ept=99 (ept in ram=4); top mmio 0xfee00000=95 io 0x3fd=5 ram16M 0x130000000=4
+uvm-time: 34129.298 vcpu0 host 0.5 guest 4.7 idle 264.4 ms; 64 exits hlt=4 io=4 ept=56; top mmio 0xfee00000=56 io 0x3fd=4
+uvm-time: 34420.568 vcpu0 host 0.6 guest 8.1 idle 282.5 ms; 104 exits irq=1 irqwin=1 hlt=5 io=4 pause=2 ept=91; top mmio 0xfee00000=93 io 0x3fd=4
+uvm-time: 34722.798 vcpu0 host 0.7 guest 7.7 idle 293.8 ms; 110 exits hlt=7 io=7 ept=96; top mmio 0xfee00000=94 io 0x3fd=7
+uvm-time: 35042.142 vcpu0 host 0.7 guest 8.8 idle 309.9 ms; 118 exits irqwin=1 hlt=7 io=6 pause=4 ept=100; top mmio 0xfee00000=100 io 0x3fd=6
+uvm-time: 35296.383 vcpu0 host 0.5 guest 4.9 idle 248.8 ms; 65 exits irq=1 hlt=4 io=4 ept=56; top mmio 0xfee00000=56 io 0x3fd=4
+uvm-time: 35674.241 vcpu0 host 1.0 guest 12.8 idle 364.1 ms; 177 exits irqwin=3 hlt=8 io=7 pause=10 ept=149; top mmio 0xfee00000=149 io 0x3fd=7
+uvm-time: 35971.968 vcpu0 host 0.5 guest 7.6 idle 289.6 ms; 98 exits irq=4 hlt=6 io=4 ept=84; top mmio 0xfee00000=84 io 0x3fd=4
+uvm-time: 36347.569 vcpu0 host 0.6 guest 7.6 idle 367.4 ms; 98 exits hlt=6 io=6 ept=86; top mmio 0xfee00000=86 io 0x3fd=6
+uvm-time: 36629.490 vcpu0 host 0.9 guest 14.9 idle 266.1 ms; 131 exits irq=2 hlt=9 io=6 ept=114; top mmio 0xfee00000=114 io 0x3fd=6
+uvm-time: 36955.255 vcpu0 host 0.3 guest 3.0 idle 322.4 ms; 38 exits hlt=2 io=2 ept=34; top mmio 0xfee00000=34 io 0x3fd=2
+uvm-time: 37231.961 vcpu0 host 0.4 guest 11.0 idle 265.3 ms; 75 exits irqwin=1 hlt=4 io=1 pause=6 ept=63; top mmio 0xfee00000=63 io 0x3fd=1
+uvm-time: 37782.481 vcpu0 host 0.3 guest 9.0 idle 541.2 ms; 49 exits irq=3 hlt=3 pause=1 ept=42 (ept in ram=4); top mmio 0xfee00000=38 ram16M 0x130000000=4
+uvm-time: 38302.144 vcpu0 host 0.1 guest 1.9 idle 517.6 ms; 19 exits hlt=1 ept=18; top mmio 0xfee00000=18
+uvm-time: 38996.499 vcpu0 host 0.3 guest 5.7 idle 688.4 ms; 59 exits irqwin=1 hlt=3 pause=7 ept=48 (ept in ram=8); top mmio 0xfee00000=40 ram16M 0x12f000000=4 ram16M 0x130000000=4
+uvm-time: 39497.580 vcpu0 host 0.1 guest 3.6 idle 497.3 ms; 27 exits hlt=2 pause=1 ept=24; top mmio 0xfee00000=24
+uvm-time: 40064.060 vcpu0 host 0.3 guest 13.0 idle 553.2 ms; 84 exits irqwin=1 hlt=3 pause=4 ept=76 (ept in ram=40); top mmio 0xfee00000=36 ram16M 0x12f000000=36 ram16M 0x130000000=4

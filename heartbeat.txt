@@ -1,0 +1,14 @@
+08:50:55
+System-wide memory free percentage: 91%
+Pages free:                              936768.
+Pages wired down:                        323653.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+37693 520236   5.3   00:38 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -c 4 -m 4G -s 0:0,hostbridge -s 2,ahc
+  978  34124   2.2   16:05 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3481202486
+37627    720   0.7   00:40 /bin/bash /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh start-BHYVE-min-6 PID1=1 FB=0 UVM_VMM_TRACE=10 FWNAME=BHYV
+39357    540   0.6   00:00 sleep 3
+ 3601   1164   0.4   15:21 /bin/bash /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/memlog.sh /Users/runner/work/macos-uvm/macos-uvm/out/log/mem.txt
+ps: stdout: Broken pipe
