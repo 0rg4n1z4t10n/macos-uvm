@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 
 void uvm_kboot_cr0(int vcpu, uint64_t old_efer, uint64_t new_cr0);
