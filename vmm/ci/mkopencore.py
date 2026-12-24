@@ -36,6 +36,8 @@ ap.add_argument("--cpus", type=int, default=0,
                 help="add an SSDT with ACPI Processor objects for N CPUs (bhyve's DSDT has none; macOS needs them)")
 ap.add_argument("--kernel-replace", action="append", default=[], metavar="FIND:REPLACE",
                 help="patch every occurrence of hex bytes FIND in the kernel with REPLACE (same length)")
+ap.add_argument("--own-net-entitlement", action="store_true",
+                help="IONetworkingFamily lets programs with our entitlement name network interfaces, not those with Apple's")
 ap.add_argument("--csr", type=lambda v: int(v, 0), default=None,
                 help="csr-active-config (SIP flags), e.g. 0xFEF to turn SIP off")
 ap.add_argument("--apfs-driver", metavar="FILE",
@@ -153,6 +155,13 @@ for fr in a.kernel_replace:
     cfg["Kernel"].setdefault("Patch", []).append({
         "Arch": "x86_64", "Base": "", "Comment": "uvm: %s -> %s" % (f.hex(), r.hex()), "Count": 0,
         "Enabled": True, "Find": f, "Identifier": "kernel", "Limit": 0, "Mask": b"",
+        "MaxKernel": "", "MinKernel": "", "Replace": r, "ReplaceMask": b"", "Skip": 0})
+if a.own_net_entitlement:
+    f, r = b"com.apple.networking.ionetworkstack.user-client", b"com.github.uvm.networking.interface-name.client"
+    assert len(f) == len(r)
+    cfg["Kernel"].setdefault("Patch", []).append({
+        "Arch": "x86_64", "Base": "", "Comment": "uvm: our entitlement to name network interfaces", "Count": 0,
+        "Enabled": True, "Find": f, "Identifier": "com.apple.iokit.IONetworkingFamily", "Limit": 0, "Mask": b"",
         "MaxKernel": "", "MinKernel": "", "Replace": r, "ReplaceMask": b"", "Skip": 0})
 for sym in a.kernel_ret:
     # Empty Find: OpenCore patches at the symbol itself. C3 = ret.
