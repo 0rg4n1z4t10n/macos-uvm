@@ -73,6 +73,9 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51540482054 live | 15 | 08:34 | 08:51 | 16 | 17 | macOS VM running, 45 s after its start; Spotlight off | 3658 | no |
 | 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | yes |
 | 51547750477 hosts | **26** | 09:00 | 09:01 | 1 | none of ours | `hvstress` with a second VM kept open; no line of it was logged | | no |
+| 51556084018 kernel | 15 | 09:42 | 09:52 | 9 | 1 | second VM starting, with vmnet | 940 | no |
+| 51555284666 live | 15 | 09:51 | 09:55 | 4 | 0 | hvbench's first VM, one vCPU, writing to 64 MB of fresh memory; the same step as 51492636208 | 3730 | no |
+| 51554522371 kboot | 15 | 09:30 | 10:00 | 30 | 16 | 17th VM, 10 s in | 2988 | no |
 
 What it shows so far:
 
@@ -93,7 +96,7 @@ What it shows so far:
 A workflow that calls `mac-session.yml` gets all of this; the scripts stay as they are.
 
 - **Two asks, one Mac:** GitHub starts jobs in no particular order, so the session asks for two Macs, keeps the first (`claim.sh`), and the second ends within seconds. `labels:` says which kinds.
-- **A lost Mac is noticed in five minutes, not 45:** `session-watch.yml` watches the session's log branch from Linux, ends the run when it goes silent and starts it again, three times at most (`watch-session.sh`).
+- **A lost Mac is noticed in five minutes, not 45:** `session-watch.yml` watches the session's log branch from Linux, ends the run when it goes silent and starts it again, three times at most (`watch-session.sh`). It does the same for a run that GitHub gave up on before any Mac was free.
 - **The next Mac carries on:** `live.sh` takes over the logs so far and runs the script that was cut off again. If later scripts need what an earlier one made (a disk, a build), name those scripts in the start file: `setup="014 016"`. The cut-off script's log is kept as `NNN-lost1.log`.
 - **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
 - **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
