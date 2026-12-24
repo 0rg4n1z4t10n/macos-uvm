@@ -2,7 +2,7 @@ CFLAGS ?= -O2
 CFLAGS += -std=gnu11 -Wall -Wextra
 build/hostfs: hostfs.c hostfs.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) -o $@ hostfs.c
+	$(CC) $(CFLAGS) -pthread -o $@ hostfs.c
 test: build/hostfs ; python3 test_hostfs.py build/hostfs
 clean: ; rm -rf build
 .PHONY: test clean
