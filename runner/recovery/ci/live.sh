@@ -24,7 +24,8 @@ push() {
   local t; t=$(mktemp -d); cp -R "$OUT/log/." "$t/"
   ( cd "$t" && git init -q && git add -A &&
     git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" &&
-    tgit push -qf "$logurl" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-runner" ) > /dev/null 2>&1 || sum=""
+    tgit push -qf "$logurl" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-runner" ) > "$OUT/push.out" 2>&1 ||
+    { sum=""; echo "log push failed at $(date -u +%T): $(tail -3 "$OUT/push.out" | sed 's/x-access-token:[^@]*@//g')"; }
   rm -rf "$t"
 }
 

@@ -18,7 +18,7 @@ sha=$(printf '%s' "$json" | grep -o 'BEGIN SHA osx-x64 -->[0-9a-f]\{64\}' | head
 tgz=$(mktemp -d)/runner.tgz
 curl -fsSL --retry 5 -o "$tgz" "https://github.com/actions/runner/releases/download/v$ver/actions-runner-osx-x64-$ver.tar.gz"
 echo "$sha  $tgz" | shasum -a 256 -c - > /dev/null || { echo "layer: checksum mismatch" >&2; exit 1; }
-rm -rf "$dir/actions-runner"; mkdir -p "$dir/actions-runner"
+rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"
 
@@ -39,7 +39,7 @@ esac
 mkdir -p "$dir/tools/bin"
 if [ "${GIT:-clt}" = clt ]; then
   for t in gzip gunzip zcat bzip2 bunzip2 du shasum zip; do
-    [ -e "/usr/bin/$t" ] && ditto "/usr/bin/$t" "$dir/tools/bin/$t"
+    [ -e "/usr/bin/$t" ] && cp "/usr/bin/$t" "$dir/tools/bin/$t"
   done
 fi
 install -m 755 "$here/guest/sudo" "$dir/tools/bin/sudo"
