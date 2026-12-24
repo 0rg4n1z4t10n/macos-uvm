@@ -20,7 +20,7 @@
 #define FORCE_CUSTOMER_CACHE 1ull
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
 	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
@@ -56,9 +56,9 @@ static void handle_all(void *how)
 			handle(sig, how);
 }
 
-static void sleep_s(long s)
+static void sleep_us(long us)
 {
-	long tv[2] = {s, 0};
+	long tv[2] = {us / 1000000, us % 1000000};
 	SYS(SYS_select, 0, 0, 0, 0, tv, 0);
 }
 
@@ -94,8 +94,9 @@ static int choice(const char *name, int otherwise)
  * machine the first access to each page is slow, and other processors are idle. WARM has lines with a
  * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it.
  * With NAMES the lines "?PATH" are looked up, for the file system's own blocks.
- * What comes after the line "!" is for later, such as the libraries of the first name lookup, and read with MORE. */
-enum { ADVISE = -1 };
+ * What comes after the line "!" is for later, such as the libraries of the first name lookup, and read with MORE,
+ * at a low priority and with LATER only once a command has ended, or after 2 s. */
+enum { ADVISE = -1, LATER = 2 };
 static void warm(int which, int names, int more)
 {
 	static char text[65536], data[65536];
@@ -110,6 +111,9 @@ static void warm(int which, int names, int more)
 		if (*line == '!') {
 			if (!more)
 				break;
+			SYS(SYS_setpriority, 0, 0, 20, 0, 0, 0);
+			for (int i = 0; more == LATER && i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
+				sleep_us(25000);
 			continue;
 		}
 		if (*line == '?') {
@@ -159,11 +163,12 @@ __attribute__((used, noreturn)) void start(void)
 		SYS(SYS_kevent, kq, &e, 1, 0, 0, 0);
 	}
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
-	 * 8: they go on with what is needed later. */
+	 * 8: they go on with what is needed later,
+	 * 16: but after the first command. */
 	int ahead = choice("uvm.warm=", 1);
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
-	for (int first = 1;; first = 0, sleep_s(1)) {
+	for (int first = 1;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
 		if (pid == 0) {
@@ -172,7 +177,7 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
 			if (fork_() == 0) {
-				warm(i, ahead & 4, ahead & 8);
+				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
 		do {
