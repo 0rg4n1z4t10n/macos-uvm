@@ -102,7 +102,9 @@ A workflow that calls `mac-session.yml` gets all of this; the scripts stay as th
 - **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
 - **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
 
-First real use, 2026-12-24: three Macs were lost between 09:52 and 10:00 UTC. Each run was ended five to six minutes after the last log and started again; new Macs came after 4 and 9 minutes for the first two. One session carried on. One failed, because GitHub refuses a job's token a ref to a commit whose workflow files are no longer on any branch; `claim.sh` now points its ref at the default branch.
+First real use, 2026-12-24: three Macs were lost between 09:52 and 10:00 UTC. Each run was ended five to six minutes after the last log and started again, and had a new Mac 3 to 9 minutes later. One session (51555284666) went on to its third Mac by itself, skipped the experiment that had cost it two, and finished four more scripts there in ten minutes. One failed, because GitHub can refuse a job's token a ref to a commit whose workflow files are no longer on any branch; `claim.sh` now points its ref at the default branch. The third was started anew by hand.
+
+Waits with two asks, 11 starts from 07:41 to 10:20 UTC: 2.5 to 25 minutes, median 8.3. That's far from the 2.3 minutes the simulation on older waits gave, and no better than the median of single asks before (8), though the hours differ. What it does avoid is the long tail: two spares were still waiting after 32 and 36 minutes, one of them until GitHub gave it up. Spares that got a Mac held it for 10 to 13 seconds.
 
 `vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
 
