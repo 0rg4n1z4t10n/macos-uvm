@@ -59,13 +59,30 @@ static uint64_t now_ns(void)
 	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 }
 
-static void mark(const char *name)
+static void mark_at(const char *name, uint64_t us)
 {
-	uint64_t us = now_ns() / 1000;
 	int n = snprintf(marks + marks_len, sizeof marks - marks_len, "%s %llu.%06llu\n", name,
 	    us / 1000000, us % 1000000);
 	if (n > 0 && marks_len + (size_t)n < sizeof marks)
 		marks_len += (size_t)n;
+}
+
+static void mark(const char *name)
+{
+	mark_at(name, now_ns() / 1000);
+}
+
+/* When process PID was made. For process 1 that is when the kernel turned to starting it. */
+static void mark_process(const char *name, pid_t pid)
+{
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, pid};
+	struct kinfo_proc info;
+	struct timeval now;
+	size_t size = sizeof info;
+	if (sysctl(mib, 4, &info, &size, NULL, 0) || !size || gettimeofday(&now, NULL))
+		return;
+	struct timeval made = info.kp_proc.p_starttime;
+	mark_at(name, now_ns() / 1000 - (uint64_t)((now.tv_sec - made.tv_sec) * 1000000LL + now.tv_usec - made.tv_usec));
 }
 
 /* The console is opened for each message: a session leader that had it as its
@@ -471,6 +488,8 @@ int init_main(int argc, char **argv)
 		own_args_size = (size_t)(argv[argc - 1] + strlen(argv[argc - 1]) - argv[0]);
 	}
 	mark("start");
+	mark_process("process-1", 1);
+	mark_process("init", getpid());
 	if (getpid() != 1 && getppid() != 1) {
 		fputs("init: only as process 1 or its child\n", stderr);
 		return 64;
