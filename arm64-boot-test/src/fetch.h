@@ -3,6 +3,10 @@
 #import <Foundation/Foundation.h>
 
 NSString *cache_dir(void);
+NSString *in_cache(NSString *name);
 /* Leaves kernel.raw, devicetree.raw, ramdisk.raw and trustcache.raw in the cache folder; url_text may be nil. */
 int fetch_all(NSString *url_text);
+/* Leaves base.dmg (or base.dmg.aea), Apple's recovery system, and base-trustcache.raw there. */
+int fetch_base(void);
+int fetch_list(void);
 blob map_file(NSString *name);

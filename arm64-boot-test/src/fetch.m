@@ -6,6 +6,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <stdatomic.h>
 #include <unistd.h>
 
 NSString *cache_dir(void) {
@@ -14,6 +15,8 @@ NSString *cache_dir(void) {
     [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];
     return d;
 }
+
+NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathComponent:name]; }
 
 static NSURL *image;
 static uint64_t image_size, downloaded;
@@ -184,6 +187,93 @@ static int store(NSString *part, NSString *path) {
     return [d writeToFile:f atomically:YES] ? 0 : -1;
 }
 
+/* Opens the restore image and gives the parts list of its virtual machine entry. */
+static NSDictionary *open_image(NSString *url_text, NSDictionary **about) {
+    image = [NSURL URLWithString:url_text ?: tested_image];
+    if (!url_text && !get(0, 4)) {
+        printf("the tested image isn't there any more, asking for the current one\n");
+        image = ask_apple();
+    }
+    if (!image) return nil;
+    if (![image.scheme isEqual:@"https"] || !([image.host isEqual:@"updates.cdn-apple.com"])) {
+        fprintf(stderr, "the restore image isn't on Apple's download server\n");
+        return nil;
+    }
+    if (read_directory()) {
+        fprintf(stderr, "couldn't read the restore image's table of contents\n");
+        return nil;
+    }
+    NSData *bm = extract(@"BuildManifest.plist");
+    *about = bm ? [NSPropertyListSerialization propertyListWithData:bm options:0 format:nil error:nil] : nil;
+    NSDictionary *pick;
+    for (NSDictionary *id in (*about)[@"BuildIdentities"]) {
+        NSDictionary *info = id[@"Info"];
+        if (![info[@"DeviceClass"] isEqual:@"vma2macosap"]) continue;
+        printf("identity %s / %s\n", [info[@"Variant"] description].UTF8String, [info[@"RestoreBehavior"] description].UTF8String);
+        if (!pick && [info[@"RestoreBehavior"] isEqual:@"Erase"]) pick = id;
+    }
+    if (!pick) fprintf(stderr, "no virtual machine entry in the build manifest\n");
+    return pick[@"Manifest"];
+}
+
+/* Copies one stored part to a file as it arrives. */
+static int store_large(NSString *name, NSString *path) {
+    NSArray<NSNumber *> *e = entries[path];
+    NSData *lh = e ? get(e[3].unsignedLongLongValue, 30) : nil;
+    if (!lh || le(lh.bytes, 4) != 0x04034b50) return -1;
+    if (e[0].intValue) return fprintf(stderr, "%s is compressed\n", path.UTF8String), -1;
+    const uint8_t *l = lh.bytes;
+    const uint64_t at = e[3].unsignedLongLongValue + 30 + le(l + 26, 2) + le(l + 28, 2), len = e[1].unsignedLongLongValue, step = 32 << 20;
+    NSString *part = in_cache([name stringByAppendingString:@".part"]);
+    [NSFileManager.defaultManager createFileAtPath:part contents:nil attributes:nil];
+    int fd = open(part.fileSystemRepresentation, O_WRONLY);
+    if (fd < 0) return -1;
+    __block atomic_int bad = 0;
+    __block atomic_ullong done = 0;
+    dispatch_semaphore_t slots = dispatch_semaphore_create(4);
+    dispatch_group_t g = dispatch_group_create();
+    for (uint64_t o = 0; o < len && !bad; o += step) {
+        dispatch_semaphore_wait(slots, DISPATCH_TIME_FOREVER);
+        dispatch_group_async(g, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            @autoreleasepool {
+                const uint64_t n = MIN(step, len - o);
+                NSHTTPURLResponse *h;
+                NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", at + o, at + o + n - 1], &h);
+                if (h.statusCode != 206 || d.length != n || pwrite(fd, d.bytes, n, (off_t)o) != (ssize_t)n) bad = 1;
+                printf("progress %llu of %llu MB\n", (atomic_fetch_add(&done, n) + n) >> 20, len >> 20);
+            }
+            dispatch_semaphore_signal(slots);
+        });
+    }
+    dispatch_group_wait(g, DISPATCH_TIME_FOREVER);
+    close(fd);
+    return bad || rename(part.fileSystemRepresentation, in_cache(name).fileSystemRepresentation) ? -1 : 0;
+}
+
+/* Every part over 1 MB and every part of the virtual machine. */
+int fetch_list(void) {
+    NSDictionary *about, *man = open_image(nil, &about);
+    if (!man) return -1;
+    NSMutableDictionary *used = [NSMutableDictionary dictionary];
+    for (NSString *k in man) if (man[k][@"Info"][@"Path"]) used[man[k][@"Info"][@"Path"]] = [NSString stringWithFormat:@"%@ %@", used[man[k][@"Info"][@"Path"]] ?: @"", k];
+    for (NSString *n in [entries.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
+        NSArray<NSNumber *> *e = entries[n];
+        if (e[2].unsignedLongLongValue < 1 << 20 && !used[n]) continue;
+        printf("%s method=%d stored=%llu size=%llu parts=%s\n", n.UTF8String, e[0].intValue, e[1].unsignedLongLongValue,
+               e[2].unsignedLongLongValue, [used[n] ?: @"" UTF8String]);
+    }
+    return 0;
+}
+
+int fetch_base(void) {
+    if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK)) return 0;
+    NSDictionary *about, *man = open_image(nil, &about);
+    if (!man || store(@"base-trustcache", man[@"Ap,BaseSystemTrustCache"][@"Info"][@"Path"])) return -1;
+    NSString *path = man[@"BaseSystem"][@"Info"][@"Path"];
+    printf("part base %s\n", path.UTF8String);
+    return store_large([path hasSuffix:@".aea"] ? @"base.dmg.aea" : @"base.dmg", path);
+}
+
 int fetch_all(NSString *url_text) {
     NSString *mark = [cache_dir() stringByAppendingPathComponent:@"complete.txt"];
     NSString *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
@@ -191,34 +281,8 @@ int fetch_all(NSString *url_text) {
         printf("%s", have.UTF8String);
         return 0;
     }
-    image = [NSURL URLWithString:url_text ?: tested_image];
-    if (!url_text && !get(0, 4)) {
-        printf("the tested image isn't there any more, asking for the current one\n");
-        image = ask_apple();
-    }
-    if (!image) return -1;
-    if (![image.scheme isEqual:@"https"] || !([image.host isEqual:@"updates.cdn-apple.com"])) {
-        fprintf(stderr, "the restore image isn't on Apple's download server\n");
-        return -1;
-    }
-    if (read_directory()) {
-        fprintf(stderr, "couldn't read the restore image's table of contents\n");
-        return -1;
-    }
-    NSData *bm = extract(@"BuildManifest.plist");
-    NSDictionary *plist = bm ? [NSPropertyListSerialization propertyListWithData:bm options:0 format:nil error:nil] : nil;
-    NSDictionary *pick;
-    for (NSDictionary *id in plist[@"BuildIdentities"]) {
-        NSDictionary *info = id[@"Info"];
-        if (![info[@"DeviceClass"] isEqual:@"vma2macosap"]) continue;
-        printf("identity %s / %s\n", [info[@"Variant"] description].UTF8String, [info[@"RestoreBehavior"] description].UTF8String);
-        if (!pick && [info[@"RestoreBehavior"] isEqual:@"Erase"]) pick = id;
-    }
-    if (!pick) {
-        fprintf(stderr, "no virtual machine entry in the build manifest\n");
-        return -1;
-    }
-    NSDictionary *man = pick[@"Manifest"];
+    NSDictionary *plist, *man = open_image(url_text, &plist);
+    if (!man) return -1;
     for (NSString *k in [man.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
         NSString *p = man[k][@"Info"][@"Path"];
         if (p) printf("manifest %s %llu\n", k.UTF8String, [entries[p][2] unsignedLongLongValue]);

@@ -24,7 +24,6 @@ static const char *BASE_ARGS = "rd=md0 -restore -noprogress -nobsdmgroot";
 #define OWN_ARGS "uvm.net=0 uvm.disks=0"
 #define FIRST_COMMAND "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}"
 
-static NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathComponent:name]; }
 
 #ifdef __arm64__
 static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
@@ -546,6 +545,8 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
+        if ([cmd isEqual:@"fetch-base"]) return fetch_base() ? 1 : 0;
+        if ([cmd isEqual:@"list"]) return fetch_list() ? 1 : 0;
         if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
         if ([cmd isEqual:@"prepare"] && argc > 2) return prepare(@(argv[2]));
         if ([cmd isEqual:@"tree"]) {
