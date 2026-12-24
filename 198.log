@@ -1,0 +1,209 @@
+== 198
+ROW tag                fw kernel  load1  ready    cmd
+ROW least-a          1.16   1.18   9.05  10.45  10.56 | guest: start 9.191070 process-1 7.892883 init 8.152397 mounted 9.201916 services 9.217834 data 9.291868 net 9.620 disk 9.377  start 9.30 listen 9.31 now 9.31 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent net dns TRIM=1 BOOT_ARGS=serial=3 KEEP=MobileFileIntegrity|trustd
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 161 s
+== 8 s after its start
+uvmctl: timed out
+	active count = 0
+	state = spawn scheduled
+	exit timeout = 5
+	runs = 2
+	last exit code = 1
+			active = 0
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+	state = running
+	runs = 1
+	pid = 37
+  34.537 com.apple.xpc.launchd|2026-12-24 23:00:11.818690 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = trustd[43], error = 3: No such process
+  34.560 com.apple.xpc.launchd|2026-12-24 23:00:11.820012 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[43], error = 3: No such process
+  34.585 com.apple.xpc.launchd|2026-12-24 23:00:11.821784 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[43], error = 3: No such process
+  34.608 com.apple.xpc.launchd|2026-12-24 23:00:11.823085 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[43], error = 3: No such process
+  34.641 com.apple.xpc.launchd|2026-12-24 23:00:11.824448 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[43], error = 3: No such process
+  34.665 com.apple.xpc.launchd|2026-12-24 23:00:11.825638 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[43], error = 3: No such process
+  34.677 com.apple.xpc.launchd|2026-12-24 23:00:12.211108 <Notice>: Last log repeated 1 times
+  34.706 com.apple.xpc.launchd|2026-12-24 23:00:11.828075 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[43], error = 3: No such process
+  34.730 com.apple.xpc.launchd|2026-12-24 23:00:11.829270 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[43], error = 3: No such process
+  34.749 com.apple.xpc.launchd|2026-12-24 23:00:11.832577 (system/com.apple.trustd [43]) <Notice>: exited due to exit(1), ran for 122ms
+  34.768 com.apple.xpc.launchd|2026-12-24 23:00:11.832584 (system/com.apple.trustd [43]) <Notice>: service state: exited
+  34.789 com.apple.xpc.launchd|2026-12-24 23:00:11.832591 (system/com.apple.trustd [43]) <Notice>: internal event: EXITED, code = 0
+  34.806 com.apple.xpc.launchd|2026-12-24 23:00:11.832597 (system) <Notice>: service inactive: com.apple.trustd
+  34.824 com.apple.xpc.launchd|2026-12-24 23:00:11.832625 (system/com.apple.trustd [43]) <Notice>: service state: not running
+  34.854 com.apple.xpc.launchd|2026-12-24 23:00:11.832647 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+  34.871 com.apple.xpc.launchd|2026-12-24 23:00:11.833388 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+  34.887 com.apple.xpc.launchd|2026-12-24 23:00:11.833424 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+  34.905 com.apple.xpc.launchd|2026-12-24 23:00:11.833428 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+  34.920 com.apple.xpc.launchd|2026-12-24 23:00:11.833743 (pid/43 [trustd]) <Notice>: shutting down
+  34.934 com.apple.xpc.launchd|2026-12-24 23:00:11.833750 (pid/43 [trustd]) <Notice>: cleaning up
+  34.947 com.apple.xpc.launchd|2026-12-24 23:00:11.833756 (system) <Notice>: removing child: pid/43
+  34.960 com.apple.xpc.launchd|2026-12-24 23:00:12.492881 <Notice>: Flushed 32 logs [limit: 20]
+  42.078 com.apple.xpc.launchd|2026-12-24 23:00:19.583538 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[45], error = 3: No such process
+  42.113 com.apple.xpc.launchd|2026-12-24 23:00:19.590676 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[45], error = 3: No such process
+  42.144 com.apple.xpc.launchd|2026-12-24 23:00:19.596583 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[45], error = 3: No such process
+node: start 1798153201.0 
+== + configd
+uvmctl: timed out
+	active count = 0
+	state = spawn scheduled
+	exit timeout = 5
+	runs = 4
+	last exit code = 1
+			active = 0
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+	state = running
+	runs = 1
+	pid = 37
+  54.888 com.apple.xpc.launchd|2026-12-24 23:00:32.195971 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  54.927 com.apple.xpc.launchd|2026-12-24 23:00:32.198964 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  54.952 com.apple.xpc.launchd|2026-12-24 23:00:32.201658 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  54.978 com.apple.xpc.launchd|2026-12-24 23:00:32.203265 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  55.009 com.apple.xpc.launchd|2026-12-24 23:00:32.204980 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[55], error = 3: No such process
+  55.036 com.apple.xpc.launchd|2026-12-24 23:00:32.206976 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  55.065 com.apple.xpc.launchd|2026-12-24 23:00:32.209621 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[55], error = 3: No such process
+  55.094 com.apple.xpc.launchd|2026-12-24 23:00:32.211610 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  55.105 com.apple.xpc.launchd|2026-12-24 23:00:32.629342 <Notice>: Last log repeated 1 times
+  55.135 com.apple.xpc.launchd|2026-12-24 23:00:32.215159 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[55], error = 3: No such process
+  55.163 com.apple.xpc.launchd|2026-12-24 23:00:32.216764 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[55], error = 3: No such process
+  55.183 com.apple.xpc.launchd|2026-12-24 23:00:32.220024 (system/com.apple.trustd [55]) <Notice>: exited due to exit(1), ran for 160ms
+  55.200 com.apple.xpc.launchd|2026-12-24 23:00:32.220029 (system/com.apple.trustd [55]) <Notice>: service state: exited
+  55.220 com.apple.xpc.launchd|2026-12-24 23:00:32.220034 (system/com.apple.trustd [55]) <Notice>: internal event: EXITED, code = 0
+  55.235 com.apple.xpc.launchd|2026-12-24 23:00:32.220038 (system) <Notice>: service inactive: com.apple.trustd
+  55.253 com.apple.xpc.launchd|2026-12-24 23:00:32.220054 (system/com.apple.trustd [55]) <Notice>: service state: not running
+  55.278 com.apple.xpc.launchd|2026-12-24 23:00:32.220064 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+  55.297 com.apple.xpc.launchd|2026-12-24 23:00:32.220651 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+  55.316 com.apple.xpc.launchd|2026-12-24 23:00:32.220675 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+  55.337 com.apple.xpc.launchd|2026-12-24 23:00:32.220677 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+  55.351 com.apple.xpc.launchd|2026-12-24 23:00:32.220714 (pid/55 [trustd]) <Notice>: shutting down
+  55.365 com.apple.xpc.launchd|2026-12-24 23:00:32.220721 (pid/55 [trustd]) <Notice>: cleaning up
+  55.379 com.apple.xpc.launchd|2026-12-24 23:00:32.220726 (system) <Notice>: removing child: pid/55
+  59.565 com.apple.xpc.launchd|2026-12-24 23:00:37.060020 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[57], error = 3: No such process
+  59.598 com.apple.xpc.launchd|2026-12-24 23:00:37.062792 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[57], error = 3: No such process
+node: start 1798153201.0 
+== + notifyd
+uvmctl: timed out
+	active count = 0
+	state = spawn scheduled
+	exit timeout = 5
+	runs = 6
+	last exit code = 1
+			active = 0
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+	state = running
+	runs = 1
+	pid = 37
+  75.626 com.apple.xpc.launchd|2026-12-24 23:00:52.922245 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = trustd[67], error = 3: No such process
+  75.648 com.apple.xpc.launchd|2026-12-24 23:00:52.923383 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[67], error = 3: No such process
+  75.673 com.apple.xpc.launchd|2026-12-24 23:00:52.924633 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[67], error = 3: No such process
+  75.696 com.apple.xpc.launchd|2026-12-24 23:00:52.925940 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[67], error = 3: No such process
+  75.721 com.apple.xpc.launchd|2026-12-24 23:00:52.927285 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[67], error = 3: No such process
+  75.745 com.apple.xpc.launchd|2026-12-24 23:00:52.928881 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[67], error = 3: No such process
+  75.755 com.apple.xpc.launchd|2026-12-24 23:00:53.270035 <Notice>: Last log repeated 1 times
+  75.778 com.apple.xpc.launchd|2026-12-24 23:00:52.931648 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[67], error = 3: No such process
+  75.799 com.apple.xpc.launchd|2026-12-24 23:00:52.933041 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[67], error = 3: No such process
+  75.815 com.apple.xpc.launchd|2026-12-24 23:00:52.935308 (system/com.apple.trustd [67]) <Notice>: exited due to exit(1), ran for 112ms
+  75.828 com.apple.xpc.launchd|2026-12-24 23:00:52.935315 (system/com.apple.trustd [67]) <Notice>: service state: exited
+  75.844 com.apple.xpc.launchd|2026-12-24 23:00:52.935320 (system/com.apple.trustd [67]) <Notice>: internal event: EXITED, code = 0
+  75.859 com.apple.xpc.launchd|2026-12-24 23:00:52.935323 (system) <Notice>: service inactive: com.apple.trustd
+  75.873 com.apple.xpc.launchd|2026-12-24 23:00:52.935340 (system/com.apple.trustd [67]) <Notice>: service state: not running
+  75.891 com.apple.xpc.launchd|2026-12-24 23:00:52.935353 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+  75.906 com.apple.xpc.launchd|2026-12-24 23:00:52.935866 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+  75.921 com.apple.xpc.launchd|2026-12-24 23:00:52.935893 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+  75.938 com.apple.xpc.launchd|2026-12-24 23:00:52.935895 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+  75.950 com.apple.xpc.launchd|2026-12-24 23:00:52.935908 (pid/67 [trustd]) <Notice>: shutting down
+  75.962 com.apple.xpc.launchd|2026-12-24 23:00:52.935917 (pid/67 [trustd]) <Notice>: cleaning up
+  75.973 com.apple.xpc.launchd|2026-12-24 23:00:52.935924 (system) <Notice>: removing child: pid/67
+  75.983 com.apple.xpc.launchd|2026-12-24 23:00:53.497964 <Notice>: Flushed 31 logs [limit: 20]
+  76.731 com.apple.xpc.launchd|2026-12-24 23:00:54.230263 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[69], error = 3: No such process
+  76.770 com.apple.xpc.launchd|2026-12-24 23:00:54.258590 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[69], error = 3: No such process
+  76.839 com.apple.xpc.launchd|2026-12-24 23:00:54.334167 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[72], error = 3: No such process
+node: start 1798153201.0 
+Bootstrap failed: 5: Input/output error
+== + logd
+uvmctl: timed out
+	active count = 0
+	state = spawn scheduled
+	exit timeout = 5
+	runs = 7
+	last exit code = 1
+			active = 0
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+	state = running
+	runs = 1
+	pid = 37
+  85.722 com.apple.xpc.launchd|2026-12-24 23:01:02.976727 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.747 com.apple.xpc.launchd|2026-12-24 23:01:02.987693 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.772 com.apple.xpc.launchd|2026-12-24 23:01:02.989025 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.803 com.apple.xpc.launchd|2026-12-24 23:01:02.990219 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[77], error = 3: No such process
+  85.828 com.apple.xpc.launchd|2026-12-24 23:01:02.991558 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.856 com.apple.xpc.launchd|2026-12-24 23:01:02.992842 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[77], error = 3: No such process
+  85.879 com.apple.xpc.launchd|2026-12-24 23:01:02.993966 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.890 com.apple.xpc.launchd|2026-12-24 23:01:03.399405 <Notice>: Last log repeated 1 times
+  85.913 com.apple.xpc.launchd|2026-12-24 23:01:02.996477 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[77], error = 3: No such process
+  85.935 com.apple.xpc.launchd|2026-12-24 23:01:02.997713 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[77], error = 3: No such process
+  85.951 com.apple.xpc.launchd|2026-12-24 23:01:02.999768 (system/com.apple.trustd [77]) <Notice>: exited due to exit(1), ran for 56ms
+  85.964 com.apple.xpc.launchd|2026-12-24 23:01:02.999772 (system/com.apple.trustd [77]) <Notice>: service state: exited
+  85.979 com.apple.xpc.launchd|2026-12-24 23:01:02.999775 (system/com.apple.trustd [77]) <Notice>: internal event: EXITED, code = 0
+  85.992 com.apple.xpc.launchd|2026-12-24 23:01:02.999778 (system) <Notice>: service inactive: com.apple.trustd
+  86.008 com.apple.xpc.launchd|2026-12-24 23:01:02.999788 (system/com.apple.trustd [77]) <Notice>: service state: not running
+  86.030 com.apple.xpc.launchd|2026-12-24 23:01:02.999796 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+  86.045 com.apple.xpc.launchd|2026-12-24 23:01:03.000677 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+  86.061 com.apple.xpc.launchd|2026-12-24 23:01:03.000694 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+  86.078 com.apple.xpc.launchd|2026-12-24 23:01:03.000696 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+  86.090 com.apple.xpc.launchd|2026-12-24 23:01:03.000725 (pid/77 [trustd]) <Notice>: shutting down
+  86.103 com.apple.xpc.launchd|2026-12-24 23:01:03.000730 (pid/77 [trustd]) <Notice>: cleaning up
+  86.115 com.apple.xpc.launchd|2026-12-24 23:01:03.000734 (system) <Notice>: removing child: pid/77
+  86.127 com.apple.xpc.launchd|2026-12-24 23:01:03.635340 <Notice>: Flushed 21 logs [limit: 20]
+  93.640 com.apple.xpc.launchd|2026-12-24 23:01:11.128755 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[79], error = 3: No such process
+  93.674 com.apple.xpc.launchd|2026-12-24 23:01:11.142100 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[79], error = 3: No such process
+node: start 1798153201.0 
+== + securityd
+uvmctl: timed out
+	active count = 0
+	state = spawn scheduled
+	exit timeout = 5
+	runs = 9
+	last exit code = 1
+			active = 0
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+	state = running
+	runs = 1
+	pid = 37
+ 105.967 com.apple.xpc.launchd|2026-12-24 23:01:23.242339 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = trustd[89], error = 3: No such process
+ 105.988 com.apple.xpc.launchd|2026-12-24 23:01:23.243958 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[89], error = 3: No such process
+ 106.012 com.apple.xpc.launchd|2026-12-24 23:01:23.245375 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[89], error = 3: No such process
+ 106.036 com.apple.xpc.launchd|2026-12-24 23:01:23.246775 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[89], error = 3: No such process
+ 106.061 com.apple.xpc.launchd|2026-12-24 23:01:23.248342 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[89], error = 3: No such process
+ 106.082 com.apple.xpc.launchd|2026-12-24 23:01:23.249555 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[89], error = 3: No such process
+ 106.093 com.apple.xpc.launchd|2026-12-24 23:01:23.592629 <Notice>: Last log repeated 1 times
+ 106.116 com.apple.xpc.launchd|2026-12-24 23:01:23.251970 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = trustd[89], error = 3: No such process
+ 106.137 com.apple.xpc.launchd|2026-12-24 23:01:23.253533 (system) <Warning>: failed lookup: name = com.apple.bsd.dirhelper, flags = 0x9, requestor = trustd[89], error = 3: No such process
+ 106.152 com.apple.xpc.launchd|2026-12-24 23:01:23.255681 (system/com.apple.trustd [89]) <Notice>: exited due to exit(1), ran for 94ms
+ 106.164 com.apple.xpc.launchd|2026-12-24 23:01:23.255685 (system/com.apple.trustd [89]) <Notice>: service state: exited
+ 106.179 com.apple.xpc.launchd|2026-12-24 23:01:23.255688 (system/com.apple.trustd [89]) <Notice>: internal event: EXITED, code = 0
+ 106.193 com.apple.xpc.launchd|2026-12-24 23:01:23.255691 (system) <Notice>: service inactive: com.apple.trustd
+ 106.207 com.apple.xpc.launchd|2026-12-24 23:01:23.255708 (system/com.apple.trustd [89]) <Notice>: service state: not running
+ 106.225 com.apple.xpc.launchd|2026-12-24 23:01:23.255716 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+ 106.238 com.apple.xpc.launchd|2026-12-24 23:01:23.256624 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+ 106.253 com.apple.xpc.launchd|2026-12-24 23:01:23.256641 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+ 106.269 com.apple.xpc.launchd|2026-12-24 23:01:23.256642 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+ 106.280 com.apple.xpc.launchd|2026-12-24 23:01:23.256650 (pid/89 [trustd]) <Notice>: shutting down
+ 106.291 com.apple.xpc.launchd|2026-12-24 23:01:23.256654 (pid/89 [trustd]) <Notice>: cleaning up
+ 106.303 com.apple.xpc.launchd|2026-12-24 23:01:23.256660 (system) <Notice>: removing child: pid/89
+ 106.314 com.apple.xpc.launchd|2026-12-24 23:01:23.813309 <Notice>: Flushed 26 logs [limit: 20]
+ 110.624 com.apple.xpc.launchd|2026-12-24 23:01:28.102916 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[91], error = 3: No such process
+ 110.661 com.apple.xpc.launchd|2026-12-24 23:01:28.116083 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[91], error = 3: No such process
+ 110.694 com.apple.xpc.launchd|2026-12-24 23:01:28.174763 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[94], error = 3: No such process
+node: start 1798153201.0 
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 5: 20826 Terminated: 15          ( python3 -c 'import time; print("start %.1f" % time.time())'; uc exec --timeout 150 -- /Volumes/x/n --version; python3 -c 'import time; print("end %.1f" % time.time())' ) > node.txt 2>&1
+[exit 0 after 306 s]

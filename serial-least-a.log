@@ -1,0 +1,275 @@
+   1.160 PMAP: PCID enabled
+   1.178 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   1.368 pmap_startup() delaying init/free of page nums > 0x200000
+   3.099 pmap_startup() init/release time: 1733132 microsec
+   3.105 pmap_startup() delayed init/release of 0 pages
+   3.117 vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+   3.127 VM boostrap: 64 maps, 153 entries and 128 holes available
+   3.133 Maximum number of VM swap files: 100
+   3.142 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   4.369 "vm_compressor_mode" is 4
+   4.380 VM bootstrap done: 48 maps, 113 entries and 116 holes left
+   4.596 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   4.596 Long logs support configured: size: 16384
+   4.596 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   4.603 Firehose configured: 16 chunks, 8 io pages
+   4.607 [trap_telemetry] trap_telemetry_init
+   4.613 standard timeslicing quantum is 10000 us
+   4.618 standard background quantum is 2500 us
+   4.624 mig_table_max_displ = 54 mach_kobj_count = 379
+   5.014 Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+   5.021 ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+   5.033 ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
+   5.042 ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+   5.054 ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+   5.065 ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+   5.070 ACPI: FACS 0x00000000000F2BC0 000040
+   5.075 ACPI: FACS 0x00000000000F2BC0 000040
+   5.087 ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+   5.098 ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+   5.110 ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+   5.119 ACPI: 2 ACPI AML tables successfully acquired and loaded
+   5.125 calling mpo_policy_init for AppleImage4
+   5.134 Security policy loaded: AppleImage4 hooks (AppleImage4)
+   5.164 initUDIDEnforcement: /product node not found
+   5.172 AMFI: queried model name from device tree: BHYVE
+   5.178 calling mpo_policy_init for AMFI
+   5.187 Security policy loaded: Apple Mobile File Integrity (AMFI)
+   5.192 AMFI: Booted in a VM
+   5.198 calling mpo_policy_init for Sandbox
+   5.215 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+   5.221 calling mpo_policy_init for Quarantine
+   5.229 Security policy loaded: Quarantine policy (Quarantine)
+   5.258 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+   5.283 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+   5.294 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+   5.311 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+   5.332 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+   5.341 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+   5.352 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+   5.361 ASP: initializing bastion sandbox callback
+   5.407 no external trust caches found (segment length is zero)
+   5.407 IOAPIC: Version 0x11 Vectors 64:87
+   5.407 ACPI: sleep states S5
+   5.415 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+   5.427 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+   5.466 [ PCI configuration begin ]
+   5.466 [IOPCIConfigurator::configure()] PCI configuration PC00
+   5.466 [ PCI configuration end, bridges 1, devices 7 ]
+   5.466 Previous shutdown cause: 3
+   5.466 HPET: probeHPET() failed
+   5.526 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   5.537 ACMTRM: isFastSimTarget: isFastSim = NO.
+   5.556 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+   5.564 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+   5.591 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+   5.606 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+   5.614 [AHCI][PRT][00020000] InitializePort::689:Port 0
+   5.639 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+   5.656 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+   5.666 AppleCredentialManager: initImpl: called, KE[1].
+   5.685 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   5.697 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+   5.708 ktriage_register_subsystem_strings: set subsystem 7 strings
+   5.717 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+   5.730 ACM: InitCredentialEngine: Global credential set created, CS[20].
+   5.741 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+   5.752 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+   5.771 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+   5.782 ACM: Env_SetDataProvider: data provider *set* for var[25].
+   5.794 ACM: Env_SetDataProvider: data provider *set* for var[27].
+   5.805 ACM: Env_SetDataProvider: data provider *set* for var[36].
+   5.815 ACM: Env_SetDataProvider: data provider *set* for var[22].
+   5.826 ACM: Env_SetDataProvider: data provider *set* for var[29].
+   5.837 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+   5.851 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+   5.865 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+   5.877 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+   5.891 ACM: Env_SetDataProvider: data provider *set* for var[47].
+   5.901 ACMFirstResponderKernelService: init: called, .
+   5.915 ACMTRM-S: init: called, starting PersistentStore service.
+   5.925 ACMTRM-A: init: called, starting TRM Analytics service.
+   5.936 ACMTRM-C: init: called, starting AccessoryCache service.
+   5.956 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+   5.979 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+   5.996 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+   6.010 ACMTRM: init: called, starting TRM service.
+   6.028 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+   6.042 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+   6.063 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+   6.083 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+   6.108 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+   6.126 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+   6.145 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+   6.163 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+   6.184 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+   6.203 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+   6.221 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+   6.239 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+   6.256 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+   6.277 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+   6.302 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+   6.328 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+   6.352 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+   6.377 ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+   6.423 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.466 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.511 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.582 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMReACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+   6.616 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.631 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+   6.640 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+   6.695 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.740 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.774 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.841 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricteACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+   6.886 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.899 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+   6.914 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+   6.928 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+   6.943 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+   6.957 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+   7.013 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255 HID=0, CUR: U(0) -(255).
+   7.024 ACMLockdownModeKernelService: init: called, .
+   7.040 ACMLockdownModeKernelService: init: returning, result = true.
+   7.053 AppleCredentialManager: initImpl: KE[1] INITED.
+   7.069 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+   7.082 AppleCredentialManager: startImpl: called, KE[1].
+   7.098 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+   7.109 ACMLockdownModeKernelService: start: called, .
+   7.123 ACMLockdownModeKernelService: start: returning, result = true.
+   7.136 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+   7.148 AppleCredentialManager: startImpl: registering notifications.
+   7.160 AppleCredentialManager: startImpl: KE[1] STARTED.
+   7.172 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+   7.186 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+   7.206 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+   7.213 "AppleKeyStore":471:0: _sep_enabled = 0
+   7.220 [AppleLockdownMode - start] started
+   7.224 AppleSSE::start called
+   7.238 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+   7.274 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+   7.281 AppleSSE::start returning, result = 1
+   7.295 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+   7.320 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+   7.324 DSMOS has arrived
+   7.332 lockdown_mode: lockdown mode in nvram is off
+   7.341 Copyright (c) 1982, 1986, 1989, 1991, 1993
+   7.354 	The Regents of the University of California. All rights reserved.
+   7.354 
+   7.361 MAC Framework successfully initialized
+   7.367 "AppleKeyStore":1151:0: oy vey
+   7.378 AMFI: unable to obtain local signing public key from AKS: e00002bc
+   7.387 AMFI: developer mode is force enabled on this platform
+   7.390 AMFI: finished: 1 1
+   7.402 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+   7.414 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   7.429 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+   7.437 [AHCI][00020000] start::226:provider: <ptr>
+   7.449 [AHCI][00020000] start::291:Successfully initialized AHCI device
+   7.461 using 16384 buffer headers and 10240 cluster IO buffer headers
+   7.479 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   7.490 [AHCI][DISK][00020000] start::420:
+   7.511 ktriage_register_subsystem_strings: set subsystem 8 strings
+   7.523 mcache: 4 CPU(s), 64 bytes CPU cache line size
+   7.558 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   7.570 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   7.589 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+   7.694 mbinit: done [96 MB total pool size, (64/32) split]
+   7.724 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+   7.741 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+   7.877 com.apple.AppleFSCompressionTypeDataless kmod start
+   7.888 com.apple.AppleFSCompressionTypeZlib kmod start
+   7.921 com.apple.AppleFSCompressionTypeDataless load succeeded
+   7.942 ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+   7.958 ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+   7.976 ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+   7.985 skip attaching fsw to lo0 using legacy TX model
+   8.005 ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+   8.027 ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+   8.037 com.apple.AppleFSCompressionTypeZlib load succeeded
+   8.047 Setting up notifier for CoreAnalyticsHub
+   8.055 calling mpo_policy_init for ASP
+   8.061 calling mpo_policy_initbsd for ASP
+   8.067 ASP: NVRAM pointer initialized
+   8.071 ASP: No recovery key set
+   8.078 Security policy loaded: Apple System Policy (ASP)
+   8.101 is_arv_enabled:3549: ================ ARV enabled ================
+   8.111 apfs_sysctl_register:1423: done registering sysctls.
+   8.158 rooting via boot-uuid from /chosen: 690B5935-372D-4D37-B2BA-AE753976E37F
+   8.158 cryptoAlloc:653: Using 64 buffers with size 16384, 512 buffers size 65536
+   8.200 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+   8.223 AppleFileSystemDriver: using apfs-preboot-uuid
+   8.275 swcrypto_threadpool_init:1532: Starting ThreadPool
+   8.292 swcrypto_threadpool_init:1554: 4 threads would be used for the ThreadPool
+   8.319 specread_work_queue_init:155: number of threads used for specread work queue 3
+   8.346 dev_init:310: disk0s2 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+   8.364 dev_init:313: disk0s2 device_handle block size 4096 block count 735222 features 0 internal 
+   8.375 fletcher64_init:88: Selecting AVX2 implementation of fletcher64
+   8.386 nx_mount:1308: disk0s2 initializing cache w/hash_size 8192 and cache size 32768
+   8.489 nx_mount:1630: disk0s2 checkpoint search: largest xid 45, best xid 45 @ 17
+   8.498 nx_mount:1657: disk0s2 stable checkpoint indices: desc 16 data 251
+   8.512 authenticate_efi_forwarded_roothash:3648: evaluating authenticity of root hash
+   8.524 populate_value_from_memory_descriptor:13599: populate_value_from_memory_descriptor md is NULL
+   8.538 apfs_extract_root_hash_and_manifest_x86:13655: populate_value_from_memory_descriptor for root hash failed: 22
+   8.552 authenticate_efi_forwarded_roothash:3653: apfs_extract_root_hash_and_manifest failed with error: Invalid argument (22)
+   8.566 AppleFileSystemDriver: publishing boot-uuid-media=disk3s1 (macOS Base System)
+   8.606 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/scsi@3/AppleVirtIOPCITransport/AppleVirtIOBlockStorageDevice/IOBlockStorageDriver/Apple Inc. BHYVE-2726-8A3D-6621 Media/IOGUIDPartitionScheme/Untitled 2@2/AppleAPFSContainerScheme/ApBSD root: disk3s1, major 1, minor 8
+   8.618 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x9), isssd is (1)
+   8.625 bufattr_get_apfs:8991: Volume not mounted
+   8.629 disk3s1: device is not readable.
+   8.635 hfs_mountfs: buf_meta_bread failed with 13
+   8.645 hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+   8.649 hfs_mountroot failed: 13
+   8.657 apfs_vfsop_mountroot:2984: apfs: mountroot called!
+   8.668 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x9), isssd is (1)
+   8.679 dev_init:310: disk3 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+   8.691 dev_init:313: disk3 device_handle block size 4096 block count 735222 features 16 internal solidstate
+   8.706 nx_mount:1308: disk3 initializing cache w/hash_size 16384 and cache size 40960
+   8.812 nx_mount:1630: disk3 checkpoint search: largest xid 45, best xid 45 @ 17
+   8.822 nx_mount:1657: disk3 stable checkpoint indices: desc 16 data 251
+   8.852 er_state_obj_get_for_recovery:8429: disk3s1 No ER state object for volume macOS Base System - rolling is not happening, nothing to recover.
+   8.859 apfs_vfsop_mount:2694: disk3 Promoter has been locked 
+   8.870 fs_lookup_root_snapshot_name:375: disk3s1 failed to get root-snapshot-name from DT
+   8.886 apfs_find_named_root_snapshot_xid:2049: disk3s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+   8.898 apfs_find_named_root_snapshot_xid:2087: disk3s1 The global payload bytes pointer is NULL
+   8.910 apfs_vfsop_mount:2733: disk3s1 failed to find named root snapshot: Need authenticator (81)
+   8.928 apfs_log_op_with_proc:3233: disk3s1 mounting volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+   8.951 handle_mount:829: disk3s1 vol-uuid: 690B5935-372D-4D37-B2BA-AE753976E37F block size: 4096 block count: 735222 (unencrypted; flags: 0x1; features: 1.0.12)
+   8.971 handle_mount:842: disk3s1 setting dev block size to 4096 from 512
+   8.983 nx_volume_group_update:710: disk3s1 Volume macOS Base System is not in a volume group
+   9.000 apfs_log_op_with_proc:3233: disk3s1 mount-complete volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+   9.006 ioqueue_depth = 128,   ioscale = 4
+   9.036 BootCache: Root disk is an SSD, not caching
+   9.046 load_init_program: attempting to load /sbin/launchd
+   9.127 AMFI: '/sbin/launchd' is adhoc signed.
+   9.136 StaticPlatformPolicy<1>: no registered daemon port
+   9.141 AMFI: code signature validation failed.
+   9.145 VM Swap Subsystem is ON
+   9.177 ReadFileWrapper::open failed (errno 2) /System/Library/Security/OSLaunchPolicyData
+   9.182 ReadFileWrapper::fileSize error, no file
+   9.189 fetchPseudoTrustcacheData_locked: file not found
+   9.305 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+   9.312 StaticPlatformPolicy<1>: no registered daemon port
+   9.317 AMFI: code signature validation failed.
+   9.342 ASP: port is not ready for callouts
+   9.413 shared_region: 0x11b36c373cf3916f [2(uvm-init)] check_np(0x7ff7b7bd7cc8) vm_shared_region_start_address() failed
+   9.460 shared_region: 0x11b36c373cf3916f [2(uvm-init)] check_np(0x7ff7b7bd6c78) vm_shared_region_start_address() failed
+   9.654 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+   9.659 ASP: AMFI pointer initialized
+   9.694 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  10.386 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  10.393 StaticPlatformPolicy<1>: no registered daemon port
+  10.399 AMFI: code signature validation failed.
+  10.412 AMFI: [non-fatal] unable to accelerate context: uvm-net-555549444ad72de1da483050b56851a0e24a1919 | 245
+  10.419 ASP: port is not ready for callouts
+  10.471 UVM-PID1 up: start 9.191070 process-1 7.892883 init 8.152397 mounted 9.201916 sespec_open : si_devbsdunit initialized to (1), throttle_mask is (0x2), isssd is (1)
+  10.477 rvices 9.217834 data 9.291868 
+  10.484 dns: listening on /var/run/mDNSResponder, 0 servers
+  10.504 hfs: mounted uvmdata on device disk1s1
+  10.509 ioqueue_depth = 128,   ioscale = 4
+  10.524 disks: 9.378 disk1s1 on /Volumes/uvmdata
+  10.610 skip attaching fsw to lo0 using legacy TX model
+  10.632 ifnet_attach: All kernel threads created for interface en0 have been scheduled at least once. Proceeding.
+  10.726 _dlil_get_flowswitch_buffer_size: en0 1500 1500
+  10.754 net: en0 192.168.65.10/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 21.7, up 1.2, dhcp 84.4, setup 18.4, all 140.3

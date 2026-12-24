@@ -1,0 +1,71 @@
+== 197
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 116 s:  "disk": {"volume": "09F22A25-DD16-853A-89B8-DB6660849D58", "disk": 2191753216, "files": 47451,
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 79 s:  "disk": {"volume": "52F698DD-F8D9-803E-BA62-2A6A9B7327ED", "disk": 2191761408, "files": 47451
+ROW hfs-later-181  3.65 3.74 3.43 | guest: start 2.557000 pr
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.860 pmap_initialized | 1.198 kernproc | 1.270 gIOCatalogue
+STORM hfs-later-181 real 1.87;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:52:59.878 defaults[358:1046] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;signature complete at 3.48473;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-new-181    5.07 5.19 4.95 | guest: start 4.226543 pr
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.333 pmap_initialized | 1.822 kernproc | 1.940 gIOCatalogue
+STORM hfs-new-181 real 6.83;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:53:31.083 defaults[355:1042] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-new-182    3.53 3.60 3.45 | guest: start 2.962090 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (20 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.799 pmap_initialized | 1.048 kernproc | 1.130 gIOCatalogue
+STORM hfs-new-182 real 2.42;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:53:54.723 defaults[358:1046] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-later-182  3.17 3.24 3.08 | guest: start 2.599054 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (4 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.819 pmap_initialized | 1.055 kernproc | 1.145 gIOCatalogue
+STORM hfs-later-182 real 2.27;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:54:20.324 defaults[358:1046] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;signature complete at 3.05844;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-later-183  4.09 4.18 3.93 | guest: start 3.153984 pr
+kcboot: kext list 222462 bytes, was 4326396 (59 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.157 pmap_initialized | 1.439 kernproc | 1.546 gIOCatalogue
+STORM hfs-later-183 real 2.52;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:54:44.313 defaults[355:1041] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;signature complete at 3.61553;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-new-183    2.94 3.02 2.66 | guest: start 2.098187 pr
+kcboot: kext list 222462 bytes, was 4326396 (43 ms)
+kcboot: no __LINKEDIT in memory (21 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.110 pmap_initialized | 1.325 kernproc | 1.397 gIOCatalogue
+STORM hfs-new-183 real 2.97;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:55:09.764 defaults[358:1047] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-new-184    2.97 3.06 2.87 | guest: start 2.363134 pr
+kcboot: kext list 222462 bytes, was 4326396 (45 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.797 pmap_initialized | 1.076 kernproc | 1.159 gIOCatalogue
+STORM hfs-new-184 real 2.76;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:55:36.928 defaults[358:1042] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;Could not print domain: 141: Reentrancy avoided;0;root;
+ROW hfs-later-184  3.49 3.66 3.45 | guest: start 2.659696 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.100 pmap_initialized | 1.376 kernproc | 1.464 gIOCatalogue
+STORM hfs-later-184 real 2.25;failed 2: perl -MPOSIX -MSocket -MData::Dumper -e 1: Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC c;/bin/sh: line 40:   336 Alarm clock: 14         perl -e "alarm 3; exec @ARGV" /bin/sh -c "$c" > /dev/null 2> /private/tmp/err < /dev/null;failed 142: curl --version: ;failed 127: file /bin/ls: /bin/sh: file: command not found;failed 127: otool -L /bin/ls: /bin/sh: otool: command not found;failed 1: defaults read /System/Library/CoreServices/SystemVersion.plist: 2026-12-24 22:56:11.223 defaults[358:1045] ;failed 70: dscl . list /Users: Operation failed with error: eServerError;failed 141: launchctl version: Could not print variant: 141: Reentrancy avoided;failed 127: openssl version: /bin/sh: openssl: command not found;failed 127: nslookup github.com: /bin/sh: nslookup: command not found;failed 1: security list-keychains: security: SecKeychainCopySearchList: One or more parameters passed to a function;failed 127: bzip2 --help: /bin/sh: bzip2: command not found;signature complete at 3.73502;Could not print domain: 141: Reentrancy avoided;0;root;
+             init    start services   listen      now  command start on
+new           299      888      912      961      975     1055     3330  4 starts, first command faster than new in 0 of 4
+later         303      614      635      753      763      893     3700  4 starts, first command faster than new in 3 of 4
+          kernproc  root-cmd per speed
+new           1.20      1.07      0.86  4 starts
+later         1.29      0.90      0.68  4 starts
+[exit 0 after 492 s]

@@ -1,0 +1,60 @@
+== 199
+ROW tag                fw kernel  load1  ready    cmd
+ROW hang             2.15   2.19  11.90  13.15  13.30 | guest: start 10.882238 process-1 9.757615 init 10.032733 mounted 10.895112 services 10.915376 data 10.999560 net 11.322 disk 11.125  start 11.01 listen 11.03 now 11.04 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3
+com.apple.bsd.dirhelper.plist
+com.apple.opendirectorydInstaller.plist
+== + dirhelper 1
+v24.22.1 real 3.66 user 0.03 sys 0.36 
+ state = running  runs = 1  pid = 49  last exit code = (never exited) 
+== + dirhelper 2
+v24.22.1 real 0.06 user 0.02 sys 0.03 
+ state = running  runs = 1  pid = 49  last exit code = (never exited) 
+Bootstrap failed: 5: Input/output error
+== + opendirectoryd 1
+v24.22.1 real 0.29 user 0.21 sys 0.07 
+ state = running  runs = 1  pid = 49  last exit code = (never exited) 
+== + opendirectoryd 2
+v24.22.1 real 0.07 user 0.04 sys 0.02 
+ state = running  runs = 1  pid = 49  last exit code = (never exited) 
+== + opendirectoryd 3
+v24.22.1 real 0.06 user 0.03 sys 0.01 
+ state = running  runs = 1  pid = 49  last exit code = (never exited) 
+  PID    RSS COMM
+    1   2280 /sbin/launchd.apple
+    9    516 /usr/local/uvm/uvm-net
+   10    452 /usr/local/uvm/uvm-init
+   36    560 /usr/local/uvm/uvm-net
+   37   8812 /usr/libexec/amfid
+   38    528 /usr/local/uvm/uvm-init
+   39    764 /usr/local/uvm/uvm-init
+   44    744 /usr/libexec/dirhelper
+   49  12760 /usr/libexec/trustd
+   50   7972 /usr/libexec/trustdFileHelper
+   7 com.apple.system.notification_center by launchctl
+   7 com.apple.system.logger by launchctl
+   7 com.apple.logd by launchctl
+   6 com.apple.system.opendirectoryd.membership by trustd
+   5 com.apple.system.notification_center by bash
+   2 com.apple.system.opendirectoryd.membership by dirhelper
+   2 com.apple.system.opendirectoryd.libinfo by dirhelper
+   1 com.apple.system.opendirectoryd.membership by xpcproxy
+   1 com.apple.system.opendirectoryd.libinfo by trustdFileHelpe
+   1 com.apple.system.opendirectoryd.libinfo by trustd
+   1 com.apple.system.notification_center by trustdFileHelpe
+   1 com.apple.system.notification_center by trustd
+   1 com.apple.system.notification_center by dirhelper
+   1 com.apple.system.logger by trustdFileHelpe
+   1 com.apple.system.logger by trustd
+   1 com.apple.system.logger by dirhelper
+   1 com.apple.mobileassetd.v2 by trustd
+   1 com.apple.mobileasset.autoasset by trustd
+   1 com.apple.logd by trustdFileHelpe
+   1 com.apple.logd by trustd
+   1 com.apple.logd by dirhelper
+   1 com.apple.CoreServices.coreservicesd by trustdFileHelpe
+   1 com.apple.CoreServices.coreservicesd by trustd
+   1 com.apple.analyticsd by trustd
+   1 com.apple.analyticsd by amfid
+   1   42.067 com.apple.xpc.launchd|2026-12-24 23:02:46.909483 (system) <Warning>: denied lookup: name = com.apple.DiskArbitration.diskarbitrationd, flags = 0x9, requestor = trustd[49], error = 159: Sandbox restriction
+   1   41.803 com.apple.xpc.launchd|2026-12-24 23:02:46.678025 (system) <Warning>: denied lookup: name = com.apple.DiskArbitration.diskarbitrationd, flags = 0x9, requestor = trustdFileHelpe[50], error = 159: Sandbox restriction
+[exit 0 after 96 s]
