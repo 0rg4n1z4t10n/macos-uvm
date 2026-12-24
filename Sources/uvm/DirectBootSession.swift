@@ -76,9 +76,13 @@ final class DirectBootSession: @unchecked Sendable {
             #if os(macOS)
             try fm.createDirectory(at: template.deletingLastPathComponent(), withIntermediateDirectories: true)
             let out = template.deletingLastPathComponent().appendingPathComponent("making-\(getpid())")
+            let empty = template.deletingLastPathComponent().appendingPathComponent("empty-\(getpid())", isDirectory: true)
             try? fm.removeItem(at: out.appendingPathExtension("cdr"))
-            try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", Self.workDiskName,
-                              "-size", Self.workDiskSize, "-layout", "GPTSPUD", "-format", "UDTO", out.path])
+            try? fm.removeItem(at: empty)
+            try fm.createDirectory(at: empty, withIntermediateDirectories: true)
+            defer { try? fm.removeItem(at: empty) }
+            try HostTool.run(["/usr/bin/hdiutil", "create", "-fs", "JHFS+", "-volname", Self.workDiskName, "-size", Self.workDiskSize,
+                              "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", empty.path, out.path])
             try fm.moveItem(at: out.appendingPathExtension("cdr"), to: template)
             #else
             throw UVMError("making a disk needs macOS")

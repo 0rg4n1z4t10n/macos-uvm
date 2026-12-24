@@ -33,7 +33,7 @@ enum HostTool {
         p.waitUntilExit()
         let text = String(decoding: data, as: UTF8.self)
         guard p.terminationStatus == 0 else {
-            let detail = String(decoding: errData, as: UTF8.self).split(separator: "\n").suffix(5).joined(separator: "\n")
+            let detail = (String(decoding: errData, as: UTF8.self) + text).split(separator: "\n").suffix(5).joined(separator: "\n")
             let sudoHint = sudo && detail.contains("password") ? " (uvm needs sudo without a password prompt here, or run `sudo -v` first)" : ""
             throw UVMError("\(URL(fileURLWithPath: argv[0]).lastPathComponent) failed (status \(p.terminationStatus))\(sudoHint): \(detail.isEmpty ? text.suffix(400).description : detail)")
         }
@@ -269,8 +269,15 @@ enum RecoveryBase {
         let wantMajor = version?.split(separator: ".").first.map(String.init)
         if wantMajor == nil || wantMajor == String(hostMajor) {
             do {
+                if let sha = try? knownLocalRecovery(index: downloads.appendingPathComponent("local.json")) {
+                    let kept = downloads.appendingPathComponent("\(sha).dmg")
+                    if fm.fileExists(atPath: kept.path), want == nil || want?.sha256 == sha { return kept }
+                }
                 let local = try localRecoveryDMG(into: downloads)
                 let sha = hex(try sha256(of: local))
+                if let id = try? localRecoveryIdentity() {
+                    try? JSONSerialization.data(withJSONObject: ["id": id, "sha256": sha]).write(to: downloads.appendingPathComponent("local.json"))
+                }
                 if want == nil || want?.sha256 == sha {
                     let kept = downloads.appendingPathComponent("\(sha).dmg")
                     try? fm.removeItem(at: kept)
@@ -304,7 +311,19 @@ enum RecoveryBase {
         return kept
     }
 
-    private static func localRecoveryDMG(into dir: URL) throws -> URL {
+    /// Path, size and time of this Mac's BaseSystem.dmg, to skip copying and hashing it again.
+    private static func localRecoveryIdentity() throws -> String {
+        let src = try localRecoverySource()
+        return src + " " + (try HostTool.run(["/usr/bin/stat", "-f", "%z %m", src], sudo: true)).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func knownLocalRecovery(index: URL) throws -> String? {
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: index)) as? [String: String]
+        guard let id = object?["id"], let sha = object?["sha256"], try localRecoveryIdentity() == id else { return nil }
+        return sha
+    }
+
+    private static func localRecoverySource() throws -> String {
         let list = try HostTool.run(["/usr/sbin/diskutil", "list"])
         guard let line = list.split(separator: "\n").first(where: { $0.contains("Recovery") }),
               let dev = line.split(separator: " ").last.map(String.init) else {
@@ -320,6 +339,11 @@ enum RecoveryBase {
         guard let src = found.split(separator: "\n").first.map(String.init) else {
             throw UVMError.notFound("BaseSystem.dmg on the Recovery volume")
         }
+        return src
+    }
+
+    private static func localRecoveryDMG(into dir: URL) throws -> URL {
+        let src = try localRecoverySource()
         let dest = dir.appendingPathComponent("local-\(getpid()).dmg")
         try HostTool.run(["/bin/cp", src, dest.path], sudo: true)
         try HostTool.run(["/usr/sbin/chown", "\(getuid())", dest.path], sudo: true)

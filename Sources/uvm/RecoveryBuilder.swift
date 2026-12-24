@@ -34,7 +34,7 @@ final class RecoveryBuilder {
         var want: BaseImage?
         if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
         let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, log: log)
-        log("base \(base.reference)")
+        log("base \(base.reference) ready after \(Self.seconds(since: start))")
 
         let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
         var config = VMConfig(cpuCount: manifest.cpus ?? 4, memorySize: manifest.memory ?? 4 * 1024 * 1024 * 1024,
@@ -118,6 +118,11 @@ final class RecoveryBuilder {
             }
         }
 
+        let clean = cacheRoot.appendingPathComponent(keys[keys.count - 1]).appendingPathComponent("\(dataDisk).img")
+        if FileManager.default.fileExists(atPath: clean.path) {
+            try? FileManager.default.removeItem(at: bundle.diskURL(named: dataDisk))
+            try FileManager.default.copyItem(at: clean, to: bundle.diskURL(named: dataDisk))
+        }
         var final = try bundle.config()
         final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
         try bundle.writeConfig(final)
@@ -154,11 +159,19 @@ final class RecoveryBuilder {
         try FileManager.default.copyItem(at: bundle.diskURL(named: dataDisk), to: dir.appendingPathComponent("\(dataDisk).img"))
     }
 
+    /// The layer is remounted read-only around the copy, so the copy is a cleanly unmounted volume.
     private func snapshot(handle: VMHandle, bundle: VMBundle, key: String) async throws {
         _ = try await exec(handle, ["/bin/sync"], env: [:])
+        let clean = (try? await exec(handle, ["/sbin/mount", "-u", "-r", guestData], env: [:], cwd: "/")) == 0
         let paused = (try? ControlSocket.command(handle.controlPath, "PAUSE")) == "OK"
-        defer { if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") } }
-        try saveToCache(bundle, key: key)
+        do {
+            try saveToCache(bundle, key: key)
+        } catch {
+            if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
+            throw error
+        }
+        if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") }
+        if clean { _ = try await exec(handle, ["/sbin/mount", "-u", "-w", guestData], env: [:], cwd: "/") }
     }
 
     // MARK: Steps
@@ -242,12 +255,12 @@ final class RecoveryBuilder {
         guard status == 0 else { throw UVMError("build step \(step) failed with exit status \(status)", tag: "build-failed") }
     }
 
-    private func exec(_ handle: VMHandle, _ argv: [String], env: [String: String], stdin: Data? = nil) async throws -> Int32 {
+    private func exec(_ handle: VMHandle, _ argv: [String], env: [String: String], stdin: Data? = nil, cwd: String? = nil) async throws -> Int32 {
         var merged = manifest.env
         for (k, v) in env { merged[k] = v }
         merged["UVM_DATA"] = guestData
         let channel = try await handle.connectAgent()
-        let request = AgentProtocol.Request(op: .exec, argv: argv, env: merged, user: "root", cwd: guestData)
+        let request = AgentProtocol.Request(op: .exec, argv: argv, env: merged, user: "root", cwd: cwd ?? guestData)
         let log = self.log
         return try await Task.detached {
             try AgentClient.exec(channel, request,
@@ -292,7 +305,7 @@ enum DiskContents {
         let mount = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-disk-\(getpid())-\(UUID().uuidString.prefix(6))")
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: mount) }
-        try HostTool.run(["/usr/bin/hdiutil", "attach", "-quiet", "-readonly", "-nobrowse", "-noverify",
+        try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify",
                           "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, disk.path])
         defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
         var entries: [Entry] = []
