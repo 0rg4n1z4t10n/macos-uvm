@@ -96,6 +96,7 @@ void conn_consumed(struct conn *c, size_t n);
 #define LINGER_MS 300000
 
 void shutdown_serve(struct conn *c);
+extern int agent_signature;	/* commands wait for signature_wait() */
 extern int agent_layers;	/* as many are mounted before a command runs */
 void exec_serve(struct conn *c, struct json *req);
 void put_serve(struct conn *c, struct json *req);

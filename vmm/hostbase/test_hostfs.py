@@ -135,26 +135,6 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
-def later(data):
-    """The same signed cache with CACHE_HASHES=later, see hostfs.c."""
-    at, = struct.unpack_from("<Q", data, 0x28)
-    head, full = bytearray(data[:4096]), bytearray(data[at:])
-    struct.pack_into("<Q", head, 0x30, 4096)
-    first = 36 + struct.unpack_from(">I", full, 36 + 16)[0]
-    full[first:first + 20] = hashlib.sha256(head).digest()[:20]
-    requirements = struct.pack(">3I", 0xFADE0C01, 12, 0)
-    page = lambda b: hashlib.sha256(b).digest()[:20]
-    directory = struct.pack(">9I4B4IQ3Q", 0xFADE0C02, 88 + 56 + 60, 0x20400, 2, 88 + 56 + 40, 88, 2, 1, at + 8192, 20, 3, 0, 12,
-                            0, 96, 0, 0, 0, 0, 0, 0)
-    directory += b"cache\0\0\0" + struct.pack(">2I", 1, at // 4096 + 1).ljust(48, b"\0") + page(requirements) + bytes(20) + page(bytes(4096))
-    parts, table, body = [(0, directory), (2, requirements), (0x10000, struct.pack(">2I", 0xFADE0B01, 8))], b"", b""
-    for slot, blob in parts:
-        table += struct.pack(">2I", slot, 36 + len(body))
-        body += blob
-    small = struct.pack(">3I", 0xFADE0CC0, 36 + len(body), 3) + table + body
-    return bytes(head) + data[4096:at] + small.ljust(8192, b"\0") + bytes(full)
-
-
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -208,9 +188,6 @@ def main(hostfs):
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.map": b"text",
                    "/System/Library/dyld/dyld_shared_cache_x86_64h": open(work + "/looks", "rb").read(),
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.01": open(work + "/signed", "rb").read()})
-    if os.environ.get("CACHE_HASHES") == "later":
-        for name in ("", ".01"):
-            expect["/System/Library/dyld/dyld_shared_cache_x86_64h" + name] = later(expect["/System/Library/dyld/dyld_shared_cache_x86_64h" + name])
     os.mkdir(work + "/own")
     with open(work + "/own/secret", "w") as f:
         f.write("mine")
