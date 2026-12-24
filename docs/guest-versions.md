@@ -29,17 +29,22 @@ most drivers and launchd but no complete system, so it answers whether the versi
 | 10.10 | 14F27 | menu, 202 s, net | menu, 161 s, net |
 | 10.9 | 13F34 | menu, 231 s, net | menu, 180 s, net, with a Penryn CPU; stays black with the host's CPU |
 | 10.8 | 12F45 | menu, 131 s, net | menu, 112 s, net, with a Penryn CPU; stops at the desktop with the host's CPU |
-| 10.7 | 11G63 | kernel, launchd and the system's daemons run; no menu yet | menu, 180 s, net, with a Penryn CPU |
-| 10.6 | 10.6.8 test disk | kernel (32 and 64-bit), 4 CPUs and drivers | the same |
-| 10.5 | 10.5.8 test disk | not run to the end yet | kernel, 4 CPUs and drivers |
-| 10.4 | 10.4.11 test disk | kernel; no ACPI driver on the test disk | the same |
+| 10.7 | 11G63 | menu, 132 s, net | menu, 180 s, net, with a Penryn CPU |
+| 10.6 | 10.6.8 test disk | 64-bit kernel, 4 CPUs, drivers, USB keyboard, root disk mounted; its first program not seen yet | kernel (32 and 64-bit), 4 CPUs, drivers, network link; root disk not mounted yet |
+| 10.5 | 10.5.8 test disk | not known: the one run, made before the settings below, ended without a result | 32-bit kernel, 4 CPUs, drivers, disk, network link; root disk not mounted yet |
+| 10.4 | 10.4.11 test disk | 32-bit kernel, then it stops: Apple's update has no `IOACPIFamily` driver, and 10.5's doesn't fit | the same |
+
+So 10.7 to 26 all reach their menu in both. For 10.4 the test disk is as far as Apple's own downloads go; the owner's
+install disc is needed to say more.
 
 Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51405523719), [26 and 11 to 14 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51418169752),
 [10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734),
 [10.12, 10.13 and 10.15 with the e1000 card, 10.9 with a Penryn CPU](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51443533983),
 [10.8 to 10.10 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51449536372),
 [10.7 in QEMU](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51467526777),
-[10.4 to 10.6](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51471776918). Pictures and serial logs are in the job logs.
+[10.7 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51477625751),
+[10.4 to 10.6](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51471776918),
+[10.6 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51482096058). Pictures and serial logs are in the job logs.
 
 
 ## What the versions needed
@@ -57,7 +62,22 @@ Found while making them boot; the settings are in `compat/versions.json` and the
 | 10.7 and older | No kernel address randomization, so the kernel has one fixed place, which the firmware occupies | OpenCore `AllowRelocationBlock` |
 | 10.6 | The kernel stops at once, before it can print anything, on a processor it doesn't know; the newest it knows is Sandy Bridge | OpenCore presents a Nehalem (`nehalem` in `variants.json`) |
 | 10.6 and older | The kernel keeps one page for the firmware's memory map and later frees memory by it; UEFI firmware of today makes a longer one | OpenCore `RebuildAppleMemoryMap` and `SyncRuntimePermissions` |
+| 10.4 to 10.6 test disks | With two disks the kernel numbers them in either order, so the name of the root disk changes from boot to boot | OpenCore and the system on one disk, root `disk0s2` |
 | 10.6 and older, 32-bit kernels | With PAE paging the processor loads four page directory pointers when paging starts, and the VMM has to do that when it emulates the register write | Patch 0002 |
+
+## Still to run
+
+These wait for a free Intel runner. Each is a request for `compat/ci/request.json`, one Mac job at a time.
+
+| What it settles | Request entry | Time on the Mac (estimate) |
+|---|---|---|
+| 10.6 in uvm-vmm up to our own first program, now started in place of `launchctl` | `{"hv": "uvm", "versions": ["10.6"], "verbose": "1", "secs": "150"}` | about 15 min |
+| 10.5 and 10.6 in QEMU with the system on one disk | `{"hv": "qemu", "versions": ["10.6", "10.5"], "verbose": "1", "secs": "150"}` | about 20 min |
+| 10.5 in uvm-vmm. In a job of its own, because the earlier one lost contact with its runner | `{"hv": "uvm", "versions": ["10.5"], "verbose": "1", "secs": "150"}` | about 15 min |
+| Installed 10.7 and 10.8 up to a command run through the agent | `{"hv": "uvm", "image": "installed", "versions": ["10.7", "10.8"], "variants": "plain", "verbose": "1", "secs": "300"}` | about 35 min |
+| Everything once more with the final settings | `compat/ci/full.json` | about 2.5 h, over several jobs |
+
+10.4 has nothing left to run without its owner's disc.
 
 ## Running the check again
 
@@ -112,7 +132,11 @@ grey install discs that came with an Intel Mac (the retail 10.4 DVD is PowerPC o
 `uvm` drives a guest through `uvm-agent` (see `spec/agent-protocol.md`). `uvm exec`, the build steps of `uvm.yaml` and the
 runner host all go through it, so where the agent runs, commands and builds work, whatever GitHub's runner needs.
 
-<!-- AGENT -->
+Tested so far on `macos-15-intel`: both builds of the C agent (one for 10.13 and later, one for 10.6 and later) pass the
+protocol checks in `compat/agent/test.py` on the host. Disks for 10.7 and 10.8 build from Apple's packages without a VM in about 5 and 12 minutes,
+and in uvm-vmm they start from their own disk up to launchd, which also starts the agent
+([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51480183403)). No command has run through the agent in a guest yet: some of
+the system's own services, the network's among them, don't come up on those disks.
 
 | Guest | Agent | How a base disk can be made on Intel |
 |---|---|---|
