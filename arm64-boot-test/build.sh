@@ -39,6 +39,6 @@ codesign -s - --force --options runtime --entitlements app/entitlements.plist "$
 codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
-cp README.md app/entitlements.plist app/sign.sh pci/LICENSES.txt $out/dmg/
+cp README.md app/entitlements.plist app/sign.sh pci/LICENSES.txt guest/gvproxy-licenses.txt $out/dmg/
 hdiutil create -quiet -volname "macOS Boot Test" -srcfolder $out/dmg -ov -format UDZO "$out/macos-boot-test-$VERSION.dmg"
 ls -l $out

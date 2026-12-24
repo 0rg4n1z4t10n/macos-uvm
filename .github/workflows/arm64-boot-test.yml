@@ -85,16 +85,21 @@ jobs:
           ./LICENSES.txt
           ./README.md
           ./entitlements.plist
+          ./gvproxy-licenses.txt
+          ./macOS Boot Test.app/Contents/Helpers/gvproxy
+          ./macOS Boot Test.app/Contents/Helpers/hostfs
+          ./macOS Boot Test.app/Contents/Helpers/uvm-base-key
           ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
           ./macOS Boot Test.app/Contents/Helpers/uvm-init
+          ./macOS Boot Test.app/Contents/Helpers/uvm-net
           ./macOS Boot Test.app/Contents/Info.plist
           ./macOS Boot Test.app/Contents/MacOS/BootTest
           ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources
           ./sign.sh
           L
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
-          test -z "$(find . -type l)"
-          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 1000000
+          test "$(find . -type l -exec readlink {} +)" = uvm-boot-test
+          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 29000000
       - name: Every line of the report starts what it says
         run: |
           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" plan

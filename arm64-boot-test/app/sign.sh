@@ -8,6 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd) app=${2:-/Applications/macOS Boot Test.app}
 tool=$app/Contents/Helpers/uvm-boot-test
 [ -f "$tool" ] || { echo "The app isn't at $app. Drag it to Applications first."; exit 1; }
 stamp=(--timestamp); [ "$1" = - ] && stamp=()
+for n in gvproxy hostfs uvm-base-key; do codesign --force --sign "$1" --options runtime ${stamp[@]+"${stamp[@]}"} "$app/Contents/Helpers/$n"; done
 codesign --force --sign "$1" --options runtime ${stamp[@]+"${stamp[@]}"} --entitlements "$here/entitlements.plist" "$tool"
 codesign --force --sign "$1" --options runtime ${stamp[@]+"${stamp[@]}"} "$app"
 codesign --verify --deep --strict --verbose=1 "$app"
