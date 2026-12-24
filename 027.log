@@ -1,0 +1,12 @@
+== 27
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Users/runner/work/macos-uvm/macos-uvm/out/kdk/x/KDK.pkg/Payload/System/Library/Kernels/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+{"thread.threads": 1528, "thread.state": 1048, "thread.wait_event": 24, "thread.continuation": 120, "thread.kernel_stack": 136, "pmap.pm_cr3": 64, "sizeof.thread_kernel_state": 80}
