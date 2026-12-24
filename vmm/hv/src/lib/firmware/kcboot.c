@@ -521,6 +521,33 @@ load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
 	}
 }
 
+/* Most of the time goes into the host's page faults on new memory, which several threads can take at once. */
+#define COPY_CHUNK (2ull << 20)
+#define COPY_THREADS 4
+static struct {
+	int fd;
+	unsigned count, next;
+	struct { uint64_t vmaddr, fileoff, filesize; } segment[64];
+	uint64_t chunks[65];
+} copies;
+
+static void *
+copy_chunks(void *unused)
+{
+	uint64_t chunk;
+	unsigned i = 0;
+
+	(void)unused;
+	while ((chunk = __atomic_fetch_add(&copies.next, 1, __ATOMIC_RELAXED)) < copies.chunks[copies.count]) {
+		while (chunk >= copies.chunks[i + 1])
+			i++;
+		uint64_t at = (chunk - copies.chunks[i]) * COPY_CHUNK, left = copies.segment[i].filesize - at;
+		load_segment(copies.fd, copies.segment[i].vmaddr + at, copies.segment[i].fileoff + at,
+		    left < COPY_CHUNK ? left : COPY_CHUNK);
+	}
+	return NULL;
+}
+
 /* Whether NAME is in LIST: names with commas between them, X* for all that start with X. */
 static bool
 listed(const char *list, const char *name, size_t name_len)
@@ -592,8 +619,10 @@ kcboot(void)
 		fprintf(stderr, "kcboot: %s is not a kernel collection\n", config.kc);
 		exit(1);
 	}
-	const uint8_t *lc = kc + 32;
+	const uint8_t *lc = kc + 32, *kext_list = NULL;
+	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
+	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
 	for (uint32_t i = 0; i < mh[4]; i++) {
 		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
 		if (cmd == LC_SEGMENT_64) {
@@ -604,14 +633,21 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+				if (drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
 					link_vm = vmaddr, link_size = vmsize, link_off = fileoff, link_file = filesize;
 					lc += size;
 					continue;
 				}
-				load_segment(fd, vmaddr, fileoff, filesize);
 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
-					trim_kext_list(lc);
+					kext_list = lc;
+				else if (copies.count < 64) {
+					copies.segment[copies.count].vmaddr = vmaddr;
+					copies.segment[copies.count].fileoff = fileoff;
+					copies.segment[copies.count].filesize = filesize;
+					copies.chunks[copies.count + 1] = copies.chunks[copies.count] + (filesize + COPY_CHUNK - 1) / COPY_CHUNK;
+					copies.count++;
+				} else
+					load_segment(fd, vmaddr, fileoff, filesize);
 				if (vmaddr < lo)
 					lo = vmaddr;
 				if (vmaddr + vmsize > hi)
@@ -622,17 +658,28 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	copies.fd = fd;
+	for (int i = 0; i < COPY_THREADS; i++)
+		if (pthread_create(&copier[i], NULL, copy_chunks, NULL) != 0)
+			copier[i] = 0;
+	if (kext_list != NULL) {
+		load_segment(fd, *(const uint64_t *)(kext_list + 24), *(const uint64_t *)(kext_list + 40),
+		    *(const uint64_t *)(kext_list + 48));
+		trim_kext_list(kext_list);
+	}
+	copy_chunks(NULL);
+	for (int i = 0; i < COPY_THREADS; i++)
+		if (copier[i] != 0)
+			pthread_join(copier[i], NULL);
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
 		double before = seconds();
-		if (linkedit == NULL || *linkedit != '0' || strstr(config.cmdline, "keepsyms=1") != NULL || link_vm < hi ||
-		    kc_drop_linkedit(guest, lowmem, kc, (size_t)st.st_size, mh_vm - KERNEL_BASE, &why) != 0) {
+		if (link_vm < hi || kc_drop_linkedit(guest, lowmem, kc, (size_t)st.st_size, mh_vm - KERNEL_BASE, &why) != 0) {
 			load_segment(fd, link_vm, link_off, link_file);
 			lo = link_vm < lo ? link_vm : lo;
 			hi = link_vm + link_size > hi ? link_vm + link_size : hi;
-			if (linkedit != NULL)
-				fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
+			fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
 		} else
 			fprintf(stderr, "kcboot: no __LINKEDIT in memory (%.0f ms)\n", (seconds() - before) * 1e3);
 	}
