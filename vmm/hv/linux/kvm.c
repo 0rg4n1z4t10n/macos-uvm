@@ -220,6 +220,22 @@ set_slot(uint32_t slot, const void *uva, uint64_t gpa, size_t size)
 	return (ioctl(vm_fd, KVM_SET_USER_MEMORY_REGION, &r));
 }
 
+/* UVM_KVM_MEMORY: small (4 kB pages) or touched (small, all there from the start) instead of 2 MB pages. */
+void uvm_kvm_memory(void *object, size_t size);
+void
+uvm_kvm_memory(void *object, size_t size)
+{
+	const char *how = getenv("UVM_KVM_MEMORY");
+
+	if (how == NULL || *how == '\0') {
+		madvise(object, size, MADV_HUGEPAGE);
+		return;
+	}
+	madvise(object, size, MADV_NOHUGEPAGE);
+	if (strcmp(how, "touched") == 0 && madvise(object, size, MADV_POPULATE_WRITE) != 0)
+		perror("kvm: MADV_POPULATE_WRITE");
+}
+
 hv_return_t
 hv_vm_map(const void *uva, uint64_t gpa, size_t size, unsigned flags)
 {
@@ -476,12 +492,8 @@ set_cpuid(int vcpuid)
 	size_t size = sizeof(struct kvm_cpuid2) + MAX * sizeof(struct kvm_cpuid_entry2);
 	struct kvm_cpuid2 *s = calloc(1, size), *t = calloc(1, size);
 	const uint32_t bases[] = { 0, 0x40000000, 0x80000000 };
-	uint32_t r[4], max, subs, deadline = 0;
+	uint32_t r[4], max, subs;
 
-	/* On Intel hosts KVM takes writes to IA32_TSC_DEADLINE for itself and drops them. */
-	do_cpuid(0, r);
-	if (r[1] != 0x756e6547)
-		deadline = CPUID2_TSCDLT;
 	s->nent = MAX;
 	if (ioctl(kvm_fd, KVM_GET_SUPPORTED_CPUID, s) != 0)
 		xhyve_abort("kvm: KVM_GET_SUPPORTED_CPUID: %s\n", strerror(errno));
@@ -498,7 +510,8 @@ set_cpuid(int vcpuid)
 				r[0] = leaf, r[1] = 0, r[2] = sub, r[3] = 0;
 				x86_emulate_cpuid(the_vm, vcpuid, &r[0], &r[1], &r[2], &r[3]);
 				if (leaf == 1) {
-					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV | CPUID2_X2APIC | deadline;
+					/* No TSC deadlines: newer KVMs keep writes to IA32_TSC_DEADLINE and drop them. */
+					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV | CPUID2_X2APIC;
 					r[3] &= supported(s, 1, 0, 3) | CPUID_HTT;
 				} else if (leaf == 7) {
 					r[1] &= supported(s, 7, sub, 1);
@@ -714,10 +727,6 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 {
 	uint64_t ratio = tsc_hz / 100000000 & 0xff;
 
-	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
-		*val = vlapic_get_tsc_deadline(vm_lapic(the_vm, vcpuid));
-		return (0);
-	}
 	if (lapic_msr(num))
 		return (lapic_rdmsr(the_vm, vcpuid, num, val, retu));
 	switch (num) {
@@ -751,23 +760,9 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 	}
 }
 
-static uint64_t
-guest_tsc(int vcpuid)
-{
-	struct { struct kvm_msrs h; struct kvm_msr_entry e; } m = { .h.nmsrs = 1, .e.index = MSR_TSC };
-
-	if (ioctl(vcpus[vcpuid].fd, KVM_GET_MSRS, &m) != 1)
-		xhyve_abort("kvm: no TSC: %s\n", strerror(errno));
-	return (m.e.data);
-}
-
 static int
 wrmsr(int vcpuid, uint32_t num, uint64_t val, bool *retu)
 {
-	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
-		vlapic_set_tsc_deadline(vm_lapic(the_vm, vcpuid), val, guest_tsc(vcpuid));
-		return (0);
-	}
 	if (lapic_msr(num))
 		return (lapic_wrmsr(the_vm, vcpuid, num, val, retu));
 	switch (num) {

@@ -107,11 +107,10 @@ jobs:
       - name: Test kernel, 1 CPU
         if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 1 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c1"
-      - name: Test kernel with x2APIC and TSC deadlines, 1 and 4 CPUs
+      - name: Test kernel with x2APIC, 1 and 4 CPUs
         if: ${{ !cancelled() }}
         env:
           UVM_VMM_OPTIONS: -x
-          UVM_VMM_TSC_DEADLINE: 1
         run: |
           status=0
           for cpus in 1 4; do
@@ -216,15 +215,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           start() { vmm/kvm/starts.py -m 4096 -r "$RUNNER_TEMP/init" -a serial=0 -e 2 "$@"; }
+          sudo mount -o remount,mode=755 /sys/kernel/debug
+          cat /sys/kernel/mm/transparent_hugepage/enabled
           for cpus in 1 4; do
             echo "::group::steps and exits, $cpus CPUs"
             UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 start -v -c $cpus "$RUNNER_TEMP/open.kc"
-            UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 UVM_VMM_TSC_DEADLINE=1 start -v -c $cpus "$RUNNER_TEMP/open.kc" -- -x
             echo '::endgroup::'
-            for round in 1 2; do
-              start -n 10 -c $cpus "$RUNNER_TEMP/open.kc"
-              echo "with x2APIC and TSC deadlines:"
-              UVM_VMM_TSC_DEADLINE=1 start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x
+            for round in 1 2 3; do
+              for memory in "" small touched; do
+                before=$(sudo cat /sys/kernel/debug/kvm/pf_taken)
+                UVM_KVM_MEMORY=$memory start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" | sed "s/^/${memory:-2 MB pages}: /"
+                echo "  page faults per start: $((($(sudo cat /sys/kernel/debug/kvm/pf_taken) - before) / 10))"
+              done
+              start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x | sed "s/^/x2APIC: /"
             done
           done
 
