@@ -63,6 +63,7 @@ as() {
     more) env=$hash$'\n'$low$'\n'$lowargs ;;
     now) env="UVM_VMM_PAGES_LATER=0" ;;
     thread) env="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20" ;;
+    here) env="UVM_VMM_READ_NOW=128" ;;
     lazy) env="UVM_VMM_LAZY_TIMER=1" ;;
     nopin) env="UVM_VMM_VIRTIO_PIN=0" ;;
     *) echo "no set $1"; return 1 ;;

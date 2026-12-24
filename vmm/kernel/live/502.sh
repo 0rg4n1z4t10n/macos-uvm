@@ -1,4 +1,3 @@
-# Two more rounds of 501, then the rest of the page structs beside process 1 (now), 5 s later (full), and by a thread of their own
-# that gives way to programs (thread). The lines called AFTER have the first name lookup.
+# The smaller table of pages, 512 MB of memory below 4 GB, and both, on top of the full set.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-TURN=b turns 2 full hash low more; TURN=c turns 3 full now thread; grep -h "kcboot: the remaining\|as usual" "$main"/log/vmm-*-c1.txt; cat log/rows.txt
+turns 2 full hash low more; grep -h "kcboot: vm_page" log/vmm-hfs-hash-1.err; cat log/rows.txt

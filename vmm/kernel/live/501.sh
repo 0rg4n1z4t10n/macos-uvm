@@ -1,3 +1,4 @@
-# The smaller table of pages, 512 MB of memory below 4 GB, and both, on top of the full set.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-turns 2 full hash low more; grep -h "kcboot: vm_page" log/vmm-hfs-hash-1.err; cat log/rows.txt
+# Disk reads up to 128 KB are answered in the processor's own exit instead of by the VMM's disk thread (UVM_VMM_READ_NOW): in the trace
+# a program waits for some 270 of them, one after the other, 0.5 to 0.6 ms each for the VMM's part.
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk && build || exit 1
+turns 3 full here; cat log/rows.txt

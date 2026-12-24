@@ -106,6 +106,7 @@ struct blockif_ctxt {
 	int			bc_isgeom;
 	int			bc_candelete;
 	int			bc_rdonly;
+	ssize_t			bc_read_now;	/* reads up to this size needn't go to the thread */
 	off_t			bc_size;
 	int			bc_sectsz;
 	int			bc_psectsz;
@@ -813,6 +814,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_isgeom = geom;
 	bc->bc_candelete = candelete;
 	bc->bc_rdonly = ro;
+	bc->bc_read_now = getenv("UVM_VMM_READ_NOW") != NULL ? (ssize_t)atoi(getenv("UVM_VMM_READ_NOW")) << 10 : 0;
 	bc->bc_size = size;
 	bc->bc_sectsz = sectsz;
 	bc->bc_psectsz = (int)psectsz;
@@ -883,6 +885,29 @@ blockif_read(struct blockif_ctxt *bc, struct blockif_req *breq)
 
 	assert(bc->bc_magic == (int)BLOCKIF_SIG);
 	return (blockif_request(bc, breq, BOP_READ));
+}
+
+/*
+ * UVM_VMM_READ_NOW=KB: a small read is mostly a copy from the host's memory, which takes less time than waking the thread
+ * for it. Reads it here if nothing else is under way and returns 1, with 0 or an errno in ERR; there's no callback.
+ */
+int
+blockif_read_now(struct blockif_ctxt *bc, struct blockif_req *breq, int *err)
+{
+	ssize_t len;
+
+	if (breq->br_resid <= 0 || breq->br_resid > bc->bc_read_now || bc->bc_isgeom ||
+	    breq->br_offset < 0 || breq->br_offset > bc->bc_size || breq->br_resid > bc->bc_size - breq->br_offset)
+		return (0);
+	pthread_mutex_lock(&bc->bc_mtx);
+	if (!TAILQ_EMPTY(&bc->bc_pendq) || !TAILQ_EMPTY(&bc->bc_busyq)) {
+		pthread_mutex_unlock(&bc->bc_mtx);
+		return (0);
+	}
+	len = block_preadv(bc, breq->br_iov, breq->br_iovcnt, breq->br_offset);
+	*err = len < 0 ? errno : (breq->br_resid -= len) != 0 ? EIO : 0;
+	pthread_mutex_unlock(&bc->bc_mtx);
+	return (1);
 }
 
 int
