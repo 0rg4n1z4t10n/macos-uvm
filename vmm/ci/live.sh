@@ -40,7 +40,9 @@ while :; do
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
     pid=$!; n=$((n + 1))
   fi
-  ((SECONDS - beat >= 60)) && { beat=$SECONDS; date -u +%T > "$OUT/log/heartbeat.txt"; }
+  ((SECONDS - beat >= 60)) && { beat=$SECONDS
+    { date -u +%T; memory_pressure -Q 2>&1 | tail -1; vm_stat | grep -E "free|wired|compressor"; df -h / | tail -1
+      ps -axo pid,rss,%cpu,etime,command -r | head -6 | cut -c1-150; } > "$OUT/log/heartbeat.txt" 2>&1; }
   push
   [ -z "$pid" ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
   sleep 4
