@@ -10,7 +10,6 @@ variant() {
     2g) opts=(MEM=2G) ;;
     delay3) opts=(BOOT_ARGS="serial=3 delay_above_gb=3") ;;
     fast) export VMM_CORE=$OUT/fast/vmm/hv/build/uvm-vmm-core; opts=(UVM_VMM_RUN_UNTIL=1) ;;
-    fast2m) export VMM_CORE=$OUT/fast/vmm/hv/build/uvm-vmm-core; opts=(UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=2048) ;;
   esac
 }
 rounds 4g 3g 2g delay3 fast
