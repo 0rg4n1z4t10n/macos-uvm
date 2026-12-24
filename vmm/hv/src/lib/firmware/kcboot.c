@@ -565,6 +565,33 @@ clock_later(const uint8_t *kc, size_t kc_size)
 }
 
 /*
+ * UVM_VMM_FRESH_PANIC=1: kdp_init() asks for 1 MB, zeroed, to keep the state of all threads in after a panic (KMA_DATA | KMA_ZERO). Without the zeroing
+ * nothing writes to its 256 pages before a panic does.
+ */
+static void
+skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_kdp_init", "_debug_log_init"};
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	for (size_t n = 0; n < 2; n++) {
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x2000)
+			continue;
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + 5 <= end - start; i++)
+			if (memcmp(p + i, "\xb9\x80\x80\0", 5) == 0) {
+				place = p + i;
+				found++;
+			}
+	}
+	if (found == 1)
+		place[1] = 0;
+	fprintf(stderr, "kcboot: zeroing of the panic buffer found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+}
+
+/*
  * UVM_VMM_KEEP_KLD=1: OSKext::removeKextBootstrap() zeroes the start's own code and data (__KLD, __KLDDATA) and gives them back page by page,
  * with a message to every processor for each. It leaves out a segment whose size is 0.
  */
@@ -1016,6 +1043,8 @@ kcboot(void)
 		skip_zeroing_tables(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_KEEP_KLD") != NULL && *getenv("UVM_VMM_KEEP_KLD") == '1')
 		keep_bootstrap(kc);
+	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')
+		skip_zeroing_panic(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
 		clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
