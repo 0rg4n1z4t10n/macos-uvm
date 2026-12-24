@@ -1,7 +1,8 @@
 # Boot time: what we changed, why, and what each change gave
 
 From 60 seconds to about 4, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
-State of 2026-12-24, 15:20 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, b8755f9) unless an entry says otherwise.
+The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
+State of 2026-12-24, 16:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, b8755f9) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -72,7 +73,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 26 | [Boot flags 0x49](#26-boot-flags-0x49) | default | nothing in the total | `UVM_VMM_BOOT_FLAGS=0x79` |
 | 27 | [Process 1 without libraries](#27-process-1-without-libraries) | default | 0.4 to 1.1 s | `PID1=uvm-init` |
 | 28 | [Page records in 16 MB steps](#28-page-records-in-16-mb-steps) | default | 0.4 s in its stage | `UVM_VMM_PAGE_CHUNK=0` |
-| 29 | [The last page records after 5 s](#29-the-last-page-records-5-s-later) | open | not measured by itself | off unless set |
+| 29 | [The last page records after 5 s](#29-the-last-page-records-5-s-later) | dropped, a replacement is being tested | 0.2 to 4.4 s on one Mac, unclear on another | off unless set |
 | 30 | [HFS+ root disk](#30-hfs-root-disk) | default | 0.37 s | `ROOTFS=apfs` |
 | 31 | [launchd on demand](#31-launchd-on-demand) | image | makes 4 possible | only on a signal |
 | 32 | [Memory and processors](#32-memory-size-and-number-of-processors) | default: 4 GB, 4 processors | about 0.3 s per halving | `MEM`, `CPUS` |
@@ -352,13 +353,15 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 - **What and where:** `UVM_VMM_PAGES_LATER=5000` makes the kernel's own thread wait 5 s before it sets up the rest. 8af4321, 24 Dec 10:51; moved by c49ed77, 11:38. bfa11cf (11:57) says that until then it "didn't apply so far".
 - **Problem:** after entry 20 this work runs at the same time as process 1's start.
-- **Why this way:** 5 seconds were picked, not tuned: process 1 starts 2 to 4 s before the first command. Being late is safe, as the kernel sets up pages itself when it runs low (kernel thread's answer, 24 Dec).
-- **Measured:** its gain alone is unmeasured. In four early rounds the set with it wasn't faster than the set without (`rows.txt` on 51563408947-kernel, `later` and `all`), but the change
-  hadn't applied yet. The kernel thread's sets had it on from then on; its set `now` turns it off again and hasn't run yet.
+- **Why this way:** 5 seconds were picked, not tuned: process 1 starts 2 to 4 s before the first command. Being late was thought safe, as the kernel sets up pages itself when it runs low (kernel thread's answer, 24 Dec); see the state below.
+- **Measured:** with it off and on in turns, four rounds on each of two slow Macs. On one it was faster in all four, 5.8 to 10.1 s against 7.0 to 14.6, and so was the first answer from the web, 7.2 to 13.8 s
+  against 9.6 to 17.9 (`075.log` on 51616585864-kboot). On the other, which slowed down a lot in between, it was faster in one of four, and the web in two (`073.log` on 51612275218-kboot).
 - **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it. The kernel thread that does this work then becomes the one that frees memory (pageout), so the sleep also puts off
   pageout, the memory compressor and memory warnings (kernel thread's reading of the source, 24 Dec).
 - **Turn it off:** leave it unset, or 0.
-- **State:** open. It was in the 3.55 s and 4.0 s sets, but isn't a default: at 5 s this work may slow the first name lookup, which is being measured. `UVM_VMM_PAGES_PRIORITY` on the kernel branch is meant to replace it and hasn't run.
+- **State:** dropped as a setting for use. A program that locks memory (`mlock`) right after the first command is refused ("Resource temporarily unavailable") in all starts that tried it (`499.log` to `502.log` on
+  51597840138-kernel). They all had this setting; a start without it hasn't been compared yet. It was in the 3.55 s and 4.0 s sets, so those are a little better than today's defaults. The replacement,
+  `UVM_VMM_PAGES_PRIORITY`, gives the work a thread of its own at a low priority and is being tested.
 
 ## 30. HFS+ root disk
 
@@ -436,6 +439,9 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 | `UVM_VMM_DEFAULTS` | smaller tables for files and events | 6.8 s with `UVM_VMM_DROP_DRIVERS` for one disk format: no gain |
 | `UVM_VMM_SMALL_RTC=1` | 128 bytes of clock memory in place of 256 | 8.0 s: slower, and the smaller size once made Apple's driver crash |
 | `UVM_VMM_LINKEDIT=0` | in place of `keepsyms=1`, entry 21 | only together with entries 23 and 28: 7.0 s, the same as entry 23 alone |
+| `UVM_VMM_AHEAD=FILE` (kernel branch) | GitHub's Macs take 0.11 to 0.13 ms for each page that the guest uses for the first time. The processors that still wait use those pages ahead, from a list in the order the kernel needs them | agent ready after 3.11 s against 3.81, first command 3.49 against 4.18: averages of three rounds in turns, faster in all three (`500.log` on 51597840138-kernel) |
+| `UVM_VMM_READ_NOW=128` (kernel branch) | disk reads up to 128 KB are answered at once and not by another thread; a start makes about 270, one after another | agent ready after 3.45 s against 3.68, faster in three of three; first command 3.89 against 4.12, faster in two of three (`501.log`, the same) |
+| `preheat_min_bytes` up to 256 KB, with `UVM_VMM_FAST_IPI=1` (kernel branch) | the kernel reads more around each page it needs; fewer stops for a message between processors | first command 4.49 s against 4.75, four rounds, faster in two: not clear (`499-lost3.log` and `499.log`, the same) |
 | `UVM_VMM_AHCI_SLOTS=4` | smaller AHCI disks | not compared |
 | `UVM_VMM_CFG_MEM=1` | the guest reads the PCI bus's settings from memory, without a stop | tested on Linux only |
 | `UVM_VMM_SET=vm_page_bucket_count=131072` | a table of 0.5 MB in place of 4 to find an object's pages | alone 8.1 and 7.3 s against 5.9 and 7.7, two boots each: not clear (`494.log` on 51597840138-kernel, `hash` and `best`) |
@@ -451,8 +457,7 @@ for how it measures.
 
 ## Still unmeasured
 
-No reason is missing any more. These have a reason but no comparison of their own on a Mac: the screen on the direct boot (5), vmnet beside the VM (15), the timers (17), lined-up memory (18), fewer stops (25) and the last
-page records after 5 s (29). The benchmark covers all of them.
+No reason is missing any more. These have a reason but no comparison of their own on a Mac: the screen on the direct boot (5), vmnet beside the VM (15), the timers (17), lined-up memory (18) and fewer stops (25). The benchmark covers all of them.
 
 ## Figures that differ from the READMEs
 

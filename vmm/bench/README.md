@@ -49,7 +49,7 @@ The last page records after 5 s (29) aren't in the finished set. They're added t
 
 ## When the finished set changes
 
-Open, and not in the set: the kernel thread's bundle `more` (`docs/boot-decisions.md`, entry 36). It would go into `TRY`.
+Open, and not in the set: the kernel branch's switches (`docs/boot-decisions.md`, entry 36). They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 
 Change `FINISHED`, `ADD` and `OFF_SETTINGS`, `OFF_IMAGES` or `TRY` in `bench.py`. `test.sh` checks on Linux, in under a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
 scripts or the VMM read each setting, and that the entries exist in the record. It then runs `run.sh` with the real `direct-boot.sh` around a stand-in for the VMM (`standin/`), including a Mac lost
