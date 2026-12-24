@@ -1239,7 +1239,7 @@ static struct map read_map(const char *path)
 	return m;
 }
 
-/* Small files cost mostly waiting, large ones go in pieces, so several threads share the runs. */
+/* One thread unless HOSTFS_COPIERS says more: with eight and the hashes alongside, a base took ten minutes on GitHub's Macs, not one. */
 #define COPIERS 8
 #define PIECE (16u << 20)
 static struct {
@@ -1277,13 +1277,16 @@ static void *copier(void *arg)
 static void copy_map(const char *path)
 {
 	pthread_t threads[COPIERS];
+	const char *want = getenv("HOSTFS_COPIERS");
+	int n = want ? atoi(want) : 1;
+	n = n < 1 ? 1 : n > COPIERS ? COPIERS : n;
 	todo.m = read_map(path);
-	finish(todo.m.h.disk);
-	for (int i = 0; i < COPIERS; i++)
+	for (int i = 0; i < n; i++)
 		if (pthread_create(&threads[i], NULL, copier, NULL))
 			die("no thread to copy with");
-	for (int i = 0; i < COPIERS; i++)
+	for (int i = 0; i < n; i++)
 		pthread_join(threads[i], NULL);
+	finish(todo.m.h.disk);
 }
 
 int main(int argc, char **argv)
