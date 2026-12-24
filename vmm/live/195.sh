@@ -1,16 +1,17 @@
-# 300 short programs and a dozen different ones right after the first command, with the new signature and with hashes for the whole file (whole), four starts each in turns.
+# On top of the new defaults (new: hashes for the code only, the shorter list): the disk's reads asked for by a process beside uvm-init (aside); the first command by bash itself, which Apple's sh only starts (bash); a shell that does nothing started beside uvm-init (shell). Up to eight starts each in turns, and the web answer for new. Then the limit for wired memory while the kernel still sets memory up.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-CACHE_HASHES=all mounted hfsimage hfswhole; [ -s hfsall/image.json ] || mounted hfsimage hfsall; cat hfswhole/disk.img hfsall/disk.img > /dev/null
-eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh"; sed -n '/^storm() {/,/^}/p' "$W/vmm/live/171.sh")"
-turns() { # ROUNDS VARIANTS WHAT: starts in turns
-  local r i v n k; k=($2); n=${#k[@]}
-  for r in $1; do for ((i = 0; i < n; i++)); do
-    v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall; case $v in apple) HFS=hfsnet;; whole) HFS=hfswhole;; esac
-    BOOT_ARGS="$KCARGS" one hfs-$v-$r | cut -c1-60; $3 hfs-$v-$r
-    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
-  done; done
-}
-turns "181 182 183 184" "whole new" storm
+[ hfsall/image.json -nt "$W/vmm/guest/pid1.c" ] || { rm -rf hfs*; mounted hfsimage hfsall; }
+cat hfsall/disk.img > /dev/null; eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
+k=(new aside bash shell); n=4
+for r in 161 162 163 164 165 166 167 168; do for ((i = 0; i < n; i++)); do
+  v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""; export FIRST=/bin/sh
+  case $v in aside) a=uvm.warm=95;; bash) FIRST=/bin/bash;; shell) a=uvm.warm=1055;; esac
+  HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r | cut -c1-60
+  [ $v != new ] || net hfs-$v-$r
+  [ $r$v != 161new ] || guest hfs-$v-$r 'sysctl hw.memsize; for i in 1 2 3 4 5 6 7 8 9 10; do echo $(sysctl -n vm.pages vm.global_user_wire_limit); sleep 0.7; done; for s in "/bin/sh" "exec -a /bin/sh /bin/bash"; do eval "$s -c \"echo \\\$0 \\\$BASH \\\$SHELLOPTS; env\"" | sort | cksum; done' 2>&1
+  down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+done; done
+python3 "$H/ci/marks.py" <(grep -E -- "-16[1-8] " log/rows.txt) "${k[@]}"; python3 "$H/ci/hostspeed.py" <(grep -E -- "-16[1-8] " log/rows.txt) log "${k[@]}"
