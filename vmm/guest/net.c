@@ -18,6 +18,8 @@
 #include <time.h>
 #include <unistd.h>
 
+/* When the network was ready, in seconds of kernel uptime. */
+#define RUN_READY "/private/var/run/uvm-net.txt"
 #define RUN_RESOLV "/private/var/run/resolv.conf"
 #define ETC_RESOLV "/private/etc/resolv.conf"
 
@@ -543,6 +545,8 @@ static int run(const struct options *o)
             o->ifname, ip4(l.addr, a), prefix_len(l.mask), ip4(l.router, g), l.ndns ? ip4(l.dns[0], d) : "none",
             o->is_static ? 0 : l.seconds, (double)(t1 - t0) / 1e3, (double)(t2 - t1) / 1e3,
             (double)(t3 - t2) / 1e3, (double)(t4 - t3) / 1e3, (double)(t4 - (first ? start : t0)) / 1e3);
+        snprintf(a, sizeof a, "%.3f\n", (double)t4 / 1e6);
+        write_file(RUN_READY, a);
         if (o->is_static)
             return 0;
         hold_lease(s, o, mac, &l, t2);

@@ -1,14 +1,15 @@
 # Channel comparison in one process 1 boot: vsock, virtio console, the serial console's shell and ssh.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 [ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
-image channels VCON=1 SSHKEY=$OUT/sshkey.pub BOOT_ARGS="serial=3 amfi_get_out_of_my_way=1 uvm.shell=1"
+image channels VCON=1 SSHKEY=$OUT/sshkey.pub BOOT_ARGS="serial=3 uvm.shell=1"
 uc exec -- /bin/sh -c 'ls -la /dev/cu* /dev/tty.* /dev/console; ioreg -l -w0 | grep -i -E "virtio.*(console|serial|port)|IOSerialBSD" | head -5'
 dev=$(uc exec -- /bin/sh -c 'ls /dev/cu.* 2>/dev/null' | grep -v -i serial | head -1); echo "console device: $dev"
 [ -n "$dev" ] && (uc exec -- /usr/local/uvm/uvm-init agent --no-vsock --mux "$dev" > log/mux-agent.txt 2>&1 &)
+uc exec -- /bin/sh -c 'grep sshd /etc/passwd /etc/master.passwd; echo "sshd:*:75:75::0:0:sshd:/var/empty:/usr/bin/false" >> /etc/master.passwd; echo "sshd:*:75:75:sshd:/var/empty:/usr/bin/false" >> /etc/passwd; id sshd'
 (uc exec -- /usr/sbin/sshd -D -e -f /usr/local/uvm/sshd_config > log/sshd.txt 2>&1 &)
 sleep 3
 ip=$(uc exec -- /bin/sh -c 'ifconfig en0' | awk '$1 == "inet" {print $2}'); echo "guest address: $ip"
-timeout 600 sudo python3 "$B/chanbench.py" --vsock vm ${dev:+--stream console=vm/vcon.sock} ${ip:+--ssh root@$ip --ssh-key sshkey --ssh-vsock vm} --json log/channels.json
+perl -e 'alarm 600; exec @ARGV' sudo python3 "$B/chanbench.py" --vsock vm ${dev:+--stream console=vm/vcon.sock} ${ip:+--ssh root@$ip --ssh-key sshkey --ssh-vsock vm} --json log/channels.json
 cat log/mux-agent.txt log/sshd.txt | head -20
 echo "== serial console's shell"
 python3 - "$B/vmsh.py" <<'P'

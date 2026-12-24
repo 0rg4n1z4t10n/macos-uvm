@@ -16,7 +16,8 @@ env WAIT=agent FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W PID1=uvm "$@" "$here/vm-up.sh" > 
 for i in $(seq 50); do kill -0 $w 2>/dev/null || break; sleep 0.2; done
 kill $w 2>/dev/null; wait $w 2>/dev/null
 mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log" 2>/dev/null
-marks=$(sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec --timeout 10 -- /bin/cat /var/run/uvm-init.txt 2>/dev/null | tr '\n' ' ')
+marks=$(sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec --timeout 20 -- /bin/sh -c 'cd /var/run; cat uvm-init.txt; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -s uvm-net.txt ] && [ -s uvm-disks.txt ] && break; sleep 0.5; done; echo net $(cat uvm-net.txt); echo disk $(cut -d" " -f3 uvm-disks.txt)' 2>/dev/null | tr '\n' ' ')
+cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log" 2>/dev/null
 python3 - "$tag" "$VMDIR" "$*" "$marks" <<'P'
 import json, os, re, sys
 tag, d, env, marks = sys.argv[1:]
