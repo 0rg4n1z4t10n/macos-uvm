@@ -65,7 +65,7 @@ if [ -n "${EARLY:-}" ]; then
   sudo chmod 555 "$rc"
 fi
 guest=$here/../guest/build
-[ -f "$guest/uvm-init" ] && sudo install -m 755 -o root -g wheel "$guest/uvm-init" "$guest/lookup" "$sys/usr/local/uvm/"
+[ -f "$guest/uvm-init" ] && sudo install -m 755 -o root -g wheel "$guest/uvm-init" "$guest/uvm-net" "$guest/lookup" "$sys/usr/local/uvm/"
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
   p=$here/pid1.sh; [ "$PID1" = uvm ] && p=$guest/uvm-init

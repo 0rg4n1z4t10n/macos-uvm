@@ -16,16 +16,21 @@ CC_x86_64 := clang -arch x86_64 -mmacosx-version-min=$(MIN)
 CC_arm64  := clang -arch arm64 -mmacosx-version-min=$(MIN)
 endif
 
-all: build/uvm-init build/lookup
+all: build/uvm-init build/uvm-net build/lookup
 
 build/%-x86_64: ; @mkdir -p build; $(CC_x86_64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/%-arm64:  ; @mkdir -p build; $(CC_arm64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/uvm-init-x86_64 build/uvm-init-arm64: $(SRC) $(HDR)
 build/lookup-x86_64 build/lookup-arm64: lookup.c
 
-build/uvm-init: build/uvm-init-x86_64 build/uvm-init-arm64 net_entitlements.plist
+build/uvm-init: build/uvm-init-x86_64 build/uvm-init-arm64
 	strip build/uvm-init-x86_64 build/uvm-init-arm64
 	lipo -create -output $@ build/uvm-init-x86_64 build/uvm-init-arm64
+	codesign -f -s - $@
+# The same program, for "uvm-net net" alone: naming the network interface needs an
+# entitlement that AMFI refuses to process 1 (the kernel panics).
+build/uvm-net: build/uvm-init net_entitlements.plist
+	cp build/uvm-init $@
 	codesign -f -s - --entitlements net_entitlements.plist $@
 build/lookup: build/lookup-x86_64 build/lookup-arm64
 	lipo -create -output $@ $^
