@@ -1,0 +1,18 @@
+== 100
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+4
+15032385536
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+
+hv_vcpu_interrupt
+run    kick before the run: back after 3373.4 us (latched or spurious), exit reason 1, irq info 0x0, rip ok
+run    52 returns in 339 ms of a guest that never exits
+run    kick a running guest: 90.0 us on average, 4313.2 us at worst (200 kicks)
+until  kick before the run: back after 356.8 us (latched), exit reason 1, irq info 0x0, rip ok
+until  16 returns in 349 ms of a guest that never exits
+until  kick a running guest: 158.4 us on average, 4203.6 us at worst (200 kicks)
+
+first write to each 4 KB page of 256 MB (again = a second pass over the same pages)
+backing        call    setup ms   map ms  guest ms    exits      ept    irq  us/page  again ms  exits
