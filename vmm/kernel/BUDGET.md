@@ -136,8 +136,19 @@ The disk image with hashes for the code only and a shorter list of what to read 
 
 No clear gain: median 3.12 against 3.28. In the trace (`514.log`) `removeKextBootstrap()` hides the reason. While it gives the start's code back, AppleRTC reads the VM's clock chip: about 1,500
 bytes, two exits each, 990 of them the register that says whether an update is under way. `IOKitInitializeTime()` waits for that driver (`IORTC`) right after, so without the first the start waits for the second.
-`UVM_VMM_CLOCK_LATER=1` takes that wait out, and process 1 sets the time from `uvm.clock` (518). BSD's own setup comes next, 0.3 s in a row on one processor, most of it first uses: disk buffer headers 0.08,
+`UVM_VMM_CLOCK_LATER=1` takes that wait out, and process 1 sets the time from `uvm.clock`. BSD's own setup comes next, 0.3 s in a row on one processor, most of it first uses: disk buffer headers 0.08,
 network buffers 0.08, name cache 0.04.
+
+All that together, `cut` in `trace.sh`: no wait for the clock, the start's own code kept, two log buffers per processor, 1 MB for the state after a panic not zeroed (`UVM_VMM_FRESH_PANIC=1`),
+64 MB for network buffers (`mbuf_pool=64`) and 1,024 disk buffers. `521.log` on `vmm-logs/51671074067-kernel`, a slow Mac (49 to 56 ms, 2.0 to 3.3 µs), taking turns:
+
+| | First command, s | Median | Pages |
+|---|---|---|---|
+| The product's set | 3.88, 3.28, 3.99, 5.74, 4.81 | 3.99 | 17,318 with the clock's wait out |
+| `cut` | 3.54, 3.44, 3.39, 3.66, 3.69 | **3.54** | 16,780 |
+
+Where it comes from: between the fourth processor and the disk buffers, where the start's code goes back, the product's set takes 0.35, 0.52, 0.91, 1.22 and 1.36 s, `cut` 0.21 to 0.26 each time. The slow
+starts of the product's set are slow there. The time in the VM is right (`date` and `kern.boottime` within the second).
 
 ### What the smaller tables cost a long job
 
