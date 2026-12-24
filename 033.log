@@ -1,0 +1,44 @@
+== 33
+165537 symbols
+0xffffff8000b19490 __ZN16IOPlatformExpert23registerNVRAMControllerEP17IONVRAMController  (com.apple.kernel)
+0xffffff8000b19b60 __ZN16IOPlatformExpert28publishPlatformUUIDAndSerialEv  (com.apple.kernel)
+0xffffff8000b1a8e0 __ZN18IODTPlatformExpert23registerNVRAMControllerEP17IONVRAMController  (com.apple.kernel)
+0xffffff8000b215a0 __ZN9IODTNVRAM23registerNVRAMControllerEP17IONVRAMController  (com.apple.kernel)
+0xffffff80018d0a64 __ZN15AppleEFIRuntime5startEP9IOService  (com.apple.driver.AppleEFIRuntime)
+0xffffff80018d4a4a __ZN13AppleEFINVRAM5startEP9IOService  (com.apple.driver.AppleEFINVRAM)
+0xffffff80018d7532 __ZN13AppleEFINVRAM23registerNVRAMControllerEP17IONVRAMController  (com.apple.driver.AppleEFINVRAM)
+0xffffff80018dafc5 __ZN13AppleEFINVRAM5startEP9IOService.cold.1  (com.apple.driver.AppleEFINVRAM)
+ROW kcboot-nvram2       0.6    0.6      -      -      - vsock      -  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 MEM=2G VMM_FLAGS=-W BOOT_TIMEOUT=50 KCBOOT=1 UVM_VMM_MEMDUMP=40,/Users/runner/work/macos-uvm/macos-uvm/out/mdump
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77 [kdk 0xffffff8000faa1b7]
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9 [kdk 0xffffff8000fab549]
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9 [kdk 0xffffff800098dfb9]
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9 [kdk 0xffffff80009809d9]
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820 [kdk 0xffffff800032bc80]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa1c4a3c4f0 0x0 0xffffff80002e8b50 0xffffffa6918274a0 0x0 0xffffffc5f690bdc0 0xffffff8000ad7462
+thread 0xffffff9cf7e04b30 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f69f4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffffb02aeba200
+    0x200bec35d5f415e
+thread 0xffffff9cf7e05598 state 0x9 wait_event 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] continuation 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] stack 0x0
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff800262efcc __ZN19IONetworkController5startEP9IOService+0x38
+    0xffffff8001e3d908 __ZN18AppleVirtIONetwork5startEP9IOService+0x68
+    0xffffff8000acd997 __ZN9IOService14startCandidateEPS_+0xf7 [kdk 0xffffff80009e5997]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffb02ad64e00 0x0 0xffffffb02ad64e00 0xffffffa691826190 0x0 0xffffffc5f6ae7cd0 0xffffff8000ad7462
+thread 0xffffff9cf7f210c8 state 0x9 wait_event 0xffffff9cf7e4aa98 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff9cf7f230c8 state 0x9 wait_event 0xffffff9cf7e4ab38 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff9cf7f24598 state 0x9 wait_event 0xffffff9cf7e4ac28 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff9cf7f23b30 state 0x9 wait_event 0xffffffc5f6a97ce0 continuation 0 stack 0xffffffc5f6a94000
+[exit 0 after 293 s]

@@ -1,0 +1,53 @@
+== 27
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Users/runner/work/macos-uvm/macos-uvm/out/kdk/x/KDK.pkg/Payload/System/Library/Kernels/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+{"thread.threads": 1528, "thread.state": 1048, "thread.wait_event": 24, "thread.continuation": 120, "thread.kernel_stack": 136, "pmap.pm_cr3": 64, "sizeof.thread_kernel_state": 80}
+ROW kcboot-dump         0.8    0.8      -      -      - vsock      -  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 MEM=2G VMM_FLAGS=-W BOOT_TIMEOUT=50 KCBOOT=1 UVM_VMM_MEMDUMP=40,/Users/runner/work/macos-uvm/macos-uvm/out/mdump
+total 254640
+drwxr-xr-x  3 root    staff          96 Dec 24 07:29 .
+drwxr-xr-x  8 runner  staff         256 Dec 24 07:29 ..
+-rw-r--r--  1 root    staff  2147454976 Dec 24 07:29 mem
+uvm-kboot: guest memory dumped to /Users/runner/work/macos-uvm/macos-uvm/out/mdump (24545 pages)
+51
+kernel cr3 0x4212000
+kernel_stack_size 0x4000, threads at 0xffffff80011b3390
+thread 0xffffff900a734b30 state 0x9 wait_event 0xffffffd458fa7d70 continuation 0 stack 0xffffffd458fa4000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a735598 state 0x84 wait_event 0 continuation 0 stack 0xffffffd459158000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff99a3f47c00
+    0x200bec35d5f415e
+thread 0xffffff900a7340c8 state 0x9 wait_event 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 continuation 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 stack 0x0
+thread 0xffffff900a72d598 state 0x9 wait_event 0xffffff80013495f0 _thread_deferred_deallocation_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0x0
+thread 0xffffff900a72c0c8 state 0x9 wait_event 0xffffff8001349d38 _thread_stack_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fc4000
+thread 0xffffff900a72cb30 state 0x9 wait_event 0xffffff8001349c90 _thread_exception_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fcc000
+thread 0xffffff900a729598 state 0x9 wait_event 0xffffff8001349cc0 _thread_backtrace_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fd4000
+thread 0xffffff900a7280c8 state 0x9 wait_event 0xffffff800113de80 _thread_call_daemon_awake+0x0 continuation 0xffffff8000431650 _thread_call_daemon_continue+0x0 stack 0x0
+thread 0xffffff900a728b30 state 0x9 wait_event 0xffffff80011a92c8 _percpu_slot_smr_worker+0x48 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 stack 0xffffffd458fe4000
+thread 0xffffff900a738b30 state 0x9 wait_event 0xffffff80011bd8b0 _mapping_replenish_event+0x0 continuation 0 stack 0xffffffd458fec000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80005199c5 _mapping_replenish+0x285
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a739598 state 0x9 wait_event 0xffffff80013b6410 __ZL16gIOTerminateWork+0x0 continuation 0 stack 0xffffffd458ffc000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000ad597d __ZN9IOService15terminateThreadEPvi+0x14d
+[exit 0 after 391 s]

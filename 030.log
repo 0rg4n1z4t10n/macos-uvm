@@ -1,0 +1,60 @@
+== 30
+ROW kcboot-sysid        0.8    0.8      -      -      - vsock      -  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1
+3:   0.938 pmap_startup() delaying init/free of page nums > 0x200000
+4:   2.571 pmap_startup() init/release time: 1635492 microsec
+5:   2.578 pmap_startup() delayed init/release of 0 pages
+16:   4.074 [trap_telemetry] trap_telemetry_init
+32:   5.445 calling mpo_policy_init for AppleImage4
+34:   5.485 initUDIDEnforcement: /product node not found
+36:   5.501 calling mpo_policy_init for AMFI
+39:   5.528 calling mpo_policy_init for Sandbox
+41:   5.550 calling mpo_policy_init for Quarantine
+43:   5.601 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+49:   5.645 ASP: initializing bastion sandbox callback
+51:   5.663 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+53:   5.697 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+55:   5.743 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+73:   6.039 AppleCredentialManager: initImpl: called, KE[1].
+74:   6.050 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+90:   6.237 ACMFirstResponderKernelService: init: called, .
+91:   6.245 ACMTRM-S: init: called, starting PersistentStore service.
+92:   6.255 ACMTRM-A: init: called, starting TRM Analytics service.
+93:   6.266 ACMTRM-C: init: called, starting AccessoryCache service.
+ AHCI device
+   7.263 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+   7.263 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+   7.267 [AHCI][DISK][00030000] start::420:
+   7.287 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+   7.312 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+   7.324 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   7.338 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+   7.346 [AHCI][00050000] start::226:provider: <ptr>
+   7.357 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   7.362 [AHCI][DISK][00050000] start::420:
+   7.372 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+   7.375 DSMOS has arrived
+   7.387 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   7.406 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   7.418 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   7.433 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+   7.450 lockdown_mode: lockdown mode in nvram is off
+   7.466 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   7.477 ktriage_register_subsystem_strings: set subsystem 7 strings
+   7.489 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+   7.505 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   7.522 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+   7.542 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+   7.553 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+   7.582 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+   7.612 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   7.662 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+   7.670 [AHCI][00020000] start::226:provider: <ptr>
+   7.683 [AHCI][00020000] start::291:Successfully initialized AHCI device
+   7.702 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   7.712 [AHCI][DISK][00020000] start::420:
+   7.779 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   7.791 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   7.812 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+ROW kcboot-sysid2       0.7    0.8      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1
+ROW pid1-ref           10.1   21.4   31.7   38.7   39.3 vsock   40.1  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=90
+[exit 0 after 622 s]

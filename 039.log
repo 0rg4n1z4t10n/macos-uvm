@@ -1,0 +1,43 @@
+== 39
+ROW kcboot-nvlog        0.7    0.7      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=40 KCBOOT=1 BOOT_ARGS=serial=3 nvram-log=1
+36:   6.600 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+146:   8.030 AppleEFINVRAM::cacheAllVariables:1544 - cacheAllVariables()
+147:   8.041 AppleEFINVRAM::cacheAllVariables:1558 - GetNextVariableName(<ptr>, <ptr>, <ptr>)
+148:   8.049 AppleEFIRuntime::getNextVariableName:316 - (<ptr>, <ptr>, <ptr>)
+149:   8.062 AppleEFINVRAM::cacheAllVariables:1578 - GetNextVariableName returned 0x80000003
+150:   8.076 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID00: 7870DBED-151D-63FE-F588-7C69941CD07B
+151:   8.091 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID01: 5D62B28D-6ED2-40B4-A560-6CD79B93D366
+152:   8.107 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID02: F68DA75E-1B55-4E70-B41B-A7B7A5B758EA
+153:   8.120 AppleEFINVRAM::cacheAllVariables:1627 - finished
+154:   8.142 AppleEFINVRAM::backupBootPath:2874 - Not booted into macOS, not backing up boot variables
+155:   8.164 AppleEFINVRAM::restorePanicInfo:3191 - EFI: restorePanicInfo
+156:   8.182 AppleEFINVRAM::start:1313 - AppleEINVRAM attaching at /options
+157:   8.207 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of AAPL,PathProperties0000 granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+158:   8.229 AppleEFINVRAM::copyProperty:1859 - Canonical name is 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14:AAPL,PathProperties0000
+159:   8.241 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+160:   8.249 AppleEFINVRAM::copyProperty:1869 - Not found
+161:   8.277 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of FirmwareFeatures granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+162:   8.298 AppleEFINVRAM::copyProperty:1859 - Canonical name is 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14:FirmwareFeatures
+163:   8.308 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+164:   8.317 AppleEFINVRAM::copyProperty:1869 - Not found
+165:   8.339 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of platform-uuid granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+166:   8.361 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:platform-uuid
+167:   8.373 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+168:   8.388 AppleEFINVRAM::copyProperty:1869 - Not found
+169:   8.416 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformHaltRestartAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+170:   8.440 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformHaltRestartAction
+171:   8.454 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+172:   8.460 AppleEFINVRAM::copyProperty:1869 - Not found
+173:   8.481 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformPanicAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+174:   8.500 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformPanicAction
+175:   8.509 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+176:   8.517 AppleEFINVRAM::copyProperty:1869 - Not found
+177:   8.538 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformSleepAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+178:   8.554 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformSleepAction
+179:   8.563 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+180:   8.571 AppleEFINVRAM::copyProperty:1869 - Not found
+181:   8.591 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformWakeAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+182:   8.609 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformWakeAction
+183:   8.618 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+184:   8.624 AppleEFINVRAM::copyProperty:1869 - Not found
+[exit 0 after 278 s]

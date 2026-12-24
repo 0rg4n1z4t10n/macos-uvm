@@ -1,0 +1,185 @@
+kernel cr3 0x4212000
+kernel_stack_size 0x4000, threads at 0xffffff80011b3390
+thread 0xffffff99c609e598 state 0x9 wait_event 0xffffffc5f7d03d70 continuation 0 stack 0xffffffc5f7d00000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77 [kdk 0xffffff8000faa1b7]
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9 [kdk 0xffffff8000fab549]
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9 [kdk 0xffffff800098dfb9]
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9 [kdk 0xffffff80009809d9]
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820 [kdk 0xffffff800032bc80]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff9e92d723a0 0x0 0xffffff80002e8b50 0xffffff99c5fa14a0 0x0 0xffffffc5f7d03dc0 0xffffff8000ad7462
+thread 0xffffff99c609d0c8 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f7de4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffffa82c647400
+    0x200bec35d5f415e
+thread 0xffffff99c609db30 state 0x9 wait_event 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] continuation 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] stack 0x0
+thread 0xffffff99c6093b30 state 0x9 wait_event 0xffffff80013495f0 _thread_deferred_deallocation_queue+0x0 [kdk 0xffffff8000e295f0] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0x0
+thread 0xffffff99c6094598 state 0x9 wait_event 0xffffff8001349d38 _thread_stack_queue+0x0 [kdk 0xffffff8000e29d38] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0xffffffc5f7d20000
+thread 0xffffff99c60930c8 state 0x9 wait_event 0xffffff8001349c90 _thread_exception_queue+0x0 [kdk 0xffffff8000e29c90] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0xffffffc5f7d28000
+thread 0xffffff99c60910c8 state 0x9 wait_event 0xffffff8001349cc0 _thread_backtrace_queue+0x0 [kdk 0xffffff8000e29cc0] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0xffffffc5f7d30000
+thread 0xffffff99c6091b30 state 0x9 wait_event 0xffffff800113de80 _thread_call_daemon_awake+0x0 [kdk 0xffffff8000c1de80] continuation 0xffffff8000431650 _thread_call_daemon_continue+0x0 [kdk 0xffffff8000349650] stack 0x0
+thread 0xffffff99c6092598 state 0x9 wait_event 0xffffff80011a92c8 _percpu_slot_smr_worker+0x48 [kdk 0xffffff8000c892c8] continuation 0xffffff800040e530 ___smr_worker_continue+0x0 [kdk 0xffffff8000326530] stack 0xffffffc5f7d40000
+thread 0xffffff99c609c598 state 0x9 wait_event 0xffffff80011bd8b0 _mapping_replenish_event+0x0 [kdk 0xffffff8000c9d8b0] continuation 0 stack 0xffffffc5f7d48000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80005199c5 _mapping_replenish+0x285 [kdk 0xffffff80004319c5]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+thread 0xffffff99c609b0c8 state 0x9 wait_event 0xffffff80013b6410 __ZL16gIOTerminateWork+0x0 [kdk 0xffffff8000e96410] continuation 0 stack 0xffffffc5f7d58000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000ad597d __ZN9IOService15terminateThreadEPvi+0x14d [kdk 0xffffff80009ed97d]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+thread 0xffffff99c609bb30 state 0x9 wait_event 0xffffff9e92e22fe8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c6095b30 state 0x9 wait_event 0xffffff80013470a0 _core_analytics_event_queue+0x0 [kdk 0xffffff8000e270a0] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0xffffffc5f7d94000
+thread 0xffffff99c6096598 state 0x9 wait_event 0xffffff8001368040 _vm_reclaim_scavenger_cond+0x0 [kdk 0xffffff8000e48040] continuation 0xffffff80004c8160 _vm_reclaim_scavenger_thread_continue+0x0 [kdk 0xffffff80003e0160] stack 0x0
+thread 0xffffff99c6097b30 state 0x9 wait_event 0 continuation 0xffffff80004b8290 _vm_pageout_garbage_collect+0x0 [kdk 0xffffff80003d0290] stack 0xffffffc5f7da4000
+thread 0xffffff99c60970c8 state 0x9 wait_event 0xffffff800113ca80 _thread_call_groups+0x280 [kdk 0xffffff8000c1ca80] continuation 0xffffff80004319d0 _thread_call_thread+0x0 [kdk 0xffffff80003499d0] stack 0x0
+thread 0xffffff99c5fa6598 state 0x9 wait_event 0xffffff9e92e22908 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fa50c8 state 0x9 wait_event 0xffffff9e92e22188 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fa8598 state 0x9 wait_event 0xffffff9e92e22d18 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fa7b30 state 0x9 wait_event 0xffffffb794f8a1b8 continuation 0 stack 0xffffffc5f7e0c000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff80019ebf5e __ZN13AppleKeyStore13handle_eventsEv+0x52
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+thread 0xffffff99c5fa3b30 state 0x9 wait_event 0xffffffc5f7e1ff10 continuation 0 stack 0xffffffc5f7e1c000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8001ab05ad __Z22LDMShouldEnforceParityv+0x7a
+    0xffffff8001ab0712 __Z14LDMCheckParityPv+0x10
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff99c5f9d708 0xffffff8001ab0702 0xffffffa35fa66700 0x0 0xffffffa35fa66700 0xffffffc5f7e1ff70 0xffffff8001ab05ad
+thread 0xffffff99c5fa30c8 state 0x9 wait_event 0xffffff9e92e223b8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fad0c8 state 0x9 wait_event 0xffffff9e92e22408 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f5bb30 state 0x9 wait_event 0xff9e92e22ee8 continuation 0 stack 0xffffffc5f7e44000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8002070f1f ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+    0xffffff800207123f __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+thread 0xffffff99c5f5b0c8 state 0x9 wait_event 0xffffff9e92e227c8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f510c8 state 0x9 wait_event 0xffffff800113ca80 _thread_call_groups+0x280 [kdk 0xffffff8000c1ca80] continuation 0xffffff80004319d0 _thread_call_thread+0x0 [kdk 0xffffff80003499d0] stack 0x0
+thread 0xffffff99c5fa90c8 state 0x9 wait_event 0xffffff9e92e22f98 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fa4598 state 0x9 wait_event 0xffffff9e92e22098 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5fa70c8 state 0x9 wait_event 0xfffffff19ecdf2c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 [kdk 0xffffff8000326530] stack 0xffffffc5f7e3c000
+thread 0xffffff99c5fa5b30 state 0x9 wait_event 0xfffffff19ece32c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 [kdk 0xffffff8000326530] stack 0xffffffc5f7df4000
+thread 0xffffff99c5faa598 state 0x9 wait_event 0xfffffff19ece72c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 [kdk 0xffffff8000326530] stack 0xffffffc5f7dec000
+thread 0xffffff99c5fa9b30 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f7f0c000
+    0xffffff8000366040 _Thread_continue+0x0 [kdk 0xffffff800027e040]
+thread 0xffffff99c5f5c598 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f7e7c000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8001141fc0 _scdatas+0x2400 [kdk 0xffffff8000c21fc0]
+thread 0xffffff99c5fae598 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f7dac000
+    0xffffff8000366040 _Thread_continue+0x0 [kdk 0xffffff800027e040]
+thread 0xffffff99c5f51b30 state 0x9 wait_event 0xffffff80011b2870 _sched_update_powered_cores_wakeup+0x0 [kdk 0xffffff8000c92870] continuation 0xffffff800040ad10 _sched_update_powered_cores_continue+0x0 [kdk 0xffffff8000322d10] stack 0x0
+thread 0xffffff99c5f54598 state 0x9 wait_event 0xffffff9e92e221d8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f530c8 state 0x9 wait_event 0xffffff9e92e22d68 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f610c8 state 0x9 wait_event 0xffffff9e92e225e8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f62598 state 0x9 wait_event 0xffffff9e92e22ea8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f5d0c8 state 0x9 wait_event 0xffffffc5f7ee7ce0 continuation 0 stack 0xffffffc5f7ee4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225 [kdk 0xffffff80009e7505]
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59 [kdk 0xffffff80009e60f9]
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70 [kdk 0xffffff80009e5910]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa35fa53ab0 0xffffff9e92a2e580 0xffffff9e92a2e580 0xffffff99c5fa0ba0 0xffffffa35fa53ec0 0xffffffc5f7ee7d40 0xffffff8000acf505
+thread 0xffffff99c5f5db30 state 0x9 wait_event 0xffffffc5f7eefc80 continuation 0 stack 0xffffffc5f7eec000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff800262efcc __ZN19IONetworkController5startEP9IOService+0x38
+    0xffffff8001e3d908 __ZN18AppleVirtIONetwork5startEP9IOService+0x68
+    0xffffff8000acd997 __ZN9IOService14startCandidateEPS_+0xf7 [kdk 0xffffff80009e5997]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff99c6006c00 0x0 0xffffff99c6006c00 0xffffff99c5fa0c48 0x0 0xffffffc5f7eefcd0 0xffffff8000ad7462
+thread 0xffffff99c5f61b30 state 0x9 wait_event 0xffffff9e92e97188 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f52598 state 0x9 wait_event 0xffffff9e92e971d8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f5e598 state 0x9 wait_event 0xffffff9e92e97228 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f590c8 state 0x9 wait_event 0xffffffc5f7ea7ce0 continuation 0 stack 0xffffffc5f7ea4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225 [kdk 0xffffff80009e7505]
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59 [kdk 0xffffff80009e60f9]
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70 [kdk 0xffffff80009e5910]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa35fa53ab0 0xffffffa35f9c0680 0xffffffa35f9c0680 0xffffff99c5f9cc48 0xffffffa35fa53ec0 0xffffffc5f7ea7d40 0xffffff8000acf505
+thread 0xffffff99c5f60598 state 0x9 wait_event 0xffffffc5f7d8fce0 continuation 0 stack 0xffffffc5f7d8c000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225 [kdk 0xffffff80009e7505]
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59 [kdk 0xffffff80009e60f9]
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70 [kdk 0xffffff80009e5910]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa35fa53ab0 0xffffffa35f9c1880 0xffffffa35f9c1880 0xffffff99c5f9c510 0xffffffa35fa53ec0 0xffffffc5f7d8fd40 0xffffff8000acf505
+thread 0xffffff99c5f5fb30 state 0x9 wait_event 0xffffff9e92e21f48 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c6098598 state 0x9 wait_event 0xffffffc5f7e9fce0 continuation 0 stack 0xffffffc5f7e9c000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225 [kdk 0xffffff80009e7505]
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59 [kdk 0xffffff80009e60f9]
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70 [kdk 0xffffff80009e5910]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa35fa53ab0 0xffffffa35fa5bec0 0xffffffa35fa5bec0 0xffffff99c5f9c778 0xffffffa35fa53ec0 0xffffffc5f7e9fd40 0xffffff8000acf505
+thread 0xffffff99c5f5f0c8 state 0x9 wait_event 0xffffff9e92e21368 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c60950c8 state 0x9 wait_event 0xffffffc5f7ecfce0 continuation 0 stack 0xffffffc5f7ecc000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225 [kdk 0xffffff80009e7505]
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59 [kdk 0xffffff80009e60f9]
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70 [kdk 0xffffff80009e5910]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffffa35fa53ab0 0xffffffa35f9bf000 0xffffffa35f9bf000 0xffffff99c5ec5bd8 0xffffffa35fa53ec0 0xffffffc5f7ecfd40 0xffffff8000acf505
+thread 0xffffff99c5fadb30 state 0x9 wait_event 0xffffff800113d480 _thread_call_groups+0xc80 [kdk 0xffffff8000c1d480] continuation 0xffffff80004319d0 _thread_call_thread+0x0 [kdk 0xffffff80003499d0] stack 0x0

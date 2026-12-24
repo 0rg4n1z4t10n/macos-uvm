@@ -1,0 +1,67 @@
+== 31
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+rm: mdump/mem: Permission denied
+rm: mdump: Directory not empty
+ROW kcboot-dump2        0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 MEM=2G VMM_FLAGS=-W BOOT_TIMEOUT=50 KCBOOT=1 UVM_VMM_MEMDUMP=40,/Users/runner/work/macos-uvm/macos-uvm/out/mdump
+thread 0xffffff99c609e598 state 0x9 wait_event 0xffffffc5f7d03d70 continuation 0 stack 0xffffffc5f7d00000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77 [kdk 0xffffff8000faa1b7]
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9 [kdk 0xffffff8000fab549]
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9 [kdk 0xffffff800098dfb9]
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9 [kdk 0xffffff80009809d9]
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820 [kdk 0xffffff800032bc80]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff9e92d723a0 0x0 0xffffff80002e8b50 0xffffff99c5fa14a0 0x0 0xffffffc5f7d03dc0 0xffffff8000ad7462
+0xffffff800027e19e  call_continuation (in kernel) + 46
+0xffffff8000303891  lck_mtx_sleep (in kernel) (locks.c:1169)
+0xffffff8000318a30  thread_block_reason (in kernel) (sched_prim.c:4147)
+0xffffff800031ab15  thread_invoke (in kernel) (sched_prim.c:3530)
+0xffffff800032bc80  kernel_bootstrap_thread (in kernel) (startup.c:850)
+0xffffff8000449637  machine_switch_context (in kernel) (pcb.c:514)
+0xffffff80009809d9  OSKext::removeKextBootstrap() (in kernel) (OSKext.cpp:1217)
+0xffffff800098dfb9  OSRuntimeCallStructorsInSection(OSKext*, kmod_info*, void*, segment_command_64*, char const*, unsigned long, unsigned long) (in kernel) (OSRuntime.cpp:0)
+0xffffff80009e6c7c  IOService::waitForMatchingServiceWithToken(OSDictionary*, unsigned long long, IOUserServerCheckInToken*) (in kernel) (IOService.cpp:0)
+0xffffff80009ef462  IOService::waitForService(OSDictionary*, mach_timespec*) (in kernel) (IOService.cpp:6703)
+0xffffff8000faa1b7  bootstrapPublishPlatformData() (in kernel) (bootstrap.cpp:834)
+0xffffff8000fab549  _GLOBAL__D_a (in kernel) (bootstrap.cpp:0)
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77 [kdk 0xffffff8000faa1b7]
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9 [kdk 0xffffff8000fab549]
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9 [kdk 0xffffff800098dfb9]
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9 [kdk 0xffffff80009809d9]
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820 [kdk 0xffffff800032bc80]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff9e92d723a0 0x0 0xffffff80002e8b50 0xffffff99c5fa14a0 0x0 0xffffffc5f7d03dc0 0xffffff8000ad7462
+thread 0xffffff99c609d0c8 state 0x84 wait_event 0 continuation 0 stack 0xffffffc5f7de4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffffa82c647400
+    0x200bec35d5f415e
+thread 0xffffff99c609db30 state 0x9 wait_event 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] continuation 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 [kdk 0xffffff800031bb50] stack 0x0
+thread 0xffffff99c6093b30 state 0x9 wait_event 0xffffff80013495f0 _thread_deferred_deallocation_queue+0x0 [kdk 0xffffff8000e295f0] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0x0
+thread 0xffffff99c6094598 state 0x9 wait_event 0xffffff8001349d38 _thread_stack_queue+0x0 [kdk 0xffffff8000e29d38] continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 [kdk 0xffffff8000309810] stack 0xffffffc5f7d20000
+--
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff800262efcc __ZN19IONetworkController5startEP9IOService+0x38
+    0xffffff8001e3d908 __ZN18AppleVirtIONetwork5startEP9IOService+0x68
+    0xffffff8000acd997 __ZN9IOService14startCandidateEPS_+0xf7 [kdk 0xffffff80009e5997]
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec [kdk 0xffffff80009e53ac]
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b [kdk 0xffffff80009e423b]
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159 [kdk 0xffffff80009e79a9]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff99c6006c00 0x0 0xffffff99c6006c00 0xffffff99c5fa0c48 0x0 0xffffffc5f7eefcd0 0xffffff8000ad7462
+thread 0xffffff99c5f61b30 state 0x9 wait_event 0xffffff9e92e97188 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f52598 state 0x9 wait_event 0xffffff9e92e971d8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f5e598 state 0x9 wait_event 0xffffff9e92e97228 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 [kdk 0xffffff8000a114d0] stack 0x0
+thread 0xffffff99c5f590c8 state 0x9 wait_event 0xffffffc5f7ea7ce0 continuation 0 stack 0xffffffc5f7ea4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+system-id
+system-id
+[exit 0 after 400 s]

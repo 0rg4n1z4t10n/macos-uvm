@@ -1,0 +1,317 @@
+== 37
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: /private/tmp/cs/bin/python3.14 -m pip install --upgrade pip
+==== __ZN15AppleEFIRuntime5startEP9IOService 0xffffff80018d0a64-0xffffff80018d1068
+  0xffffff80018d0a64: push   rbp                                      
+  0xffffff80018d0a65: mov    rbp, rsp                                 
+  0xffffff80018d0a68: push   r15                                      
+  0xffffff80018d0a6a: push   r14                                      
+  0xffffff80018d0a6c: push   rbx                                      
+  0xffffff80018d0a6d: push   rax                                      
+  0xffffff80018d0a6e: mov    rbx, rdi                                 
+  0xffffff80018d0a71: mov    rax, qword ptr [rip + 0x5a0]             __ZN15AppleEFIRuntime5startEP9IOService+0x5b4
+  0xffffff80018d0a78: call   qword ptr [rax + 0x5d0]                  
+  0xffffff80018d0a7e: test   al, al                                   
+  0xffffff80018d0a80: je     0xffffff80018d0be6                       
+  0xffffff80018d0a86: lea    rdi, [rip + 0x4c2]                       "CoreAnalyticsHub"
+  0xffffff80018d0a8d: xor    r15d, r15d                               
+  0xffffff80018d0a90: xor    esi, esi                                 
+  0xffffff80018d0a92: call   0xffffff8000ad8660                       __ZN9IOService15serviceMatchingEPKcP12OSDictionary+0x0
+  0xffffff80018d0a97: mov    r14, rax                                 
+  0xffffff80018d0a9a: mov    rax, qword ptr [rip + 0x597]             __ZN15AppleEFIRuntime5startEP9IOService+0x5d4
+  0xffffff80018d0aa1: mov    rdi, qword ptr [rax]                     
+  0xffffff80018d0aa4: lea    rdx, [rip - 0xcc5]                       __ZN15AppleEFIRuntime26attachCoreAnalyticsServiceEPvP9IOServiceP10IONotifier+0x0
+  0xffffff80018d0aab: mov    rsi, r14                                 
+  0xffffff80018d0aae: mov    rcx, rbx                                 
+  0xffffff80018d0ab1: xor    r8d, r8d                                 
+  0xffffff80018d0ab4: xor    r9d, r9d                                 
+  0xffffff80018d0ab7: call   0xffffff8000ad8390                       __ZN9IOService23addMatchingNotificationEPK8OSSymbolP12OSDictionaryPFbPvS5_PS_P10IONotifierES5_S5_i+0x0
+  0xffffff80018d0abc: mov    qword ptr [rbx + 0x90], rax              
+  0xffffff80018d0ac3: mov    rax, qword ptr [r14]                     
+  0xffffff80018d0ac6: mov    rdi, r14                                 
+  0xffffff80018d0ac9: call   qword ptr [rax + 0x28]                   
+  0xffffff80018d0acc: mov    rax, qword ptr [rip + 0x55d]             __ZN15AppleEFIRuntime5startEP9IOService+0x5cc
+  0xffffff80018d0ad3: mov    rsi, qword ptr [rax]                     
+  0xffffff80018d0ad6: lea    rdi, [rip + 0x149]                       "/efi"
+  0xffffff80018d0add: xor    edx, edx                                 
+  0xffffff80018d0adf: xor    ecx, ecx                                 
+  0xffffff80018d0ae1: xor    r8d, r8d                                 
+  0xffffff80018d0ae4: call   0xffffff8000abfc70                       __ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_+0x0
+  0xffffff80018d0ae9: test   rax, rax                                 
+  0xffffff80018d0aec: je     0xffffff80018d0bd3                       
+  0xffffff80018d0af2: mov    rcx, qword ptr [rax]                     
+  0xffffff80018d0af5: mov    rdi, rax                                 
+  0xffffff80018d0af8: call   qword ptr [rcx + 0x28]                   
+  0xffffff80018d0afb: mov    rax, qword ptr [rip + 0x53e]             __ZN15AppleEFIRuntime5startEP9IOService+0x5dc
+  0xffffff80018d0b02: mov    rsi, qword ptr [rax]                     
+  0xffffff80018d0b05: lea    rdi, [rip + 0x11f]                       "/"
+  0xffffff80018d0b0c: xor    r15d, r15d                               
+  0xffffff80018d0b0f: xor    edx, edx                                 
+  0xffffff80018d0b11: xor    ecx, ecx                                 
+  0xffffff80018d0b13: xor    r8d, r8d                                 
+  0xffffff80018d0b16: call   0xffffff8000abfc70                       __ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_+0x0
+  0xffffff80018d0b1b: test   rax, rax                                 
+  0xffffff80018d0b1e: je     0xffffff80018d0bd3                       
+  0xffffff80018d0b24: mov    r14, rax                                 
+  0xffffff80018d0b27: mov    rax, qword ptr [rip + 0x4fa]             __ZN15AppleEFIRuntime5startEP9IOService+0x5c4
+  0xffffff80018d0b2e: mov    rsi, qword ptr [rax]                     
+  0xffffff80018d0b31: mov    rax, qword ptr [r14]                     
+  0xffffff80018d0b34: mov    rdi, r14                                 
+  0xffffff80018d0b37: call   qword ptr [rax + 0x2a8]                  
+  0xffffff80018d0b3d: mov    rcx, qword ptr [rip + 0x4c4]             __ZN15AppleEFIRuntime5startEP9IOService+0x5a4
+  0xffffff80018d0b44: mov    rsi, qword ptr [rcx]                     
+  0xffffff80018d0b47: mov    rdi, rax                                 
+  0xffffff80018d0b4a: call   0xffffff8000a49d00                       __ZN15OSMetaClassBase12safeMetaCastEPKS_PK11OSMetaClass+0x0
+  0xffffff80018d0b4f: test   rax, rax                                 
+  0xffffff80018d0b52: je     0xffffff80018d0be1                       
+  0xffffff80018d0b58: mov    rcx, qword ptr [rax]                     
+  0xffffff80018d0b5b: mov    rdi, rax                                 
+  0xffffff80018d0b5e: call   qword ptr [rcx + 0x178]                  
+  0xffffff80018d0b64: lea    rsi, [rip + 0xc2]                        "TIANO"
+  0xffffff80018d0b6b: push   5                                        
+  0xffffff80018d0b6d: pop    rdx                                      
+  0xffffff80018d0b6e: mov    rdi, rax                                 
+  0xffffff80018d0b71: call   0xffffff80004edf50                       _strncmp+0x0
+  0xffffff80018d0b76: test   eax, eax                                 
+  0xffffff80018d0b78: je     0xffffff80018d0be1                       
+  0xffffff80018d0b7a: mov    rax, qword ptr [rip + 0x4cf]             __ZN15AppleEFIRuntime5startEP9IOService+0x5ec
+  0xffffff80018d0b81: cmp    qword ptr [rax], 0                       
+  0xffffff80018d0b85: je     0xffffff80018d0be1                       
+  0xffffff80018d0b87: mov    rax, qword ptr [rip + 0x4ba]             __ZN15AppleEFIRuntime5startEP9IOService+0x5e4
+  0xffffff80018d0b8e: cmp    qword ptr [rax], 0                       
+  0xffffff80018d0b92: je     0xffffff80018d0be1                       
+  0xffffff80018d0b94: lea    rdi, [rip + 0x98]                        "nvram-log"
+  0xffffff80018d0b9b: lea    rsi, [rip + 0xf8e]                       __ZL13gNVRAMLogging+0x0
+  0xffffff80018d0ba2: push   1                                        
+  0xffffff80018d0ba4: pop    rdx                                      
+  0xffffff80018d0ba5: call   0xffffff8000b92de0                       _PE_parse_boot_argn+0x0
+  0xffffff80018d0baa: lea    rdi, [rip + 0x8c]                        "efi-runtime"
+  0xffffff80018d0bb1: mov    rsi, rbx                                 
+  0xffffff80018d0bb4: call   0xffffff8000ad72f0                       __ZN9IOService15publishResourceEPKcP8OSObject+0x0
+  0xffffff80018d0bb9: mov    rax, qword ptr [rbx]                     
+  0xffffff80018d0bbc: mov    rdi, rbx                                 
+  0xffffff80018d0bbf: xor    esi, esi                                 
+  0xffffff80018d0bc1: call   qword ptr [rax + 0x5b0]                  
+  0xffffff80018d0bc7: mov    r15b, 1                                  
+  0xffffff80018d0bca: mov    rax, qword ptr [r14]                     
+  0xffffff80018d0bcd: mov    rdi, r14                                 
+  0xffffff80018d0bd0: call   qword ptr [rax + 0x28]                   
+  0xffffff80018d0bd3: mov    eax, r15d                                
+  0xffffff80018d0bd6: add    rsp, 8                                   
+  0xffffff80018d0bda: pop    rbx                                      
+  0xffffff80018d0bdb: pop    r14                                      
+  0xffffff80018d0bdd: pop    r15                                      
+  0xffffff80018d0bdf: pop    rbp                                      
+  0xffffff80018d0be0: ret                                             
+  0xffffff80018d0be1: xor    r15d, r15d                               
+  0xffffff80018d0be4: jmp    0xffffff80018d0bca                       __ZN15AppleEFIRuntime5startEP9IOService+0x166
+  0xffffff80018d0be6: xor    r15d, r15d                               
+  0xffffff80018d0be9: jmp    0xffffff80018d0bd3                       __ZN15AppleEFIRuntime5startEP9IOService+0x16f
+  0xffffff80018d0beb: nop                                             
+  0xffffff80018d0bec: jo     0xffffff80018d0c5f                       
+  0xffffff80018d0bef: insb   byte ptr [rdi], dx                       
+  0xffffff80018d0bf0: push   r10                                      
+  0xffffff80018d0bf5: jne    0xffffff80018d0c65                       
+  0xffffff80018d0bf7: je     0xffffff80018d0c62                       
+  0xffffff80018d0bf9: insd   dword ptr [rdi], dx                      
+  0xffffff80018d0bfa: add    byte ptr gs:[rbx + 0x69], dh             
+  0xffffff80018d0bfe: je     0xffffff80018d0c65                       
+  0xffffff80018d0c00: jo     0xffffff80018d0c74                       
+  0xffffff80018d0c04: insb   byte ptr [rdi], dx                       
+  0xffffff80018d0c05: push   r10                                      
+  0xffffff80018d0c0a: jne    0xffffff80018d0c7a                       
+  0xffffff80018d0c0c: je     0xffffff80018d0c77                       
+  0xffffff80018d0c0e: insd   dword ptr [rdi], dx                      
+  0xffffff80018d0c0f: add    byte ptr gs:[rcx], dh                    
+  0xffffff80018d0c12: xor    dh, byte ptr [rcx]                       
+  0xffffff80018d0c14: xor    dword ptr [rcx], esi                     
+  0xffffff80018d0c16: xor    dword ptr [rcx], esi                     
+  0xffffff80018d0c18: xor    dh, byte ptr [rcx]                       
+  0xffffff80018d0c1a: xor    dh, byte ptr [rdx]                       
+  0xffffff80018d0c1c: xor    dh, byte ptr [rcx]                       
+  0xffffff80018d0c1e: xor    dh, byte ptr [rcx]                       
+  0xffffff80018d0c20: xor    dh, byte ptr [rcx]                       
+  0xffffff80018d0c22: xor    dword ptr [rcx], esi                     
+  0xffffff80018d0c24: xor    dword ptr [rax], eax                     
+==== __ZN13AppleEFINVRAM5startEP9IOService 0xffffff80018d4a4a-0xffffff80018d4d20
+  0xffffff80018d4a4a: push   rbp                                      
+  0xffffff80018d4a4b: mov    rbp, rsp                                 
+  0xffffff80018d4a4e: push   r15                                      
+  0xffffff80018d4a50: push   r14                                      
+  0xffffff80018d4a52: push   r12                                      
+  0xffffff80018d4a54: push   rbx                                      
+  0xffffff80018d4a55: sub    rsp, 0x10                                
+  0xffffff80018d4a59: mov    r14, rsi                                 
+  0xffffff80018d4a5c: mov    rbx, rdi                                 
+  0xffffff80018d4a5f: cmp    byte ptr [rip + 0xa8ea], 1               __ZL13gNVRAMLogging+0x0
+  0xffffff80018d4a66: jne    0xffffff80018d4a82                       
+  0xffffff80018d4a68: lea    rdi, [rip + 0x6d1e]                      __ZN13AppleEFINVRAM18getNVRAMPartitionsEv.cold.1+0x2ab
+  0xffffff80018d4a6f: lea    rsi, [rip + 0x6d38]                      "start"
+  0xffffff80018d4a76: mov    edx, 0x4ed                               
+  0xffffff80018d4a7b: xor    eax, eax                                 
+  0xffffff80018d4a7d: call   0xffffff8000ab67b0                       _IOLog+0x0
+  0xffffff80018d4a82: mov    dword ptr [rbp - 0x28], 0                
+  0xffffff80018d4a89: mov    rax, qword ptr [rip + 0x95b8]            __ZL25gAppleSystemPartitionGuid+0x58
+  0xffffff80018d4a90: mov    rdi, rbx                                 
+  0xffffff80018d4a93: mov    rsi, r14                                 
+  0xffffff80018d4a96: call   qword ptr [rax + 0x5d0]                  
+  0xffffff80018d4a9c: test   al, al                                   
+  0xffffff80018d4a9e: je     0xffffff80018d4d00                       
+  0xffffff80018d4aa4: mov    r12, qword ptr [rip + 0x95b5]            __ZL25gAppleSystemPartitionGuid+0x70
+  0xffffff80018d4aab: mov    rsi, qword ptr [r12]                     
+  0xffffff80018d4aaf: lea    rdi, [rip + 0x6cfe]                      "/efi"
+  0xffffff80018d4ab6: xor    r15d, r15d                               
+  0xffffff80018d4ab9: xor    edx, edx                                 
+  0xffffff80018d4abb: xor    ecx, ecx                                 
+  0xffffff80018d4abd: xor    r8d, r8d                                 
+  0xffffff80018d4ac0: call   0xffffff8000abfc70                       __ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_+0x0
+  0xffffff80018d4ac5: test   rax, rax                                 
+  0xffffff80018d4ac8: je     0xffffff80018d4d08                       
+  0xffffff80018d4ace: mov    rcx, qword ptr [rax]                     
+  0xffffff80018d4ad1: mov    rdi, rax                                 
+  0xffffff80018d4ad4: call   qword ptr [rcx + 0x28]                   
+  0xffffff80018d4ad7: mov    rax, qword ptr [rip + 0x952a]            __ZL25gAppleSystemPartitionGuid+0x18
+  0xffffff80018d4ade: mov    rsi, qword ptr [rax]                     
+  0xffffff80018d4ae1: mov    rdi, r14                                 
+  0xffffff80018d4ae4: call   0xffffff8000a49d00                       __ZN15OSMetaClassBase12safeMetaCastEPKS_PK11OSMetaClass+0x0
+  0xffffff80018d4ae9: mov    qword ptr [rbx + 0xb8], rax              
+  0xffffff80018d4af0: test   rax, rax                                 
+  0xffffff80018d4af3: je     0xffffff80018d4cd8                       
+  0xffffff80018d4af9: mov    rcx, qword ptr [rax]                     
+  0xffffff80018d4afc: mov    rdi, rax                                 
+  0xffffff80018d4aff: call   qword ptr [rcx + 0x20]                   
+  0xffffff80018d4b02: lea    rdi, [rip + 0x6ce8]                      "debug"
+  0xffffff80018d4b09: lea    rsi, [rbp - 0x28]                        
+  0xffffff80018d4b0d: mov    edx, 4                                   
+  0xffffff80018d4b12: call   0xffffff8000b92de0                       _PE_parse_boot_argn+0x0
+  0xffffff80018d4b17: test   eax, eax                                 
+  0xffffff80018d4b19: je     0xffffff80018d4b22                       
+  0xffffff80018d4b1b: mov    byte ptr [rbx + 0xf9], 1                 
+  0xffffff80018d4b22: lea    rdi, [rip + 0x6cce]                      "nvram-log"
+  0xffffff80018d4b29: lea    rsi, [rip + 0xa820]                      __ZL13gNVRAMLogging+0x0
+  0xffffff80018d4b30: mov    edx, 1                                   
+  0xffffff80018d4b35: call   0xffffff8000b92de0                       _PE_parse_boot_argn+0x0
+  0xffffff80018d4b3a: mov    rdi, qword ptr [rip + 0xa807]            __ZL18gAppleEFINVRAMLock+0x0
+  0xffffff80018d4b41: call   0xffffff800052ef20                       _lck_mtx_lock+0x0
+  0xffffff80018d4b46: mov    rdi, qword ptr [rbx + 0xc8]              
+  0xffffff80018d4b4d: mov    rax, qword ptr [rdi]                     
+  0xffffff80018d4b50: call   qword ptr [rax + 0x158]                  
+  0xffffff80018d4b56: mov    rdi, qword ptr [rbx + 0xd0]              
+  0xffffff80018d4b5d: mov    rax, qword ptr [rdi]                     
+  0xffffff80018d4b60: call   qword ptr [rax + 0x158]                  
+  0xffffff80018d4b66: mov    rdi, qword ptr [rbx + 0xd8]              
+  0xffffff80018d4b6d: mov    rax, qword ptr [rdi]                     
+  0xffffff80018d4b70: call   qword ptr [rax + 0x158]                  
+  0xffffff80018d4b76: mov    rdi, rbx                                 
+  0xffffff80018d4b79: call   0xffffff80018d4d20                       __ZN13AppleEFINVRAM17cacheAllVariablesEv+0x0
+  0xffffff80018d4b7e: mov    rdi, qword ptr [rip + 0xa7c3]            __ZL18gAppleEFINVRAMLock+0x0
+  0xffffff80018d4b85: call   0xffffff800052f270                       _lck_mtx_unlock+0x0
+  0xffffff80018d4b8a: mov    rdi, rbx                                 
+  0xffffff80018d4b8d: call   0xffffff80018d54cc                       __ZN13AppleEFINVRAM14backupBootPathEv+0x0
+  0xffffff80018d4b92: mov    rdi, rbx                                 
+  0xffffff80018d4b95: call   0xffffff80018d8fda                       __ZN13AppleEFINVRAM16restorePanicInfoEv+0x0
+  0xffffff80018d4b9a: mov    rdi, rbx                                 
+  0xffffff80018d4b9d: call   0xffffff80018d9244                       __ZN13AppleEFINVRAM22restoreBootAudioVolumeEv+0x0
+  0xffffff80018d4ba2: mov    rdi, rbx                                 
+  0xffffff80018d4ba5: call   0xffffff80018d5522                       __ZN13AppleEFINVRAM22deleteOneTimeVariablesEv+0x0
+  0xffffff80018d4baa: call   0xffffff8000ad6100                       __ZN9IOService11getPlatformEv+0x0
+  0xffffff80018d4baf: test   rax, rax                                 
+  0xffffff80018d4bb2: je     0xffffff80018d4d00                       
+  0xffffff80018d4bb8: mov    r14, rax                                 
+  0xffffff80018d4bbb: mov    rsi, qword ptr [r12]                     
+  0xffffff80018d4bbf: lea    rdi, [rip + 0x6c3b]                      "/options"
+  0xffffff80018d4bc6: xor    edx, edx                                 
+  0xffffff80018d4bc8: xor    ecx, ecx                                 
+  0xffffff80018d4bca: xor    r8d, r8d                                 
+  0xffffff80018d4bcd: call   0xffffff8000abfc70                       __ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_+0x0
+  0xffffff80018d4bd2: test   rax, rax                                 
+  0xffffff80018d4bd5: jne    0xffffff80018d4d05                       
+  0xffffff80018d4bdb: mov    rsi, qword ptr [r12]                     
+  0xffffff80018d4bdf: lea    rdi, [rip + 0x6c24]                      "/"
+  0xffffff80018d4be6: xor    edx, edx                                 
+  0xffffff80018d4be8: xor    ecx, ecx                                 
+  0xffffff80018d4bea: xor    r8d, r8d                                 
+  0xffffff80018d4bed: call   0xffffff8000abfc70                       __ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_+0x0
+  0xffffff80018d4bf2: test   rax, rax                                 
+  0xffffff80018d4bf5: je     0xffffff80018d4c50                       
+  0xffffff80018d4bf7: mov    r15, rax                                 
+  0xffffff80018d4bfa: cmp    byte ptr [rip + 0xa74f], 1               __ZL13gNVRAMLogging+0x0
+  0xffffff80018d4c01: jne    0xffffff80018d4c1d                       
+  0xffffff80018d4c03: lea    rdi, [rip + 0x6c02]                      __ZN13AppleEFINVRAM18getNVRAMPartitionsEv.cold.1+0x32a
+  0xffffff80018d4c0a: lea    rsi, [rip + 0x6b9d]                      "start"
+  0xffffff80018d4c11: mov    edx, 0x521                               
+  0xffffff80018d4c16: xor    eax, eax                                 
+  0xffffff80018d4c18: call   0xffffff8000ab67b0                       _IOLog+0x0
+  0xffffff80018d4c1d: mov    rdx, qword ptr [r12]                     
+  0xffffff80018d4c21: mov    rax, qword ptr [rbx]                     
+  0xffffff80018d4c24: lea    rsi, [rip + 0x6c1c]                      "options"
+  0xffffff80018d4c2b: mov    rdi, rbx                                 
+  0xffffff80018d4c2e: call   qword ptr [rax + 0x3b0]                  
+  0xffffff80018d4c34: mov    rdx, qword ptr [r12]                     
+  0xffffff80018d4c38: mov    rax, qword ptr [rbx]                     
+  0xffffff80018d4c3b: mov    rdi, rbx                                 
+  0xffffff80018d4c3e: mov    rsi, r15                                 
+  0xffffff80018d4c41: call   qword ptr [rax + 0x358]                  
+  0xffffff80018d4c47: mov    rax, qword ptr [r15]                     
+  0xffffff80018d4c4a: mov    rdi, r15                                 
+  0xffffff80018d4c4d: call   qword ptr [rax + 0x28]                   
+  0xffffff80018d4c50: lea    rdi, [rip + 0x6bf8]                      "RegisterNVRAM"
+  0xffffff80018d4c57: call   0xffffff8000a7b2f0                       __ZN8OSSymbol11withCStringEPKc+0x0
+  0xffffff80018d4c5c: test   rax, rax                                 
+  0xffffff80018d4c5f: je     0xffffff80018d4d00                       
+  0xffffff80018d4c65: mov    r15, rax                                 
+  0xffffff80018d4c68: mov    rax, qword ptr [r14]                     
+  0xffffff80018d4c6b: mov    qword ptr [rsp], 0                       
+  0xffffff80018d4c73: mov    rdi, r14                                 
+  0xffffff80018d4c76: mov    rsi, r15                                 
+  0xffffff80018d4c79: xor    edx, edx                                 
+  0xffffff80018d4c7b: mov    rcx, rbx                                 
+  0xffffff80018d4c7e: xor    r8d, r8d                                 
+  0xffffff80018d4c81: xor    r9d, r9d                                 
+  0xffffff80018d4c84: call   qword ptr [rax + 0x6b8]                  
+  0xffffff80018d4c8a: mov    rax, qword ptr [r15]                     
+  0xffffff80018d4c8d: mov    rdi, r15                                 
+  0xffffff80018d4c90: call   qword ptr [rax + 0x28]                   
+  0xffffff80018d4c93: mov    rax, qword ptr [rbx]                     
+  0xffffff80018d4c96: mov    rdi, rbx                                 
+  0xffffff80018d4c99: xor    esi, esi                                 
+  0xffffff80018d4c9b: call   qword ptr [rax + 0x5b0]                  
+  0xffffff80018d4ca1: mov    bl, 1                                    
+  0xffffff80018d4ca3: cmp    byte ptr [rip + 0xa6a6], 1               __ZL13gNVRAMLogging+0x0
+  0xffffff80018d4caa: jne    0xffffff80018d4cc6                       
+  0xffffff80018d4cac: lea    rdi, [rip + 0x6baa]                      __ZN13AppleEFINVRAM18getNVRAMPartitionsEv.cold.1+0x37b
+  0xffffff80018d4cb3: lea    rsi, [rip + 0x6af4]                      "start"
+  0xffffff80018d4cba: mov    edx, 0x531                               
+  0xffffff80018d4cbf: xor    eax, eax                                 
+  0xffffff80018d4cc1: call   0xffffff8000ab67b0                       _IOLog+0x0
+  0xffffff80018d4cc6: and    bl, 1                                    
+  0xffffff80018d4cc9: mov    eax, ebx                                 
+  0xffffff80018d4ccb: add    rsp, 0x10                                
+  0xffffff80018d4ccf: pop    rbx                                      
+  0xffffff80018d4cd0: pop    r12                                      
+  0xffffff80018d4cd2: pop    r14                                      
+  0xffffff80018d4cd4: pop    r15                                      
+  0xffffff80018d4cd6: pop    rbp                                      
+  0xffffff80018d4cd7: ret                                             
+  0xffffff80018d4cd8: cmp    byte ptr [rip + 0xa671], 1               __ZL13gNVRAMLogging+0x0
+  0xffffff80018d4cdf: jne    0xffffff80018d4d00                       
+  0xffffff80018d4ce1: lea    rdi, [rip + 0x6ad1]                      __ZN13AppleEFINVRAM18getNVRAMPartitionsEv.cold.1+0x2d7
+  0xffffff80018d4ce8: lea    rsi, [rip + 0x6abf]                      "start"
+  0xffffff80018d4cef: xor    r15d, r15d                               
+  0xffffff80018d4cf2: mov    edx, 0x4f7                               
+  0xffffff80018d4cf7: xor    eax, eax                                 
+  0xffffff80018d4cf9: call   0xffffff8000ab67b0                       _IOLog+0x0
+  0xffffff80018d4cfe: jmp    0xffffff80018d4d08                       __ZN13AppleEFINVRAM5startEP9IOService+0x2be
+  0xffffff80018d4d00: xor    r15d, r15d                               
+  0xffffff80018d4d03: jmp    0xffffff80018d4d08                       __ZN13AppleEFINVRAM5startEP9IOService+0x2be
+  0xffffff80018d4d05: mov    r15, rax                                 
+  0xffffff80018d4d08: lea    r14, [rbp - 0x21]                        
+  0xffffff80018d4d0c: mov    rdi, r15                                 
+  0xffffff80018d4d0f: mov    rsi, rbx                                 
+  0xffffff80018d4d12: mov    rdx, r14                                 
+  0xffffff80018d4d15: call   0xffffff80018dafc5                       __ZN13AppleEFINVRAM5startEP9IOService.cold.1+0x0
+  0xffffff80018d4d1a: mov    bl, byte ptr [r14]                       
+  0xffffff80018d4d1d: jmp    0xffffff80018d4cc6                       __ZN13AppleEFINVRAM5startEP9IOService+0x27c
+  0xffffff80018d4d1f: nop                                             
+[exit 0 after 13 s]

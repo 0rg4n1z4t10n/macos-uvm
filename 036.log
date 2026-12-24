@@ -1,0 +1,7 @@
+== 36
+hint: See PEP 668 for the detailed specification.
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/tools/kcdis.py", line 6, in <module>
+    import capstone
+ModuleNotFoundError: No module named 'capstone'
+[exit 0 after 6 s]

@@ -1,0 +1,177 @@
+kernel cr3 0x4212000
+kernel_stack_size 0x4000, threads at 0xffffff80011b3390
+thread 0xffffff900a734b30 state 0x9 wait_event 0xffffffd458fa7d70 continuation 0 stack 0xffffffd458fa4000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a735598 state 0x84 wait_event 0 continuation 0 stack 0xffffffd459158000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff99a3f47c00
+    0x200bec35d5f415e
+thread 0xffffff900a7340c8 state 0x9 wait_event 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 continuation 0xffffff8000403b50 _sched_timeshare_maintenance_continue+0x0 stack 0x0
+thread 0xffffff900a72d598 state 0x9 wait_event 0xffffff80013495f0 _thread_deferred_deallocation_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0x0
+thread 0xffffff900a72c0c8 state 0x9 wait_event 0xffffff8001349d38 _thread_stack_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fc4000
+thread 0xffffff900a72cb30 state 0x9 wait_event 0xffffff8001349c90 _thread_exception_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fcc000
+thread 0xffffff900a729598 state 0x9 wait_event 0xffffff8001349cc0 _thread_backtrace_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd458fd4000
+thread 0xffffff900a7280c8 state 0x9 wait_event 0xffffff800113de80 _thread_call_daemon_awake+0x0 continuation 0xffffff8000431650 _thread_call_daemon_continue+0x0 stack 0x0
+thread 0xffffff900a728b30 state 0x9 wait_event 0xffffff80011a92c8 _percpu_slot_smr_worker+0x48 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 stack 0xffffffd458fe4000
+thread 0xffffff900a738b30 state 0x9 wait_event 0xffffff80011bd8b0 _mapping_replenish_event+0x0 continuation 0 stack 0xffffffd458fec000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80005199c5 _mapping_replenish+0x285
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a739598 state 0x9 wait_event 0xffffff80013b6410 __ZL16gIOTerminateWork+0x0 continuation 0 stack 0xffffffd458ffc000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000ad597d __ZN9IOService15terminateThreadEPvi+0x14d
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a7380c8 state 0x9 wait_event 0xffffff8670f20728 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a7300c8 state 0x9 wait_event 0xffffff80013470a0 _core_analytics_event_queue+0x0 continuation 0xffffff80003f1810 __mpsc_queue_thread_continue+0x0 stack 0xffffffd459038000
+thread 0xffffff900a730b30 state 0x9 wait_event 0xffffff8001368040 _vm_reclaim_scavenger_cond+0x0 continuation 0xffffff80004c8160 _vm_reclaim_scavenger_thread_continue+0x0 stack 0x0
+thread 0xffffff900a7a70c8 state 0x9 wait_event 0 continuation 0xffffff80004b8290 _vm_pageout_garbage_collect+0x0 stack 0xffffffd459048000
+thread 0xffffff900a7a8598 state 0x9 wait_event 0xffffff800113ca80 _thread_call_groups+0x280 continuation 0xffffff80004319d0 _thread_call_thread+0x0 stack 0x0
+thread 0xffffff900a7a9b30 state 0x9 wait_event 0xffffff8670f200e8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a79f0c8 state 0x9 wait_event 0xffffff8670f20458 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a7a4598 state 0x9 wait_event 0xffffff800113ca80 _thread_call_groups+0x280 continuation 0xffffff80004319d0 _thread_call_thread+0x0 stack 0x0
+thread 0xffffff900a7a3b30 state 0x9 wait_event 0xffffff8670f20318 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a7a30c8 state 0x9 wait_event 0xffffffc4f0bc81b8 continuation 0 stack 0xffffffd459070000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff80019ebf5e __ZN13AppleKeyStore13handle_eventsEv+0x52
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a819598 state 0x9 wait_event 0xffffffd45909bf10 continuation 0 stack 0xffffffd459098000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8001ab05ad __Z22LDMShouldEnforceParityv+0x7a
+    0xffffff8001ab0712 __Z14LDMCheckParityPv+0x10
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a818b30 state 0x9 wait_event 0xffffff8670f20638 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a816b30 state 0x9 wait_event 0xffffff8670f20c28 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a815598 state 0x9 wait_event 0xff8670f20c68 continuation 0 stack 0xffffffd4590d0000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8002070f1f ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+    0xffffff800207123f __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a814b30 state 0x9 wait_event 0xffffff8670f20cc8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a82a0c8 state 0x9 wait_event 0xffffff8670f20368 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a7a0598 state 0x9 wait_event 0xffffff8670f201d8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a79fb30 state 0x9 wait_event 0xffffffae8d6612c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 stack 0xffffffd459060000
+thread 0xffffff900a7a90c8 state 0x9 wait_event 0xffffffae8d6652c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 stack 0xffffffd459100000
+thread 0xffffff900a82ab30 state 0x9 wait_event 0xffffffae8d6692c8 continuation 0xffffff800040e530 ___smr_worker_continue+0x0 stack 0xffffffd459108000
+thread 0xffffff900a82b598 state 0x84 wait_event 0 continuation 0 stack 0xffffffd4591b0000
+    0xffffff8000366040 _Thread_continue+0x0
+thread 0xffffff900a8160c8 state 0x84 wait_event 0 continuation 0 stack 0xffffffd459110000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8001141fc0 _scdatas+0x2400
+thread 0xffffff900a8180c8 state 0x84 wait_event 0 continuation 0 stack 0xffffffd459140000
+    0xffffff8000366040 _Thread_continue+0x0
+thread 0xffffff900a8140c8 state 0x9 wait_event 0xffffff80011b2870 _sched_update_powered_cores_wakeup+0x0 continuation 0xffffff800040ad10 _sched_update_powered_cores_continue+0x0 stack 0x0
+thread 0xffffff900a820b30 state 0x9 wait_event 0xffffff8670f20f48 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a821598 state 0x9 wait_event 0xffffff8670f20a48 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a825598 state 0x9 wait_event 0xffffff8670f20228 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a8240c8 state 0x9 wait_event 0xffffff8670f206d8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a827598 state 0x9 wait_event 0xffffffd45918bc80 continuation 0 stack 0xffffffd459188000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32
+    0xffffff800262efcc __ZN19IONetworkController5startEP9IOService+0x38
+    0xffffff8001e3d908 __ZN18AppleVirtIONetwork5startEP9IOService+0x68
+    0xffffff8000acd997 __ZN9IOService14startCandidateEPS_+0xf7
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a8260c8 state 0x9 wait_event 0xffffffd459033ce0 continuation 0 stack 0xffffffd459030000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a826b30 state 0x9 wait_event 0xffffff8670f207c8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a823598 state 0x9 wait_event 0xffffff8670f208b8 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a822b30 state 0x9 wait_event 0xffffff8670f1f138 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a7aa598 state 0x9 wait_event 0xffffffd45914bce0 continuation 0 stack 0xffffffd459148000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a79e598 state 0x9 wait_event 0xffffffd4591abce0 continuation 0 stack 0xffffffd4591a8000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a824b30 state 0x9 wait_event 0xffffff8670f1f048 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a79db30 state 0x9 wait_event 0xffffffd4591a3ce0 continuation 0 stack 0xffffffd4591a0000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a731598 state 0x9 wait_event 0xffffff8670f1fc28 continuation 0xffffff8000af94d0 __ZN10IOWorkLoop10threadMainEv+0x0 stack 0x0
+thread 0xffffff900a8200c8 state 0x9 wait_event 0xffffffd459053ce0 continuation 0 stack 0xffffffd459050000
+    0xffffff8000531637 _machine_switch_context+0xd7
+    0xffffff8000402b15 _thread_invoke+0x455
+    0xffffff8000400a30 _thread_block_reason+0xf0
+    0xffffff80003eb891 _lck_mtx_sleep+0x61
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc
+    0xffffff8000acf505 __ZN9IOService13checkResourceEP8OSObject+0x225
+    0xffffff8000ace0f9 __ZN9IOService14checkResourcesEv+0x59
+    0xffffff8000acd910 __ZN9IOService14startCandidateEPS_+0x70
+    0xffffff8000acd3ac __ZN9IOService15probeCandidatesEP12OSOrderedSet+0xfec
+    0xffffff8000acc23b __ZN9IOService14doServiceMatchEj+0x36b
+    0xffffff8000acf9a9 __ZN15_IOConfigThread4mainEPvi+0x159
+    0xffffff800036619e _call_continuation+0x2e
+thread 0xffffff900a8220c8 state 0x9 wait_event 0xffffff800113d480 _thread_call_groups+0xc80 continuation 0xffffff80004319d0 _thread_call_thread+0x0 stack 0x0

@@ -1,0 +1,9 @@
+== 41
+_gIOPlatformUUIDAndSerialDone 0xffffff8000e16048 __DATA -> kc 0xffffff8001336048 phys 0x1336048
+_gIOOptionsEntry missing
+_gIOPlatform missing
+ROW kcboot-uuidpeek     0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=30 KCBOOT=1 UVM_VMM_TRACE=12 UVM_VMM_PEEK=0x1336048
+uvm-vmm: peek 0x1336048 = 0
+uvm-vmm: peek 0x1336048 = 0
+uvm-vmm: peek 0x1336048 = 0
+[exit 0 after 278 s]

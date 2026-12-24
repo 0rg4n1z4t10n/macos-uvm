@@ -1,0 +1,31 @@
+== 28
+thread 0xffffff900a734b30 state 0x9 wait_event 0xffffffd458fa7d70 continuation 0 stack 0xffffffd458fa4000
+    0xffffff8000531637 _machine_switch_context+0xd7 [kdk 0xffffff8000449637]
+    0xffffff8000402b15 _thread_invoke+0x455 [kdk 0xffffff800031ab15]
+    0xffffff8000400a30 _thread_block_reason+0xf0 [kdk 0xffffff8000318a30]
+    0xffffff80003eb891 _lck_mtx_sleep+0x61 [kdk 0xffffff8000303891]
+    0xffffff8000acec7c __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x1cc [kdk 0xffffff80009e6c7c]
+    0xffffff8000ad7462 __ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec+0x32 [kdk 0xffffff80009ef462]
+    0xffffff8000ce81b7 __ZL28bootstrapPublishPlatformDatav+0x77 [kdk 0xffffff8000faa1b7]
+    0xffffff8000ce9549 __GLOBAL__D_a+0x9 [kdk 0xffffff8000fab549]
+    0xffffff8000a75fb9 __ZL31OSRuntimeCallStructorsInSectionP6OSKextP9kmod_infoPvP18segment_command_64PKcmm+0x1b9 [kdk 0xffffff800098dfb9]
+    0xffffff8000a689d9 __ZN6OSKext19removeKextBootstrapEv+0x1c9 [kdk 0xffffff80009809d9]
+    0xffffff8000413c80 _kernel_bootstrap_thread+0x820 [kdk 0xffffff800032bc80]
+    0xffffff800036619e _call_continuation+0x2e [kdk 0xffffff800027e19e]
+  wait event is on its own stack: 0x0 0xffffff94d7328700 0x0 0xffffff80002e8b50 0xffffff86710722a8 0x0 0xffffffd458fa7dc0 0xffffff8000ad7462
+  stack scan from 0xffffffd458fa7c00:
+0xffffff800027e19e  call_continuation (in kernel) + 46
+0xffffff8000303891  lck_mtx_sleep (in kernel) (locks.c:1169)
+0xffffff8000318a30  thread_block_reason (in kernel) (sched_prim.c:4147)
+0xffffff800031ab15  thread_invoke (in kernel) (sched_prim.c:3530)
+0xffffff800032bc80  kernel_bootstrap_thread (in kernel) (startup.c:850)
+0xffffff8000449637  machine_switch_context (in kernel) (pcb.c:514)
+0xffffff80009809d9  OSKext::removeKextBootstrap() (in kernel) (OSKext.cpp:1217)
+0xffffff800098dfb9  OSRuntimeCallStructorsInSection(OSKext*, kmod_info*, void*, segment_command_64*, char const*, unsigned long, unsigned long) (in kernel) (OSRuntime.cpp:0)
+0xffffff80009e6c7c  IOService::waitForMatchingServiceWithToken(OSDictionary*, unsigned long long, IOUserServerCheckInToken*) (in kernel) (IOService.cpp:0)
+0xffffff80009ef462  IOService::waitForService(OSDictionary*, mach_timespec*) (in kernel) (IOService.cpp:6703)
+0xffffff8000faa1b7  bootstrapPublishPlatformData() (in kernel) (bootstrap.cpp:834)
+0xffffff8000fab549  _GLOBAL__D_a (in kernel) (bootstrap.cpp:0)
+_sKextLock missing
+__ZL9sKextLock 0xffffff8000e94ed8 __DATA -> kc 0xffffff80013b4ed8 phys 0x13b4ed8
+[exit 0 after 19 s]

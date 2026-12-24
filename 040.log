@@ -1,0 +1,133 @@
+== 40
+kernel[0xffffff8000a31d02] <+98>:   callq  0xffffff80009d7c70        ; IORegistryEntry::fromPath at IORegistryEntry.cpp:1569
+kernel[0xffffff8000a31d07] <+103>:  testq  %rax, %rax
+kernel[0xffffff8000a31d0a] <+106>:  je     0xffffff8000a31fb9        ; <+793> at IOPlatformExpert.cpp:2269:50
+kernel[0xffffff8000a31d20] <+128>:  callq  *0x2b8(%rax)
+kernel[0xffffff8000a31d26] <+134>:  testq  %rax, %rax
+kernel[0xffffff8000a31d29] <+137>:  je     0xffffff8000a31fa4        ; <+772> at OSSharedPtr.h
+kernel[0xffffff8000a31d38] <+152>:  callq  *0x38(%rax)
+kernel[0xffffff8000a31d50] <+176>:  cmpq   %rcx, %rax
+kernel[0xffffff8000a31d53] <+179>:  je     0xffffff8000a31d63        ; <+195> at IOPlatformExpert.cpp:2248:21
+kernel[0xffffff8000a31d59] <+185>:  testq  %rax, %rax
+kernel[0xffffff8000a31d5c] <+188>:  jne    0xffffff8000a31d50        ; <+176> [inlined] OSMetaClass::checkMetaCast(OSMetaClassBase const*) const + 30 at OSMetaClass.cpp:1388:28
+kernel[0xffffff8000a31d5e] <+190>:  jmp    0xffffff8000a31fa7        ; <+775> at IOPlatformExpert.cpp:2265:10
+kernel[0xffffff8000a31d6a] <+202>:  callq  *0x140(%rax)
+kernel[0xffffff8000a31d70] <+208>:  cmpl   $0x10, %eax
+kernel[0xffffff8000a31d73] <+211>:  jne    0xffffff8000a31fa4        ; <+772> at OSSharedPtr.h
+kernel[0xffffff8000a31e29] <+393>:  callq  0xffffff80009ad190        ; SHA1Init at corecrypto_sha1.c:42
+kernel[0xffffff8000a31e3d] <+413>:  callq  0xffffff80009ad290        ; SHA1Update at corecrypto_sha1.c:53
+kernel[0xffffff8000a31e49] <+425>:  callq  *0x178(%rax)
+kernel[0xffffff8000a31e59] <+441>:  callq  *0x140(%rax)
+kernel[0xffffff8000a31e67] <+455>:  callq  0xffffff80009ad290        ; SHA1Update at corecrypto_sha1.c:53
+kernel[0xffffff8000a31e73] <+467>:  callq  0xffffff80009ad460        ; SHA1Final at corecrypto_sha1.c:64
+kernel[0xffffff8000a31f62] <+706>:  callq  0xffffff8000851dd0        ; snprintf at subr_prf.c:471
+kernel[0xffffff8000a31f79] <+729>:  callq  *0x88(%rax)
+kernel[0xffffff8000a31f7f] <+735>:  testq  %rax, %rax
+kernel[0xffffff8000a31f82] <+738>:  je     0xffffff8000a31fa4        ; <+772> at OSSharedPtr.h
+kernel[0xffffff8000a31f91] <+753>:  callq  *0x120(%rax)
+kernel[0xffffff8000a31f97] <+759>:  testb  %al, %al
+kernel[0xffffff8000a31f99] <+761>:  jne    0xffffff8000a31fa7        ; <+775> at IOPlatformExpert.cpp:2265:10
+kernel[0xffffff8000a31fa1] <+769>:  callq  *0x28(%rax)
+kernel[0xffffff8000a31fad] <+781>:  callq  *0x28(%rax)
+kernel[0xffffff8000a31fb0] <+784>:  testq  %r15, %r15
+kernel[0xffffff8000a31fb3] <+787>:  jne    0xffffff8000a320a5        ; <+1029> at IOPlatformExpert.cpp:2282:3
+kernel[0xffffff8000a31fce] <+814>:  callq  0xffffff80009d7c70        ; IORegistryEntry::fromPath at IORegistryEntry.cpp:1569
+kernel[0xffffff8000a31fd3] <+819>:  testq  %rax, %rax
+kernel[0xffffff8000a31fd6] <+822>:  je     0xffffff8000a320cb        ; <+1067> at IOPlatformExpert.cpp
+kernel[0xffffff8000a31fec] <+844>:  callq  *0x2b8(%rax)
+kernel[0xffffff8000a31ff2] <+850>:  testq  %rax, %rax
+kernel[0xffffff8000a31ff5] <+853>:  je     0xffffff8000a32094        ; <+1012> at OSSharedPtr.h
+kernel[0xffffff8000a32004] <+868>:  callq  *0x38(%rax)
+kernel[0xffffff8000a32020] <+896>:  cmpq   %rcx, %rax
+kernel[0xffffff8000a32023] <+899>:  je     0xffffff8000a32030        ; <+912> at IOPlatformExpert.cpp:2272:22
+kernel[0xffffff8000a32029] <+905>:  testq  %rax, %rax
+kernel[0xffffff8000a3202c] <+908>:  jne    0xffffff8000a32020        ; <+896> [inlined] OSMetaClass::checkMetaCast(OSMetaClassBase const*) const + 34 at OSMetaClass.cpp:1388:28
+kernel[0xffffff8000a3202e] <+910>:  jmp    0xffffff8000a32097        ; <+1015> at IOPlatformExpert.cpp:2276:11
+kernel[0xffffff8000a32037] <+919>:  callq  *0x140(%rax)
+kernel[0xffffff8000a3203d] <+925>:  cmpl   $0x10, %eax
+kernel[0xffffff8000a32040] <+928>:  jne    0xffffff8000a32094        ; <+1012> at OSSharedPtr.h
+kernel[0xffffff8000a32049] <+937>:  callq  *0x178(%rax)
+kernel[0xffffff8000a32056] <+950>:  callq  0xffffff800099d0f0        ; uuid_unparse at uuid.c:197
+kernel[0xffffff8000a32069] <+969>:  callq  *0x88(%rax)
+kernel[0xffffff8000a3206f] <+975>:  testq  %rax, %rax
+kernel[0xffffff8000a32072] <+978>:  je     0xffffff8000a32094        ; <+1012> at OSSharedPtr.h
+kernel[0xffffff8000a32081] <+993>:  callq  *0x120(%rax)
+kernel[0xffffff8000a32087] <+999>:  testb  %al, %al
+kernel[0xffffff8000a32089] <+1001>: jne    0xffffff8000a32097        ; <+1015> at IOPlatformExpert.cpp:2276:11
+kernel[0xffffff8000a32091] <+1009>: callq  *0x28(%rax)
+kernel[0xffffff8000a3209d] <+1021>: callq  *0x28(%rax)
+kernel[0xffffff8000a320a0] <+1024>: testq  %r15, %r15
+kernel[0xffffff8000a320a3] <+1027>: je     0xffffff8000a320cb        ; <+1067> at IOPlatformExpert.cpp
+kernel[0xffffff8000a320b5] <+1045>: callq  *0x268(%rax)
+kernel[0xffffff8000a320c8] <+1064>: callq  *0x28(%rax)
+kernel[0xffffff8000a320d5] <+1077>: cmpq   -0x30(%rbp), %rax
+kernel[0xffffff8000a320d9] <+1081>: jne    0xffffff8000a320ed        ; <+1101> at IOPlatformExpert.cpp
+kernel[0xffffff8000a320ed] <+1101>: callq  0xffffff800029a100        ; __stack_chk_fail at stack_protector.c:36
+kernel[0xffffff8000a3149a] <+10>:  cmpl   $0x0, 0x4be0df(%rip)      ; panicDebugging
+kernel[0xffffff8000a314a1] <+17>:  je     0xffffff8000a3159b        ; <+267> at IOPlatformExpert.cpp:1523:2
+kernel[0xffffff8000a314a7] <+23>:  testb  $0x10, 0x500b28(%rip)     ; debug_boot_arg + 2
+kernel[0xffffff8000a314ae] <+30>:  jne    0xffffff8000a3159b        ; <+267> at IOPlatformExpert.cpp:1523:2
+kernel[0xffffff8000a314cf] <+63>:  callq  0xffffff80009d7c70        ; IORegistryEntry::fromPath at IORegistryEntry.cpp:1569
+kernel[0xffffff8000a314d7] <+71>:  testq  %rax, %rax
+kernel[0xffffff8000a314da] <+74>:  je     0xffffff8000a3159b        ; <+267> at IOPlatformExpert.cpp:1523:2
+kernel[0xffffff8000a314f0] <+96>:  callq  *0x2b8(%rax)
+kernel[0xffffff8000a314f6] <+102>: testq  %rax, %rax
+kernel[0xffffff8000a314f9] <+105>: je     0xffffff8000a3158f        ; <+255> at IOPlatformExpert.cpp:1502:11
+kernel[0xffffff8000a31508] <+120>: callq  *0x38(%rax)
+kernel[0xffffff8000a31520] <+144>: cmpq   %rcx, %rax
+kernel[0xffffff8000a31523] <+147>: je     0xffffff8000a31530        ; <+160> at IOPlatformExpert.cpp:1494:23
+kernel[0xffffff8000a31529] <+153>: testq  %rax, %rax
+kernel[0xffffff8000a3152c] <+156>: jne    0xffffff8000a31520        ; <+144> [inlined] OSMetaClass::checkMetaCast(OSMetaClassBase const*) const + 30 at OSMetaClass.cpp:1388:28
+kernel[0xffffff8000a3152e] <+158>: jmp    0xffffff8000a3158f        ; <+255> at IOPlatformExpert.cpp:1502:11
+kernel[0xffffff8000a31536] <+166>: callq  *0x140(%rax)
+kernel[0xffffff8000a3153c] <+172>: cmpl   $0x1, %eax
+kernel[0xffffff8000a3153f] <+175>: jne    0xffffff8000a3158f        ; <+255> at IOPlatformExpert.cpp:1502:11
+kernel[0xffffff8000a31547] <+183>: callq  *0x178(%rax)
+kernel[0xffffff8000a3154d] <+189>: cmpb   $0x0, (%rax)
+kernel[0xffffff8000a31550] <+192>: je     0xffffff8000a3155e        ; <+206> [inlined] csr_check at kern_csr.c
+kernel[0xffffff8000a3155c] <+204>: jmp    0xffffff8000a3158f        ; <+255> at IOPlatformExpert.cpp:1502:11
+kernel[0xffffff8000a31565] <+213>: testb  $0x8, 0x6(%rax)
+kernel[0xffffff8000a31569] <+217>: jne    0xffffff8000a3156f        ; <+223> [inlined] csr_check + 17 at kern_csr.c:325:25
+kernel[0xffffff8000a3156d] <+221>: jmp    0xffffff8000a31579        ; <+233> [inlined] PE_i_can_has_debugger + 27 at pe_init.c:389:6
+kernel[0xffffff8000a3156f] <+223>: testb  $0x19, 0x498(%rax)
+kernel[0xffffff8000a31579] <+233>: testb  %al, %al
+kernel[0xffffff8000a3157b] <+235>: jne    0xffffff8000a31586        ; <+246> at IOPlatformExpert.cpp:1498:9
+kernel[0xffffff8000a3157d] <+237>: cmpl   $0x0, 0x48bdd4(%rip)      ; cs_library_val_enable + 888
+kernel[0xffffff8000a31584] <+244>: je     0xffffff8000a3158f        ; <+255> at IOPlatformExpert.cpp:1502:11
+kernel[0xffffff8000a31586] <+246>: testb  $0x8, 0x500a49(%rip)      ; debug_boot_arg + 2
+kernel[0xffffff8000a3158d] <+253>: jne    0xffffff8000a31552        ; <+194> at IOPlatformExpert.cpp:1499:38
+kernel[0xffffff8000a31595] <+261>: callq  *0x28(%rax)
+kernel[0xffffff8000a3159b] <+267>: callq  0xffffff8000a31b60        ; IOPlatformExpert::publishPlatformUUIDAndSerial at IOPlatformExpert.cpp:1441
+kernel[0xffffff8000a315b3] <+291>: jmp    0xffffff80009ef2f0        ; IOService::publishResource at IOService.cpp:5022
+kernel[0xffffff8000a31b71] <+17>:  testb  %al, %al
+kernel[0xffffff8000a31b73] <+19>:  jne    0xffffff8000a31bf0        ; <+144> at IOPlatformExpert.cpp:1459:6
+kernel[0xffffff8000a31b7b] <+27>:  callq  *0x680(%rax)
+kernel[0xffffff8000a31b8e] <+46>:  callq  *0x2b8(%rcx)
+kernel[0xffffff8000a31b94] <+52>:  testq  %rax, %rax
+kernel[0xffffff8000a31b97] <+55>:  je     0xffffff8000a31c2a        ; <+202> at IOPlatformExpert.cpp:1445:32
+kernel[0xffffff8000a31ba3] <+67>:  callq  *0x680(%rax)
+kernel[0xffffff8000a31ba9] <+73>:  testq  %rax, %rax
+kernel[0xffffff8000a31bac] <+76>:  je     0xffffff8000a31bde        ; <+126> at OSMetaClass.cpp
+kernel[0xffffff8000a31bb7] <+87>:  callq  *0x38(%rax)
+kernel[0xffffff8000a31bd0] <+112>: cmpq   %rcx, %rax
+kernel[0xffffff8000a31bd3] <+115>: je     0xffffff8000a31be1        ; <+129> at IOPlatformExpert.cpp:1456:13
+kernel[0xffffff8000a31bd9] <+121>: testq  %rax, %rax
+kernel[0xffffff8000a31bdc] <+124>: jne    0xffffff8000a31bd0        ; <+112> [inlined] OSMetaClass::checkMetaCast(OSMetaClassBase const*) const + 31 at OSMetaClass.cpp:1388:28
+kernel[0xffffff8000a31be4] <+132>: callq  0xffffff8000a31ca0        ; IOPlatformExpertDevice::generatePlatformUUID at IOPlatformExpert.cpp:2206
+kernel[0xffffff8000a31bf0] <+144>: testb  $0x1, %al
+kernel[0xffffff8000a31bf2] <+146>: je     0xffffff8000a31c25        ; <+197> at IOPlatformExpert.cpp:1462:1
+kernel[0xffffff8000a31bfa] <+154>: callq  *0x680(%rax)
+kernel[0xffffff8000a31c10] <+176>: callq  *0x2b8(%rcx)
+kernel[0xffffff8000a31c20] <+192>: jmp    0xffffff80009ef2f0        ; IOService::publishResource at IOService.cpp:5022
+kernel[0xffffff8000a31c30] <+208>: callq  *0x680(%rax)
+kernel[0xffffff8000a31c43] <+227>: callq  *0x2b8(%rcx)
+kernel[0xffffff8000a31c49] <+233>: testq  %rax, %rax
+kernel[0xffffff8000a31c4c] <+236>: je     0xffffff8000a31b9d        ; <+61> at IOPlatformExpert.cpp:1454:38
+kernel[0xffffff8000a31c5b] <+251>: callq  *0x960(%rcx)
+kernel[0xffffff8000a31c61] <+257>: testq  %rax, %rax
+kernel[0xffffff8000a31c64] <+260>: je     0xffffff8000a31b9d        ; <+61> at IOPlatformExpert.cpp:1454:38
+kernel[0xffffff8000a31c73] <+275>: callq  *0x680(%rax)
+kernel[0xffffff8000a31c89] <+297>: callq  *0x268(%rcx)
+kernel[0xffffff8000a31c95] <+309>: callq  *0x28(%rax)
+kernel[0xffffff8000a31c98] <+312>: jmp    0xffffff8000a31b9d        ; <+61> at IOPlatformExpert.cpp:1454:38
+[exit 0 after 6 s]

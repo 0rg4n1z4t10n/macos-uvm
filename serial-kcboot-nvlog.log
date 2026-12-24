@@ -1,0 +1,375 @@
+   0.720 PMAP: PCID enabled
+   0.735 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   0.914 pmap_startup() delaying init/free of page nums > 0x200000
+   2.724 pmap_startup() init/release time: 1811834 microsec
+   2.730 pmap_startup() delayed init/release of 0 pages
+   2.742 vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+   2.755 VM boostrap: 64 maps, 153 entries and 128 holes available
+   2.761 Maximum number of VM swap files: 100
+   2.771 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   4.907 "vm_compressor_mode" is 4
+   4.918 VM bootstrap done: 48 maps, 113 entries and 118 holes left
+   5.132 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   5.137 Long logs support configured: size: 16384
+   5.146 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   5.155 Firehose configured: 16 chunks, 8 io pages
+   5.159 [trap_telemetry] trap_telemetry_init
+   5.171 standard timeslicing quantum is 10000 us
+   5.171 standard background quantum is 2500 us
+   5.192 mig_table_max_displ = 54 mach_kobj_count = 379
+   6.350 ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+   6.441 ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+   6.446 calling mpo_policy_init for AppleImage4
+   6.454 Security policy loaded: AppleImage4 hooks (AppleImage4)
+   6.493 initUDIDEnforcement: /product node not found
+   6.500 AMFI: queried model name from device tree: ACPI
+   6.506 calling mpo_policy_init for AMFI
+   6.516 Security policy loaded: Apple Mobile File Integrity (AMFI)
+   6.520 AMFI: Booted in a VM
+   6.540 calling mpo_policy_init for Sandbox
+   6.549 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+   6.554 calling mpo_policy_init for Quarantine
+   6.566 Security policy loaded: Quarantine policy (Quarantine)
+   6.575 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+   6.584 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+   6.589 ACMTRM: isFastSimTarget: isFastSim = NO.
+   6.600 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+   6.607 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+   6.620 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+   6.629 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+   6.637 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+   6.644 AppleCredentialManager: initImpl: called, KE[1].
+   6.653 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+   6.660 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+   6.668 ACM: InitCredentialEngine: Global credential set created, CS[20].
+   6.675 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+   6.682 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+   6.694 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+   6.702 ACM: Env_SetDataProvider: data provider *set* for var[25].
+   6.709 ACM: Env_SetDataProvider: data provider *set* for var[27].
+   6.717 ACM: Env_SetDataProvider: data provider *set* for var[36].
+   6.724 ACM: Env_SetDataProvider: data provider *set* for var[22].
+   6.731 ACM: Env_SetDataProvider: data provider *set* for var[29].
+   6.739 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+   6.746 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+   6.753 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+   6.760 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+   6.768 ACM: Env_SetDataProvider: data provider *set* for var[47].
+   6.773 ACMFirstResponderKernelService: init: called, .
+   6.781 ACMTRM-S: init: called, starting PersistentStore service.
+   6.788 ACMTRM-A: init: called, starting TRM Analytics service.
+   6.795 ACMTRM-C: init: called, starting AccessoryCache service.
+   6.806 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+   6.818 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+   6.827 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+   6.833 ACMTRM: init: called, starting TRM service.
+   6.842 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+   6.851 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+   6.864 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+   6.873 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+   6.883 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+   6.892 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+   6.902 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+   6.911 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+   6.922 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+   6.932 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+   6.941 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+   6.952 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+   6.961 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+   6.972 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+   6.985 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+   6.999 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+   7.012 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+   7.026 ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+   7.050 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.073 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.096 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.141 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMReACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+   7.166 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.176 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+   7.183 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+   7.211 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.238 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.265 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.325 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricteACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+   7.357 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.366 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+   7.377 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+   7.388 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+   7.399 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+   7.410 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+   7.453 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255 HID=0, CUR: U(0) -(255).
+   7.461 ACMLockdownModeKernelService: init: called, .
+   7.472 ACMLockdownModeKernelService: init: returning, result = true.
+   7.480 AppleCredentialManager: initImpl: KE[1] INITED.
+   7.491 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+   7.499 AppleCredentialManager: startImpl: called, KE[1].
+   7.509 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+   7.518 ACMLockdownModeKernelService: start: called, .
+   7.528 ACMLockdownModeKernelService: start: returning, result = true.
+   7.536 AppleCredentialManager: startImpl: registering notifications.
+   7.543 AppleCredentialManager: startImpl: KE[1] STARTED.
+   7.553 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+   7.563 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+   7.578 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+   7.583 "AppleKeyStore":471:0: _sep_enabled = 0
+   7.588 [AppleLockdownMode - start] started
+   7.592 AppleSSE::start called
+   7.623 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+   7.638 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+   7.646 AppleSSE::start returning, result = 1
+   7.663 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+   7.693 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+   7.693 
+   7.706 ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+   7.719 ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+   7.731 ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+   7.737 ACPI: FACS 0x00000000000F2BC0 000040
+   7.744 ACPI: FACS 0x00000000000F2BC0 000040
+   7.759 ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+   7.771 ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+   7.784 ACPI: SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+   7.797 ACPI: 2 ACPI AML tables successfully acquired and loaded
+   7.808 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+   7.820 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+   7.829 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+   7.837 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+   7.846 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+   7.860 ASP: initializing bastion sandbox callback
+   7.870 no external trust caches found (segment length is zero)
+   7.949 IOAPIC: Version 0x11 Vectors 64:87
+   7.961 ACPI: sleep states S5
+   7.989 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+   7.999 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+   8.004 [ PCI configuration begin ]
+   8.030 [IOPCIConfigurator::configure()] PCI configuration PC00
+   8.030 AppleEFINVRAM::cacheAllVariables:1544 - cacheAllVariables()
+   8.041 AppleEFINVRAM::cacheAllVariables:1558 - GetNextVariableName(<ptr>, <ptr>, <ptr>)
+   8.049 AppleEFIRuntime::getNextVariableName:316 - (<ptr>, <ptr>, <ptr>)
+   8.062 AppleEFINVRAM::cacheAllVariables:1578 - GetNextVariableName returned 0x80000003
+   8.076 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID00: 7870DBED-151D-63FE-F588-7C69941CD07B
+   8.091 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID01: 5D62B28D-6ED2-40B4-A560-6CD79B93D366
+   8.107 AppleEFINVRAM::buildNoCacheList:1171 - NoCacheGUID02: F68DA75E-1B55-4E70-B41B-A7B7A5B758EA
+   8.120 AppleEFINVRAM::cacheAllVariables:1627 - finished
+   8.142 AppleEFINVRAM::backupBootPath:2874 - Not booted into macOS, not backing up boot variables
+   8.164 AppleEFINVRAM::restorePanicInfo:3191 - EFI: restorePanicInfo
+   8.182 AppleEFINVRAM::start:1313 - AppleEINVRAM attaching at /options
+   8.207 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of AAPL,PathProperties0000 granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.229 AppleEFINVRAM::copyProperty:1859 - Canonical name is 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14:AAPL,PathProperties0000
+   8.241 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.249 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.277 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of FirmwareFeatures granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.298 AppleEFINVRAM::copyProperty:1859 - Canonical name is 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14:FirmwareFeatures
+   8.308 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.317 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.339 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of platform-uuid granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.361 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:platform-uuid
+   8.373 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.388 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.416 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformHaltRestartAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.440 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformHaltRestartAction
+   8.454 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.460 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.481 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformPanicAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.500 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformPanicAction
+   8.509 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.517 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.538 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformSleepAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.554 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformSleepAction
+   8.563 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.571 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.591 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformWakeAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.609 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformWakeAction
+   8.618 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.624 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.647 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformQuiesceAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.666 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformQuiesceAction
+   8.675 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.682 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.704 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformActiveAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.721 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformActiveAction
+   8.731 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.739 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.759 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOBusyInterest granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.774 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOBusyInterest
+   8.783 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.790 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.797 AppleEFINVRAM::start:1329 - finished
+   8.818 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformSleepAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.837 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformSleepAction
+   8.845 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.852 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.876 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformWakeAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.902 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformWakeAction
+   8.915 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.924 AppleEFINVRAM::copyProperty:1869 - Not found
+   8.952 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformQuiesceAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   8.972 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformQuiesceAction
+   8.980 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   8.990 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.013 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOPlatformActiveAction granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.032 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOPlatformActiveAction
+   9.042 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.049 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.072 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.090 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.097 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.104 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.123 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.136 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.143 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.149 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.167 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.185 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.192 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.201 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.220 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.235 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.243 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.249 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.269 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IORematchPersonality granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.286 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IORematchPersonality
+   9.295 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.301 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.324 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.332 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.339 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.345 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.365 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.379 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.387 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.393 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.410 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.425 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.432 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.440 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.460 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.478 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.488 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.496 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.516 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.531 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.538 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.544 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.563 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.583 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.585 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.593 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.613 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.630 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.639 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.646 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.667 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.684 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.695 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.702 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.722 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.737 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.745 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.752 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.770 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.783 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.791 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.797 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.813 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.827 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.834 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.840 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.858 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.873 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.880 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.886 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.903 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.918 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+   9.926 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.933 AppleEFINVRAM::copyProperty:1869 - Not found
+   9.954 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of IOBusyInterest granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+   9.970 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:IOBusyInterest
+   9.979 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+   9.985 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.000 AppleEFINVRAM::ConvertGuid:924 - Converted gAppleSystemPartitionGuid to gAppleVendorOSVariableGuid
+  10.016 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of ldm granted: kern=1, adm=1, wE=0, rE=0, UW=1, vE=0
+  10.029 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:ldm
+  10.037 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.045 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.055 lockdown_mode: lockdown mode in nvram is off
+  10.061 HPET: probeHPET() failed
+  10.066 Previous shutdown cause: 3
+  10.071 DSMOS has arrived
+  10.094 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  10.113 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+  10.120 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.126 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.271 [ PCI configuration end, bridges 1, devices 7 ]
+  10.316 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  10.323 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  10.330 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  10.352 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  10.376 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+  10.386 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.397 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.408 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  10.420 [AHCI][PRT][00050000] InitializePort::689:Port 0
+  10.430 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+  10.438 [AHCI][PRT][00030000] EnablePortOperation::3281:Enabling port 0
+  10.452 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+  10.466 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+  10.488 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  10.498 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  10.518 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+  10.535 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+  10.548 [AHCI][00050000] start::226:provider: <ptr>
+  10.564 [AHCI][00050000] start::291:Successfully initialized AHCI device
+  10.577 [AHCI][00030000] start::226:provider: <ptr>
+  10.595 [AHCI][00030000] start::291:Successfully initialized AHCI device
+  10.614 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+  10.640 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+  10.659 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+  10.677 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+  10.687 [AHCI][DISK][00050000] start::420:
+  10.698 [AHCI][DISK][00030000] start::420:
+  10.742 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  10.767 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+  10.781 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.796 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.831 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of EnableTRIM granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  10.857 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:EnableTRIM
+  10.873 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.886 AppleEFINVRAM::copyProperty:1869 - Not found
+  10.920 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  10.949 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+  10.963 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  10.976 AppleEFINVRAM::copyProperty:1869 - Not found
+  11.010 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of EnableTRIM granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  11.035 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:EnableTRIM
+  11.048 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  11.060 AppleEFINVRAM::copyProperty:1869 - Not found
+  11.082 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+  11.100 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+  11.125 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+  11.145 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+  11.169 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+  11.197 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+  11.215 ktriage_register_subsystem_strings: set subsystem 7 strings
+  11.238 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+  11.278 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  11.319 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  11.338 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+  11.362 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+  11.382 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  11.402 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+  11.414 [AHCI][00020000] start::226:provider: <ptr>
+  11.431 [AHCI][00020000] start::291:Successfully initialized AHCI device
+  11.447 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+  11.455 [AHCI][DISK][00020000] start::420:
+  11.507 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of exclave-assigned granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  11.524 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:exclave-assigned
+  11.531 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  11.537 AppleEFINVRAM::copyProperty:1869 - Not found
+  11.559 AppleEFINVRAM::verifyPermission:1117 - Permission for Read of EnableTRIM granted: kern=1, adm=1, wE=0, rE=0, UW=0, vE=0
+  11.580 AppleEFINVRAM::copyProperty:1859 - Canonical name is 7C436110-AB2A-4BBB-A880-FE41995C9F82:EnableTRIM
+  11.590 AppleEFINVRAM::copyProperty:1862 - Checking cache...
+  11.599 AppleEFINVRAM::copyProperty:1869 - Not found
+  11.623 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+  11.636 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+  11.652 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done

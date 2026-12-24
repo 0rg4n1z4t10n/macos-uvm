@@ -1,0 +1,153 @@
+== 29
+(lldb) target create kdk/x/KDK.pkg/Payload/System/Library/Kernels/kernel
+To run all discovered debug scripts in this session:
+Current executable set to '/Users/runner/work/macos-uvm/macos-uvm/out/kdk/x/KDK.pkg/Payload/System/Library/Kernels/kernel' (x86_64).
+(lldb) disassemble -n bootstrapPublishPlatformData
+kernel`bootstrapPublishPlatformData:
+kernel[0xffffff8000faa140] <+0>:    pushq  %rbp
+kernel[0xffffff8000faa141] <+1>:    movq   %rsp, %rbp
+kernel[0xffffff8000faa144] <+4>:    pushq  %r15
+kernel[0xffffff8000faa146] <+6>:    pushq  %r14
+kernel[0xffffff8000faa148] <+8>:    pushq  %r13
+kernel[0xffffff8000faa14a] <+10>:   pushq  %r12
+kernel[0xffffff8000faa14c] <+12>:   pushq  %rbx
+kernel[0xffffff8000faa14d] <+13>:   subq   $0x68, %rsp
+kernel[0xffffff8000faa151] <+17>:   leaq   -0x31d118(%rip), %rax     ; __stack_chk_guard
+kernel[0xffffff8000faa158] <+24>:   movq   (%rax), %rax
+kernel[0xffffff8000faa15b] <+27>:   movq   %rax, -0x30(%rbp)
+kernel[0xffffff8000faa15f] <+31>:   leaq   -0x18b116(%rip), %rax     ; gIOPlatformExternalData
+kernel[0xffffff8000faa166] <+38>:   movq   (%rax), %rbx
+kernel[0xffffff8000faa169] <+41>:   leaq   0x1(%rbx), %rax
+kernel[0xffffff8000faa16d] <+45>:   cmpq   $0x2, %rax
+kernel[0xffffff8000faa171] <+49>:   jb     0xffffff8000faa5e7        ; <+1191> at OSSharedPtr.h
+kernel[0xffffff8000faa177] <+55>:   movb   $0x0, -0x40(%rbp)
+kernel[0xffffff8000faa17b] <+59>:   movq   $0x0, -0x48(%rbp)
+kernel[0xffffff8000faa183] <+67>:   movq   $0x0, -0x50(%rbp)
+kernel[0xffffff8000faa18b] <+75>:   callq  0xffffff80009edae0        ; IOService::getServiceRoot at IOService.cpp:939
+kernel[0xffffff8000faa190] <+80>:   movq   %rax, %r14
+kernel[0xffffff8000faa193] <+83>:   leaq   -0x194152(%rip), %rax     ; gIOPlatformUUIDAndSerialDone
+kernel[0xffffff8000faa19a] <+90>:   cmpb   $0x0, (%rax)
+kernel[0xffffff8000faa19d] <+93>:   jne    0xffffff8000faa1b7        ; <+119> at bootstrap.cpp:834:22
+kernel[0xffffff8000faa19f] <+95>:   leaq   -0xa431(%rip), %rdi       ; "IOPlatformUUID"
+kernel[0xffffff8000faa1a6] <+102>:  xorl   %esi, %esi
+kernel[0xffffff8000faa1a8] <+104>:  callq  0xffffff80009f0b40        ; IOService::resourceMatching at IOService.cpp:6925
+kernel[0xffffff8000faa1ad] <+109>:  movq   %rax, %rdi
+kernel[0xffffff8000faa1b0] <+112>:  xorl   %esi, %esi
+kernel[0xffffff8000faa1b2] <+114>:  callq  0xffffff80009ef430        ; IOService::waitForService at IOService.cpp:6691
+kernel[0xffffff8000faa1b7] <+119>:  movb   $0x0, -0x58(%rbp)
+kernel[0xffffff8000faa1bb] <+123>:  movq   $0x0, -0x60(%rbp)
+kernel[0xffffff8000faa1c3] <+131>:  movq   $0x0, -0x68(%rbp)
+kernel[0xffffff8000faa1cb] <+139>:  movq   $0x0, -0x70(%rbp)
+kernel[0xffffff8000faa1d3] <+147>:  movq   $0x0, -0x78(%rbp)
+kernel[0xffffff8000faa1db] <+155>:  movq   $0x0, -0x80(%rbp)
+kernel[0xffffff8000faa1e3] <+163>:  movq   (%r14), %rax
+kernel[0xffffff8000faa1e6] <+166>:  leaq   -0xa478(%rip), %rsi       ; "IOPlatformUUID"
+kernel[0xffffff8000faa1ed] <+173>:  movq   %r14, %rdi
+kernel[0xffffff8000faa1f0] <+176>:  callq  *0x2e8(%rax)
+kernel[0xffffff8000faa1f6] <+182>:  movq   %rax, %r12
+kernel[0xffffff8000faa1f9] <+185>:  leaq   -0x79860(%rip), %rax      ; OSString::metaClass
+kernel[0xffffff8000faa200] <+192>:  movq   (%rax), %r15
+kernel[0xffffff8000faa203] <+195>:  movq   %r12, %rdi
+kernel[0xffffff8000faa206] <+198>:  movq   %r15, %rsi
+kernel[0xffffff8000faa209] <+201>:  callq  0xffffff8000961d00        ; OSMetaClassBase::safeMetaCast at OSMetaClass.cpp:294
+kernel[0xffffff8000faa20e] <+206>:  testq  %rax, %rax
+kernel[0xffffff8000faa211] <+209>:  je     0xffffff8000faa25d        ; <+285> [inlined] bool OSData::appendValue<unsigned char [17]>(unsigned char const (&) [17]) at OSData.h:732:10
+kernel[0xffffff8000faa213] <+211>:  movq   (%rax), %rcx
+kernel[0xffffff8000faa216] <+214>:  movq   %rax, %rdi
+kernel[0xffffff8000faa219] <+217>:  callq  *0x148(%rcx)
+kernel[0xffffff8000faa21f] <+223>:  movq   $0x0, -0x88(%rbp)
+kernel[0xffffff8000faa22a] <+234>:  movq   $0x0, -0x90(%rbp)
+kernel[0xffffff8000faa235] <+245>:  leaq   -0x90(%rbp), %rsi
+kernel[0xffffff8000faa23c] <+252>:  movq   %rax, %rdi
+kernel[0xffffff8000faa23f] <+255>:  callq  0xffffff800099ce90        ; uuid_parse at uuid.c:143
+kernel[0xffffff8000faa244] <+260>:  testl  %eax, %eax
+kernel[0xffffff8000faa246] <+262>:  jne    0xffffff8000faa25d        ; <+285> [inlined] bool OSData::appendValue<unsigned char [17]>(unsigned char const (&) [17]) at OSData.h:732:10
+kernel[0xffffff8000faa248] <+264>:  leaq   -0x90(%rbp), %rdi
+kernel[0xffffff8000faa24f] <+271>:  leaq   -0x50(%rbp), %rdx
+kernel[0xffffff8000faa253] <+275>:  movl   $0x10, %esi
+kernel[0xffffff8000faa258] <+280>:  callq  0xffffff8000fbb2f0        ; l004
+kernel[0xffffff8000faa25d] <+285>:  movq   (%rbx), %rax
+kernel[0xffffff8000faa260] <+288>:  leaq   -0x50(%rbp), %rsi
+kernel[0xffffff8000faa264] <+292>:  movq   %rbx, %rdi
+kernel[0xffffff8000faa267] <+295>:  movl   $0x11, %edx
+kernel[0xffffff8000faa26c] <+300>:  callq  *0x168(%rax)
+kernel[0xffffff8000faa272] <+306>:  movq   $0x0, -0x50(%rbp)
+kernel[0xffffff8000faa27a] <+314>:  movq   $0x0, -0x48(%rbp)
+kernel[0xffffff8000faa282] <+322>:  movb   $0x0, -0x40(%rbp)
+kernel[0xffffff8000faa286] <+326>:  movq   (%r14), %rax
+kernel[0xffffff8000faa289] <+329>:  leaq   -0xa50c(%rip), %rsi       ; "IOPlatformSerialNumber"
+kernel[0xffffff8000faa290] <+336>:  movq   %r14, %rdi
+kernel[0xffffff8000faa293] <+339>:  callq  *0x2e8(%rax)
+kernel[0xffffff8000faa299] <+345>:  movq   %rax, %r14
+kernel[0xffffff8000faa29c] <+348>:  testq  %r12, %r12
+kernel[0xffffff8000faa29f] <+351>:  je     0xffffff8000faa2ab        ; <+363> at bootstrap.cpp:870:11
+kernel[0xffffff8000faa2a1] <+353>:  movq   (%r12), %rax
+kernel[0xffffff8000faa2a5] <+357>:  movq   %r12, %rdi
+kernel[0xffffff8000faa2a8] <+360>:  callq  *0x28(%rax)
+kernel[0xffffff8000faa2ab] <+363>:  movq   %r14, %rdi
+kernel[0xffffff8000faa2ae] <+366>:  movq   %r15, %rsi
+kernel[0xffffff8000faa2b1] <+369>:  callq  0xffffff8000961d00        ; OSMetaClassBase::safeMetaCast at OSMetaClass.cpp:294
+kernel[0xffffff8000faa2b6] <+374>:  testq  %rax, %rax
+kernel[0xffffff8000faa2b9] <+377>:  je     0xffffff8000faa2fa        ; <+442> [inlined] bool OSData::appendValue<unsigned char [17]>(unsigned char const (&) [17]) at OSData.h:732:10
+kernel[0xffffff8000faa2bb] <+379>:  movq   %rax, %r12
+kernel[0xffffff8000faa2be] <+382>:  movq   (%rax), %rax
+kernel[0xffffff8000faa2c1] <+385>:  movq   %r12, %rdi
+kernel[0xffffff8000faa2c4] <+388>:  callq  *0x148(%rax)
+kernel[0xffffff8000faa2ca] <+394>:  movq   %rax, %r15
+kernel[0xffffff8000faa2cd] <+397>:  movq   (%r12), %rax
+kernel[0xffffff8000faa2d1] <+401>:  movq   %r12, %rdi
+kernel[0xffffff8000faa2d4] <+404>:  callq  *0x130(%rax)
+kernel[0xffffff8000faa2da] <+410>:  testq  %r15, %r15
+kernel[0xffffff8000faa2dd] <+413>:  setne  %cl
+kernel[0xffffff8000faa2e0] <+416>:  testl  %eax, %eax
+kernel[0xffffff8000faa2e2] <+418>:  setne  %dl
+kernel[0xffffff8000faa2e5] <+421>:  andb   %cl, %dl
+kernel[0xffffff8000faa2e7] <+423>:  cmpb   $0x1, %dl
+kernel[0xffffff8000faa2ea] <+426>:  jne    0xffffff8000faa2fa        ; <+442> [inlined] bool OSData::appendValue<unsigned char [17]>(unsigned char const (&) [17]) at OSData.h:732:10
+kernel[0xffffff8000faa2ec] <+428>:  leaq   -0x50(%rbp), %rdx
+kernel[0xffffff8000faa2f0] <+432>:  movq   %r15, %rdi
+kernel[0xffffff8000faa2f3] <+435>:  movl   %eax, %esi
+kernel[0xffffff8000faa2f5] <+437>:  callq  0xffffff8000fbb2f0        ; l004
+kernel[0xffffff8000faa2fa] <+442>:  movq   (%rbx), %rax
+kernel[0xffffff8000faa2fd] <+445>:  leaq   -0x50(%rbp), %rsi
+kernel[0xffffff8000faa301] <+449>:  movq   %rbx, %rdi
+kernel[0xffffff8000faa304] <+452>:  movl   $0x11, %edx
+kernel[0xffffff8000faa309] <+457>:  callq  *0x168(%rax)
+kernel[0xffffff8000faa30f] <+463>:  movq   $0x0, -0x50(%rbp)
+kernel[0xffffff8000faa317] <+471>:  movq   $0x0, -0x48(%rbp)
+kernel[0xffffff8000faa31f] <+479>:  movb   $0x0, -0x40(%rbp)
+kernel[0xffffff8000faa323] <+483>:  leaq   -0x18b43a(%rip), %r13     ; gIODTPlane
+kernel[0xffffff8000faa32a] <+490>:  movq   (%r13), %rsi
+kernel[0xffffff8000faa32e] <+494>:  leaq   -0xa59a(%rip), %rdi       ; "/chosen"
+kernel[0xffffff8000faa335] <+501>:  xorl   %edx, %edx
+kernel[0xffffff8000faa337] <+503>:  xorl   %ecx, %ecx
+kernel[0xffffff8000faa339] <+505>:  xorl   %r8d, %r8d
+kernel[0xffffff8000faa33c] <+508>:  callq  0xffffff80009d7c70        ; IORegistryEntry::fromPath at IORegistryEntry.cpp:1569
+kernel[0xffffff8000faa341] <+513>:  movq   %rax, %r12
+kernel[0xffffff8000faa344] <+516>:  testq  %rax, %rax
+kernel[0xffffff8000faa347] <+519>:  je     0xffffff8000faa3d5        ; <+661> at bootstrap.cpp
+kernel[0xffffff8000faa34d] <+525>:  movq   (%r12), %rax
+kernel[0xffffff8000faa351] <+529>:  leaq   -0xa5b5(%rip), %rsi       ; "boot-uuid"
+kernel[0xffffff8000faa358] <+536>:  movq   %r12, %rdi
+kernel[0xffffff8000faa35b] <+539>:  callq  *0x2e8(%rax)
+kernel[0xffffff8000faa361] <+545>:  movq   %rax, %r15
+kernel[0xffffff8000faa364] <+548>:  testq  %r14, %r14
+kernel[0xffffff8000faa367] <+551>:  je     0xffffff8000faa372        ; <+562> at bootstrap.cpp:887:10
+kernel[0xffffff8000faa369] <+553>:  movq   (%r14), %rax
+kernel[0xffffff8000faa36c] <+556>:  movq   %r14, %rdi
+kernel[0xffffff8000faa36f] <+559>:  callq  *0x28(%rax)
+kernel[0xffffff8000faa372] <+562>:  leaq   -0x799b9(%rip), %rax      ; OSData::metaClass
+kernel[0xffffff8000faa379] <+569>:  movq   (%rax), %rsi
+kernel[0xffffff8000faa37c] <+572>:  movq   %r15, %rdi
+kernel[0xffffff8000faa37f] <+575>:  callq  0xffffff8000961d00        ; OSMetaClassBase::safeMetaCast at OSMetaClass.cpp:294
+kernel[0xffffff8000faa384] <+580>:  testq  %rax, %rax
+kernel[0xffffff8000faa387] <+583>:  je     0xffffff8000faa3d8        ; <+664> [inlined] bool OSData::appendValue<unsigned char [17]>(unsigned char const (&) [17]) at OSData.h:732:10
+kernel[0xffffff8000faa389] <+585>:  movq   (%rax), %rcx
+kernel[0xffffff8000faa38c] <+588>:  movq   %rax, %rdi
+kernel[0xffffff8000faa38f] <+591>:  callq  *0x178(%rcx)
+kernel[0xffffff8000faa395] <+597>:  movq   $0x0, -0x88(%rbp)
+kernel[0xffffff8000faa3a0] <+608>:  movq   $0x0, -0x90(%rbp)
+kernel[0xffffff8000faa3ab] <+619>:  leaq   -0x90(%rbp), %rsi
+kernel[0xffffff8000faa3b2] <+626>:  movq   %rax, %rdi
+grep: stdout: Broken pipe
+[exit 0 after 6 s]

@@ -1,0 +1,31 @@
+== 32
+ROW kcboot-nvram        0.7    0.7      -      -      - vsock      -  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1
+147:   6.383 lockdown_mode: lockdown mode in nvram is off
+cessfully initialized AHCI device
+   6.638 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+   6.646 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   6.654 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+   6.661 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+   6.665 [AHCI][DISK][00030000] start::420:
+   6.670 [AHCI][DISK][00020000] start::420:
+   6.680 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   6.691 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   6.701 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   6.716 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+   6.726 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   6.736 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+   6.748 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   6.755 ktriage_register_subsystem_strings: set subsystem 7 strings
+   6.769 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+   6.776 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+   6.784 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+   6.792 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   6.800 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+   6.806 [AHCI][00050000] start::226:provider: <ptr>
+   6.814 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   6.826 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   6.830 [AHCI][DISK][00050000] start::420:
+   6.866 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+   6.875 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   6.887 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+[exit 0 after 294 s]

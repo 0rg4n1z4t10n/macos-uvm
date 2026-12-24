@@ -1,0 +1,10 @@
+== 38
+  0xffffff80018d0a71: mov    rax, qword ptr [rip + 0x5a0]             __ZN15AppleEFIRuntime5startEP9IOService+0x5b4  -> __ZTV9IOService+0x0 | _ipc_kmsg_free+0x8
+  0xffffff80018d0a9a: mov    rax, qword ptr [rip + 0x597]             __ZN15AppleEFIRuntime5startEP9IOService+0x5d4  -> _gIOPublishNotification+0x0 | _AcpiExDoLogicalOp+0x159
+  0xffffff80018d0acc: mov    rax, qword ptr [rip + 0x55d]             __ZN15AppleEFIRuntime5startEP9IOService+0x5cc  -> _gIODTPlane+0x0 | _AcpiExGetNameString+0xa3
+  0xffffff80018d0afb: mov    rax, qword ptr [rip + 0x53e]             __ZN15AppleEFIRuntime5startEP9IOService+0x5dc  -> _gIOServicePlane+0x0 | _AcpiExGetNameString+0x13b
+  0xffffff80018d0b27: mov    rax, qword ptr [rip + 0x4fa]             __ZN15AppleEFIRuntime5startEP9IOService+0x5c4  -> _gIODTModelKey+0x0 | _AcpiEvExecuteRegMethod+0x14f
+  0xffffff80018d0b3d: mov    rcx, qword ptr [rip + 0x4c4]             __ZN15AppleEFIRuntime5startEP9IOService+0x5a4  -> __ZN6OSData9metaClassE+0x0 | _ipc_kmsg_copyin_from_user+0x1c0
+  0xffffff80018d0b7a: mov    rax, qword ptr [rip + 0x4cf]             __ZN15AppleEFIRuntime5startEP9IOService+0x5ec  -> _gPEEFISystemTable+0x0 | _AcpiExGetNameString+0x2fb
+  0xffffff80018d0b87: mov    rax, qword ptr [rip + 0x4ba]             __ZN15AppleEFIRuntime5startEP9IOService+0x5e4  -> _gPEEFIRuntimeServices+0x0 | _AcpiExGetNameString+0x303
+[exit 0 after 6 s]

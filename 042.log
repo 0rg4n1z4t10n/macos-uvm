@@ -1,0 +1,31 @@
+== 42
+ROW kcboot-built        0.7    0.7    9.5   15.8   16.3 vsock   16.8  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1 UVM_VMM_TRACE=20 UVM_VMM_PEEK=0x1336048
+195:   7.647 Copyright (c) 1982, 1986, 1989, 1991, 1993
+228:   8.486 rooting via boot-uuid from /chosen: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+246:   9.010 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSConBSD root: disk3s1, major 1, minor 7
+rivate/etc/asl.conf: Operation not supported
+  15.379 vfs_xattr: doubleagentd port not valid
+  15.398 vfs_xattr: doubleagentd port not valid
+  15.411 cp: chflags: /System/Volumes/Data/private/etc/pf.os: Operation not supported
+  15.421 vfs_xattr: doubleagentd port not valid
+  15.431 cp: chflags: /System/Volumes/Data/private/etc/rpc: Operation not supported
+  15.443 vfs_xattr: doubleagentd port not valid
+  15.456 cp: chflags: /System/Volumes/Data/private/etc/master.passwd: Operation not supported
+  15.470 vfs_xattr: doubleagentd port not valid
+  15.484 cp: chflags: /System/Volumes/Data/private/etc/protocols: Operation not supported
+  15.587 vfs_xattr: doubleagentd port not valid
+  15.600 cp: chflags: /System/Volumes/Data/private/etc/services: Operation not supported
+  15.610 vfs_xattr: doubleagentd port not valid
+  15.620 cp: chflags: /System/Volumes/Data/private/etc/passwd: Operation not supported
+  15.630 vfs_xattr: doubleagentd port not valid
+  15.640 vfs_xattr: doubleagentd port not valid
+  15.653 cp: chflags: /System/Volumes/Data/private/etc/newsyslog.conf: Operation not supported
+  15.664 vfs_xattr: doubleagentd port not valid
+  15.676 cp: chflags: /System/Volumes/Data/private/etc/notify.conf: Operation not supported
+  15.716 vfs_xattr: doubleagentd port not valid
+  15.720 UVM-PID1 data ready
+  15.831 UVM-INIT pid 8 up (parent 1)
+  16.040 UVM-INIT up 8 s after kernel start
+  16.280 UVM-SHELL ready (bash 3.2.57(1)-release, pid 8)
+  16.491 UVM-VSOCK listening on port 1024
+[exit 0 after 21 s]
