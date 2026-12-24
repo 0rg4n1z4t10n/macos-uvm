@@ -1,0 +1,31 @@
+== 25
+ROW kcboot-kext         0.7    0.7      -      -      - vsock      -  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1 BOOT_ARGS=serial=3 debug=0x8 startup_debug=1 kextlog=0xff4
+349:   6.485 kernel_bootstrap: load_context - done
+2334:  27.521 Security policy loaded: AppleImage4 hooks (AppleImage4)
+2338:  27.606 INTL 20140828)initUDIDEnforcement: /product node not found
+2341:  27.622 Security policy loaded: Apple Mobile File Integrity (AMFI)
+2344:  27.635 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+2346:  27.646 Security policy loaded: Quarantine policy (Quarantine)
+2347:  27.654 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+2348:  27.663 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+2350:  27.677 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+2384:  27.951 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+2385:  27.959 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+2386:  27.969 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+2387:  27.977 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+2388:  27.986 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+2389:  27.994 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+2390:  28.003 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+2391:  28.012 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+2392:  28.021 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+2393:  28.042 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+2394:  28.042 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+2396:  28.054 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+2405:  28.204 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMReACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+2407:  28.234 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+2412:  28.346 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricteACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+2461:  28.768 ACPI: ACPI: 2 ACPI AML tables successfully acquired and loaded2 ACPI AML tables successfully acquired and loaded
+2478:  28.902 kernel_bootstrap: OSKextRemoveKextBootstrap
+2479:  28.907 [33mJettisoning kext bootstrap segments.[0m
+2532:  29.402 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+[exit 0 after 320 s]

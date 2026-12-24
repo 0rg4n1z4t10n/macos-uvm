@@ -1,0 +1,13 @@
+== 20
+_max_cpus_initialized 0x
+_startup_phase 0x
+_machine_info 0xffffff8000dc7710
+ROW kcboot-peek2        0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=40 KCBOOT=1 UVM_VMM_TRACE=15 UVM_VMM_PEEK=0xdc7710
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+uvm-vmm: peek 0xdc7710 = 0x3c09090909090a3e
+ffffff8000c86ff4 D _startup_serial_logging_active
+[exit 0 after 333 s]

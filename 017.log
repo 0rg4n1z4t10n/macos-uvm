@@ -1,0 +1,8 @@
+== 17
+ROW kcboot-dt           0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=45 KCBOOT=1
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2324 bytes
+   8.538 [AHCI][DISK][00050000] start::420:
+   8.598 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+   8.609 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   8.622 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+[exit 0 after 306 s]

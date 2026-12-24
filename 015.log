@@ -1,0 +1,13 @@
+== 15
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  5366 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+grep: vm/vmm.err: No such file or directory
+tail: vm/serial.log: No such file or directory
+[exit 0 after 26 s]

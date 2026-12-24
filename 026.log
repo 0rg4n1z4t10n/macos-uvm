@@ -1,0 +1,43 @@
+== 26
+ROW kcboot-keepsyms     1.2    1.2      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=60 KCBOOT=1 BOOT_ARGS=serial=3 keepsyms=1
+3:   1.382 pmap_startup() delaying init/free of page nums > 0x200000
+4:   2.868 pmap_startup() init/release time: 1487771 microsec
+5:   2.873 pmap_startup() delayed init/release of 0 pages
+16:   4.143 [trap_telemetry] trap_telemetry_init
+26:   5.277 calling mpo_policy_init for AppleImage4
+28:   5.289 initUDIDEnforcement: /product node not found
+30:   5.298 calling mpo_policy_init for AMFI
+33:   5.311 calling mpo_policy_init for Sandbox
+35:   5.321 calling mpo_policy_init for Quarantine
+37:   5.359 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+38:   5.367 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+40:   5.381 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+42:   5.401 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+45:   5.423 AppleCredentialManager: initImpl: called, KE[1].
+46:   5.430 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+62:   5.538 ACMFirstResponderKernelService: init: called, .
+63:   5.545 ACMTRM-S: init: called, starting PersistentStore service.
+64:   5.551 ACMTRM-A: init: called, starting TRM Analytics service.
+65:   5.557 ACMTRM-C: init: called, starting AccessoryCache service.
+66:   5.566 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+nitialized AHCI controller
+   6.735 [AHCI][DISK][00020000] start::420:
+   6.743 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   6.750 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   6.761 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+   6.768 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   6.778 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+   6.791 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   6.799 ktriage_register_subsystem_strings: set subsystem 7 strings
+   6.808 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   6.817 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+   6.826 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   6.835 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+   6.840 [AHCI][00050000] start::226:provider: <ptr>
+   6.850 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   6.864 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   6.871 [AHCI][DISK][00050000] start::420:
+   6.920 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+   6.930 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   6.942 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+[exit 0 after 300 s]

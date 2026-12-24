@@ -1,0 +1,5 @@
+== 23
+ROW kcboot-trace        0.5    0.6      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=40 KCBOOT=1 BOOT_ARGS=serial=3 debug=0x8 startup_debug=1
+grep: serial-kcboot-trace.log: No such file or directory
+tail: serial-kcboot-trace.log: No such file or directory
+[exit 1 after 301 s]

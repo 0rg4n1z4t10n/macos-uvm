@@ -1,0 +1,25 @@
+== 24
+_vm_page_free_count 0xffffff8000e14008 __DATA -> kc 0xffffff8001334008 phys 0x1334008
+_vm_page_free_wanted 0xffffff8000c9c250 __DATA -> kc 0xffffff80011bc250 phys 0x11bc250
+_vm_page_wire_count 0xffffff8000e14018 __DATA -> kc 0xffffff8001334018 phys 0x1334018
+_vm_page_free_reserved 0xffffff8000dee228 __DATA -> kc 0xffffff800130e228 phys 0x130e228
+_vm_page_pages_count missing
+_max_mem 0xffffff8000e1ea38 __DATA -> kc 0xffffff800133ea38 phys 0x133ea38
+_sane_size 0xffffff8000dedf58 __DATA -> kc 0xffffff800130df58 phys 0x130df58
+_mem_actual 0xffffff8000de2ad8 __DATA -> kc 0xffffff8001302ad8 phys 0x1302ad8
+_vm_page_free_wanted_privileged 0xffffff8000c9c254 __DATA -> kc 0xffffff80011bc254 phys 0x11bc254
+_first_avail 0xffffff8000dbe1e8 __DATA -> kc 0xffffff80012de1e8 phys 0x12de1e8
+_avail_end 0xffffff8000dbe2f0 __DATA -> kc 0xffffff80012de2f0 phys 0x12de2f0
+ROW kcboot-mem          0.8    0.8      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=30 KCBOOT=1 UVM_VMM_TRACE=12 UVM_VMM_PEEK=0x1334008,0x11bc250,0x1334018,0x130e228,0x133ea38,0x130df58,0x1302ad8,0x11bc254,0x12de1e8,0x12de2f0
+uvm-vmm: peek 0x12de2f0 = 0x13ffff000
+uvm-vmm: peek 0x1334008 = 0xf2000
+uvm-vmm: peek 0x11bc250 = 0
+uvm-vmm: peek 0x1334018 = 0xbcd8
+uvm-vmm: peek 0x130e228 = 0x82
+uvm-vmm: peek 0x133ea38 = 0x100000000
+uvm-vmm: peek 0x130df58 = 0x100000000
+uvm-vmm: peek 0x1302ad8 = 0x100000000
+uvm-vmm: peek 0x11bc254 = 0
+uvm-vmm: peek 0x12de1e8 = 0x421f000
+uvm-vmm: peek 0x12de2f0 = 0x13ffff000
+[exit 0 after 311 s]

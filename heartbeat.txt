@@ -1,0 +1,14 @@
+04:49:21
+System-wide memory free percentage: 90%
+Pages free:                              274350.
+Pages wired down:                        333436.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    96Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU  ELAPSED COMMAND
+  929  33932   5.3 01:25:32 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd876630025
+  580   2720   0.3 01:26:18 /usr/libexec/taskgated
+  144   2748   0.2 01:27:00 /usr/sbin/notifyd
+  111  41264   0.1 01:27:00 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+   88   9744   0.1 01:27:00 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+ps: stdout: Broken pipe

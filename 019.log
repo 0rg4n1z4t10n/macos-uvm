@@ -1,0 +1,20 @@
+== 19
+-rw-r--r--@ 1 runner  staff  925610504 Dec 24 03:45 kdk.dmg
+mounted at /Volumes/Kernel Debug Kit
+/Volumes/Kernel Debug Kit/KernelDebugKit.pkg
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+   Certificate Chain:
+    1. Software Update
+       Expires: 2029-04-14 21:28:23 +0000
+       SHA256 Fingerprint:
+           E0 74 D2 04 AC 24 98 E9 DC 90 4A 7B C7 CE D8 46 41 19 B7 9D 05 66 
+           80 28 92 05 83 B1 E8 96 EB B4
+kernel: x/KDK.pkg/Payload/System/Library/Kernels/kernel
+UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9 (x86_64) x/KDK.pkg/Payload/System/Library/Kernels/kernel
+   23432 ../kernel.syms
+ffffff80004537d0 T _commpage_populate
+ffffff8000dc7710 S _machine_info
+ffffff8000dbe458 S _max_cpus_lock
+ffffff80003f6000 T _vm_commpage_init
+[exit 0 after 54 s]

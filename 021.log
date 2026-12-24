@@ -1,0 +1,13 @@
+== 21
+dSYM: kdk/x/KDK.pkg/Payload/System/Library/Kernels/kernel.dSYM/Contents/Resources/DWARF/kernel
+_max_cpus_initialized 0xffffff8000e78ea0 __DATA -> kc 0xffffff8001398ea0 phys 0x1398ea0
+_startup_phase 0xffffff8000edfdd4 __DATA_CONST -> kc 0xffffff8000258dd4 phys 0x258dd4
+_machine_info 0xffffff8000dc7710 __DATA -> kc 0xffffff80012e7710 phys 0x12e7710
+ROW kcboot-peek3        1.1    1.1      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=40 KCBOOT=1 UVM_VMM_TRACE=15 UVM_VMM_PEEK=0x1398ea0,0x258dd4,0x12e7710
+uvm-vmm: peek 0x1398ea0 = 0x1
+uvm-vmm: peek 0x258dd4 = 0x11a7038ffffffff
+uvm-vmm: peek 0x12e7710 = 0x600000018
+uvm-vmm: peek 0x1398ea0 = 0x1
+uvm-vmm: peek 0x258dd4 = 0x11a7038ffffffff
+uvm-vmm: peek 0x12e7710 = 0x600000018
+[exit 0 after 320 s]
