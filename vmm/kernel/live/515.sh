@@ -1,5 +1,5 @@
-# More rounds of 513. Then a quarter of the page buckets instead of an eighth: with an eighth, a file in memory is read half as fast (511).
-export OLD_DISK=1; . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=w turns 4 best best+old
-read='dd if=/dev/zero of=/private/tmp/x bs=1m count=200 2>&1; for i in 1 2 3 4 5 6 7 8; do dd if=/private/tmp/x of=/dev/null bs=1m 2>&1 | grep bytes; done'
-export AFTER=60 FIRSTCMD=$read; TURN=h turns 2 best best+hash4; cat log/rows.txt
+# Four more cuts on top of the product's set, from its trace (514): the page tables that vstart() zeroes and hardly uses (tables), the start's own code that the kernel gives back
+# page by page with a message to every processor each time (kld), two log buffers for each processor instead of nine (logs), 256 MB of page structs instead of 512 (low256).
+# Each alone, with its pages, then all of them (next) against the set (best).
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+pages best+tables best+kld best+logs best+low256 next; grep -h "zeroing of\|start stay" "$main"/log/vmm-*-p.txt | sort | uniq -c; TURN=w turns 5 best next; cat log/rows.txt
