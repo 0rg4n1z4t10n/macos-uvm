@@ -188,14 +188,14 @@ class Table(unittest.TestCase):
 
     def test_nothing_yet(self):
         os.makedirs(self.logs)
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
-        self.assertIn("0 of 81", run("table", self.logs))
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 87)
+        self.assertIn("0 of 87", run("table", self.logs))
 
     def test_another_set_starts_anew(self):
         made_up(self.logs, bench.blocks(6, 3))
         with open(os.environ["BENCH_START"], "w") as f:
             f.write("set=later\n")
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 81)
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 87)
 
 
 if __name__ == "__main__":
