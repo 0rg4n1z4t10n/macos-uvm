@@ -1,0 +1,245 @@
+== 26
+  "BuildMachineOSBuild" => "23A344014"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleExecutable" => "AppleVirtIO"
+  "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "AppleVirtIO"
+  "CFBundlePackageType" => "KEXT"
+  "CFBundleShortVersionString" => "230.100.3"
+  "CFBundleSignature" => "????"
+  "CFBundleSupportedPlatforms" => [
+  "CFBundleVersion" => "230.100.3"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24H225"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "15.8"
+  "DTSDKBuild" => "24H225"
+  "DTSDKName" => "macosx15.8.internal"
+  "DTXcode" => "1630"
+  "DTXcodeBuild" => "16E6052g"
+  "IOKitPersonalities" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIO9P"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOResourceMatch" => "IOBSD"
+      "IOVirtIOPrimaryMatch" => "0x00091af4"
+    "AppleVirtIOBalloon" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOBalloon"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOVirtIOPrimaryMatch" => "0x00051af4"
+    "AppleVirtIOBlock" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOBlockStorageDevice"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOVirtIOPrimaryMatch" => "0x00021af4"
+    "AppleVirtIOConsole" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOConsole"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOVirtIOPrimaryMatch" => "0x00031af4"
+    "AppleVirtIOEntropy" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOEntropy"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOUserClientClass" => "AppleVirtIOEntropyUserClient"
+      "IOVirtIOPrimaryMatch" => "0x00041af4"
+    "AppleVirtIOFS" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOFS"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOResourceMatch" => "IOBSD"
+      "IOVirtIOPrimaryMatch" => "0x001a1af4"
+    "AppleVirtIOInput" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOInput"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOVirtIOPrimaryMatch" => "0x00121af4"
+    "AppleVirtIOInputKeyboard" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOInputKeyboard"
+      "IOPropertyMatch" => {
+        "AppleVirtIOInputType" => "Keyboard"
+      "IOProviderClass" => "AppleVirtIOInput"
+    "AppleVirtIOInputMouse" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOInputMouse"
+      "IOPropertyMatch" => {
+        "AppleVirtIOInputType" => "Mouse"
+      "IOProviderClass" => "AppleVirtIOInput"
+    "AppleVirtIOInputTrackpad" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIOInputTrackpad"
+      "IOPropertyMatch" => {
+        "AppleVirtIOInputType" => "Trackpad"
+      "IOProviderClass" => "AppleVirtIOInput"
+    "AppleVirtIONetwork" => {
+      "CFBundleIdentifier" => "com.apple.driver.AppleVirtIO"
+      "IOClass" => "AppleVirtIONetwork"
+      "IOProviderClass" => "AppleVirtIOTransport"
+      "IOVirtIOPrimaryMatch" => "0x00011af4"
+net.vsock.sendspace: 524288
+net.vsock.recvspace: 524288
+net.vsock.pcbcount: 0
+/tmp/uvm-shell/8513594.sh: line 1: du: command not found
+-rwxr-xr-x  1 root  wheel  553952 Oct 12 08:39 /sbin/launchd
+/usr/libexec/bs-data-tasks
+/usr/libexec/bs-early-tasks
+/usr/libexec/rc.basesystem_shutdown
+/usr/libexec/rc.prelogindata
+/usr/libexec/rc.temporaryDataVolume
+/usr/libexec/rc.temporaryDataVolume.sh
+#!/bin/sh
+
+echo "rc.temporaryDataVolume -- Arguments:[$@]"
+
+#
+# Create a RAM disk with same perms as mountpoint
+#
+RAMDisk()
+{
+  mntpt="$1"
+  rdsize="$2"
+  echo "Creating RAM Disk for $mntpt"
+  dev=`hdik -drivekey system-image=yes -nomount "ram://$rdsize"`
+  if [ $? -eq 0 ] ; then
+    newfs_hfs $dev
+    # save & restore fs permissions covered by the mount
+    eval `/usr/bin/stat -s "$mntpt"`
+    mount -t hfs -o union -o nobrowse $dev "$mntpt"
+    chown "$st_uid:$st_gid" "$mntpt"
+    chmod "$st_mode" "$mntpt"
+  fi
+}
+
+if [ -f "/etc/rc.diag.cdrom" ]; then
+	. /etc/rc.diag.cdrom
+elif [ -x /etc/rc.gh.cdrom ]; then
+	. /etc/rc.gh.cdrom
+elif [ -d /System/Library/Templates/Data ]; then
+	DATA_MB=2560
+	if DATA_BLOCKS_ASSIGNMENT=`sysctl kern.bootargs | grep -o 'bs_data_size=[0-9]\+'`; then
+		eval "$DATA_BLOCKS_ASSIGNMENT"
+		DATA_MB=$bs_data_size
+	fi
+
+	set -ex
+	
+	# When we unmount all tmpfs mounts, it will recursively unmount the Data volume if it happens to be mounted.
+	# This may cause us to lose our unlock record when userspace rebooting from FVUnlock -> [TemplateMigration|PostUpgrade]
+	# Ask bs-data-tasks to run phase-1, which will find its associated data volume and stash its unlock record before the
+	# unmount occurs
+	/usr/libexec/bs-data-tasks -P 1
+	
+	# Unmount all prior tmpfs filesystems, since this could be running after a userspace reboot
+	# Note: This is recursive, which means any volumes mounted inside the tmpfs mount (including APFS volume)
+	#       will be unmounted.
+	/sbin/umount -f -v -A -t tmpfs
+	
+	# Create the ephemeral data volume
+	/sbin/mount_tmpfs -s $(($DATA_MB*1024*1024)) /System/Volumes/Data
+
+	ditto /System/Library/Templates/Data /System/Volumes/Data/
+
+	# Work around some people who can't do their own mkdir...
+	mkdir -p /var/log/dm # rdar://60639245
+	mkdir -p /var/tmp/RecoveryTemp
+	mkdir -p /var/tmp/InstallerCookies
+	mkdir -p /var/tmp/OSISPredicateUpdateProductTemp
+	mkdir -p /var/root/Library/Keychains
+	mkdir -p /var/root/Library/Containers
+	mkdir -p -m 1777 /var/db/mds
+	
+	# Set the language if we have prev-lang:kbd
+	/usr/libexec/setlanguage
+	
+	# Work around the fact that things seem particularly sensitive to /Volumes
+	# being a symlink (rdar://60734851).
+	/sbin/mount_tmpfs -s $((32*1024*1024)) /Volumes
+
+	# Mounts the System Recovery volume in the Recovery container and copies the boot
+	# objects out of that volume into a newly created Preboot tmpfs volume.
+	# This only occurs on ARM based Macs; on Intel this exits 0 without doing any work.
+	/usr/libexec/prebootensurer
+	
+	# Executes tasks that require the Preboot and Data volume setup in their established state
+	/usr/libexec/bs-data-tasks -P 2
+	set +ex
+else
+	# Mount all our writable temporary locations first. For tmpfs to be safe
+	# (since we cannot -o union), the paths must be empty in the BaseSystem.
+	/sbin/mount_tmpfs /private/tmp
+  PID ELAPSED COMMAND
+    1   02:39 /sbin/launchd
+   43   02:00 /bin/bash /usr/local/uvm/shell.sh
+   54   02:00 /bin/sh /usr/local/uvm/init.sh
+   55   02:00 /bin/sh /usr/local/uvm/init.sh
+   67   01:56 /usr/libexec/smd
+   70   01:55 /usr/libexec/UserEventAgent (System)
+   72   01:55 /usr/libexec/wifiFirmwareLoader
+   76   01:53 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+   78   01:53 /usr/libexec/configd
+   82   01:53 sleep 600
+   87   01:52 /System/Library/CoreServices/powerd.bundle/powerd
+   94   01:49 /usr/libexec/amfid
+   99   01:48 /usr/libexec/logd
+  100   01:48 /usr/libexec/findmydeviced
+  101   01:48 /System/Library/Frameworks/InputMethodKit.framework/KextLog: Collection UUID matches with loaded KCs.
+  102   01:48 /System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated
+  106   01:47 /usr/libexec/dfrRecoveryd
+  108   01:46 /System/Library/CoreServices/iconservicesd
+  109   01:46 /usr/libexec/kernelmanagerd
+  114   01:44 /usr/libexec/diskarbitrationd
+  115   01:44 /usr/sbin/syslogd
+  116   01:44 /usr/libexec/opendirectoryd
+  118   01:43 /System/Library/PrivateFrameworks/ApplePushService.f_vnode_dev_unmap_flush_and_unlock:1863: disk2 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  119   01:43 /System/Library/CoreServices/launchservicesd
+  121   01:43 /usr/libexec/timed
+  122   01:43 /usr/sbin/securityd -i
+  131   01:43 /usr/libexec/displaypolicyd -k 1
+  134   01:42 /usr/sbin/distnoted daemon
+  138   01:42 /System/Library/PrivateFrameworks/AppleCredentialManager.framework/AppleCredentialManagerDaemon
+  140   01:42 /usr/libexec/dirhelper
+  141   01:42 /usr/sbin/KernelEventAgent
+  142   01:42 /usr/libexec/usermanagerd -t 15
+  143   01:43 /usr/sbin/bluetoothd
+  144   01:43 /usr/sbin/notifyd
+  145   01:43 /usr/libexec/sandboxd
+  181   01:29 /usr/libexec/logd_helper
+  220   01:09 /usr/sbin/cfprefsd daemon
+  230   01:04 /usr/libexec/pkd
+  238   01:01 /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+  244   00:59 /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd -daemon
+  257   00:55 /System/Library/CoreServices/coreservicesd
+  261   00:54 /usr/libexec/lsd runAsRoot
+  263   00:53 /usr/libexec/mobileassetd
+  271   00:52 /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current --bundle-container-mode=global --bundle-container-owner=_appinstalld --system-container-mode=none
+  278   00:49 /usr/libexec/runningboardd
+  279   00:49 /usr/libexec/trustd
+  283   00:47 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/XPCServices/csnameddatad.xpc/Contents/MacOS/csnameddatad
+  289   00:44 /usr/libexec/trustdFileHelper
+  294   00:44 /usr/sbin/mDNSResponder
+  295   00:44 /usr/sbin/distnoted agent
+  311   00:38 /usr/sbin/systemkeychain -d
+  327   00:33 /usr/sbin/mDNSResponderHelper
+  332   00:32 /usr/libexec/kernelmanager_helper
+  334   00:32 /usr/libexec/airportd
+  339   00:29 /usr/libexec/mobileactivationd
+  349   00:26 sleep 600
+  382   00:19 sleep 600
+  387   00:18 /usr/libexec/locationd
+  401   00:13 sleep 600
+  420   00:10 sleep 600
+  427   00:07 /usr/libexec/fskitd
+  431   00:07 /bin/bash /usr/local/uvm/shell.sh
+  432   00:07 /bin/bash /usr/local/uvm/shell.sh
+  433   00:07 /bin/bash /usr/local/uvm/shell.sh
+  434   00:07 sleep 600
+  435   00:07 /bin/bash /tmp/uvm-shell/8756380.sh
+  441   00:05 (sleep)
+  442   00:05 ps axo pid,etime,command
+  443   00:05 head -80
+   95   01:50 /usr/libexec/remoted
+vmsh: no answer from the VM's shell
+[exit 1 after 698 s]

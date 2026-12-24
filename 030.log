@@ -1,0 +1,58 @@
+== 30
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 1 s
+mkrecovery: recovery inspected at 1 s
+mkrecovery: image changed at 2 s
+mkrecovery: image written at 3 s
+first serial output      9.788 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           22.681 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        28.254 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                32.232 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            32.232 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 32.789 s  load_init_program: attempting to load /sbin/launchd
+uvm init                55.948 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           665
+  55.948 UVM-INIT pid 43 up (parent 1)
+  56.118 UVM-INIT up 25 s after kernel start
+  57.222 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+serial-first
+== serial: shell ready 58.6 s after VMM start, first command answered at 60.2 s (took 1.5 s)
+== vsock: first command answered 1526.0 s after VMM start
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-30.sh: line 3: 51649 Terminated: 15          sudo python3 "$GITHUB_WORKSPACE/vmm/ci/vsock.py" -d vm "$@"
+== latency, 10 commands each
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+serial 0.136 s per command
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock: no answer on port 1024
+vsock 0.171 s per command
+== copy
+vsock: no answer on port 1024
+vsock 50 MB in 0.25 s (host md5 66ce9a2f81586bd6afb39d33ba04a72c)
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+serial 100 KB in 0.21 s
+vsock: no answer on port 1024
+       0
+vsock 50 MB out in 0.25 s
+vsock: no answer on port 1024

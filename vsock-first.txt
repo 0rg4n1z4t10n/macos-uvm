@@ -1,0 +1,1 @@
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-30.sh: line 3: 51649 Terminated: 15          sudo python3 "$GITHUB_WORKSPACE/vmm/ci/vsock.py" -d vm "$@"

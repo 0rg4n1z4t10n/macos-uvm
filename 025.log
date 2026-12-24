@@ -1,0 +1,91 @@
+== 25
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+disk3s1	macOS Base System
+disk3s2	Preboot
+mkrecovery: recovery attached at 8 s
+mkrecovery: recovery inspected at 8 s
+mkrecovery: image changed at 9 s
+mkrecovery: image written at 10 s
+first serial output     12.145 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           30.231 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        45.469 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                51.771 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            51.771 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 52.858 s  load_init_program: attempting to load /sbin/launchd
+uvm init                91.174 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           655
+  91.174 UVM-INIT pid 43 up (parent 1)
+  91.395 UVM-INIT up 41 s after kernel start
+  91.621 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+
+real	3m10.448s
+user	0m3.283s
+sys	0m28.506s
+{
+  "EnableTransactions" => 1
+  "EnvironmentVariables" => {
+    "__CF_USER_TEXT_ENCODING" => "0x0:0:0"
+    "__CFPREFERENCES_AVOID_DAEMON" => "1"
+  }
+  "HopefullyExitsLast" => 1
+  "KeepAlive" => 1
+  "Label" => "com.apple.opendirectoryd"
+  "MachServices" => {
+    "com.apple.system.opendirectoryd.api" => 1
+  }
+  "POSIXSpawnType" => "Interactive"
+  "Program" => "/usr/libexec/opendirectoryd"
+}
+com.apple.InstallerProgress.plist
+com.apple.WindowServer.plist
+com.apple.installandsetup.migrationModeSwitcher.plist
+com.apple.installer.instlogd.plist
+com.apple.postupgraded.plist
+com.apple.recoveryosd.plist
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+ipconfig_server_port failed (ipc/send) invalid destination port
+en0:  after 40 s
+cat: /var/db/dhcpd_leases: No such file or directory
+[exit 1 after 280 s]

@@ -1,0 +1,121 @@
+== 28
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 3 s
+mkrecovery: recovery inspected at 3 s
+mkrecovery: image changed at 6 s
+mkrecovery: image written at 7 s
+first serial output      8.772 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           19.054 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        23.574 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                27.123 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.123 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 27.693 s  load_init_program: attempting to load /sbin/launchd
+uvm init                34.763 s  UVM-INIT pid 8 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           564
+  34.763 UVM-INIT pid 8 up (parent 1)
+  34.869 UVM-INIT up 8 s after kernel start
+  34.992 UVM-SHELL ready (bash 3.2.57(1)-release, pid 8)
+== pid1: shell ready 86 s after vm-up started (includes the image build)
+pong
+      13
+== pid1: first command answered in 1 s
+  19.054 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  32.893 UVM-PID1 up { sec = 1798074193, usec = 0 } Thu Dec 24 01:03:13 2026
+  34.703 UVM-PID1 data ready
+  34.763 UVM-INIT pid 8 up (parent 1)
+  34.869 UVM-INIT up 8 s after kernel start
+  34.992 UVM-SHELL ready (bash 3.2.57(1)-release, pid 8)
+  36.332 UVM-K 38175664 0
+  37.002 UVM-BEGIN 38175664
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 3 s
+first serial output      8.142 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           19.242 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        23.985 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                26.779 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            26.779 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 27.147 s  load_init_program: attempting to load /sbin/launchd
+uvm init                46.857 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           666
+  46.857 UVM-INIT pid 43 up (parent 1)
+  46.966 UVM-INIT up 21 s after kernel start
+  47.303 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+== launchd-only: shell ready 95 s after vm-up started (includes the image build)
+pong
+      13
+== launchd-only: first command answered in 5 s
+  19.242 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  46.857 UVM-INIT pid 43 up (parent 1)
+  46.966 UVM-INIT up 21 s after kernel start
+  47.303 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+  48.770 UVM-K 41349453 0
+  53.224 UVM-INIT pid 62: already running
+  53.372 UVM-BEGIN 41349453
+  53.577 UVM-O 41349453 pong
+       0
+  PID   TT  STAT      TIME COMMAND
+    1   ??  Ss     0:07.27 /sbin/launchd
+   43   ??  S      0:00.14 /bin/bash /usr/local/uvm/shell.sh
+   54   ??  S      0:00.00 /bin/sh /usr/local/uvm/init.sh
+   55   ??  S      0:00.20 /bin/sh /usr/local/uvm/init.sh
+   78   ??  S      0:00.10 sleep 30
+   84   ??  S      0:00.01 /bin/bash /usr/local/uvm/shell.sh
+   85   ??  S      0:00.01 /bin/bash /usr/local/uvm/shell.sh
+   86   ??  S      0:00.00 /bin/bash /usr/local/uvm/shell.sh
+   87   ??  S      0:00.01 sleep 180
+   88   ??  S      0:00.03 /bin/bash /tmp/uvm-shell/41454633.sh
+   90   ??  S      0:00.02 sleep 0.5
+   92   ??  R      0:00.02 ps ax
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 3 s
+first serial output      8.478 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           18.694 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        23.570 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                26.594 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            26.594 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 26.956 s  load_init_program: attempting to load /sbin/launchd
+uvm init                47.119 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           693
+  47.119 UVM-INIT pid 43 up (parent 1)
+  47.314 UVM-INIT up 21 s after kernel start
+  47.745 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+== base: shell ready 107 s after vm-up started (includes the image build)
+pong
+      13
+== base: first command answered in 9 s
+  18.694 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+  47.119 UVM-INIT pid 43 up (parent 1)
+  47.314 UVM-INIT up 21 s after kernel start
+  47.745 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+  51.305 UVM-K 44712191 0
+  51.762 UVM-BEGIN 44712191
+  52.513 UVM-O 44712191 pong
+  58.654 UVM-O 44712191       13
+[exit 0 after 318 s]

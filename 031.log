@@ -1,0 +1,29 @@
+== 31
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18: 95479 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW pid1-net            9.5   19.9   31.8   42.8   43.4 vsock   43.7  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+   6 AppleVirtIO
+   2 AppleVirtIONetwork
+   6 AppleVirtIOPCITransport
+   2 AppleVirtIOSocket
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+ls: /dev/cu.*: No such file or directory
+      84
+   73    1 0xffffff8002967000 0x7000     0x7000     com.apple.iokit.IOSerialFamily (11) AF253393-D2D0-38B0-8425-8BD946DF3701 <9 8 7 6 3 1>
+   74    0 0xffffff8001e3c000 0x24ffc    0x24ffc    com.apple.driver.AppleVirtIO (230.100.3) F63CEB9F-5DCF-3246-903C-48459308BDE0 <73 63 53 29 18 8 7 6 3 1>
+ROW pid1-a              8.0   17.3   25.5   31.7   32.0 vsock   32.4  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  2164 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW nowire-a            7.8      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W WIRE=0
+ROW mem2g-a             7.7   17.4   22.1   26.9   27.4 vsock   27.8  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W MEM=2G
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  6667 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW serial1-a           8.2   19.4   28.2   34.7   35.1 vsock   35.5  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_ARGS=serial=1
+ROW pid1-b              8.5   59.4   68.1   73.5   73.9 vsock   74.4  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
