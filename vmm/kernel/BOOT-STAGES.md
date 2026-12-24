@@ -168,7 +168,7 @@ Points on the console:
 | `npvhash=` | `pmap.c:520` | Small part of the `pmap_init` tables |
 | `zsize=`, `zc_mag_size=`, `zlog=` | `osfmk/kern/zalloc.c:10488,10017,3325` | No gain; `zlog` slows |
 | `trace=` | `bsd/kern/kdebug_common.c:47` | Off by default |
-| `keepsyms=` | `libkern/c++/OSKext.cpp:1033` | Off by default; leave it |
+| `keepsyms=1` | `libkern/c++/OSKext.cpp:1360` | Keeps the collection's `__LINKEDIT`; without it the kernel frees it page by page, with a message to every CPU for each page, and nothing else starts meanwhile. Being timed (463) |
 | `debug=` | `osfmk/kern/debug.c:361` | 0 is fastest. 0x8 turns on `kprintf` over serial |
 | `-disable_atm`, `dtrace_dof_mode=0` | `osfmk/atm/atm.c:56`, `bsd/dev/dtrace/dtrace.c:19397` | Tiny |
 | `serverperfmode=` | `startup.c:222` | Raises limits; more memory, not less |

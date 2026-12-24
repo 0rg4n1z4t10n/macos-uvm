@@ -6,8 +6,9 @@ try() {
     plain) direct image "plain-$2" ;;
     args) direct image "args-$2" BOOT_ARGS="$late" ;;
     byte) direct image "byte-$2" UVM_VMM_FRESH_MEMORY=1 ;;
-    all) direct image "all-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
+    keep) direct image "keep-$2" BOOT_ARGS="serial=0 keepsyms=1" ;;
+    all) direct image "all-$2" BOOT_ARGS="$late keepsyms=1" UVM_VMM_FRESH_MEMORY=1 ;;
   esac
 }
-round 2 plain args byte all
+round 2 plain args byte keep all
 "$B/vm-down.sh"
