@@ -61,11 +61,27 @@ Added up:
 
 **On a physical Mac the first line and most of the second should nearly vanish**, since leaving the VM costs a few microseconds there. Nobody has measured it.
 
+## Our own kernel, and a smaller collection
+
+`498.log`, the same Mac and disk, collections with only the 79 drivers that recovery loads, 36 MB instead of 66. Two starts each without tracing, one traced.
+
+| | Kernel's entry to the root disk mounted | Agent's answer | First command |
+|---|---|---|---|
+| Shipped collection, Apple's kernel (above) | 2.82 | 4.03 | 4.52 |
+| 79 drivers, Apple's kernel | 2.50 | 3.69 | 4.11 |
+| 79 drivers, our kernel | 2.63 | 4.19 | 4.68 |
+
+- **The smaller collection saves 0.3 to 0.4 s with the same kernel**: `vstart` takes half the time, because it goes over every page of every kext that has a
+  pointer in it, used or not. Our loader can leave the unused kexts out of the loaded copy.
+- Our kernel's extra 0.4 s all come after the root is mounted. The traced starts don't show them: from there to the agent both kernels took
+  1.35 and 1.30 s, with the same number of disk requests, exits and first uses. Two starts each, so this may be chance.
+- Nothing in Apple's trace was left unclear enough to need trace points of our own.
+
 ## After the first command
 
-`PAGES_LATER=5000` puts off setting up 3 GB of page structs. The traced start shows it: 1.7 s of one processor, from 9.7 to 11.4 s after the command,
+`PAGES_LATER=5000` puts off setting up 3 GB of page structs, and with them the pageout daemon, which the same thread becomes afterwards. The traced start shows it: 1.7 s of one processor, from 9.7 to 11.4 s after the command,
 10,350 first uses, 786,000 pages each put on the free list under the lock that every allocation needs. The other processors stay free, but the thread has the kernel's
-priority, so a program on that processor waits.
+priority (95, and it never gives way), so a program on that processor waits. `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own that does give way; not timed yet.
 
 ## What to cut, largest first
 
@@ -76,9 +92,10 @@ priority, so a program on that processor waits.
 | 3 | More read around each page fault (`preheat_min_bytes`): the simple form of 2 | 0.1 to 0.3 | a little | written, being tried | yes, one variable |
 | 4 | A smaller signature for the library cache, or a smaller cache | 0.15 to 0.25 | 0.02 | first process's branch has parts of it | yes |
 | 5 | Our own start instead of a script and `sudo` | 0.1 to 0.15 | the same | belongs in the `uvm` tool | - |
-| 6 | Fewer disk buffers (`nbuf`, 21,000 headers now) | 0.25 without 1 | next to nothing | one boot argument, slowed process 1 on the old disk type; to be timed again on this one | yes |
-| 7 | 512 MB instead of 1 GB of page structs at the start (`UVM_VMM_LOWMEM`), a smaller hash table | 0.3 without 1 | next to nothing | written, 6.26 s against 7.27 with others (`495.log`) | yes |
-| 8 | Fewer exits per disk request: timer, interrupts between processors | 0.1 to 0.2 | next to nothing | written | yes |
+| 6 | Leave the kexts that a VM never uses out of the loaded copy, or apply the collection's fixups in the VMM | 0.3 to 0.4 without 1 | a little | some days for the first, the second was written once (`fcf2767`) | yes, in the loaded copy |
+| 7 | Fewer disk buffers (`nbuf`, 21,000 headers now) | 0.25 without 1 | next to nothing | one boot argument, slowed process 1 on the old disk type; to be timed again on this one | yes |
+| 8 | 512 MB instead of 1 GB of page structs at the start (`UVM_VMM_LOWMEM`), a smaller hash table | 0.3 without 1 | next to nothing | written, 6.26 s against 7.27 with others (`495.log`) | yes |
+| 9 | Fewer exits per disk request: timer, interrupts between processors | 0.1 to 0.2 | next to nothing | written | yes |
 
 ## Quick wins, even if small
 
