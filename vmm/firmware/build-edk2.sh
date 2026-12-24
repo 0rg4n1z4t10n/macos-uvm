@@ -80,7 +80,26 @@ PY
     -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
     --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 >/dev/null
   cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-min.fd"
-  git checkout -q -- OvmfPkg/Bhyve/BhyveX64.fdf
+  # The same without the ACPI PM timer and the HPET: time from the TSC, ticks
+  # from the local APIC timer (UvmPkg).
+  export PACKAGES_PATH=$WORK:$here
+  python3 - <<'PY'
+p="OvmfPkg/Bhyve/BhyveX64.dsc"; s=open(p).read()
+s=s.replace("  TimerLib|OvmfPkg/Library/AcpiTimerLib/BaseAcpiTimerLibBhyve.inf","  TimerLib|UvmPkg/Library/UvmTimerLib/UvmTimerLibBase.inf")
+for c in ("DXE_RUNTIME_DRIVER","UEFI_DRIVER","DXE_DRIVER","UEFI_APPLICATION","DXE_CORE"):
+    s=s.replace("[LibraryClasses.common.%s]\n"%c,"[LibraryClasses.common.%s]\n  TimerLib|UvmPkg/Library/UvmTimerLib/UvmTimerLibDxe.inf\n"%c,1)
+s=s.replace("  PcAtChipsetPkg/HpetTimerDxe/HpetTimerDxe.inf","  OvmfPkg/LocalApicTimerDxe/LocalApicTimerDxe.inf")
+s=s.replace("  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|","  gEfiMdePkgTokenSpaceGuid.PcdFSBClock|134217728\n  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|",1)
+open(p,"w").write(s)
+p="OvmfPkg/Bhyve/BhyveX64.fdf"; s=open(p).read()
+s=s.replace("INF  PcAtChipsetPkg/HpetTimerDxe/HpetTimerDxe.inf\n#INF","INF")
+open(p,"w").write(s)
+PY
+  build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b RELEASE -n "$(nproc)" \
+    -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
+    --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 >/dev/null
+  cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-uvm.fd"
+  git checkout -q -- OvmfPkg/Bhyve
 fi
 clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
   -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \
