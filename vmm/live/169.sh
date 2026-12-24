@@ -3,7 +3,7 @@
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-cp log/warm.txt "$W/vmm/guest/build/warm"
+export WARM=$PWD/log/warm.txt
 rm -rf hfs; mounted hfsimage hfsall; cat hfsall/disk.img > /dev/null
 k=(old both)
 for r in 21 22 23 24 25 26 27 28 29 30 31 32; do

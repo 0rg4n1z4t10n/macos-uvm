@@ -2,14 +2,16 @@
 # Boot a macOS recovery image straight into its kernel with uvm-vmm, no firmware:
 #   direct-boot.sh IMAGE VMDIR     start the VM (in the background unless FOREGROUND=1)
 #   direct-boot.sh --stop VMDIR    power it off
-# IMAGE is Apple's BaseSystem.dmg as downloaded, or a raw image (a .cdr from mkrecovery.sh).
+# IMAGE is an HFS+ disk.img from mkbase.sh (the default base: its boot.kc and boot-uuid lie beside it), Apple's
+# BaseSystem.dmg as downloaded, or a raw APFS image (a .cdr from mkrecovery.sh, or mkbase.sh with ROOTFS=apfs).
 # VMDIR keeps this VM's files: the raw disk (for a .dmg), the kernel collection and boot UUID taken
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
 # UUID and no two VMs share one), serial.log, vsock/ and uvm-vmm.pid.
 # Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, only
-# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), NET=1 (virtio-net through vmnet, as root),
+# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
+# list without USB, Bluetooth and Thunderbolt drivers; 0 for USB passthrough), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
-# DISKS (more raw images, such as layers and a data disk), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
+# UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), UVM_VMM_PAGES_LATER (off; 5000 is being timed), DISKS (more raw images, such as layers and a data disk), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -29,6 +31,15 @@ if [ "${image##*.}" = dmg ]; then
   fi
 fi
 
+# An HFS+ base from mkbase.sh or hostbase.sh brings its kernel collection and media=UUID along.
+src=$(dirname "$image")
+if grep -qs '^media=' "$src/boot-uuid" && [ -f "$src/boot.kc" ] && [ "$src" != "$PWD" ]; then
+  cp "$src/boot-uuid" boot-uuid
+  if [ ! -f boot.kc ] || [ "$src/boot.kc" -nt boot.kc ]; then
+    cp "$src/boot.kc" boot.kc; chmod u+w boot.kc
+    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
+  fi
+fi
 # hostbase/hostbase.sh puts boot.kc and boot-uuid (media=UUID) here itself.
 if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; }; then
   dev=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$disk" | awk 'NR==1 {print $1}')
@@ -48,7 +59,9 @@ fi
 [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
 fast="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}
-export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1}
+export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
+export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
+export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
 onevm
@@ -56,6 +69,7 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^
 mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
+[ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")
 [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
 slot=8; for d in ${DISKS:-}; do args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")"); slot=$((slot + 1)); done
 args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")

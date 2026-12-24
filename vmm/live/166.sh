@@ -7,7 +7,7 @@ mounted() {
   mkdir -p mnt; sudo mount -t apfs -o rdonly,nobrowse "/dev/$vol" "$PWD/mnt"; "$@"
   sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null
 }
-hfsimage() { sudo rm -rf "$1"; sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" ${EXTRA:+EXTRA=$EXTRA} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} "$H/hostbase.sh" image "$1" recovery | cut -c1-160; sudo chown -R "$(id -u)" "$1"; }
+hfsimage() { sudo rm -rf "$1"; sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" ${EXTRA:+EXTRA=$EXTRA} ${WARM:+WARM=$WARM} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} "$H/hostbase.sh" image "$1" recovery | cut -c1-160; sudo chown -R "$(id -u)" "$1"; }
 "$B/get-basesystem.sh"; rm -f "$W/vmm/guest/build/warm"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 [ -f hfs/disk.img ] || mounted hfsimage hfs

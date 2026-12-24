@@ -10,6 +10,7 @@
 # PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), FB=0 (no framebuffer), VSOCK=1,
 # SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd; virtio-blk and -W with KCBOOT), VMM_FLAGS,
+# UVM_VMM_TRIM (default 1 with KCBOOT: the shorter driver list, no USB, Bluetooth or Thunderbolt drivers; 0 keeps them),
 # VCON=1 (virtio console, socket vcon.sock), WAIT=agent (wait for the guest agent's ready line on vsock, in
 # ready.json, instead of the serial shell),
 # KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi),
@@ -53,11 +54,12 @@ rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_DROP_DRIVERS,UVM_VMM_EARLY_CLASSES,UVM_VMM_DEFAULTS,UVM_VMM_AHCI_SLOTS,UVM_VMM_LOWMEM,UVM_VMM_SMALL_RTC,UVM_VMM_LATE_CPUS,UVM_VMM_WATCH,UVM_VMM_MARKS,UVM_VMM_BOOT_FLAGS)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_DROP_DRIVERS,UVM_VMM_EARLY_CLASSES,UVM_VMM_DEFAULTS,UVM_VMM_AHCI_SLOTS,UVM_VMM_LOWMEM,UVM_VMM_SMALL_RTC,UVM_VMM_CFG_MEM,UVM_VMM_WATCH,UVM_VMM_MARKS,UVM_VMM_BOOT_FLAGS,UVM_VMM_LATE_CPUS,UVM_VMM_SET)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
 [ -n "${KCBOOT:-}" ] && RECDEV=${RECDEV:-virtio-blk} DATADEV=${DATADEV:-virtio-blk} VMM_FLAGS="${VMM_FLAGS:-} -W"
+[ -n "${KCBOOT:-}" ] && export UVM_VMM_TRIM=${UVM_VMM_TRIM-1} UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
 IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1}; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0

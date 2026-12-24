@@ -143,6 +143,7 @@ struct pci_devinst {
 	} pi_msix;
 
 	void *pi_arg; /* devemu-private data */
+	uint8_t *pi_cfgpage; /* the guest's read-only copy of the config space, if any */
 
 	u_char pi_cfgdata[PCI_REGMAX + 1];
 	struct pcibar pi_bar[PCI_BARMAX + 1];
@@ -241,6 +242,8 @@ pci_set_cfgdata8(struct pci_devinst *pi, int offset, uint8_t val)
 {
 	assert(offset <= PCI_REGMAX);
 	*(uint8_t *)(((uintptr_t) &pi->pi_cfgdata) + ((unsigned) offset)) = val;
+	if (pi->pi_cfgpage != NULL)
+		*(uint8_t *)(((uintptr_t) pi->pi_cfgpage) + ((unsigned) offset)) = val;
 }
 
 static __inline void
@@ -248,6 +251,8 @@ pci_set_cfgdata16(struct pci_devinst *pi, int offset, uint16_t val)
 {
 	assert(offset <= (PCI_REGMAX - 1) && (offset & 1) == 0);
 	*(uint16_t *)(((uintptr_t) &pi->pi_cfgdata) + ((unsigned) offset)) = val;
+	if (pi->pi_cfgpage != NULL)
+		*(uint16_t *)(((uintptr_t) pi->pi_cfgpage) + ((unsigned) offset)) = val;
 }
 
 static __inline void
@@ -255,6 +260,8 @@ pci_set_cfgdata32(struct pci_devinst *pi, int offset, uint32_t val)
 {
 	assert(offset <= (PCI_REGMAX - 3) && (offset & 3) == 0);
 	*(uint32_t *)(((uintptr_t) &pi->pi_cfgdata) + ((unsigned) offset)) = val;
+	if (pi->pi_cfgpage != NULL)
+		*(uint32_t *)(((uintptr_t) pi->pi_cfgpage) + ((unsigned) offset)) = val;
 }
 
 static __inline uint8_t

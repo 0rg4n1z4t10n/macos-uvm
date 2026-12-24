@@ -85,7 +85,7 @@ if [ -n "${EARLY:-}" ]; then
 fi
 guest=$here/../guest/build
 for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
-[ -f "$guest/warm" ] && sudo install -m 644 -o root -g wheel "$guest/warm" "$sys/usr/local/uvm/"
+[ -n "${WARM:-}" ] && sudo install -m 644 -o root -g wheel "$WARM" "$sys/usr/local/uvm/warm"
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
   case $PID1 in uvm) p=$guest/uvm-pid1 ;; uvm-init) p=$guest/uvm-init ;; *) p=$here/pid1.sh ;; esac

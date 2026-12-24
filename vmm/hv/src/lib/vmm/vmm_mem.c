@@ -58,7 +58,7 @@ vmm_mem_alloc(uint64_t gpa, size_t size)
 	if (all == MAP_FAILED)
 		xhyve_abort("vmm_mem_alloc failed\n");
 	/* A large page can only back guest memory that lies the same way in it on both sides. */
-	before = (size_t)(gpa - (uintptr_t)all) & (LARGE_PAGE - 1);
+	before = getenv("UVM_VMM_MEM_UNALIGNED") != NULL ? 0 : (size_t)(gpa - (uintptr_t)all) & (LARGE_PAGE - 1);
 	object = all + before;
 	if (before != 0)
 		munmap(all, before);

@@ -1,1 +1,1 @@
-first=067  setup=""  # 1315 new Mac: boot flags 0x49 against 0x79, static process 1 apart
+first=073  setup=""  # 1520 HFS+ base from mkbase.sh: PAGES_LATER off against 5000, lookups and web timed

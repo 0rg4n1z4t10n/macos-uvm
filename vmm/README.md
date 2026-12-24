@@ -245,7 +245,21 @@ one Intel runner, single boots unless noted.
 uvm-vmm starts macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
 (`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback (`vmm/firmware/README.md`, "The fallback").
 
-One command, from Apple's recovery image as downloaded (`BaseSystem.dmg`) or from our own image (`.cdr`):
+The base disk is HFS+ by default (kboot 071, two Macs, interleaved, from the command to the first command:
+4.04 s against 5.77 s on a fast Mac and 4.88 s against 6.98 s on a slow one, 16 of 16 starts good, with the static
+process 1 and PAGE_CHUNK): `vmm/ci/mkbase.sh DIR` makes DIR/disk.img with its boot.kc and boot-uuid (media=UUID)
+from this Mac's recovery image in about 1 minute (vmm/hostbase), `ROOTFS=apfs` the older APFS disk.cdr with
+mkrecovery.sh (about 4 minutes; `PID1=uvm-init` keeps uvm-init as process 1). direct-boot.sh finds an HFS+ base's
+files beside its disk.img and falls back to taking them from an APFS image's Preboot volume.
+
+Off switches for what has no setting otherwise, today's behaviour staying the default: UVM_VMM_VMNET_WAIT=1 (wait for
+vmnet before the VM starts), UVM_VMM_AHCI_ROTATING=1 (AHCI disks say they turn), UVM_VMM_TIMER_SIGNAL=always (wake
+the timer thread for every reset), UVM_VMM_MEM_UNALIGNED=1 (guest memory not lined up to 2 MB in the host),
+UVM_VMM_IOAPIC_ALWAYS=1 (stop all processors for masked IOAPIC entries too), UVM_VMM_SMC_LATE=1 (read the host's
+SMC keys at the guest's first ask), UVM_VMM_LATE_CPUS=1 (create processors when the guest starts them),
+FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
+
+One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloaded (`BaseSystem.dmg`) or an APFS image (`.cdr`):
 
     vmm/ci/direct-boot.sh IMAGE VMDIR      # starts the VM in the background
     vmm/ci/direct-boot.sh --stop VMDIR     # powers it off
@@ -259,7 +273,9 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
 
 Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
 thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of
-memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
+memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), TRIM (default 1: the loader shortens
+the kernel's driver list and leaves out the USB, Bluetooth and Thunderbolt drivers; TRIM=0 keeps them, which USB
+passthrough would need; the kernel thread measured 6.96 s against 8.32 s on three Macs), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
 default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
 `vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
 
@@ -285,6 +301,9 @@ starts, so a session stays near eight.
 With the kernel thread's boot arguments and FRESH_MEMORY (kboot 061, one Mac, virtio-blk, interleaved):
 2 GB 5.48 s, 4 GB 6.04 and 6.38 s, 8 GB 6.21 and 6.54 s, against 7.80 and 8.25 s for 4 GB without them.
 Memory size now costs about 0.3 s per doubling instead of about 3 s; these are direct-boot.sh's defaults.
+On a slow Mac (kboot 063) the same defaults gave 8.9 to 10.5 s, and direct-boot.sh itself 8.65 s from the command
+with the collection cached. With the shorter driver list too (kboot 069): 5.7 to 7.2 s, and 5.43 s with the
+process-1 thread's static process 1 (PID1=uvm, not a default yet). Boot flags 0x49 and 0x79 measured the same.
 
 The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
 serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s

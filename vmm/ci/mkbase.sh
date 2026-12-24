@@ -1,0 +1,41 @@
+#!/bin/bash
+# Make the base disk for direct-boot.sh from this Mac's recovery image (vmm/ci/get-basesystem.sh):
+#   mkbase.sh DIR     DIR/disk.img (HFS+, vmm/hostbase), DIR/boot.kc and DIR/boot-uuid (media=UUID)
+# ROOTFS=apfs makes DIR/disk.cdr with mkrecovery.sh instead (slower to build and to start); its kernel
+# collection and boot UUID are taken from the image by direct-boot.sh. PID1 (uvm, or uvm-init) applies to APFS.
+# For a macOS build that vmm/guest/warm has no list for, it starts the image once to make the list, then makes the
+# image again with it (WARMLIST=0: not). Commit the new list.
+# direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+[ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
+mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
+make -s -C "$here/../guest" > /dev/null
+"$here/get-basesystem.sh"
+if [ "${ROOTFS:-hfs}" = apfs ]; then
+  PID1=${PID1:-uvm} EARLY='' JOB="agent net dns" UNCOMPRESS="System/Library/dyld usr/lib/dyld" INSPECT=0 \
+    "$here/../recovery/mkrecovery.sh" BaseSystem.cdr disk.cdr facts.txt
+  exit
+fi
+make -s -C "$here/../hostbase"
+dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
+mnt=$(mktemp -d) pre=$(mktemp -d)
+cleanup() { sudo umount "$mnt" "$pre" 2> /dev/null || true; hdiutil detach "$dev" > /dev/null 2>&1 || true; rmdir "$mnt" "$pre" 2> /dev/null || true; }
+trap cleanup EXIT
+vols=$(python3 "$here/../recovery/volumes.py" "$dev")
+sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')" "$pre"
+kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
+[ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
+sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
+sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
+image() {
+  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
+  sudo chown -R "$(id -u)" "$out/hfs"
+  mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs
+  sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid
+}
+image
+build=$(plutil -extract ProductBuildVersion raw "$mnt/System/Library/CoreServices/SystemVersion.plist")
+if [ "${WARMLIST:-1}" = 1 ] && [ ! -f "$here/../guest/warm/$build.txt" ] && "$here/warmlist.sh" "$out" "$here/../guest/warm/$build.txt"; then image; fi
+rm -f boot.kc.src
+echo "$out/disk.img: $(cat boot-uuid)"

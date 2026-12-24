@@ -3,7 +3,7 @@
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-cp log/warm.txt "$W/vmm/guest/build/warm"; rm -rf hfscode; mounted hfsimage hfsall; export HFS=hfsall; cat hfsall/disk.img > /dev/null
+export WARM=$PWD/log/warm.txt; rm -rf hfscode; mounted hfsimage hfsall; export HFS=hfsall; cat hfsall/disk.img > /dev/null
 net() { # as soon as a command runs: address, name found, web answer, on the host's clock and by the kernel's
   guest "$1" '/usr/local/uvm/lookup -t github.com & until [ -s /var/run/uvm-net.txt ]; do sleep 0.02; done; echo address; wait' 2> /dev/null | python3 -c '
 import sys, time
