@@ -29,6 +29,7 @@
 void uvm_dump_vcpus(void);
 
 void uvm_kboot_cr0(int cpu, uint64_t efer, uint64_t cr0) { (void)cpu, (void)efer, (void)cr0; }
+void uvm_ahead_saw(uint64_t gpa) { (void)gpa; }
 bool bootrom_contains_gpa(uint64_t gpa) { (void)gpa; return (false); }
 void *bootrom_gpa2hva(uint64_t gpa, size_t size) { (void)gpa, (void)size; return (NULL); }
 void uvm_kvm_memory(void *p, size_t size) { (void)p, (void)size; }
