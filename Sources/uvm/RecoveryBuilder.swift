@@ -33,7 +33,7 @@ final class RecoveryBuilder {
         let start = Date()
         var want: BaseImage?
         if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
-        let (base, baseDisk) = try await RecoveryBase.prepare(store: store, want: want, version: version, log: log)
+        let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, log: log)
         log("base \(base.reference)")
 
         let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
@@ -62,7 +62,7 @@ final class RecoveryBuilder {
         let bundle = VMBundle(url: work)
         defer { try? FileManager.default.removeItem(at: work) }
         try bundle.writeConfig(config)
-        try FileManager.default.copyItem(at: baseDisk, to: bundle.diskURL)
+        try RecoveryBase.install(base: baseDirectory, into: bundle)
         try FileManager.default.createDirectory(at: bundle.diskURL(named: dataDisk).deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
 
@@ -276,7 +276,7 @@ final class RecoveryBuilder {
 
 /// Lists what a data disk holds and refuses Apple's programs, before a push.
 enum DiskContents {
-    struct Entry { var path: String; var size: UInt64 }
+    struct Entry { var path: String; var size: UInt64; var sha256: String }
 
     static func list(_ disk: URL) throws -> [Entry] {
         #if os(macOS)
@@ -297,7 +297,8 @@ enum DiskContents {
                 throw UVMError("\(disk.lastPathComponent) holds a program signed by Apple (\(rel)); Apple's files can't be pushed",
                                tag: "apple-file")
             }
-            entries.append(Entry(path: rel, size: UInt64(values?.fileSize ?? 0)))
+            entries.append(Entry(path: rel, size: UInt64(values?.fileSize ?? 0),
+                                 sha256: String(try Digest.sha256(file: item).dropFirst("sha256:".count))))
         }
         return entries.sorted { $0.path < $1.path }
         #else

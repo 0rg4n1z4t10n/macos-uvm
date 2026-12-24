@@ -14,6 +14,8 @@ public enum BundleFile {
     public static let firmware = "firmware"
     /// Further disks: disks/NAME.img (see VMConfig.disks).
     public static let disks = "disks"
+    /// What a direct boot needs beside disk.img, made on this Mac and never pushed: boot/boot.kc, boot/boot-uuid.
+    public static let boot = "boot"
     public static let imageMeta = "image.json"
     public static let instanceMeta = "instance.json"
     public static let lock = "instance.lock"
@@ -105,6 +107,11 @@ public struct VMBundle: Sendable {
     public var diskURL: URL { url.appendingPathComponent(BundleFile.disk) }
     public var nvramURL: URL { url.appendingPathComponent(BundleFile.nvram) }
     public var hasDisk: Bool { FileManager.default.fileExists(atPath: diskURL.path) }
+    public var bootDirectory: URL { url.appendingPathComponent(BundleFile.boot) }
+    /// disk.img starts by direct kernel boot: boot/boot.kc and boot/boot-uuid are there.
+    public var hasDirectBoot: Bool {
+        ["boot.kc", "boot-uuid"].allSatisfy { FileManager.default.fileExists(atPath: bootDirectory.appendingPathComponent($0).path) }
+    }
     public func diskURL(named name: String) -> URL {
         url.appendingPathComponent(BundleFile.disks).appendingPathComponent("\(name).img")
     }
@@ -124,7 +131,7 @@ public struct VMBundle: Sendable {
         return total
     }
 
-    static let copiedFiles = [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware, BundleFile.disks]
+    static let copiedFiles = [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware, BundleFile.disks, BundleFile.boot]
 
     /// Copies the bundle. On APFS FileManager clones, so this is instant and
     /// takes no extra space until either copy changes.

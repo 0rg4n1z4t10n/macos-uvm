@@ -61,11 +61,19 @@ struct Push: AsyncParsableCommand {
         let remote = try ImageReference(parsing: target ?? image).requireRemote()
         let config = try local.bundle.config()
         if let base = config.base {
-            Console.info("base: \(base.reference) (each Mac gets it from Apple; not pushed)")
+            try PushPolicy.check(base: base)
+            let changedMark = local.bundle.bootDirectory.appendingPathComponent("image.json")
+            if FileManager.default.fileExists(atPath: changedMark.path), !(try RecoveryBase.changedFiles(imageJSON: changedMark)).isEmpty {
+                throw UVMError("this image's base changes Apple's files; such an image can't be pushed", tag: "changed-base")
+            }
+            let sources = local.bundle.bootDirectory.appendingPathComponent("sources.sha256")
+            let baseFiles = FileManager.default.fileExists(atPath: sources.path) ? try PushPolicy.baseFiles(sources) : [:]
+            Console.info("base: \(base.reference) (each Mac makes it from Apple's file; not pushed)")
             for disk in config.disks {
                 let entries = try DiskContents.list(local.bundle.diskURL(named: disk.name))
+                try PushPolicy.checkLayer(name: disk.name, files: entries.map { ($0.path, $0.sha256) }, baseFiles: baseFiles)
                 Console.info("disk \(disk.name): \(entries.count) files")
-                for e in entries { Console.info("  \(e.path) (\(e.size) bytes)") }
+                for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
             }
         }
         let start = Date()

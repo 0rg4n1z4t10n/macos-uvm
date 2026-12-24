@@ -128,9 +128,23 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var boardID: String?
     /// SHA-256 of the scripts and settings that turn the file into disk.img.
     public var recipe: String
+    /// How the base starts: "hfs-kcboot" (HFS+ disk, kernel collection booted directly by uvm-vmm) or
+    /// "apfs-opencore" (APFS disk through the firmware and OpenCore). Absent in older images: apfs-opencore.
+    public var layout: String?
+    /// SHA-256 of the base's sources.sha256 (every file taken, with its hash): what makes two bases the same.
+    public var files: String?
+    /// Apple files the recipe changes (image.json's disk.changed); push refuses an image whose base changes any.
+    public var changed: [String]?
+
+    public static let hfsKCBoot = "hfs-kcboot"
+    public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
-                osBuild: String? = nil, boardID: String? = nil, recipe: String) {
+                osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,
+                files: String? = nil, changed: [String]? = nil) {
+        self.layout = layout
+        self.files = files
+        self.changed = changed
         self.kind = kind
         self.sha256 = sha256
         self.size = size

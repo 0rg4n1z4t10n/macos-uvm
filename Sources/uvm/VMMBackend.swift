@@ -35,6 +35,11 @@ struct RunVMM: AsyncParsableCommand {
     @Flag var recovery = false
 
     func run() async throws {
+        let instance = VMBundle(url: URL(fileURLWithPath: bundle))
+        if instance.hasDirectBoot {
+            let session = try DirectBootSession(bundle: instance, control: control, shares: share, graphics: graphics, recovery: recovery)
+            throw ExitCodeError(code: try session.run())
+        }
         #if os(macOS)
         let session = try VMMSession(bundle: VMBundle(url: URL(fileURLWithPath: bundle)), control: control,
                                      shares: share, graphics: graphics, recovery: recovery)

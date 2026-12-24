@@ -67,6 +67,52 @@ enum RecoveryBase {
         return found
     }
 
+    /// The vmm tree whose ci/mkbase.sh makes the direct-boot base (vmm/ in the repo, libexec/macos-uvm/vmm installed).
+    static func vmmTree() -> URL? {
+        let fm = FileManager.default
+        var candidates: [URL] = []
+        if let env = ProcessInfo.processInfo.environment["UVM_VMM_TREE"] { candidates.append(URL(fileURLWithPath: env)) }
+        let dir = Executable.url.deletingLastPathComponent()
+        candidates += [dir.appendingPathComponent("../libexec/macos-uvm/vmm").standardizedFileURL,
+                       URL(fileURLWithPath: "/usr/local/libexec/macos-uvm/vmm")]
+        var up = dir
+        for _ in 0..<6 {
+            candidates.append(up.appendingPathComponent("vmm"))
+            up = up.deletingLastPathComponent()
+        }
+        return candidates.first { fm.fileExists(atPath: $0.appendingPathComponent("ci/mkbase.sh").path) }
+    }
+
+    /// The layout new bases get: the direct boot when this Mac has mkbase.sh, unless UVM_BASE_LAYOUT=apfs-opencore.
+    static func defaultLayout() -> String {
+        if ProcessInfo.processInfo.environment["UVM_BASE_LAYOUT"] == BaseImage.apfsOpenCore { return BaseImage.apfsOpenCore }
+        return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
+    }
+
+    static let directFlags = ["WARMLIST": "0"]
+
+    /// SHA-256 of what turns Apple's file into a direct-boot base: mkbase.sh and what it runs.
+    static func directRecipe() throws -> String {
+        guard let tree = vmmTree() else { throw UVMError.notFound("uvm's base tools (vmm/ci/mkbase.sh); reinstall macos-uvm or set UVM_VMM_TREE") }
+        var parts = ["layout=\(BaseImage.hfsKCBoot)"] + directFlags.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+        let fm = FileManager.default
+        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh", "recovery/volumes.py", "hostbase", "guest"] {
+            let url = tree.appendingPathComponent(top)
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            var files = [top]
+            if isDir.boolValue {
+                files = (fm.subpaths(atPath: url.path) ?? [])
+                    .filter { !$0.hasPrefix("build") && !$0.contains("/build/") && !$0.hasPrefix(".") && !$0.contains("/.") }
+                    .map { top + "/" + $0 }
+                    .filter { var d: ObjCBool = false; return fm.fileExists(atPath: tree.appendingPathComponent($0).path, isDirectory: &d) && !d.boolValue }
+                    .sorted()
+            }
+            for f in files { parts.append(f + ":" + Digest.sha256(try Data(contentsOf: tree.appendingPathComponent(f)))) }
+        }
+        return String(Digest.sha256(Data(parts.joined(separator: "\n").utf8)).dropFirst("sha256:".count))
+    }
+
     /// SHA-256 of the scripts and settings that turn Apple's file into a boot disk.
     static func recipe() throws -> String {
         let dir = try scriptsDirectory()
@@ -83,67 +129,113 @@ enum RecoveryBase {
         digest.hasPrefix("sha256:") ? String(digest.dropFirst(7)) : digest
     }
 
-    /// Returns the base (with this Mac's file's hash) and a boot disk made from it.
+    /// Returns the base (with this Mac's file's hash) and the folder of what was made from it: disk.img, and for the
+    /// direct boot boot.kc, boot-uuid, image.json and sources.sha256.
     /// `want` pins the exact file; `version` asks for a macOS major version when nothing is pinned.
     static func prepare(store: Store, want: BaseImage?, version: String?, log: (String) -> Void) async throws -> (BaseImage, URL) {
         #if os(macOS)
-        let recipe = try recipe()
-        let root = store.paths.cache.appendingPathComponent("recovery", isDirectory: true)
+        let layout = want?.layout ?? (want == nil ? defaultLayout() : BaseImage.apfsOpenCore)
+        let direct = layout == BaseImage.hfsKCBoot
+        let recipe = direct ? try directRecipe() : try recipe()
+        let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        if let want, let ready = cachedDisk(root: root, sha: want.sha256, recipe: recipe) {
-            var base = want
-            base.recipe = recipe
+        if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipe) {
+            let base = try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json"))
+            try check(made: base, want: want)
             return (base, ready)
         }
-        let dmg = try await fetch(root: root, want: want, version: version ?? want?.osVersion, log: log)
+        let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
+                                  want: want, version: version ?? want?.osVersion, log: log)
         let sha = hex(try sha256(of: dmg))
         let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0
         if let want, want.sha256 != sha {
             throw UVMError("this Mac's macOS recovery (sha256 \(sha.prefix(12))…) is not the one the image was built on (\(want.reference)); " +
-                           "Apple no longer serves that file here: rebuild the image on `from: recovery`")
+                           "Apple no longer serves that file here: rebuild the image on `from: recovery`", code: .notFound)
+        }
+        if let ready = cached(root: root, sha: sha, recipe: recipe) {
+            return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
         var base = BaseImage(sha256: sha, size: size, osVersion: osVersion, osBuild: osBuild,
-                             boardID: want?.boardID, recipe: recipe)
+                             boardID: want?.boardID, recipe: recipe, layout: layout)
         if base.boardID == nil, let v = osVersion, let major = v.split(separator: ".").first {
             base.boardID = AppleRecovery.boardIDs(forMajor: String(major)).first
         }
-        if let ready = cachedDisk(root: root, sha: sha, recipe: recipe) { return (base, ready) }
-        log("making the recovery boot disk (macOS \(osVersion ?? "?") \(osBuild ?? ""), needs sudo)")
+        log("making the recovery base (macOS \(osVersion ?? "?") \(osBuild ?? ""), \(direct ? "direct boot" : "firmware boot"), needs sudo)")
         let work = root.appendingPathComponent("work-\(getpid())", isDirectory: true)
         try? FileManager.default.removeItem(at: work)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
         let raw = work.appendingPathComponent("BaseSystem")
         try HostTool.run(["/usr/bin/hdiutil", "convert", "-quiet", dmg.path, "-format", "UDTO", "-o", raw.path])
-        let out = work.appendingPathComponent("disk.img")
-        let scripts = try scriptsDirectory()
-        try HostTool.run(["/bin/bash", scripts.appendingPathComponent("mkrecovery.sh").path,
-                          raw.path + ".cdr", out.path, work.appendingPathComponent("facts.txt").path],
-                         environment: flags)
+        var outputs = ["disk.img"]
+        if direct {
+            let tree = vmmTree()!
+            try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path], environment: directFlags)
+            outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"]
+            base.files = hex(try sha256(of: work.appendingPathComponent("sources.sha256")))
+            base.changed = try changedFiles(imageJSON: work.appendingPathComponent("image.json"))
+        } else {
+            let scripts = try scriptsDirectory()
+            try HostTool.run(["/bin/bash", scripts.appendingPathComponent("mkrecovery.sh").path,
+                              raw.path + ".cdr", work.appendingPathComponent("disk.img").path, work.appendingPathComponent("facts.txt").path],
+                             environment: flags)
+        }
+        if let want { try check(made: base, want: want) }
         let dest = root.appendingPathComponent("\(sha)-\(recipe.prefix(16))", isDirectory: true)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: true)
-        try FileManager.default.moveItem(at: out, to: dest.appendingPathComponent("disk.img"))
+        for name in outputs {
+            try FileManager.default.moveItem(at: work.appendingPathComponent(name), to: dest.appendingPathComponent(name))
+        }
         try JSON.write(base, to: dest.appendingPathComponent("base.json"))
-        return (base, dest.appendingPathComponent("disk.img"))
+        return (base, dest)
         #else
         throw UVMError.usage("recovery-based images run on Intel Macs")
         #endif
     }
 
-    /// Gives a pulled image whose base is Apple's recovery its disk.img, made on this Mac.
+    /// The same base: the same files, whatever container they came in.
+    static func check(made: BaseImage, want: BaseImage) throws {
+        if let a = want.files, let b = made.files, a != b {
+            throw UVMError("this Mac made a base with other files than the image's (\(want.reference), \(want.osBuild ?? "build unknown")); " +
+                           "the image needs exactly that build of macOS recovery", code: .notFound)
+        }
+    }
+
+    /// disk.changed of mkbase's image.json: Apple files the recipe changed.
+    static func changedFiles(imageJSON: URL) throws -> [String] {
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: imageJSON)) as? [String: Any]
+        let disk = object?["disk"] as? [String: Any]
+        return (disk?["changed"] as? [String]) ?? []
+    }
+
+    /// Gives a pulled image whose base is Apple's recovery its disk.img (and boot files), made on this Mac.
     static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
         guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (_, disk) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
-        try FileManager.default.copyItem(at: disk, to: bundle.diskURL)
+        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+        try install(base: dir, into: bundle)
     }
 
-    private static func cachedDisk(root: URL, sha: String, recipe: String) -> URL? {
-        let disk = root.appendingPathComponent("\(sha)-\(recipe.prefix(16))/disk.img")
-        return FileManager.default.fileExists(atPath: disk.path) ? disk : nil
+    /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
+    static func install(base dir: URL, into bundle: VMBundle) throws {
+        let fm = FileManager.default
+        try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+        guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
+        try? fm.removeItem(at: bundle.bootDirectory)
+        try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
+        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256"] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+            try fm.copyItem(at: dir.appendingPathComponent(name), to: bundle.bootDirectory.appendingPathComponent(name))
+        }
+    }
+
+    private static func cached(root: URL, sha: String, recipe: String) -> URL? {
+        let dir = root.appendingPathComponent("\(sha)-\(recipe.prefix(16))")
+        let fm = FileManager.default
+        return fm.fileExists(atPath: dir.appendingPathComponent("disk.img").path)
+            && fm.fileExists(atPath: dir.appendingPathComponent("base.json").path) ? dir : nil
     }
 
     static func sha256(of url: URL) throws -> String {

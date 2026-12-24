@@ -177,3 +177,31 @@ final class LayerManifestTests: XCTestCase {
         XCTAssertThrowsError(try BuildManifest.parse("from: ipsw:latest\nlayer: {path: [bin]}", baseDirectory: dir))
     }
 }
+
+final class PushPolicyTests: XCTestCase {
+    func testBaseChecks() throws {
+        var base = BaseImage(sha256: String(repeating: "a", count: 64), size: 1, recipe: "r", layout: BaseImage.hfsKCBoot,
+                             files: "f", changed: [])
+        XCTAssertNoThrow(try PushPolicy.check(base: base))
+        base.changed = ["libnetwork"]
+        XCTAssertThrowsError(try PushPolicy.check(base: base)) { XCTAssertEqual(($0 as? UVMError)?.tag, "changed-base") }
+        base.changed = nil
+        base.kind = "host-image"
+        XCTAssertThrowsError(try PushPolicy.check(base: base)) { XCTAssertEqual(($0 as? UVMError)?.tag, "local-base") }
+    }
+
+    func testCopiesOfBaseFilesAreRefused() throws {
+        let list = FileManager.default.temporaryDirectory.appendingPathComponent("sources-\(UUID().uuidString.prefix(6)).sha256")
+        defer { try? FileManager.default.removeItem(at: list) }
+        let h1 = String(repeating: "1", count: 64), h2 = String(repeating: "2", count: 64)
+        try "\(h1)  ./usr/bin/true\n\(h2)  ./System/Library/Frameworks/Foo\n".write(to: list, atomically: true, encoding: .utf8)
+        let files = try PushPolicy.baseFiles(list)
+        XCTAssertEqual(files[h1], "./usr/bin/true")
+        XCTAssertNoThrow(try PushPolicy.checkLayer(name: "uvmdata", files: [("/bin/tool", String(repeating: "3", count: 64))], baseFiles: files))
+        XCTAssertThrowsError(try PushPolicy.checkLayer(name: "uvmdata", files: [("/bin/mytrue", h1.uppercased())], baseFiles: files)) {
+            XCTAssertEqual(($0 as? UVMError)?.tag, "apple-file")
+        }
+        let decoded = try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"ab","size":1,"recipe":"r"}"#.utf8))
+        XCTAssertNil(decoded.layout, "older images have no layout and boot through the firmware")
+    }
+}
