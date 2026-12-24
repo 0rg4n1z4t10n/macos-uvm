@@ -62,7 +62,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 50
     permissions:
-      contents: read
+      contents: write  # beacon.sh pushes logs to vmm-logs/<run>-vmm in case the runner hangs
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -77,14 +77,30 @@ jobs:
           git init -q osx-kvm && cd osx-kvm
           git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
-      - name: End-to-end
-        run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Start log beacon
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p logs
+          nohup bash -c 'while sleep 10; do
+            for f in "$HOME/Library/Application Support/macos-uvm"/instances/*/vm.log "$HOME/Library/Application Support/macos-uvm"/tmp/*/console.log; do
+              [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
+          nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &
       - name: Recovery base round trip (build, push to GHCR, pull, run)
-        if: always()
+        timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Plain Intel image on uvm-vmm
+        if: always()
+        timeout-minutes: 12
+        run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Final log beacon
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*"
       - if: always()
         run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hE "PASS|FAIL|after|Darwin|launchd" vmm-test.txt recovery-test.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
