@@ -206,16 +206,14 @@ static uint8_t *put_variable(uint8_t *at, const char *name, const uint8_t *data,
 
 /* Image4 writes these itself when they are missing, and sleeps 10 ms after each one. */
 static void put_nonces(uint8_t *at, const uint8_t *random) {
-    static const struct { char name[9]; uint8_t flags; } slots[NONCE_SLOTS] = {{"krn.dvdi", 1}, {"krn.cptx", 1}, {"krn.c1bt", 9},
-        {"krn.c1sm", 1}, {"krn.c1gn", 1}, {"krn.c1er", 1}, {"krn.c1ab", 1}, {"krn.c1al", 1}};
+    static const char *slots[NONCE_SLOTS] = {"krn.dvdi", "krn.cptx", "krn.c1bt", "krn.c1sm", "krn.c1gn", "krn.c1er", "krn.c1ab", "krn.c1al"};
     uint8_t zine[66] = {1}, slot[37] = {0};
     memcpy(zine + 1, random, 48);
     zine[65] = 48;
     at = put_variable(at, "krn.zine", zine, sizeof zine);
     for (int i = 0; i < NONCE_SLOTS; i++) {
-        slot[1] = slots[i].flags;
         memcpy(slot + 5, random + 48 + 16 * i, 16);
-        at = put_variable(at, slots[i].name, slot, sizeof slot);
+        at = put_variable(at, slots[i], slot, sizeof slot);
     }
 }
 
