@@ -19,9 +19,12 @@ dir=$cache/$version
 if [ ! -f "$dir/.done" ]; then
 	rm -rf "$dir"
 	mkdir -p "$dir/deb" "$dir/root"
-	(cd "$dir/deb" && apt-get download \
-		"linux-image-$version" "linux-modules-$version" \
-		"linux-modules-extra-$version" >&2)
+	packages=("linux-image-$version" "linux-modules-$version")
+	# Newer releases have no separate package for the rarer modules.
+	if [ -n "$(apt-cache madison "linux-modules-extra-$version")" ]; then
+		packages+=("linux-modules-extra-$version")
+	fi
+	(cd "$dir/deb" && apt-get download "${packages[@]}" >&2)
 	for deb in "$dir"/deb/*.deb; do
 		dpkg-deb -x "$deb" "$dir/root"
 	done

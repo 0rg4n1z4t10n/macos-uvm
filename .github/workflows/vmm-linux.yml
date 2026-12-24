@@ -73,9 +73,11 @@ jobs:
           for cpus in 1 2 4; do
             vmm/kvm/testkernel.sh -c $cpus -m 5120 -o "$RUNNER_TEMP/tk/c$cpus" || status=1
           done
-          UVM_QEMU_ACCEL=kvm,kernel-irqchip=split vmm/kvm/testkernel.sh -c 2 -o "$RUNNER_TEMP/tk/split" || status=1
+          # QEMU's own IO-APIC takes the PIT's repeated "high" for a new edge.
+          UVM_QEMU_ACCEL=kvm,kernel-irqchip=split vmm/kvm/testkernel.sh -c 2 -a skip=ioapic-pit-mode3 -o "$RUNNER_TEMP/tk/split" || status=1
           exit $status
       - name: 200 starts
+        if: ${{ !cancelled() }}
         env:
           UVM_QEMU_ACCEL: kvm
         run: vmm/kvm/testkernel.sh -c 2 -n 200 -j 4 -a quiet -t 60 -o "$RUNNER_TEMP/tk/many"

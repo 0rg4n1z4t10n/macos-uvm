@@ -51,7 +51,7 @@ mkdir -p "$out/tree"/{bin,mod,proc,sys,dev,tmp}
 cp "$(command -v busybox)" "$tool" "$out/tree/bin/"
 cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
 chmod +x "$out/tree/init"
-for mod in ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
+for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
 	modprobe -d "$root" -S "$version" --show-depends "$mod"
 done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
 	name=$(basename "$ko" .zst)
