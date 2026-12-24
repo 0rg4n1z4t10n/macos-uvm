@@ -28,3 +28,5 @@ print("naming a bundle that is not listed:", gone or "none")
 print("libraries not listed:", sorted({(x["CFBundleIdentifier"], l) for x in k for l in x.get("OSBundleLibraries") or {} if l not in have}) or "none")
 for c in ("IOResources", "IOPlatformExpertDevice", "IOACPIPlatformDevice", "IOPCIDevice"):
     print(c + ":", " ".join(sorted({b.replace("com.apple.", "") + ("" if q.get("IOMatchCategory") is None else "/" + str(q["IOMatchCategory"])) for b, n, q in per if q.get("IOProviderClass") == c})))
+wants = lambda q: q["IOResourceMatch"] if isinstance(q.get("IOResourceMatch"), list) else [q.get("IOResourceMatch")]
+print("start only after bsd_autoconf (IOBSD):", " ".join(sorted({f'{q.get("IOClass")}<{q.get("IOProviderClass")}{"+" + "+".join(m for m in wants(q) if m != "IOBSD") if len(wants(q)) > 1 else ""}' for b, n, q in per if "IOBSD" in wants(q)})))

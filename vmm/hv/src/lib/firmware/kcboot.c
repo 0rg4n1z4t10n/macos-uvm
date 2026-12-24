@@ -194,6 +194,22 @@ dt_config_table(struct dt *t, size_t parent, const char *name, const uint8_t g[1
 		dt_str(t, n, "alias", alias);
 }
 
+/* "kern.maxvnodes=20000 kern.maxkfsevents=512": numbers that the kernel asks for by name (PE_get_default). */
+static void
+dt_defaults(struct dt *t, size_t node, const char *list)
+{
+	char name[32];
+	int value, used;
+
+	for (; sscanf(list, "%31[^= ]=%i%n", name, &value, &used) == 2; list += used + 1) {
+		dt_u32(t, node, name, (uint32_t)value);
+		if (list[used] != ' ')
+			return;
+	}
+	fprintf(stderr, "kcboot: UVM_VMM_DEFAULTS isn't \"NAME=NUMBER NAME=NUMBER\": %s\n", list);
+	exit(1);
+}
+
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
@@ -521,12 +537,15 @@ listed(const char *list, const char *name, size_t name_len)
 /*
  * With UVM_VMM_TRIM=1, what stays out of the kext list: keys the kernel doesn't read, the matching entries for the provider classes
  * in UVM_VMM_DROP_CLASSES, and those of the bundles in UVM_VMM_DROP_DRIVERS. The bundles themselves stay listed.
+ * The drivers in UVM_VMM_EARLY_CLASSES (their IOClass) don't wait for BSD's start any more.
  */
 static int
 may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
 {
 	const char *const *drop = ctx;
 
+	if (what == KC_TRIM_WAIT)
+		return name != NULL && listed(drop[2], name, name_len);
 	if (what != KC_TRIM_PERSONALITY)
 		return what == KC_TRIM_KEY;
 	return listed(drop[1], bundle, bundle_len) || (name != NULL && listed(drop[0], name, name_len));
@@ -540,7 +559,7 @@ trim_kext_list(const uint8_t *segment)
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
 		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
 			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
-	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS")};
+	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS"), getenv("UVM_VMM_EARLY_CLASSES")};
 
 	if (at < vmaddr || at >= vmaddr + vmsize)
 		return;
@@ -756,6 +775,9 @@ kcboot(void)
 	for (int i = 0; sid && strlen(sid) == 32 && i < 16; i++)
 		sscanf(sid + 2 * i, "%2hhx", &sysid[i]);
 	dt_prop(&t, plat, "system-id", sysid, sizeof(sysid));
+	const char *defaults = getenv("UVM_VMM_DEFAULTS");
+	if (defaults != NULL)
+		dt_defaults(&t, dt_child(&t, root, "defaults"), defaults);
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);

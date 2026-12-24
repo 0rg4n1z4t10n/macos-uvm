@@ -11,9 +11,10 @@
 #define PERS(x) "<key>IOKitPersonalities</key><dict>" x "</dict>"
 #define P(name, class, module) "<key>" name "</key><dict><key>IOProviderClass</key><string>" class "</string>" \
 	"<key>CFBundleIdentifier</key><string>" module "</string></dict>"
+#define WAIT(name) "<key>IOResourceMatch</key><string>" name "</string>"
 #define LIBS(id) "<key>OSBundleLibraries</key><dict><key>" id "</key><string>1.0</string></dict>"
 
-/* The context lists what may go: k:BUNDLE, l:BUNDLE, p:PROVIDER, y:KEY; "*" for all of a sort. */
+/* The context lists what may go: k:BUNDLE, l:BUNDLE, p:PROVIDER, y:KEY, w:IOCLASS; "*" for all of a sort. */
 static int
 listed(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
 {
@@ -22,7 +23,7 @@ listed(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len,
 
 	for (const char *p = ctx; *p != 0; p += strcspn(p, " "), p += *p == ' ') {
 		size_t n = strcspn(p, " ") - 2;
-		if (p[0] == "klpy"[what] && ((n == 1 && p[2] == '*') || (want != NULL && n == len && memcmp(p + 2, want, n) == 0)))
+		if (p[0] == "klpyw"[what] && ((n == 1 && p[2] == '*') || (want != NULL && n == len && memcmp(p + 2, want, n) == 0)))
 			return 1;
 	}
 	return 0;
@@ -38,6 +39,13 @@ static const struct {
 	{"by architecture", "p:*", LIST(K("a", "<key>IOKitPersonalities_x86_64</key><dict>" P("x", "C", "a") "</dict>")), LIST(K("a", ""))},
 	{"nested personality", "p:C", LIST(K("a", PERS("<key>x</key><dict><key>q</key><dict><key>r</key><array><set><true/></set><dict/></array></dict>"
 	    "<key>IOProviderClass</key><string>C</string></dict>" P("y", "D", "a")))), LIST(K("a", PERS(P("y", "D", "a"))))},
+	{"starts early", "w:A", LIST(K("a", PERS("<key>x</key><dict><key>IOClass</key><string>A</string>" WAIT("IOBSD") "</dict>"
+	    "<key>y</key><dict><key>IOClass</key><string>B</string>" WAIT("IOBSD") "</dict><key>z</key><dict><key>IOClass</key><string>A</string>" WAIT("x") "</dict>"))),
+	    LIST(K("a", PERS("<key>x</key><dict><key>IOClass</key><string>A</string></dict>"
+	    "<key>y</key><dict><key>IOClass</key><string>B</string>" WAIT("IOBSD") "</dict><key>z</key><dict><key>IOClass</key><string>A</string>" WAIT("x") "</dict>")))},
+	{"waits for more than one", "w:*", LIST(K("a", PERS("<key>x</key><dict><key>IOClass</key><string>A</string><key>IOResourceMatch</key>"
+	    "<array><string>IOBSD</string><string>x</string></array></dict>"))), NULL},
+	{"shared, so it waits", "w:*", LIST(K("a", PERS("<key>x</key><dict ID=\"1\"><key>IOClass</key><string>A</string>" WAIT("IOBSD") "</dict><key>y</key><dict IDREF=\"1\"/>"))), NULL},
 	{"keys", "y:DTXcode y:CFBundleVersion y:OSBundleRequired", LIST(K("a", "<key>DTXcode</key><string>1</string><key>CFBundleVersion</key>"
 	    "<string>1</string><key>OSBundleRequired</key><string>Root</string>")),
 	    LIST(K("a", "<key>CFBundleVersion</key><string>1</string><key>OSBundleRequired</key><string>Root</string>"))},
@@ -119,7 +127,7 @@ fuzz(const char *in, size_t len, long rounds)
 {
 	static const char *const bits[] = {"<", ">", "/", "\"", " ", "&", "<dict>", "</dict>", "<array>", "</array>", " ID=\"7\"", "<string IDREF=\"7\"/>", "<key>", "</key>",
 	    "<string>", "</string>", "<true/>", "<!--", "-->", "<?", "?>", "<plist>", "</plist>", "7", "8", "\n", "<dict/>", "a", "b"};
-	static const char *const go[] = {"", "k:*", "p:*", "y:*", "k:* l:* p:* y:*", "l:* k:b", "k:a p:C"};
+	static const char *const go[] = {"", "k:*", "p:*", "y:*", "k:* l:* p:* y:*", "y:* w:*", "l:* k:b", "k:a p:C"};
 
 	for (long i = 0; i < rounds; i++) {
 		size_t n = len, cap = len + 200;

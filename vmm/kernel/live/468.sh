@@ -2,4 +2,4 @@
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
 "$B/vm-down.sh" > /dev/null 2>&1
 make -C "$GITHUB_WORKSPACE/vmm/hv" -j"$(sysctl -n hw.ncpu)" > "$main/make.log" 2>&1 || { grep -A3 error "$main/make.log" | head -40; exit 1; }
-round 21 best low nbuf2048; round 22 best low nbuf2048; averages best low nbuf2048; "$B/vm-down.sh"
+round 21 best low early small; round 22 best low early small; averages best low early small; "$B/vm-down.sh"

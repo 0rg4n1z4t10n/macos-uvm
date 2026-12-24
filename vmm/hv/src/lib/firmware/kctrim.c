@@ -447,6 +447,19 @@ find_dict(const struct trim *s, uint32_t dict, const char *key)
 	return v != 0 && s->n[resolve(s, v)].kind == DICT ? v : 0;
 }
 
+/* A driver with this key starts only when BSD's start has come as far as bsd_autoconf. */
+static void
+choose_wait(struct trim *s, uint32_t personality, uint32_t bundle)
+{
+	uint32_t v = find(s, personality, "IOResourceMatch"), match = find_string(s, personality, "IOResourceMatch"), len;
+
+	if (match == 0)
+		return;
+	const char *name = body(s, match, &len);
+	if (equal(name, len, "IOBSD") && ask(s, KC_TRIM_WAIT, bundle, find_string(s, personality, "IOClass")))
+		s->n[v].drop = 1;
+}
+
 static void
 choose_personalities(struct trim *s, uint32_t kext, uint32_t bundle, int all)
 {
@@ -461,6 +474,8 @@ choose_personalities(struct trim *s, uint32_t kext, uint32_t bundle, int all)
 					s->bad = 1;
 				else if (ask(s, KC_TRIM_PERSONALITY, bundle, find_string(s, p, "IOProviderClass")))
 					s->n[k + 1].drop = 1;
+				else if (unshared(s, k + 1))
+					choose_wait(s, k + 1, bundle);
 				left += !s->n[k + 1].drop;
 			}
 		}

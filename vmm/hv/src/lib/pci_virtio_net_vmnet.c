@@ -152,6 +152,8 @@ struct pci_vtnet_softc {
 	struct vqueue_info vsc_queues[VTNET_MAXQ - 1];
 	pthread_mutex_t vsc_mtx;
 	struct vmnet_state *vms;
+	pthread_t	vmn_tid;	/* starts the vmnet interface */
+	int		vmn_starting;	/* with vsc_mtx: vmn_tid isn't joined yet */
 
 	int		vsc_rx_ready;
 	volatile int	resetting;	/* set and checked outside lock */
@@ -331,6 +333,28 @@ vmn_create(struct pci_vtnet_softc *sc)
 	});
 
 	return (0);
+}
+
+/* vmnet takes 0.1 to 0.3 s for an interface, so the VM starts meanwhile. */
+static void *
+vmn_start(void *arg)
+{
+	struct pci_vtnet_softc *sc = arg;
+
+	if (vmn_create(sc) == -1)
+		exit(1);
+	return (NULL);
+}
+
+/* The guest's first look at the device's configuration waits for the MAC address. */
+static void
+vmn_wait(struct pci_vtnet_softc *sc)
+{
+	if (!sc->vmn_starting)
+		return;
+	pthread_join(sc->vmn_tid, NULL);
+	sc->vmn_starting = 0;
+	memcpy(sc->vsc_config.mac, sc->vms->mac, sizeof(sc->vms->mac));
 }
 
 static ssize_t
@@ -828,24 +852,15 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
         }
     }
 
-	if (vmn_create(sc) == -1) {
-		return (-1);
-	}
-
 	if (print_mac == 1)
 	{
+		if (vmn_create(sc) == -1)
+			return (-1);
 		printf("MAC: %02x:%02x:%02x:%02x:%02x:%02x\n",
 			sc->vms->mac[0], sc->vms->mac[1], sc->vms->mac[2],
 			sc->vms->mac[3], sc->vms->mac[4], sc->vms->mac[5]);
 		exit(0);
 	}
-
-	sc->vsc_config.mac[0] = sc->vms->mac[0];
-	sc->vsc_config.mac[1] = sc->vms->mac[1];
-	sc->vsc_config.mac[2] = sc->vms->mac[2];
-	sc->vsc_config.mac[3] = sc->vms->mac[3];
-	sc->vsc_config.mac[4] = sc->vms->mac[4];
-	sc->vsc_config.mac[5] = sc->vms->mac[5];
 
 	/* initialize config space */
 	pci_set_cfgdata16(pi, PCIR_DEVICE, VIRTIO_DEV_NET);
@@ -879,6 +894,10 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	pthread_mutex_init(&sc->tx_mtx, NULL);
 	pthread_cond_init(&sc->tx_cond, NULL);
 	pthread_create(&sc->tx_tid, NULL, pci_vtnet_tx_thread, (void *)sc);
+
+	sc->vmn_starting = 1;
+	if (pthread_create(&sc->vmn_tid, NULL, vmn_start, sc) != 0)
+		return (-1);
 	return (0);
 }
 
@@ -888,6 +907,7 @@ pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
+	vmn_wait(sc);
 	if (offset + size <= 6) {
 		/*
 		 * The driver is allowed to change the MAC address
@@ -908,6 +928,7 @@ pci_vtnet_cfgread(void *vsc, int offset, int size, uint32_t *retval)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
+	vmn_wait(sc);
 	ptr = (uint8_t *)&sc->vsc_config + offset;
 	memcpy(retval, ptr, size);
 	return (0);
