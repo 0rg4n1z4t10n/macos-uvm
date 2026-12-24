@@ -16,6 +16,7 @@ for fw in BHYVE BHYVE-min ${BOOT_DEBUG:+BHYVE-debug}; do
   [ -f "$FW/$fw.fd" ] || continue
   echo "== uvm-vmm + $fw.fd"
   cp "$FW/$fw.fd" "$fw.fd"
+  onevm || exit 1
   export UVM_VMM_TRACE=5 UVM_VMM_TIMEOUT=25  # the core powers itself off
   # The core wants a stdin it can kevent(); give it a FIFO held open by a tail
   # whose output goes nowhere else, so nothing keeps this step's pipe open.
