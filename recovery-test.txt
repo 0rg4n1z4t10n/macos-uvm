@@ -1,0 +1,79 @@
+0.0.4
+making the recovery base (macOS ? , direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+booting the recovery VM (vmm)
+guest shell ready after 150.7 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+built local/recovery-test:latest in 169.3 s
+local/recovery-test:latest
+PASS: build (169.5 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   2.1 GiB  2026-12-24T20:58:07Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "9f229bbf471ac8af0ec87becc0b22c993e7d4ae198503947ecbcc7b775775819",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "42c9dd52c357fe7630021f3fd861c0e6c9019d3bda9ec593aefab234ae9c7ce7",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : false,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+    "version" : 1
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+steps 1-2 from cache
+built local/recovery-test:latest in 17.4 s
+local/recovery-test:latest
+PASS: cached rebuild (17.6 s)
+uvm: error: changed-base: this image's base changes Apple's files (libnetwork); such an image can't be pushed
+FAIL: push --dry-run lists the layer's files, no Apple files
+hello from macOS 15.8.3 recovery, x86_64
+timing: image 0.00s, clone 0.01s, start (vmm) 3.88s, boot 0.02s, command 3.65s, stop 25.14s, total 32.70s
+boot timeline: kernel at +2.20s, agent started +3.42s, agent answered +3.90s (macOS 15.8.3)
+uvm: the VM stopped with an error: VM backend exited with status 9: uvm-vmm: guest agent answered after 3.72 s (try 1)
+FAIL: run COMMAND: exit code 7 comes back (32.8 s)
+PASS: run COMMAND: output comes back
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start exited with status 1; try 2: uvm-start exited with status 1); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-e76d0d53/logs
+FAIL: the build step's file is in the pulled image
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start exited with status 1; try 2: uvm-start exited with status 1); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-b8e932c9/logs
+FAIL: stdin reaches the command
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start exited with status 1; try 2: uvm-start exited with status 1); logs in /Users/runner/Library/Application Support/macos-uvm/instances/uvm-56b70506/logs
+FAIL: the layer's bin folder is on PATH (uvm-layer.json)
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start exited with status 1; try 2: uvm-start exited with status 1); logs in /Users/runner/Library/Application Support/macos-uvm/instances/rt/logs
+FAIL: run -d
+uvm: error: not-running: instance rt is not running
+FAIL: cp into the instance
+uvm: error: not-running: instance rt is not running
+FAIL: cp out of the instance
+PASS: stop through the agent (0.1 s)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
