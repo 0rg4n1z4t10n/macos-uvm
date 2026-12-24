@@ -4,7 +4,7 @@
 # disks (images, or /dev/rdiskN read-only) and a vmnet network card. State in
 # $OUT/vm, laid out as the VMM's vm-up.sh does, so its vmsh.py works.
 # Needs VMM, FW, OSXKVM. MEM (MiB), CPUS, LIFE (seconds), BOOT_ARGS, OC_FLAGS,
-# VMM_FLAGS (default -P; -x for x2APIC).
+# VMM_FLAGS (default -x: x2APIC).
 set -uo pipefail
 VMDIR=${VMDIR:-$OUT/vm}; mkdir -p "$VMDIR/fb"; cd "$VMDIR" || exit 1
 CORE=$VMM/hv/build/uvm-vmm-core
@@ -13,9 +13,9 @@ case $1 in
   start)
     shift; root=$1; shift
     pgrep -f "$CORE" > /dev/null && { echo "a VM is already running"; exit 1; }
-    MEM=${MEM:-8192} CPUS=${CPUS:-4}; echo "$MEM" > mem
+    MEM=${MEM:-9216} CPUS=${CPUS:-4}; echo "$MEM" > mem
     rm -rf ocdir; python3 "$VMM/ci/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb "$MEM" --csr 0xFEF \
-      --boot-args "${BOOT_ARGS-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} > oc.txt || { cat oc.txt; exit 1; }
+      --boot-args "${BOOT_ARGS-keepsyms=1}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} > oc.txt || { cat oc.txt; exit 1; }
     rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc
     disks=() slot=5
     for x in "$@"; do disks+=(-s "$slot,ahci-hd,$x"); slot=$((slot + 1)); done
@@ -23,7 +23,7 @@ case $1 in
     nohup sleep 100000 > stdin 2> /dev/null & echo $! > stdin-holder.pid
     sudo rm -f /var/db/dhcpd_leases
     export UVM_VMM_TRACE=60 UVM_VMM_TIMEOUT=${LIFE:-14000} UVM_T0; UVM_T0=$(python3 -c 'import time; print(time.time())')
-    nohup sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$CORE" -A -H ${VMM_FLAGS--P} -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+    nohup sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$CORE" -A -H ${VMM_FLAGS--x} -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
       -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$root" ${disks[@]+"${disks[@]}"} \
       -s 4,fbuf,w=1280,h=800,dump="$PWD/fb" -s 20,virtio-net -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
       < stdin 2> vmm.err | nohup python3 "$VMM/ci/ts.py" serial.log > /dev/null 2>&1 & ;;

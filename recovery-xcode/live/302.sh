@@ -1,0 +1,2 @@
+#now
+ls /Applications/Xcode_16.4.app/Contents/Resources/Packages; pkgutil --pkgs | grep -iE "xcode|mobile|coretypes|dt\."; for p in com.apple.pkg.MobileDevice com.apple.pkg.CoreTypes com.apple.pkg.XcodeSystemResources com.apple.pkg.MobileDeviceDevelopment com.apple.pkg.XcodeExtensionSupport; do pkgutil --pkg-info $p; ls /private/var/db/receipts/$p.* /Library/Apple/System/Library/Receipts/$p.* 2>/dev/null; done

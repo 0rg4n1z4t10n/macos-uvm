@@ -4,6 +4,7 @@
 # every file lookup costs a 2 ms round trip.
 cd "$OUT" || exit 1
 C=/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)
+for _ in $(seq 90); do mount | grep -q "Volumes/iOS_22F77" && break; sleep 2; done
 v=$(mount | awk '/Volumes\/iOS_22F77/ {print $1}')
 s=$(diskutil info "$v" | awk '/APFS Physical Store:/ {print $NF}' | sed 's/s[0-9]*$//')
 sudo dd if="/dev/r$s" of=runtime.raw bs=4m 2>&1 | tail -1 & p=$!
