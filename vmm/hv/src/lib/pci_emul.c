@@ -241,6 +241,21 @@ pci_valid_pba_offset(struct pci_devinst *pi, uint64_t offset)
 	return (1);
 }
 
+/* Sends interrupt 'index' if it is pending and nothing masks it any more. */
+static void
+pci_msix_unmasked(struct pci_devinst *pi, int index)
+{
+	struct msix_table_entry *mte = &pi->pi_msix.table[index];
+	uint64_t bit = 1ULL << (index % 64);
+
+	if ((pi->pi_msix.pba[index / 64] & bit) == 0 || !pci_msix_enabled(pi) ||
+	    pi->pi_msix.function_mask ||
+	    (mte->vector_control & PCIM_MSIX_VCTRL_MASK) != 0)
+		return;
+	pi->pi_msix.pba[index / 64] &= ~bit;
+	xh_vm_lapic_msi(mte->addr, mte->msg_data);
+}
+
 int
 pci_emul_msix_twrite(struct pci_devinst *pi, uint64_t offset, int size,
 		     uint64_t value)
@@ -269,10 +284,13 @@ pci_emul_msix_twrite(struct pci_devinst *pi, uint64_t offset, int size,
 	dest = (char *)(pi->pi_msix.table + tab_index);
 	dest += msix_entry_offset;
 
+	pthread_mutex_lock(&pi->pi_msix.lock);
 	if (size == 4)
 		*((uint32_t *)(void *)dest) = (uint32_t)value;
 	else
 		*((uint64_t *)(void *)dest) = value;
+	pci_msix_unmasked(pi, tab_index);
+	pthread_mutex_unlock(&pi->pi_msix.lock);
 
 	return (0);
 }
@@ -314,8 +332,12 @@ pci_emul_msix_tread(struct pci_devinst *pi, uint64_t offset, int size)
 		else
 			retval = *((uint64_t *)(void *)dest);
 	} else if (pci_valid_pba_offset(pi, offset)) {
-		/* return 0 for PBA access */
-		retval = 0;
+		pthread_mutex_lock(&pi->pi_msix.lock);
+		retval = pi->pi_msix.pba[(offset - pi->pi_msix.pba_offset) / 8];
+		pthread_mutex_unlock(&pi->pi_msix.lock);
+		retval >>= (offset % 8) * 8;
+		if (size != 8)
+			retval &= (1ULL << (size * 8)) - 1;
 	}
 
 	return (retval);
@@ -907,6 +929,9 @@ pci_msix_table_init(struct pci_devinst *pi, int table_entries)
 
 	table_size = table_entries * MSIX_TABLE_ENTRY_SIZE;
 	pi->pi_msix.table = calloc(1, (size_t)table_size);
+	pi->pi_msix.pba = calloc(1, PBA_SIZE((size_t)table_entries));
+	assert(pi->pi_msix.table != NULL && pi->pi_msix.pba != NULL);
+	pthread_mutex_init(&pi->pi_msix.lock, NULL);
 
 	/* set mask bit of vector control register */
 	for (i = 0; i < table_entries; i++)
@@ -951,7 +976,7 @@ msixcap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 		 int bytes, uint32_t val)
 {
 	uint16_t msgctrl, rwmask;
-	int off, table_bar;
+	int i, off, table_bar;
 
 	off = offset - capoff;
 	table_bar = pi->pi_msix.table_bar;
@@ -963,8 +988,12 @@ msixcap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 		msgctrl |= val & rwmask;
 		val = msgctrl;
 
+		pthread_mutex_lock(&pi->pi_msix.lock);
 		pi->pi_msix.enabled = val & PCIM_MSIXCTRL_MSIX_ENABLE;
 		pi->pi_msix.function_mask = val & PCIM_MSIXCTRL_FUNCTION_MASK;
+		for (i = 0; i < pi->pi_msix.table_count; i++)
+			pci_msix_unmasked(pi, i);
+		pthread_mutex_unlock(&pi->pi_msix.lock);
 		pci_lintr_update(pi);
 	}
 
@@ -1552,22 +1581,15 @@ pci_msix_enabled(struct pci_devinst *pi)
 void
 pci_generate_msix(struct pci_devinst *pi, int index)
 {
-	struct msix_table_entry *mte;
-
-	if (!pci_msix_enabled(pi))
+	if (index < 0 || index >= pi->pi_msix.table_count)
 		return;
 
-	if (pi->pi_msix.function_mask)
-		return;
-
-	if (index >= pi->pi_msix.table_count)
-		return;
-
-	mte = &pi->pi_msix.table[index];
-	if ((mte->vector_control & PCIM_MSIX_VCTRL_MASK) == 0) {
-		/* XXX Set PBA bit if interrupt is disabled */
-		xh_vm_lapic_msi(mte->addr, mte->msg_data);
+	pthread_mutex_lock(&pi->pi_msix.lock);
+	if (pci_msix_enabled(pi)) {
+		pi->pi_msix.pba[index / 64] |= 1ULL << (index % 64);
+		pci_msix_unmasked(pi, index);
 	}
+	pthread_mutex_unlock(&pi->pi_msix.lock);
 }
 
 void

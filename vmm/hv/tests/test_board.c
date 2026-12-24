@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <xhyve/fwctl.h>
 
+#define MSIX 8		/* board.c's */
 #define DUMMY 5		/* pci_emul.c's test device: BAR 0 ports, 1 and 2 memory */
 #define BAR(n) (0x10 + 4 * (n))
 
@@ -100,6 +101,43 @@ test_msi(void)
 	CHECK(board.msis == 2);
 }
 
+/* An interrupt that comes while it is masked is sent when it no longer is. */
+static void
+test_msix(void)
+{
+	int cap = (int)cfg_get(MSIX, 0x34, 1);
+	uint32_t io, table;
+
+	while (cfg_get(MSIX, cap, 1) != 0x11)
+		CHECK((cap = (int)cfg_get(MSIX, cap + 1, 1)) != 0);
+	cfg_put(MSIX, 4, 2, 7);
+	io = cfg_get(MSIX, BAR(0), 4) & ~3u;
+	table = cfg_get(MSIX, BAR(1), 4) & ~15u;
+	board.msis = 0;
+	for (uint32_t i = 0; i < 3; i++) {
+		mem_put(table + i * 16, 8, 0xfee00000);
+		mem_put(table + i * 16 + 8, 4, 0x60 + i);
+	}
+	cfg_put(MSIX, cap + 2, 2, 0x8000);
+	out(io, 4, 1);
+	out(io, 4, 1);
+	CHECK(board.msis == 0 && mem_get(table + 4096, 8) == 2);
+	mem_put(table + 16 + 12, 4, 0);
+	CHECK(board.msis == 1 && board.msi_data == 0x61 && mem_get(table + 4096, 4) == 0);
+	out(io, 4, 1);
+	CHECK(board.msis == 2);
+
+	cfg_put(MSIX, cap + 2, 2, 0xc000);
+	out(io, 4, 1);
+	out(io, 4, 2);
+	out(io, 4, 3);
+	CHECK(board.msis == 2 && mem_get(table + 4096, 4) == 6);
+	cfg_put(MSIX, cap + 2, 2, 0x8000);
+	CHECK(board.msis == 3 && board.msi_data == 0x61 && mem_get(table + 4096, 4) == 4);
+	mem_put(table + 32 + 12, 4, 0);
+	CHECK(board.msis == 4 && board.msi_data == 0x62);
+}
+
 /* bhyve's channel for firmware: get a value by name, then ask nonsense. */
 static uint32_t
 fwctl_get(uint32_t size, const char *name)
@@ -172,13 +210,14 @@ test_bars_from_two_cpus(void)
 int
 main(void)
 {
-	static const char *const slots[] = { "0:0,hostbridge", "4,fbuf", "5,dummy", "6,dummy", "7,uart", "31,lpc", NULL };
+	static const char *const slots[] = { "0:0,hostbridge", "4,fbuf", "5,dummy", "6,dummy", "7,uart", "8,msix", "31,lpc", NULL };
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	board_init(slots);
 	RUN(test_fwctl());
 	RUN(test_msi());
+	RUN(test_msix());
 	RUN(test_bars());
 	RUN(test_every_port());
 	RUN(test_bars_from_two_cpus());

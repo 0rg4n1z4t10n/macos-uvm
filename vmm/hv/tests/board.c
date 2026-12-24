@@ -66,6 +66,37 @@ int mevent_enable(struct mevent *e) { CHECK(e != NULL); return (0); }
 int mevent_disable(struct mevent *e) { CHECK(e != NULL); return (0); }
 int mevent_delete(struct mevent *e) { CHECK(e != NULL); return (0); }
 
+/* A device with three MSI-X interrupts: writing n to port 0 of BAR 0 sends n. */
+static int
+msix_init(struct pci_devinst *pi, char *opts)
+{
+	(void)opts;
+	pci_set_cfgdata16(pi, PCIR_DEVICE, 0x1234);
+	return (pci_emul_add_msixcap(pi, 3, 1) || pci_emul_alloc_bar(pi, 0, PCIBAR_IO, 16));
+}
+
+static void
+msix_write(int cpu, struct pci_devinst *pi, int bar, uint64_t off, int size, uint64_t v)
+{
+	(void)cpu;
+	if (bar == 0)
+		pci_generate_msix(pi, (int)v);
+	else
+		(void)pci_emul_msix_twrite(pi, off, size, v);
+}
+
+static uint64_t
+msix_read(int cpu, struct pci_devinst *pi, int bar, uint64_t off, int size)
+{
+	(void)cpu;
+	return (bar == 0 ? 0 : pci_emul_msix_tread(pi, off, size));
+}
+
+static struct pci_devemu msix_device = {
+	.pe_emu = "msix", .pe_init = msix_init, .pe_barwrite = msix_write, .pe_barread = msix_read
+};
+PCI_EMUL_SET(msix_device);
+
 void
 board_init(const char *const *slots)
 {

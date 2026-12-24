@@ -8,7 +8,7 @@
 #include "fuzz.h"
 #include <xhyve/fwctl.h>
 
-static const int slots[] = { 0, 4, 5, 6, 7, 31 };
+static const int slots[] = { 0, 4, 5, 6, 7, 8, 31 };
 
 static const uint32_t bars[] = { 0xc0000000, 0xc2000000, 0xc0001000, 0xc8000000, 0xe0000000, 0xfffff000, 0, 0x3f8 };
 
@@ -23,7 +23,7 @@ hole(struct in *in)
 int
 LLVMFuzzerInitialize(int *argc, char ***argv)
 {
-	static const char *const devices[] = { "0:0,hostbridge", "4,fbuf", "5,dummy", "6,dummy", "7,uart", "31,lpc", NULL };
+	static const char *const devices[] = { "0:0,hostbridge", "4,fbuf", "5,dummy", "6,dummy", "7,uart", "8,msix", "31,lpc", NULL };
 
 	(void)argc, (void)argv;
 	fuzz_quiet();
@@ -40,14 +40,14 @@ LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	struct in in_ = { data, data + size }, *in = &in_;
 	uint32_t v;
 
-	for (int s = 0; s < 6; s++) {
+	for (int s = 0; s < 7; s++) {
 		cfg_put(slots[s], 4, 2, 7);
 		for (int b = 0; b < 3; b++)
 			cfg_put(slots[s], 0x10 + 4 * b, 4, b == 0 ? 0x2000 + (uint32_t)s * 32 : 0xc4000000u + (uint32_t)(s * 4 + b) * 0x100000);
 	}
 	for (int steps = 0; in_left(in) && steps < 1000; steps++) {
 		uint8_t op = in8(in);
-		int bytes = 1 << (op >> 6) % 3, slot = slots[(op >> 3) % 6];
+		int bytes = 1 << (op >> 6) % 3, slot = slots[(op >> 3) % 7];
 
 		switch (op & 7) {
 		case 0:

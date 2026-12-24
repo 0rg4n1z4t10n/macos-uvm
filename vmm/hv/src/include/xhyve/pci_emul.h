@@ -138,6 +138,8 @@ struct pci_devinst {
 		int pba_size;
 		int function_mask;
 		struct msix_table_entry *table; /* allocated at runtime */
+		uint64_t *pba; /* interrupts that came while masked */
+		pthread_mutex_t lock; /* table, masks and pba */
 	} pi_msix;
 
 	void *pi_arg; /* devemu-private data */
