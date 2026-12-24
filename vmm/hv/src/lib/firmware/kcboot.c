@@ -594,7 +594,8 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms, uint32_t priori
  * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
  * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
  * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
- * vm_page_free_count tells it apart.
+ * vm_page_free_count tells it apart. In macOS 11 to 13 vm_page_grab_options() has the same number some 56 bytes behind
+ * that count, and it stays.
  */
 static void
 small_page_chunks(const uint8_t *kc, size_t kc_size)
@@ -611,14 +612,14 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	p = gpa(text - KERNEL_BASE);
-	for (uint64_t i = 64; i + 68 <= end - text; i++) {
+	for (uint64_t i = 16; i + 20 <= end - text; i++) {
 		uint32_t value;
 		int32_t offset;
 		bool near = false;
 		memcpy(&value, p + i, 4);
 		if (value != chunk && value != chunk - 1)
 			continue;
-		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
+		for (uint64_t j = i - 16; j < i + 16 && !near; j++) {
 			memcpy(&offset, p + j, 4);
 			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
 			near = to == count || to + 4 == count;
