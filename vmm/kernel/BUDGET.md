@@ -131,6 +131,24 @@ No fixed wait is in the way. The trace has no timer that the path waits for, and
 10,350 first uses, 786,000 pages each put on the free list under the lock that every allocation needs. The other processors stay free, but the thread has the kernel's
 priority (95, and it never gives way), so a program on that processor waits. Worse, pages that are put off count as wired: **`mlock` fails right after the first command** (`EAGAIN`, `499.log` to `501.log`), so this must not become a default. `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own that does give way; not timed yet.
 
+### What a real job feels of it, on GitHub's Macs only
+
+One program that used 1.2 GB for the first time took **45 to 76 s** right after the start (`503.log` on `vmm-logs/51620132560-kernel`, four starts on one slow Mac): 0.15 to 0.25 ms for each 4 KB, or 16 to 27 MB a second.
+Memory that has been used once is quick from then on. A job pays for the most memory it ever fills, files that the kernel keeps in memory included: some 40 to 60 s for each GB, so two to four
+minutes of waiting for a build that fills a VM of 4 GB, whatever it computes. More processors don't help, since the first uses run one after the other. A physical Mac
+should take about a second for the same 4 GB (0.005 ms a page, estimate).
+
+What could help, from the public sources (none of it tried yet):
+
+| | Helps? | Why |
+|---|---|---|
+| Smaller steps in `hv_vm_map`, 64 KB for example | no | It only notes the range. The page gets into the guest's tables at its first use, by `vm_fault`, 4 KB at a time whatever the range is |
+| Memory that the VMM has used already, or locked | no | tried (`prefault`): the time goes into the exit and the guest's tables, not into finding the page |
+| Mappings of 2 MB | yes | one exit instead of 512, but each of the three starts with them lost its Mac |
+| The guest takes freed pages again before new ones | in part | It does so only for freed pages of which all 4 of a 16 KB block are free, sorted into 32 colours, and each processor keeps up to 8 MB of its own. The boot arguments `colors=1 clump_size=2` make that much tighter: being timed (`506`) |
+| Using the memory while nobody waits | yes | A runner registers and then waits for its job. A small program of lowest priority can use the free memory once in that time and give it back; the kernel hands those pages out first. 3 GB take some 2 to 3 minutes, and every part done counts |
+| Less memory filled | yes | an image without what the job doesn't need; the kernel's file cache is the largest part |
+
 ## What to cut, largest first
 
 | | What | Gain here | On a physical Mac | Effort | Apple's kernel |
