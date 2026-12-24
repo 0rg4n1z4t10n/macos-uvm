@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
+#include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
 #define PAGE 0x1000ull
@@ -200,6 +201,21 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.uuid = uuid;
 	config.cmdline = cmdline ? cmdline : "";
 	return 0;
+}
+
+static uint64_t
+load_file(const char *path, uint64_t to)
+{
+	struct stat st;
+	int fd = open(path, O_RDONLY);
+
+	if (fd < 0 || fstat(fd, &st) < 0 || to + (uint64_t)st.st_size + PAGE > lowmem ||
+	    read(fd, gpa(to), (size_t)st.st_size) != st.st_size) {
+		perror(path);
+		exit(1);
+	}
+	close(fd);
+	return (uint64_t)st.st_size;
 }
 
 /* The entry point in the commands at MH: a collection made by kmutil doesn't start with _pstart as Apple's does. */
@@ -380,8 +396,11 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				memcpy(gpa(vmaddr - KERNEL_BASE), kc + fileoff, filesize);
-				memset(gpa(vmaddr - KERNEL_BASE + filesize), 0, vmsize - filesize);
+				/* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
+				if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
+					fprintf(stderr, "kcboot: %s ends early\n", config.kc);
+					exit(1);
+				}
 				if (vmaddr < lo)
 					lo = vmaddr;
 				if (vmaddr + vmsize > hi)
@@ -392,6 +411,7 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	uvm_mark("kernel collection copied");
 	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
 	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
 	bool fresh_memory = fresh != NULL && *fresh == '1';
@@ -402,9 +422,16 @@ kcboot(void)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
 
 	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
-	if (entry == 0)
+	if (entry < kaddr || entry >= hi - KERNEL_BASE)
 		entry = kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
+	/* UVM_VMM_RAMDISK=FILE: a disk in memory; rd=md0 makes it the root. */
+	uint64_t disk[2] = {area, 0};
+	if (getenv("UVM_VMM_RAMDISK") != NULL) {
+		disk[1] = load_file(getenv("UVM_VMM_RAMDISK"), area);
+		area += (disk[1] + PAGE - 1) & ~(PAGE - 1);
+		disk[1] = area - disk[0];
+	}
 	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
 	uint64_t rtdata_pa = area + 7 * PAGE, rtcode_pa = area + 8 * PAGE, end = area + 9 * PAGE;
 	memset(gpa(area), 0, end - area);
@@ -484,7 +511,9 @@ kcboot(void)
 	dt_u32(&t, chosen, "machine-signature", 0);
 	if (fresh_memory)
 		dt_u32(&t, chosen, "uvm-fresh-memory", 1);
-	dt_child(&t, chosen, "memory-map");
+	size_t map = dt_child(&t, chosen, "memory-map");
+	if (disk[1] != 0)
+		dt_prop(&t, map, "RAMDisk", disk, sizeof(disk));
 	size_t efi = dt_child(&t, root, "efi");
 	dt_utf16(&t, efi, "firmware-vendor", vendor);
 	dt_u32(&t, efi, "firmware-revision", 0x10000);
@@ -584,7 +613,7 @@ kcboot(void)
 
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
-	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, entry %#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
-	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)entry, (unsigned long long)ba_pa, n, t.len);
+	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
+	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
 	return entry;
 }

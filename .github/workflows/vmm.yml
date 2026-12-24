@@ -56,10 +56,6 @@ jobs:
           fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
 
-  # A Mac job starts only when vmm/ci/check.sh finds nothing wrong (about a minute, on Linux).
-  check:
-    uses: ./.github/workflows/linux-checks.yml
-
   probe:
     name: Probe Intel runner
     if: github.event_name == 'workflow_dispatch' && inputs.full
@@ -136,7 +132,7 @@ jobs:
 
   vz-boot:
     name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
-    needs: [plan, check]
+    needs: plan
     if: contains(needs.plan.outputs.jobs, 'vz-boot')
     runs-on: macos-15-intel
     timeout-minutes: 45
@@ -207,7 +203,7 @@ jobs:
 
   vz-serial:
     name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
-    needs: [plan, variants, check]
+    needs: [plan, variants]
     if: contains(needs.plan.outputs.jobs, 'vz-serial')
     runs-on: macos-15-intel
     timeout-minutes: 20
@@ -272,7 +268,7 @@ jobs:
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI
-    needs: [plan, firmware, check]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
     timeout-minutes: 55

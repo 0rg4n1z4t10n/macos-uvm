@@ -387,7 +387,8 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	pktcnt = 1;
 
-	vmnet_write(vms->iface, &v, &pktcnt);
+	/* A frame the host can't take now is lost, as on a real network. */
+	(void) vmnet_write(vms->iface, &v, &pktcnt);
 }
 
 /*
@@ -429,14 +430,21 @@ pci_vtnet_reset(void *vsc)
 
 	DPRINTF(("vtnet: device reset requested !\n"));
 
+	/* The transmit thread looks at its queue with this lock held. */
+	pthread_mutex_lock(&sc->tx_mtx);
 	sc->resetting = 1;
+	sc->vsc_queues[VTNET_RXQ].vq_flags = 0;
+	sc->vsc_queues[VTNET_TXQ].vq_flags = 0;
+	pthread_mutex_unlock(&sc->tx_mtx);
 
 	/*
 	 * Wait for the transmit and receive threads to finish their
-	 * processing.
+	 * processing. They take the device's lock to raise an interrupt.
 	 */
+	pthread_mutex_unlock(&sc->vsc_mtx);
 	pci_vtnet_txwait(sc);
 	pci_vtnet_rxwait(sc);
+	pthread_mutex_lock(&sc->vsc_mtx);
 
 	sc->vsc_rx_ready = 0;
 	sc->rx_merge = 1;
@@ -453,7 +461,7 @@ pci_vtnet_reset(void *vsc)
  */
 static void
 pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
-		 int len)
+		 size_t len)
 {
 	static char pad[60]; /* all zero bytes */
 
@@ -467,7 +475,7 @@ pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
 	 */
 	if (len < 60) {
 		iov[iovcnt].iov_base = pad;
-		iov[iovcnt].iov_len = (size_t)(60 - len);
+		iov[iovcnt].iov_len = 60 - len;
 		iovcnt++;
 	}
 	vmn_write(sc->vms, iov, iovcnt);
@@ -487,12 +495,14 @@ rx_iov_trim(struct iovec *iov, int *niov, int tlen)
 {
 	struct iovec *riov;
 
-	/* XXX short-cut: assume first segment is >= tlen */
-	assert(iov[0].iov_len >= (size_t)tlen);
+	/* XXX short-cut: the header has to be in the first segment */
+	if (iov[0].iov_len < (size_t)tlen)
+		return (NULL);
 
 	iov[0].iov_len -= (size_t)tlen;
 	if (iov[0].iov_len == 0) {
-		assert(*niov > 1);
+		if (*niov < 2)
+			return (NULL);
 		*niov -= 1;
 		riov = &iov[1];
 	} else {
@@ -564,32 +574,33 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		 */
 		vrx = iov[0].iov_base;
 		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
+		if (riov == NULL) {
+			vq_disable(vq);
+			return;
+		}
 
 		len = (int) vmn_read(sc->vms, riov, n);
 
 		if (len < 0) {
+			vq_retchain(vq);
 			if (len == -2) {
-					/*
-						* Buffer passed is too short. The reason is unclear
-						* to me but it seems that at boot some firmwares pass
-						* buffers of the standard 1514 Ethernet length whereas the
-						* size expected by Mac OS is 1518.
-						*/
-					iov[0].iov_base = dummybuf;
-					iov[0].iov_len = sizeof(dummybuf);
-					(void) vmn_read(sc->vms, iov, 1);
-					vq_endchains(vq, 1);
-					return;
-					
-			} else if (errno == EWOULDBLOCK) {
-					/*
-						* No more packets, but still some avail ring
-						* entries.  Interrupt if needed/appropriate.
-						*/
-					vq_retchain(vq);
-					vq_endchains(vq, 0);
-					return;
+				/*
+				 * Buffer passed is too short. The reason is unclear
+				 * to me but it seems that at boot some firmwares pass
+				 * buffers of the standard 1514 Ethernet length whereas the
+				 * size expected by Mac OS is 1518.
+				 */
+				iov[0].iov_base = dummybuf;
+				iov[0].iov_len = sizeof(dummybuf);
+				if (vmn_read(sc->vms, iov, 1) >= 0)
+					continue;
 			}
+			/*
+			 * No more packets, but still some avail ring
+			 * entries.  Interrupt if needed/appropriate.
+			 */
+			vq_endchains(vq, 0);
+			return;
 		}
 
 		/*
@@ -634,7 +645,7 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 	/*
 	 * A qnotify means that the rx process can now begin
 	 */
-	if (sc->vsc_rx_ready == 0) {
+	if (sc->vsc_rx_ready == 0 && vq_ring_ready(vq)) {
 		sc->vsc_rx_ready = 1;
 		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
 	}
@@ -645,7 +656,7 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 {
 	struct iovec iov[VTNET_MAXSEGS + 1];
 	int i, n;
-	int plen, tlen;
+	size_t plen, tlen;
 	uint16_t idx;
 
 	/*
@@ -659,13 +670,13 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 		return;
 	}
 	plen = 0;
-	tlen = (int)iov[0].iov_len;
+	tlen = iov[0].iov_len;
 	for (i = 1; i < n; i++) {
 		plen += iov[i].iov_len;
 		tlen += iov[i].iov_len;
 	}
 
-	DPRINTF(("virtio: packet send, %d bytes, %d segs\n\r", plen, n));
+	DPRINTF(("virtio: packet send, %zu bytes, %d segs\n\r", plen, n));
 	pci_vtnet_tap_tx(sc, &iov[1], n - 1, plen);
 
 	/* chain is processed, release it and set tlen */
@@ -716,7 +727,8 @@ pci_vtnet_tx_thread(void *param)
 	for (;;) {
 		/* note - tx mutex is locked here */
 		while (sc->resetting || !vq_has_descs(vq)) {
-			vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
+			if (vq_ring_ready(vq))
+				vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
 			mb();
 			if (!sc->resetting && vq_has_descs(vq))
 				break;
@@ -781,7 +793,9 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 
 	sc = calloc(1, sizeof(struct pci_vtnet_softc));
 
+	/* vmnet may deliver a frame as soon as vmn_create() is through. */
 	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	vi_softc_linkup(&sc->vsc_vs, &vtnet_vi_consts, sc, pi, sc->vsc_queues);
 	sc->vsc_vs.vs_mtx = &sc->vsc_mtx;
@@ -855,7 +869,6 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	sc->rx_merge = 1;
 	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
 	sc->rx_in_progress = 0;
-	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	/*
 	 * Initialize tx semaphore & spawn TX processing thread.
@@ -875,8 +888,7 @@ pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
-	if (offset < 6) {
-		assert(offset + size <= 6);
+	if (offset + size <= 6) {
 		/*
 		 * The driver is allowed to change the MAC address
 		 */
@@ -908,11 +920,11 @@ pci_vtnet_neg_features(void *vsc, uint64_t negotiated_features)
 
 	sc->vsc_features = negotiated_features;
 
-	if (!(sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF)) {
-		sc->rx_merge = 0;
-		/* non-merge rx header is 2 bytes shorter */
+	sc->rx_merge = (sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF) != 0;
+	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
+	/* non-merge rx header is 2 bytes shorter */
+	if (!sc->rx_merge)
 		sc->rx_vhdrlen -= 2;
-	}
 }
 
 static struct pci_devemu pci_de_vnet_vmnet = {

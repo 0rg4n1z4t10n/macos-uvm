@@ -80,6 +80,7 @@ struct pcibar {
 	uint64_t size;
 	uint64_t addr;
 	int registered; /* uvm: currently registered with the MMIO/IO tables */
+	int decoded; /* uvm: should be, but another BAR may be in the way */
 };
 
 #define PI_NAMESZ 40
@@ -137,6 +138,8 @@ struct pci_devinst {
 		int pba_size;
 		int function_mask;
 		struct msix_table_entry *table; /* allocated at runtime */
+		uint64_t *pba; /* interrupts that came while masked */
+		pthread_mutex_t lock; /* table, masks and pba */
 	} pi_msix;
 
 	void *pi_arg; /* devemu-private data */

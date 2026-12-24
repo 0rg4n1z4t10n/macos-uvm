@@ -91,6 +91,7 @@ struct fifo {
 
 struct ttyfd {
 	bool	opened;
+	bool	ended;		/* no more input will come */
 	int	fd;		/* tty device file descriptor */
 	int	sfd;
 	char *name; /* slave pty name when using autopty*/
@@ -171,7 +172,8 @@ ttyread(struct ttyfd *tf)
 		if (tf->sfd != -1) close(tf->sfd);
 		fprintf(stdout, "Reopening slave pty\n");
 		tf->sfd = open(tf->name, O_RDONLY | O_NONBLOCK);
-	}
+	} else if (n == 0 || (errno != EAGAIN && errno != EINTR))
+		tf->ended = true;
 	return (-1);
 }
 
@@ -218,8 +220,10 @@ rxfifo_reset(struct uart_softc *sc, int size)
 		 * Enable mevent to trigger when new characters are available
 		 * on the tty fd.
 		 */
-		error = mevent_enable(sc->mev);
-		assert(error == 0);
+		if (!sc->tty.ended) {
+			error = mevent_enable(sc->mev);
+			assert(error == 0);
+		}
 	}
 }
 
@@ -273,7 +277,7 @@ rxfifo_getchar(struct uart_softc *sc)
 		fifo->rindex = (fifo->rindex + 1) % fifo->size;
 		fifo->num--;
 		if (wasfull) {
-			if (sc->tty.opened) {
+			if (sc->tty.opened && !sc->tty.ended) {
 				error = mevent_enable(sc->mev);
 				assert(error == 0);
 			}
@@ -405,6 +409,10 @@ uart_drain(int fd, enum ev_type ev, void *arg)
 		}
 		uart_toggle_intr(sc);
 	}
+
+	/* It would be reported as readable over and over. */
+	if (sc->tty.ended)
+		(void) mevent_disable(sc->mev);
 
 	pthread_mutex_unlock(&sc->mtx);
 }

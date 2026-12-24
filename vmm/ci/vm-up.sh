@@ -12,7 +12,8 @@
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
 # VCON=1 (virtio console, socket vcon.sock), WAIT=agent (wait for the guest agent's ready line on vsock, in
 # ready.json, instead of the serial shell),
-# KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi).
+# KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi),
+# NETKEY=KEY (the network driver's entitlement our uvm-net carries: in OpenCore, or in boot.kc for KCBOOT).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
@@ -34,7 +35,9 @@ if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   sudo cp "$k" boot.kc && sudo chmod a+r boot.kc
   echo "$k" | sed -E 's|^/tmp/uvm-kcpre/([^/]+)/.*|\1|' > boot-uuid
   sudo umount /tmp/uvm-kcpre; hdiutil detach "$d" > /dev/null
+  [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY"
 fi
+[ -n "${NETKEY:-}" ] && OC_FLAGS="${OC_FLAGS:-} --own-net-entitlement $NETKEY"
 if [ ! -f data.cdr ]; then
   rm -rf datadir; mkdir datadir; touch datadir/uvm-session
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
@@ -51,7 +54,7 @@ cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_RUN_UNTIL,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_WATCH)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_RUN_UNTIL,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_WATCH,UVM_VMM_MARKS)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")

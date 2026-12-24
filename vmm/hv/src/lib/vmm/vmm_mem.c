@@ -28,15 +28,18 @@
  */
 
 #include <stdint.h>
-#include <pthread.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <sys/mman.h>
-#include <mach/vm_statistics.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm_mem.h>
+
+#define LARGE_PAGE ((size_t)2 << 20)
+
+#ifdef __linux__
+void uvm_kvm_memory(void *object, size_t size);
+#endif
 
 int
 vmm_mem_init(void)
@@ -45,89 +48,25 @@ vmm_mem_init(void)
 }
 
 
-#define	UVM_TOUCH_THREADS	4
-
-struct uvm_touch {
-	volatile char *base;
-	size_t size;
-};
-
-static void *
-uvm_touch_run(void *arg)
-{
-	struct uvm_touch *t = arg;
-	size_t off;
-
-	for (off = 0; off < t->size; off += 4096)
-		t->base[off] = 0;
-	return (NULL);
-}
-
-static void
-uvm_touch(void *base, size_t size)
-{
-	struct uvm_touch t[UVM_TOUCH_THREADS];
-	pthread_t tid[UVM_TOUCH_THREADS];
-	size_t part = (size / UVM_TOUCH_THREADS) & ~4095ULL;
-	int i;
-
-	for (i = 0; i < UVM_TOUCH_THREADS; i++) {
-		t[i].base = (char *) base + (size_t) i * part;
-		t[i].size = i == UVM_TOUCH_THREADS - 1 ? size - (size_t) i * part : part;
-		pthread_create(&tid[i], NULL, uvm_touch_run, &t[i]);
-	}
-	for (i = 0; i < UVM_TOUCH_THREADS; i++)
-		pthread_join(tid[i], NULL);
-}
-
-/* UVM_VMM_SUPERPAGES=1: 2 MB host pages where the host has them, normal ones elsewhere. */
-static void *
-uvm_superpages(size_t size)
-{
-	const size_t sp = 2UL << 20;
-	size_t off, got = 0;
-	char *base;
-
-	base = mmap(NULL, size + sp, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
-	if (base == MAP_FAILED)
-		return (NULL);
-	base = (char *) (((uintptr_t) base + sp - 1) & ~(sp - 1));
-	for (off = 0; off + sp <= size; off += sp) {
-		void *p = mmap(base + off, sp, PROT_READ | PROT_WRITE,
-		    MAP_ANON | MAP_PRIVATE | MAP_FIXED, VM_FLAGS_SUPERPAGE_SIZE_2MB, 0);
-		if (p == MAP_FAILED) {
-			mmap(base + off, sp, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0);
-			if (got == 0 && off > 0)
-				break;
-		} else
-			got++;
-	}
-	fprintf(stderr, "uvm-vmm: %zu of %zu MB of guest memory in 2 MB pages\n", got * 2, size >> 20);
-	return (base);
-}
-
 void *
 vmm_mem_alloc(uint64_t gpa, size_t size)
 {
-	const char *e;
-	void *object = NULL;
+	uint8_t *all, *object;
+	size_t whole = size + LARGE_PAGE, before;
 
-	if (size >= (64UL << 20) && (e = getenv("UVM_VMM_SUPERPAGES")) != NULL && *e == '1')
-		object = uvm_superpages(size);
-	if (object == NULL)
-		object = valloc(size);
-
-	if (!object) {
+	all = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+	if (all == MAP_FAILED)
 		xhyve_abort("vmm_mem_alloc failed\n");
-	}
-
-	/* UVM_VMM_TOUCH_MB=N: fault in the last N MB of each large segment before the guest starts */
-	if (size >= (64UL << 20) && (e = getenv("UVM_VMM_TOUCH_MB")) != NULL) {
-		size_t n = strtoul(e, NULL, 10) << 20;
-		if (n > size)
-			n = size;
-		uvm_touch((char *) object + (size - n), n & ~4095UL);
-	}
+	/* A large page can only back guest memory that lies the same way in it on both sides. */
+	before = (size_t)(gpa - (uintptr_t)all) & (LARGE_PAGE - 1);
+	object = all + before;
+	if (before != 0)
+		munmap(all, before);
+	if (whole - before - size != 0)
+		munmap(object + size, whole - before - size);
+#ifdef __linux__
+	uvm_kvm_memory(object, size);
+#endif
 
 	if (hv_vm_map(object, gpa, size,
 		HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC))
@@ -142,8 +81,7 @@ void
 vmm_mem_free(uint64_t gpa, size_t size, void *object)
 {
 	hv_vm_unmap(gpa, size);
-	if (getenv("UVM_VMM_SUPERPAGES") == NULL)
-		free(object);
+	munmap(object, size);
 }
 
 void
