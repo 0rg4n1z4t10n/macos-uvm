@@ -834,7 +834,7 @@ vlapic_calcdest(struct vm *vm, cpuset_t *dmask, uint32_t dest, bool phys,
 		 */
 		CPU_ZERO(dmask);
 		vcpuid = vm_apicid2vcpuid(vm, ((int) dest));
-		if (vcpuid < VM_MAXCPU)
+		if (vcpuid >= 0 && vcpuid < VM_MAXCPU)
 			CPU_SET(((unsigned) vcpuid), dmask);
 	} else {
 		/*
@@ -1070,10 +1070,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 		}
 	}
 
-	/*
-	 * This will cause a return to userland.
-	 */
-	return (1);
+	VLAPIC_CTR1(vlapic, "ignoring ipi, icrlo 0x%016llx", icrval);
+	return (0);
 }
 
 void
@@ -1221,7 +1219,7 @@ vlapic_read(struct vlapic *vlapic, int mmio_access, uint64_t offset,
 		goto done;
 	}
 
-	if (offset > sizeof(*lapic)) {
+	if (offset >= sizeof(*lapic)) {
 		*data = 0;
 		goto done;
 	}
@@ -1350,13 +1348,10 @@ vlapic_write(struct vlapic *vlapic, int mmio_access, uint64_t offset,
 	uint32_t	*regptr;
 	int		retval;
 
-	KASSERT((offset & 0xf) == 0 && offset < XHYVE_PAGE_SIZE,
-	    ("vlapic_write: invalid offset %#llx", offset));
-
 	VLAPIC_CTR2(vlapic, "vlapic write offset %#llx, data %#llx",
 	    offset, data);
 
-	if (offset > sizeof(*lapic))
+	if ((offset & 0xf) != 0 || offset >= sizeof(*lapic))
 		return (0);
 
 	/* Ignore MMIO accesses in x2APIC mode */

@@ -104,6 +104,42 @@ test_ports(void)
 	chips_free(vm);
 }
 
+static void
+test_lapic_nonsense(void)
+{
+	struct vm *vm = chips_new();
+	uint64_t v;
+	bool retu = false;
+
+	for (uint32_t off = 0; off < 4096; off += 4)
+		for (int size = 1; size <= 8; size *= 2) {
+			if (size == 4 && off % 16 == 0)
+				continue;
+			CHECK(lapic_mmio_write(vm, 0, DEFAULT_APIC_BASE + off, ~0ull, size, &retu) == 0);
+			CHECK(lapic_mmio_read(vm, 0, DEFAULT_APIC_BASE + off, &v, size, &retu) == 0);
+		}
+	CHECK(lapic_get(vm, 0, APIC_OFFSET_SVR) == 0xff);
+	for (unsigned msr = 0x800; msr < 0xc00; msr++)
+		CHECK(lapic_wrmsr(vm, 0, msr, 0, &retu) == 0 && lapic_rdmsr(vm, 0, msr, &v, &retu) == 0);
+
+	/* SMI and INIT to itself, INIT and SIPI to all others, a reserved mode */
+	lapic_put(vm, 0, APIC_OFFSET_ICR_HI, 0);
+	static const uint32_t icr[] = { 0x4200, 0x4500, 0x44500, 0xc4500, 0xc4608, 0x4300 };
+	for (unsigned i = 0; i < sizeof(icr) / sizeof(icr[0]); i++)
+		CHECK(lapic_mmio_write(vm, 0, DEFAULT_APIC_BASE + APIC_OFFSET_ICR_LOW, icr[i], 4, &retu) == 0);
+	CHECK(!retu);
+
+	for (int i = 0; i < CHIP_CPUS; i++) {
+		vlapic_set_x2apic_state(vm, i, X2APIC_ENABLED);
+		CHECK(lapic_wrmsr(vm, i, 0x80f, 0x1ff, &retu) == 0);
+	}
+	CHECK(lapic_wrmsr(vm, 0, 0x830, 0x100000040, &retu) == 0);
+	CHECK(cpu_intr(vm, 1) == 0x40);
+	CHECK(lapic_wrmsr(vm, 0, 0x830, 0x8000000100000041, &retu) == 0);
+	CHECK(cpu_intr(vm, 1) == -1);
+	chips_free(vm);
+}
+
 int
 main(void)
 {
@@ -112,5 +148,6 @@ main(void)
 	RUN(test_pit());
 	RUN(test_ports());
 	RUN(test_pic_init_again());
+	RUN(test_lapic_nonsense());
 	return (0);
 }
