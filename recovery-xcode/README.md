@@ -4,13 +4,35 @@ Question (Pedro, 2026-12-23): can macOS Recovery, booted as a small VM, compile
 and test an iOS project with Xcode, what has to be added to it, and what needs
 full macOS instead?
 
-Status: the inventory below was taken on a full macOS host. **Nothing here has
-run inside a booted Recovery VM yet.** Results from a VM will be marked as such.
+Status: the "In a booted Recovery VM" section holds the results that count. The
+inventory and the chroot check were made on a full macOS host.
 
 Setup: GitHub's `macos-15-intel` runner, Xcode 16.4, iOS 18.5 Simulator. The
 runner and its Recovery image are the same macOS build, 15.8.3 (24H241). Xcode,
 the runtimes and Recovery come from the runner each time; none of Apple's files
 are stored in this repository, in artifacts or in a registry.
+
+## In a booted Recovery VM
+
+uvm-vmm, 4 CPUs, 6 GB, Recovery 15.8.3 with the host's shared cache and
+`added.txt`, controlled over the serial shell. The Recovery app, WindowServer
+and loginwindow are switched off.
+
+| Tried | Result | What it took |
+|---|---|---|
+| CoreSimulatorService without a login session | starts as root, and starts simdiskimaged and SimulatorTrampoline | additions 1, 2 and 4 below; launchd makes the `user/0` domain by itself |
+| `simctl list devicetypes` | works | same |
+| `simctl list runtimes`, `list devices` | `Failed to create simulator device set` until `/var/root/Library/Developer` could be written; then works, 0.3 s | a work disk, and a link to it in the Data template |
+
+Problems on the way that weren't Xcode's:
+
+- launchd ignores its job cache (`/System/Library/xpc/launchd.plist`) once
+  anything under `/System` changes, and reads the plist files instead. Jobs left
+  out must go from both (`tools/launchjobs.py`), or the Recovery app comes back.
+- diskarbitrationd mounts the work disk by itself, and `diskutil` hangs; the
+  setup script takes volume names from `ioreg`.
+- The network card had a wrong address in macOS (`vmm.patch`).
+- `pkill` needs `sysmond`, which Recovery lacks (now in `added.txt`).
 
 ## What Recovery already has
 
