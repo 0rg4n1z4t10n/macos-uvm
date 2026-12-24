@@ -6,7 +6,9 @@
 # FWNAME (BHYVE or BHYVE-min), OC_LOG (OpenCore's log: serial, or empty for none), NET=1 (virtio-net on vmnet; runs the VMM as
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
-# 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks).
+# 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
+# PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w), FB=0 (no framebuffer), VSOCK=1,
+# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
@@ -33,7 +35,7 @@ mkdir -p fb vsock
 WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
-  -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/uvmrec.cdr" -s 5,ahci-hd,"$PWD/data.cdr" \
+  -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
