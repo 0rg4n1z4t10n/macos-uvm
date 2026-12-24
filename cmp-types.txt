@@ -1,0 +1,18 @@
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+IOStateNotificationListener           24 here,    32 Apple's; first difference: ((16.0, 'fHandler', 8), (16.0, 'fListenerOwner', 8))
+305 compared the same, 0 without debug info in one of them

@@ -1,0 +1,320 @@
+loaded.kc: 36.0 MB, uuid 0370e0b84435d76b7fd4878fcf15e39f
+  __TEXT             vm 0xffffff8000200000 size     0.03 MB file     0.03 MB
+  __PRELINK_TEXT     vm 0xffffff8000208000 size     0.00 MB file     0.00 MB
+  __DATA_CONST       vm 0xffffff8000208000 size     0.88 MB file     0.88 MB
+  __TEXT_EXEC        vm 0xffffff80002e0000 size    10.57 MB file    10.57 MB
+  __PRELINK_INFO     vm 0xffffff8000cf4000 size     0.41 MB file     0.41 MB
+  __DATA             vm 0xffffff8000d58000 size     2.98 MB file     2.98 MB
+  __HIB              vm 0xffffff8000100000 size     1.05 MB file     1.05 MB
+  __REGION0          vm 0xffffff8001030000 size     0.03 MB file     0.03 MB
+  __REGION1          vm 0xffffff8001038000 size     0.00 MB file     0.00 MB
+  __REGION2          vm 0xffffff8001039000 size     0.49 MB file     0.49 MB
+  __REGION3          vm 0xffffff80010b1000 size     0.06 MB file     0.06 MB
+  __REGION4          vm 0xffffff80010bf000 size     0.00 MB file     0.00 MB
+  __REGION5          vm 0xffffff80010c0000 size     0.01 MB file     0.01 MB
+  __REGION6          vm 0xffffff80010c3000 size     0.01 MB file     0.01 MB
+  __REGION7          vm 0xffffff80010c6000 size     0.00 MB file     0.00 MB
+  __REGION8          vm 0xffffff80010c7000 size     0.07 MB file     0.07 MB
+  __REGION9          vm 0xffffff80010d7000 size     0.09 MB file     0.09 MB
+  __REGION10         vm 0xffffff80010ed000 size     0.00 MB file     0.00 MB
+  __REGION11         vm 0xffffff80010ee000 size     0.01 MB file     0.01 MB
+  __REGION12         vm 0xffffff80010f0000 size     0.00 MB file     0.00 MB
+  __REGION13         vm 0xffffff80010f1000 size     0.00 MB file     0.00 MB
+  __REGION14         vm 0xffffff80010f2000 size     0.00 MB file     0.00 MB
+  __REGION15         vm 0xffffff80010f3000 size     0.00 MB file     0.00 MB
+  __REGION16         vm 0xffffff80010f4000 size     0.00 MB file     0.00 MB
+  __REGION17         vm 0xffffff80010f5000 size     0.02 MB file     0.02 MB
+  __REGION18         vm 0xffffff80010f9000 size     0.00 MB file     0.00 MB
+  __REGION19         vm 0xffffff80010fa000 size     0.00 MB file     0.00 MB
+  __REGION20         vm 0xffffff80010fb000 size     0.50 MB file     0.50 MB
+  __REGION21         vm 0xffffff8001175000 size     0.04 MB file     0.04 MB
+  __REGION22         vm 0xffffff800117e000 size     0.01 MB file     0.01 MB
+  __REGION23         vm 0xffffff8001180000 size     0.06 MB file     0.06 MB
+  __REGION24         vm 0xffffff800118f000 size     0.02 MB file     0.02 MB
+  __REGION25         vm 0xffffff8001193000 size     0.00 MB file     0.00 MB
+  __REGION26         vm 0xffffff8001194000 size     0.01 MB file     0.01 MB
+  __REGION27         vm 0xffffff8001196000 size     0.00 MB file     0.00 MB
+  __REGION28         vm 0xffffff8001197000 size     0.00 MB file     0.00 MB
+  __REGION29         vm 0xffffff8001198000 size     0.05 MB file     0.05 MB
+  __REGION30         vm 0xffffff80011a3000 size     0.01 MB file     0.01 MB
+  __REGION31         vm 0xffffff80011a5000 size     0.00 MB file     0.00 MB
+  __REGION32         vm 0xffffff80011a6000 size     0.02 MB file     0.02 MB
+  __REGION33         vm 0xffffff80011ac000 size     0.01 MB file     0.01 MB
+  __REGION34         vm 0xffffff80011ae000 size     0.00 MB file     0.00 MB
+  __REGION35         vm 0xffffff80011af000 size     0.01 MB file     0.01 MB
+  __REGION36         vm 0xffffff80011b2000 size     0.00 MB file     0.00 MB
+  __REGION37         vm 0xffffff80011b3000 size     0.02 MB file     0.02 MB
+  __REGION38         vm 0xffffff80011b9000 size     0.01 MB file     0.01 MB
+  __REGION39         vm 0xffffff80011bb000 size     0.00 MB file     0.00 MB
+  __REGION40         vm 0xffffff80011bc000 size     0.01 MB file     0.01 MB
+  __REGION41         vm 0xffffff80011be000 size     0.00 MB file     0.00 MB
+  __REGION42         vm 0xffffff80011bf000 size     0.00 MB file     0.00 MB
+  __REGION43         vm 0xffffff80011c0000 size     0.07 MB file     0.07 MB
+  __REGION44         vm 0xffffff80011d1000 size     0.01 MB file     0.01 MB
+  __REGION45         vm 0xffffff80011d4000 size     0.00 MB file     0.00 MB
+  __REGION46         vm 0xffffff80011d5000 size     0.01 MB file     0.01 MB
+  __REGION47         vm 0xffffff80011d7000 size     0.00 MB file     0.00 MB
+  __REGION48         vm 0xffffff80011d8000 size     0.00 MB file     0.00 MB
+  __REGION49         vm 0xffffff80011d9000 size     0.01 MB file     0.01 MB
+  __REGION50         vm 0xffffff80011db000 size     0.00 MB file     0.00 MB
+  __REGION51         vm 0xffffff80011dc000 size     0.00 MB file     0.00 MB
+  __REGION52         vm 0xffffff80011dd000 size     0.15 MB file     0.15 MB
+  __REGION53         vm 0xffffff8001202000 size     0.05 MB file     0.05 MB
+  __REGION54         vm 0xffffff800120d000 size     0.00 MB file     0.00 MB
+  __REGION55         vm 0xffffff800120e000 size     0.66 MB file     0.66 MB
+  __REGION56         vm 0xffffff80012ae000 size     0.03 MB file     0.03 MB
+  __REGION57         vm 0xffffff80012b5000 size     0.02 MB file     0.02 MB
+  __REGION58         vm 0xffffff80012b9000 size     0.10 MB file     0.10 MB
+  __REGION59         vm 0xffffff80012d1000 size     0.00 MB file     0.00 MB
+  __REGION60         vm 0xffffff80012d2000 size     0.01 MB file     0.01 MB
+  __REGION61         vm 0xffffff80012d4000 size     0.01 MB file     0.01 MB
+  __REGION62         vm 0xffffff80012d7000 size     0.00 MB file     0.00 MB
+  __REGION63         vm 0xffffff80012d8000 size     0.00 MB file     0.00 MB
+  __REGION64         vm 0xffffff80012d9000 size     0.24 MB file     0.24 MB
+  __REGION65         vm 0xffffff8001314000 size     0.02 MB file     0.02 MB
+  __REGION66         vm 0xffffff800131a000 size     0.01 MB file     0.01 MB
+  __REGION67         vm 0xffffff800131d000 size     0.02 MB file     0.02 MB
+  __REGION68         vm 0xffffff8001323000 size     0.01 MB file     0.01 MB
+  __REGION69         vm 0xffffff8001325000 size     0.00 MB file     0.00 MB
+  __REGION70         vm 0xffffff8001326000 size     0.07 MB file     0.07 MB
+  __REGION71         vm 0xffffff8001336000 size     0.03 MB file     0.03 MB
+  __REGION72         vm 0xffffff800133d000 size     0.00 MB file     0.00 MB
+  __REGION73         vm 0xffffff800133e000 size     0.01 MB file     0.01 MB
+  __REGION74         vm 0xffffff8001341000 size     0.00 MB file     0.00 MB
+  __REGION75         vm 0xffffff8001342000 size     0.00 MB file     0.00 MB
+  __REGION76         vm 0xffffff8001343000 size     0.11 MB file     0.11 MB
+  __REGION77         vm 0xffffff800135d000 size     0.02 MB file     0.02 MB
+  __REGION78         vm 0xffffff8001361000 size     0.00 MB file     0.00 MB
+  __REGION79         vm 0xffffff8001362000 size     0.04 MB file     0.04 MB
+  __REGION80         vm 0xffffff800136b000 size     0.01 MB file     0.01 MB
+  __REGION81         vm 0xffffff800136d000 size     0.00 MB file     0.00 MB
+  __REGION82         vm 0xffffff800136e000 size     0.03 MB file     0.03 MB
+  __REGION83         vm 0xffffff8001376000 size     0.03 MB file     0.03 MB
+  __REGION84         vm 0xffffff800137d000 size     0.00 MB file     0.00 MB
+  __REGION85         vm 0xffffff800137e000 size     0.02 MB file     0.02 MB
+  __REGION86         vm 0xffffff8001383000 size     0.01 MB file     0.01 MB
+  __REGION87         vm 0xffffff8001386000 size     0.00 MB file     0.00 MB
+  __REGION88         vm 0xffffff8001387000 size     0.06 MB file     0.06 MB
+  __REGION89         vm 0xffffff8001396000 size     0.01 MB file     0.01 MB
+  __REGION90         vm 0xffffff8001399000 size     0.00 MB file     0.00 MB
+  __REGION91         vm 0xffffff800139a000 size     0.02 MB file     0.02 MB
+  __REGION92         vm 0xffffff800139e000 size     0.01 MB file     0.01 MB
+  __REGION93         vm 0xffffff80013a0000 size     0.00 MB file     0.00 MB
+  __REGION94         vm 0xffffff80013a1000 size     0.15 MB file     0.15 MB
+  __REGION95         vm 0xffffff80013c6000 size     0.09 MB file     0.09 MB
+  __REGION96         vm 0xffffff80013db000 size     0.01 MB file     0.01 MB
+  __REGION97         vm 0xffffff80013dd000 size     0.01 MB file     0.01 MB
+  __REGION98         vm 0xffffff80013e0000 size     0.01 MB file     0.01 MB
+  __REGION99         vm 0xffffff80013e3000 size     0.00 MB file     0.00 MB
+  __REGION100        vm 0xffffff80013e4000 size     0.05 MB file     0.05 MB
+  __REGION101        vm 0xffffff80013f1000 size     0.01 MB file     0.01 MB
+  __REGION102        vm 0xffffff80013f3000 size     0.01 MB file     0.01 MB
+  __REGION103        vm 0xffffff80013f5000 size     0.02 MB file     0.02 MB
+  __REGION104        vm 0xffffff80013f9000 size     0.00 MB file     0.00 MB
+  __REGION105        vm 0xffffff80013fa000 size     0.05 MB file     0.05 MB
+  __REGION106        vm 0xffffff8001405000 size     0.01 MB file     0.01 MB
+  __REGION107        vm 0xffffff8001408000 size     0.00 MB file     0.00 MB
+  __REGION108        vm 0xffffff8001409000 size     0.05 MB file     0.05 MB
+  __REGION109        vm 0xffffff8001414000 size     0.01 MB file     0.01 MB
+  __REGION110        vm 0xffffff8001416000 size     0.01 MB file     0.01 MB
+  __REGION111        vm 0xffffff8001419000 size     0.01 MB file     0.01 MB
+  __REGION112        vm 0xffffff800141b000 size     0.00 MB file     0.00 MB
+  __REGION113        vm 0xffffff800141c000 size     0.69 MB file     0.69 MB
+  __REGION114        vm 0xffffff80014c4000 size     0.03 MB file     0.03 MB
+  __REGION115        vm 0xffffff80014cb000 size     0.05 MB file     0.05 MB
+  __REGION116        vm 0xffffff80014d8000 size     0.39 MB file     0.39 MB
+  __REGION117        vm 0xffffff8001537000 size     0.01 MB file     0.01 MB
+  __REGION118        vm 0xffffff8001539000 size     0.02 MB file     0.02 MB
+  __REGION119        vm 0xffffff800153d000 size     0.01 MB file     0.01 MB
+  __REGION120        vm 0xffffff800153f000 size     0.00 MB file     0.00 MB
+  __REGION121        vm 0xffffff8001540000 size     0.00 MB file     0.00 MB
+  __REGION122        vm 0xffffff8001541000 size     0.01 MB file     0.01 MB
+  __REGION123        vm 0xffffff8001543000 size     0.01 MB file     0.01 MB
+  __REGION124        vm 0xffffff8001545000 size     0.00 MB file     0.00 MB
+  __REGION125        vm 0xffffff8001546000 size     0.01 MB file     0.01 MB
+  __REGION126        vm 0xffffff8001548000 size     0.07 MB file     0.07 MB
+  __REGION127        vm 0xffffff8001558000 size     0.02 MB file     0.02 MB
+  __REGION128        vm 0xffffff800155c000 size     0.00 MB file     0.00 MB
+  __REGION129        vm 0xffffff800155d000 size     0.09 MB file     0.09 MB
+  __REGION130        vm 0xffffff8001574000 size     0.02 MB file     0.02 MB
+  __REGION131        vm 0xffffff800157a000 size     0.00 MB file     0.00 MB
+  __REGION132        vm 0xffffff800157b000 size     0.23 MB file     0.23 MB
+  __REGION133        vm 0xffffff80015b2000 size     0.04 MB file     0.04 MB
+  __REGION134        vm 0xffffff80015bb000 size     0.00 MB file     0.00 MB
+  __REGION135        vm 0xffffff80015bc000 size     0.05 MB file     0.05 MB
+  __REGION136        vm 0xffffff80015c8000 size     0.02 MB file     0.02 MB
+  __REGION137        vm 0xffffff80015ce000 size     0.00 MB file     0.00 MB
+  __REGION138        vm 0xffffff80015cf000 size     0.41 MB file     0.41 MB
+  __REGION139        vm 0xffffff8001634000 size     0.13 MB file     0.13 MB
+  __REGION140        vm 0xffffff8001653000 size     0.01 MB file     0.01 MB
+  __REGION141        vm 0xffffff8001656000 size     0.00 MB file     0.00 MB
+  __REGION142        vm 0xffffff8001657000 size     0.00 MB file     0.00 MB
+  __REGION143        vm 0xffffff8001658000 size     0.00 MB file     0.00 MB
+  __REGION144        vm 0xffffff8001659000 size     0.09 MB file     0.09 MB
+  __REGION145        vm 0xffffff800166f000 size     0.04 MB file     0.04 MB
+  __REGION146        vm 0xffffff8001678000 size     0.00 MB file     0.00 MB
+  __REGION147        vm 0xffffff8001679000 size     0.06 MB file     0.06 MB
+  __REGION148        vm 0xffffff8001687000 size     0.02 MB file     0.02 MB
+  __REGION149        vm 0xffffff800168c000 size     0.00 MB file     0.00 MB
+  __REGION150        vm 0xffffff800168d000 size     0.00 MB file     0.00 MB
+  __REGION151        vm 0xffffff800168e000 size     0.22 MB file     0.22 MB
+  __REGION152        vm 0xffffff80016c3000 size     0.03 MB file     0.03 MB
+  __REGION153        vm 0xffffff80016cb000 size     0.00 MB file     0.00 MB
+  __REGION154        vm 0xffffff80016cc000 size     0.03 MB file     0.03 MB
+  __REGION155        vm 0xffffff80016d3000 size     0.01 MB file     0.01 MB
+  __REGION156        vm 0xffffff80016d6000 size     0.01 MB file     0.01 MB
+  __REGION157        vm 0xffffff80016d8000 size     0.00 MB file     0.00 MB
+  __REGION158        vm 0xffffff80016d9000 size     0.09 MB file     0.09 MB
+  __REGION159        vm 0xffffff80016ee000 size     0.03 MB file     0.03 MB
+  __REGION160        vm 0xffffff80016f6000 size     0.01 MB file     0.01 MB
+  __REGION161        vm 0xffffff80016f8000 size     0.04 MB file     0.04 MB
+  __REGION162        vm 0xffffff8001701000 size     0.07 MB file     0.07 MB
+  __REGION163        vm 0xffffff8001712000 size     0.03 MB file     0.03 MB
+  __REGION164        vm 0xffffff8001719000 size     0.00 MB file     0.00 MB
+  __REGION165        vm 0xffffff800171a000 size     0.02 MB file     0.02 MB
+  __REGION166        vm 0xffffff800171f000 size     0.03 MB file     0.03 MB
+  __REGION167        vm 0xffffff8001726000 size     0.02 MB file     0.02 MB
+  __REGION168        vm 0xffffff800172a000 size     0.00 MB file     0.00 MB
+  __REGION169        vm 0xffffff800172b000 size     0.01 MB file     0.01 MB
+  __REGION170        vm 0xffffff800172d000 size     0.21 MB file     0.21 MB
+  __REGION171        vm 0xffffff8001761000 size     0.07 MB file     0.07 MB
+  __REGION172        vm 0xffffff8001771000 size     0.01 MB file     0.01 MB
+  __REGION173        vm 0xffffff8001773000 size     0.01 MB file     0.01 MB
+  __REGION174        vm 0xffffff8001775000 size     0.01 MB file     0.01 MB
+  __REGION175        vm 0xffffff8001778000 size     0.00 MB file     0.00 MB
+  __REGION176        vm 0xffffff8001779000 size     0.09 MB file     0.09 MB
+  __REGION177        vm 0xffffff8001790000 size     0.04 MB file     0.04 MB
+  __REGION178        vm 0xffffff800179a000 size     0.00 MB file     0.00 MB
+  __REGION179        vm 0xffffff800179b000 size     0.05 MB file     0.05 MB
+  __REGION180        vm 0xffffff80017a7000 size     0.17 MB file     0.17 MB
+  __REGION181        vm 0xffffff80017d1000 size     0.03 MB file     0.03 MB
+  __REGION182        vm 0xffffff80017d8000 size     0.01 MB file     0.01 MB
+  __REGION183        vm 0xffffff80017da000 size     0.21 MB file     0.21 MB
+  __REGION184        vm 0xffffff800180e000 size     0.09 MB file     0.09 MB
+  __REGION185        vm 0xffffff8001823000 size     0.00 MB file     0.00 MB
+  __REGION186        vm 0xffffff8001824000 size     0.41 MB file     0.41 MB
+  __REGION187        vm 0xffffff8001887000 size     0.08 MB file     0.08 MB
+  __REGION188        vm 0xffffff800189a000 size     0.01 MB file     0.01 MB
+  __REGION189        vm 0xffffff800189c000 size     0.48 MB file     0.48 MB
+  __REGION190        vm 0xffffff8001911000 size     0.09 MB file     0.09 MB
+  __REGION191        vm 0xffffff8001926000 size     0.01 MB file     0.01 MB
+  __REGION192        vm 0xffffff8001928000 size     0.00 MB file     0.00 MB
+  __REGION193        vm 0xffffff8001929000 size     0.00 MB file     0.00 MB
+  __REGION194        vm 0xffffff800192a000 size     0.00 MB file     0.00 MB
+  __REGION195        vm 0xffffff800192b000 size     0.01 MB file     0.01 MB
+  __REGION196        vm 0xffffff800192e000 size     0.00 MB file     0.00 MB
+  __REGION197        vm 0xffffff800192f000 size     0.00 MB file     0.00 MB
+  __REGION198        vm 0xffffff8001930000 size     0.13 MB file     0.13 MB
+  __REGION199        vm 0xffffff8001950000 size     0.04 MB file     0.04 MB
+  __REGION200        vm 0xffffff800195a000 size     0.00 MB file     0.00 MB
+  __REGION201        vm 0xffffff800195b000 size     0.00 MB file     0.00 MB
+  __REGION202        vm 0xffffff800195c000 size     0.01 MB file     0.01 MB
+  __REGION203        vm 0xffffff800195e000 size     0.00 MB file     0.00 MB
+  __REGION204        vm 0xffffff800195f000 size     0.06 MB file     0.06 MB
+  __REGION205        vm 0xffffff800196d000 size     0.00 MB file     0.00 MB
+  __REGION206        vm 0xffffff800196e000 size     0.04 MB file     0.04 MB
+  __REGION207        vm 0xffffff8001978000 size     0.00 MB file     0.00 MB
+  __REGION208        vm 0xffffff8001979000 size     0.00 MB file     0.00 MB
+  __REGION209        vm 0xffffff800197a000 size     0.42 MB file     0.42 MB
+  __REGION210        vm 0xffffff80019e0000 size     0.54 MB file     0.54 MB
+  __REGION211        vm 0xffffff8001a63000 size     0.01 MB file     0.01 MB
+  __REGION212        vm 0xffffff8001a65000 size     0.01 MB file     0.01 MB
+  __REGION213        vm 0xffffff8001a67000 size     0.00 MB file     0.00 MB
+  __REGION214        vm 0xffffff8001a68000 size     1.87 MB file     1.87 MB
+  __REGION215        vm 0xffffff8001c31000 size     0.05 MB file     0.05 MB
+  __REGION216        vm 0xffffff8001c3d000 size     0.04 MB file     0.04 MB
+  __REGION217        vm 0xffffff8001c47000 size     0.53 MB file     0.53 MB
+  __REGION218        vm 0xffffff8001cc9000 size     0.04 MB file     0.04 MB
+  __REGION219        vm 0xffffff8001cd2000 size     0.13 MB file     0.13 MB
+  __REGION220        vm 0xffffff8001cf2000 size     0.01 MB file     0.01 MB
+  __REGION221        vm 0xffffff8001cf5000 size     0.00 MB file     0.00 MB
+  __REGION222        vm 0xffffff8001cf6000 size     0.03 MB file     0.03 MB
+  __REGION223        vm 0xffffff8001cfd000 size     0.00 MB file     0.00 MB
+  __REGION224        vm 0xffffff8001cfe000 size     0.00 MB file     0.00 MB
+  __REGION225        vm 0xffffff8001cff000 size     0.04 MB file     0.04 MB
+  __REGION226        vm 0xffffff8001d09000 size     0.00 MB file     0.00 MB
+  __REGION227        vm 0xffffff8001d0a000 size     0.00 MB file     0.00 MB
+  __REGION228        vm 0xffffff8001d0b000 size     0.01 MB file     0.01 MB
+  __REGION229        vm 0xffffff8001d0e000 size     0.01 MB file     0.01 MB
+  __REGION230        vm 0xffffff8001d11000 size     0.00 MB file     0.00 MB
+  __LINKEDIT         vm 0xffffff8001d14000 size     6.57 MB file     6.57 MB
+entries: 78
+  com.apple.kernel                                             747934e9fd0136ab8e9706a578ab22f9   15012.0 KB
+  com.apple.nke.applicationfirewall                            cea0f92714883a2f840a161d38c7b2fa      36.0 KB
+  com.apple.driver.AppleACPIPlatform                           5803d14a19ec3a85b7b976eecaebb2eb     540.0 KB
+  com.apple.driver.AppleACPIButtons                            14ebf02d69a038cbbd51d3d4c6b7c238      28.0 KB
+  com.apple.driver.AppleAHCIPort                               bedae87e80d33d5f9298c7f09f9bd166     156.0 KB
+  com.apple.driver.AppleAPIC                                   5fa287bcef293d1e8c18b11673192517      16.0 KB
+  com.apple.driver.AppleBSDKextStarter                         af06ab228805353bab315a5f9371f6ad      12.0 KB
+  com.apple.driver.AppleBusPowerController                     f0c5182d21303c51b8f46a9a442ba6c5      24.0 KB
+  com.apple.driver.AppleCredentialManager                      15a750e9109b38be989c94e0ae78b5eb     532.0 KB
+  com.apple.driver.AppleDiskImages2                            1429569199a334b39d9138b1dc5aa881      80.0 KB
+  com.apple.driver.AppleEFIRuntime                             d48ac79b5bf33762b6c8bf0364a7205d      16.0 KB
+  com.apple.driver.AppleEFINVRAM                               26db1712868636caa31cc102dfd05079      56.0 KB
+  com.apple.driver.AppleEffaceableStorage                      1e20b4d0f8aa3da398d5c60e23839cb1      36.0 KB
+  com.apple.kec.AppleEncryptedArchive                          f9c0b9cf5dee30beb204f27e286231e1      16.0 KB
+  com.apple.driver.AppleFDEKeyStore                            1d9243488ea4306e82187d77572f8fd7      36.0 KB
+  com.apple.AppleFSCompression.AppleFSCompressionTypeDataless  c55c6ff67055377cb1a1ce082c21687d      16.0 KB
+  com.apple.AppleFSCompression.AppleFSCompressionTypeZlib      9106a8be95ad3d33bbb9c198ce60dc5e      84.0 KB
+  com.apple.driver.AppleFileSystemDriver                       90ee01dde1603077b263c88fdf44cede      16.0 KB
+  com.apple.driver.AppleHPET                                   1159be56ebb534b78ac34b52927b0147      16.0 KB
+  com.apple.security.AppleImage4                               0132f3de1b08306c8aabea2062e886e9     196.0 KB
+  com.apple.driver.AppleKeyStore                               477d0d00195a3336810d32603fe2a5c2     684.0 KB
+  com.apple.driver.AppleLockdownMode                           f0307a3b8a7c33ebb70c8beeb672c20d     108.0 KB
+  com.apple.kext.AppleMatch                                    4a43f085f6cf3f358f90f182e98c6267      20.0 KB
+  com.apple.driver.AppleMobileFileIntegrity                    42af25c848c1350fb47f2cf0840da955     272.0 KB
+  com.apple.driver.AppleRTC                                    1fc71c3a8ed436b8a721c1cdd287b9fd      36.0 KB
+  com.apple.driver.AppleSEPManager                             defa3b5b5764341981f899396060a0ca      96.0 KB
+  com.apple.driver.AppleSMBIOS                                 a9f8c0a57e6a3cd4a871cd4d7ffb8c42      20.0 KB
+  com.apple.driver.AppleSMC                                    cb4e3e0b25833476a21530c8233d2d64     124.0 KB
+  com.apple.driver.AppleSSE                                    2d6a1d49963e33b89bd8b65a2db6be95      48.0 KB
+  com.apple.driver.AppleUSBTDM                                 1d341ffc87a63fc8861bc1a0e50bbab8      64.0 KB
+  com.apple.driver.AppleSyntheticGameController                10475f9dae323deeac0736b60439638b      36.0 KB
+  com.apple.AppleSystemPolicy                                  e03eada0d4093d159b17d7c318c06cab      76.0 KB
+  com.apple.driver.usb.AppleUSBCommon                          a5e91c9e2ebf36e6aa76543a90b48683      28.0 KB
+  com.apple.driver.AppleVirtIO                                 f63ceb9f5dcf3246903c48459308bde0     240.0 KB
+  com.apple.driver.AppleXsanScheme                             0c7083174ed53267a99420bc09dfdb23      28.0 KB
+  com.apple.BootCache                                          b6f6345766933c299f40cb7d67520277      68.0 KB
+  com.apple.kec.Compression                                    60fc04b0c6023ec2b93c7ed9b08e4d5e      20.0 KB
+  com.apple.iokit.CoreAnalyticsFamily                          4002ba6437583c029dd4106f508d1be9      60.0 KB
+  com.apple.kext.CoreTrust                                     cb2aede5602733b4b07e01af78aef7fe      52.0 KB
+  com.apple.Dont_Steal_Mac_OS_X                                eee5d53439013b21b83c3458bb346f42      24.0 KB
+  com.apple.iokit.EndpointSecurity                             45350761d30f3dffb908dad7cbf0e1ff     752.0 KB
+  com.apple.filesystems.hfs.kext                               ca347030717b32a9a88725dd3a9b245c     404.0 KB
+  com.apple.filesystems.hfs.encodings.kext                     c8f139b5b2043c3cb432b2413c4103f7      16.0 KB
+  com.apple.iokit.IOACPIFamily                                 50d529b0a9293533839b6ce41fc937f2      28.0 KB
+  com.apple.iokit.IOAHCIFamily                                 7e19571fa04131469eabcfcdbad01c64      84.0 KB
+  com.apple.iokit.IOAHCIBlockStorage                           baa6f92d31fa383d87a2b9fe33833c06     120.0 KB
+  com.apple.iokit.IOBluetoothFamily                            17dd7d9b7c963158b5dd0712182172c4     260.0 KB
+  com.apple.driver.DiskImages                                  c0bdf0ee4e1435189f68717c7447a29f      76.0 KB
+  com.apple.iokit.IOHIDFamily                                  875464baf4653412a2247c5b2dda4e3d     540.0 KB
+  com.apple.iokit.IOKitRegistryCompatibility                   09c98bce644033fdb698000e42330b3f      12.0 KB
+  com.apple.iokit.IONetworkingFamily                           5d3f11b8802b38608a36e9334980a117     184.0 KB
+  com.apple.driver.mDNSOffloadUserClient                       3d14dd05a83039b38b82867c157682c9      28.0 KB
+  com.apple.iokit.IOPCIFamily                                  d246eb6bd3b93332be4f1bb29123d2fd     276.0 KB
+  com.apple.iokit.IOReportFamily                               20eeb3ed6ca530edb214c69c5eaff776      24.0 KB
+  com.apple.iokit.IOSCSIArchitectureModelFamily                a948aac104f73a69ab08c946a64278bc     160.0 KB
+  com.apple.iokit.IOSCSIBlockCommandsDevice                    cb1fa32d4c4f315ca011353a86756b6a     120.0 KB
+  com.apple.iokit.IOSerialFamily                               af253393d2d038b084258bd946df3701      56.0 KB
+  com.apple.iokit.IOSkywalkFamily                              70dfaa8ee3693417b6fdb19fb6d5d49b     280.0 KB
+  com.apple.driver.IOSlaveProcessor                            f08adab24f86300a853c1e878c59af70      24.0 KB
+  com.apple.iokit.IOStorageFamily                              d1d656324da13e30a4d54a1412fff778     184.0 KB
+  com.apple.iokit.IOSurface                                    077a4674db2d313fada56dbc7c7cc278     204.0 KB
+  com.apple.iokit.IOTimeSyncFamily                             f5b8664b55173722bd7fbce531633069     296.0 KB
+  com.apple.iokit.IOUSBFamily                                  38b9b647c87234cf94e047d6b764ba42     480.0 KB
+  com.apple.iokit.IOUSBHostFamily                              f5a623f2f2e032e2b73bb02d81f4bf31     560.0 KB
+  com.apple.driver.AppleUSBHostMergeProperties                 052138116010311db1aadedeabdbcf0a      12.0 KB
+  com.apple.driver.usb.AppleUSBHostPacketFilter                dce65c48b7983cbfa05a303148dbde5a      20.0 KB
+  com.apple.iokit.IOUSBMassStorageDriver                       f0c4af89a0853a929824d43fd178c557     172.0 KB
+  com.apple.private.KextAudit                                  57f58d23d1033176aa7df82ccec9ec1e      16.0 KB
+  com.apple.kec.Libm                                           9ef4ca58315132c3a096e93fc7e70c91      60.0 KB
+  com.apple.security.quarantine                                21c8e2a5f9893af0815bd6c4066a1de5      48.0 KB
+  com.apple.security.sandbox                                   61ee23b813d83043bd42698e54d20ade     940.0 KB
+  com.apple.kec.XrtHostedXnu                                   1c19eb47a7d23835bb54c8d7685a4483      12.0 KB
+  com.apple.filesystems.apfs                                   e2c3ed65ba3833f7a732316e9b3d85f1    1916.0 KB
+  com.apple.kec.corecrypto                                     2bbaaf4ca8df3149a3194520b4404529     556.0 KB
+  com.apple.filesystems.lifs                                   4dd6d59e4fcb3565be28857a01e2cd59     144.0 KB
+  com.apple.kec.pthread                                        61a4986c5bef36b79b2e61f7e69aa8a6      36.0 KB
+  com.apple.filesystems.tmpfs                                  79851bc480f736209d133ff580272dad      48.0 KB
+  com.apple.driver.watchdog                                    4666644ed88637329db5251f4321768c      28.0 KB
+kit's kernel uuid 747934e9fd0136ab8e9706a578ab22f9: same as the collection's

@@ -1,0 +1,48 @@
+== 102
+2026-12-24T03:35:02Z fetch 13s
+2026-12-24T03:35:30Z deps 24s
+2026-12-24T03:38:40Z headers 189s
+2026-12-24T03:43:27Z kernel.stock.RELEASE.lto0 286s
+  missing: _tb_message_raw_encode_u8
+  missing: _tb_message_set_client_identifier
+  missing: _tb_message_set_disposition
+  missing: _tb_message_set_state
+  missing: _tb_message_size_bool
+  missing: _tb_message_size_f32
+  missing: _tb_message_size_f64
+  missing: _tb_message_size_s16
+  missing: _tb_message_size_s32
+  missing: _tb_message_size_s64
+  missing: _tb_message_size_s8
+  missing: _tb_message_size_u16
+  missing: _tb_message_size_u32
+  missing: _tb_message_size_u64
+  missing: _tb_message_size_u8
+  missing: _tb_message_subrange
+  missing: _tb_owned_buffer_allocate
+  missing: _tb_owned_buffer_deallocate
+  missing: _tb_service_connection_activate
+  missing: _tb_service_connection_create
+  missing: _tb_service_connection_create_with_endpoint
+  missing: _tb_service_connection_destruct
+  missing: _tb_service_connection_message_configure_reply
+  missing: _tb_service_connection_message_construct
+  missing: _tb_service_connection_message_destruct
+  missing: _tb_transport_call_message_handler
+  missing: _tb_transport_get_context
+  missing: _tb_transport_message_buffer_copy
+  missing: _tb_transport_message_buffer_wrap_buffer
+  missing: _tb_transport_set_message_handler
+  missing: _tb_transport_set_message_handler_f
+  missing: _tb_transport_set_reply_sent_handler
+  missing: _vnode_hasmultipath
+com.apple.kpi.unsupported: 255 exports, Apple 255, missing here 0, only here 0
+struct _TrustCache: same layout, 32 bytes
+struct _TrustCacheMutableRuntime: same layout, 8 bytes
+struct _TrustCacheRuntime: same layout, 40 bytes
+struct _TrustCacheQueryToken: same layout, 16 bytes
+struct _TrustCacheInterface: same layout, 120 bytes
+struct _amfi: same layout, 472 bytes
+KERNEL=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel DSYM=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+[exit 0 after 525 s]

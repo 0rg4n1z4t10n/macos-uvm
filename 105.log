@@ -1,0 +1,20 @@
+== 105
+total 20560
+drwxr-xr-x  10 runner  staff      320 Dec 24 03:49 .
+drwxr-xr-x  16 runner  staff      512 Dec 24 03:49 ..
+drwxr-xr-x  13 runner  staff      416 Dec 24 03:49 .git
+-rw-r--r--   1 runner  staff  4194304 Dec 24 03:49 BHYVE-min.fd
+-rw-r--r--   1 runner  staff  1048576 Dec 24 03:49 BHYVE-uvm-prof.fd
+-rw-r--r--   1 runner  staff  1048576 Dec 24 03:49 BHYVE-uvm.fd
+-rw-r--r--   1 runner  staff  4194304 Dec 24 03:49 BHYVE.fd
+drwxr-xr-x   6 runner  staff      192 Dec 24 03:49 oc
+-rwxr-xr-x   1 runner  staff     4608 Dec 24 03:49 serialtest.efi
+-rw-r--r--   1 runner  staff    32768 Dec 24 03:49 uvmtest.efi
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW full-a             10.0   21.9   31.0   38.1   38.8 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE
+ROW nofill-a            2.6   14.1   23.9   31.0   31.5 vsock      -  | PID1=1 FB=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins FWNAME=BHYVE-min
+ROW full-b              9.8   21.8   30.7   37.7   38.1 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE
+ROW nofill-b              -      -      -      -      - vsock      -  | PID1=1 FB=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins FWNAME=BHYVE-min
+ROW full-c              9.9   20.9   28.6   35.3   35.9 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE
+ROW nofill-c            2.5   11.6   21.6   29.1   29.6 vsock      -  | PID1=1 FB=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins FWNAME=BHYVE-min
+[exit 0 after 592 s]

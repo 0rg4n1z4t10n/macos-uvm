@@ -1,0 +1,99 @@
+== 101
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+15032385536
+4
+/dev/disk1s5s1   325Gi    10Gi   104Gi    10%    426k  1.1G    0%   /
+Xcode 16.4
+Build version 16F6
+size 925610504 sha256 a7544fdf292fa2f97488190f6e3dc0fc1eb2ac7bd6b009a5efa8ab83f0aa0317
+KernelDebugKit.pkg
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+   Certificate Chain:
+    1. Software Update
+       Expires: 2029-04-14 21:28:23 +0000
+       SHA256 Fingerprint:
+           E0 74 D2 04 AC 24 98 E9 DC 90 4A 7B C7 CE D8 46 41 19 B7 9D 05 66 
+           80 28 92 05 83 B1 E8 96 EB B4
+       ------------------------------------------------------------------------
+    2. Apple Software Update Certification Authority
+       Expires: 2031-10-15 00:00:00 +0000
+       SHA256 Fingerprint:
+           12 99 E9 BF E7 76 A2 9F F4 52 F8 C4 F5 E5 5F 3B 4D FD 29 34 34 9D 
+           D1 85 0B 82 74 F3 5C 71 74 5C
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C 
+           68 C5 BE 91 B5 A1 10 01 F0 24
+installer: Package name is Kernel Debug Kit
+installer: Installing at base path /
+installer: The install was successful.
+KDKROOT=/Library/Developer/KDKs/KDK_15.8.3_24H241.kdk
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+kernel
+kernel.development
+kernel.development.t6000
+kernel.development.t6020
+kernel.development.t6030
+kernel.development.t6031
+kernel.development.t6041
+kernel.development.t8103
+kernel.development.t8112
+kernel.development.t8122
+kernel.development.t8132
+kernel.development.vmapple
+kernel.dSYM
+kernel.kasan
+kernel.kasan.dSYM
+kernel.kasan.t6000
+kernel.kasan.t6000.dSYM
+kernel.kasan.t6020
+kernel.kasan.t6020.dSYM
+kernel.kasan.t6030
+kernel.kasan.t6030.dSYM
+kernel.kasan.t6031
+kernel.kasan.t6031.dSYM
+kernel.kasan.t6041
+kernel.kasan.t6041.dSYM
+kernel.kasan.t8103
+kernel.kasan.t8103.dSYM
+kernel.kasan.t8112
+kernel.kasan.t8112.dSYM
+kernel.kasan.t8122
+kernel.kasan.t8122.dSYM
+kernel.kasan.t8132
+kernel.kasan.t8132.dSYM
+kernel.kasan.vmapple
+kernel.kasan.vmapple.dSYM
+kernel.release.t6000
+kernel.release.t6000.dSYM
+kernel.release.t6020
+kernel.release.t6020.dSYM
+kernel.release.t6030
+kernel.release.t6030.dSYM
+kernel.release.t6031
+kernel.release.t6031.dSYM
+kernel.release.t6041
+kernel.release.t6041.dSYM
+kernel.release.t8103
+kernel.release.t8103.dSYM
+kernel.release.t8112
+kernel.release.t8112.dSYM
+kernel.release.t8122
+kernel.release.t8122.dSYM
+kernel.release.t8132
+kernel.release.t8132.dSYM
+kernel.release.vmapple
+kernel.release.vmapple.dSYM
+ROW first              17.7   37.2   51.5   61.6   62.3 vsock   63.7  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+      91 log/loaded.txt
+35 kexts listed, 58 in all, 42755 KB of binaries (all architectures)
+      78 kc/loaded.txt
+      58 kc/minimal.txt
+     136 total
+[exit 0 after 414 s]

@@ -1,0 +1,72 @@
+== 104
+own-loaded.kc: 35.8 MB, uuid ccbce20e68544ae9b70b3513a4ff5661
+  __TEXT             vm 0xffffff8000200000 size     0.03 MB file     0.03 MB
+  __PRELINK_TEXT     vm 0xffffff8000208000 size     0.00 MB file     0.00 MB
+  __DATA_CONST       vm 0xffffff8000208000 size     0.85 MB file     0.85 MB
+  __TEXT_EXEC        vm 0xffffff80002d8000 size    10.50 MB file    10.50 MB
+  __PRELINK_INFO     vm 0xffffff8000cdc000 size     0.41 MB file     0.41 MB
+  __DATA             vm 0xffffff8000d40000 size     2.87 MB file     2.87 MB
+  __HIB              vm 0xffffff8000100000 size     1.05 MB file     1.05 MB
+  __REGION0          vm 0xffffff8000ffc000 size     0.03 MB file     0.03 MB
+  __REGION1          vm 0xffffff8001004000 size     0.00 MB file     0.00 MB
+  __REGION2          vm 0xffffff8001005000 size     0.49 MB file     0.49 MB
+  __REGION3          vm 0xffffff800107d000 size     0.06 MB file     0.06 MB
+  __REGION4          vm 0xffffff800108b000 size     0.00 MB file     0.00 MB
+  __REGION5          vm 0xffffff800108c000 size     0.01 MB file     0.01 MB
+  __REGION6          vm 0xffffff800108f000 size     0.01 MB file     0.01 MB
+  __REGION7          vm 0xffffff8001092000 size     0.00 MB file     0.00 MB
+total 69888
+drwxr-xr-x  3 root  wheel        96 Dec 24 03:48 .
+drwxr-xr-x  3 root  wheel        96 Nov  5 08:23 ..
+-rw-r--r--  1 root  wheel  35782656 Dec 24 03:48 BootKernelExtensions.kc
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18: 70042 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW own-loaded         10.6   18.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+  18.868 Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+  26.878 Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+265:  26.528 panic(cpu 1 caller 0xffffff8021fa792b): Kernel trap at 0xffffff8022ceb432, type = 14=page fault, registers:
+275:  26.675 Backtrace (CPU 1), panicked thread: 0xffffff8b82cbc598, Frame : Return Address
+313:  26.943 Panic diags file unavailable, panic occurred prior to initialization
+  27.454 |IONetworking!F	3.4
+  27.454 >DiskImages	493.0.0
+  27.454 |IO!B!F	9.0.0
+  27.463 |IOReport!F	47
+  27.463 $quarantine	4
+  27.463 $sandbox	300.0
+  27.472 @kext.!AMatch	1.0.0d1
+  27.472 >!ASSE	1.0
+  27.472 >!ALockdownMode	1
+  27.473 >!AKeyStore	2
+  27.479 >!UTDM	556
+  27.496 |IOUSBMass!SDriver	259.100.1
+  27.496 |IOUSBHost!F	1.2
+  27.496 >!UHostMergeProperties	1.2
+  27.496 >usb.!UCommon	1.0
+  27.496 >!ABusPower!C	1.0
+  27.505 |IOSCSIBlockCommandsDevice	500.120.2
+  27.511 |IOSCSIArchitectureModel!F	500.120.2
+  27.529 >!AMobileFileIntegrity	1.0.5
+  27.529 $!AImage4	7.0.0
+  27.529 @kext.CoreTrust	1
+  27.529 >!AFDEKeyStore	28.30
+  27.529 >!AEffaceable!S	1.0
+  27.529 |IO!S!F	2.1
+  27.538 >!ACredentialManager	1.0
+  27.539 |CoreAnalytics!F	1
+  27.555 >!ASEPManager	1.0.1
+  27.555 >IOSlaveProcessor	1
+  27.555 >!AACPIPlatform	6.1
+  27.555 >!ASMC	3.1.9
+  27.555 |IOPCI!F	2.9
+  27.555 |IOACPI!F	1.4
+  27.561 >watchdog	1
+  27.561 @kec.pthread	1
+  27.567 @kec.XrtHostedXnu	1
+  27.568 @kec.Libm	1
+  27.580 @kec.Compression	1.0
+  27.580 @kec.corecrypto	14.0
+  27.580 
+  27.589 ** In Memory Panic Stackshot Succeeded ** Bytes Traced 6566 (Uncompressed 17008) **
+[exit 0 after 104 s]

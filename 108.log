@@ -1,0 +1,4 @@
+== 108
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW mmio-a             10.0   16.8      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W
+ROW x2dl-a             10.3   17.0   26.8   43.2   43.5 vsock   43.8  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W -x UVM_VMM_TSC_DEADLINE=1

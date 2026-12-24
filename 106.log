@@ -1,0 +1,21 @@
+== 106
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW own-a              10.3   16.4   24.8   42.6   43.1 vsock   44.4  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+kern.osversion: 
+hw.memsize: 4294967296
+      22
+ROW apple-a             9.8   17.1   26.7   43.2   43.6 vsock   44.0  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW own-b              10.2   16.5   26.0   40.3   40.7 vsock   41.1  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+kern.osversion: 
+hw.memsize: 4294967296
+      22
+ROW apple-b            10.2   17.1   26.3   43.1   43.6 vsock   44.1  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW own-c               9.8   17.1   25.2   41.4   41.9 vsock   42.3  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+kern.osversion: 
+hw.memsize: 4294967296
+      22
+ROW apple-c            10.3   33.9   43.0   60.2   60.7 vsock   60.9  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+[exit 0 after 492 s]

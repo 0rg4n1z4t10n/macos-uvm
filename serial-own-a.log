@@ -1,0 +1,560 @@
+  10.251 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+  10.271 BdsDxe: starting Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+  11.728 00:000 00:000 OCC: Missing compatible GOP - Not Found
+  11.886 00:154 00:154 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.896 00:163 00:008 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.899 00:173 00:010 AAPL: #[EB|H:IS] 0
+  11.908 00:179 00:005 AAPL: #[EB|LOG:INIT] 2026-12-24T04:00:25
+  11.916 00:185 00:006 AAPL: #[EB|VERSION] <"bootbase.efi 583~6006 (Official), built 2026-10-12T01:50:00-0700">
+  11.959 00:196 00:010 AAPL: #[EB|BUILD] <"BUILD-INFO[402]:{"DisplayName":"bootbase.efi","DisplayVersion":"583~6006","RecordUuid":"F2C83351-1230-4B2A-85F6-10E69FE85167","BuildTime":"2026-10-12T01:50:00-0700","ProjectName":"efiboot","ProductName":"bootbase.efi","SourceVersion":"583","BuildVersion":"6006","BuildConfiguration":"Release","BuildType":"Official","Compiler":"clang-1700.0.13.5","SdkVersion":"15.8","SdkBuild":"24H225","TargetArchitectures":"x86_64"}">
+  11.969 00:236 00:040 AAPL: #[EB.CFG.DEV|!] Err(0xE) <- RT.GV booter-strict-xmlparser 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.974 00:246 00:010 AAPL: #[EB|CFG:DEV] r5 0x0 0x0
+  11.979 00:251 00:004 AAPL: #[EB|H:IS] 0
+  11.985 00:256 00:005 AAPL: #[EB|WL:MODE] 0
+  12.000 00:262 00:005 AAPL: #[EB|CFG:ARG] boot-save-log 0x0000000000000002 (0x0000000000000002 < 0xFFFFFFFFFFFFFFFF) default
+  12.013 00:277 00:014 AAPL: #[EB|CFG:ARG] wake-save-log 0x0000000000000002 (0x0000000000000002 < 0x0000000000000002) default
+  12.024 00:290 00:013 AAPL: #[EB|CFG:ARG] console       0x0000000000000001 (0x0000000000000001 < 0x0000000000000001) default
+  12.035 00:301 00:011 AAPL: #[EB|CFG:ARG] serial        0x0000000000000001 (0x0000000000000001 < 0x0000000000000000) default
+  12.045 00:312 00:011 AAPL: #[EB|CFG:ARG] preoslog      0x0000000000000001 (0x0000000000000001 < 0xFFFFFFFFFFFFFFFF) default
+  12.078 00:323 00:010 AAPL: #[EB|CFG:ARG] timestamps    0x0000000000000000 (0x0000000000000000 < 0xFFFFFFFFFFFFFFFF) default
+  12.079 00:335 00:011 AAPL: #[EB|CFG:ARG] log-level     0x0000000000000001 (0x0000000000000001 & 0x0000000000000021) default
+  12.079 00:343 00:008 AAPL: #[EB|CFG:ARG] breakpoint    0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+  12.082 00:350 00:007 AAPL: #[EB|CFG:ARG] kc-read-size  0x0000000000100000 (0x0000000000100000 < 0xFFFFFFFFFFFFFFFF) default
+  12.097 00:360 00:009 AAPL: #[EB|CFG:ARG] force-error   0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+  12.097 00:371 00:011 AAPL: #[EB|H:IS] 0
+  12.101 00:373 00:002 AAPL: #[EB|WL] 0 0 0x01 0x01   0 0x00
+  12.106 00:378 00:004 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+  12.108 00:383 00:004 AAPL: #[EB|B:VAw]
+  12.111 00:386 00:002 AAPL: #[EB|B:IAw]
+  12.116 00:389 00:002 AAPL: #[EB|WL] 0 0 0x01 0x01   2 0x00
+  12.119 00:393 00:004 AAPL: #[EB.BST.IDT|+]
+  12.123 00:396 00:003 AAPL: #[EB.BST.IDT|-]
+  12.129 00:400 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   3 0x00
+  12.134 00:407 00:006 AAPL: #[EB|WL] 0 0 0x01 0x01   4 0x00
+  12.138 00:411 00:004 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+  12.143 00:416 00:004 AAPL: #[EB|WL] 0 0 0x01 0x01   5 0x00
+  12.148 00:421 00:004 AAPL: #[EB.H.CHK|BM] 0x0000000000000000
+  12.159 00:425 00:004 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.164 00:437 00:011 AAPL: #[EB|WL] 0 0 0x01 0x01  23 0x0E
+  12.173 00:441 00:004 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.178 00:450 00:008 AAPL: #[EB|WL] 0 0 0x01 0x01  24 0x0E
+  12.189 00:455 00:004 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.199 00:467 00:011 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.210 00:476 00:009 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.221 00:487 00:010 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.224 00:498 00:011 AAPL: #[EB|H:NOT]
+  12.227 00:501 00:003 AAPL: #[EB|SB:P] 0x0
+  12.244 00:504 00:003 AAPL: #[EB|LIMG:DP] Acpi(PNP0A03,0)/Pci(3|0)/SATA(0,FFFF)/HD(Part1,Sig2406DBDF-DEC0-458A-897D-ED15D4760AC7)/VenMedia(BE74FCF7-0B7C-49F3-9147-01F4042E6842)
+  12.253 00:521 00:016 AAPL: #[EB|LIMG:FP] \6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\System\Library\CoreServices\boot.efi
+  12.256 00:530 00:009 AAPL: #[EB|LIMG:OPT] 
+  12.270 00:534 00:003 AAPL: #[EB.OPT.LXF|F] <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  12.285 00:547 00:013 AAPL: #[EB.LD.LF|IN] 0 1 <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist"> <"0">
+  12.297 00:563 00:015 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  12.301 00:574 00:011 AAPL: #[EB.OPT.LXF|LF!] Err(0xE)
+  12.310 00:579 00:004 AAPL: #[EB.OPT.LXF|F] <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist">
+  12.321 00:588 00:009 AAPL: #[EB.LD.LF|IN] 0 1 <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist"> <"0">
+  12.326 00:600 00:012 AAPL: #[EB|KF] <"">
+  12.329 00:603 00:002 AAPL: #[EB|MBA:CL] <"">
+  12.334 00:606 00:003 AAPL: #[EB|MBA:NV] <"serial=3 -unsafe_kernel_text">
+  12.338 00:612 00:005 AAPL: #[EB|MBA:KF] <"">
+  12.344 00:615 00:003 AAPL: #[EB|MBA:OUT] <"serial=3 -unsafe_kernel_text">
+  12.347 00:621 00:006 AAPL: #[EB|OPT:BM] 0x80100
+  12.352 00:625 00:003 AAPL: #[EB|P:CPR] N
+  12.355 00:630 00:004 AAPL: #[EB|P:MPI] N
+  12.358 00:632 00:002 AAPL: #[EB|P:BPI] N
+  12.367 00:635 00:002 AAPL: #[EB.OPT.RKS|!] Err(0xE) <- BS.LocP EDB4A040-6D8A-11EC-8FAD-3E22FB93ADCF
+  12.370 00:644 00:008 AAPL: #[EB|KMR] 203943936
+  12.373 00:647 00:003 AAPL: #[EB.CS.CSKSD|+]
+  12.382 00:650 00:002 AAPL: #[EB.CS.CSKSD|!] Err(0xE) <- RT.GV boot-info-payload 8D63D4FE-BD3C-4AAD-881D-86FD974BC1DF
+  12.389 00:659 00:009 AAPL: #[EB|WL] 0 0 0x01 0x01   6 0x0E
+  12.393 00:667 00:007 AAPL: #[EB.CS.LFC|+]
+  12.403 00:670 00:003 AAPL: #[EB.LD.LF|IN] 0 1 <"System\\Library\\Caches\\com.apple.corestorage\\EncryptedRoot.plist.wipekey"> <"0">
+  12.417 00:683 00:013 AAPL: #[EB.FS.AGSVH|PU] 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  12.422 00:690 00:006 AAPL: #[EB.FS.AGSVH|!] Err(0xE) <- BS.LocHB 59D76AE4-37E3-55A7-B460-EF13D46E6020
+  12.426 00:699 00:009 AAPL: #[EB.G.CS|-?] Ok(0)
+  12.438 00:703 00:003 AAPL: #[EB.LD.LF|IN] 0 1 <"<null string>"> <"1">
+  12.469 00:740 00:036 AAPL: #[EB.B.SBS|SZ] 723512
+  12.512 00:781 00:041 AAPL: #[EB|B:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+  12.523 00:789 00:007 AAPL: #[EB.WL.PWLFNV|!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  12.528 00:800 00:011 AAPL: #[EB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+  12.533 00:807 00:006 AAPL: #[EB|WL:DT] 0xffffffff
+  12.541 00:810 00:003 AAPL: #[EB.LD.LKC|D] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+  12.556 00:823 00:012 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+  12.565 00:834 00:010 AAPL: #[EB.LD.LKC|R.2] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc">
+  16.148 04:422 03:587 AAPL: #[EB.LD.LKFS|-?] Ok(0)
+  16.156 04:429 00:007 AAPL: #[EB.LD.LKC|-?] Ok(0)
+  16.161 04:433 00:004 AAPL: #[EB|BST:REV1]
+  16.166 04:438 00:005 AAPL: #[EB|CSR:IN] 0x00000FEF
+  16.170 04:443 00:004 AAPL: #[EB|CSR:OUT] 0x00000FEF
+  16.175 04:448 00:004 AAPL: #[EB.BST.FBS|+]
+  16.191 04:465 00:017 AAPL: #[EB.BST.FBS|ADSZ] 0
+  16.195 04:468 00:003 AAPL: #[EB.BST.FBS|KSSZ] 0
+  16.200 04:472 00:003 AAPL: #[EB|SB:SBGMFNS] x86legacyap.im4m
+  16.207 04:478 00:005 AAPL: #[EB|RH:PF] usr\standalone\OS.dmg.root_hash
+  16.219 04:485 00:006 AAPL: #[EB|RH:MF] <"usr\\standalone\\OS.dmg.root_hash.x86legacyap.im4m">
+  16.228 04:496 00:011 AAPL: #[EB.LD.LF|IN] 0 1 <"usr\\standalone\\OS.dmg.root_hash"> <"0">
+  16.238 04:505 00:009 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"usr\\standalone\\OS.dmg.root_hash">
+  16.246 04:515 00:009 AAPL: #[EB.RH.LRH|P!] Err(0xE) <- EB.LD.LF
+  16.251 04:523 00:007 AAPL: #[EB.BST.FBS|!] Err(0xE) <- EB.RH.LRH
+  16.258 04:531 00:007 AAPL: #[EB|LOG:DT] 2026-12-24T04:00:30
+  16.269 04:539 00:007 AAPL: #[EB|LOG:EXITBS:START] 2026-12-24T04:00:30
+  16.283 #[EB|LOG:EXITBS:END] _
+  16.286 #[EB.BST.FBS|-]
+  16.288 #[EB|B:BOOT]
+  16.292 #[EB|LOG:HANDOFF TO XNU] _
+  16.300 ======== End of efiboot serial output. ========
+  16.410 PMAP: PCID enabled
+  16.426 Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-stock/RELEASE_X86_64
+  16.607 pmap_startup() delaying init/free of page nums > 0x200000
+  18.565 pmap_startup() init/release time: 1929877 microsec
+  18.575 pmap_startup() delayed init/release of 0 pages
+  18.592 vm_page_bootstrap: 970613 free pages, 69771 wired pages, (up to 0 of which are delayed free)
+  18.606 VM boostrap: 89 maps, 153 entries and 128 holes available
+  18.613 Maximum number of VM swap files: 100
+  18.626 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  20.261 "vm_compressor_mode" is 4
+  20.273 VM bootstrap done: 73 maps, 113 entries and 118 holes left
+  20.389 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  20.400 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  20.409 Long logs support configured: size: 16384
+  20.420 Firehose configured: 16 chunks, 8 io pages
+  20.426 [trap_telemetry] trap_telemetry_init
+  20.434 standard timeslicing quantum is 10000 us
+  20.440 standard background quantum is 2500 us
+  20.448 mig_table_max_displ = 54 mach_kobj_count = 379
+  20.916 ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  20.928 ACPI: XSDT 0x00000000BFBFC000 000054 (v01 BHYVE  BVFACP   00000001      01000013)
+  20.940 ACPI: FACP 0x00000000BFBF7000 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+  20.953 ACPI: DSDT 0x00000000BFBF3000 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+  20.959 ACPI: FACS 0x00000000BFBFE000 000040
+  20.971 ACPI: APIC 0x00000000BFBF8000 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+  20.983 ACPI: HPET 0x00000000BFBF6000 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+  21.024 Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  21.030 calling mpo_policy_init for AppleImage4
+  21.038 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  21.044 initUDIDEnforcement: /product node not found
+  21.051 AMFI: queried model name from device tree: ACPI
+  21.056 calling mpo_policy_init for AMFI
+  21.064 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  21.067 AMFI: Booted in a VM
+  21.072 calling mpo_policy_init for Sandbox
+  21.080 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  21.116 calling mpo_policy_init for Quarantine
+  21.124 Security policy loaded: Quarantine policy (Quarantine)
+  21.133 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  21.145 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  21.151 ACMTRM: isFastSimTarget: isFastSim = NO.
+  21.165 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  21.172 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  21.192 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  21.205 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+  21.216 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  21.224 AppleCredentialManager: initImpl: called, KE[1].
+  21.234 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  21.245 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  21.255 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  21.263 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  21.271 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  21.287 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+  21.298 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  21.308 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  21.318 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  21.328 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  21.336 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  21.345 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  21.355 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  21.365 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  21.373 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  21.384 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  21.392 ACMFirstResponderKernelService: init: called, .
+  21.401 ACMTRM-S: init: called, starting PersistentStore service.
+  21.410 ACMTRM-A: init: called, starting TRM Analytics service.
+  21.419 ACMTRM-C: init: called, starting AccessoryCache service.
+  21.432 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+  21.445 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+  21.455 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  21.461 ACMTRM: init: called, starting TRM service.
+  21.471 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  21.480 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  21.492 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  21.505 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  21.516 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  21.528 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  21.539 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  21.549 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  21.562 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  21.575 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  21.588 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  21.600 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+  21.610 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  21.622 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+  21.635 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+  21.649 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+  21.664 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+  21.677 ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+  21.701 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.726 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.749 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.794 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMReACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+  21.821 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.833 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+  21.841 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+  21.868 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.892 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.916 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  21.983 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricteACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+  22.018 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  22.030 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+  22.041 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+  22.051 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+  22.061 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+  22.070 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+  22.105 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255 HID=0, CUR: U(0) -(255).
+  22.112 ACMLockdownModeKernelService: init: called, .
+  22.121 ACMLockdownModeKernelService: init: returning, result = true.
+  22.128 AppleCredentialManager: initImpl: KE[1] INITED.
+  22.136 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+  22.144 AppleCredentialManager: startImpl: called, KE[1].
+  22.156 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+  22.176 ACMLockdownModeKernelService: start: called, .
+  22.176 ACMLockdownModeKernelService: start: returning, result = true.
+  22.180 AppleCredentialManager: startImpl: registering notifications.
+  22.188 AppleCredentialManager: startImpl: KE[1] STARTED.
+  22.197 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+  22.208 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+  22.248 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+  22.249 "AppleKeyStore":471:0: _sep_enabled = 0
+  22.249 [AppleLockdownMode - start] started
+  22.249 AppleSSE::start called
+  22.268 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+  22.274 AppleSSE::start returning, result = 1
+  22.285 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+  22.308 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+  22.318 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+  22.332 ACPI: MCFG 0x00000000BFBF5000 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+  22.345 ACPI: SSDT 0x00000000BFBF4000 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+  22.359 ACPI: SSDT 0x00000000BFBFD000 00010B (v02 ACDT   SsdtEC   00001000 INTL 20190509)
+  22.375 ACPI Error: [\_SB_.PCI0] Namespace lookup failure, AE_NOT_FOUND (20160930/dswload-292)
+  22.388 ACPI Exception: AE_NOT_FOUND, During name lookup/catalog (20160930/psobject-310)
+  22.403 ACPI Exception: AE_NOT_FOUND, (SSDT:  SsdtEC) while loading table (20160930/tbxfload-319)
+  22.415 ACPI Error: 1 table load failures, 2 successful (20160930/tbxfload-342)
+  22.427 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+  22.436 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+  22.443 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+  22.456 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+  22.465 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+  22.476 ASP: initializing bastion sandbox callback
+  22.486 no external trust caches found (segment length is zero)
+  22.494 Copyright (c) 1982, 1986, 1989, 1991, 1993
+  22.506 	The Regents of the University of California. All rights reserved.
+  22.506 
+  22.513 MAC Framework successfully initialized
+  22.576 IOAPIC: Version 0x11 Vectors 64:87
+  22.590 ACPI: Executed 1 blocks of module-level executable AML code
+  22.596 ACPI: sleep states S5
+  22.621 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  22.625 RTC: Only single RAM bank (128 bytes)
+  22.651 HPET: probeHPET() failed
+  22.651 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  22.651 Previous shutdown cause: 3
+  22.676 [ PCI configuration begin ]
+  22.676 [IOPCIConfigurator::configure()] PCI configuration PC00
+  22.708 lockdown_mode: lockdown mode in nvram is off
+  22.720 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  22.724 DSMOS has arrived
+  22.731 [ PCI configuration end, bridges 1, devices 7 ]
+  22.740 "AppleKeyStore":1151:0: oy vey
+  22.755 AMFI: unable to obtain local signing public key from AKS: e00002bc
+  22.766 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  22.775 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  22.786 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  22.796 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  22.806 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  22.824 AMFI: developer mode is force enabled on this platform
+  22.827 AMFI: finished: 1 1
+  22.838 [AHCI][PRT][00050000] InitializePort::689:Port 0
+  22.874 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  22.877 [AHCI][PRT][00030000] EnablePortOperation::3281:Enabling port 0
+  22.893 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+  22.906 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  22.922 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+  22.930 [AHCI][00030000] start::226:provider: <ptr>
+  22.943 [AHCI][00030000] start::291:Successfully initialized AHCI device
+  22.961 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+  22.969 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+  22.983 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+  22.989 [AHCI][DISK][00030000] start::420:
+  23.001 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+  23.015 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+  23.026 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  23.042 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+  23.051 [AHCI][00050000] start::226:provider: <ptr>
+  23.064 [AHCI][00050000] start::291:Successfully initialized AHCI device
+  23.080 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+  23.093 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+  23.099 [AHCI][DISK][00050000] start::420:
+  23.115 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+  23.130 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+  23.152 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+  23.179 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+  23.191 ktriage_register_subsystem_strings: set subsystem 7 strings
+  23.206 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+  23.217 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+  23.235 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+  23.247 using 16384 buffer headers and 10240 cluster IO buffer headers
+  23.259 ktriage_register_subsystem_strings: set subsystem 8 strings
+  23.267 mcache: 4 CPU(s), 64 bytes CPU cache line size
+  23.281 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+  23.297 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  23.305 mbinit: done [96 MB total pool size, (64/32) split]
+  23.322 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+  23.336 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+  23.344 [AHCI][00020000] start::226:provider: <ptr>
+  23.359 [AHCI][00020000] start::291:Successfully initialized AHCI device
+  23.368 [AHCI][DISK][00020000] start::420:
+  23.380 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+  23.396 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+  23.410 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+  23.425 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+  23.441 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+  23.508 com.apple.AppleFSCompressionTypeDataless kmod start
+  23.518 com.apple.AppleFSCompressionTypeZlib kmod start
+  23.542 com.apple.AppleFSCompressionTypeDataless load succeeded
+  23.561 ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+  23.575 ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+  23.592 ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+  23.599 skip attaching fsw to lo0 using legacy TX model
+  23.615 ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+  23.631 ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+  23.639 com.apple.AppleFSCompressionTypeZlib load succeeded
+  23.647 Setting up notifier for CoreAnalyticsHub
+  23.654 calling mpo_policy_init for ASP
+  23.659 calling mpo_policy_initbsd for ASP
+  23.663 ASP: NVRAM pointer initialized
+  23.667 ASP: No recovery key set
+  23.674 Security policy loaded: Apple System Policy (ASP)
+  23.693 is_arv_enabled:3549: ================ ARV enabled ================
+  23.701 apfs_sysctl_register:1423: done registering sysctls.
+  23.721 rooting via boot-uuid from /chosen: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  23.766 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+  23.782 cryptoAlloc:653: Using 64 buffers with size 16384, 512 buffers size 65536
+  23.792 AppleFileSystemDriver: using apfs-preboot-uuid
+  23.836 swcrypto_threadpool_init:1532: Starting ThreadPool
+  23.847 swcrypto_threadpool_init:1554: 4 threads would be used for the ThreadPool
+  23.860 specread_work_queue_init:155: number of threads used for specread work queue 3
+  23.876 dev_init:310: disk1s1 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+  23.888 dev_init:313: disk1s1 device_handle block size 4096 block count 327680 features 0 internal 
+  23.901 fletcher64_init:88: Selecting AVX2 implementation of fletcher64
+  23.912 nx_mount:1308: disk1s1 initializing cache w/hash_size 8192 and cache size 32768
+  24.085 nx_mount:1630: disk1s1 checkpoint search: largest xid 120, best xid 120 @ 9
+  24.095 nx_mount:1657: disk1s1 stable checkpoint indices: desc 8 data 109
+  24.114 authenticate_efi_forwarded_roothash:3648: evaluating authenticity of root hash
+  24.121 populate_value_from_memory_descriptor:13599: populate_value_from_memory_descriptor md is NULL
+  24.137 apfs_extract_root_hash_and_manifest_x86:13655: populate_value_from_memory_descriptor for root hash failed: 22
+  24.155 authenticate_efi_forwarded_roothash:3653: apfs_extract_root_hash_and_manifest failed with error: Invalid argument (22)
+  24.170 AppleFileSystemDriver: publishing boot-uuid-media=disk3s1 (macOS Base System)
+  24.221 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSConBSD root: disk3s1, major 1, minor 7
+  24.235 spec_open : si_devbsdunit initialized to (1), throttle_mask is (0xa), isssd is (0)
+  24.241 bufattr_get_apfs:8991: Volume not mounted
+  24.246 disk3s1: device is not readable.
+  24.253 hfs_mountfs: buf_meta_bread failed with 13
+  24.263 hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+  24.267 hfs_mountroot failed: 13
+  24.276 apfs_vfsop_mountroot:2984: apfs: mountroot called!
+  24.289 spec_open : si_devbsdunit initialized to (1), throttle_mask is (0xa), isssd is (0)
+  24.302 dev_init:310: disk3 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+  24.319 dev_init:313: disk3 device_handle block size 4096 block count 327680 features 16 internal 
+  24.335 nx_mount:1308: disk3 initializing cache w/hash_size 16384 and cache size 40960
+  24.531 nx_mount:1630: disk3 checkpoint search: largest xid 120, best xid 120 @ 9
+  24.540 nx_mount:1657: disk3 stable checkpoint indices: desc 8 data 109
+  24.581 er_state_obj_get_for_recovery:8429: disk3s1 No ER state object for volume macOS Base System - rolling is not happening, nothing to recover.
+  24.592 apfs_vfsop_mount:2694: disk3 Promoter has been locked 
+  24.606 fs_lookup_root_snapshot_name:375: disk3s1 failed to get root-snapshot-name from DT
+  24.627 apfs_find_named_root_snapshot_xid:2049: disk3s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+  24.641 apfs_find_named_root_snapshot_xid:2087: disk3s1 The global payload bytes pointer is NULL
+  24.656 apfs_vfsop_mount:2733: disk3s1 failed to find named root snapshot: Need authenticator (81)
+  24.677 apfs_log_op_with_proc:3233: disk3s1 mounting volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  24.702 handle_mount:829: disk3s1 vol-uuid: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F block size: 4096 block count: 327680 (unencrypted; flags: 0x1; features: 1.0.12)
+  24.721 handle_mount:842: disk3s1 setting dev block size to 4096 from 512
+  24.734 nx_volume_group_update:710: disk3s1 Volume macOS Base System is not in a volume group
+  24.755 apfs_log_op_with_proc:3233: disk3s1 mount-complete volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  24.785 load_init_program: attempting to load /sbin/launchd
+  24.941 VM Swap Subsystem is ON
+  24.992 ReadFileWrapper::open failed (errno 2) /System/Library/Security/OSLaunchPolicyData
+  24.999 ReadFileWrapper::fileSize error, no file
+  25.007 fetchPseudoTrustcacheData_locked: file not found
+  25.265 shared_region: 0xdafeac50873969b9 [1(bash)] check_np(0x7ff7b84b2d18) vm_shared_region_start_address() failed
+  25.301 Darwin Ignition Sequence Version 1.0.0: Sun Oct 11 23:13:40 PDT 2026; root:libignition-56~62713/libignition_core/RELEASE_X86_64
+  25.308 libignition: 1: arguments           :
+  25.314 libignition: 1:   ignition level    : 0x5
+  25.322 libignition: 1:   force dylib root  : 0x0
+  25.329 libignition: 1:   halt after stage  : n/a
+  25.336 libignition: 1: configuration         :
+  25.345 libignition: 1:   program             : bash
+  25.351 libignition: 1:   os environment      : n/a
+  25.358 libignition: 1:   rd                  : n/a
+  25.365 libignition: 1:   arp0                : n/a
+  25.371 libignition: 1:   rp                  : n/a
+  25.378 libignition: 1:   pivot src           : n/a
+  25.386 libignition: 1:   root ramdisk        : 0x0
+  25.394 libignition: 1:   restore             : 0x0
+  25.401 libignition: 1:   root device info    : 0x0
+  25.409 libignition: 1:   can haz debugger    : 0x0
+  25.416 libignition: 1:   rootfs mount flags  : 0x480d001
+  25.425 libignition: 1:   ecid                : 0x0
+  25.440 libignition: 1:   volume group uuid   : 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  25.449 libignition: 1:   hardware target     : x86legacyap
+  25.457 libignition: 1:   initproc            : 0x1
+  25.466 libignition: 1:   single user         : 0x0
+  25.477 libignition: 1:   userspace reboot    : 0x0
+  25.481 libignition: 1:   x86 translated      : 0x0
+  25.490 libignition: 1:   secure boot level   : 0x3
+  25.503 libignition: 1:   os version          : n/a
+  25.516 libignition: 1: parameters          :
+  25.528 libignition: 1:   version           : 0x1
+  25.537 libignition: 1:   argc              : 0x2
+  25.553 libignition: 1:   log fd            : 0xffffffffffffffff
+  25.562 libignition: 1:   platform          : 0x1
+  25.569 libignition: 1: boot spec           :
+  25.577 libignition: 1:   name              : local
+  25.585 libignition: 1:   stage count       : 0x8
+  25.595 libignition: 1:        hello: commence primary ignition
+  25.604 libignition: 1:        hello: hello from bash.1
+  25.614 libignition: 1:      preboot: mounting preboot
+  25.627 handle_get_dev_by_role:16066: disk3s1 This operation needs entitlement
+  25.634 libignition: 1: failed to lookup preboot: 1
+  25.643 libignition: 1:      preboot: failed to get preboot device: 1
+  25.650 libignition: 1:      preboot: ignition failed: 1
+  25.656 libignition: 1: ignition boot failed: 1
+  25.660 ignite() returned 1
+  25.680 shared_region: 0xdafeac50873969b9 [1(bash)] check_np(0x7ff7b84b1cc8) vm_shared_region_start_address() failed
+  26.364 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  26.369 ASP: AMFI pointer initialized
+  26.513 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  26.695 dyld: simulator status (/ rw: true; kernel: false, platform: false; pthread: false
+  29.664 UVM-PID1 up { sec = 1798084836, usec = 0 } Thu Dec 24 04:00:36 2026
+  30.020 AMFI: [non-fatal] unable to accelerate context: com.apple.kextload | 245
+  37.827 Executing: /usr/bin/kmutil load -p /System/Library/Extensions/tmpfs.kext
+  40.325 Daemon is not reachable - operating in standalone mode. Only kexts contained in the boot kernel collection will be loadable.
+  40.856 vfs_xattr: doubleagentd port not valid
+  40.890 vfs_xattr: doubleagentd port not valid
+  40.902 cp: chflags: /System/Volumes/Data/private/etc/rc.common: Operation not supported
+  40.912 vfs_xattr: doubleagentd port not valid
+  40.918 vfs_xattr: doubleagentd port not valid
+  40.931 cp: chflags: /System/Volumes/Data/private/etc/syslog.conf: Operation not supported
+  40.938 vfs_xattr: doubleagentd port not valid
+  40.986 vfs_xattr: doubleagentd port not valid
+  41.003 cp: chflags: /System/Volumes/Data/private/etc/ssl/cert.pem: Operation not supported
+  41.041 vfs_xattr: doubleagentd port not valid
+  41.041 cp: chflags: /System/Volumes/Data/private/etc/ssl/x509v3.cnf: Operation not supported
+  41.041 vfs_xattr: doubleagentd port not valid
+  41.059 cp: chflags: /System/Volumes/Data/private/etc/ssl/openssl.cnf: Operation not supported
+  41.068 vfs_xattr: doubleagentd port not valid
+  41.085 vfs_xattr: doubleagentd port not valid
+  41.105 cp: chflags: /System/Volumes/Data/private/etc/bashrc_Apple_Terminal: Operation not supported
+  41.123 vfs_xattr: doubleagentd port not valid
+  41.139 cp: chflags: /System/Volumes/Data/private/etc/zshrc_Apple_Terminal: Operation not supported
+  41.152 vfs_xattr: doubleagentd port not valid
+  41.165 cp: chflags: /System/Volumes/Data/private/etc/gettytab: Operation not supported
+  41.173 vfs_xattr: doubleagentd port not valid
+  41.180 vfs_xattr: doubleagentd port not valid
+  41.191 vfs_xattr: doubleagentd port not valid
+  41.207 cp: chflags: /System/Volumes/Data/private/etc/paths.d/10-cryptex: Operation not supported
+  41.215 vfs_xattr: doubleagentd port not valid
+  41.225 vfs_xattr: doubleagentd port not valid
+  41.235 vfs_xattr: doubleagentd port not valid
+  41.243 vfs_xattr: doubleagentd port not valid
+  41.259 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.iokit.power: Operation not supported
+  41.268 vfs_xattr: doubleagentd port not valid
+  41.284 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.networking.boringssl: Operation not supported
+  41.291 vfs_xattr: doubleagentd port not valid
+  41.301 vfs_xattr: doubleagentd port not valid
+  41.318 cp: chflags: /System/Volumes/Data/private/etc/security/audit_control.example: Operation not supported
+  41.332 vfs_xattr: doubleagentd port not valid
+  41.346 cp: chflags: /System/Volumes/Data/private/etc/security/audit_event: Operation not supported
+  41.357 vfs_xattr: doubleagentd port not valid
+  41.372 cp: chflags: /System/Volumes/Data/private/etc/security/audit_class: Operation not supported
+  41.380 vfs_xattr: doubleagentd port not valid
+  41.396 cp: chflags: /System/Volumes/Data/private/etc/security/audit_user: Operation not supported
+  41.406 vfs_xattr: doubleagentd port not valid
+  41.423 cp: chflags: /System/Volumes/Data/private/etc/security/audit_warn: Operation not supported
+  41.436 vfs_xattr: doubleagentd port not valid
+  41.452 cp: chflags: /System/Volumes/Data/private/etc/group: Operation not supported
+  41.463 vfs_xattr: doubleagentd port not valid
+  41.471 vfs_xattr: doubleagentd port not valid
+  41.483 vfs_xattr: doubleagentd port not valid
+  41.495 vfs_xattr: doubleagentd port not valid
+  41.509 cp: chflags: /System/Volumes/Data/private/etc/ttys: Operation not supported
+  41.517 vfs_xattr: doubleagentd port not valid
+  41.537 vfs_xattr: doubleagentd port not valid
+  41.544 vfs_xattr: doubleagentd port not valid
+  41.552 vfs_xattr: doubleagentd port not valid
+  41.558 vfs_xattr: doubleagentd port not valid
+  41.569 vfs_xattr: doubleagentd port not valid
+  41.585 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new_la: Operation not supported
+  41.596 vfs_xattr: doubleagentd port not valid
+  41.610 cp: chflags: /System/Volumes/Data/private/etc/pam.d/sshd: Operation not supported
+  41.621 vfs_xattr: doubleagentd port not valid
+  41.634 cp: chflags: /System/Volumes/Data/private/etc/pam.d/other: Operation not supported
+  41.644 vfs_xattr: doubleagentd port not valid
+  41.653 vfs_xattr: doubleagentd port not valid
+  41.663 vfs_xattr: doubleagentd port not valid
+  41.676 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new: Operation not supported
+  41.685 vfs_xattr: doubleagentd port not valid
+  41.697 cp: chflags: /System/Volumes/Data/private/etc/pam.d/su: Operation not supported
+  41.707 vfs_xattr: doubleagentd port not valid
+  41.722 cp: chflags: /System/Volumes/Data/private/etc/pam.d/authorization: Operation not supported
+  41.732 vfs_xattr: doubleagentd port not valid
+  41.743 vfs_xattr: doubleagentd port not valid
+  41.757 cp: chflags: /System/Volumes/Data/private/etc/autofs.conf: Operation not supported
+  41.764 vfs_xattr: doubleagentd port not valid
+  41.771 vfs_xattr: doubleagentd port not valid
+  41.781 vfs_xattr: doubleagentd port not valid
+  41.792 vfs_xattr: doubleagentd port not valid
+  41.809 cp: chflags: /System/Volumes/Data/private/etc/ssh/crypto/fips.conf: Operation not supported
+  41.816 vfs_xattr: doubleagentd port not valid
+  41.823 vfs_xattr: doubleagentd port not valid
+  41.830 vfs_xattr: doubleagentd port not valid
+  41.840 vfs_xattr: doubleagentd port not valid
+  41.854 cp: chflags: /System/Volumes/Data/private/etc/ssh/sshd_config: Operation not supported
+  41.865 vfs_xattr: doubleagentd port not valid
+  41.881 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config: Operation not supported
+  41.888 vfs_xattr: doubleagentd port not valid
+  41.895 vfs_xattr: doubleagentd port not valid
+  41.902 vfs_xattr: doubleagentd port not valid
+  41.919 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config.d/100-macos.conf: Operation not supported
+  41.959 vfs_xattr: doubleagentd port not valid
+  41.971 cp: chflags: /System/Volumes/Data/private/etc/ssh/moduli: Operation not supported
+  41.977 vfs_xattr: doubleagentd port not valid
+  41.983 vfs_xattr: doubleagentd port not valid
+  41.996 vfs_xattr: doubleagentd port not valid
+  42.003 vfs_xattr: doubleagentd port not valid
+  42.014 vfs_xattr: doubleagentd port not valid
+  42.027 cp: chflags: /System/Volumes/Data/private/etc/locate.rc: Operation not supported
+  42.034 vfs_xattr: doubleagentd port not valid
+  42.045 vfs_xattr: doubleagentd port not valid
+  42.059 cp: chflags: /System/Volumes/Data/private/etc/asl.conf: Operation not supported
+  42.068 vfs_xattr: doubleagentd port not valid
+  42.082 vfs_xattr: doubleagentd port not valid
+  42.096 cp: chflags: /System/Volumes/Data/private/etc/pf.os: Operation not supported
+  42.109 vfs_xattr: doubleagentd port not valid
+  42.122 cp: chflags: /System/Volumes/Data/private/etc/rpc: Operation not supported
+  42.134 vfs_xattr: doubleagentd port not valid
+  42.147 cp: chflags: /System/Volumes/Data/private/etc/master.passwd: Operation not supported
+  42.161 vfs_xattr: doubleagentd port not valid
+  42.173 cp: chflags: /System/Volumes/Data/private/etc/protocols: Operation not supported
+  42.264 vfs_xattr: doubleagentd port not valid
+  42.281 cp: chflags: /System/Volumes/Data/private/etc/services: Operation not supported
+  42.293 vfs_xattr: doubleagentd port not valid
+  42.309 cp: chflags: /System/Volumes/Data/private/etc/passwd: Operation not supported
+  42.322 vfs_xattr: doubleagentd port not valid
+  42.336 vfs_xattr: doubleagentd port not valid
+  42.355 cp: chflags: /System/Volumes/Data/private/etc/newsyslog.conf: Operation not supported
+  42.372 vfs_xattr: doubleagentd port not valid
+  42.391 cp: chflags: /System/Volumes/Data/private/etc/notify.conf: Operation not supported
+  42.428 vfs_xattr: doubleagentd port not valid
+  42.433 UVM-PID1 data ready
+  42.581 UVM-INIT pid 10 up (parent 1)
+  42.818 UVM-INIT up 19 s after kernel start
+  43.087 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  43.182 UVM-VSOCK listening on port 1024

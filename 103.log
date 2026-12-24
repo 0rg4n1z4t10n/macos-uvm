@@ -1,0 +1,42 @@
+== 103
+loaded.kc: 36.0 MB, uuid 0370e0b84435d76b7fd4878fcf15e39f
+  __TEXT             vm 0xffffff8000200000 size     0.03 MB file     0.03 MB
+  __PRELINK_TEXT     vm 0xffffff8000208000 size     0.00 MB file     0.00 MB
+  __DATA_CONST       vm 0xffffff8000208000 size     0.88 MB file     0.88 MB
+  __TEXT_EXEC        vm 0xffffff80002e0000 size    10.57 MB file    10.57 MB
+  __PRELINK_INFO     vm 0xffffff8000cf4000 size     0.41 MB file     0.41 MB
+  __DATA             vm 0xffffff8000d58000 size     2.98 MB file     2.98 MB
+  __HIB              vm 0xffffff8000100000 size     1.05 MB file     1.05 MB
+  __REGION0          vm 0xffffff8001030000 size     0.03 MB file     0.03 MB
+  __REGION1          vm 0xffffff8001038000 size     0.00 MB file     0.00 MB
+  __REGION2          vm 0xffffff8001039000 size     0.49 MB file     0.49 MB
+  __REGION3          vm 0xffffff80010b1000 size     0.06 MB file     0.06 MB
+  __REGION4          vm 0xffffff80010bf000 size     0.00 MB file     0.00 MB
+  __REGION5          vm 0xffffff80010c0000 size     0.01 MB file     0.01 MB
+  __REGION6          vm 0xffffff80010c3000 size     0.01 MB file     0.01 MB
+  __REGION7          vm 0xffffff80010c6000 size     0.00 MB file     0.00 MB
+minimal.kc: 30.9 MB, uuid 9050869f76f423b763f6ac9d98148eac
+  __TEXT             vm 0xffffff8000200000 size     0.03 MB file     0.03 MB
+  __PRELINK_TEXT     vm 0xffffff8000208000 size     0.00 MB file     0.00 MB
+  __DATA_CONST       vm 0xffffff8000208000 size     0.88 MB file     0.88 MB
+  __TEXT_EXEC        vm 0xffffff80002e0000 size    10.57 MB file    10.57 MB
+  __PRELINK_INFO     vm 0xffffff8000cf4000 size     0.33 MB file     0.33 MB
+  __DATA             vm 0xffffff8000d44000 size     2.98 MB file     2.98 MB
+  __HIB              vm 0xffffff8000100000 size     1.05 MB file     1.05 MB
+  __REGION0          vm 0xffffff800101c000 size     0.49 MB file     0.49 MB
+  __REGION1          vm 0xffffff8001094000 size     0.06 MB file     0.06 MB
+  __REGION2          vm 0xffffff80010a2000 size     0.00 MB file     0.00 MB
+  __REGION3          vm 0xffffff80010a3000 size     0.07 MB file     0.07 MB
+  __REGION4          vm 0xffffff80010b3000 size     0.09 MB file     0.09 MB
+  __REGION5          vm 0xffffff80010c9000 size     0.00 MB file     0.00 MB
+  __REGION6          vm 0xffffff80010ca000 size     0.01 MB file     0.01 MB
+  __REGION7          vm 0xffffff80010cc000 size     0.00 MB file     0.00 MB
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+total 70336
+drwxr-xr-x  3 root  wheel        96 Dec 24 03:44 .
+drwxr-xr-x  3 root  wheel        96 Nov  5 08:23 ..
+-rw-r--r--  1 root  wheel  36012032 Dec 24 03:44 BootKernelExtensions.kc
+ROW kc-loaded          11.0   18.4   28.1   47.4   48.0 vsock   48.7  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+hdiutil: attach failed - Resource temporarily unavailable
+ROW kc-minimal          9.8   16.3   23.9   41.8   42.4 vsock   42.8  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+[exit 0 after 262 s]

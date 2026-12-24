@@ -1,0 +1,131 @@
+== 107
+0xffffff8022ceb432 AppleRTC AppleRTC::start(IOService*) + 0x2c6
+0xffffff8021e6704b kernel _handle_debugger_trap + 0x41b
+0xffffff8021fb5507 kernel _kdp_i386_trap + 0x127
+0xffffff8021fa73b5 kernel _kernel_trap + 0x5d5
+0xffffff8021fb9501 kernel _return_from_trap + 0xc1
+0xffffff8021e6668a kernel _DebuggerTrapWithState + 0x8a
+0xffffff8021e67529 kernel _panic_trap_to_debugger + 0x1f9
+0xffffff80225665c8 kernel _panic + 0x8a
+0xffffff8021fa792b kernel _sync_iss_to_iks + 0x3fb
+0xffffff8021fa74e4 kernel _kernel_trap + 0x704
+0xffffff8021fb9501 kernel _return_from_trap + 0xc1
+0xffffff8022ceb432 AppleRTC AppleRTC::start(IOService*) + 0x2c6
+0xffffff80224a4fe4 kernel IOService::startCandidate(IOService*) + 0x474
+0xffffff80224a41a2 kernel IOService::probeCandidates(OSOrderedSet*) + 0xda2
+0xffffff802249e42c kernel IOService::doServiceMatch(unsigned int) + 0x31c
+0xffffff80224a69a4 kernel _IOConfigThread::main(void*, int) + 0x174
+0xffffff8021fa0ebe kernel _call_continuation + 0x2e
+-- symbols AppleRTC takes from the kernel
+_IODelay
+_IOFreeData
+_IOLockAlloc
+_IOLockFree
+_IOLockLock
+_IOLockSleep_darwin14
+_IOLockUnlock
+_IOLockWakeup_darwin14
+_IOLog
+_IOMallocData
+_IOSimpleLockAlloc
+_IOSimpleLockFree
+_IOSimpleLockLock
+_IOSimpleLockUnlock
+_OSObject_typed_operator_delete
+_OSObject_typed_operator_new
+_PE_parse_boot_argn
+IOMemoryMap::getPhysicalAddress()
+IOUserClient::gMetaClass
+IOUserClient::getService()
+IOUserClient::initWithTask(task*, void*, unsigned int)
+IOUserClient::initWithTask(task*, void*, unsigned int, OSDictionary*)
+IOUserClient::connectClient(IOUserClient*)
+IOUserClient::externalMethod(unsigned int, IOExternalMethodArguments*, IOExternalMethodDispatch*, OSObject*, void*)
+IOUserClient::clientHasPrivilege(void*, char const*)
+IOUserClient::clientMemoryForType(unsigned int, unsigned int*, IOMemoryDescriptor**)
+IOUserClient::exportObjectToClient(task*, OSObject*, OSObject**)
+IOUserClient::copyClientEntitlement(task*, char const*)
+IOUserClient::_RESERVEDIOUserClient0()
+IOUserClient::_RESERVEDIOUserClient1()
+IOUserClient::_RESERVEDIOUserClient2()
+IOUserClient::_RESERVEDIOUserClient3()
+IOUserClient::_RESERVEDIOUserClient4()
+IOUserClient::_RESERVEDIOUserClient5()
+IOUserClient::_RESERVEDIOUserClient6()
+IOUserClient::_RESERVEDIOUserClient7()
+IOUserClient::_RESERVEDIOUserClient8()
+IOUserClient::_RESERVEDIOUserClient9()
+IOUserClient::_RESERVEDIOUserClient10()
+IOUserClient::_RESERVEDIOUserClient11()
+IOUserClient::_RESERVEDIOUserClient12()
+IOUserClient::_RESERVEDIOUserClient13()
+IOUserClient::_RESERVEDIOUserClient14()
+IOUserClient::_RESERVEDIOUserClient15()
+IOUserClient::getExternalTrapForIndex(unsigned int)
+IOUserClient::getNotificationSemaphore(unsigned int, semaphore**)
+IOUserClient::getTargetAndTrapForIndex(IOService**, unsigned int)
+IOUserClient::registerNotificationPort(ipc_port*, unsigned int, unsigned int)
+IOUserClient::registerNotificationPort(ipc_port*, unsigned int, unsigned long long)
+IOUserClient::getExternalMethodForIndex(unsigned int)
+IOUserClient::getExternalAsyncMethodForIndex(unsigned int)
+IOUserClient::getAsyncTargetAndMethodForIndex(IOService**, unsigned int)
+IOUserClient::free()
+IOUserClient::init(OSDictionary*)
+IOUserClient::init()
+IOUserClient::Dispatch(IORPC)
+IOUserClient::~IOUserClient()
+IOPMrootDomain::registerPMSettingController(OSSymbol const**, int (*)(OSObject*, OSSymbol const*, OSObject*, unsigned long), OSObject*, unsigned long, OSObject**)
+IOACPIPlatformDevice::metaClass
+IORTC::gMetaClass
+IORTC::_RESERVEDIORTC0()
+IORTC::_RESERVEDIORTC1()
+IORTC::_RESERVEDIORTC2()
+IORTC::_RESERVEDIORTC3()
+IORTC::_RESERVEDIORTC4()
+IORTC::_RESERVEDIORTC5()
+IORTC::_RESERVEDIORTC6()
+IORTC::_RESERVEDIORTC7()
+IORTC::getUTCTimeOfDay(unsigned long*, unsigned int*)
+IORTC::setUTCTimeOfDay(unsigned long, unsigned int)
+
+real	0m12.794s
+user	0m3.668s
+sys	0m5.698s
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+warning: 'kernel' contains a debug script. To run this script in this debug session:
+
+    command script import "/Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.dSYM/Contents/Resources/Python/kernel.py"
+
+To run all discovered debug scripts in this session:
+
+    settings set target.load-script-from-symbol-file true
+
+IOStateNotificationListener           24 here,    32 Apple's; first difference: ((16.0, 'fHandler', 8), (16.0, 'fListenerOwner', 8))
+305 compared the same, 0 without debug info in one of them
+305 compared the same, 0 without debug info in one of them
+== apple.kc
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/kcplist.py", line 38, in <module>
+    kexts = info["_PrelinkInfoDictionary"]
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+== loaded.kc
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/kcplist.py", line 38, in <module>
+    kexts = info["_PrelinkInfoDictionary"]
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+== minimal.kc
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/kcplist.py", line 38, in <module>
+    kexts = info["_PrelinkInfoDictionary"]
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+[exit 0 after 29 s]
