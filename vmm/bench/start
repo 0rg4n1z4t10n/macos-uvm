@@ -1,0 +1,5 @@
+set=standin
+rounds=1
+repeats=1
+parallel=4
+where=ubuntu-latest
