@@ -972,7 +972,7 @@ int
 vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 {
 	int i;
-	bool phys;
+	bool phys, lowprio;
 	cpuset_t dmask;
 	uint64_t icrval;
 	uint32_t dest, vec, mode;
@@ -1001,7 +1001,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 
 	/* uvm: lowest-priority delivery goes to the first CPU in the set,
 	 * which is a valid choice (bhyve returned to userland and failed). */
-	if (mode == APIC_DELMODE_LOWPRIO)
+	lowprio = mode == APIC_DELMODE_LOWPRIO;
+	if (lowprio)
 		mode = APIC_DELMODE_FIXED;
 
 	if (mode == APIC_DELMODE_FIXED || mode == APIC_DELMODE_NMI) {
@@ -1035,6 +1036,8 @@ vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)
 						    IPIS_SENT, i, 1);
 				VLAPIC_CTR2(vlapic, "vlapic sending ipi %d "
 				    "to vcpuid %d", vec, i);
+				if (lowprio)
+					break;
 			} else {
 				vm_inject_nmi(vlapic->vm, i);
 				VLAPIC_CTR1(vlapic, "vlapic sending ipi nmi "
