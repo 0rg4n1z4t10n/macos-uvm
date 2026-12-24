@@ -44,6 +44,10 @@ then waits forever. There are about 19 such calls. The test changes them in the 
 
 The report times both.
 
+At each start Apple's Image4 driver writes about ten settings and looks every 10 ms whether the write is done, which costs up to 100 ms.
+Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in
+memory only. The first line of the report keeps the wait, for comparison.
+
 ## Parts
 
 - `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.
