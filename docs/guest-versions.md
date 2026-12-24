@@ -82,7 +82,7 @@ AHCI disks work on all of them (their driver is in every file), so `DISKDEV=ahci
 that kind of file and leave out the collection's address. Entry point, hand-over and device tree are the same in all versions, and fixed addresses need no
 further work. With an HFS+ root, `media=UUID` works everywhere.
 
-**Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0`; 0003, 0004 and 0006 on `claude/own-kernel-e8u16e` too.
+**Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0` at 9b694a0; all but 0005 fit `claude/own-kernel-e8u16e` at bb6ad98 too.
 None has started a version of macOS yet.
 
 | Patch | What it does | Why this way | Checked on Linux |

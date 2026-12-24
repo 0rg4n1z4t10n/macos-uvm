@@ -1,7 +1,7 @@
-From 101454106b930a9690a3bf6e9b7b8463298f098b Mon Sep 17 00:00:00 2001
+From d07a4b71aa8aa968703e6d011fe14647bb6ebb55 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:50:27 +0000
-Subject: [PATCH 4/4] kcboot: skip pmap_init's zeroing on macOS 10.8 to 26, not
+Subject: [PATCH 4/7] kcboot: skip pmap_init's zeroing on macOS 10.8 to 26, not
  only from 15.4 on
 
 The allocation's flags had other values from late 12 to 15.3, and older kernels call memset. Checked by
@@ -10,19 +10,19 @@ hv/tests/test_kcboot.py with made-up kernels of each form.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/lib/firmware/kcboot.c |  46 ++++++---
- vmm/hv/tests/kcload.c            |  53 ++++++++++
+ vmm/hv/tests/kcload.c            |  56 +++++++++++
  vmm/hv/tests/kcload_check.py     | 141 ++++++++++++++++++++++++++
  vmm/hv/tests/test_kcboot.py      | 165 +++++++++++++++++++++++++++++++
- 4 files changed, 394 insertions(+), 11 deletions(-)
+ 4 files changed, 397 insertions(+), 11 deletions(-)
  create mode 100644 vmm/hv/tests/kcload.c
  create mode 100644 vmm/hv/tests/kcload_check.py
  create mode 100644 vmm/hv/tests/test_kcboot.py
 
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index 34c0954..2544d28 100644
+index 371677b..f76f722 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
-@@ -306,17 +306,23 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
+@@ -307,17 +307,23 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
  }
  
  /*
@@ -52,7 +52,7 @@ index 34c0954..2544d28 100644
  
  	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
  	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
-@@ -324,13 +330,31 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
+@@ -325,13 +331,31 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
  		return;
  	}
  	uint8_t *p = gpa(start - KERNEL_BASE);
@@ -91,10 +91,10 @@ index 34c0954..2544d28 100644
  
 diff --git a/vmm/hv/tests/kcload.c b/vmm/hv/tests/kcload.c
 new file mode 100644
-index 0000000..0963415
+index 0000000..6da240f
 --- /dev/null
 +++ b/vmm/hv/tests/kcload.c
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,56 @@
 +/*
 + * kcboot() without a VM: kcload KERNEL UUID ARGUMENTS MEMORY loads KERNEL as uvm-vmm would, into 2 GB of
 + * "guest memory" that the file MEMORY holds afterwards, and prints the first processor's registers.
@@ -132,6 +132,9 @@ index 0000000..0963415
 +}
 +#undef uvm_mark
 +void uvm_mark(const char *name) { (void)name; }
++/* Not in every branch. */
++int ready_map(void) { return 0; }
++void ready_save(void) {}
 +
 +int
 +main(int argc, char **argv)
@@ -297,7 +300,7 @@ index 0000000..1db9bef
 +sys.exit(wrong != 0)
 diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
 new file mode 100644
-index 0000000..8626259
+index 0000000..ea14372
 --- /dev/null
 +++ b/vmm/hv/tests/test_kcboot.py
 @@ -0,0 +1,165 @@
@@ -307,7 +310,7 @@ index 0000000..8626259
 +Forms: a collection (macOS 11 on) and one program with its drivers inside (up to 10.15), the latter also packed for
 +tools/unpack-kernel.py; pmap_init as each macOS has it. kcload_check.py is the judge.
 +"""
-+import os, struct, subprocess, sys, tempfile, zlib
++import glob, os, struct, subprocess, sys, tempfile, zlib
 +
 +here = os.path.dirname(os.path.abspath(__file__))
 +hv = os.path.dirname(here)
@@ -419,7 +422,7 @@ index 0000000..8626259
 +inc = ["-include", hv + "/linux/include/compat.h", "-I" + hv + "/linux/include"] if sys.platform != "darwin" else []
 +program = os.path.join(out, "kcload")
 +subprocess.run([sys.argv[1] if len(sys.argv) > 1 else "cc", "-std=gnu11", "-w", "-g", "-D_GNU_SOURCE", "-fsanitize=address,undefined", "-fno-sanitize=alignment", "-fno-sanitize-recover",
-+                *inc, "-isystem", hv + "/src/include", here + "/kcload.c", *(hv + "/src/lib/firmware/%s.c" % x for x in ("kcboot", "kctrim", "kcprep")), "-lpthread", "-o", program], check=True)
++                *inc, "-isystem", hv + "/src/include", here + "/kcload.c", *glob.glob(hv + "/src/lib/firmware/kc*.c"), "-lpthread", "-o", program], check=True)
 +
 +
 +def load(path, fresh, most):

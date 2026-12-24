@@ -1,7 +1,7 @@
-From 804118a53c09201126986a1cb7b3cc2f960dd040 Mon Sep 17 00:00:00 2001
+From 4ffb9717ef8b8539afc2421b09b2a25ab170115e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 17:07:56 +0000
-Subject: [PATCH] kcboot: find the page chunk on macOS 11 to 13 too
+Subject: [PATCH 6/7] kcboot: find the page chunk on macOS 11 to 13 too
 
 vm_page_grab_options() holds the same number near the same variable there, so the place wasn't the only one.
 
@@ -11,10 +11,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 4 insertions(+), 3 deletions(-)
 
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index 2544d28..e475880 100644
+index f76f722..2bf628e 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
-@@ -464,7 +464,8 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
+@@ -497,7 +497,8 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms, uint32_t priori
   * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
   * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
   * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
@@ -24,7 +24,7 @@ index 2544d28..e475880 100644
   */
  static void
  small_page_chunks(const uint8_t *kc, size_t kc_size)
-@@ -481,14 +482,14 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
+@@ -514,14 +515,14 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
  		return;
  	}
  	p = gpa(text - KERNEL_BASE);

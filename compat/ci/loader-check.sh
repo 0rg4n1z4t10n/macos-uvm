@@ -9,11 +9,11 @@ git -C "$repo" fetch -q --no-tags --depth 1 origin claude/project-thread-zzi2w0:
 src=$(mktemp -d)
 for b in vmm kernel; do
   git -C "$repo" worktree add -q --detach "$src/$b" refs/loader/$b || exit 1
-  git -C "$src/$b" apply --index "$here"/../vmm-patches/000[346]-*.patch || exit 1
+  git -C "$src/$b" apply --index "$here"/../vmm-patches/000[3467]-*.patch || exit 1
   echo "loader $b: $(git -C "$repo" rev-parse --short refs/loader/$b) with our patches"
   hv=$src/$b/vmm/hv
   cc -std=gnu11 -w -g -D_GNU_SOURCE -fsanitize=address,undefined -fno-sanitize=alignment -include "$hv/linux/include/compat.h" -I"$hv/linux/include" \
-    -isystem "$hv/src/include" "$hv/tests/kcload.c" "$hv"/src/lib/firmware/kc{boot,trim,prep}.c -lpthread -o "$src/kcload-$b" || exit 1
+    -isystem "$hv/src/include" "$hv/tests/kcload.c" "$hv"/src/lib/firmware/kc*.c -lpthread -o "$src/kcload-$b" || exit 1
 done
 python3 "$src/vmm/vmm/hv/tests/test_kcboot.py" | tail -1 || exit 1
 

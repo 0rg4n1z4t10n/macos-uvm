@@ -1,7 +1,7 @@
-From 5aa36bc58e0b4fc4dfe7b31a604aee3548baec3c Mon Sep 17 00:00:00 2001
+From 6ff78fc9c417b1f12d36b339b1d125c60a029c99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:50:27 +0000
-Subject: [PATCH 3/4] kcboot: kernels of macOS 10.15 and older, one program
+Subject: [PATCH 3/7] kcboot: kernels of macOS 10.15 and older, one program
  with its drivers inside
 
 They are packed on disk; tools/unpack-kernel.py unpacks them once. The kernel moves its drivers itself, so
@@ -15,7 +15,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  create mode 100755 vmm/tools/unpack-kernel.py
 
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index b2c387f..34c0954 100644
+index c0a3c74..371677b 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
 @@ -7,6 +7,8 @@
@@ -27,7 +27,7 @@ index b2c387f..34c0954 100644
   * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
   * name of the collection's folder in the Preboot volume), or media= and the UUID of
   * the root's partition. The kernel is entered at _pstart in 32-bit protected
-@@ -35,6 +37,8 @@
+@@ -36,6 +38,8 @@
  #include <xhyve/marks.h>
  
  #define KERNEL_BASE 0xffffff8000000000ull
@@ -36,7 +36,7 @@ index b2c387f..34c0954 100644
  #define PAGE 0x1000ull
  #define ACPI_RSDP 0xf2400ull
  #define SMBIOS_EP 0xf1000ull
-@@ -260,6 +264,8 @@ static const uint8_t *
+@@ -261,6 +265,8 @@ static const uint8_t *
  kernel_header(const uint8_t *kc)
  {
  	const uint8_t *lc = kc + 32;
@@ -45,7 +45,7 @@ index b2c387f..34c0954 100644
  	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
  		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
  		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
-@@ -635,14 +641,17 @@ kcboot(void)
+@@ -846,10 +852,13 @@ kcboot(void)
  	}
  
  	const uint32_t *mh = (const uint32_t *)kc;
@@ -61,12 +61,16 @@ index b2c387f..34c0954 100644
  	const uint8_t *lc = kc + 32, *kext_list = NULL;
  	pthread_t copier[COPY_THREADS];
  	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
--	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
-+	bool drop_linkedit = fileset && linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
- 	for (uint32_t i = 0; i < mh[4]; i++) {
- 		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
- 		if (cmd == LC_SEGMENT_64) {
-@@ -873,7 +882,7 @@ kcboot(void)
+@@ -864,7 +873,7 @@ kcboot(void)
+ 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
+ 					exit(1);
+ 				}
+-				if (drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
++				if (fileset && drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+ 					link_vm = vmaddr, link_size = vmsize, link_off = fileoff, link_file = filesize;
+ 					lc += size;
+ 					continue;
+@@ -1104,7 +1113,7 @@ kcboot(void)
  #undef RANGE
  
  	struct boot_args *ba = gpa(ba_pa);
@@ -75,7 +79,7 @@ index b2c387f..34c0954 100644
  	ba->Version = 2;
  	ba->efiMode = 64;
  	const char *bf = getenv("UVM_VMM_BOOT_FLAGS");
-@@ -897,7 +906,7 @@ kcboot(void)
+@@ -1128,7 +1137,7 @@ kcboot(void)
  	ba->pciConfigSpaceEndBusNumber = 255;
  	ba->csrActiveConfig = 0xfef;
  	ba->Video.v_display = 2;
