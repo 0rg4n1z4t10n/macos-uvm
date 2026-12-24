@@ -4,7 +4,13 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 export WARM=$W/vmm/guest/warm/24H241.txt
-[ -f hfsall/disk.img ] || mounted hfsimage hfsall; cat hfsall/disk.img > /dev/null
+refresh() { # today's programs in an image that a script before this one made
+  local d; d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$1/disk.img" | awk '/HFS/ {print $1; exit}'); mkdir -p mntw
+  sudo mount -t hfs -o nobrowse "$d" "$PWD/mntw" && sudo cp "$W/vmm/guest/build/uvm-pid1" mntw/sbin/launchd && sudo cp "$W/vmm/guest/build/uvm-init" "$W/vmm/guest/build/uvm-net" mntw/usr/local/uvm/ &&
+    cmp "$W/vmm/guest/build/uvm-pid1" mntw/sbin/launchd && echo "$1 has today's programs"
+  sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
+}
+if [ -f hfsall/disk.img ]; then refresh hfsall; else mounted hfsimage hfsall; fi; cat hfsall/disk.img > /dev/null
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
 for v in now sign; do
   a="uvm.warm=71"; [ $v = now ] || a="uvm.warm=103"; t=hfs-trace-$v
