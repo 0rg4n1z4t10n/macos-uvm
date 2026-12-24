@@ -187,4 +187,103 @@ final class RegistryIntegrationTests: XCTestCase {
         XCTAssertEqual(pulled.size, 1024 * 1024 * 1024)
         XCTAssertEqual(try pulled.read(offset: 700 * 1024 * 1024, count: 1), Data([1]))
     }
+
+    func testBaseImagePushesOnlyNamedDisks() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else {
+            throw XCTSkip("UVM_TEST_REGISTRY not set")
+        }
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-reg-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let src = try makeFakeBundle(at: home.appendingPathComponent("src"), diskSize: 16 * 1024 * 1024)
+        try DiskFile(url: src.diskURL, writable: true).write(Data(repeating: 0xEE, count: 1024 * 1024), offset: 4096)
+        let chunk = UInt64(ImageTransfer.chunkSize)
+        try addDisk(to: src, name: "data", size: 2 * chunk + 1024 * 1024, bytes: Data("first chunk".utf8), at: 10)
+        try DiskFile(url: src.diskURL(named: "data"), writable: true).write(Data(repeating: 0x42, count: 4096), offset: 2 * chunk + 77)
+        try addDisk(to: src, name: "tools", size: 8 * 1024 * 1024, bytes: Data(repeating: 0x07, count: 300_000), at: 1234)
+        var c = try src.config()
+        let base = BaseImage(sha256: String(repeating: "ab", count: 32), size: 123_456, osVersion: "15.8.3", recipe: "r1")
+        c.base = base
+        try src.writeConfig(c)
+
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/base:\(UUID().uuidString.prefix(8).lowercased())")
+        let digest = try await ImageTransfer(concurrency: 2).push(bundle: src, to: ref)
+        let (manifest, _, _) = try await RegistryClient(reference: ref).fetchManifest(reference: ref.reference, arch: Arch.arm64)
+        let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
+        XCTAssertEqual(chunks.map { $0.annotations?[Annotation.diskName] }, ["data", "data", "tools"],
+                       "only the named disks are pushed, the zero chunk of data is skipped, nothing for disk.img")
+        XCTAssertEqual(chunks.map { $0.annotations?[Annotation.chunkOffset] }, ["0", String(2 * chunk), "0"])
+        XCTAssertEqual(manifest.annotations?[Annotation.base], base.reference)
+        XCTAssertNil(manifest.annotations?[Annotation.diskSize])
+        XCTAssertEqual(manifest.layers.count, 4, "three disk chunks and the NVRAM")
+
+        let dst = home.appendingPathComponent("dst")
+        let (pulledDigest, config) = try await ImageTransfer().pull(ref, into: dst, arch: Arch.arm64)
+        XCTAssertEqual(pulledDigest, digest)
+        XCTAssertEqual(config.base, base)
+        XCTAssertEqual(config.disks.map(\.name), ["data", "tools"])
+        let pulled = VMBundle(url: dst)
+        XCTAssertFalse(pulled.hasDisk, "the caller makes disk.img from the base")
+        for name in ["data", "tools"] {
+            let a = try Data(contentsOf: src.diskURL(named: name)), b = try Data(contentsOf: pulled.diskURL(named: name))
+            XCTAssertEqual(a.count, b.count, name)
+            XCTAssertTrue(a == b, "\(name) differs after round trip")
+        }
+        XCTAssertLessThan(pulled.allocatedSize(), 50 * 1024 * 1024)
+    }
+
+    func testPlainImageWithExtraDiskRoundTrips() async throws {
+        guard let registry = ProcessInfo.processInfo.environment["UVM_TEST_REGISTRY"] else {
+            throw XCTSkip("UVM_TEST_REGISTRY not set")
+        }
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-reg-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let src = try makeFakeBundle(at: home.appendingPathComponent("src"))
+        try addDisk(to: src, name: "extra", size: 4 * 1024 * 1024, bytes: Data(repeating: 0x99, count: 70_000), at: 1_000_000)
+        let ref = try ImageReference(parsing: "\(registry)/uvm-test/extra:\(UUID().uuidString.prefix(8).lowercased())")
+        _ = try await ImageTransfer().push(bundle: src, to: ref)
+        let (manifest, _, _) = try await RegistryClient(reference: ref).fetchManifest(reference: ref.reference, arch: Arch.arm64)
+        let chunks = manifest.layers.filter { $0.mediaType.hasPrefix(MediaType.diskChunk) }
+        XCTAssertEqual(chunks.map { $0.annotations?[Annotation.diskName] }, [nil, nil, nil, "extra"])
+        XCTAssertEqual(manifest.annotations?[Annotation.diskSize], String(600 * 1024 * 1024))
+        XCTAssertNil(manifest.annotations?[Annotation.base])
+
+        let dst = home.appendingPathComponent("dst")
+        let (_, config) = try await ImageTransfer().pull(ref, into: dst, arch: Arch.arm64)
+        XCTAssertEqual(config.disks, [DiskSpec(name: "extra", size: 4 * 1024 * 1024)])
+        let pulled = VMBundle(url: dst)
+        XCTAssertTrue(try Data(contentsOf: src.diskURL) == Data(contentsOf: pulled.diskURL))
+        XCTAssertTrue(try Data(contentsOf: src.diskURL(named: "extra")) == Data(contentsOf: pulled.diskURL(named: "extra")))
+    }
+}
+
+final class BaseImagePushGuardTests: XCTestCase {
+    func testBaseImageNeverPushesDiskImg() async throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-guard-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: home) }
+        let src = try makeFakeBundle(at: home.appendingPathComponent("src"), diskSize: 1024 * 1024)
+        var c = try src.config()
+        c.base = BaseImage(sha256: String(repeating: "cd", count: 32), size: 1, recipe: "r")
+        c.disks = [DiskSpec(name: "data", size: 1024)]
+        XCTAssertEqual(try ImageTransfer.pushSources(bundle: src, config: c).map(\.name), ["data"])
+
+        c.disks.append(DiskSpec(name: "disk", size: 1024))
+        try src.writeConfig(c)
+        XCTAssertThrowsError(try ImageTransfer.pushSources(bundle: src, config: c)) {
+            XCTAssertEqual(($0 as? UVMError)?.tag, "base-disk-push")
+        }
+        let ref = try ImageReference(parsing: "127.0.0.1:1/uvm-test/guard:1")
+        do {
+            _ = try await ImageTransfer().push(bundle: src, to: ref)
+            XCTFail("push of a base image with a disk named disk.img must fail")
+        } catch {
+            XCTAssertEqual((error as? UVMError)?.tag, "base-disk-push")
+        }
+
+        for bad in ["../escape", "a/b", "", ".hidden"] {
+            c.disks = [DiskSpec(name: bad, size: 1)]
+            XCTAssertThrowsError(try ImageTransfer.pushSources(bundle: src, config: c), bad)
+        }
+        c.disks = [DiskSpec(name: "x", size: 1), DiskSpec(name: "x", size: 1)]
+        XCTAssertThrowsError(try ImageTransfer.pushSources(bundle: src, config: c))
+    }
 }

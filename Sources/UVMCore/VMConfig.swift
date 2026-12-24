@@ -51,6 +51,11 @@ public struct VMConfig: Codable, Equatable, Sendable {
     public var osBuild: String?
     public var labels: [String: String]
     public var created: Date?
+    /// Set when disk.img is made on the user's Mac from a file Apple publishes
+    /// (macOS recovery); such a disk is never pushed, only this reference.
+    public var base: BaseImage?
+    /// Further disks, attached after disk.img in this order (bundle file disks/NAME.img).
+    public var disks: [DiskSpec]
 
     public init(
         cpuCount: Int = 4,
@@ -70,11 +75,12 @@ public struct VMConfig: Codable, Equatable, Sendable {
         self.defaultUser = defaultUser
         self.agent = agent
         self.labels = [:]
+        self.disks = []
     }
 
     enum CodingKeys: String, CodingKey {
         case version, os, arch, hardwareModel, machineIdentifier, cpuCount, memorySize, diskSize,
-             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created
+             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks
     }
 
     public init(from decoder: Decoder) throws {
@@ -95,6 +101,8 @@ public struct VMConfig: Codable, Equatable, Sendable {
         osBuild = try c.decodeIfPresent(String.self, forKey: .osBuild)
         labels = try c.decodeIfPresent([String: String].self, forKey: .labels) ?? [:]
         created = try c.decodeIfPresent(Date.self, forKey: .created)
+        base = try c.decodeIfPresent(BaseImage.self, forKey: .base)
+        disks = try c.decodeIfPresent([DiskSpec].self, forKey: .disks) ?? []
     }
 
     /// A locally administered, unicast MAC address in the range Apple uses for VMs.
@@ -102,6 +110,58 @@ public struct VMConfig: Codable, Equatable, Sendable {
         var bytes = (0..<6).map { _ in UInt8.random(in: 0...255) }
         bytes[0] = (bytes[0] | 0x02) & 0xFE
         return bytes.map { String(format: "%02x", $0) }.joined(separator: ":")
+    }
+}
+
+/// A base disk that each Mac makes for itself from a file Apple publishes.
+public struct BaseImage: Codable, Equatable, Sendable {
+    public static let appleRecovery = "apple-recovery"
+
+    /// "apple-recovery": Apple's BaseSystem.dmg, turned into a boot disk by uvm's recovery scripts.
+    public var kind: String
+    /// SHA-256 (hex) and size of the file Apple publishes.
+    public var sha256: String
+    public var size: UInt64
+    public var osVersion: String?
+    public var osBuild: String?
+    /// Board ID to ask Apple's recovery service for this file.
+    public var boardID: String?
+    /// SHA-256 of the scripts and settings that turn the file into disk.img.
+    public var recipe: String
+
+    public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
+                osBuild: String? = nil, boardID: String? = nil, recipe: String) {
+        self.kind = kind
+        self.sha256 = sha256
+        self.size = size
+        self.osVersion = osVersion
+        self.osBuild = osBuild
+        self.boardID = boardID
+        self.recipe = recipe
+    }
+
+    /// "apple-recovery:15.8.3@sha256:HEX".
+    public var reference: String {
+        "\(kind)\(osVersion.map { ":" + $0 } ?? "")@sha256:\(sha256)"
+    }
+}
+
+public struct DiskSpec: Codable, Equatable, Sendable {
+    public var name: String
+    public var size: UInt64
+    public var readOnly: Bool
+
+    public init(name: String, size: UInt64, readOnly: Bool = false) {
+        self.name = name
+        self.size = size
+        self.readOnly = readOnly
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        size = try c.decodeIfPresent(UInt64.self, forKey: .size) ?? 0
+        readOnly = try c.decodeIfPresent(Bool.self, forKey: .readOnly) ?? false
     }
 }
 

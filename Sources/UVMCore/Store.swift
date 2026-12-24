@@ -12,6 +12,8 @@ public enum BundleFile {
     public static let nvram = "nvram.bin"
     /// Backend files that override the installed ones (uvm-vmm: fw.fd, opencore.img).
     public static let firmware = "firmware"
+    /// Further disks: disks/NAME.img (see VMConfig.disks).
+    public static let disks = "disks"
     public static let imageMeta = "image.json"
     public static let instanceMeta = "instance.json"
     public static let lock = "instance.lock"
@@ -103,26 +105,33 @@ public struct VMBundle: Sendable {
     public var diskURL: URL { url.appendingPathComponent(BundleFile.disk) }
     public var nvramURL: URL { url.appendingPathComponent(BundleFile.nvram) }
     public var hasDisk: Bool { FileManager.default.fileExists(atPath: diskURL.path) }
+    public func diskURL(named name: String) -> URL {
+        url.appendingPathComponent(BundleFile.disks).appendingPathComponent("\(name).img")
+    }
 
     public func config() throws -> VMConfig { try JSON.read(VMConfig.self, from: configURL) }
     public func writeConfig(_ c: VMConfig) throws { try JSON.write(c, to: configURL) }
 
     /// Bytes actually allocated on disk (sparse files count only their data).
     public func allocatedSize() -> UInt64 {
+        let disksDir = url.appendingPathComponent(BundleFile.disks)
+        let extra = (try? FileManager.default.contentsOfDirectory(at: disksDir, includingPropertiesForKeys: nil)) ?? []
         var total: UInt64 = 0
-        for file in [configURL, diskURL, nvramURL] {
+        for file in [configURL, diskURL, nvramURL] + extra {
             var st = stat()
             if stat(file.path, &st) == 0 { total += UInt64(st.st_blocks) * 512 }
         }
         return total
     }
 
+    static let copiedFiles = [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware, BundleFile.disks]
+
     /// Copies the bundle. On APFS FileManager clones, so this is instant and
     /// takes no extra space until either copy changes.
     public func clone(to destination: URL) throws -> VMBundle {
         let fm = FileManager.default
         try fm.createDirectory(at: destination, withIntermediateDirectories: true)
-        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware] {
+        for name in Self.copiedFiles {
             let src = url.appendingPathComponent(name)
             guard fm.fileExists(atPath: src.path) else { continue }
             let dst = destination.appendingPathComponent(name)
@@ -132,11 +141,11 @@ public struct VMBundle: Sendable {
         return VMBundle(url: destination)
     }
 
-    /// Clones config, disk and NVRAM from one directory into another (replacing them).
+    /// Clones config, disks and NVRAM from one directory into another (replacing them).
     public static func copyFiles(from src: URL, to dst: URL) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: dst, withIntermediateDirectories: true)
-        for name in [BundleFile.config, BundleFile.disk, BundleFile.nvram, BundleFile.firmware] {
+        for name in Self.copiedFiles {
             let from = src.appendingPathComponent(name)
             guard fm.fileExists(atPath: from.path) else { continue }
             let to = dst.appendingPathComponent(name)

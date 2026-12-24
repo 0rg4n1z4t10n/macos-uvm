@@ -43,6 +43,8 @@
 #include <sys/queue.h>
 
 #include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <fcntl.h>
@@ -124,9 +126,11 @@ struct virtio_sock_hdr {
  * Debug printf
  */
 static int pci_vtsock_debug = 0;
-#define DPRINTF(params) do { if (pci_vtsock_debug) { printf params; fflush(stdout); } } while(0)
+static void vtsock_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void vtsock_log(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap); }
+#define DPRINTF(params) do { if (pci_vtsock_debug) { vtsock_log params; } } while(0)
 /* Protocol logging */
-#define PPRINTF(params) do { if (0) { printf params;  fflush(stdout); } } while(0)
+#define PPRINTF(params) do { if (pci_vtsock_debug) { vtsock_log params; } } while(0)
 
 /* XXX need to use rx and tx more consistently */
 
@@ -2297,6 +2301,7 @@ copy_up_to_comma(const char *from)
 static int
 pci_vtsock_init(struct pci_devinst *pi, char *opts)
 {
+	pci_vtsock_debug = getenv("UVM_VMM_VSOCK_DEBUG") != NULL;
 	uint64_t guest_cid = VMADDR_CID_ANY;
 	const char *path = NULL;
 	char *guest_forwards = NULL;

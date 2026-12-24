@@ -129,17 +129,27 @@ public struct ImageTransfer: Sendable {
         var config = try bundle.config()
         // Never publish per-instance identity.
         config.macAddress = nil
-        let disk = try DiskFile(url: bundle.diskURL, writable: false)
-        let diskSize = disk.size
-        config.diskSize = diskSize
+        let sources = try Self.pushSources(bundle: bundle, config: config)
+        let files = try sources.map { try DiskFile(url: $0.url, writable: false) }
+        let sizes = files.map(\.size)
+        for (source, size) in zip(sources, sizes) {
+            if let name = source.name {
+                config.disks[config.disks.firstIndex { $0.name == name }!].size = size
+            } else {
+                config.diskSize = size
+            }
+        }
 
-        let offsets = stride(from: UInt64(0), to: diskSize, by: Self.chunkSize).map { $0 }
-        let counter = ProgressCounter(total: diskSize, handler: progress)
-        let results = ResultBox<Descriptor>()
+        let names = sources.map(\.name)
+        let items = sources.indices.flatMap { disk in
+            stride(from: UInt64(0), to: sizes[disk], by: Self.chunkSize).map { PushItem(disk: disk, offset: $0) }
+        }
+        let counter = ProgressCounter(total: sizes.reduce(0, +), handler: progress)
+        let results = ResultBox<(PushItem, Descriptor)>()
         let codec = self.codec
-        try await forEachConcurrently(offsets, limit: concurrency) { offset in
-            let count = Int(min(UInt64(Self.chunkSize), diskSize - offset))
-            let raw = try disk.read(offset: offset, count: count)
+        try await forEachConcurrently(items, limit: concurrency) { item in
+            let count = Int(min(UInt64(Self.chunkSize), sizes[item.disk] - item.offset))
+            let raw = try files[item.disk].read(offset: item.offset, count: count)
             if raw.isAllZero {
                 counter.add(completed: UInt64(count), transferred: 0)
                 return
@@ -147,16 +157,19 @@ public struct ImageTransfer: Sendable {
             let encoded = try codec.encode(raw)
             let digest = Digest.sha256(encoded)
             let uploaded = try await client.pushBlob(encoded, digest: digest)
-            results.append(Descriptor(mediaType: codec.mediaType, digest: digest, size: Int64(encoded.count), annotations: [
-                Annotation.chunkOffset: String(offset),
+            var annotations = [
+                Annotation.chunkOffset: String(item.offset),
                 Annotation.chunkSize: String(count),
                 Annotation.chunkDigest: Digest.sha256(raw),
-            ]))
+            ]
+            if let name = names[item.disk] { annotations[Annotation.diskName] = name }
+            results.append((item, Descriptor(mediaType: codec.mediaType, digest: digest, size: Int64(encoded.count),
+                                             annotations: annotations)))
             counter.add(completed: UInt64(count), transferred: uploaded ? UInt64(encoded.count) : 0)
         }
         var layers = results.values.sorted {
-            UInt64($0.annotations![Annotation.chunkOffset]!)! < UInt64($1.annotations![Annotation.chunkOffset]!)!
-        }
+            ($0.0.disk, $0.0.offset) < ($1.0.disk, $1.0.offset)
+        }.map(\.1)
 
         // Intel guests boot UEFI firmware from the backend and have no auxiliary storage.
         if let nvram = try? Data(contentsOf: bundle.nvramURL) {
@@ -172,9 +185,11 @@ public struct ImageTransfer: Sendable {
         try await client.pushBlob(configData, digest: configDigest)
 
         // No push timestamp: the same image always pushes to the same digest.
-        var annotations = [Annotation.diskSize: String(diskSize)]
+        var annotations: [String: String] = [:]
+        if config.base == nil { annotations[Annotation.diskSize] = String(config.diskSize) }
         if let created = config.created { annotations[Annotation.created] = ISO8601DateFormatter().string(from: created) }
         for (k, v) in config.labels { annotations[k] = v }
+        if let base = config.base { annotations[Annotation.base] = base.reference }
         let manifest = OCIManifest(
             config: Descriptor(mediaType: MediaType.config, digest: configDigest, size: Int64(configData.count)),
             layers: layers, annotations: annotations)
@@ -190,6 +205,32 @@ public struct ImageTransfer: Sendable {
             try await updateIndex(client: client, tag: tag, entry: entry, arch: Arch.normalize(config.arch))
         }
         return digest
+    }
+
+    /// The disk files a push reads: disk.img (unless the image has a base) and each named disk.
+    static func pushSources(bundle: VMBundle, config: VMConfig) throws -> [(name: String?, url: URL)] {
+        try validateDisks(config.disks)
+        var sources: [(name: String?, url: URL)] = config.disks.map { ($0.name, bundle.diskURL(named: $0.name)) }
+        if config.base == nil { sources.insert((nil, bundle.diskURL), at: 0) }
+        if config.base != nil, let leak = sources.first(where: {
+            $0.name == nil || $0.url.lastPathComponent == BundleFile.disk
+                || $0.url.standardizedFileURL == bundle.diskURL.standardizedFileURL
+        }) {
+            throw UVMError("refusing to push \(leak.url.path): the image's disk.img is made from Apple's files, which are never published",
+                           tag: "base-disk-push")
+        }
+        return sources
+    }
+
+    static func validateDisks(_ disks: [DiskSpec]) throws {
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        var seen = Set<String>()
+        for disk in disks {
+            guard !disk.name.isEmpty, disk.name.count <= 64, !disk.name.hasPrefix("."),
+                  disk.name.unicodeScalars.allSatisfy({ allowed.contains($0) })
+            else { throw UVMError("invalid disk name '\(disk.name)' (letters, digits, '.', '_', '-')") }
+            guard seen.insert(disk.name).inserted else { throw UVMError("disk '\(disk.name)' is listed twice") }
+        }
     }
 
     func updateIndex(client: RegistryClient, tag: String, entry: Descriptor, arch: String) async throws {
@@ -235,7 +276,7 @@ public struct ImageTransfer: Sendable {
             [MediaType.diskChunk, MediaType.diskChunkLZ4, MediaType.tartDiskV2].contains($0.mediaType)
         }
         var config: VMConfig
-        var plan: [(Descriptor, UInt64, Int)] = []
+        var plan: [PlannedChunk] = []
         switch manifest.config.mediaType {
         case MediaType.config:
             config = try JSON.decoder().decode(VMConfig.self, from: configData)
@@ -243,7 +284,7 @@ public struct ImageTransfer: Sendable {
                 guard let a = layer.annotations, let o = a[Annotation.chunkOffset].flatMap(UInt64.init),
                       let s = a[Annotation.chunkSize].flatMap(Int.init)
                 else { throw UVMError("disk layer \(layer.digest) has no offset annotations") }
-                plan.append((layer, o, s))
+                plan.append(PlannedChunk(descriptor: layer, disk: a[Annotation.diskName], offset: o, size: s))
             }
         case MediaType.tartConfig:
             // Tart stores the disk as consecutive chunks without holes.
@@ -252,7 +293,7 @@ public struct ImageTransfer: Sendable {
                 guard let s = layer.annotations?[Annotation.tartUncompressedSize].flatMap(Int.init) else {
                     throw UVMError("Tart disk layer \(layer.digest) has no uncompressed size")
                 }
-                plan.append((layer, offset, s))
+                plan.append(PlannedChunk(descriptor: layer, disk: nil, offset: offset, size: s))
                 offset += UInt64(s)
             }
             let diskSize = manifest.annotations?[Annotation.tartUncompressedDisk].flatMap(UInt64.init) ?? offset
@@ -264,16 +305,41 @@ public struct ImageTransfer: Sendable {
         guard config.os == "darwin", [Arch.arm64, Arch.amd64].contains(config.arch) else {
             throw UVMError("image is \(config.os)/\(config.arch); macOS images for arm64 or amd64 are supported")
         }
-        let diskSize = max(config.diskSize, plan.map { $0.1 + UInt64($0.2) }.max() ?? 0)
-        config.diskSize = diskSize
+        try Self.validateDisks(config.disks)
+        let names = Set(config.disks.map(\.name))
+        for chunk in plan {
+            if let name = chunk.disk {
+                guard names.contains(name) else {
+                    throw UVMError("disk layer \(chunk.descriptor.digest) belongs to disk '\(name)', which the image config does not list")
+                }
+            } else if config.base != nil {
+                throw UVMError("disk layer \(chunk.descriptor.digest) is part of disk.img, which an image with a base never carries")
+            }
+        }
+        func end(of disk: String?) -> UInt64 {
+            plan.filter { $0.disk == disk }.map { $0.offset + UInt64($0.size) }.max() ?? 0
+        }
+        if config.base == nil { config.diskSize = max(config.diskSize, end(of: nil)) }
+        for i in config.disks.indices { config.disks[i].size = max(config.disks[i].size, end(of: config.disks[i].name)) }
 
         let fm = FileManager.default
         try fm.createDirectory(at: destination, withIntermediateDirectories: true)
         let bundle = VMBundle(url: destination)
-        try VMBundle.createSparseFile(at: bundle.diskURL, size: diskSize)
-        let disk = try DiskFile(url: bundle.diskURL, writable: true)
-        let counter = ProgressCounter(total: plan.reduce(0) { $0 + UInt64($1.2) }, handler: progress)
-        let items = plan.map { PullItem(descriptor: $0.0, offset: $0.1, size: $0.2) }
+        var files: [String?: DiskFile] = [:]
+        if config.base == nil {
+            try VMBundle.createSparseFile(at: bundle.diskURL, size: config.diskSize)
+            files[nil] = try DiskFile(url: bundle.diskURL, writable: true)
+        }
+        if !config.disks.isEmpty {
+            try fm.createDirectory(at: destination.appendingPathComponent(BundleFile.disks), withIntermediateDirectories: true)
+        }
+        for disk in config.disks {
+            let url = bundle.diskURL(named: disk.name)
+            try VMBundle.createSparseFile(at: url, size: disk.size)
+            files[disk.name] = try DiskFile(url: url, writable: true)
+        }
+        let counter = ProgressCounter(total: plan.reduce(0) { $0 + UInt64($1.size) }, handler: progress)
+        let items = plan.map { PullItem(descriptor: $0.descriptor, disk: files[$0.disk]!, offset: $0.offset, size: $0.size) }
         try await forEachConcurrently(items, limit: concurrency) { item in
             guard let codec = Codecs.forMediaType(item.descriptor.mediaType) else {
                 throw UVMError("this build cannot decode \(item.descriptor.mediaType)")
@@ -286,7 +352,7 @@ public struct ImageTransfer: Sendable {
             if let expected = item.descriptor.annotations?[Annotation.chunkDigest], Digest.sha256(raw) != expected {
                 throw UVMError("chunk \(item.descriptor.digest) content digest mismatch")
             }
-            try Self.writeSparse(raw, to: disk, at: item.offset)
+            try Self.writeSparse(raw, to: item.disk, at: item.offset)
             counter.add(completed: UInt64(item.size), transferred: UInt64(blob.count))
         }
 
@@ -312,8 +378,21 @@ public struct ImageTransfer: Sendable {
     }
 }
 
+struct PushItem: Sendable {
+    var disk: Int
+    var offset: UInt64
+}
+
+struct PlannedChunk {
+    var descriptor: Descriptor
+    var disk: String?
+    var offset: UInt64
+    var size: Int
+}
+
 struct PullItem: Sendable {
     var descriptor: Descriptor
+    var disk: DiskFile
     var offset: UInt64
     var size: Int
 }

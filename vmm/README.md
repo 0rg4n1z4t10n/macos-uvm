@@ -11,7 +11,7 @@ macOS runners (`macos-15-intel`), which give jobs nested VT-x. Workflow:
 | Path | What it is | Status |
 |---|---|---|
 | **VZ EFI** (`vzefi/`) | Apple's own VMM (Virtualization.framework) with its EFI boot loader, booting OpenCore, then macOS. Private SPI: custom EFI ROM, VNC server, GDB stub, pvpanic. | VZ's EFI on Intel is EDK II with virtio built in; the UEFI shell boots in under a second. OpenCore → Apple's boot.efi loads the kernel collection and calls ExitBootServices; then VZ stops the VM ("internal virtualization error"). Cause (from VZ's own unredacted log, SIP is off on the runner): VZ's x86 instruction emulator for device memory is minimal. XNU's `bt $16,(%rax)` on MMIO hits `FIXME: "Two bytes opcode 0xba"`; patching it to `testb $1,2(%rax)` hits `FIXME: "Opcode 0xf6"`. VZ on Intel only emulates plain moves, so a macOS guest would need every MMIO access in the kernel and kexts rewritten. Parked in favour of uvm-vmm. |
-| **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Builds on the runner. Boot in progress. |
+| **uvm-vmm** (`hv/`, `launcher/`) | Our VMM: hyperkit (xhyve, bhyve) core on Hypervisor.framework, plus what macOS needs (bhyve framebuffer for GOP, VMM TSC leaf), bhyve UEFI, OpenCore. | Boots macOS 15 recoveryOS to its graphical screen on the runner (4 vCPUs, 4 GiB, logging mostly off, run 51384709610): kernel 21 s, launchd 36 s, WindowServer 80 s, Recovery screen ~132 s. Firmware to OpenCore ~10 s and boot.efi ~11 s are the next targets. |
 | **QEMU** (baseline) | QEMU with `-accel hvf`, OSX-KVM's OVMF and OpenCore. | Boots macOS 15 recoveryOS to the Recovery app: kernel at ~20 s, app at ~140 s (nested virtualization on the runner). QEMU from MacPorts (Homebrew has no Intel bottles). |
 
 Why OpenCore: on Intel, the firmware is ours, so boot-args, kernel caches, kext
@@ -24,12 +24,29 @@ VMM), and logs verbose kernel output to the serial port.
 
 - `hv/`: uvm-vmm-core, from [hyperkit](https://github.com/moby/hyperkit) (BSD).
   Added: `pci_fbuf.c` (bhyve's framebuffer, mapped into the guest with
-  `hv_vm_map`; `dump=DIR` writes the screen every 5 s), CPUID leaf 0x40000010
-  (TSC and APIC bus kHz, which XNU reads under a hypervisor), instruction fetch
-  from the boot ROM for MMIO emulation, a BAR-mapping hook.
+  `hv_vm_map`; `dump=DIR` writes the screen every 5 s and logs each picture
+  change), CPUID leaf 0x40000010 (TSC and APIC bus kHz, which XNU reads under a
+  hypervisor), instruction fetch from the boot ROM for MMIO emulation, a
+  BAR-mapping hook, `applesmc.c` (Apple SMC; OSK keys read from the host's SMC
+  at run time; declared in ACPI only with `UVM_VMM_SMC=1`), an SSDT with one
+  ACPI Processor per vCPU, and instruction emulation for the ALU/TEST forms and
+  128-bit SSE moves on device memory.
+  Fixed for macOS guests: VMX controls seeded from a stray read (vCPU stuck at
+  the reset vector), LAPIC version 0x14, INIT/SIPI from any CPU and
+  lowest-priority delivery, PCI INTx routed to the GSI hyperkit's DSDT names
+  (it was off by one, so the second AHCI disk never got its interrupts), MSI
+  address/data refreshed after enable, BARs that stay decoded across firmware
+  moves, SMBIOS memory sizes in MiB. Debug aids: per-vCPU exit, vector, MMIO
+  and I/O histograms, IOAPIC and AHCI state (`UVM_VMM_TRACE=SECONDS`).
+  boot.efi still needs OpenCore's CustomMemory: with SMBIOS memory alone XNU
+  panics in PHYSMAP_PTOV.
 - `launcher/`: `uvm-vmm`, the uvm backend front end:
-  `uvm-vmm run --bundle DIR --control SOCKET`. Bundle: `config.json` (arch
-  amd64), `disk.img`, `firmware/fw.fd` (bhyve UEFI), `firmware/opencore.img`.
+  `uvm-vmm run --bundle DIR --control SOCKET`, and `uvm-vmm features`. Bundle:
+  `config.json` (arch amd64), `disk.img`, optionally `firmware/fw.fd` and
+  `firmware/opencore.img`; otherwise it uses the installed
+  `firmware/BHYVE.fd` and clones the installed `opencore.img` (made by
+  `ci/mkopencore.py --memory-template`), writing the VM's memory size over the
+  placeholders. `ci/backend-test.sh` drives it the way uvm does.
   Control: STATUS, STOP (ACPI power button), KILL (hard power-off: SIGQUIT to
   the core, which suspends the VM and kicks every vCPU out of `hv_vcpu_run`),
   PAUSE/RESUME (hyperkit's vCPU pause, SIGUSR1/SIGUSR2), AGENT (guest vsock
@@ -111,6 +128,115 @@ bytes of `UVM-HOST-IN-…`, no hang ("features ok: v1.0", port 0 UART).
 `firmware/patches/` now holds its first four commits (the fifth only changes
 a log message elsewhere, the sixth adds a host unit test); they apply in
 order to the edk2 commit `build-edk2.sh` pins.
+
+## Recovery as the runner's base (in progress)
+
+Apple's recoveryOS (BaseSystem) is a small, unsealed macOS: 1.1 GB, with sh,
+bash, perl, curl, tar and ssh, but no zsh, python3, git, make or compilers.
+`recovery/` turns it into a boot disk that starts our own program instead of
+the Recovery app. Apple's files are never stored here: the disk is made on
+the runner from its own recovery volume, or from Apple's recovery service.
+
+- `recovery/mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt` copies the whole raw
+  recovery disk (its APFS container has the system volume and a Preboot
+  volume, and boot.efi reads the kernel collection from Preboot, so a freshly
+  made volume can't boot), mounts the system volume read-write, takes
+  WindowServer and the Recovery, installer and language apps out of launchd
+  (both its job cache `System/Library/xpc/launchd.plist` and the plists, through
+  `launchd-edit.py`), and adds `/usr/local/uvm/init.sh` as a launchd job whose
+  output goes to the console (the serial port with `serial=3`). FACTS.txt
+  lists the volumes, sizes, tools and every launchd job. Needs sudo.
+- With `EARLY=1` (vm-up.sh's default) init also starts from `rc.cdrom.sh`, the
+  last of recovery's boot scripts (its template is on the image), about 20 s
+  before launchd would start it: launchd first runs its boot tasks (mounting
+  the VM volume, building the RAM data volume from a template, recovery's
+  scripts) and then starts ~27 always-on daemons one at a time, stalling while
+  it flushes its log to the serial console.
+- `init.sh` waits up to 20 s for a data volume under `/Volumes` (one with
+  `uvm-session`, `uvm-run.sh` or `actions-runner/`). With `uvm-session` it
+  starts the serial shell (`shell.sh`); otherwise it reports the system and
+  runs `uvm-run.sh` from each volume, then powers the VM off.
+- `shell.sh` takes commands and files on the serial console and answers on
+  it, so it needs no network. `ci/vmsh.py` is its host side.
+
+### Live session: one Intel runner, many experiments
+
+A push that changes `vmm/ci/live-start` (`first=NNN`) starts the `live` job of
+`vmm.yml` and nothing else. It runs `vmm/live/NNN.sh`, then NNN+1 and so on
+as they are pushed (pushes under `vmm/live/` start no new run), with the
+working directory `$OUT` (`out/`), and pushes `$OUT/log/` (each script's
+output is `log/NNN.log`) to branch `vmm-logs/<run>-live` every few seconds.
+It ends 20 minutes after the last script finished, on a script that is just
+`stop`, or after 5 hours. Only accounts that can push to this repo can run
+anything, and nothing listens beyond the runner (the VM's network is vmnet's
+host-only NAT).
+
+In a live script:
+
+    "$GITHUB_WORKSPACE/vmm/ci/vm-up.sh"          # make the disks once, boot, wait for the shell
+    vmsh=$GITHUB_WORKSPACE/vmm/ci/vmsh.py
+    $vmsh 'sw_vers; mount'                       # runs with bash in the VM as root, exits with its code
+    $vmsh -t 1800 - < script.sh                  # a whole script, 30 min limit
+    $vmsh --put local.pkg /Volumes/uvmdata/x.pkg # copy a file in (about 1 MB a minute)
+    "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"        # power off; vm-up.sh again reboots
+
+`vm-up.sh` keeps its state in `$OUT/vm` (serial.log, vmm.err, the disks) and
+takes CPUS, MEM, FWNAME (BHYVE or BHYVE-min), NET=1 (virtio-net on vmnet, VMM
+as root), DATA_SIZE, BOOT_ARGS, OC_FLAGS and REBUILD=1. The boot disk is AHCI
+slot 3; the data disk (`uvmdata`, writable, 8 GB by default, holds
+`uvm-session`) is slot 5 and is where work files go. Recovery's own volume has
+about 125 MB free.
+
+To use it from another branch, check out this branch's commit into a folder
+and call the same scripts from there, with FW and OSXKVM set as in the
+`live` job.
+
+`ci/recovery-run.sh` is the one-shot version used by the `uvm-vmm` job.
+
+### Boot time work: where each piece stands (2026-12-24 01:40Z)
+
+Live session 4 is run 51470727310; its logs are on branch `vmm-logs/51470727310-live`
+(scripts `vmm/live/025.sh` to `035.sh`). Times are from VMM start on the host clock,
+one Intel runner, single boots unless noted.
+
+- **Process 1 instead of launchd** (`PID1=1` for `mkrecovery.sh` / `vm-up.sh`,
+  `recovery/pid1.sh` installed as `/sbin/launchd`, Apple's moved to `/sbin/launchd.apple`):
+  boots and answers. Shell ready at 35.0 s, 8 s after the kernel starts, first command in
+  1 s, 13 processes (028.log). Launchd with only our job (`DISABLE=.`): 47.3 s; the image
+  with recovery's services: 47.7 s. Repeats (three each, interleaved) are in 033.sh.
+  `kill -USR1 1` hands process 1 to Apple's launchd (pid1.sh `to_launchd`); untested
+  until 033 runs.
+- **Where the 35 s go** (028.log): 9 s before the firmware's first output, 10 s OpenCore and
+  boot.efi, 9 s kernel to `load_init_program`, 5 s to pid1.sh's first line, 2 s for its
+  RAM volume.
+- **virtio-net MAC**: macOS reads virtio config at offset 24 once the device has an MSI-X
+  capability; uvm-vmm moves it there only when MSI-X is enabled (as the legacy spec and
+  Linux expect). `-W` (MSI, no MSI-X capability) gives the guest its real MAC: DHCP and
+  ping to the host work (027.log). Name lookups don't yet (curl can't resolve github.com).
+  `vm-up.sh` takes `VMM_FLAGS=-W`.
+- **virtio-blk disks** (`RECDEV`/`OCDEV`/`DATADEV=virtio-blk`): the kernel banner comes
+  1.5 to 3 s sooner (029.log), but AppleVirtIO's block driver then panics with a divide
+  error; that run had no `-W`, so the same layout bug is the likely cause. 032.sh retries
+  with `-W`.
+- **No framebuffer** (`FB=0`): boots; shell 50 s vs 56 s with it, one boot each (027.log).
+  OpenCore without its log (`OC_LOG=`): no change (029.log).
+- **vsock**: recovery's AppleVirtIO attaches `AppleVirtIOSocket` to uvm-vmm's virtio-sock
+  (`VSOCK=1`, device on slot 7, host socket `VMDIR/vsock/connect`). `recovery/vsockd.pl`
+  (started by init.sh, port 1024; first line = command, rest = its stdin, one 0x06 byte
+  acknowledges) listens in the guest, but the host's connection (`ci/vsock.py`) gets no
+  answer (030.log). `UVM_VMM_VSOCK_DEBUG=1` logs the device's protocol to vmm.err; 035.sh
+  tries both directions with it.
+- **Serial shell**: `shell.sh` timeouts now kill the command's process tree by PID
+  (recovery has no sysmond, so pkill can't work).
+- **Timed trials**: `ci/trial.sh TAG VAR=VALUE...` boots once and prints a row with the
+  first firmware output, kernel banner, process 1, init, shell and first vsock answer.
+- **Direct kernel entry** (this thread): `UVM_VMM_KDUMP=DIR` captures registers and guest
+  memory when the kernel switches itself to 64-bit mode right after boot.efi's hand-over;
+  `UVM_VMM_KLOAD=DIR` starts a VM from that capture; `tools/kentry.py DIR` prints boot_args,
+  the EFI memory map and the device tree. The capture holds Apple's code and stays on the
+  runner. XNU (`osfmk/i386/i386_init.c`) slides the kext collection itself, so a loader
+  only has to place it, fill boot_args and a device tree, and enter `_start` in 32-bit
+  protected mode with paging off and boot_args in eax.
 
 ## What CI can't do
 

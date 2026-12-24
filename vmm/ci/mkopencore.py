@@ -36,6 +36,8 @@ ap.add_argument("--cpus", type=int, default=0,
                 help="add an SSDT with ACPI Processor objects for N CPUs (bhyve's DSDT has none; macOS needs them)")
 ap.add_argument("--kernel-replace", action="append", default=[], metavar="FIND:REPLACE",
                 help="patch every occurrence of hex bytes FIND in the kernel with REPLACE (same length)")
+ap.add_argument("--csr", type=lambda v: int(v, 0), default=None,
+                help="csr-active-config (SIP flags), e.g. 0xFEF to turn SIP off")
 a = ap.parse_args()
 
 efi = os.path.join(a.out, "EFI")
@@ -80,6 +82,10 @@ nv["Add"][guid]["boot-args"] = (a.boot_args + " " + a.extra_boot_args).strip()
 nv["Delete"].setdefault(guid, [])
 if "boot-args" not in nv["Delete"][guid]:
     nv["Delete"][guid].append("boot-args")
+if a.csr is not None:
+    nv["Add"][guid]["csr-active-config"] = a.csr.to_bytes(4, "little")
+    if "csr-active-config" not in nv["Delete"][guid]:
+        nv["Delete"][guid].append("csr-active-config")
 cfg["Misc"]["Security"]["SecureBootModel"] = "Disabled"
 cfg["Misc"]["Security"]["ScanPolicy"] = a.scan_policy
 if a.product:
