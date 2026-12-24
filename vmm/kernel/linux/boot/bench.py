@@ -26,7 +26,8 @@ KVM = pathlib.Path("/sys/kernel/debug/kvm")
 MARKS = [("entry", "UVM-STUB"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
          ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
          ("BSD starts", "Copyright \\(c\\) 1982"), ("network", "dlil_init: Waiting"), ("root", "BSD root:"),
-         ("process 1 loads", "load_init_program:"), ("process 1 runs", "UVM-INIT hello from process")]
+         ("process 1 loads", "load_init_program:"), ("process 1 runs", "UVM-INIT hello from process"),
+         ("its child ends", "UVM-INIT child ended")]
 
 
 def build(work, out, args, init):
@@ -67,7 +68,7 @@ def boot(elf, options=(), started=None, limit=60):
                         if name not in seen and re.search(pattern, line):
                             seen[name] = now, {k: v - before.get(k, 0) for k, v in exits().items()}
             if started and "entry" in seen:
-                sampler = sampler or started()
+                sampler = sampler or started(seen)
                 next(sampler)
     finally:
         qemu.kill()
@@ -158,7 +159,7 @@ class Sampler:
                 return self.read((entry & 0xFFFFFFFFFF000 & ~mask) | (va & mask))
             table = entry & 0xFFFFFFFFFF000
 
-    def __call__(self):
+    def __call__(self, seen):
         s = socket.socket(socket.AF_UNIX)
         s.connect(str(self.path))
         self.io = s.makefile("rwb")
@@ -185,7 +186,7 @@ class Sampler:
                         break
                     frame = up
                 cpus.append(("HLT=1" in cpu, stack))
-            self.samples.append(cpus)
+            self.samples.append((len(seen), cpus))
             self.command("cont")
             yield
 
@@ -210,23 +211,35 @@ def profile(a):
             ram.unlink()
     total = statistics.median(plain)
     print(f"{total:.0f} ms from entry to process 1 without sampling, {statistics.median(sampled):.0f} ms with; {len(every)} samples in {a.rounds} starts")
-    addresses = sorted({x for cpus in every for _, st in cpus for x in st if x >> 47})
+    addresses = sorted({x for _, cpus in every for _, st in cpus for x in st if x >> 47})
     names = symbols(work, addresses)
     ms = total / len(every)
-    own, within, idle = collections.Counter(), collections.Counter(), 0
-    for cpus in every:
+    own, within, idle, waits = collections.Counter(), collections.Counter(), 0, 0
+    stages = collections.defaultdict(lambda: [0, 0, collections.Counter()])
+    for stage, cpus in every:
+        stages[stage][0] += 1
+        busy = 0
         for halted, stack in cpus:
             chain = [names.get(x, "?") for x in stack]
             if halted or any(n in ("machine_idle", "acpi_idle", "processor_idle") for n in chain[:4]):
                 idle += 1
                 continue
+            busy += 1
             own[chain[0]] += 1
             within.update(set(chain))
-    print(f"all processors together: {sum(own.values()) * ms:.0f} ms busy, {idle * ms:.0f} ms idle")
+            stages[stage][2].update(set(chain))
+        waits += not busy
+        stages[stage][1] += not busy
+    print(f"all processors together: {sum(own.values()) * ms:.0f} ms busy, {idle * ms:.0f} ms idle; all idle at once: {waits * ms:.0f} ms")
     for title, counter in (("in the function itself", own), ("in the function and what it calls", within)):
         print(f"\nms {title}")
         for n, c in counter.most_common(a.top):
             print(f"{c * ms:8.1f}  {n}")
+    print("\nstage by stage: ms, and the functions with what they call")
+    for stage, (n, still, counter) in sorted(stages.items()):
+        print(f"{n * ms:8.1f}  up to {MARKS[min(stage, len(MARKS) - 1)][0]!r}, all idle {still * ms:.1f}")
+        for f, c in counter.most_common(a.stage_top):
+            print(f"{c * ms:16.1f}  {f}")
 
 
 def symbols(work, addresses):
@@ -247,5 +260,6 @@ p.add_argument("--init", required=True)
 p.add_argument("--rounds", type=int, default=10)
 p.add_argument("--args", default="serial=3 rd=md0")
 p.add_argument("--top", type=int, default=45)
+p.add_argument("--stage-top", type=int, default=25)
 a = p.parse_args()
 {"compare": compare, "profile": profile}[a.what](a)

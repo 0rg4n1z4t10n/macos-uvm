@@ -22,9 +22,22 @@ sysctls, forks, waits and restarts the machine.
 | `boot/mkcollection.py` | Wraps the kernel in a collection (`MH_FILESET`) without drivers; XNU doesn't start without one |
 | `boot/mkboot.py`, `boot/stub.c` | A multiboot file with the same hand-over as kcboot (`vmm/hv/src/lib/firmware/kcboot.c`) |
 | `init/` | Process 1: a static program without a C library |
+| `variant.sh`, `boot/bench.py` | A changed kernel, and its timing against others |
 | `boot/try.sh` | One start in QEMU: the serial output, and names for a panic's addresses |
 
 Timings here say nothing about a Mac: other processor features, other hypervisor, no drivers, no disk.
+
+## Time a change
+
+    ./variant.sh /tmp/k mine my-change.patch                  # /tmp/k/mine/kernel, seconds instead of minutes
+    SMP=4 MEM=4096 boot/bench.py compare --init /tmp/k/init --rounds 20 unchanged=/tmp/k mine=/tmp/k/mine
+    SMP=4 MEM=4096 boot/bench.py profile --init /tmp/k/init /tmp/k/mine
+
+`compare` starts the kernels in rotating order and prints the time between marks in the serial output and, with KVM and
+readable `/sys/kernel/debug/kvm`, the exits. `profile` stops the guest a few hundred times per start and reads each
+processor's stack. Only differences within one run count, and a Mac has the last word.
+
+`proposals/` holds changes of ours that were timed here only. Each stays off without its boot argument.
 
 ## What stands in for Apple's closed parts
 

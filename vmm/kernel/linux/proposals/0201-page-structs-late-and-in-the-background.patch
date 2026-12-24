@@ -1,0 +1,58 @@
+diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
+index 7616f20..b2248d1 100644
+--- a/osfmk/kern/startup.c
++++ b/osfmk/kern/startup.c
+@@ -660,6 +660,15 @@ SECURITY_READ_ONLY_LATE(vm_offset_t) vm_kernel_addrperm_ext;
+ SECURITY_READ_ONLY_LATE(uint64_t) vm_kernel_addrhash_salt;
+ SECURITY_READ_ONLY_LATE(uint64_t) vm_kernel_addrhash_salt_ext;
+ 
++#if XNU_VM_HAS_DELAYED_PAGES
++static void
++free_delayed_pages_thread(__unused void *arg, __unused wait_result_t result)
++{
++	vm_free_delayed_pages();
++	vm_pages_array_finalize();
++}
++#endif /* XNU_VM_HAS_DELAYED_PAGES */
++
+ /*
+  * Now running in a thread.  Kick off other services,
+  * invoke user bootstrap, enter pageout loop.
+@@ -901,10 +910,17 @@ kernel_bootstrap_thread(void)
+ 	 * a background thread. Take this opportunity to initialize and free
+ 	 * any remaining vm_pages that were delayed earlier by pmap_startup().
+ 	 */
+-	vm_free_delayed_pages();
+-#endif /* XNU_VM_HAS_DELAYED_PAGES */
+-
++	uint32_t delayed_low = 0;
++	thread_t delayed_thread;
++	if (PE_parse_boot_argn("delayed_low", &delayed_low, sizeof(delayed_low)) && delayed_low &&
++	    kernel_thread_start_priority(free_delayed_pages_thread, NULL, MAXPRI_THROTTLE, &delayed_thread) == KERN_SUCCESS) {
++		thread_deallocate(delayed_thread);
++	} else {
++		free_delayed_pages_thread(NULL, 0);
++	}
++#else
+ 	vm_pages_array_finalize();
++#endif /* XNU_VM_HAS_DELAYED_PAGES */
+ 
+ 	/*
+ 	 *	Become the pageout daemon.
+diff --git a/osfmk/vm/vm_resident.c b/osfmk/vm/vm_resident.c
+index bd4bb7f..315d39c 100644
+--- a/osfmk/vm/vm_resident.c
++++ b/osfmk/vm/vm_resident.c
+@@ -2438,6 +2438,12 @@ pmap_startup(
+ 		delay_above_pnum = max_valid_low_ppnum + ((1024 * 1024 * 1024) >> PAGE_SHIFT);
+ 	}
+ 
++	/* finer, and allowed below the room above; the pages come one by one when the free list runs out */
++	uint32_t delay_above_mb;
++	if (PE_parse_boot_argn("delay_above_mb", &delay_above_mb, sizeof(delay_above_mb)) && delay_above_mb >= 128) {
++		delay_above_pnum = delay_above_mb * (1024 * 1024 / PAGE_SIZE);
++	}
++
+ 	if (delay_above_pnum < PPNUM_MAX) {
+ 		printf("pmap_startup() delaying init/free of page nums > 0x%x\n", delay_above_pnum);
+ 	}
