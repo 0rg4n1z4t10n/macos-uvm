@@ -65,6 +65,7 @@ as() {
       ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       hash) set+=",vm_page_bucket_count=131072" ;;
       low) env+="UVM_VMM_LOWMEM=512"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
+      kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
       buf) args+=" nbuf=2048" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;

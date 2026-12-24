@@ -564,6 +564,8 @@ choose(struct trim *s)
 				again |= restore_needed(s, list, resolve(s, c));
 	}
 	for (uint32_t c = list + 1; c < s->n[list].next; c = s->n[c].next) {
+		if (s->n[c].drop && !s->bad)
+			ask(s, KC_TRIM_GONE, s->n[c].bundle, 0);
 		if (s->n[c].drop || !unshared(s, c))
 			continue;
 		for (uint32_t k = c + 1; k < s->n[c].next; k = s->n[k + 1].next) {

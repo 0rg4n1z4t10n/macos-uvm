@@ -17,6 +17,7 @@
  * own (acpitbl.c, smbiostbl.c).
  */
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -740,17 +741,67 @@ listed(const char *list, const char *name, size_t name_len)
  * With UVM_VMM_TRIM=1, what stays out of the kext list: keys the kernel doesn't read, the matching entries for the provider classes
  * in UVM_VMM_DROP_CLASSES, and those of the bundles in UVM_VMM_DROP_DRIVERS. The bundles themselves stay listed.
  * The drivers in UVM_VMM_EARLY_CLASSES (their IOClass) don't wait for BSD's start any more.
+ * With UVM_VMM_KEXTS=FILE only the bundles in FILE stay, one to a line, and those that they need.
  */
+static struct kext_choice {
+	const char *classes, *drivers, *early;
+	char *kexts;
+	size_t count;
+	struct { const char *bundle; size_t len; } gone[1024];
+} choice;
+
+static bool
+kept_kext(const char *bundle, size_t len)
+{
+	if (listed("com.apple.kernel*,com.apple.kpi.*", bundle, len))
+		return true;
+	for (const char *c = choice.kexts; *c; c += strcspn(c, "\n"), c += *c == '\n')
+		if (strcspn(c, "\n") == len && memcmp(c, bundle, len) == 0)
+			return true;
+	return false;
+}
+
 static int
 may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
 {
-	const char *const *drop = ctx;
-
+	(void)ctx;
+	if (what == KC_TRIM_GONE && choice.count < sizeof(choice.gone) / sizeof(choice.gone[0]) &&
+	    (choice.gone[choice.count].bundle = strndup(bundle, bundle_len)) != NULL)
+		choice.gone[choice.count++].len = bundle_len;
+	if (what == KC_TRIM_KEXT || what == KC_TRIM_LIBRARY)
+		return choice.kexts != NULL && !kept_kext(bundle, bundle_len);
 	if (what == KC_TRIM_WAIT)
-		return name != NULL && listed(drop[2], name, name_len);
+		return name != NULL && listed(choice.early, name, name_len);
 	if (what != KC_TRIM_PERSONALITY)
 		return what == KC_TRIM_KEY;
-	return listed(drop[1], bundle, bundle_len) || (name != NULL && listed(drop[0], name, name_len));
+	return listed(choice.drivers, bundle, bundle_len) || (name != NULL && listed(choice.classes, name, name_len));
+}
+
+static int
+is_gone(void *ctx, const char *bundle, size_t len)
+{
+	(void)ctx;
+	for (size_t i = 0; i < choice.count; i++)
+		if (choice.gone[i].len == len && memcmp(choice.gone[i].bundle, bundle, len) == 0)
+			return 1;
+	return 0;
+}
+
+static char *
+read_text(const char *name)
+{
+	char *text = NULL;
+	size_t room = 0;
+	FILE *f = fopen(name, "r");
+
+	if (f == NULL || getdelim(&text, &room, 0, f) <= 0) {
+		fprintf(stderr, "kcboot: %s: %s\n", name, f == NULL ? strerror(errno) : "empty");
+		free(text);
+		text = NULL;
+	}
+	if (f != NULL)
+		fclose(f);
+	return text;
 }
 
 static void
@@ -761,14 +812,18 @@ trim_kext_list(const uint8_t *segment)
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
 		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
 			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
-	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS"), getenv("UVM_VMM_EARLY_CLASSES")};
+	choice.classes = getenv("UVM_VMM_DROP_CLASSES"), choice.drivers = getenv("UVM_VMM_DROP_DRIVERS"), choice.early = getenv("UVM_VMM_EARLY_CLASSES");
+	if (getenv("UVM_VMM_KEXTS") != NULL)
+		choice.kexts = read_text(getenv("UVM_VMM_KEXTS"));
 
 	if (at < vmaddr || at >= vmaddr + vmsize)
 		return;
 	char *list = gpa(at - KERNEL_BASE);
 	size_t room = vmaddr + vmsize - at, was = strnlen(list, room);
 	double before = seconds();
-	size_t now = kc_trim_prelink_info(list, room, may_go, drop);
+	size_t now = kc_trim_prelink_info(list, room, may_go, NULL);
+	if (now == was)
+		choice.count = 0;
 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
@@ -778,7 +833,7 @@ kcboot(void)
 	struct stat st;
 	const uint8_t *kc;
 	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
-	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0;
+	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0, loaded_link[3] = {0};
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -813,6 +868,8 @@ kcboot(void)
 					lc += size;
 					continue;
 				}
+				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0)
+					loaded_link[0] = vmaddr, loaded_link[1] = fileoff, loaded_link[2] = filesize;
 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
 					kext_list = lc;
 				else if (copies.count < 64) {
@@ -846,6 +903,15 @@ kcboot(void)
 	for (int i = 0; i < COPY_THREADS; i++)
 		if (copier[i] != 0)
 			pthread_join(copier[i], NULL);
+	if (choice.count != 0 && link_size == 0) {
+		const char *why = "";
+		double before = seconds();
+		int out = kc_leave_out(guest, lowmem, mh_vm - KERNEL_BASE, loaded_link[0] - KERNEL_BASE, loaded_link[1], loaded_link[2], is_gone, NULL, &why);
+		if (out < 0)
+			fprintf(stderr, "kcboot: every kext stays: %s\n", why);
+		else
+			fprintf(stderr, "kcboot: %d kexts left out (%.0f ms)\n", out, (seconds() - before) * 1e3);
+	}
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
