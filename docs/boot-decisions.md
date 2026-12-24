@@ -15,9 +15,9 @@ How to read it:
 - **Macs differ.** All are GitHub's Intel Macs, which are virtual machines themselves. The same build took 6 s on one and 10 s on another, and a Mac slows down
   during a session. Only boots of the same session that took turns can be compared. Savings overlap, so they don't add up:
   the benchmark at the end of the project (`vmm/bench/`) measures each piece inside the finished set.
-- **The test tool's own time:** until 24 December, 16:30 UTC, the first command was sent by a program that was started for it, after the VM had said that it was ready. That took about 0.2 s of every "first command" in
-  this record (0.27 s in the kernel thread's budget). Since a76bb88 the program that waits for the VM sends the command itself. Figures from sessions with that commit are lower by that much. That is a corrected
-  measurement, not a faster boot, so don't compare them with older ones. No figure in this record is timed the new way yet. "Agent ready" was never affected.
+- **The test tool's own time:** a "first command" holds the test program's share. Since 24 December, 16:30 UTC (a76bb88), the program that waits for the VM sends the command itself; before, another one was started for it. That was
+  expected to take 0.2 s off, but doesn't: from "agent ready" to the command's end it takes 0.31 s now (20 starts, `170.log` on 51617151300-live) and took 0.32 to 0.35 before (47 starts of the same session). So older and newer figures
+  can be compared.
 - **Precision:** the sessions that timed starts with `vmm/hostbase/ci/lib.sh` (`007.log`, `071.log`) looked for the VM's answer every 0.1 s, so their times can be up to 0.1 s too long, on both sides alike.
 - **State:** *default* (in `vmm/ci/direct-boot.sh`, `vmm/ci/mkbase.sh` or the code), *image* (part of the documented image build, `vmm/recovery/README.md`),
   *fallback*, *open* (written, not settled) or *dropped*.
@@ -431,6 +431,9 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
 | Fewer calls into the hypervisor for each exit | each costs time | 12.5 s against 12.6, five boots each (`051.log` on 51563823844-kboot): nothing |
 | Unpacking only the often read parts of the library cache | less disk space than entry 10 | from process 1 to the first command 5.3 s against 4.5 packed and 3.3 unpacked (`122.log` on 51537969821-live) |
+| The kernel maps a file while it's still being read (`UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1`) | the library loader waited 168 ms for that in a trace | 1.08 s from process 1's making to the first command, against 1.09 without: middle of five starts each, in turns (`170.log` on 51617151300-live, `map` and `quiet`) |
+| Helpers hand the library cache's signature to the kernel (`uvm.warm=32`) | the kernel reads and copies 3.6 MB when it's first asked for | with the row above 1.23 s, slower than without either in four of five (the same, `sign`) |
+| Network, disks and names 150 ms after the agent (`uvm.later=150`) | the first command wouldn't share the processors with them | with both rows above 1.10 s, faster than without any in two of five (the same, `later`) |
 | Hashes only for the code in the library cache (`CACHE_HASHES=code`) | less for the kernel to read | no gain shown in four rounds, and a damaged image could give wrong data unnoticed (`vmm/guest/DECISIONS.md`) |
 | Reading files ahead from process 1, one after the other | the disk would be busy earlier | it moved the work: 27.7 s with and without (`125.log` and `126.log` on 51545914872-live). Taken out with 6e7c7ca |
 | launchd's restore mode; launchd with its boot tasks cut | launchd without its long start | slower than our process 1, entry 4 |
@@ -454,8 +457,6 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 | `UVM_VMM_CFG_MEM=1` | the guest reads the PCI bus's settings from memory, without a stop | tested on Linux only |
 | `UVM_VMM_SET=vm_page_bucket_count=131072` | a table of 0.5 MB in place of 4 to find an object's pages | alone 8.1 and 7.3 s against 5.9 and 7.7, two boots each: not clear (`494.log` on 51597840138-kernel, `hash` and `best`) |
 | The last with `UVM_VMM_LOWMEM=512`, `UVM_VMM_PAGE_CHUNK=1` and `UVM_VMM_LINKEDIT=0`, without `max_valid_dma_addr` and `keepsyms` (`more`) | everything that saved time in its own stage | 6.3 s against 7.3 for today's shorter driver list (`trim`), four rounds in turns, faster in 3 of 4. The answer from the web came no sooner, 9.3 s in both (`495.log` on 51597840138-kernel) |
-| `UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1` (guest branch) | the kernel maps a file while it's still being read; the library loader waited 168 ms for that | being measured (script 170) |
-| `uvm.warm=32`, `uvm.later=MS` (guest branch) | helpers hand the library cache's signature to the kernel; network, disks and names start after the agent | being measured (script 170) |
 
 ## 37. Process 1 asks for files ahead and copies itself
 
