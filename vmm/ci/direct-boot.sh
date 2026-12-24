@@ -9,7 +9,7 @@
 # Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, only
 # serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
-# DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
+# DISKS (more raw images, such as layers and a data disk), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -19,7 +19,7 @@ if [ "$1" = --stop ]; then
   cd "$2"; sudo -n pkill -QUIT -f "$VMM_CORE" 2>/dev/null; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
 fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-mkdir -p "$2"; cd "$2"
+here_was=$PWD; mkdir -p "$2"; cd "$2"
 
 disk=$image
 if [ "${image##*.}" = dmg ]; then
@@ -57,6 +57,7 @@ mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
 [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
+slot=8; for d in ${DISKS:-}; do args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")"); slot=$((slot + 1)); done
 args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 if [ -n "${FOREGROUND:-}" ]; then
   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"
