@@ -29,11 +29,12 @@ rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0)
-mkdir -p fb
+mkdir -p fb vsock
+WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
-nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u -w -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
+nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/uvmrec.cdr" -s 5,ahci-hd,"$PWD/data.cdr" \
-  -s 4,fbuf,w=1280,h=800,dump="$PWD/fb" ${NET:+-s 6,virtio-net} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
+  ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   sleep 1
