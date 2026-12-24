@@ -7,6 +7,12 @@ on:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
   pull_request:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
+  workflow_dispatch:
+    inputs:
+      vm:
+        description: Also boot VMs (recovery round trip with a push to GHCR, plain image)
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -20,6 +26,36 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  changes:
+    name: Does this change need a Mac
+    # Macs are shared with the boot work: the work branch asks for one only when started by hand.
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.diff.outputs.mac }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          from=${BASE:-$BEFORE}
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo mac=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" != refs/heads/master ]; then echo mac=false >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$from" ] || ! git cat-file -e "$from^{commit}" 2>/dev/null; then
+            echo mac=true >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$from" "$GITHUB_SHA")
+          echo "$files"
+          if echo "$files" | grep -v '^vmm/hv/linux-check/' |
+             grep -Eq '^(Sources|Tests|scripts|examples|vmm)/|^Package\.(swift|resolved)$|^\.github/workflows/(ci|firmware)\.yml$'; then
+            echo mac=true >> "$GITHUB_OUTPUT"
+          else
+            echo mac=false >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     uses: ./.github/workflows/linux-checks.yml
 
@@ -31,7 +67,8 @@ jobs:
     # Hosted Intel Macs: builds and tests everything that doesn't need Apple
     # silicon, and builds the universal PKG. Apple silicon runners are often
     # short of capacity, so the arm64 job below is best effort.
-    needs: [check, firmware]
+    needs: [changes, check, firmware]
+    if: needs.changes.outputs.mac == 'true'
     runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
@@ -62,6 +99,7 @@ jobs:
   vmm:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
     needs: macos
+    if: github.event_name == 'workflow_dispatch' && inputs.vm
     runs-on: macos-15-intel
     timeout-minutes: 50
     permissions:
