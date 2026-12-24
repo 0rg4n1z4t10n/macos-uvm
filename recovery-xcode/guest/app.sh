@@ -21,3 +21,5 @@ wait $p; rc=$?
 echo "$1: rc $rc after $((SECONDS - t)) s"
 grep -E "error:|fatal|\*\*|Test [Cc]ase|Test run|Executed|✔|✘" "/uvm/work/$1.log" | cut -c1-250 | tail -25
 [ $rc = 0 ] || tail -15 "/uvm/work/$1.log" | cut -c1-250
+[ $rc = 0 ] || grep -aE "roleaccountd|rbitrat|DTServiceHub|testmanagerd" /var/log/system.log | tail -12 | cut -c1-300
+exit $rc
