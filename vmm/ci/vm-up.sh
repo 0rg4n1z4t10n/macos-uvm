@@ -19,6 +19,8 @@ VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
 CPUS=${CPUS:-4} MEM=${MEM:-4G} FWNAME=${FWNAME:-BHYVE}
 VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 . "$here/stopvmm.sh"
+stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.txt"; return 0; }
+stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
@@ -60,6 +62,7 @@ if [ "${WAIT:-}" = agent ]; then
   nohup python3 "$here/uvmctl.py" --vsock "$PWD" wait-ready --t0 t0 --timeout "${BOOT_TIMEOUT:-300}" > ready.json 2> ready.err &
   for i in $(seq 100); do [ -S vsock/00000002.00001b9f ] && break; sleep 0.05; done
 fi
+stage "vm-up: starting the VMM${NET:+, vmnet}"
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} ${VCON:+-s 8,virtio-console,uvm="$PWD/vcon.sock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
@@ -73,6 +76,7 @@ for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
   case $i in 45|90) grep -q "Darwin Kernel\|UVM-" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
 done
+stage "vm-up: wait over"
 python3 "$here/milestones.py" serial.log
 grep -a "UVM-INIT\|UVM-SHELL" serial.log | cut -c1-160
 [ "${WAIT:-}" = agent ] && { cat ready.json; [ -s ready.json ]; exit; }
