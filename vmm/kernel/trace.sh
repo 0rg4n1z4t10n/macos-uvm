@@ -28,7 +28,7 @@ import sys, time
 t0 = float(open(sys.argv[1]).read())
 print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip()) for line in iter(sys.stdin.readline, "")))' "$d/t0" "$1" | tee -a log/rows.txt
 }
-keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; cat "$d/ctl.txt" "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; down "hfs-$1"; rm -f "$d/boot.kc"; }
+keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; cat "$d/ctl.txt" "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; [ -n "${HELD:-}" ] || down "hfs-$1"; rm -f "$d/boot.kc"; }
 traced() {
   local n=$1 d=vm-hfs-$1 args=$bootargs; fresh "$n"
   [ "$2" != prof ] && args="$bootargs $kdebug"
