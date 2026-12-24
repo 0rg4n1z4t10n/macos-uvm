@@ -19,14 +19,25 @@ for f in /System/Library/Kernels/kernel*; do echo "$f: $(strings -a "$f" 2>/dev/
 ls /System/Library/Extensions | grep -iE 'virt|paravirt|hfs|apfs|vma|AppleVM|IONetworking'
 ls /System/Library/Frameworks/Virtualization.framework/Versions/A/Resources 2>&1 | head -40
 echo "== kmutil can make a collection from the host's files"
-work=$(mktemp -d)
-for v in release release.vmapple; do
-  n=${v#release}; k=/System/Library/Kernels/kernel$n; [ "$v" = release.vmapple ] && k=/System/Library/Kernels/kernel.release.vmapple
-  [ -f "$k" ] || { echo "no $k"; continue; }
-  a=$([ "$(uname -m)" = arm64 ] && echo arm64e || echo x86_64)
-  echo "-- $k $a"; ( time to 300 kmutil create -n boot -a "$a" -B "$work/$v.kc" -k "$k" -V "${v%%.*}" --repository /System/Library/Extensions -z ) 2>&1 | tail -15
-  [ -f "$work/$v.kc" ] && { stat -f '%z' "$work/$v.kc"; python3 "$here/kcinfo.py" "$work/$v.kc" virtio filesystems VirtualPlatform; }
-done; rm -rf "$work"
+work=$(mktemp -d); make=(kmutil create -n boot --allow-missing-kdk --repository /System/Library/Extensions)
+if [ "$(uname -m)" = arm64 ]; then
+  k=/System/Library/Kernels/kernel.release.vmapple
+  for t in AppleVirtIO AppleVirtIOStorage AppleVirtualPlatform HFS apfs IONetworkingFamily AppleImage4 AppleMobileFileIntegrity; do
+    f=$(find /System/Library/Extensions/$t.kext -type f \( -path '*/MacOS/*' -o -maxdepth 1 -name $t \) | head -1); echo "$t: ${f:-no program} $([ -n "$f" ] && { stat -f %z "$f"; lipo -archs "$f"; } | tr '\n' ' ')"
+  done
+  # The drivers of this Mac's own collection. GitHub's Macs with Apple silicon are VMs, so theirs is the one for VMs.
+  own=$(sudo find $P/*/boot -name kernelcache | head -1)
+  [ -n "$own" ] && sudo python3 -c 'import sys; d = open(sys.argv[1], "rb").read(); at = d.index(b"bvx"); open(sys.argv[2], "wb").write(d[at:d.index(b"bvx$", at) + 4])' "$own" "$work/own.lzfse" &&
+    compression_tool -decode -a lzfse -i "$work/own.lzfse" -o "$work/own.kc" && python3 "$here/kcinfo.py" "$work/own.kc" . | tee "$work/own.txt" | cut -c1-9000
+  tail -1 "$work/own.txt" | tr ' ' '\n' | grep -v '^$\|^com.apple.kernel$' > "$work/names.txt"
+  try() { local n=$1; shift; echo "-- $n"; ( time to 300 "${make[@]}" -a arm64e -k "$k" -B "$work/$n.kc" "$@" ) 2>&1 | cut -c1-1500 | tail -25
+    [ -f "$work/$n.kc" ] && { stat -f '%z bytes' "$work/$n.kc"; file -b "$work/$n.kc" | cut -c1-120; python3 "$here/kcinfo.py" "$work/$n.kc" virtio filesystems VirtualPlatform; }; }
+  try all -V release.vmapple; try all-release -V release
+  [ -s "$work/names.txt" ] && try same -V release --explicit-only $(sed 's/^/-b /' "$work/names.txt")
+else
+  ( time to 300 "${make[@]}" -a x86_64 -k /System/Library/Kernels/kernel -B "$work/boot.kc" -V release ) 2>&1 | cut -c1-1500 | tail -15; ls -l "$work"
+fi
+sudo rm -rf "$work"
 echo "== library cache"
 for d in /System/Library/dyld /System/Cryptexes/OS/System/Library/dyld /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; do echo "$d"; ls -laO $d 2>&1; done
 ls -la /System/Cryptexes /System/Volumes/Preboot/Cryptexes 2>&1; sudo find /System/Volumes/Preboot/Cryptexes /private/preboot -name '*.dmg' -exec stat -f '%z %N' {} + 2>/dev/null | head
@@ -34,7 +45,7 @@ to 60 ls -R /System/Cryptexes/OS/ 2>/dev/null | wc -l
 echo "== sizes on disk in MB"
 to 240 sudo du -xm -d 1 /System/Library /usr /bin /sbin /private/etc 2>/dev/null | sort -rn | head -30
 echo "== files a base would list, and how long the list takes"
-for d in "/bin /sbin /usr" "/bin /sbin /usr /System/Library/CoreServices /System/Library/Frameworks /System/Library/PrivateFrameworks" "/System /usr /bin /sbin"; do
+for d in "/bin /sbin /usr" "/bin /sbin /usr /System/Library/CoreServices /System/Library/Frameworks /System/Library/PrivateFrameworks"; do
   ( time to 400 find -x $d -print0 2>/dev/null | tr '\0' '\n' | wc -l ) 2>&1 | grep -E '[0-9]' | tr '\n' ' '; echo "$d"
 done
 echo "unreadable to a normal user under /bin /sbin /usr /System/Library: $(to 400 find -x /bin /sbin /usr /System/Library -type f ! -perm -004 2>/dev/null | wc -l)"
