@@ -105,6 +105,12 @@ final class RecoveryBuilder {
                 stopped = true
             } catch {
                 if !stopped { await handle.stop(timeout: 0, force: true) }
+                let kept = store.paths.cache.appendingPathComponent("build-logs/last", isDirectory: true)
+                try? FileManager.default.removeItem(at: kept)
+                try? FileManager.default.createDirectory(at: kept.deletingLastPathComponent(), withIntermediateDirectories: true)
+                if (try? FileManager.default.copyItem(at: work.appendingPathComponent("logs"), to: kept)) != nil {
+                    self.log("the VM's logs are kept in \(kept.path)")
+                }
                 if let log = try? String(contentsOfFile: options.logPath!, encoding: .utf8) {
                     self.log("last console lines:\n" + log.split(separator: "\n").suffix(15).joined(separator: "\n"))
                 }

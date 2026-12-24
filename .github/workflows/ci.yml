@@ -134,6 +134,7 @@ jobs:
           nohup bash -c 'while sleep 10; do
             for f in "$HOME/Library/Application Support/macos-uvm"/instances/*/vm.log "$HOME/Library/Application Support/macos-uvm"/tmp/*/console.log \
                      "$HOME/Library/Application Support/macos-uvm"/instances/*/logs/*/* "$HOME/Library/Application Support/macos-uvm"/tmp/*/logs/*/* \
+                     "$HOME/Library/Application Support/macos-uvm"/cache/build-logs/last/*/* \
                      /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
               [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
           nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &

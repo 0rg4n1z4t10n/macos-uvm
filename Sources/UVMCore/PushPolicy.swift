@@ -27,6 +27,16 @@ public enum PushPolicy {
         return files
     }
 
+    /// What identifies a base's files: the SHA-256 of their sorted hashes. The list's paths name the temporary
+    /// mount the files were read from, so they differ from one build to the next.
+    public static func contentHash(sourcesList: URL) throws -> String {
+        let all = try String(contentsOf: sourcesList, encoding: .utf8).split(separator: "\n").compactMap { line -> String? in
+            let h = line.split(separator: " ", maxSplits: 1).first.map { String($0).lowercased() }
+            return h?.count == 64 ? h : nil
+        }.sorted()
+        return String(Digest.sha256(Data(all.joined(separator: "\n").utf8)).dropFirst("sha256:".count))
+    }
+
     /// Throws if a layer file is a copy of one of the base's (Apple's) files.
     public static func checkLayer(name: String, files: [(path: String, sha256: String)], baseFiles: [String: String]) throws {
         for f in files {

@@ -205,3 +205,16 @@ final class PushPolicyTests: XCTestCase {
         XCTAssertNil(decoded.layout, "older images have no layout and boot through the firmware")
     }
 }
+
+final class BaseIdentityTests: XCTestCase {
+    func testContentHashIgnoresPaths() throws {
+        let dir = FileManager.default.temporaryDirectory
+        let a = dir.appendingPathComponent("a-\(UUID().uuidString.prefix(6)).sha256")
+        let b = dir.appendingPathComponent("b-\(UUID().uuidString.prefix(6)).sha256")
+        defer { try? FileManager.default.removeItem(at: a); try? FileManager.default.removeItem(at: b) }
+        let h1 = String(repeating: "1", count: 64), h2 = String(repeating: "2", count: 64)
+        try "\(h1)  /tmp/tmp.X/usr/bin/true\n\(h2)  /w/work-12/boot.kc.src\n".write(to: a, atomically: true, encoding: .utf8)
+        try "\(h2)  /w/work-99/boot.kc.src\n\(h1)  /tmp/tmp.Y/usr/bin/true\n".write(to: b, atomically: true, encoding: .utf8)
+        XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
+    }
+}

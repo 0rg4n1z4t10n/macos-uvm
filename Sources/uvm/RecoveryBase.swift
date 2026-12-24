@@ -173,8 +173,12 @@ enum RecoveryBase {
             let tree = try writableTree(store: store, recipe: recipeHash)
             try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path], environment: directFlags)
             outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"]
-            base.files = hex(try sha256(of: work.appendingPathComponent("sources.sha256")))
+            base.files = try PushPolicy.contentHash(sourcesList: work.appendingPathComponent("sources.sha256"))
             base.changed = try changedFiles(imageJSON: work.appendingPathComponent("image.json"))
+            if let info = try? JSONSerialization.jsonObject(with: Data(contentsOf: work.appendingPathComponent("image.json"))) as? [String: Any] {
+                if base.osVersion == nil, let v = info["macOS"] as? String, !v.isEmpty { base.osVersion = v }
+                if base.osBuild == nil, let b = info["build"] as? String, !b.isEmpty { base.osBuild = b }
+            }
         } else {
             let scripts = try scriptsDirectory()
             try HostTool.run(["/bin/bash", scripts.appendingPathComponent("mkrecovery.sh").path,
