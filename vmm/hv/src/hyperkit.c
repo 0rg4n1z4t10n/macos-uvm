@@ -519,9 +519,14 @@ static int
 vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 {
 	enum vm_suspend_how how;
+	const char *stop = getenv("UVM_VMM_STOP");
+	int tidy = stop == NULL || strcmp(stop, "exit") != 0;
+	int err;
 
 	how = vme->u.suspended.how;
 
+	if (tidy)
+		xh_vcpu_destroy(*pvcpu);
 	vcpu_delete(*pvcpu);
 
 	if (*pvcpu != BSP) {
@@ -536,6 +541,9 @@ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 		pthread_cond_wait(&resetcpu_cond, &resetcpu_mtx);
 	}
 	pthread_mutex_unlock(&resetcpu_mtx);
+
+	if (tidy && (err = xh_vmm_release()) != 0)
+		fprintf(stderr, "uvm-vmm: hv_vm_destroy: %#x\n", (unsigned) err);
 
 	switch ((int) (how)) {
 	case VM_SUSPEND_POWEROFF:

@@ -135,6 +135,13 @@ xh_vcpu_destroy(int vcpu)
 	vcpu_destroy(vm, vcpu);
 }
 
+/* Gives the VM back to the hypervisor. Every vCPU has to be destroyed by then. */
+int
+xh_vmm_release(void)
+{
+	return (vmm_cleanup());
+}
+
 int
 xh_vm_get_memory_seg(uint64_t gpa, size_t *ret_len)
 {

@@ -543,7 +543,7 @@ uvm_run_init(void)
 static int
 vmx_cleanup(void)
 {
-	return (0);
+	return (hv_vm_destroy());
 }
 
 static int
@@ -2606,8 +2606,12 @@ vmx_vcpu_dump(void *arg UNUSED, int vcpu)
 }
 
 static void
-vmx_vcpu_cleanup(void *arg, int vcpuid) {
-	if (arg || vcpuid) xhyve_abort("vmx_vcpu_cleanup\n");
+vmx_vcpu_cleanup(UNUSED void *arg, int vcpuid)
+{
+	hv_return_t err = hv_vcpu_destroy((hv_vcpuid_t) vcpuid);
+
+	if (err != HV_SUCCESS)
+		fprintf(stderr, "uvm-vmm: hv_vcpu_destroy(%d): %#x\n", vcpuid, (unsigned) err);
 }
 
 
