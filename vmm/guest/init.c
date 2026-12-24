@@ -481,7 +481,7 @@ static void keep_limit(void)
 }
 
 /* CACHE_HASHES=later in hostbase/hostfs.c. */
-static bool hold;
+static bool in_parts;
 
 static bool signature_in_parts(void)
 {
@@ -499,7 +499,7 @@ static bool signature_in_parts(void)
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
-	if (hold && !signature_wait())
+	if (in_parts && !signature_wait())
 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
@@ -621,8 +621,8 @@ int init_main(int argc, char **argv)
 		services[AGENT].argv[6] = "--layers";
 		services[AGENT].argv[7] = layers;
 	}
-	hold = on("uvm.hold", true) && signature_in_parts();
-	if (hold)
+	in_parts = signature_in_parts();
+	if (in_parts && on("uvm.hold", false))
 		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
