@@ -1,1 +1,1 @@
-first=065  setup=""  # 1305 new Mac: process-1 thread image and boot flags against the defaults
+first=067  setup=""  # 1315 new Mac: boot flags 0x49 against 0x79, static process 1 apart
