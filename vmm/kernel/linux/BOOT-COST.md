@@ -1,6 +1,6 @@
 # What the kernel itself costs, from its first instruction to process 1
 
-Our own XNU with patches 0001 and 0003, 4 GB, no driver of Apple's, in QEMU with KVM on a GitHub Linux runner
+Our own XNU, 4 GB, no driver of Apple's, in QEMU with KVM on a GitHub Linux runner
 (Xeon 6975P-C, run 51540287281, 20 rounds each, 2026-12-24). The milliseconds are that machine's and say nothing about a
 Mac. The bytes and the exits hold for any hypervisor.
 
@@ -35,16 +35,42 @@ With all of it the kernel touches 49 MB instead of 152 up to process 1, 18 MB of
 the first use of a page costs far more than here, so these two proposals may matter more there. That's a guess until a Mac
 has run them.
 
+## In our own VMM
+
+The same in uvm-vmm (its commit 708a0bb with `proposals/0202-kcboot.diff`), AMD EPYC 9V45, 4 GB, run 51549997075, median of 20
+rounds in rotating order. Each column was faster than the unchanged kernel in 20 of 20 rounds. Proposals 0201 and 0202 are their second
+versions here, and "byte" is 0202's effect without rebuilding (`skip-zeroing.py`).
+
+| Processors | Unchanged | 0001, 0003 | with 0202 | with byte | with 0201 | with 0201, 0202 |
+|---|---|---|---|---|---|---|
+| 1 | 443.9 ms | 390.0 | 313.6 | 309.4 | 264.7 | 189.4 |
+| 4 | 454.9 ms | 395.3 | 323.0 | 319.1 | 275.1 | 197.0 |
+
+The two proposals save more here than in QEMU because the first use of memory costs more: `pmap_init()` took 98 ms instead of 20,
+and the kernel left the guest 38,000 times instead of 3,700. That fits guest memory being mapped 4 KB at a time. QEMU asks
+Linux for 2 MB pages (`madvise(MADV_HUGEPAGE)`), uvm-vmm at that commit doesn't. The runners differ too, so
+this is a likely reason and not a proven one.
+
 ## The proposals
 
-Both are off unless their boot arguments are there.
+The numbers above are from their first versions. Every one leaves the kernel as it was until it's switched on, except 0203,
+which is a fix.
 
-- **0201**, `delay_above_mb=256 delayed_low=1`. The page structs above 256 MB are set up later. Process 1 can use memory
-  before that's finished: with `uvm_touch=1` our first program fills 1 GB at once, reads it back and finds every page
-  right, and afterwards as many pages are free as without the change.
-- **0202**, `fresh_memory=1`. Only valid when nothing has written to free memory before the kernel starts, so with the
-  direct boot, never after a firmware. `fresh_memory=2` checks this and prints how many pages weren't zero (0 of
-  12,753 here).
+- **0201**, boot arguments `delay_above_mb=256 delayed_low=1`. The page structs above 256 MB are set up later, by a thread
+  with low priority or by whoever needs memory first. The first version made the kernel compress memory while free memory
+  was still waiting (321,013 pages at 2 GB with 4 processors), kept too low a target for free memory and refused `mlock`
+  early on. A review found all three. The second version compresses none, has the same target as without it and locks. Contiguous and low memory: `tests/contiguous.patch`
+  gets the same answers with it and without.
+- **0202**, needs no boot argument but the VMM's word that memory is fresh: [NOTES-0202.md](proposals/NOTES-0202.md), also
+  for kernels that aren't rebuilt.
+- **0203** fixes a crash in Apple's public source. The kernel publishes the address of its commpage while the mapping is
+  still read-only. A timer interrupt or a context switch on any processor writes a time stamp there, and in that moment it can't take
+  the page fault: panic. The window is as long as the first write's page fault, so it's rare on a fast machine.
+  `tests/commpage-race.patch` with `uvm_commpage_wait=200000` holds the window open and shows the crash every time;
+  with 0203 the same wait is harmless.
+
+`uvm_touch=1` and `uvm_press=1` make our first program use a quarter and 80% of the memory right after its start and check what it
+reads back.
 
 `boot/bench.py profile` overstates code that leaves the guest, like the serial output, because the guest is
 stopped there more often. That's why the table goes by `compare`.
