@@ -546,6 +546,7 @@ int main(int argc, char **argv) {
 #endif
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"fetch-base"]) return fetch_base() ? 1 : 0;
+        if ([cmd isEqual:@"fetch-part"] && argc > 3) return fetch_part(@(argv[2]), @(argv[3])) ? 1 : 0;
         if ([cmd isEqual:@"list"]) return fetch_list() ? 1 : 0;
         if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
         if ([cmd isEqual:@"prepare"] && argc > 2) return prepare(@(argv[2]));

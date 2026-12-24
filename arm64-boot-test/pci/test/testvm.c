@@ -7,6 +7,7 @@
 #define GVQ_TABLE 208
 
 uint8_t *vm_ram;
+unsigned vm_slot = 1, vm_device = 0x1053;
 struct vm_dev vm = { .irq_mtx = PTHREAD_MUTEX_INITIALIZER, .irq_cond = PTHREAD_COND_INITIALIZER };
 static size_t ram_used = 1 << 20;
 static uint8_t table[65521 * 2];
@@ -181,7 +182,7 @@ vm_enumerate(uint64_t bar)
 	uint32_t size, last = 0x3f;
 	int at;
 
-	CHECK(cfg_read(PCI_VENDOR_ID, 4) == 0x10531af4);
+	CHECK(cfg_read(PCI_VENDOR_ID, 4) == (vm_device << 16 | 0x1af4));
 	CHECK(cfg_read(PCI_REVISION_ID, 1) >= 1);
 	CHECK((cfg_read(PCI_HEADER_TYPE, 1) & 0xff) == 0);
 	CHECK(cfg_read(PCI_INTERRUPT_PIN, 1) == 0);

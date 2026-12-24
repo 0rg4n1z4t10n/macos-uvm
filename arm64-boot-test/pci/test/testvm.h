@@ -28,7 +28,9 @@
 #define FRAME 0x1fff0000ull
 #define BASE_SPI 0x80
 #define SPIS 128
-#define DEVICE (ECAM + (1 << 15))
+/* The slot and the device ID that the functions below look at. */
+extern unsigned vm_slot, vm_device;
+#define DEVICE (ECAM + ((uint64_t)vm_slot << 15))
 #define FIRST_INTID (BASE_SPI + 32)
 
 /* Offsets of a guest address from RAM_BASE index this. */

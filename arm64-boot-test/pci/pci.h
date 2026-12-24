@@ -25,5 +25,12 @@ typedef struct {
  */
 int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir);
 
+/* More devices, in the slots after the socket's, before the guest starts; 0 or -1. UVM_DISK_AT_ONCE=BYTES: larger reads go to threads. */
+int pci_add_disk(const char *path, bool read_only);
+/* fd carries one Ethernet frame per datagram. */
+int pci_add_net(int fd, const uint8_t mac[6]);
+/* A socket at `own`, connected to a switch at `peer` that speaks vfkit's protocol, such as gvproxy's; -1 on failure. */
+int net_connect(const char *peer, const char *own);
+
 /* Handles an access inside ECAM, the memory window or the MSI frame. Returns false when the address is none of these. */
 bool pci_access(uint64_t pa, unsigned size, bool write, uint64_t *value);

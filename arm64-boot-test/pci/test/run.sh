@@ -30,6 +30,9 @@ for variant in "$@"; do
     esac
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/test_pci.c -o "$out/pci-$variant" -lpthread
     ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/guest_vsock.c pci/test/test_vsock.c -o "$out/vsock-$variant" -lpthread
+    ${CC:-gcc} "${flags[@]}" "${san[@]}" pci/*.c pci/test/testvm.c pci/test/test_devices.c -o "$out/devices-$variant" -lpthread
+    run "$out/devices-$variant"
+    run UVM_PCI_MSIX=0 UVM_DISK_AT_ONCE=0 "$out/devices-$variant"
     run "$out/pci-$variant"
     run UVM_PCI_MSIX=0 UVM_PCI_BRIDGE=1 UVM_PCI_LOG=1 "$out/pci-$variant"
     run UVM_PCI_MSI=0 "$out/pci-$variant"

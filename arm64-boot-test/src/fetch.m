@@ -265,6 +265,13 @@ int fetch_list(void) {
     return 0;
 }
 
+int fetch_part(NSString *part, NSString *name) {
+    NSDictionary *about, *man = open_image(nil, &about);
+    NSString *path = man[part][@"Info"][@"Path"];
+    NSData *d = path ? extract(path) : nil;
+    return d && [d writeToFile:in_cache(name) atomically:YES] ? 0 : -1;
+}
+
 int fetch_base(void) {
     if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK)) return 0;
     NSDictionary *about, *man = open_image(nil, &about);

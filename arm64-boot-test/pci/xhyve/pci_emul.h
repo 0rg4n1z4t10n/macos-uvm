@@ -31,6 +31,13 @@ static inline void pci_set_cfgdata32(struct pci_devinst *pi, int at, uint32_t v)
 static inline uint16_t pci_get_cfgdata16(struct pci_devinst *pi, int at) { uint16_t v; memcpy(&v, pi->cfg + at, 2); return v; }
 static inline uint32_t pci_get_cfgdata32(struct pci_devinst *pi, int at) { uint32_t v; memcpy(&v, pi->cfg + at, 4); return v; }
 
+/* Puts one more device into the next slot, before the guest starts; 0 or -1. */
+int pci_add(const struct pci_devemu *kind, char *options, uint16_t virtio_type, uint32_t class_code);
+
+struct vqueue_info;
+/* For a device that is called with its lock held: vq_interrupt() as soon as the lock is free. */
+void pci_interrupt_after(struct vqueue_info *vq);
+
 /* False when one message stands for all queues. */
 int pci_intr_per_queue(struct pci_devinst *pi);
 /* How many vectors the driver may choose from. */

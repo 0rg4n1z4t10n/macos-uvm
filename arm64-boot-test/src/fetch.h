@@ -9,4 +9,6 @@ int fetch_all(NSString *url_text);
 /* Leaves base.dmg (or base.dmg.aea), Apple's recovery system, and base-trustcache.raw there. */
 int fetch_base(void);
 int fetch_list(void);
+/* Leaves one small part of the build manifest there under another name. */
+int fetch_part(NSString *part, NSString *name);
 blob map_file(NSString *name);
