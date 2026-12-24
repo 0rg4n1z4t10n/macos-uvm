@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Starts our own Darwin kernels with KVM, in QEMU and in uvm-vmm. They're built from Apple's public source with open stand-ins and
 # published as a pre-release; a checkout whose kernels are already there doesn't build them again (vmm/kernel/linux/README.md).
-# run 24
+# run 25
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 
 env:
   PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
-  VMM_COMMIT: 0573e80
+  VMM_COMMIT: "0573e80"
 
 jobs:
   kernels:
