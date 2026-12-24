@@ -58,6 +58,12 @@ line drop /System/Library/dyld/aot_shared_cache
 # The folders that the kernel mounts on or looks for, and links to the Data volume, as Apple's recovery system has them.
 for d in /System/Volumes/{Data,Preboot,VM,Update,Hardware,xarts,iSCPreboot} /Volumes /.vol /.nofollow /.resolve; do line dir $d; done
 line dir /dev 555
+# Folders of the system volume that lead to the Data volume (hostfs doesn't follow them); ours go in /usr/local.
+if [ "${1:-full}" = full ] && [ -f "$root/usr/share/firmlinks" ]; then
+  while IFS=$'\t' read -r from to; do
+    case $from in /usr/local) line drop $from; line dir $from ;; /usr/*|/System/*) line drop "$from"; line link "$from" "/System/Volumes/Data/$to" ;; esac
+  done < "$root/usr/share/firmlinks"
+fi
 for l in private Users Library Applications opt cores; do line link /$l System/Volumes/Data/$l; done
 for l in etc tmp var; do line link /$l private/$l; done
 

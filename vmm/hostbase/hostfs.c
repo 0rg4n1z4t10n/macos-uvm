@@ -36,6 +36,11 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#ifdef __APPLE__
+#include <sys/mount.h>
+#else
+#include <sys/vfs.h>
+#endif
 #include <unistd.h>
 
 #define BLOCK 4096u
@@ -155,7 +160,14 @@ static void take_stat(struct item *i, const struct stat *st)
 }
 
 /* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
-static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
+/* A firmlink leads from the system volume to the Data volume, but its folder has the system volume's st_dev. */
+static bool same_volume(const char *a, const struct statfs *volume_of)
+{
+	struct statfs fs;
+	return statfs(a, &fs) == 0 && !memcmp(&fs.f_fsid, &volume_of->f_fsid, sizeof fs.f_fsid);
+}
+
+static void take_tree(struct item *dir, const char *host, dev_t dev, const struct statfs *volume_of, bool all)
 {
 	DIR *d = opendir(host);
 	bool fresh = dir->child == NULL;
@@ -178,6 +190,13 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 			skipped_private++;
 			continue;
 		}
+		size_t len = strlen(host) + strlen(e->d_name) + 2;
+		char *path = need(malloc(len));
+		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
+		if (S_ISDIR(st.st_mode) && !same_volume(path, volume_of)) {
+			free(path);
+			continue;
+		}
 		struct item *i = fresh ? NULL : find(dir, e->d_name, strlen(e->d_name));
 		if (i && !(S_ISDIR(st.st_mode) && S_ISDIR(i->mode))) {
 			drop(i);
@@ -192,13 +211,11 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 			if (n < 0)
 				die("%s/%s: %s", host, e->d_name, strerror(errno));
 			i->target = need(strndup(target, (size_t)n));
+			free(path);
 			continue;
 		}
-		size_t len = strlen(host) + strlen(e->d_name) + 2;
-		char *path = need(malloc(len));
-		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
 		if (S_ISDIR(st.st_mode)) {
-			take_tree(i, path, dev, all);
+			take_tree(i, path, dev, volume_of, all);
 			free(path);
 		} else
 			i->host = path;
@@ -578,11 +595,12 @@ static void read_spec(const char *path)
 		if (!strcmp(what, "volume"))
 			snprintf(volume, sizeof volume, "%s", a);
 		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
-			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
+			struct statfs volume_of;
+			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode) || statfs(a, &volume_of) < 0)
 				die("%s:%d: no folder %s", path, number, a);
 			struct item *i = at_path(b, S_IFDIR | 0755);
 			take_stat(i, &st);
-			take_tree(i, a, st.st_dev, field[3] && !strcmp(field[3], "all"));
+			take_tree(i, a, st.st_dev, &volume_of, field[3] && !strcmp(field[3], "all"));
 			for (i = i->child; i && *what == 'c'; i = i->next)
 				if (i->host && !strncmp(i->name, "dyld_shared_cache_", 18) && !sign_cache(i) &&
 				    !strstr(i->name, ".map") && !strstr(i->name, ".atlas"))
