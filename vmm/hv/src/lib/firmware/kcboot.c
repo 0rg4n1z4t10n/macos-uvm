@@ -395,6 +395,52 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
 	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
 }
 
+/*
+ * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
+ * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
+ * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
+ * vm_page_free_count tells it apart.
+ */
+static void
+small_page_chunks(const uint8_t *kc, size_t kc_size)
+{
+	const uint32_t chunk = 0x40000, small = 0x1000;
+	uint64_t count, count_end, inside, inside_end, text = 0, end;
+	uint8_t *places[2], *p;
+	int found = 0;
+
+	if (!symbol_range(kc, kc_size, "_vm_page_free_count", &count, &count_end) ||
+	    !symbol_range(kc, kc_size, "_vm_free_delayed_pages", &inside, &inside_end) ||
+	    (end = text_end(kc, inside, 0, &text)) == 0 || text < KERNEL_BASE) {
+		fprintf(stderr, "kcboot: page chunks as usual, no symbols\n");
+		return;
+	}
+	p = gpa(text - KERNEL_BASE);
+	for (uint64_t i = 64; i + 68 <= end - text; i++) {
+		uint32_t value;
+		int32_t offset;
+		bool near = false;
+		memcpy(&value, p + i, 4);
+		if (value != chunk && value != chunk - 1)
+			continue;
+		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
+			memcpy(&offset, p + j, 4);
+			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
+			near = to == count || to + 4 == count;
+		}
+		if (near && found++ < 2)
+			places[found - 1] = p + i;
+	}
+	bool one = found == 1 || (found == 2 && places[1] - places[0] < 128);
+	for (int i = 0; one && i < found; i++) {
+		uint32_t value;
+		memcpy(&value, places[i], 4);
+		value -= chunk - small;
+		memcpy(places[i], &value, 4);
+	}
+	fprintf(stderr, "kcboot: page chunk found %d times, %s\n", found, one ? "now 16 MB" : "left as it is");
+}
+
 /* One pass over the kexts' chained pointers; it changes them only if APPLY. -1 if something is unusual. */
 static int64_t
 fixup_pass(uint64_t starts, uint64_t limit, uint64_t text, uint64_t base, bool apply)
@@ -595,6 +641,9 @@ kcboot(void)
 		skip_zeroing(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
 		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
+
+	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
+		small_page_chunks(kc, (size_t)st.st_size);
 
 	const char *fixups = getenv("UVM_VMM_FIXUPS");
 	if (fixups != NULL && *fixups == '1' && mh_vm != 0)
