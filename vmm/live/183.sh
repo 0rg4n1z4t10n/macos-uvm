@@ -1,25 +1,23 @@
-# Reading ahead only what a start uses: a list made from the pages that were used (used) against today's, which also has what the kernel read around them (all), and no reading ahead (none). And what it costs that Apple's /bin/sh is a program that only starts bash: the first command by /bin/bash itself (bash). And the shorter list with the disk's reads asked for by a process beside uvm-init (aside). Six starts each, in turns.
+# On top of the new defaults (new: hashes for the code only, the shorter list): the signature in two parts, the second after the first command and nothing held (later); the disk's reads asked for by a process beside uvm-init (aside); the first command by bash itself, which Apple's sh only starts (bash). Up to eight starts each in turns, and the web answer for new. Then the limit for wired memory while the kernel still sets memory up.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh"; sed -n '/^refresh()/,/^}/p' "$W/vmm/live/171.sh"; sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
-"$B/get-basesystem.sh"
+export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+"$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-export WARM=$W/vmm/guest/warm/24H241.txt
-if [ -f hfsall/disk.img ]; then refresh hfsall; else mounted hfsimage hfsall; fi
-rm -rf base; mkdir base; cp -c hfsall/* base/; cp kit/boot.kc base/boot.kc; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' base/image.json | head -1 > base/boot-uuid
-"$B/warmlist.sh" base used.txt || exit 1; cp used.txt log/used.txt
-for f in "$WARM" used.txt; do awk '/^!/ {exit} !/^[\/?]/ {s += $2; n++} END {print FILENAME, s / 1024, "MB in", n, "parts"}' "$f"; done
-rm -rf hfsused; mkdir hfsused; cp -c hfsall/* hfsused/
-d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage hfsused/disk.img | awk '/HFS/ {print $1; exit}'); mkdir -p mntw
-sudo mount -t hfs -o nobrowse "$d" "$PWD/mntw" && sudo cp used.txt mntw/usr/local/uvm/warm && cmp used.txt mntw/usr/local/uvm/warm && echo "list replaced"; sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
-cat hfsall/disk.img hfsused/disk.img > /dev/null
-k=(all used none bash aside)
-for r in 81 82 83 84 85 86; do
-  for i in 0 1 2 3 4; do
-    v=${k[$(((i * (r % 2 ? 1 : 4) + r) % 5))]}; HFS=hfsall a=""; case $v in used|aside) HFS=hfsused;; esac; [ $v != aside ] || a=uvm.warm=95; [ $v != none ] || a=uvm.warm=0; FIRST=/bin/sh; [ $v != bash ] || FIRST=/bin/bash; export FIRST
-    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
-    [ "$r$v" != 81all ] || guest hfs-$v-$r 'sysctl hw.memsize; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do echo $(sysctl -n kern.monotonicclock vm.pages vm.global_user_wire_limit 2>&1); sleep 0.5; done' > log/183-limit.txt 2>&1
-    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
-  done
-done > log/183-boots.txt; grep -c ROW log/183-boots.txt
-python3 "$H/ci/marks.py" <(grep -- "-8[0-9] " log/rows.txt) all used none bash aside; python3 "$H/ci/hostspeed.py" <(grep -- "-8[0-9] " log/rows.txt) log all used none bash aside; grep "NET.*-8[0-9] " log/183-boots.txt; cat log/183-limit.txt
-HFS=hfsall BOOT_ARGS="$KCARGS" one hfs-sh-87; for s in "" "exec -a /bin/sh /bin/bash"; do guest hfs-sh-87 "${s:-/bin/sh} -c 'echo \$0 \$BASH \$SHELLOPTS \$BASHOPTS; env | sort'"; done; down hfs-sh-87
+rm -rf hfs*; mounted hfsimage hfsall
+again() { # FOLDER HASHES: a copy of hfsall whose library cache is signed in another way
+  local d; rm -rf "$1"; mkdir "$1" mntw 2> /dev/null; cp -c hfsall/* "$1/"
+  d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$1/disk.img" | awk '/HFS/ {print $1; exit}')
+  sudo mount -t hfs -o nobrowse "$d" "$PWD/mntw" && sudo env CACHE_HASHES="$2" python3 "$W/vmm/recovery/resign.py" mntw/System/Library/dyld/dyld_shared_cache_x86_64 mntw/System/Library/dyld/dyld_shared_cache_x86_64.01 | grep now
+  sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
+}
+again hfslater later; cat hfs{all,later}/disk.img > /dev/null; eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
+k=(new later aside bash); n=4
+for r in 161 162 163 164 165 166 167 168; do for ((i = 0; i < n; i++)); do
+  v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""; export FIRST=/bin/sh
+  case $v in later) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287 uvm.hold=0";; aside) a=uvm.warm=95;; bash) FIRST=/bin/bash;; esac
+  HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r > /dev/null
+  [ $v != new ] || net hfs-$v-$r
+  [ $r$v != 161new ] || guest hfs-$v-$r 'sysctl hw.memsize; for i in 1 2 3 4 5 6 7 8 9 10; do echo $(sysctl -n vm.pages vm.global_user_wire_limit); sleep 0.7; done; for s in "/bin/sh" "exec -a /bin/sh /bin/bash"; do eval "$s -c \"echo \\\$0 \\\$BASH \\\$SHELLOPTS; env\"" | sort | cksum; done' 2>&1
+  down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+done; done
+python3 "$H/ci/marks.py" <(grep -E -- "-16[1-8] " log/rows.txt) "${k[@]}"; python3 "$H/ci/hostspeed.py" <(grep -E -- "-16[1-8] " log/rows.txt) log "${k[@]}"

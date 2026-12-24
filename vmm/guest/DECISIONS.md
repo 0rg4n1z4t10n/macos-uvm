@@ -22,6 +22,9 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
 | `/etc/ssh` is a folder of links | Copying Apple's files to the Data volume at each start read them all | copying `/etc` | not measured by itself | A program that changes a file there has to replace the link | `uvm.etc=copy` |
 | Name lookups don't load libnetwork (`quiet_lookup()` in `hostbase/hostfs.c`, one byte of the library cache) | `getaddrinfo` loads it and 212 libraries with it, 20 MB, to wake a VPN and for networks without IPv4, before it asks anything: 1.3 of the 1.35 s of a first lookup (live 168) | reading those libraries ahead: 0.19 s a lookup, but 0.4 s more to the first command (live 169) | 30 ms a first lookup against 1.57 s, web answer 5.1 s after the VM's start against 7.3 (live 169, medians of six starts each) | A VPN that starts by name, or an IPv6-only network with an address typed as IPv4, won't work; the byte is found by the code around it and left alone where that differs. Such an image isn't for a registry: `image.json` (`disk.changed`) and `/usr/local/uvm/changed` name the change | `LIBNETWORK=1` when the image or map is made |
 | A layer says in `uvm-layer.json` what it adds (`layers.c`) | An image has to bring tools and services without a change of the base | fixed folder names in a layer: nothing to read, but no order and no choice | costs nothing without layers: the file is read after a mount | Commands wait for the mounts only with `uvm.layers=N` | leave the file out |
+| The library cache's signature has hashes for the code only (`code_pages()` in `hostbase/hostfs.c`, `recovery/resign.py`), 2.9 MB in place of 4.3 | The kernel reads the signature before the first program runs. Each page of it is used for the first time twice, in the file's memory and in the kernel's copy, and that is slow under a virtual machine | hashes for 16 KB pages: an Intel kernel takes only 4 KB. The signature in two parts: about the same, but with a boot argument and more code | 0.83 s from process 1 to the first command against 1.20, faster in 4 of 4 rounds (live 182) | Damage to the data part of the file isn't noticed when a page is read; what a registry delivers is checked as a whole | `CACHE_HASHES=all` when the image is made |
+| The list of what to read ahead has only pages that a start used (`resident -u`, `ci/warmlist.sh`): 7.2 MB in place of 16.5 | The old list had all that was in memory after a start, also what the kernel had only read around the used pages. Reading those costs memory that nobody needs | no list: slower (live 176) | 1.06 s against 1.20 alone, and 0.67 s together with the row above, faster in 5 of 5 rounds; from VM start 3.33 s against 5.31 (medians, live 182) | as for the list itself | `WARM=` with another list |
+| The network's program and the disks start in a thread beside the folders' setup (`start_rest()` in `init.c`) | They took 46 ms before the folders were begun | one after the other | about 0.03 s of `uvm-init`'s own part (live 176) | the name service's socket is there before the first command, as before | `uvm.beside=0` |
 | While memory is still being set up, `uvm-init` raises the limit for wired memory by what is missing (`raise_limit()` in `init.c`) | With `UVM_VMM_PAGES_LATER` the kernel counts that memory as wired, so `mlock` fails for every program | leaving the setup in the start: about 0.3 s on a slow Mac, more on others (kernel thread) | makes that saving possible, nothing by itself | For the first seconds a program could wire more than Apple allows. It ends at Apple's value | nothing happens when no memory is missing |
 
 Tried and left out:
@@ -29,8 +32,6 @@ Tried and left out:
 - Unpacking only the parts of the library cache that a start reads: 4.3 s, against 4.0 packed and 2.8 all unpacked.
 - Reading those parts ahead from the first process, one after the other: moved the time, saved none.
 - Network naming through Apple's `configd` with its code replaced: works, but slower than our own program.
-- Hashes for the code part of the library cache only (`CACHE_HASHES=code`, off): no gain shown in 4 rounds, and a damaged image could give
-  wrong data without anyone noticing.
 - `trace`, `ktrace.c` and `resident.c` are test tools and not in the image's start.
 - The first lookup by our own service in the background (`uvm.look=1`, off): halves the next one, 0.63 s against 1.27, at the cost of
   the same work for starts that never look up a name.
@@ -40,14 +41,15 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured (live 171, 172):
+Being measured (live 183):
 
 - The disk's reads asked for by another process beside `uvm-init`'s start (`uvm.warm=64`).
-- A list of what to read ahead with only the pages that a start used, in place of all that was in memory after it.
-- The network's program and the disks started beside the folders' setup (on; `uvm.beside=0` for one after the other).
-- The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md). Reading it takes 0.33 s of a start on a slow
-  Mac, nearly all for the first use of memory, 17 ms for hashing (kernel thread, 497.log). Hashes for 16 KB pages would be a
-  quarter of it, but an Intel kernel takes only 4 KB. The boot argument it needs, `cs_enforcement_disable=1`, turns off what the
-  kernel calls system enforcement: that one signature covers each part of the library cache that is mapped, for all
-  programs or for one that maps parts of it itself (`vm_unix.c`). Enforcement for programs is off by default on a Mac, and what a hardened program asks
-  for itself is a flag of its own. Whether Apple's AMFI reads the argument too has to be seen.
+- The first command by `/bin/bash` itself: Apple's `/bin/sh` is a program that only starts it.
+- The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md), the large one handed over beside the start or after
+  the first command. With hashes for the whole file: 0.91 s beside the start and 0.83 after the first command, against 1.01 (live 176, six rounds).
+  The boot argument it needs, `cs_enforcement_disable=1`, turns off what the kernel calls system enforcement: that one signature
+  covers each part of the library cache that is mapped, for all programs or for one that maps parts of it itself (`vm_unix.c`).
+  Enforcement for programs is off by default on a Mac. A program can have it for itself (`CS_ENFORCEMENT`), and would be killed at a page
+  without a hash. On an Intel Mac of 420 processes only Apple's `UserEventAgent` had it (live 181); Developer ID programs with the hardened runtime,
+  such as GitHub's Node, don't, and hardened test programs loaded 26 libraries without the full signature (live 180). So only the
+  switch to launchd has to wait for it.
