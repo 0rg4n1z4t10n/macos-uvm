@@ -114,6 +114,8 @@ interrupts() {
 kernel_log() {
 	ignored='WARNING: See https'
 	! grep -q 'QEMU TCG' /proc/cpuinfo || ignored='WARNING: See https|nstable'
+	# Where exits are slow, Linux finds its timers too noisy to measure the TSC with.
+	! dmesg | grep -q 'could not calculate TSC khz' || ignored='WARNING: See https|nstable'
 	dmesg | grep -vE "$ignored" | grep -E 'BUG|WARNING|Call Trace|nstable|lockup|stall|hung|APIC error|nobody cared|I/O error|exception Emask|link is slow|Oops|failed command|MP-BIOS' > /tmp/bad
 	head -c 1200 /tmp/bad
 	[ ! -s /tmp/bad ]

@@ -39,6 +39,8 @@
 #include <stdlib.h>
 
 #define	CPUID_VM_HIGH		0x40000010
+/* Later leaves would show the host's own topology (0x1f) and features the guest doesn't get. */
+#define	CPUID_GUEST_HIGH	0x16
 
 static const char bhyve_id[12] = "bhyve bhyve ";
 
@@ -103,7 +105,7 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 	tsc_is_invariant = 1;
 	smp_tsc = 1;
 	do_cpuid(0, regs);
-	cpu_high = regs[0];
+	cpu_high = MIN(regs[0], CPUID_GUEST_HIGH);
 	do_cpuid(1, regs);
 	cpu_feature = regs[3];
 	do_cpuid(0x80000000, regs);
@@ -138,6 +140,9 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 		 * Pass these through to the guest
 		 */
 		case CPUID_0000_0000:
+			cpuid_count(*eax, *ecx, regs);
+			regs[0] = cpu_high;
+			break;
 		case CPUID_0000_0002:
 		case CPUID_0000_0003:
 		case CPUID_8000_0000:
