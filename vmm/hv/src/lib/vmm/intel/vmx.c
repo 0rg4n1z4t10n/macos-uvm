@@ -480,6 +480,10 @@ vmx_fix_cr4(u_long cr4)
  * answered.
  */
 static int uvm_run_until;
+
+/* UVM_VMM_VMCS_FULL=1: use the VMCS about as often as before, to compare. */
+static int uvm_vmcs_full;
+
 static volatile int uvm_in_run[VM_MAXCPU];
 static volatile uint32_t uvm_kicks[VM_MAXCPU], uvm_kicks_seen[VM_MAXCPU];
 
@@ -522,9 +526,11 @@ uvm_rekick_thread(UNUSED void *arg)
 static void
 uvm_run_init(void)
 {
-	const char *s = getenv("UVM_VMM_RUN_UNTIL");
+	const char *s = getenv("UVM_VMM_VMCS_FULL");
 	pthread_t t;
 
+	uvm_vmcs_full = s != NULL && strcmp(s, "1") == 0;
+	s = getenv("UVM_VMM_RUN_UNTIL");
 	if (s == NULL || strcmp(s, "1") != 0)
 		return;
 	if (pthread_create(&t, NULL, uvm_rekick_thread, NULL) != 0)
@@ -894,6 +900,8 @@ vmx_event_waiting(struct vmx *vmx, int vcpu, struct vlapic *vlapic)
 {
 	uint64_t info1, info2;
 
+	if (uvm_vmcs_full)
+		return (true);
 	vm_get_intinfo(vmx->vm, vcpu, &info1, &info2);
 	return (((info1 | info2) & VMCS_INTR_VALID) != 0 ||
 	    vm_nmi_pending(vmx->vm, vcpu) || vm_extint_pending(vmx->vm, vcpu) ||
@@ -1860,7 +1868,7 @@ emulate_rdmsr(struct vmx *vmx, int vcpuid, u_int num, bool *retu)
 static __inline bool
 vmx_exit_by_instruction(uint32_t reason)
 {
-	switch (reason) {
+	switch (uvm_vmcs_full ? ~0u : reason) {
 	case EXIT_REASON_INOUT:
 	case EXIT_REASON_CPUID:
 	case EXIT_REASON_HLT:
@@ -1883,7 +1891,7 @@ vmx_exit_info(int vcpu, uint32_t reason, uint64_t *qual, int *inst_length)
 	*qual = 0;
 	*inst_length = 0;
 
-	switch (reason) {
+	switch (uvm_vmcs_full ? ~0u : reason) {
 	case EXIT_REASON_EXT_INTR:
 	case EXIT_REASON_INTR_WINDOW:
 	case EXIT_REASON_NMI_WINDOW:
@@ -2298,7 +2306,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 		 */
 		vmexit->rip += (uint64_t) vmexit->inst_length;
 		vmexit->inst_length = 0;
-		if (!vmx->state[vcpu].vmcs_rip_valid ||
+		if (uvm_vmcs_full || !vmx->state[vcpu].vmcs_rip_valid ||
 		    vmx->state[vcpu].vmcs_rip != vmexit->rip)
 			vmcs_write(vcpu, VMCS_GUEST_RIP, vmexit->rip);
 		vmx->state[vcpu].vmcs_rip = vmexit->rip;
@@ -2400,7 +2408,7 @@ uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
 	if (r == EXIT_REASON_INOUT)
 		uvm_last_ioport[vcpu] = (uint32_t) (qual >> 16) & 0xffff;
 	/* VMCS can only be read on the vCPU's own thread, which this is. */
-	if (!uvm_want_state[vcpu] && r != EXIT_REASON_HLT)
+	if (!uvm_want_state[vcpu] && r != EXIT_REASON_HLT && !uvm_vmcs_full)
 		return;
 	uvm_want_state[vcpu] = 0;
 	uvm_cs_base[vcpu] = vmcs_read(vcpu, VMCS_GUEST_CS_BASE);
@@ -2496,7 +2504,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	vlapic = vm_lapic(vm, vcpu);
 	vmexit = vm_exitinfo(vm, vcpu);
 
-	if (!vmx->state[vcpu].vmcs_rip_valid ||
+	if (uvm_vmcs_full || !vmx->state[vcpu].vmcs_rip_valid ||
 	    vmx->state[vcpu].vmcs_rip != (uint64_t) rip) {
 		vmcs_write(vcpu, VMCS_GUEST_RIP, ((uint64_t) rip));
 		vmx->state[vcpu].vmcs_rip = (uint64_t) rip;

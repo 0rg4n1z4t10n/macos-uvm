@@ -242,8 +242,8 @@ one Intel runner, single boots unless noted.
 
 ### Speed switches
 
-Environment variables of `uvm-vmm-core`, all off by default. Compiled for macOS
-only; none has been timed yet (2026-12-24).
+Environment variables of `uvm-vmm-core`, for comparing on one build. Nothing
+here has run on a Mac yet (2026-12-24).
 
 | Variable | Effect |
 |---|---|
@@ -251,6 +251,7 @@ only; none has been timed yet (2026-12-24).
 | `UVM_VMM_RUN_UNTIL=1` | `hv_vcpu_run_until(FOREVER)` instead of `hv_vcpu_run`. The old call comes back for every EPT violation in mapped RAM, although the kernel has resolved it (SDK header). |
 | `UVM_VMM_MEM=prefault` | Background threads (`UVM_VMM_MEM_THREADS`, 2) touch guest RAM: the first 512 MB, the last 512 MB below 3 GB, RAM above 4 GB, then the rest, up to `UVM_VMM_MEM_MB` (0: all). |
 | `UVM_VMM_MEM=superpage` | 2 MB host pages for the first `UVM_VMM_MEM_MB` (1024) in that order, but low memory first; allocated before the VM starts. Falls back to plain memory with a message. |
+| `UVM_VMM_VMCS_FULL=1` | Reads the VMCS about as often as before (12 fields per I/O exit); without it, an I/O exit reads 4 and a RAM fault 5. |
 | `UVM_VMM_FASTBLK=0` | Hides the firmware's fast disk port (0xB1D0, `lib/uvm_fastblk.c`), which is otherwise always there. |
 
 `-w` only makes unknown MSRs harmless; it wires no memory.
