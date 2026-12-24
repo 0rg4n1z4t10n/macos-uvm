@@ -1,4 +1,4 @@
-From a5f1bb3ca6a5accedaa4a4ba83f814049e7c4295 Mon Sep 17 00:00:00 2001
+From 341ef901038ec99f72c8f8155892d32b0b640a5e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 16:50:27 +0000
 Subject: [PATCH 4/4] kcboot: skip pmap_init's zeroing on macOS 10.8 to 26, not
@@ -11,9 +11,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  vmm/hv/src/lib/firmware/kcboot.c |  46 ++++++---
  vmm/hv/tests/kcload.c            |  53 ++++++++++
- vmm/hv/tests/kcload_check.py     | 137 ++++++++++++++++++++++++++
- vmm/hv/tests/test_kcboot.py      | 164 +++++++++++++++++++++++++++++++
- 4 files changed, 389 insertions(+), 11 deletions(-)
+ vmm/hv/tests/kcload_check.py     | 138 ++++++++++++++++++++++++++
+ vmm/hv/tests/test_kcboot.py      | 165 +++++++++++++++++++++++++++++++
+ 4 files changed, 391 insertions(+), 11 deletions(-)
  create mode 100644 vmm/hv/tests/kcload.c
  create mode 100644 vmm/hv/tests/kcload_check.py
  create mode 100644 vmm/hv/tests/test_kcboot.py
@@ -150,10 +150,10 @@ index 0000000..0963415
 +}
 diff --git a/vmm/hv/tests/kcload_check.py b/vmm/hv/tests/kcload_check.py
 new file mode 100644
-index 0000000..51726a6
+index 0000000..94999e5
 --- /dev/null
 +++ b/vmm/hv/tests/kcload_check.py
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,138 @@
 +#!/usr/bin/env python3
 +"""Is a kernel in guest memory as it should be? kcload_check.py KERNEL MEMORY REGISTERS [CHANGES]
 +
@@ -216,16 +216,17 @@ index 0000000..51726a6
 +pmap = symbols.get("_pmap_init", 0)
 +pmap_end = min([v for v in symbols.values() if v > pmap], default=0)
 +
-+segs, changed = segments(k, 0), []
++# __CTF has contents but no memory.
++segs, changed = [s for s in segments(k, 0) if s[2]], []
 +for s, va, vs, fo, fs in segs:
 +    here = mem[va - BASE:va - BASE + vs]
 +    want = k[fo:fo + fs] + bytes(vs - fs)
 +    if here != want:
 +        changed += [va + i for i in range(vs) if here[i] != want[i]]
 +check(all(pmap <= a < pmap_end for a in changed) and len(changed) <= most, "%d segments as in the file, %d bytes changed%s" % (len(segs), len(changed), " in pmap_init" if changed else ""))
-+top = max(va + vs for _, va, vs, _, _ in segs if vs)
-+low = min(va for _, va, vs, _, _ in segs if vs)
-+overlap = [(a[0], b[0]) for a in segs for b in segs if a[0] < b[0] and a[2] and b[2] and a[1] < b[1] + b[2] and b[1] < a[1] + a[2]]
++top = max(va + vs for _, va, vs, _, _ in segs)
++low = min(va for _, va, vs, _, _ in segs)
++overlap = [(a[0], b[0]) for a in segs for b in segs if a[0] < b[0] and a[1] < b[1] + b[2] and b[1] < a[1] + a[2]]
 +check(not overlap, "no segments overlap" + (": %s" % overlap if overlap else ""))
 +
 +start = symbols.get("_pstart", symbols.get("__start", 0))
@@ -293,10 +294,10 @@ index 0000000..51726a6
 +sys.exit(wrong != 0)
 diff --git a/vmm/hv/tests/test_kcboot.py b/vmm/hv/tests/test_kcboot.py
 new file mode 100644
-index 0000000..51a52b2
+index 0000000..459e048
 --- /dev/null
 +++ b/vmm/hv/tests/test_kcboot.py
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,165 @@
 +#!/usr/bin/env python3
 +"""Loads made-up kernels of each form with the VMM's own code, without a VM: test_kcboot.py [CC]
 +
@@ -358,7 +359,8 @@ index 0000000..51a52b2
 +    link = (table + names).ljust(0x1000, b"\0")
 +    parts, commands, at = [], [], 0x4000 if fileset else 0
 +    for name, va, data, vs in (("__TEXT", 0x200000, text, 0x3000), ("__DATA", 0x203000, os.urandom(0x1000), 0x5000), ("__HIB", 0x100000, hib, 0x1000),
-+                               ("__PRELINK_TEXT", 0x300000, driver, 0x1000), ("__PRELINK_INFO", 0x301000, info, 0x1000), ("__LINKEDIT", 0x302000, link, 0x1000)):
++                               ("__PRELINK_TEXT", 0x300000, driver, 0x1000), ("__PRELINK_INFO", 0x301000, info, 0x1000), ("__CTF", 0x302000, os.urandom(0x1000), 0),
++                               ("__LINKEDIT", 0x302000, link, 0x1000)):
 +        commands.append(segment(name, BASE + va, vs, at, len(data)))
 +        if name == "__LINKEDIT":
 +            commands.append(struct.pack("<6I", 2, 24, at, len(table) // 16, at + len(table), len(names)))

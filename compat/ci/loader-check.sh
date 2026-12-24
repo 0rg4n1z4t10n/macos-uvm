@@ -24,9 +24,10 @@ python3 -I "$src/vmm/vmm/tools/unpack-kernel.py" "$kernel" "$d/kernel" || exit 1
 strings -n 20 "$d/kernel" | grep -m1 "Darwin Kernel Version" | sed 's/^/KERNEL /'
 
 export ASAN_OPTIONS=detect_leaks=0
+arguments="serial=0 keepsyms=1"
 load() { # load LOADER [NAME=VALUE]...
   local b=$1; shift
-  env "$@" "$src/kcload-$b" "$d/kernel" media=11111111-2222-3333-4444-555555555555 "serial=0 keepsyms=1" "$d/memory" > "$d/registers" 2> "$d/said"
+  env "$@" "$src/kcload-$b" "$d/kernel" media=11111111-2222-3333-4444-555555555555 "$arguments" "$d/memory" > "$d/registers" 2> "$d/said"
 }
 check() { python3 -I "$src/vmm/vmm/hv/tests/kcload_check.py" "$d/kernel" "$d/memory" "$d/registers" "$@"; }
 for b in vmm kernel; do
@@ -41,6 +42,7 @@ one() { # one WHAT NAME=VALUE...: what a change says on this kernel
 classes='IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*'
 one "zeroing left out" UVM_VMM_FRESH_MEMORY=1
 one "16 MB page chunks" UVM_VMM_PAGE_CHUNK=1
+python3 -I "$here/chunk-places.py" "$d/kernel"
 one "pages later" UVM_VMM_PAGES_LATER=5000
 one "pages later, own thread" UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGES_PRIORITY=20
 one "no wait between processors" UVM_VMM_FAST_IPI=1
@@ -48,7 +50,7 @@ one "lazy timer" UVM_VMM_LAZY_TIMER=1
 one "variables" UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1,vm_page_bucket_count=131072,preheat_min_bytes=32768:262144
 one "shorter driver list" UVM_VMM_TRIM=1 "UVM_VMM_DROP_CLASSES=$classes"
 python3 -I "$here/prelink-list.py" "$d/kernel" "$d/memory" || failed=1
-one "symbols left out" UVM_VMM_LINKEDIT=0
+arguments=serial=0 one "symbols left out" UVM_VMM_LINKEDIT=0
 one "drivers left out" UVM_VMM_TRIM=1 "UVM_VMM_KEXTS=$src/kernel/vmm/kernel/sets/loaded.txt"
 echo "CHANGE network card names: $(python3 -I "$src/vmm/vmm/guest/netkey.py" "$d/kernel" com.apple.security.uvm-names-network-interfaces 2>&1 | tail -1 | sed "s|$d/||")"
 [ $failed = 0 ] && echo "loader $v: good" || echo "loader $v: WRONG"
