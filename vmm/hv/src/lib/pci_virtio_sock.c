@@ -657,6 +657,7 @@ conn_start(struct pci_vtsock_softc *sc, struct vtsock_conn *c, uint32_t port)
 				break;
 	} while (other != NULL);
 	c->local_addr.port = sc->next_port;
+	c->since = now_ms();
 	c->state = CONN_WAITING;
 	DPRINTF("host connects "PRIaddr" <> "PRIaddr"%s", FMTADDR(c->local_addr),
 		FMTADDR(c->peer_addr),
@@ -1189,6 +1190,16 @@ handle_timers(struct pci_vtsock_softc *sc, int64_t now)
 				if (c->client_gone)
 					wake = now;
 				else
+					wake = min(wake, now + CLIENT_CHECK_INTERVAL);
+			}
+			else if (!c->client_gone && !c->rd_eof &&
+			    (conn_peer_free(c) == 0 || !conn_reading(c))) {
+				if (client_gone(c)) {
+					conn_local_shutdown(c, conn_reading(c) ?
+					    VIRTIO_VSOCK_FLAG_SHUTDOWN_RX :
+					    VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
+					wake = now;
+				} else
 					wake = min(wake, now + CLIENT_CHECK_INTERVAL);
 			}
 			in_shut = (c->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) ||

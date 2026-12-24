@@ -201,6 +201,15 @@ vi_vq_init(struct virtio_softc *vs, uint32_t pfn)
 	vq->vq_save_used = 0;
 }
 
+void
+vq_disable(struct vqueue_info *vq)
+{
+	fprintf(stderr, "%s: bad request in queue %d, ignoring the queue until "
+	    "the guest sets it up again\r\n", vq->vq_vs->vs_vc->vc_name,
+	    vq->vq_num);
+	vq->vq_flags = 0;
+}
+
 /*
  * Helper inline for vq_getchain(): record the i'th "real"
  * descriptor.
@@ -332,15 +341,17 @@ vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 			    name);
 			return (-1);
 		} else {
-			n_indir = vdir->vd_len / 16;
-			if ((vdir->vd_len & 0xf) || n_indir == 0) {
+			uint32_t len = vdir->vd_len;
+
+			n_indir = len / 16;
+			if ((len & 0xf) || n_indir == 0) {
 				fprintf(stderr,
 				    "%s: invalid indir len 0x%x, "
 				    "driver confused?\r\n",
-				    name, (u_int)vdir->vd_len);
+				    name, len);
 				return (-1);
 			}
-			vindir = paddr_guest2host(vdir->vd_addr, vdir->vd_len);
+			vindir = paddr_guest2host(vdir->vd_addr, len);
 			if (vindir == NULL)
 				goto badaddr;
 			/*

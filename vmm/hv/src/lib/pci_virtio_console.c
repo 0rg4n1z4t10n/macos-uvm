@@ -41,7 +41,8 @@
  * one is hung up on.  While nobody is connected the device keeps the last
  * HOLD_SIZE bytes from the guest for the next client and forgets older ones.
  * With a client connected nothing is lost in either direction: a slow side
- * makes the other wait.
+ * makes the other wait.  A client that stops reading can so stop a guest whose
+ * driver waits for the device, as Linux's hvc console does.
  *
  * Without "multiport" there is one port and VIRTIO_CONSOLE_F_MULTIPORT isn't
  * offered, which is all that Apple's own VMM offers macOS guests.  A plain
@@ -50,6 +51,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
 #include <sys/un.h>
@@ -64,6 +66,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <xhyve/pci_emul.h>
@@ -90,6 +93,7 @@
 
 /* How often to see whether a client that sends no more is still there, ms. */
 #define	CLIENT_CHECK_INTERVAL	1000
+#define	DRAIN_LIMIT		5000
 
 struct pci_vtcon_config {
 	uint16_t cols;
@@ -113,6 +117,7 @@ struct pci_vtcon_port {
 	int pollfd;			/* index in the poll set, or -1 */
 	bool rd_ready, rd_eof;
 	bool wr_ready;
+	uint64_t next_waits;		/* the next client, since; or 0 */
 	size_t tx_done;		/* bytes of the first chain already written */
 
 	uint8_t *hold;
@@ -206,22 +211,41 @@ client_gone(struct pci_vtcon_port *port)
 		(p.revents & (POLLHUP | POLLERR | POLLNVAL)));
 }
 
+static uint64_t
+now_ms(void)
+{
+	struct timespec ts;
+
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ((uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000);
+}
+
 static void
 client_close(struct pci_vtcon_port *port)
 {
 	close(port->fd);
 	port->fd = -1;
+	port->next_waits = 0;
 	port->want_open = true;
 }
 
 static void
 client_accept(struct pci_vtcon_port *port)
 {
-	int fd;
+	int fd, unread;
 
+	/* What the last client sent before it left goes to the guest first. */
+	if (port->fd >= 0 && client_gone(port)) {
+		if (!port->rd_eof && ioctl(port->fd, FIONREAD, &unread) == 0 &&
+		    unread > 0) {
+			if (port->next_waits == 0)
+				port->next_waits = now_ms();
+			if (now_ms() - port->next_waits < DRAIN_LIMIT)
+				return;
+		}
+		client_close(port);
+	}
 	while ((fd = accept(port->listen_fd, NULL, NULL)) >= 0) {
-		if (port->fd >= 0 && client_gone(port))
-			client_close(port);
 		if (port->fd >= 0 || setup_socket(fd) < 0) {
 			close(fd);
 			continue;
@@ -506,8 +530,10 @@ build_poll_set(struct pci_vtcon_softc *sc, struct pollfd *p)
 
 	p[n++] = (struct pollfd) { .fd = sc->wake_fd, .events = POLLIN };
 	for (i = 0; i < sc->nr_ports; i++)
-		p[n++] = (struct pollfd) { .fd = sc->ports[i].listen_fd,
-					   .events = POLLIN };
+		p[n++] = (struct pollfd) {
+			.fd = sc->ports[i].next_waits ? -1 :
+				sc->ports[i].listen_fd,
+			.events = POLLIN };
 
 	/* A closed socket is always ready, so list only what has a use. */
 	for (i = 0; i < sc->nr_ports; i++) {
@@ -547,7 +573,7 @@ handle_poll_set(struct pci_vtcon_softc *sc, const struct pollfd *p)
 			if (p[port->pollfd].events & POLLOUT)
 				port->wr_ready = true;
 		}
-		if (p[1 + i].revents != 0)
+		if (p[1 + i].revents != 0 || port->next_waits != 0)
 			client_accept(port);
 	}
 }
@@ -608,7 +634,8 @@ pci_vtcon_thread(void *arg)
 		nfds = build_poll_set(sc, p);
 		pthread_mutex_unlock(&sc->io_mtx);
 		for (i = 0; i < sc->nr_ports; i++)
-			if (sc->ports[i].fd >= 0 && sc->ports[i].rd_eof && !busy)
+			if (((sc->ports[i].fd >= 0 && sc->ports[i].rd_eof) ||
+			     sc->ports[i].next_waits != 0) && !busy)
 				timeout = CLIENT_CHECK_INTERVAL;
 		if (poll(p, (nfds_t)nfds, timeout) < 0) {
 			if (errno != EINTR && errno != EAGAIN) {

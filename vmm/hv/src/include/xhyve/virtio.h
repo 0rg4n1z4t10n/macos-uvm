@@ -499,6 +499,8 @@ void vi_reset_dev(struct virtio_softc *);
 void vi_set_io_bar(struct virtio_softc *, int);
 int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 	int n_iov, uint16_t *flags);
+/* Stops using a queue whose requests make no sense. */
+void	vq_disable(struct vqueue_info *vq);
 void vq_retchain(struct vqueue_info *vq);
 void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
 int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);

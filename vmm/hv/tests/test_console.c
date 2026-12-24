@@ -628,9 +628,32 @@ test_options(void)
 	CHECK(vm_add_device(test_pci_de_vcon, o) == NULL);
 }
 
+/* What a client sent before it left still arrives when the next one is there. */
+static void
+test_handover(void)
+{
+	int fd, next;
+
+	g_reset(plain);
+	fd = hopen("con");
+	hwrite(fd, 5, 50000);
+	msleep(20);
+	close(fd);
+	next = hopen("con");
+	hwrite(next, 7, 1000);
+	msleep(50);
+	g_start(plain, false, IRQ_MSI);
+	g_wait_in(plain, 0, 51000);
+	CHECK(pattern_ok(5, 0, plain->port[0].in, 50000));
+	CHECK(pattern_ok(7, 0, plain->port[0].in + 50000, 1000));
+	g_write(plain, 0, 8, 100);
+	hread(next, 8, 0, 100, 0);
+	close(next);
+}
+
 #define T(name) { #name, test_##name }
 static const struct { const char *name; void (*run)(void); } tests[] = {
-	T(plain), T(hold), T(slow_client), T(multiport), T(malformed), T(options),
+	T(plain), T(hold), T(handover), T(slow_client), T(multiport), T(malformed), T(options),
 };
 
 int
