@@ -822,8 +822,9 @@ vmx_inject_nmi(struct vmx *vmx, int vcpu)
 }
 
 /*
- * The shadow of sti or mov ss ends with the instruction the VMM completed. It
- * matters only to an event about to be injected, so most exits don't look.
+ * The shadow of sti or mov ss ends with the instruction the VMM completed. Only
+ * an event that waits needs to know, and the hlt of "sti; hlt; cli": left in its
+ * shadow, the cli would run before any interrupt gets in.
  */
 static uint32_t
 vmx_interruptibility(struct vmx *vmx, int vcpu, uint64_t guestrip)
@@ -910,6 +911,7 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 	 * not needed for correctness.
 	 */
 	if ((vmx->cap[vcpu].proc_ctls & PROCBASED_INT_WINDOW_EXITING) != 0) {
+		(void) vmx_interruptibility(vmx, vcpu, guestrip);
 		VCPU_CTR0(vmx->vm, vcpu, "Skip interrupt injection due to "
 		    "pending int_window_exiting");
 		return;
@@ -2000,6 +2002,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 		vmm_stat_incr(vmx->vm, vcpu, VMEXIT_HLT, 1);
 		vmexit->exitcode = VM_EXITCODE_HLT;
 		vmexit->u.hlt.rflags = vmcs_read(vcpu, VMCS_GUEST_RFLAGS);
+		(void) vmx_interruptibility(vmx, vcpu, vmexit->rip + (uint64_t) vmexit->inst_length);
 		break;
 	case EXIT_REASON_MTF:
 		vmm_stat_incr(vmx->vm, vcpu, VMEXIT_MTRAP, 1);
