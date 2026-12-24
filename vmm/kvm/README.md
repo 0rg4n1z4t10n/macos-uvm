@@ -106,6 +106,7 @@ once). Needs `busybox-static`, `cpio`, `kmod`, `zstd` and a static libc.
 The second form starts a kernel without firmware (`-f kcboot`). `vmm/kernel/linux` builds one from Apple's public
 source, with a small process 1 of ours that becomes a disk in memory (`UVM_VMM_RAMDISK`), and
 `boot/mkcollection.py` makes the `.kc`. The kernel stays on the machine that built it, and Apple's own kernels stay on
-Macs. XNU refuses an AMD processor, so the script sets `UVM_KVM_INTEL=1`, which shows the guest an Intel one.
+Macs. XNU halts before its first output on a processor that no Mac had, AMD's and newer Xeons, so the
+script sets `UVM_KVM_INTEL=1`, which shows the guest an Intel Penryn.
 
 `QUIT` makes uvm-vmm print each CPU's state, the interrupts it was given and its last 48 accesses before it stops.

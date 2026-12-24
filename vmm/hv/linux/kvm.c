@@ -421,8 +421,8 @@ supported(const struct kvm_cpuid2 *s, uint32_t leaf, uint32_t sub, int reg)
 }
 
 /*
- * UVM_KVM_INTEL=1: an AMD host shows the guest an Intel Penryn with the host's
- * instructions, since XNU starts on Intel's processors only.
+ * UVM_KVM_INTEL=1: show the guest an Intel Penryn with the host's instructions.
+ * XNU starts only on the Intel models that Macs had.
  */
 static void
 pose_as_intel(struct kvm_cpuid2 *t)
@@ -435,8 +435,6 @@ pose_as_intel(struct kvm_cpuid2 *t)
 
 		switch (e->function) {
 		case 0:
-			if (e->ebx == 0x756e6547)
-				return;
 			e->ebx = 0x756e6547, e->edx = 0x49656e69, e->ecx = 0x6c65746e;
 			break;
 		case 1:
