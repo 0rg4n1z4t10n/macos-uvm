@@ -1,11 +1,30 @@
-# Our process 1 against Apple's launchd with only our agent as its job, plain and with its boot tasks trimmed; three boots each, interleaved.
+# Why several commands at once take 0.3 s over vsock, with the device's packet trace; and what sshd waits for.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-image uvm UNCOMPRESS=System/Library/dyld
-image trim PID1= TRIM=1 JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
-image launchd PID1= EARLY= JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
-grep -a -E "boot-task|Early boot|Doing boot" vm/serial.log | cut -c1-170 | tail -40
-L=$(mktemp -d); d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage vm/BaseSystem.cdr | awk 'NR==1 {print $1}'); v=$(python3 "$GITHUB_WORKSPACE/vmm/recovery/volumes.py" "$d" | awk -F'\t' '$2 ~ /Base System/ {print $1}')
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$v" "$L"; strings -a "$L/sbin/launchd" | grep -i -E "restore|osenv|boot-mode|boot mode|recovery|on-demand|ondemand|upgrade|hw\.|kern\.|basesystem|base system" | sort -u | head -90; launchctl plist __TEXT,__config "$L/sbin/launchd" 2>/dev/null | grep -i -B8 -A3 "restore\|recovery\|BaseSystem" | grep -E "= \{|Perform|Require|Allow|Program" | cut -c1-120 | head -120 > log/launchd-tasks.txt; sudo umount "$L"; hdiutil detach "$d" > /dev/null
-boot trim restore-a PID1= BOOT_ARGS="serial=3 -restore"; cp vm/serial.log log/serial-restore-full.log; grep -a -E "boot-mode|boot-task|Early boot|ondemand|on-demand|launchd.*restore" vm/serial.log | cut -c1-190 | head -60
-t() { case $1 in uvm) boot uvm uvm-$2 ;; trim) boot trim trim-$2 PID1= ;; launchd) boot launchd launchd-$2 PID1= ;; restore) boot trim restore-$2 PID1= BOOT_ARGS="serial=3 -restore" ;; esac; }
-for k in launchd restore uvm trim; do t $k b; done; for k in restore trim launchd uvm; do t $k c; done
+export UVM_VMM_VSOCK_DEBUG=1
+[ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
+image vstrace SSHKEY=$OUT/sshkey.pub
+bench() { sudo perl -e 'alarm 120; exec @ARGV' python3 "$B/chanbench.py" --vsock vm --only "$1" 2>&1 | grep -v "^times\|^ *vsock"; }
+echo "== alone"; bench "true,1x true,4x true,16x true"
+echo "== with a ping every 5 ms beside it"
+sudo python3 -c '
+import sys, time; sys.path.insert(0, sys.argv[1]); import uvmctl
+ep = uvmctl.VsockEndpoint("vm") if hasattr(uvmctl, "VsockEndpoint") else None
+end = time.time() + 40
+while time.time() < end: uvmctl.ping(ep); time.sleep(0.005)' "$B" & p=$!
+sleep 1; bench "4x true"; sudo kill $p; wait $p
+echo "== four at once, traced"
+n=$(wc -l < vm/vmm.err); sudo python3 - "$B" <<'P'
+import sys, threading, time
+sys.path.insert(0, sys.argv[1]); import chanbench, uvmctl
+eps = [n for n in dir(uvmctl) if "ndpoint" in n]; print(eps)
+P
+date +%s.%N
+for r in 1 2 3; do for i in 1 2 3 4; do ( s=$(python3 -c 'import time; print(time.time())'); uc exec -- /usr/bin/true; python3 -c "import time; print('run $r.$i %.3f' % (time.time()-$s))" ) & done; wait; done
+tail -n +$((n + 1)) vm/vmm.err > log/121-vsock-trace.txt; wc -l log/121-vsock-trace.txt
+uc exec -- /bin/sh -c 'for i in 1 2 3 4 5; do /usr/bin/true & done; s=$(perl -MTime::HiRes=time -e "print time"); wait; for n in 1 4 16; do perl -MTime::HiRes=time -e "\$n = shift; for (1..5) { \$t = time; for (1..\$n) { exec \"/usr/bin/true\" unless fork } 1 while wait > 0; printf \"%d at once in the guest alone: %.1f ms\n\", \$n, (time - \$t) * 1000 }" $n; done'
+echo "== ssh"
+uc exec -- /bin/sh -c 'echo "sshd:*:75:75::0:0:sshd:/var/empty:/usr/bin/false" >> /etc/master.passwd; echo "sshd:*:75:75:sshd:/var/empty:/usr/bin/false" >> /etc/passwd'
+(uc exec -- /usr/sbin/sshd -D -ddd -e -f /usr/local/uvm/sshd_config 2>&1 | python3 "$B/ts.py" log/121-sshd.txt > /dev/null &) ; sleep 2
+ip=$(uc exec -- /bin/sh -c 'ifconfig en0' | awk '$1 == "inet" {print $2}')
+time perl -e 'alarm 60; exec @ARGV' ssh -v -i sshkey -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$ip /usr/bin/true 2>&1 | python3 "$B/ts.py" log/121-ssh.txt > /dev/null
+cut -c1-150 log/121-ssh.txt | tail -30; echo; cut -c1-150 log/121-sshd.txt | tail -60
