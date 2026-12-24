@@ -129,6 +129,18 @@ void layers_wait(int count)
 	}
 }
 
+/* Until the kernel has the whole signature of Apple's libraries, it would kill a hardened program that uses a page without
+ * a hash, so no command and no launchd starts before. */
+bool signature_wait(void)
+{
+	for (int ms = 0; ms < WAIT_MS; ms += 2) {
+		if (access(SIGNED, F_OK) == 0)
+			return true;
+		nanosleep(&(struct timespec){0, 2000000}, NULL);
+	}
+	return false;
+}
+
 static void add_folder(const char *folder, void *arg)
 {
 	char **path = arg, *longer = NULL;

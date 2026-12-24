@@ -600,6 +600,10 @@ void exec_serve(struct conn *c, struct json *req)
 	}
 	if (agent_layers > 0)
 		layers_wait(agent_layers);
+	if (agent_signature && !signature_wait()) {
+		conn_sendf(c, F_ERROR, "the signature of macOS's libraries didn't get to the kernel");
+		return;
+	}
 	x.tty = json_true(json_get(req, "tty"));
 	argv = build_argv(args, &acct);
 	env = build_env(envs, &acct, x.tty);

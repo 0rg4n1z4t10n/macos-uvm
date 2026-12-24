@@ -466,11 +466,27 @@ static void keep_limit(void)
 		limit_at = raise_limit() ? now + LIMIT_EVERY_NS : 0;
 }
 
+/* CACHE_HASHES=later in hostbase/hostfs.c. */
+static bool hold;
+
+static bool signature_in_parts(void)
+{
+	uint64_t head[8] = {0};
+	int fd = open(CACHE, O_RDONLY);
+	if (fd < 0)
+		return false;
+	bool parts = pread(fd, head, sizeof head, 0) == sizeof head && head[6] == 4096;
+	close(fd);
+	return parts;
+}
+
 /* launchd takes over the services. Those it has a job for run on until that job's
  * program relieves them (agent --take-over, follow), the others have to stop for
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
+	if (hold && !signature_wait())
+		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
 		char p[128], pid[16];
@@ -590,6 +606,9 @@ int init_main(int argc, char **argv)
 		services[AGENT].argv[6] = "--layers";
 		services[AGENT].argv[7] = layers;
 	}
+	hold = on("uvm.hold", true) && signature_in_parts();
+	if (hold)
+		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;

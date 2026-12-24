@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 
 int init_main(int argc, char **argv);
@@ -14,8 +15,11 @@ int layer_found(const char *mounted);
 void layers_wait(int count);
 char *layers_path(const char *rest);
 void layers_load_services(void);
+bool signature_wait(void);
 
 #define FIRST_COMMAND "/private/var/run/uvm-first-command"
+/* Apple's libraries, and the file that says that the kernel has the whole signature of them, where it comes in two parts (pid1.c). */
+#define CACHE "/System/Library/dyld/dyld_shared_cache_x86_64"
 #define SIGNED "/private/var/run/uvm-signed"
 /* The process that ran a service before launchd did. */
 #define RUN_PID "/private/var/run/uvm-%s.pid"

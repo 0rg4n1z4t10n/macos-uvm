@@ -17,7 +17,6 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
-#define CACHE "/System/Library/dyld/dyld_shared_cache_x86_64"
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
 
