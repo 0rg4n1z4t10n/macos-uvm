@@ -38,7 +38,7 @@ readable `/sys/kernel/debug/kvm`, the exits. It also counts the guest memory eac
 hypervisor. `profile` stops the guest a few hundred times per start and reads each
 processor's stack. Only differences within one run count, and a Mac has the last word.
 
-`proposals/` holds changes of ours that were timed here only. Each stays off without its boot argument.
+`proposals/` holds changes of ours that were timed here only, and [BOOT-COST.md](BOOT-COST.md) what they save. Each stays off without its boot argument.
 
 ## What stands in for Apple's closed parts
 

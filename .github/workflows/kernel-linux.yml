@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 7
+# run 8
 
 on:
   workflow_dispatch:
@@ -78,12 +78,20 @@ jobs:
               both="$k/ours" late="$k/ours,$late" zeroed="$k/ours,fresh_memory=1" all="$k/ours,$late,fresh_memory=1" fewer="$k/ours,$late,fresh_memory=1,nbuf=1024"
           done
 
+      - name: Memory is right with the proposals
+        run: |
+          for smp in 1 4; do
+            SMP=$smp MEM=4096 INIT="$RUNNER_TEMP/init" LINES_SHOWN=12 STOP="UVM-INIT done" SECS=60 \
+              ARGS="serial=3 uvm_touch=1 fresh_memory=2 delay_above_mb=256 delayed_low=1" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/ours" | tee log
+            grep -q "wrong pages: 0" log
+          done
+
       - name: Where the time goes
         run: |
           for smp in 1 4; do
             for more in "" " delay_above_mb=256 delayed_low=1 fresh_memory=1"; do
               echo "== $smp processors, 4 GB, both changes$more"
-              SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 15 --stage-top 12 \
+              SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 6 --stage-top 12 \
                 --args "serial=3 rd=md0$more" "$RUNNER_TEMP/kernel/ours"
             done
           done

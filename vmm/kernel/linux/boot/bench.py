@@ -179,6 +179,7 @@ class Sampler:
 
     def __call__(self, seen):
         s = socket.socket(socket.AF_UNIX)
+        s.settimeout(5)
         s.connect(str(self.path))
         self.io = s.makefile("rwb")
         self.io.readline()

@@ -40,10 +40,31 @@ index 7616f20..b2248d1 100644
  	/*
  	 *	Become the pageout daemon.
 diff --git a/osfmk/vm/vm_resident.c b/osfmk/vm/vm_resident.c
-index bd4bb7f..315d39c 100644
+index bd4bb7f..b316555 100644
 --- a/osfmk/vm/vm_resident.c
 +++ b/osfmk/vm/vm_resident.c
-@@ -2438,6 +2438,12 @@ pmap_startup(
+@@ -1687,7 +1687,9 @@ vm_free_delayed_pages(void)
+ 			p->vmp_snext = list;
+ 			list = p;
+ 		}
+-		++cnt;
++		if ((++cnt & 63) == 0) {
++			thread_yield_to_preemption();
++		}
+ 	}
+ 
+ 	/*
+@@ -1699,6 +1701,9 @@ vm_free_delayed_pages(void)
+ 		list = p->vmp_snext;
+ 		p->vmp_snext = NULL;
+ 		vm_page_release(p, VMP_RELEASE_NONE);
++		if ((--cnt & 63) == 0) {
++			thread_yield_to_preemption();
++		}
+ 	}
+ #if DEVELOPMENT || DEBUG
+ 	kprintf("vm_free_delayed_pages: initialized %d free pages\n", cnt);
+@@ -2438,6 +2443,12 @@ pmap_startup(
  		delay_above_pnum = max_valid_low_ppnum + ((1024 * 1024 * 1024) >> PAGE_SHIFT);
  	}
  
