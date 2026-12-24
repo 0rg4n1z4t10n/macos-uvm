@@ -61,8 +61,6 @@ disk_parallel() { # disk
 }
 
 net_ping() {
-	ip link set eth0 up
-	ip addr add ${address:-10.0.2.15}/24 dev eth0 2> /dev/null
 	ping -c 5 -i 0.2 -w 10 "$gateway" | tail -2
 	ping -c 3 -i 0.2 -s 1400 -w 10 "$gateway" > /dev/null
 }

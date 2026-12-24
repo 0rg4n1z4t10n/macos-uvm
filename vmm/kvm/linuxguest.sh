@@ -92,9 +92,11 @@ uvm)
 	network=()
 	if [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
-			sudo ip tuntap add "$tap" mode tap user "$(id -un)"
-			sudo ip addr add 10.0.77.1/24 dev "$tap"
-			sudo ip link set "$tap" up
+			as_root=()
+			[ "$(id -u)" -eq 0 ] || as_root=(sudo)
+			"${as_root[@]}" ip tuntap add "$tap" mode tap user "$(id -un)"
+			"${as_root[@]}" ip addr add 10.0.77.1/24 dev "$tap"
+			"${as_root[@]}" ip link set "$tap" up
 		fi
 		network=(-s "6,virtio-tap,$tap")
 		arguments+=" uvm.net=$port uvm.gateway=10.0.77.1 uvm.address=10.0.77.2"
