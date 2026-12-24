@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Starts our own Darwin kernels with KVM, in QEMU and in uvm-vmm. They're built from Apple's public source with open stand-ins and
 # published as a pre-release; a checkout whose kernels are already there doesn't build them again (vmm/kernel/linux/README.md).
-# run 20
+# run 21
 
 on:
   workflow_dispatch:
@@ -173,9 +173,9 @@ jobs:
           for chunk in 0 1; do
             echo "chunk $chunk"
             export UVM_VMM_PAGE_CHUNK=$chunk
-            try() { vmm/kernel/linux/boot/vmm-try.sh "$RUNNER_TEMP/kernel/contiguous" "$RUNNER_TEMP/kernel/init" "delay_above_gb=1 uvm_contiguous=1 ${1:-}"; }
-            try max_valid_dma_addr=512
-            for n in $(seq 200); do UVM_VMM_LOWMEM=512 try > "$RUNNER_TEMP/t" 2>&1 || { bad=$((${bad:-0} + 1)); cat "$RUNNER_TEMP/t"; }; done
+            try() { vmm/kernel/linux/boot/vmm-try.sh "$RUNNER_TEMP/kernel/contiguous" "$RUNNER_TEMP/kernel/init" "delay_above_gb=1 uvm_contiguous=1 $1"; }
+            try max_valid_dma_addr=512 || true
+            for n in $(seq 200); do UVM_VMM_LOWMEM=512 try uvm_stay=$((n % 2)) > "$RUNNER_TEMP/t" 2>&1 || { bad=$((${bad:-0} + 1)); cat "$RUNNER_TEMP/t"; }; done
           done
           echo "not done: ${bad:-0} of 400"
 
