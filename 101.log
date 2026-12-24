@@ -1,0 +1,29 @@
+== 101
+HOST 26.7.3, booted Thu Dec 24 08:10:39 2026, Spotlight: 	Indexing enabled. 
+bins-0e4031d39ef1-49c0777b81f8
+stop: tidy
+08:14:13 start 1: 73 bytes of serial, 0 s to stop, 3357 MB free
+08:14:17 start 2: 73 bytes of serial, 1 s to stop, 3116 MB free
+08:14:20 start 3: 73 bytes of serial, 0 s to stop, 2903 MB free
+08:14:22 start 4: 73 bytes of serial, 1 s to stop, 2867 MB free
+08:14:25 start 5: 73 bytes of serial, 0 s to stop, 2666 MB free
+08:14:28 start 6: 73 bytes of serial, 1 s to stop, 2513 MB free
+08:14:30 start 7: 73 bytes of serial, 0 s to stop, 2306 MB free
+08:14:34 start 8: 73 bytes of serial, 2 s to stop, 2228 MB free
+08:14:36 start 9: 73 bytes of serial, 0 s to stop, 2201 MB free
+08:14:39 start 10: 73 bytes of serial, 1 s to stop, 2162 MB free
+08:14:42 start 11: 73 bytes of serial, 1 s to stop, 2145 MB free
+08:14:46 start 12: 73 bytes of serial, 1 s to stop, 2071 MB free
+08:14:49 start 13: 73 bytes of serial, 1 s to stop, 1994 MB free
+08:14:53 start 14: 73 bytes of serial, 1 s to stop, 1967 MB free
+08:14:57 start 15: 73 bytes of serial, 1 s to stop, 1988 MB free
+08:14:59 start 16: 73 bytes of serial, 0 s to stop, 1956 MB free
+08:15:02 start 17: 73 bytes of serial, 1 s to stop, 1911 MB free
+08:15:04 start 18: 73 bytes of serial, 0 s to stop, 1901 MB free
+08:15:08 start 19: 73 bytes of serial, 0 s to stop, 1865 MB free
+08:15:12 start 20: 73 bytes of serial, 1 s to stop, 1815 MB free
+08:15:15 start 21: 73 bytes of serial, 0 s to stop, 1820 MB free
+08:15:24 start 22: 73 bytes of serial, 2 s to stop, 1734 MB free
+08:15:30 start 23: 73 bytes of serial, 2 s to stop, 1726 MB free
+08:15:35 start 24: 73 bytes of serial, 0 s to stop, 1785 MB free
+08:15:38 start 25: 73 bytes of serial, 0 s to stop, 1790 MB free
