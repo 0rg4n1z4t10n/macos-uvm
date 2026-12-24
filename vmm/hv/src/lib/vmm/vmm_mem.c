@@ -42,12 +42,16 @@
 #include <xhyve/support/atomic.h>
 #include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/uvm_time.h>
+#include <xhyve/uvm_warm.h>
+#include <xhyve/xhyve.h>
 
 /*
  * UVM_VMM_MEM picks what backs guest RAM:
  *   plain      zero-fill memory, each page allocated at its first use (default)
  *   prefault   the same, and UVM_VMM_MEM_THREADS (2) background threads touch
  *              every page
+ *   warm       the same, and UVM_VMM_MEM_THREADS (3) extra vCPUs use the pages
+ *              first (uvm_warm.c), up to UVM_VMM_MEM_MB (1024)
  *   superpage  2 MB pages, as far as the host hands them out
  * Both go for the ranges the firmware and the kernel use first: the first and
  * the last HOT bytes of low memory, then high memory, then the rest, and stop
@@ -61,7 +65,7 @@
 #define	TOUCH_CHUNK	(2 * MEM_MB)
 #define	ALL_ACCESS	(HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
 
-static enum { MEM_PLAIN, MEM_PREFAULT, MEM_SUPERPAGE } mem_mode;
+static enum { MEM_PLAIN, MEM_PREFAULT, MEM_WARM, MEM_SUPERPAGE } mem_mode;
 static uint64_t mem_budget;
 
 struct mem_range_plan { uint64_t off, len; };
@@ -86,11 +90,14 @@ vmm_mem_init(void)
 	if (strcmp(mode, "prefault") == 0) {
 		mem_mode = MEM_PREFAULT;
 		mem_budget = 0;
+	} else if (strcmp(mode, "warm") == 0) {
+		mem_mode = MEM_WARM;
+		mem_budget = 1024 * MEM_MB;
 	} else if (strcmp(mode, "superpage") == 0) {
 		mem_mode = MEM_SUPERPAGE;
 		mem_budget = 1024 * MEM_MB;
 	} else {
-		fprintf(stderr, "uvm-vmm: UVM_VMM_MEM=%s is not plain, prefault or superpage\n", mode);
+		fprintf(stderr, "uvm-vmm: UVM_VMM_MEM=%s is not plain, prefault, warm or superpage\n", mode);
 		return (0);
 	}
 	if (mb != NULL && *mb != '\0')
@@ -291,6 +298,9 @@ vmm_ram_ready(void)
 	int n[2] = {0, 0}, i, seg, threads = s != NULL ? atoi(s) : 2;
 	pthread_t t;
 
+	if (mem_mode == MEM_WARM)
+		uvm_warm_start(ram[0].len, nram > 1 ? ram[1].len : 0, mem_budget,
+		    s != NULL ? atoi(s) : 3, guest_ncpus);
 	if (mem_mode != MEM_PREFAULT)
 		return;
 	for (seg = 0; seg < nram; seg++)
