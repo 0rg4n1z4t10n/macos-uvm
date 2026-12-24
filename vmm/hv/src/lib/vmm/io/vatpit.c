@@ -67,7 +67,7 @@ struct vatpit_callout_arg {
 
 struct channel {
 	int mode;
-	uint16_t initial; /* initial counter value */
+	uint32_t initial; /* initial counter value, up to 65536 */
 	sbintime_t now_sbt; /* uptime when counter was loaded */
 	uint8_t cr[2];
 	uint8_t ol[2];
@@ -369,16 +369,15 @@ vatpit_handler(struct vm *vm, UNUSED int vcpuid, bool in, int port, int bytes,
 			c->status &= ~TIMER_STS_NULLCNT;
 			c->frbyte = 0;
 			c->crbyte = 0;
-			c->initial = (uint16_t) c->cr[0];
-			c->initial |= (((uint16_t) c->cr[1]) << 8);
+			c->initial = (uint32_t) (c->cr[0] | c->cr[1] << 8);
+			if (c->initial == 0)
+				c->initial = 0x10000;
 			c->now_sbt = sbinuptime();
 			/* Start an interval timer for channel 0 */
 			if (port == TIMER_CNTR0) {
 				c->callout_sbt = c->now_sbt;
 				pit_timer_start_cntr0(vatpit);
 			}
-			if (c->initial == 0)
-				c->initial = 0xffff;
 		}
 	}
 	VATPIT_UNLOCK(vatpit);

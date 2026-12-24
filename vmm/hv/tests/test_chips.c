@@ -57,6 +57,11 @@ test_pit(void)
 	pit(vm, 0, 2386);
 	(void)pit_ticks(vm, 0);
 	CHECK(pit_ticks(vm, 20) == 1);
+	/* 0 stands for 65536: 55 ms. */
+	pit(vm, 2, 0);
+	(void)pit_ticks(vm, 0);
+	CHECK(pit_ticks(vm, 40) == 0);
+	CHECK(pit_ticks(vm, 30) == 1);
 	chips_free(vm);
 }
 
