@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 1
+# run 2
 
 on:
   workflow_dispatch:
@@ -47,6 +47,8 @@ jobs:
           sudo chmod 666 /dev/kvm
           echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
           status=0
+          CCTOOLS="$RUNNER_TEMP/cctools" CLANG=clang-18 vmm/kernel/linux/init/build.sh "$RUNNER_TEMP/init"
+          export INIT="$RUNNER_TEMP/init" STOP="UVM-INIT done"
           for smp in 1 4; do
             SMP=$smp vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel" || status=1
           done
