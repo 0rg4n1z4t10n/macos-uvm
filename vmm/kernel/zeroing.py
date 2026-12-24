@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Where a kernel asks for zeroed memory as pmap_init does (movl $0x200181, %ecx; call): zeroing.py COLLECTION...
-Prints for each place the nearest symbol before it, if the collection has symbols."""
+Prints for each place the nearest symbol before it, if the collection has symbols. Then every constant inside pmap_init that has
+KMA_ZERO, KMA_KOBJECT and KMA_PERMANENT set, with the byte before it, in case the compiler put the flags elsewhere."""
 import bisect, struct, sys
 
 CODE = bytes.fromhex("b981012000e8")
@@ -40,3 +41,14 @@ for path in sys.argv[1:]:
             i = bisect.bisect_right(symbols, (where, "\x7f")) - 1
             print("  %s %#x %s" % (name, where, "%s+%#x" % (symbols[i][1], where - symbols[i][0]) if i >= 0 else ""))
             at = kc.find(CODE, at + 1, off + size)
+    for value, name in symbols:
+        if name != "_pmap_init":
+            continue
+        end = next(v for v, _ in symbols if v > value)
+        off = next(o + value - vm for _, vm, o, size in segments if vm <= value < vm + size)
+        body = kc[off:off + end - value]
+        print("  pmap_init: %d bytes" % len(body))
+        for i in range(2, len(body) - 8):
+            v = struct.unpack_from("<I", body, i)[0]
+            if v & 0x200180 == 0x200180 and v < 0x1000000:
+                print("    +%#x: %#x after %s, call %+d bytes on" % (i, v, body[i - 2:i].hex(), body.find(b"\xe8", i + 4) - i - 4))

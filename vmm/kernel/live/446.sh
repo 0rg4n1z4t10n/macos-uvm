@@ -1,13 +1,13 @@
-# On the direct boot with Apple's kernel: boot arguments, and the APIC settings of the VMM. Three boots each, in turns.
+# On the direct boot with Apple's kernel: how much memory and how many processors. Three boots each, in turns.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
 try() {
   case $1 in
-    refa) direct apple-loaded "refa-$2" ;;
-    delay3) direct apple-loaded "delay3-$2" BOOT_ARGS="serial=0 delay_above_gb=3" ;;
-    nbuf) direct apple-loaded "nbuf-$2" BOOT_ARGS="serial=0 nbuf=1024" ;;
-    noign) direct apple-loaded "noign-$2" BOOT_ARGS="serial=0 dyld_flags=0x8" ;;
-    x2dl) direct apple-loaded "x2dl-$2" VMM_FLAGS="-W -x" UVM_VMM_TSC_DEADLINE=1 ;;
+    4g) direct apple-loaded "4g-$2" ;;
+    3g) direct apple-loaded "3g-$2" MEM=3G ;;
+    2g) direct apple-loaded "2g-$2" MEM=2G ;;
+    cpu2) direct apple-loaded "cpu2-$2" CPUS=2 ;;
+    cpu1) direct apple-loaded "cpu1-$2" CPUS=1 ;;
   esac
 }
-turns 3 refa delay3 nbuf noign x2dl
+turns 3 4g 3g 2g cpu2 cpu1
 "$B/vm-down.sh"
