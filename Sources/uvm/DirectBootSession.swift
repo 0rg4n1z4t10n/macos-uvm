@@ -9,7 +9,15 @@ import Glibc
 /// `uvm backend-vmm run` for an image whose base starts by direct kernel boot (bundle/boot/): uvm-start runs the VM,
 /// the guest's agent answers over vsock, and the control socket speaks for the instance.
 final class DirectBootSession: @unchecked Sendable {
-    static let defaultBootArguments = "serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
+    /// uvm-start's own default (vmm/tools/uvm-start.c), which BOOT_ARGS replaces; uvm adds uvm.layers=N to it.
+    static var defaultBootArguments: String {
+        let env = ProcessInfo.processInfo.environment
+        return "serial=0 delay_above_gb=1 nbuf=2048" + (env["UVM_VMM_LOWMEM"] == nil ? " max_valid_dma_addr=512" : "")
+            + (env["UVM_VMM_LINKEDIT"] == nil ? " keepsyms=1" : "")
+    }
+    /// Each VM's own writable disk, fresh at every start, at /Volumes/uvmwork in the guest. The image's layers are read-only.
+    static let workDiskName = "uvmwork"
+    static let workDiskSize = "8g"
 
     let bundle: VMBundle
     let config: VMConfig
@@ -66,6 +74,27 @@ final class DirectBootSession: @unchecked Sendable {
         return id
     }
 
+    /// A clone of an empty HFS+ disk made once and kept in uvm's cache.
+    func freshWorkDisk() throws -> String {
+        let fm = FileManager.default
+        let template = UVMPaths().cache.appendingPathComponent("disks/\(Self.workDiskName)-\(Self.workDiskSize).img")
+        if !fm.fileExists(atPath: template.path) {
+            #if os(macOS)
+            try fm.createDirectory(at: template.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let out = template.deletingLastPathComponent().appendingPathComponent("making-\(getpid())")
+            try? fm.removeItem(at: out.appendingPathExtension("cdr"))
+            try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", Self.workDiskName,
+                              "-size", Self.workDiskSize, "-layout", "GPTSPUD", "-format", "UDTO", out.path])
+            try fm.moveItem(at: out.appendingPathExtension("cdr"), to: template)
+            #else
+            throw UVMError("making a disk needs macOS")
+            #endif
+        }
+        let disk = vmDirectory.appendingPathComponent("\(Self.workDiskName).img")
+        try fm.copyItem(at: template, to: disk)
+        return disk.path
+    }
+
     func spec(uvmStart: URL) throws -> DirectBoot.Spec {
         let fm = FileManager.default
         try? fm.removeItem(at: vmDirectory)
@@ -80,12 +109,15 @@ final class DirectBootSession: @unchecked Sendable {
         for share in shares {
             disks.append(.init(path: try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory), readOnly: true))
         }
+        if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
+            disks.append(.init(path: try freshWorkDisk(), readOnly: false))
+        }
         disks = try disks.enumerated().map { i, disk in
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
             try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
             return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
         }
-        var boot = ProcessInfo.processInfo.environment["BOOT_ARGS"] ?? Self.defaultBootArguments
+        var boot = ProcessInfo.processInfo.environment["BOOT_ARGS"] ?? (config.cpuCount <= 1 ? "serial=0" : Self.defaultBootArguments)
         if !disks.isEmpty { boot += " uvm.layers=\(disks.count)" }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
@@ -111,6 +143,7 @@ final class DirectBootSession: @unchecked Sendable {
     }
 
     func run() throws -> Int32 {
+        let t0 = Date()
         guard let uvmStart = Self.locateStart() else { throw UVMError("uvm-start is not installed (set UVM_START)") }
         stopLeftovers()
         let spec = try spec(uvmStart: uvmStart)
@@ -122,13 +155,14 @@ final class DirectBootSession: @unchecked Sendable {
             FileHandle.standardError.write(Data(($0 + "\n").utf8))
         }
         signal(SIGPIPE, SIG_IGN)
+        let prepared = Date().timeIntervalSince(t0)
         let started = try supervisor.start()
         let process = started.process
         lock.lock()
         self.process = process
         lock.unlock()
-        FileHandle.standardError.write(Data(String(format: "uvm-vmm: guest agent answered after %.2f s (try %d)\n",
-                                                   started.seconds, started.attempt).utf8))
+        FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
+                                                   prepared, started.seconds, started.attempt).utf8))
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())

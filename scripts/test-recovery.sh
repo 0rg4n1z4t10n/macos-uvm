@@ -57,9 +57,9 @@ check "the layer's bin folder is on PATH (uvm-layer.json)" '[ $st = 5 ] && grep 
 uvm run -d --name rt "$IMG"; st=$?
 check "run -d" '[ $st = 0 ]'
 echo "copied-in-$$" > cp-in.txt
-uvm cp cp-in.txt rt:/Volumes/uvmdata/cp-in.txt; st=$?
-out=$(uvm exec rt -- cat /Volumes/uvmdata/cp-in.txt 2>&1)
-check "cp into the instance" '[ $st = 0 ] && [ "$out" = "copied-in-$$" ]'
+uvm cp cp-in.txt rt:/Volumes/uvmwork/cp-in.txt; st=$?
+out=$(uvm exec rt -- cat /Volumes/uvmwork/cp-in.txt 2>&1)
+check "cp into the instance (its own writable disk)" '[ $st = 0 ] && [ "$out" = "copied-in-$$" ]'
 uvm cp rt:/Volumes/uvmdata/built.txt cp-out.txt; st=$?
 check "cp out of the instance" '[ $st = 0 ] && grep -q "hello from macOS" cp-out.txt'
 t0=$(python3 -c 'import time; print(time.time())')

@@ -5,15 +5,19 @@ import Foundation
 public enum PushPolicy {
     public static let localOnlyKinds: Set<String> = ["host-image", "host-live"]
 
-    /// Refuses an image whose base can't be remade on another Mac as it is, or whose recipe changes Apple's files.
+    /// Refuses an image whose base another Mac can't make from Apple's file. The base itself is never pushed, so a
+    /// recipe that changes Apple's files on this Mac (the fast base's libnetwork) is no reason to refuse.
     public static func check(base: BaseImage) throws {
         if localOnlyKinds.contains(base.kind) {
             throw UVMError("this image's base is made of this Mac's own system (\(base.kind)); it can't be pushed", tag: "local-base")
         }
-        if let changed = base.changed, !changed.isEmpty {
-            throw UVMError("this image's base changes Apple's files (\(changed.joined(separator: ", "))); such an image can't be pushed",
-                           tag: "changed-base")
-        }
+    }
+
+    /// Paths no layer may hold, whatever their contents: they are where macOS keeps Apple's own files.
+    public static func forbiddenPath(_ path: String) -> Bool {
+        let parts = path.split(separator: "/").map(String.init)
+        for i in parts.indices where parts[i] == "System" && i + 1 < parts.count && parts[i + 1] == "Library" { return true }
+        return parts.contains { $0.lowercased().contains("dyld") }
     }
 
     /// The SHA-256 of every file the base took (sources.sha256: "HEX  PATH" lines), by hash.
@@ -37,13 +41,26 @@ public enum PushPolicy {
         return String(Digest.sha256(Data(all.joined(separator: "\n").utf8)).dropFirst("sha256:".count))
     }
 
-    /// Throws if a layer file is a copy of one of the base's (Apple's) files.
+    /// Throws if a layer file is one of the base's (Apple's) files, by contents or by path, or lies where Apple's
+    /// files live (System/Library, dyld).
     public static func checkLayer(name: String, files: [(path: String, sha256: String)], baseFiles: [String: String]) throws {
+        let basePaths = Set(baseFiles.values.map(relativeBasePath))
         for f in files {
             if let apple = baseFiles[f.sha256.lowercased()] {
                 throw UVMError("layer \(name) holds a copy of the base's \(apple) (\(f.path)); Apple's files can't be pushed",
                                tag: "apple-file")
             }
+            if forbiddenPath(f.path) || basePaths.contains(relativeBasePath(f.path)) {
+                throw UVMError("layer \(name) holds \(f.path), a place for Apple's files; such a layer can't be pushed", tag: "apple-file")
+            }
         }
+    }
+
+    /// A base list path from its volume root: sources.sha256 names files under a temporary mount (/tmp/tmp.X/usr/bin/true).
+    static func relativeBasePath(_ path: String) -> String {
+        var p = path
+        if let r = p.range(of: #"^/(private/)?(var/folders/[^/]+/[^/]+/T|tmp)/tmp\.[^/]+"#, options: .regularExpression) { p.removeSubrange(r) }
+        while p.hasPrefix("./") { p.removeFirst(2) }
+        return p.hasPrefix("/") ? p : "/" + p
     }
 }

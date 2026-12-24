@@ -1,22 +1,20 @@
-# The library cache's signature, which costs first uses of memory: today's (all), hashes for the code only (code), in two parts with commands held until the second is there (held), held with two helpers reading ahead in place of three, so that four processes share the four processors (less), and the second part only after the first command with nothing held (later). Six starts each in turns; the images for the code only are copies of one, signed again.
+# Four switches to launchd in turns, without and with a layer that brings a service: whether the agent answers from outside afterwards, and what it logged.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
-"$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
+export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; declare -F mounted > /dev/null || eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+"$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-[ -f hfsall/disk.img ] || mounted hfsimage hfsall
-again() { # FOLDER HASHES: a copy of hfsall whose library cache is signed in another way
-  local d; rm -rf "$1"; mkdir "$1" mntw 2> /dev/null; cp -c hfsall/* "$1/"
-  d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$1/disk.img" | awk '/HFS/ {print $1; exit}')
-  sudo mount -t hfs -o nobrowse "$d" "$PWD/mntw" && sudo env CACHE_HASHES="$2" python3 "$W/vmm/recovery/resign.py" mntw/System/Library/dyld/dyld_shared_cache_x86_64 mntw/System/Library/dyld/dyld_shared_cache_x86_64.01 | grep now
-  sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
-}
-for i in "hfscode code"; do again $i; done 2>&1 | tee signing.txt; [ "$(grep -c now signing.txt)" = 2 ] || exit 1; rm -rf hfslater; CACHE_HASHES=later mounted hfsimage hfslater; cat hfs{all,code,later}/disk.img > /dev/null
-k=(all code held less later); n=5
-for r in 141 142 143 144 145 146; do for ((i = 0; i < n; i++)); do
-  v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
-  case $v in code) HFS=hfscode;; held) HFS=hfslater a=cs_enforcement_disable=1;; later) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287 uvm.hold=0";; less) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=543";; esac
-  HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r > /dev/null
-  case $v in held|less|later) echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)";; esac
-  down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
-done; done
-python3 "$H/ci/marks.py" <(grep -E -- "-14[1-6] " log/rows.txt) "${k[@]}"; python3 "$H/ci/hostspeed.py" <(grep -E -- "-14[1-6] " log/rows.txt) log "${k[@]}"
+K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
+withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; wc -l jobs.spec; EXTRA=$PWD/jobs.spec hfsimage hfsjobs; }
+rm -rf hfsjobs; mounted withjobs
+[ -f layer.dmg ] || hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg
+d=$(hdiutil attach -nobrowse layer.dmg | awk '/layer1/ {print $1}'); mkdir -p /Volumes/layer1/bin /Volumes/layer1/jobs; printf '#!/bin/sh\necho tool of the layer\n' > /Volumes/layer1/bin/uvmtool; chmod 755 /Volumes/layer1/bin/uvmtool
+echo '{"path": ["bin"], "services": ["jobs/com.github.uvm.test.plist"]}' > /Volumes/layer1/uvm-layer.json
+plutil -create xml1 /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert Label -string com.github.uvm.test /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert ProgramArguments -json '["/bin/sh","-c","id > /private/var/tmp/job; date >> /private/var/tmp/job"]' /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert RunAtLoad -bool true /Volumes/layer1/jobs/com.github.uvm.test.plist; ls -lR /Volumes/layer1 | head -20; hdiutil detach "$d"
+[ -f data.dmg ] || hdiutil create -quiet -size 256m -fs APFS -volname data -layout GPTSPUD data.dmg
+export HFS=hfsjobs LIMIT=40; vm() { perl -e 'alarm shift; exec @ARGV' 15 sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 10 -- "$@" 2>&1; }
+for r in 1 2 3 4; do
+  t=hfs-switch$r; a=""; export DISKS=data.dmg; [ $((r % 2)) = 1 ] || { DISKS=layer.dmg a=uvm.layers=1; }
+  BOOT_ARGS="$KCARGS $a" one $t | cut -c1-60
+  (sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 60 -- /bin/sh -c 'sleep 3; netstat -an -f vsock; sleep 9; echo "== inside, after 12 s"; netstat -an -f vsock; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm-init agent"' 2>&1 | cut -c1-200) & l=$!
+  sleep 1; vm /bin/sh -c 'kill -USR1 1'; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do vm /bin/echo "answer $i" | tail -1; sleep 1; done | uniq -c -f 9; wait $l; vm /bin/sh -c 'echo last; cat /private/var/log/uvm-agent.log'; down $t
+done

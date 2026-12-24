@@ -378,11 +378,10 @@ static void start_all(void)
 			start(&services[i]);
 }
 
-static void *start_rest(void *unused)
+/* A new program, so a thread may start it. A copy of this process made beside another thread could wait for a lock for good. */
+static void *start_net(void *unused)
 {
-	for (int i = NET; i <= DISKS; i++)
-		if (services[i].enabled)
-			start(&services[i]);
+	start(&services[NET]);
 	return unused;
 }
 
@@ -457,6 +456,21 @@ static bool raise_limit(void)
 		return false;
 	}
 	return missing != 0;
+}
+
+/* The VMM starts the kernel with few disk buffers (nbuf), whose headers it would all write at once. The kernel makes more
+ * when it needs them, up to this limit; here it gets the number that it would have chosen itself. */
+static void raise_buffers(void)
+{
+	uint64_t memory = 0;
+	int now = 0, all = 16384;
+	size_t a = sizeof memory, b = sizeof now;
+	if (sysctlbyname("hw.memsize", &memory, &a, NULL, 0) < 0 || sysctlbyname("kern.maxnbuf", &now, &b, NULL, 0) < 0)
+		return;
+	if (memory / 50 / 4096 < (uint64_t)all)
+		all = (int)(memory / 50 / 4096);
+	if (now < all && sysctlbyname("kern.maxnbuf", NULL, NULL, &all, sizeof all) < 0)
+		say("UVM-PID1 the limit for disk buffers stays: %s\n", strerror(errno));
 }
 
 static void keep_limit(void)
@@ -596,6 +610,7 @@ int init_main(int argc, char **argv)
 	sethostname(name, (int)strlen(name));
 	limit_at = 1;
 	keep_limit();
+	raise_buffers();
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (on("uvm.look", false))
@@ -619,13 +634,15 @@ int init_main(int argc, char **argv)
 		gate_end = ends[1];
 		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
 		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
-		/* The agent first: the network's program and the disks start beside the folders' setup, and the name service after it,
+		/* The network's program starts beside the folders' setup, and the name service after it,
 		 * whose socket is there before any command. */
 		start(&services[AGENT]);
+		if (!wait && services[DISKS].enabled)
+			start(&services[DISKS]);
 		mark("services");
 	}
 	pthread_t rest;
-	bool beside = gate >= 0 && !wait && on("uvm.beside", true) && pthread_create(&rest, NULL, start_rest, NULL) == 0;
+	bool beside = gate >= 0 && !wait && services[NET].enabled && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
 	if (gate >= 0 && !beside)
 		start_all();
 	fill_data();

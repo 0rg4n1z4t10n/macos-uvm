@@ -184,7 +184,7 @@ final class PushPolicyTests: XCTestCase {
                              files: "f", changed: [])
         XCTAssertNoThrow(try PushPolicy.check(base: base))
         base.changed = ["libnetwork"]
-        XCTAssertThrowsError(try PushPolicy.check(base: base)) { XCTAssertEqual(($0 as? UVMError)?.tag, "changed-base") }
+        XCTAssertNoThrow(try PushPolicy.check(base: base), "the base is never pushed; only layers are checked")
         base.changed = nil
         base.kind = "host-image"
         XCTAssertThrowsError(try PushPolicy.check(base: base)) { XCTAssertEqual(($0 as? UVMError)?.tag, "local-base") }
@@ -201,6 +201,12 @@ final class PushPolicyTests: XCTestCase {
         XCTAssertThrowsError(try PushPolicy.checkLayer(name: "uvmdata", files: [("/bin/mytrue", h1.uppercased())], baseFiles: files)) {
             XCTAssertEqual(($0 as? UVMError)?.tag, "apple-file")
         }
+        XCTAssertThrowsError(try PushPolicy.checkLayer(name: "l", files: [("/usr/bin/true", String(repeating: "4", count: 64))], baseFiles: files))
+        XCTAssertThrowsError(try PushPolicy.checkLayer(name: "l", files: [("/opt/System/Library/Foo", String(repeating: "5", count: 64))], baseFiles: files))
+        XCTAssertThrowsError(try PushPolicy.checkLayer(name: "l", files: [("/x/dyld_shared_cache_x86_64h", String(repeating: "6", count: 64))], baseFiles: files))
+        XCTAssertNoThrow(try PushPolicy.checkLayer(name: "l", files: [("/bin/hello.sh", String(repeating: "7", count: 64)), ("/Library/x", String(repeating: "8", count: 64))], baseFiles: files))
+        XCTAssertEqual(PushPolicy.relativeBasePath("/tmp/tmp.AbC123/usr/bin/true"), "/usr/bin/true")
+        XCTAssertEqual(PushPolicy.relativeBasePath("/var/folders/ab/cd/T/tmp.Q/usr/lib/x"), "/usr/lib/x")
         let decoded = try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"ab","size":1,"recipe":"r"}"#.utf8))
         XCTAssertNil(decoded.layout, "older images have no layout and boot through the firmware")
     }

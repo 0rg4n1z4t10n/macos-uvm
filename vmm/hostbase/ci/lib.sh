@@ -8,7 +8,7 @@ build() {
   make -C "$H"
 }
 now() { python3 -c 'import time; print(time.time())'; }
-guest() { local t=$1; shift; ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
+guest() { local t=$1; shift; ${NET:+sudo ${UVMCTL_TIMES:+--preserve-env=UVMCTL_TIMES}} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
 # When the kernel's start reached a point (UVM_VMM_WATCH), for vmm/kernel/steps.py.
 steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
 # boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.

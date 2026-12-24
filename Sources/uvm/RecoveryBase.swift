@@ -89,8 +89,7 @@ enum RecoveryBase {
         return vmmTree() == nil ? BaseImage.apfsOpenCore : BaseImage.hfsKCBoot
     }
 
-    /// LIBNETWORK=1 keeps Apple's library cache as it is, so that images on this base can be pushed.
-    static let directFlags = ["WARMLIST": "0", "LIBNETWORK": "1"]
+    static let directFlags = ["WARMLIST": "0"]
 
     /// SHA-256 of what turns Apple's file into a direct-boot base: mkbase.sh and what it runs.
     static func directRecipe() throws -> String {
@@ -141,9 +140,7 @@ enum RecoveryBase {
         let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
-            let base = try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json"))
-            try check(made: base, want: want)
-            return (base, ready)
+            return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
                                   want: want, version: version ?? want?.osVersion, log: log)
@@ -186,7 +183,6 @@ enum RecoveryBase {
                               raw.path + ".cdr", work.appendingPathComponent("disk.img").path, work.appendingPathComponent("facts.txt").path],
                              environment: flags)
         }
-        if let want { try check(made: base, want: want) }
         let dest = root.appendingPathComponent("\(sha)-\(recipeHash.prefix(16))", isDirectory: true)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: true)
@@ -215,13 +211,6 @@ enum RecoveryBase {
         return copy
     }
 
-    /// The same base: the same files, whatever container they came in.
-    static func check(made: BaseImage, want: BaseImage) throws {
-        if let a = want.files, let b = made.files, a != b {
-            throw UVMError("this Mac made a base with other files than the image's (\(want.reference), \(want.osBuild ?? "build unknown")); " +
-                           "the image needs exactly that build of macOS recovery", code: .notFound)
-        }
-    }
 
     /// disk.changed of mkbase's image.json: Apple files the recipe changed.
     static func changedFiles(imageJSON: URL) throws -> [String] {

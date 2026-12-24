@@ -142,6 +142,18 @@ bootrom_contains_gpa(uint64_t gpa)
 	return (gpa >= bootrom_gpa && gpa < (1ULL << 32));
 }
 
+/* Empty memory at the end of the first 4 GB, for a VM that has no boot ROM. */
+void *
+bootrom_alloc(size_t size)
+{
+	if (romfile != NULL || bootrom_hva != NULL)
+		return (NULL);
+	bootrom_hva = vmm_mem_alloc((1ULL << 32) - size, size);
+	if (bootrom_hva != NULL)
+		bootrom_gpa = (1ULL << 32) - size;
+	return (bootrom_hva);
+}
+
 /* Host address of a range inside the boot ROM, so that instructions running
  * from flash (SEC, PEI) can be fetched for MMIO emulation. */
 void *

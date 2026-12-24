@@ -1,1 +1,1 @@
-first=088  setup=""  # 1915 085 again (its build stopped silently) and 086 at its end
+first=096  setup=""  # why the Mac slows, nbuf and CFG_MEM in turns

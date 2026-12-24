@@ -333,6 +333,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 
 	switch (type) {
 	case VBH_OP_READ:
+		if (blockif_read_now(sc->bc, &io->io_req, &err)) {
+			pci_vtblk_done_locked(&io->io_req, err);
+			return;
+		}
 		err = blockif_read(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_WRITE:

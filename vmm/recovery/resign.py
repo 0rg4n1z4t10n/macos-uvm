@@ -6,8 +6,8 @@ copies it before the first program starts. SHA-256 cut to 20 bytes is a hash typ
 makes that 4 MB. The file must be stored uncompressed (unpack.py).
 
 resign.py [-n] FILE...     -n: only say what the signature is
-Env: CACHE_HASHES=code hashes only the part up to the end of the code, CACHE_HASHES=later makes a signature in two
-parts, code,later both; see hostbase/hostfs.c.
+Only the part up to the end of the code gets hashes. Env: CACHE_HASHES=all gives the whole file hashes, CACHE_HASHES=later
+makes a signature in two parts, all,later both; see hostbase/hostfs.c.
 """
 import hashlib, os, struct, sys
 
@@ -35,7 +35,7 @@ def describe(cd):
 
 def code_pages(header, pages):
     at, count = struct.unpack_from("<2I", header, 0x10)
-    if "code" not in os.environ.get("CACHE_HASHES", "") or count > (PAGE - 0x100) // 32 or at > PAGE - 32 * count:
+    if "all" in os.environ.get("CACHE_HASHES", "") or count > (PAGE - 0x100) // 32 or at > PAGE - 32 * count:
         return pages
     maps = [struct.unpack_from("<3Q2I", header, at + 32 * i) for i in range(count)]
     end = max([size + offset for _, size, offset, _, prot in maps if prot & 4], default=0)

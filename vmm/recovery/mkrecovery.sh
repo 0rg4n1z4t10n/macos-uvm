@@ -41,7 +41,7 @@ sudo mount -t apfs "/dev/$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
   [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
-[[ "${UNCOMPRESS:-}" = *Library/dyld* && "${RESIGN-1}" = 1 ]] && sudo python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
+[[ "${UNCOMPRESS:-}" = *Library/dyld* && "${RESIGN-1}" = 1 ]] && sudo env ${CACHE_HASHES:+CACHE_HASHES="$CACHE_HASHES"} python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"

@@ -302,19 +302,20 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * each 4 KB of it. A signature with the first 20 bytes of each hash is one the kernel knows as well, and
  * can be made from the old one without reading the cache: only the first page changes, which notes the
  * signature's length. vmm/recovery/resign.py does the same to a copy of the file.
- * With CACHE_HASHES=code only the part up to the end of the code has hashes (a "scatter" range): the kernel
- * takes other pages unchecked, as long as nobody runs them. It gives the page after the range the next hash,
+ * Only the part up to the end of the code has hashes (a "scatter" range), with CACHE_HASHES=all the whole file: the
+ * kernel takes other pages unchecked, as long as nobody runs them. It gives the page after the range the next hash,
  * so there is one more.
  * With CACHE_HASHES=later dyld is shown a signature of one page, the file's last as dyld wants it, which covers only
  * itself. The full one is in front of it, for uvm-pid1 to hand to the kernel beside the start, and reaches up to it. The
- * ranges don't overlap, so the kernel takes both. CACHE_HASHES=code,later does both. The last page ends with where the full one is and how long. The kernel maps a cache like this only with
- * the boot argument cs_enforcement_disable=1, and until then kills hardened programs that need a page without a hash. */
+ * ranges don't overlap, so the kernel takes both. The last page ends with where the full one is and how long.
+ * CACHE_HASHES=all,later does both. The kernel maps a cache like this only with the boot argument
+ * cs_enforcement_disable=1, and until then kills programs with CS_ENFORCEMENT that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;
 	uint32_t at = (uint32_t)get64le(head + 0x10), count = (uint32_t)(get64le(head + 0x10) >> 32);
 	const char *which = getenv("CACHE_HASHES");
-	if (which == NULL || strstr(which, "code") == NULL || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
+	if ((which && strstr(which, "all")) || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
 		return pages;
 	for (const uint8_t *m = head + at; m < head + at + 32 * count; m += 32)
 		if (m[28] & 4 && get64le(m + 8) + get64le(m + 16) > end)

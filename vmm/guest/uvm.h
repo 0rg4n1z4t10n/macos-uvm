@@ -12,7 +12,7 @@ int disks_main(int argc, char **argv);
 
 /* layers.c */
 int layer_found(const char *mounted);
-void layers_wait(int count);
+void layers_wait(int count, uint64_t start);
 char *layers_path(const char *rest);
 void layers_load_services(void);
 bool signature_wait(void);

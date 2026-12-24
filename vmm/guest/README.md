@@ -62,8 +62,11 @@ Paths are inside the layer: no `/` at the start, no `..`, no `:`. A wrong file i
 layer is still mounted. Unknown names are ignored.
 
 Commands and mounts begin at about the same time. With the boot argument `uvm.layers=N` a command waits until N
-extra disks are mounted, 10 s at most; whoever starts the VM knows N. `layers.c` has the code; its notes are in
+extra disks are mounted, but not for longer than the agent's first 20 s; whoever starts the VM knows N. `layers.c` has the code; its notes are in
 `/var/run/uvm-layers`, one file for each layer.
+
+A disk that can't be read or mounted at once is tried again for about 2 s. An HFS+ volume whose VM was stopped hard is checked first, and
+mounted read-only where that fails. `/var/run/uvm-disks.log` says what happened. Better give each VM a clone of a layer's disk.
 
 ## Libraries at the start of a program
 
@@ -85,11 +88,12 @@ A library put on disk in place of a cached one is therefore ignored, as on a nor
 The first program with libraries also has the kernel read the library cache's signature and map the cache. After
 that a new program such as `true` takes about 25 ms.
 
-Reading it means a first use of about 2,000 pages of memory, for the file and for the kernel's copy. An image made with
+Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
+only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
 `CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
 hands to the kernel beside `uvm-init`'s start. Such an image
 needs the boot argument `cs_enforcement_disable=1`: the kernel otherwise wants one signature to cover the whole cache.
-Until the full one is there, the kernel would kill a hardened program that uses a page without a hash, so the agent holds
+Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash, so the agent holds
 commands, and `uvm-init` launchd, until `/var/run/uvm-signed` says so; if it never does, commands fail. `build/signed`
 shows how far the kernel has hashes for a file.
 
@@ -106,7 +110,7 @@ The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` 
 up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel) and
 64 (2 is done by another process), 128 (the full signature is never handed over) and 256 (only after the first command), both for tests with `uvm.hold=0`, and 512 (two helpers in place of three); 31 is the default.
 
-`uvm-init` starts the agent first, then the network's program and the disks in a thread while it sets up the folders
+`uvm-init` starts the agent and the disks first, then the network's program in a thread while it sets up the folders
 (`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
 (`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
 
