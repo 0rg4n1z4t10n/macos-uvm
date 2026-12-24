@@ -104,7 +104,7 @@ index 4ff5664..e317f09 100644
  	struct vm_guest_paging *paging, mem_region_read_t memread,
 diff --git a/vmm/hv/src/lib/ahead.c b/vmm/hv/src/lib/ahead.c
 new file mode 100644
-index 0000000..70236f4
+index 0000000..a3a1022
 --- /dev/null
 +++ b/vmm/hv/src/lib/ahead.c
 @@ -0,0 +1,270 @@
@@ -145,7 +145,7 @@ index 0000000..70236f4
 +};
 +_Static_assert(sizeof(struct vars) <= 0x180, "the descriptors come next");
 +
-+extern const uint8_t uvm_ahead_code[], uvm_ahead_code_end[];
++extern const uint8_t code[] __asm__("uvm_ahead_code"), code_end[] __asm__("uvm_ahead_code_end");
 +
 +/*
 + * At 0xfffff200. 0xffff0000: the list, an address and pages - 1 in each entry. 0xffffe000: the page table.
@@ -153,8 +153,8 @@ index 0000000..70236f4
 + */
 +__asm__(
 +"	.data\n"
-+"	.globl uvm_ahead_code, uvm_ahead_code_end\n"
-+"	.hidden uvm_ahead_code, uvm_ahead_code_end\n"
++"	.globl uvm_ahead_code\n"
++"	.globl uvm_ahead_code_end\n"
 +"uvm_ahead_code:\n"
 +"	.code16\n"
 +"	lgdtl	%cs:0xf1a0\n"
@@ -328,7 +328,7 @@ index 0000000..70236f4
 +	((uint32_t *)(rom + 0xe000))[1023] = 0xffc000e3;
 +	memcpy(rom + 0xf180, gdt, sizeof(gdt));
 +	memcpy(rom + 0xf1a0, &(struct { uint16_t limit; uint32_t base; } __attribute__((packed))){ sizeof(gdt) - 1, ROM + 0xf180 }, 6);
-+	memcpy(rom + 0xf200, uvm_ahead_code, (size_t)(uvm_ahead_code_end - uvm_ahead_code));
++	memcpy(rom + 0xf200, code, (size_t)(code_end - code));
 +	memcpy(rom + 0xfff0, reset, sizeof(reset));
 +	for (int i = 1; i < processors; i++)
 +		running[i] = true;
