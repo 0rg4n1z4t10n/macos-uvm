@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Name the kext and nearest symbol for addresses in a kernel collection
-(loaded at its link address, as -f kcboot does). Usage: kcsym.py KC ADDR..."""
+(loaded at its link address, as -f kcboot does), or print a symbol's address.
+Usage: kcsym.py KC ADDR|SYMBOL..."""
 import bisect, struct, sys
 
 kc = open(sys.argv[1], "rb").read()
@@ -37,7 +38,11 @@ for name, off in entries:
 syms.sort()
 keys = [s[0] for s in syms]
 print("%d symbols" % len(syms))
+byname = {n: v for v, n in syms}
 for a in sys.argv[2:]:
+    if not a.startswith("0x"):
+        print("%s = %#x" % (a, byname.get(a, 0)))
+        continue
     addr = int(a, 16)
     r = next(("%s %s" % (x[2], x[3]) for x in ranges if x[0] <= addr < x[1]), "outside the collection")
     i = bisect.bisect_right(keys, addr) - 1
