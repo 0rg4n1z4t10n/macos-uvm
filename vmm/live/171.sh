@@ -1,4 +1,4 @@
-# The library cache's signature in two parts (CACHE_HASHES=later, guest/pid1.c): first whether it starts at all, what the kernel knows of it before and after, and what a hardened program does in between. Then five starts each in turns: today's image (all), the same with the boot argument that this needs (arg), and the signature in two parts (later). Last, what lookups answer in an image with Apple's way of them and in ours: IPv4, IPv6 only, both, no such name, no server that answers; and four starts each of those two.
+# The library cache's signature in two parts (CACHE_HASHES=later, guest/pid1.c): first whether it starts at all, what the kernel knows of it before and after, and what a hardened program does in between. Then five starts each in turns: today's image (all), the same with the boot argument that this needs (arg), and the signature in two parts, the second after the first command (later) or at once beside uvm-init (beside). Then a job of 300 short programs and 12 different ones right after the first command, four starts each. Last, what lookups answer in an image with Apple's way of them and in ours: IPv4, IPv6 only, both, no such name, no server that answers; and four starts each of those two.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
@@ -17,7 +17,7 @@ eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
 C=/System/Library/dyld/dyld_shared_cache_x86_64
 state() { # NAME: which hashes the kernel has, and whether a hardened program runs
   for f in signed hardened; do vm $1 put $f /tmp/$f; done
-  guest $1 "chmod 755 /tmp/signed /tmp/hardened; sysctl vm.cs_system_enforcement vm.cs_process_enforcement; /tmp/signed $C $C.01; /tmp/hardened localhost > /tmp/h 2>&1; echo hardened: \$?; head -3 /tmp/h; /usr/bin/perl -e 'print \"perl\n\"'; /usr/bin/curl -sS -o /dev/null -w '%{http_code}\n' https://github.com" 2>&1 | cut -c1-200
+  guest $1 "chmod 755 /tmp/signed /tmp/hardened; sysctl vm.cs_system_enforcement vm.cs_process_enforcement; /tmp/signed $C $C.01; cat /var/run/uvm-signed; /tmp/hardened localhost > /tmp/h 2>&1; echo hardened: \$?; head -3 /tmp/h; /usr/bin/perl -e 'print \"perl\n\"'; /usr/bin/curl -sS -o /dev/null -w '%{http_code}\n' https://github.com" 2>&1 | cut -c1-200
 }
 echo "== never the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1 uvm.warm=159" one hfs-never-90; state hfs-never-90; down hfs-never-90
 echo "== with the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1" one hfs-later-90; sleep 3; state hfs-later-90; down hfs-later-90
@@ -26,14 +26,19 @@ turns() { # ROUNDS VARIANTS: starts in turns
   local r i v n; k=($2); n=${#k[@]}
   for r in $1; do for ((i = 0; i < n; i++)); do
     v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
-    case $v in arg) a=cs_enforcement_disable=1;; later) HFS=hfslater a=cs_enforcement_disable=1;; apple) HFS=hfsnet;; esac
-    HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
+    case $v in arg) a=cs_enforcement_disable=1;; later) HFS=hfslater a=cs_enforcement_disable=1;; beside) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287";; apple) HFS=hfsnet;; esac
+    HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; ${3:-net} hfs-$v-$r
+    [ $HFS != hfslater ] || echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)"
     [ "$r" != 97 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/171-$v.txt 2>&1
     down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
   done; done >> log/171-boots.txt
 }
-rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later"
-python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later; grep "NET.*-9[1-5] " log/171-boots.txt
+storm() { # NAME: many programs right after the first command
+  echo "STORM $1 $(guest "$1" 'T="/usr/bin/time -p"; $T /bin/sh -c "i=0; while [ \$i -lt 300 ]; do /usr/bin/true; i=\$((i + 1)); done" 2>&1 | head -1; $T /bin/sh -c "cd /; ls -l /usr/bin | sort | tail -1; date; echo a | sed s/a/b/; echo a | awk 1; echo a | grep a; perl -e 1; curl --version; tar --version; find /etc; ps -A; openssl version; id" 2>&1 > /dev/null | head -1' 2>&1 | tr '\n' ' ')"
+}
+rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later beside"
+python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later beside; python3 "$H/ci/hostspeed.py" <(grep -- "-9[1-5] " log/rows.txt) log all arg later beside; grep -E "(NET|SIGNED).*-9[1-5] " log/171-boots.txt
+turns "101 102 103 104" "all later beside" storm; grep STORM log/171-boots.txt
 rm -rf hfslater; LIBNETWORK=1 mounted hfsimage hfsnet; cat hfsnet/disk.img hfsall/disk.img > /dev/null; turns "96 97 98 99" "apple quiet"
-python3 "$H/ci/marks.py" <(grep -- "-9[6-9] " log/rows.txt) apple quiet; grep "NET.*-9[6-9] " log/171-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-9[6-9] " log/rows.txt) apple quiet; python3 "$H/ci/hostspeed.py" <(grep -- "-9[6-9] " log/rows.txt) log apple quiet; grep "NET.*-9[6-9] " log/171-boots.txt
 sed 's/[0-9.]* ms/N ms/' log/171-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/171-quiet.txt > q.txt; diff a.txt q.txt && echo same answers; cut -c1-160 log/171-quiet.txt

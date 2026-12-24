@@ -16,6 +16,7 @@ char *layers_path(const char *rest);
 void layers_load_services(void);
 
 #define FIRST_COMMAND "/private/var/run/uvm-first-command"
+#define SIGNED "/private/var/run/uvm-signed"
 /* The process that ran a service before launchd did. */
 #define RUN_PID "/private/var/run/uvm-%s.pid"
 

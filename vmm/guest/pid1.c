@@ -5,6 +5,7 @@
  * This program says that none was, runs uvm-init as its child, and becomes launchd when
  * uvm-init asks for it.
  * It has no libc: Apple has no static one. */
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/event.h>
@@ -21,7 +22,7 @@
 #define FORCE_CUSTOMER_CACHE 1ull
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
 	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
@@ -154,22 +155,45 @@ static void sign(const char *path)
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
 }
 
-/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of the signature. The rest is behind it. */
-static void sign_rest(const char *path)
+/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of the signature. The rest is behind it.
+ * At once, or after the first command. */
+static bool sign_rest(const char *path, bool at_once)
 {
+	bool done = false;
 	uint64_t head[8];
 	unsigned rest[3];
 	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0)
-		return;
+		return false;
 	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
 	    SYS(SYS_pread, fd, rest, sizeof rest, head[5] + 8192, 0, 0) == sizeof rest && rest[0] == 0xc00cdefa) {
-		for (int i = 0; i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
+		for (int i = 0; !at_once && i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
 			sleep_us(25000);
 		fsignatures_t all = {.fs_blob_start = (void *)(head[5] + 8192), .fs_blob_size = __builtin_bswap32(rest[1])};
-		SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
+		done = SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0) >= 0;
 	}
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+	return done;
+}
+
+/* SIGNED holds the time at which both files' signatures were complete, in us of the kernel's clock. */
+static void sign_all(bool at_once)
+{
+	static const char clock[] = "kern.monotonicclock_usecs";
+	uint64_t now[2] = {0};
+	size_t size = sizeof now;
+	char text[24];
+	int n = sizeof text;
+	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
+		return;
+	SYS(SYS_sysctlbyname, clock, sizeof clock - 1, now, &size, 0, 0);
+	for (text[--n] = '\n'; n && now[0]; now[0] /= 10)
+		text[--n] = (char)('0' + now[0] % 10);
+	for (long i = 0, fd; i < 400; i++, sleep_us(5000))
+		if ((fd = SYS(SYS_open, SIGNED, O_WRONLY | O_CREAT, 0644, 0, 0, 0)) >= 0) {
+			SYS(SYS_write, fd, text + n, sizeof text - (size_t)n, 0, 0, 0);
+			break;
+		}
 }
 
 void *memset(void *p, int c, unsigned long n)
@@ -197,7 +221,8 @@ __attribute__((used, noreturn)) void start(void)
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
-	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature. */
+	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature,
+	 * 256: hand it over at once, beside uvm-init's start. */
 	int ahead = choice("uvm.warm=", 31);
 	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
 		warm(ADVISE, 0, 0);
@@ -217,10 +242,12 @@ __attribute__((used, noreturn)) void start(void)
 				if (ahead & 32 && caches[i])
 					sign(caches[i]);
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
-				if (!(ahead & 128) && caches[i])
-					sign_rest(caches[i]);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
+		if (first && !(ahead & 128) && fork_() == 0) {
+			sign_all(ahead & 256);
+			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
+		}
 		do {
 			struct kevent e = {0};
 			long wait[2] = {5, 0};
