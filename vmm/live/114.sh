@@ -1,21 +1,14 @@
-# Channel comparison in one process 1 boot: vsock, virtio console, the serial console's shell and ssh.
-. "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-[ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
-image channels VCON=1 SSHKEY=$OUT/sshkey.pub BOOT_ARGS="serial=3 amfi_get_out_of_my_way=1 uvm.shell=1"
-uc exec -- /bin/sh -c 'ls -la /dev/cu* /dev/tty.* /dev/console; ioreg -l -w0 | grep -i -E "virtio.*(console|serial|port)|IOSerialBSD" | head -5'
-dev=$(uc exec -- /bin/sh -c 'ls /dev/cu.* 2>/dev/null' | grep -v -i serial | head -1); echo "console device: $dev"
-[ -n "$dev" ] && (uc exec -- /usr/local/uvm/uvm-init agent --no-vsock --mux "$dev" > log/mux-agent.txt 2>&1 &)
-(uc exec -- /usr/sbin/sshd -D -e -f /usr/local/uvm/sshd_config > log/sshd.txt 2>&1 &)
-sleep 3
-ip=$(uc exec -- /bin/sh -c 'ifconfig en0' | awk '$1 == "inet" {print $2}'); echo "guest address: $ip"
-timeout 600 sudo python3 "$B/chanbench.py" --vsock vm ${dev:+--stream console=vm/vcon.sock} ${ip:+--ssh root@$ip --ssh-key sshkey --ssh-vsock vm} --json log/channels.json
-cat log/mux-agent.txt log/sshd.txt | head -20
-echo "== serial console's shell"
-python3 - "$B/vmsh.py" <<'P'
-import subprocess, sys, time
-def run(*a):
-    t = time.time(); r = subprocess.run([sys.executable, sys.argv[1], "-d", "vm", "-t", "60", *a], capture_output=True); return time.time() - t, r
-ts = sorted(run("true")[0] for _ in range(10)); print("true: median %.1f ms" % (ts[5] * 1e3))
-t, r = run("dd if=/dev/zero bs=1k count=24 2>/dev/null | tr '\\0' 'a' | fold -w 80"); print("24 KB out: %.2f s, exit %d, %d bytes" % (t, r.returncode, len(r.stdout)))
-t, r = run("echo out; echo err >&2; exit 3"); print("exit %d stdout %r stderr %r" % (r.returncode, r.stdout, r.stderr))
-P
+#now
+# A faster way than ditto to put Apple's volumes in a larger container: asr, block by block. Runs beside 113, then waits for it.
+cd "$OUT"; R="$GITHUB_WORKSPACE/vmm/recovery"
+attach() { hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$@" | awk 'NR==1 {print $1}'; }
+rm -f asr.cdr; truncate -s 3072m asr.cdr; o=$(attach asr.cdr); s=$(attach -readonly vm/BaseSystem.cdr)
+diskutil partitionDisk "$o" GPT APFS uvm-first R | tail -1
+python3 "$R/volumes.py" "$s"; python3 "$R/volumes.py" "$o"
+sv=$(python3 "$R/volumes.py" "$s" | awk -F'\t' '$2 ~ /Base System/ {print $1}'); ov=$(python3 "$R/volumes.py" "$o" | awk 'NR==1 {print $1}')
+store=$(diskutil list "$o" | awk '$2 == "Apple_APFS" {print $NF; exit}')
+( time perl -e 'alarm 240; exec @ARGV' sudo asr restore --source "/dev/$sv" --target "/dev/$ov" --erase --noprompt --noverify ) 2>&1 | tr '\r' '\n' | tail -25
+diskutil apfs list "$(python3 "$R/volumes.py" "$o" | awk 'NR==1 {print $1}' | sed -E 's/s[0-9]+$//')" 2>&1 | head -40
+diskutil apfs list "${sv%s*}" | head -40
+hdiutil detach -force "$o"; hdiutil detach -force "$s"
+while pgrep -f cmd-113.sh > /dev/null; do sleep 2; done
