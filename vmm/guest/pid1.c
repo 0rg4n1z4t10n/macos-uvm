@@ -224,7 +224,7 @@ __attribute__((used, noreturn)) void start(void)
 	 * 128: leave out the rest of the cache's signature,
 	 * 256: hand it over only after the first command,
 	 * 512: one helper less. */
-	int ahead = choice("uvm.warm=", 31);
+	int ahead = choice("uvm.warm=", 287);
 	helpers -= ahead >> 9 & 1;
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);

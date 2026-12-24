@@ -35,6 +35,11 @@ connection is refused. A new one is needed because only programs it starts find 
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 
+A developer's program, such as GitHub's own `node`, needs launchd with three jobs: `amfid` (its plist is
+`com.apple.MobileFileIntegrity`), `trustd` and `dirhelper` (`KEEP='MobileFileIntegrity|trustd|dirhelper'` for `recovery/jobs.sh`). Without `dirhelper`,
+`trustd` finds no folder for its files, ends itself after 0.1 s and is started again every 10 s, and the program waits (live 198). With the three, the first
+start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
+
 The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
 loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
@@ -91,10 +96,12 @@ that a new program such as `true` takes about 25 ms.
 Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
 only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
 `CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
-hands to the kernel beside `uvm-init`'s start. Such an image
-needs the boot argument `cs_enforcement_disable=1`: the kernel otherwise wants one signature to cover the whole cache.
-Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash, so the agent holds
-commands, and `uvm-init` launchd, until `/var/run/uvm-signed` says so; if it never does, commands fail. `build/signed`
+hands to the kernel after the first command, or 2 s after the start. Such an image
+needs `UVM_VMM_CACHE_LATER=1` for the VMM, or the boot argument `cs_enforcement_disable=1`, which turns off much more: the kernel otherwise wants one
+signature to cover the whole cache when the first program maps it.
+Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash. Only one of launchd's
+is known to be such, so `uvm-init` starts launchd only once `/var/run/uvm-signed` says that the kernel has it. `uvm.hold=1` holds commands too, for use with
+`uvm.warm=31`, which hands it over beside the start. `build/signed`
 shows how far the kernel has hashes for a file.
 
 ## Reading ahead
@@ -108,7 +115,7 @@ after the first command has ended (`/var/run/uvm-first-command`), so that it nev
 The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` makes it with one start of the image, and
 `ci/mkbase.sh` does so for a build without one. `uvm.warm=N` is a sum of 1 (helpers), 2 (the disk is asked first), 4 (helpers look
 up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel),
-128 (the full signature is never handed over) and 256 (only after the first command), both for tests with `uvm.hold=0`, and 512 (two helpers in place of three); 31 is the default.
+128 (the full signature is never handed over, for tests), 256 (only after the first command) and 512 (two helpers in place of three); 287 is the default.
 
 `uvm-init` starts the agent and the disks first, then the network's program in a thread while it sets up the folders
 (`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time

@@ -16,6 +16,7 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
 | The library cache isn't compressed on the disk | Unpacking it costs processor time at every start | Apple's packing | about 1.3 s | 0.74 GB as a packed image, against 0.78 with Apple's packing, but larger on the disk | `UNCOMPRESS=` empty |
 | Its signature has hashes of 20 bytes (`resign.py`) | The kernel reads and copies all of it before the first program with libraries runs | Apple's 32 bytes, 7 MB; larger pages are refused on Intel | about 0.25 s | The cache no longer has Apple's signature; pages are still checked | `RESIGN=0` |
 | `amfi_allow_any_signature` stays off | A job should see the same signature checks as on a normal Mac | on, so that developers' programs run without `amfid` | | | add it to the boot arguments |
+| For developers' programs, launchd has three jobs: `amfid`, `trustd`, `dirhelper` | The kernel asks `amfid` about a program signed by a developer, that asks `trustd` about the certificate, and that needs `dirhelper` for its folder | `amfid` and `trustd` alone: `node` waited for minutes (live 198); configd, notifyd, logd and securityd added didn't change that | first `node --version` 3.7 s, later 0.06 s (live 199) | tried with `node --version` only; other programs may ask for more services | leave the jobs out |
 | The Data volume is in memory | Every start is a fresh one | a disk of its own | not measured by itself | Files there use the VM's memory | no switch; `uvm.data=MB` sets its limit |
 | Services are copies of `uvm-init`, not new programs (`branch()` in `init.c`) | Each new program costs dyld's start and its pages | `exec` for each service | 0.1 to 0.15 s until the agent listens, together with the next row (live 169) | They share one program file, so `ps` shows names we write ourselves; `net` stays a program of its own for its entitlement | `uvm.fork=0` |
 | Process 1 asks the disk for all it knows will be needed (`F_RDADVISE`), then three helpers read it on idle processors (`/usr/local/uvm/warm`) | A page that a program meets first is a wait of about 2 ms for the disk, one after the other | reading in order as it's needed | 0.37 s from process 1 to the first command with the row above: 1.09 s against 1.46, faster in 4 of 4 rounds (live 169) | The list belongs to one macOS build; with another it helps less or not at all, nothing fails | `uvm.warm=0`; `WARM=` empty leaves the list out |
@@ -43,13 +44,16 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured (live 198):
+Off, and being tried in another form (live 201):
 
-- The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md), the large one handed over beside the start or after
-  the first command. With hashes for the whole file: 0.91 s beside the start and 0.83 after the first command, against 1.01 (live 176, six rounds).
-  The boot argument it needs, `cs_enforcement_disable=1`, turns off what the kernel calls system enforcement: that one signature
-  covers each part of the library cache that is mapped, for all programs or for one that maps parts of it itself (`vm_unix.c`).
-  Enforcement for programs is off by default on a Mac. A program can have it for itself (`CS_ENFORCEMENT`), and would be killed at a page
-  without a hash. On an Intel Mac of 420 processes only Apple's `UserEventAgent` had it (live 181); Developer ID programs with the hardened runtime,
-  such as GitHub's Node, don't, and hardened test programs loaded 26 libraries without the full signature (live 180). So only the
-  switch to launchd has to wait for it.
+- The library cache's signature in two parts (`CACHE_HASHES=later`, README.md): dyld gets a small one, the kernel the full one after the
+  first command. Loading `uvm-init` takes 0.19 s less than with one signature for the code, less in 7 of 7 pairs of starts (live 196 and 197);
+  300 short programs and 38 others right after the first command failed no more often than without it, four starts each.
+  The kernel then mustn't check that one signature covers each mapped part of the cache (`vm_unix.c`, at the first program's mapping).
+  With `cs_enforcement_disable=1` that check is off for the VM's whole life. The argument does more than that, too: `kern_codesigning.c` in the public
+  source also sets "allow any signature" and "get out of my way" from it, for Apple's code signing driver. So it's no default.
+  `UVM_VMM_CACHE_LATER=1` instead has the VMM turn off this one check in memory until the agent first calls, before any command
+  runs, with nothing told to Apple's driver.
+  Until the full signature is there (2 s after the start at most), a program with `CS_ENFORCEMENT` would be killed at a page without a hash. On an
+  Intel Mac only Apple's `UserEventAgent` of 420 processes had it (live 181); Developer ID programs with the hardened runtime, such as GitHub's Node,
+  don't, and hardened test programs loaded 26 libraries without the full signature (live 180). So launchd alone waits for it.
