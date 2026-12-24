@@ -1,11 +1,6 @@
-# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
-# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-short() {
-  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
-  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
-  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
-  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
-  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
-}
-for i in $(seq 12); do short "$i" traced; short "$i" plain; done
+# Everything from the trace's list together (all: smaller table, 512 MB of page structs, 256 KB read ahead, small reads at once, late structs by
+# a thread that gives way), and with the pages used ahead by 1, 2 or 3 of the waiting processors: in 500 three of them together used pages hardly
+# faster than one alone, and each of the first processor's took three times as long.
+ls "$OUT"/log/504-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk && build || exit 1
+TURN=d; lists all; turns 3 full all ahead+all ahead2+all ahead1+all; grep -h "ahead: " "$main"/log/vmm-ahead*-d*.txt; cat log/rows.txt

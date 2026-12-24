@@ -5,6 +5,7 @@
  *
  *   UVM_VMM_TOUCHED=FILE  writes the address of each page to FILE, in the order in which the guest first uses them
  *   UVM_VMM_AHEAD=FILE    takes such a list, "ADDRESS [PAGES]" per line, in hexadecimal
+ *   UVM_VMM_AHEAD_CPUS=N  only the first N of the other processors do it
  *
  * A processor gets there by the reset vector, like one that starts firmware, runs the code below from a small ROM and
  * goes through a reset before the guest gets it. "lock orl $0" changes no memory, whoever else writes to it.
@@ -220,6 +221,8 @@ uvm_ahead_init(int processors)
 	memcpy(rom + 0xf1a0, &(struct { uint16_t limit; uint32_t base; } __attribute__((packed))){ sizeof(gdt) - 1, ROM + 0xf180 }, 6);
 	memcpy(rom + 0xf200, code, (size_t)(code_end - code));
 	memcpy(rom + 0xfff0, reset, sizeof(reset));
+	if (getenv("UVM_VMM_AHEAD_CPUS") != NULL && atoi(getenv("UVM_VMM_AHEAD_CPUS")) + 1 < processors)
+		processors = atoi(getenv("UVM_VMM_AHEAD_CPUS")) + 1;
 	for (int i = 1; i < processors; i++)
 		running[i] = true;
 }
@@ -232,7 +235,7 @@ uvm_ahead_run(int vcpu)
 	uint32_t pages = 0;
 	int error;
 
-	if (rom == NULL)
+	if (rom == NULL || !running[vcpu])
 		return;
 	if ((error = xh_vm_activate_cpu(vcpu)) == 0) {
 		error = xh_vm_set_register(vcpu, VM_REG_GUEST_RBX, (uint64_t)vcpu * 4);

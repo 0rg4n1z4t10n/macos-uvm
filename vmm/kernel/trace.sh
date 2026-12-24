@@ -49,27 +49,33 @@ traced() {
 with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { cp "$main/kc/$kc.kc" "kit-$kc/boot.kc"; python3 "$W/vmm/guest/netkey.py" "kit-$kc/boot.kc" "$KEY"; }; 
   SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
   KIT=kit-$kc "$@"; SYM=''; }
-# turns ROUNDS NAME...: untraced starts that take turns, each round in another order. What each NAME changes on top of the full set is in as().
+# turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
+# with +, on top of the full set; all is the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
 as() {
-  local hash="UVM_VMM_SET=vm_page_bucket_count=131072" low="UVM_VMM_LOWMEM=512" lowargs="BOOT_ARGS=serial=0 delay_above_gb=1 keepsyms=1"
-  case $1 in
-    full) env= ;;
-    ahead*) env="UVM_VMM_AHEAD=$PWD/touched.txt" ;;
-    touched) env="UVM_VMM_TOUCHED=$PWD/touched.txt" ;;
-    read*) env="UVM_VMM_SET=preheat_min_bytes=32768:$((${1#read} * 1024))"$'\n'"UVM_VMM_FAST_IPI=1" ;;
-    ipi) env="UVM_VMM_FAST_IPI=1" ;;
-    hash) env=$hash ;;
-    low) env=$low$'\n'$lowargs ;;
-    more) env=$hash$'\n'$low$'\n'$lowargs ;;
-    now) env="UVM_VMM_PAGES_LATER=0" ;;
-    thread) env="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20" ;;
-    here) env="UVM_VMM_READ_NOW=128" ;;
-    lazy) env="UVM_VMM_LAZY_TIMER=1" ;;
-    nopin) env="UVM_VMM_VIRTIO_PIN=0" ;;
-    *) echo "no set $1"; return 1 ;;
-  esac
+  local part set='' rest all=${1//all/hash+low+read256+here+thread}; env=''
+  for part in ${all//+/ }; do
+    case $part in
+      full) ;;
+      ahead*) rest=+$1+; rest=${rest/+$part+/+}; rest=${rest#+}; env+="UVM_VMM_AHEAD=$PWD/touched-${rest%+}.txt"$'\n'
+        [ "$part" = ahead ] || env+="UVM_VMM_AHEAD_CPUS=${part#ahead}"$'\n' ;;
+      touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;
+      read*) set+=",preheat_min_bytes=32768:$((${part#read} * 1024))"; env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
+      ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
+      hash) set+=",vm_page_bucket_count=131072" ;;
+      low) env+="UVM_VMM_LOWMEM=512"$'\n'"BOOT_ARGS=serial=0 delay_above_gb=1 keepsyms=1${NBUF:+ nbuf=$NBUF}"$'\n' ;;
+      now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
+      thread) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
+      here) env+="UVM_VMM_READ_NOW=128"$'\n' ;;
+      lazy) env+="UVM_VMM_LAZY_TIMER=1"$'\n' ;;
+      nopin) env+="UVM_VMM_VIRTIO_PIN=0"$'\n' ;;
+      *) echo "no change $part"; return 1 ;;
+    esac
+  done
+  [ -z "$set" ] || env+="UVM_VMM_SET=${set#,}"
 }
 try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; plain "$1-$2" ); }
+# lists NAME...: one start for each that writes the list for ahead; it stays up until the put-off page structs are set up too.
+lists() { local n; for n in "$@"; do HOLD=8 try "touched+$n" "${TURN:-}0"; sudo chmod a+r "touched-$n.txt"; wc -l "touched-$n.txt"; done; }
 turns() {
   local rounds=$1 r i; shift; local names=("$@")
   for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
