@@ -1,6 +1,6 @@
 # Round 5 of script 463's comparison, the averages, and 1 GB filled and read back with both changes.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
+late="serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024"
 try() {
   case $1 in
     plain) direct image "plain-$2" ;;

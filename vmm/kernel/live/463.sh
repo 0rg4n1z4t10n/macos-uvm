@@ -1,7 +1,7 @@
 # Apple's shipped collection on the direct boot: plain, with the arguments that set up most page structs later, with pmap_init's zeroing
 # taken out of the loaded copy, and with both. Five rounds over scripts 463 to 466. First one boot with messages.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
+late="serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024"
 try() {
   case $1 in
     plain) direct image "plain-$2" ;;
@@ -10,7 +10,7 @@ try() {
     all) direct image "all-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
   esac
 }
-direct image all-log BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512" UVM_VMM_FRESH_MEMORY=1; grep -a "kcboot: " vm/vmm.err; grep -aE "pmap_startup|panic" vm/serial.log
+direct image all-log BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024" UVM_VMM_FRESH_MEMORY=1; grep -a "kcboot: " vm/vmm.err; grep -aE "pmap_startup|panic" vm/serial.log
 [ -s vm/ready.json ] || { tail -c 1500 vm/serial.log; tail -5 vm/vmm.err; exit 1; }
 grep -aq "taken out" vm/vmm.err || exit 1
 round 1 plain args byte all; "$B/vm-down.sh"
