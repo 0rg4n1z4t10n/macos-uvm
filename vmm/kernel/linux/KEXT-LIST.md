@@ -7,8 +7,8 @@ Short names: `OSKext` = `libkern/c++/OSKext.cpp`, `IOService`, `IOCatalogue` = `
 
 Do it in three steps, each measured alone. Never drop kext entries unless step 2 turns out too slow.
 
-1. **Strip the IDs nobody refers to.** Call `kc_trim_prelink_info(text, room, NULL, NULL)`. The kernel builds exactly the same objects, so nothing can break. It may be the largest single saving, because the kernel compares every numbered object with all earlier ones.
-2. **Drop personalities whose `IOProviderClass` cannot exist in the VM**, plus keys the kernel never reads. Every kext entry stays, so no driver can wait for a missing bundle, and any kext can still be loaded by name or as a library.
+1. **Strip the IDs nobody refers to.** kcboot does it with `proposals/kcboot.diff`, unless `UVM_VMM_WHOLE_KEXT_LIST=1`. The kernel builds exactly the same objects, so nothing can break. It may be the largest single saving, because the kernel compares every numbered object with all earlier ones.
+2. **Drop personalities whose `IOProviderClass` cannot exist in the VM**, plus keys the kernel never reads: `UVM_VMM_DROP_CLASSES=IOUSB*,IOHIDInterface`. Every kext entry stays, so no driver can wait for a missing bundle, and any kext can still be loaded by name or as a library.
 3. Only if needed: drop whole entries. The function puts back whatever a kept entry needs, but user space can still ask for the rest (section 3).
 
 | Made-up list, 239 kexts | Bytes | IDs | XNU's parser code with stand-in containers, on this host |
@@ -17,9 +17,16 @@ Do it in three steps, each measured alone. Never drop kext entries unless step 2
 | step 1 | 4.09 MB | 7,320 | 0.07-0.10 s |
 | step 2, keeping only `IOPCIDevice` and `IOResources` | 1.17 MB | 2,187 | 0.01-0.02 s |
 
-Our own kernel in QEMU emulation, 3000 personalities, `mig_table` line to the platform expert line, 3 runs, with the kernel's real containers and catalogue [M]: 4.1-6.1 s as is, 2.4-3.8 s after step 1, 1.0-2.4 s after step 2 (USB classes only), 0.40-0.45 s for a list of 80 kexts. Emulated seconds: only the ratios mean anything. They resemble your 0.75-1.7 s against 0.09 s.
+Our own kernel in uvm-vmm with KVM, a made-up list of 239 kexts and 3000 personalities (2.5 MB, every object numbered), run 51579599406,
+median of 20 rounds [M]. "Drivers" is the time from the `mig_table` line to the platform expert's. Not Mac times.
 
-**First thing to check: does Apple's list number every object?** I can't tell without the file. The kernel's own writer does (`libkern/c++/OSSerialize.cpp:117-146`), but the collection comes from a closed tool. `python3 -I kclist.py KC` prints IDs and how many are used. If all are used, step 1 gives nothing and step 2 is the one that counts.
+| | Drivers | Whole start |
+|---|---|---|
+| As is | 261 ms | 413 ms |
+| Step 1 | 127 | 275 |
+| Step 2, without `IOUSB*` | 48 | 196 |
+
+**First thing to check: does Apple's list number every object?** I can't tell without the file. The kernel's own writer does (`libkern/c++/OSSerialize.cpp:117-146`), but the collection comes from a closed tool. `python3 -I collection/kclist.py KC` prints IDs and how many are used. If all are used, step 1 gives nothing and step 2 is the one that counts.
 
 ## 2. What happens in each case
 
@@ -87,26 +94,13 @@ Keep a personality when its provider class, **or any subclass of it**, has an in
 
 ## 6. The code
 
-`kctrim.c`, `kctrim.h`: works in the caller's buffer, two temporary allocations. `may_go(ctx, what, bundle, name)` is asked for each entry, library, personality (name = provider class) and unread key. An object whose text goes while a later IDREF needs it moves to that place. On any doubt the text stays as it was: no NUL, malformed, forward reference, an ID or bundle twice. It checks its own output before copying it back. Time: 0.05 s for 4.5 MB; the result depends only on the collection and the choice, so it can be prepared once with the image.
+`vmm/hv/src/lib/firmware/kctrim.c` in `proposals/kcboot.diff`: works in the caller's buffer, two temporary allocations. `may_go(ctx, what, bundle, name)` is asked for each entry, library, personality (name = provider class) and unread key. An object whose text goes while a later IDREF needs it moves to that place. On any doubt the text stays as it was: no NUL, malformed, forward reference, an ID or bundle twice. It checks its own output before copying it back. Time: 0.05 s for 4.5 MB; the result depends only on the collection and the choice, so it can be prepared once with the image.
 
-In `kcboot.c`, right after `load_segment(fd, vmaddr, fileoff, filesize);` (compiles against the file of 11:40, not run in the VMM). `kc_drop_linkedit` later writes only where the collection has pointers to fix, which a text section should not have [I]:
-
-```c
-if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && *(const uint32_t *)(lc + 64) > 0) {
-	uint64_t at = *(const uint64_t *)(lc + 72 + 32);
-	if (at >= vmaddr && at < vmaddr + vmsize) {
-		char *list = gpa(at - KERNEL_BASE);
-		size_t room = vmaddr + vmsize - at, was = strnlen(list, room), now = kc_trim_prelink_info(list, room, NULL, NULL);
-		fprintf(stderr, "kcboot: kext list %zu -> %zu bytes\n", was, now);
-	}
-}
-```
-
-Tests (`test.sh`): 43 cases, each also cut at every byte; mutated input under address and undefined-behaviour checks; and a comparison with XNU's own grammar code on small stand-in containers (`oracle/`): whatever was changed, it accepted before and after, with the same objects minus what was allowed to go (over a million mutated inputs; breaking the library, bundle or duplicate-key handling on purpose makes it fail). `boot/run.py` starts our kernel with a list.
+Tests (`collection/test.sh`): 43 cases, each also cut at every byte; mutated input under address and undefined-behaviour checks; and a comparison with XNU's own grammar code on small stand-in containers (`oracle/`): whatever was changed, it accepted before and after, with the same objects minus what was allowed to go (over a million mutated inputs; breaking the library, bundle or duplicate-key handling on purpose makes it fail). `boot/mkcollection.py KERNEL OUT 0 LIST` makes a collection with a list from `collection/lists.py`.
 
 ## 7. Test on a Mac
 
-1. `kclist.py KC`: bytes, IDs used and unused, classes, and bundles named but not listed. Write down the last line: a shipped list may already have some.
-2. Step 1 alone. Break on entry and return of `__ZN12KLDBootstrap21readStartupExtensionsEv`; ten starts each way. `now` must be smaller than `was`; if equal, the function refused or there was nothing to strip.
+1. `collection/kclist.py KC`: bytes, IDs used and unused, classes, and bundles named but not listed. Write down the last line: a shipped list may already have some.
+2. Step 1 alone. Break on entry and return of `__ZN12KLDBootstrap21readStartupExtensionsEv`; ten starts each way. kcboot prints both sizes; if they're equal, the function refused or there was nothing to strip.
 3. Step 2 with the USB classes first. Same breakpoints, then compare with the full list: `kextstat` (same loaded kexts), `ioreg -l` (same tree, no nub still busy), serial log without `!BSD` or a silent gap of 30 s or more, "Couldn't alloc class" or "not found" lines that were not there before.
 4. Add classes a group at a time. Keep a switch that turns the trim off.

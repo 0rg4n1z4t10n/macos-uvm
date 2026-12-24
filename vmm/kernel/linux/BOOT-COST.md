@@ -79,6 +79,70 @@ that ask for 32-bit memory are copied when their buffer lies above 512 MB.
 So on this machine a silent kernel without drivers would need about 55 ms, by subtraction and not measured. With 4 processors the interrupt controller
 takes 15 ms, counted over all of them.
 
+## Memory the kernel touches until process 1
+
+Our unmodified build in emulation, 4 processors, 4 GB: which guest pages were written to for the first time, read from QEMU's page map
+at each step. "Settings" is `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` with the byte in `pmap_init`.
+
+| KB | Unchanged | Settings | What could shrink it further |
+|---|---|---|---|
+| Kernel, boot tables and the RAM disk with process 1 | 21,008 | 21,008 | Apple's collection is larger, about 65 MB with 14 MB of `__LINKEDIT` |
+| Page hash (`vm_page_bootstrap`) | 5,124 | 5,124 | Nothing: a power of two above the number of pages, no argument |
+| Page structs (`pmap_startup`), 56 bytes each | 56,220 | 14,056 | Less memory below 4 GB, see below |
+| `pmap_init` | 51,124 | 1,420 | - |
+| From there to `kernel_bootstrap_thread` | 4,636 | 4,700 | About 40 allocations; the largest are 1.9 and 1 MB |
+| Rest of `kernel_bootstrap_thread` | 2,000 | 2,000 | - |
+| Buffer headers (`bsd_startupearly`), 296 bytes each | 7,716 | 604 | `nbuf` |
+| Network clusters (`mbinit`) | 2,084 | 2,100 | 1/64 of the pool, twice. `ncl` shrinks the whole pool with them, so leave it |
+| Rest of `bsd_init` | about 4,500 | about 4,600 | - |
+| Loading process 1 | 2,368 | 2,800 | - |
+
+`bsd_init` itself touches 14 MB, half of it buffer headers. So most of its second on a Mac can't be first use of memory. Once the
+headers are small, it waits for the disk's drivers.
+
+### Less memory below 4 GB
+
+The kernel sets up all pages below the limit of `delay_above_gb` at once, and that limit can't be below 1 GB. But what counts is the
+address, not the amount: with 256 MB below 4 GB and the rest above, `delay_above_gb=1` alone delays everything above, and
+`max_valid_dma_addr` isn't needed. That argument has a cost of its own, copies for drivers that ask for memory below 4 GB.
+`UVM_VMM_LOWMEM=256` (in `proposals/kcboot.diff`) lays the memory out like that. The window for devices stays at 3 GB.
+
+uvm-vmm at c0192f671a with `proposals/kcboot.diff`, KVM, 4 processors, 4 GB, run 51581551621, median of 20 rounds, with a made-up kext list of
+2.5 MB. All but the first with the kext list's unused IDs gone, and from the third on the byte in `pmap_init`; no rebuilt kernel.
+
+| | Page structs | Whole start |
+|---|---|---|
+| Unchanged | 35.6 ms | 452.9 ms |
+| Kext list without unused IDs | 35.8 | 305.8 |
+| And the byte | 35.9 | 297.0 |
+| And `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` | 13.1 | 274.1 |
+| Instead `delay_above_gb=1 nbuf=2048`, 3 GB low | 28.5 | 287.7 |
+| The same, 512 MB low | 9.5 | 269.8 |
+| The same, 256 MB low | 7.8 | 266.1 |
+| And no drivers for `IOUSB*` | 7.8 | 180.3 |
+
+With one processor every delay makes the start slower than the byte alone, by 8 to 33 ms. The memory tests passed 14 of 14 in uvm-vmm
+(3 GB, 512 and 256 MB low; 2, 4 and 8 GB in all), and all pages were zero in the 6 that count them. Locking 16 MB in process 1 right after the start
+still fails with 512 or 256 MB low, as it does with `max_valid_dma_addr`. I suggest 512: Apple's collection takes 50 to 65 MB of it, and
+drivers that need memory below 4 GB share the rest.
+
+The byte is only right when nobody has used the memory. In QEMU it panicked with these arguments ("page is referenced"): SeaBIOS leaves 54
+pages behind just below the end of low memory, where the tables then land. uvm-vmm's direct boot has no firmware.
+
+### `nbuf`
+
+The kernel makes `nbuf` buffer headers and, for reads and writes of file data, `nbuf` more if it's below 4,096, else half of it
+plus 2,048 (`bsd/dev/unix_startup.c:113-134`). The default at 4 GB is 16,384 and 10,240.
+
+- The first kind holds directories and other metadata of HFS+ and similar file systems. Whether APFS uses them can't be seen in the
+  public source. `sysctl kern.maxnbuf=16384` after the start takes the limit away again; the kernel then adds headers as they're needed
+  (`vfs_bio.c:3722`).
+- The second kind limits how many transfers run at once. 128 are kept for paging, and all disk images together get 40%
+  (`vfs_bio.c:4442-4490`). It can't be raised later.
+
+`nbuf=2048` gives 2,048 of each, 1.2 instead of 7.7 MB, and leaves 1,920 transfers at once. `nbuf=1024` saves 0.6 MB more. I suggest
+2048, with `kern.maxnbuf` set back once the VM is up.
+
 ## The proposals
 
 The numbers above are from their first versions. Every one leaves the kernel as it was until it's switched on, except 0203,

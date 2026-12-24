@@ -23,7 +23,10 @@ sysctls, forks, waits and restarts the machine.
 | `boot/mkboot.py`, `boot/stub.c` | A multiboot file with the same hand-over as kcboot (`vmm/hv/src/lib/firmware/kcboot.c`) |
 | `init/` | Process 1: a static program without a C library |
 | `variant.sh`, `boot/bench.py` | A changed kernel, and its timing against others |
-| `boot/try.sh` | One start in QEMU: the serial output, and names for a panic's addresses |
+| `boot/try.sh`, `boot/vmm-try.sh` | One start in QEMU (with names for a panic's addresses) or in our VMM |
+| `boot/touched.py` | Which memory each step of the start writes to first |
+| `proposals/kcboot.diff` | For our VMM: leaves `__LINKEDIT` out, strips the kext list ([KEXT-LIST.md](KEXT-LIST.md)), less memory below 4 GB |
+| `collection/` | Tests of that against XNU's own code, made-up kext lists, `kclist.py` for a real one |
 
 Timings here say nothing about a Mac: other processor features, other hypervisor, no drivers, no disk.
 
