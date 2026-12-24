@@ -31,7 +31,29 @@ and loginwindow are switched off.
 Without a Metal device iOS draws in software. The boot logo, icons and text are
 right; the wallpaper and two widgets were missing on the first screenshot.
 
+### What Recovery can take, and what needs full macOS
+
+Seen in the booted VM unless marked.
+
+| Needed for | Can Recovery take it? | How |
+|---|---|---|
+| Compilers, linker | already works | - |
+| xcodebuild and its plug-ins | yes | host's shared cache, `added.txt` |
+| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime |
+| Simulator service without a login session | yes | nothing to add |
+| iPhone Simulator up to the home screen without a GPU | yes, drawn in software | iOS runtime and its cache on local disks |
+| Simulator build, unit tests, UI tests | not tried yet | - |
+| Signing | not tried yet | - |
+| User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot |
+
+Nothing so far has needed full macOS. All that was missing were files and
+service definitions, which a script copies from the host's own macOS.
+
 ### Where the time goes
+
+The largest cost found is the VM's memory, not Recovery: the first write to
+each fresh 4 KB page takes about 0.7 ms (68 s for 400 MB; the host takes 0.9 s),
+and memory used before is fast. `guest/bench.sh` measures it.
 
 The runner is itself a VM, so this is a VM in a VM with 4 virtual CPUs. The
 first start of a device takes 3 min on the runner's full macOS. While iOS was
