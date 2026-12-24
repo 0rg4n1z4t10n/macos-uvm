@@ -34,7 +34,8 @@ Timings here say nothing about a Mac: other processor features, other hypervisor
     SMP=4 MEM=4096 boot/bench.py profile --init /tmp/k/init /tmp/k/mine
 
 `compare` starts the kernels in rotating order and prints the time between marks in the serial output and, with KVM and
-readable `/sys/kernel/debug/kvm`, the exits. `profile` stops the guest a few hundred times per start and reads each
+readable `/sys/kernel/debug/kvm`, the exits. It also counts the guest memory each kernel has touched, which holds for any
+hypervisor. `profile` stops the guest a few hundred times per start and reads each
 processor's stack. Only differences within one run count, and a Mac has the last word.
 
 `proposals/` holds changes of ours that were timed here only. Each stays off without its boot argument.

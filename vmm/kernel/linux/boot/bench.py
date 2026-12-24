@@ -47,8 +47,11 @@ class Lost(Exception):
     pass
 
 
-def boot(elf, options=(), started=None, limit=60):
-    """One start: the host time and KVM's exit counts at each mark."""
+def boot(elf, options=(), started=None, ram=None, limit=60):
+    """One start: the host time, KVM's exit counts and the guest memory in use at each mark."""
+    if ram:
+        options = [*options, "-object", f"memory-backend-file,id=m,size={os.environ.get('MEM', 2048)}M,mem-path={ram},share=on",
+                   "-machine", "memory-backend=m"]
     seen, log = {}, []
     before = exits()
     qemu = subprocess.Popen([HERE / "qemu.sh", elf, "-serial", "stdio", *options], stdin=subprocess.DEVNULL,
@@ -70,7 +73,7 @@ def boot(elf, options=(), started=None, limit=60):
                     log.append(line)
                     for name, pattern in MARKS:
                         if name not in seen and re.search(pattern, line):
-                            seen[name] = now, {k: v - before.get(k, 0) for k, v in exits().items()}
+                            seen[name] = now, {k: v - before.get(k, 0) for k, v in exits().items()}, ram.stat().st_blocks // 2048 if ram else 0
             if started and "entry" in seen:
                 sampler = sampler or started(seen)
                 next(sampler)
@@ -105,6 +108,12 @@ def compare(a):
             for i in range(len(order)):
                 elf, runs = names[order[(i + r) % len(order)]]
                 runs.append(boot(elf))
+        touched = {}
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as shm:
+            for n in order:
+                ram = pathlib.Path(shm, "ram")
+                touched[n] = boot(names[n][0], ram=ram)
+                ram.unlink()
     first = order[0]
 
     def spans(runs):
@@ -120,6 +129,9 @@ def compare(a):
     for label in rows[first]:
         cells = [f"{statistics.median(v):.1f} ({min(v):.1f} to {max(v):.1f})" if (v := rows[n][label]) else "-" for n in order]
         print(f"{label:16}" + "".join(f"{c:>26}" for c in cells))
+    print("guest memory touched since the start, MB, one start each")
+    for m, _ in MARKS:
+        print(f"{m:16}" + "".join(f"{touched[n][m][2]:>26}" for n in order))
     last = MARKS[-1][0]
     for n in order[1:]:
         both = [y - x for x, y in zip(rows[first]["all of it"], rows[n]["all of it"])]
@@ -212,8 +224,7 @@ def profile(a):
             ram = pathlib.Path(shm, "ram")
             s = Sampler(t / "qmp", ram, below)
             try:
-                r = boot(elf, ["-qmp", f"unix:{t}/qmp,server=on,wait=off", "-object",
-                               f"memory-backend-file,id=m,size={mem}M,mem-path={ram},share=on", "-machine", "memory-backend=m"], s)
+                r = boot(elf, ["-qmp", f"unix:{t}/qmp,server=on,wait=off"], s, ram)
             except Lost as e:
                 print(f"left out: {e}")
                 ram.unlink()
