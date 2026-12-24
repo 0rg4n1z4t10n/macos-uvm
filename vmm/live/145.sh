@@ -6,7 +6,7 @@ since() { python3 -c 'import sys, time; print("%6.2f s %s" % (time.time() - floa
 prep() { uc exec -- /bin/sh -c 'mkdir -p /Volumes/x; mount_tmpfs -s 700000000 /Volumes/x'; uc put node-dev /Volumes/x/n; }
 node() { uc exec --timeout 20 -- /bin/sh -c 'cd /Volumes/x; rm -f node; cp n node; chmod 755 node; ./node --version 2>&1; echo " exit $?"' 2>&1 | tr '\n' ' '; }
 over() {
-  (n=0; worst=0; last=$(python3 -c 'import time; print(time.time())'); python3 - <<'P'
+  (python3 - <<'P'
 import subprocess, time, os
 t0 = time.time(); last = t0; worst = 0; fails = 0; n = 0; names = 0
 while time.time() - t0 < 20:
