@@ -2468,6 +2468,10 @@ pci_ahci_init(struct pci_devinst *pi, char *opts, int atapi)
 	slots = sc->port[0].ioqsz;
 	if (slots > 32)
 		slots = 32;
+	/* AppleAHCIPort sets up memory for every slot of every port before it looks for a disk. */
+	const char *fewer = getenv("UVM_VMM_AHCI_SLOTS");
+	if (fewer != NULL && atoi(fewer) > 0 && atoi(fewer) < slots)
+		slots = atoi(fewer);
 	--slots;
 	sc->cap = AHCI_CAP_64BIT | AHCI_CAP_SNCQ | AHCI_CAP_SSNTF |
 	    AHCI_CAP_SMPS | AHCI_CAP_SSS | AHCI_CAP_SALP |
