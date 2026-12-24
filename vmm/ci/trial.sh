@@ -17,6 +17,10 @@ python3 -c 'import time; print(time.time())' > "$VMDIR/ready.t"
 for i in $(seq 100); do [ -f "$VMDIR/vsock.t" ] || ! kill -0 $w 2>/dev/null && break; sleep 0.2; done
 kill $w 2>/dev/null; sudo pkill -f "vsock.py -d $VMDIR -w" 2>/dev/null
 mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log"
+if ! grep -q "UVM-SHELL ready" "$VMDIR/serial.log"; then
+  { cat "$VMDIR/vm-up.out" "$VMDIR/vmm.err"; sudo cat "$VMDIR/vmm-sample.txt"; } 2>/dev/null | head -c 200000 > "${LOGDIR:-log}/noshell-$tag.txt"
+fi
+sudo rm -f "$VMDIR/vmm-sample.txt"
 python3 - "$tag" "$VMDIR" "$*" <<'P'
 import os, re, sys
 tag, d, env = sys.argv[1:]

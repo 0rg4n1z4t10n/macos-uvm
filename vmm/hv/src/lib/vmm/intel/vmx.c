@@ -28,6 +28,7 @@
  */
 
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_prof.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -822,8 +823,9 @@ vmx_inject_nmi(struct vmx *vmx, int vcpu)
 }
 
 /*
- * The shadow of sti or mov ss ends with the instruction the VMM completed. It
- * matters only to an event about to be injected, so most exits don't look.
+ * The shadow of sti or mov ss ends with the instruction the VMM completed. Only
+ * an event that waits needs to know, and the hlt of "sti; hlt; cli": left in its
+ * shadow, the cli would run before any interrupt gets in.
  */
 static uint32_t
 vmx_interruptibility(struct vmx *vmx, int vcpu, uint64_t guestrip)
@@ -910,6 +912,7 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 	 * not needed for correctness.
 	 */
 	if ((vmx->cap[vcpu].proc_ctls & PROCBASED_INT_WINDOW_EXITING) != 0) {
+		(void) vmx_interruptibility(vmx, vcpu, guestrip);
 		VCPU_CTR0(vmx->vm, vcpu, "Skip interrupt injection due to "
 		    "pending int_window_exiting");
 		return;
@@ -2000,6 +2003,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 		vmm_stat_incr(vmx->vm, vcpu, VMEXIT_HLT, 1);
 		vmexit->exitcode = VM_EXITCODE_HLT;
 		vmexit->u.hlt.rflags = vmcs_read(vcpu, VMCS_GUEST_RFLAGS);
+		(void) vmx_interruptibility(vmx, vcpu, vmexit->rip + (uint64_t) vmexit->inst_length);
 		break;
 	case EXIT_REASON_MTF:
 		vmm_stat_incr(vmx->vm, vcpu, VMEXIT_MTRAP, 1);
@@ -2387,6 +2391,17 @@ uvm_dump_vcpus(void)
 }
 
 
+/* UVM_VMM_NOTES=0: no per-exit histograms or VMCS reads for them. */
+static bool uvm_no_notes;
+
+__attribute__((constructor)) static void
+uvm_run_options(void)
+{
+	const char *e;
+
+	uvm_no_notes = (e = getenv("UVM_VMM_NOTES")) != NULL && *e == '0';
+}
+
 static int
 vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	void *suspend_cookie)
@@ -2418,6 +2433,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		 * triple fault.
 		 */
 		if (vcpu_suspended(suspend_cookie)) {
+			uvm_prof_suspend(vcpu);
 			vm_exit_suspended(vmx->vm, vcpu, ((uint64_t) rip));
 			break;
 		}
@@ -2428,6 +2444,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		}
 
 		vmx_run_trace(vmx, vcpu);
+		uvm_prof_enter(vcpu);
 		hvr = hv_vcpu_run((hv_vcpuid_t) vcpu);
 		/* Collect some information for VM exit processing */
 		rip = (register_t) vmcs_guest_rip(vcpu);
@@ -2437,6 +2454,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		    0 : (int) vmexit_instruction_length(vcpu);
 		qualification = vmx_exit_has_qualification(exit_reason) ? vmcs_exit_qualification(vcpu) : 0;
 		vmexit->u.vmx.exit_qualification = qualification;
+		uvm_prof_exit(vcpu, vmexit->rip, exit_reason, qualification);
 		/* Update 'nextrip' */
 		vmx->state[vcpu].nextrip = (uint64_t) rip;
 		if (hvr == HV_SUCCESS) {
@@ -2446,8 +2464,10 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 			xhyve_abort("vmentry error\n");
 		}
 		vmx_exit_trace(vmx, vcpu, ((uint64_t) rip), exit_reason, handled);
-		uvm_note_vmexit(vcpu, vmexit, exit_reason, qualification);
-		uvm_note_exit(vcpu, vmexit->rip, exit_reason, qualification);
+		if (!uvm_no_notes) {
+			uvm_note_vmexit(vcpu, vmexit, exit_reason, qualification);
+			uvm_note_exit(vcpu, vmexit->rip, exit_reason, qualification);
+		}
 		rip = (register_t) vmexit->rip;
 
 		vm_check_for_unpause(vm, vcpu);

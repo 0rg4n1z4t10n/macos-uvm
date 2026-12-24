@@ -28,11 +28,6 @@
 
 void uvm_dump_vcpus(void);
 
-void HYPERKIT_VMX_INJECT_VIRQ(int cpu, int vector) { (void)cpu, (void)vector; }
-void HYPERKIT_VMX_EXIT(int cpu, unsigned reason) { (void)cpu, (void)reason; }
-void HYPERKIT_VMX_EPT_FAULT(int cpu, uint64_t gpa, uint64_t qual) { (void)cpu, (void)gpa, (void)qual; }
-void HYPERKIT_VMX_WRITE_MSR(int cpu, uint32_t msr, uint64_t v) { (void)cpu, (void)msr, (void)v; }
-void HYPERKIT_VMX_READ_MSR(int cpu, uint32_t msr, uint64_t v) { (void)cpu, (void)msr, (void)v; }
 void uvm_kboot_cr0(int cpu, uint64_t efer, uint64_t cr0) { (void)cpu, (void)efer, (void)cr0; }
 bool bootrom_contains_gpa(uint64_t gpa) { (void)gpa; return (false); }
 void *bootrom_gpa2hva(uint64_t gpa, size_t size) { (void)gpa, (void)size; return (NULL); }
@@ -123,6 +118,8 @@ struct step {
 	bool pending;			/* an interrupt arrives during the exit */
 	bool busy;			/* runs until the VMM interrupts it */
 	bool wants_vector, wants_window;
+	bool wants_no_shadow;
+	uint64_t rflags;
 	uint64_t wants_rax;
 };
 
@@ -151,6 +148,7 @@ finish(const struct step *s)
 	CHECK(vmcs[VMCS_GUEST_RIP] == next);
 	CHECK(!s->wants_rax || regs[HV_X86_RAX] == s->wants_rax);
 	CHECK(s->wants_vector == (event == (0x80000000u | VECTOR)));
+	CHECK(!s->wants_no_shadow || !(vmcs[VMCS_GUEST_INTERRUPTIBILITY] & 3));
 	CHECK(s->wants_window == !!(vmcs[VMCS_CTRL_CPU_BASED] & INTR_WINDOW));
 	if (s->wants_vector) {
 		CHECK(!(vmcs[VMCS_GUEST_INTERRUPTIBILITY] & 3));
@@ -183,6 +181,7 @@ hv_vcpu_run(hv_vcpuid_t v)
 	vmcs[VMCS_GUEST_PHYSICAL_ADDRESS] = now->rdi - VA;
 	vmcs[VMCS_RO_GUEST_LIN_ADDR] = now->rdi;
 	vmcs[VMCS_GUEST_INTERRUPTIBILITY] = now->blocking;
+	vmcs[VMCS_GUEST_RFLAGS] = now->rflags ? now->rflags : 0x202;
 	regs[HV_X86_RAX] = now->rax;
 	regs[HV_X86_RCX] = now->rcx;
 	regs[HV_X86_RDI] = now->rdi;
@@ -247,7 +246,13 @@ test_exits(void)
 		{ "cpuid after sti, an interrupt waits", .reason = VMX_REASON_CPUID, .code = "\x0f\xa2", .length = 2, .blocking = STI_BLOCKING,
 		  .pending = true, .wants_vector = true, .limit = 17 },
 		{ "hlt after sti, an interrupt waits", .reason = VMX_REASON_HLT, .code = "\xf4", .length = 1, .blocking = STI_BLOCKING,
-		  .pending = true, .wants_vector = true, .limit = 10 },
+		  .pending = true, .wants_vector = true, .wants_no_shadow = true, .limit = 11 },
+		{ "one arrives with interrupts off", .reason = VMX_REASON_IRQ, .stays = true, .rflags = 2, .pending = true, .wants_window = true, .limit = 5 },
+		{ "sti; hlt while it waits", .reason = VMX_REASON_HLT, .code = "\xf4", .length = 1, .blocking = STI_BLOCKING,
+		  .wants_window = true, .wants_no_shadow = true, .limit = 9 },
+		{ "sti; cpuid while it waits", .reason = VMX_REASON_CPUID, .code = "\x0f\xa2", .length = 2, .blocking = STI_BLOCKING,
+		  .wants_window = true, .wants_no_shadow = true, .limit = 14 },
+		{ "it gets in", .reason = 7, .stays = true, .wants_vector = true, .limit = 8 },
 		{ NULL },
 	};
 

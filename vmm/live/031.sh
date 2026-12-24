@@ -10,7 +10,7 @@ echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start,
 vmsh -t 60 'ioreg -c AppleVirtIOPCITransport | grep -o "AppleVirtIO[A-Za-z]*" | sort | uniq -c; ifconfig -a | grep -E "^[a-z]|ether|inet "; ls /dev/cu.* 2>&1; kextstat 2>&1 | grep -v com.apple.kpi | wc -l; kmutil showloaded 2>&1 | grep -i -E "virtio|16x50|serial" | head'
 for v in a b; do
   "$T" pid1-$v "${base[@]}"
-  "$T" nowire-$v "${base[@]}" WIRE=0
+  "$T" nowire-$v "${base[@]}" IGNORE_MSRS=0
   "$T" mem2g-$v "${base[@]}" MEM=2G
   "$T" serial1-$v "${base[@]}" BOOT_ARGS=serial=1
 done

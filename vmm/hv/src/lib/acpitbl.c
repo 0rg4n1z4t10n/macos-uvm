@@ -60,6 +60,7 @@
 #include <errno.h>
 
 #include <xhyve/acpi.h>
+#include <xhyve/applesmc.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm_api.h>
@@ -1095,6 +1096,13 @@ acpitbl_build_dsdt(void)
 
 	pci_write_dsdt();
 
+	/* UVM_VMM_SMALL_RTC=1: the clock without its second 128 bytes, which only OpenCore's VirtualSMC needs. */
+	static const uint8_t rtc_ports[] = {0x47, 0x01, 0x70, 0x00, 0x70, 0x00, 0x01, 0x08};
+	const char *small = getenv("UVM_VMM_SMALL_RTC");
+	for (size_t i = 0; small != NULL && *small == '1' && i + sizeof(rtc_ports) <= sizeof(dsdt_tmpl); i++)
+		if (memcmp((uint8_t *)dsdt + i, rtc_ports, sizeof(rtc_ports)) == 0)
+			acpitbl_write8(dsdt, i + 7, 2);
+
 	/* write checksum */
 	acpitbl_write8(dsdt, 0x9, 0);
 	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, *(uint32_t *)(dsdt + 4)));
@@ -1125,6 +1133,8 @@ acpitbl_build_ssdt(void)
 	/* UVM_VMM_SMC=1: OpenCore's VirtualSMC would clash with a second SMC */
 	const char *e = getenv("UVM_VMM_SMC");
 	size_t smc_len = (e && strcmp(e, "1") == 0) ? sizeof smc_dev : 0;
+	if (smc_len != 0)
+		applesmc_load();
 	body = 5 + (size_t)acpi_ncpu * 13 + smc_len;
 	scope[0] = 0x10;	/* ScopeOp */
 	scope[1] = (uint8_t)(0x40 | ((body + 2) & 0x0f));	/* 2-byte PkgLength */
