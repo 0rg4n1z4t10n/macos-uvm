@@ -1,0 +1,26 @@
+== 6
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+ROW hfs-11         4.63 5.52 | guest: start 3.401262 mounted 3.411154 services 3.444659 data 3.747505 net 3.922 
+kcboot: kext list 636383 bytes, was 4326396 (35 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.517 pmap_initialized | 1.764 kernproc | 1.833 gIOCatalogue | 1.954 kernelcache_uuid_valid | 2.170 real_ncpus | 2.173 real_ncpus | 2.177 real_ncpus | 2.883 nbuf_headers | 3.177 rootdev | 3.181 rootvp | 3.213 rootvnode | 
+ROW apfs-11        4.57 5.16 | guest: start 3.590502 mounted 3.599904 services 3.624851 data 3.842278 net 3.934 
+kcboot: kext list 636383 bytes, was 4326396 (48 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.342 pmap_initialized | 1.616 kernproc | 1.712 gIOCatalogue | 1.786 kernelcache_uuid_valid | 1.983 real_ncpus | 1.987 real_ncpus | 2.620 nbuf_headers | 3.096 rootdev | 3.097 rootvp | 3.234 rootvnode | 
+ROW apfs-12        4.44 5.08 | guest: start 3.430930 mounted 3.442841 services 3.470603 data 3.671624 net 3.793 
+kcboot: kext list 636383 bytes, was 4326396 (50 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.323 pmap_initialized | 1.570 kernproc | 1.642 gIOCatalogue | 1.750 kernelcache_uuid_valid | 1.919 real_ncpus | 1.923 real_ncpus | 2.539 nbuf_headers | 2.542 nbuf_headers | 3.012 rootdev | 3.012 rootvp | 3.134 rootvnode | 
+ROW hfs-12         4.30 5.25 | guest: start 3.268696 mounted 3.275266 services 3.336295 data 3.602436 net 4.024 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.246 pmap_initialized | 1.506 kernproc | 1.575 gIOCatalogue | 1.698 kernelcache_uuid_valid | 1.896 real_ncpus | 1.914 real_ncpus | 2.463 nbuf_headers | 2.467 nbuf_headers | 2.711 rootdev | 2.714 rootvp | 2.756 rootvnode | 

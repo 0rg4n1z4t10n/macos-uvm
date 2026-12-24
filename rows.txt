@@ -1,0 +1,17 @@
+ROW hfs-log        5.27 5.72 | guest: start 4.239065 mounted 4.243753 services 4.291200 data 4.410530 
+ROW hfs-1          4.84 5.60 | guest: start 3.796946 mounted 3.845170 services 3.913052 data 4.346992 
+ROW apfs-1         3.87 4.47 | guest: start 3.185049 mounted 3.192180 services 3.213015 data 3.377934 
+ROW apfs-2         4.11 4.65 | guest: start 3.297151 mounted 3.304735 services 3.326020 data 3.535640 
+ROW hfs-2          3.13 3.87 | guest: start 2.429701 mounted 2.434275 services 2.455438 data 2.609973 
+ROW hfs-3          3.80 4.59 | guest: start 2.975304 mounted 2.981765 services 3.008010 data 3.196680 
+ROW apfs-3         3.59 4.05 | guest: start 2.870925 mounted 2.877720 services 2.901291 data 3.072305 
+ROW apfs-4         3.86 4.46 | guest: start 3.065928 mounted 3.073968 services 3.094353 data 3.269288 
+ROW hfs-4          3.29 4.00 | guest: start 2.555839 mounted 2.561377 services 2.589743 data 2.766453 
+ROW hfs-5          3.44 4.32 | guest: start 2.454335 mounted 2.459229 services 2.487688 data 2.685098 
+ROW apfs-5         4.25 4.72 | guest: start 3.525997 mounted 3.535713 services 3.563065 data 3.735362 
+ROW hfs-trace      4.03 4.56 | guest: start 3.268433 mounted 3.273653 services 3.299509 data 3.459873 
+ROW apfs-trace     7.78 8.57 | guest: start 6.543115 mounted 6.663263 services 6.889921 data 7.104292 
+ROW hfs-11         4.63 5.52 | guest: start 3.401262 mounted 3.411154 services 3.444659 data 3.747505 net 3.922 
+ROW apfs-11        4.57 5.16 | guest: start 3.590502 mounted 3.599904 services 3.624851 data 3.842278 net 3.934 
+ROW apfs-12        4.44 5.08 | guest: start 3.430930 mounted 3.442841 services 3.470603 data 3.671624 net 3.793 
+ROW hfs-12         4.30 5.25 | guest: start 3.268696 mounted 3.275266 services 3.336295 data 3.602436 net 4.024 

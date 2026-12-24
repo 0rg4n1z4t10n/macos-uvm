@@ -1,0 +1,110 @@
+== 4
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 237 s
+mkrecovery: recovery attached at 237 s
+mkrecovery: recovery inspected at 237 s
+mkrecovery: image changed at 237 s
+mkrecovery: image written at 238 s
+0CD48FF3-C024-48F0-BF48-8A0A3C0CBAC4
+/Users/runner/work/macos-uvm/macos-uvm/out/hfs made in 54 s:  "disk": {"volume": "E8B06FF9-56A9-8C76-AE05-914E00ADB29C", "disk": 2193465344, "files": 47445, "folders": 12729, "links": 6245, "hostBytes": 1991998234, "ownBytes": 26986355, "leftOut": {"private": 0, "names": 0}}}
+one kernel for both
+4097136 -rw-r--r--  1 runner  staff  3221225472 Dec 24 13:35 apfs.cdr
+4286976 -rw-------  1 runner  staff  2193465344 Dec 24 13:36 hfs/disk.img
+
+real	0m5.754s
+user	0m0.041s
+sys	0m4.364s
+ROW hfs-log        5.27 5.72 | guest: start 4.239065 mounted 4.243753 services 4.291200 data 4.410530 
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.495 pmap_initialized | 1.777 kernproc | 1.837 gIOCatalogue | 1.948 kernelcache_uuid_valid | 3.364 real_ncpus | 3.372 real_ncpus | 3.379 real_ncpus | 3.776 nbuf_headers | 3.777 nbuf_headers | 4.212 rootdev | 4.223 rootvp | 4.257 rootvnode | 
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+Filesystem  1M-blocks Used Available Capacity iused      ifree %iused  Mounted on
+root_device      2089 2089         0   100%   66419 4294900860    0%   /
+kern.dyld_flags: 1
+start 4.239065
+mounted 4.243753
+services 4.291200
+data 4.410530
+ROW hfs-1          4.84 5.60 | guest: start 3.796946 mounted 3.845170 services 3.913052 data 4.346992 
+kcboot: kext list 636383 bytes, was 4326396 (24 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.059 pmap_initialized | 1.259 kernproc | 1.337 gIOCatalogue | 1.409 kernelcache_uuid_valid | 1.552 real_ncpus | 1.556 real_ncpus | 2.135 nbuf_headers | 2.138 nbuf_headers | 2.420 rootdev | 2.425 rootvp | 2.453 rootvnode | 
+ROW apfs-1         3.87 4.47 | guest: start 3.185049 mounted 3.192180 services 3.213015 data 3.377934 
+kcboot: kext list 636383 bytes, was 4326396 (25 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.024 pmap_initialized | 1.311 kernproc | 1.378 gIOCatalogue | 1.473 kernelcache_uuid_valid | 1.617 real_ncpus | 2.135 nbuf_headers | 2.779 rootdev | 2.784 rootvp | 2.898 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apfs             1           1.02           0.45           0.14           0.52           0.65           0.11
+hfs              1           1.06           0.35           0.15           0.58           0.29           0.03
+ROW apfs-2         4.11 4.65 | guest: start 3.297151 mounted 3.304735 services 3.326020 data 3.535640 
+kcboot: kext list 636383 bytes, was 4326396 (26 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.088 pmap_initialized | 1.296 kernproc | 1.352 gIOCatalogue | 1.450 kernelcache_uuid_valid | 1.631 real_ncpus | 1.635 real_ncpus | 2.245 nbuf_headers | 2.759 rootdev | 2.761 rootvp | 2.884 rootvnode | 
+ROW hfs-2          3.13 3.87 | guest: start 2.429701 mounted 2.434275 services 2.455438 data 2.609973 
+kcboot: kext list 636383 bytes, was 4326396 (25 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.011 pmap_initialized | 1.219 kernproc | 1.274 gIOCatalogue | 1.366 kernelcache_uuid_valid | 1.505 real_ncpus | 1.509 real_ncpus | 1.925 nbuf_headers | 1.927 nbuf_headers | 2.136 rootdev | 2.137 rootvp | 2.161 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apfs             2           1.06           0.41           0.16           0.56           0.58           0.12
+hfs              2           1.03           0.35           0.14           0.50           0.25           0.03
+ROW hfs-3          3.80 4.59 | guest: start 2.975304 mounted 2.981765 services 3.008010 data 3.196680 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.231 pmap_initialized | 1.452 kernproc | 1.536 gIOCatalogue | 1.614 kernelcache_uuid_valid | 1.784 real_ncpus | 2.423 nbuf_headers | 2.645 rootdev | 2.647 rootvp | 2.672 rootvnode | 
+ROW apfs-3         3.59 4.05 | guest: start 2.870925 mounted 2.877720 services 2.901291 data 3.072305 
+kcboot: kext list 636383 bytes, was 4326396 (26 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.163 pmap_initialized | 1.371 kernproc | 1.435 gIOCatalogue | 1.554 kernelcache_uuid_valid | 1.704 real_ncpus | 1.705 real_ncpus | 2.139 nbuf_headers | 2.142 nbuf_headers | 2.518 rootdev | 2.519 rootvp | 2.613 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apfs             3           1.09           0.40           0.16           0.52           0.51           0.11
+hfs              3           1.10           0.36           0.15           0.55           0.24           0.03
+ROW apfs-4         3.86 4.46 | guest: start 3.065928 mounted 3.073968 services 3.094353 data 3.269288 
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.109 pmap_initialized | 1.338 kernproc | 1.414 gIOCatalogue | 1.512 kernelcache_uuid_valid | 1.685 real_ncpus | 1.690 real_ncpus | 2.133 nbuf_headers | 2.696 rootdev | 2.700 rootvp | 2.792 rootvnode | 
+ROW hfs-4          3.29 4.00 | guest: start 2.555839 mounted 2.561377 services 2.589743 data 2.766453 
+kcboot: kext list 636383 bytes, was 4326396 (25 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.005 pmap_initialized | 1.219 kernproc | 1.275 gIOCatalogue | 1.341 kernelcache_uuid_valid | 1.504 real_ncpus | 1.979 nbuf_headers | 2.194 rootdev | 2.195 rootvp | 2.241 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apfs             4           1.10           0.40           0.16           0.50           0.53           0.11
+hfs              4           1.08           0.36           0.16           0.53           0.23           0.03
+ROW hfs-5          3.44 4.32 | guest: start 2.454335 mounted 2.459229 services 2.487688 data 2.685098 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.232 pmap_initialized | 1.439 kernproc | 1.496 gIOCatalogue | 1.574 kernelcache_uuid_valid | 1.730 real_ncpus | 1.733 real_ncpus | 2.188 nbuf_headers | 2.419 rootdev | 2.421 rootvp | 2.445 rootvnode | 
+ROW apfs-5         4.25 4.72 | guest: start 3.525997 mounted 3.535713 services 3.563065 data 3.735362 
+kcboot: kext list 636383 bytes, was 4326396 (25 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.035 pmap_initialized | 1.233 kernproc | 1.303 gIOCatalogue | 1.387 kernelcache_uuid_valid | 1.552 real_ncpus | 1.555 real_ncpus | 2.132 nbuf_headers | 2.133 nbuf_headers | 2.516 rootdev | 2.520 rootvp | 2.615 rootvnode | 
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+apfs             5           1.08           0.39           0.17           0.52           0.50           0.10
+hfs              5           1.11           0.35           0.16           0.51           0.23           0.03
+[exit 0 after 402 s]

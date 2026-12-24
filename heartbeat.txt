@@ -1,0 +1,14 @@
+13:41:50
+System-wide memory free percentage: 90%
+Pages free:                               29213.
+Pages wired down:                        331832.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+19446    784 100.0   00:03 cat hfs/disk.img apfs.cdr
+  634   2748   0.8   11:36 /usr/libexec/taskgated
+  144   2720   0.3   12:06 /usr/sbin/notifyd
+  111  39336   0.3   12:06 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  175  11832   0.1   12:04 /usr/sbin/mDNSResponder
+ps: stdout: Broken pipe

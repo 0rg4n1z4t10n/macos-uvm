@@ -1,0 +1,70 @@
+== 5
+ROW hfs-trace      4.03 4.56 | guest: start 3.268433 mounted 3.273653 services 3.299509 data 3.459873 
+kcboot: kext list 636383 bytes, was 4326396 (27 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.116 pmap_initialized | 1.984 kernproc | 2.058 gIOCatalogue | 2.133 kernelcache_uuid_valid | 2.277 real_ncpus | 2.280 real_ncpus | 2.740 nbuf_headers | 2.946 rootdev | 2.947 rootvp | 2.973 rootvnode | 
+  258106 trace-hfs.txt
+61929 end
+56670 start
+30809 0
+7907 7ff8
+5999 1
+5931 10a
+4742 e2ede82de072cc5
+4589 10b
+3311 c4
+3164 e2ede82de0737c5
+2177 8
+2039 7
+sort: Broken pipe
+command 0.415 s
+command 0.504 s
+command 0.406 s
+
+real	0m0.052s
+
+real	0m0.051s
+
+real	0m0.026s
+
+real	0m0.013s
+-r-xr-xr-x  1 root  wheel  - 626016 Oct 12 06:40 /bin/bash
+-rwxr-xr-x  1 root  wheel  -  27312 Oct 12 06:39 /bin/sh
+-rwxr-xr-x  1 root  wheel  -  22592 Oct 12 06:48 /usr/bin/true
+ROW apfs-trace     7.78 8.57 | guest: start 6.543115 mounted 6.663263 services 6.889921 data 7.104292 
+kcboot: kext list 636383 bytes, was 4326396 (30 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.364 pmap_initialized | 2.924 kernproc | 3.009 gIOCatalogue | 3.175 kernelcache_uuid_valid | 3.517 real_ncpus | 3.518 real_ncpus | 4.272 nbuf_headers | 4.272 nbuf_headers | 4.847 rootdev | 4.849 rootvp | 4.973 rootvnode | 
+  194198 trace-apfs.txt
+48470 end
+43305 start
+27342 0
+5405 11c
+5362 1
+3811 c7
+3519 7ff8
+2494 7
+2489 527e504b9b96075f
+1714 2
+1710 527e504b9b96055f
+1682 116
+sort: Broken pipe
+command 0.800 s
+command 0.323 s
+command 0.281 s
+
+real	0m0.013s
+
+real	0m0.012s
+
+real	0m0.036s
+
+real	0m0.025s
+-r-xr-xr-x  1 root  wheel  restricted,compressed 626016 Oct 12 06:40 /bin/bash
+-rwxr-xr-x  1 root  wheel  restricted,compressed  27312 Oct 12 06:39 /bin/sh
+-rwxr-xr-x  1 root  wheel  restricted,compressed  22592 Oct 12 06:48 /usr/bin/true
+[exit 127 after 33 s]
