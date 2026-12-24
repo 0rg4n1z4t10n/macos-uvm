@@ -65,6 +65,9 @@ enum {
 	VIE_OP_TYPE_STOS,
 	VIE_OP_TYPE_BITTEST,
 	VIE_OP_TYPE_ALU,	/* uvm: arithmetic and test with an r/m operand */
+	VIE_OP_TYPE_XCHG,
+	VIE_OP_TYPE_CMPXCHG,
+	VIE_OP_TYPE_XADD,
 	VIE_OP_TYPE_SSEMOV,	/* uvm: 128-bit SSE loads/stores */
 	VIE_OP_TYPE_LAST
 };
@@ -87,6 +90,29 @@ static const struct vie_op two_byte_opcodes[256] = {
 	[0x6F] = { .op_byte = 0x6F, .op_type = VIE_OP_TYPE_SSEMOV },
 	[0x7F] = { .op_byte = 0x7F, .op_type = VIE_OP_TYPE_SSEMOV },
 	[0xE7] = { .op_byte = 0xE7, .op_type = VIE_OP_TYPE_SSEMOV },
+	[0xA3] = {
+		.op_byte = 0xA3,
+		.op_type = VIE_OP_TYPE_BITTEST,
+		.op_flags = VIE_OP_F_NO_GLA_VERIFICATION,
+	},
+	[0xAB] = {
+		.op_byte = 0xAB,
+		.op_type = VIE_OP_TYPE_BITTEST,
+		.op_flags = VIE_OP_F_NO_GLA_VERIFICATION,
+	},
+	[0xB0] = {
+		.op_byte = 0xB0,
+		.op_type = VIE_OP_TYPE_CMPXCHG,
+	},
+	[0xB1] = {
+		.op_byte = 0xB1,
+		.op_type = VIE_OP_TYPE_CMPXCHG,
+	},
+	[0xB3] = {
+		.op_byte = 0xB3,
+		.op_type = VIE_OP_TYPE_BITTEST,
+		.op_flags = VIE_OP_F_NO_GLA_VERIFICATION,
+	},
 	[0xB6] = {
 		.op_byte = 0xB6,
 		.op_type = VIE_OP_TYPE_MOVZX,
@@ -100,6 +126,11 @@ static const struct vie_op two_byte_opcodes[256] = {
 		.op_type = VIE_OP_TYPE_BITTEST,
 		.op_flags = VIE_OP_F_IMM8,
 	},
+	[0xBB] = {
+		.op_byte = 0xBB,
+		.op_type = VIE_OP_TYPE_BITTEST,
+		.op_flags = VIE_OP_F_NO_GLA_VERIFICATION,
+	},
 	[0xBE] = {
 		.op_byte = 0xBE,
 		.op_type = VIE_OP_TYPE_MOVSX,
@@ -107,6 +138,14 @@ static const struct vie_op two_byte_opcodes[256] = {
 	[0xBF] = {
 		.op_byte = 0xBF,
 		.op_type = VIE_OP_TYPE_MOVSX,
+	},
+	[0xC0] = {
+		.op_byte = 0xC0,
+		.op_type = VIE_OP_TYPE_XADD,
+	},
+	[0xC1] = {
+		.op_byte = 0xC1,
+		.op_type = VIE_OP_TYPE_XADD,
 	},
 	[0xC3] = {
 		.op_byte = 0xC3,
@@ -344,14 +383,26 @@ static const struct vie_op one_byte_opcodes[256] = {
 		.op_byte = 0x85,
 		.op_type = VIE_OP_TYPE_ALU,
 	},
+	[0x86] = {
+		.op_byte = 0x86,
+		.op_type = VIE_OP_TYPE_XCHG,
+	},
+	[0x87] = {
+		.op_byte = 0x87,
+		.op_type = VIE_OP_TYPE_XCHG,
+	},
+	[0xFE] = {
+		.op_byte = 0xFE,
+		.op_type = VIE_OP_TYPE_ALU,
+	},
 	[0xF6] = {
-		/* Group 3: only TEST (/0, /1) */
+		/* Group 3: TEST, NOT and NEG (/0 to /3) */
 		.op_byte = 0xF6,
 		.op_type = VIE_OP_TYPE_ALU,
 		.op_flags = VIE_OP_F_IMM8,
 	},
 	[0xF7] = {
-		/* Group 3: only TEST (/0, /1) */
+		/* Group 3: TEST, NOT and NEG (/0 to /3) */
 		.op_byte = 0xF7,
 		.op_type = VIE_OP_TYPE_ALU,
 		.op_flags = VIE_OP_F_IMM,
@@ -362,7 +413,7 @@ static const struct vie_op one_byte_opcodes[256] = {
 		.op_type = VIE_OP_TYPE_POP,
 	},
 	[0xFF] = {
-		/* XXX Group 5 extended opcode - not just PUSH */
+		/* Group 5: INC, DEC and PUSH (/0, /1, /6) */
 		.op_byte = 0xFF,
 		.op_type = VIE_OP_TYPE_PUSH,
 	}
@@ -1210,12 +1261,18 @@ emulate_stack_op(void *vm, int vcpuid, uint64_t mmio_gpa, struct vie *vie,
 	return (error);
 }
 
+static int emulate_unary(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
+    mem_region_read_t memread, mem_region_write_t memwrite, void *arg);
+
 static int
 emulate_push(void *vm, int vcpuid, uint64_t mmio_gpa, struct vie *vie,
     struct vm_guest_paging *paging, mem_region_read_t memread,
     mem_region_write_t memwrite, void *arg)
 {
 	int error;
+
+	if ((vie->reg & 6) == 0)
+		return (emulate_unary(vm, vcpuid, mmio_gpa, vie, memread, memwrite, arg));
 
 	/*
 	 * Table A-6, "Opcode Extensions", Intel SDM, Vol 2.
@@ -1335,10 +1392,59 @@ write_reg_operand(void *vm, int vcpuid, struct vie *vie, int size, uint64_t val)
 }
 
 /*
+ * FE FF /0	inc r/m
+ * FE FF /1	dec r/m
+ * F6 F7 /2	not r/m
+ * F6 F7 /3	neg r/m
+ */
+static int
+emulate_unary(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
+	      mem_region_read_t memread, mem_region_write_t memwrite, void *arg)
+{
+	uint64_t flags, old, rflags, val;
+	int error, size;
+
+	size = (vie->op.op_byte & 1) ? vie->opsize : 1;
+	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, &rflags);
+	if (error)
+		return (error);
+	error = memread(vm, vcpuid, gpa, &val, size, arg);
+	if (error)
+		return (error);
+
+	old = rflags;
+	flags = ~((uint64_t) PSL_C);
+	switch (vie->reg & 7) {
+	case 0:
+		val = alu(ALU_ADD, size, val, 1, &rflags);
+		break;
+	case 1:
+		val = alu(ALU_SUB, size, val, 1, &rflags);
+		break;
+	case 2:
+		val = ~val & size2mask[size];
+		break;
+	case 3:
+		val = alu(ALU_SUB, size, 0, val, &rflags);
+		flags = ~0ULL;
+		break;
+	default:
+		return (EINVAL);
+	}
+	rflags = (rflags & flags) | (old & ~flags);
+
+	error = memwrite(vm, vcpuid, gpa, val, size, arg);
+	if (error)
+		return (error);
+	return (vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8));
+}
+
+/*
  * 00 to 3F	op r/m, r (bit 1 clear) and op r, r/m
  * 80 81 83	op r/m, imm
  * 84 85	test r/m, r
  * F6 F7 /0 /1	test r/m, imm
+ * F6 F7 FE	the rest: emulate_unary()
  * Even opcodes are the byte forms.
  */
 static int
@@ -1356,11 +1462,11 @@ emulate_alu(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		to_reg = (opcode & 2) != 0;
 	} else if (opcode <= 0x83) {
 		op = vie->reg & 7;
-	} else if (opcode <= 0x85 || (vie->reg & 6) == 0) {
+	} else if (opcode <= 0x85 || (opcode != 0xFE && (vie->reg & 6) == 0)) {
 		op = ALU_AND;
 		writes = false;
 	} else
-		return (EINVAL);
+		return (emulate_unary(vm, vcpuid, gpa, vie, memread, memwrite, arg));
 	if (op == ALU_CMP)
 		writes = false;
 
@@ -1394,21 +1500,98 @@ emulate_alu(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 	return (vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8));
 }
 
+/* 86 87 xchg r/m, r and 0F C0 0F C1 xadd r/m, r */
+static int
+emulate_exchange(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
+    mem_region_read_t memread, mem_region_write_t memwrite, void *arg)
+{
+	uint64_t mem, reg, rflags;
+	int error, size;
+
+	size = (vie->op.op_byte & 1) ? vie->opsize : 1;
+	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, &rflags);
+	if (error)
+		return (error);
+	error = read_reg_operand(vm, vcpuid, vie, size, &reg);
+	if (error)
+		return (error);
+	error = memread(vm, vcpuid, gpa, &mem, size, arg);
+	if (error)
+		return (error);
+
+	if (vie->op.op_type == VIE_OP_TYPE_XADD)
+		reg = alu(ALU_ADD, size, mem, reg, &rflags);
+	error = memwrite(vm, vcpuid, gpa, reg & size2mask[size], size, arg);
+	if (error)
+		return (error);
+	error = write_reg_operand(vm, vcpuid, vie, size, mem);
+	if (error)
+		return (error);
+	return (vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8));
+}
+
+/* 0F B0 0F B1 cmpxchg r/m, r: writes the old value back if it differs from rax */
+static int
+emulate_cmpxchg(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
+    mem_region_read_t memread, mem_region_write_t memwrite, void *arg)
+{
+	uint64_t mem, rax, reg, rflags;
+	int error, size;
+
+	size = (vie->op.op_byte & 1) ? vie->opsize : 1;
+	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, &rflags);
+	if (error)
+		return (error);
+	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RAX, &rax);
+	if (error)
+		return (error);
+	error = read_reg_operand(vm, vcpuid, vie, size, &reg);
+	if (error)
+		return (error);
+	error = memread(vm, vcpuid, gpa, &mem, size, arg);
+	if (error)
+		return (error);
+
+	(void) alu(ALU_CMP, size, rax, mem, &rflags);
+	if ((rflags & PSL_Z) == 0)
+		reg = mem;
+	error = memwrite(vm, vcpuid, gpa, reg & size2mask[size], size, arg);
+	if (error)
+		return (error);
+	if ((rflags & PSL_Z) == 0) {
+		error = vie_update_register(vm, vcpuid, VM_REG_GUEST_RAX, mem, size);
+		if (error)
+			return (error);
+	}
+	return (vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8));
+}
+
+/*
+ * 0F BA /4 to /7	bt, bts, btr, btc r/m, imm8
+ * 0F A3 AB B3 BB	bt, bts, btr, btc r/m, r
+ *
+ * The register's upper bits have moved the address already, so 'gpa' is that
+ * of the operand that holds the bit.
+ */
 static int
 emulate_bittest(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
-    mem_region_read_t memread, UNUSED mem_region_write_t memwrite, void *memarg)
+    mem_region_read_t memread, mem_region_write_t memwrite, void *memarg)
 {
-	uint64_t val, rflags;
-	int error, bitmask, bitoff;
+	uint64_t bit, mask, rflags, val;
+	int error, op;
 
-	/*
-	 * 0F BA is a Group 8 extended opcode.
-	 *
-	 * Currently we only emulate the 'Bit Test' instruction which is
-	 * identified by a ModR/M:reg encoding of 100b.
-	 */
-	if ((vie->reg & 7) != 4)
-		return (EINVAL);
+	if (vie->op.op_byte == 0xBA) {
+		if ((vie->reg & 4) == 0)
+			return (EINVAL);
+		op = vie->reg & 3;
+		bit = (uint64_t) vie->immediate;
+	} else {
+		op = (vie->op.op_byte >> 3) & 3;
+		error = vie_read_register(vm, vcpuid, gpr_map[vie->reg], &bit);
+		if (error)
+			return (error);
+	}
+	mask = 1ULL << (bit & (uint64_t) (vie->opsize * 8 - 1));
 
 	error = vie_read_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, &rflags);
 	KASSERT(error == 0, ("%s: error %d getting rflags", __func__, error));
@@ -1417,18 +1600,22 @@ emulate_bittest(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 	if (error)
 		return (error);
 
-	/*
-	 * Intel SDM, Vol 2, Table 3-2:
-	 * "Range of Bit Positions Specified by Bit Offset Operands"
-	 */
-	bitmask = vie->opsize * 8 - 1;
-	bitoff = (int) (vie->immediate & bitmask);
-
-	/* Copy the bit into the Carry flag in %rflags */
-	if (val & (1UL << bitoff))
+	if (val & mask)
 		rflags |= PSL_C;
 	else
 		rflags &= ~((uint64_t) PSL_C);
+
+	if (op != 0) {
+		if (op == 1)
+			val |= mask;
+		else if (op == 2)
+			val &= ~mask;
+		else
+			val ^= mask;
+		error = memwrite(vm, vcpuid, gpa, val, vie->opsize, memarg);
+		if (error)
+			return (error);
+	}
 
 	error = vie_update_register(vm, vcpuid, VM_REG_GUEST_RFLAGS, rflags, 8);
 	KASSERT(error == 0, ("%s: error %d updating rflags", __func__, error));
@@ -1481,6 +1668,15 @@ vmm_emulate_instruction(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		break;
 	case VIE_OP_TYPE_ALU:
 		error = emulate_alu(vm, vcpuid, gpa, vie,
+		    memread, memwrite, memarg);
+		break;
+	case VIE_OP_TYPE_XCHG:
+	case VIE_OP_TYPE_XADD:
+		error = emulate_exchange(vm, vcpuid, gpa, vie,
+		    memread, memwrite, memarg);
+		break;
+	case VIE_OP_TYPE_CMPXCHG:
+		error = emulate_cmpxchg(vm, vcpuid, gpa, vie,
 		    memread, memwrite, memarg);
 		break;
 	default:
@@ -1956,6 +2152,8 @@ decode_prefixes(struct vie *vie, enum vm_cpu_mode cpu_mode, int cs_d)
 			vie->repz_present = 1;
 		else if (x == 0xF2)
 			vie->repnz_present = 1;
+		else if (x == 0xF0)
+			; /* LOCK: another CPU may still get in between */
 		else if (segment_override(x, &vie->segment_register))
 			vie->segment_override = 1;
 		else
@@ -2255,6 +2453,10 @@ decode_immediate(struct vie *vie)
 	} else if (vie->op.op_flags & VIE_OP_F_IMM8) {
 		vie->imm_bytes = 1;
 	}
+
+	/* In group 3 only TEST has one. */
+	if ((vie->op.op_byte == 0xF6 || vie->op.op_byte == 0xF7) && (vie->reg & 6) != 0)
+		vie->imm_bytes = 0;
 
 	if ((n = vie->imm_bytes) == 0)
 		return (0);

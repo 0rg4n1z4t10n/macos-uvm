@@ -42,7 +42,28 @@ static const struct form {
 	{ "test r/m, r", 0, 0, 0x85, -1, 0, 0, AF },
 	{ "test r/m8, imm8", 0, 0, 0xf6, 0, 1, BYTE, AF },
 	{ "test r/m, imm", 0, 0, 0xf7, 0, 4, 0, AF },
+	{ "not r/m8", 0, 0, 0xf6, 2, 0, BYTE | LOCK, 0 },
+	{ "not r/m", 0, 0, 0xf7, 2, 0, LOCK, 0 },
+	{ "neg r/m8", 0, 0, 0xf6, 3, 0, BYTE | LOCK, 0 },
+	{ "neg r/m", 0, 0, 0xf7, 3, 0, LOCK, 0 },
+	{ "inc r/m8", 0, 0, 0xfe, 0, 0, BYTE | LOCK, 0 },
+	{ "inc r/m", 0, 0, 0xff, 0, 0, LOCK, 0 },
+	{ "dec r/m8", 0, 0, 0xfe, 1, 0, BYTE | LOCK, 0 },
+	{ "dec r/m", 0, 0, 0xff, 1, 0, LOCK, 0 },
+	{ "xchg r/m8, r8", 0, 0, 0x86, -1, 0, BYTE | LOCK, 0 },
+	{ "xchg r/m, r", 0, 0, 0x87, -1, 0, LOCK, 0 },
+	{ "xadd r/m8, r8", 0, 0x0f, 0xc0, -1, 0, BYTE | LOCK, 0 },
+	{ "xadd r/m, r", 0, 0x0f, 0xc1, -1, 0, LOCK, 0 },
+	{ "cmpxchg r/m8, r8", 0, 0x0f, 0xb0, -1, 0, BYTE | LOCK, 0 },
+	{ "cmpxchg r/m, r", 0, 0x0f, 0xb1, -1, 0, LOCK, 0 },
 	{ "bt r/m, imm8", 0, 0x0f, 0xba, 4, 1, 0, UNDEF_BT },
+	{ "bts r/m, imm8", 0, 0x0f, 0xba, 5, 1, LOCK, UNDEF_BT },
+	{ "btr r/m, imm8", 0, 0x0f, 0xba, 6, 1, LOCK, UNDEF_BT },
+	{ "btc r/m, imm8", 0, 0x0f, 0xba, 7, 1, LOCK, UNDEF_BT },
+	{ "bt r/m, r", 0, 0x0f, 0xa3, -1, 0, BITS, UNDEF_BT },
+	{ "bts r/m, r", 0, 0x0f, 0xab, -1, 0, BITS | LOCK, UNDEF_BT },
+	{ "btr r/m, r", 0, 0x0f, 0xb3, -1, 0, BITS | LOCK, UNDEF_BT },
+	{ "btc r/m, r", 0, 0x0f, 0xbb, -1, 0, BITS | LOCK, UNDEF_BT },
 	{ "push r/m", 0, 0, 0xff, 6, 0, STACK, 0 },
 	{ "pop r/m", 0, 0, 0x8f, 0, 0, STACK, 0 },
 	{ "movups x, m", 0, 0x0f, 0x10, -1, 0, SSE, 0 },
@@ -152,6 +173,8 @@ try_form(const struct form *f)
 	uint64_t target = (uint64_t)insn_mmio + 1024 + rnd() % 2048, ea, mask;
 
 	rnd_cpu();
+	if (rnd() % 2) /* for cmpxchg to succeed */
+		memcpy(start.mmio + (target - (uint64_t)insn_mmio), &start.r[RAX], 8);
 	if (f->f & SSE)
 		target &= ~15ull;
 	if (rnd() % 2)
@@ -297,6 +320,8 @@ test_arithmetic(void)
 				f.digit = (int8_t)op;
 				f.imm = f.op == 0x81 ? 4 : 1;
 			}
+			if (form != 2 && form != 3)
+				f.f |= ops[op].f;
 			if (form == 0 || form == 2 || form == 4)
 				f.f |= BYTE;
 			test_form(&f);
