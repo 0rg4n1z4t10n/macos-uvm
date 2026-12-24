@@ -72,3 +72,19 @@ MMIO instruction form), `kvm` (the host's KVM emulates MMIO, which knows no
 
 If the VMM stops the guest, the last `run` or `form` line names what it was at.
 CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
+
+## Linux guest
+
+    vmm/kvm/linuxguest.sh [-b qemu|uvm] [-c cpus] [-m megabytes] [-n tap] [-a checks] [-k 'kernel arguments']
+
+Boots Ubuntu's kernel (downloaded by `fetch-kernel.sh`, never part of this
+repository) with an initramfs of busybox and `linuxguest/`: virtio-blk and AHCI
+read, written and compared on both sides, TCP over the network card, vsock in
+both directions, virtio-console, virtio-rng, serial output and input, every
+clocksource against the TSC, timers on each CPU, `/proc/interrupts` and the
+kernel's log. Then a second start that ends in a reboot. Same `ok`/`FAIL`/`DONE`
+lines; `problem:` lines at the end say what the host side found.
+
+Under QEMU vsock runs over the guest's own loopback only. `-a cpus,ahci` runs
+those checks alone. `-n tap0` gives uvm-vmm a network card (needs root or sudo
+once). Needs `busybox-static`, `cpio`, `kmod`, `zstd` and a static libc.

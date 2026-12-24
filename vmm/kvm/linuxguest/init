@@ -1,0 +1,95 @@
+#!/bin/busybox sh
+# First process of the Linux guest; linuxguest.sh passes what is there to test
+# as uvm.NAME=VALUE on the kernel's command line.
+export PATH=/bin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /tmp /dev/pts
+mount -t tmpfs tmp /tmp
+exec < /dev/ttyS0 > /dev/ttyS0 2>&1
+stty -F /dev/ttyS0 -onlcr 2> /dev/null
+
+for word in $(cat /proc/cmdline); do
+	case $word in uvm.*=*) name=${word%%=*}; eval "${name#uvm.}='${word#*=}'" ;; esac
+done
+
+pass=0 fail=0 skip=0
+result() { # ok|FAIL|skip name note
+	echo "$1 $2 $(echo "$3" | tr '\n' ' ') (up $(cut -d' ' -f1 /proc/uptime) s)"
+	case $1 in ok) pass=$((pass + 1)) ;; FAIL) fail=$((fail + 1)) ;; *) skip=$((skip + 1)) ;; esac
+}
+check() { # name limit command...: ok if it succeeds in time; what it prints is the note
+	name=$1 limit=$2
+	shift 2
+	wanted "$name" || return 0
+	echo "run $name"
+	if timeout "$limit" sh -c '. /lib.sh; "$@"' sh "$@" > /tmp/note 2>&1; then
+		result ok "$name" "$(tail -c 600 /tmp/note)"
+	else
+		result FAIL "$name" "status $? (143: over $limit s): $(tail -c 1500 /tmp/note)"
+	fi
+}
+wanted() {
+	[ -n "$only" ] || return 0
+	case ",$only," in *,"$1",*) return 0 ;; esac
+	return 1
+}
+
+while read -r ko; do insmod /mod/$ko || echo "insmod $ko failed"; done < /mod/order
+ip link set lo up
+export cpus blk ahci net vsock hvc serial gateway
+echo "linux $(uname -r) up $(cut -d' ' -f1 /proc/uptime) s, $(nproc) CPUs, $(awk '/MemTotal/ { print $2 }' /proc/meminfo) KB"
+
+if [ "$mode" = reboot ]; then
+	echo "DONE pass=1 fail=0 skip=0"
+	sleep 0.2
+	reboot -f
+	sleep 30
+fi
+
+check cpus 5 cpus
+check clocksource 30 clocksources
+check ticks 20 tool ticks 2
+if [ -n "$blk" ]; then
+	check virtio-blk 60 disk vda "$blk"
+	check virtio-blk-parallel 60 disk_parallel vda
+else result skip virtio-blk; fi
+if [ -n "$ahci" ]; then
+	check ahci 60 disk sda "$ahci"
+	check ahci-parallel 60 disk_parallel sda
+else result skip ahci; fi
+if [ -n "$net" ]; then
+	check net-ping 20 net_ping
+	check net-tcp 40 tool echo tcp:$gateway:$net 8000000 4
+	check net-tcp-small 40 tool echo tcp:$gateway:$net 1000 40
+else result skip net; fi
+check vsock-loopback 30 vsock_loopback
+if [ -n "$vsock" ]; then
+	tool serve vsock:4294967295:1025 &
+	check vsock-to-host 40 tool echo vsock:2:$vsock 8000000 4
+	check vsock-small 40 tool echo vsock:2:$vsock 1000 40
+	echo "ready vsock-from-host"
+	read -t 60 -r line
+	case $line in ok*) result ok vsock-from-host "${line#ok}" ;; *) result FAIL vsock-from-host "$line" ;; esac
+else result skip vsock; fi
+if [ -n "$hvc" ]; then check virtio-console 60 tool echo file:/dev/hvc0 300000
+else result skip virtio-console; fi
+check rng 30 rng
+check serial-output 60 serial_output
+if [ -n "$serial" ]; then
+	stty -F /dev/ttyS0 raw -echo
+	echo "ready serial-input"
+	timeout 30 head -c "$serial" > /tmp/serial-input
+	stty -F /dev/ttyS0 sane -onlcr
+	result "$([ "$(stat -c %s /tmp/serial-input)" = "$serial" ] && echo ok || echo FAIL)" serial-input \
+		"$(stat -c %s /tmp/serial-input) of $serial bytes, sha256 $(sha256sum < /tmp/serial-input | cut -c1-64)"
+else result skip serial-input; fi
+check interrupts 5 interrupts
+check kernel-log 5 kernel_log
+echo "DONE pass=$pass fail=$fail skip=$skip"
+sync
+sleep 0.2
+poweroff -f
+sleep 30
