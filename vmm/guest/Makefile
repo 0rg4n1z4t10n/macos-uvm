@@ -30,8 +30,7 @@ build/uvm-init: build/uvm-init-x86_64 build/uvm-init-arm64
 	strip build/uvm-init-x86_64 build/uvm-init-arm64
 	lipo -create -output $@ build/uvm-init-x86_64 build/uvm-init-arm64
 	codesign -f -s - $@
-# The same program with our own entitlement, for a kernel that lets it name network interfaces
-# (mkopencore.py --own-net-entitlement). Process 1 itself stays without entitlements.
+# The same program with the entitlement to name network interfaces (README.md). Process 1 itself has none.
 build/uvm-net: build/uvm-init net_entitlements.plist
 	cp build/uvm-init $@
 	codesign -f -s - --entitlements net_entitlements.plist $@
