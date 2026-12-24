@@ -1,1 +1,1 @@
-first=055  setup="050"  # 1120 new Mac: x2APIC with TSC deadline, eight starts
+first=058  setup=""  # 1135 new Mac: setup + x2APIC with TSC deadline, eight starts
