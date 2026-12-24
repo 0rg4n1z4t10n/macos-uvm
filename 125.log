@@ -1,0 +1,12 @@
+== 125
+ROW tag                fw kernel  load1  ready    cmd
+ROW own-a            8.70  17.84  26.91  29.94  30.31 | guest: start 11.545908 mounted 11.553052 data 11.754894 services 11.868729 net 12.312 disk 12.325  start 12.12 listen 12.12 now 12.13 | REBUILD=1 BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 5 s
+  29.585 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  29.635 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  29.670 AMFI: [non-fatal] unable to accelerate context: uvm-net-5555494455fd778c60a3370fbe79ea598ad69cfe | 245
+  30.123 net: en0 192.168.65.17/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 47.1, up 0.1, dhcp 68.5, setup 15.0, all 149.1
+ROW own-1            8.47      -      -  27.25  27.80 | guest: start 9.483924 mounted 9.493696 data 9.719257 services 9.784508 net 10.352 disk 10.401  start 10.19 listen 10.19 now 10.20 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET own-1      lookup 29.54 | connected 29.58 | answer HTTP/1.1 301 29.60
+10.352

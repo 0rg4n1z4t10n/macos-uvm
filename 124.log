@@ -1,0 +1,18 @@
+== 124
+ROW tag                fw kernel  load1  ready    cmd
+ROW uvm-a            8.92  18.54  29.17  32.16  32.77 | guest: start 13.044177 mounted 13.058145 data 13.261454 services 13.511245 net 16.910 disk 13.769  start 13.59 listen 13.60 now 13.64 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 9 s
+entitlement com.github.uvm.networking.interface-name.client: exit 137, 
+entitlement uvm.test: exit 137, 
+entitlement com.apple.security.cs.allow-jit: exit 0, /var/run/mDNSResponder: accepts connections /etc/resolv.conf: nameserver 192.168
+entitlement com.apple.security.network.client: exit 0, /var/run/mDNSResponder: accepts connections /etc/resolv.conf: nameserver 192.168
+entitlement com.apple.security.uvm-names-network-interfaces: exit 0, /var/run/mDNSResponder: accepts connections /etc/resolv.conf: nameserver 192.168
+entitlement com.apple.uvm-test: exit 137, 
+trim-a: not ready
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           133
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/vm-up.sh: line 80: 37474 Terminated: 15          nohup sleep 100000 > stdin 2> /dev/null
+ROW trim-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 PID1= TRIM=1 JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld

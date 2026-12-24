@@ -1,0 +1,144 @@
+== 123
+ROW tag                fw kernel  load1  ready    cmd
+    1650 log/amfi-strings.txt
+ROW vstrace-a        8.01  19.48  28.17  33.95  34.64 | guest: start 13.658525 mounted 13.680068 data 14.031050 services 14.506866 net 21.788 disk 14.919  start 14.48 listen 14.48 now 14.50 | REBUILD=1 BOOT_TIMEOUT=100 SSHKEY=/Users/runner/work/macos-uvm/macos-uvm/out/sshkey.pub
+== alone
+true                     7.44 9.18 17.86
+1x true                 8.96 10.65 20.23
+4x true               29.84 48.82 189.40
+16x true            137.74 300.45 385.95
+== with the device repeating requests only until the guest is heard
+VMM before 1d5bd00219db6cd16e2ca7ed4840f9db, now 1d5bd00219db6cd16e2ca7ed4840f9db
+ROW vstrace-b        9.33  21.58  30.54  35.38  35.82 | guest: start 13.241171 mounted 13.263590 data 13.425567 services 13.735967 net 21.304 disk 14.045  start 13.82 listen 13.82 now 13.83 | BOOT_TIMEOUT=100
+true                    7.49 14.33 49.91
+1x true                11.04 14.12 15.27
+4x true               38.73 87.44 608.56
+16x true            258.28 604.67 627.01
+== with a ping every 5 ms beside it
+4x true             27.52 47.62 225.05
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-123.sh: line 26: 33410 Terminated: 15          sudo python3 -c '
+import sys, time; sys.path.insert(0, sys.argv[1]); import uvmctl
+ep = uvmctl.VsockEndpoint("vm") if hasattr(uvmctl, "VsockEndpoint") else None
+end = time.time() + 40
+while time.time() < end: uvmctl.ping(ep); time.sleep(0.005)' "$B"
+== four at once, traced
+['StreamEndpoint', 'UnixEndpoint', 'VsockEndpoint', 'endpoint']
+1798100550.792074000
+run 1.4 0.398
+run 1.1 0.406
+run 1.3 0.404
+run 1.2 0.413
+run 2.1 0.436
+run 2.3 0.447
+run 2.2 0.459
+run 2.4 0.491
+run 3.1 0.285
+run 3.2 0.290
+run 3.3 0.300
+run 3.4 0.336
+     114 log/121-vsock-trace.txt
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+Can't locate Time/HiRes.pm in @INC (you may need to install the Time::HiRes module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+== ssh
+
+real	0m1.367s
+user	0m0.072s
+sys	0m0.179s
+   0.995 debug1: channel 0: new session [client-session] (inactive timeout: 0)
+   0.995 debug1: Requesting no-more-sessions@openssh.com
+   0.995 debug1: Entering interactive session.
+   0.995 debug1: pledge: network
+   1.105 debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+   1.105 debug1: Remote: /usr/local/uvm/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+   1.106 debug1: Remote: /usr/local/uvm/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+   1.106 debug1: Sending environment.
+   1.106 debug1: channel 0: setting env LC_ALL = "en_US.UTF-8"
+   1.106 debug1: channel 0: setting env LANG = "en_US.UTF-8"
+   1.106 debug1: channel 0: setting env LC_CTYPE = "en_US.UTF-8"
+   1.106 debug1: Sending command: /usr/bin/true
+   1.106 debug1: pledge: fork
+   1.126 debug1: permanently_set_uid: 0/0
+   1.130 debug2: do_setup_env: set TMPDIR
+   1.130 Environment:
+   1.130   USER=root
+   1.130   LOGNAME=root
+   1.130   HOME=/var/root
+   1.130   PATH=/usr/bin:/bin:/usr/sbin:/sbin
+   1.130   MAIL=/var/mail/root
+   1.130   SHELL=/bin/sh
+   1.130   SSH_CLIENT=192.168.65.1 49409 22
+   1.130   SSH_CONNECTION=192.168.65.1 49409 192.168.65.15 22
+   1.130   TMPDIR=/var/tmp/
+   1.172 debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+   1.172 debug1: channel 0: free: client-session, nchannels 1
+   1.172 Transferred: sent 2616, received 2932 bytes, in 0.2 seconds
+   1.172 Bytes per second: sent 14729.1, received 16508.3
+   1.172 debug1: Exit status 0
+
+   3.674 debug1: session_by_channel: session 0 channel 0
+   3.674 debug1: session_input_channel_req: session 0 req exec
+   3.674 debug2: channel_set_xtype: labeled channel 0 as session:command (inactive timeout 0)
+   3.674 Starting session: command for root from 192.168.65.1 port 49409 id 0
+   3.674 debug3: mm_audit_run_command entering command /usr/bin/true
+   3.674 debug3: mm_request_send: entering, type 113
+   3.676 debug3: mm_request_receive: entering
+   3.676 debug3: monitor_read: checking request 113
+   3.676 debug3: mm_answer_audit_command entering
+   3.677 debug2: fd 5 setting TCP_NODELAY
+   3.677 debug3: set_sock_tos: set socket 5 IP_TOS 0x20
+   3.677 debug2: fd 13 setting O_NONBLOCK
+   3.677 debug2: fd 12 setting O_NONBLOCK
+   3.677 debug2: fd 15 setting O_NONBLOCK
+   3.677 debug3: send packet: type 99
+   3.684 debug3: receive packet: type 96
+   3.684 debug2: channel 0: rcvd eof
+   3.684 debug2: channel 0: output open -> drain
+   3.684 debug2: channel 0: obuf empty
+   3.684 debug2: chan_shutdown_write: channel 0: (i0 o1 sock -1 wfd 12 efd 15 [read])
+   3.684 debug2: channel 0: output drain -> closed
+   3.690 debug2: channel 0: read 34 from efd 15
+   3.690 debug2: channel 0: rwin 2097152 elen 34 euse 1
+   3.690 debug2: channel 0: sent ext data 34
+   3.694 debug2: channel 0: read 273 from efd 15
+   3.694 debug2: channel 0: rwin 2097118 elen 273 euse 1
+   3.694 debug2: channel 0: sent ext data 273
+   3.736 debug2: channel 0: read failed rfd 13 maxlen 32768: Broken pipe
+   3.736 debug2: channel 0: read failed
+   3.736 debug2: chan_shutdown_read: channel 0: (i0 o3 sock -1 wfd 13 efd 15 [read])
+   3.737 debug2: channel 0: input open -> drain
+   3.737 debug2: channel 0: read 0 from efd 15
+   3.737 debug2: channel 0: closing read-efd 15
+   3.737 debug2: channel 0: ibuf empty
+   3.737 debug2: channel 0: send eof
+   3.737 debug3: send packet: type 96
+   3.737 debug2: channel 0: input drain -> closed
+   3.737 debug1: Received SIGCHLD.
+   3.737 debug1: session_by_pid: pid 280
+   3.737 debug2: channel 0: request exit-status confirm 0
+   3.737 debug3: send packet: type 98
+   3.737 debug1: session_exit_message: session 0 channel 0 pid 280 exit 0
+   3.737 debug1: session_exit_message: release channel 0
+   3.737 debug2: channel 0: send_close2
+   3.737 debug2: channel 0: send close for remote id 0
+   3.737 debug3: send packet: type 97
+   3.737 debug3: channel 0: will not send data after close
+   3.741 debug3: receive packet: type 97
+   3.742 debug2: channel 0: rcvd close
+   3.742 debug3: receive packet: type 1
+   3.742 Received disconnect from 192.168.65.1 port 49409:11: disconnected by user
+   3.742 Disconnected from user root 192.168.65.1 port 49409
+   3.742 debug1: do_cleanup
+   3.742 debug3: mm_request_receive: entering
+   3.742 debug3: mm_request_receive: monitor fd closed
+   3.742 debug1: mm_reap: preauth child exited with status 255
+   3.742 debug1: do_cleanup
+   3.744 debug3: BSM audit: typ 0 rc 0 "sshd logout root"
+   3.745 debug3: BSM audit: writing audit new record
+   3.745 BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+[exit 0 after 131 s]

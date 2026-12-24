@@ -1,0 +1,114 @@
+vsock 930.132 host connects 00000002.00010115 <> 00000003.00001b9e
+vsock 930.132 host>guest 00000002.00010115 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.135 guest>host 00000003.00001b9e > 00000002.00010115 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.135 host>guest 00000002.00010115 > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.139 host connects 00000002.00010116 <> 00000003.00001b9e
+vsock 930.139 host>guest 00000002.00010116 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.140 guest>host 00000003.00001b9e > 00000002.00010116 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.141 host>guest 00000002.00010116 > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.147 host connects 00000002.00010117 <> 00000003.00001b9e
+vsock 930.147 host>guest 00000002.00010117 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.148 host connects 00000002.00010118 <> 00000003.00001b9e
+vsock 930.148 host>guest 00000002.00010118 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.148 guest>host 00000003.00001b9e > 00000002.00010117 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.148 host>guest 00000002.00010117 > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.149 guest>host 00000003.00001b9e > 00000002.00010118 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.149 host>guest 00000002.00010118 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.151 guest>host 00000003.00001b9e > 00000002.00010116 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.151 guest>host 00000003.00001b9e > 00000002.00010116 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.151 host>guest 00000002.00010118 > 00000003.00001b9e RW len 95 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.151 host>guest 00000002.00010118 > 00000003.00001b9e RW len 5 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.152 host>guest 00000002.00010116 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.157 guest>host 00000003.00001b9e > 00000002.00010115 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.161 guest>host 00000003.00001b9e > 00000002.00010115 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.162 guest>host 00000003.00001b9e > 00000002.00010116 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.162 closed 00000002.00010116 <> 00000003.00001b9e
+vsock 930.165 host>guest 00000002.00010115 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.165 guest>host 00000003.00001b9e > 00000002.00010117 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.165 guest>host 00000003.00001b9e > 00000002.00010117 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.171 guest>host 00000003.00001b9e > 00000002.00010118 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.171 guest>host 00000003.00001b9e > 00000002.00010118 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.174 guest>host 00000003.00001b9e > 00000002.00010115 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.174 closed 00000002.00010115 <> 00000003.00001b9e
+vsock 930.175 host>guest 00000002.00010117 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.178 host>guest 00000002.00010118 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.274 guest>host 00000003.00001b9e > 00000002.00010117 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.274 closed 00000002.00010117 <> 00000003.00001b9e
+vsock 930.276 guest>host 00000003.00001b9e > 00000002.00010118 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.276 closed 00000002.00010118 <> 00000003.00001b9e
+vsock 930.637 host connects 00000002.00010119 <> 00000003.00001b9e
+vsock 930.637 host>guest 00000002.00010119 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.654 guest>host 00000003.00001b9e > 00000002.00010119 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.655 host>guest 00000002.00010119 > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.660 host connects 00000002.0001011a <> 00000003.00001b9e
+vsock 930.660 host>guest 00000002.0001011a > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.663 guest>host 00000003.00001b9e > 00000002.0001011a RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.663 host>guest 00000002.0001011a > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.669 host connects 00000002.0001011b <> 00000003.00001b9e
+vsock 930.669 host>guest 00000002.0001011b > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.672 guest>host 00000003.00001b9e > 00000002.0001011b RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.673 host>guest 00000002.0001011b > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.684 guest>host 00000003.00001b9e > 00000002.00010119 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.685 guest>host 00000003.00001b9e > 00000002.00010119 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.692 host>guest 00000002.00010119 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.698 guest>host 00000003.00001b9e > 00000002.0001011b RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.698 guest>host 00000003.00001b9e > 00000002.0001011b SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.704 guest>host 00000003.00001b9e > 00000002.00010119 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.704 closed 00000002.00010119 <> 00000003.00001b9e
+vsock 930.713 guest>host 00000003.00001b9e > 00000002.0001011a RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.713 guest>host 00000003.00001b9e > 00000002.0001011a SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 930.715 host>guest 00000002.0001011a > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.722 guest>host 00000003.00001b9e > 00000002.0001011a RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.723 closed 00000002.0001011a <> 00000003.00001b9e
+vsock 930.725 host>guest 00000002.0001011b > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.737 guest>host 00000003.00001b9e > 00000002.0001011b RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.737 closed 00000002.0001011b <> 00000003.00001b9e
+vsock 930.745 host connects 00000002.0001011c <> 00000003.00001b9e
+vsock 930.745 host>guest 00000002.0001011c > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.748 guest>host 00000003.00001b9e > 00000002.0001011c RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.748 host>guest 00000002.0001011c > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.754 host>guest 00000002.0001011c > 00000003.00001b9e RW len 95 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.756 host>guest 00000002.0001011c > 00000003.00001b9e RW len 5 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 930.797 guest>host 00000003.00001b9e > 00000002.0001011c RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 95
+vsock 930.798 guest>host 00000003.00001b9e > 00000002.0001011c SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 95
+vsock 930.800 host>guest 00000002.0001011c > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 930.804 guest>host 00000003.00001b9e > 00000002.0001011c RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 930.804 closed 00000002.0001011c <> 00000003.00001b9e
+vsock 931.140 host connects 00000002.0001011d <> 00000003.00001b9e
+vsock 931.140 host>guest 00000002.0001011d > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.141 guest>host 00000003.00001b9e > 00000002.0001011d RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.141 host>guest 00000002.0001011d > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.144 host connects 00000002.0001011e <> 00000003.00001b9e
+vsock 931.144 host>guest 00000002.0001011e > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.145 guest>host 00000003.00001b9e > 00000002.0001011e RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.145 host>guest 00000002.0001011e > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.147 host connects 00000002.0001011f <> 00000003.00001b9e
+vsock 931.148 host>guest 00000002.0001011f > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.148 guest>host 00000003.00001b9e > 00000002.0001011f RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.148 host>guest 00000002.0001011f > 00000003.00001b9e RW len 100 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.150 guest>host 00000003.00001b9e > 00000002.0001011d RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.150 guest>host 00000003.00001b9e > 00000002.0001011d SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 931.151 host>guest 00000002.0001011d > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 931.153 guest>host 00000003.00001b9e > 00000002.0001011d RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.153 closed 00000002.0001011d <> 00000003.00001b9e
+vsock 931.154 guest>host 00000003.00001b9e > 00000002.0001011e RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.154 guest>host 00000003.00001b9e > 00000002.0001011e SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 931.155 host>guest 00000002.0001011e > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 931.163 guest>host 00000003.00001b9e > 00000002.0001011f RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.163 guest>host 00000003.00001b9e > 00000002.0001011f SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 100
+vsock 931.164 guest>host 00000003.00001b9e > 00000002.0001011e RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.165 closed 00000002.0001011e <> 00000003.00001b9e
+vsock 931.165 host>guest 00000002.0001011f > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 931.174 guest>host 00000003.00001b9e > 00000002.0001011f RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.174 closed 00000002.0001011f <> 00000003.00001b9e
+vsock 931.190 host connects 00000002.00010120 <> 00000003.00001b9e
+vsock 931.190 host>guest 00000002.00010120 > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.191 guest>host 00000003.00001b9e > 00000002.00010120 RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.191 host>guest 00000002.00010120 > 00000003.00001b9e CREDIT_UPDATE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.210 host>guest 00000002.00010120 > 00000003.00001b9e RW len 95 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 931.224 guest>host 00000003.00001b9e > 00000002.00010120 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 95
+vsock 931.225 guest>host 00000003.00001b9e > 00000002.00010120 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 95
+vsock 931.225 host>guest 00000002.00010120 > 00000003.00001b9e RW len 5 type 1 flags 0 buf_alloc 524288 fwd_cnt 17
+vsock 931.227 host>guest 00000002.00010120 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 17
+vsock 931.233 guest>host 00000003.00001b9e > 00000002.00010120 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 100
+vsock 931.233 closed 00000002.00010120 <> 00000003.00001b9e

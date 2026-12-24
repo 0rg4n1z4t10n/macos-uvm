@@ -1,0 +1,81 @@
+   0.002 OpenSSH_9.9p2, LibreSSL 3.3.6
+   0.003 debug1: Reading configuration data /etc/ssh/ssh_config
+   0.003 debug1: Reading configuration data /etc/ssh/ssh_config.d/100-macos.conf
+   0.003 debug1: /etc/ssh/ssh_config.d/100-macos.conf line 1: Applying options for *
+   0.003 debug1: Reading configuration data /etc/ssh/crypto.conf
+   0.003 debug1: Authenticator provider $SSH_SK_PROVIDER did not resolve; disabling
+   0.003 debug1: Connecting to 192.168.65.15 [192.168.65.15] port 22.
+   0.018 debug1: Connection established.
+   0.023 debug1: identity file sshkey type 3
+   0.023 debug1: identity file sshkey-cert type -1
+   0.023 debug1: Local version string SSH-2.0-OpenSSH_9.9
+   0.392 debug1: Remote protocol version 2.0, remote software version OpenSSH_9.9
+   0.392 debug1: compat_banner: match: OpenSSH_9.9 pat OpenSSH* compat 0x04000000
+   0.392 debug1: Authenticating to 192.168.65.15:22 as 'root'
+   0.392 debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+   0.392 debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+   0.392 debug1: SSH2_MSG_KEXINIT sent
+   0.834 debug1: SSH2_MSG_KEXINIT received
+   0.834 debug1: kex: algorithm: ecdh-sha2-nistp256
+   0.834 debug1: kex: host key algorithm: ssh-ed25519
+   0.834 debug1: kex: server->client cipher: aes128-gcm@openssh.com MAC: <implicit> compression: none
+   0.834 debug1: kex: client->server cipher: aes128-gcm@openssh.com MAC: <implicit> compression: none
+   0.836 debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+   0.888 debug1: SSH2_MSG_KEX_ECDH_REPLY received
+   0.888 debug1: Server host key: ssh-ed25519 SHA256:GPeYvvcQc1MBvjplam15KJXkkSmfnd6nk56yp60jHnc
+   0.888 debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+   0.888 debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+   0.888 Warning: Permanently added '192.168.65.15' (ED25519) to the list of known hosts.
+   0.893 debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+   0.894 debug1: rekey out after 4294967296 blocks
+   0.894 debug1: SSH2_MSG_NEWKEYS sent
+   0.894 debug1: Sending SSH2_MSG_EXT_INFO
+   0.894 debug1: expecting SSH2_MSG_NEWKEYS
+   0.894 debug1: ssh_packet_read_poll2: resetting read seqnr 3
+   0.894 debug1: SSH2_MSG_NEWKEYS received
+   0.894 debug1: rekey in after 4294967296 blocks
+   0.894 debug1: SSH2_MSG_EXT_INFO received
+   0.894 debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256>
+   0.894 debug1: kex_ext_info_check_ver: publickey-hostbound@openssh.com=<0>
+   0.894 debug1: kex_ext_info_check_ver: ping@openssh.com=<0>
+   0.903 debug1: SSH2_MSG_SERVICE_ACCEPT received
+   0.916 debug1: SSH2_MSG_EXT_INFO received
+   0.917 debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256>
+   0.917 debug1: Authentications that can continue: publickey,password,keyboard-interactive
+   0.917 debug1: Next authentication method: publickey
+   0.954 debug1: get_agent_identities: bound agent to hostkey
+   0.954 debug1: get_agent_identities: ssh_fetch_identitylist: agent contains no identities
+   0.954 debug1: Will attempt key: sshkey ED25519 SHA256:oogkmFKTxJQah+qgBxWkfNXu3gVxSia3I2e69Ogcjmc explicit
+   0.954 debug1: Offering public key: sshkey ED25519 SHA256:oogkmFKTxJQah+qgBxWkfNXu3gVxSia3I2e69Ogcjmc explicit
+   0.963 debug1: Server accepts key: sshkey ED25519 SHA256:oogkmFKTxJQah+qgBxWkfNXu3gVxSia3I2e69Ogcjmc explicit
+   0.995 Authenticated to 192.168.65.15 ([192.168.65.15]:22) using "publickey".
+   0.995 debug1: channel 0: new session [client-session] (inactive timeout: 0)
+   0.995 debug1: Requesting no-more-sessions@openssh.com
+   0.995 debug1: Entering interactive session.
+   0.995 debug1: pledge: network
+   1.105 debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+   1.105 debug1: Remote: /usr/local/uvm/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+   1.106 debug1: Remote: /usr/local/uvm/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+   1.106 debug1: Sending environment.
+   1.106 debug1: channel 0: setting env LC_ALL = "en_US.UTF-8"
+   1.106 debug1: channel 0: setting env LANG = "en_US.UTF-8"
+   1.106 debug1: channel 0: setting env LC_CTYPE = "en_US.UTF-8"
+   1.106 debug1: Sending command: /usr/bin/true
+   1.106 debug1: pledge: fork
+   1.126 debug1: permanently_set_uid: 0/0
+   1.130 debug2: do_setup_env: set TMPDIR
+   1.130 Environment:
+   1.130   USER=root
+   1.130   LOGNAME=root
+   1.130   HOME=/var/root
+   1.130   PATH=/usr/bin:/bin:/usr/sbin:/sbin
+   1.130   MAIL=/var/mail/root
+   1.130   SHELL=/bin/sh
+   1.130   SSH_CLIENT=192.168.65.1 49409 22
+   1.130   SSH_CONNECTION=192.168.65.1 49409 192.168.65.15 22
+   1.130   TMPDIR=/var/tmp/
+   1.172 debug1: client_input_channel_req: channel 0 rtype exit-status reply 0
+   1.172 debug1: channel 0: free: client-session, nchannels 1
+   1.172 Transferred: sent 2616, received 2932 bytes, in 0.2 seconds
+   1.172 Bytes per second: sent 14729.1, received 16508.3
+   1.172 debug1: Exit status 0

@@ -1,0 +1,19 @@
+== 122
+ROW tag                fw kernel  load1  ready    cmd
+       0 log/amfi-strings.txt
+ROW hot-a            9.05  17.23  23.26  29.76  30.25 | guest: start 10.622477 mounted 10.729533 data 11.714889 services 12.091974 net 18.388 disk 12.652  start 12.55 listen 12.55 now 12.56 | REBUILD=1 BOOT_TIMEOUT=100 HOTRAW=1
+mkrecovery: unpacked the hot parts of the library cache at 29 s
+ROW plain-a          8.18  16.64  22.37  25.97  26.41 | guest: start 8.565634 mounted 8.583156 data 8.845765 services 9.069791 net 16.433 disk 9.430  start 9.35 listen 9.35 now 9.36 | REBUILD=1 BOOT_TIMEOUT=100
+ROW dyld-a           8.59  17.73  24.80  27.52  27.92 | guest: start 9.372284 mounted 9.380683 data 9.578784 services 9.775773 net 12.337 disk 9.927  start 9.81 listen 9.81 now 9.82 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 122 s
+ROW hot-1            7.93  16.12  22.81  27.10  27.55 | guest: start 10.554276 mounted 10.577113 data 10.731798 services 10.966915 net 17.099 disk 11.136  start 11.00 listen 11.00 now 11.00 | BOOT_TIMEOUT=100
+ROW plain-2          7.49  16.08  23.49  27.47  27.97 | guest: start 10.688376 mounted 10.710034 data 10.904319 services 11.280987 net 16.810 disk 11.509  start 11.40 listen 11.40 now 11.43 | BOOT_TIMEOUT=100
+ROW dyld-3           8.04  15.70  22.72  25.12  25.48 | guest: start 8.937614 mounted 8.944142 data 9.190090 services 9.399075 net 11.196 disk 9.519  start 9.44 listen 9.44 now 9.44 | BOOT_TIMEOUT=100
+ROW plain-4          7.86  16.79  24.38  28.41  28.86 | guest: start 10.625604 mounted 10.661916 data 10.826843 services 11.101648 net 16.474 disk 11.778  start 11.65 listen 11.65 now 11.65 | BOOT_TIMEOUT=100
+ROW dyld-5           9.76  22.23  31.93  34.68  35.10 | guest: start 12.007229 mounted 12.014223 data 12.202499 services 12.495691 net 14.595 disk 12.667  start 12.49 listen 12.49 now 12.51 | BOOT_TIMEOUT=100
+ROW hot-6            8.07  18.50  27.10  31.50  31.93 | guest: start 12.551761 mounted 12.578806 data 12.728505 services 12.995077 net 19.957 disk 13.237  start 13.03 listen 13.03 now 13.04 | BOOT_TIMEOUT=100
+ROW dyld-7           9.04  17.12  24.31  27.19  28.62 | guest: start 9.782414 mounted 9.786887 data 9.915378 services 10.144396 net 13.730 disk 10.554  start 10.09 listen 10.09 now 10.10 | BOOT_TIMEOUT=100
+ROW hot-8            7.44  15.36  22.93  27.03  27.53 | guest: start 11.211351 mounted 11.229295 data 11.357854 services 11.560348 net 17.608 disk 11.908  start 11.69 listen 11.70 now 11.70 | BOOT_TIMEOUT=100
+ROW plain-9          8.28  17.68  25.05  29.25  29.88 | guest: start 10.893225 mounted 10.918346 data 11.125445 services 11.435332 net 17.425 disk 11.835  start 11.61 listen 11.61 now 11.62 | BOOT_TIMEOUT=100
+[exit 0 after 664 s]

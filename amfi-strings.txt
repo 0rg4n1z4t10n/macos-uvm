@@ -1,0 +1,1650 @@
+== at 27288542
+27248652 w0H9{8w*H
+27248841 AWAVAUATSH
+27250165 t H;}
+27250208 X[A\A]A^A_]
+27250229 AWAVATSH
+27250415 [A\A^A_]
+27250433 AWAVATSH
+27250677  [A\A^A_]
+27250696 AWAVSH
+27250886 [A^A_]
+27250902 AWAVATSH
+27251061 t;L;e
+27251152  [A\A^A_]
+27251171 AWAVAUATSH
+27251352 PQRVWAQAP
+27251438 8[A\A]A^A_]
+27251459 AWAVAUATSH
+27251576 PQRVWAQAP
+27251686 8[A\A]A^A_]
+27251702 AWAVSH
+27251816 8[A^A_]
+27251828 AWAVAUATSH
+27252109 ([A\A]A^A_]
+27252125 AWAVSH
+27252363 [A^A_]
+27252379 AWAVSH
+27252554 [A^A_]
+27252570 AWAVSH
+27252689 [A^A_]
+27252700 AWAVSH
+27252819 [A^A_]
+27252830 AWAVSH
+27252949 [A^A_]
+27252960 AWAVSH
+27253079 [A^A_]
+27253090 AWAVSH
+27253250 [A^A_]
+27253261 AWAVSPH
+27253359 [A^A_]
+27253370 AWAVATSH
+27253727 0[A\A^A_]
+27253854 QRVAPAQASAR
+27253893 AWAVATSH
+27254000 PQRVAPARAQ
+27254390 PQRVWAQAP
+27254645 [A\A^A_]
+27254756 AWAVAUATSH
+27254921 PQRAPAQASAR
+27255138 PQRAPAQASAR
+27255193 PQRVAPARAQ
+27255314 [A\A]A^A_]
+27255412 v@PQRAPAQVAR
+27255709 QRVAPAQASAR
+27255751 `[A^]
+27255773 H;G(s<H
+27257444 AWAVAUATSH
+27257778 [A\A]A^A_]
+27258027 ^j@AXH
+27258074  [A^]
+27258123 ^j AXH
+27258420 A^j AXD
+27258487 AWAVSH
+27258833 [A^A_]
+27258912 A^j AXD
+27258976 site.struct vnode_attr
+27258999 222222222221222222222222222221222222122222222222222222222
+27259057 Failed to allocate vnode attr
+27259087 Failed to allocate vfs context
+27259119 Failed to get flags for file
+27259149 site.vnode_attr
+27259165 ReadFileWrapper: failed to allocate vfs context
+27259214 ReadFileWrapper::open failed (errno %d) %s
+27259258 ReadFileWrapper::fileSize error, no file
+27259300 ReadFileWrapper::fileSize error failed to allocate vnode_attr
+27259363 ReadFileWrapper::fileSize error failed to get file attributes (errno: %d)
+27259438 ReadFileWrapper::fileSize error, file too big %lld
+27259489 ReadFileWrapper::readFile, file size error
+27259533 ReadFileWrapper::readFile, buffer too small got: %zu expected %d
+27259599 ReadFileWrapper::readFile, error reading file %d
+27259649 ReadFileWrapper::readFile, stalled while reading
+27259699 AppleMobileFileIntegrityUserClient
+27259734 site.AppleMobileFileIntegrityUserClient
+27259774 12111112122212121111111111112
+27259809 %s: unrecognized method selector %d
+27259846 virtual IOReturn AppleMobileFileIntegrityUserClient::externalMethod(uint32_t, IOExternalMethodArguments *, IOExternalMethodDispatch *, OSObject *, void *)
+27260001 %s: could not get target
+27260027 static IOReturn AppleMobileFileIntegrityUserClient::setDenylist(OSObject *, void *, IOExternalMethodArguments *)
+27260140 %s: target is not AppleMobileFileIntegrity object
+27260191 %s: could not get current process
+27260226 com.apple.private.amfi.can-set-denylist
+27260266 %s: failure getting can set denylist entitlement for process %d
+27260331 %s: process %d not allowed to set denylist
+27260375 copyPackedData failed: %d
+27260402 Invalid denylist
+27260420 static IOReturn AppleMobileFileIntegrityUserClient::loadJitCodeDirectoryHash(OSObject *, void *, IOExternalMethodArguments *)
+27260546 jit-codesigning
+27260562 %s: could not get entitlements
+27260594 %s: only allowed process can modify the jit trust cache
+27260651 static IOReturn AppleMobileFileIntegrityUserClient::loadCompilationServiceCodeDirectoryHash(OSObject *, void *, IOExternalMethodArguments *)
+27260792 com.apple.private.amfi.can-load-cdhash
+27260831 %s: only allowed process can modify the compilation service trust cache
+27260904 static IOReturn AppleMobileFileIntegrityUserClient::setPermissiveTCMode(OSObject *, void *, IOExternalMethodArguments *)
+27261025 com.apple.private.amfi.set-permissive
+27261063 %s: process not allowed to set permissive mode
+27261111 com.apple.private.amfi.developer-mode-control
+27261157 AMFI: armSecurityBootMode: invalid scalarInput
+27261205 AMFI: armSecurityBootMode: invalid scalarInputCount
+27261258 com.apple.private.amfi.garbage-collect-profiles
+27261306 AMFI: completeSecurityBootMode: invalid scalarInput
+27261359 AMFI: completeSecurityBootMode: invalid scalarInputCount
+27261417 Entry count is too large, failing: %lld
+27261458 Unable to allocate %llu bytes
+27261489 Memory prepare failed: 0x%x
+27261518 Invalid data length: %lld entries, %u bytes
+27261563 "Failed to add encyclopedia to MetaEncyclopedia" @%s:%d
+27261619 MetaEncyclopedia.cpp
+27261640 No Process
+27261651 is-init-proc
+27261664 platform
+27261673 code-signing-flags
+27261692 site.ProcessAccessor
+27261713 1121122211201212222212
+27261736 trustedKeys
+27261753 SIVersion
+27261767 KeyType
+27261775 KeyData
+27261783 digestTypes
+27261795 IODTNVRAM
+27261805 AMFILoadTrustedKeysFromNVRam: failed getting NVRAM
+27261857 AMFILoadTrustedKeysFromNVRam: no nvram variable
+27261906 AMFILoadTrustedKeysFromNVRam: xml %s
+27261944 <unknown>
+27261954 No trusted keys found
+27261977 There is no trusted keys in NVRAM
+27262012 <name>
+27262019 AMFILoadTrustedKeysFromNVRam: key kKeyName is missing from entry: %s
+27262089 AMFILoadTrustedKeysFromNVRam: key kKeyPlatform is missing from entry: %s
+27262163 AMFILoadTrustedKeysFromNVRam: key kKeySIVersion is missing from entry: %s
+27262238 AMFILoadTrustedKeysFromNVRam: key kKeySID is missing from entry: %s
+27262307 AMFILoadTrustedKeysFromNVRam: key kKeyKeyType is missing from entry: %s
+27262380 AMFILoadTrustedKeysFromNVRam: key kKeyKeyData is missing from entry: %s
+27262453 AMFILoadTrustedKeysFromNVRam: key kKeyDigestTypes is missing from entry: %s
+27262530 AMFITrustedKeys
+27262546 com.apple.private.set-launch-type.internal
+27262589 Caller provided a disallowed launch type
+27262630 AMFI: Unknown Launch Type: %d
+27262661 site.LaunchTypeNonePolicy
+27262687 site.LaunchTypeSystemServicePolicy
+27262722 site.LaunchTypeSysdiagnosePolicy
+27262755 site.LaunchTypeApplicationPolicy
+27262788 %s: NVRAM service not available
+27262820 AMFIInMobileObliterationPhase
+27262850 oblit-inprogress
+27262867 "AMFI: not capturing mobile obliteration state" @%s:%d
+27262922 LocalSigning.cpp
+27262939 -restore
+27262948 AMFIGetLocalSigningPrivateKey
+27262978 %s: unable to get amfid daemon port: %d
+27263019 %s: daemon replied with error: %d
+27263054 %s: daemon token not trusted
+27263084 AMFIGetLocalSigningPublicKey
+27263113 %s: local signing public key not available with daemon
+27263169 AMFISetLocalSigningPublicKey
+27263198 AMFI: unable to obtain AKS services
+27263235 AMFI: unable to obtain local signing public key from AKS: %x
+27263297 AMFI: disabling local signing due to key length: %lu
+27263351 AMFI: disabling local signing due to allow3rdParty = false
+27263411 AMFI: disabling local signing due to restore environment
+27263469 AMFI: disabling local signing due to failed MO query: %d
+27263527 AMFI: disabling local signing due to mobile obliteration
+27263585 Constraint not matched
+27263608 Over-release of an object
+27263634 "%s" @%s:%d
+27263646 OSBoundedPtr.h
+27263661 com.apple.CoreLocation.PrivateMode
+27263696 com.apple.QuartzCore.global-capture
+27263732 com.apple.QuartzCore.secure-capture
+27263768 com.apple.QuartzCore.secure-mode
+27263801 com.apple.accounts.appleaccount.fullaccess
+27263844 com.apple.avfoundation.allow-capture-filter-rendering
+27263898 com.apple.avfoundation.allow-still-image-capture-shutter-sound-manipulation
+27263974 com.apple.backboardd.debugapplications
+27264013 com.apple.backboardd.launchapplications
+27264053 com.apple.basebandd.xpc.allow
+27264083 com.apple.camera.iokit-user-access
+27264118 com.apple.coretelephony.Identity.get
+27264155 com.apple.diagnosticd.diagnostic
+27264188 com.apple.locationd.activity
+27264217 com.apple.locationd.private_info
+27264250 com.apple.nvram.boot-args-set-allow
+27264286 com.apple.private.CallHistory.read
+27264321 com.apple.private.MobileContainerManager.allowed
+27264370 com.apple.private.MobileGestalt.AllowProtectedKeys
+27264421 com.apple.private.accounts.allaccounts
+27264460 com.apple.private.amfi.can-check-trust-cache
+27264505 com.apple.private.amfi.can-execute-cdhash
+27264547 com.apple.private.apfs.revert-to-snapshot
+27264589 com.apple.private.avfoundation.capture.nonstandard-client.allow
+27264653 com.apple.private.cloudkit.spi
+27264684 com.apple.private.contacts
+27264711 com.apple.private.corespotlight.receiver
+27264752 com.apple.private.cs.debugger
+27264782 com.apple.private.email
+27264806 com.apple.private.hid.manager.client
+27264843 com.apple.private.host-exception-port-override
+27264890 com.apple.private.kernel.system-override
+27264931 com.apple.private.mediaexperience.suppressrecordingstatetosystemstatus
+27265002 com.apple.private.osanalytics.defaults.allow
+27265047 com.apple.private.osanalytics.defaults.read-all.allow
+27265101 com.apple.private.photoanalysisd.access
+27265141 com.apple.private.security.container-manager
+27265186 com.apple.private.security.disk-device-access
+27265232 com.apple.private.security.no-container
+27265272 com.apple.private.security.no-sandbox
+27265310 com.apple.private.security.storage-exempt.heritable
+27265362 com.apple.private.set-exception-port
+27265399 com.apple.private.system-keychain
+27265433 com.apple.private.thread-set-state
+27265468 com.apple.private.uninstall.deletion
+27265505 com.apple.private.vfs.snapshot
+27265536 com.apple.sh
+27265549 com.apple.system-task-ports
+27265577 com.apple.system-task-ports.control
+27265613 com.apple.vpn.installer_events
+27265644 com.apple.wifi.manager-access
+27265674 com.apple.wlan.authentication
+27265704 dynamic-codesigning
+27265724 get-task-allow
+27265739 modify-anchor-certificates
+27265766 task_for_pid-allow
+27265785 com.apple.private.security.storage.AppBundles
+27265831 com.apple.private.security.storage.DiagnosticReports.read-write
+27265895 com.apple.private.security.storage.Messages
+27265939 com.apple.private.security.storage.Photos
+27265981 com.apple.private.security.storage.trustd-private
+27266031 com.apple.keystore.access-keychain-keys
+27266071 com.apple.keystore.auth-token
+27266101 com.apple.keystore.device
+27266127 com.apple.keystore.devicebackup
+27266159 com.apple.keystore.sik.access
+27266189 com.apple.keystore.stash.access
+27266221 com.apple.private.tcc.allow
+27266249 com.apple.private.tcc.allow.overridable
+27266289 run-unsigned-code
+27266307 com.apple.private.assetsd.nebulad.access
+27266348 Setting up notifier for %s
+27266376 %s::%s CoreAnalyticsmatchingDict is null
+27266418 initCoreAnalyticsService
+27266443 Failed to cast CoreAnalyticsHub
+27266475 com.apple.sha1.code_directory.usage
+27266511 filename
+27266520 AMFI: Failed to set filename in the SHA1 code directory usage event payload
+27266601 signing_identifier
+27266620 AMFI: Failed to set signing identifier in the SHA1 code directory usage event payload
+27266707 cdhash
+27266714 AMFI: Failed to set cdhash in the SHA1 code directory usage event payload
+27266789 team_identifier
+27266805 AMFI: Failed to set team identifier in the SHA1 code directory usage event payload
+27266889 com.apple.cs-auxiliary-info
+27266917 AMFI: failed to set platform for auxiliary info
+27266978 monitor
+27266986 AMFI: failed to set monitor for auxiliary info
+27267034 auxiliary_info
+27267049 AMFI: failed to set auxiliary_info for auxiliary info
+27267104 AMFI: failed to set signing_identifier for auxiliary info
+27267163 AMFI: failed to set team_identifier for auxiliary info
+27267219 AMFI: failed to set filename for auxiliary info
+27267268 research_variant
+27267285 AMFI: failed to set research_variant for auxiliary info
+27267342 trust_level
+27267354 AMFI: failed to set trust_level for auxiliary info
+27267406 CoreAnalyticsHub
+27267423 12222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222221
+27267555 application-identifier
+27267578 LOCALSPKEY.swift-playgrounds-
+27267608 com.apple.developer.app-management-domain
+27267650 swift-playgrounds
+27267668 com.apple.developer.swift-playgrounds-app
+27267710 com.apple.developer.team-identifier
+27267746 LOCALSPKEY
+27267757 com.apple.developer.swift-playgrounds-app.development-build
+27267817 com.apple.application-identifier
+27267850 com.apple.private.signing-identifier
+27267887 com.apple.security.
+27267907 AMFI: '%s': disallowed value for entitlement: %s
+27267957 AMFI: '%s': disallowed entitlement key: %s
+27268006 launch-type
+27268018 AMFI: CC_Self: Unknown Constraint category: %d
+27268066 AMFI: CC_Parent: Unknown Constraint category: %d
+27268116 AMFI: CC_Responsible: Unknown Constraint category: %d
+27268171 "Should not reach here, uncategorized constraint category: %d" @%s:%d
+27268241 ConstraintCategories.cpp
+27268266 "Constraint array failed to validate" @%s:%d
+27268311 "previously valid CE result has become invalid" @%s:%d
+27268366 %s: Unknown hash type %d
+27268392 slotHashSize
+27268405 signing-identifier
+27268424 validation-category
+27268444 entitlements
+27268457 team-identifier
+27268473 team-identifier-for-current-process
+27268509 info-plist-hash
+27268525 in-tc-with-constraint-category
+27268556 platform-identifier
+27268576 platform-identifier-for-current-process
+27268616 is-main-binary
+27268631 AMFI: file (%s) contains an invalid launch constraint on in slot %d, ignoring
+27268710 CSBlobAccessor.cpp
+27268729 AMFI: file (%s) failed to parse a launch constraint on in slot %d (%s), ignoring
+27268811 AMFI: failed to allocate memory for synthesized entitlements dictionary
+27268884 com.apple.security.get-movable-control-port
+27268928 <no identity>
+27268942 com.apple.system-task-ports.inspect
+27268978 com.apple.system-task-ports.read
+27269011 com.apple.system-task-ports.inspect.safe
+27269052 com.apple.system-task-ports.read.safe
+27269090 com.apple.system-task-ports.safe
+27269123 com.apple.system-task-ports.control.safe
+27269164 internal.com.apple.system-task-ports.control
+27269209 com.apple.private.cs.debugger.safe
+27269244 com.apple.security.cs.debugger.root
+27269280 com.apple.security.cs.debugger.read.root
+27269321 com.apple.security.cs.debugger
+27269352 macOSTaskPolicy: (%s) may not get the task %s port of (%s) (pid: %d): requester has com.apple.system-task-ports.control but (%s) is not root and (%s) is not get-task-allow
+27269525 macOSTaskPolicy: (%s) may not get the task %s port of (%s) (pid: %d): SIP is off but (%s) is not root, (%s) is not get-task-allow and (%s) is not a declared debugger(%s) is%s a declared read-only debugger
+27269736 macOSTaskPolicy: (%s) may not get the kernel task %s port: SIP is on and (%s) is not entitled
+27269831 macOSTaskPolicy: (%s) may not get the task %s port of (%s) (pid: %d): the system is Apple Internal, (%s) is%s restricted, (%s) is not root and (%s) is%s a declared debugger(%s) is%s a declared read-only debugger
+27270044 macOSTaskPolicy%s: (%s) may not get the task %s port of (%s) (pid: %d): (%s) is not hardened and not restricted but (%s) is not root, (%s) is not get-task-allow, (%s) is not a declared debugger(%s) is%s a declared read-only debugger
+27270278  (Forced Customer Policy)
+27270304 macOSTaskPolicy%s: (%s) may not get the task %s port of (%s) (pid: %d): (%s) is restricted
+27270396 macOSTaskPolicy%s: (%s) may not get the task %s port of (%s) (pid: %d): (%s) is hardened, (%s) %s get-task-allow, (%s) is%s a declared debugger(%s) is%s a declared read-only debugger
+27270584 doesn't have
+27270597 macOSTaskPolicy: (%s) allowed to get the task %s port of (%s) (pid: %d) due to unrestricted debugging. This will not work on a customer build.
+27270741 macOSTaskPolicy: (%s) is allowed to get the task %s port of (%s) (pid: %d)
+27270817 macOSTaskPolicy: (%s) (pid: %d) not (yet) allowed to go invalid
+27270882 com.apple.debugserver
+27270904 com.apple.GPUToolsAgent
+27270928 com.apple.plockstat
+27270948 com.apple.dtrace
+27270965 control
+27270978 inspect
+27270986 <UNKNOWN>
+27270996 macOSTaskPolicy: (verbose) System State (Apple Internal: %d, SIP OFF: %d), Requester State (Root: %d, Entitled: %d, Safe: %d, Apple Debugger: %d, Root Debugger: %d, Third Party Debugger: %d), Target State (get-task-allow: %d, restricted: %d, not hardened: %d
+27271256 com.apple.amfi.tle_violation.v2
+27271288 constraint_identifier
+27271310 AMFI: Failed to set constraint identifier in the tle violation event payload
+27271387 process_identifier
+27271406 AMFI: Failed to set process identifier in the tle violation event payload
+27271480 match_result
+27271493 AMFI: Failed to set match result in the tle violation event payload
+27271561 error_code
+27271572 AMFI: Failed to set error code in the tle violation event payload
+27271638 error_msg
+27271648 AMFI: Failed to set error message in the tle violation event payload
+27271717 curr_validation_category
+27271742 AMFI: Failed to set launching process validation category in the tle violation event payload
+27271835 curr_path
+27271845 AMFI: Failed to set launching process path in the tle violation event payload
+27271923 launch_type
+27271935 AMFI: Failed to set launch type in the tle violation event payload
+27272002 fail_validation_category
+27272027 AMFI: Failed to set failed process validation category in the tle violation event payload
+27272117 fail_path
+27272127 com.apple.tle.constraints.usage
+27272159 validation_category
+27272179 AMFI: Failed to set validation category in the tle usage event payload
+27272250 AMFI: Failed to set signing identifier in the tle usage event payload
+27272320 AMFI: Failed to set team identifier in the tle usage event payload
+27272387 constraint_type
+27272403 AMFI: Failed to set constraint type in the tle usage event payload
+27272470 131.1
+27272476 com.apple.dt.Xcode.KeychainService
+27272511 22006
+27272517 com.apple.dt.Xcode
+27272536 23050
+27272542 com.apple.dt.instruments.dtsecurity.xpc
+27272582 64555.39
+27272591 com.apple.dt.instruments.dtarbiter.xpc
+27272630 com.apple.Compressor
+27272651 442076
+27272660 AppleMobileFileIntegrity
+27272685 developer_mode_status
+27272709 developer mode status
+27272731 force_policy
+27272744 force policies
+27272759 developer_mode_resolved
+27272783 developer mode status has been resolved
+27272823 launch_constraints_enforced
+27272851 launch constraints enforced
+27272879 launch_constraints_3rd_party_allowed
+27272916 launch constraints are allowed for 3rd parties
+27272963 launch_constraints_cc_types_enforced
+27273000 The ConstraintCategory types that are enforcing
+27273048 launch_env_logging
+27273067 launch environment logging
+27273094 amfi_force_policy
+27273112 /chosen
+27273120 security-mode-change-enable
+27273148 kern.hv_vmm_present
+27273168 AMFI: Booted in a VM
+27273190 AMFI: finished: %i %i
+27273213 AMFI: delaying developer mode latching...
+27273256 AMFI: AMFICompleteSecurityBootMode | bootMode: %u
+27273307 AMFI: AMFIUpdateDeviceState
+27273336 AMFI: [2] informing daemon of developer mode state change
+27273394 sep-endpoint,scrd
+27273412 "AMFI: Unable to create a name matching for SCRD" @%s:%d
+27273469 ConfigurationSettings.cpp
+27273495 "AMFI: Unable to match on SCRD endpoint" @%s:%d
+27273546 AMFI: failed formatting for security boot mode: %u
+27273598 AMFI: failed to arm security boot mode: %u
+27273642 AMFI: armed security boot mode: %s
+27273678 "AMFI: not booted with security-mode-change-enabled\n" @%s:%d
+27273740 AMFI: Developer Mode is off (%i)
+27273774 osenvironment
+27273788 amfi_bring_up_mode
+27273807 %s: bring-up mode enabled by boot-arg
+27273846 void initDebugBootArgs()
+27273871 amfi_enforce_tcc_hardening
+27273898 amfi_enforce_launch_constraints
+27273930 amfi_allow_3p_launch_constraints
+27273963 amfi_enforce_cc_types
+27273985 BATS_TESTPLAN_ID
+27274002 AMFI: developer mode is force enabled on this platform
+27274058 AMFI: skipping PMGRAON latch due to bring-up mode
+27274109 AMFI: [1] informing daemon of developer mode state change
+27274167 com.apple.MobileFileIntegrity
+27274197 library_validation_failure
+27274224 Library violates process' library load contraint
+27274280 Process violates library's library load constraint
+27274331 com.apple.installer.osishelperd
+27274363 com.apple.installer.osishelperd-intel
+27274401 com.apple.installer.osisstashhelper
+27274437 com.apple.installer.osinstallersetupd
+27274475 com.apple.osishelperd
+27274497 com.apple.InstallAssistant.osishelperd
+27274536 com.apple.osisstashhelper
+27274562 AMFI: %s failed library constraint when loading %s, disallowing load
+27274631 com.apple.MobileSoftwareUpdate.UpdateBrainService
+27274681 libclang_rt.asan_osx_dynamic
+27274710 AMFI: CS_INSTALLER process disallowed from loading libclang_rt.asan_osx_dynamic
+27274790 AMFI: platform disallowing loading sanitizer runtime %s for %s
+27274853 Sanitizer load violates platform policy
+27274893 AMFI sanitizer policy allowing %s for %s: tfp(%d) gta(%d) sip(%d) dev(%d) defanged(%d) procunsigned(%d) sim(%d) tc(%d) ai(%d)
+27275020 libclang_rt.asan_ios_dynamic
+27275049 libclang_rt.lsan_osx_dynamic
+27275078 libclang_rt.lsan_ios_dynamic
+27275107 libclang_rt.tsan_osx_dynamic
+27275136 libclang_rt.tsan_ios_dynamic
+27275165 libclang_rt.ubsan_osx_dynamic
+27275195 libclang_rt.ubsan_ios_dynamic
+27275225 mapped file has wrong signer type
+27275259 mapped file has no cdhash, completely unsigned? Code has to be at least ad-hoc signed.
+27275346 OOP-JIT signature not valid for mapping process
+27275394 Allowing mapping of adhoc non-platform code into adhoc non-platform code
+27275467 mapped file has no Team ID and is not a platform binary (signed with custom identity or adhoc?)
+27275563 mapping process has no Team ID and is not a platform binary
+27275623 mapping process is a platform binary, but mapped file is not
+27275684 mapping process and mapped file (non-platform) have different Team IDs
+27275755 not allowing mapping of development code into production process
+27275820 %s: no registered daemon port
+27275851 _checkLVDenialInDaemon
+27275874 %s: check_lv_denial server is dead
+27275910 %s: check_lv_denial server returned: %d
+27275951 %s: unable to verify audit token came from amfid
+27276001 int _checkLVDenialInDaemon(const char *, off_t, const uint8_t *, boolean_t *)
+27276079 AMFI: %s: required cs_blobs not available
+27276122 _checkOOPJitLibraryValidation
+27276152 AMFI: %s not allowed to map OOP-JIT %s
+27276192 AMFI: OOP-JIT %s is not meant for %s
+27276230 _oopJITLibraryValidationEntitlement
+27276266 com.apple.private.oop-jit.runner
+27276299 AMFI: OOP-JIT previews allowed through %s
+27276342 AMFI: no alternative entitlements for OOP-JIT type: %u
+27276398 previews
+27276407 "Validation category %d should not reach here" @%s:%d
+27276461 LibraryConstraints.cpp
+27276484 "Should not reach here proc: %d library: %d" @%s:%d
+27276536 "Unknown validation category %d" @%s:%d
+27276576 %s called with NULL cred
+27276602 getOSEntitlements
+27276620 %s called with NULL proc
+27276646 copyOSEntitlements
+27276665 AMFI: Entitlement extraction failure in no entitlement check.
+27276727 AMFI: Entitlements present in no entitlement check. (length: %ld, ptr: %s)
+27276807 non-NULL
+27276816 AMFI: DER entitlement extraction failure in no entitlement check.
+27276882 AMFI: DER entitlements present in no entitlement check. (length: %ld, ptr: %s)
+27276961 com.apple.security.application-groups
+27276999 com.apple.security.app-protection
+27277033 com.apple.security.app-sandbox
+27277064 com.apple.developer.
+27277085 keychain-access-groups
+27277108 com.apple.private.dark-wake-
+27277137 com.apple.private.aps-connection-initiate
+27277179 com.apple.private.cloudkit.masquerade
+27277217 com.apple.private.mailservice.delivery
+27277256 com.apple.tcc.delegated-services
+27277289 beta-reports-active
+27277309 com.apple.developer.hardened-process
+27277346 com.apple.developer.hardened-process.
+27277384 com.apple.developer.system-extension
+27277421 com.apple.developer.endpoint-security
+27277459 com.apple.developer.networking.networkextension
+27277507 com.apple.developer.driverkit
+27277537 com.apple.developer.system-extension.
+27277575 com.apple.developer.endpoint-security.
+27277614 com.apple.developer.networking.networkextension.
+27277663 com.apple.developer.driverkit.
+27277694 com.apple.uikitsystemapp.nonui-client
+27277732 com.apple.private.security.clear-library-validation
+27277784 com.apple.rootless.
+27277804 com.apple.private.security.
+27277832 com.apple.hid.manager.user-access-keyboard
+27277875 com.apple.hid.manager.user-access-privileged
+27277920 com.apple.private.cs.automator-plugins
+27277959 com.apple.security.cs.allow-unsigned-executable-memory
+27278014 com.apple.security.cs.disable-executable-page-protection
+27278071 com.apple.security.cs.allow-relative-library-loads
+27278122 com.apple.security.cs.allow-dyld-environment-variables
+27278177 com.apple.security.cs.allow-jit
+27278209 com.apple.system-task-ports.token.control
+27278251 trust_cache_interface
+27278276 AMFI Trust Cache Interface
+27278303 "CoreEntitlments has triggered a panic\n" @%s:%d
+27278352 Support.cpp
+27278364 site.CEAccelerationElement_t
+27278393 amfi.OSEntitlements
+27278413 site.struct SignerHandler
+27278439 11122121221
+27278451 failed CMSParseContentInfoSignedData: 0x%08x
+27278497 failed CMSParseSignerInfos: 0x%08x
+27278533 in-kernel code signature validation failed
+27278577 OSX B&I
+27278605 validation failed with: %08x
+27278665 In kernel AMFI validation passed
+27278699 signer missing:
+27278723 SIP is disabled, not checking launch constraints
+27278773 AMFI: Failed to allocate ProcessAccessor objects
+27278823 AMFI: Validation Category info: current %s (%d) parent %s (%d) responsible %s (%d) launch type %d
+27278922 AMFI: %s: cannot securely resolve entitlements from NULL proc
+27278985 getOSEntitlementsFromProcSecure
+27279017 site.struct exc_label
+27279039 com.apple.private.amfi.can-set-exception-ports
+27279086 com.apple.sshd
+27279101 com.apple.login
+27279117 AMFI: unset cred in check_exception_send
+27279158 AMFI: allowing exception handler for '%s' (%d) because SIP is disabled.
+27279231 AMFI: allowing exception handler for '%s' (%d) because it is handling itself.
+27279310 AMFI: allowing exception handler for '%s' (%d) because the process is unsigned.
+27279391 AMFI: allowing exception handler for '%s' (%d) because this is an Apple Internal system and the handler was set by a root process '%s' (%d).
+27279533 AMFI: allowing exception handler for '%s' (%d) because this is an Apple Internal system and unrestricted debugging is enabled.
+27279661 AMFI: allowing exception handler for '%s' (%d) because the process is not restricted.
+27279748 AMFI: allowing exception handler for '%s' (%d) because the process has the '%s' entitlement.
+27279842 AMFI: allowing exception handler for '%s' (%d) because the handler was set by can-set-exception-port entitled process '%s' (%d).
+27279972 AMFI: allowing exception handler for '%s' (%d) because the handler was set by process '%s' (%d) with same team ID '%s'.
+27280093 AMFI: disallowing exception handler for '%s' (pid: %d, team: '%s'), because the handler was set by non-eligible process '%s' (%d) with Team ID '%s' (%s).
+27280248 can-set-exception-port entitled
+27280280 not can-set-exception-port entitled
+27280316 failed to construct an LWCR from the provided buffer (error: %d)
+27280381 No process found pid: %d pidversion: %d
+27280421 Constraint categories are not supported when matching against a running process (cc:%lld)
+27280511 No requirements in the provided constraint
+27280554 %s: Unexpected match result %d
+27280586 _proc_satisfies_constraint
+27280613 Requirement not satisfied: %.*s
+27280645 AKSKernelServices
+27280663 %s: unable to get %s (0x%x)
+27280692 const kks_services_t *AKS_services()
+27280729 com.apple.recoveryos_agent
+27280756 com.apple.RecoveryOS-Agent
+27280783 com.apple.RecoveryDiagnose.recoverydiagnosed
+27280828 Unknown launch type
+27280848 Constraint category disallowed in spawn attr
+27280893 Caller provided an invalid constraint as a spawnattr
+27280946 Only platform code can set launch constraints on itself
+27281002 Embedded self constraint can't be enforced because parent has changed
+27281072 Only platform code can set launch constraints on its parent
+27281132 Embedded parent constraint can't be enforced because parent has changed
+27281204 Only platform code can set launch constraints on its responsible process
+27281277 Only platform code can set launch constraints
+27281323 No error message set
+27281344 AMFI: Launch Constraint Violation (%senforcing), error info: c[%d]p[%d]m[%d]e[%d], (%.*s) launching proc[vc: %d pid: %d]: %s, launch type %d, failure proc [vc: %d pid: %d]: %s
+27281526 Launch Constraint Violation, error info: c[%d]p[%d]m[%d]e[%d], (%.*s) launch type %d, failure proc [vc: %d]: %s
+27281638 AMFI: Failed to allocate memory for the failure description
+27281699 "Should have fatal failure description pointers when we are enforcing" @%s:%d
+27281777 LaunchConstraintPolicy.cpp
+27281804 com.apple.amfid
+27281820 %s: amfid is untrusted: %s
+27281848 Boolean tokenIsTrusted(audit_token_t)
+27281886 %s: failed getting amfid signing identity
+27281929 %s: failed getting amfid code signature
+27281970 %s: token idversion (%d) does not match proc (%d)
+27282021 %s: token is untrusted: pid %d not found
+27282063 com.apple.sysdiagnosed
+27282086 AMFI: only sysdiagnose can set the sysdiagnose launch type (parent changed: %d)
+27282167 Root installed sysdiagnose helper allowed: %s
+27282214 dzctl
+27282220 AMFI: Launch Constraint, allowing %s to be run by sysdiagnose
+27282283 com.apple.appdiagnose
+27282305 Process was launched as a sysdiagnose helper unexpectedly
+27282363 /product
+27282372 amfi_emulate_device_udid
+27282397 AMFI: using emulated device UDID: %s
+27282435 %s: /product node not found
+27282464 initUDIDEnforcement
+27282484 %s: /chosen node not found
+27282512 udid-version
+27282525 %s: /product is missing udid-version
+27282563 %s: /product/udid-version has unexpected length: %u
+27282616 %s: /product/udid-version is not supported: %u
+27282664 chip-id
+27282672 unique-chip-id
+27282687 "%s: missing ChipID or UniqueChipID: %p | %p" @%s:%d
+27282740 AMFIProfiles.cpp
+27282757 %08X-%016llX
+27282770 AMFI: UDID support enabled: %u
+27282802 unknown
+27282810 AMFI: Only launchd can set the application launch type
+27282866 System process was launched as an application unexpectedly
+27282925 verbose_logging
+27282941 verbose logging
+27282957 hsp_enable
+27282968 Hardened System Policy enabled
+27282999 allow_only_platform_code
+27283024 allow only platform code
+27283049 platform_policy
+27283065 Platform Policy enabled
+27283089 exec_requires_trustcache
+27283114 Platform Only Policy enabled
+27283143 unsigned_code_policy
+27283164 Unsigned Code Disallowed
+27283189 forced_cs_kill
+27283204 CS_KILL forced for all processes
+27283237 recovery_on_as
+27283252 AMFI thinks this is a recovery OS boot
+27283291 platform_ident_for_hardened_proc
+27283324 The platform identifier enforced by AMFI for hardened processes
+27283388 qa_root_certs_allowed
+27283410 Enable QA root certificates during trust evaluation
+27283462 amfi_block_unsigned_code
+27283487 AMFI: You have used the amfi_block_unsigned_code boot-arg. This will be removed in a future release.
+27283588 amfi_force_cs_kill
+27283607 AMFI: you have used the amfi_force_cs_kill boot-arg. This will be removed in a future release.
+27283702 amfi_hsp_disable
+27283719 amfi_hsp_logging
+27283736 amfi_allow_bni_as_platform
+27283763 amfi_allow_non_platform
+27283787 amfi_prevent_old_entitled_platform_binaries
+27283831 amfi_allow_only_tc
+27283850 amfi_allow_only_tc_override
+27283878 amfi-exec-req-tc
+27283895 override-platform-only-code
+27283923 amfi-exec-req-tc-overrideable
+27283953 enable_qa_root_certs
+27283974 com.apple.private.amfi.can-allow-non-platform
+27284020 AMFI: %s has unexpected size (%u).
+27284056 AMFI: NVRAM service not available
+27284096 allows_security_research
+27284123 Security research enabled
+27284160 0123456789abcdef
+27284177 Non-Fatal: failed to change validation category from %d to %d at %s
+27284246 Checking in with amfid for DER %s
+27284281 "Couldn't get XML entitlements, but was asked to transform them into DER\n" @%s:%d
+27284364 AppleMobileFileIntegrity.cpp
+27284393 Couldn't allocate buffer for XML entitlements
+27284440 "AMFI: returned entitlements are too big" @%s:%d
+27284489 Couldn't allocate buffer for DER entitlements
+27284536 Couldn't copy buffer for DER entitlements
+27284579 Couldn't transmute entitlements
+27284612 Couldn't find daemon.
+27284635 AMFI: %s: Failed to allocate memory for fatal error message, cannot produce a crash reason.
+27284728 %s: Internal error when creating code signature validation error (buffer allocation failed).
+27284821 When validating %s:
+27284846 AMFI: %s
+27284856 com.apple.accessibility.axAuditService
+27284900 vnode_isreg(vp)
+27284916 !vnode_isdir(vp)
+27284933 AMFI: hook..execve() killing %s (pid %u): Attempt to execute completely unsigned code (must be at least ad-hoc signed).
+27285054 AMFI: hook..execve() killing %s (pid %u): Attempt to execute a Legacy VPN Plugin.
+27285137 AMFI: hook..execve() killing %s (pid %u): dyld signature cannot be verified. You either have a corrupt system image or are trying to run an unsigned application outside of a supported development configuration.
+27285349 AMFI: hook..execve() killing %s (pid %u): %s
+27285395 com.apple.security.cs.allow-in-chroot
+27285433 AMFI: hook..execve() hardened runtime not allowed in chroot
+27285493 com.apple.rootless.internal-installer-equivalent
+27285542 AMFI: hook..execve() killing %s (pid %u): not allowed in chroot
+27285607 retained
+27285616 AMFI: process with pid %u is not CS_VALID, not honoring entitlements.
+27285687 com.apple.private.security.install
+27285722 com.apple.rootless.install
+27285749 com.apple.private.security.install.heritable
+27285794 com.apple.rootless.install.heritable
+27285831 com.apple.private.security.restricted-nvram-variables.heritable
+27285895 com.apple.rootless.restricted-nvram-variables.heritable
+27285951 com.apple.private.security.datavault.controller
+27285999 com.apple.rootless.datavault.controller
+27286039 com.apple.private.security.internal-installer-equivalent
+27286096 com.apple.private.security.datavault.controller.internal
+27286153 com.apple.rootless.datavault.controller.internal
+27286202 com.apple.security.get-task-allow
+27286236 "Flag missing: " "get_task_allow" " met, but " "CS_GET_TASK_ALLOW" " missing: csflags %08x & %x %s" @%s:%d
+27286352 site.AppleMobileFileIntegrity
+27286382 1211111212221212111
+27286402 %s: built %s %s
+27286419 virtual bool AppleMobileFileIntegrity::start(IOService *)
+27286477 Oct 11 2026
+27286489 23:18:40
+27286498 "AMFI failed to initialize. This would compromise system security." @%s:%d
+27286577 virtual void AppleMobileFileIntegrity::stop(IOService *)
+27286634 "Cannot unload AMFI - policy is not dynamic\n" @%s:%d
+27286688 alloc_vm_buffer
+27286714 amfi_unrestrict_task_for_pid
+27286743 %s: unrestricted task_for_pid enabled by boot-arg
+27286794 kern_return_t _initializeAppleMobileFileIntegrity()
+27286846 amfi_dev_mode_policy
+27286867 %s: developer mode internal policy disabled by boot-arg
+27286924 amfi_allow_any_signature
+27286949 %s: signature enforcement disabled by boot-arg
+27286997 amfi_get_out_of_my_way
+27287020 %s: library validation will not mark external binaries as platform
+27287088 amfi_unrestricted_local_signing
+27287120 %s: unrestricted AMFI local signing enabled by boot-arg
+27287177 amfi_ready_to_roll
+27287196 %s: practice a key roll
+27287221 cs_enforcement_disable
+27287244 %s: cs_enforcement disabled by boot-arg
+27287285 "can't has cs_enforcement_disable" @%s:%d
+27287327 Apple Mobile File Integrity
+27287355 %s: mac_policy_register failed: %d
+27287391 "AMFI mac policy could not be registered!" @%s:%d
+27287443 "AMFI: no root device tree node!" @%s:%d
+27287484 model
+27287490 "AMFI: no /model device tree node!" @%s:%d
+27287533 AMFI: queried model name from device tree: %s
+27287580 iPhone
+27287587 AMFI: disabling Swift Playgrounds JIT services on iPhone devices
+27287653 AMFI: vnode_check_signature called with platform %d
+27287706 site.VnodeLazyPath
+27287729 AMFI: vn_getpath() returned %d.
+27287762 com.apple.root.installed
+27287787 Allowing installed root as platform: %s
+27287828 com.apple.root.installed xattr disallowed on quarantined file: %s
+27287895 com.apple.quarantine
+27287916 com.apple.mis.warning
+27287938 Respecting MIS launch warning: %s
+27287973 The signature could not be validated because AMFI could not load its entitlements for validation: %s
+27288074 Internal Error: No code directory found (code_dir_: %p, length: %d).
+27288143 compilation-service
+27288173 AMFI: can-execute-cdhash is disabled by system configuration
+27288235 can-execute-cdhash
+27288254 AMFI: can-execute-cdhash code in non-entitled context.
+27288310 site.amfid_failed_entitlements_desc_t
+27288349 dynamic
+27288357 AMFI: code signature validation failed.
+27288398 untrusted
+27288408 AMFI: Platform binary with platform identifier not in trust cache
+27288475 platform binary with platform identifier not in trust cache
+27288536 AMFI: bailing out because of restricted entitlements.
+27288591 Code has restricted entitlements, but the validation of its code signature failed.
+27288674 Unsatisfied Entitlements: %s
+27288703 AMFI: local signing validation was unsuccessful.
+27288753 fatal error detected during local signing validation
+27288806 AMFI: OOP-JIT validation was unsuccessful.
+27288850 fatal error detected during OOP-JIT signature validation
+27288907 Signature validation for dyld_sim failed. Your SDK may be damaged.
+27288974 AMFI: Check-fix enabled for binary '%s' with TeamID '%s', identifier '%s': broken signature treated as unsigned without privileges. This workaround will not work for software built on or after 10.12.
+27289175 The code contains a Team ID, but validating its signature failed.
+27289241 Please check your system log.
+27289271 Bad things happened.
+27289292 The system only allows binaries in the trust cache.
+27289345 The system only allows binaries in the trust cache. Running other software requires authentication.
+27289446 The system only allows platform binaries, and the code is not a platform binary
+27289527 (*cs_flags & initial_cs_flags) == initial_cs_flags
+27289578 Error getting XML
+27289597 failed getting entitlements
+27289625 Error getting DER
+27289644 failed getting DER entitlements
+27289676 AMFI: constraint violation %s has entitlements but is not a main binary
+27289749 Transmutation failed, but we will continue without attaching entitlements for %s
+27289831 **** THIS IS A SERIOUS ISSUE ****
+27289866 If you require entitlements you must resign your binary with DER
+27289932 AMFI: %s doesn't have DER entitlements and will not work in a future release
+27290010 entitlement validation failed, binary has XML entitlements but no DER slot is present.
+27290097 entitlements too small
+27290120 entitlements too large
+27290143 failed parsing DER entitlements
+27290175 com.apple.rootless.storage.cvms
+27290207 com.apple.automator.actionLoader.arm64e
+27290247 com.apple.automator.actionLoader.x86_64
+27290287 Hardened Runtime relaxation entitlements disallowed on System Extensions
+27290360 com.apple.private.oop-jit.loader
+27290393 OOP-JIT loader entitlement is an incorrect type
+27290442 OOP-JIT runner entitlement is an incorrect type
+27290490 S24@?0r^{_CEKeyValuePair={der_vm_context=^{CERuntime}{CEAccelerationContext=^{CEAccelerationElement}Q}QBB(?={ccder_read_blob=**}{?=**})}{_CEValueTypePair=I{der_vm_context=^{CERuntime}{CEAccelerationContext=^{CEAccelerationElement}Q}QBB(?={ccder_read_blob=**}{?=**})}}}8^{_CEIterateArgs=^vQQBS}16
+27290786 Cannot be both OOP-JIT loader and runner simultaneously
+27290842 com.apple.security2
+27290862 %s: %s disallowed with platform identifier %d
+27290908 com.apple.dock.extra
+27290929 com.apple.automator.xpc.runner
+27290960 com.apple.speech
+27290977 com.apple.preference.desktopscreeneffect.remoteservice
+27291032 com.apple.ScreenSaver.Engine
+27291061 com.apple.quicklook.satellite
+27291091 com.apple.tccutil
+27291109 com.apple.screencapture
+27291145 kTCCServiceMicrophone
+27291167 %s: %s disallowed with TCC entitlement %s
+27291224 com.apple.security.cs.disable-library-validation
+27291273 %s: %s disallowed with disable-library-validation entitlement
+27291335 %s: %s disallowed with tcc.allow and com.apple.security.get-task-allow entitlements
+27291419 com.apple.audio.coreaudiod
+27291446 com.apple.private.tcc.manager
+27291476 %s: %s disallowed with com.apple.private.tcc.manager entitlement
+27291541 com.apple.createmobileaccount
+27291571 %s: %s disallowed with com.apple.private.tcc.allow entitlement
+27291634 com.apple.atomicupdatetool
+27291661 com.apple.mount_hfs
+27291681 com.apple.mount_msdos
+27291703 com.apple.mount_apfs
+27291724 com.apple.hfs
+27291738 %s: %s disallowed with com.apple.rootless.install entitlement
+27291800 com.apple.locationd
+27291820 com.apple.CommCenter
+27291841 com.apple.timed
+27291857 com.apple.suggestd
+27291876 com.apple.ScriptEditor2
+27291900 com.apple.hidutil_internal
+27291927 com.apple.coreservicesd
+27291951 com.apple.ps
+27291964 com.apple.footprint
+27291984 com.apple.lsmp
+27291999 com.apple.tailspin
+27292018 com.apple.taskinfo
+27292037 com.apple.top
+27292051 com.apple.sysmond
+27292069 com.apple.tailspind
+27292089 com.apple.securityd
+27292109 com.apple.spindump
+27292128 com.apple.SamplingTools
+27292152 com.apple.dt.SamplingTools.atos
+27292184 com.apple.dt.SamplingTools.heap
+27292216 com.apple.dt.SamplingTools.leaks
+27292249 com.apple.dt.SamplingTools.malloc-history
+27292291 com.apple.dt.SamplingTools.sample
+27292325 com.apple.dt.SamplingTools.stringdups
+27292363 com.apple.dt.SamplingTools.symbols
+27292398 com.apple.dt.SamplingTools.vmmap
+27292432 %s: %s disallowed without com.apple.system-task-ports.read
+27292491 com.apple.WorkflowKit.ShortcutsFileAccessHelper
+27292539 com.apple.printuitool
+27292561 com.apple.garageband10
+27292584 com.apple.private.icloud-account-access
+27292624 %s: %s disallowed with com.apple.private.icloud-account-access
+27292687 com.apple.uarpupdaterservice.display
+27292724 %s: %s disallowed with com.apple.security.get-task-allow
+27292781 com.apple.dt.Xcode.SetReponsibleProcessForUITesting
+27292833 com.apple.private.tcc.manager.set-responsible
+27292879 %s: %s disallowed with com.apple.private.tcc.manager.set-responsible
+27292948 com.apple.QuickTimePlayerX
+27292975 com.apple.configd
+27292993 com.apple.PhotoBooth
+27293014 com.apple.FaceTime
+27293033 com.apple.iMovieApp
+27293053 com.apple.DirectoryUtility
+27293080 com.apple.Automator
+27293100 com.apple.bootcampassistant.installd
+27293137 com.apple.Preview
+27293155 com.apple.podcasts.PodcastContentService
+27293196 com.apple.preference.datetime.TimeZoneService
+27293242 %s: %s disallowed without the hardened runtime
+27293289 com.apple.dt.Xcode.DNTCoreDocumentationServiceHelper
+27293342 %s: %s disallowed without library validation
+27293387 com.apple.containermanagerd
+27293415 com.apple.containermanagerd_system
+27293450 com.apple.AddressBook
+27293472 com.apple.dt.xctautomationsupport.LogArchiveCollector
+27293526 com.apple.aktool
+27293543 %s: %s disallowed on customer os
+27293576 com.apple.tpctl
+27293592 com.apple.suggest_tool
+27293615 com.apple.installandsetup.ShoveService.System
+27293661 com.apple.otctl
+27293677 com.apple.installassistanttool
+27293708 com.apple.cpldiagnose
+27293730 com.apple.Aperture
+27293749 com.apple.photostream-agent
+27293777 com.apple.iPhoto
+27293794 com.apple.iTunes
+27293811 com.apple.Compressor.SMBSharingTool
+27293847 com.apple.dt.XcodeDeviceMonitor
+27293879 com.apple.dt.instruments.dtactivity.xpc
+27293919 com.apple.openssh
+27293937 com.apple.iWork.ExternalResourceAccessor
+27293978 %s: %s disallowed
+27293996 com.apple.talagent
+27294015 com.apple.private.talagent.signature_update
+27294059 %s: %s disallowed without com.apple.private.talagent.signature_update entitlement
+27294141 com.apple.instrumentbuilder
+27294169 %s: %s disallowed with com.apple.private.tcc.allow
+27294220 com.apple.dt.Xcode.TCPRelayXPCService
+27294258 com.apple.private.xpc.role-account
+27294293 %s: %s disallowed with com.apple.private.xpc.role-account
+27294357 %s: %s disallowed without correct com.apple.private.amfi.version-restriction entitlement version
+27294454 %s: Hash type is not SHA256 (%u) but %u.
+27294495 %s: platformVersion %u is lower than expected version %u.
+27294553 %s: %s disallowed due to OOP-JIT loader entitlement
+27294605 %s: %s disallowed due to OOP-JIT runner entitlement
+27294657 com.apple.cvfsck
+27294674 com.apple.cvfsdb
+27294691 com.apple.cvlabel
+27294709 com.apple.cvmkfs
+27294726 com.apple.cvupdatefs
+27294747 com.apple.fsm
+27294761 com.apple.fsmpm
+27294777 com.apple.has_snfs_label
+27294802 com.apple.xsanctl
+27294820 com.apple.xsand
+27294836 com.apple.private.amfi.version-restriction
+27294879 com.apple.MEValidationService
+27294909 com.apple.fileproviderctl
+27294935 com.apple.archiveutility.auhelperservice
+27294976 com.apple.nvram
+27294992 com.apple.ptpcamerad
+27295013 com.apple.mscamerad-xpc
+27295037 com.apple.ASPCarryLog
+27295059 com.apple.security.pboxd
+27295084 com.apple.diskimagescontroller
+27295115 com.apple.migrationhelper
+27295141 com.apple.MailMigratorService
+27295171 com.apple.XProtectFramework.plugins.BlueTop
+27295215 com.apple.shortcuts.ShortcutsCommandLine
+27295256 com.apple.SyncServices.AppleMobileDeviceHelper
+27295303 com.apple.ramrod
+27295320 com.apple.restored
+27295339 com.apple.restored_external
+27295367 com.apple.restored_update
+27295393 com.apple.AppleSpell
+27295414 com.apple.RepairKit.Diagnostic-8096
+27295450 com.apple.RepairKit.Diagnostic-8099
+27295486 com.apple.RepairKit.Diagnostic-8406
+27295522 com.apple.MediaLibraryService
+27295552 com.apple.asr
+27295566 com.apple.AddressBook.sync
+27295593 com.apple.diskimages-helper
+27295621 com.apple.CloudPhotosConfiguration
+27295656 com.apple.migrationBaseSystemShove
+27295691 com.apple.ssh
+27295705 com.apple.ssh-add
+27295723 com.apple.quicklook.qlmanage
+27295752 com.apple.PasswordManagerBrowserExtensionHelper
+27295800 com.apple.gcore
+27295816 com.apple.MobileSoftwareUpdate.CryptegraftService
+27295866 com.apple.acdiagnose
+27295887 com.apple.SpeechRecognitionCore.speechrecognitiond
+27295938 com.apple.makewhatis
+27295959 com.apple.trustd
+27295976 com.apple.secd
+27295991 com.apple.opendirectoryd
+27296016 com.apple.spotlight.CSExattrCryptoService
+27296058 com.apple.NetAuthSysAgent
+27296084 com.apple.NetAuthAgent
+27296107 com.apple.usermanagerhelper
+27296135 com.apple.mdmclient
+27296155 com.apple.dock.external.extra.x86_64
+27296192 com.apple.appkit.xpc.documentPopoverViewService
+27296240 com.apple.scrod
+27296256 com.apple.SoftwareUpdate
+27296281 com.apple.appkit.xpc.LegacyExternalColorPickerService.x86_64
+27296342 com.apple.cfprefsd
+27296361 com.apple.MobileSoftwareUpdate.CleanupPreparePathService
+27296418 com.apple.aa
+27296431 com.apple.aa-internal
+27296453 com.apple.aea
+27296467 com.apple.aea-internal
+27296490 com.apple.mdutil
+27296507 com.apple.SafariTechnologyPreview.History
+27296549 %s: %s disallowed before amfid is available
+27296593 %s: %s disallowed because there was an error communicating with amfid
+27296663 %s: %s disallowed because the cdhash amfid checked is not the same as the cdhash in the kernel
+27296758 %s: This version of %s is disallowed by system policy
+27296812 %s: Possible race detected. Rejecting.
+27296852 cdhash != NULL
+27296867 jit-hash-cache
+27296882 dyld_sim_cache
+27296897 platform-override
+27296915 AMFI: '%s': Unrecoverable CT signature issue, bailing out.
+27296975 macos-platform
+27296990 Locally Signed Fast Path -> %s
+27297022 macos-local
+27297034 OOP-JIT Signed Fast Path -> %s
+27297066 macos-oopjit
+27297079 com.apple.dyld_sim
+27297098 macos-dyld_sim
+27297113 AMFI: '%s' passed old CMS code. (AMFITrustedKeys?)
+27297165 amfi-trusted-key
+27297182 AMFI: file %s matched magic path
+27297216 magic-path
+27297227 "unexpected dyld_sim cs_flags from amfid: %#0x" @%s:%d
+27297282 AMFI: '%s' does not pass kernel-side policy for this model, bailing out.
+27297356 magic-path-entitlements
+27297380 mac-app-store
+27297394 AMFI: '%s' has no cd?
+27297417 AMFI: '%s' has short cd (%u)?
+27297448 AMFI: '%s' has no CMS blob?
+27297477 AMFI: '%s' has short cms (%u), bailing out.
+27297522 AMFI: '%s' is adhoc signed.
+27297551 AMFI: '%s' has zero length cms, but is not adhoc?
+27297602 AMFI: '%s' does not pass CT evaluation, result: %#x
+27297655 AMFI: '%s': V2 hash agility validation failed, bailing out.
+27297716 AMFI: '%s': V1 hash agility validation failed, bailing out.
+27297777 AMFI: '%s': no hash agility data and first cd hash type (%d) does not match best cd hash type (%d).
+27297878 "AMFI: '%s': Invalid first Code Directory should have been caught by xnu.\n" @%s:%d
+27297962 AMFI: '%s': first code directory doesn't match the best code directory, but no hash agility data
+27298059 AMFI: '%s': local signing public key not initialized
+27298113 AMFI: '%s' : locally signed jit is disabled by system configuration
+27298182 AMFI: '%s': locally signed
+27298210 AMFI: '%s' has unknown CT digest type %#x
+27298253 AMFI: '%s' has unexpected digest type, actual %#x != expected %#x
+27298320 AMFI: '%s' has unexpected digest data len %zu (type %#x)
+27298378 AMFI: '%s': cdhash mismatch: actual '%s' != expected '%s'
+27298437 AMFI: '%s': agility data length %zu for V1 agility text is too big.
+27298506 AMFI: '%s': cannot allocate %zu bytes for V1 agility text, bailing out.
+27298579 AMFI: '%s': cannot unserialize hash agility V1 object: '%s'
+27298640 <no error obj>
+27298655 AMFI: '%s': hash agility v1 data not a dictionary, bailing out.
+27298720 cdhashes
+27298729 AMFI: '%s': hash agility v1 cdhashes missing or not an array, bailing out.
+27298805 AMFI: '%s': cdhash mismatch: '%s' does not match any in V1 agility array.
+27298880 AMFI: %s: unable to find code directory
+27298921 _checkForOOPJit
+27298937 AMFI: '%s': unable to find code directory
+27298980 AMFI: '%s': locally signed signatures need to be at least 0x%X signature version (0x%X)
+27299069 AMFI: '%s': verification failed since local signing is restricted
+27299136 AMFI: '%s': local signed binary does not have a team identifier
+27299212 AMFI: '%s': local signed binary has an invalid team-identifier: %s
+27299280 AMFI: '%s': disallowing locally signed library with entitlements
+27299345 unable to create an OSString for locally signed entitlement
+27299405 unable to create an OSObject for locally signed entitlement
+27299465 "AMFI: %s: Anomaly, code directory is NULL" @%s:%d
+27299516 _validateOOPJit
+27299532 AMFI: %s: OOP-JIT signature represents main binary
+27299584 AMFI: %s: OOP-JIT signature has entitlements
+27299630 AMFI: %s linkage size is too small
+27299666 AMFI: %s: invalid OOP-JIT type
+27299698 AMFI: %s: unsupported OOP-JIT type: %u
+27299738 AMFI: %s: unable to obtain cs_blob on current_proc
+27299790 AMFI: %s: %s has no entitlements
+27299824 AMFI: %s: oop-jit is disabled by system configuration
+27299879 AMFI: %s: unsatisfied entitlements for loading OOP-JIT signature
+27299954 ml-compiler
+27299966 callout out to amfid for %s %s, return %d valid: %d isApple: %d
+27300031 (restricted entitlements)
+27300057 amfid_made_platform
+27300077 %s: Signature meets iphone VPN Prod policy
+27300121 amfid_validated
+27300137 StaticPlatformPolicy<%d>: Unable to match identity
+27300189 StaticPlatformPolicy<%d>: unable to verify audit token came from amfid
+27300261 StaticPlatformPolicy<%d>: verify_code_directory server is dead
+27300325 StaticPlatformPolicy<%d>: verify_code_directory returned 0x%x
+27300388 StaticPlatformPolicy<%d>: no registered daemon port
+27300443 bool _checkBrokenSignatureWithTeamIDFatal(LazyPath *, struct cs_blob *)
+27300515 %s: check_broken_signature_with_teamid_fatal server is dead
+27300576 %s: check_broken_signature_with_teamid_fatal returned 0x%x
+27300636 %s: no registered daemon port for check_broken_signature_with_teamid_fatal
+27300712 int _get_local_signing_private_key(struct proc *, user_addr_t)
+27300775 com.apple.private.playgrounds-local-signing-allowed
+27300827 %s: could not query process for entitlements
+27300873 %s: only an allowed process can copy local signing private key
+27300937 %s: null arguments
+27300957 %s: error copying in args %d
+27300987 %s: null address for private key
+27301021 %s: private key size not accepted: %zu
+27301061 %s: local signing private key not available: %d
+27301110 %s: failed to copy out private key: %d
+27301150 int _get_local_signing_public_key(struct proc *, user_addr_t)
+27301212 %s: null address for public key
+27301245 %s: public key size not accepted: %zu
+27301284 %s: local signing public key not available
+27301328 %s: failed to copy out public key: %d
+27301367 int _set_local_signing_public_key(struct proc *, user_addr_t)
+27301429 %s: only an allowed process can set local signing public key
+27301491 %s: error copying in public key %d
+27301527 com.apple.private.enable-swift-playgrounds-validation
+27301581 int _authorize_local_signing(struct proc *, user_addr_t)
+27301638 %s: only an allowed process can authorize local signing
+27301695 _process_matches_constraint
+27301723 %s: error copying in args: %d
+27301754 %s: invalid error struct size: %zu
+27301790 site.amfi_interface_constraint_match_result_t
+27301836 Constraint size (%zu) exceeds maximum %d
+27301877 error copying in constraint %d
+27301908 %s: error: %s
+27301923 com.apple.system-task-ports.token.corpse
+27301964 com.apple.system-task-ports.token.inspect
+27302006 com.apple.system-task-ports.token.read
+27302055 com.apple.private.allow-bless
+27302085 com.apple.security.allow-coredump
+27302119 AMFI: Denying core dump for pid %d (%s)
+27302159 site.jit_cdhash_entry
+27302181 11222
+27302187 "last entry has non-NULL next pointer" @%s:%d
+27302233 EntitlementPolicy.h
+27302253 sip-enabled
+27302265 apple-internal
+27302280 developer-mode
+27302295 os-environment
+27302310 /System/Library/Security/OSLaunchPolicyData
+27302354 %s: file not found
+27302374 fetchPseudoTrustcacheData_locked
+27302407 %s: Failed to allocate %d bytes for pseudo trustcache
+27302462 %s: Failed to read pseudo trustcache
+27302500 "%s, pseudo trustcached does not support constraint categories" @%s:%d
+27302571 setupPseudoTrustCache_locked
+27302600 IntelPseudoTrustcache.cpp
+27302626 "%s, failed to load the trustcache: %d|%d|%d" @%s:%d
+27302679 "%s, failed to decode the trustcache %d" @%s:%d
+27302727 AMFI: Error: expected light weight code requirement, but data is not valid: %s
+27302807 ConstraintUtilities.cpp
+27302831 Constraint category parent constraint can't be enforced because parent has changed
+27302914 PlatformHardening (check): (%d) (%d) (%0x) (%0x) (%s) (%s)
+27302974 HardenedSystemPolicy: (%d) (%s) used MAP_JIT without CS_ENFORCEMENT
+27303043 HardenedSystemPolicy: (%d) (%s) allowing translation jit region
+27303108 HardenedSystemPolicy: (%d) (%s) used MAP_JIT with invalid proc_platform
+27303181 HardenedSystemPolicy: rejected MAP_JIT for (%d) (%s) without com.apple.security.cs.allow-jit
+27303275 HardenedSystemPolicy: (%d) (%s) (%s) mapped RWX memory without MAP_JIT
+27303347 ENFORCING
+27303357 NOT ENFORCING
+27303371 HardenedSystemPolicy: (%d) (%s) (%s) mapped R_X memory
+27303427 dyldPolicy: (%d) (%s) in(%08llx) sip(%d) cs_restrict(%d) restrict_segment(%d) setugid(%d) lv(%d) forced_lv(%d) platform(%d) hardened(%d) arl(%d) aev(%d) gta(%d) sim(%d) ai(%d) fp(%d) request_sandbox(%d) is_mac_app_store(%d) unrestrict_task_for_pid(%d)
+27303680 com.apple.security.amfi.test.mac-app-store-test
+27303728 dyldPolicy: AppleInternal and com.apple.security.amfi.test.mac_app_store_test, masquerading as app store
+27303834 dyldPolicy: (%d) (%s) %s %s
+27303863 relative path loading disallowed
+27303896 platform process is restricted and is not signed with Library Validation
+27303969 platform process is restricted and does not use Library Validation
+27304036 process is not hardened, restricted and does not use Library Validation
+27304108 embedded dyld variables disallowed
+27304143 dyldPolicy: Allowing dyld path, print and custom shared cache env vars as we're AppleInternal and unrestrict_task_for_pid is set
+27304273 dyld environment variables disallowed
+27304311 process is platform, restricted, and entitled but not signed with Library Validation
+27304396 process is platform, restricted, and entitled but does not use Library Validation
+27304478 process is restricted and does not use Library Validation
+27304536 process is hardened but not entitled
+27304573 process is not hardened, restricted, and does not use Library Validation
+27304646 fallback paths disallowed
+27304672 process is restricted or hardened
+27304706 library interposing
+27304726 dyldPolicy: Allowing dyld interposing for app '%s' as we're AppleInternal and unrestrict_task_for_pid is set
+27304836 dyldPolicy: Allowing dyld interposing for app as we're AppleInternal and unrestrict_task_for_pid is set
+27304941 Allowing library interposing for %s as AppleInternal and unrestrict_task_for_pid are set
+27305031 Allowing library interposing as AppleInternal and unrestrict_task_for_pid are set
+27305114 Denying library interposing for pid %d with identity %s
+27305171 Denying library interposing
+27305200 libsystem override
+27305219 Denying libsystem override on SIP-enabled, AppleInternal system with force policy sysctl set
+27305313 Denying libsystem override on SIP-enabled, non-AppleInternal system 
+27305383 /AppleInternal/
+27305399 /usr/local/bin/
+27305415 PlatformHardening: %s is running in x86 32-bit mode, so max hardening flags are: %x
+27305500 lookupFlagsForIdentity: data for %s is not a number
+27305553 /System/Library/Security/HardeningExceptions.plist
+27305604 getExceptionList: file not found
+27305638 getExceptionList: Failed to allocate %d bytes for exception list
+27305704 getExceptionList: Failed to read exception list
+27305753 getExceptionList: unserialize failure, %s
+27305796 getExceptionList: list isn't a dictionary
+27305839 "getHardeningList: no memory to allocate even an empty hardening list" @%s:%d
+27305917 PlatformHardening.cpp
+27305939 Forcing CS_RUNTIME for hardened entitlement
+27305984 Forcing CS_RUNTIME for system extension entitlement
+27306037 com.apple.itunes.altool
+27306061 com.apple.RealityComposer
+27306087 Failed to get path for vnode
+27306116 AMFI: sandbox storage class check failed: %d
+27306162 on-system-volume
+27306179 on-authorized-authapfs-volume
+27306209 is-sip-protected
+27306226 "Couldn't allocate memory for a denylist" @%s:%d
+27306275 MISDenylist.cpp
+27306291 Validation of denylist failed: not sorted
+27306333 OSEntitlements
+27306348 iokit.OSEntitlements
+27306369 "AMFI: failed OSEntitlements back-reference: %p | %p" @%s:%d
+27306430 OSEntitlements.cpp
+27306449 "AMFI: attempted to reinitialize OSEntitlementsReadOnly data: %p" @%s:%d
+27306522 "AMFI: attempted to reinitialize OSEntitlementsReadOnly ceCtx: %p" @%s:%d
+27306596 "AMFI: attempted to reinitialize OSEntitlementsReadOnly identity: %p" @%s:%d
+27306673 "AMFI: marking as transmutated without entitlements\n" @%s:%d
+27306735 "AMFI: marking as transmutated when already set\n" @%s:%d
+27306793 "AMFI: underflow on transmutated blob\n" @%s:%d
+27306841 "AMFI: unexpected magic on transmutated blob: %u\n" @%s:%d
+27306900 "AMFI: unexpected OSEntitlements adjustment without monitor" @%s:%d
+27306968 "AMFI: inconsistency between instance and csBlob context" @%s:%d
+27307033 "AMFI: inconsistency in DER entitlements length: %u | %lu" @%s:%d
+27307099 "AMFI: unable to adjust without monitor: %u" @%s:%d
+27307151 AMFI: [non-fatal] unable to accelerate context: %s | %u
+27307208 "AMFI: unexpected OSEntitlements adjustment with monitor" @%s:%d
+27307273 "AMFI: inconsistency between instance and monitor context: %u | %u" @%s:%d
+27307348 "AMFI: unable to update legacy context: %u" @%s:%d
+27307399 "AMFI: attempted to free OSEntitlements without invalidation" @%s:%d
+27307468 AMFI: unable to validate entitlements: %u
+27307511 v16@?0r^{_OSEntitlementsReadOnly=^{OSEntitlements}{_CEContext={_CEContextInfo=CI}{CEQueryContext={der_vm_context=^{CERuntime}{CEAccelerationContext=^{CEAccelerationElement}Q}QBB(?={ccder_read_blob=**}{?=**})}B}}^{_CEContext}*{?=^{__SC_GenericBlob}}{?=BB}}8
+27307768 AMFI: failed to create OSObject copy: %u
+27307810 "AMFI: failed to create OSDictionary copy: %u\n" @%s:%d
+27307866 "AMFI: failed to compute size for deserialization: %s\n" @%s:%d
+27307930 "AMFI: failed to deserialize legacy context: %s\n" @%s:%d
+27307988 "AMFI: failed to compute size for XML: %s\n" @%s:%d
+27308040 "AMFI: failed to serialize as XML: %s\n" @%s:%d
+27308093 AMFI: Only launchd can set the system service launch type (parent changed: %d)
+27308173 Root installed system service allowed: %s
+27308216 Process was launched as a system service unexpectedly but met System Service constraints
+27308305 ACMKernelTransport
+27308324 ( ((outSize != nullptr && *outSize > 0) && outBuffer != nullptr) || ((outSize == nullptr || *outSize == 0) && outBuffer == nullptr) )
+27308458 /AppleInternal/Library/BuildRoots/4~CajzugB-Ln9WItgHT2kXxWeVyv9cfYhox30Efq8/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager_KernelLibs/ACMKernelLib/ACMKernelTransport.cpp
+27308641 transportContext
+27308658 _acmService
+27308670 command
+27308678 initAppleCredentialService
+27308705 acmService
+27308716 AppleCredentialManager
+27308739 serviceMatchingDict
+27308759 service
+27308767 performCommand
+27308782 performCommandV2
+27308799 performCommandFunc
+27308818 validateCommand
+27308834 inSize >= sizeof(acm_command_t)
+27308866 LibCall_BuildCommand
+27308887 !dataSize || data
+27308905 /AppleInternal/Library/BuildRoots/4~CajzugB-Ln9WItgHT2kXxWeVyv9cfYhox30Efq8/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager_KernelLibs/common/LibCall.c
+27309069 commandSize
+27309081 __os_warn_unused(__builtin_add_overflow((sizeof(acm_command_t)), (dataSize), (&cmdSize))) == 0 
+27309177 cmd = (acm_command_t *)({ size_t sizeVal = (cmdSize); void *ptr = acm_mem_alloc_data(sizeVal); acm_mem_alloc_info("<data>", ptr, sizeVal, "/AppleInternal/Library/BuildRoots/4~CajzugB-Ln9WItgHT2kXxWeVyv9cfYhox30Efq8/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager_KernelLibs/common/LibCall.c", 22, __func__); ptr; })
+27309505 transport
+27309515 site.ACMHandleWithPayload
+27309541 LibCall_ACMKernelControl
+27309566 (data && dataLength && dataLength <= 4096) || (!data && !dataLength)
+27309635 LibCall_ACMSetEnvironmentVariable
+27309669 (keybagUuid && keybagUuidLength == 16) || (!keybagUuid && !keybagUuidLength)
+27309746 (data && dataLength && dataLength <= 128) || (!data && !dataLength)
+27309818 /AppleInternal/Library/BuildRoots/4~CajzugB-Ln9WItgHT2kXxWeVyv9cfYhox30Efq8/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager_KernelLibs/common/CommonMem.c
+27309984 _allocatedMem.data >= size
+27310011 heap underflow / memory tracking issue?
+27310051 %s: %s: mem: type=%s ptr=%p size=%u (total=%u raw=%u data=%u types=%u) %s:%d (%s).
+27310135 acm_mem_alloc_info
+27310154 _allocatedMem.total >= size
+27310182 acm_mem_free_info
+27310220 %s: %s: returning, err = %ld.
+27310266 <data>
+27310273 site.ACMCredential.ACMCredentialDataPassphraseExtractable
+27310335 site.ACMCredential.ACMCredentialDataPassphraseEntered
+27310390 site.ACMCredential.ACMCredentialDataBiometryMatched
+27310445 site.ACMCredential.ACMCredentialDataPasscodeValidated
+27310503 site.ACMCredential.ACMCredentialDataPasscodeValidated2
+27310563 site.ACMCredential.ACMCredentialDataUserOutputDisplayed
+27310621 site.ACMCredential.ACMCredentialDataContinuityUnlock
+27310688 site.ACMCredential.ACMCredentialDataKextDenyList
+27310751 site.ACMCredential.ACMCredentialDataSecureIntent
+27310808 site.ACMCredential.ACMCredentialDataBiometryMatchAttempted
+27310871 site.ACMCredential.ACMCredentialDataAP
+27310921 site.ACMCredential.ACMCredentialDataSignature
+27310981 site.ACMCredential
+27311014 site.ACMRequirement
+27311049 site.ACMRequirement.ACMRequirementDataPasscodeValidated
+27311110 site.ACMRequirement.ACMRequirementDataPassphraseEntered
+27311171 site.ACMRequirement.ACMRequirementDataBiometryMatched
+27311228 site.ACMRequirement.ACMRequirementDataSecureIntent
+27311279 site.ACMRequirement.ACMRequirementDataBiometryMatchAttempted
+27311350 site.ACMRequirement.ACMRequirementDataUserOutputDisplayed
+27311415 site.ACMRequirement.ACMRequirementDataAP
+27311462 site.ACMRequirement.ACMRequirementDataKeyRef
+27311517 site.ACMRequirement.ACMRequirementDataAccessGroups
+27311568 site.ACMRequirement.ACMRequirementDataRatchet
+27311627 site.ACMRequirement.ACMRequirementDataBiometryMatchedWithAttributes
+27311696 site.ACMRequirement.ACMRequirementDataPushButtonWithAttributes
+27311771 site.ACMRequirement.ACMRequirementDataSecureStateWithAttributes
+27311848 site.ACMRequirement.ACMRequirementDataPasscodeValidatedWithAttributes
+27311932 err == 0 
+27311942 %s: %s: returning.
+27311962 %s: %s: called.
+27311979 ACMKernelLib
+27311996 AssertMacros: %s (value: 0x%lx), %s, file: %s:%d
+27312046 ACMKernControl
+27312061 %s: %s: returning, err = %ld, code=%u.
+27312101 ACMKernSetEnvironmentVariable
+27312131 %s: %s: returning, err = %ld, var=%u.
+27312170 personalized.engineering-root
+27312200 personalized.trust-cache
+27312225 personalized.pdi
+27312242 personalized.ddi
+27312259 personalized.cryptex-research
+27312289 personalized.ephemeral-cryptex
+27312320 global.ota-update-brain
+27312344 global.install-assistant
+27312369 global.bootability-brain
+27312394 cryptex1.boot.os
+27312411 cryptex1.boot.app
+27312429 cryptex1.preboot.app
+27312450 global.pdi
+27312461 personalized.mobile-asset-brain
+27312493 cryptex1.safari-downlevel
+27312519 cryptex1.preboot.os
+27312539 personalized.supplemental-persistent
+27312576 personalized.supplemental-ephemeral
+27312612 cryptex1.generic
+27312629 cryptex1.generic.supplemental
+27312672 CoreEntitlements: %.*s | validate: 0x%04X
+27312715 CoreEntitlements: %.*s | duplicated key
+27312766 loadFromCE
+27312777 LWCR: invalid version / compatible version fields
+27312827 LWCRs are not encoded correctly
+27312859 This LWCR is not compatible with this runtime
+27312910 LWCRs constraint category cannot be less that zero
+27312961 LWCRs 'requirements' field is not a dictionary
+27313008 LWCRs do not specify a constraint category or explicit requirements
+27313076 Got an unexpected type (not an integer, string or data) when trying to generate an In operation.
+27313173 Got an unexpected type (not a sequence) when trying to read the array of matches.
+27313255 $and operator disallowed for active fact
+27313296 $or operator disallowed for active fact
+27313336 $optional only supports a single dependent operation
+27313389 There should only be one operation to match a fact
+27313440 Got an unexpected type (not a dictionary) when trying to generate a query operation.
+27313525 $query deserialization failed since it has an invalid query definition
+27313596 Expected operator string in Array tuple
+27313636 factless operator disallowed for active fact
+27313681 Non array element found in operator Array
+27313723 Incorrect number of elements in operator Array tuple
+27313776 Unexpected operator in Array tuple
+27313811 Unexpected type in Array tuple
+27313842 The array of dependent operations is empty.
+27313886 Array contains too many elements
+27313919 Null query context
+27313938 Constraint is too deeply nested. Failing to avoid recursion overflow
+27314007 Got an unexpected type (not a dictionary) when trying to generate dependent operations for evaluation.
+27314110 The dictionary of dependent operations is empty.
+27314159 Unexpected key for parsing context
+27314194 Too many elements in dictionary
+27314226 Unexpected type of an fact declaration.
+27314266 Unexpected type of an operation declaration.
+27314311 Fact not allowed in context
+27314348 $optional
+27314358 $and-array
+27314369 $or-array
+27314401 $flag-check
+27314413 $query
+27314420 Got an unexpected type (not an integer) when trying to generate an integer operation.
+27314506 site.BinaryIntOp
+27314523 12122
+27314529 Invalid fact type for this operation (expected an integer or bool)
+27314596 site.BinaryStrOp
+27314613 Invalid fact type for this operation (expected a string)
+27314670 site.BinaryDataOp
+27314688 Invalid fact type for this operation (expected data)
+27314741 bounded_ptr<T>::operator+=(n): Calculating the number of bytes to add to the offset (n * sizeof(T)) would trigger an overflow
+27314867 Attempted resurection of an object
+27314902 site.ConstErrorOperation
+27314927 1212212
+27314935 In Operation expected the Fact to be an integer, string or data
+27314999 Query Operation expected the Fact to be a CoreEntitlements dictionary
+27315069 Attempted to execute unknown CoreEntitlements operation
+27315125 Attempted to execute a non-iterable query
+27315172 site.T
+27315181 RefCounted object destroyed, but is not fully released
+27315236 site.RefCounted
+27315255 site.AndOperation
+27315273 121212
+27315280 site.OrOperation
+27315297 site.InOperation
+27315314 12121122211
+27315326 site.QueryOperation
+27315346 site.OptionalOperation
+27315369 The range of valid memory is too large to be represented by this type, or [begin, end) is not a well-formed range
+27315483 The offset of the pointer inside its valid memory range can't be represented using int32_t
+27315574 This bounded_ptr is pointing to memory outside of what can be represented by a native pointer.
+27315669 bounded_ptr<T>::operator+=(n): Adding the specified number of bytes to the offset representing the current position would overflow.
+27315801 bounded_ptr<T>::operator*: Dereferencing this pointer would access memory outside of the bounds set originally
+27315920 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0">
+27316094 CESerializeXML
+27316109 critical failure during xml serialization, start != end
+27316165 der_vm_execute_nocopy
+27316192 unhandled opcode
+27316209 der_vm_iterate_b
+27316226 iterable decoding failure
+27316252 iteration over a non-iterable type
+27316287 encountered invalid element in an iterable
+27316330 der_vm_iterate_nocopy
+27316352 der_vm_integer_from_context
+27316380 Attempting to select an integer value from a non-integer DER object
+27316448 der_vm_string_from_context
+27316475 Attempting to select a string value from a non-string DER object
+27316540 der_vm_bool_from_context
+27316565 Attempting to select a boolean value from a non-boolean DER object
+27316632 der_vm_data_from_context
+27316657 Attempting to select a data value from a non-data DER object
+27316718 der_vm_buffer_from_context
+27316745 Failed during buffer decoding
+27316775 CEValidateWithOptions
+27316797 invalid arguments passed in
+27316825 xml-looking blob was passed in
+27316856 validate_VNext
+27316871 entitlements blob does not have CCDER_ENTITLEMENTS coding
+27316929 [%s]: entitlements blob has unexpected version %lld
+27316982 entitlements blob does not have CCDER_ENTITLEMENTS_DICT as the second element
+27317060 validate_V0
+27317072 entitlements blob does not have CCDER_CONSTRUCTED_SET coding
+27317133 &amp;
+27317149 &apos;
+27317156 &quot;
+27317168 [%s]: subset validation failed, key not found in the superset '%.*s'
+27317238 valuesAreAllowed_block_invoke
+27317268 [%s]: subset validation failed, key %.*s with value '%.*s' not allowed
+27317340 [%s]: subset validation failed, bool value of key '%.*s' not allowed
+27317410 [%s]: subset validation failed, integer value of key '%.*s' not allowed
+27317483 [%s]: subset validation failed, string array of key '%.*s' not allowed
+27317555 [%s]: subset validation failed, type mismatch for key '%.*s' %lu != %lu 
+27317629 CEIndexSizeForContext
+27317651 index size overflow
+27317671 CEBuildIndexForContext
+27317694 runtime doesn't support acceleration
+27317731 copy_keys_to_accelerator_block_invoke
+27317769 fatal error when decoding key/value pair
+27317810 Not a CoreEntitlements error!
+27317843 API Misuse
+27317854 Invalid Arguments
+27317872 A memory allocation has failed
+27317903 Verification failed
+27317923 Query cannot be satisfied
+27317949 Not eligible for acceleration
+27317979 recursivelyValidateEntitlements
+27318011 recursion limit reached
+27318035 invalid tag or length
+27318057 String contains an embedded NUL
+27318089 data element not allowed
+27318114 numeric string element not allowed
+27318149 UTC Time element not allowed
+27318178 Entitlements element not allowed
+27318211 encountered invalid tag
+27318235 extra data at the end of element
+27318268 der_validate_dictionary
+27318292 dictionary key / value decoding failure
+27318332 key contains an embedded NUL
+27318361 dictionary keys are not sorted or not unique
+27318406 dictionary value verification failure
+27318444 der_validate_array
+27318463 der_vm_execute_select_index
+27318491 array decoding failure
+27318514 encountered invalid element in an array
+27318554 der_vm_execute_select_key
+27318580 dictionary decoding failure
+27318608 key length is invalid
+27318630 invalid dictionary element
+27318657 der_vm_execute_match_string
+27318685 string decode failure
+27318707 der_vm_execute_match_bool
+27318733 bool decode failure
+27318753 der_vm_execute_match_integer
+27318782 der_vm_execute_match_string_prefix
+27318817 der_vm_execute_string_value_allowed
+27318853 Unexpected type to match against
+27318886 der_vm_execute_string_prefix_value_allowed
+27318929 der_vm_execute_select_longest_matching_key
+27318972 der_vm_execute_integer_value_allowed
+27319009 string_value_allowed_iterate
+27319038 Unexpected type to match against during iteration
+27319088 string_prefix_allowed_iterate
+27319118 integer_allowed_iterate
+27319142 der_decode_next
+27319158 could not decode tag for next DER sub-sequence
+27319205 could not decode size for next DER sub-sequence
+27319253 sub-sequence size is larger than sequence size
+27319300 der_decode_number
+27319318 unknown number encoding
+27319342 number too large
+27319359 der_decode_boolean
+27319378 Unknown boolean encoding
+27319403 boolean should be exactly 1 byte
+27319436 der_decode_string
+27319454 Unknown string encoding
+27319478 der_decode_data
+27319494 Unknown data encoding
+27319516 der_decode_numeric_string
+27319542 Unknown numeric string encoding
+27319574 der_decode_utc_time
+27319594 Unknown UTC Time encoding
+27319620 der_decode_entitlements
+27319644 Unknown DER entitlements encoding
+27319678 der_decode_key_value
+27319699 key / value decoding failure
+27319728 dictionary key is not a valid string
+27319765 unable to decode value tag for key-value pair
+27319811 unable to decode value size for key-value pair
+27319858 key-value pair contains extra elements
+27319897 v40@?0{CESerializedElement=q(?=q)QB}8
+27319935 [%s]: %s
+27319945 CEDeserialize_block_invoke
+27319972 CEDeserialization length mismatch
+27320006 B16@?0^{?={der_vm_context=^{CERuntime}{CEAccelerationContext=^{CEAccelerationElement}Q}QBB(?={ccder_read_blob=**}{?=**})}{der_vm_context=^{CERuntime}{CEAccelerationContext=^{CEAccelerationElement}Q}QBB(?={ccder_read_blob=**}{?=**})}II^v}8
+27320276 on-authorized-authapfs-volume
+27320312 on-system-volume
+27320335 launch-type
+27320353 validation-category
+27320404 on-authorized-authapfs-volume
+27320440 on-system-volume
+27320485 on-authorized-authapfs-volume
+27320521 on-system-volume
+27320544 launch-type
+27320576 validation-category
+27320629 on-authorized-authapfs-volume
+27320665 on-system-volume
+27320688 launch-type
+27320720 validation-category
+27320763 validation-category
+27320822 in-tc-with-constraint-category
+27320859 is-sip-protected
+27320882 on-authorized-authapfs-volume
+27320918 on-system-volume
+27320941 launch-type
+27320959 validation-category
+27321003 validation-category
+27321060 on-authorized-authapfs-volume
+27321096 on-system-volume
+27321119 launch-type
+27321137 validation-category
+27321182 $and-array0
+27321208 apple-internal
+27321229 os-environment
+27321245 darwinos-ramdisk0B
+27321274 on-authorized-authapfs-volume
+27321310 on-system-volume
+27321333 launch-type
+27321365 validation-category
+27321413 on-authorized-authapfs-volume
+27321449 on-system-volume
+27321472 launch-type
+27321504 validation-category
+27321558 on-authorized-authapfs-volume
+27321594 on-system-volume
+27321617 launch-type
+27321652 validation-category
+27321691 launch-type
+27321723 validation-category
+27321780 on-authorized-authapfs-volume
+27321816 on-system-volume
+27321839 launch-type
+27321857 validation-category
+27321909 on-authorized-authapfs-volume
+27321945 on-system-volume
+27321968 launch-type
+27322000 validation-category
+27322043 launch-type
+27322061 validation-category
+27322139 is-sip-protected
+27322162 on-authorized-authapfs-volume
+27322198 on-system-volume
+27322221 validation-category
+27322247 apple-internal
+27322268 launch-type
+27322308 on-authorized-authapfs-volume
+27322344 on-system-volume
+27322367 developer-mode
+27322388 validation-category
+27322438 on-authorized-authapfs-volume
+27322474 on-system-volume
+27322497 launch-type
+27322532 validation-category
+27322571 is-init-proc
+27322625 on-system-volume
+27322648 signing-identifier
+27322668 com.apple.mbfloagent0
+27322692 validation-category
+27322718 is-init-proc
+27322769 on-system-volume
+27322792 signing-identifier
+27322812 com.apple.mbfloagent0
+27322836 validation-category
+27322862 is-init-proc
+27322914 apple-internal
+27322935 entitlements
+27322953 $query090/
+27322967 *com.apple.private.set-launch-type.internal0
+27323022 is-init-proc
+27323062 on-authorized-authapfs-volume
+27323098 on-system-volume
+27323121 signing-identifier
+27323141 com.apple.sysdiagnosed0
+27323167 validation-category
+27323211 is-init-proc
+27323243 is-init-proc
+27323275 is-init-proc
+27323339 is-init-proc
+27323358 signing-identifier
+27323377 "com.apple.CoreDevice.dtdebugproxyd0
+27323416 validation-category
+27323442 apple-internal
+27323513 'platform-identifier-for-current-process
+27323562 signing-identifier
+27323599 com.apple.osishelperd
+27323622 com.apple.osisstashhelper
+27323648 )com.apple.InstallAssistant.DiskManagement
+27323691 (com.apple.InstallAssistant.IACoreStorage
+27323733 $com.apple.InstallAssistant.IA.bundle
+27323771 *com.apple.InstallAssistant.libBaseIA.dylib
+27323815 +com.apple.InstallAssistant.OSInstallerSetup
+27323860 3com.apple.InstallAssistant.OSInstallerSetupInternal
+27323913  com.apple.InstallAssistant.IAESD
+27323947 'com.apple.InstallAssistant.IAPackageKit
+27323988 ,com.apple.InstallAssistant.IABridgeOSInstall
+27324034 /com.apple.InstallAssistant.IAMiniSoftwareUpdate
+27324083 .com.apple.InstallAssistant.IAOSPersonalization
+27324131 /com.apple.InstallAssistant.IAInstallerUtilities
+27324180 3com.apple.InstallAssistant.createinstallmedia.dylib
+27324233 ,com.apple.InstallAssistant.osishelperd.dylib
+27324279 0com.apple.InstallAssistant.osisstashhelper.dylib0
+27324332 is-sip-protected
+27324355 on-authorized-authapfs-volume
+27324391 on-system-volume
+27324414 validation-category
+27324481 'platform-identifier-for-current-process
+27324528 signing-identifier
+27324559 com.apple.UpdateBrainLibrary0
+27324591 is-sip-protected
+27324614 on-authorized-authapfs-volume
+27324650 on-system-volume
+27324673 validation-category
+27324797 Apple Inc.1&0$
+27324818 Apple Certification Authority1301
+27324857 *Apple Code Signing Certification Authority
+27325152 Ztd9?Yn
+27325280 /System/Library/dyld/
+27325312 /System/DriverKit/System/Library/dyld/
+27325360 /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/
+27325424 /System/Volumes/Preboot/Cryptexes/OS/System/DriverKit/System/Library/dyld/
+27325504 /System/Volumes/Preboot/Cryptexes/Incoming/OS/System/Library/dyld/
+27325584 /System/Cryptexes/OS/System/Library/dyld/
+27325632 /System/Cryptexes/OS/System/DriverKit/System/Library/dyld/
+27325692 INTEGRITY_CHECK_SENTINEL_01
+27327264 Library Load Constraint Rejection: Rejecting '%s' (Team ID: %s, platform: %s) for process '%s(%d)' (Team ID: %s, platform: %s), reason: %.*s
+27327408 evaluateLibraryLoadConstraintOnLibrary() could not copy out error msg '%s', error: %d
+27327504 Library Process Constraint Rejection: Rejecting loading of '%s' (Team ID: %s, platform: %s) for process '%s(%d)' (Team ID: %s, platform: %s), reason: %.*s
+27327664 evaluateLibraryLoadConstraintOnProcess() could not copy out error msg '%s', error: %d
+27327760 Bypassing Library Validation for installed root: '%s'.
+27327824 Library Validation would have failed (but is disabled): Library '%s' (Team ID: %s, platform: %s) for process '%s(%d)' (Team ID: %s, platform: %s), reason: %s
+27327984 Library Validation overridden for '%s' (Team ID: %s, platform: %s) for process '%s(%d)' (Team ID: %s, platform: %s), overridden failure: %s
+27328128 Library Validation failed: Rejecting '%s' (Team ID: %s, platform: %s) for process '%s(%d)' (Team ID: %s, platform: %s), reason: %s
+27328272 library_validation_failure() could not copy out error msg '%s', error: %d
+27328352 %s: vm_allocate failed
+27328384 %s: vm_map_wire failed kr = %d
+27328416 %s: vm_map_unwire failed kr = %d
+27328464 %s: vm_map_copyin failed kr = %d
