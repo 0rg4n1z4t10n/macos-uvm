@@ -329,7 +329,3 @@ net_tap_open(const char *path)
 	}
 	return (fd);
 }
-
-/* The guest profiler (src/lib/uvm_prof.c) is for macOS only. */
-void uvm_prof_init(void) { }
-void uvm_prof_stop(void) { }

@@ -191,7 +191,7 @@ jobs:
           git -C "$RUNNER_TEMP/puredarwin" fetch -q --depth 1 https://github.com/PureDarwin/PureDarwin "$PUREDARWIN_COMMIT"
           git -C "$RUNNER_TEMP/puredarwin" checkout -q FETCH_HEAD
           mkdir "$RUNNER_TEMP/source"
-          if [ -d vmm/kernel/linux ]; then
+          if [ -f vmm/kernel/linux/build.sh ]; then
             git archive HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
           else
             git fetch -q --depth 1 origin "$KERNEL_COMMIT"

@@ -1,6 +1,15 @@
 #pragma once
 #include <stdint.h>
 
+#ifdef __linux__
+/* The guest profiler (uvm_prof.c) is for macOS only. */
+static inline void uvm_prof_init(void) { }
+static inline void uvm_prof_stop(void) { }
+static inline void uvm_prof_enter(int vcpu) { (void)vcpu; }
+static inline void uvm_prof_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual) { (void)vcpu; (void)rip; (void)reason; (void)qual; }
+static inline void uvm_prof_suspend(int vcpu) { (void)vcpu; }
+#else
+
 extern int uvm_prof_on;
 
 void uvm_prof_init(void);
@@ -33,3 +42,4 @@ uvm_prof_suspend(int vcpu)
 	if (uvm_prof_on)
 		uvm_prof_vcpu_suspend(vcpu);
 }
+#endif
