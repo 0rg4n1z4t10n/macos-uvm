@@ -12,7 +12,7 @@ hfs_disk() {
   sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" "$H/hostbase.sh" image hfs recovery; sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null
   sudo chown -R "$(id -u)" hfs; [ -f hfs/disk.img ] && python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY" && ls -l hfs/disk.img kit
 }
-export NET=1
+export NET=1; SYM=''
 bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
 kdebug="trace=500000 trace_typefilter=S0105,S0106,S010c,S0130,S0140,C3,C4,C5,C7,C1f"
 plain() { mkdir -p "vm-hfs-$1"; UVMCTL_TIMES=$PWD/vm-hfs-$1/ctl.txt one "hfs-$1"; keep "$1"; }
@@ -29,7 +29,11 @@ traced() {
   keep "$n"
   if [ "$2" != kt ]; then
     sudo chown "$USER" "$d/prof"
-    python3 "$T/kprof.py" "$d/prof" --kdk "$KDKROOT" --t0 "@$d/t0" --dump "$main/log/trace-$n.prof.json.gz" $([ -s "$d/kt" ] && echo "--ktrace $d/kt") 2>&1 | grep -v "not the guest's build"
+    python3 "$T/kprof.py" "$d/prof" --kdk "$KDKROOT" $SYM --t0 "@$d/t0" --dump "$main/log/trace-$n.prof.json.gz" $([ -s "$d/kt" ] && echo "--ktrace $d/kt") 2>&1 | grep -v "not the guest's build"
   fi
   rm -f "$d/kt" "$d/prof"; ls -l "$main"/log/trace-"$n".*
 }
+# with KC COMMAND...: the same with collection kc/KC.kc.
+with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { cp "$main/kc/$kc.kc" "kit-$kc/boot.kc"; python3 "$W/vmm/guest/netkey.py" "kit-$kc/boot.kc" "$KEY"; }; 
+  SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
+  KIT=kit-$kc "$@"; SYM=''; }
