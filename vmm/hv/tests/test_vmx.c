@@ -28,11 +28,6 @@
 
 void uvm_dump_vcpus(void);
 
-void HYPERKIT_VMX_INJECT_VIRQ(int cpu, int vector) { (void)cpu, (void)vector; }
-void HYPERKIT_VMX_EXIT(int cpu, unsigned reason) { (void)cpu, (void)reason; }
-void HYPERKIT_VMX_EPT_FAULT(int cpu, uint64_t gpa, uint64_t qual) { (void)cpu, (void)gpa, (void)qual; }
-void HYPERKIT_VMX_WRITE_MSR(int cpu, uint32_t msr, uint64_t v) { (void)cpu, (void)msr, (void)v; }
-void HYPERKIT_VMX_READ_MSR(int cpu, uint32_t msr, uint64_t v) { (void)cpu, (void)msr, (void)v; }
 void uvm_kboot_cr0(int cpu, uint64_t efer, uint64_t cr0) { (void)cpu, (void)efer, (void)cr0; }
 bool bootrom_contains_gpa(uint64_t gpa) { (void)gpa; return (false); }
 void *bootrom_gpa2hva(uint64_t gpa, size_t size) { (void)gpa, (void)size; return (NULL); }
