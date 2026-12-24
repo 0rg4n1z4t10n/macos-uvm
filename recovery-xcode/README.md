@@ -88,7 +88,7 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 615 | UI test | not measured yet |
 | 620 | app built for iPhone; signing | not measured yet |
 | 619 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 618 | the VM's start with each addition | not measured yet |
+| 622 | the VM's start with each addition | not measured yet |
 
 ### Where the time goes
 

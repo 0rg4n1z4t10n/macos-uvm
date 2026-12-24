@@ -50,3 +50,4 @@ adid
 [oO]bliterat
 EFILogin
 afpfs
+ReportCrash
