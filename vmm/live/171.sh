@@ -1,4 +1,4 @@
-# Kernel traces of a start with today's settings, with the disk's reads asked for by a process of its own (now) and the signatures by helpers (sign). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
+# What the first requests to the agent take one by one, and kernel traces of a start with today's settings, with the disk's reads asked for by a process of its own (now) and the signatures by helpers (sign). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
@@ -11,6 +11,12 @@ refresh() { # today's programs in an image that a script before this one made
   sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
 }
 if [ -f hfsall/disk.img ]; then refresh hfsall; else mounted hfsimage hfsall; fi; cat hfsall/disk.img > /dev/null
+probe() { # what single requests take right after the agent is ready
+  local t=hfs-$1 p; mkdir -p "vm-$t/vsock"; cp kit/boot.kc "vm-$t/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfsall/image.json | head -1 > "vm-$t/boot-uuid"
+  sudo python3 "$B/firststeps.py" "vm-$t" 60 > "log/first-$1.txt" 2>&1 & p=$!; until [ -S "vm-$t/vsock/00000002.00001b9f" ]; do sleep 0.05; done
+  VMDIR=vm-$t BOOT_ARGS="$KCARGS $2" "$B/direct-boot.sh" hfsall/disk.img "vm-$t" > /dev/null; wait $p; tail -1 "log/first-$1.txt"; down $t; rm -f "vm-$t/boot.kc"
+}
+for i in 1 2 3 4; do probe first$i uvm.warm=7; done
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
 for v in now sign; do
   a="uvm.warm=71"; [ $v = now ] || a="uvm.warm=103"; t=hfs-trace-$v
