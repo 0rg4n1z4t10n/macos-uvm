@@ -22,11 +22,12 @@ row() {
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
   if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; hang "$3"; fi
 }
-# What the kernel of a boot that hung last said, from the VMM's copy of its memory.
-# When the kernel's start reached a point: startup_phase counts osfmk/kern/startup.h's stages (hexadecimal, 0xe0000000 is the kernel's
-# first thread, 0xffffffff the end of the kext bootstrap), then variables that are set at one place each.
+# When the kernel's start reached a point: startup_phase is a stage of osfmk/kern/startup.h (5 page structs begin, 6 they are done, 0xe
+# the first thread, 0x11 IOKit has read all drivers' property lists, 0xffffffff the security policies are in), then variables that
+# are set at one place each.
 steps=startup_phase,pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,_ZL12gIOResources,real_ncpus,max_cpus_initialized,kernproc,nbuf_headers,rootvp,rootvnode,initproc
 steps() { grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
+# What the kernel of a boot that hung last said, from the VMM's copy of its memory.
 hang() {
   [ -s mdump/mem ] || return
   sudo chown -R "$USER" mdump; LC_ALL=C grep -aoE 'panic\(cpu[ -~]{0,300}|Debugger message:[ -~]{0,100}|[ -~]*(Kernel trap|page fault|spinlock timeout|busy timeout)[ -~]*' mdump/mem | sort | uniq -c | sort -rn | head -12 | cut -c1-400
