@@ -8,7 +8,7 @@ done; ls -la kc/*.kc
 . "$K/direct.sh"
 try() {
   case $1 in
-    ref) direct mem-loaded "ref-$2" ;;
+    refd) direct mem-loaded "refd-$2" ;;
     minimal|lean) direct "serial-$1" "$1-$2" ;;
     3g) direct mem-loaded "3g-$2" MEM=3G ;;
     2g) direct mem-loaded "2g-$2" MEM=2G ;;
@@ -16,5 +16,5 @@ try() {
     cpu1) direct mem-loaded "cpu1-$2" CPUS=1 ;;
   esac
 }
-turns 3 ref minimal lean 3g 2g cpu2 cpu1
+turns 3 refd minimal lean 3g 2g cpu2 cpu1
 "$B/vm-down.sh"
