@@ -151,6 +151,11 @@ network buffers 0.08, name cache 0.04.
 The kernel makes buffer headers one at a time while it has fewer than `kern.maxnbuf`, so starting with few costs nothing once process 1 has raised the limit (`raise_buffers()` in
 `vmm/guest/init.c`). An eighth of the page buckets makes reading a file that is in memory half as fast: 200 MB in 0.037 to 0.054 s instead of 0.018 to 0.035.
 
+A quarter of the buckets instead of an eighth (`516.log` on `vmm-logs/51657793070-kernel`), five starts each on two ordinary Macs, 200 MB read from memory eight times in each: 0.030, 0.024, 0.034, 0.024, 0.037 s in the
+middle with an eighth, 0.037, 0.035, 0.025, 0.034, 0.036 with a quarter; first command 2.43 to 4.71 s against 2.44 to 4.45. No difference in either, so an eighth stays.
+
+Five programs that fill and lock 500 MB each at once (`517.log`): all five get it, 3,757 MB wired of 4 GB. The agent's next answers take 18.6, 17.2, 13.9, 7.1 and 9.7 s, then 0.2 s again: the VM comes back by itself.
+
 ### Pages that each change saves
 
 First uses of a page up to the first command's answer, one start each on one quick Mac (`508.log` on `vmm-logs/51641235054-kernel`, `UVM_VMM_TOUCHED`, `vmm/tools/pages.py`). The host hands them out one at a time,
