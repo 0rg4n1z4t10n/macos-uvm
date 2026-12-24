@@ -19,6 +19,7 @@ sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 560 
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/build.sh "$app/Contents/Helpers" arm64
+clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -O2 -o "$app/Contents/Helpers/hello" window/hello.m -framework AppKit
 guest/gvproxy.sh "$app/Contents/Helpers"
 ln -s uvm-boot-test "$app/Contents/Helpers/uvm-start"
 codesign -s - --force --options runtime "$app/Contents/Helpers/gvproxy"

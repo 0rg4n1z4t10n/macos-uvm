@@ -10,6 +10,8 @@ NSString *in_cache(NSString *name);
 int fetch_all(NSString *url_text);
 /* Leaves base.dmg (or base.dmg.aea), Apple's recovery system, and base-trustcache.raw there. */
 int fetch_base(void);
+/* Leaves safari.dmg, Safari and its libraries, and safari-trustcache.raw there. */
+int fetch_safari(void);
 int fetch_list(void);
 /* Leaves one small part of the build manifest there under another name. */
 int fetch_part(NSString *part, NSString *name);

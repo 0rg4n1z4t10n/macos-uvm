@@ -105,6 +105,7 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
+    [s appendString:@"drop\t/System/Cryptexes/App\nlink\t/System/Cryptexes/App\t/Volumes/safari\n"];
     change_jobs(s, root);
     return s;
 }
@@ -121,9 +122,33 @@ static int open_image(NSString *helpers) {
     return unlink(sealed.fileSystemRepresentation);
 }
 
+static NSString *mounted(NSString *image, NSString *name) {
+    NSString *at = [NSTemporaryDirectory() stringByAppendingPathComponent:name];
+    [NSFileManager.defaultManager createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
+    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly", @"-mountpoint", at, in_cache(image)], NULL))
+        return fprintf(stderr, "error: %s can't be opened\n", image.UTF8String), nil;
+    char real[4096];
+    return realpath(at.fileSystemRepresentation, real) ? @(real) : at;
+}
+
+static void unmount(NSString *at) {
+    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
+}
+
+/* safari.img: a layer whose volume is where the base's /System/Cryptexes/App points to. */
+static int make_safari(NSString *helpers) {
+    NSString *at = mounted(@"safari.dmg", @"uvm-safari"), *made;
+    if (!at) return -1;
+    NSString *spec = write_file(@"safari-spec.txt", [[NSString stringWithFormat:@"volume\tsafari\nowner\troot\ntree\t%@\t/\tall\ndrop\t/.fseventsd\n", at] dataUsingEncoding:NSUTF8StringEncoding]);
+    int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, in_cache(@"safari.img")], &made);
+    unmount(at);
+    if (!bad) printf("safari %s", made.UTF8String);
+    return bad;
+}
+
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"3 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"4 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
@@ -131,7 +156,7 @@ int base_prepare(NSString *helpers) {
         [recipe appendFormat:@" %llx", sum];
     }
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
-    if (fetch_base() || open_image(helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
+    if (fetch_base() || fetch_safari() || open_image(helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
@@ -140,16 +165,14 @@ int base_prepare(NSString *helpers) {
         list = trust_add(list, hash);
         if (!list.data) return fprintf(stderr, "error: the base's trust cache can't be read\n"), -1;
     }
+    list = trust_merge(list, map_file(@"safari-trustcache.raw"));
+    if (!list.data) return fprintf(stderr, "error: Safari's trust cache can't be read\n"), -1;
     [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES];
-    NSString *at = [NSTemporaryDirectory() stringByAppendingPathComponent:@"uvm-base"];
-    [NSFileManager.defaultManager createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
-    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-readonly", @"-mountpoint", at, in_cache(@"base.dmg")], NULL))
-        return fprintf(stderr, "error: Apple's recovery system can't be opened\n"), -1;
-    char real[4096];
-    if (realpath(at.fileSystemRepresentation, real)) at = @(real);
+    NSString *at = mounted(@"base.dmg", @"uvm-base");
+    if (!at || make_safari(helpers)) return -1;
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
-    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL)) run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL);
+    unmount(at);
     NSDictionary *facts = made ? [NSJSONSerialization JSONObjectWithData:[made dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil] : nil;
     if (bad || !facts[@"volume"]) return fprintf(stderr, "error: the base disk couldn't be made\n"), -1;
     printf("base %s", made.UTF8String);

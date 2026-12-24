@@ -1,4 +1,4 @@
-for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do launchctl print system/com.apple.WindowServer 2>/dev/null | grep -q "state = running" && break; sleep 8; done; date
-export HOME=/var/root; (/Volumes/layer-1/bin/hello 200 > /private/tmp/h 2>&1; echo "ended with $?" >> /private/tmp/h) & sleep 140; cat /private/tmp/h; ps -axo pid,etime,time,command | tail -12 | cut -c1-140
-cat /private/tmp/h; id; /usr/libexec/opendirectoryd 2>&1 | head -5; ls -la /private/var/db /private/var/db/dslocal /private/var/run | head -60
-sleep 20; cat /private/tmp/h
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do launchctl print system/com.apple.WindowServer 2>/dev/null | grep -q "state = running" && break; sleep 8; done; mount | tail -3; ls -la /System/Cryptexes /System/Cryptexes/App/
+export HOME=/var/root; S=/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari; ($S http://captive.apple.com/ > /private/tmp/s 2>&1; echo "ended with $?" >> /private/tmp/s) & sleep 150; tail -c 3000 /private/tmp/s
+ps -axo pid,etime,time,command | tail -25 | cut -c1-200; grep -v opendirectoryd /private/var/log/com.apple.xpc.launchd/launchd.log | grep -i "warn\|safari\|exited" | tail -40 | cut -c1-240; ls /Library/Logs/DiagnosticReports
+sleep 60; tail -c 2000 /private/tmp/s; ps -axo pid,etime,time,command | tail -12 | cut -c1-200

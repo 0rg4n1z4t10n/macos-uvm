@@ -27,6 +27,21 @@ int main(int argc, char **argv) {
         blob o = trust_add(c, same);
         assert(o.len == c.len && !memcmp(o.data, c.data, c.len));
         free(o.data);
+        for (uint32_t other = 1; other <= 2; other++) {
+            size_t e = other == 1 ? 22 : 24;
+            blob d = {calloc(1, 24 + 2 * e), 24 + 2 * e};
+            uint32_t two = 2;
+            memcpy(d.data, &other, 4);
+            memcpy(d.data + 20, &two, 4);
+            memset(d.data + 24, 0x40, 20), memset(d.data + 24 + e, 0x70, e);
+            blob m = trust_merge(c, d);
+            assert(m.len == c.len + entry && m.data[20] == 4 && !memcmp(m.data + 24, c.data + 24, 3 * entry));
+            assert(m.data[24 + 3 * entry] == 0x70 && m.data[24 + 3 * entry + 21] == 0x70 && (version == 1 || !m.data[24 + 3 * entry + 22]));
+            free(m.data);
+            d.len--;
+            assert(!trust_merge(c, d).data);
+            free(d.data);
+        }
         c.data[0] = 9;
         assert(!trust_add(c, same).data);
         free(c.data);

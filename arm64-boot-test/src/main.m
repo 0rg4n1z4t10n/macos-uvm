@@ -62,15 +62,16 @@ typedef struct {
     enum { RESTORE_DISK, BASE_ON_DISK, BASE_IN_MEMORY } root;
     bool cold, net;
     int layers;
+    const char *screen; /* the graphics card, Apple's launchd and window server, Safari: "none" or "WIDTHxHEIGHT" */
 } variant;
 
 static const char *root_names[] = {"restore", "disk", "memory"};
 
 static NSString *describe(const variant *v) {
-    return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, root %s%s, network %s, %d layers, extra \"%s\"",
+    return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, root %s%s, network %s, %d layers, screen %s, extra \"%s\"",
             v->cpus, v->mem, v->log ? "log" : "quiet", v->own_keys ? "per process" : "shared", v->full_tree ? "every device" : "needed devices",
             v->map_disk ? "mapped" : "copied", v->map_kernel ? "mapped" : "copied", v->command ? "ours" : "Apple's", v->check_us, root_names[v->root], v->cold ? " read anew" : "",
-            v->net ? "yes" : "no", v->layers, v->words ?: ""];
+            v->net ? "yes" : "no", v->layers, v->screen ?: "not asked for", v->words ?: ""];
 }
 
 static NSArray<NSString *> *options_of(const variant *v) {
@@ -85,6 +86,7 @@ static NSArray<NSString *> *options_of(const variant *v) {
     if (v->cold) [a addObject:@"--cold"];
     if (v->net) [a addObject:@"--network"];
     if (v->layers) [a addObjectsFromArray:@[@"--layers", @(v->layers).stringValue]];
+    if (v->screen) [a addObjectsFromArray:@[@"--screen", @(v->screen)]];
     if (v->words) [a addObjectsFromArray:@[@"--args", @(v->words)]];
     return a;
 }
@@ -97,6 +99,16 @@ static const vm_command steps[] = {
     {"https_answer", FETCH("https://www.apple.com/"), 25000},
     {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
 };
+#define SAFARI "/System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
+#define UNTIL(test) "for i in $(seq 600); do " test " && break; sleep 0.05; done; "
+static const vm_command window_steps[] = {
+    {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
+    {"window_server", SHELL(UNTIL("launchctl print system/com.apple.WindowServer 2>/dev/null | grep -q 'state = running'") "launchctl list | grep -c com.apple"), 40000},
+    {"own_window", SHELL("export HOME=/var/root; /Volumes/layer-1/bin/hello 6 2>&1"), 40000},
+    {"safari", SHELL("export HOME=/var/root; (" SAFARI " https://www.apple.com/ > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) & sleep 25; "
+                     "tail -c 3000 /private/tmp/s; ps -axo pid,etime,time,command | grep -i 'safari|webkit' -E | cut -c1-160"), 60000},
+    {"after_all", SHELL("ps -axo pid,etime,time,command | cut -c1-140; tail -40 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220; ls /Library/Logs/DiagnosticReports"), 20000},
+};
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
@@ -108,6 +120,7 @@ static int make_layer(int i) {
     if (!access(disk.fileSystemRepresentation, R_OK)) return 0;
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [NSFileManager.defaultManager copyItemAtPath:beside(@"hello") toPath:[bin stringByAppendingPathComponent:@"hello"] error:nil];
     [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
     chmod(tool.fileSystemRepresentation, 0755);
     return run_tool(@[@"/usr/bin/hdiutil", @"create", @"-quiet", @"-srcfolder", from, @"-volname", [NSString stringWithFormat:@"layer-%d", i], @"-fs", @"HFS+",
@@ -121,7 +134,7 @@ static int boot(int argc, char **argv) {
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"check-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'}, {"process-keys", 0, 0, 'p'},
                                    {"full-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {"map-kernel", 0, 0, 'k'}, {"command", 0, 0, 'x'},
-                                   {"show", 0, 0, 'h'}, {"root", 1, 0, 'r'}, {"cold", 0, 0, 'z'}, {"network", 0, 0, 'n'}, {"layers", 1, 0, 'y'}, {0, 0, 0, 0}};
+                                   {"show", 0, 0, 'h'}, {"root", 1, 0, 'r'}, {"cold", 0, 0, 'z'}, {"network", 0, 0, 'n'}, {"layers", 1, 0, 'y'}, {"screen", 1, 0, 'g'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': v.log = true; break;
@@ -141,6 +154,7 @@ static int boot(int argc, char **argv) {
         case 'z': v.cold = true; break;
         case 'n': v.net = true; break;
         case 'y': v.layers = atoi(optarg); break;
+        case 'g': v.screen = optarg; break;
         default: return usage();
         }
     }
@@ -166,7 +180,16 @@ static int boot(int argc, char **argv) {
         vm_pci(&m);
         words = [words stringByAppendingString:v.root == BASE_ON_DISK ? @" +base-disk" : v.root == BASE_IN_MEMORY ? @" +base" : @" +own"];
         words = [words stringByAppendingString:v.net ? @"" : @" uvm.net=0"];
-        words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
+        if (v.screen) {
+            words = [words stringByAppendingString:@" +gfx uvm.launchd=1"];
+            v.layers = 1;
+            o.graphics = true;
+            o.commands = window_steps;
+            o.ncommands = COUNT(window_steps);
+            sscanf(v.screen, "%dx%d", &o.width, &o.height);
+            o.picture = in_cache(@"screen.png").fileSystemRepresentation;
+        }
+        words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers + (v.screen != NULL)] : [words stringByAppendingString:@" uvm.disks=0"];
     }
     if (v.root && v.cold) {
         fresh = in_cache([NSString stringWithFormat:@"fresh-%d.img", getpid()]);
@@ -176,6 +199,7 @@ static int boot(int argc, char **argv) {
     if (v.root == BASE_ON_DISK) device_disk(base_image().fileSystemRepresentation, true);
     for (int i = 1; i <= v.layers; i++)
         if (device_disk(layer_path(i).fileSystemRepresentation, true)) return fprintf(stderr, "error: layer %d is missing\n", i), 1;
+    if (v.screen && device_disk(in_cache(@"safari.img").fileSystemRepresentation, true)) return fprintf(stderr, "error: Safari's disk is missing\n"), 1;
     if (v.net && device_network(dir, arc4random())) return fprintf(stderr, "error: the network can't start\n"), 1;
     NSString *args = [NSString stringWithFormat:@"%s %@ %s", BASE_ARGS, words, v.words ?: ""];
     uint8_t *ram;
@@ -251,6 +275,7 @@ static int place(const char *dir, int cpus, const char *extra) {
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
+    if (strstr(extra, "+safari")) [j appendFormat:@"disk %@\n", in_cache(@"safari.img")];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
     for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
         [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
@@ -388,6 +413,11 @@ static const variant quiet[] = {
     {"memory and network", QUICK, .root = BASE_IN_MEMORY, .net = true},
 };
 
+static const variant windows[] = {
+    {"without a display", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "none"},
+    {"with a display", QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900"},
+};
+
 static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int limit, bool show) {
     NSString *out = run_self([options_of(v) arrayByAddingObjectsFromArray:more], limit, show);
     NSString *want = [NSString stringWithFormat:@"set %@\n", describe(v)];
@@ -400,8 +430,8 @@ static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int li
 /* Asks the tool what it would do for each line of the report. */
 static int plan(void) {
     int bad = 0;
-    for (int i = 0; i < COUNT(logs) + COUNT(quiet); i++) {
-        const variant *v = i < COUNT(logs) ? &logs[i] : &quiet[i - COUNT(logs)];
+    for (int i = 0; i < COUNT(logs) + COUNT(quiet) + COUNT(windows); i++) {
+        const variant *v = i < COUNT(logs) ? &logs[i] : i < COUNT(logs) + COUNT(quiet) ? &quiet[i - COUNT(logs)] : &windows[i - COUNT(logs) - COUNT(quiet)];
         NSString *out = run_variant(v, @[@"--show"], 10, false);
         printf("%-44s %s", v->label, out.UTF8String);
         bad += [out containsString:@"error:"];
@@ -488,6 +518,10 @@ static int report(void) {
     printf("\n== 5. The command that uvm will call\n");
     fflush(stdout);
     try_uvm_start();
+    for (int i = 0; i < COUNT(windows) && now_ms() < limit; i++) {
+        printf("\n== 6%c. Apple's window server, a window of our own and Safari, %s\n", 'a' + i, windows[i].label);
+        run_variant(&windows[i], @[@"--seconds", @"120"], 150, true);
+    }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
     printf("\nend of report\n");
     return 0;

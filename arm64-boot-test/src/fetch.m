@@ -278,7 +278,7 @@ int fetch_part(NSString *part, NSString *name) {
 }
 
 int fetch_base(void) {
-    if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK)) return 0;
+    if (!access(in_cache(@"base.dmg").fileSystemRepresentation, R_OK) || !access(in_cache(@"base.dmg.aea").fileSystemRepresentation, R_OK)) return 0;
     NSDictionary *about, *man = open_image(nil, &about);
     if (!man || store(@"base-trustcache", man[@"Ap,BaseSystemTrustCache"][@"Info"][@"Path"])) return -1;
     NSString *path = man[@"BaseSystem"][@"Info"][@"Path"];
@@ -322,4 +322,12 @@ blob map_file(NSString *name) {
     b.data = p;
     b.len = (size_t)st.st_size;
     return b;
+}
+
+int fetch_safari(void) {
+    if (!access(in_cache(@"safari.dmg").fileSystemRepresentation, R_OK)) return 0;
+    NSDictionary *about, *man = open_image(nil, &about);
+    NSString *path = man[@"Cryptex1,AppOS"][@"Info"][@"Path"];
+    printf("part safari %s, trust cache %s\n", path.UTF8String ?: "missing", [man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"] UTF8String] ?: "missing");
+    return !path || store(@"safari-trustcache", man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"]) || store_large(@"safari.dmg", path) ? -1 : 0;
 }

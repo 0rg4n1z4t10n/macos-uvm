@@ -57,3 +57,28 @@ blob trust_add(blob c, const uint8_t hash[20]) {
     memcpy(out.data + 20, &n, 4);
     return out;
 }
+
+blob trust_merge(blob a, blob b) {
+    blob in[2] = {a, b}, out = {NULL, 0};
+    uint32_t n[2], used[2] = {0, 0}, total = 0;
+    size_t entry[2];
+    for (int i = 0; i < 2; i++) {
+        if (in[i].len < 24) return out;
+        uint32_t version = rd32(in[i].data);
+        n[i] = rd32(in[i].data + 20);
+        entry[i] = version == 1 ? 22 : version == 2 ? 24 : 0;
+        if (!entry[i] || 24 + (uint64_t)n[i] * entry[i] > in[i].len) return out;
+    }
+    out.data = calloc(1, 24 + (size_t)(n[0] + n[1]) * entry[0]);
+    memcpy(out.data, a.data, 24);
+    while (used[0] < n[0] || used[1] < n[1]) {
+        const uint8_t *e[2] = {a.data + 24 + used[0] * entry[0], b.data + 24 + used[1] * entry[1]};
+        int order = used[0] == n[0] ? 1 : used[1] == n[1] ? -1 : memcmp(e[0], e[1], 20), from = order > 0;
+        memcpy(out.data + 24 + total++ * entry[0], e[from], from ? 22 : entry[0]);
+        if (order <= 0) used[0]++;
+        if (order >= 0) used[1]++;
+    }
+    memcpy(out.data + 20, &total, 4);
+    out.len = 24 + total * entry[0];
+    return out;
+}

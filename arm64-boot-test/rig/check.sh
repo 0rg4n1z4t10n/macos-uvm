@@ -23,7 +23,7 @@ layer() {
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
-  { [[ "$3" != *uvm.layers=* ]] || for i in $(seq "${3##*uvm.layers=}"); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
+  { [[ "$3" != *uvm.layers=* ]] || for i in $(seq $((${3##*uvm.layers=} - $(grep -c "+safari" <<< "$3")))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
