@@ -141,6 +141,17 @@ jobs:
       - name: Test kernel, 1 CPU
         if: steps.core.outputs.ready && !cancelled()
         run: vmm/kvm/testkernel.sh -b uvm -c 1 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c1"
+      - name: Odd requests that the VMM has to survive
+        if: steps.core.outputs.ready && !cancelled()
+        continue-on-error: true
+        run: |
+          status=0
+          for name in ahci-narrow-write pit-modes pic-modes apic-widths memory-hole pci-config; do
+            echo "::group::$name"
+            vmm/kvm/testkernel.sh -b uvm -c 1 -t 20 -a "robust only=pci-enumerate,robust-$name" -o "$RUNNER_TEMP/tk/$name" || { status=1; echo "::warning::uvm-vmm does not survive robust-$name"; }
+            echo '::endgroup::'
+          done
+          exit $status
       - name: Test kernel, 2 CPUs
         if: steps.core.outputs.ready && !cancelled()
         run: vmm/kvm/testkernel.sh -b uvm -c 2 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c2"

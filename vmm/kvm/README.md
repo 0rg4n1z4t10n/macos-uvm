@@ -68,7 +68,8 @@ exception fails its check and the rest still runs.
 Arguments: `only=smp-*,pci-enumerate`, `skip=...`, `quiet` (failures only),
 `stay` (halt at the end instead of turning off), `noform=movd_load` (leave out an
 MMIO instruction form), `kvm` (the host's KVM emulates MMIO, which knows no
-`movd`, `movss` and `movq`; found by itself under QEMU).
+`movd`, `movss` and `movq`; found by itself under QEMU), `robust` (also do odd things
+a VMM has to survive: narrow register writes, unusual 8254 and 8259 modes).
 
 If the VMM stops the guest, the last `run` or `form` line names what it was at.
 CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.

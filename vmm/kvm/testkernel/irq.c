@@ -36,7 +36,15 @@ CHECK(211, timer_oneshot, "timer-oneshot")
 	delay_us(15000);
 	uint32_t got = irqs[0][VEC_TIMER] - before, now = lapic_read(0x390);
 	timer_stop();
-	note("%lu kHz, 5 ms took %lu us, %u interrupts", 1000000000 / timer_ns_per_count_x1000, us, got);
+	uint64_t khz = 1000000000 / timer_ns_per_count_x1000;
+	uint32_t r[4];
+	cpuid(0x40000000, 0, r);
+	if (r[0] >= 0x40000010 && r[0] < 0x40010000) {
+		cpuid(0x40000010, 0, r);
+		REQUIRE(!r[1] || (khz > r[1] / 100 * 97 && khz < r[1] / 100 * 103),
+		    "timer runs at %lu kHz, CPUID 40000010 says %u", khz, r[1]);
+	}
+	note("%lu kHz, 5 ms took %lu us, %u interrupts", khz, us, got);
 	return got == 1 && now == 0 && us >= 4900 && us < 100000;
 }
 
@@ -321,7 +329,7 @@ CHECK(234, pit_oneshot, "pit-mode0-once")
    Linux' timer probes do. The next tick has to come through afterwards. */
 CHECK(235, pic_reinit, "pic-reinit-pending")
 {
-	uint32_t before = irqs[0][VEC_PIC];
+	uint32_t before = irqs[0][VEC_PIC], spurious = irqs[0][VEC_PIC + 7];
 	cli();
 	pic_init();
 	lapic_write(0x350, 0x700);
@@ -345,7 +353,8 @@ CHECK(235, pic_reinit, "pic-reinit-pending")
 	uint32_t masked = irqs[0][VEC_PIC] - before - first;
 	lapic_write(0x350, 0x10700);
 	pit_stop();
-	note("irr %x, %x after ICW, then %u ticks, %u while masked", irr, irr_after, first, masked);
+	note("irr %x, %x after ICW, then %u ticks, %u while masked, %u spurious",
+	    irr, irr_after, first, masked, irqs[0][VEC_PIC + 7] - spurious);
 	return all && (irr & 1) && masked <= 1;
 }
 
