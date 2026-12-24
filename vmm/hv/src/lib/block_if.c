@@ -682,6 +682,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 			goto err;
 		}
 		delete_alignment = (size_t)fsbuf.f_bsize;
+		if (delete_alignment & (delete_alignment - 1))
+			delete_alignment = 4096;
 #ifdef __APPLE__
 		{
 			/* Check to see whether we can use F_PUNCHHOLE on this file */
@@ -884,42 +886,6 @@ blockif_delete(struct blockif_ctxt *bc, struct blockif_req *breq)
 
 	assert(bc->bc_magic == (int)BLOCKIF_SIG);
 	return (blockif_request(bc, breq, BOP_DELETE));
-}
-
-int
-blockif_direct(struct blockif_ctxt *bc, int write, void *buf, off_t offset,
-	size_t len)
-{
-	char *p = buf;
-	size_t chunk;
-	ssize_t n;
-
-	assert(bc->bc_magic == (int)BLOCKIF_SIG);
-	if (bc->bc_fd < 0)
-		return (EOPNOTSUPP);
-	if (write && bc->bc_rdonly)
-		return (EROFS);
-	while (len > 0) {
-		chunk = MIN(len, (size_t)16 << 20);
-		n = write ? pwrite(bc->bc_fd, p, chunk, offset) :
-		    pread(bc->bc_fd, p, chunk, offset);
-		if (n < 0 && errno == EINTR)
-			continue;
-		if (n <= 0)
-			return (n < 0 ? errno : EIO);
-		p += n;
-		offset += n;
-		len -= (size_t)n;
-	}
-	return (0);
-}
-
-int
-blockif_direct_flush(struct blockif_ctxt *bc)
-{
-
-	assert(bc->bc_magic == (int)BLOCKIF_SIG);
-	return (block_flush(bc));
 }
 
 int

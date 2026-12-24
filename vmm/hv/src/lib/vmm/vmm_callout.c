@@ -49,6 +49,8 @@ static pthread_cond_t callout_cnd;
 static pthread_cond_t callout_done;
 static struct callout *callout_queue;
 static struct callout *callout_running;
+/* When the thread wakes up by itself; 0: it is up, or on its way. */
+static uint64_t callout_wake_at;
 static bool initialized = false;
 
 static inline uint64_t nanos_to_abs(uint64_t nanos) {
@@ -153,6 +155,27 @@ static void callout_remove(struct callout *c) {
   c->queued = 0;
 }
 
+#ifdef __APPLE__
+/*
+ * XNU lets an ordinary thread's timed wait run over by an eighth, up to 1 ms, and has it queue behind the busy vCPUs
+ * when it wakes. The guest's timers are as late as this thread. UVM_VMM_TIMER_THREAD=ordinary, to compare.
+ */
+static void callout_thread_realtime(void) {
+  thread_time_constraint_policy_data_t policy = {
+    .period = 0,
+    .computation = (uint32_t)nanos_to_abs(100000),
+    .constraint = (uint32_t)nanos_to_abs(500000),
+    .preemptible = TRUE,
+  };
+  const char *kind = getenv("UVM_VMM_TIMER_THREAD");
+
+  if (kind == NULL || strcmp(kind, "ordinary") != 0) {
+    thread_policy_set(pthread_mach_thread_np(pthread_self()), THREAD_TIME_CONSTRAINT_POLICY,
+      (thread_policy_t)&policy, THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+  }
+}
+#endif
+
 static void *callout_thread_func(UNUSED void *arg) {
   struct callout *c;
   struct timespec ts;
@@ -161,6 +184,9 @@ static void *callout_thread_func(UNUSED void *arg) {
   void *argument;
 
   pthread_setname_np("callout");
+#ifdef __APPLE__
+  callout_thread_realtime();
+#endif
 
   pthread_mutex_lock(&callout_mtx);
 
@@ -169,14 +195,18 @@ static void *callout_thread_func(UNUSED void *arg) {
     c = callout_queue;
 
     if (!c) {
+      callout_wake_at = UINT64_MAX;
       pthread_cond_wait(&callout_cnd, &callout_mtx);
+      callout_wake_at = 0;
       continue;
     }
 
     mat = mach_absolute_time();
     if (mat < c->timeout) {
       mat_to_ts(c->timeout - mat, &ts);
+      callout_wake_at = c->timeout;
       pthread_cond_timedwait_relative_np(&callout_cnd, &callout_mtx, &ts);
+      callout_wake_at = 0;
       continue;
     }
 
@@ -232,7 +262,7 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
   UNUSED sbintime_t precision, void (*ftn)(void *), void *arg, int flags)
 {
   int result;
-  bool is_next_timeout;
+  bool too_late;
 
   pthread_mutex_lock(&callout_mtx);
 
@@ -250,11 +280,15 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
 
   callout_insert(c);
 
-  is_next_timeout = (c == callout_queue);
+  /* A thread that wakes up early looks again, so most resets need no signal. */
+  too_late = c->timeout < callout_wake_at;
+  if (too_late) {
+    callout_wake_at = 0;
+  }
 
   pthread_mutex_unlock(&callout_mtx);
 
-  if (is_next_timeout) {
+  if (too_late) {
     pthread_cond_signal(&callout_cnd);
   }
 

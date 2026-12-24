@@ -57,7 +57,6 @@
 #include <xhyve/vmm/io/vpmtmr.h>
 #include <xhyve/vmm/io/vrtc.h>
 #include <xhyve/firmware/bootrom.h>
-#include <xhyve/uvm_time.h>
 
 struct vlapic;
 
@@ -373,13 +372,6 @@ vm_signal_pause(struct vm *vm, bool pause) {
 		}
 	}
 	pthread_mutex_unlock(&vm->hv_pause_mtx);
-
-	if (pause) {
-		for (int i = 0; i < VM_MAXCPU; i++) {
-			if (CPU_ISSET(((unsigned) i), &vm->active_cpus))
-				vcpu_notify_event(vm, i, false);
-		}
-	}
 }
 
 
@@ -427,7 +419,7 @@ static void
 vm_free_mem_seg(struct mem_seg *seg)
 {
 	if (seg->object != NULL) {
-		vmm_ram_free(seg->gpa, seg->len, seg->object);
+		vmm_mem_free(seg->gpa, seg->len, seg->object);
 	}
 
 	bzero(seg, sizeof(*seg));
@@ -553,7 +545,7 @@ vm_malloc(struct vm *vm, uint64_t gpa, size_t len)
 
 	seg = &vm->mem_segs[vm->num_mem_segs];
 
-	if ((object = vmm_ram_alloc(gpa, len)) == NULL)
+	if ((object = vmm_mem_alloc(gpa, len)) == NULL)
 		return (ENOMEM);
 
 	seg->gpa = gpa;
@@ -1186,11 +1178,7 @@ restart:
 			break;
 		case VM_EXITCODE_HLT:
 			intr_disabled = ((vme->u.hlt.rflags & PSL_I) == 0);
-			if (uvm_timeline && vcpuid == 0)
-				uvm_time_segment(UVM_SEG_IDLE);
 			error = vm_handle_hlt(vm, vcpuid, intr_disabled);
-			if (uvm_timeline && vcpuid == 0)
-				uvm_time_segment(UVM_SEG_HOST);
 			break;
 		case VM_EXITCODE_PAGING:
 			error = 0;

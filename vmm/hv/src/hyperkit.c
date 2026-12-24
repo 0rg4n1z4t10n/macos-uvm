@@ -74,9 +74,8 @@
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/firmware/kcboot.h>
-#include <xhyve/uvm_fastblk.h>
+#include <xhyve/marks.h>
 #include <xhyve/uvm_kboot.h>
-#include <xhyve/uvm_time.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -270,9 +269,9 @@ vcpu_thread(void *param)
 	assert(error == 0);
 
 	if (vcpu == BSP) {
+		uvm_mark("first processor");
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
-		if (uvm_timeline)
-			uvm_time_event("firmware loaded");
+		uvm_mark("hand-over");
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
@@ -621,9 +620,6 @@ vcpu_loop(int vcpu, uint64_t startrip)
 	error = xh_vm_set_register(vcpu, VM_REG_GUEST_RIP, startrip);
 	assert(error == 0);
 
-	if (uvm_timeline && vcpu == BSP)
-		uvm_time_first_run();
-
 	while (1) {
 		error = xh_vm_run(vcpu, &vmexit[vcpu]);
 		if (error != 0)
@@ -907,10 +903,7 @@ main(int argc, char *argv[])
 	size_t memsize;
 	struct sigaction sa_ign;
 
-	uvm_time_init();
-	if (uvm_timeline)
-		uvm_time_event("main");
-
+	uvm_mark("main");
 	bvmcons = 0;
 	dump_guest_memory = 0;
 	progname = basename(argv[0]);
@@ -1023,13 +1016,12 @@ main(int argc, char *argv[])
 	caml_startup(argv) ;
 	caml_release_runtime_system();
 #endif
+	uvm_mark("options");
 	error = xh_vm_create();
 	if (error) {
 		fprintf(stderr, "Unable to create VM (%d)\n", error);
 		exit(1);
 	}
-	if (uvm_timeline)
-		uvm_time_event("VM created");
 
 	if (guest_ncpus < 1) {
 		fprintf(stderr, "Invalid guest vCPUs (%d)\n", guest_ncpus);
@@ -1043,14 +1035,14 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
+	uvm_mark("VM");
 	error = xh_vm_setup_memory(memsize, VM_MMAP_ALL);
 	if (error) {
 		fprintf(stderr, "Unable to setup memory (%d)\n", error);
 		exit(1);
 	}
-	if (uvm_timeline)
-		uvm_time_event("memory set up");
 
+	uvm_mark("memory");
 	error = init_msr();
 	if (error) {
 		fprintf(stderr, "init_msr error %d\n", error);
@@ -1071,15 +1063,12 @@ main(int argc, char *argv[])
 	rtc_init(rtc_localtime);
 	sci_init();
 
+	uvm_mark("chips");
 	/*
 	 * Exit if a device emulation finds an error in it's initilization
 	 */
 	if (init_pci() != 0)
 		exit(1);
-	uvm_fastblk_ports();
-	uvm_time_ports();
-	if (uvm_timeline)
-		uvm_time_event("init_pci done");
 
 	if (gdb_port != 0)
 		init_dbgport(gdb_port);
@@ -1098,17 +1087,17 @@ main(int argc, char *argv[])
 
 	error = smbios_build();
 	assert(error == 0);
+	uvm_mark("SMBIOS");
 
 	if (acpi) {
 		error = acpi_build(guest_ncpus);
 		assert(error == 0);
+		uvm_mark("ACPI");
 	}
 
 	if (bootrom()) {
 		fwctl_init();
 	}
-	if (uvm_timeline)
-		uvm_time_event("tables done");
 
 	rip = 0;
 
@@ -1202,6 +1191,7 @@ main(int argc, char *argv[])
 		}
 	}
 
+	uvm_mark("signals");
 	vcpu_add(BSP, BSP, rip);
 
 	/*

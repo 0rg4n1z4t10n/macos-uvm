@@ -1,2 +1,2 @@
-first=190  # firmware session 10
-setup="190"
+first=201  # the fallback on the direct boot's build
+setup="201"

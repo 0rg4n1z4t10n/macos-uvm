@@ -140,6 +140,33 @@ test_lapic_nonsense(void)
 	chips_free(vm);
 }
 
+static void
+test_tsc_deadline(void)
+{
+	struct vm *vm = chips_new();
+	struct vlapic *vlapic = vm_lapic(vm, 0);
+
+	lapic_put(vm, 0, APIC_OFFSET_SVR, 0x1ff);
+	vlapic_set_tsc_deadline(vlapic, 5000000, 0);
+	CHECK(vlapic_get_tsc_deadline(vlapic) == 0);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_LVT, 0x40050);
+	vlapic_set_tsc_deadline(vlapic, 5000000, 4000000);
+	CHECK(vlapic_get_tsc_deadline(vlapic) == 5000000);
+	CHECK(cpu_wait_intr(vm, 0, 1000) == 0x50);
+	CHECK(vlapic_get_tsc_deadline(vlapic) == 0);
+	lapic_put(vm, 0, APIC_OFFSET_EOI, 0);
+	vlapic_set_tsc_deadline(vlapic, 1, 2);
+	CHECK(cpu_wait_intr(vm, 0, 1000) == 0x50);
+	lapic_put(vm, 0, APIC_OFFSET_EOI, 0);
+
+	vlapic_set_tsc_deadline(vlapic, 20000000, 0);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_LVT, 0x50);
+	usleep(40000);
+	CHECK(cpu_intr(vm, 0) == -1);
+	CHECK(vlapic_get_tsc_deadline(vlapic) == 0);
+	chips_free(vm);
+}
+
 /* Dates that make no sense, and a new century while an alarm is set. */
 static void
 test_rtc(void)
@@ -257,6 +284,7 @@ main(void)
 	RUN(test_pic_init_again());
 	RUN(test_clock_rates());
 	RUN(test_lapic_nonsense());
+	RUN(test_tsc_deadline());
 	RUN(test_rtc());
 	RUN(test_lapic_divisor());
 	return (0);

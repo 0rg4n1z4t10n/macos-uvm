@@ -5,6 +5,8 @@
 #include <xhyve/vmm/vmm_instruction_emul.h>
 #include <xhyve/vmm/vmm_ioport.h>
 
+bool uvm_tsc_deadline(void) { return (true); }
+uint64_t uvm_host_tsc_hz(void) { return (1000000000); }
 struct vlapic *vm_lapic(struct vm *vm, int cpu) { CHECK(cpu >= 0 && cpu < VM_MAXCPU); return (vm->lapic[MIN(cpu, CHIP_CPUS)]); }
 struct vatpic *vm_atpic(struct vm *vm) { return (vm->atpic); }
 struct vatpit *vm_atpit(struct vm *vm) { return (vm->atpit); }

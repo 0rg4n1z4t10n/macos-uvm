@@ -42,8 +42,6 @@ struct vmxcap {
 
 struct vmxstate {
 	uint64_t nextrip;	/* next instruction to be executed by guest */
-	uint64_t vmcs_rip;	/* what the VMCS holds, if vmcs_rip_valid */
-	int	vmcs_rip_valid;
 	int	lastcpu;	/* host cpu that this 'vcpu' last ran on */
 	uint16_t vpid;
 };
