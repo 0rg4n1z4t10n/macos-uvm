@@ -169,6 +169,58 @@ test_depth(enum irq_mode mode)
 		free(r[i]);
 }
 
+/* A guest that names the same descriptor more than once. */
+static void
+test_same_request_twice(void)
+{
+	struct req *r = new_req(256 << 10);
+
+	for (int round = 0; round < 20; round++) {
+		driver_start(IRQ_MSI);
+		CHECK(submit(r, READ, 0, 256 << 10, 1));
+		for (int i = 1; i < vq.size; i++)
+			vq.avail->va_ring[i] = vq.avail->va_ring[0];
+		__atomic_store_n(&vq.avail->va_idx, vq.size, __ATOMIC_RELEASE);
+		gvq_kick(&vq);
+		__atomic_store_n(&vq.avail->va_idx, (uint16_t)(vq.size + 100), __ATOMIC_RELEASE);
+		gvq_kick(&vq);
+	}
+	driver_start(IRQ_MSI);
+	CHECK(request(r, READ, 0, 512, 1) == S_OK);
+	free(r);
+}
+
+/* After a reset the device touches neither the rings nor the buffers. */
+static void
+test_reset(void)
+{
+	enum { N = 20, LEN = 128 << 10 };
+	struct req *r[N];
+
+	for (int i = 0; i < N; i++)
+		r[i] = new_req(LEN);
+	for (int round = 0; round < 100 / scale; round++) {
+		driver_start(IRQ_MSI);
+		for (int i = 0; i < N; i++)
+			CHECK(submit(r[i], READ, 0, LEN, 1));
+		gvq_kick(&vq);
+		if (round & 1)
+			usleep((useconds_t)(rand() % 300));
+		vio_write(dev, VTCFG_R_STATUS, 1, 0);
+		for (int i = 0; i < N; i++)
+			memset(vm_ram + r[i]->gpa, 0xa5, 4096 + LEN);
+		memset(vm_ram + vq.gpa, 0xa5, vq.bytes);
+		usleep(300);
+		for (int i = 0; i < N; i++)
+			for (int j = 0; j < 4096 + LEN; j++)
+				CHECK(vm_ram[r[i]->gpa + (uint64_t)j] == 0xa5);
+		for (size_t j = 0; j < vq.bytes; j++)
+			CHECK(vm_ram[vq.gpa + j] == 0xa5);
+	}
+	for (int i = 0; i < N; i++)
+		free(r[i]);
+}
+
 /* block_if.c by itself: cancelling from another thread, and closing. */
 
 struct breq {
@@ -176,6 +228,7 @@ struct breq {
 	pthread_mutex_t mtx;
 	pthread_cond_t cond;
 	int done, err;
+	bool cancelled;
 };
 
 static void
@@ -222,12 +275,12 @@ test_blockif(void)
 
 			CHECK(e == 0 || e == EBUSY || e == EINVAL);
 			if (e == 0) {
-				b[i].done = -1;
+				b[i].cancelled = true;
 				cancelled++;
 			}
 		}
 		for (int i = 0; i < N; i++) {
-			if (b[i].done < 0)
+			if (b[i].cancelled)
 				continue;
 			pthread_mutex_lock(&b[i].mtx);
 			while (b[i].done == 0)
@@ -238,7 +291,7 @@ test_blockif(void)
 		}
 		CHECK(blockif_close(bc) == 0);
 		for (int i = 0; i < N; i++)
-			CHECK(b[i].done == 1 || b[i].done == -1);
+			CHECK(b[i].done == (b[i].cancelled ? 0 : 1));
 	}
 	CHECK(cancelled > 0 && ran > 0);
 	free(b);
@@ -266,6 +319,8 @@ main(void)
 	RUN(test_data(IRQ_MSIX));
 	RUN(test_depth(IRQ_MSI));
 	RUN(test_depth(IRQ_INTX));
+	RUN(test_same_request_twice());
+	RUN(test_reset());
 	unlink(image);
 	return (0);
 }

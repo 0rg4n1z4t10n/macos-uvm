@@ -27,6 +27,7 @@
  * $FreeBSD$
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -167,6 +168,7 @@ struct pci_vtblk_ioreq {
 	struct pci_vtblk_softc	       *io_sc;
 	uint8_t			       *io_status;
 	uint16_t			io_idx;
+	bool				io_busy;
 };
 
 /*
@@ -175,6 +177,8 @@ struct pci_vtblk_ioreq {
 struct pci_vtblk_softc {
 	struct virtio_softc vbsc_vs;
 	pthread_mutex_t vsc_mtx;
+	pthread_cond_t vsc_idle;	/* vbsc_busy became 0 */
+	int vbsc_busy;			/* requests block_if.c has */
 	struct vqueue_info vbsc_vq;
 	struct vtblk_config vbsc_cfg;
 	struct blockif_ctxt *bc;
@@ -205,6 +209,10 @@ pci_vtblk_reset(void *vsc)
 	struct pci_vtblk_softc *sc = vsc;
 
 	DPRINTF(("vtblk: device reset requested !\n"));
+	/* Once this returns the guest may use the buffers for anything. */
+	sc->vbsc_vq.vq_flags = 0;
+	while (sc->vbsc_busy > 0)
+		pthread_cond_wait(&sc->vsc_idle, &sc->vsc_mtx);
 	vi_reset_dev(&sc->vbsc_vs);
 }
 
@@ -226,6 +234,8 @@ pci_vtblk_done_locked(struct blockif_req *br, int err)
 	 * Return the descriptor back to the host.
 	 * We wrote 1 byte (our status) to host.
 	 */
+	if (!vq_ring_ready(&sc->vbsc_vq))
+		return;
 	vq_relchain(&sc->vbsc_vq, io->io_idx, 1);
 	vq_endchains_locked(&sc->vbsc_vq, 0);
 }
@@ -236,6 +246,9 @@ pci_vtblk_done(struct blockif_req *br, int err) {
 	struct pci_vtblk_softc *sc = io->io_sc;
 
 	pthread_mutex_lock(&sc->vsc_mtx);
+	io->io_busy = false;
+	if (--sc->vbsc_busy == 0)
+		pthread_cond_signal(&sc->vsc_idle);
 	pci_vtblk_done_locked(br, err);
 	pthread_mutex_unlock(&sc->vsc_mtx);
 }
@@ -273,6 +286,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	}
 
 	io = &sc->vbsc_ios[idx];
+	if (io->io_busy) {
+		vq_disable(vq);
+		return;
+	}
 	vbh = iov[0].iov_base;
 	memcpy(&io->io_req.br_iov, &iov[1],
 	       sizeof(struct iovec) * ((size_t)n - 2));
@@ -347,6 +364,8 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		return;
 	}
 	assert(err == 0);
+	io->io_busy = true;
+	sc->vbsc_busy++;
 }
 
 static void
@@ -400,6 +419,7 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 	}
 
 	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_cond_init(&sc->vsc_idle, NULL);
 
 	/* Customise the capabilities per-device */
 	vi_consts = (struct virtio_consts*)malloc(sizeof(struct virtio_consts));
