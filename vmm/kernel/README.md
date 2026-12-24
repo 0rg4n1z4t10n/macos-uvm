@@ -21,15 +21,40 @@ they are never uploaded, cached or logged.
 
 `FW` and `OSXKVM` must point at the firmware and the OpenCore files, as in `.github/workflows/kernel.yml`.
 `own-a` used the drivers that a normal boot loads (`kmutil showloaded` in the guest) in place of `sets/minimal.txt`;
-`live/301.sh` to `304.sh` do it from an empty runner, and add the patched kernels.
+`live/401.sh` does it from an empty runner, with patches 0001 and 0002.
 
 `kcboot-trace.sh` builds the kernel with `patches/0100-*` (prints around the removal of the kext bootstrap, and every
-5 s what each kernel thread waits for), makes a collection with all of recovery's drivers and starts it with `kcboot`
-(`live/302.sh`). It needs the kit (`kdk.sh`) and a recovery disk (`vm-up.sh` once) in the output directory.
+5 s what each kernel thread waits for), makes a collection with all of recovery's drivers and starts it with `kcboot`. It needs the kit (`kdk.sh`) and a recovery disk (`vm-up.sh` once) in the output directory.
 
 - AppleRTC panics in some boots, with Apple's kernel too, when the VM's clock has 128 bytes of memory. The VMM has
   given it 256 since 3f49db7. `SMC=1` leaves out OpenCore's VirtualSMC and Lilu.
 - Stop the VM before `kc.sh put`, or the old collection stays on the disk.
+
+## Direct boot
+
+`uvm-vmm -f kcboot` starts a collection with our kernel without firmware, OpenCore or boot.efi, up to a shell
+(run 51527756360, `kcboot-trace`, 2026-12-24). Apple's kernel stops there in three collections out of three: a destructor
+inside `OSKext::removeKextBootstrap` calls `bootstrapPublishPlatformData`, which waits for a service that never appears
+(found by the VMM thread's thread dump). The public source has no such function, so our kernel doesn't stop, and doesn't
+publish whatever that function publishes; `live/405.sh` lists the difference. `direct.sh` has the helpers for timed boots.
+
+## Measured changes
+
+Firmware path, 4 GB, 4 processors, `serial=3`, three boots each in rotated order on one runner (run 51527756360, `305.log`),
+seconds from the kernel's first line:
+
+| Kernel | to process 1 | to the shell |
+|---|---|---|
+| Unmodified | 8.41 (8.20 to 8.59) | 15.71 (15.21 to 16.01) |
+| 0001 whole strings to the serial port, 0002 | 6.26 (5.70 to 6.99) | 12.04 (11.59 to 12.79) |
+| The same and 0003 | 6.27 (5.37 to 6.85) | 11.88 (11.01 to 12.56) |
+
+0001 holds in every round. It speeds up printing only, so expect little from it with `serial=0`. 0003 adds nothing that three
+boots can show. On the firmware path the kernel sits at a random address and frees all memory below it page by page (505 and
+571 MB in two boots, `pmap_lowmem_finalize`); the direct boot has no such gap.
+
+`build-xnu.sh` uses open replacements for Apple's corecrypto headers (`linux/open/corecrypto`), whose licence allows no
+redistribution. `APPLE_CORECRYPTO=1` keeps Apple's, for comparing.
 
 ## Files
 
