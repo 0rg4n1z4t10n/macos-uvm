@@ -23,19 +23,22 @@ nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 
 ## Which channel
 
-Measured in one VM on a GitHub Mac runner (macOS 15.7 recovery, 4 CPUs, 4 GB, `ci/chanbench.py`,
-live script 118):
+Measured in one VM each on GitHub Mac runners (macOS 15.7 recovery, 4 CPUs, 4 GB, `ci/chanbench.py`,
+median; vsock and SSH side by side in live script 139, the other two in 118). The runners are VMs
+themselves, which makes every number larger than on a Mac of one's own.
 
-| | vsock | virtio console | serial shell | SSH |
-|---|---|---|---|---|
-| one byte and back | 2.9 ms | 6.9 ms | | |
-| `/usr/bin/true` to its exit code | 13 ms | 17 ms | 300 to 520 ms | |
-| to the guest | 38 MB/s | 0.36 MB/s | | |
-| from the guest | 33 MB/s | 0.25 MB/s | 0.007 MB/s | |
-| several commands at once | yes | yes, over our own framing | no | yes |
-| stdout and stderr apart | yes | yes | no | yes |
-| terminal with resize, signals, exit codes | yes | yes | exit codes only | yes |
-| needs in the guest | our agent, Apple's driver | our agent, Apple's driver | a shell on the console, kernel messages in between | sshd, a key, an account lookup, a working network |
+| | vsock | virtio console | serial shell | SSH, new connection | SSH, shared connection |
+|---|---|---|---|---|---|
+| one byte and back | 2.3 ms | 6.9 ms | | 3.6 ms | 4.5 ms |
+| `/usr/bin/true` to its exit code | 10 ms | 17 ms | 300 to 520 ms | 172 ms | 46 ms |
+| 16 of them at once | 0.31 s | | | 1.76 s | 0.37 s |
+| to the guest | 52 MB/s | 0.36 MB/s | | 18 MB/s | 27 MB/s |
+| from the guest | 61 MB/s | 0.25 MB/s | 0.007 MB/s | 42 MB/s | 36 MB/s |
+| several commands at once | yes | yes, over our own framing | no | yes | yes |
+| stdout and stderr apart | yes | yes | no | yes | yes |
+| terminal with resize, exit codes | yes | yes | exit codes only | yes | yes |
+| a signal to a running command | yes | yes | no | no | no |
+| needs in the guest | our agent, Apple's driver | our agent, Apple's driver | a shell on the console, kernel messages in between | sshd, its user and keys, a working network | the same |
 
 vsock is the choice: fastest, one connection per command with nothing to configure, and it works
 before the network and with kernel messages off the serial line, which saves seconds at boot.
