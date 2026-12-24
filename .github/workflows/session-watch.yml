@@ -29,7 +29,7 @@ jobs:
               for _ in $(seq 180); do
                 for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].name' | grep -qF "$name (ask" || continue
-                  echo "$name: run $run"; exec vmm/ci/watch-session.sh "$run" "$name"
+                  echo "$name: run $run"; w=vmm/ci/watch-session.sh; [ "$name" = xcode ] && w=recovery-xcode/ci/watch.sh; exec "$w" "$run" "$name"
                 done
                 sleep 20
               done
