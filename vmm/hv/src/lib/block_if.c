@@ -666,6 +666,9 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		abort();
 #endif
 	} else {
+		/* Before the lock, so that several VMs can share a map. */
+		if (block_map_is(nopt))
+			ro = 1;
 		fd = open(nopt, (ro ? O_RDONLY : O_RDWR) | extra);
 		if ((fd < 0) && !ro) {
 			/* Attempt a r/w fail with a r/o open */

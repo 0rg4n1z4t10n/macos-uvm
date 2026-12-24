@@ -8,7 +8,8 @@
  * so the kernel's own relocations have nothing to do; the kernel applies the
  * kexts' chained fixups itself from KC_hdrs_vaddr (i386_slide_and_rebase_image).
  * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
- * name of the collection's folder in the Preboot volume). The kernel is entered at _pstart in 32-bit protected
+ * name of the collection's folder in the Preboot volume), or media= and the UUID of
+ * the root's partition. The kernel is entered at _pstart in 32-bit protected
  * mode with paging off and boot_args in %eax, as osfmk/x86_64/start.s expects.
  * Its device tree, EFI memory map and EFI system table follow what boot.efi
  * hands over (vmm/tools/kentry.py shows a captured one); EFI runtime services
@@ -675,8 +676,16 @@ kcboot(void)
 	dt_str(&t, root, "compatible", "ACPI");
 	dt_str(&t, root, "model", "ACPI");
 	size_t chosen = dt_child(&t, root, "chosen");
-	dt_str(&t, chosen, "boot-uuid", config.uuid);
-	dt_str(&t, chosen, "apfs-preboot-uuid", config.uuid);
+	/* media=UUID names the partition itself: the root of an HFS+ disk, which has no volume group to look for. */
+	if (strncmp(config.uuid, "media=", 6) == 0) {
+		char matching[256];
+		snprintf(matching, sizeof(matching), "<dict><key>IOProviderClass</key><string>IOMedia</string>"
+		    "<key>UUID</key><string>%s</string></dict>", config.uuid + 6);
+		dt_str(&t, chosen, "root-matching", matching);
+	} else {
+		dt_str(&t, chosen, "boot-uuid", config.uuid);
+		dt_str(&t, chosen, "apfs-preboot-uuid", config.uuid);
+	}
 	/* launchd reads this as hw.osenvironment: "upgrade" is its restore mode. */
 	if (getenv("UVM_VMM_OSENV") != NULL)
 		dt_str(&t, chosen, "osenvironment", getenv("UVM_VMM_OSENV"));

@@ -29,7 +29,8 @@ if [ "${image##*.}" = dmg ]; then
   fi
 fi
 
-if [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; then
+# hostbase/hostbase.sh puts boot.kc and boot-uuid (media=UUID) here itself.
+if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; }; then
   dev=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$disk" | awk 'NR==1 {print $1}')
   trap 'hdiutil detach "$dev" > /dev/null 2>&1 || true' EXIT
   pre=$(python3 "$here/../recovery/volumes.py" "$dev" | awk -F'\t' '$2 == "Preboot" {print $1}')

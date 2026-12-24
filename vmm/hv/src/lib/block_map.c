@@ -73,6 +73,18 @@ sound(const struct block_map *m, uint64_t end)
 	return (true);
 }
 
+int
+block_map_is(const char *path)
+{
+	char magic[sizeof(((struct map_header *)0)->magic)];
+	int fd = open(path, O_RDONLY | O_CLOEXEC);
+	int is = fd >= 0 && pread(fd, magic, sizeof(magic), 0) == sizeof(magic) && memcmp(magic, MAP_MAGIC, sizeof(magic)) == 0;
+
+	if (fd >= 0)
+		close(fd);
+	return (is);
+}
+
 struct block_map *
 block_map_open(int fd, off_t *size, int *bad)
 {

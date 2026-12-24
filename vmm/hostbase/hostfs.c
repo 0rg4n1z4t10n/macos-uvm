@@ -12,6 +12,7 @@
  *   volume NAME
  *   tree HOST_FOLDER GUEST_FOLDER     everything below, on the same volume, that everyone may read
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
+ *   cache HOST_FOLDER GUEST_FOLDER    macOS's library cache, with a smaller signature (see sign_cache)
  *   dir GUEST_FOLDER [MODE]
  *   link GUEST_FILE TARGET
  *   drop GUEST_PATH
@@ -37,6 +38,7 @@
 
 #define BLOCK 4096u
 #define NODE 8192u
+#define PAGE 4096u
 #define PART_START (1u << 20)
 #define HFS_EPOCH 2082844800u
 #define ROOT_ID 2
@@ -51,7 +53,8 @@
 struct item {
 	struct item *parent, *child, *next;
 	char *name, *host, *target;
-	uint64_t size, mtime, inode;
+	uint8_t *head, *tail;       /* what the first PAGE bytes and those from TAIL_AT on are instead */
+	uint64_t size, mtime, inode, host_size, tail_at;
 	uint32_t id, uid, gid, block, children;
 	mode_t mode;
 };
@@ -144,7 +147,7 @@ static void take_stat(struct item *i, const struct stat *st)
 	i->gid = st->st_gid;
 	i->mtime = MTIME_NS(*st);
 	i->inode = st->st_ino;
-	i->size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
+	i->size = i->host_size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
 }
 
 /* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
@@ -198,6 +201,164 @@ static void take_tree(struct item *dir, const char *host, dev_t dev)
 	closedir(d);
 }
 
+/* SHA-256 (FIPS 180-4) */
+static void sha256(const uint8_t *data, size_t len, uint8_t out_hash[32])
+{
+	static uint32_t k[64], first[8];
+	uint32_t h[8];
+	if (!k[0])
+		for (uint32_t n = 0, p = 2; n < 64; p++) {
+			bool prime = true;
+			for (uint32_t d = 2; d * d <= p; d++)
+				prime &= p % d != 0;
+			if (!prime)
+				continue;
+			/* The first 32 bits of the fractions of the primes' cube and square roots. */
+			for (int root = 3; root >= 2; root--) {
+				unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
+				while (high - low > 1) {
+					unsigned __int128 mid = (low + high) / 2;
+					bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
+					*(under ? &low : &high) = mid;
+				}
+				if (root == 3)
+					k[n] = (uint32_t)low;
+				else if (n < 8)
+					first[n] = (uint32_t)low;
+			}
+			n++;
+		}
+	memcpy(h, first, sizeof h);
+	for (size_t at = 0, end = (len + 8) / 64 * 64 + 64; at < end; at += 64) {
+		uint8_t block[64] = {0};
+		uint32_t w[64], v[8];
+		if (at < len)
+			memcpy(block, data + at, len - at < 64 ? len - at : 64);
+		if (len >= at && len - at < 64)
+			block[len - at] = 0x80;
+		if (at + 64 == end)
+			for (int i = 0; i < 8; i++)
+				block[56 + i] = (uint8_t)((uint64_t)len * 8 >> (56 - 8 * i));
+		for (int i = 0; i < 16; i++)
+			w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
+#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
+		for (int i = 16; i < 64; i++)
+			w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
+			    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
+		memcpy(v, h, sizeof v);
+		for (int i = 0; i < 64; i++) {
+			uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + k[i] + w[i];
+			uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
+			memmove(v + 1, v, 7 * sizeof *v);
+			v[4] += a;
+			v[0] = a + b;
+		}
+		for (int i = 0; i < 8; i++)
+			h[i] += v[i];
+	}
+	for (int i = 0; i < 32; i++)
+		out_hash[i] = (uint8_t)(h[i / 4] >> (24 - 8 * (i % 4)));
+}
+
+static uint32_t get32(const uint8_t *p)
+{
+	return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+}
+
+static uint8_t *put32(uint8_t *p, uint32_t v)
+{
+	for (int i = 0; i < 4; i++)
+		p[i] = (uint8_t)(v >> (24 - 8 * i));
+	return p + 4;
+}
+
+static uint64_t get64le(const uint8_t *p)
+{
+	uint64_t v = 0;
+	for (int i = 7; i >= 0; i--)
+		v = v << 8 | p[i];
+	return v;
+}
+
+static bool read_at(int fd, void *to, size_t len, uint64_t at)
+{
+	for (ssize_t n; len; to = (char *)to + n, len -= (size_t)n, at += (uint64_t)n)
+		if ((n = pread(fd, to, len, (off_t)at)) <= 0)
+			return false;
+	return true;
+}
+
+/* The kernel reads the signature of the whole library cache before the first program starts: 32 bytes for
+ * each 4 KB of it. A signature with the first 20 bytes of each hash is one the kernel knows as well, and
+ * can be made from the old one without reading the cache: only the first page changes, which notes the
+ * signature's length. vmm/recovery/resign.py does the same to a copy of the file. */
+static bool sign_cache(struct item *i)
+{
+	enum { SUPER = 0xfade0cc0, DIRECTORY = 0xfade0c02, REQUIREMENTS = 0xfade0c01, CMS = 0xfade0b01, KEEP = 20, FIXED = 88 };
+	uint8_t *head = need(malloc(PAGE)), *old = NULL, hash[32], none[12];
+	const uint8_t *directory = NULL;
+	int fd = open(i->host, O_RDONLY);
+	uint64_t at, size;
+	bool done = false;
+
+	if (fd < 0 || i->size < PAGE || !read_at(fd, head, PAGE, 0) || memcmp(head, "dyld_v1", 7))
+		goto end;
+	at = get64le(head + 0x28);
+	size = get64le(head + 0x30);
+	if (at % PAGE || at > UINT32_MAX || size < 12 || size > 64u << 20 || at + size > i->size)
+		goto end;
+	old = need(malloc(size));
+	if (!read_at(fd, old, size, at) || get32(old) != SUPER || get32(old + 8) > (size - 12) / 8)
+		goto end;
+	for (uint32_t n = 0; n < get32(old + 8) && !directory; n++) {
+		uint32_t where = get32(old + 12 + 8 * n + 4);
+		if (where <= size - 44 && get32(old + where) == DIRECTORY && old[where + 36] == 32 && old[where + 37] == 2 && old[where + 39] == 12)
+			directory = old + where;
+	}
+	if (!directory)
+		goto end;
+	uint64_t left = size - (uint64_t)(directory - old), pages = at / PAGE;
+	uint32_t hashes = get32(directory + 16), name = get32(directory + 20);
+	if (get32(directory + 28) != pages || hashes > left || pages * 32 > left - hashes || name >= left ||
+	    !memchr(directory + name, 0, left - name))
+		goto end;
+	size_t name_len = strlen((const char *)directory + name) + 1, first = FIXED + name_len + 2 * KEEP;
+	size_t length = first + pages * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
+	uint8_t *tail = need(calloc(1, room)), *p = tail;
+	for (int b = 0; b < 8; b++)
+		head[0x30 + b] = (uint8_t)((uint64_t)room >> 8 * b);
+	uint32_t index[] = {SUPER, (uint32_t)total, 3, 0, 36, 2, (uint32_t)(36 + length), 0x10000, (uint32_t)(48 + length),
+	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)pages, (uint32_t)at, KEEP << 24 | 3 << 16 | 12};
+	for (size_t n = 0; n < sizeof index / sizeof *index; n++)
+		p = put32(p, index[n]);
+	p = tail + 36 + FIXED;
+	memcpy(p, directory + name, name_len);
+	p += name_len;
+	put32(put32(put32(none, REQUIREMENTS), 12), 0);
+	sha256(none, sizeof none, hash);
+	memcpy(p, hash, KEEP);
+	p += 2 * KEEP;
+	sha256(head, PAGE, hash);
+	memcpy(p, hash, KEEP);
+	for (uint64_t n = 1; n < pages; n++)
+		memcpy(p + n * KEEP, directory + hashes + n * 32, KEEP);
+	p += pages * KEEP;
+	memcpy(p, none, sizeof none);
+	put32(put32(p + sizeof none, CMS), 8);
+	i->head = head;
+	i->tail = tail;
+	i->tail_at = at;
+	i->size = at + room;
+	done = true;
+end:
+	if (!done)
+		free(head);
+	free(old);
+	if (fd >= 0)
+		close(fd);
+	return done;
+}
+
 static void read_spec(const char *path)
 {
 	FILE *f = fopen(path, "r");
@@ -218,16 +379,20 @@ static void read_spec(const char *path)
 			field[i] = strsep(&rest, "\t");
 		const char *what = field[0], *a = field[1], *b = field[2];
 		mode_t mode = (mode_t)strtoul(field[3] ? field[3] : !strcmp(what, "dir") && b ? b : "0", NULL, 8);
-		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
+		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "cache") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
 			die("%s:%d: a field is missing", path, number);
 		if (!strcmp(what, "volume"))
 			snprintf(volume, sizeof volume, "%s", a);
-		else if (!strcmp(what, "tree")) {
+		else if (!strcmp(what, "tree") || !strcmp(what, "cache")) {
 			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
 				die("%s:%d: no folder %s", path, number, a);
 			struct item *i = at_path(b, S_IFDIR | 0755);
 			take_stat(i, &st);
 			take_tree(i, a, st.st_dev);
+			for (i = i->child; i && *what == 'c'; i = i->next)
+				if (i->host && !strncmp(i->name, "dyld_shared_cache_", 18) && !sign_cache(i) &&
+				    !strstr(i->name, ".map") && !strstr(i->name, ".atlas"))
+					fprintf(stderr, "hostfs: %s keeps its signature\n", i->name);
 		} else if (!strcmp(what, "file")) {
 			if (stat(a, &st) < 0 || !S_ISREG(st.st_mode))
 				die("%s:%d: no file %s", path, number, a);
@@ -316,7 +481,7 @@ static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint6
 	return (uint32_t)out.nfiles;
 }
 
-static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t disk)
+static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk)
 {
 	static char buf[1 << 20];
 	struct stat st;
@@ -325,23 +490,28 @@ static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t 
 		die("%s: %s", path, strerror(errno));
 	if ((uint64_t)st.st_size != size || MTIME_NS(st) != mtime)
 		die("%s has changed", path);
-	for (uint64_t at = 0; at < size;) {
-		ssize_t n = read(fd, buf, sizeof buf);
-		if (n <= 0)
-			die("%s: %s", path, n ? strerror(errno) : "ends early");
-		write_at(out.fd, buf, (size_t)n, disk + at);
-		at += (uint64_t)n;
+	for (uint64_t at = 0; at < len;) {
+		size_t n = len - at < sizeof buf ? (size_t)(len - at) : sizeof buf;
+		if (!read_at(fd, buf, n, from + at))
+			die("%s can't be read", path);
+		write_at(out.fd, buf, n, disk + at);
+		at += n;
 	}
 	close(fd);
 }
 
 static void put_file(uint64_t disk, const struct item *i)
 {
-	out.theirs += i->size;
+	uint64_t from = i->head ? PAGE : 0, len = (i->tail ? i->tail_at : i->size) - from;
+	if (i->head) {
+		put(disk, i->head, PAGE);
+		put(disk + i->tail_at, i->tail, i->size - i->tail_at);
+	}
+	out.theirs += len;
 	if (out.copy)
-		copy_file(i->host, i->size, i->mtime, disk);
+		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from);
 	else
-		add_run(disk, i->size, 0, name_file(i->host, i->size, i->mtime, i->inode));
+		add_run(disk + from, len, from, name_file(i->host, i->host_size, i->mtime, i->inode));
 }
 
 static int by_disk(const void *a, const void *b)
@@ -907,7 +1077,7 @@ static void copy_map(const char *path)
 			write_at(out.fd, p, r->len, r->disk);
 			free(p);
 		} else
-			copy_file(m.names + m.files[r->file - 1].name, r->len, m.files[r->file - 1].mtime, r->disk);
+			copy_file(m.names + m.files[r->file - 1].name, m.files[r->file - 1].size, m.files[r->file - 1].mtime, r->where, r->len, r->disk);
 	}
 	finish(m.h.disk);
 }

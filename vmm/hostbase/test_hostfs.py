@@ -2,7 +2,7 @@
 """Tests hostfs on Linux or macOS: test_hostfs.py HOSTFS. Makes a map and an image of the same files,
 compares them byte for byte, and reads the volume back with a small HFS+ reader of its own.
 With fsck.hfsplus (Debian's hfsprogs) it is checked by Apple's fsck_hfs too."""
-import json, os, random, shutil, stat, struct, subprocess, sys, tempfile
+import hashlib, json, os, random, shutil, stat, struct, subprocess, sys, tempfile
 
 HEAD, RUN, FILE = struct.Struct("<8s7Q"), struct.Struct("<3Q2I"), struct.Struct("<4Q")
 PART = 1 << 20
@@ -95,6 +95,20 @@ class Volume:
                 yield here, mode, self.fork(88, value)
 
 
+def cache(rnd, pages=700):
+    """A file with the parts of a dyld cache that resign.py looks at."""
+    at = pages * 4096
+    data = bytearray(b"dyld_v1 x86_64h\0".ljust(at, b"\0"))
+    data[4096:] = rnd.randbytes(at - 4096)
+    name = b"com.apple.dyld.cache.x86_64h\0"
+    hashes = b"".join(hashlib.sha256(bytes(data[i * 4096:(i + 1) * 4096])).digest() for i in range(pages))
+    first = 44 + len(name)
+    cd = struct.pack(">9I4BI", 0xFADE0C02, first + len(hashes), 0x20100, 2, first, 44, 0, pages, at, 32, 2, 0, 12, 0) + name + hashes
+    blob = struct.pack(">5I", 0xFADE0CC0, 20 + len(cd), 1, 0, 20) + cd
+    struct.pack_into("<2Q", data, 0x28, at, len(blob))
+    return bytes(data) + blob
+
+
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -114,6 +128,7 @@ def main(hostfs):
     make("/usr/bin/holes", b"\0" * 9000 + b"end")
     for i in range(3000):
         make("/usr/bin/%s%d" % (rnd.choice(["Name", "name-", "_n", "Z.", "z ", "a" * 200]), i), rnd.randbytes(rnd.randrange(50)))
+    make("/dyld_shared_cache_x86_64h.01", cache(rnd))
     os.symlink("bin/tool", src + "/usr/link")
     expect["/usr/link"] = b"bin/tool"
     make("/private", b"no")
@@ -125,6 +140,18 @@ def main(hostfs):
     expect.update({"/sbin": None, "/sbin/launchd": expect["/usr/bin/tool"], "/etc": b"private/etc", "/dev": None,
                    "/usr/bin/[": expect["/usr/bin/tool"]})
     del expect["/usr/bin/page"]
+    resign = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../recovery/resign.py")
+    os.mkdir(work + "/cache")
+    shutil.copy2(src + "/dyld_shared_cache_x86_64h.01", work + "/cache/")
+    shutil.copy2(src + "/dyld_shared_cache_x86_64h.01", work + "/signed")
+    with open(work + "/cache/dyld_shared_cache_x86_64h.map", "w") as f:
+        f.write("text")
+    subprocess.check_call([sys.executable, resign, work + "/signed"], stdout=subprocess.DEVNULL)
+    with open(work + "/spec", "a") as f:
+        f.write("cache\t%s\t/System/Library/dyld\n" % (work + "/cache"))
+    expect.update({"/System": None, "/System/Library": None, "/System/Library/dyld": None,
+                   "/System/Library/dyld/dyld_shared_cache_x86_64h.map": b"text",
+                   "/System/Library/dyld/dyld_shared_cache_x86_64h.01": open(work + "/signed", "rb").read()})
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/" + kind])) for kind in ("map", "image")]
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
