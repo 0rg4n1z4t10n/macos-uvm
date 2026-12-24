@@ -60,7 +60,9 @@ for k in boot.efi SystemVersion.plist PlatformSupport.plist; do
   k=System/Library/CoreServices/$k
   [ -e "$d/vol/$k" ] || [ ! -f "$d/rec/$k" ] || { sudo cp -p "$d/rec/$k" "$d/vol/$k"; echo "from recovery: $k"; }
 done
-sudo find "$d/vol/private/etc" -name '*~orig' | while read -r f; do [ -e "${f%~orig}" ] || { sudo cp -p "$f" "${f%~orig}"; echo "from its original: ${f#"$d/vol/"}"; }; done
+for k in master.passwd passwd group hosts services protocols shells ttys localtime; do
+  [ -e "$d/vol/private/etc/$k" ] || [ ! -e "$d/rec/private/etc/$k" ] || { sudo cp -a "$d/rec/private/etc/$k" "$d/vol/private/etc/$k"; echo "from recovery: private/etc/$k"; }
+done
 for k in mach_kernel bin/bash sbin/launchd usr/lib/dyld System/Library/CoreServices/loginwindow.app private/etc/passwd; do [ -e "$d/vol/$k" ] || echo "missing: $k"; done
 sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
 # the booter only takes a kernel cache dated one second after the newer of the kernel and the driver folder
