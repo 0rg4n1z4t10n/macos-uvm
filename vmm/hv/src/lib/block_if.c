@@ -425,7 +425,11 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 	if (br->br_iovcnt <= 1)
 		buf = NULL;
 	err = 0;
-	switch (be->be_op) {
+	if (be->be_op != BOP_FLUSH && (br->br_offset < 0 || br->br_resid < 0 ||
+	    br->br_offset > bc->bc_size ||
+	    br->br_resid > bc->bc_size - br->br_offset))
+		err = EINVAL;
+	else switch (be->be_op) {
 	case BOP_READ:
 		if (buf == NULL) {
 			if ((len = block_preadv(bc, br->br_iov, br->br_iovcnt,

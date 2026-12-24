@@ -132,6 +132,49 @@ test_small_requests(enum irq_mode mode)
 	free(r);
 }
 
+static void
+test_out_of_range(void)
+{
+	struct { uint64_t sector; uint32_t num, flags; } d;
+	struct req *r = new_req(64 << 10);
+	struct stat st;
+	static const uint64_t far[] = { SECTORS, SECTORS + 1, 1ull << 40,
+		1ull << 54, 1ull << 55, (1ull << 55) + 1, ~0ull };
+
+	driver_start(IRQ_MSI);
+	pattern(1, 0, DATA(r), 4096);
+	CHECK(request(r, WRITE, 0, 4096, 1) == S_OK);
+	for (size_t i = 0; i < sizeof(far) / sizeof(far[0]); i++) {
+		CHECK(request(r, READ, far[i], 512, 1) == S_IOERR);
+		memset(DATA(r), 0x11, 512);
+		CHECK(request(r, WRITE, far[i], 512, 1) == S_IOERR);
+	}
+	CHECK(request(r, READ, SECTORS - 1, 1024, 1) == S_IOERR);
+	CHECK(request(r, WRITE, SECTORS - 1, 1024, 2) == S_IOERR);
+	CHECK(request(r, READ, SECTORS - 1, 512, 1) == S_OK);
+	CHECK(request(r, READ, 0, 4096, 1) == S_OK);
+	CHECK(pattern_ok(1, 0, DATA(r), 4096));
+
+	if (vio_read(dev, VTCFG_R_HOSTCAP, 4) & (1u << 13)) {
+		d.sector = 1; d.num = 1; d.flags = 0;
+		memcpy(DATA(r), &d, 16);
+		CHECK(request(r, DISCARD, 0, 16, 1) == S_OK);
+		/* 4 GB and a sector: not the one sector it would wrap to. */
+		d.sector = 2; d.num = (1u << 23) + 1;
+		memcpy(DATA(r), &d, 16);
+		CHECK(request(r, DISCARD, 0, 16, 1) == S_IOERR);
+		d.sector = ~0ull; d.num = 1;
+		memcpy(DATA(r), &d, 16);
+		CHECK(request(r, DISCARD, 0, 16, 1) == S_IOERR);
+		CHECK(request(r, READ, 0, 4096, 1) == S_OK);
+		for (int i = 0; i < 512; i++)
+			CHECK(DATA(r)[512 + i] == 0);
+		CHECK(pattern_ok(1, 1024, DATA(r) + 1024, 3072));
+	}
+	CHECK(fstat(image_fd, &st) == 0 && st.st_size == SIZE);
+	free(r);
+}
+
 /* As many as the queue holds, in any order, over and over. */
 static void
 test_depth(enum irq_mode mode)
@@ -319,6 +362,7 @@ main(void)
 	RUN(test_data(IRQ_MSIX));
 	RUN(test_depth(IRQ_MSI));
 	RUN(test_depth(IRQ_INTX));
+	RUN(test_out_of_range());
 	RUN(test_same_request_twice());
 	RUN(test_reset());
 	unlink(image);

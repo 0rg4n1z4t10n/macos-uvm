@@ -253,6 +253,14 @@ pci_vtblk_done(struct blockif_req *br, int err) {
 	pthread_mutex_unlock(&sc->vsc_mtx);
 }
 
+/* A sector no file can have is -1, which block_if.c rejects. */
+static off_t
+pci_vtblk_offset(uint64_t sector)
+{
+	return (sector > (uint64_t) INT64_MAX / DEV_BSIZE ? -1 :
+	    (off_t) (sector * DEV_BSIZE));
+}
+
 static void
 pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 {
@@ -294,7 +302,7 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	memcpy(&io->io_req.br_iov, &iov[1],
 	       sizeof(struct iovec) * ((size_t)n - 2));
 	io->io_req.br_iovcnt = n - 2;
-	io->io_req.br_offset = (off_t)(vbh->vbh_sector * DEV_BSIZE);
+	io->io_req.br_offset = pci_vtblk_offset(vbh->vbh_sector);
 	io->io_status = iov[--n].iov_base;
 
 	/*
@@ -339,8 +347,8 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 			return;
 		}
 		vbdiscard = iov[1].iov_base;
-		io->io_req.br_offset = (off_t) vbdiscard->sector * DEV_BSIZE;
-		io->io_req.br_resid = vbdiscard->num_sectors * DEV_BSIZE;
+		io->io_req.br_offset = pci_vtblk_offset(vbdiscard->sector);
+		io->io_req.br_resid = (ssize_t) vbdiscard->num_sectors * DEV_BSIZE;
 		err = blockif_delete(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_FLUSH:
