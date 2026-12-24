@@ -208,14 +208,21 @@ pci_vtnet_reset(void *vsc)
 
 	DPRINTF(("vtnet: device reset requested !\n"));
 
+	/* The transmit thread looks at its queue with this lock held. */
+	pthread_mutex_lock(&sc->tx_mtx);
 	sc->resetting = 1;
+	sc->vsc_queues[VTNET_RXQ].vq_flags = 0;
+	sc->vsc_queues[VTNET_TXQ].vq_flags = 0;
+	pthread_mutex_unlock(&sc->tx_mtx);
 
 	/*
 	 * Wait for the transmit and receive threads to finish their
-	 * processing.
+	 * processing. They take the device's lock to raise an interrupt.
 	 */
+	pthread_mutex_unlock(&sc->vsc_mtx);
 	pci_vtnet_txwait(sc);
 	pci_vtnet_rxwait(sc);
+	pthread_mutex_lock(&sc->vsc_mtx);
 
 	sc->vsc_rx_ready = 0;
 	sc->rx_merge = 1;
@@ -512,7 +519,8 @@ pci_vtnet_tx_thread(void *param)
 	for (;;) {
 		/* note - tx mutex is locked here */
 		while (sc->resetting || !vq_has_descs(vq)) {
-			vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
+			if (vq_ring_ready(vq))
+				vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
 			mb();
 			if (!sc->resetting && vq_has_descs(vq))
 				break;

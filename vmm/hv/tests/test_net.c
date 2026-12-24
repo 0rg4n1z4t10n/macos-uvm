@@ -129,6 +129,8 @@ start(enum irq_mode mode)
 	uint8_t junk[BUF_SIZE];
 
 	driver_start(mode, 0);
+	CHECK(net_taken());
+	usleep(1000);
 	while (net_recv(junk, sizeof(junk)) > 0)
 		;
 	rx_fill();
@@ -194,6 +196,49 @@ test_frame_too_long(void)
 	works();
 }
 
+/* A driver that starts over while frames move in both directions. */
+static int sending;
+
+static void *
+sender(void *arg)
+{
+	uint8_t f[200] = { 0 };
+
+	(void)arg;
+	while (__atomic_load_n(&sending, __ATOMIC_SEQ_CST)) {
+		net_send(f, sizeof(f));
+		while (net_recv(f, sizeof(f)) > 0)
+			;
+	}
+	return (NULL);
+}
+
+static void
+test_reset_under_load(void)
+{
+	static const enum irq_mode modes[] = { IRQ_MSI, IRQ_INTX, IRQ_MSIX };
+	uint8_t f[200] = { 0 };
+	pthread_t t;
+
+	__atomic_store_n(&sending, 1, __ATOMIC_SEQ_CST);
+	pthread_create(&t, NULL, sender, NULL);
+	for (int i = 0; i < 100; i++) {
+		driver_start(modes[i % 3], 0);
+		rx_fill();
+		for (int k = 0; k < rand() % 200; k++)
+			(void)tx_put(f, sizeof(f));
+		vio_write(dev, VTCFG_R_STATUS, 1, 0);
+		memset(vm_ram + rx.gpa, 0xa5, rx.bytes);
+		memset(vm_ram + tx.gpa, 0xa5, tx.bytes);
+		usleep(200);
+		for (size_t k = 0; k < rx.bytes; k++)
+			CHECK(vm_ram[rx.gpa + k] == 0xa5 && vm_ram[tx.gpa + k] == 0xa5);
+	}
+	__atomic_store_n(&sending, 0, __ATOMIC_SEQ_CST);
+	pthread_join(t, NULL);
+	start(IRQ_MSI);
+}
+
 int
 main(void)
 {
@@ -208,5 +253,6 @@ main(void)
 	RUN(test_host_refuses());
 #endif
 	RUN(test_frame_too_long());
+	RUN(test_reset_under_load());
 	_exit(0);
 }
