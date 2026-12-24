@@ -24,7 +24,7 @@ after() {
   local d=vm-hfs-$1; [ -s "$d/ready.json" ] || return
   local uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
   "${uc[@]}" put -m 755 "$W/vmm/guest/build/lookup" /tmp/lookup; "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
-  "${uc[@]}" exec --timeout "${AFTER:-40}" -- /bin/sh -c "${FIRSTCMD:-/tmp/memnow ${FIRST:-}}; /tmp/lookup -t github.com; ${MEMNOW:+/tmp/memnow -w $MEMNOW}" 2> /dev/null | python3 -c '
+  "${uc[@]}" exec --timeout "${AFTER:-40}" -- /bin/sh -c "${FIRSTCMD:-/tmp/memnow ${FIRST:-}}; /tmp/lookup -t github.com; ${MEMNOW:+/tmp/memnow -w $MEMNOW}" 2> "$main/log/after-$1.txt" | python3 -c '
 import sys, time
 t0 = float(open(sys.argv[1]).read())
 print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip()) for line in iter(sys.stdin.readline, "")))' "$d/t0" "$1" | tee -a log/rows.txt
