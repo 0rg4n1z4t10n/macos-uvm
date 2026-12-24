@@ -1,0 +1,27 @@
+== 126
+ROW tag                fw kernel  load1  ready    cmd
+ROW gate-a           8.50  16.84  24.92  29.02  29.55 | guest: exec 8.352776 start 11.781426 mounted 11.781962 services 11.786494 data 12.199350 net 12.325 disk 12.474  start 12.20 listen 12.20 now 12.22 | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/warm.txt OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 7 s
+  PID   TT  STAT      TIME COMMAND
+    1   ??  S      0:03.31 /sbin/launchd
+    6   ??  Ss     0:00.27 /usr/local/uvm/uvm-init agent --ready 7071
+    7   ??  Ss     0:00.21 /usr/local/uvm/uvm-init dns
+    8   ??  Ss     0:00.21 /usr/local/uvm/uvm-net net en0
+    9   ??  Ss     0:00.36 /usr/local/uvm/uvm-init disks
+   17   ??  Ss     0:00.04 /bin/sh -c ps ax; cat /var/run/uvm-init.txt
+   18   ??  R      0:00.04 ps ax
+exec 8.352776
+start 11.781426
+mounted 11.781962
+services 11.786494
+data 12.199350
+NET gate-w1        started 26.67 | lookup (279 ms) 26.95 | connected 26.97 | answer HTTP/1.1 301 27.00
+ROW gate-w1          8.65      -      -  26.30  26.72 | guest: exec 5.595268 start 8.653688 mounted 8.654018 services 8.669345 data 8.973021 net 9.313 disk 9.251  start 8.97 listen 8.97 now 8.98 | BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET warm-w2        started 71.39 | lookup (320 ms) 71.70 | connected 71.73 | answer HTTP/1.1 301 71.75
+ROW warm-w2          9.02      -      -  71.13  71.45 | guest: exec 6.347840 start 9.311118 mounted 9.312222 data 9.461712 services 9.481330 net 9.837 disk 9.845  start 9.75 listen 9.75 now 9.76 | BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+ROW own-w3           8.82      -      -  27.05  27.51 | guest: start 9.070417 mounted 9.076795 data 9.223533 services 9.263539 net 9.613 disk 9.630  start 9.53 listen 9.53 now 9.54 | BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET own-w3         started 27.44 | lookup (1341 ms) 28.78 | connected 28.80 | answer HTTP/1.1 301 28.83
+NET gate-w4        started 28.31 | lookup (286 ms) 28.60 | connected 28.63 | answer HTTP/1.1 301 28.66
+ROW gate-w4          8.56      -      -  28.04  28.39 | guest: exec 6.400614 start 10.206900 mounted 10.207233 services 10.210468 data 10.411925 net 10.516 disk 10.586  start 10.42 listen 10.42 now 10.43 | BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+[exit 0 after 233 s]

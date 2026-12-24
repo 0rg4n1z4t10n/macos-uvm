@@ -1,0 +1,103 @@
+== 125
+ROW tag                fw kernel  load1  ready    cmd
+cc -arch x86_64 -std=c11 -O2 -g -fno-common -fvisibility=hidden -DXHYVE_CONFIG_ASSERT -DVERSION=\"0.0.2\" -DVERSION_SHA1=\"0.0.2\" -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-deprecated-declarations -Wno-address-of-packed-member -Wno-unknown-warning-option -Wno-gnu-variable-sized-type-not-at-end -Wno-pointer-sign -Wno-sometimes-uninitialized -Wno-int-conversion -Wno-incompatible-function-pointer-types  -Isrc/include -MMD -c src/lib/pci_virtio_net_vmnet.c -o build/lib/pci_virtio_net_vmnet.o
+ROW own-a            8.19  18.30  25.83  28.64  28.99 | guest: start 9.942806 mounted 9.947924 data 10.104069 services 10.225346 net 10.515 disk 10.479  start 10.38 listen 10.38 now 10.39 | REBUILD=1 BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 100 s
+  28.389 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  28.440 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  28.475 AMFI: [non-fatal] unable to accelerate context: uvm-net-55554944ff391187db3e3668a33c9284cb791180 | 245
+  28.770 net: en0 192.168.65.2/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 9.8, up 0.2, dhcp 69.1, setup 9.2, all 92.1
+ROW own-1           11.75      -      -  30.15  30.54 | guest: start 7.478016 mounted 7.486582 data 7.666088 services 7.704223 net 8.309 disk 8.323  start 8.25 listen 8.25 now 8.26 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET own-1      started 30.50 | lookup (1579 ms) 32.08 | connected 32.10 | answer HTTP/1.1 301 32.12
+8.309
+started
+lookup (17 ms)
+connected
+answer HTTP/1.1 301
+started
+lookup (39 ms)
+connected
+answer HTTP/1.1 301
+started
+lookup (12 ms)
+connected
+answer HTTP/1.1 301
+started
+lookup (8 ms)
+connected
+answer HTTP/1.1 301
+started
+lookup (8 ms)
+connected
+answer HTTP/1.1 301
+started
+lookup (7 ms)
+connected
+answer HTTP/1.1 301
+VM started 1798104063.428166
+1798104093.584776 IP 0.0.0.0.68 > 255.255.255.255.67: BOOTP/DHCP, Request from 02:be:98:d8:a5:6d, length 300
+1798104093.616503 IP 192.168.65.1.67 > 192.168.65.3.68: BOOTP/DHCP, Reply, length 300
+1798104093.619126 IP 0.0.0.0.68 > 255.255.255.255.67: BOOTP/DHCP, Request from 02:be:98:d8:a5:6d, length 300
+1798104093.620488 IP 192.168.65.1.67 > 192.168.65.3.68: BOOTP/DHCP, Reply, length 300
+1798104093.629920 ARP, Announcement 192.168.65.3, length 46
+1798104095.490869 ARP, Request who-has 192.168.65.1 tell 192.168.65.3, length 46
+1798104095.490879 ARP, Reply 192.168.65.1 is-at 12:97:65:9a:04:64, length 28
+1798104095.496617 IP 192.168.65.3.54014 > 192.168.65.1.53: 38270+ A? github.com. (28)
+1798104095.497675 IP 192.168.65.1.53 > 192.168.65.3.54014: 38270 1/0/0 A 20.169.109.160 (44)
+1798104096.223546 IP 192.168.65.3.53084 > 192.168.65.1.53: 12912+ A? www.wikipedia.org. (35)
+1798104096.247758 IP 192.168.65.1.53 > 192.168.65.3.53084: 12912 2/0/0 CNAME dyna.wikimedia.org., A 198.35.26.224 (80)
+
+11 packets captured
+87 packets received by filter
+0 packets dropped by kernel
+/System/Library/dyld/dyld_shared_cache_x86_64: 76.0 of 736.9 MB in memory, 203 ranges, in 1393 parts of 64 KB (87.1 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 10.7 of 116.0 MB in memory, 41 ranges, in 207 parts of 64 KB (12.9 MB)
+/usr/lib/dyld: 0.6 of 1.0 MB in memory, 4 ranges, in 12 parts of 64 KB (0.8 MB)
+/usr/local/uvm/uvm-init: 0.1 of 0.3 MB in memory, 2 ranges, in 3 parts of 64 KB (0.2 MB)
+/usr/local/uvm/uvm-net: 0.1 of 0.3 MB in memory, 3 ranges, in 3 parts of 64 KB (0.2 MB)
+/usr/local/uvm/lookup: 0.0 of 0.1 MB in memory, 2 ranges, in 1 parts of 64 KB (0.1 MB)
+/usr/bin/true: 0.0 of 0.0 MB in memory, 1 ranges, in 1 parts of 64 KB (0.1 MB)
+/bin/sh: 0.0 of 0.0 MB in memory, 1 ranges, in 1 parts of 64 KB (0.1 MB)
+/bin/bash: 0.5 of 0.6 MB in memory, 4 ranges, in 9 parts of 64 KB (0.6 MB)
+     210     411    2316 warm.txt
+91.0742 MB
+ROW warm-a           7.94  17.37  25.24  28.97  29.28 | guest: exec 8.193104 start 11.274450 mounted 11.274821 data 11.427703 services 11.436697 net 11.820 disk 11.733  start 11.62 listen 11.63 now 11.64 | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/warm.txt OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 8 s
+-rwxr-xr-x  1 root  wheel   26752 Dec 24 09:21 /sbin/launchd
+-rwxr-xr-x  1 root  wheel  553952 Oct 12 08:39 /sbin/launchd.apple
+
+/usr/local/uvm:
+total 1888
+drwxr-xr-x  13 root  admin     416 Dec 24 09:21 .
+drwxr-xr-x   3 root  admin      96 Dec 24 09:21 ..
+-rwxr-xr-x   1 root  wheel    3475 Dec 24 09:21 init.sh
+-rwxr-xr-x   1 root  wheel  119600 Dec 24 09:21 lookup
+-rw-r--r--   1 root  admin       8 Dec 24 09:21 mode
+-rwxr-xr-x   1 root  wheel  101360 Dec 24 09:21 resident
+-rwxr-xr-x   1 root  wheel    2334 Dec 24 09:21 shell.sh
+-rwxr-xr-x   1 root  wheel  101392 Dec 24 09:21 uvm-ifname.dylib
+-rwxr-xr-x   1 root  wheel  292720 Dec 24 09:21 uvm-init
+-rwxr-xr-x   1 root  wheel  293216 Dec 24 09:21 uvm-net
+-rwxr-xr-x   1 root  wheel   26752 Dec 24 09:21 uvm-start
+-rwxr-xr-x   1 root  wheel     886 Dec 24 09:21 vsockd.pl
+-rw-r--r--   1 root  wheel    2316 Dec 24 09:21 warm.txt
+exec 8.193104
+start 11.274450
+mounted 11.274821
+data 11.427703
+services 11.436697
+NET warm-4     started 26.92 | lookup (268 ms) 27.19 | connected 27.21 | answer HTTP/1.1 301 27.24
+ROW warm-4           8.42      -      -  26.64  27.05 | guest: exec 5.975825 start 9.441074 mounted 9.441451 data 9.578952 services 9.607648 net 9.947 disk 9.959  start 9.85 listen 9.85 now 9.86 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+9.947
+ROW own-5            8.38      -      -  24.90  25.29 | guest: start 7.766282 mounted 7.770775 data 7.892895 services 7.938235 net 8.335 disk 8.400  start 8.21 listen 8.21 now 8.22 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET own-5      started 25.17 | lookup (1295 ms) 26.46 | connected 26.49 | answer HTTP/1.1 301 26.51
+8.335
+ROW own-6            8.42      -      -  25.64  26.13 | guest: start 8.003407 mounted 8.008566 data 8.179608 services 8.248428 net 8.779 disk 8.967  start 8.65 listen 8.65 now 8.67 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET own-6      started 25.99 | lookup (1657 ms) 27.65 | connected 27.67 | answer HTTP/1.1 301 27.69
+8.779
+NET warm-7     started 26.53 | lookup (289 ms) 26.82 | connected 26.84 | answer HTTP/1.1 301 26.86
+ROW warm-7           8.74      -      -  26.25  26.69 | guest: exec 5.655779 start 8.292279 mounted 8.292694 data 8.400527 services 8.412910 net 8.755 disk 8.836  start 8.67 listen 8.67 now 8.68 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+8.755
+[exit 0 after 399 s]
