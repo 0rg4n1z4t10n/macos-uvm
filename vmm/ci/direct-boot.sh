@@ -1,6 +1,7 @@
 #!/bin/bash
 # Boot a macOS recovery image straight into its kernel with uvm-vmm, no firmware:
-#   direct-boot.sh IMAGE VMDIR
+#   direct-boot.sh IMAGE VMDIR     start the VM (in the background unless FOREGROUND=1)
+#   direct-boot.sh --stop VMDIR    power it off
 # IMAGE is Apple's BaseSystem.dmg as downloaded, or a raw image (a .cdr from mkrecovery.sh).
 # VMDIR keeps this VM's files: the raw disk (for a .dmg), the kernel collection and boot UUID taken
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
@@ -11,9 +12,13 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
+. "$here/stopvmm.sh"
+VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
+if [ "$1" = --stop ]; then
+  cd "$2"; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
+fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 mkdir -p "$2"; cd "$2"
-VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 
 disk=$image
 if [ "${image##*.}" = dmg ]; then
@@ -42,6 +47,7 @@ fi
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
+onevm
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SYSTEM_ID,UVM_VMM_SMC)
 mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,ahci-hd,"$disk")
