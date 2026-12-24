@@ -1,0 +1,14 @@
+23:25:16
+System-wide memory free percentage: 91%
+Pages free:                              207659.
+Pages wired down:                        317157.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  837  23448  25.3   10:35 /usr/libexec/siriknowledged
+  167  33372  19.1   11:34 /usr/libexec/mobileassetd
+17856   6264   9.2   00:00 /System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf
+  983  35840   3.9   10:12 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3471987691
+  111  39628   3.3   11:36 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ps: stdout: Broken pipe

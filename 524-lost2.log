@@ -1,0 +1,76 @@
+== 524
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+CACHE region at 0x7ff800000000 size 0x100004000, largest slide 0x3f384000
+CACHE region at 0x7ff900000000 size 0x0, largest slide 0x0
+CACHE region at 0x7ff800000000 size 0x200000000, largest slide 0x1fc60000
+CACHE region at 0x7ff900000000 size 0x0, largest slide 0x0
+HOST cut+nest-p first use of a page 1.47 us, arithmetic 38 ms
+ROW hfs-cut+nest-p 3.06 3.17 3.03 | guest: start 2.513155 process-1 1.916007 init 2.070093 mounted 2.518576 services 2.529066 data 2.588404 net 2.701 agent start 2.593244 listen 2.599392 now 2.605459
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.803 pmap_initialized | 1.081 kernproc | 1.143 gIOCatalogue | 1.204 kernelcache_uuid_valid | 1.443 real_ncpus | 1.446 real_ncpus | 1.998 nbuf_headers | 2.326 rootdev | 2.329 rootvp | 2.359 rootvnode | 
+PAGES cut+nest-p    15848 first uses of a page up to the first command
+AFTER cut+nest-p 4.15 Thu Dec 24 22:09:28 UTC 2026 | 4.17 kern.boottime: { sec = 1798150166, usec = 0 } Thu Dec 24 22:09:26 2026 | 4.21 started | 4.23 lookup (29 ms) | 4.26 connected | 4.28 answer HTTP/1.1 301
+AFTER cut+nest-p 4.15 Thu Dec 24 22:09:28 UTC 2026 | 4.17 kern.boottime: { sec = 1798150166, usec = 0 } Thu Dec 24 22:09:26 2026 | 4.21 started | 4.23 lookup (29 ms) | 4.26 connected | 4.28 answer HTTP/1.1 301
+HOST cut+nortc-p first use of a page 1.83 us, arithmetic 38 ms
+ROW hfs-cut+nortc-p - - - | guest: agent 
+kcboot: kext list 220848 bytes, was 4326396 (48 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 126 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-cut+nortc-p:
+0.801 pmap_initialized | 0.989 kernproc | 1.044 gIOCatalogue | 1.094 kernelcache_uuid_valid | 1.304 real_ncpus | 1.308 real_ncpus | 1.527 nbuf_headers | 
+PAGES cut+nortc-p     7741 first uses of a page up to the first command
+PAGES cut+nortc-p     7741 first uses of a page up to the first command
+HOST cut+low256-p first use of a page 2.68 us, arithmetic 39 ms
+ROW hfs-cut+low256-p 2.58 2.69 2.53 | guest: start 2.028486 process-1 1.425634 init 1.620330 mounted 2.031298 services 2.038100 data 2.090174 net 2.201 agent start 2.094150 listen 2.099055 now 2.104881
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (15 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.694 pmap_initialized | 0.933 kernproc | 0.985 gIOCatalogue | 1.043 kernelcache_uuid_valid | 1.256 real_ncpus | 1.259 real_ncpus | 1.460 nbuf_headers | 1.852 rootdev | 1.854 rootvp | 1.884 rootvnode | 
+PAGES cut+low256-p    15258 first uses of a page up to the first command
+AFTER cut+low256-p 3.68 Thu Dec 24 22:11:16 UTC 2026 | 3.71 kern.boottime: { sec = 1798150274, usec = 0 } Thu Dec 24 22:11:14 2026 | 3.73 started | 3.76 lookup (33 ms) | 3.79 connected | 3.82 answer HTTP/1.1 301
+AFTER cut+low256-p 3.68 Thu Dec 24 22:11:16 UTC 2026 | 3.71 kern.boottime: { sec = 1798150274, usec = 0 } Thu Dec 24 22:11:14 2026 | 3.73 started | 3.76 lookup (33 ms) | 3.79 connected | 3.82 answer HTTP/1.1 301
+Thu Dec 24 22:11:17 UTC 2026
+new is cut+nest+low256
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+HOST new+ready-d0 first use of a page 1.88 us, arithmetic 39 ms
+ROW hfs-new+ready-d0 2.41 2.52 2.36 | guest: start 1.825681 process-1 1.277980 init 1.455164 mounted 1.827819 services 1.834186 data 1.887882 net 1.990 agent start 1.891768 listen 1.897094 now 1.902497
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.694 pmap_initialized | 0.870 kernproc | 0.916 gIOCatalogue | 0.960 kernelcache_uuid_valid | 1.161 real_ncpus | 1.163 real_ncpus | 1.313 nbuf_headers | 1.742 rootdev | 1.743 rootvp | 1.779 rootvnode | 
+AFTER new+ready-d0 3.49 Thu Dec 24 22:11:20 UTC 2026 | 3.52 kern.boottime: { sec = 1798150279, usec = 0 } Thu Dec 24 22:11:19 2026 | 3.53 started | 3.56 lookup (29 ms) | 3.59 connected | 3.61 answer HTTP/1.1 301
+AFTER new+ready-d0 3.49 Thu Dec 24 22:11:20 UTC 2026 | 3.52 kern.boottime: { sec = 1798150279, usec = 0 } Thu Dec 24 22:11:19 2026 | 3.53 started | 3.56 lookup (29 ms) | 3.59 connected | 3.61 answer HTTP/1.1 301
+HOST best-d1 first use of a page 1.76 us, arithmetic 38 ms
+ROW hfs-best-d1    2.57 2.71 2.54 | guest: start 2.031184 process-1 1.407696 init 1.620494 mounted 2.033143 services 2.040279 data 2.098726 net 2.272 agent start 2.103219 listen 2.106626 now 2.116250
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.727 pmap_initialized | 0.942 kernproc | 1.006 gIOCatalogue | 1.052 kernelcache_uuid_valid | 1.245 real_ncpus | 1.543 nbuf_headers | 1.819 rootdev | 1.823 rootvp | 1.850 rootvnode | 
+AFTER best-d1 3.97 Thu Dec 24 22:11:27 UTC 2026 | 4.02 kern.boottime: { sec = 1798150285, usec = 0 } Thu Dec 24 22:11:25 2026 | 4.06 started | 4.08 lookup (43 ms) | 4.11 connected | 4.14 answer HTTP/1.1 301
+AFTER best-d1 3.97 Thu Dec 24 22:11:27 UTC 2026 | 4.02 kern.boottime: { sec = 1798150285, usec = 0 } Thu Dec 24 22:11:25 2026 | 4.06 started | 4.08 lookup (43 ms) | 4.11 connected | 4.14 answer HTTP/1.1 301
+HOST cut-d1 first use of a page 1.93 us, arithmetic 39 ms
+ROW hfs-cut-d1     2.37 2.46 2.30 | guest: start 1.845543 process-1 1.307238 init 1.476660 mounted 1.847754 services 1.853878 data 1.905890 net 1.994 agent start 1.910285 listen 1.916114 now 1.924209
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.741 pmap_initialized | 0.929 kernproc | 0.968 gIOCatalogue | 1.009 kernelcache_uuid_valid | 1.179 real_ncpus | 1.183 real_ncpus | 1.355 nbuf_headers | 1.712 rootdev | 1.715 rootvp | 1.748 rootvnode | 
+AFTER cut-d1 3.37 Thu Dec 24 22:11:32 UTC 2026 | 3.41 kern.boottime: { sec = 1798150291, usec = 0 } Thu Dec 24 22:11:31 2026 | 3.41 started | 3.44 lookup (25 ms) | 3.47 connected | 3.49 answer HTTP/1.1 301
+AFTER cut-d1 3.37 Thu Dec 24 22:11:32 UTC 2026 | 3.41 kern.boottime: { sec = 1798150291, usec = 0 } Thu Dec 24 22:11:31 2026 | 3.41 started | 3.44 lookup (25 ms) | 3.47 connected | 3.49 answer HTTP/1.1 301
+HOST new+ready-d1 first use of a page 1.81 us, arithmetic 38 ms
+ROW hfs-new+ready-d1 2.25 2.34 2.20 | guest: start 1.757076 process-1 1.305925 init 1.424953 mounted 1.761751 services 1.771583 data 1.852221 net 1.950 agent start 1.857436 listen 1.862705 now 1.868726
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.580 pmap_initialized | 0.802 kernproc | 0.857 gIOCatalogue | 0.927 kernelcache_uuid_valid | 1.105 real_ncpus | 1.109 real_ncpus | 1.258 nbuf_headers | 1.645 rootdev | 1.647 rootvp | 1.676 rootvnode | 
+AFTER new+ready-d1 3.20 Thu Dec 24 22:11:37 UTC 2026 | 3.22 kern.boottime: { sec = 1798150296, usec = 0 } Thu Dec 24 22:11:36 2026 | 3.23 started | 3.26 lookup (27 ms) | 3.30 connected | 3.32 answer HTTP/1.1 301
+AFTER new+ready-d1 3.20 Thu Dec 24 22:11:37 UTC 2026 | 3.22 kern.boottime: { sec = 1798150296, usec = 0 } Thu Dec 24 22:11:36 2026 | 3.23 started | 3.26 lookup (27 ms) | 3.30 connected | 3.32 answer HTTP/1.1 301
+HOST cut-d2 first use of a page 1.90 us, arithmetic 41 ms

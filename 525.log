@@ -1,0 +1,60 @@
+== 525
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ 
+34096 ifname-arm64
+9104 ifname-x86_64
+101280 ktrace
+34000 ktrace-arm64
+13208 ktrace-x86_64
+119600 lookup
+35936 lookup-arm64
+19264 lookup-x86_64
+101872 mapwrite
+34576 mapwrite-arm64
+13720 mapwrite-x86_64
+101424 memnow
+34144 memnow-arm64
+13288 memnow-x86_64
+101744 naps
+34456 naps-arm64
+13640 naps-x86_64
+101360 resident
+34064 resident-arm64
+13224 resident-x86_64
+101552 signed
+34272 signed-arm64
+13424 signed-x86_64
+101392 uvm-ifname.dylib
+293536 uvm-init
+127936 uvm-init-arm64
+107008 uvm-init-x86_64
+294032 uvm-net
+31392 uvm-pid1
+6272 uvm-pid1.o
+HOST new+ready+few-p first use of a page 3.26 us, arithmetic 45 ms
+ROW hfs-new+ready+few-p - - - | guest: agent 
+kcboot: kext list 181599 bytes, was 4326396 (72 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 135 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-new+ready+few-p:
+1.886 pmap_initialized | 2.115 kernproc | 2.184 gIOCatalogue | 2.254 kernelcache_uuid_valid | 2.597 real_ncpus | 2.602 real_ncpus | 2.602 real_ncpus | 
+PAGES new+ready+few-p     6739 first uses of a page up to the first command
+PAGES new+ready+few-p     6739 first uses of a page up to the first command
+ROW hfs-new+ready-p 2.74 2.89 2.70 | guest: start 2.095280 process-1 1.603035 init 1.758085 mounted 2.097299 services 2.103326 data 2.186074 net 2.394 agent start 2.193124 listen 2.199484 now 2.264795
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2508 bytes
+0.884 pmap_initialized | 1.111 kernproc | 1.165 gIOCatalogue | 1.241 kernelcache_uuid_valid | 1.451 real_ncpus | 1.455 real_ncpus | 1.456 real_ncpus | 1.713 nbuf_headers | 1.714 nbuf_headers | 1.718 nbuf_headers | 2.036 rootdev | 2.039 rootvp | 2.069 rootvnode | 
+ROW hfs-new+ready-p 2.74 2.89 2.70 | guest: start 2.095280 process-1 1.603035 init 1.758085 mounted 2.097299 services 2.103326 data 2.186074 net 2.394 agent start 2.193124 listen 2.199484 now 2.264795
+-rw-r--r--  1 runner  staff  126610 Dec 24 23:25 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+ready-p.prof.json.gz
+-rw-r--r--  1 runner  staff    1033 Dec 24 23:24 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+ready-p.txt
+ROW hfs-new+ready-t 3.70 3.80 3.62 | guest: start 3.176106 process-1 2.691622 init 2.845470 mounted 3.178757 services 3.184807 data 3.241721 net 3.338 agent start 3.246515 listen 3.250905 now 3.257626
+kcboot: the kernel is ready from an earlier start
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2556 bytes
+0.794 pmap_initialized | 2.206 kernproc | 2.262 gIOCatalogue | 2.331 kernelcache_uuid_valid | 2.529 real_ncpus | 2.531 real_ncpus | 2.727 nbuf_headers | 3.097 rootdev | 3.100 rootvp | 3.126 rootvnode | 
+-rw-r--r--  1 runner  staff  6250416 Dec 24 23:25 vm-hfs-new+ready-t/kt
+ROW hfs-new+ready-t 3.70 3.80 3.62 | guest: start 3.176106 process-1 2.691622 init 2.845470 mounted 3.178757 services 3.184807 data 3.241721 net 3.338 agent start 3.246515 listen 3.250905 now 3.257626
+-rw-r--r--  1 runner  staff  396004 Dec 24 23:25 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+ready-t.kt.xz
+-rw-r--r--  1 runner  staff    1033 Dec 24 23:25 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-new+ready-t.txt
+[exit 0 after 276 s]

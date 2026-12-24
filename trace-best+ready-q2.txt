@@ -1,0 +1,23 @@
+1798150094.031851
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark   55885 us (+ 55885) started
+uvm-vmm: mark   56007 us (+   122) arguments
+uvm-vmm: mark   56042 us (+    35) options
+uvm-vmm: mark   56783 us (+   740) VM
+uvm-vmm: mark   58853 us (+  2070) memory
+uvm-vmm: mark   60160 us (+  1307) chips
+uvm-vmm: mark   60231 us (+    70) hostbridge
+uvm-vmm: mark   60900 us (+   669) virtio-blk
+uvm-vmm: mark   61006 us (+   105) virtio-net
+uvm-vmm: mark   61302 us (+   296) virtio-sock
+uvm-vmm: mark   61541 us (+   239) lpc
+uvm-vmm: mark   61607 us (+    65) SMBIOS
+uvm-vmm: mark   61673 us (+    66) ACPI
+uvm-vmm: mark   61950 us (+   276) signals
+uvm-vmm: mark   62844 us (+   894) first processor
+uvm-vmm: mark   65676 us (+  2831) other processors
+uvm-vmm: mark   69063 us (+  3387) kernel prepared
+uvm-vmm: mark   74623 us (+  5560) hand-over
+python 1798150097.041151
+end 1798150097.138251
+start 2.401745 process-1 1.639202 init 1.910791 mounted 2.404113 services 2.412567 data 2.514188 net 2.658 

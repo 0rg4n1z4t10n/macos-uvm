@@ -1,0 +1,19 @@
+== 523
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST best-z1 first use of a page 3.16 us, arithmetic 52 ms
+ROW hfs-best-z1    3.45 3.60 3.40 | guest: start 2.737248 process-1 1.963169 init 2.244757 mounted 2.740574 services 2.748782 data 2.833907 net 3.013 agent start 2.844724 listen 2.853826 now 2.861755
+kcboot: kext list 222462 bytes, was 4326396 (63 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.973 pmap_initialized | 1.245 kernproc | 1.333 gIOCatalogue | 1.397 kernelcache_uuid_valid | 1.704 real_ncpus | 1.710 real_ncpus | 2.037 nbuf_headers | 2.496 rootdev | 2.497 rootvp | 2.533 rootvnode | 
+AFTER best-z1 5.11 mlock 1 MB 4.501 ok, wired 3756 MB | 5.15 started | 5.19 lookup (49 ms) | 5.23 connected | 5.25 answer HTTP/1.1 301
+AFTER best-z1 5.11 mlock 1 MB 4.501 ok, wired 3756 MB | 5.15 started | 5.19 lookup (49 ms) | 5.23 connected | 5.25 answer HTTP/1.1 301
+HOST best+lazy-z1 first use of a page 3.11 us, arithmetic 51 ms
+ROW hfs-best+lazy-z1 4.22 4.65 4.10 | guest: start 3.174286 process-1 2.183738 init 2.574734 mounted 3.180258 services 3.191098 data 3.289249 net 3.566 agent start 3.298527 listen 3.305331 now 3.314760
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.349 pmap_initialized | 1.642 kernproc | 1.737 gIOCatalogue | 1.805 kernelcache_uuid_valid | 2.150 real_ncpus | 2.153 real_ncpus | 2.156 real_ncpus | 2.476 nbuf_headers | 3.020 rootdev | 3.023 rootvp | 3.072 rootvnode | 
