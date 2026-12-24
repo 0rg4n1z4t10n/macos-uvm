@@ -5,5 +5,5 @@ naps() {
   sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
   sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
 }
-naps full; naps lazy && grep -q "50.0 s" "$main/log/naps-lazy.txt" && turns 2 full lazy
-grep -h "kcboot: the timer" "$main/log/vmm-lazy-n.txt"; cat log/rows.txt
+naps best; naps best+lazy && grep -q "50.0 s" "$main/log/naps-best+lazy.txt" && turns 3 best best+lazy
+grep -h "kcboot: the timer" "$main/log/vmm-best+lazy-n.txt"; cat log/rows.txt

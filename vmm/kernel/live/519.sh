@@ -2,4 +2,4 @@
 # with two of them, so nothing comes after this, and everything else is saved before.
 ls "$OUT"/log/519-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=o; lists full; turns 6 full ahead1; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
+TURN=o; lists best; turns 6 best ahead1+best; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
