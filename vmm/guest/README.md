@@ -17,7 +17,7 @@ layers that need it: `kill -USR1 1` hands process 1 over to Apple's launchd, and
 connections survive that.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
-`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.reboot-env=1`. Marks in
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
 

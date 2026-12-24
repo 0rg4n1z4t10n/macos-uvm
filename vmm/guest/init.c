@@ -357,12 +357,9 @@ static void to_launchd(void)
 	}
 	sigprocmask(SIG_SETMASK, &none, NULL);
 	chdir("/");
-	char v[16], *env[] = {NULL, NULL};
-	if (bootarg("uvm.reboot-env", v, sizeof v))
-		env[0] = "XPC_USERSPACE_REBOOTED=1";
 	for (int fd = 0; fd < 3; fd++)
 		close(fd);
-	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, env);
+	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
 	hold_low_fds();
 	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
 }
