@@ -44,6 +44,9 @@ rm -rf "$dir/off1s5"; block off1s5
 check "the second try finishes it" bash -c "! grep -qw off1s5 <<< '$(left)'"
 block off1s3
 check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE 'TIMER_SIGNAL=always|MEM_UNALIGNED=1|VMNET_WAIT=1|IOAPIC_ALWAYS=1.*SMC_LATE=1|standin: screen')" = 5 ]
+block off1s7
+check "what isn't in the set yet reaches the VMM too" [ "$(cat "$dir"/off1s7/log/vmm-[1-9]*.err | grep -cE 'nbuf=1024 lq_nslots=2 mbuf_pool=64 .*CLOCK_LATER=1.*WHOLE_NEST=1|READY=../ready.kc')" = 2 ]
+check "the kept kernel is made by a start that doesn't count" bash -c "grep -q ROW '$dir'/off1s7/log/make-*-try-ready.txt && ! grep -q make '$dir/off1s7/log/bench.txt'"
 check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"

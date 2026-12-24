@@ -44,7 +44,10 @@ start() {
   if [ "$way" != firmware ]; then
     local with=$B/direct-boot.sh; [ "$way" = program ] && with=$program
     dir=$OUT/vm-$tag; mkdir -p "$dir"; clone "image-$image/disk.img" "$dir/disk.img"
-    cp "image-$image/boot-uuid" "$dir/"; cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"
+    cp "image-$image/boot-uuid" "$dir/"
+    # An HFS+ start uses the kernel's file itself: UVM_VMM_READY knows it by its inode and times.
+    if grep -q '^media=' "$dir/boot-uuid"; then ln -s "$OUT/kernel${key:+-net}.kc" "$dir/boot.kc"
+    else cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"; fi
     outside "$dir" & w=$!
     boot "$tag" env "$@" NETKEY= "$with" "$dir/disk.img" "$dir"
     touch "$dir/over"; wait $w; cp "$dir/web.t" "log/web-$tag.txt" 2> /dev/null
@@ -77,6 +80,7 @@ while read -r line <&3; do
   tag=$pos-${config//:/-}
   echo "== $(date -u +%T) $tag: $*"
   guard
+  if [[ " $* " = *" UVM_VMM_READY="* && ! -e ready.kc ]]; then start "make-$tag" "$@" > "log/make-$tag.txt" 2>&1 < /dev/null; guard; fi
   start "$tag" "$@" 2>&1 < /dev/null | tee "log/start-$tag.txt"
   "$here/bench.py" row "$pos" "$config" "log/web-$tag.txt" < "log/start-$tag.txt" >> log/bench.txt
   tail -1 log/bench.txt; push

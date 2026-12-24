@@ -51,7 +51,11 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - Bash started by the agent itself (44): only shell commands gain, and the benchmark's first command is none.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
-`uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.
+Three things aren't in the finished set. Each is added to it in the same rounds, and they have a table of their own:
+
+- `uvm-start` (39), in `direct-boot.sh`'s place.
+- The kernel kept ready for the next start (45). A start that doesn't count makes the file first, so what's measured is every start but the first.
+- Eight smaller cuts in the kernel's start (46), all together. Once some are chosen, each goes into `OFF_SETTINGS` by itself. They need a disk with process 1 of this branch, which sets the clock.
 
 ## When the finished set changes
 
