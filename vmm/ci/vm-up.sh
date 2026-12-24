@@ -32,7 +32,7 @@ if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   p=$(python3 "$here/../recovery/volumes.py" "$d" | awk -F'\t' '$2 == "Preboot" {print $1}')
   sudo mkdir -p /tmp/uvm-kcpre && sudo mount -t apfs -o rdonly "/dev/$p" /tmp/uvm-kcpre
   k=$(sudo find /tmp/uvm-kcpre -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
-  sudo cp "$k" boot.kc && sudo chmod a+r boot.kc
+  sudo cp "$k" boot.kc && sudo chmod a+rw boot.kc
   echo "$k" | sed -E 's|^/tmp/uvm-kcpre/([^/]+)/.*|\1|' > boot-uuid
   sudo umount /tmp/uvm-kcpre; hdiutil detach "$d" > /dev/null
   [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY"
