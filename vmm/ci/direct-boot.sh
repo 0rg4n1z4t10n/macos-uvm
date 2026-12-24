@@ -15,7 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 . "$here/stopvmm.sh"
 VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 if [ "$1" = --stop ]; then
-  cd "$2"; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
+  cd "$2"; sudo -n pkill -QUIT -f "$VMM_CORE" 2>/dev/null; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
 fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 mkdir -p "$2"; cd "$2"
