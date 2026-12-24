@@ -1,0 +1,91 @@
+== 514
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+2026-12-24 19:54:13.179 simctl[4093:10072] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+device: rc 70 after 6 s
+xcodebuild: error: Unable to find a destination matching the provided destination specifier:
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
+Command line invocation:
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -configuration Release -destination generic/platform=iOS build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 19:54:18.603 xcodebuild[4100:10089] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+2026-12-24 19:54:19.430 xcodebuild[4100:10085] Writing error result bundle to /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/ResultBundle_2026-24-12_11-54-0019.xcresult
+xcodebuild: error: Unable to find a destination matching the provided destination specifier:
+		{ generic:1, platform:iOS }
+
+	Ineligible destinations for the "Probe" scheme:
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
+0
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+2026-12-24 19:54:20.661 simctl[4111:10149] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+== ad hoc
+rc 0, 43 s: xcrun --sdk macosx swiftc a.swift -o mac
+    
+rc 0, 0 s: codesign -f -s - --identifier dev.uvm.probe -o runtime mac
+    
+rc 0, 0 s: codesign --verify --deep --strict -v mac
+    mac: valid on disk
+    mac: satisfies its Designated Requirement
+rc 0, 0 s: ./mac
+    signed program runs
+rc 1, 1 s: codesign --verify --strict -v mac
+    mac: main executable failed strict validation
+rc 70, 67 s: xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dds -destination platform=iOS Simulator,id=1E861750-5C75-4518-94E5-38C
+    
+    	Ineligible destinations for the "Probe" scheme:
+    		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
+find: /uvm/work/dds/Build/Products: No such file or directory
+rc 1, 0 s: codesign --verify --deep --strict -v 
+    No such file or directory
+rc 1, 0 s: codesign -dvv 
+    No such file or directory
+cp: /uvm/work/dd/Build/Products/Release-iphoneos/Probe.app: No such file or directory
+== certificate in a temporary keychain
+rc 0, 0 s: openssl req -x509 -newkey rsa:2048 -nodes -days 2 -config c.cnf -keyout k.pem -out c.pem
+    ......+++++
+    writing new private key to 'k.pem'
+    -----
+rc 0, 0 s: openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout pass:uvm
+    
+rc 0, 0 s: security create-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security unlock-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 1 s: security import c.p12 -k /uvm/work/sign/test.keychain-db -P uvm -T /usr/bin/codesign
+    1 identity imported.
+rc 0, 0 s: security set-key-partition-list -S apple-tool:,apple: -s -k uvm /uvm/work/sign/test.keychain-db
+        0x00000018 <uint32>=0x00000001 
+        0x00000019 <uint32>=0x00000001 
+        0x0000001A <uint32>=0x00000001 
+rc 0, 0 s: security list-keychains -d user -s /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security find-identity -p codesigning /uvm/work/sign/test.keychain-db
+      1) 75F036604B0020C5674B8975BC7EB424E3A23FA6 "uvm signing test" (CSSMERR_TP_NOT_TRUSTED)
+         1 identities found
+    
+      Valid identities only
+         0 valid identities found
+rc 0, 1 s: xcrun --sdk macosx swiftc a.swift -o mac2
+    
+rc 1, 1 s: codesign -f -s 75F036604B0020C5674B8975BC7EB424E3A23FA6 --keychain /uvm/work/sign/test.keychain-db mac2
+    error: The specified item could not be found in the keychain.
+rc 1, 0 s: codesign -dvv mac2
+    mac2: code object is not signed at all
+rc 1, 0 s: codesign --verify --strict -v mac2
+    mac2: code object is not signed at all
+    In architecture: x86_64
+rc 0, 0 s: ./mac2
+    signed program runs
+rc 1, 0 s: codesign -f -s 75F036604B0020C5674B8975BC7EB424E3A23FA6 --keychain /uvm/work/sign/test.keychain-db --deep Probe.app
+    error: The specified item could not be found in the keychain.
+rc 1, 0 s: codesign --verify --deep --strict -v Probe.app
+    Probe.app: No such file or directory
+rc 0, 0 s: security delete-keychain /uvm/work/sign/test.keychain-db
+    
+a.swift
+mac
+mac2
+[exit 0 after 129 s]

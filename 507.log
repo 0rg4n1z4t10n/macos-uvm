@@ -1,0 +1,24 @@
+== 507
+== work: VM ready at 5.49 s, first command done at 5.87 s
+/dev/disk0 /dev/disk1 /dev/disk2 registered, matched, active, busy 0 (593 ms),
+registered, matched, active, busy 0 (1186 ms),
+== runtime: VM ready at 4.75 s, first command done at 4.94 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (708 ms),
+registered, matched, active, busy 0 (692 ms),
+== map: VM ready at 4.42 s, first command done at 4.65 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (619 ms),
+registered, matched, active, busy 0 (606 ms),
+== work runtime: VM ready at 7.21 s, first command done at 7.39 s
+/dev/disk0 /dev/disk1 /dev/disk2 registered, matched, active, busy 0 (787 ms),
+registered, matched, active, busy 0 (2090 ms),
+!registered, !matched, active, busy 0,
+== 3 empty files: VM ready at 6.27 s, first command done at 6.44 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (631 ms),
+registered, matched, active, busy 0 (653 ms),
+!registered, !matched, active, busy 0,
+!registered, !matched, active, busy 0,
+== map work: VM ready at 4.49 s, first command done at 4.70 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (556 ms),
+registered, matched, active, busy 0 (575 ms),
+!registered, !matched, active, busy 0,
+[exit 127 after 79 s]

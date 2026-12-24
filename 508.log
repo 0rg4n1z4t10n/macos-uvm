@@ -1,0 +1,24 @@
+== 508
+1
+== ahci: VM ready at 4.94 s, first command done at 5.15 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (826 ms),
+== one cpu: VM ready at 9.76 s, first command done at 9.85 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (701 ms),
+registered, matched, active, busy 0 (589 ms),
+!registered, !matched, active, busy 0,
+!registered, !matched, active, busy 0,
+== all drivers: VM ready at 9.05 s, first command done at 9.28 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (870 ms),
+registered, matched, active, busy 0 (920 ms),
+!registered, !matched, active, busy 0,
+!registered, !matched, active, busy 0,
+== root on ahci: VM ready at 5.30 s, first command done at 5.61 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (745 ms),
+!registered, !matched, active, busy 0,
+!registered, !matched, active, busy 0,
+== late cpus: VM ready at 5.68 s, first command done at 5.89 s
+/dev/disk0 /dev/disk1 registered, matched, active, busy 0 (928 ms),
+registered, matched, active, busy 0 (948 ms),
+!registered, !matched, active, busy 0,
+!registered, !matched, active, busy 0,
+[exit 127 after 65 s]

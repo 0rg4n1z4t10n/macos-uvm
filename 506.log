@@ -1,0 +1,106 @@
+== 506
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 9G -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/work/macos-uvm/macos-uvm/out/all/disk.map -s 7,virtio-sock,guest_cid=3,path=/Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock -s 8,virtio-blk,/Users/runner/work/macos-uvm/macos-uvm/out/xcode/disk.map -s 9,virtio-blk,/dev/disk6,ro -s 10,virtio-blk,/Users/runner/work/macos-uvm/macos-uvm/out/work.dmg -s 31,lpc -l com1,stdio -f kcboot,/Users/runner/work/macos-uvm/macos-uvm/out/vm/boot.kc,media=4B309136-7B7C-8D27-A9F9-5EA24B9135AE,serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 uvm.net=0 uvm.disks=0
+uvm-vmm 23401: disk.map, system-id 878874a661b2ae5297fa9a0c0b276a5d, serial in /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x10000016e, registered, matched, active, busy 0 (436 ms), retain 7>
+  |   "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
+  +-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x10000017a, registered, matched, active, busy 0 (435 ms), retain 9>
+    +-o Apple Inc. BHYVE-2716-B6F0-28A6 Media  <class IOMedia, id 0x10000017b, registered, matched, active, busy 0 (435 ms), retain 11>
+      +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x10000017d, registered, matched, active, busy 0 (1 ms), retain 6>
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000189, !registered, !matched, active, busy 0 (3 ms), retain 6>
+        +-o uvm@1  <class IOMedia, id 0x1000001aa, registered, matched, active, busy 0 (3 ms), retain 10>
+          +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001ac, registered, matched, active, busy 0 (1 ms), retain 7>
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000174, registered, matched, active, busy 0 (421 ms), retain 7>
+  |   "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
+  +-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x10000017f, registered, matched, active, busy 0 (416 ms), retain 8>
+    +-o Apple Inc. BHYVE-B091-43C1-777A Media  <class IOMedia, id 0x100000180, registered, matched, active, busy 0 (416 ms), retain 11>
+      +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x100000182, registered, matched, active, busy 0 (1 ms), retain 6>
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x10000018d, !registered, !matched, active, busy 0 (4 ms), retain 6>
+        +-o uvmxcode@1  <class IOMedia, id 0x1000001a9, registered, matched, active, busy 0 (4 ms), retain 10>
+          +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001ab, registered, matched, active, busy 0 (1 ms), retain 7>
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000177, !registered, !matched, active, busy 0, retain 8>
+      "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000179, !registered, !matched, active, busy 0, retain 8>
+      "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
++-o pci1275,1275@0  <class IOPCIDevice, id 0x10000015b, registered, matched, active, busy 0 (2 ms), retain 8>
+      "IOName" = "pci1275,1275"
+      "pcidebug" = "0:0:0"
++-o scsi@3  <class IOPCIDevice, id 0x10000015c, registered, matched, active, busy 0 (575 ms), retain 11>
+  |   "pcidebug" = "0:3:0"
+  |   "IOName" = "scsi"
++-o ethernet@7  <class IOPCIDevice, id 0x10000015e, registered, matched, active, busy 0 (544 ms), retain 10>
+  |   "pcidebug" = "0:7:0"
+  |   "IOName" = "ethernet"
++-o scsi@8  <class IOPCIDevice, id 0x10000015f, registered, matched, active, busy 0 (514 ms), retain 11>
+  |   "pcidebug" = "0:8:0"
+  |   "IOName" = "scsi"
++-o scsi@9  <class IOPCIDevice, id 0x100000160, registered, matched, active, busy 1 (49191 ms), retain 10>
+  |   "pcidebug" = "0:9:0"
+  |   "IOName" = "scsi"
++-o scsi@A  <class IOPCIDevice, id 0x100000161, registered, matched, active, busy 1 (49164 ms), retain 10>
+  |   "pcidebug" = "0:10:0"
+  |   "IOName" = "scsi"
++-o ISA@1F  <class IOPCIDevice, id 0x100000162, registered, matched, active, busy 0 (9 ms), retain 22>
+      "IOName" = "pci8086,7000"
+      "pcidebug" = "0:31:0"
+    | |   |         |   "BSD Name" = "disk1"
+    | |   |         |   "Preferred Block Size" = 512
+    | |   |         |   "Size" = 6930399232
+    | |   |             |   "Preferred Block Size" = 512
+    | |   |             |   "Size" = 6928302080
+    | |   |             |   "BSD Name" = "disk1s1"
+    | |   |         |   "BSD Name" = "disk0"
+    | |   |         |   "Preferred Block Size" = 512
+    | |   |         |   "Size" = 15309205504
+    | |   |             |   "Preferred Block Size" = 512
+    | |   |             |   "Size" = 15307108352
+    | |   |             |   "BSD Name" = "disk0s1"
+[    1.490546]: [0 (ctx)] virtual bool AppleDiskImagesController::start(IOService *)::163: kext version: 385.140.4
+[    2.179948]: Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">4B309136-7B7C-8D27-A9F9-5EA24B9135AE</string></dict>
+[    2.185414]: Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/scsi@3/AppleVirtIOPCITransport/AppleVirtIOBlockStorageDevice/IOBlockStorageDriver/Apple Inc. BHYVE-2716-B6F0-28A6 Media/IOGUIDPartitionScheme/uvm@1
+[    2.185421]: BSD root: disk1s1, major 1, minor 3
+[    2.226978]: BootCache: Root disk is an SSD, not caching
+[   13.152855]: dev_init:310: disk0 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+[   13.153014]: dev_init:313: disk0 device_handle block size 512 block count 29900792 features 0 internal solidstate
+[   13.156060]: apfs_vfsop_mount:2566: unable to mount from /dev/disk0s1: 79
+[   13.359686]: hfs: mounted uvmxcode on device disk0s1
+[   13.565286]: hfs: unmount initiated on uvmxcode on device disk0s1
+[   17.536115]: PMRD: disk spindown accelerated, was 10 min
+[   26.811720]: System Policy: diskarbitrationd(52) allow file-read-data /dev/rdisk1s1hfs: mounted uvmxcode on device disk0s1
+[   26.946298]: hfs: set VeryLowDisk: vol:uvmxcode, freeblks:0, dangerlimit:37370
+[   26.951197]: disk0s1: I/O error.
+[   45.794086]: PMRD: disk spindown restored to 10 min
+[exit 0 after 6 s]

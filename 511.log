@@ -1,0 +1,136 @@
+== 511
+VM ready at 8.37 s, first command done at 8.73 s
+      99
+launchd up after about 11 s
+ln: /Applications/Xcode.app: Read-only file system
+/dev/disk4s1 on /uvm (apfs, local, journaled, noatime)
+/dev/disk2s1 on /uvm/xcode (hfs, local, read-only)
+drwxr-xr-x  2 root  wheel   88 Dec 24 17:59 .
+drwxr-xr-x  4 root  wheel  176 Jan  1  1970 ..
+lrwxr-xr-x  1 root  wheel   75 Dec 24 17:59 *.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+set up in 36 s
+2026-12-24 17:59:37.149 simctl[146:824] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+2026-12-24 17:59:47.164 simctl[146:824] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+runtime: 
+2026-12-24 17:59:47.975 simctl[160:929] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+device: 1E861750-5C75-4518-94E5-38C9696075FC
+2026-12-24 17:59:48.807 simctl[164:935] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+Unable to boot device because we cannot determine the runtime bundle.
+No such file or directory
+boot rc 2 after 1 s
+2026-12-24 17:59:49.817 simctl[165:945] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+    uvm-iphone (1E861750-5C75-4518-94E5-38C9696075FC) (Shutdown) (unavailable, runtime profile not found using "System" match policy)
+bootstatus after 1225 s
+2026-12-24 17:59:50.451 simctl[167:956] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+== processes
+  143    29   0.0    940 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; WAIT=1200 /usr/local/uvm/simboot.sh
+  144   143   3.0   1208 /bin/bash /usr/local/uvm/simboot.sh
+  149     1   0.0  12640 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  151     1   0.0   8344 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  154     1   0.0   8696 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  167   144   0.0   8416 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl bootstatus 1E861750-5C75-4518-94E5-38C9696075FC
+== processor time
+  0:29.08   1624 /usr/sbin/syslogd
+  0:18.67  18056 /usr/libexec/lsd runAsRoot
+  0:12.20  27524 /usr/libexec/mobileassetd
+  0:09.61  19884 /System/Library/CoreServices/iconservicesagent runAsRoot
+  0:08.90  12640 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreS
+  0:08.29   3528 /sbin/launchd.apple
+  0:04.80   6772 /usr/libexec/UserEventAgent (System)
+  0:04.55   5240 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  0:03.61   4856 /usr/libexec/diskarbitrationd
+  0:03.60   6420 /System/Library/CoreServices/powerd.bundle/powerd
+  0:03.31   9460 /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+  0:03.07   7724 /usr/libexec/configd
+  0:02.91  13412 /System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+  0:02.57   5712 /usr/sbin/cfprefsd daemon
+  0:02.52  12484 /usr/libexec/secinitd
+  0:02.39   8624 /usr/libexec/runningboardd
+  0:02.37   1208 /bin/bash /usr/local/uvm/simboot.sh
+  0:01.98  12444 /usr/libexec/trustd
+  0:01.97   6456 /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd -daemon
+  0:01.96   6708 /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current --bundle-container-mode=global --bundle-cont
+== CoreSimulator.log
+Dec 24 17:59:37 Mac CoreSimulatorService[149] <Notice>: com.apple.CoreSimulator.CoreSimulatorService 1051.17.8 starting.
+Dec 24 17:59:47 Mac com.apple.CoreSimulator.simctl[146] <Warning>: Unable to discover any Simulator runtimes. Developer Directory is /uvm/xcode/Xcode.app/Contents/Developer.
+Dec 24 17:59:48 Mac com.apple.CoreSimulator.simctl[160] <Warning>: Unable to discover any Simulator runtimes. Developer Directory is /uvm/xcode/Xcode.app/Contents/Developer.
+Dec 24 17:59:48 Mac com.apple.CoreSimulator.simctl[164] <Warning>: Unable to discover any Simulator runtimes. Developer Directory is /uvm/xcode/Xcode.app/Contents/Developer.
+Dec 24 17:59:48 Mac com.apple.CoreSimulator.simctl[164] <Error>: Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory" UserInfo={NSLocalizedDescription=Unable to boot device because we cannot determine the runtime bundle.}
+Dec 24 17:59:49 Mac com.apple.CoreSimulator.simctl[165] <Warning>: Unable to discover any Simulator runtimes. Developer Directory is /uvm/xcode/Xcode.app/Contents/Developer.
+Dec 24 17:59:50 Mac com.apple.CoreSimulator.simctl[167] <Warning>: Unable to discover any Simulator runtimes. Developer Directory is /uvm/xcode/Xcode.app/Contents/Developer.
+== crashes
+/Library/Logs/DiagnosticReports:
+uvmctl: cannot read /uvm/tmp/shot.png: No such file or directory
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+2026-12-24 18:21:08.859 simctl[1411:3892] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+test: rc 70 after 78 s
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=1E861750-5C75-4518-94E5
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 18:21:13.999 xcodebuild[1422:3907] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+2026-12-24 18:22:27.527 xcodebuild[1422:3904] Writing error result bundle to /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/ResultBundle_2026-24-12_10-22-0027.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, id:1E861750-5C75-4518-94E5-38C9696075FC }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Ineligible destinations for the "Probe" scheme:
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
+18:22  up 24 mins, 0 users, load averages: 1.76 1.62 1.27
+   1   1427    0:46.20 system com.apple.ReportCrash.Root
+   1     33    0:39.25 system com.apple.syslogd
+   1     82    0:19.98 system com.apple.lsd
+   1     95    0:12.45 system com.apple.mobileassetd
+   1    108    0:09.61 system com.apple.iconservices.iconservicesagent
+   1    149    0:09.16 user/0 com.apple.CoreSimulator.CoreSimulatorService
+   1    106    0:05.49 system com.apple.secinitd
+   1     50    0:04.90 system com.apple.fseventsd
+   1     26    0:04.80 system com.apple.UserEventAgent-System
+   1     52    0:03.75 system com.apple.diskarbitrationd
+   1     75    0:03.62 system com.apple.powerd
+   1     38    0:03.31 system com.apple.tccd.system
+   1     61    0:03.11 system com.apple.configd
+   1    174    0:02.93 system com.apple.apsd
+   1     37    0:02.80 system com.apple.cfprefsd.xpc.daemon
+   1    100    0:02.65 system com.apple.runningboardd
+   1     81    0:02.60 system com.apple.containermanagerd.system
+   1     31    0:02.48 system com.apple.notifyd
+   1     93    0:02.24 system com.apple.trustd
+   1    179    0:02.18 system com.apple.mDNSResponder.reloaded
+   1     70    0:02.13 system com.apple.coreservicesd
+   1     28    0:01.98 system com.apple.remoted
+   1     42    0:01.97 system com.apple.backgroundtaskmanagementd
+   1    153    0:01.67 system com.apple.storagekitd
+   1   1423    0:01.48 user/0 com.apple.CoreDevice.CoreDeviceService
+   1    151    0:01.38 system com.apple.CoreSimulator.simdiskimaged
+   1    183    0:01.35 system com.apple.securityd
+   1    184    0:01.32 system com.apple.mDNSResponderHelper.reloaded
+   1    154    0:01.30 user/0 com.apple.CoreSimulator.SimulatorTrampoline
+   1    152    0:01.20 system com.apple.authd
+   1     39    0:01.05 system com.apple.distnoted.xpc.daemon
+   1    150    0:01.02 user/0 com.apple.distnoted.xpc.agent
+   1     27    0:00.97 system com.apple.xpc.smd
+   1   1424    0:00.84 user/0 com.apple.containermanagerd
+   1    109    0:00.77 system com.apple.iconservices.iconservicesd
+   1    155    0:00.75 system com.apple.coreservices.launchservicesd
+   1   1425    0:00.72 system com.apple.FileCoordination
+   1    176    0:00.69 system com.apple.opendirectoryd
+   1     29    0:00.65 system com.github.uvm.agent
+   1   1432    0:00.62 system com.apple.diagnosticservicesd
+   1     94    0:00.40 system com.apple.trustdFileHelper
+   1    158    0:00.39 system com.apple.CodeSigningHelper
+   1     44    0:00.37 system com.apple.bsd.dirhelper
+   1    124    0:00.35 system com.apple.cvmsServ
+   1    107    0:00.30 system com.apple.fskit.fskit_helper
+   1     92    0:00.29 user/0 com.apple.carboncore.csnameddata
+   1    156    0:00.26 system com.apple.pboard
+   8      -          - user/0 com.apple.CoreDevice.remotepairingd
+   1      -          - system com.apple.systemkeychain
+   3      -          - system com.apple.filesystems.fskitd
+[exit 0 after 1449 s]

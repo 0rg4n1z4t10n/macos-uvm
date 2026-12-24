@@ -1,0 +1,30 @@
+== 504
+VM ready at 10.71 s, first command done at 11.31 s
+      99
+launchd up after about 9 s
+mkdir: /uvm/xcode: Read-only file system
+mount_hfs: realpath /uvm/xcode: No such file or directory
+can't mount /dev/disk1s1 on /uvm/xcode
+no work disk
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+set up in 2 s
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+Bad request.
+Could not find service "com.apple.diagnosticd" in domain for system
+/usr/local/uvm/app.sh: line 5: cd: /uvm/app: No such file or directory
+grep: /uvm/work/sim.log: No such file or directory
+[exit 0 after 32 s]

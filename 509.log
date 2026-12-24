@@ -1,0 +1,9 @@
+== 509
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh: line 21: cd: /Users/runner/work/macos-uvm/macos-uvm/out/vm: No such file or directory
+VM ready at 5.85 s, first command done at 6.07 s
+/dev/disk0
+/dev/disk1
+/dev/disk2
+/dev/disk3
+0
+[exit 127 after 13 s]

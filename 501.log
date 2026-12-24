@@ -1,0 +1,35 @@
+== 501
+
+real	0m14.946s
+user	0m8.708s
+sys	0m2.627s
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+	<string>24H241</string>
+
+real	0m37.454s
+user	0m1.101s
+sys	0m16.210s
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+plain in 9 s: {"volume": "B4E7A2A1-BAB4-8660-8C43-75E21CD93EFF", "disk": 2193485824, "files": 47447, "folders": 12730, "links": 6245, "hostBytes": 1992008569, "ownBytes": 26990462, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+cache in 3 s: {"volume": "6A5B36DF-D7A0-866A-84DB-3EE3FC9BA9A8", "disk": 6270705664, "files": 47452, "folders": 12730, "links": 6245, "hostBytes": 6049281029, "ownBytes": 46942078, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 137 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 6 s: {"volume": "4B309136-7B7C-8D27-A9F9-5EA24B9135AE", "disk": 6930399232, "files": 48717, "folders": 14690, "links": 6428, "hostBytes": 6704205911, "ownBytes": 47785406, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+
+real	0m23.792s
+user	0m3.797s
+sys	0m20.155s
+xcode in 10 s: {"volume": "5D7589C5-CE45-899B-B8B2-F7D74E2E505E", "disk": 15309205504, "files": 67336, "folders": 18644, "links": 8568, "hostBytes": 15081829316, "ownBytes": 31539603, "changed": [], "leftOut": {"private": 0, "names": 1}}
+-rw-------  1 runner  staff  58580140 Dec 24 17:08 all/disk.map
+-rw-------  1 runner  staff  57496554 Dec 24 17:08 cache/disk.map
+-rw-------  1 runner  staff  37543959 Dec 24 17:08 plain/disk.map
+-rw-------  1 runner  staff  47310076 Dec 24 17:08 xcode/disk.map
+/dev/disk1s5s1    332471  10739    106418    10%  425827 1089721720    0%   /
+[exit 0 after 109 s]

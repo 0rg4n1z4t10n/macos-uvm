@@ -1,0 +1,80 @@
+== 502
+== plain
+VM ready at 6.08 s, first command done at 6.43 s
+15.8.3
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+dyld_shared_cache_x86_64
+dyld_shared_cache_x86_64.01
+dyld_shared_cache_x86_64.atlas
+dyld_shared_cache_x86_64.map
+start 4.612803 process-1 3.107120 init 3.692112 mounted 4.616701 services 4.629136 data 4.694713 == all
+VM ready at 9.26 s, first command done at 9.64 s
+15.8.3
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+dyld_shared_cache_x86_64h
+dyld_shared_cache_x86_64h.01
+dyld_shared_cache_x86_64h.02
+dyld_shared_cache_x86_64h.03
+dyld_shared_cache_x86_64h.04
+dyld_shared_cache_x86_64h.05
+dyld_shared_cache_x86_64h.06
+dyld_shared_cache_x86_64h.atlas
+dyld_shared_cache_x86_64h.map
+start 8.351979 process-1 3.598484 init 3.850002 mounted 8.361386 services 8.380822 data 8.448213       99
+launchd up after about 4 s
+   1    132    0:06.48 system com.apple.powerd
+   1    153    0:06.28 system com.apple.lsd
+   1     41    0:04.39 system com.apple.syslogd
+   1     34    0:04.24 system com.apple.UserEventAgent-System
+   1     46    0:03.17 system com.apple.tccd.system
+   1     54    0:02.69 system com.apple.backgroundtaskmanagementd
+   1    147    0:02.21 system com.apple.containermanagerd.system
+   1     40    0:02.12 system com.apple.notifyd
+   1     36    0:01.89 system com.apple.remoted
+   1     89    0:01.89 system com.apple.configd
+   1     45    0:01.65 system com.apple.cfprefsd.xpc.daemon
+   1     66    0:01.31 system com.apple.fseventsd
+   1    259    0:01.26 system com.apple.trustd
+   1     48    0:01.08 system com.apple.distnoted.xpc.daemon
+   1    126    0:00.94 system com.apple.filesystems.fskitd
+   1     35    0:00.82 system com.apple.xpc.smd
+   1     80    0:00.82 system com.apple.diskarbitrationd
+   1    122    0:00.68 system com.apple.coreservicesd
+   1     59    0:00.38 system com.apple.bsd.dirhelper
+   1    281    0:00.22 system com.apple.trustdFileHelper
+   1     37    0:00.14 system com.github.uvm.agent
+   1    233    0:00.11 user/0 com.apple.carboncore.csnameddata
+  PID      TIME    RSS COMMAND
+    1   0:05.25   3216 /sbin/launchd.apple
+   34   0:04.24   6608 /usr/libexec/UserEventAgent (System)
+   35   0:00.83   2424 /usr/libexec/smd
+   37   0:00.15    732 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock
+   40   0:02.35   3536 /usr/sbin/notifyd
+   41   0:08.29   1588 /usr/sbin/syslogd
+   45   0:01.65   5416 /usr/sbin/cfprefsd daemon
+   46   0:03.17   7924 /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+   47   0:00.04    976 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; /usr/local/uvm/census.sh; 
+   48   0:01.08   4632 /usr/sbin/distnoted daemon
+   54   0:02.69   6820 /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmana
+   59   0:00.38    820 /usr/libexec/dirhelper
+   66   0:01.93   3272 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versio
+   80   0:01.24   4108 /usr/libexec/diskarbitrationd
+   89   0:01.97   7460 /usr/libexec/configd
+  122   0:01.15   5088 /System/Library/CoreServices/coreservicesd
+  132   0:06.48   5756 /System/Library/CoreServices/powerd.bundle/powerd
+  147   0:02.22   6128 /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current --bundle
+  153   0:11.23  18820 /usr/libexec/lsd runAsRoot
+  233   0:00.11   2248 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Vers
+  259   0:01.38  10856 /usr/libexec/trustd
+  281   0:00.22   6000 /usr/libexec/trustdFileHelper
+  307   0:03.75  11372 /usr/libexec/mobileassetd
+  596   0:00.17   8624 /usr/libexec/fskitd
+ 1139   0:00.02    772 ps axo pid,time,rss,command
+ 1140   0:00.01    388 cut -c1-120
+ 1141   0:00.01    368 head -40
+   36   0:01.89   3860 /usr/libexec/remoted
+[exit 1 after 80 s]

@@ -1,0 +1,11 @@
+== 503 again, on a new Mac
+first start on this Mac: 209 s
+
+539	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.QGwd7pDy3t/root/Library/Developer/CoreSimulator/Devices
+1	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.QGwd7pDy3t/app
+/dev/disk6
+
+real	0m14.087s
+user	0m0.957s
+sys	0m18.325s
+[exit 0 after 555 s]

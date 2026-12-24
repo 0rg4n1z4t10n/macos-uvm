@@ -1,0 +1,33 @@
+== 510
+VM ready at 8.18 s, first command done at 8.43 s
+      99
+launchd up after about 8 s
+cp: /uvm/xcode/add/Developer/.: No such file or directory
+ln: /Applications/Xcode.app: Read-only file system
+cp: /uvm/xcode/add/com.apple.dt.Xcode.plist: No such file or directory
+cp: /uvm/xcode/add/Receipts/*: No such file or directory
+/dev/disk4s1 on /uvm (apfs, local, journaled, noatime)
+drwxr-xr-x  2 root  wheel  88 Dec 24 17:58 .
+drwxr-xr-x  3 root  wheel  88 Dec 24 17:58 ..
+lrwxr-xr-x  1 root  wheel  75 Dec 24 17:58 *.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+set up in 8 s
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+Bad request.
+Could not find service "com.apple.diagnosticd" in domain for system
+xcrun: error: missing DEVELOPER_DIR path: /uvm/Xcode.app/Contents/Developer
+sim: rc 1 after 0 s
+xcrun: error: missing DEVELOPER_DIR path: /uvm/Xcode.app/Contents/Developer
+xcrun: error: missing DEVELOPER_DIR path: /uvm/Xcode.app/Contents/Developer
+0
+[exit 0 after 34 s]

@@ -1,0 +1,16 @@
+Command line invocation:
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=1E861750-5C75-4518-94E5-38C9696075FC" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 18:22:51.285 xcodebuild[2722:6235] Unable to locate a bundle at URL file:///System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime
+2026-12-24 18:23:51.906 xcodebuild[2722:6231] Writing error result bundle to /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/ResultBundle_2026-24-12_10-23-0051.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, id:1E861750-5C75-4518-94E5-38C9696075FC }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Ineligible destinations for the "Probe" scheme:
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device, error:iOS 18.5 is not installed. To use with Xcode, first download and install the platform }
