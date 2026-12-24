@@ -240,67 +240,35 @@ jobs:
   # One Intel runner that runs vmm/live/NNN.sh as they are pushed (vmm/ci/live.sh),
   # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
   live:
-    name: Live session (vmm/live scripts)
+    name: Live session
     needs: [plan, check, firmware]
     if: contains(needs.plan.outputs.jobs, 'live')
-    runs-on: macos-15-intel
-    timeout-minutes: 300
-    concurrency:  # per run: a lost runner's job holds a shared group for most of an hour
-      group: vmm-live-${{ github.run_id }}
+    concurrency:
+      group: vmm-live-${{ github.ref_name }}
+      cancel-in-progress: false
     permissions:
-      contents: write  # logs go to vmm-logs/<run>-live
-    env:
-      FW: ${{ github.workspace }}/fw
-      OSXKVM: ${{ github.workspace }}/osx-kvm
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: firmware
-          path: fw
-      - name: OpenCore files and uvm-vmm
-        run: |
-          git init -q osx-kvm
-          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
-          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
-          make -C vmm/guest
-      - name: Scripts from vmm/live
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: vmm/ci/live.sh
+      contents: write
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: live
+      dir: vmm/live
+      firmware: firmware
 
   # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
   kboot:
-    name: Live session (vmm/kboot scripts, direct kernel boot)
+    name: Direct kernel boot session
     needs: [plan, firmware, check]
     if: contains(needs.plan.outputs.jobs, 'kboot')
-    runs-on: macos-15-intel
-    timeout-minutes: 300
     concurrency:
-      group: vmm-kboot
+      group: vmm-kboot-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
-      contents: write  # logs go to vmm-logs/<run>-kboot
-    env:
-      FW: ${{ github.workspace }}/fw
-      OSXKVM: ${{ github.workspace }}/osx-kvm
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: firmware
-          path: fw
-      - name: OpenCore files and uvm-vmm
-        run: |
-          git init -q osx-kvm
-          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
-          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
-      - name: Scripts from vmm/kboot
-        env:
-          LIVE_DIR: vmm/kboot
-          LIVE_NAME: kboot
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: vmm/ci/live.sh
+      contents: write
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: kboot
+      dir: vmm/kboot
+      firmware: firmware
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI

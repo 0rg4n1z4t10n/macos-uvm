@@ -1,0 +1,40 @@
+#!/bin/bash
+# watch-session.sh RUN NAME: runs on Linux beside a Mac session of run RUN whose
+# logs go to vmm-logs/RUN-NAME. A session pushes at least once a minute. When its
+# Mac has been silent for SILENT seconds, this ends the run and starts it again,
+# at most RETRIES times; live.sh then goes on where the lost Mac stopped.
+# GitHub itself takes about 45 minutes to notice.
+# Needs gh with GH_TOKEN (actions: write) and GITHUB_REPOSITORY.
+set -uo pipefail
+run=$1 branch=refs/heads/vmm-logs/$1-$2
+SILENT=${SILENT:-300} RETRIES=${RETRIES:-3} STEP=${STEP:-20}
+api=repos/$GITHUB_REPOSITORY/actions/runs/$run
+url=${LOG_URL:-https://github.com/$GITHUB_REPOSITORY}
+say() { echo "$(date -u +%T) $*"; }
+tip() { timeout 30 git ls-remote "$url" "$branch" | cut -f1; }
+
+# started, if a Mac of the current attempt has claimed the session
+claimed() { gh api "$api/jobs?per_page=100" --jq '[.jobs[] | select(.status == "in_progress" and ([.steps[] | select(.status == "in_progress" and (.name | startswith("Scripts from")))] | length > 0))] | length'; }
+
+last="" since=$SECONDS lost=0
+while :; do
+  sleep "$STEP"
+  state=$(gh api "$api" --jq '.status + " " + (.conclusion // "")') || continue
+  case $state in completed*) say "run $run ended: ${state#completed }"; exit 0 ;; esac
+  n=$(claimed) || continue
+  [ "$n" -gt 0 ] || { since=$SECONDS; continue; }
+  now=$(tip) || continue
+  [ "$now" != "$last" ] && { last=$now since=$SECONDS; continue; }
+  [ $((SECONDS - since)) -ge "$SILENT" ] || continue
+  lost=$((lost + 1))
+  say "no sign of life for $((SECONDS - since)) s: Mac $lost lost"
+  gh api -X POST "$api/force-cancel" > /dev/null || say "force-cancel refused"
+  for _ in $(seq 30); do
+    [ "$(gh api "$api" --jq .status)" = completed ] && break
+    sleep "$STEP"
+  done
+  [ "$lost" -le "$RETRIES" ] || { say "that was the last try"; exit 1; }
+  gh api -X POST "$api/rerun" > /dev/null || { say "can't start run $run again"; exit 1; }
+  say "run $run starts again"
+  since=$SECONDS
+done
