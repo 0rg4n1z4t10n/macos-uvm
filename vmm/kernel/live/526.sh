@@ -1,7 +1,7 @@
 # mbuf_pool=64 (in cut) halves the ceiling for network buffers. Does a runner's load pass with it? 8 downloads of 400 MB at once, 40 of 20 MB, then 4 uploads of 100 MB
 # with their SHA-256, over vmnet from this Mac, with the product's set and with new.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export EXTRA=+nest+low256
+export EXTRA=+nest
 flood() {
   local d=vm-hfs-$1-f host; HELD=1 try "$1" f; [ -s "$d/ready.json" ] || return 1
   host=$(ifconfig | awk '/^bridge/ {b = 1} b && $1 == "inet" {print $2; exit}'); echo "host $host"
