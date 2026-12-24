@@ -22,7 +22,7 @@
 
 enum {
 	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
@@ -178,16 +178,16 @@ static bool sign_rest(const char *path, bool at_once)
 /* SIGNED holds the time at which both files' signatures were complete, in us of the kernel's clock. */
 static void sign_all(bool at_once)
 {
-	static const char clock[] = "kern.monotonicclock_usecs";
-	uint64_t now[2] = {0};
-	size_t size = sizeof now;
+	uint64_t now = 0;
+	long day[2];
 	char text[24];
 	int n = sizeof text;
 	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
 		return;
-	SYS(SYS_sysctlbyname, clock, sizeof clock - 1, now, &size, 0, 0);
-	for (text[--n] = '\n'; n && now[0]; now[0] /= 10)
-		text[--n] = (char)('0' + now[0] % 10);
+	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
+	now /= 1000;
+	for (text[--n] = '\n'; n && now; now /= 10)
+		text[--n] = (char)('0' + now % 10);
 	for (long i = 0, fd; i < 400; i++, sleep_us(5000))
 		if ((fd = SYS(SYS_open, SIGNED, O_WRONLY | O_CREAT, 0644, 0, 0, 0)) >= 0) {
 			SYS(SYS_write, fd, text + n, sizeof text - (size_t)n, 0, 0, 0);

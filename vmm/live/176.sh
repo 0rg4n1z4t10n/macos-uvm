@@ -36,8 +36,8 @@ turns() { # ROUNDS VARIANTS: starts in turns
 storm() { # NAME: many programs right after the first command
   echo "STORM $1 $(guest "$1" '{ time -p /bin/sh -c "exec > /dev/null 2>&1; i=0; while [ \$i -lt 300 ]; do /usr/bin/true; i=\$((i + 1)); done"; } 2>&1 | grep real; { time -p /bin/sh -c "exec > /dev/null 2>&1; cd /; ls -l /usr/bin | sort | tail -1; date; echo a | sed s/a/b/; echo a | awk 1; echo a | grep a; perl -e 1; curl --version; tar --version; find /etc; ps -A; id"; } 2>&1 | grep real' 2>&1 | tr '\n' ' ')"
 }
-rm -f vm-hfs-*-90/boot.kc; : > log/176-boots.txt; turns "91 92 93 94 95" "all held later beside old"
-python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all held later beside old; python3 "$H/ci/hostspeed.py" <(grep -- "-9[1-5] " log/rows.txt) log all held later beside old; grep -E "(NET|SIGNED).*-9[1-5] " log/176-boots.txt
+rm -f vm-hfs-*-90/boot.kc; : > log/176-boots.txt; turns "95 111 112 113 114 115" "all held later beside old"
+python3 "$H/ci/marks.py" <(grep -E -- "-(9[1-5]|11[1-5]) " log/rows.txt) all held later beside old; python3 "$H/ci/hostspeed.py" <(grep -E -- "-(9[1-5]|11[1-5]) " log/rows.txt) log all held later beside old; grep -E "(NET|SIGNED).*-(9[1-5]|11[1-5]) " log/176-boots.txt
 turns "101 102 103 104" "all held later" storm; grep STORM log/176-boots.txt
 rm -rf hfslater; LIBNETWORK=1 mounted hfsimage hfsnet; cat hfsnet/disk.img hfsall/disk.img > /dev/null; turns "96 97 98 99" "apple quiet"
 python3 "$H/ci/marks.py" <(grep -- "-9[6-9] " log/rows.txt) apple quiet; python3 "$H/ci/hostspeed.py" <(grep -- "-9[6-9] " log/rows.txt) log apple quiet; grep "NET.*-9[6-9] " log/176-boots.txt
