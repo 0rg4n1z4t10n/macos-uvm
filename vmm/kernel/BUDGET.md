@@ -113,6 +113,9 @@ place. The agent answers 0.1 s before the first command does. The memory setup s
 | One layer, `uvm.layers=1` | 2.08, 2.47 |
 | Two layers, `uvm.layers=2` | 2.23, 2.60 |
 
+An ordinary Mac, `513.log`, taking turns: 2.99 and 2.63 s against 7.93 and 5.54 for the set before. `vmm/tools/hostspeed.c`, right before each start, gave 44 to 52 ms of arithmetic and 1.6 to 2.35 µs
+for the first use of a page there; on the quick Mac 36 to 38 ms and 1.35 to 1.9 µs.
+
 A start that waits for a layer that never comes gives its first command after 15 s (`509-lost2.log`): the agent holds commands back for up to 13 s.
 
 ### What the smaller tables cost a long job
