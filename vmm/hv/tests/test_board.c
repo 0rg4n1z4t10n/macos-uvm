@@ -72,6 +72,32 @@ test_bars(void)
 	mem_put(a + 4095, 2, 0);
 }
 
+/* The interrupt goes to where the capability says now, enabled or not. */
+static void
+test_msi(void)
+{
+	uint32_t io = cfg_get(DUMMY, BAR(0), 4) & ~3u;
+	int cap = (int)cfg_get(DUMMY, 0x34, 1);
+
+	CHECK(cfg_get(DUMMY, cap, 1) == 5);
+	cfg_put(DUMMY, cap + 4, 4, 0xfee01000);
+	cfg_put(DUMMY, cap + 12, 2, 0x51);
+	board.msis = 0;
+	out(io + 4, 4, 0);
+	CHECK(board.msis == 0);
+	cfg_put(DUMMY, cap + 2, 2, 1);
+	out(io + 4, 4, 0);
+	CHECK(board.msis == 1 && board.msi_addr == 0xfee01000 && board.msi_data == 0x51);
+	/* The operating system moves it to another CPU. */
+	cfg_put(DUMMY, cap + 4, 4, 0xfee02000);
+	cfg_put(DUMMY, cap + 12, 2, 0x62);
+	out(io + 4, 4, 0);
+	CHECK(board.msis == 2 && board.msi_addr == 0xfee02000 && board.msi_data == 0x62);
+	cfg_put(DUMMY, cap + 2, 2, 0);
+	out(io + 4, 4, 0);
+	CHECK(board.msis == 2);
+}
+
 static void *
 move_bars(void *arg)
 {
@@ -108,6 +134,7 @@ main(void)
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	board_init(slots);
+	RUN(test_msi());
 	RUN(test_bars());
 	RUN(test_every_port());
 	RUN(test_bars_from_two_cpus());

@@ -969,14 +969,6 @@ msixcap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 	}
 
 	CFGWRITE(pi, offset, val, bytes);
-
-	/* uvm: the guest may program address/data after setting MSI enable */
-	if (pi->pi_msi.enabled) {
-		msgctrl = pci_get_cfgdata16(pi, capoff + 2);
-		pi->pi_msi.addr = pci_get_cfgdata32(pi, capoff + 4);
-		pi->pi_msi.msg_data = pci_get_cfgdata16(pi,
-		    capoff + ((msgctrl & PCIM_MSICTRL_64BIT) ? 12 : 8));
-	}
 }
 
 void
@@ -1016,6 +1008,14 @@ msicap_cfgwrite(struct pci_devinst *pi, int capoff, int offset,
 	}
 
 	CFGWRITE(pi, offset, val, bytes);
+
+	/* uvm: the guest may program address/data after setting MSI enable */
+	if (pi->pi_msi.enabled) {
+		msgctrl = pci_get_cfgdata16(pi, capoff + 2);
+		pi->pi_msi.addr = pci_get_cfgdata32(pi, capoff + 4);
+		pi->pi_msi.msg_data = pci_get_cfgdata16(pi,
+		    capoff + ((msgctrl & PCIM_MSICTRL_64BIT) ? 12 : 8));
+	}
 }
 
 static void
