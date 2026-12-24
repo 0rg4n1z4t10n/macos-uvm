@@ -11,5 +11,7 @@ diskutil partitionDisk "$disk" GPT JHFS+ "$name" 100% > /dev/null
 part=$(diskutil list "$disk" | awk '/Apple_HFS/ {print $NF; exit}')
 mp=$(mktemp -d); diskutil mount -nobrowse -mountPoint "$mp" "$part" > /dev/null
 sudo ditto "$src" "$mp"
-diskutil unmount "$mp" > /dev/null; hdiutil detach "$disk" > /dev/null; trap - EXIT
+sync; mdutil -i off "$mp" > /dev/null 2>&1 || true
+diskutil unmount "$mp" > /dev/null 2>&1 || diskutil unmount force "$mp" > /dev/null
+hdiutil detach "$disk" > /dev/null 2>&1 || hdiutil detach -force "$disk" > /dev/null; trap - EXIT
 echo "mkdisk: $out ($(du -h "$out" | cut -f1) used of $size)"

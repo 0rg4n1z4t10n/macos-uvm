@@ -43,5 +43,5 @@ if [ "${GIT:-clt}" = clt ]; then
   done
 fi
 install -m 755 "$here/guest/sudo" "$dir/tools/bin/sudo"
-install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$dir/"
+install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/net-dns.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'
