@@ -258,6 +258,8 @@ the timer thread for every reset), UVM_VMM_MEM_UNALIGNED=1 (guest memory not lin
 UVM_VMM_IOAPIC_ALWAYS=1 (stop all processors for masked IOAPIC entries too), UVM_VMM_SMC_LATE=1 (read the host's
 SMC keys at the guest's first ask), UVM_VMM_LATE_CPUS=1 (create processors when the guest starts them),
 FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
+UVM_VMM_FILL=up|down (being timed) gives the VMM a processor of its own, hidden from the guest, that uses each page of guest
+memory once from a low-priority thread, waiting while the guest takes pages itself (UVM_VMM_FILL_QUIET, 1 ms): see src/lib/fill.c.
 
 One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloaded (`BaseSystem.dmg`) or an APFS image (`.cdr`):
 

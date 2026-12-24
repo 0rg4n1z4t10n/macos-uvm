@@ -85,6 +85,16 @@ jobs:
       - name: 4 CPUs
         if: ${{ !cancelled() }}
         run: vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux4"
+      - name: The VMM's own processor fills guest memory beside the guest, 4 CPUs
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for how in up down; do
+            UVM_VMM_FILL=$how vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/fill-$how" || status=1
+            grep -a 'uvm-vmm: fill' "$RUNNER_TEMP/tk/fill-$how/output.txt" || status=1
+            ! grep -a -q 'uvm-vmm: fill: \(stopped\|its\|no \|the processor\|exit\)' "$RUNNER_TEMP/tk/fill-$how/output.txt" || status=1
+          done
+          exit $status
       - name: Config space as read-only memory against exits, 4 CPUs
         if: ${{ !cancelled() }}
         env:
