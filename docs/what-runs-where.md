@@ -72,7 +72,7 @@ What it shows so far:
 
 - **It isn't only our logging.** GitHub confirmed all three cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** The first session there went silent after 17 VM starts.
-- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 12 starts. The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is what 1 in 12 predicts.
+- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (18 losses in 235 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
 - **It can't be only VMs.** Three sessions went silent before their first VM (two of them in the same file copy). Those three weren't confirmed by GitHub.
 - **Not free memory:** 29 MB to 4.4 GB at the end.
 
