@@ -1,0 +1,4 @@
+#!/usr/bin/python3 -I
+import os, sys
+
+os.execv("@LD64@", ["ld", *(a for a in sys.argv[1:] if a != "-lcc_kext")])

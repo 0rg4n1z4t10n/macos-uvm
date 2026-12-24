@@ -1,0 +1,355 @@
+name: VMM experiments
+
+# Experiments for our own fast-boot VMM (vmm/). Runs on GitHub's Intel Macs,
+# which expose Hypervisor.framework (nested VT-x) to jobs.
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds to let each guest run
+        default: "150"
+      full:
+        description: Also run the probe and the QEMU baseline (slow; the probe's vCPU test can hang the runner)
+        type: boolean
+        default: false
+      jobs:
+        description: Which Intel jobs to run (vz-boot, uvm-vmm, vz-serial)
+        default: "vz-boot uvm-vmm"
+  push:
+    branches: ['claude/**']
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
+
+permissions:
+  contents: read
+
+# Runs don't cancel each other: Intel macOS runners queue for a long time, and
+# each run is a separate experiment.
+concurrency:
+  group: vmm-${{ github.ref }}-${{ github.sha }}
+
+env:
+  # OSX-KVM provides OVMF builds and an OpenCore tree tuned for QEMU.
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  # Intel macOS runners queue for a long time, so a push runs only the jobs
+  # named in vmm/ci/push-jobs (manual runs take the "jobs" input).
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/ci
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"
+          # a push that changes vmm/ci/live-start starts a live session and nothing else
+          else
+            f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' 2>/dev/null)
+            j=$(echo "$f" | grep -qx vmm/ci/live-start && echo live || true)
+            echo "$f" | grep -qx vmm/ci/kboot-start && j="$j kboot"
+            [ -n "$j" ] || j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' ')
+          fi
+          echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
+
+  probe:
+    name: Probe Intel runner
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe host
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh host 2>&1 | tee -a probe.txt
+      - name: probe hypervisorframework
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh hypervisorframework 2>&1 | tee -a probe.txt
+      - name: probe smc
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh smc 2>&1 | tee -a probe.txt
+      - name: probe recovery
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh recovery 2>&1 | tee -a probe.txt
+      - name: probe virtualizationframework
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh virtualizationframework 2>&1 | tee -a probe.txt
+      - name: probe installed
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh installed 2>&1 | tee -a probe.txt
+      - name: probe full
+        timeout-minutes: 4
+        continue-on-error: true
+        run: vmm/ci/probe.sh full 2>&1 | tee -a probe.txt
+      - if: always()
+        run: '{ echo "### Probe"; echo "\`\`\`"; cat probe.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+
+  qemu:
+    name: Boot macOS recovery in QEMU (hvf + OpenCore)
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      SECS: ${{ inputs.seconds || '150' }}
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch OSX-KVM (OVMF and OpenCore files)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Install QEMU (MacPorts binaries; Homebrew no longer has Intel bottles)
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: vmm/ci/install-qemu.sh
+      - run: vmm/ci/qemu-recovery.sh
+      - name: Summary
+        if: always()
+        run: |
+          cd "$OUT" && { echo "### QEMU boot milestones"; for f in milestones-*.txt; do echo "#### $f"; echo '```'; cat "$f"; echo '```'; done; } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qemu-logs
+          path: |
+            out/*.log
+            out/*.txt
+            out/*.err
+            out/*.png
+          retention-days: 14
+
+  vz-boot:
+    name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'vz-boot')
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      SECS: ${{ inputs.seconds || '120' }}
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch OSX-KVM (OpenCore files)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - run: mkdir -p "$OUT" && cd "$OUT" && "$GITHUB_WORKSPACE/vmm/ci/get-basesystem.sh"
+      - run: vmm/ci/vz-opencore.sh 2>&1 | tee vz-boot.txt
+      - run: '{ echo "### VZ EFI + OpenCore"; echo "\`\`\`"; grep -vE "^ *[0-9.]+ disk" vz-boot.txt | tail -80; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vz-boot-logs
+          path: |
+            out/*.log
+            out/*.txt
+            out/shots-*/
+            out/oc-vz-*
+          retention-days: 14
+
+  firmware:
+    name: Build edk2 drivers and bhyve UEFI
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'live') || contains(needs.plan.outputs.jobs, 'kboot') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: fw/
+          retention-days: 30
+
+  # VirtioSerialDxe from our edk2 fork's commits (vmm/ci/edk2-variants).
+  variants:
+    name: Build VirtioSerialDxe variants from our edk2 fork
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'vz-serial')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - run: VARIANTS="$(grep -v '^#' vmm/ci/edk2-variants | tr '\n' ' ')" OUT=$PWD/fw vmm/firmware/build-variants.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-variants
+          path: fw/
+          retention-days: 30
+
+  vz-serial:
+    name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
+    needs: [plan, variants]
+    if: contains(needs.plan.outputs.jobs, 'vz-serial')
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      OUT: ${{ github.workspace }}/out-serial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fw-variants
+          path: fw
+      - name: Fetch OSX-KVM (UEFI shell)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - run: VARIANTS="$(grep -v '^#' vmm/ci/edk2-variants | cut -d= -f1 | tr '\n' ' ')" FW=$PWD/fw vmm/ci/vz-serial.sh 2>&1 | tee serial.txt
+      - run: '{ echo "### VirtioSerialDxe on VZ"; echo "\`\`\`"; cat serial.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vz-serial
+          path: |
+            out-serial/*.log
+            out-serial/*.txt
+            out-serial/shots-*/
+          retention-days: 14
+
+  # One Intel runner that runs vmm/live/NNN.sh as they are pushed (vmm/ci/live.sh),
+  # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
+  live:
+    name: Live session (vmm/live scripts)
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'live')
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    concurrency:
+      group: vmm-live
+      cancel-in-progress: false
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-live
+    env:
+      FW: ${{ github.workspace }}/fw
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - name: Scripts from vmm/live
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vmm/ci/live.sh
+
+  # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
+  kboot:
+    name: Live session (vmm/kboot scripts, direct kernel boot)
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'kboot')
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    concurrency:
+      group: vmm-kboot
+      cancel-in-progress: false
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-kboot
+    env:
+      FW: ${{ github.workspace }}/fw
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - name: Scripts from vmm/kboot
+        env:
+          LIVE_DIR: vmm/kboot
+          LIVE_NAME: kboot
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vmm/ci/live.sh
+
+  uvm-vmm:
+    name: Build uvm-vmm and boot bhyve UEFI
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
+    runs-on: macos-15-intel
+    timeout-minutes: 55
+    permissions:
+      contents: write  # beacon.sh pushes logs to vmm-logs/* in case the runner hangs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: Build uvm-vmm
+        run: |
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -E -A3 "error" make.log | head -120; exit 1; }
+          grep -c "warning" make.log || true
+      - name: Fetch OSX-KVM (OpenCore files)
+        run: |
+          git init -q osx-kvm && cd osx-kvm
+          git fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git checkout -q FETCH_HEAD
+          echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
+      - name: Start log beacon
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: nohup vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png" > /dev/null 2>&1 &
+      - run: FW=$PWD/fw vmm/ci/vmm-boot.sh 2>&1 | tee vmm-boot.txt
+      - name: uvm recovery image (our init in place of the Recovery app) in uvm-vmm
+        if: always()
+        run: SECS=180 FW=$PWD/fw vmm/ci/recovery-run.sh 2>&1 | tee -a vmm-boot.txt
+      - name: uvm-vmm + bhyve UEFI + OpenCore -> macOS recovery
+        if: always()
+        run: SECS=${{ inputs.seconds || '150' }} FW=$PWD/fw vmm/ci/vmm-macos.sh 2>&1 | tee -a vmm-boot.txt
+      - name: uvm-vmm through the uvm backend interface
+        if: always()
+        run: SECS=60 FW=$PWD/fw vmm/ci/backend-test.sh 2>&1 | tee -a vmm-boot.txt
+      - name: Final log beacon
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ONCE=1 vmm/ci/beacon.sh "vmm-boot.txt" "out-vmm/*.log" "out-vmm/*.err" "out-vmm/*.txt" "out-vmm/*.png"
+      - run: '{ echo "### uvm-vmm boot"; echo "\`\`\`"; cat vmm-boot.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uvm-vmm
+          path: |
+            vmm/hv/build/uvm-vmm*
+            out-vmm/*.log
+            out-vmm/*.err
+            out-vmm/*.txt
+            out-vmm/fb/
+          retention-days: 14

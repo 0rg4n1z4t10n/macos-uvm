@@ -1,0 +1,26 @@
+#!/usr/bin/python3 -I
+import getopt, struct, sys
+
+LC_SEGMENT_64 = 0x19
+S_ATTR_DEBUG = 0x02000000
+
+opts, args = getopt.getopt(sys.argv[1:], "s:i:n:o:")
+opts = dict(opts)
+name = lambda key: opts[key].encode() if key in opts else None
+old, ignore, new = name("-s"), name("-i"), name("-n")
+data = bytearray(open(args[0], "rb").read())
+if len(data) >= 32:
+    if struct.unpack_from("<I", data)[0] != 0xFEEDFACF:
+        sys.exit(f"{args[0]}: not a 64-bit Mach-O file")
+    pos = 32
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        cmd, size = struct.unpack_from("<II", data, pos)
+        if cmd == LC_SEGMENT_64:
+            for i in range(struct.unpack_from("<I", data, pos + 64)[0]):
+                sect = pos + 72 + 80 * i
+                seg = bytes(data[sect + 16 : sect + 32]).rstrip(b"\0")
+                flags = struct.unpack_from("<I", data, sect + 64)[0]
+                if not flags & S_ATTR_DEBUG and seg != ignore and old in (None, seg):
+                    data[sect + 16 : sect + 32] = new.ljust(16, b"\0")
+        pos += size
+open(opts["-o"], "wb").write(data)

@@ -19,6 +19,8 @@ func die(_ msg: String, _ code: Int32 = 1) -> Never {
 }
 
 var args = Array(CommandLine.arguments.dropFirst())
+// uvm asks which optional features this backend has (words: agent shares graphics recovery).
+if args.first == "features" { print(""); exit(0) }
 guard args.first == "run" else { die("usage: uvm-vmm run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]... [--graphics] [--recovery]", 2) }
 args.removeFirst()
 var bundle = "", control = "", graphics = false, recovery = false

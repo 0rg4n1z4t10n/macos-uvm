@@ -73,6 +73,9 @@
 #include <xhyve/firmware/kexec.h>
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/firmware/kcboot.h>
+#include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_prof.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -266,7 +269,7 @@ vcpu_thread(void *param)
 	assert(error == 0);
 
 	if (vcpu == BSP) {
-		rip_entry = fw_func();
+		rip_entry = uvm_kboot_load(vcpu, fw_func());
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
@@ -752,6 +755,8 @@ firmware_parse(const char *opt) {
 		fw_func = bootrom_load;
 	} else if (strncmp(fw, "multiboot", strlen("multiboot")) == 0) {
 		fw_func = multiboot;
+	} else if (strncmp(fw, "kcboot", strlen("kcboot")) == 0) {
+		fw_func = kcboot;
 	} else {
 		goto fail;
 	}
@@ -785,6 +790,8 @@ firmware_parse(const char *opt) {
 		ret = bootrom_init(opt1);
 	} else if (fw_func == multiboot) {
 		ret = multiboot_init(opt1, opt2, opt3);
+	} else if (fw_func == kcboot) {
+		ret = kcboot_init(opt1, opt2, opt3);
 	}
 	if (ret)
 		goto fail;
@@ -796,7 +803,8 @@ fail:
 		"    -f kexec,'kernel'[,'initrd'][,'\"cmdline\"']\n"
 		"    -f fbsd,'userboot','boot volume'[,'\"kernel env\"']\n"
 		"    -f bootrom,'ROM'\n"
-		"    -f multiboot,'kernel'[,module[;cmdline][:module[;cmdline]]...][,cmdline]\n");
+		"    -f multiboot,'kernel'[,module[;cmdline][:module[;cmdline]]...][,cmdline]\n"
+		"    -f kcboot,'kernel collection','boot-uuid'[,'boot-args']\n");
 
 	return -1;
 }
@@ -878,6 +886,7 @@ uvm_power_off(void)
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
 		dispatch_get_global_queue(0, 0), ^{
 			fprintf(stderr, "uvm-vmm: vCPUs did not stop, exiting\n");
+			uvm_prof_stop();
 			_exit(124);
 		});
 }
@@ -891,6 +900,8 @@ main(int argc, char *argv[])
 	uint64_t rip;
 	size_t memsize;
 	struct sigaction sa_ign;
+
+	uvm_prof_init();
 
 	bvmcons = 0;
 	dump_guest_memory = 0;
@@ -1127,6 +1138,28 @@ main(int argc, char *argv[])
 			dispatch_source_set_event_handler(tr, ^{ uvm_dump_all(); });
 			dispatch_resume(tr);
 		}
+	}
+	/* UVM_VMM_PEEK=GPA[,GPA...]: print the 8 bytes at each guest physical
+	 * address every UVM_VMM_TRACE seconds (default 30). */
+	if (getenv("UVM_VMM_PEEK") != NULL) {
+		long every = getenv("UVM_VMM_TRACE") ? strtol(getenv("UVM_VMM_TRACE"), NULL, 10) : 30;
+		static char peek[1024];
+		snprintf(peek, sizeof(peek), "%s", getenv("UVM_VMM_PEEK"));
+		dispatch_source_t pk = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0,
+			dispatch_get_global_queue(0, 0));
+		dispatch_source_set_timer(pk, dispatch_time(DISPATCH_TIME_NOW, (every > 0 ? every : 30) * NSEC_PER_SEC),
+			(uint64_t) (every > 0 ? every : 30) * NSEC_PER_SEC, NSEC_PER_SEC / 10);
+		dispatch_source_set_event_handler(pk, ^{
+			char buf[1024], *p, *save = NULL;
+			snprintf(buf, sizeof(buf), "%s", peek);
+			for (p = strtok_r(buf, ",", &save); p; p = strtok_r(NULL, ",", &save)) {
+				uint64_t a = strtoull(p, NULL, 0);
+				uint64_t *v = xh_vm_map_gpa(a, 8);
+				fprintf(stderr, "uvm-vmm: peek %#llx = %#llx\n", (unsigned long long)a,
+				    v ? (unsigned long long)*v : 0ull);
+			}
+		});
+		dispatch_resume(pk);
 	}
 	if (getenv("UVM_VMM_TIMEOUT") != NULL) {
 		long secs = strtol(getenv("UVM_VMM_TIMEOUT"), NULL, 10);
