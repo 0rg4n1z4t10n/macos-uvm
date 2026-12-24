@@ -104,6 +104,14 @@ static const struct vie_op two_byte_opcodes[256] = {
 		.op_byte = 0xBE,
 		.op_type = VIE_OP_TYPE_MOVSX,
 	},
+	[0xBF] = {
+		.op_byte = 0xBF,
+		.op_type = VIE_OP_TYPE_MOVSX,
+	},
+	[0xC3] = {
+		.op_byte = 0xC3,
+		.op_type = VIE_OP_TYPE_MOV,
+	},
 };
 
 static const struct vie_op one_byte_opcodes[256] = {
@@ -135,8 +143,22 @@ static const struct vie_op one_byte_opcodes[256] = {
 		.op_byte = 0x8B,
 		.op_type = VIE_OP_TYPE_MOV,
 	},
+	[0x63] = {
+		.op_byte = 0x63,
+		.op_type = VIE_OP_TYPE_MOVSX,
+	},
+	[0xA0] = {
+		.op_byte = 0xA0,
+		.op_type = VIE_OP_TYPE_MOV,
+		.op_flags = VIE_OP_F_MOFFSET | VIE_OP_F_NO_MODRM,
+	},
 	[0xA1] = {
 		.op_byte = 0xA1,
+		.op_type = VIE_OP_TYPE_MOV,
+		.op_flags = VIE_OP_F_MOFFSET | VIE_OP_F_NO_MODRM,
+	},
+	[0xA2] = {
+		.op_byte = 0xA2,
 		.op_type = VIE_OP_TYPE_MOV,
 		.op_flags = VIE_OP_F_MOFFSET | VIE_OP_F_NO_MODRM,
 	},
@@ -522,6 +544,7 @@ emulate_mov(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 		if (error == 0)
 			error = memwrite(vm, vcpuid, gpa, byte, size, arg);
 		break;
+	case 0xC3:	/* 0F C3/r: movnti */
 	case 0x89:
 		/*
 		 * MOV from reg (ModRM:reg) to mem (ModRM:r/m)
@@ -560,6 +583,9 @@ emulate_mov(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 			error = vie_update_register(vm, vcpuid, reg, val, size);
 		}
 		break;
+	case 0xA0:	/* mov AL, moffs8 */
+		size = 1;
+		/* FALLTHROUGH */
 	case 0xA1:
 		/*
 		 * MOV from seg:moffset to AX/EAX/RAX
@@ -573,6 +599,9 @@ emulate_mov(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 			error = vie_update_register(vm, vcpuid, reg, val, size);
 		}
 		break;
+	case 0xA2:	/* mov moffs8, AL */
+		size = 1;
+		/* FALLTHROUGH */
 	case 0xA3:
 		/*
 		 * MOV from AX/EAX/RAX to seg:moffset
@@ -753,6 +782,29 @@ emulate_movx(void *vm, int vcpuid, uint64_t gpa, struct vie *vie,
 
 		/* write the result */
 		error = vie_update_register(vm, vcpuid, reg, val, size);
+		break;
+	case 0xBF:
+		/*
+		 * 0F BF/r		movsx r32, r/m16
+		 * REX.W + 0F BF/r	movsx r64, r/m16
+		 */
+		error = memread(vm, vcpuid, gpa, &val, 2, arg);
+		if (error)
+			break;
+		val = (uint64_t) ((int64_t) ((int16_t) val));
+		error = vie_update_register(vm, vcpuid, gpr_map[vie->reg], val, size);
+		break;
+	case 0x63:
+		/*
+		 * 63/r			mov r32, r/m32
+		 * REX.W + 63/r		movsxd r64, r/m32
+		 */
+		error = memread(vm, vcpuid, gpa, &val, size == 2 ? 2 : 4, arg);
+		if (error)
+			break;
+		if (size == 8)
+			val = (uint64_t) ((int64_t) ((int32_t) val));
+		error = vie_update_register(vm, vcpuid, gpr_map[vie->reg], val, size);
 		break;
 	default:
 		break;
@@ -2338,6 +2390,10 @@ vmm_decode_instruction(struct vm *vm, int cpuid, uint64_t gla,
 		return (-1);
 
 	if (decode_opcode(vie))
+		return (-1);
+
+	/* ARPL outside of 64-bit mode */
+	if (vie->op.op_byte == 0x63 && cpu_mode != CPU_MODE_64BIT)
 		return (-1);
 
 	if (decode_modrm(vie, cpu_mode))

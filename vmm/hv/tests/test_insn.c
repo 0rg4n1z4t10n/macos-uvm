@@ -14,6 +14,7 @@
 #define LOCK 0x80 /* may be locked */
 #define BYTE 0x100
 #define W64 0x200 /* only with REX.W */
+#define NO66 0x400
 #define AF PSL_AF
 #define UNDEF_BT (PSL_V | PSL_N | PSL_AF | PSL_PF)
 
@@ -34,6 +35,9 @@ static const struct form {
 	{ "movzx r, r/m8", 0, 0x0f, 0xb6, -1, 0, 0, 0 },
 	{ "movzx r, r/m16", 0, 0x0f, 0xb7, -1, 0, 0, 0 },
 	{ "movsx r, r/m8", 0, 0x0f, 0xbe, -1, 0, 0, 0 },
+	{ "movsx r, r/m16", 0, 0x0f, 0xbf, -1, 0, 0, 0 },
+	{ "movsxd r, r/m32", 0, 0, 0x63, -1, 0, 0, 0 },
+	{ "movnti m, r", 0, 0x0f, 0xc3, -1, 0, NO66, 0 },
 	{ "test r/m8, r8", 0, 0, 0x84, -1, 0, BYTE, AF },
 	{ "test r/m, r", 0, 0, 0x85, -1, 0, 0, AF },
 	{ "test r/m8, imm8", 0, 0, 0xf6, 0, 1, BYTE, AF },
@@ -163,7 +167,7 @@ try_form(const struct form *f)
 	size = 4;
 	if (f->pfx)
 		insn[len++] = f->pfx;
-	else if (!(f->f & SSE) && rnd() % 4 == 0) {
+	else if (!(f->f & (SSE | NO66)) && rnd() % 4 == 0) {
 		insn[len++] = 0x66;
 		size = 2;
 	}
@@ -304,7 +308,7 @@ test_arithmetic(void)
 static void
 test_moffs(void)
 {
-	static const uint8_t ops[] = { 0xa1, 0xa3 };
+	static const uint8_t ops[] = { 0xa0, 0xa1, 0xa2, 0xa3 };
 
 	for (int n = 0; n < 4000 && failures < 20; n++) {
 		uint8_t insn[16];
