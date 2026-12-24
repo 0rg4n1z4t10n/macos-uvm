@@ -1,1 +1,6 @@
-ifconfig en0; ioreg -d2 -w0 -c IOPlatformExpertDevice | grep -i uuid; cat /etc/resolv.conf
+ifconfig en0 | grep ether; ioreg -d2 -w0 -c IOPlatformExpertDevice | grep -i uuid; cat /etc/resolv.conf
+ls /System/Library/LaunchDaemons /System/Library/LaunchAgents | tr '\n' ' '; for p in plutil launchctl ps log top sample lldb dtrace vmmap leaks screencapture xpcproxy sandbox-exec codesign; do type $p; done; ls /usr/libexec | tr '\n' ' '
+for p in com.apple.WindowServer com.apple.loginwindowLite com.apple.AppleQEMUGuestAgent; do echo "-- $p"; /usr/libexec/PlistBuddy -c 'Print' /System/Library/LaunchDaemons/$p.plist | head -40; done; ls -d /System/Library/CoreServices/*; ls /System/Library/PrivateFrameworks/SkyLight.framework/Resources
+W=$(ls /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer); (HOME=/var/root $W -daemon > /tmp/w.txt 2>&1; echo "ended with $?" >> /tmp/w.txt) & sleep 45; tail -c 4000 /tmp/w.txt; ps -axo pid,etime,time,command | tail -15
+kill -USR1 1; sleep 75; launchctl list | head -120
+ps -axo pid,etime,time,command | cut -c1-150; launchctl print system/com.apple.WindowServer | head -50

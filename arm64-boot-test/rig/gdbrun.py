@@ -233,6 +233,7 @@ def deliver():
 def ask():
     """Waits for the agent in the guest, then runs an echo and each line of rig/ask there."""
     if lib.ask_ready(listener, int(seconds * 1000)): return
+    answered.set()
     print(f"{time.time() - start:7.2f} AGENT READY", flush=True)
     global deadline, state
     out, lines = C.create_string_buffer(60000), ["echo hello from macOS"]
@@ -337,6 +338,7 @@ for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = 
 for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
+answered, dropped = threading.Event(), set()
 if lay.get("ecam"): threading.Thread(target=ask, daemon=True).start()
 deadline, state, seen = start + (max(seconds, 240) if lay.get("ecam") else seconds), "time limit", collections.Counter()
 pending, vectors, first_program, slept = {}, [], False, collections.Counter()
@@ -363,6 +365,12 @@ while time.time() < deadline:
     if raised: deliver()
     if held and r.startswith("T02"): continue
     pc = reg(32)
+    if answered.is_set() and not dropped:
+        dropped = {a for a, k in actions.items() if k[0] in ("wait", "lookup")} | set(pending)
+        for a in dropped:
+            cmd(f"z0,{a:x},4"); actions.pop(a, None)
+        pending.clear()
+    if pc in dropped: continue
     if vectors and pc == vectors[0] + 0x400:
         print(f"{time.time() - start:7.2f} first program made its first call or fault", flush=True)
         cmd(f"z0,{pc:x},4"); first_program = True

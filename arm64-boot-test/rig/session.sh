@@ -21,14 +21,14 @@ try() {
     scripts/probe/install-qemu.sh 2>&1; export PATH=/opt/local/bin:$PATH
   fi
   echo "[QEMU ready at $SECONDS s]"
-  arm64-boot-test/build.sh $([ "$(uname -m)" = arm64 ] || echo tool) 2>&1 && echo "[built at $SECONDS s]" && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
+  arm64-boot-test/build.sh tool 2>&1 && echo "[built at $SECONDS s]" && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
 }
 while :; do
   n=$((n + 1)); began=$SECONDS; f=$out/$(printf %02d $n).txt
   try > "$f" & job=$!
   while kill -0 $job 2> /dev/null; do
     for _ in 1 2 3 4 5 6; do sleep 5; kill -0 $job 2> /dev/null || break; done
-    ((SECONDS - began > 720)) && { echo "[stopped after 12 minutes]" >> "$f"; ps -Ao pid,ppid,etime,command | grep -v " \[" | tail -40 | cut -c1-160 >> "$f"; pkill -P $job; pkill qemu; kill $job; }
+    ((SECONDS - began > 1200)) && { echo "[stopped after 20 minutes]" >> "$f"; ps -Ao pid,ppid,etime,command | grep -v " \[" | tail -40 | cut -c1-160 >> "$f"; pkill -P $job; pkill qemu; kill $job; }
     publish
   done
   echo "[try $n took $((SECONDS - began)) s]" >> "$f"
