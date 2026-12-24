@@ -1,0 +1,12 @@
+BLOCK standin2 off1s3  macOS  8a8d732
+HOST 500 40 570 700
+START 0 ref:finished 0.56 0.63 0.40
+START 1 ref:finished 0.51 0.59 0.40
+START 2 off:timer 0.62 0.74 0.40
+START 3 off:cpus-first 0.52 0.62 0.40
+START 4 off:hfs 0.59 0.66 0.40
+START 5 off:mem-2g 0.51 0.59 0.40
+START 6 off:cpus-2 0.51 0.60 0.40
+START 7 ref:finished 0.50 0.57 0.40
+HOST 500 40 570 700
+DONE
