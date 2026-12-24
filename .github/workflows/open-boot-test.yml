@@ -1,0 +1,42 @@
+name: Open the published boot test
+
+# arm64-boot-test/rig/open holds the runner to use. The published version comes from arm64-boot-test/app/publish.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/rig/open]
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.r.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "name=$(cut -d' ' -f1 arm64-boot-test/rig/open)" >> "$GITHUB_OUTPUT"
+  open:
+    needs: runner
+    runs-on: ${{ needs.runner.outputs.name }}
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open it with and without the download mark
+        run: |
+          read -r version run sum < arm64-boot-test/app/publish
+          set -o pipefail
+          arm64-boot-test/rig/open-test.sh "$version" "$sum" "$RUNNER_TEMP/out" 2>&1 | tee "$RUNNER_TEMP/log.txt"
+      - name: Keep the pictures
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"; cp ../log.txt . || true
+          git init -q; git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "Open test"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-open"
