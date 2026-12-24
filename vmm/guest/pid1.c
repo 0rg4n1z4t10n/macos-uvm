@@ -165,7 +165,7 @@ __attribute__((used, noreturn)) void start(void)
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command. */
-	int ahead = choice("uvm.warm=", 1);
+	int ahead = choice("uvm.warm=", 7);
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
 	for (int first = 1;; first = 0, sleep_us(1000000)) {
