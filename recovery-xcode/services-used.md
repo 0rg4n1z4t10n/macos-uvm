@@ -1,5 +1,23 @@
 # Recovery's own launchd services used by the Simulator
 
+## What ran when nothing starts by itself (24 December, script 615)
+
+On the base without firmware, `tools/demand.py` leaves 137 of Recovery's jobs
+waiting to be asked for. After an iPhone's start and one try at the UI test (which
+failed, see the README), `guest/census.sh` found these to have run. Processor
+time is given from 10 s up. This list replaces the guesses below it where they
+differ; what isn't in it wasn't asked for.
+
+- Recovery's, for the whole system (47): `ReportCrash.Root` (613 s), `diagnosticd` (90 s), `syslogd` (75 s), `mobileassetd` (41 s), `lsd` (33 s), `sysmond` (23 s), `fseventsd` (19 s), `apsd` (18 s), `iconservices.iconservicesagent` (11 s), `mDNSResponder.reloaded`, `notifyd`, `secinitd`, `trustd`, `cfprefsd.xpc.daemon`, `tccd.system`, `diskarbitrationd`, `powerd`, `configd`, `runningboardd`, `authd`, `mDNSResponderHelper.reloaded`, `UserEventAgent-System`, `containermanagerd.system`, `securityd`, `storagekitd`, `remoted`, `coreservicesd`, `xpc.roleaccountd`, `backgroundtaskmanagementd`, `distnoted.xpc.daemon`, `MobileFileIntegrity`, `opendirectoryd`, `coreservices.launchservicesd`, `xpc.smd`, `audio.AudioComponentRegistrar`, `cvmsServ`, `diagnosticservicesd`, `trustdFileHelper`, `FileCoordination`, `iconservices.iconservicesd`, `CodeSigningHelper`, `pboard`, `bsd.dirhelper`, `fskit.fskit_helper`, `systemkeychain`, `filesystems.fskitd`, `audio.coreaudiod`.
+- For the user the Simulator runs as (5): `CoreDevice.CoreDeviceService`, `containermanagerd`, `distnoted.xpc.agent`, `carboncore.csnameddata`, `CoreDevice.remotepairingd`.
+- The Simulator's own: `CoreSimulator.simdiskimaged`, `CoreSimulator.SimDevice.B84C6E15-9D39-452B-9C34-DAEA79856398` (147 s), `CoreSimulator.CoreSimulatorService` (12 s), `CoreSimulator.SimulatorTrampoline`, `CoreSimulator.SimLaunchHost-x86`.
+
+`audio.coreaudiod` and `CoreDevice.remotepairingd` failed and started again 17
+and 16 times. `ReportCrash.Root` got stuck on one crashed program and used a
+processor for 10 minutes, so it's left out since (`tools/drop.txt`).
+
+## The first look, from launchd's log (23 December)
+
 Source: `serial.txt`, macOS 15.8.3 Recovery VM, iOS 18.5 Simulator. Times are seconds since VM start. Anything not read directly from the log is marked *(inferred)*.
 
 ## How far to trust this
