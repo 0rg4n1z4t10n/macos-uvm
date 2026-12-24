@@ -257,7 +257,8 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
     uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
         -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
 
-Env: CPUS, MEM, BOOT_ARGS (serial=3; serial=0 is faster), NET=1, VSOCK, NETKEY, FOREGROUND=1.
+Env: CPUS, MEM, BOOT_ARGS (serial=3; serial=0 is faster), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
+default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
 `vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
 
 What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with

@@ -1,1 +1,1 @@
-first=050  setup="050"  # 1020 new Mac: fewer calls, x2APIC, virtio-blk, memory and CPUs
+first=055  setup="050"  # 1120 new Mac: x2APIC with TSC deadline, eight starts

@@ -9,7 +9,7 @@
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), FB=0 (no framebuffer), VSOCK=1,
 # SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
-# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
+# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd; virtio-blk and -W with KCBOOT), VMM_FLAGS,
 # VCON=1 (virtio console, socket vcon.sock), WAIT=agent (wait for the guest agent's ready line on vsock, in
 # ready.json, instead of the serial shell),
 # KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi),
@@ -56,6 +56,7 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VM
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
+[ -n "${KCBOOT:-}" ] && RECDEV=${RECDEV:-virtio-blk} DATADEV=${DATADEV:-virtio-blk} VMM_FLAGS="${VMM_FLAGS:-} -W"
 IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1}; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
