@@ -6,6 +6,8 @@
 # PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest). TRIM=1 makes
 # Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
 # makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
+# WARM=FILE (with PID1=uvm): start uvm-start first, which reads the parts of files that FILE lists (made by
+# `resident -l` in a VM that has booted) into memory ahead of their use.
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
 # (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
 # dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
@@ -79,10 +81,11 @@ if [ -n "${EARLY:-}" ]; then
   sudo chmod 555 "$rc"
 fi
 guest=$here/../guest/build
-for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
+for f in uvm-init uvm-start uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
   p=$here/pid1.sh; [ "$PID1" = uvm ] && p=$guest/uvm-init
+  [ -z "${WARM:-}" ] || { p=$guest/uvm-start; sudo install -m 644 -o root -g wheel "$WARM" "$sys/usr/local/uvm/warm.txt"; }
   sudo install -m 755 -o root -g wheel "$p" "$sys/sbin/launchd"
 fi
 if [ -n "${TRIM:-}" ]; then

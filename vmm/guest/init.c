@@ -39,6 +39,7 @@
 #define TEMPLATE "/System/Library/Templates/Data"
 #define LAUNCHD "/sbin/launchd.apple"
 #define READY_PORT "7071"
+#define GATE_FD "9"
 
 int reboot(int);
 #define RB_HALT 0x08
@@ -53,13 +54,18 @@ static uint64_t now_ns(void)
 	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 }
 
-static void mark(const char *name)
+static void mark_at(const char *name, uint64_t ns)
 {
-	uint64_t us = now_ns() / 1000;
+	uint64_t us = ns / 1000;
 	int n = snprintf(marks + marks_len, sizeof marks - marks_len, "%s %llu.%06llu\n", name,
 	    us / 1000000, us % 1000000);
 	if (n > 0 && marks_len + (size_t)n < sizeof marks)
 		marks_len += (size_t)n;
+}
+
+static void mark(const char *name)
+{
+	mark_at(name, now_ns());
 }
 
 /* The console is opened for each message: a session leader that had it as its
@@ -100,10 +106,14 @@ static bool on(const char *name, bool otherwise)
 	return bootarg(name, v, sizeof v) ? atoi(v) != 0 : otherwise;
 }
 
+/* While it is open, the services load but don't go on (main.c). */
+static int gate = -1;
+static char gate_env[] = "UVM_GATE=" GATE_FD;
+
 static pid_t spawn(char *const argv[])
 {
-	static char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
-	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", NULL};
+	char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
+	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", gate >= 0 ? gate_env : NULL, NULL};
 	posix_spawnattr_t attr;
 	posix_spawn_file_actions_t files;
 	sigset_t none, all;
@@ -119,6 +129,8 @@ static pid_t spawn(char *const argv[])
 	posix_spawn_file_actions_addopen(&files, 0, "/dev/console", O_RDWR | O_NOCTTY, 0);
 	posix_spawn_file_actions_adddup2(&files, 0, 1);
 	posix_spawn_file_actions_adddup2(&files, 0, 2);
+	if (gate >= 0)
+		posix_spawn_file_actions_adddup2(&files, gate, atoi(GATE_FD));
 	int err = posix_spawn(&pid, argv[0], &files, &attr, argv, env);
 	posix_spawn_file_actions_destroy(&files);
 	posix_spawnattr_destroy(&attr);
@@ -214,7 +226,16 @@ static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
 	return false;
 }
 
-static void make_data(void)
+static void mount_data(void)
+{
+	char v[16];
+	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+	mount_tmpfs("/Volumes", 32 << 20, 1000);
+	mark("mounted");
+}
+
+static void fill_data(void)
 {
 	static const struct {
 		const char *path;
@@ -228,10 +249,6 @@ static void make_data(void)
 		{"usr/local", 0755}, {"opt", 0755},
 	};
 	char v[16];
-	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
-	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
-	mount_tmpfs("/Volumes", 32 << 20, 1000);
-	mark("mounted");
 	umask(0);
 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
 		char p[256];
@@ -268,6 +285,14 @@ static void start(struct service *s)
 	s->pid = spawn(s->argv);
 	if (s->pid < 0)
 		s->wait_until = s->started + 1000000000ull;
+}
+
+static void start_all(void)
+{
+	uint64_t now = now_ns();
+	for (int i = 0; i < SERVICES; i++)
+		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until <= now)
+			start(&services[i]);
 }
 
 static void ended(struct service *s, int status)
@@ -378,7 +403,7 @@ static void wait_for_events(void)
 {
 	uint64_t next = UINT64_MAX, now = now_ns();
 	for (int i = 0; i < SERVICES; i++)
-		if (services[i].enabled && services[i].pid <= 0 && services[i].wait_until < next)
+		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until < next)
 			next = services[i].wait_until;
 	struct timespec ts = {.tv_sec = 3600};
 	if (next != UINT64_MAX) {
@@ -394,6 +419,10 @@ int init_main(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
+	const char *exec = getenv("UVM_START_NS");
+	if (exec)
+		mark_at("exec", strtoull(exec, NULL, 10));
+	unsetenv("UVM_START_NS");
 	mark("start");
 	if (getpid() != 1) {
 		fputs("init: only as process 1\n", stderr);
@@ -409,10 +438,24 @@ int init_main(int argc, char **argv)
 	if (!bootarg("uvm.hostname", name, sizeof name))
 		strcpy(name, "uvm");
 	sethostname(name, (int)strlen(name));
-	make_data();
+	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	services[DISKS].enabled = on("uvm.disks", true);
 	services[SHELL].enabled = on("uvm.shell", false);
+	int ends[2];
+	if (pipe(ends) == 0) {
+		gate = ends[0];
+		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
+		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
+		start_all();
+		mark("services");
+	}
+	fill_data();
+	if (gate >= 0) {
+		close(ends[0]);
+		close(ends[1]);
+		gate = -1;
+	}
 	bool written = false;
 	while (1) {
 		reap();
@@ -425,12 +468,8 @@ int init_main(int argc, char **argv)
 			to_launchd();
 			catch_signals(&block);
 		}
-		uint64_t now = now_ns();
-		for (int i = 0; i < SERVICES; i++)
-			if (services[i].enabled && services[i].pid <= 0 && services[i].wait_until <= now)
-				start(&services[i]);
+		start_all();
 		if (!written) {
-			mark("services");
 			int f = open(DATA "/private/var/run/uvm-init.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			if (f >= 0) {
 				(void)!write(f, marks, marks_len);

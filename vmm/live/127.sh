@@ -1,18 +1,13 @@
-# launchd on demand from a process 1 boot: plain hand-over, the userspace-reboot variable, and with recovery's own services there.
+# The disk as an SSD (XNU then reads 16 to 128 KB around a page it needs, not 32 KB to 1 MB) against a turning one, dyld without libignition, and reading ahead with the shorter list that gives.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-hand() {
-  local tag=$1; shift
-  image $tag JOB=agent "$@"
-  sudo rm -f vm/vsock/00000002.*
-  python3 "$B/uvmctl.py" --vsock vm wait-ready --timeout 60 > vm/ready2.json 2>&1 & w=$!
-  sleep 1; python3 -c 'import time; print(time.time())' > vm/t1
-  uc exec --timeout 10 -- /bin/kill -USR1 1
-  wait $w; cat vm/ready2.json; python3 -c 'import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== '$tag': agent back under launchd %.2f s after the signal" % (r["host_time"]-t))' 2>/dev/null || tail -c 2500 vm/serial.log
-  uc --wait 10 exec --timeout 20 -- /bin/sh -c 'ps -p 1 -o comm=; launchctl list | wc -l; ps ax | wc -l; mount | head'
-  cp vm/serial.log log/serial-$tag.log
-  grep -a -E "boot-task|Skipping|ondemand|Early boot|exec" vm/serial.log | cut -c1-170 | tail -25
-}
-hand handover-trim TRIM=1 DISABLE=.
-hand handover-env TRIM=1 DISABLE=. BOOT_ARGS="serial=3 uvm.reboot-env=1"
-hand handover-services TRIM=1
-sleep 20; uc exec --timeout 60 -- /bin/sh -c 'launchctl list | wc -l; launchctl list | head -60; /usr/local/uvm/lookup github.com | head -4; curl -sS -m 15 -o /dev/null -w "%{http_code} dns %{time_namelookup}\n" https://github.com; scutil --dns | head -12'
+down; hv=$GITHUB_WORKSPACE/vmm/hv/build; cp "$hv/uvm-vmm-core" "$hv/uvm-vmm-core-turning"
+make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 2>&1 | grep -E "error:|warning:"; make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error:|warning:"
+export UNCOMPRESS=System/Library/dyld; : > empty.txt
+FILES="/System/Library/dyld/dyld_shared_cache_x86_64 /System/Library/dyld/dyld_shared_cache_x86_64.01 /usr/lib/dyld /usr/local/uvm/uvm-init /usr/local/uvm/uvm-net /usr/local/uvm/lookup /usr/bin/true /bin/sh /bin/bash"
+image base WARM=$OUT/empty.txt OC_FLAGS="--own-net-entitlement $KEY"
+web base ssd-1; uc exec -- /usr/local/uvm/resident -l $FILES > warm-ssd.txt; uc exec -- /usr/sbin/ioreg -rc IOAHCIBlockStorageDevice -d1 -l | grep -i "medium type"
+web base turning-1 VMM_CORE=$hv/uvm-vmm-core-turning; uc exec -- /usr/local/uvm/resident $FILES
+web base noign-1 BOOT_ARGS="serial=0 dyld_flags=0x8"
+awk 'NF == 2 {n += $2} END {print n / 1024 " MB to read ahead"}' warm-ssd.txt; cp warm-ssd.txt log/
+image near WARM=$OUT/warm-ssd.txt OC_FLAGS="--own-net-entitlement $KEY"
+web near near-1; web near near-noign BOOT_ARGS="serial=0 dyld_flags=0x8"
