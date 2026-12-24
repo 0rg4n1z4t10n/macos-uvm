@@ -1,2 +1,0 @@
-/usr/libexec/sysmond
-/System/Library/LaunchDaemons/com.apple.sysmond.plist

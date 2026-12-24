@@ -10,7 +10,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src=$1 out=$2 SIZE=${SIZE:-6g}
-DISABLE=${DISABLE-"WindowServer /System/Installation/ LCA\.app Recovery\.app loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd"}
+DISABLE=${DISABLE-"WindowServer /System/Installation/ LCA\.app Recovery\.app RecoveryOS.Agent loginwindow Setup.Assistant Installer.Progress Language.Chooser recoveryosd"}
 d=/tmp/uvm-root
 t0=$SECONDS; lap() { echo "mkroot: $1 at $((SECONDS - t0)) s"; }
 disk=""
@@ -30,7 +30,7 @@ mkdir -p "$d"; sudo mount -t apfs -o nobrowse,owners "/dev/$vol" "$d"
 lap "root mounted ($vol)"
 
 sudo mkdir -p "$d/uvm" "$d/usr/local/uvm"
-sudo install -o root -g wheel -m 755 "$VMM/recovery/init.sh" "$VMM/recovery/shell.sh" "$here/../guest/setup.sh" "$d/usr/local/uvm/"
+sudo install -o root -g wheel -m 755 "$VMM/recovery/init.sh" "$VMM/recovery/shell.sh" "$here/../guest/setup.sh" "$here/../guest/simboot.sh" "$d/usr/local/uvm/"
 echo session | sudo tee "$d/usr/local/uvm/mode" > /dev/null
 t=$d/System/Library/Templates/Data
 sudo mkdir -p "$t/Library/Preferences" "$t/private/var/root/Library" "$t/private/var/db" "$t/Library/Developer/CoreSimulator/Profiles/Runtimes"

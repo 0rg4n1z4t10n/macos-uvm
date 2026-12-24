@@ -1,2 +1,0 @@
-#now
-cd "$OUT/vm"; wc -l serial.log; grep -aE "UVM-|uvm.init" serial.log | cut -c1-240 | tail -12; echo; grep -aoE "exited due to [A-Z]+[^,]*|failed lookup: name = [^,]*" serial.log | sort | uniq -c | sort -rn | head -50; tail -6 serial.log | cut -c1-240; vm_stat | head -12; sysctl vm.swapusage; ps axo pid,rss,%cpu,command | grep uvm-vmm-core | grep -v grep | cut -c1-90; awk '{print int($1/20)*20}' serial.log | sort -n | uniq -c | tail -30 | tr '\n' ' '

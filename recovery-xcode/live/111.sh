@@ -1,2 +1,0 @@
-#now
-cd "$OUT/vm"; python3 "$VMM/ci/milestones.py" serial.log; wc -l serial.log; grep -aE "Early boot complete|UVM-" serial.log | cut -c1-200; awk '{t=$1+0; if (t-p>3) print p" -> "$0; p=t}' serial.log | cut -c1-230 | tail -25; echo; tail -8 serial.log | cut -c1-230; iostat -w 2 -c 3 disk0; top -l 2 -s 2 -n 6 -o cpu | tail -7 | cut -c1-90; sudo sample uvm-vmm-core 1 2>/dev/null | grep -E "^ +[0-9]+ (Thread|.*(lzfse|decmp|pread|hv_vcpu))" | head -20

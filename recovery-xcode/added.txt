@@ -82,3 +82,5 @@
 /usr/bin/swift
 /usr/bin/swiftc
 /usr/bin/file
+/usr/libexec/sysmond
+/System/Library/LaunchDaemons/com.apple.sysmond.plist
