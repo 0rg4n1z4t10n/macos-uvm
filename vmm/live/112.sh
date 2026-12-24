@@ -6,7 +6,7 @@ make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error|warning"
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 C=/System/Library/dyld/dyld_shared_cache_x86_64
 more() { cat vm/vm-up.out | grep -a -E "^repack|^mkrecovery|^/dev|^volume|bless|rror"; grep -a "net: en0" vm/serial.log | cut -c1-200; }
-rm -f grow.cdr
+rm -f grow.cdr; R="$GITHUB_WORKSPACE/vmm/recovery"
 image dyld UNCOMPRESS=System/Library/dyld; more; tail -c 1500 vm/serial.log | tail -5
 uc exec -- /bin/sh -c 'ls -laO /System/Library/dyld'
 image all UNCOMPRESS="System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec"; more
