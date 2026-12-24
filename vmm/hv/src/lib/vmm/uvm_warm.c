@@ -255,9 +255,9 @@ uvm_warm_start(uint64_t low, uint64_t high, uint64_t budget, int threads, int gu
 		return;
 	}
 	if (high > hot) {
+		add_range(4 * GB + high - hot, hot, 1, budget);
 		add_range(0, hot, 0, budget);
 		add_range(low - hot, hot, 1, budget);
-		add_range(4 * GB + high - hot, hot, 1, budget);
 		add_range(4 * GB, high - hot, 1, budget);
 	} else {
 		add_range(0, hot, 0, budget);
