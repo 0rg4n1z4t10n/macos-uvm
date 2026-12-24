@@ -599,7 +599,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -653,6 +653,31 @@ skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
 		found += here == 1;
 	}
 	fprintf(stderr, "kcboot: the panic buffer isn't zeroed any more in %d places\n", found);
+}
+
+/*
+ * UVM_VMM_WHOLE_NEST=1: the region for the library cache is 32 GB less 32 MB. For process 1 the kernel makes page tables for it, one page for each whole GB, but one
+ * for each 2 MB of the rest: 496 pages that stay empty, since the cache takes 4 GB at the front. Here the region ends after 31 GB.
+ */
+static void
+whole_nest(const uint8_t *kc, size_t kc_size)
+{
+	static const char *names[] = {"_vm_shared_region_create", "_vm_shared_region_lookup", "_vm_shared_region_enter"};
+	static const uint8_t size[] = {0, 0, 0, 0xfe, 7, 0, 0, 0};
+
+	for (size_t n = 0; n < 3; n++) {
+		uint64_t start, end;
+		int found = 0;
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x4000)
+			continue;
+		uint8_t *p = gpa(start - KERNEL_BASE);
+		for (uint64_t i = 0; i + 10 <= end - start; i++)
+			if ((p[i] & 0xfe) == 0x48 && (p[i + 1] & 0xf8) == 0xb8 && memcmp(p + i + 2, size, sizeof(size)) == 0) {
+				p[i + 5] = 0xc0;
+				found++;
+			}
+		fprintf(stderr, "kcboot: size of the library cache's region in %s: %d times\n", names[n] + 1, found);
+	}
 }
 
 /*
@@ -1119,6 +1144,8 @@ kcboot(void)
 		keep_bootstrap(kc);
 	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')
 		skip_zeroing_panic(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_WHOLE_NEST") != NULL && *getenv("UVM_VMM_WHOLE_NEST") == '1')
+		whole_nest(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
 		kept.clock_later = clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
