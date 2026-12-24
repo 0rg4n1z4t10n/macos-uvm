@@ -50,7 +50,7 @@ then records { u32 type, len; u8 data[len] }, times in ns:
             followed by its entries. A later one for the same addr replaces it.
   4 end:    u64 t, ticks, kicks, dropped (ticks)
 """
-import argparse, bisect, collections, os, plistlib, re, shutil, struct, subprocess, sys
+import argparse, bisect, collections, gzip, json, os, plistlib, re, shutil, struct, subprocess, sys
 
 KERNEL_LO, KERNEL_HI = 0xffffff7f80000000, 0xffffff8080000000
 GUEST, VMM, IDLE = 0, 1, 2
@@ -457,6 +457,30 @@ def top(counter, n, whole, hide=None):
     return ", ".join(out) or "-"
 
 
+def dump(p, sym, args, shift):
+    """Times in ns since the VMM's start. A sample: from, to, guest TSC, vCPU, kind, exit reason, number of its stack in "stacks"."""
+    stacks, samples = {}, []
+    for s in p.samples:
+        at = stacks.setdefault(sym.stack(s), len(stacks))
+        samples.append((s[1], s[1] + s[6] * p.interval, s[2], s[8], s[9], s[7], at))
+    slices = [(t0, t1, vcpu, [(exit_name(k, w, key) if k not in (0, 9) else ("guest", "profiler")[k == 9], k, n, ns)
+                              for k, w, key, n, ns in entries if n or ns]) for t0, t1, vcpu, entries in p.slices]
+    names = {}
+    if args.ktrace:
+        with open(args.ktrace, "rb") as f:
+            data = f.read()
+        n_names, n_events = struct.unpack_from("<QQ", data, 32)
+        for event in struct.iter_unpack("<6QIIQ", data[48 + n_names * 32:48 + n_names * 32 + n_events * 64]):
+            for word in event[1:5]:
+                if KERNEL_LO <= word < KERNEL_HI and word not in names and sym.image_at(word):
+                    label, _, im, start = sym.resolve(word)
+                    names[word] = label if start is None or word == start else "%s+%d" % (label, word - start)
+    out = {"epoch": p.epoch, "t0": p.epoch - shift, "tsc_hz": p.tsc_hz, "interval": p.interval, "stacks": list(stacks), "samples": samples,
+           "slices": slices, "names": {"%x" % a: n for a, n in names.items()}}
+    with gzip.open(args.dump, "wt") as f:
+        json.dump(out, f, separators=(",", ":"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
@@ -475,6 +499,8 @@ def main():
     ap.add_argument("--folded", metavar="OUT")
     ap.add_argument("--no-timeline", action="store_true")
     ap.add_argument("--spans", type=float, metavar="MS")
+    ap.add_argument("--dump", metavar="OUT", help="samples with function names and slices as gzipped JSON, for budget.py, and nothing else")
+    ap.add_argument("--ktrace", metavar="FILE", help="with --dump: name the kernel addresses in this output of ktrace -b too")
     ap.add_argument("--images", action="store_true", help="list the images found in the guest and exit")
     args = ap.parse_args()
 
@@ -491,6 +517,10 @@ def main():
             size = sum(hi - lo for lo, hi in im.ranges())
             uuid = im.macho.uuid.hex().upper() if im.macho and im.macho.uuid else "-"
             print("%#x %8d KB %s %s" % (im.addr, size // 1024, uuid, im.name or "(kernel)"))
+        return
+
+    if args.dump:
+        dump(p, sym, args, shift)
         return
 
     last = max([s[1] for s in p.slices] + [s[0] for s in p.samples] + [0])
