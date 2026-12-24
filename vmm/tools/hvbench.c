@@ -199,7 +199,7 @@ static void prefault(uint8_t *p, size_t n, int threads) {
     for (int i = 0; i < threads; i++) pthread_join(t[i], NULL);
 }
 
-static const char *const backings[] = {"valloc", "touched1", "touched4", "touched4-late", "mlock", "superpage", "file"};
+static const char *const backings[] = {"valloc", "touched1", "touched4", "touched4-late", "mlock", "superpage", "superpage-32M", "file"};
 
 static int test_mem(const char *backing, const char *run_name, size_t mb) {
     run_fn run = strcmp(run_name, "until") ? run_old : run_until;
@@ -224,14 +224,31 @@ static int test_mem(const char *backing, const char *run_name, size_t mb) {
         if (fd < 0 || unlink(path) || ftruncate(fd, (off_t)n)) { printf("%s: %s\n", path, strerror(errno)); return 1; }
         p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     } else {
-        p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+        p = mmap(NULL, n + 2 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
     }
     if (p == NULL || p == MAP_FAILED) { printf("%-14s %-6s no memory: %s\n", backing, run_name, strerror(errno)); return 1; }
     if (!strcmp(backing, "touched1")) prefault(p, n, 1);
     if (!strcmp(backing, "touched4")) prefault(p, n, 4);
     if (!strcmp(backing, "mlock") && mlock(p, n)) { printf("%-14s %-6s mlock: %s\n", backing, run_name, strerror(errno)); return 1; }
     double t1 = now_us();
-    hv_return_t r = hv_vm_map(p, RAM_GPA, n, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
+    hv_return_t r = HV_SUCCESS;
+    size_t super = 0;
+    if (!strcmp(backing, "superpage-32M")) {
+        p = (uint8_t *)(((uintptr_t)p + 2 * MB - 1) & ~(uintptr_t)(2 * MB - 1));
+        for (; super + 32 * MB <= n && r == HV_SUCCESS; super += 32 * MB) {
+            mach_vm_address_t a = (mach_vm_address_t)(p + super);
+            kern_return_t kr = mach_vm_allocate(mach_task_self(), &a, 32 * MB,
+                VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_SUPERPAGE_SIZE_2MB);
+            if (kr != KERN_SUCCESS) {
+                printf("%-14s %-6s mach_vm_allocate: %d (%s) after %zu MB, %.1f ms\n", backing, run_name, kr,
+                       mach_error_string(kr), super >> 20, (now_us() - t0) / 1000);
+                return 1;
+            }
+            r = hv_vm_map(p + super, RAM_GPA + super, 32 * MB, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
+        }
+    }
+    if (r == HV_SUCCESS && super < n) r = hv_vm_map(p + super, RAM_GPA + super, n - super,
+        HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC);
     if (r != HV_SUCCESS) { printf("%-14s %-6s hv_vm_map failed 0x%x\n", backing, run_name, (unsigned)r); return 1; }
     double t2 = now_us();
     if (!strcmp(backing, "touched4-late")) prefault(p, n, 4);
