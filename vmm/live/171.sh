@@ -1,4 +1,4 @@
-# What the first requests to the agent take one by one, and kernel traces of a start with today's settings, and with the disk's reads asked for by a process of its own (aside). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
+# The library cache's signature in two parts (CACHE_HASHES=later, guest/pid1.c): first whether it starts at all, what the kernel knows of it before and after, and what a hardened program does in between. Then five starts each in turns: today's image (all), the same with the boot argument that this needs (arg), and the signature in two parts (later). Last, what lookups answer in an image with Apple's way of them and in ours: IPv4, IPv6 only, both, no such name, no server that answers; and four starts each of those two.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
@@ -10,30 +10,30 @@ refresh() { # today's programs in an image that a script before this one made
     cmp "$W/vmm/guest/build/uvm-pid1" mntw/sbin/launchd && echo "$1 has today's programs"
   sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
 }
-if [ -f hfsall/disk.img ]; then refresh hfsall; else mounted hfsimage hfsall; fi; cat hfsall/disk.img > /dev/null
-probe() { # what single requests take right after the agent is ready
-  local t=hfs-$1 p; mkdir -p "vm-$t/vsock"; cp kit/boot.kc "vm-$t/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfsall/image.json | head -1 > "vm-$t/boot-uuid"
-  sudo python3 "$B/firststeps.py" "vm-$t" 60 > "log/first-$1.txt" 2>&1 & p=$!; until [ -S "vm-$t/vsock/00000002.00001b9f" ]; do sleep 0.05; done
-  VMDIR=vm-$t BOOT_ARGS="$KCARGS $2" "$B/direct-boot.sh" hfsall/disk.img "vm-$t" > /dev/null; wait $p; tail -1 "log/first-$1.txt"; down $t; rm -f "vm-$t/boot.kc"
-}
-for i in 1 2 3 4; do probe first$i uvm.warm=7; done
+U=$W/vmm/guest/build; cp "$U/lookup" hardened; codesign -f -s - -o runtime hardened; codesign -dv hardened 2>&1 | grep flags; cp "$U/signed" signed
+rm -rf hfs hfsall hfsnet hfsjobs hfsused hfslater; mounted hfsimage hfsall; CACHE_HASHES=later mounted hfsimage hfslater; cat hfsall/disk.img hfslater/disk.img > /dev/null
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
-for v in now aside; do
-  a=uvm.warm=7; [ $v = now ] || a=uvm.warm=71; t=hfs-trace-$v
-  BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
-  vm $t put "$W/vmm/guest/build/ktrace" /tmp/ktrace; guest $t 'chmod 755 /tmp/ktrace; /tmp/ktrace' > trace.txt; wc -l trace.txt; gzip -c trace.txt > log/trace-$v.txt.gz; down $t
-done
-rm -rf hfs hfsall hfsnet hfsjobs; LIBNETWORK=1 mounted hfsimage hfsnet; mounted hfsimage hfsall; cat hfsall/disk.img hfsnet/disk.img > /dev/null
 eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
-k=(apple quiet aside)
-for r in 61 62 63 64 65; do
-  for i in 0 1 2; do
-    v=${k[$(((i * (r % 2 ? 1 : 2) + r) % 3))]}; HFS=hfsall; [ $v != apple ] || HFS=hfsnet; a=uvm.warm=7; [ $v != aside ] || a=uvm.warm=71
-    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
-    [ $r != 61 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/171-$v.txt 2>&1
+C=/System/Library/dyld/dyld_shared_cache_x86_64
+state() { # NAME: which hashes the kernel has, and whether a hardened program runs
+  for f in signed hardened; do vm $1 put $f /tmp/$f; done
+  guest $1 "chmod 755 /tmp/signed /tmp/hardened; sysctl vm.cs_system_enforcement vm.cs_process_enforcement; /tmp/signed $C $C.01; /tmp/hardened localhost > /tmp/h 2>&1; echo hardened: \$?; head -3 /tmp/h; /usr/bin/perl -e 'print \"perl\n\"'; /usr/bin/curl -sS -o /dev/null -w '%{http_code}\n' https://github.com" 2>&1 | cut -c1-200
+}
+echo "== never the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1 uvm.warm=159" one hfs-never-90; state hfs-never-90; down hfs-never-90
+echo "== with the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1" one hfs-later-90; sleep 3; state hfs-later-90; down hfs-later-90
+echo "== today's"; HFS=hfsall BOOT_ARGS="$KCARGS" one hfs-all-90; state hfs-all-90; down hfs-all-90
+turns() { # ROUNDS VARIANTS: starts in turns
+  local r i v n; k=($2); n=${#k[@]}
+  for r in $1; do for ((i = 0; i < n; i++)); do
+    v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
+    case $v in arg) a=cs_enforcement_disable=1;; later) HFS=hfslater a=cs_enforcement_disable=1;; apple) HFS=hfsnet;; esac
+    HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
+    [ "$r" != 97 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/171-$v.txt 2>&1
     down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
-  done
-done > log/171-boots.txt; grep -c ROW log/171-boots.txt
-python3 "$H/ci/marks.py" <(grep -- "-6[0-9] " log/rows.txt) apple quiet aside; grep "NET.*-6[0-9] " log/171-boots.txt
+  done; done >> log/171-boots.txt
+}
+rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later"
+python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later; grep "NET.*-9[1-5] " log/171-boots.txt
+rm -rf hfslater; LIBNETWORK=1 mounted hfsimage hfsnet; cat hfsnet/disk.img hfsall/disk.img > /dev/null; turns "96 97 98 99" "apple quiet"
+python3 "$H/ci/marks.py" <(grep -- "-9[6-9] " log/rows.txt) apple quiet; grep "NET.*-9[6-9] " log/171-boots.txt
 sed 's/[0-9.]* ms/N ms/' log/171-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/171-quiet.txt > q.txt; diff a.txt q.txt && echo same answers; cut -c1-160 log/171-quiet.txt
-"$B/warmlist.sh" hfsall warm-quiet.txt; "$B/warmlist.sh" hfsnet warm-apple.txt; cp warm-*.txt log/; grep -c . warm-*.txt; tail -3 warm-apple.txt

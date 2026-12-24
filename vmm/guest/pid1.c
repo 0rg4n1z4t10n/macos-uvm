@@ -154,6 +154,24 @@ static void sign(const char *path)
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
 }
 
+/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of the signature. The rest is behind it. */
+static void sign_rest(const char *path)
+{
+	uint64_t head[8];
+	unsigned rest[3];
+	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
+	if (fd < 0)
+		return;
+	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
+	    SYS(SYS_pread, fd, rest, sizeof rest, head[5] + 8192, 0, 0) == sizeof rest && rest[0] == 0xc00cdefa) {
+		for (int i = 0; i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
+			sleep_us(25000);
+		fsignatures_t all = {.fs_blob_start = (void *)(head[5] + 8192), .fs_blob_size = __builtin_bswap32(rest[1])};
+		SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
+	}
+	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+}
+
 void *memset(void *p, int c, unsigned long n)
 {
 	for (volatile char *q = p; n--; q++)
@@ -179,7 +197,7 @@ __attribute__((used, noreturn)) void start(void)
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
-	 * 64: another process does 2, so that uvm-init starts at once. */
+	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature. */
 	int ahead = choice("uvm.warm=", 31);
 	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
 		warm(ADVISE, 0, 0);
@@ -199,6 +217,8 @@ __attribute__((used, noreturn)) void start(void)
 				if (ahead & 32 && caches[i])
 					sign(caches[i]);
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
+				if (!(ahead & 128) && caches[i])
+					sign_rest(caches[i]);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
 		do {

@@ -304,7 +304,11 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * signature's length. vmm/recovery/resign.py does the same to a copy of the file.
  * With CACHE_HASHES=code only the part up to the end of the code has hashes (a "scatter" range): the kernel
  * takes other pages unchecked, as long as nobody runs them. It gives the page after the range the next hash,
- * so there is one more. */
+ * so there is one more.
+ * With CACHE_HASHES=later dyld is shown a signature of one page, which says that it reaches the end of the cache but has
+ * a hash only for the page after itself. The full one comes behind that page, for uvm-pid1 to hand to the kernel once a
+ * command has run: the ranges don't overlap, so the kernel takes both. The kernel maps a cache like this only with
+ * the boot argument cs_enforcement_disable=1, and until then kills hardened programs that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;
@@ -463,9 +467,11 @@ static bool sign_cache(struct item *i)
 	uint64_t covered = code_pages(head, pages), slots = covered < pages ? covered + 1 : pages;
 	size_t name_len = strlen((const char *)directory + name) + 1, scatter = covered < pages ? 48 : 0, first = FIXED + name_len + scatter + 2 * KEEP;
 	size_t length = first + slots * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
-	uint8_t *tail = need(calloc(1, room)), *p = tail;
+	const char *which = getenv("CACHE_HASHES");
+	size_t before = which && !strcmp(which, "later") ? 2 * PAGE : 0;
+	uint8_t *all = need(calloc(1, before + room)), *tail = all + before, *p = tail;
 	for (int b = 0; b < 8; b++)
-		head[0x30 + b] = (uint8_t)((uint64_t)room >> 8 * b);
+		head[0x30 + b] = (uint8_t)((uint64_t)(before ? PAGE : room) >> 8 * b);
 	uint32_t index[] = {SUPER, (uint32_t)total, 3, 0, 36, 2, (uint32_t)(36 + length), 0x10000, (uint32_t)(48 + length),
 	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)slots, (uint32_t)at, KEEP << 24 | 3 << 16 | 12,
 	    0, scatter ? (uint32_t)(FIXED + name_len) : 0};
@@ -493,10 +499,28 @@ static bool sign_cache(struct item *i)
 	p += slots * KEEP;
 	memcpy(p, none, sizeof none);
 	put32(put32(p + sizeof none, CMS), 8);
+	if (before) {
+		const uint32_t end = FIXED + 8 + 48 + 2 * KEEP, len = end + KEEP;
+		uint32_t first_page[] = {SUPER, 36 + len + 20, 3, 0, 36, 2, 36 + len, 0x10000, 48 + len,
+		    DIRECTORY, len, 0x20400, 2, end, FIXED, 2, 1, (uint32_t)(at + 2 * PAGE), KEEP << 24 | 3 << 16 | 12, 0, FIXED + 8};
+		p = all;
+		for (size_t n = 0; n < sizeof first_page / sizeof *first_page; n++)
+			p = put32(p, first_page[n]);
+		p = all + 36 + FIXED;
+		memcpy(p, "cache", 6);
+		put32(put32(p + 8, 1), (uint32_t)(pages + 1));
+		sha256(none, sizeof none, hash);
+		memcpy(p + 56, hash, KEEP);
+		sha256(all + PAGE, PAGE, hash);
+		memcpy(p + 56 + 2 * KEEP, hash, KEEP);
+		p += 56 + 3 * KEEP;
+		memcpy(p, none, sizeof none);
+		put32(put32(p + sizeof none, CMS), 8);
+	}
 	i->head = head;
-	i->tail = tail;
+	i->tail = all;
 	i->tail_at = at;
-	i->size = at + room;
+	i->size = at + before + room;
 	done = true;
 end:
 	if (!done)
