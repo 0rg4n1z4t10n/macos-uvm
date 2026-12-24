@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 11
+# run 12
 
 on:
   workflow_dispatch:
@@ -109,6 +109,7 @@ jobs:
           done
 
       - name: Where the rest goes
+        if: ${{ !cancelled() }}
         run: |
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
           for smp in 1 4; do
