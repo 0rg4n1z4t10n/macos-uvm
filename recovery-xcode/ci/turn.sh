@@ -6,7 +6,7 @@ set -uo pipefail
 api=repos/$GITHUB_REPOSITORY/actions mine=${1:-} edk2=repos/${GITHUB_REPOSITORY%/*}/edk2/actions
 boot='zzi2w0|zojnqy|e8u16e' others='b2nk1c|nnsngh|edk2'
 # gh prints an error's text on stdout, so its output counts only if it succeeds
-get() { local o; o=$(gh api "$1" --jq "$2") && echo "$o"; }
+get() { local o; o=$(gh api "$1" --jq "$2") || return; [ -z "$o" ] || echo "$o"; }
 runs() { # BRANCHES PATHS
   get "$api/runs?per_page=60" ".workflow_runs[] | select(.status != \"completed\" and (.head_branch | test(\"$1\")) and (.path | test(\"$2\"))) | .id"
 }
