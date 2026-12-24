@@ -1,0 +1,14 @@
+13:55:23
+System-wide memory free percentage: 91%
+Pages free:                               50555.
+Pages wired down:                        323156.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  940  35008   1.5   08:00 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3150322985
+14376   5040   1.0   00:01 /System/Library/PrivateFrameworks/CloudTelemetry.framework/Versions/A/XPCServices/CloudTelemetryService.xpc/Contents/MacOS/
+  397   4788   0.7   08:50 /usr/sbin/cfprefsd agent
+  151   4568   0.5   09:01 /usr/sbin/cfprefsd daemon
+  133  14612   0.5   09:01 /usr/libexec/dasd
+ps: stdout: Broken pipe
