@@ -24,7 +24,7 @@ for d in "$@"; do
   esac
 done
 [ -n "${TSC_KHZ:-}" ] && export UVM_TSC_KHZ=$TSC_KHZ
-[ "${PLUGIN:-1}" = 1 ] && args+=(-plugin "$QEMU/build/exits.so,out=$out/exits.txt")
+[ "${PLUGIN:-1}" = 1 ] && args+=(-plugin "$QEMU/build/exits.so,out=$out/exits.txt,pages=$out/pages.txt")
 [ -n "${FBUF:-}" ] && args+=(-device "uvm-fbuf,addr=4") 
 rm -f "$out/serial.log" "$out/vmm.err"
 "$QEMU/build/qemu-system-x86_64" -L "$QEMU/src/pc-bios" -M "pc,hpet=on,vmport=off,max-ram-below-4g=3G" -accel tcg -cpu max -smp "$CPUS" -m "$MEM" \

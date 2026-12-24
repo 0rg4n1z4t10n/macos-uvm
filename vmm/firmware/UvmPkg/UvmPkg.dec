@@ -22,3 +22,13 @@
 [PcdsFixedAtBuild]
   ## Period of the timer interrupt in 100 ns units.
   gUvmPkgTokenSpaceGuid.PcdUvmTimerPeriod|100000|UINT64|0x00000001
+  ## Where the image's parts are; Uvm.fdf sets these.
+  gUvmPkgTokenSpaceGuid.PcdUvmSecFvBase|0x0|UINT32|0x00000002
+  gUvmPkgTokenSpaceGuid.PcdUvmDxeFvBase|0x0|UINT32|0x00000003
+  gUvmPkgTokenSpaceGuid.PcdUvmDxeFvSize|0x0|UINT32|0x00000004
+  gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvBase|0x0|UINT32|0x00000005
+  gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvSize|0x0|UINT32|0x00000006
+  ## Page tables of the reset vector (PML4, PDPT, up to four page directories).
+  # SEC's stack is right below them.
+  gUvmPkgTokenSpaceGuid.PcdUvmPageTableBase|0x98000|UINT32|0x00000007
+  gUvmPkgTokenSpaceGuid.PcdUvmPageTableSize|0x6000|UINT32|0x00000008

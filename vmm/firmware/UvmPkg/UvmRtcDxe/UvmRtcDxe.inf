@@ -1,0 +1,38 @@
+## @file
+# Real time clock that reads the CMOS clock once and then goes by the TSC.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmRtcDxe
+  FILE_GUID      = 9c8d5b08-5a5f-4a0b-8d7c-6a3f0d1f2c08
+  MODULE_TYPE    = DXE_RUNTIME_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmRtcEntry
+
+[Sources]
+  UvmRtcDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  HobLib
+  IoLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiRuntimeLib
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiRealTimeClockArchProtocolGuid
+
+[Guids]
+  gUvmPlatformHobGuid
+
+[Depex]
+  TRUE

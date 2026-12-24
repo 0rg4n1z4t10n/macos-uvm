@@ -17,4 +17,6 @@ typedef struct {
 
 extern EFI_GUID  gUvmPlatformHobGuid;
 
+#define UVM_GET_PLATFORM()  ((UVM_PLATFORM *)((EFI_HOB_GUID_TYPE *)GetFirstGuidHob (&gUvmPlatformHobGuid) + 1))
+
 #endif

@@ -5,7 +5,8 @@
  * 0xB1D4 starts a new row. Firmware maps memory one to one, so instruction
  * addresses are taken as physical.
  *
- * -plugin exits.so,out=FILE
+ * -plugin exits.so,out=FILE[,pages=FILE] (pages: each first touch, with the
+ * instruction that made it)
  */
 #include <glib.h>
 #include <inttypes.h>
@@ -20,7 +21,8 @@ static const char *names[NC] = { "in", "out", "mmio", "cpuid", "rdmsr", "wrmsr",
 static uint64_t cur[NC], total[NC];
 static GHashTable *ports, *mmio, *msrs, *cpuids, *pages;
 static struct qemu_plugin_register *r_ax, *r_cx, *r_dx;
-static FILE *out;
+static FILE *out, *page_log;
+static uint64_t last_tb;
 static bool header;
 
 static uint64_t reg(struct qemu_plugin_register *r)
@@ -56,6 +58,9 @@ static void row(const char *tag)
         fprintf(out, " %8" PRIu64, cur[i]);
         total[i] += cur[i];
         cur[i] = 0;
+    }
+    if (page_log) {
+        fprintf(page_log, "-- %s\n", tag);
     }
     fprintf(out, "\n");
     fflush(out);
@@ -98,6 +103,9 @@ static void touch(uint64_t page, int kind)
     if (!g_hash_table_contains(pages, key)) {
         g_hash_table_add(pages, key);
         cur[kind]++;
+        if (page_log) {
+            fprintf(page_log, "%s %" PRIx64 " from %" PRIx64 "\n", names[kind], page << 12, last_tb);
+        }
     }
 }
 
@@ -119,6 +127,7 @@ static void on_tb_exec(unsigned vcpu, void *ud)
 {
     uint64_t v = GPOINTER_TO_SIZE(ud);
     cur[C_INSN] += v & 0xffff;
+    last_tb = v >> 16;
     touch(v >> 28, C_PAGE_X);
 }
 
@@ -229,6 +238,8 @@ QEMU_PLUGIN_EXPORT int qemu_plugin_install(qemu_plugin_id_t id, const qemu_info_
     for (i = 0; i < argc; i++) {
         if (g_str_has_prefix(argv[i], "out=")) {
             out = fopen(argv[i] + 4, "w");
+        } else if (g_str_has_prefix(argv[i], "pages=")) {
+            page_log = fopen(argv[i] + 6, "w");
         }
     }
     ports = g_hash_table_new(NULL, NULL);
