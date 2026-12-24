@@ -74,7 +74,7 @@ layer on it:
 - **The logging service.** iOS's `diagnosticd` used most of a CPU. The VM's own
   `diagnosticd` was started through a socket named `reflect-listener`, and its
   load rose and fell with iOS's, so iOS probably sends it a copy of its whole log
-  (inferred). `live/623.sh` compares starts with it and without.
+  (inferred). `live/633.sh` compares starts with it and without.
 
 Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 `vmm-logs/51673501263-xcode`:
@@ -86,9 +86,9 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
 | 614 | unit tests | not measured yet |
 | 615 | UI test | not measured yet |
-| 624 | app built for iPhone; signing | not measured yet |
-| 623 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 622 | the VM's start with each addition | not measured yet |
+| 631 | app built for iPhone; signing | not measured yet |
+| 633 | iPhone's start with and without `diagnosticd` | not measured yet |
+| 632 | the VM's start with each addition | not measured yet |
 
 ### Where the time goes
 
