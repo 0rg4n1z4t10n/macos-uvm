@@ -8,12 +8,12 @@ done; ls -la kc/*.kc
 . "$K/direct.sh"
 try() {
   case $1 in
-    refd) direct mem-loaded "refd-$2" ;;
+    refd) direct serial-loaded "refd-$2" ;;
     minimal|lean) direct "serial-$1" "$1-$2" ;;
-    3g) direct mem-loaded "3g-$2" MEM=3G ;;
-    2g) direct mem-loaded "2g-$2" MEM=2G ;;
-    cpu2) direct mem-loaded "cpu2-$2" CPUS=2 ;;
-    cpu1) direct mem-loaded "cpu1-$2" CPUS=1 ;;
+    3g) direct serial-loaded "3g-$2" MEM=3G ;;
+    2g) direct serial-loaded "2g-$2" MEM=2G ;;
+    cpu2) direct serial-loaded "cpu2-$2" CPUS=2 ;;
+    cpu1) direct serial-loaded "cpu1-$2" CPUS=1 ;;
   esac
 }
 turns 3 refd minimal lean 3g 2g cpu2 cpu1
