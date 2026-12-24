@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, 'claude/**', '!claude/fast-firmware-*']
+    branches: [master, 'claude/**', '!claude/fast-firmware-*', '!claude/project-thread-jbhtcc']
   pull_request:
 
 concurrency:
