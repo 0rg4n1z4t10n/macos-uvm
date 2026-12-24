@@ -1,0 +1,562 @@
+a042782 arm64-boot-test: report what the kernel looks up and doesn't find
+build/uvm-boot-test: replacing existing signature
+image version 27.3.1 build 26C91, 333 MB downloaded
+== plain
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+started, 135 stops, 214874 names; lookups: _ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_ _ZNK15IORegistryEntry12copyPropertyEPKc _ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej _ZNK15IORegistryEntry11getPropertyEPKc _ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej SecureDTLookupEntry SecureDTGetProperty PE_get_default
+   5.17 missing 'target-is-fpga' (SecureDTGetProperty) asked by kernel+0x93a39c ~PE_get_default+0x240
+   5.18 missing 'die-id' (SecureDTGetProperty) asked by kernel+0x1e54c0 ~ml_get_topology_info+0x640
+   5.18 missing 'soc-die-id' (SecureDTGetProperty) asked by kernel+0x1e555c ~ml_get_topology_info+0x6dc
+   5.18 missing 'l2-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5610 ~ml_get_topology_info+0x790
+   5.18 missing 'l2-cache-id' (SecureDTGetProperty) asked by kernel+0x1e5698 ~ml_get_topology_info+0x818
+   5.18 missing 'l3-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5720 ~ml_get_topology_info+0x8a0
+   5.18 missing 'l3-cache-id' (SecureDTGetProperty) asked by kernel+0x1e57a8 ~ml_get_topology_info+0x928
+   5.18 missing 'cpu-uttdbg-reg' (SecureDTGetProperty) asked by kernel+0x1e5830 ~ml_get_topology_info+0x9b0
+   5.18 missing 'cpu-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5878 ~ml_get_topology_info+0x9f8
+   5.19 missing 'coresight-reg' (SecureDTGetProperty) asked by kernel+0x1e58c0 ~ml_get_topology_info+0xa40
+   5.19 missing 'cluster-type' (SecureDTGetProperty) asked by kernel+0x1e590c ~ml_get_topology_info+0xa8c
+   5.19 missing 'cluster-power-down' (SecureDTGetProperty) asked by kernel+0x1e59d4 ~ml_get_topology_info+0xb54
+   5.19 missing 'acc-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bb4 ~ml_get_topology_info+0xd34
+   5.19 missing 'cpm-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bfc ~ml_get_topology_info+0xd7c
+   5.19 missing 'die-cluster-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.19 missing 'cluster-core-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.22 missing 'kern.memstat_reaper_minage_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.24 missing '/product/iopm' () asked by kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   5.25 missing 'kern.memstat_reaper_minapp_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.26 missing 'esdm-fuses' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.27 missing 'kern.memstat_reaper_rescan_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.28 missing 'kern.memstat_reaper_enabled' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.29 missing 'kern.sideband-panic' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.34 missing 'kern.swap_min_capacity' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.37 missing 'kern.entitled_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.39 missing 'kern.entitled_dev_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.40 missing 'kern.gpu_pmem_selector' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.42 missing 'kern.memstat_fg_sort_order' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.42 missing 'kern.memstat_critical_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.43 missing 'kern.memstat_idle_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.44 missing 'kern.memstat_pressure_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.46 missing 'iuos' (SecureDTGetProperty) asked by kernel+0x98db38 ~csblob_entitlements_dictionary_set+0x164
+   5.48 missing 'kern.memstat_reaper_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.49 missing 'kern.memstat_ballast_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.50 missing 'kern.max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.52 missing '/chosen/machine-timeouts' () asked by kernel+0x84cb0 ~lck_mtx_gate_assert+0x3fc
+   5.52 missing 'debug-ack' (SecureDTGetProperty) asked by kernel+0x84ce8 ~lck_mtx_gate_assert+0x434
+   5.52 missing 'global-scale' (SecureDTGetProperty) asked by kernel+0x84ea4 ~lck_mtx_gate_assert+0x5f0
+   5.53 kprintf: vm_cache_geometry_colors: 16
+   5.53 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   5.53 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   5.55 missing 'hw.memsize' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   5.55 missing 'hw.memsize' (PE_get_default) asked by kernel+0x98bac4 ~pmap_ce_free_acceleration_buffer+0x7a0
+   5.57 missing 'AuxKC' (SecureDTGetProperty) asked by kernel+0x1da2b4 ~ml_static_vtop+0x428
+   5.59 missing 'pmap-pv-count' (SecureDTGetProperty) asked by kernel+0x1d1770 ~pmap_lookup_in_static_trust_cache+0x378
+   5.59 missing 'pmap-kern-pv-count' (SecureDTGetProperty) asked by kernel+0x1d17ac ~pmap_lookup_in_static_trust_cache+0x3b4
+   5.59 missing 'pmap-kern-pv-min' (SecureDTGetProperty) asked by kernel+0x1d17e8 ~pmap_lookup_in_static_trust_cache+0x3f0
+   5.60 missing 'pmap-io-ranges' (SecureDTGetProperty) asked by kernel+0x1d18b8 ~pmap_lookup_in_static_trust_cache+0x4c0
+   5.61 kprintf: kprintf initialized
+   5.62 kprintf: Serial mode specified: 0x3
+   5.65 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   5.65 kprintf: initialize_screen: No video - forcing serial mode
+   5.65 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   5.65 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x10000000
+   5.65 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   5.65 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   5.65 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   5.65 missing 'reg' (SecureDTGetProperty) asked by kernel+0x93d9a8 ~serial_irq_filter+0x1b4
+   5.67 missing 'kern.serverperfmode' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   5.67 missing 'kern.serverperfmode' (PE_get_default) asked by kernel+0xa47a0 ~stack_privilege+0x134
+   5.68 missing 'socd-trace-ram' () asked by kernel+0x996d74 ~PE_cpu_halt+0x74
+   6.78 kprintf: IOKit IOMD setownership ENABLED
+   6.80 missing 'kern.disable_atm' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.80 missing 'kern.disable_atm' (PE_get_default) asked by kernel+0xfc7e8 ~kcdata_get_memory_addr_for_array+0x2d24
+   6.81 missing 'kern.atm_diagnostic_config' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.81 missing 'kern.atm_diagnostic_config' (PE_get_default) asked by kernel+0xfc860 ~kcdata_get_memory_addr_for_array+0x2d9c
+   6.81 kprintf: ATM subsystem is initialized
+   6.82 kprintf: Scheduler: Default of clutch
+   6.83 missing 'kern.sched_pri_decay_limit' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.83 missing 'kern.sched_pri_decay_limit' (PE_get_default) asked by kernel+0x981cfc ~cpu_event_unregister_callback+0x360
+   6.83 kprintf: Setting scheduler priority decay band limit 18
+   6.86 kprintf: BANK subsystem is initialized
+   6.86 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+   6.89 missing 'kern.thread_group_extra_bytes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.89 missing 'kern.thread_group_extra_bytes' (PE_get_default) asked by kernel+0xc8654 ~thread_call_cancel_wait+0x5dc
+   6.90 missing 'kern.thread_group_set_by_bankvoucher' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.90 missing 'kern.thread_group_set_by_bankvoucher' (PE_get_default) asked by kernel+0xc86a0 ~thread_call_cancel_wait+0x628
+   6.92 missing 'kern.max_cpumon_percentage' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.92 missing 'kern.max_cpumon_percentage' (PE_get_default) asked by kernel+0xbb6c0 ~task_is_driver+0x314
+   6.92 missing 'kern.max_cpumon_interval' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.93 missing 'kern.max_cpumon_interval' (PE_get_default) asked by kernel+0xbb72c ~task_is_driver+0x380
+   6.95 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+   6.97 kprintf: Registered coredump handler for kernel
+   6.97 kprintf: Initializing serial KDP
+   6.98 missing 'jetsam-properties-product-type' (SecureDTGetProperty) asked by kernel+0x996c4c ~_ZN17IONVRAMControllerD1Ev+0x84
+   6.99 missing 'product-soc-name' (SecureDTGetProperty) asked by kernel+0x992af0 ~csblob_entitlements_dictionary_set+0x511c
+   7.02 missing 'BootCLUT' (SecureDTGetProperty) asked by kernel+0x93b84c ~PE_consistent_debug_register+0xcb4
+   7.02 missing 'Pict-FailedBoot' (SecureDTGetProperty) asked by kernel+0x93b884 ~PE_consistent_debug_register+0xcec
+   7.04 missing '/arm-io/sgx' () asked by kernel+0x90f9a8 ~_ZN26IOUnifiedAddressTranslator12commitUnmapsEv+0xb70
+   7.10 missing 'kernel-only' (SecureDTGetProperty) asked by kernel+0x813ac8 ~_Z17IODeviceTreeAllocPv+0x1104
+   7.59 missing 'interrupts' (11getPropertyEPKc) asked by kernel+0x813fbc ~_Z17IODeviceTreeAllocPv+0x15f8
+  11.20 missing 'OSPrelinkKextCount' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  11.20 missing 'OSPrelinkKextCount' (12copyPropertyEPKc) asked by kernel+0x7cff10 ~_ZN10OSIteratordlEPvm+0x2653c
+  11.24 kprintf: corecrypto_kext_start (tracing disabled)
+  11.24 kprintf: FIPSPOST_KEXT [0x2714ecbe0] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  11.25 kprintf: FIPSPOST_KEXT [0x2718600b0] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_hmac
+  11.25 kprintf: FIPSPOST_KEXT [0x271cba0e8] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_integrity
+  11.27 kprintf: FIPSPOST_KEXT [0x272944818] fipspost_run_post:107: PASSED: (0xc ms) - fipspost_post_indicator
+  11.27 kprintf: FIPSPOST_KEXT [0x272a28888] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_ecb
+  11.27 kprintf: FIPSPOST_KEXT [0x272af59c8] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cbc
+  11.38 kprintf: FIPSPOST_KEXT [0x279423260] fipspost_run_post:107: PASSED: (0x6e ms) - fipspost_post_rsa_sig
+  11.77 kprintf: FIPSPOST_KEXT [0x290552610] fipspost_run_post:107: PASSED: (0x182 ms) - fipspost_post_ecdsa
+  11.79 kprintf: FIPSPOST_KEXT [0x291a4df60] fipspost_run_post:107: PASSED: (0x15 ms) - fipspost_post_ecdh
+  11.80 kprintf: FIPSPOST_KEXT [0x291cfd378] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_aes_ccm
+  11.80 kprintf: FIPSPOST_KEXT [0x291f0dc80] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_gcm
+  11.80 kprintf: FIPSPOST_KEXT [0x2920b2ae0] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_cmac
+  11.80 kprintf: FIPSPOST_KEXT [0x2921901d8] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_hkdf
+  11.95 kprintf: FIPSPOST_KEXT [0x29af9d598] fipspost_run_post:107: PASSED: (0x94 ms) - fipspost_post_pbkdf
+  11.96 kprintf: FIPSPOST_KEXT [0x29b141840] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_drbg_hmac
+  11.96 kprintf: FIPSPOST_KEXT [0x29b1e2290] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  11.96 kprintf: FIPSPOST_KEXT [0x29b298c70] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr_cmac
+  11.96 kprintf: FIPSPOST_KEXT [0x29b3ada20] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_xts
+  11.96 kprintf: FIPSPOST_KEXT [0x29b5b0480] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_drbg_ctr
+  11.96 kprintf: FIPSPOST_KEXT [0x29b61b758] fipspost_post:229: all tests PASSED (0x2c1 ms)
+  11.97 kprintf: corecrypto_kext_start completed successfully
+  15.55 kprintf: Matching service count = 0
+  15.55 kprintf: Matching service count = 0
+  15.56 kprintf: Matching service count = 0
+  15.62 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  15.63 missing 'kernel-core-dump-location' (SecureDTGetProperty) asked by kernel+0x8fca34 ~_ZN24IOProviderPropertyMergerC2Ev+0x98
+  15.65 missing '/arm-io/wdt' () asked by kernel+0x97d100 ~__stack_chk_fail+0xc20
+  15.68 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  15.69 missing 'image4-allow-magazine-updates' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.69 missing 'allow-hactivation' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.69 missing 'entangle-nonce' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.70 IOLog: AppleImage4: no legacy blob present
+  15.70 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  15.70 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  15.71 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  15.71 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  15.71 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  15.72 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  15.73 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  15.73 missing 'lp-stng' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.73 missing 'use-ddi-secure-boot' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.73 missing 'uses-avp-root-ca' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.74 missing 'lp-smb0' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.74 missing 'lp-smb1' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing 'love' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing 'cryptex1-product-class' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing 'lp-spih' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing 'esdm-fuses' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing '/IOPowerConnection/IOPMrootDomain' (8fromPathEPKcPK15IOReg) asked by security.AppleImage4+0xe7b8 ~_ZL25_darwin_el2_get_boot_uuidPK7_expertP7_digest+0x64
+  15.76 IOLog: AppleImage4: root power domain not yet available: 19
+  15.76 missing 'pqc-validation-flags' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.76 missing 'BNCH' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.79 missing 'ECID' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.79 IOLog: AppleImage4: failed to query original ecid: 2
+  15.79 panic: panic: failed to init ignition blob: 2 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0 < kernel+0x7b3868 ~_ZN10OSIteratordlEPvm+0x9e94 < kernel+0x7b89a0 ~_ZN10OSIteratordlEPvm+0xefcc < kernel+0x7c82a4 ~_ZN10OSIteratordlEPvm+0x1e8d0 < kernel+0x7c8040 ~_ZN10OSIteratordlEPvm+0x1e66c < 0xfffffe001089db7c < kernel+0xa4ee8 ~stack_privilege+0x87c < kernel+0xc678 ~invalidate_icache64+0x6f84
+1504 lookups by name
+ended after 22.8 s: kernel panic; kernel+0x1e500c ~ml_get_topology_info+0x18c; now: kernel+0x1e500c ~ml_get_topology_info+0x18c < kernel+0x5ed74 ~task_coalition_role_for_type+0x4868 < kernel+0x1e1a2c ~kdp_lck_spin_is_acquired+0x23d4 < kernel+0x1dfba8 ~kdp_lck_spin_is_acquired+0x550 < kernel+0x65ac ~invalidate_icache64+0xeb8 < kernel+0x5ede0 ~task_coalition_role_for_type+0x48d4 < kernel+0x97d1d0 ~Assert+0x0 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0
+exceptions in 2 s: {}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 97324 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AppleImage4: failed to query original ecid: 2
+panic(cpu 0 caller 0xfffffe000e47ef74): panic: failed to init ignition blob: 2
+Debugger message: panic
+Memory ID: 0x0
+OS release type: Not set yet
+OS version: Not set yet
+Kernel version: Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+Fileset Kernelcache UUID: 71B325EC7E98AFA38720757FF29E5514
+Kernel UUID: D3919DC9-83AF-3ABD-AA12-435E5250E333
+Boot session UUID not yet initialized
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+secure boot?: YES
+roots installed: 0
+Paniclog version: 16
+KernelCache slide: 0x0000000006000000
+KernelCache base:  0xfffffe000d004000
+Kernel slide:      0x0000000006008000
+Kernel text base:  0xfffffe000d00c000
+Kernel text exec slide: 0x0000000008efc000
+Kernel text exec base:  0xfffffe000ff00000
+mach_absolute_time: 0x37a912b20
+Epoch Time:        sec       usec
+  Boot    : 0x00000000 0x00000000
+  Sleep   : 0x00000000 0x00000000
+  Wake    : 0x00000000 0x00000000
+  Calendar: 0x00000000 0x00000000
+
+Zone info:
+  Zone map: 0xfffffe1104000000 - 0xfffffe3704000000
+  . VM    : 0xfffffe1104000000 - 0xfffffe16d0000000
+  . RO    : 0xfffffe16d0000000 - 0xfffffe196a000000
+  . GEN0  : 0xfffffe196a000000 - 0xfffffe1f36000000
+  . GEN1  : 0xfffffe1f36000000 - 0xfffffe2502000000
+  . GEN2  : 0xfffffe2502000000 - 0xfffffe2ace000000
+  . GEN3  : 0xfffffe2ace000000 - 0xfffffe309a000000
+  . DATA  : 0xfffffe309a000000 - 0xfffffe3704000000
+  Metadata: 0xfffffe5d12010000 - 0xfffffe5d1b810000
+  Bitmaps : 0xfffffe5d1b810000 - 0xfffffe5d1c2ac000
+  Extra   : 0 - 0
+
+TPIDRx_ELy = {1: 0xfffffe1f3800dc40  0: 0x0000000000000000  0ro: 0x0000000000000000 }
+CORE 0 is the one that panicked. Check the full backtrace for details.
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Panicked task 0xfffffe29cdf39c70: 0 pages, 21 threads: pid 0: 
+Panicked thread: 0xfffffe1f3800dc40, backtrace: 0xfffffe4b10026b10, tid: 101
+		  lr: 0xfffffe000ff5eb30  fp: 0xfffffe4b10026ba0
+		  lr: 0xfffffe00100e1a2c  fp: 0xfffffe4b10026c10
+		  lr: 0xfffffe00100dfba8  fp: 0xfffffe4b10026cd0
+		  lr: 0xfffffe000ff065ac  fp: 0xfffffe4b10026ce0
+		  lr: 0xfffffe000ff5ede0  fp: 0xfffffe4b100271c0
+		  lr: 0xfffffe001087d1d0  fp: 0xfffffe4b100271e0
+		  lr: 0xfffffe000e47ef74  fp: 0xfffffe4b10027a20
+		  lr: 0xfffffe000e4678ec  fp: 0xfffffe4b10027bb0
+		  lr: 0xfffffe000e461218  fp: 0xfffffe4b10027c40
+		  lr: 0xfffffe00106b3868  fp: 0xfffffe4b10027cc0
+		  lr: 0xfffffe00106b89a0  fp: 0xfffffe4b10027d50
+		  lr: 0xfffffe00106c82a4  fp: 0xfffffe4b10027dd0
+		  lr: 0xfffffe00106c8040  fp: 0xfffffe4b10027e30
+		  lr: 0xfffffe001089db7c  fp: 0xfffffe4b10027ea0
+		  lr: 0xfffffe000ffa4ee8  fp: 0xfffffe4b10027f20
+		  lr: 0xfffffe000ff0c678  fp: 0x0000000000000000
+      Kernel Extensions in backtrace:
+         com.apple.security.AppleImage4(7.0)[E7BCC9A8-07B8-3364-886D-BEE7E0995909]@0xfffffe000e45cde0->0xfffffe000e482f3b
+            dependency: com.apple.iokit.IOCryptoAcceleratorFamily(1.0.1)[0BFD9AFD-269D-3D4A-B003-91A9022ACDB1]@0xfffffe000f34c180->0xfffffe000f34ff73
+            dependency: com.apple.kec.corecrypto(27.0)[EDBACF94-AE19-336A-9CE8-32BCB4B72946]@0xfffffe000fcfec80->0xfffffe000fd6e017
+            dependency: com.apple.kext.CoreTrust(1)[A6166DC6-75D4-39A9-91AD-1BB22F3DFF9D]@0xfffffe000eba6a70->0xfffffe000ebb1bbf
+
+
+last started kext at 14873609000: com.apple.security.AppleImage4	7.0.0 (addr 0xfffffe000d2269f0, size 89323)
+Post-boot loaded kexts:
+(none)
+
+
+** Stackshot Succeeded ** Bytes Traced 3226 (Uncompressed 8800) **
+MACH Reboot
+
+--- QEMU notes
+== quiet
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+started, 135 stops, 214874 names; lookups: _ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_ _ZNK15IORegistryEntry12copyPropertyEPKc _ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej _ZNK15IORegistryEntry11getPropertyEPKc _ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej SecureDTLookupEntry SecureDTGetProperty PE_get_default
+   5.20 missing 'target-is-fpga' (SecureDTGetProperty) asked by kernel+0x93a39c ~PE_get_default+0x240
+   5.21 missing 'die-id' (SecureDTGetProperty) asked by kernel+0x1e54c0 ~ml_get_topology_info+0x640
+   5.21 missing 'soc-die-id' (SecureDTGetProperty) asked by kernel+0x1e555c ~ml_get_topology_info+0x6dc
+   5.21 missing 'l2-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5610 ~ml_get_topology_info+0x790
+   5.21 missing 'l2-cache-id' (SecureDTGetProperty) asked by kernel+0x1e5698 ~ml_get_topology_info+0x818
+   5.21 missing 'l3-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5720 ~ml_get_topology_info+0x8a0
+   5.22 missing 'l3-cache-id' (SecureDTGetProperty) asked by kernel+0x1e57a8 ~ml_get_topology_info+0x928
+   5.22 missing 'cpu-uttdbg-reg' (SecureDTGetProperty) asked by kernel+0x1e5830 ~ml_get_topology_info+0x9b0
+   5.22 missing 'cpu-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5878 ~ml_get_topology_info+0x9f8
+   5.22 missing 'coresight-reg' (SecureDTGetProperty) asked by kernel+0x1e58c0 ~ml_get_topology_info+0xa40
+   5.22 missing 'cluster-type' (SecureDTGetProperty) asked by kernel+0x1e590c ~ml_get_topology_info+0xa8c
+   5.22 missing 'cluster-power-down' (SecureDTGetProperty) asked by kernel+0x1e59d4 ~ml_get_topology_info+0xb54
+   5.22 missing 'acc-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bb4 ~ml_get_topology_info+0xd34
+   5.22 missing 'cpm-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bfc ~ml_get_topology_info+0xd7c
+   5.22 missing 'die-cluster-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.22 missing 'cluster-core-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.26 missing 'kern.memstat_reaper_minage_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.27 missing '/product/iopm' () asked by kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   5.28 missing 'kern.memstat_reaper_minapp_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.28 missing 'esdm-fuses' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.29 missing 'kern.memstat_reaper_rescan_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.30 missing 'kern.memstat_reaper_enabled' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.31 missing 'kern.sideband-panic' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.37 missing 'kern.swap_min_capacity' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.39 missing 'kern.entitled_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.42 missing 'kern.entitled_dev_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.43 missing 'kern.gpu_pmem_selector' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.44 missing 'kern.memstat_fg_sort_order' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.45 missing 'kern.memstat_critical_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.46 missing 'kern.memstat_idle_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.46 missing 'kern.memstat_pressure_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.48 missing 'iuos' (SecureDTGetProperty) asked by kernel+0x98db38 ~csblob_entitlements_dictionary_set+0x164
+   5.50 missing 'kern.memstat_reaper_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.51 missing 'kern.memstat_ballast_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.52 missing 'kern.max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.54 missing '/chosen/machine-timeouts' () asked by kernel+0x84cb0 ~lck_mtx_gate_assert+0x3fc
+   5.54 missing 'debug-ack' (SecureDTGetProperty) asked by kernel+0x84ce8 ~lck_mtx_gate_assert+0x434
+   5.54 missing 'global-scale' (SecureDTGetProperty) asked by kernel+0x84ea4 ~lck_mtx_gate_assert+0x5f0
+   5.56 kprintf: vm_cache_geometry_colors: 16
+   5.56 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   5.56 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   5.57 missing 'hw.memsize' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   5.57 missing 'hw.memsize' (PE_get_default) asked by kernel+0x98bac4 ~pmap_ce_free_acceleration_buffer+0x7a0
+   5.60 missing 'AuxKC' (SecureDTGetProperty) asked by kernel+0x1da2b4 ~ml_static_vtop+0x428
+   5.61 missing 'pmap-pv-count' (SecureDTGetProperty) asked by kernel+0x1d1770 ~pmap_lookup_in_static_trust_cache+0x378
+   5.62 missing 'pmap-kern-pv-count' (SecureDTGetProperty) asked by kernel+0x1d17ac ~pmap_lookup_in_static_trust_cache+0x3b4
+   5.62 missing 'pmap-kern-pv-min' (SecureDTGetProperty) asked by kernel+0x1d17e8 ~pmap_lookup_in_static_trust_cache+0x3f0
+   5.62 missing 'pmap-io-ranges' (SecureDTGetProperty) asked by kernel+0x1d18b8 ~pmap_lookup_in_static_trust_cache+0x4c0
+   5.64 kprintf: kprintf initialized
+   5.64 kprintf: Serial mode specified: 0x3
+   5.67 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   5.67 kprintf: initialize_screen: No video - forcing serial mode
+   5.68 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   5.68 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x10000000
+   5.68 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   5.68 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   5.68 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   5.68 missing 'reg' (SecureDTGetProperty) asked by kernel+0x93d9a8 ~serial_irq_filter+0x1b4
+   5.70 missing 'kern.serverperfmode' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   5.70 missing 'kern.serverperfmode' (PE_get_default) asked by kernel+0xa47a0 ~stack_privilege+0x134
+   5.71 missing 'socd-trace-ram' () asked by kernel+0x996d74 ~PE_cpu_halt+0x74
+   6.82 kprintf: IOKit IOMD setownership ENABLED
+   6.83 missing 'kern.disable_atm' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.83 missing 'kern.disable_atm' (PE_get_default) asked by kernel+0xfc7e8 ~kcdata_get_memory_addr_for_array+0x2d24
+   6.84 missing 'kern.atm_diagnostic_config' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.84 missing 'kern.atm_diagnostic_config' (PE_get_default) asked by kernel+0xfc860 ~kcdata_get_memory_addr_for_array+0x2d9c
+   6.84 kprintf: ATM subsystem is initialized
+   6.85 kprintf: Scheduler: Default of clutch
+   6.86 missing 'kern.sched_pri_decay_limit' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.86 missing 'kern.sched_pri_decay_limit' (PE_get_default) asked by kernel+0x981cfc ~cpu_event_unregister_callback+0x360
+   6.86 kprintf: Setting scheduler priority decay band limit 18
+   6.88 kprintf: BANK subsystem is initialized
+   6.88 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+   6.91 missing 'kern.thread_group_extra_bytes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.91 missing 'kern.thread_group_extra_bytes' (PE_get_default) asked by kernel+0xc8654 ~thread_call_cancel_wait+0x5dc
+   6.92 missing 'kern.thread_group_set_by_bankvoucher' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.92 missing 'kern.thread_group_set_by_bankvoucher' (PE_get_default) asked by kernel+0xc86a0 ~thread_call_cancel_wait+0x628
+   6.93 missing 'kern.max_cpumon_percentage' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.93 missing 'kern.max_cpumon_percentage' (PE_get_default) asked by kernel+0xbb6c0 ~task_is_driver+0x314
+   6.94 missing 'kern.max_cpumon_interval' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.94 missing 'kern.max_cpumon_interval' (PE_get_default) asked by kernel+0xbb72c ~task_is_driver+0x380
+   6.97 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+   6.99 kprintf: Registered coredump handler for kernel
+   6.99 kprintf: Initializing serial KDP
+   7.01 missing 'jetsam-properties-product-type' (SecureDTGetProperty) asked by kernel+0x996c4c ~_ZN17IONVRAMControllerD1Ev+0x84
+   7.02 missing 'product-soc-name' (SecureDTGetProperty) asked by kernel+0x992af0 ~csblob_entitlements_dictionary_set+0x511c
+   7.06 missing 'BootCLUT' (SecureDTGetProperty) asked by kernel+0x93b84c ~PE_consistent_debug_register+0xcb4
+   7.06 missing 'Pict-FailedBoot' (SecureDTGetProperty) asked by kernel+0x93b884 ~PE_consistent_debug_register+0xcec
+   7.09 missing '/arm-io/sgx' () asked by kernel+0x90f9a8 ~_ZN26IOUnifiedAddressTranslator12commitUnmapsEv+0xb70
+   7.16 missing 'kernel-only' (SecureDTGetProperty) asked by kernel+0x813ac8 ~_Z17IODeviceTreeAllocPv+0x1104
+   7.65 missing 'interrupts' (11getPropertyEPKc) asked by kernel+0x813fbc ~_Z17IODeviceTreeAllocPv+0x15f8
+  11.24 missing 'OSPrelinkKextCount' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  11.24 missing 'OSPrelinkKextCount' (12copyPropertyEPKc) asked by kernel+0x7cff10 ~_ZN10OSIteratordlEPvm+0x2653c
+  11.28 kprintf: corecrypto_kext_start (tracing disabled)
+  11.29 kprintf: FIPSPOST_KEXT [0x2746f0740] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  11.29 kprintf: FIPSPOST_KEXT [0x274a9d5f0] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_hmac
+  11.30 kprintf: FIPSPOST_KEXT [0x274e7a240] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_integrity
+  11.31 kprintf: FIPSPOST_KEXT [0x275a940a8] fipspost_run_post:107: PASSED: (0xc ms) - fipspost_post_indicator
+  11.31 kprintf: FIPSPOST_KEXT [0x275b6e4d8] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_ecb
+  11.31 kprintf: FIPSPOST_KEXT [0x275c4b018] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cbc
+  11.42 kprintf: FIPSPOST_KEXT [0x27c3f5560] fipspost_run_post:107: PASSED: (0x6c ms) - fipspost_post_rsa_sig
+  11.80 kprintf: FIPSPOST_KEXT [0x292faa390] fipspost_run_post:107: PASSED: (0x17d ms) - fipspost_post_ecdsa
+  11.83 kprintf: FIPSPOST_KEXT [0x294570ee0] fipspost_run_post:107: PASSED: (0x16 ms) - fipspost_post_ecdh
+  11.83 kprintf: FIPSPOST_KEXT [0x2947a90b8] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_ccm
+  11.83 kprintf: FIPSPOST_KEXT [0x294931228] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_gcm
+  11.84 kprintf: FIPSPOST_KEXT [0x294a463c0] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cmac
+  11.84 kprintf: FIPSPOST_KEXT [0x294b07598] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_hkdf
+  11.99 kprintf: FIPSPOST_KEXT [0x29d980400] fipspost_run_post:107: PASSED: (0x95 ms) - fipspost_post_pbkdf
+  11.99 kprintf: FIPSPOST_KEXT [0x29db1cd90] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_drbg_hmac
+  11.99 kprintf: FIPSPOST_KEXT [0x29dbb5ae0] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  11.99 kprintf: FIPSPOST_KEXT [0x29dc75930] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr_cmac
+  11.99 kprintf: FIPSPOST_KEXT [0x29dd7b4b0] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_xts
+  12.00 kprintf: FIPSPOST_KEXT [0x29df9a048] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_drbg_ctr
+  12.00 kprintf: FIPSPOST_KEXT [0x29dfcd0b0] fipspost_post:229: all tests PASSED (0x2b9 ms)
+  12.00 kprintf: corecrypto_kext_start completed successfully
+  15.65 kprintf: Matching service count = 0
+  15.65 kprintf: Matching service count = 0
+  15.65 kprintf: Matching service count = 0
+  15.70 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  15.72 missing 'kernel-core-dump-location' (SecureDTGetProperty) asked by kernel+0x8fca34 ~_ZN24IOProviderPropertyMergerC2Ev+0x98
+  15.73 missing '/arm-io/wdt' () asked by kernel+0x97d100 ~__stack_chk_fail+0xc20
+  15.76 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  15.78 missing 'image4-allow-magazine-updates' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.78 missing 'allow-hactivation' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.78 missing 'entangle-nonce' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.78 IOLog: AppleImage4: no legacy blob present
+  15.78 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  15.78 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  15.79 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  15.80 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  15.80 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  15.80 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  15.80 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  15.81 missing 'lp-stng' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.81 missing 'use-ddi-secure-boot' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.81 missing 'uses-avp-root-ca' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.81 missing 'lp-smb0' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.81 missing 'lp-smb1' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.83 missing 'love' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.83 missing 'cryptex1-product-class' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.83 missing 'lp-spih' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.83 missing 'esdm-fuses' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.83 missing '/IOPowerConnection/IOPMrootDomain' (8fromPathEPKcPK15IOReg) asked by security.AppleImage4+0xe7b8 ~_ZL25_darwin_el2_get_boot_uuidPK7_expertP7_digest+0x64
+  15.83 IOLog: AppleImage4: root power domain not yet available: 19
+  15.84 missing 'pqc-validation-flags' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.84 missing 'BNCH' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.87 missing 'ECID' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  15.87 IOLog: AppleImage4: failed to query original ecid: 2
+  15.87 panic: panic: failed to init ignition blob: 2 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0 < kernel+0x7b3868 ~_ZN10OSIteratordlEPvm+0x9e94 < kernel+0x7b89a0 ~_ZN10OSIteratordlEPvm+0xefcc < kernel+0x7c82a4 ~_ZN10OSIteratordlEPvm+0x1e8d0 < kernel+0x7c8040 ~_ZN10OSIteratordlEPvm+0x1e66c < 0xfffffe001089db7c < kernel+0xa4ee8 ~stack_privilege+0x87c < kernel+0xc678 ~invalidate_icache64+0x6f84
+1504 lookups by name
+ended after 22.9 s: kernel panic; kernel+0x1e500c ~ml_get_topology_info+0x18c; now: kernel+0x1e500c ~ml_get_topology_info+0x18c < kernel+0x5ed74 ~task_coalition_role_for_type+0x4868 < kernel+0x1e1a2c ~kdp_lck_spin_is_acquired+0x23d4 < kernel+0x1dfba8 ~kdp_lck_spin_is_acquired+0x550 < kernel+0x65ac ~invalidate_icache64+0xeb8 < kernel+0x5ede0 ~task_coalition_role_for_type+0x48d4 < kernel+0x97d1d0 ~Assert+0x0 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0
+exceptions in 2 s: {}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 90118 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AppleImage4: failed to query original ecid: 2
+panic(cpu 0 caller 0xfffffe000e47ef74): panic: failed to init ignition blob: 2
+Debugger message: panic
+Memory ID: 0x0
+OS release type: Not set yet
+OS version: Not set yet
+Kernel version: Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+Fileset Kernelcache UUID: 71B325EC7E98AFA38720757FF29E5514
+Kernel UUID: D3919DC9-83AF-3ABD-AA12-435E5250E333
+Boot session UUID not yet initialized
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+secure boot?: YES
+roots installed: 0
+Paniclog version: 16
+KernelCache slide: 0x0000000006000000
+KernelCache base:  0xfffffe000d004000
+Kernel slide:      0x0000000006008000
+Kernel text base:  0xfffffe000d00c000
+Kernel text exec slide: 0x0000000008efc000
+Kernel text exec base:  0xfffffe000ff00000
+mach_absolute_time: 0x3808892c0
+Epoch Time:        sec       usec
+  Boot    : 0x00000000 0x00000000
+  Sleep   : 0x00000000 0x00000000
+  Wake    : 0x00000000 0x00000000
+  Calendar: 0x00000000 0x00000000
+
+Zone info:
+  Zone map: 0xfffffe1010000000 - 0xfffffe3610000000
+  . VM    : 0xfffffe1010000000 - 0xfffffe15dc000000
+  . RO    : 0xfffffe15dc000000 - 0xfffffe1876000000
+  . GEN0  : 0xfffffe1876000000 - 0xfffffe1e42000000
+  . GEN1  : 0xfffffe1e42000000 - 0xfffffe240e000000
+  . GEN2  : 0xfffffe240e000000 - 0xfffffe29da000000
+  . GEN3  : 0xfffffe29da000000 - 0xfffffe2fa6000000
+  . DATA  : 0xfffffe2fa6000000 - 0xfffffe3610000000
+  Metadata: 0xfffffe4910010000 - 0xfffffe4919810000
+  Bitmaps : 0xfffffe4919810000 - 0xfffffe491a2ac000
+  Extra   : 0 - 0
+
+TPIDRx_ELy = {1: 0xfffffe1e4401a490  0: 0x0000000000000000  0ro: 0x0000000000000000 }
+CORE 0 is the one that panicked. Check the full backtrace for details.
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Panicked task 0xfffffe2410038e00: 0 pages, 21 threads: pid 0: 
+Panicked thread: 0xfffffe1e4401a490, backtrace: 0xfffffe5d22026b10, tid: 101
+		  lr: 0xfffffe000ff5eb30  fp: 0xfffffe5d22026ba0
+		  lr: 0xfffffe00100e1a2c  fp: 0xfffffe5d22026c10
+		  lr: 0xfffffe00100dfba8  fp: 0xfffffe5d22026cd0
+		  lr: 0xfffffe000ff065ac  fp: 0xfffffe5d22026ce0
+		  lr: 0xfffffe000ff5ede0  fp: 0xfffffe5d220271c0
+		  lr: 0xfffffe001087d1d0  fp: 0xfffffe5d220271e0
+		  lr: 0xfffffe000e47ef74  fp: 0xfffffe5d22027a20
+		  lr: 0xfffffe000e4678ec  fp: 0xfffffe5d22027bb0
+		  lr: 0xfffffe000e461218  fp: 0xfffffe5d22027c40
+		  lr: 0xfffffe00106b3868  fp: 0xfffffe5d22027cc0
+		  lr: 0xfffffe00106b89a0  fp: 0xfffffe5d22027d50
+		  lr: 0xfffffe00106c82a4  fp: 0xfffffe5d22027dd0
+		  lr: 0xfffffe00106c8040  fp: 0xfffffe5d22027e30
+		  lr: 0xfffffe001089db7c  fp: 0xfffffe5d22027ea0
+		  lr: 0xfffffe000ffa4ee8  fp: 0xfffffe5d22027f20
+		  lr: 0xfffffe000ff0c678  fp: 0x0000000000000000
+      Kernel Extensions in backtrace:
+         com.apple.security.AppleImage4(7.0)[E7BCC9A8-07B8-3364-886D-BEE7E0995909]@0xfffffe000e45cde0->0xfffffe000e482f3b
+            dependency: com.apple.iokit.IOCryptoAcceleratorFamily(1.0.1)[0BFD9AFD-269D-3D4A-B003-91A9022ACDB1]@0xfffffe000f34c180->0xfffffe000f34ff73
+            dependency: com.apple.kec.corecrypto(27.0)[EDBACF94-AE19-336A-9CE8-32BCB4B72946]@0xfffffe000fcfec80->0xfffffe000fd6e017
+            dependency: com.apple.kext.CoreTrust(1)[A6166DC6-75D4-39A9-91AD-1BB22F3DFF9D]@0xfffffe000eba6a70->0xfffffe000ebb1bbf
+
+
+last started kext at 14975168000: com.apple.security.AppleImage4	7.0.0 (addr 0xfffffe000d2269f0, size 89323)
+Post-boot loaded kexts:
+(none)
+
+
+** Stackshot Succeeded ** Bytes Traced 3227 (Uncompressed 8816) **
+MACH Reboot
+
+--- QEMU notes
+[try 3 took 29 s]

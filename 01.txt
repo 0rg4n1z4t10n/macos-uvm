@@ -1,0 +1,380 @@
+76ab8db arm64-boot-test: new checking session
+build/uvm-boot-test: replacing existing signature
+image version 27.3.1 build 26C91, 333 MB downloaded
+== plain
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+started, 127 stops, 214874 names
+   5.45 kprintf: vm_cache_geometry_colors: 16
+   5.45 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   5.46 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   5.48 kprintf: kprintf initialized
+   5.48 kprintf: Serial mode specified: 0x3
+   5.50 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   5.50 kprintf: initialize_screen: No video - forcing serial mode
+   5.50 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   5.50 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x10000000
+   5.50 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   5.50 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   5.50 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   6.63 kprintf: IOKit IOMD setownership ENABLED
+   6.63 kprintf: ATM subsystem is initialized
+   6.64 kprintf: Scheduler: Default of clutch
+   6.64 kprintf: Setting scheduler priority decay band limit 18
+   6.66 kprintf: BANK subsystem is initialized
+   6.67 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+   6.71 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+   6.71 kprintf: Registered coredump handler for kernel
+   6.71 kprintf: Initializing serial KDP
+  10.59 kprintf: corecrypto_kext_start (tracing disabled)
+  10.59 kprintf: FIPSPOST_KEXT [0x27643d2f8] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  10.59 kprintf: FIPSPOST_KEXT [0x2768354c8] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_hmac
+  10.60 kprintf: FIPSPOST_KEXT [0x276c134a0] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_integrity
+  10.61 kprintf: FIPSPOST_KEXT [0x2776ed5d8] fipspost_run_post:107: PASSED: (0xb ms) - fipspost_post_indicator
+  10.61 kprintf: FIPSPOST_KEXT [0x2777bd9e0] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_ecb
+  10.61 kprintf: FIPSPOST_KEXT [0x277865578] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cbc
+  10.73 kprintf: FIPSPOST_KEXT [0x27e35b2d8] fipspost_run_post:107: PASSED: (0x70 ms) - fipspost_post_rsa_sig
+  11.13 kprintf: FIPSPOST_KEXT [0x296859740] fipspost_run_post:107: PASSED: (0x197 ms) - fipspost_post_ecdsa
+  11.16 kprintf: FIPSPOST_KEXT [0x29818c618] fipspost_run_post:107: PASSED: (0x1a ms) - fipspost_post_ecdh
+  11.16 kprintf: FIPSPOST_KEXT [0x29840eb70] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_aes_ccm
+  11.17 kprintf: FIPSPOST_KEXT [0x2985847e8] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_gcm
+  11.17 kprintf: FIPSPOST_KEXT [0x298690128] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cmac
+  11.17 kprintf: FIPSPOST_KEXT [0x29873ea20] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_hkdf
+  11.33 kprintf: FIPSPOST_KEXT [0x2a1c1c408] fipspost_run_post:107: PASSED: (0x9b ms) - fipspost_post_pbkdf
+  11.33 kprintf: FIPSPOST_KEXT [0x2a1dae5a0] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_drbg_hmac
+  11.33 kprintf: FIPSPOST_KEXT [0x2a1e40590] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  11.33 kprintf: FIPSPOST_KEXT [0x2a1ef7358] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr_cmac
+  11.33 kprintf: FIPSPOST_KEXT [0x2a1fdfe00] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_xts
+  11.33 kprintf: FIPSPOST_KEXT [0x2a2238f30] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_drbg_ctr
+  11.34 kprintf: FIPSPOST_KEXT [0x2a2275020] fipspost_post:229: all tests PASSED (0x2e0 ms)
+  11.34 kprintf: corecrypto_kext_start completed successfully
+  14.97 kprintf: Matching service count = 0
+  14.97 kprintf: Matching service count = 0
+  14.97 kprintf: Matching service count = 0
+  15.01 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  15.05 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  15.06 IOLog: AppleImage4: no legacy blob present
+  15.07 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  15.07 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  15.07 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  15.07 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  15.07 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  15.08 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  15.08 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  15.08 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  15.08 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  15.08 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  15.09 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  15.09 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  15.09 IOLog: AppleImage4: root power domain not yet available: 19
+  15.10 IOLog: AppleImage4: failed to query original ecid: 2
+  15.10 panic: panic: failed to init ignition blob: 2 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0 < kernel+0x7b3868 ~_ZN10OSIteratordlEPvm+0x9e94 < kernel+0x7b89a0 ~_ZN10OSIteratordlEPvm+0xefcc < kernel+0x7c82a4 ~_ZN10OSIteratordlEPvm+0x1e8d0 < kernel+0x7c8040 ~_ZN10OSIteratordlEPvm+0x1e66c < 0xfffffe001089db7c < kernel+0xa4ee8 ~stack_privilege+0x87c < kernel+0xc678 ~invalidate_icache64+0x6f84
+ended after 22.1 s: kernel panic; kernel+0x1e500c ~ml_get_topology_info+0x18c; now: kernel+0x1e500c ~ml_get_topology_info+0x18c < kernel+0x5ed74 ~task_coalition_role_for_type+0x4868 < kernel+0x1e1a2c ~kdp_lck_spin_is_acquired+0x23d4 < kernel+0x1dfba8 ~kdp_lck_spin_is_acquired+0x550 < kernel+0x65ac ~invalidate_icache64+0xeb8 < kernel+0x5ede0 ~task_coalition_role_for_type+0x48d4 < kernel+0x97d1d0 ~Assert+0x0 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0
+exceptions in 2 s: {}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 97665 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AppleImage4: failed to query original ecid: 2
+panic(cpu 0 caller 0xfffffe000e47ef74): panic: failed to init ignition blob: 2
+Debugger message: panic
+Memory ID: 0x0
+OS release type: Not set yet
+OS version: Not set yet
+Kernel version: Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+Fileset Kernelcache UUID: 71B325EC7E98AFA38720757FF29E5514
+Kernel UUID: D3919DC9-83AF-3ABD-AA12-435E5250E333
+Boot session UUID not yet initialized
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+secure boot?: YES
+roots installed: 0
+Paniclog version: 16
+KernelCache slide: 0x0000000006000000
+KernelCache base:  0xfffffe000d004000
+Kernel slide:      0x0000000006008000
+Kernel text base:  0xfffffe000d00c000
+Kernel text exec slide: 0x0000000008efc000
+Kernel text exec base:  0xfffffe000ff00000
+mach_absolute_time: 0x38301eb78
+Epoch Time:        sec       usec
+  Boot    : 0x00000000 0x00000000
+  Sleep   : 0x00000000 0x00000000
+  Wake    : 0x00000000 0x00000000
+  Calendar: 0x00000000 0x00000000
+
+Zone info:
+  Zone map: 0xfffffe111e000000 - 0xfffffe371e000000
+  . VM    : 0xfffffe111e000000 - 0xfffffe16ea000000
+  . RO    : 0xfffffe16ea000000 - 0xfffffe1984000000
+  . GEN0  : 0xfffffe1984000000 - 0xfffffe1f50000000
+  . GEN1  : 0xfffffe1f50000000 - 0xfffffe251c000000
+  . GEN2  : 0xfffffe251c000000 - 0xfffffe2ae8000000
+  . GEN3  : 0xfffffe2ae8000000 - 0xfffffe30b4000000
+  . DATA  : 0xfffffe30b4000000 - 0xfffffe371e000000
+  Metadata: 0xfffffecef0010000 - 0xfffffecef9810000
+  Bitmaps : 0xfffffecef9810000 - 0xfffffecefa2ac000
+  Extra   : 0 - 0
+
+TPIDRx_ELy = {1: 0xfffffe241bfa85d0  0: 0x0000000000000000  0ro: 0x0000000000000000 }
+CORE 0 is the one that panicked. Check the full backtrace for details.
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Panicked task 0xfffffe241bfe1c70: 0 pages, 21 threads: pid 0: 
+Panicked thread: 0xfffffe241bfa85d0, backtrace: 0xfffffe3b1e026b10, tid: 101
+		  lr: 0xfffffe000ff5eb30  fp: 0xfffffe3b1e026ba0
+		  lr: 0xfffffe00100e1a2c  fp: 0xfffffe3b1e026c10
+		  lr: 0xfffffe00100dfba8  fp: 0xfffffe3b1e026cd0
+		  lr: 0xfffffe000ff065ac  fp: 0xfffffe3b1e026ce0
+		  lr: 0xfffffe000ff5ede0  fp: 0xfffffe3b1e0271c0
+		  lr: 0xfffffe001087d1d0  fp: 0xfffffe3b1e0271e0
+		  lr: 0xfffffe000e47ef74  fp: 0xfffffe3b1e027a20
+		  lr: 0xfffffe000e4678ec  fp: 0xfffffe3b1e027bb0
+		  lr: 0xfffffe000e461218  fp: 0xfffffe3b1e027c40
+		  lr: 0xfffffe00106b3868  fp: 0xfffffe3b1e027cc0
+		  lr: 0xfffffe00106b89a0  fp: 0xfffffe3b1e027d50
+		  lr: 0xfffffe00106c82a4  fp: 0xfffffe3b1e027dd0
+		  lr: 0xfffffe00106c8040  fp: 0xfffffe3b1e027e30
+		  lr: 0xfffffe001089db7c  fp: 0xfffffe3b1e027ea0
+		  lr: 0xfffffe000ffa4ee8  fp: 0xfffffe3b1e027f20
+		  lr: 0xfffffe000ff0c678  fp: 0x0000000000000000
+      Kernel Extensions in backtrace:
+         com.apple.security.AppleImage4(7.0)[E7BCC9A8-07B8-3364-886D-BEE7E0995909]@0xfffffe000e45cde0->0xfffffe000e482f3b
+            dependency: com.apple.iokit.IOCryptoAcceleratorFamily(1.0.1)[0BFD9AFD-269D-3D4A-B003-91A9022ACDB1]@0xfffffe000f34c180->0xfffffe000f34ff73
+            dependency: com.apple.kec.corecrypto(27.0)[EDBACF94-AE19-336A-9CE8-32BCB4B72946]@0xfffffe000fcfec80->0xfffffe000fd6e017
+            dependency: com.apple.kext.CoreTrust(1)[A6166DC6-75D4-39A9-91AD-1BB22F3DFF9D]@0xfffffe000eba6a70->0xfffffe000ebb1bbf
+
+
+last started kext at 15023514000: com.apple.security.AppleImage4	7.0.0 (addr 0xfffffe000d2269f0, size 89323)
+Post-boot loaded kexts:
+(none)
+
+
+** Stackshot Succeeded ** Bytes Traced 3211 (Uncompressed 8800) **
+MACH Reboot
+
+--- QEMU notes
+== quiet
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+started, 127 stops, 214874 names
+   5.72 kprintf: vm_cache_geometry_colors: 16
+   5.73 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   5.73 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   5.76 kprintf: kprintf initialized
+   5.76 kprintf: Serial mode specified: 0x3
+   5.77 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   5.77 kprintf: initialize_screen: No video - forcing serial mode
+   5.78 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   5.78 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x10000000
+   5.78 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   5.78 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   5.78 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   6.99 kprintf: IOKit IOMD setownership ENABLED
+   7.00 kprintf: ATM subsystem is initialized
+   7.02 kprintf: Scheduler: Default of clutch
+   7.02 kprintf: Setting scheduler priority decay band limit 18
+   7.04 kprintf: BANK subsystem is initialized
+   7.04 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+   7.08 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+   7.08 kprintf: Registered coredump handler for kernel
+   7.09 kprintf: Initializing serial KDP
+  11.11 kprintf: corecrypto_kext_start (tracing disabled)
+  11.12 kprintf: FIPSPOST_KEXT [0x295706268] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  11.12 kprintf: FIPSPOST_KEXT [0x295b1d450] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_hmac
+  11.13 kprintf: FIPSPOST_KEXT [0x296490758] fipspost_run_post:107: PASSED: (0x9 ms) - fipspost_post_integrity
+  11.15 kprintf: FIPSPOST_KEXT [0x297425f60] fipspost_run_post:107: PASSED: (0xf ms) - fipspost_post_indicator
+  11.15 kprintf: FIPSPOST_KEXT [0x297507ca8] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_ecb
+  11.15 kprintf: FIPSPOST_KEXT [0x2975b03f8] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cbc
+  11.27 kprintf: FIPSPOST_KEXT [0x29e78bf40] fipspost_run_post:107: PASSED: (0x77 ms) - fipspost_post_rsa_sig
+  11.72 kprintf: FIPSPOST_KEXT [0x2b8dff2b8] fipspost_run_post:107: PASSED: (0x1ba ms) - fipspost_post_ecdsa
+  11.74 kprintf: FIPSPOST_KEXT [0x2ba1bb2c0] fipspost_run_post:107: PASSED: (0x14 ms) - fipspost_post_ecdh
+  11.74 kprintf: FIPSPOST_KEXT [0x2ba432468] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_aes_ccm
+  11.74 kprintf: FIPSPOST_KEXT [0x2ba5a1768] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_gcm
+  11.75 kprintf: FIPSPOST_KEXT [0x2ba6baf50] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_aes_cmac
+  11.75 kprintf: FIPSPOST_KEXT [0x2ba76ea50] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_hkdf
+  11.93 kprintf: FIPSPOST_KEXT [0x2c5790fa0] fipspost_run_post:107: PASSED: (0xb8 ms) - fipspost_post_pbkdf
+  11.94 kprintf: FIPSPOST_KEXT [0x2c5941d68] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_drbg_hmac
+  11.94 kprintf: FIPSPOST_KEXT [0x2c59e9900] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  11.94 kprintf: FIPSPOST_KEXT [0x2c5aa7428] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr_cmac
+  11.94 kprintf: FIPSPOST_KEXT [0x2c5bee688] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_xts
+  11.94 kprintf: FIPSPOST_KEXT [0x2c5e15308] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_drbg_ctr
+  11.94 kprintf: FIPSPOST_KEXT [0x2c5e58540] fipspost_post:229: all tests PASSED (0x32d ms)
+  11.95 kprintf: corecrypto_kext_start completed successfully
+  15.94 kprintf: Matching service count = 0
+  15.94 kprintf: Matching service count = 0
+  15.94 kprintf: Matching service count = 0
+  15.98 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  16.02 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  16.03 IOLog: AppleImage4: no legacy blob present
+  16.03 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  16.03 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  16.03 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  16.03 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  16.04 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  16.04 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  16.04 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  16.04 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  16.04 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  16.05 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  16.05 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  16.05 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  16.05 IOLog: AppleImage4: root power domain not yet available: 19
+  16.06 IOLog: AppleImage4: failed to query original ecid: 2
+  16.06 panic: panic: failed to init ignition blob: 2 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0 < kernel+0x7b3868 ~_ZN10OSIteratordlEPvm+0x9e94 < kernel+0x7b89a0 ~_ZN10OSIteratordlEPvm+0xefcc < kernel+0x7c82a4 ~_ZN10OSIteratordlEPvm+0x1e8d0 < kernel+0x7c8040 ~_ZN10OSIteratordlEPvm+0x1e66c < 0xfffffe001089db7c < kernel+0xa4ee8 ~stack_privilege+0x87c < kernel+0xc678 ~invalidate_icache64+0x6f84
+ended after 23.1 s: kernel panic; kernel+0x1e500c ~ml_get_topology_info+0x18c; now: kernel+0x1e500c ~ml_get_topology_info+0x18c < kernel+0x5ed74 ~task_coalition_role_for_type+0x4868 < kernel+0x1e1a2c ~kdp_lck_spin_is_acquired+0x23d4 < kernel+0x1dfba8 ~kdp_lck_spin_is_acquired+0x550 < kernel+0x65ac ~invalidate_icache64+0xeb8 < kernel+0x5ede0 ~task_coalition_role_for_type+0x48d4 < kernel+0x97d1d0 ~Assert+0x0 < security.AppleImage4+0x22194 ~_buff_destructor_loanee_call+0x0 < security.AppleImage4+0xab0c ~darwin_trap_init+0x2cc < security.AppleImage4+0x4438 ~image4_start+0x1f0
+exceptions in 2 s: {}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 121987 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+AppleImage4: failed to query original ecid: 2
+panic(cpu 0 caller 0xfffffe000e47ef74): panic: failed to init ignition blob: 2
+Debugger message: panic
+Memory ID: 0x0
+OS release type: Not set yet
+OS version: Not set yet
+Kernel version: Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+Fileset Kernelcache UUID: 71B325EC7E98AFA38720757FF29E5514
+Kernel UUID: D3919DC9-83AF-3ABD-AA12-435E5250E333
+Boot session UUID not yet initialized
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+secure boot?: YES
+roots installed: 0
+Paniclog version: 16
+KernelCache slide: 0x0000000006000000
+KernelCache base:  0xfffffe000d004000
+Kernel slide:      0x0000000006008000
+Kernel text base:  0xfffffe000d00c000
+Kernel text exec slide: 0x0000000008efc000
+Kernel text exec base:  0xfffffe000ff00000
+mach_absolute_time: 0x3bb8d27a0
+Epoch Time:        sec       usec
+  Boot    : 0x00000000 0x00000000
+  Sleep   : 0x00000000 0x00000000
+  Wake    : 0x00000000 0x00000000
+  Calendar: 0x00000000 0x00000000
+
+Zone info:
+  Zone map: 0xfffffe100a000000 - 0xfffffe360a000000
+  . VM    : 0xfffffe100a000000 - 0xfffffe15d6000000
+  . RO    : 0xfffffe15d6000000 - 0xfffffe1870000000
+  . GEN0  : 0xfffffe1870000000 - 0xfffffe1e3c000000
+  . GEN1  : 0xfffffe1e3c000000 - 0xfffffe2408000000
+  . GEN2  : 0xfffffe2408000000 - 0xfffffe29d4000000
+  . GEN3  : 0xfffffe29d4000000 - 0xfffffe2fa0000000
+  . DATA  : 0xfffffe2fa0000000 - 0xfffffe360a000000
+  Metadata: 0xfffffe5b14010000 - 0xfffffe5b1d810000
+  Bitmaps : 0xfffffe5b1d810000 - 0xfffffe5b1e2ac000
+  Extra   : 0 - 0
+
+TPIDRx_ELy = {1: 0xfffffe1e3e0677b0  0: 0x0000000000000000  0ro: 0x0000000000000000 }
+CORE 0 is the one that panicked. Check the full backtrace for details.
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+Panicked task 0xfffffe28d3f5b950: 0 pages, 21 threads: pid 0: 
+Panicked thread: 0xfffffe1e3e0677b0, backtrace: 0xfffffe370a026b10, tid: 101
+		  lr: 0xfffffe000ff5eb30  fp: 0xfffffe370a026ba0
+		  lr: 0xfffffe00100e1a2c  fp: 0xfffffe370a026c10
+		  lr: 0xfffffe00100dfba8  fp: 0xfffffe370a026cd0
+		  lr: 0xfffffe000ff065ac  fp: 0xfffffe370a026ce0
+		  lr: 0xfffffe000ff5ede0  fp: 0xfffffe370a0271c0
+		  lr: 0xfffffe001087d1d0  fp: 0xfffffe370a0271e0
+		  lr: 0xfffffe000e47ef74  fp: 0xfffffe370a027a20
+		  lr: 0xfffffe000e4678ec  fp: 0xfffffe370a027bb0
+		  lr: 0xfffffe000e461218  fp: 0xfffffe370a027c40
+		  lr: 0xfffffe00106b3868  fp: 0xfffffe370a027cc0
+		  lr: 0xfffffe00106b89a0  fp: 0xfffffe370a027d50
+		  lr: 0xfffffe00106c82a4  fp: 0xfffffe370a027dd0
+		  lr: 0xfffffe00106c8040  fp: 0xfffffe370a027e30
+		  lr: 0xfffffe001089db7c  fp: 0xfffffe370a027ea0
+		  lr: 0xfffffe000ffa4ee8  fp: 0xfffffe370a027f20
+		  lr: 0xfffffe000ff0c678  fp: 0x0000000000000000
+      Kernel Extensions in backtrace:
+         com.apple.security.AppleImage4(7.0)[E7BCC9A8-07B8-3364-886D-BEE7E0995909]@0xfffffe000e45cde0->0xfffffe000e482f3b
+            dependency: com.apple.iokit.IOCryptoAcceleratorFamily(1.0.1)[0BFD9AFD-269D-3D4A-B003-91A9022ACDB1]@0xfffffe000f34c180->0xfffffe000f34ff73
+            dependency: com.apple.kec.corecrypto(27.0)[EDBACF94-AE19-336A-9CE8-32BCB4B72946]@0xfffffe000fcfec80->0xfffffe000fd6e017
+            dependency: com.apple.kext.CoreTrust(1)[A6166DC6-75D4-39A9-91AD-1BB22F3DFF9D]@0xfffffe000eba6a70->0xfffffe000ebb1bbf
+
+
+last started kext at 15976825000: com.apple.security.AppleImage4	7.0.0 (addr 0xfffffe000d2269f0, size 89323)
+Post-boot loaded kexts:
+(none)
+
+
+** Stackshot Succeeded ** Bytes Traced 3237 (Uncompressed 8816) **
+MACH Reboot
+
+--- QEMU notes
+[try 1 took 44 s]
