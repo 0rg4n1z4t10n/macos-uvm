@@ -1,0 +1,14 @@
+12:23:04
+System-wide memory free percentage: 91%
+Pages free:                              871512.
+Pages wired down:                        322820.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+   94  11556  38.2   08:01 /usr/libexec/configd
+   88   7328  29.1   08:01 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  165  10372  14.4   07:59 /usr/libexec/airportd
+  174  11820   5.6   07:58 /usr/sbin/mDNSResponder
+  399  13580   3.1   07:49 /usr/libexec/UserEventAgent (Aqua)
+ps: stdout: Broken pipe

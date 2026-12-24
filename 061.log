@@ -1,0 +1,17 @@
+== 61
+ROW tag                fw kernel  load1  ready    cmd
+ROW quiet-a          8.16      -      -  23.42  23.66 | guest: start 6.171249 mounted 6.178090 data 6.286093 services 6.318850 net 6.716 disk 6.719  start 6.61 listen 6.62 now 6.62 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 276 s
+hostbench: first touch 1 GiB 381 ms, memset 1 GiB 40 ms, 300M multiply-adds 619 ms, read 512 MB uncached 307 ms
+ROW with-4G-a           -      -      -   5.81   6.04 | guest: start 4.662245 mounted 4.667759 data 4.756199 services 4.791823 net 6.557 disk 5.135  start 5.09 listen 5.10 now 5.10 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=4G UVM_VMM_FRESH_MEMORY=1
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2464 bytes
+ROW without-4G-a        -      -      -   7.55   7.80 | guest: start 6.336005 mounted 6.342774 data 6.456712 services 6.490467 net 8.095 disk 6.882  start 6.82 listen 6.83 now 6.84 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=4G
+ROW with-8G-a           -      -      -   5.84   6.21 | guest: start 4.638416 mounted 4.650752 data 4.784311 services 4.826911 net 7.505 disk 5.232  start 5.15 listen 5.15 now 5.17 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=8G UVM_VMM_FRESH_MEMORY=1
+ROW with-2G-a           -      -      -   5.23   5.48 | guest: start 3.870353 mounted 3.880788 data 4.022068 services 4.058189 net 5.608 disk 4.479  start 4.44 listen 4.45 now 4.46 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=2G UVM_VMM_FRESH_MEMORY=1
+ROW with-4G-b           -      -      -   6.03   6.38 | guest: start 4.719130 mounted 4.729552 data 4.935424 services 4.974730 net 6.319 disk 5.279  start 5.23 listen 5.23 now 5.24 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=4G UVM_VMM_FRESH_MEMORY=1
+ROW without-4G-b        -      -      -   7.89   8.25 | guest: start 6.767620 mounted 6.774673 data 6.871431 services 6.897481 net 8.375 disk 7.263  start 7.21 listen 7.21 now 7.23 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=4G
+ROW with-8G-b           -      -      -   6.16   6.54 | guest: start 4.898513 mounted 4.907984 data 5.024838 services 5.068075 net 7.770 disk 5.400  start 5.34 listen 5.34 now 5.34 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=8G UVM_VMM_FRESH_MEMORY=1
+hostbench: first touch 1 GiB 572 ms, memset 1 GiB 46 ms, 300M multiply-adds 587 ms, read 512 MB uncached 352 ms
+[exit 0 after 415 s]
