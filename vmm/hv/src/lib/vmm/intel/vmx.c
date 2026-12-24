@@ -27,6 +27,7 @@
  * $FreeBSD$
  */
 
+#include <xhyve/uvm_kboot.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -1227,6 +1228,8 @@ vmx_emulate_cr0_access(UNUSED struct vm *vm, int vcpu, uint64_t exitqual)
 		return (UNHANDLED);
 
 	regval = vmx_get_guest_reg(vcpu, (exitqual >> 8) & 0xf);
+
+	uvm_kboot_cr0(vcpu, vmcs_read(vcpu, VMCS_GUEST_IA32_EFER), regval);
 
 	vmcs_write(vcpu, VMCS_CR0_SHADOW, regval);
 

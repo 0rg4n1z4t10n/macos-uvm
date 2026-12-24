@@ -73,6 +73,7 @@
 #include <xhyve/firmware/kexec.h>
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/uvm_kboot.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -266,7 +267,7 @@ vcpu_thread(void *param)
 	assert(error == 0);
 
 	if (vcpu == BSP) {
-		rip_entry = fw_func();
+		rip_entry = uvm_kboot_load(vcpu, fw_func());
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
