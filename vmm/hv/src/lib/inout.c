@@ -176,8 +176,8 @@ emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 		/* Count register */
 		count = vis->count & vie_size2mask(addrsize);
 
-		/* Limit number of back-to-back in/out emulations to 16 */
-		iterations = min(count, 16);
+		/* Limit number of back-to-back in/out emulations */
+		iterations = min(count, 256);
 		while (iterations > 0) {
 			assert(retval == 0);
 			if (vie_calculate_gla(vis->paging.cpu_mode,

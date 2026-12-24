@@ -259,7 +259,9 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
 
 Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
 thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of
-memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
+memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), TRIM (default 1: the loader shortens
+the kernel's driver list and leaves out the USB, Bluetooth and Thunderbolt drivers; TRIM=0 keeps them, which USB
+passthrough would need; the kernel thread measured 6.96 s against 8.32 s on three Macs), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
 default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
 `vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
 

@@ -7,7 +7,8 @@
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
 # UUID and no two VMs share one), serial.log, vsock/ and uvm-vmm.pid.
 # Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, only
-# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), NET=1 (virtio-net through vmnet, as root),
+# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
+# list without USB, Bluetooth and Thunderbolt drivers; 0 for USB passthrough), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
 # DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
@@ -47,11 +48,12 @@ fi
 [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
 fast="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}
-export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1}
+export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
+export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*}
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
 onevm
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SYSTEM_ID,UVM_VMM_SMC,UVM_VMM_FRESH_MEMORY)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SYSTEM_ID,UVM_VMM_SMC,UVM_VMM_FRESH_MEMORY,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES)
 mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)

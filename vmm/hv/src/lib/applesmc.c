@@ -12,6 +12,7 @@
 #include <IOKit/IOKitLib.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/inout.h>
+#include <xhyve/applesmc.h>
 
 #define SMC_DATA	0x300
 #define SMC_CMD		0x304
@@ -215,3 +216,22 @@ smc_err_port(UNUSED int vcpu, int in, UNUSED int port, int bytes, uint32_t *eax,
 INOUT_PORT(applesmc_data, SMC_DATA, IOPORT_F_INOUT, smc_data_port);
 INOUT_PORT(applesmc_cmd, SMC_CMD, IOPORT_F_INOUT, smc_cmd_port);
 INOUT_PORT(applesmc_err, SMC_ERR, IOPORT_F_INOUT, smc_err_port);
+
+static void *
+load_osk_thread(UNUSED void *arg)
+{
+	pthread_mutex_lock(&smc.mtx);
+	load_osk();
+	pthread_mutex_unlock(&smc.mtx);
+	return (NULL);
+}
+
+/* Asking this Mac for its keys takes 20 to 30 ms, so it happens before the guest wants them. */
+void
+applesmc_load(void)
+{
+	pthread_t thread;
+
+	if (pthread_create(&thread, NULL, load_osk_thread, NULL) == 0)
+		pthread_detach(thread);
+}

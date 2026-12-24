@@ -28,6 +28,7 @@
  */
 
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_prof.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -2390,6 +2391,17 @@ uvm_dump_vcpus(void)
 }
 
 
+/* UVM_VMM_NOTES=0: no per-exit histograms or VMCS reads for them. */
+static bool uvm_no_notes;
+
+__attribute__((constructor)) static void
+uvm_run_options(void)
+{
+	const char *e;
+
+	uvm_no_notes = (e = getenv("UVM_VMM_NOTES")) != NULL && *e == '0';
+}
+
 static int
 vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	void *suspend_cookie)
@@ -2421,6 +2433,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		 * triple fault.
 		 */
 		if (vcpu_suspended(suspend_cookie)) {
+			uvm_prof_suspend(vcpu);
 			vm_exit_suspended(vmx->vm, vcpu, ((uint64_t) rip));
 			break;
 		}
@@ -2431,6 +2444,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		}
 
 		vmx_run_trace(vmx, vcpu);
+		uvm_prof_enter(vcpu);
 		hvr = hv_vcpu_run((hv_vcpuid_t) vcpu);
 		/* Collect some information for VM exit processing */
 		rip = (register_t) vmcs_guest_rip(vcpu);
@@ -2440,6 +2454,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		    0 : (int) vmexit_instruction_length(vcpu);
 		qualification = vmx_exit_has_qualification(exit_reason) ? vmcs_exit_qualification(vcpu) : 0;
 		vmexit->u.vmx.exit_qualification = qualification;
+		uvm_prof_exit(vcpu, vmexit->rip, exit_reason, qualification);
 		/* Update 'nextrip' */
 		vmx->state[vcpu].nextrip = (uint64_t) rip;
 		if (hvr == HV_SUCCESS) {
@@ -2449,8 +2464,10 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 			xhyve_abort("vmentry error\n");
 		}
 		vmx_exit_trace(vmx, vcpu, ((uint64_t) rip), exit_reason, handled);
-		uvm_note_vmexit(vcpu, vmexit, exit_reason, qualification);
-		uvm_note_exit(vcpu, vmexit->rip, exit_reason, qualification);
+		if (!uvm_no_notes) {
+			uvm_note_vmexit(vcpu, vmexit, exit_reason, qualification);
+			uvm_note_exit(vcpu, vmexit->rip, exit_reason, qualification);
+		}
 		rip = (register_t) vmexit->rip;
 
 		vm_check_for_unpause(vm, vcpu);

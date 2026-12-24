@@ -29,6 +29,8 @@
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
+#include <xhyve/firmware/kcprep.h>
+#include <xhyve/firmware/kctrim.h>
 #include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
@@ -39,9 +41,6 @@
 #define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
-#define LC_DYLD_CHAINED_FIXUPS 0x80000034
-#define DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE 11
-#define DYLD_CHAINED_PTR_START_NONE 0xffff
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -193,6 +192,22 @@ dt_config_table(struct dt *t, size_t parent, const char *name, const uint8_t g[1
 	dt_u64(t, n, "table", table);
 	if (alias)
 		dt_str(t, n, "alias", alias);
+}
+
+/* "kern.maxvnodes=20000 kern.maxkfsevents=512": numbers that the kernel asks for by name (PE_get_default). */
+static void
+dt_defaults(struct dt *t, size_t node, const char *list)
+{
+	char name[32];
+	int value, used;
+
+	for (; sscanf(list, "%31[^= ]=%i%n", name, &value, &used) == 2; list += used + 1) {
+		dt_u32(t, node, name, (uint32_t)value);
+		if (list[used] != ' ')
+			return;
+	}
+	fprintf(stderr, "kcboot: UVM_VMM_DEFAULTS isn't \"NAME=NUMBER NAME=NUMBER\": %s\n", list);
+	exit(1);
 }
 
 int
@@ -395,95 +410,50 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
 	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
 }
 
-/* One pass over the kexts' chained pointers; it changes them only if APPLY. -1 if something is unusual. */
-static int64_t
-fixup_pass(uint64_t starts, uint64_t limit, uint64_t text, uint64_t base, bool apply)
-{
-	uint32_t segments = *(const uint32_t *)gpa(starts);
-	int64_t pointers = 0;
-
-	if (segments > 4096 || starts + 4 + 4ull * segments > limit)
-		return -1;
-	for (uint32_t s = 0; s < segments; s++) {
-		uint64_t at = ((const uint32_t *)gpa(starts))[1 + s];
-		if (at == 0)
-			continue;
-		at += starts;
-		if (at + 22 > limit)
-			return -1;
-		uint16_t page_size, format, pages, first;
-		uint64_t offset;
-		memcpy(&page_size, gpa(at + 4), 2);
-		memcpy(&format, gpa(at + 6), 2);
-		memcpy(&offset, gpa(at + 8), 8);
-		memcpy(&pages, gpa(at + 20), 2);
-		if (format != DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE || at + 22 + 2ull * pages > limit)
-			return -1;
-		for (uint32_t p = 0; p < pages; p++) {
-			memcpy(&first, gpa(at + 22 + 2 * p), 2);
-			if (first == DYLD_CHAINED_PTR_START_NONE)
-				continue;
-			uint64_t to = text + offset + (uint64_t)p * page_size + first, raw, next;
-			do {
-				if ((first & 0x8000) != 0 || to + 8 > lowmem)
-					return -1;
-				memcpy(&raw, gpa(to), 8);
-				next = raw >> 51 & 0xfff;
-				if ((raw >> 30 & 3) != 0 || raw >> 63 != 0)
-					return -1;
-				raw = base + (raw & 0x3fffffff);
-				if (apply)
-					memcpy(gpa(to), &raw, 8);
-				to += next;
-				pointers++;
-			} while (next != 0);
-		}
-	}
-	return pointers;
-}
-
 /*
- * The kernel's first act is to walk the chained pointers of all kexts and to add its slide, 0 here, to every symbol, which touches
- * most of the collection. Done here, the kernel finds an empty list, and the pages of kexts that never load stay untouched.
- * TEXT is where the collection's header is, LO its lowest segment, as PE_set_kc_header() finds it.
+ * With delay_above_gb, vm_free_delayed_pages_contig() sets up 1 GB of page structs at each request for contiguous
+ * memory as long as less than 1 GB is free (VM_DELAY_PAGE_CHUNK), so the first disk driver waits for most of the
+ * work that was put off. Here the chunk becomes 16 MB. The place is static, so the comparison with
+ * vm_page_free_count tells it apart.
  */
 static void
-fix_up(const uint8_t *kc, size_t kc_size, uint64_t text, uint64_t lo)
+small_page_chunks(const uint8_t *kc, size_t kc_size)
 {
-	const uint8_t *lc = kc + 32;
-	uint64_t linkedit = 0, linkedit_off = 0, linkedit_size = 0, starts, start, end;
-	uint32_t fixups = 0, fixups_size = 0;
-	int64_t pointers;
+	const uint32_t chunk = 0x40000, small = 0x1000;
+	uint64_t count, count_end, inside, inside_end, text = 0, end;
+	uint8_t *places[2], *p;
+	int found = 0;
 
-	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
-		uint32_t cmd = ((const uint32_t *)lc)[0];
-		if (cmd == LC_DYLD_CHAINED_FIXUPS) {
-			fixups = ((const uint32_t *)lc)[2];
-			fixups_size = ((const uint32_t *)lc)[3];
-		} else if (cmd == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
-			linkedit = *(const uint64_t *)(lc + 24) - KERNEL_BASE;
-			linkedit_off = *(const uint64_t *)(lc + 40);
-			linkedit_size = *(const uint64_t *)(lc + 48);
+	if (!symbol_range(kc, kc_size, "_vm_page_free_count", &count, &count_end) ||
+	    !symbol_range(kc, kc_size, "_vm_free_delayed_pages", &inside, &inside_end) ||
+	    (end = text_end(kc, inside, 0, &text)) == 0 || text < KERNEL_BASE) {
+		fprintf(stderr, "kcboot: page chunks as usual, no symbols\n");
+		return;
+	}
+	p = gpa(text - KERNEL_BASE);
+	for (uint64_t i = 64; i + 68 <= end - text; i++) {
+		uint32_t value;
+		int32_t offset;
+		bool near = false;
+		memcpy(&value, p + i, 4);
+		if (value != chunk && value != chunk - 1)
+			continue;
+		for (uint64_t j = i - 64; j < i + 64 && !near; j++) {
+			memcpy(&offset, p + j, 4);
+			uint64_t to = text + j + 4 + (uint64_t)(int64_t)offset;
+			near = to == count || to + 4 == count;
 		}
+		if (near && found++ < 2)
+			places[found - 1] = p + i;
 	}
-	if (linkedit == 0 || fixups < linkedit_off || (uint64_t)fixups + fixups_size > linkedit_off + linkedit_size || fixups_size < 32) {
-		fprintf(stderr, "kcboot: no chained pointers, the kernel does its own\n");
-		return;
+	bool one = found == 1 || (found == 2 && places[1] - places[0] < 128);
+	for (int i = 0; one && i < found; i++) {
+		uint32_t value;
+		memcpy(&value, places[i], 4);
+		value -= chunk - small;
+		memcpy(places[i], &value, 4);
 	}
-	fixups += (uint32_t)(linkedit - linkedit_off);
-	starts = fixups + ((const uint32_t *)gpa(fixups))[1];
-	if (starts + 4 > (uint64_t)fixups + fixups_size ||
-	    fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, false) < 0) {
-		fprintf(stderr, "kcboot: chained pointers of another kind, the kernel does its own\n");
-		return;
-	}
-	pointers = fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, true);
-	*(uint32_t *)gpa(starts) = 0;
-	bool symbols = symbol_range(kc, kc_size, "_kernel_collection_adjust_fileset_entry_addrs", &start, &end) && start >= KERNEL_BASE &&
-	    end - KERNEL_BASE <= lowmem;
-	if (symbols)
-		*(uint8_t *)gpa(start - KERNEL_BASE) = 0xc3;
-	fprintf(stderr, "kcboot: %lld chained pointers done, symbols %s\n", (long long)pointers, symbols ? "left alone" : "still walked");
+	fprintf(stderr, "kcboot: page chunk found %d times, %s\n", found, one ? "now 16 MB" : "left as it is");
 }
 
 /*
@@ -541,12 +511,72 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
 		pthread_detach(thread);
 }
 
+/* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
+static void
+load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
+{
+	if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
+		fprintf(stderr, "kcboot: %s ends early\n", config.kc);
+		exit(1);
+	}
+}
+
+/* Whether NAME is in LIST: names with commas between them, X* for all that start with X. */
+static bool
+listed(const char *list, const char *name, size_t name_len)
+{
+	for (const char *c = list; c != NULL && *c; c += strcspn(c, ","), c += *c == ',') {
+		size_t len = strcspn(c, ",");
+		if (len > 1 && c[len - 1] == '*' ? name_len >= len - 1 && memcmp(c, name, len - 1) == 0
+		    : name_len == len && memcmp(c, name, len) == 0)
+			return true;
+	}
+	return false;
+}
+
+/*
+ * With UVM_VMM_TRIM=1, what stays out of the kext list: keys the kernel doesn't read, the matching entries for the provider classes
+ * in UVM_VMM_DROP_CLASSES, and those of the bundles in UVM_VMM_DROP_DRIVERS. The bundles themselves stay listed.
+ * The drivers in UVM_VMM_EARLY_CLASSES (their IOClass) don't wait for BSD's start any more.
+ */
+static int
+may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
+{
+	const char *const *drop = ctx;
+
+	if (what == KC_TRIM_WAIT)
+		return name != NULL && listed(drop[2], name, name_len);
+	if (what != KC_TRIM_PERSONALITY)
+		return what == KC_TRIM_KEY;
+	return listed(drop[1], bundle, bundle_len) || (name != NULL && listed(drop[0], name, name_len));
+}
+
+static void
+trim_kext_list(const uint8_t *segment)
+{
+	uint64_t vmaddr = *(const uint64_t *)(segment + 24), vmsize = *(const uint64_t *)(segment + 32);
+	uint64_t at = 0;
+	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
+		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
+			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
+	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS"), getenv("UVM_VMM_EARLY_CLASSES")};
+
+	if (at < vmaddr || at >= vmaddr + vmsize)
+		return;
+	char *list = gpa(at - KERNEL_BASE);
+	size_t room = vmaddr + vmsize - at, was = strnlen(list, room);
+	double before = seconds();
+	size_t now = kc_trim_prelink_info(list, room, may_go, drop);
+	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
+}
+
 uint64_t
 kcboot(void)
 {
 	struct stat st;
 	const uint8_t *kc;
 	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
+	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -563,6 +593,7 @@ kcboot(void)
 		exit(1);
 	}
 	const uint8_t *lc = kc + 32;
+	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	for (uint32_t i = 0; i < mh[4]; i++) {
 		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
 		if (cmd == LC_SEGMENT_64) {
@@ -573,11 +604,14 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				/* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
-				if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
-					fprintf(stderr, "kcboot: %s ends early\n", config.kc);
-					exit(1);
+				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+					link_vm = vmaddr, link_size = vmsize, link_off = fileoff, link_file = filesize;
+					lc += size;
+					continue;
 				}
+				load_segment(fd, vmaddr, fileoff, filesize);
+				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
+					trim_kext_list(lc);
 				if (vmaddr < lo)
 					lo = vmaddr;
 				if (vmaddr + vmsize > hi)
@@ -588,6 +622,20 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
+	if (link_size != 0) {
+		const char *why = "as usual";
+		double before = seconds();
+		if (linkedit == NULL || *linkedit != '0' || strstr(config.cmdline, "keepsyms=1") != NULL || link_vm < hi ||
+		    kc_drop_linkedit(guest, lowmem, kc, (size_t)st.st_size, mh_vm - KERNEL_BASE, &why) != 0) {
+			load_segment(fd, link_vm, link_off, link_file);
+			lo = link_vm < lo ? link_vm : lo;
+			hi = link_vm + link_size > hi ? link_vm + link_size : hi;
+			if (linkedit != NULL)
+				fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
+		} else
+			fprintf(stderr, "kcboot: no __LINKEDIT in memory (%.0f ms)\n", (seconds() - before) * 1e3);
+	}
 	uvm_mark("kernel collection copied");
 	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
 	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
@@ -596,9 +644,8 @@ kcboot(void)
 	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
 		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
 
-	const char *fixups = getenv("UVM_VMM_FIXUPS");
-	if (fixups != NULL && *fixups == '1' && mh_vm != 0)
-		fix_up(kc, (size_t)st.st_size, mh_vm, lo);
+	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
+		small_page_chunks(kc, (size_t)st.st_size);
 
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
@@ -728,6 +775,9 @@ kcboot(void)
 	for (int i = 0; sid && strlen(sid) == 32 && i < 16; i++)
 		sscanf(sid + 2 * i, "%2hhx", &sysid[i]);
 	dt_prop(&t, plat, "system-id", sysid, sizeof(sysid));
+	const char *defaults = getenv("UVM_VMM_DEFAULTS");
+	if (defaults != NULL)
+		dt_defaults(&t, dt_child(&t, root, "defaults"), defaults);
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);
