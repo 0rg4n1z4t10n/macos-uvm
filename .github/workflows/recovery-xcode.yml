@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: recovery-xcode
+  group: recovery-xcode-live
   cancel-in-progress: false
 
 env:
