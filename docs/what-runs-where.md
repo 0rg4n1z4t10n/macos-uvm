@@ -38,3 +38,10 @@ Measured from every GitHub Actions run of this repository between 2026-12-23 00:
 `.github/workflows/linux-checks.yml` runs it on every push (27 s) and other workflows can call it: add a job with `uses: ./.github/workflows/linux-checks.yml` and name it in the Mac job's `needs`. `[no check]` in the commit message gets a push past a wrong finding. A push with `[skip ci]` isn't checked on GitHub, so run the script first.
 
 Replayed over the history, it finds the compile errors behind two failed live scripts and a missing folder that spoiled timed boots in four sessions. It can't find what only shows when a guest runs.
+
+## To do when the paused streams resume
+
+The Xcode, uvm and runner-in-VM streams are on hold until 2026-12-24 15:00 UTC. For them:
+
+- **`recovery-xcode.yml`, `runner-recovery.yml`:** add the check job above and name it in the Mac job's `needs`. Both have their own `live.sh`; take the guard from commit 20ce624 so a script with a syntax error is reported, not run.
+- **uvm (`claude/project-thread-nnsngh`):** `vmm/ci/trial.sh` line 13 needs `mkdir -p "$VMDIR"` (commit 5cc8abb).

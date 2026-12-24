@@ -1,9 +1,10 @@
 #!/bin/bash
-# Put this runner's macOS recoveryOS image in ./BaseSystem.cdr (raw), from the
-# local Recovery volume, or from Apple's recovery service if there is none.
+# Put macOS 15's recoveryOS image in ./BaseSystem.cdr (raw): from this Mac's own
+# Recovery volume if it runs macOS 15, otherwise from Apple's recovery service.
 set -euo pipefail
 [ -f BaseSystem.cdr ] && exit 0
-dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
+dev=""
+case $(sw_vers -productVersion) in 15.*) dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}') ;; esac
 src=""
 if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$dev" >/dev/null 2>&1; then
   mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
