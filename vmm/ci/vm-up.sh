@@ -40,7 +40,7 @@ cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP)
 mkdir -p fb vsock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")

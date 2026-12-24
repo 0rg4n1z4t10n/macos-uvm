@@ -1157,6 +1157,18 @@ main(int argc, char *argv[])
 		});
 		dispatch_resume(pk);
 	}
+	/* UVM_VMM_MEMDUMP=SECONDS,DIR: write guest memory to DIR/mem (sparse,
+	 * offset = guest physical address) that many seconds after start. */
+	if (getenv("UVM_VMM_MEMDUMP") != NULL) {
+		static char mdir[1024];
+		char *comma;
+		long secs = strtol(getenv("UVM_VMM_MEMDUMP"), &comma, 10);
+		if (secs > 0 && *comma == ',') {
+			snprintf(mdir, sizeof(mdir), "%s", comma + 1);
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC),
+				dispatch_get_global_queue(0, 0), ^{ uvm_kboot_memdump(mdir); });
+		}
+	}
 	if (getenv("UVM_VMM_TIMEOUT") != NULL) {
 		long secs = strtol(getenv("UVM_VMM_TIMEOUT"), NULL, 10);
 		if (secs > 0) {
