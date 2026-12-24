@@ -16,8 +16,10 @@ export NET=1; SYM=''
 echo "client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start"
 bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
 kdebug="trace=600000 trace_typefilter=C1,C3,C4,C5,C7,C0x1f"
-plain() { fresh "$1"; one "hfs-$1"; [ -z "${UVM_VMM_TOUCHED:-}" ] || echo "PAGES $1 $(wc -l < "$UVM_VMM_TOUCHED") first uses of a page up to the first command" | tee -a log/rows.txt; after "$1"; keep "$1"; }
+plain() { fresh "$1"; speed "$1"; one "hfs-$1"; [ -z "${UVM_VMM_TOUCHED:-}" ] || echo "PAGES $1 $(wc -l < "$UVM_VMM_TOUCHED") first uses of a page up to the first command" | tee -a log/rows.txt; after "$1"; keep "$1"; }
 # The VMM's messages go straight to the logs, which are saved while the VM runs: a lost Mac takes the rest along.
+# How quick the Mac is right before the start.
+speed() { [ -x hostspeed ] || cc -O2 -o hostspeed "$T/hostspeed.c"; echo "HOST $1 $(./hostspeed)" | tee -a log/rows.txt; }
 fresh() { mkdir -p "vm-hfs-$1"; ln -sf "$main/log/vmm-$1.txt" "vm-hfs-$1/vmm.err"; }
 # The first real work after the first command: a name lookup with an HTTP answer, and memory that is locked.
 after() {
@@ -70,6 +72,7 @@ as() {
       read*) set+=",preheat_min_bytes=32768:$((${part#read} * 1024))"; env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       hash) set+=",vm_page_bucket_count=131072" ;;
+      hash4) set+=",vm_page_bucket_count=262144" ;;
       low*) part=${part#low}; env+="UVM_VMM_LOWMEM=${part:-512}"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
       link) env+="UVM_VMM_LINKEDIT=0"$'\n'; args=${args/ keepsyms=1/} ;;
       kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
