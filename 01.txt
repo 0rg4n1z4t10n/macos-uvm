@@ -1,0 +1,1 @@
+3c0f3e5 Rig: publish while running, stop a try that hangs; describe boot test 0.0.6
