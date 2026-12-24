@@ -250,9 +250,13 @@ kcboot(void)
 	static const uint8_t unsupported[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
 	static const uint8_t not_found[] = {0x48, 0xb8, 14, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
 	static const uint8_t success[] = {0x31, 0xc0, 0xc3};
+	/* QueryVariableInfo (MS ABI): 64 KB of storage, 32 KB free, 4 KB per variable */
+	static const uint8_t query[] = {0x48, 0xc7, 0x02, 0, 0, 1, 0, 0x49, 0xc7, 0x00, 0, 0x80, 0, 0,
+	    0x49, 0xc7, 0x01, 0, 0x10, 0, 0, 0x31, 0xc0, 0xc3};
 	memcpy(gpa(rtcode_pa), unsupported, sizeof(unsupported));
 	memcpy((uint8_t *)gpa(rtcode_pa) + 0x10, not_found, sizeof(not_found));
 	memcpy((uint8_t *)gpa(rtcode_pa) + 0x20, success, sizeof(success));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x30, query, sizeof(query));
 	uint64_t stub_va = KERNEL_BASE | rtcode_pa;
 
 	uint8_t *rt = gpa(rtdata_pa);
@@ -278,6 +282,7 @@ kcboot(void)
 	rts[3 + 6] = stub_va + 0x10;
 	rts[3 + 7] = stub_va + 0x10;
 	rts[3 + 8] = stub_va + 0x20;
+	rts[3 + 13] = stub_va + 0x30;
 	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
 
 	uint64_t *sys = (uint64_t *)rt;
