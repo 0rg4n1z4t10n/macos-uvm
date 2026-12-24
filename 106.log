@@ -1,0 +1,14 @@
+== 106
+"disk5" ejected.
+Usage:  diskutil list [-plist] [Filter] [MountPoint|DiskIdentifier|DeviceNode]
+Display complete or partial list of whole, partition, and Storage System disks.
+Filter is a combination of "internal", "external", "physical", or "virtual".
+Root or administrator access is not required.
+crw-r-----  1 root  operator  0x1000000 Dec 23 23:16 /dev/rdisk0
+crw-r-----  1 root  operator  0x1000001 Dec 23 23:16 /dev/rdisk0s1
+crw-r-----  1 root  operator  0x1000002 Dec 23 23:16 /dev/rdisk0s2
+crw-r-----  1 root  operator  0x1000003 Dec 23 23:16 /dev/rdisk1
+Failed to create local snapshot
+NOTE: local snapshots are considered purgeable and may be removed at any time by deleted(8).
+Snapshots for disk /System/Volumes/Data:
+[exit 0 after 7 s]

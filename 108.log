@@ -1,0 +1,75 @@
+== 108
+    6448 serial.log
+
+ 165 failed lookup: name = com.apple.system.opendirectoryd.libinfo
+ 163 failed lookup: name = com.apple.systemstatus.publisher
+  69 failed lookup: name = com.apple.system.opendirectoryd.membership
+  41 failed lookup: name = com.apple.analyticsd
+  19 failed lookup: name = com.apple.securityd.systemkeychain
+   7 failed lookup: name = com.apple.routined.registration
+   6 failed lookup: name = com.apple.countryd.update
+   5 failed lookup: name = com.apple.nehelper
+   3 failed lookup: name = com.apple.window_proxies
+   3 failed lookup: name = com.apple.nsurlsessiond
+   3 failed lookup: name = com.apple.dock.server
+   3 failed lookup: name = com.apple.bird
+   2 failed lookup: name = com.apple.softwareupdated
+   2 failed lookup: name = com.apple.securityd.xpc
+   2 failed lookup: name = com.apple.networkd_privileged
+   2 failed lookup: name = com.apple.coreservices.appleevents
+   2 failed lookup: name = com.apple.coreduetd.knowledge
+   2 failed lookup: name = com.apple.AppSSO.service-xpc
+   2 exited due to SIGKILL | sent by launchd[1] during teardown of process-scoped services after host exited
+   1 failed lookup: name = com.apple[AHCI][DISK][00060000] MarkFailedRequests::5151:request->fTag = 6
+   1 failed lookup: name = com.apple[AHCI][DISK][00060000] MarkFailedRequests::5151:request->fTag = 0
+   1 failed lookup: name = com.apple.WirelessCoexManager
+   1 failed lookup: name = com.apple.windowmanager.server
+   1 failed lookup: name = com.apple.webcontentfilter.dns
+   1 failed lookup: name = com.apple.tsm.uiserver
+   1 failed lookup: name = com.apple.tccd
+   1 failed lookup: name = com.apple.systemstatus
+   1 failed lookup: name = com.apple.spinreporterd
+   1 failed lookup: name = com.apple.security.syspolicy.exec
+   1 failed lookup: name = com.apple.powerlog.plxpclogger.xpc
+   1 failed lookup: name = com.apple.powerexperienced.resourceusage
+   1 failed lookup: name = com.apple.OSIntelligence
+   1 failed lookup: name = com.apple.metadata.mds
+   1 failed lookup: name = com.apple.findmy.LocalBeaconing
+   1 failed lookup: name = com.apple.duetactivityscheduler
+   1 failed lookup: name = com.apple.DiskArbitration.DiskArbitrationAgent
+   1 failed lookup: name = com.apple.cvmsCompAgent3600_x86_64
+   1 failed lookup: name = com.apple.coresymbolicationd
+   1 failed lookup: name = com.apple.CoreLocation.agent
+   1 failed lookup: name = com.apple.coreduetd.context
+   1 failed lookup: name = com.apple.commcenter.xpc
+   1 failed lookup: name = com.apple.colorsync.displayservices
+   1 failed lookup: name = com.apple.cache_delete
+   1 failed lookup: name = com.apple.backupd.xpc
+   1 failed lookup: name = com.apple.aslmanager
+   1 failed lookup: name = com.apple.appinstalld
+   1 failed lookup: name = com.apple.analyticsd.messagetracer
+   1 failed lookup: name = com.apple.AmbientDisplayAgent
+   1 exited due to SIGTERM | sent by launchd[1] during teardown of process-scoped services after host exited
+   1 exited due to SIGTERM | sent by launchd[1] during loginwindow transformation
+ 408.908 com.apple.xpc.launchd|2026-12-23 23:42:58.896205 (user/1868767333/com.apple.distnoted.xpc.agent) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+ 408.951 com.apple.xpc.launchd|2026-12-23 23:42:58.896530 (user/1868767333/com.apple.distnoted.xpc.agent) <Notice>: internal event: WILL_SPAWN, code = 0
+ 409.017 com.apple.xpc.launchd|2026-12-23 23:42:58.896584 (user/1868767333/com.apple.distnoted.xpc.agent) <Notice>: service state: spawn scheduled
+ 409.073 com.apple.xpc.launchd|2026-12-23 23:42:58.896586 (user/1868767333/com.apple.distnoted.xpc.agent) <Notice>: service spawn deferred by 10 seconds due to throttle
+ 409.102 com.apple.xpc.launchd|2026-12-23 23:42:58.896638 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[217], error = 3: No such process
+ 409.116 com.apple.xpc.launchd|2026-12-23 23:42:59.623353 <Notice>: Flushed 55 logs [limit: 20]
+Mach Virtual Memory Statistics: (page size of 4096 bytes)
+Pages free:                               14721.
+Pages active:                           1576782.
+Pages inactive:                         1199828.
+Pages speculative:                       376612.
+Pages throttled:                              0.
+Pages wired down:                        500538.
+Pages purgeable:                          18076.
+"Translation faults":                  53541904.
+Pages copy-on-write:                    7193114.
+Pages zero filled:                     20467711.
+Pages reactivated:                        19098.
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+28367   3476   0.0 sudo --preserve-env=UVM_VMM_TRACE UVM_VMM_TIMEOUT /Users/runner/work/ma
+28373 4924284 138.8 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hv/build/uvm-vmm-co
+ 121 0    5 20   80 40  456 60   84 80   75 100   59 140  369 160  412 180   79 200  312 220  296 240  203 260  206 280  352 300  801 320 1014 340  846 360  490 380  188 400 [exit 0 after 6 s]

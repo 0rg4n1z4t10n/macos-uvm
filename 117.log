@@ -1,0 +1,35 @@
+== 117
+? (192.168.64.1) at 16:9d:99:d7:f9:64 on en0 ifscope [ethernet]
+? (192.168.64.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]
+? (192.168.65.2) at 65:7:1:0:0:0 on bridge100 ifscope [bridge]
+? (224.0.0.251) at 1:0:5e:0:0:fb on en0 ifscope permanent [ethernet]
+{
+	name=iMac
+	ip_address=192.168.65.2
+	hw_address=1,65:7:1:0:0:0
+	identifier=1,65:7:1:0:0:0
+	lease=0x6b2c6cfa
+}
+bridge100: flags=8a63<UP,BROADCAST,SMART,RUNNING,ALLMULTI,SIMPLEX,MULTICAST> mtu 1500
+	options=3<RXCSUM,TXCSUM>
+	ether 1e:b3:f8:19:30:64
+	inet 192.168.65.1 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fe80::1cb3:f8ff:fe19:3064%bridge100 prefixlen 64 scopeid 0xb 
+	inet6 fd15:505a:760d:1c85:1c3b:8223:83aa:f793 prefixlen 64 autoconf secured 
+	Configuration:
+		id 0:0:0:0:0:0 priority 0 hellotime 0 fwddelay 0
+		maxage 0 holdcnt 0 proto stp maxaddr 100 timeout 1200
+		root id 0:0:0:0:0:0 priority 0 ifcost 0 port 0
+		ipfilter disabled flags 0x0
+	member: vmenet0 flags=3<LEARNING,DISCOVER>
+	        ifmaxaddr 0 port 10 priority 0 path cost 0
+	Address cache:
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect
+	status: active
+vmenet0: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500
+	ether 86:f4:9b:a8:81:ed
+	media: autoselect
+	status: active
+vmsh: no answer from the VM's shell
+[exit 1 after 53 s]

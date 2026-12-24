@@ -1,0 +1,41 @@
+== 107
+ 163.858 com.apple.xpc.launchd|2026-12-23 23:38:54.072991 (system/com.apple.alf) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+ 163.943 com.apple.xpc.launchd|2026-12-23 23:38:54.167528 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.bluetoothd
+ 164.070 com.apple.xpc.launchd|2026-12-23 23:38:54.271606 (system/com.apple.kcgend) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.kcgend.plist, caller =
+ 164.509 com.apple.xpc.launchd|2026-12-23 23:38:54.708796 (system/com.apple.installandsetup.migration_mode_switcher) <Notice>: Did not import service from caller: path = /System/Library/LaunchDaemons/
+ 164.572 com.apple.xpc.launchd|2026-12-23 23:38:54.789673 (com.apple.imklaunchdaemon) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+ 164.590 com.apple.xpc.launchd|2026-12-23 23:38:54.789991 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.imklaunchdaemon
+ 164.617 com.apple.xpc.launchd|2026-12-23 23:38:54.841139 (system/com.apple.xpc.smd) <Notice>: internal event: WILL_SPAWN, code = 0
+ 164.631 com.apple.xpc.launchd|2026-12-23 23:38:54.841559 (system/com.apple.xpc.smd) <Notice>: service state: spawn scheduled
+ 164.646 com.apple.xpc.launchd|2026-12-23 23:38:54.841561 (system/com.apple.xpc.smd) <Notice>: service state: spawning
+ 164.660 com.apple.xpc.launchd|2026-12-23 23:38:54.842609 (system/com.apple.xpc.smd) <Notice>: launching: system support
+ 165.126 com.apple.xpc.launchd|2026-12-23 23:38:55.351306 (system/com.apple.xpc.smd [45]) <Notice>: xpcproxy spawned with pid 45
+ 165.142 com.apple.xpc.launchd|2026-12-23 23:38:55.351357 (system/com.apple.xpc.smd [45]) <Notice>: internal event: SPAWNED, code = 0
+ 165.160 com.apple.xpc.launchd|2026-12-23 23:38:55.351361 (system/com.apple.xpc.smd [45]) <Notice>: service state: xpcproxy
+ 165.180 com.apple.xpc.launchd|2026-12-23 23:38:55.352739 (system/com.apple.xpc.smd [45]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 165.365 com.apple.xpc.launchd|2026-12-23 23:38:55.584271 (com.apple.GSSCred) <Error>: Unknown key for plist importer (key: RunLoopType type: string)
+ 165.461 com.apple.xpc.launchd|2026-12-23 23:38:55.674978 (com.apple.diskarbitrationd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+ 165.480 com.apple.xpc.launchd|2026-12-23 23:38:55.675230 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.diskarbitrationd
+ 166.051 com.apple.xpc.launchd|2026-12-23 23:38:56.259231 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.kernelmanagerd
+ 166.304 com.apple.xpc.launchd|2026-12-23 23:38:56.524031 (com.apple.startupdiskhelper) <Notice>: This key does not do anything: OnDemand
+ 166.401 com.apple.xpc.launchd|2026-12-23 23:38:56.619256 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.locationd
+ 166.814 com.apple.xpc.launchd|2026-12-23 23:38:57.011495 (com.apple.powerd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+ 166.843 com.apple.xpc.launchd|2026-12-23 23:38:57.011850 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.powerd
+ 167.635 com.apple.xpc.launchd|2026-12-23 23:38:57.847651 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.AppleCredentialManagerDaemon
+ 167.713 com.apple.xpc.launchd|2026-12-23 23:38:57.914416 (com.apple.dfrRecoveryd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+ 167.742 com.apple.xpc.launchd|2026-12-23 23:38:57.914707 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.dfrRecoveryd
+     936 serial.log
+uvm-vmm: ahci slot6 msi=0 ghc=0x80000002 is=0 lintr=0 gen=802 msi_sent=0 assert=180 deassert=180 writes(is,pis,pie,other)=220,219,363,0
+uvm-vmm: ahci slot6 port0 is=0 ie=0x7c80004b cmd=0x1d117 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot6 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot6 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot6 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot6 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot6 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+fbuf: picture changed at 132.26 s
+fbuf: picture changed at 134.84 s
+fbuf: picture changed at 136.82 s
+fbuf: picture changed at 147.02 s
+fbuf: picture changed at 160.39 s
+== screen.png: 0 lines
+[exit 0 after 67 s]

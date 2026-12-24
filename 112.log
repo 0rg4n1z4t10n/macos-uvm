@@ -1,0 +1,366 @@
+== 112
+LaunchDaemons: 169 files, 56 removed
+LaunchAgents: 60 files, 20 removed
+sections: {'AppExtensions': 16, 'AppRemovalServices': 0, 'LaunchDaemons': 151, 'Symlinks': 402, 'SystemLibraryTreeState': 403}
+     LaunchDaemons com.apple.AccessibilityVisualsAgent                          /System/Library/PrivateFrameworks/AccessibilitySupport.frame
+     LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+     LaunchDaemons com.apple.CoreAuthentication.agent                           /System/Library/Frameworks/LocalAuthentication.framework/Sup
+     LaunchDaemons com.apple.CryptoTokenKit.ahp.agent                           /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.b
+     LaunchDaemons com.apple.FilesystemUI                                       /System/Library/CoreServices/KernelEventAgent.bundle/Content
+     LaunchDaemons com.apple.FontWorker                                         /System/Library/Frameworks/ApplicationServices.framework/Ver
+     LaunchDaemons com.apple.ReportCrash                                        /System/Library/CoreServices/ReportCrash agent
+     LaunchDaemons com.apple.ServicesUIAgent                                    /System/Library/CoreServices/ServicesUIAgent
+     LaunchDaemons com.apple.TrustEvaluationAgent                               /System/Library/PrivateFrameworks/TrustEvaluationAgent.frame
+     LaunchDaemons com.apple.UserEventAgent-CryptexContainer                    /usr/libexec/UserEventAgent (CryptexContainer)
+     LaunchDaemons com.apple.appsleep                                           /usr/sbin/appsleepd
+     LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioCompo
+     LaunchDaemons com.apple.backgroundtaskmanagement.agent                     /System/Library/PrivateFrameworks/BackgroundTaskManagement.f
+     LaunchDaemons com.apple.cfprefsd.xpc.agent                                 /usr/sbin/cfprefsd agent
+     LaunchDaemons com.apple.containermanagerd                                  /usr/libexec/containermanagerd --runmode=agent --user-contai
+     LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+     LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -tw
+     LaunchDaemons com.apple.cvmsCompAgent3600_arm64                            /System/Library/Frameworks/OpenGL.framework/Versions/A/Libra
+     LaunchDaemons com.apple.cvmsCompAgent3600_arm64_1                          /System/Library/Frameworks/OpenGL.framework/Versions/A/Libra
+     LaunchDaemons com.apple.cvmsCompAgent_arm64                                /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+     LaunchDaemons com.apple.cvmsCompAgent_arm64_1                              /System/Library/Frameworks/OpenGLES.framework/CVMCompiler
+     LaunchDaemons com.apple.cvmsCompAgent_x86_64                               /System/Library/Frameworks/OpenGL.framework/Versions/A/Libra
+     LaunchDaemons com.apple.cvmsCompAgent_x86_64_1                             /System/Library/Frameworks/OpenGL.framework/Versions/A/Libra
+     LaunchDaemons com.apple.distnoted.xpc.agent                                /usr/sbin/distnoted agent
+     LaunchDaemons com.apple.xtyped                                             /System/Library/Frameworks/ApplicationServices.framework/Fra
+     LaunchDaemons com.apple.fskit.fskit_agent                                  /usr/libexec/fskit_agent
+     LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent
+     LaunchDaemons com.apple.installd.user                                      /System/Library/PrivateFrameworks/PackageKit.framework/Resou
+     LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd
+     LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+     LaunchDaemons com.apple.secd                                               /usr/libexec/secd
+     LaunchDaemons com.apple.security.KeychainStasher                           /usr/libexec/KeychainStasher
+     LaunchDaemons com.apple.security.agent                                     /System/Library/Frameworks/Security.framework/Versions/A/Mac
+     LaunchDaemons com.apple.tccd                                               /System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+     LaunchDaemons com.apple.testmanagerd                                       /usr/libexec/testmanagerd
+     LaunchDaemons com.apple.trustd.agent                                       /usr/libexec/trustd --agent
+     LaunchDaemons com.apple.AppSSOAgent.login                                  /System/Library/PrivateFrameworks/AppSSO.framework/Support/A
+     LaunchDaemons com.apple.AppSSODaemon                                       /System/Library/PrivateFrameworks/AppSSO.framework/Support/A
+     LaunchDaemons com.apple.AppleCredentialManagerDaemon                       /System/Library/PrivateFrameworks/AppleCredentialManager.fra
+     LaunchDaemons com.apple.ContainerMigrationService                          /usr/libexec/ContainerMigrationService
+     LaunchDaemons com.apple.CoreAuthentication.daemon                          /System/Library/Frameworks/LocalAuthentication.framework/Sup
+     LaunchDaemons com.apple.CryptoTokenKit.ahp                                 /System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.b
+     LaunchDaemons com.apple.DesktopServicesHelper                              /System/Library/PrivateFrameworks/DesktopServicesPriv.framew
+     LaunchDaemons com.apple.DumpPanicRecoveryOS                                /usr/libexec/DumpPanicRecoveryOS
+     LaunchDaemons com.apple.FileCoordination                                   /usr/sbin/filecoordinationd
+     LaunchDaemons com.apple.GSSCred                                            /System/Library/Frameworks/GSS.framework/Helpers/GSSCred
+     LaunchDaemons com.apple.Kerberos.kcm                                       /System/Library/PrivateFrameworks/Heimdal.framework/Helpers/
+     LaunchDaemons com.apple.KernelEventAgent                                   /usr/sbin/KernelEventAgent
+     LaunchDaemons com.apple.MobileFileIntegrity                                /usr/libexec/amfid
+     LaunchDaemons com.apple.ReportCrash.Root                                   /System/Library/CoreServices/ReportCrash daemon
+     LaunchDaemons com.apple.SCHelper                                           /System/Library/Frameworks/SystemConfiguration.framework/Ver
+     LaunchDaemons com.apple.TrustEvaluationAgent.system                        /System/Library/PrivateFrameworks/TrustEvaluationAgent.frame
+     LaunchDaemons com.apple.UserEventAgent-System                              /usr/libexec/UserEventAgent (System)
+     LaunchDaemons com.apple.airport.wps                                        /usr/libexec/wps
+     LaunchDaemons com.apple.akd                                                /System/Library/PrivateFrameworks/AuthKit.framework/Versions
+     LaunchDaemons com.apple.alf                                                /usr/libexec/ApplicationFirewall/socketfilterfw
+     LaunchDaemons com.apple.applekeystored                                     /usr/libexec/applekeystored
+     LaunchDaemons com.apple.apsd                                               /System/Library/PrivateFrameworks/ApplePushService.framework
+     LaunchDaemons com.apple.asr                                                /usr/sbin/asr launched
+     LaunchDaemons com.apple.audio.AudioComponentRegistrar                      /System/Library/Frameworks/AudioToolbox.framework/AudioCompo
+     LaunchDaemons com.apple.audio.coreaudiod                                   /usr/sbin/coreaudiod
+     LaunchDaemons com.apple.audio.systemsoundserverd                           /usr/sbin/systemsoundserverd
+     LaunchDaemons com.apple.audiomxd                                           /usr/libexec/audiomxd
+     LaunchDaemons com.apple.automation.trampoline                              /usr/libexec/automation_trampoline --launchd --output
+     LaunchDaemons com.apple.backgroundtaskmanagementd                          /System/Library/PrivateFrameworks/BackgroundTaskManagement.f
+     LaunchDaemons com.apple.bootinstalld                                       /usr/libexec/bootinstalld
+     LaunchDaemons com.apple.bsd.dirhelper                                      /usr/libexec/dirhelper
+     LaunchDaemons com.apple.cfprefsd.xpc.daemon                                /usr/sbin/cfprefsd daemon
+     LaunchDaemons com.apple.configd                                            /usr/libexec/configd
+     LaunchDaemons com.apple.containermanagerd.system                           /usr/libexec/containermanagerd_system --runmode=privileged -
+     LaunchDaemons com.apple.corecaptured                                       /usr/libexec/corecaptured
+     LaunchDaemons com.apple.coreservices.launchservicesd                       /System/Library/CoreServices/launchservicesd
+     LaunchDaemons com.apple.coreservices.sharedfilelistd                       /System/Library/CoreServices/sharedfilelistd
+     LaunchDaemons com.apple.coreservicesd                                      /System/Library/CoreServices/coreservicesd
+     LaunchDaemons com.apple.corestorage.corestoragehelperd                     /usr/libexec/corestoragehelperd
+     LaunchDaemons com.apple.ctkd                                               /System/Library/Frameworks/CryptoTokenKit.framework/ctkd -st
+     LaunchDaemons com.apple.cvmsServ                                           /System/Library/Frameworks/OpenGL.framework/Versions/A/Libra
+     LaunchDaemons com.apple.diagnosticd                                        /usr/libexec/diagnosticd
+     LaunchDaemons com.apple.diagnosticservicesd                                /System/Library/CoreServices/diagnosticservicesd
+     LaunchDaemons com.apple.diskarbitrationd                                   /usr/libexec/diskarbitrationd
+     LaunchDaemons com.apple.diskimagesiod                                      /usr/libexec/diskimagesiod
+     LaunchDaemons com.apple.diskimagesiod.ram                                  /usr/libexec/diskimagesiod --ram
+     LaunchDaemons com.apple.diskimagesiod.spb                                  /usr/libexec/diskimagesiod
+     LaunchDaemons com.apple.diskmanagementstartup                              /usr/libexec/diskmanagementstartup
+     LaunchDaemons com.apple.distnoted.xpc.daemon                               /usr/sbin/distnoted daemon
+     LaunchDaemons com.apple.filesystems.fskitd                                 /usr/libexec/fskitd
+     LaunchDaemons com.apple.filesystems.userfs_helper                          /System/Library/PrivateFrameworks/UserFS.framework/Resources
+     LaunchDaemons com.apple.filesystems.userfsd                                /System/Library/PrivateFrameworks/UserFS.framework/userfsd -
+     LaunchDaemons com.apple.fontmover                                          /System/Library/Frameworks/ApplicationServices.framework/Ver
+     LaunchDaemons com.apple.fseventsd                                          /System/Library/Frameworks/CoreServices.framework/Versions/A
+     LaunchDaemons com.apple.fskit.fskit_helper                                 /usr/libexec/fskit_helper
+     LaunchDaemons com.apple.gkreport                                           /usr/libexec/gkreport
+     LaunchDaemons com.apple.gssd                                               /usr/sbin/gssd
+     LaunchDaemons com.apple.hdiejectd                                          /System/Library/PrivateFrameworks/DiskImages.framework/Resou
+     LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd eventSystem
+     LaunchDaemons com.apple.hidd                                               /usr/libexec/hidd
+     LaunchDaemons com.apple.iconservices.iconservicesagent                     /System/Library/CoreServices/iconservicesagent runAsRoot
+     LaunchDaemons com.apple.iconservices.iconservicesd                         /System/Library/CoreServices/iconservicesd
+     LaunchDaemons com.apple.installd                                           /System/Library/PrivateFrameworks/PackageKit.framework/Resou
+     LaunchDaemons com.apple.ioupsd                                             /usr/libexec/ioupsd
+     LaunchDaemons com.apple.kernelmanager_helper                               /usr/libexec/kernelmanager_helper
+     LaunchDaemons com.apple.kernelmanagerd                                     /usr/libexec/kernelmanagerd
+     LaunchDaemons com.apple.kuncd                                              /usr/libexec/kuncd
+     LaunchDaemons com.apple.logd                                               /usr/libexec/logd
+     LaunchDaemons com.apple.logd_helper                                        /usr/libexec/logd_helper
+     LaunchDaemons com.apple.logd_reporter                                      /usr/libexec/logd_reporter
+     LaunchDaemons com.apple.lsd                                                /usr/libexec/lsd runAsRoot
+     LaunchDaemons com.apple.mDNSResponder.reloaded                             /usr/sbin/mDNSResponder
+     LaunchDaemons com.apple.mDNSResponderHelper.reloaded                       /usr/sbin/mDNSResponderHelper
+     LaunchDaemons com.apple.mobile.storage_mounter                             /usr/libexec/MobileStorageMounter
+     LaunchDaemons com.apple.mobile.storage_mounter_proxy                       /usr/libexec/mobile_storage_proxy
+     LaunchDaemons com.apple.mobile.usermanagerd                                /usr/libexec/usermanagerd -t 15
+     LaunchDaemons com.apple.mobileactivationd                                  /usr/libexec/mobileactivationd
+     LaunchDaemons com.apple.mobileassetd                                       /usr/libexec/mobileassetd
+     LaunchDaemons com.apple.newsyslog                                          /usr/sbin/newsyslog
+     LaunchDaemons com.apple.notifyd                                            /usr/sbin/notifyd
+     LaunchDaemons com.apple.ocspd                                              /usr/sbin/ocspd
+     LaunchDaemons com.apple.opendirectoryd                                     /usr/libexec/opendirectoryd
+     LaunchDaemons com.apple.pboard                                             /usr/libexec/pboard
+     LaunchDaemons com.apple.pluginkit.pkd                                      /usr/libexec/pkd
+     LaunchDaemons com.apple.powerd                                             /System/Library/CoreServices/powerd.bundle/powerd
+     LaunchDaemons com.apple.remoted                                            /usr/libexec/remoted
+     LaunchDaemons com.apple.runningboardd                                      /usr/libexec/runningboardd
+     LaunchDaemons com.apple.sandboxd                                           /usr/libexec/sandboxd
+     LaunchDaemons com.apple.secinitd                                           /usr/libexec/secinitd
+     LaunchDaemons com.apple.security.agent.login                               /System/Library/Frameworks/Security.framework/Versions/A/Mac
+     LaunchDaemons com.apple.security.authhost                                  /System/Library/Frameworks/Security.framework/Versions/A/Mac
+     LaunchDaemons com.apple.security.authtrampoline                            /System/Library/Frameworks/Security.framework/authtrampoline
+     LaunchDaemons com.apple.security.cryptexd                                  /usr/libexec/cryptexd
+     LaunchDaemons com.apple.securityd                                          /usr/sbin/securityd -i
+     LaunchDaemons com.apple.securityd.system                                   /usr/libexec/securityd_system
+     LaunchDaemons com.apple.sntpd                                              /usr/sbin/sntpd
+     LaunchDaemons com.apple.startupdiskhelper                                  /usr/libexec/startupdiskhelper
+     LaunchDaemons com.apple.storagekitd                                        /usr/libexec/storagekitd
+     LaunchDaemons com.apple.syslogd                                            /usr/sbin/syslogd
+     LaunchDaemons com.apple.system_installd                                    /System/Library/PrivateFrameworks/PackageKit.framework/Resou
+     LaunchDaemons com.apple.systemkeychain                                     /usr/sbin/systemkeychain -d
+     LaunchDaemons com.apple.taskgated                                          /usr/libexec/taskgated
+     LaunchDaemons com.apple.tccd.system                                        /System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+     LaunchDaemons com.apple.timed                                              /usr/libexec/timed
+     LaunchDaemons com.apple.tmp_cleaner                                        /usr/libexec/tmp_cleaner
+     LaunchDaemons com.apple.trustd                                             /usr/libexec/trustd
+     LaunchDaemons com.apple.trustdFileHelper                                   /usr/libexec/trustdFileHelper
+     LaunchDaemons com.apple.tzlinkd                                            /usr/libexec/tzlinkd
+     LaunchDaemons com.apple.xartstorageremoted                                 /usr/libexec/xartstorageremoted
+     LaunchDaemons com.apple.xpc.roleaccountd                                   /usr/libexec/xpcroleaccountd -launchd
+     LaunchDaemons com.apple.xpc.smd                                            /usr/libexec/smd
+     LaunchDaemons com.apple.xpc.uscwoap                                        /bin/bash
+     LaunchDaemons com.github.uvm.init                                          /usr/local/uvm/init.sh
+     LaunchDaemons com.openssh.sshd                                             /usr/libexec/sshd-keygen-wrapper
+new  LaunchDaemons com.github.uvm.init                                          /usr/local/uvm/init.sh
+runtime disk: none
+first serial output      7.810 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.089 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        23.687 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage
+BSD init                26.841 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            26.841 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 27.320 s  load_init_program: attempting to load /sbin/launchd
+uvm init               108.093 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1265
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+15.8.3
+hw.memsize: 6442450944
+/dev/disk0s1: 
+/dev/disk0s2: 
+/dev/disk1s1: 
+/dev/disk2s1: 
+/dev/disk3s1: macOS Base System
+/dev/disk3s2: Preboot
+/dev/disk3s3: VM
+/dev/disk4s1: 
+mount_apfs: volume could not be mounted: No such file or directory
+mkdir: /uvm/root: Read-only file system
+mkdir: /uvm/tmp: Read-only file system
+mkdir: /uvm/work: Read-only file system
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 23 23:23 .
+drwxr-xr-x  4 root  wheel  176 Dec 23 23:23 ..
+hw.optional.avx2_0: 1
+System
+0
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   6.0Gi   2.8Gi   2.9Gi    50%     65k   31M    0%   /
+devfs          182Ki   182Ki     0Bi   100%     630     0  100%   /dev
+/dev/disk3s2   6.0Gi   232Mi   2.9Gi     8%     423   31M    0%   /System/Volumes/Preboot
+/dev/disk3s3   6.0Gi   1.0Mi   2.9Gi     1%       1   31M    0%   /System/Volumes/VM
+tmpfs          2.5Gi    96Mi   2.4Gi     4%    3.9k  996k    0%   /System/Volumes/Data
+tmpfs           32Mi   4.0Ki    32Mi     1%       3  1.0M    0%   /Volumes
+/dev/disk0
+/dev/disk0s1
+/dev/disk0s2
+/dev/disk1
+/dev/disk1s1
+/dev/disk2
+/dev/disk2s1
+/dev/disk3
+/dev/disk3s1
+/dev/disk3s2
+/dev/disk3s3
+/dev/disk4
+/dev/disk4s1
+ifconfig: interface en0 does not exist
+user/0 = {
+	type = user
+	handle = 0
+	active count = 9
+	service count = 6
+	creator = lsd[145]
+	creator euid = 0
+	session = Background
+	external activation count = 1
+	security context = {
+		uid = 0
+		asid = 100001
+	}
+
+	death port = 0x0
+	in-progress bootstraps = 1
+
+	services = {
+		       0      - 	com.apple.accessibility.mediaaccessibilityd
+		       0      - 	com.apple.DictionaryServiceHelper
+		       0      - 	com.apple.carboncore.csnameddata
+		       0      - 	com.apple.hiservices-xpcservice
+		       0      - 	com.apple.security.XPCKeychainSandboxCheck
+		       0      - 	com.apple.security.XPCTimeStampingService
+	}
+
+	unmanaged processes = {
+	}
+
+	endpoints = {
+== simctl
+2026-12-23 23:53:27.062 simctl[188:911] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600002c51b60 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600002c519e0 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600002c51b60 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+rc 1
+2026-12-23 23:53:27.689 simctl[280:1290] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000168960 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x6000001689f0 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000168960 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+  207     1 root           /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+  219     1 root           /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  246     1 root           /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/SimulatorTrampoline
+219	0	com.apple.CoreSimulator.simdiskimaged
+		     219      - 	com.apple.CoreSimulator.simdiskimaged
+		  0xb233    M   A   com.apple.CoreSimulator.simdiskimaged
+/var/root/Library:
+total 80
+drwx------  12 root  wheel  1056 Dec 23 23:53 .
+drwxr-x---   3 root  wheel   176 Nov  5 08:22 ..
+-r--r--r--   1 root  wheel     0 Oct 12 08:03 .localized
+drwx------   4 root  wheel   176 Dec 23 23:53 Application Scripts
+drwx------   2 root  wheel     0 Dec 23 23:53 Audio
+drwx------   3 root  wheel    88 Dec 23 23:52 Caches
+drwx------   4 root  wheel   176 Dec 23 23:52 ContainerManager
+drwx------   3 root  wheel    88 Dec 23 23:53 Containers
+lrwxr-xr-x   1 root  wheel    27 Dec 23 23:51 Developer -> /uvm/root/Library/Developer
+drwx------   3 root  wheel    88 Dec 23 23:52 Group Containers
+drwxr-xr-x   2 root  wheel     0 Oct 12 08:03 Keychains
+drwxr-xr-x   3 root  wheel    88 Dec 23 23:53 Logs
+drwx------   2 root  wheel     0 Dec 23 23:53 Mail
+drwx------   4 root  wheel   352 Dec 23 23:53 Preferences
+
+/var/root/Library/Logs/CoreSimulator:
+total 48
+drwxr-xr-x  2 root  wheel     88 Dec 23 23:53 .
+drwxr-xr-x  3 root  wheel     88 Dec 23 23:53 ..
+-rw-r--r--  1 root  wheel  12713 Dec 23 23:53 CoreSimulator.log
+Dec 23 23:53:08 iMac CoreSimulatorService[207] <Notice>: com.apple.CoreSimulator.CoreSimulatorService 1051.17.8 starting.
+Dec 23 23:53:08 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:08 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:14 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices., NSLocalizedDescription=Failed to create simulator device set., NSUnderlyingError=0x600003a8c2a0 {Error Domain=NSCocoaErrorDomain Code=512 "The file bLibraryb couldnbt be saved in the folder brootb." UserInfo={NSFilePath=/System/Volumes/Data/private/var/root/Library, NSURL=file:///System/Volumes/Data/private/var/root/Library, NSUnderlyingError=0x600003a8c1b0 {Error Domain=NSPOSIXErrorDomain Code=20 "Not a directory"}}}}
+Dec 23 23:53:14 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:19 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:19 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.CoreSimulatorService[207] <Error>: Failed to create cache directory '/var/root/Library/Developer/CoreSimulator/Caches': Error Domain=NSCocoaErrorDomain Code=512 "The file bLibraryb couldnbt be saved in the folder brootb." UserInfo={NSFilePath=/var/root/Library, NSURL=file:///var/root/Library, NSUnderlyingError=0x600003a20750 {Error Domain=NSPOSIXErrorDomain Code=20 "Not a directory"}}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.CoreSimulatorService[207] <Error>: Failed to exclude cache directory '/var/root/Library/Developer/CoreSimulator/Caches' from Time Machine backups: Error Domain=NSCocoaErrorDomain Code=512 "The file bCachesb couldnbt be saved in the folder bCoreSimulatorb." UserInfo={NSURL=file:///var/root/Library/Developer/CoreSimulator/Caches/, NSFilePath=/var/root/Library/Developer/CoreSimulator/Caches, NSUnderlyingError=0x600003a2d200 {Error Domain=NSOSStatusErrorDomain Code=100002 "ENOENT: No such file or directory"}}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.simctl[188] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.simctl[188] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.simctl[188] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:26 iMac com.apple.CoreSimulator.simctl[188] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices., NSLocalizedDescription=Failed to create simulator device set., NSUnderlyingError=0x600003a7c8d0 {Error Domain=NSCocoaErrorDomain Code=512 "The file bLibraryb couldnbt be saved in the folder brootb." UserInfo={NSFilePath=/System/Volumes/Data/private/var/root/Library, NSURL=file:///System/Volumes/Data/private/var/root/Library, NSUnderlyingError=0x600003a7e0d0 {Error Domain=NSPOSIXErrorDomain Code=20 "Not a directory"}}}}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600003a8d5c0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}}}
+Dec 23 23:53:27 iMac com.apple.CoreSimulator.simctl[280] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:27 iMac com.apple.CoreSimulator.simctl[280] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:27 iMac com.apple.CoreSimulator.simctl[280] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:27 iMac com.apple.CoreSimulator.simctl[280] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices., NSLocalizedDescription=Failed to create simulator device set., NSUnderlyingError=0x600003a15bc0 {Error Domain=NSCocoaErrorDomain Code=512 "The file bLibraryb couldnbt be saved in the folder brootb." UserInfo={NSFilePath=/System/Volumes/Data/private/var/root/Library, NSURL=file:///System/Volumes/Data/private/var/root/Library, NSUnderlyingError=0x600003a15ef0 {Error Domain=NSPOSIXErrorDomain Code=20 "Not a directory"}}}}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:27 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600003a15c50 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}}}
+put /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/guest/simboot.sh -> 0:     1020 bytes
+2026-12-23 23:53:35.193 simctl[322:1379] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x6000010e1ec0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x6000010e1e30 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x6000010e1ec0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+runtime: 
+2026-12-23 23:53:35.745 simctl[328:1409] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000051d10 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600000051da0 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000051d10 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+2026-12-23 23:53:37.077 simctl[332:1419] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600003f05bc0 {Error Domain=NSPOSIXEvfs_xattr: doubleagentd port not valid
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600003f05c50 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600003f05bc0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+device: 
+2026-12-23 23:53:37.793 simctl[335:1431] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600001a92070 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600001a92010 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600001a92070 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+boot rc 1 after 0 s
+2026-12-23 23:53:38.574 simctl[337:1447] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000a934b0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600000a93420 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600000a934b0 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+2026-12-23 23:53:39.018 simctl[342:1461] Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600002dd9470 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}
+Unable to locate device set: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Failed to initialize simulator device set." UserInfo={NSLocalizedFailureReason=Failed to subscribe to notifications from CoreSimulatorService., NSLocalizedDescription=Failed to initialize simulator device set., NSUnderlyingError=0x600002dd94a0 {Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices, NSUnderlyingError=0x600002dd9470 {Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedFailureReason=Allocation or initialization failed., NSLocalizedDescription=Failed to initialize simulator device set.}}}}}
+== processes
+  207     1   0.0  13348 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  219     1   0.0   8488 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  246     1   0.0   8828 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  319   317   2.1    996 bash /tmp/simboot.sh
+== CoreSimulator.log
+Dec 23 23:53:34 iMac com.apple.CoreSimulator.simctl[322] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:34 iMac com.apple.CoreSimulator.simctl[322] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+Dec 23 23:53:35 iMac com.apple.CoreSimulator.simctl[328] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:35 iMac com.apple.CoreSimulator.simctl[328] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:35 iMac com.apple.CoreSimulator.simctl[328] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:35 iMac com.apple.CoreSimulator.simctl[328] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:35 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+Dec 23 23:53:36 iMac com.apple.CoreSimulator.simctl[332] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:36 iMac com.apple.CoreSimulator.simctl[332] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:36 iMac com.apple.CoreSimulator.simctl[332] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:36 iMac com.apple.CoreSimulator.simctl[332] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+Dec 23 23:53:37 iMac com.apple.CoreSimulator.simctl[335] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:37 iMac com.apple.CoreSimulator.simctl[335] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:37 iMac com.apple.CoreSimulator.simctl[335] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:37 iMac com.apple.CoreSimulator.simctl[335] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:37 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[337] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[337] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[337] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[337] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:38 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:38 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:38 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[342] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[342] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[342] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 23 23:53:38 iMac com.apple.CoreSimulator.simctl[342] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 23 23:53:39 iMac CoreSimulatorService[207] <Error>: Set (/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices) could not be created: Error Domain=NSCocoaErrorDomain Code=512 "Failed to create simulator device set." UserInfo={NSLocalizedFailureReason=Failed to create the simulator device set from the path /System/Volumes/Data/private/var/root/Library/Developer/CoreSimul
+Dec 23 23:53:39 iMac CoreSimulatorService[207] <Error>: Failed to allocate SimDeviceSet: Error Domain=NSPOSIXErrorDomain Code=12 "Cannot allocate memory" UserInfo={NSLocalizedDescription=Failed to initialize simulator device set., NSLocalizedFailureReason=Allocation or initialization failed.}
+Dec 23 23:53:39 iMac CoreSimulatorService[207] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=400 "Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Developer/CoreSimulator/Devices" UserInfo={NSLocalizedDescription=Unable to determine SimDeviceSet for subscriptions, set_path=/System/Volumes/Data/private/var/root/Library/Develope
+== crashes
+/Library/Logs/DiagnosticReports:

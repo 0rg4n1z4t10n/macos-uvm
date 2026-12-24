@@ -1,0 +1,13 @@
+== 104
+13925   05:18 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-102.sh
+13939   05:18 S<   /bin/bash /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/vm.sh start /Users/runner/work/macos-uvm/macos-uvm/out/root.raw /Users/runner/work/macos-uvm/macos-uvm/out/work
+14029   05:10 S<   hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder ocdir oc
+14252   05:04 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-103.sh
+16232   03:52 S<   sudo ditto /Applications/Xcode_16.4.app/Contents/Frameworks /tmp/uvm-xcode/Xcode.app/Contents/Frameworks
+16233   03:52 U<   ditto /Applications/Xcode_16.4.app/Contents/Frameworks /tmp/uvm-xcode/Xcode.app/Contents/Frameworks
+22665   00:00 S<   bash /Users/runner/work/macos-uvm/macos-uvm/out/cmd-104.sh
+tail: vm/vmm.err: No such file or directory
+tail: vm/serial.log: No such file or directory
+/dev/disk1s1    332471 239496     78226    76% 2265124 801039840    0%   /System/Volumes/Data
+/dev/disk6s1     14135   41     14057     1%     540 143944040    0%   /private/tmp/uvm-xcode
+[exit 1 after 17 s]

@@ -1,0 +1,48 @@
+== 109
+     LaunchDaemons com.apple.TextInputSwitcher                                  /System/Library/CoreServices/TextInputSwitcher.app/Contents/MacOS/TextInputSwitcher
+     LaunchDaemons com.apple.AssetCacheLocatorService                           /System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService -a
+     LaunchDaemons com.apple.cvmsCompAgent_x86_64                               /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler 2
+new  LaunchDaemons com.github.uvm.init                                          /usr/local/uvm/init.sh
+7
+ 432.688 Dec 23 23:43:22 iMac opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, PID: 232, PROC: osanalyticshelper ODNodeCreateWithNameAndOptions request, SessionID: 00000000-0000-0000-00
+ 432.840 Dec 23 23:43:22 iMac opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, PID: 232, PROC: osanalyticshelper ODNodeCreateWithNameAndOptions request, SessionID: 00000000-0000-0000-00
+ 432.896 Dec 23 23:43:22 iMac opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, PID: 232, PROC: osanalyticshelper ODNodeCreateWithNameAndOptions request, SessionID: 00000000-0000-0000-00
+ 433.070 Dec 23 23:43:22 iMac opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, PID: 232, PROC: osanalyticshelper ODQueryCreateWithNode request, NodeID: 349CE69F-CD8A-42C1-BAC5-B0EB58099
+ 433.167 Dec 23 23:43:22 iMac opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, PID: 232, PROC: osanalyticshelper ODNodeRelease request, NodeID: 349CE69F-CD8A-42C1-BAC5-B0EB5809920B
+grep: stdout: Broken pipe
+  68.979 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  68.986 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  69.010 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  69.019 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  69.024 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  69.034 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  69.039 [AHCI][PRT][00060000] InitializePort::689:Port 0
+  69.055 [AHCI][PRT][00050000] InitializePort::689:Port 0
+  69.106 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  69.118 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+  69.130 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  69.141 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+  69.154 [AHCI][PRT][00060000] EnablePortOperation::3281:Enabling port 0
+  69.168 [AHCI][PRT][00060000] EnablePortOperation::3330:Port 0 - link present
+  69.181 [AHCI][PRT][00060000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  69.199 [AHCI][PRT][00060000] EnablePortOperation::3507:Successfully enabled port 0
+  69.208 [AHCI][00060000] start::226:provider: <ptr>
+  69.222 [AHCI][00060000] start::291:Successfully initialized AHCI device
+  69.236 [AHCI][HBA][00060000] start::514:Successfully initialized AHCI controller
+  69.244 [AHCI][00020000] start::226:provider: <ptr>
+   Protocol:                  Disk Image
+   Device Block Size:         512 Bytes
+   Media Read-Only:           Yes
+   Volume Read-Only:          Not applicable (no file system)
+875: 159.058 com.apple.xpc.launchd|2026-12-23 23:38:49.272772 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.mobile.softwareupdated
+ 157.942 [System Event] [96393288740] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+ 157.952 com.apple.xpc.launchd|2026-12-23 23:38:47.567496 (init-exclavekit) <Notice>: Skipping boot-task
+ 157.969 [System Event] [96467674641] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+ 158.188 com.apple.xpc.launchd|2026-12-23 23:38:47.682294 (boot) <Notice>: Early boot complete. Continuing system boot.
+ 158.203 [System Event] [96707071271] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+ 160.746 com.apple.xpc.launchd|2026-12-23 23:38:50.908850 (system/com.apple.logd - BSDSystemLogger) <Warning>: System logger socket was not opened during early boot. (Proceeding anyway)
+ 178.027 com.apple.xpc.launchd|2026-12-23 23:39:01.675566 (cache-tag) <Notice>: Skipping boot-task
+ 178.057 [System Event] [116546744365] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+ 352.815 com.apple.xpc.launchd|2026-12-23 23:41:53.351224 (loginwindow/78/com.apple.universalaccessd [125]) <Notice>: exited due to SIGTERM | sent by launchd[1] during loginwindow transformation, ran for 95626ms
+ 353.400 com.apple.xpc.launchd|2026-12-23 23:41:54.244314 (loginwindow/78/com.apple.imklaunchagent [124]) <Notice>: exited due to SIGKILL | sent by launchd[1] during loginwindow transformation, ran for 96030ms
+[exit 0 after 8 s]

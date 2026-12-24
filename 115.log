@@ -1,0 +1,50 @@
+== 115
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-6.22G86
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-26-0.23A8464
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-26-1.23B86
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-26-2.23C54
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.tvOS-18-5.22L572
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.tvOS-26-1.23J579
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.tvOS-26-2.23K51
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.watchOS-11-5.22T572
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.watchOS-26-1.23S36
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.watchOS-26-2.23S303
+/Library/Developer/CoreSimulator/Caches/dyld/24H241/inc
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77
+/Library/Developer/CoreSimulator/Volumes/iOS_22G86
+/Library/Developer/CoreSimulator/Volumes/iOS_23A8464
+/Library/Developer/CoreSimulator/Volumes/iOS_23B86
+/Library/Developer/CoreSimulator/Volumes/iOS_23C54
+/Library/Developer/CoreSimulator/Volumes/tvOS_22L572
+/Library/Developer/CoreSimulator/Volumes/tvOS_23J579
+/Library/Developer/CoreSimulator/Volumes/tvOS_23K51
+/Library/Developer/CoreSimulator/Volumes/watchOS_22T572
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S303
+/Library/Developer/CoreSimulator/Volumes/watchOS_23S36
+/dev/disk6s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-8FA82F45-C139-4159-AC53-2D9B3D4FC303 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk7s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22F77 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk9s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_23S303 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk11s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23B86 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk13s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23C54 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk15s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-54659C6F-0D8A-48BF-BC4E-2A060E255413 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk17s1 on /Library/Developer/CoreSimulator/Volumes/iOS_22G86 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk19s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-2EB92ADD-1306-4692-8A32-8328E7B0C3E4 (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk21s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_22T572 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk23s1 on /Library/Developer/CoreSimulator/Volumes/iOS_23A8464 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk25s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_23K51 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk27s1 on /Library/Developer/CoreSimulator/Volumes/watchOS_23S36 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk29s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_23J579 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk31s1 on /Library/Developer/CoreSimulator/Cryptex/Images/bundle/SimRuntimeBundle-F9F21093-D47C-4377-A7B5-F65BB8CC374B (apfs, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/dev/disk33s1 on /Library/Developer/CoreSimulator/Volumes/tvOS_22L572 (apfs, sealed, local, nodev, nosuid, read-only, journaled, noatime, nobrowse)
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77 -ro -maproot=root -alldirs localhost
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77 -ro -maproot=root -alldirs -network 192.168.0.0 -mask 255.255.0.0
+The nfsd service is already enabled.
+The nfsd service is already running.
+Exports list on localhost:
+/System/Volumes/Data/Library/Developer/CoreSimulator/Caches 192.168.0.0 localhost
+/Applications/Xcode_16.4.app        192.168.0.0 localhost
+/Library/Developer/CoreSimulator/Volumes/iOS_22F77 192.168.0.0 localhost
+put /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/guest/setup.sh -> 0:     1793 bytes
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell

@@ -1,0 +1,45 @@
+== 114
+  |   "FullName" = "macOS Base System"
+  |   "Role" = ("System")
+  |   "BSD Name" = "disk3s1"
+  |   "FullName" = "Preboot"
+  |   "Role" = ("Preboot")
+  |   "BSD Name" = "disk3s2"
+  |   "FullName" = "VM"
+  |   "Role" = ("VM")
+  |   "BSD Name" = "disk3s3"
+  |   "FullName" = "uvmdev"
+  |   "BSD Name" = "disk4s1"
+  |   "Content" = "GUID_partition_scheme"	  |   "BSD Name" = "disk1"
+      |   "Content" = "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"	      |   "BSD Name" = "disk1s1"
+  |   "Content" = "GUID_partition_scheme"	  |   "BSD Name" = "disk2"
+      |   "Content" = "7C3457EF-0000-11AA-AA11-00306543ECAC"	      |   "BSD Name" = "disk2s1"
+          |   "Content" = "EF57347C-0000-11AA-AA11-00306543ECAC"	          |   "BSD Name" = "disk3"
+            | |   "Content" = "41504653-0000-11AA-AA11-00306543ECAC"	            | |   "BSD Name" = "disk3s1"
+            | |   "Content" = "41504653-0000-11AA-AA11-00306543ECAC"	            | |   "BSD Name" = "disk3s2"
+              |   "Content" = "41504653-0000-11AA-AA11-00306543ECAC"	              |   "BSD Name" = "disk3s3"
+  |   "Content" = "GUID_partition_scheme"	  |   "BSD Name" = "disk0"
+    | |   "Content" = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"	    | |   "BSD Name" = "disk0s1"
+      |   "Content" = "7C3457EF-0000-11AA-AA11-00306543ECAC"	      |   "BSD Name" = "disk0s2"
+          |   "Content" = "EF57347C-0000-11AA-AA11-00306543ECAC"	          |   "BSD Name" = "disk4"
+              |   "Content" = "41504653-0000-11AA-AA11-00306543ECAC"	              |   "BSD Name" = "disk4s1"
+mount_apfs: volume could not be mounted: Resource busy
+mount rc 75
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, nobrowse)
+total 0
+drwxr-xr-x   2 root  wheel   64 Dec 23 23:23 .
+drwxr-xr-x  24 root  wheel  768 Dec 23 23:23 ..
+/dev/disk3s1   6.0Gi   2.8Gi   2.9Gi    50%     65k   31M    0%   /
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 65:07:01:00:00:00
+	inet6 fe80::1cad:42f:ef04:4979%en0 prefixlen 64 secured scopeid 0x4 
+	inet 192.168.65.2 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fd15:505a:760d:1c85:101b:be78:ddd3:d898 prefixlen 64 autoconf secured 
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+192.168.65.2
+   48 /usr/libexec/configd
+   56 /usr/libexec/diskarbitrationd
+[exit 0 after 5 s]

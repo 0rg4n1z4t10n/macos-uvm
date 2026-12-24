@@ -1,0 +1,5 @@
+== 103
+mkxcode: disk made at 63 s
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/mkxcode.sh: line 13: 25561 Terminated: 15          sudo ditto "$xcode/$1" "$d/Xcode.app/$1"
+14336	xcode.dmg
+[exit]

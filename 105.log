@@ -1,0 +1,59 @@
+== 105
+runtime disk: disk4
+no kernel after 45 s: Enter at OpenCore's menu
+first serial output     10.639 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore                22.910 s  10:866 00:005 OC: Boot failed - Aborted
+kernel banner           61.510 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        67.520 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                71.539 s  BSD root: disk4s1, major 1, minor 10
+root mounted            71.539 s  BSD root: disk4s1, major 1, minor 10
+launchd                 72.217 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           3182
+ 322.237 com.apple.xpc.launchd|2026-12-23 23:41:30.777928 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[152], error = 3: No such process
+ 322.330 com.apple.xpc.launchd|2026-12-23 23:41:30.946320 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[158], error = 3: No such 
+ 322.573 com.apple.xpc.launchd|2026-12-23 23:41:32.595961 <Notice>: Last log repeated 1 t_vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 5 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 322.666 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 322.673 _dlil_get_flowswitch_buffer_size: en0 1500 1500
+ 322.673 imes
+ 322.864 com.apple.xpc.launchd|2026-12-23 23:41:30.950246 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[158], error = 3: No su
+ 322.995 com.apple.xpc.launchd|2026-12-23 23:41:31.052190 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[157], error = 3: No such 
+ 323.021 Dec 23 23:41:33 iMac opendirectoryd[66]: [session] Received a network change notification
+ 323.098 com.apple.xpc.launchd|2026-12-23 23:41:31.052418 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = locationd[152], error = 3: No such process
+ 323.140 com.apple.xpc.launchd|2026-12-23 23:41:31.052522 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[152], error = 3: No such process
+ 323.245 com.apple.xpc.launchd|2026-12-23 23:41:31.061096 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Warning>: Could not find uid associated with service: 0: Undefined error: 0 1701013878
+ 323.325 com.apple.xpc.launchd|2026-12-23 23:41:31.061101 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Error>: Service could not initialize: getpwuid(1701013878), error 0x72 - The specified 
+ 323.373 com.apple.xpc.launchd|2026-12-23 23:41:31.061107 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Error>: initialization failure: 24H241: xpcproxy + 18830 [171][F0C3D138-212D-346F-9C97-
+ 323.403 com.apple.xpc.launchd|2026-12-23 23:41:31.061110 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: internal event: INIT, code = 114
+ 323.437 com.apple.xpc.launchd|2026-12-23 23:41:31.155369 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: xpcproxy exited due to exit(78)
+ 323.485 com.apple.xpc.launchd|2026-12-23 23:41:31.155386 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: exited due to exit(78), ran for 591ms
+ 323.578 com.apple.xpc.launchd|2026-12-23 23:41:31.155390 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: already handled failed init, ignoring
+ 323.751 com.apple.xpc.launchd|2026-12-23 23:41:31.155394 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: service state: exited
+ 323.810 com.apple.xpc.launchd|2026-12-23 23:41:31.155399 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: internal event: EXITED, code = 0
+ 323.875 com.apple.xpc.launchd|2026-12-23 23:41:31.155409 (user/1701013878) <Notice>: service inactive: com.apple.distnoted.xpc.agent
+ 323.921 com.apple.xpc.launchd|2026-12-23 23:41:31.155442 (user/1701013878/com.apple.distnoted.xpc.agent [157]) <Notice>: service state: not running
+ 323.978 com.apple.xpc.launchd|2026-12-23 23:41:31.155448 (user/1701013878/com.apple.distnoted.xpc.agent) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+ 324.005 com.apple.xpc.launchd|2026-12-23 23:41:31.155858 (user/1701013878/com.apple.distnoted.xpc.agent) <Notice>: internal event: WILL_SPAWN, code = 0
+ 324.113 com.apple.xpc.launchd|2026-12-23 23:41:31.155866 (user/1701013878/com.apple.distnoted.xpc.agent) <Notice>: service state: spawn scheduled
+ 324.125 "AppleKeyStore":7832:79: unexpected session uid: -1 requested by: bluetoothd (79)
+ 324.136 "AppleKeyStore":12674:79: operation failed (sel: 7 ret: e00002c2, -1)
+ 324.160 Dec 23 23:41:34 iMac opendirectoryd[66]: [session] Received a network change notification
+ 324.233 com.apple.xpc.launchd|2026-12-23 23:41:31.155869 (user/1701013878/com.apple.distnoted.xpc.agent) <Notice>: service spawn deferred by 10 seconds due to throttle
+ 324.278 com.apple.xpc.launchd|2026-12-23 23:41:31.155904 (user/205/com.apple.geod [158]) <Notice>: service state: running
+ 324.278 com.apple.xpc.launchd|2026-12-23 23:41:31.155908 (user/205/com.apple.geod [158]) <Notice>: internal event: INIT, code = 0
+ 324.296 Dec 23 23:41:34 iMac opendirectoryd[66]: [session] Received a network change notification
+ 324.348 com.apple.xpc.launchd|2026-12-23 23:41:31.155914 (user/205/com.apple.geod [158]) <Notice>: Successfully spawned geod[158] because ipc (mach)
+ 324.390 com.apple.xpc.launchd|2026-12-23 23:41:31.182358 (system) <Warning>: denied lookup: name = com.apple.PowerManagement.control, flags = 0x9, requestor = locationd[152], error = 159: Sandbox res
+ 324.409 com.apple.xpc.launchd|2026-12-23 23:41:31.442345 (pid/158 [com.apple.geod]) <Notice>: uncorking exec source upfront
+ 324.424 com.apple.xpc.launchd|2026-12-23 23:41:31.442358 (pid/158 [com.apple.geod]) <Notice>: created
+ 324.457 com.apple.xpc.launchd|2026-12-23 23:41:31.501369 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[152], error = 3: No such process
+ 324.479 com.apple.xpc.launchd|2026-12-23 23:41:34.695444 <Notice>: Last log repeated 1 times
+ 324.512 com.apple.xpc.launchd|2026-12-23 23:41:31.652132 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = com.apple.geod[158], error = 3: No
+ 324.558 com.apple.xpc.launchd|2026-12-23 23:41:31.693013 (user/205/com.apple.geod [158]) <Notice>: exited due to SIGILL | sent by exc handler[158], ran for 965ms
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell

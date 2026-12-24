@@ -1,0 +1,13 @@
+== 118
+vm/serial.log:  25.092 MAC Framework successfully initialized
+use 1e:9b:a8:81:65:07
+ 666.189 UVM-O 72915137 mount_nfs: can't mount /Library/Developer/CoreSimulator/Volumes/iOS_22F77 from 192.168.65.1 onto /uvm/runtime: Operation timed out
+ 674.073 nfs_connect: socket connect taking a while for 192.168.65.1:/System/Volumes/Data/Library/Developer/CoreSimulator/Caches
+ 706.080 
+ 706.096 nfs_connect: socket connect taking a while for 192.168.65.1:/System/Volumes/Data/Library/Developer/CoreSimulator/Caches
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+--- 192.168.65.2 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+[exit 0 after 94 s]

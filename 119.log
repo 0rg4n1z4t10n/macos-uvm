@@ -1,0 +1,33 @@
+== 119
+runtime disk: none
+first serial output      7.502 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.174 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        24.272 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                27.713 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.713 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 28.267 s  load_init_program: attempting to load /sbin/launchd
+uvm init               109.453 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1065
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+15.8.3
+hw.memsize: 6442450944
+ifconfig: interface en0 does not exist
+ping: sendto: No route to host
+ping: sendto: No route to host
+PING 192.168.65.1 (192.168.65.1): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 192.168.65.1 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+[exit 0 after 151 s]

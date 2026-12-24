@@ -1,0 +1,48 @@
+== 116
+ 487.217 _vnode_dev_unmap_flush_and_unlock:1863: disk3 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 487.231 _vnode_dev_unmap_flush_and_unlock:1863: disk3 trim'ing 13 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 499.335 nfs_connect: socket connect aborted for 192.168.65.1:/Applications/Xcode_16.4.app
+ 499.344 AMFI: [non-fatal] unable to accelerate context: com.apple.pgrep | 245
+ 499.368 com.apple.xpc.launchd|2026-12-23 23:58:58.546310 <Notice>: Last log repeated 1 times
+ 499.389 com.apple.xpc.launchd|2026-12-23 23:58:58.545792 (system) <Warning>: failed lookup: name = com.apple.sysmond, flags = 0x8, requestor = pkill[610], error = 3: No such process
+ 509.075 nfs_connect: socket connect taking a while for 192.168.65.1:/Applications/Xcode_16.4.app
+ 524.458 com.apple.xpc.launchd|2026-12-23 23:59:23.626285 (system) <Warning>: failed lookup: name = com.apple.usymptomsd, flags = 0x8, requestor = mDNSResponder[165], error = 3: No such process
+ 533.130 nfs_connect: socket connect aborted for 192.168.65.1:/Applications/Xcode_16.4.app
+ 533.148 UVM-O 72915137 mount_nfs: can't mount /Applications/Xcode_16.4.app from 192.168.65.1 onto /uvm/Xcode.app: Operation timed out
+ 541.092 nfs_connect: socket connect taking a while for 192.168.65.1:/Library/Developer/CoreSimulator/Volumes/iOS_22F77
+ 561.791 com.apple.xpc.launchd|2026-12-24 00:00:00.969932 <Notice>: Last log repeated 1 times
+ 561.819 com.apple.xpc.launchd|2026-12-24 00:00:00.968871 (system) <Warning>: failed lookup: name = com.apple.aslmanager, flags = 0x8, requestor = syslogd[57], error = 3: No such process
+ 573.077 nfs_connect: socket connect aborted for 192.168.65.1:/Library/Developer/CoreSimulator/Volumes/iOS_22F77
+ 573.090 nfs_connect: socket connect taking a while for 192.168.65.1:/Library/Developer/CoreSimulator/Volumes/iOS_22F77
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+Thu Dec 24 00:00:24 UTC 2026
+ 0:00  up 44 mins, 1 user, load averages: 1.65 2.86 4.66
+PING 192.168.65.2 (192.168.65.2): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 192.168.65.2 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+All mounts on localhost:
+58634 sudo --preserve-env=UVM_VMM_TRACE UVM_VMM_TIMEOUT /Users/runner/work/macos
+58640 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hv/build/uvm-vmm-core -
+fb-470.ppm
+fb-465.ppm
+fb-460.ppm
+Server Info:
+RPC Counts:
+     Getattr      Setattr       Lookup     Readlink         Read        Write 
+           0            0            0            0            0            0 
+      Create       Remove       Rename         Link      Symlink        Mkdir 
+           0            0            0            0            0            0 
+       Rmdir      Readdir     RdirPlus       Access        Mknod       Fsstat 
+           0            0            0            0            0            0 
+      Fsinfo     PathConf       Commit 
+           0            0            0 
+Server Faults:
+  RPC Errors       Errors 
+vmsh: no answer from the VM's shell
+[exit 1 after 36 s]

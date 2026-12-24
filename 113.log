@@ -1,0 +1,25 @@
+== 113
+lo0 gif0 stf0 en0
+pci1af4,1","pci1af4,1000","pciclass,020000">
++-o AppleVirtIOPCITransport  <class AppleVirtIOPCITransport, id 0x100000186, registered, matched, active, busy 0 (1055 ms), retain 7>
+  | {
+  |   "IOPCIPrimaryMatch" = "0x00001af4&0x0000FFFF"
+  |   "CFBundleIdentifier" = "com.apple.driver.AppleVirtIO"
+  |   "IOProviderClass" = "IOPCIDevice"
+  |   "IOClass" = "AppleVirtIOPCITransport"
+  |   "IOPersonalityPublisher" = "com.apple.driver.AppleVirtIO"
+  |   "CFBundleIdentifierKernel" = "com.apple.driver.AppleVirtIO"
+  |   "IOProbeScore" = 10000
+  |   "IOMatchedAtBoot" = Yes
+  |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   "built-in" = <00>
+    | |   | +-o AppleVirtIOPCITransport  <class AppleVirtIOPCITransport, id 0x100000186, registered, matched, active, busy 0 (1055 ms), retain 7>
+    | |   |   +-o AppleVirtIONetwork  <class AppleVirtIONetwork, id 0x10000018a, registered, matched, active, busy 0 (1 ms), retain 9>
+    | |   |     +-o en0  <class IOEthernetInterface, id 0x1000001db, registered, matched, active, busy 0 (1 ms), retain 11>
+   1 vtnet: read from bad offset/size 32/1
+   1 vtnet: read from bad offset/size 33/1
+   1 vtnet: read from bad offset/size 34/1
+   1 vtnet: read from bad offset/size 35/1
+   1 vtnet: read from bad offset/size 36/1
+[exit]
+[exit 0 after 122 s]

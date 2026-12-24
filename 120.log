@@ -1,0 +1,47 @@
+== 120
+mount_nfs: can't mount /Applications/Xcode_16.4.app from  onto /uvm/Xcode.app: No such file or directory
+mount_nfs: can't mount /Library/Developer/CoreSimulator/Volumes/iOS_22F77 from  onto /uvm/runtime: No such file or directory
+mount_nfs: can't mount /System/Volumes/Data/Library/Developer/CoreSimulator/Caches from  onto /uvm/simcaches: No such file or directory
+/dev/disk3s1 on /uvm (apfs, local, journaled, noatime)
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 23 23:23 .
+drwxr-xr-x  4 root  wheel  176 Dec 23 23:23 ..
+/uvm/:
+total 0
+drwxr-xr-x   9 501   staff  288 Dec 24 00:01 .
+drwxr-xr-x  24 root  wheel  768 Dec 23 23:23 ..
+drwx------   3 root  staff   96 Dec 24 00:07 .fseventsd
+drwxr-xr-x   2 root  staff   64 Dec 23 23:57 Xcode.app
+drwxr-xr-x   3 root  staff   96 Dec 23 23:57 root
+drwxr-xr-x   2 root  staff   64 Dec 23 23:59 runtime
+drwxr-xr-x   2 root  staff   64 Dec 24 00:01 simcaches
+drwxr-xr-x   2 root  staff   64 Dec 23 23:57 tmp
+drwxr-xr-x   2 root  staff   64 Dec 23 23:57 work
+
+/var/root/Library/:
+total 72
+drwx------  11 root  wheel  968 Dec 24 00:08 .
+drwxr-x---   3 root  wheel  176 Nov  5 08:22 ..
+-r--r--r--   1 root  wheel    0 Oct 12 08:03 .localized
+drwx------   4 root  wheel  176 Dec 24 00:08 Application Scripts
+drwx------   2 root  wheel    0 Dec 24 00:08 Audio
+drwx------   3 root  wheel   88 Dec 24 00:07 Caches
+drwx------   4 root  wheel  176 Dec 24 00:07 ContainerManager
+drwx------   3 root  wheel   88 Dec 24 00:08 Containers
+lrwxr-xr-x   1 root  wheel   27 Dec 24 00:06 Developer -> /uvm/root/Library/Developer
+drwx------   3 root  wheel   88 Dec 24 00:07 Group Containers
+drwxr-xr-x   2 root  wheel    0 Oct 12 08:03 Keychains
+drwx------   2 root  wheel    0 Dec 24 00:08 Mail
+drwx------   4 root  wheel  352 Dec 24 00:08 Preferences
+ls: /uvm/simcaches/dyld/*: No such file or directory
+== Runtimes ==
+
+real	0m6.731s
+user	0m0.114s
+sys	0m1.377s
+== Devices ==
+
+real	0m0.519s
+user	0m0.107s
+sys	0m0.302s
+[exit 0 after 70 s]

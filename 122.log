@@ -1,0 +1,24 @@
+== 122
+cc -arch x86_64 -framework Hypervisor -framework vmnet -framework IOKit -o build/uvm-vmm-core build/lib/vmm/vmm_api.o build/lib/vmm/vmm_callout.o build/lib/vmm/vmm_host.o build/lib/vmm/vmm_instruction
+codesign -f -s - --entitlements uvm-vmm.entitlements build/uvm-vmm-core
+runtime disk: none
+no kernel after 45 s: Enter at OpenCore's menu
+first serial output      7.172 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore                19.227 s  10:761 00:003 OC: Boot failed - Aborted
+kernel banner           60.222 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        66.965 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                69.586 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            69.586 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 70.006 s  load_init_program: attempting to load /sbin/launchd
+uvm init               135.351 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1377
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000000 is=0 lintr=0 gen=111 msi_sent=0 assert=0 deassert=0 writes(is,pis,pie,other)=55,55,1,0
+15.8.3
+hw.memsize: 6442450944

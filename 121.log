@@ -1,0 +1,42 @@
+== 121
+   1 vtnet: read from bad offset/size 32/1
+   1 vtnet: read from bad offset/size 33/1
+   1 vtnet: read from bad offset/size 34/1
+   1 vtnet: read from bad offset/size 35/1
+   1 vtnet: read from bad offset/size 36/1
+ 0:10  up 4 mins, 0 users, load averages: 2.03 1.68 0.78
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether a2:fb:7d:46:10:20
+	inet6 fe80::cc2:e693:6307:f458%en0 prefixlen 64 secured scopeid 0x4 
+	inet 169.254.17.147 netmask 0xffff0000 broadcast 169.254.255.255
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+ping: sendto: No route to host
+ping: sendto: No route to host
+PING 192.168.65.1 (192.168.65.1): 56 data bytes
+Request timeout for icmp_seq 0
+
+--- 192.168.65.1 ping statistics ---
+2 packets transmitted, 0 packets received, 100.0% packet loss
+2
+mount_nfs: can't mount /Applications/Xcode_16.4.app from  onto /uvm/Xcode.app: No such file or directory
+mount_nfs: can't mount /Library/Developer/CoreSimulator/Volumes/iOS_22F77 from  onto /uvm/runtime: No such file or directory
+mount_nfs: can't mount /System/Volumes/Data/Library/Developer/CoreSimulator/Caches from  onto /uvm/simcaches: No such file or directory
+/dev/disk3s1 on /uvm (apfs, local, journaled, noatime)
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 23 23:23 .
+drwxr-xr-x  4 root  wheel  176 Dec 23 23:23 ..
+ls: /uvm/simcaches/dyld/*: No such file or directory
+== Runtimes ==
+
+real	0m0.335s
+user	0m0.078s
+sys	0m0.183s
+== Devices ==
+
+real	0m0.326s
+user	0m0.076s
+sys	0m0.200s
+[exit 0 after 6 s]

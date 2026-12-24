@@ -1,0 +1,77 @@
+== 110
+      68
+152
+runtime disk: none
+uvm-vmm exited
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=75322 msi_sent=0 assert=17150 deassert=17150 writes(is,pis,pie,other)=17823,17822,34303,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1d917 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=963 msi_sent=0 assert=214 deassert=214 writes(is,pis,pie,other)=264,263,431,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1d817 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+thaw signal received, but we are not frozen
+first serial output      7.424 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               127.986 s  Dec 23 23:47:29 localhost opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, 
+kernel banner           17.797 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        24.716 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                27.975 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.975 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 28.697 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           4741
+ 288.847 com.apple.xpc.launchd|2026-12-23 23:50:14.085851 <Notice>: Last log repeated 5 times
+ 288.881 com.apple.xpc.launchd|2026-12-23 23:50:06.340454 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 288.910 com.apple.xpc.launchd|2026-12-23 23:50:06.340533 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 288.965 com.apple.xpc.launchd|2026-12-23 23:50:14.178650 <Notice>: Last log repeated 1 times
+ 289.000 com.apple.xpc.launchd|2026-12-23 23:50:06.347782 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.029 com.apple.xpc.launchd|2026-12-23 23:50:06.353342 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.048 com.apple.xpc.launchd|2026-12-23 23:50:14.300018 <Notice>: Last log repeated 1 times
+ 289.087 com.apple.xpc.launchd|2026-12-23 23:50:06.362605 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.112 com.apple.xpc.launchd|2026-12-23 23:50:06.364949 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.144 com.apple.xpc.launchd|2026-12-23 23:50:06.366924 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.157 com.apple.xpc.launchd|2026-12-23 23:50:14.412171 <Notice>: Last log repeated 1 times
+ 289.209 com.apple.xpc.launchd|2026-12-23 23:50:06.372880 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.230 com.apple.xpc.launchd|2026-12-23 23:50:14.477249 <Notice>: Last log repeated 1 times
+ 289.279 com.apple.xpc.launchd|2026-12-23 23:50:06.386169 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.293 com.apple.xpc.launchd|2026-12-23 23:50:14.546643 <Notice>: Last log repeated 3 times
+ 289.347 com.apple.xpc.launchd|2026-12-23 23:50:06.396685 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.369 com.apple.xpc.launchd|2026-12-23 23:50:14.615449 <Notice>: Last log repeated 1 times
+ 289.402 com.apple.xpc.launchd|2026-12-23 23:50:06.405571 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.431 com.apple.xpc.launchd|2026-12-23 23:50:06.405640 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.448 com.apple.xpc.launchd|2026-12-23 23:50:14.699353 <Notice>: Last log repeated 1 times
+ 289.475 com.apple.xpc.launchd|2026-12-23 23:50:06.416447 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.504 com.apple.xpc.launchd|2026-12-23 23:50:06.422251 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.539 com.apple.xpc.launchd|2026-12-23 23:50:06.424575 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.590 com.apple.xpc.launchd|2026-12-23 23:50:06.432330 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.656 com.apple.xpc.launchd|2026-12-23 23:50:06.440593 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.701 com.apple.xpc.launchd|2026-12-23 23:50:06.442621 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.740 com.apple.xpc.launchd|2026-12-23 23:50:14.997539 <Notice>: Last log repeated 2 times
+ 289.826 com.apple.xpc.launchd|2026-12-23 23:50:06.460311 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.866 com.apple.xpc.launchd|2026-12-23 23:50:06.466635 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.898 com.apple.xpc.launchd|2026-12-23 23:50:06.472899 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 289.935 com.apple.xpc.launchd|2026-12-23 23:50:06.474910 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 289.988 com.apple.xpc.launchd|2026-12-23 23:50:06.476752 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 290.034 com.apple.xpc.launchd|2026-12-23 23:50:06.478375 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 290.070 com.apple.xpc.launchd|2026-12-23 23:50:06.481838 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 290.085 com.apple.xpc.launchd|2026-12-23 23:50:15.335380 <Notice>: Last log repeated 1 times
+ 290.111 com.apple.xpc.launchd|2026-12-23 23:50:06.493241 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 290.128 com.apple.xpc.launchd|2026-12-23 23:50:15.379529 <Notice>: Last log repeated 1 times
+ 290.156 com.apple.xpc.launchd|2026-12-23 23:50:06.507698 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 290.302 com.apple.xpc.launchd|2026-12-23 23:50:06.515591 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[136], error = 3: No such process
+ 290.630 com.apple.xpc.launchd|2026-12-23 23:50:06.517

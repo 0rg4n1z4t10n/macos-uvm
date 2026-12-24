@@ -1,0 +1,55 @@
+== 111
+first serial output      7.424 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               127.986 s  Dec 23 23:47:29 localhost opendirectoryd[66]: [session] UID: 0, EUID: 0, GID: 0, EGID: 0, 
+kernel banner           17.797 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        24.716 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                27.975 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.975 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 28.697 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           3856
+    3856 serial.log
+  94.265 com.apple.xpc.launchd|2026-12-23 23:46:58.971829 (boot) <Notice>: Early boot complete. Continuing system boot.
+  94.281 [System Event] [76499358360] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+ ->    7.424 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata
+9.079 ->   17.564 08:924 08:487 AAPL: #[EB.LD.LKFS|-?] Ok(0)
+37.516 ->   44.583 mount_by_role:510: Mounting /dev/disk1s3 on /System/Volumes/VM
+45.515 ->   64.716 + mkdir -p /var/log/dm
+67.45 ->   93.501 libBootCache: Unable to open shared cache file /System/Library/dyld/.01 to add it to the boot cache: 2 No such file or directory
+
+ 230.280 com.apple.xpc.launchd|2026-12-23 23:49:14.687354 <Notice>: Last log repeated 10 times
+ 230.322 com.apple.xpc.launchd|2026-12-23 23:49:14.515441 (system) <Warning>: failed lookup: name = com.apple.coreservices.appleevents, flags = 0x8, requestor = RecoveryOS Agen[164], error = 3: No such process
+ 230.368 com.apple.xpc.launchd|2026-12-23 23:49:14.544788 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 230.413 com.apple.xpc.launchd|2026-12-23 23:49:14.687449 <Notice>: Flushed 39 logs [limit: 20]
+ 230.434 com.apple.xpc.launchd|2026-12-23 23:49:15.576389 <Notice>: Last log repeated 76 times
+ 230.472 com.apple.xpc.launchd|2026-12-23 23:49:15.565943 (gui/0 [100001]) <Warning>: failed lookup: name = com.apple.window_proxies, requestor = RecoveryOS Agen[164], error = 3: No such process
+ 230.512 com.apple.xpc.launchd|2026-12-23 23:49:15.573385 (system) <Warning>: failed lookup: name = com.apple.systemstatus.publisher, requestor = locationd[185], error = 3: No such process
+ 230.513 vfs_xattr: doubleagentd port not valid
+              disk0       cpu    load average
+    KB/t  tps  MB/s  us sy id   1m   5m   15m
+  100.34  235 23.05  16 42 42  7.54 6.65 6.59
+   16.00    2  0.03  12 88  0  7.66 6.69 6.60
+   26.00    1  0.02  10 90  0  7.66 6.69 6.60
+PID    COMMAND          %CPU  TIME     #TH  #WQ #PORTS MEM    PURG CMPRS PGRP  PPID  STATE
+47172  uvm-vmm-core     275.3 09:27.55 13/5 2   40     3782M+ 0B   0B    959   47166 runni
+55785  top              70.2  00:10.04 1/1  0   30+    2588K+ 0B   0B    959   55608 runni
+967    provjobd10403549 6.8   03:33.40 12   1   47     14M+   0B   0B    959   964   sleep
+722    sysmond          3.5   00:52.73 4    3   20-    796K-  0B   0B    722   1     sleep
+981    Runner.Listener  3.0   00:09.44 17   1   72     43M+   0B   0B    959   961   sleep
+47167  Python           2.9   00:11.49 1    0   15     5368K  0B   0B    959   1     sleep
+    246 Thread_117850   DispatchQueue_1: com.apple.main-thread  (serial)
+    246 Thread_117851: callout
+    246 Thread_117852: blk:2:0
+    246 Thread_117853: blk:3:0
+    246 Thread_117854
+    246 Thread_117855: blk:5:0
+    246 Thread_117887: net:vmnet:tx
+    246 Thread_117888: vcpu:0
+    246 Thread_119827: vcpu:1
+    246 Thread_119830: vcpu:2
+    246 Thread_119831: vcpu:3
+    246 Thread_132706
+[exit 0 after 26 s]
