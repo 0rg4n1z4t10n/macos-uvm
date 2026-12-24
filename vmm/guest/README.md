@@ -1,0 +1,107 @@
+# vmm/guest/: the first process and base services of the macOS guest
+
+One small C program, `uvm-init`, and on Intel a tiny static one, `uvm-pid1`, installed as
+`/sbin/launchd` of the recovery-based image (`PID1=uvm` for `vmm/recovery/mkrecovery.sh`; Apple's
+launchd stays as `/sbin/launchd.apple`). `uvm-init` uses libSystem only, so it needs none of Apple's
+services. `uvm-pid1` uses nothing, see "Libraries at the start of a program".
+
+| Part | What it does | Why the base can't do without it |
+|---|---|---|
+| process 1 (`pid1.c`, and its child `init.c`; on Apple silicon `init.c` alone) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
+| `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out | the only way in |
+| `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
+| `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
+| `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
+
+No service of Apple's is in the base. Everything else (launchd, configd, mDNSResponder,
+diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
+
+## Without launchd, and launchd on demand
+
+Tried in one VM with none of Apple's services, then again after the hand-over (live scripts 135, 140):
+
+| Works without | Needs launchd's jobs |
+|---|---|
+| sh, perl, tar, curl over https, name lookups | programs signed by a developer (GitHub's own `node`): killed, `amfid` checks them |
+| ad hoc signed programs, such as `node` after `codesign -f -s -` | `codesign -v`, `security`: `trustd`, `securityd` |
+| `launchctl`, `scutil`: start, but have nothing to ask | `defaults`: `cfprefsd` |
+| `mktemp`, but in /var/tmp: no per-user folders | `hdiutil`, `diskutil`: `diskarbitrationd` and others |
+| | `dscl`: `opendirectoryd` |
+
+`kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
+has. Open connections and running commands go on. Our agent goes on too, until launchd has
+started its job for a new one, which gets the listening socket from it (`agent --take-over SOCKET`), so no
+connection is refused. A new one is needed because only programs it starts find launchd's services. `net` and `dns` go on when the
+image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
+`uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
+
+The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
+loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
+
+Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
+nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
+`/var/run/uvm-disks.txt`.
+
+## Libraries at the start of a program
+
+dyld can use a library file on disk in place of the one in its cache. To know whether it has to, it looks for
+a file behind each of the 1000 cached libraries. Two places did that, seen in the kernel's trace (live
+scripts 148, 159):
+
+- **Every program**, about 1070 lookups each, because our VMM told the kernel that a "special booter" had
+  started it, which makes the guest count as Apple-internal. With the boot flags corrected (`kcboot.c`)
+  a program makes about 27.
+- **Process 1**, always: its dyld looks once per boot and tells the others in `kern.dyld_flags`, which only
+  process 1 may set. `uvm-pid1` has no dyld, so it sets the flags without a search.
+
+A library put on disk in place of a cached one is therefore ignored, as on a normal Mac.
+
+`build/ktrace` prints what the kernel recorded since boot, with paths, for a boot with
+`trace=300000 trace_typefilter=C3,C4,C1f,S0130`; Apple's `fs_usage` and `dtrace` don't run here.
+
+## Which channel
+
+Measured in one VM each on GitHub Mac runners (macOS 15.7 recovery, 4 CPUs, 4 GB, `ci/chanbench.py`,
+median; vsock and SSH side by side in live script 139, the other two in 118). The runners are VMs
+themselves, which makes every number larger than on a Mac of one's own.
+
+| | vsock | virtio console | serial shell | SSH, new connection | SSH, shared connection |
+|---|---|---|---|---|---|
+| one byte and back | 2.3 ms | 6.9 ms | | 3.6 ms | 4.5 ms |
+| `/usr/bin/true` to its exit code | 10 ms | 17 ms | 300 to 520 ms | 172 ms | 46 ms |
+| 16 of them at once | 0.31 s | | | 1.76 s | 0.37 s |
+| to the guest | 52 MB/s | 0.36 MB/s | | 18 MB/s | 27 MB/s |
+| from the guest | 61 MB/s | 0.25 MB/s | 0.007 MB/s | 42 MB/s | 36 MB/s |
+| several commands at once | yes | yes, over our own framing | no | yes | yes |
+| stdout and stderr apart | yes | yes | no | yes | yes |
+| terminal with resize, exit codes | yes | yes | exit codes only | yes | yes |
+| a signal to a running command | yes | yes | no | no | no |
+| needs in the guest | our agent, Apple's driver | our agent, Apple's driver | a shell on the console, kernel messages in between | sshd, its user and keys, a working network | the same |
+
+vsock is the choice: fastest, one connection per command with nothing to configure, and it works
+before the network and with kernel messages off the serial line, which saves seconds at boot.
+The virtio console stays as the fallback for a VMM without vsock.
+
+## Naming the network card
+
+Apple's network driver names a card only for a program with the entitlement
+`com.apple.networking.ionetworkstack.user-client`, which macOS accepts only from Apple's own
+programs while its code signing checks are on. An ad hoc signed program may carry entitlements
+that start with `com.apple.security.` (others get it killed), so `uvm-net` has
+`com.apple.security.uvm-names-network-interfaces` and the driver is made to accept that one. For a direct
+boot `netkey.py COLLECTION KEY` changes the kernel collection: both checks ask for Apple's
+entitlement and then for ours, so that configd still works after a hand-over to launchd. Through
+OpenCore (`mkopencore.py --own-net-entitlement KEY`) ours takes the place of Apple's, so configd
+can't name cards there. That takes 0.05 s.
+
+With an unchanged driver `net` starts configd with `uvm-ifname.dylib` loaded, which makes that one
+kernel call and ends the process before configd's own code runs. This takes 2 to 9 s, because
+configd's libraries have to be loaded, and needs SIP off in the guest, which the image has anyway.
+
+Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `proxy`). With
+`--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
+
+Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
+Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
+"build/agent-linux agent"`.

@@ -1,0 +1,193 @@
+#!/bin/bash
+# Boots Ubuntu's kernel with an initramfs of our checks and judges the result.
+#
+#   linuxguest.sh [-b qemu|uvm] [-c cpus] [-m megabytes] [-t seconds] [-n tap]
+#                 [-a 'checks'] [-k 'kernel arguments'] [-o folder]
+#
+# -a names the checks to run (comma separated; all by default). -n gives uvm a
+# tap interface, made with sudo if it does not exist (10.0.77.1/24). The kernel
+# comes from fetch-kernel.sh; the initramfs lives in the output folder.
+# UVM_VMM, UVM_VMM_OPTIONS, UVM_QEMU_ACCEL and UVM_QEMU_OPTIONS as in testkernel.sh.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+backend=qemu cpus=2 mem=1024 limit=240 tap= only= extra= out=
+while getopts 'b:c:m:t:n:a:k:o:' opt; do
+	case $opt in
+	b) backend=$OPTARG ;;
+	c) cpus=$OPTARG ;;
+	m) mem=$OPTARG ;;
+	t) limit=$OPTARG ;;
+	n) tap=$OPTARG ;;
+	a) only=$OPTARG ;;
+	k) extra=$OPTARG ;;
+	o) out=$OPTARG ;;
+	*) exit 2 ;;
+	esac
+done
+[ -n "$out" ] || out=$(mktemp -d "${TMPDIR:-/tmp}/linuxguest.XXXXXX")
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+log=$out/output.txt
+tool=$out/tool
+vmm=${UVM_VMM:-$here/../hv/build/uvm-vmm-core}
+# Unix socket paths are short, output folders may not be.
+sockets=$(mktemp -d /tmp/uvm-lg.XXXXXX)
+pids=()
+cleanup() {
+	exec 3>&- || true
+	[ ${#pids[@]} -eq 0 ] || kill "${pids[@]}" 2> /dev/null || true
+	rm -rf "$sockets" "$out/tree" "$out/blk" "$out/ahci" "$out/initrd" "$tool"
+}
+trap cleanup EXIT
+
+root=$("$here/fetch-kernel.sh")
+version=$(basename "$root"/lib/modules/*)
+kernel=$root/boot/vmlinuz-$version
+
+"${CC:-cc}" -O2 -static -o "$tool" "$here/linuxguest/tool.c"
+rm -rf "$out/tree"
+mkdir -p "$out/tree"/{bin,mod,proc,sys,dev,tmp}
+cp "$(command -v busybox)" "$tool" "$out/tree/bin/"
+cp "$here/linuxguest/init" "$here/linuxguest/lib.sh" "$out/tree/"
+chmod +x "$out/tree/init"
+for mod in virtio_pci virtio_blk virtio_net virtio_console sd_mod ahci virtio-rng vmw_vsock_virtio_transport vsock_loopback; do
+	modprobe -d "$root" -S "$version" --show-depends "$mod"
+done | awk '$1 == "insmod" && !seen[$2]++ { print $2 }' | while read -r ko; do
+	name=$(basename "$ko" .zst)
+	zstd -q -d -f "$ko" -o "$out/tree/mod/$name"
+	echo "$name" >> "$out/tree/mod/order"
+done
+(cd "$out/tree" && find . | cpio -o -H newc --quiet | gzip -1) > "$out/initrd"
+
+declare -A sums
+for disk in blk ahci; do
+	head -c 32M /dev/urandom > "$out/$disk"
+	sums[$disk]=$(sha256sum < "$out/$disk" | cut -c1-64)
+	truncate -s 96M "$out/$disk"
+done
+input_size=3000
+input=$(head -c 3000 /dev/urandom | base64 -w0 | head -c $input_size)
+port=$((20000 + $$ % 20000))
+
+arguments="console=ttyS0,115200 panic=-1 $extra uvm.cpus=$cpus uvm.only=$only uvm.blk=${sums[blk]} uvm.ahci=${sums[ahci]} uvm.hvc=1 uvm.serial=$input_size"
+case $backend in
+qemu)
+	arguments+=" uvm.net=$port uvm.gateway=10.0.2.2"
+	vmm_command() {
+		run=(qemu-system-x86_64 -accel "${UVM_QEMU_ACCEL:-tcg}" -cpu max -machine q35,hpet=on
+			-smp "$cpus" -m "$mem" -nodefaults -no-user-config -display none -no-reboot
+			-chardev stdio,id=com1,signal=off -serial chardev:com1
+			-drive "file=$out/blk,format=raw,if=none,id=blk" -device virtio-blk-pci,drive=blk
+			-drive "file=$out/ahci,format=raw,if=none,id=ahci" -device ide-hd,drive=ahci
+			-netdev user,id=net -device virtio-net-pci,netdev=net -device virtio-rng-pci
+			-chardev "socket,id=hvc,path=$sockets/hvc,server=on,wait=off"
+			-device virtio-serial-pci -device virtconsole,chardev=hvc
+			${UVM_QEMU_OPTIONS:-} -kernel "$kernel" -initrd "$out/initrd" -append "$1")
+	}
+	reboot_status=0
+	;;
+uvm)
+	arguments+=" uvm.vsock=1026"
+	network=()
+	if [ -n "$tap" ]; then
+		if ! ip link show "$tap" > /dev/null 2>&1; then
+			as_root=()
+			[ "$(id -u)" -eq 0 ] || as_root=(sudo)
+			"${as_root[@]}" ip tuntap add "$tap" mode tap user "$(id -un)"
+			"${as_root[@]}" ip addr add 10.0.77.1/24 dev "$tap"
+			"${as_root[@]}" ip link set "$tap" up
+		fi
+		network=(-s "6,virtio-tap,$tap")
+		arguments+=" uvm.net=$port uvm.gateway=10.0.77.1 uvm.address=10.0.77.2"
+	fi
+	vmm_command() {
+		run=("$vmm" -A -c "$cpus" -m "${mem}M" -s 0:0,hostbridge -s 31,lpc -l com1,stdio
+			-s "2,virtio-blk,$out/blk" -s "4,ahci-hd,$out/ahci" -s 5,virtio-rnd "${network[@]}"
+			-s "7,virtio-sock,guest_cid=3,path=$sockets" -s "8,virtio-console,hvc=$sockets/hvc"
+			${UVM_VMM_OPTIONS:-} -f "kexec,$kernel,$out/initrd,$1")
+	}
+	reboot_status=2
+	;;
+*) echo "unknown backend $backend" >&2; exit 2 ;;
+esac
+
+mkfifo "$sockets/stdin"
+exec 3<> "$sockets/stdin"
+: > "$log"
+
+wait_for() {
+	until grep -q "^$1" "$log"; do sleep 0.1; done
+}
+
+"$tool" serve "tcp:0.0.0.0:$port" &
+pids+=($!)
+"$tool" serve "unix:$sockets/00000002.00000402" &
+pids+=($!)
+(
+	until [ -S "$sockets/hvc" ]; do sleep 0.05; done
+	exec "$tool" reflect "unix:$sockets/hvc"
+) &
+pids+=($!)
+from_host() { # check command...: runs once the guest is ready for it, and tells the guest how it went
+	local note name=$1
+	shift
+	wait_for "ready $name"
+	if note=$("$@" 2>&1); then echo "ok $(echo "$note" | paste -sd ' ')" >&3; else echo "failed: $(echo "$note" | paste -sd ' ')" >&3; fi
+}
+into_guest="unix:$sockets/connect!00000003.00000401"
+in_turn() { "$tool" echo "$into_guest" 8000000 4 && "$tool" echo "$into_guest" 1000 40 && "$tool" trips "$into_guest" 1000 && "$tool" calls "$into_guest" 300; }
+at_once() {
+	"$tool" calls "$into_guest" 300 &
+	local calls=$!
+	"$tool" echo "$into_guest" 8000000 16 && wait $calls
+}
+from_host vsock-from-host in_turn &
+pids+=($!)
+from_host vsock-load at_once &
+pids+=($!)
+(
+	wait_for "ready serial-input"
+	sleep 0.3
+	printf %s "$input" >&3
+) &
+pids+=($!)
+
+failures=()
+status=0
+vmm_command "$arguments"
+timeout --foreground -s QUIT -k 10 "$limit" "${run[@]}" < "$sockets/stdin" 2>&1 | tee "$log" || status=${PIPESTATUS[0]}
+sed -i 's/\r//g' "$log"
+[ "$status" -lt 124 ] || failures+=("the VMM ended with status $status (124: over $limit s)")
+grep -q '^DONE pass=[1-9][0-9]* fail=0 ' "$log" || failures+=("no DONE line without failures")
+while read -r line; do failures+=("$line"); done < <(grep '^FAIL' "$log" | cut -c1-300)
+
+while read -r _ disk sum; do
+	file=$([ "$disk" = vda ] && echo blk || echo ahci)
+	on_disk=$(dd if="$out/$file" bs=1M skip=32 count=16 2> /dev/null | sha256sum | cut -c1-64)
+	[ "$on_disk" = "$sum" ] || failures+=("$file: the image does not hold what the guest wrote")
+done < <(grep -o 'checksum [vs]da [0-9a-f]*' "$log")
+if grep -q '^serial-end' "$log"; then
+	sent=$(grep '^serial-end' "$log" | cut -d' ' -f2)
+	got=$(sed -n '/^serial-begin$/,/^serial-end/p' "$log" | sed '1d;$d' | sha256sum | cut -c1-64)
+	[ "$sent" = "$got" ] || failures+=("serial output differs from what the guest wrote")
+fi
+if grep -q '^ok serial-input' "$log"; then
+	sent=$(printf %s "$input" | sha256sum | cut -c1-64)
+	grep '^ok serial-input' "$log" | grep -q "$sent" || failures+=("serial input arrived changed")
+fi
+
+if [ -z "$only" ] && [ ${#failures[@]} -eq 0 ]; then
+	status=0
+	vmm_command "$arguments uvm.mode=reboot"
+	timeout --foreground -s QUIT -k 10 "$limit" "${run[@]}" < /dev/null > "$out/reboot.txt" 2>&1 || status=$?
+	if grep -q '^DONE' "$out/reboot.txt" && [ "$status" -eq "$reboot_status" ]; then
+		echo "ok reboot VMM status $status"
+	else
+		failures+=("reboot: VMM status $status, expected $reboot_status, last line: $(tail -1 "$out/reboot.txt")")
+	fi
+fi
+
+for f in "${failures[@]+"${failures[@]}"}"; do echo "problem: $f"; done
+echo "$backend, Linux $version, $cpus CPUs: $([ ${#failures[@]} -eq 0 ] && echo good || echo "${#failures[@]} problems") ($log)"
+[ ${#failures[@]} -eq 0 ]

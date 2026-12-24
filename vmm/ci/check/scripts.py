@@ -49,7 +49,7 @@ NOT_ON_MACOS = [
     (re.compile(COMMAND + r"(sed\s+(?:-E\s+)?-i(?=\s+(?!''|\"\"|\.)))"), "macOS's sed wants a suffix: sed -i ''"),
     (re.compile(COMMAND + r"(stat\s+-c|grep\s+-[A-Za-z]*P[A-Za-z]*\b|date\s+(?:-d\b|--date)|head\s+-n?\s*-\d|base64\s+-w|find\s+[^|;]*\s-printf|xargs\s+-d)"), "GNU-only: {}"),
 ]
-LINUX_ONLY = ("vmm/ci/check", "vmm/firmware/", "vmm/opencore/", "vmm/hv/", "runner/test/", "compat/")
+LINUX_ONLY = ("vmm/ci/check", "vmm/firmware/", "vmm/opencore/", "vmm/hv/", "vmm/kvm/", "vmm/kernel/linux/", "runner/test/", "compat/")
 
 
 class Checks:

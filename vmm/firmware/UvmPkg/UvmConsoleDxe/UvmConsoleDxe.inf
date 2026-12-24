@@ -1,0 +1,42 @@
+## @file
+# Console on COM1 that touches the port only to print or to look for a key.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmConsoleDxe
+  FILE_GUID      = 9c8d5b05-5a5f-4a0b-8d7c-6a3f0d1f2c05
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmConsoleEntry
+
+[Sources]
+  UvmConsoleDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  IoLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiSimpleTextInProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
+  gEfiSimpleTextOutProtocolGuid
+
+[Guids]
+
+
+[Pcd]
+
+
+[Depex]
+  gEfiRuntimeArchProtocolGuid

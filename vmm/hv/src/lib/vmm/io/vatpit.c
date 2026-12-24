@@ -67,7 +67,7 @@ struct vatpit_callout_arg {
 
 struct channel {
 	int mode;
-	uint16_t initial; /* initial counter value */
+	uint32_t initial; /* initial counter value, up to 65536 */
 	sbintime_t now_sbt; /* uptime when counter was loaded */
 	uint8_t cr[2];
 	uint8_t ol[2];
@@ -84,7 +84,6 @@ struct channel {
 struct vatpit {
 	struct vm *vm;
 	pthread_mutex_t lock;
-	sbintime_t freq_sbt;
 	struct channel channel[3];
 };
 
@@ -101,7 +100,8 @@ vatpit_get_out(struct vatpit *vatpit, int channel)
 
 	switch (c->mode) {
 	case TIMER_INTTC:
-		delta_ticks = (sbinuptime() - c->now_sbt) / vatpit->freq_sbt;
+		delta_ticks = (sbintime_t) sbt_to_ticks(sbinuptime() - c->now_sbt,
+		    PIT_8254_FREQ);
 		out = ((c->initial - delta_ticks) <= 0);
 		break;
 	default:
@@ -136,7 +136,7 @@ vatpit_callout_handler(void *a)
 
 	callout_deactivate(callout);
 
-	if (c->mode == TIMER_RATEGEN) {
+	if (c->mode == TIMER_RATEGEN || c->mode == TIMER_SQWAVE) {
 		pit_timer_start_cntr0(vatpit);
 	}
 
@@ -156,7 +156,7 @@ pit_timer_start_cntr0(struct vatpit *vatpit)
 
 	c = &vatpit->channel[0];
 	if (c->initial != 0) {
-		delta = c->initial * vatpit->freq_sbt;
+		delta = ticks_to_sbt((uint64_t) c->initial, PIT_8254_FREQ);
 		c->callout_sbt = c->callout_sbt + delta;
 
 		/*
@@ -198,7 +198,8 @@ pit_update_counter(struct vatpit *vatpit, struct channel *c, bool latch)
 		c->status &= ~TIMER_STS_NULLCNT;
 	}
 
-	delta_ticks = (sbinuptime() - c->now_sbt) / vatpit->freq_sbt;
+	delta_ticks = (sbintime_t) sbt_to_ticks(sbinuptime() - c->now_sbt,
+		    PIT_8254_FREQ);
 
 	lval = (uint16_t) (c->initial - delta_ticks % c->initial);
 
@@ -369,16 +370,15 @@ vatpit_handler(struct vm *vm, UNUSED int vcpuid, bool in, int port, int bytes,
 			c->status &= ~TIMER_STS_NULLCNT;
 			c->frbyte = 0;
 			c->crbyte = 0;
-			c->initial = (uint16_t) c->cr[0];
-			c->initial |= (((uint16_t) c->cr[1]) << 8);
+			c->initial = (uint32_t) (c->cr[0] | c->cr[1] << 8);
+			if (c->initial == 0)
+				c->initial = 0x10000;
 			c->now_sbt = sbinuptime();
 			/* Start an interval timer for channel 0 */
 			if (port == TIMER_CNTR0) {
 				c->callout_sbt = c->now_sbt;
 				pit_timer_start_cntr0(vatpit);
 			}
-			if (c->initial == 0)
-				c->initial = 0xffff;
 		}
 	}
 	VATPIT_UNLOCK(vatpit);
@@ -411,7 +411,6 @@ struct vatpit *
 vatpit_init(struct vm *vm)
 {
 	struct vatpit *vatpit;
-	struct bintime bt;
 	struct vatpit_callout_arg *arg;
 	int i;
 
@@ -421,9 +420,6 @@ vatpit_init(struct vm *vm)
 	vatpit->vm = vm;
 
 	VATPIT_LOCK_INIT(vatpit);
-
-	FREQ2BT(PIT_8254_FREQ, &bt);
-	vatpit->freq_sbt = bttosbt(bt);
 
 	for (i = 0; i < 3; i++) {
 		callout_init(&vatpit->channel[i].callout, true);

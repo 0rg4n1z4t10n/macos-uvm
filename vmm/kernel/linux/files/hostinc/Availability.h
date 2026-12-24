@@ -1,0 +1,3 @@
+#define __WATCHOS_PROHIBITED
+#define __TVOS_PROHIBITED
+#define __IOS_PROHIBITED

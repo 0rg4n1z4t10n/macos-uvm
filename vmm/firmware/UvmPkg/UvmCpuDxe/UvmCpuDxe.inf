@@ -1,0 +1,52 @@
+## @file
+# CPU, timer and metronome architectural protocols for one processor whose
+# page tables, caches and other processors nobody here needs to change.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmCpuDxe
+  FILE_GUID      = 9c8d5b01-5a5f-4a0b-8d7c-6a3f0d1f2c01
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmCpuEntry
+
+[Sources]
+  UvmCpuDxe.c
+
+[Sources.X64]
+  X64/Segments.nasm
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  OvmfPkg/OvmfPkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CpuLib
+  HobLib
+  IoLib
+  NestedInterruptTplLib
+  PcdLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiCpuArchProtocolGuid        ## PRODUCES
+  gEfiTimerArchProtocolGuid      ## PRODUCES
+  gEfiMetronomeArchProtocolGuid  ## PRODUCES
+
+[Guids]
+  gIdleLoopEventGuid
+  gUvmPlatformHobGuid
+
+[Pcd]
+  gUvmPkgTokenSpaceGuid.PcdUvmTimerPeriod
+
+[Depex]
+  TRUE

@@ -10,7 +10,7 @@ work=$(mktemp -d); trap 'rm -r "$work"' EXIT
 mkdir "$work/bin" "$work/tree"
 ln -s "$check/bin/dtrace" "$check/bin/lipo" "$work/bin/"
 for t in clang cc; do ln -s "$check/bin/clang" "$work/bin/$t"; done
-for t in codesign strip; do ln -s "$(type -P true)" "$work/bin/$t"; done
+for t in codesign strip ld; do ln -s "$(type -P true)" "$work/bin/$t"; done
 printf '%s\n' "$@" | grep -E '^(VERSION$|vmm/(hv|guest|tools|launcher)/)' | tar -C "$tree" -cf - -T - | tar -xf - -C "$work/tree" || exit 1
 export PATH=$work/bin:$PATH ZIG=$zig ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-$(dirname "$zig")/../zig-cache}
 cd "$work/tree/vmm" || exit 1

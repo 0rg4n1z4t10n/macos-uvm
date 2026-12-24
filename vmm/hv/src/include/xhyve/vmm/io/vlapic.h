@@ -96,6 +96,8 @@ void vlapic_set_tmr_level(struct vlapic *vlapic, uint32_t dest, bool phys,
 
 void vlapic_set_cr8(struct vlapic *vlapic, uint64_t val);
 uint64_t vlapic_get_cr8(struct vlapic *vlapic);
+void vlapic_set_tsc_deadline(struct vlapic *vlapic, uint64_t deadline, uint64_t guest_tsc);
+uint64_t vlapic_get_tsc_deadline(struct vlapic *vlapic);
 
 /* APIC write handlers */
 void vlapic_id_write_handler(struct vlapic *vlapic);

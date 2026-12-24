@@ -1,0 +1,585 @@
+/* Process 1 in place of launchd, or on Intel its only child (pid1.c).
+ *
+ * It makes the writable Data volume (RAM), starts the base's services and
+ * restarts any that end, and reaps orphans. Boot arguments:
+ *   uvm.net=0        no network and no name lookups
+ *   uvm.disks=0      don't mount extra disks (disks.c)
+ *   uvm.shell=1      also run the serial console shell (shell.sh)
+ *   uvm.hostname=X   the host name (default uvm)
+ *   uvm.data=N       size limit of the Data volume in MB (default 1024)
+ *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
+ *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
+ *   uvm.fork=0       start the services as programs of their own, not as copies of this one
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 to 7 are for tests
+ *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
+ * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
+ *
+ * Times are nanoseconds of kernel uptime, so they don't depend on how fast the
+ * console is. They end up in /var/run/uvm-init.txt. */
+#define _DARWIN_C_SOURCE
+#include "uvm.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/sysctl.h>
+#include <sys/time.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+extern char **environ;
+
+#define SELF "/usr/local/uvm/uvm-init"
+#define NET_SELF "/usr/local/uvm/uvm-net"
+#define DATA "/System/Volumes/Data"
+#define TEMPLATE "/System/Library/Templates/Data"
+#define LAUNCHD "/sbin/launchd.apple"
+#define READY_PORT "7071"
+#define GATE_FD "9"
+#define AGENT_SOCKET "/private/var/run/uvm-agent.sock"
+
+int reboot(int);
+#define RB_HALT 0x08
+
+static char bootargs[1024];
+static char marks[2048];
+static size_t marks_len;
+static volatile sig_atomic_t want_launchd, want_halt;
+
+static uint64_t now_ns(void)
+{
+	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+}
+
+static void mark_at(const char *name, uint64_t us)
+{
+	int n = snprintf(marks + marks_len, sizeof marks - marks_len, "%s %llu.%06llu\n", name,
+	    us / 1000000, us % 1000000);
+	if (n > 0 && marks_len + (size_t)n < sizeof marks)
+		marks_len += (size_t)n;
+}
+
+static void mark(const char *name)
+{
+	mark_at(name, now_ns() / 1000);
+}
+
+/* When process PID was made. For process 1 that is when the kernel turned to starting it. */
+static void mark_process(const char *name, pid_t pid)
+{
+	int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, pid};
+	struct kinfo_proc info;
+	struct timeval now;
+	size_t size = sizeof info;
+	if (sysctl(mib, 4, &info, &size, NULL, 0) || !size || gettimeofday(&now, NULL))
+		return;
+	struct timeval made = info.kp_proc.p_starttime;
+	mark_at(name, now_ns() / 1000 - (uint64_t)((now.tv_sec - made.tv_sec) * 1000000LL + now.tv_usec - made.tv_usec));
+}
+
+/* The console is opened for each message: a session leader that had it as its
+ * terminal revokes everyone's descriptors when it exits. Without O_NONBLOCK a
+ * stopped console (^S) would stop process 1. */
+static void say(const char *fmt, ...)
+{
+	char line[512];
+	va_list ap;
+	va_start(ap, fmt);
+	int n = vsnprintf(line, sizeof line, fmt, ap);
+	va_end(ap);
+	int fd = open("/dev/console", O_WRONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0)
+		return;
+	if (n > 0)
+		(void)!write(fd, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1);
+	close(fd);
+}
+
+static const char *bootarg(const char *name, char *out, size_t size)
+{
+	size_t len = strlen(name);
+	for (const char *p = bootargs; *p; p += strcspn(p, " ")) {
+		p += strspn(p, " ");
+		if (!strncmp(p, name, len) && p[len] == '=') {
+			p += len + 1;
+			snprintf(out, size, "%.*s", (int)strcspn(p, " "), p);
+			return out;
+		}
+	}
+	return NULL;
+}
+
+static bool on(const char *name, bool otherwise)
+{
+	char v[16];
+	return bootarg(name, v, sizeof v) ? atoi(v) != 0 : otherwise;
+}
+
+/* While it is open, the services load but don't go on (main.c). */
+static int gate = -1, gate_end = -1;
+static char gate_env[] = "UVM_GATE=" GATE_FD;
+
+static char *own_args;
+static size_t own_args_size;
+
+/* Our own services go on from this process in place of a new program: dyld would need 0.1 s and more for each.
+ * ps shows their names, as they are written over process 1's arguments. */
+static pid_t branch(int (*run)(int, char **), char *const argv[], char *const env[])
+{
+	pid_t pid = fork();
+	if (pid)
+		return pid;
+	setsid();
+	for (int sig = 1; sig < NSIG; sig++)
+		signal(sig, SIG_DFL);
+	sigset_t none;
+	sigemptyset(&none);
+	sigprocmask(SIG_SETMASK, &none, NULL);
+	int fd = open("/dev/console", O_RDWR | O_NOCTTY);
+	for (int i = 0; fd >= 0 && i < 3; i++)
+		dup2(fd, i);
+	int argc = 0;
+	size_t used = 0;
+	for (; argv[argc]; argc++)
+		if (argc && used < own_args_size)
+			used += (size_t)snprintf(own_args + used, own_args_size - used, "%s%s", used ? " " : "", argv[argc]);
+	if (gate >= 0) {
+		char c;
+		close(gate_end);
+		while (read(gate, &c, 1) < 0 && errno == EINTR)
+			;
+	}
+	for (int i = 3, n = getdtablesize(); i < (n < 64 ? n : 64); i++)
+		if (run != dns_main || i != dns_listener)
+			close(i);
+	environ = (char **)env;
+	exit(run(argc - 1, (char **)argv + 1));
+}
+
+static pid_t spawn(int (*run)(int, char **), char *const argv[])
+{
+	char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
+	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", gate >= 0 ? gate_env : NULL, NULL};
+	if (run && on("uvm.fork", true))
+		return branch(run, argv, env);
+	posix_spawnattr_t attr;
+	posix_spawn_file_actions_t files;
+	sigset_t none, all;
+	pid_t pid = -1;
+	sigemptyset(&none);
+	sigfillset(&all);
+	posix_spawnattr_init(&attr);
+	posix_spawnattr_setsigmask(&attr, &none);
+	posix_spawnattr_setsigdefault(&attr, &all);
+	posix_spawnattr_setflags(&attr,
+	    POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSID);
+	posix_spawn_file_actions_init(&files);
+	posix_spawn_file_actions_addopen(&files, 0, "/dev/console", O_RDWR | O_NOCTTY, 0);
+	posix_spawn_file_actions_adddup2(&files, 0, 1);
+	posix_spawn_file_actions_adddup2(&files, 0, 2);
+	if (gate >= 0)
+		posix_spawn_file_actions_adddup2(&files, gate, atoi(GATE_FD));
+	int err = posix_spawn(&pid, argv[0], &files, &attr, argv, env);
+	posix_spawn_file_actions_destroy(&files);
+	posix_spawnattr_destroy(&attr);
+	if (err) {
+		say("UVM-PID1 can't start %s: %s\n", argv[0], strerror(err));
+		return -1;
+	}
+	return pid;
+}
+
+static bool copy_file(const char *from, const char *to, mode_t mode)
+{
+	char buf[65536];
+	int in = open(from, O_RDONLY), out = -1;
+	ssize_t n = -1;
+	if (in >= 0 && (out = open(to, O_WRONLY | O_CREAT | O_EXCL, 0600)) >= 0) {
+		while ((n = read(in, buf, sizeof buf)) > 0)
+			if (write(out, buf, (size_t)n) != n) {
+				n = -1;
+				break;
+			}
+		fchmod(out, mode & 07777);
+	}
+	if (in >= 0)
+		close(in);
+	if (out >= 0)
+		close(out);
+	return n == 0;
+}
+
+static void copy_tree(const char *from, const char *to)
+{
+	struct stat st;
+	if (lstat(from, &st) < 0)
+		return;
+	if (S_ISLNK(st.st_mode)) {
+		char target[1024];
+		ssize_t n = readlink(from, target, sizeof target - 1);
+		if (n > 0) {
+			target[n] = 0;
+			symlink(target, to);
+		}
+	} else if (S_ISREG(st.st_mode)) {
+		copy_file(from, to, st.st_mode);
+	} else if (S_ISDIR(st.st_mode)) {
+		mkdir(to, 0755);
+		DIR *d = opendir(from);
+		for (struct dirent *e; d && (e = readdir(d));) {
+			char a[1024], b[1024];
+			if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+				continue;
+			snprintf(a, sizeof a, "%s/%s", from, e->d_name);
+			snprintf(b, sizeof b, "%s/%s", to, e->d_name);
+			copy_tree(a, b);
+		}
+		if (d)
+			closedir(d);
+		chmod(to, st.st_mode & 07777);
+	}
+}
+
+/* A folder of its own, where files can be added, with links to the template's files. */
+static void link_folder(const char *from, const char *to)
+{
+	mkdir(to, 0755);
+	DIR *d = opendir(from);
+	for (struct dirent *e; d && (e = readdir(d));) {
+		char a[1024], b[1024];
+		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+			continue;
+		snprintf(a, sizeof a, "%s/%s", from, e->d_name);
+		snprintf(b, sizeof b, "%s/%s", to, e->d_name);
+		if (e->d_type == DT_LNK)
+			copy_tree(a, b);
+		else
+			symlink(a, b);
+	}
+	if (d)
+		closedir(d);
+}
+
+static void link_etc(void)
+{
+	static const char *const own[] = {"passwd", "master.passwd", "group", "hosts", "shells"};
+	mkdir(DATA "/private/etc", 0755);
+	DIR *d = opendir(TEMPLATE "/private/etc");
+	for (struct dirent *e; d && (e = readdir(d));) {
+		char a[1024], b[1024];
+		/* A relative link would lead into the template. */
+		bool copy = e->d_type == DT_LNK;
+		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+			continue;
+		for (size_t i = 0; i < sizeof own / sizeof *own; i++)
+			copy |= !strcmp(e->d_name, own[i]);
+		snprintf(a, sizeof a, TEMPLATE "/private/etc/%s", e->d_name);
+		snprintf(b, sizeof b, DATA "/private/etc/%s", e->d_name);
+		if (copy)
+			copy_tree(a, b);
+		else if (!strcmp(e->d_name, "ssh"))
+			link_folder(a, b);
+		else
+			symlink(a, b);
+	}
+	if (d)
+		closedir(d);
+}
+
+/* What mount_tmpfs(8) passes to mount(2). */
+static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
+{
+	uint64_t args[8] = {bytes / (uint64_t)getpagesize(), nodes};
+	if (mount("tmpfs", path, 0, args) == 0)
+		return true;
+	say("UVM-PID1 no RAM volume on %s: %s\n", path, strerror(errno));
+	return false;
+}
+
+static void mount_data(void)
+{
+	char v[16];
+	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
+	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+	mount_tmpfs("/Volumes", 32 << 20, 1000);
+	mark("mounted");
+}
+
+static void fill_data(void)
+{
+	static const struct {
+		const char *path;
+		mode_t mode;
+	} dirs[] = {
+		{"private", 0755}, {"private/tmp", 01777}, {"private/var", 0755},
+		{"private/var/tmp", 01777}, {"private/var/run", 0775}, {"private/var/db", 0755},
+		{"private/var/log", 0755}, {"private/var/root", 0750}, {"private/var/folders", 0755},
+		{"private/var/empty", 0755}, {"private/var/db/mds", 01777}, {"private/var/select", 0755}, {"Users", 0755},
+		{"Users/Shared", 01777}, {"Library", 0755}, {"Applications", 0755}, {"usr", 0755},
+		{"usr/local", 0755}, {"opt", 0755},
+	};
+	char v[16];
+	umask(0);
+	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
+		char p[256];
+		snprintf(p, sizeof p, DATA "/%s", dirs[i].path);
+		mkdir(p, dirs[i].mode);
+	}
+	umask(022);
+	if (bootarg("uvm.etc", v, sizeof v) && !strcmp(v, "copy"))
+		copy_tree(TEMPLATE "/private/etc", DATA "/private/etc");
+	else
+		link_etc();
+	copy_tree(TEMPLATE "/private/var/select", DATA "/private/var/select");
+	mark("data");
+}
+
+static struct service {
+	int (*run)(int, char **);
+	char *argv[8];
+	bool enabled, once;
+	pid_t pid;
+	uint64_t started, wait_until;
+	unsigned fast_ends;
+} services[] = {
+	{agent_main, {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
+	{dns_main, {SELF, "dns"}, .enabled = false},
+	{.argv = {NET_SELF, "net", "en0"}},
+	{disks_main, {SELF, "disks"}, .once = true},
+	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
+};
+enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
+
+static void start(struct service *s)
+{
+	s->started = now_ns();
+	s->pid = spawn(s->run, s->argv);
+	if (s->pid < 0)
+		s->wait_until = s->started + 1000000000ull;
+}
+
+static void start_all(void)
+{
+	uint64_t now = now_ns();
+	for (int i = 0; i < SERVICES; i++)
+		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until <= now)
+			start(&services[i]);
+}
+
+static void ended(struct service *s, int status)
+{
+	uint64_t now = now_ns();
+	if (s->once && status == 0) {
+		s->pid = 0;
+		s->enabled = false;
+		return;
+	}
+	s->fast_ends = now - s->started < 5000000000ull ? s->fast_ends + 1 : 0;
+	uint64_t wait = s->fast_ends ? 10000000ull << (s->fast_ends < 9 ? s->fast_ends : 9) : 0;
+	s->pid = 0;
+	s->wait_until = now + wait;
+	/* A kernel that doesn't accept its entitlement kills it; the program without one works through configd. */
+	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL && !strcmp(s->argv[0], NET_SELF))
+		s->argv[0] = SELF, s->run = net_main;
+	say("UVM-PID1 %s ended (%s %d)\n", s->argv[1],
+	    WIFSIGNALED(status) ? "signal" : "exit",
+	    WIFSIGNALED(status) ? WTERMSIG(status) : WEXITSTATUS(status));
+}
+
+static void reap(void)
+{
+	int status;
+	pid_t pid;
+	while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
+		for (int i = 0; i < SERVICES; i++)
+			if (services[i].pid == pid)
+				ended(&services[i], status);
+}
+
+static void on_signal(int sig)
+{
+	if (sig == SIGUSR1)
+		want_launchd = 1;
+	else if (sig == SIGTERM || sig == SIGINT)
+		want_halt = 1;
+}
+
+static void hold_low_fds(void)
+{
+	int fd;
+	while ((fd = open("/dev/null", O_RDWR)) >= 0 && fd < 3)
+		;
+	if (fd > 2)
+		close(fd);
+}
+
+/* launchd takes over the services. Those it has a job for run on until that job's
+ * program relieves them (agent --take-over, follow), the others have to stop for
+ * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
+static void to_launchd(void)
+{
+	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
+	for (int i = 0; i < SERVICES; i++) {
+		char p[128], pid[16];
+		if (services[i].pid <= 0)
+			continue;
+		snprintf(p, sizeof p, "/System/Library/LaunchDaemons/com.github.uvm.%s.plist", services[i].argv[1]);
+		if (access(p, F_OK)) {
+			kill(services[i].pid, SIGTERM);
+			continue;
+		}
+		snprintf(p, sizeof p, RUN_PID, services[i].argv[1]);
+		int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+		close(fd);
+	}
+	usleep(20000);
+	reap();
+	if (getpid() != 1)
+		exit(EXIT_FOR_LAUNCHD);
+	sigset_t none;
+	sigemptyset(&none);
+	/* Ignoring a signal drops one that is pending, which would end process 1 now. */
+	for (int sig = 1; sig < NSIG; sig++) {
+		signal(sig, SIG_IGN);
+		signal(sig, SIG_DFL);
+	}
+	sigprocmask(SIG_SETMASK, &none, NULL);
+	chdir("/");
+	for (int fd = 0; fd < 3; fd++)
+		close(fd);
+	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
+	hold_low_fds();
+	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
+}
+
+/* A signal whose default is to end process 1 would panic the kernel. */
+static void catch_signals(sigset_t *blocked)
+{
+	static const int caught[] = {SIGCHLD, SIGUSR1, SIGTERM, SIGINT};
+	static const int faults[] = {SIGILL, SIGTRAP, SIGABRT, SIGEMT, SIGFPE, SIGBUS, SIGSEGV, SIGSYS};
+	for (int sig = 1; sig < NSIG; sig++)
+		signal(sig, SIG_IGN);
+	for (size_t i = 0; i < sizeof faults / sizeof *faults; i++)
+		signal(faults[i], SIG_DFL);
+	sigemptyset(blocked);
+	for (size_t i = 0; i < sizeof caught / sizeof *caught; i++) {
+		struct sigaction sa = {.sa_handler = on_signal};
+		sigaction(caught[i], &sa, NULL);
+		sigaddset(blocked, caught[i]);
+	}
+	sigprocmask(SIG_BLOCK, blocked, NULL);
+}
+
+static void halt(void)
+{
+	sync();
+	if (reboot(RB_HALT) == 0 || errno == EBUSY)
+		while (1)
+			pause();
+	say("UVM-PID1 can't halt: %s\n", strerror(errno));
+}
+
+static void wait_for_events(void)
+{
+	uint64_t next = UINT64_MAX, now = now_ns();
+	for (int i = 0; i < SERVICES; i++)
+		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until < next)
+			next = services[i].wait_until;
+	struct timespec ts = {.tv_sec = 3600};
+	if (next != UINT64_MAX) {
+		uint64_t d = next > now ? next - now : 0;
+		ts = (struct timespec){(time_t)(d / 1000000000), (long)(d % 1000000000)};
+	}
+	sigset_t none;
+	sigemptyset(&none);
+	pselect(0, NULL, NULL, NULL, &ts, &none);
+}
+
+int init_main(int argc, char **argv)
+{
+	if (argc > 1) {
+		own_args = argv[0];
+		own_args_size = (size_t)(argv[argc - 1] + strlen(argv[argc - 1]) - argv[0]);
+	}
+	mark("start");
+	mark_process("process-1", 1);
+	mark_process("init", getpid());
+	if (getpid() != 1 && getppid() != 1) {
+		fputs("init: only as process 1 or its child\n", stderr);
+		return 64;
+	}
+	sigset_t block;
+	catch_signals(&block);
+	hold_low_fds();
+	size_t len = sizeof bootargs - 1;
+	if (sysctlbyname("kern.bootargs", bootargs, &len, NULL, 0) < 0)
+		bootargs[0] = 0;
+	char name[64];
+	if (!bootarg("uvm.hostname", name, sizeof name))
+		strcpy(name, "uvm");
+	sethostname(name, (int)strlen(name));
+	mount_data();
+	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
+	if (on("uvm.look", false))
+		services[DNS].argv[2] = "--look";
+	services[DISKS].enabled = on("uvm.disks", true);
+	services[SHELL].enabled = on("uvm.shell", false);
+	char later[16];
+	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
+	services[NET].wait_until = services[DNS].wait_until = services[DISKS].wait_until = wait;
+	int ends[2];
+	if (pipe(ends) == 0) {
+		gate = ends[0];
+		gate_end = ends[1];
+		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
+		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
+		start_all();
+		mark("services");
+	}
+	fill_data();
+	if (services[DNS].enabled && services[DNS].pid <= 0 && on("uvm.fork", true))
+		dns_listen();
+	if (gate >= 0) {
+		close(ends[0]);
+		close(ends[1]);
+		gate = -1;
+	}
+	bool written = false;
+	while (1) {
+		reap();
+		if (want_halt) {
+			want_halt = 0;
+			halt();
+		}
+		if (want_launchd) {
+			want_launchd = 0;
+			to_launchd();
+			catch_signals(&block);
+		}
+		start_all();
+		if (!written) {
+			int f = open(DATA "/private/var/run/uvm-init.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+			if (f >= 0) {
+				(void)!write(f, marks, marks_len);
+				close(f);
+			}
+			for (char *p = marks; *p; p++)
+				if (*p == '\n')
+					*p = ' ';
+			say("UVM-PID1 up: %s\n", marks);
+			written = true;
+		}
+		wait_for_events();
+	}
+}

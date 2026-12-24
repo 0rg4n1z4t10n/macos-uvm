@@ -14,6 +14,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -72,8 +73,8 @@ static void
 dump(int vcpu, const char *dir)
 {
 	char path[1024];
-	uint64_t v, base;
-	uint32_t limit, access;
+	uint64_t v;
+	struct seg_desc sd;
 	FILE *f;
 	int fd;
 
@@ -83,14 +84,16 @@ dump(int vcpu, const char *dir)
 		return;
 	}
 	for (size_t i = 0; i < sizeof(regs) / sizeof(regs[0]); i++) {
-		xh_vm_get_register(vcpu, regs[i].reg, &v);
+		uvm_vmx_getreg(vcpu, regs[i].reg, &v);
 		fprintf(f, "%s 0x%llx\n", regs[i].name, (unsigned long long)v);
 	}
 	for (size_t i = 0; i < sizeof(segs) / sizeof(segs[0]); i++) {
-		xh_vm_get_desc(vcpu, segs[i].reg, &base, &limit, &access);
-		xh_vm_get_register(vcpu, segs[i].reg, &v);
+		uvm_vmx_getdesc(vcpu, segs[i].reg, &sd);
+		v = 0;
+		if (segs[i].reg != VM_REG_GUEST_GDTR && segs[i].reg != VM_REG_GUEST_IDTR)
+			uvm_vmx_getreg(vcpu, segs[i].reg, &v);
 		fprintf(f, "seg %s 0x%llx 0x%llx 0x%x 0x%x\n", segs[i].name,
-		    (unsigned long long)v, (unsigned long long)base, limit, access);
+		    (unsigned long long)v, (unsigned long long)sd.base, sd.limit, sd.access);
 	}
 	fprintf(f, "lowmem 0x%zx\nhighmem 0x%zx\n", xh_vm_get_lowmem_size(), xh_vm_get_highmem_size());
 	fclose(f);
@@ -104,6 +107,25 @@ dump(int vcpu, const char *dir)
 	v += dump_range(fd, GB4, xh_vm_get_highmem_size());
 	close(fd);
 	fprintf(stderr, "uvm-kboot: kernel entry captured in %s (%llu pages)\r\n", dir, (unsigned long long)v);
+}
+
+void
+uvm_kboot_memdump(const char *dir)
+{
+	char path[1024];
+	uint64_t n;
+	int fd;
+
+	mkdir(dir, 0755);
+	snprintf(path, sizeof(path), "%s/mem", dir);
+	if ((fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644)) < 0) {
+		fprintf(stderr, "uvm-kboot: %s: %s\r\n", path, strerror(errno));
+		return;
+	}
+	n = dump_range(fd, 0, xh_vm_get_lowmem_size());
+	n += dump_range(fd, GB4, xh_vm_get_highmem_size());
+	close(fd);
+	fprintf(stderr, "uvm-kboot: guest memory dumped to %s (%llu pages)\r\n", dir, (unsigned long long)n);
 }
 
 void

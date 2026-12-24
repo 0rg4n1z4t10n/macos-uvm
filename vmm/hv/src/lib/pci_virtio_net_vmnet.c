@@ -152,6 +152,8 @@ struct pci_vtnet_softc {
 	struct vqueue_info vsc_queues[VTNET_MAXQ - 1];
 	pthread_mutex_t vsc_mtx;
 	struct vmnet_state *vms;
+	pthread_t	vmn_tid;	/* starts the vmnet interface */
+	int		vmn_starting;	/* with vsc_mtx: vmn_tid isn't joined yet */
 
 	int		vsc_rx_ready;
 	volatile int	resetting;	/* set and checked outside lock */
@@ -197,6 +199,28 @@ struct vmnet_state {
 };
 
 static void pci_vtnet_tap_callback(struct pci_vtnet_softc *sc);
+
+#define VMNET_MAX 8
+static interface_ref started[VMNET_MAX];
+static int nstarted;
+
+/* Hands the interfaces back to macOS before the process ends. */
+static void
+vmn_stop_all(void)
+{
+	for (int i = 0; i < nstarted; i++) {
+		dispatch_semaphore_t stopped = dispatch_semaphore_create(0);
+
+		vmnet_interface_set_event_callback(started[i],
+			VMNET_INTERFACE_PACKETS_AVAILABLE, NULL, NULL);
+		if (vmnet_stop_interface(started[i],
+			dispatch_get_global_queue(0, 0), ^(UNUSED vmnet_return_t status) {
+				dispatch_semaphore_signal(stopped);
+			}) == VMNET_SUCCESS)
+			dispatch_semaphore_wait(stopped,
+				dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t) NSEC_PER_SEC));
+	}
+}
 
 /*
  * Create an interface for the guest using Apple's vmnet framework.
@@ -295,6 +319,10 @@ vmn_create(struct pci_vtnet_softc *sc)
 
 	vms->iface = iface;
 	sc->vms = vms;
+	if (nstarted < VMNET_MAX)
+		started[nstarted++] = iface;
+	if (nstarted == 1)
+		atexit(vmn_stop_all);
 
 	if_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
 
@@ -305,6 +333,28 @@ vmn_create(struct pci_vtnet_softc *sc)
 	});
 
 	return (0);
+}
+
+/* vmnet takes 0.1 to 0.3 s for an interface, so the VM starts meanwhile. */
+static void *
+vmn_start(void *arg)
+{
+	struct pci_vtnet_softc *sc = arg;
+
+	if (vmn_create(sc) == -1)
+		exit(1);
+	return (NULL);
+}
+
+/* The guest's first look at the device's configuration waits for the MAC address. */
+static void
+vmn_wait(struct pci_vtnet_softc *sc)
+{
+	if (!sc->vmn_starting)
+		return;
+	pthread_join(sc->vmn_tid, NULL);
+	sc->vmn_starting = 0;
+	memcpy(sc->vsc_config.mac, sc->vms->mac, sizeof(sc->vms->mac));
 }
 
 static ssize_t
@@ -333,9 +383,7 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	r = vmnet_read(vms->iface, &v, &pktcnt);
 
-	assert(r == VMNET_SUCCESS);
-
-	if (pktcnt < 1) {
+	if (r != VMNET_SUCCESS || pktcnt < 1) {
 		return (-1);
 	}
 
@@ -344,7 +392,6 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 static void
 vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
-	vmnet_return_t r;
 	struct vmpktdesc v;
 	int pktcnt;
 	int i;
@@ -355,7 +402,8 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 		v.vm_pkt_size += iov[i].iov_len;
 	}
 
-	assert(v.vm_pkt_size <= vms->max_packet_size);
+	if (v.vm_pkt_size > vms->max_packet_size)
+		return;
 
 	v.vm_pkt_iov = iov;
 	v.vm_pkt_iovcnt = (uint32_t) n;
@@ -363,9 +411,8 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	pktcnt = 1;
 
-	r = vmnet_write(vms->iface, &v, &pktcnt);
-
-	assert(r == VMNET_SUCCESS);
+	/* A frame the host can't take now is lost, as on a real network. */
+	(void) vmnet_write(vms->iface, &v, &pktcnt);
 }
 
 /*
@@ -407,14 +454,21 @@ pci_vtnet_reset(void *vsc)
 
 	DPRINTF(("vtnet: device reset requested !\n"));
 
+	/* The transmit thread looks at its queue with this lock held. */
+	pthread_mutex_lock(&sc->tx_mtx);
 	sc->resetting = 1;
+	sc->vsc_queues[VTNET_RXQ].vq_flags = 0;
+	sc->vsc_queues[VTNET_TXQ].vq_flags = 0;
+	pthread_mutex_unlock(&sc->tx_mtx);
 
 	/*
 	 * Wait for the transmit and receive threads to finish their
-	 * processing.
+	 * processing. They take the device's lock to raise an interrupt.
 	 */
+	pthread_mutex_unlock(&sc->vsc_mtx);
 	pci_vtnet_txwait(sc);
 	pci_vtnet_rxwait(sc);
+	pthread_mutex_lock(&sc->vsc_mtx);
 
 	sc->vsc_rx_ready = 0;
 	sc->rx_merge = 1;
@@ -431,7 +485,7 @@ pci_vtnet_reset(void *vsc)
  */
 static void
 pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
-		 int len)
+		 size_t len)
 {
 	static char pad[60]; /* all zero bytes */
 
@@ -445,7 +499,7 @@ pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
 	 */
 	if (len < 60) {
 		iov[iovcnt].iov_base = pad;
-		iov[iovcnt].iov_len = (size_t)(60 - len);
+		iov[iovcnt].iov_len = 60 - len;
 		iovcnt++;
 	}
 	vmn_write(sc->vms, iov, iovcnt);
@@ -465,12 +519,14 @@ rx_iov_trim(struct iovec *iov, int *niov, int tlen)
 {
 	struct iovec *riov;
 
-	/* XXX short-cut: assume first segment is >= tlen */
-	assert(iov[0].iov_len >= (size_t)tlen);
+	/* XXX short-cut: the header has to be in the first segment */
+	if (iov[0].iov_len < (size_t)tlen)
+		return (NULL);
 
 	iov[0].iov_len -= (size_t)tlen;
 	if (iov[0].iov_len == 0) {
-		assert(*niov > 1);
+		if (*niov < 2)
+			return (NULL);
 		*niov -= 1;
 		riov = &iov[1];
 	} else {
@@ -531,7 +587,10 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		 * Get descriptor chain.
 		 */
 		n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
-		assert(n >= 1 && n <= VTNET_MAXSEGS);
+		if (n < 1 || n > VTNET_MAXSEGS) {
+			vq_disable(vq);
+			return;
+		}
 
 		/*
 		 * Get a pointer to the rx header, and use the
@@ -539,32 +598,33 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		 */
 		vrx = iov[0].iov_base;
 		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
+		if (riov == NULL) {
+			vq_disable(vq);
+			return;
+		}
 
 		len = (int) vmn_read(sc->vms, riov, n);
 
 		if (len < 0) {
+			vq_retchain(vq);
 			if (len == -2) {
-					/*
-						* Buffer passed is too short. The reason is unclear
-						* to me but it seems that at boot some firmwares pass
-						* buffers of the standard 1514 Ethernet length whereas the
-						* size expected by Mac OS is 1518.
-						*/
-					iov[0].iov_base = dummybuf;
-					iov[0].iov_len = sizeof(dummybuf);
-					(void) vmn_read(sc->vms, iov, 1);
-					vq_endchains(vq, 1);
-					return;
-					
-			} else if (errno == EWOULDBLOCK) {
-					/*
-						* No more packets, but still some avail ring
-						* entries.  Interrupt if needed/appropriate.
-						*/
-					vq_retchain(vq);
-					vq_endchains(vq, 0);
-					return;
+				/*
+				 * Buffer passed is too short. The reason is unclear
+				 * to me but it seems that at boot some firmwares pass
+				 * buffers of the standard 1514 Ethernet length whereas the
+				 * size expected by Mac OS is 1518.
+				 */
+				iov[0].iov_base = dummybuf;
+				iov[0].iov_len = sizeof(dummybuf);
+				if (vmn_read(sc->vms, iov, 1) >= 0)
+					continue;
 			}
+			/*
+			 * No more packets, but still some avail ring
+			 * entries.  Interrupt if needed/appropriate.
+			 */
+			vq_endchains(vq, 0);
+			return;
 		}
 
 		/*
@@ -609,7 +669,7 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 	/*
 	 * A qnotify means that the rx process can now begin
 	 */
-	if (sc->vsc_rx_ready == 0) {
+	if (sc->vsc_rx_ready == 0 && vq_ring_ready(vq)) {
 		sc->vsc_rx_ready = 1;
 		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
 	}
@@ -620,7 +680,7 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 {
 	struct iovec iov[VTNET_MAXSEGS + 1];
 	int i, n;
-	int plen, tlen;
+	size_t plen, tlen;
 	uint16_t idx;
 
 	/*
@@ -629,15 +689,18 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 	 * up two lengths: packet length and transfer length.
 	 */
 	n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
-	assert(n >= 1 && n <= VTNET_MAXSEGS);
+	if (n < 1 || n > VTNET_MAXSEGS) {
+		vq_disable(vq);
+		return;
+	}
 	plen = 0;
-	tlen = (int)iov[0].iov_len;
+	tlen = iov[0].iov_len;
 	for (i = 1; i < n; i++) {
 		plen += iov[i].iov_len;
 		tlen += iov[i].iov_len;
 	}
 
-	DPRINTF(("virtio: packet send, %d bytes, %d segs\n\r", plen, n));
+	DPRINTF(("virtio: packet send, %zu bytes, %d segs\n\r", plen, n));
 	pci_vtnet_tap_tx(sc, &iov[1], n - 1, plen);
 
 	/* chain is processed, release it and set tlen */
@@ -688,7 +751,8 @@ pci_vtnet_tx_thread(void *param)
 	for (;;) {
 		/* note - tx mutex is locked here */
 		while (sc->resetting || !vq_has_descs(vq)) {
-			vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
+			if (vq_ring_ready(vq))
+				vq->vq_used->vu_flags &= ~VRING_USED_F_NO_NOTIFY;
 			mb();
 			if (!sc->resetting && vq_has_descs(vq))
 				break;
@@ -753,7 +817,9 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 
 	sc = calloc(1, sizeof(struct pci_vtnet_softc));
 
+	/* vmnet may deliver a frame as soon as vmn_create() is through. */
 	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	vi_softc_linkup(&sc->vsc_vs, &vtnet_vi_consts, sc, pi, sc->vsc_queues);
 	sc->vsc_vs.vs_mtx = &sc->vsc_mtx;
@@ -786,24 +852,15 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
         }
     }
 
-	if (vmn_create(sc) == -1) {
-		return (-1);
-	}
-
 	if (print_mac == 1)
 	{
+		if (vmn_create(sc) == -1)
+			return (-1);
 		printf("MAC: %02x:%02x:%02x:%02x:%02x:%02x\n",
 			sc->vms->mac[0], sc->vms->mac[1], sc->vms->mac[2],
 			sc->vms->mac[3], sc->vms->mac[4], sc->vms->mac[5]);
 		exit(0);
 	}
-
-	sc->vsc_config.mac[0] = sc->vms->mac[0];
-	sc->vsc_config.mac[1] = sc->vms->mac[1];
-	sc->vsc_config.mac[2] = sc->vms->mac[2];
-	sc->vsc_config.mac[3] = sc->vms->mac[3];
-	sc->vsc_config.mac[4] = sc->vms->mac[4];
-	sc->vsc_config.mac[5] = sc->vms->mac[5];
 
 	/* initialize config space */
 	pci_set_cfgdata16(pi, PCIR_DEVICE, VIRTIO_DEV_NET);
@@ -827,7 +884,6 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	sc->rx_merge = 1;
 	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
 	sc->rx_in_progress = 0;
-	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	/*
 	 * Initialize tx semaphore & spawn TX processing thread.
@@ -838,6 +894,12 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	pthread_mutex_init(&sc->tx_mtx, NULL);
 	pthread_cond_init(&sc->tx_cond, NULL);
 	pthread_create(&sc->tx_tid, NULL, pci_vtnet_tx_thread, (void *)sc);
+
+	sc->vmn_starting = 1;
+	if (pthread_create(&sc->vmn_tid, NULL, vmn_start, sc) != 0)
+		return (-1);
+	if (getenv("UVM_VMM_VMNET_WAIT") != NULL)
+		vmn_wait(sc);
 	return (0);
 }
 
@@ -847,8 +909,8 @@ pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
-	if (offset < 6) {
-		assert(offset + size <= 6);
+	vmn_wait(sc);
+	if (offset + size <= 6) {
 		/*
 		 * The driver is allowed to change the MAC address
 		 */
@@ -868,6 +930,7 @@ pci_vtnet_cfgread(void *vsc, int offset, int size, uint32_t *retval)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
+	vmn_wait(sc);
 	ptr = (uint8_t *)&sc->vsc_config + offset;
 	memcpy(retval, ptr, size);
 	return (0);
@@ -880,11 +943,11 @@ pci_vtnet_neg_features(void *vsc, uint64_t negotiated_features)
 
 	sc->vsc_features = negotiated_features;
 
-	if (!(sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF)) {
-		sc->rx_merge = 0;
-		/* non-merge rx header is 2 bytes shorter */
+	sc->rx_merge = (sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF) != 0;
+	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
+	/* non-merge rx header is 2 bytes shorter */
+	if (!sc->rx_merge)
 		sc->rx_vhdrlen -= 2;
-	}
 }
 
 static struct pci_devemu pci_de_vnet_vmnet = {
