@@ -15,6 +15,9 @@ env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
   firmware:
     name: Build edk2 drivers and bhyve UEFI
     runs-on: ubuntu-latest
@@ -38,7 +41,7 @@ jobs:
 
   kernel:
     name: Live session (vmm/kernel/live scripts)
-    needs: firmware
+    needs: [check, firmware]
     runs-on: macos-15-intel
     timeout-minutes: 330
     concurrency:
