@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """What a kernel collection's property lists hold: kcplist.py KC [WORD ...]
-Prints the bundles without code, and for each WORD the driver personalities that mention it."""
+Prints the bundles without code, and for each WORD the driver personalities that mention it.
+kcplist.py KC --needs LIST prints what the bundles in LIST link against that LIST leaves out."""
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -37,6 +38,15 @@ def value(e, ids):
 root = ET.fromstring(prelink_info(open(sys.argv[1], "rb").read()))
 info = value(root[0] if root.tag == "plist" else root, {})
 kexts = info["_PrelinkInfoDictionary"]
+if sys.argv[2:3] == ["--needs"]:
+    kept = set(open(sys.argv[3]).read().split())
+    left_out = {k["CFBundleIdentifier"] for k in kexts} - kept
+    for k in kexts:
+        needs = left_out & (set(k.get("OSBundleLibraries") or {}) | set(k.get("OSBundleLibraries_x86_64") or {}))
+        if k["CFBundleIdentifier"] in kept:
+            for n in sorted(needs):
+                print(n, k["CFBundleIdentifier"])
+    sys.exit()
 print("%d bundles, %d without code" % (len(kexts), sum("CFBundleExecutable" not in k for k in kexts)))
 print("without code:", " ".join(sorted(k["CFBundleIdentifier"] for k in kexts if "CFBundleExecutable" not in k)))
 for word in sys.argv[2:]:
