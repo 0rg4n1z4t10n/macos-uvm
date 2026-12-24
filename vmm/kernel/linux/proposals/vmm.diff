@@ -64,6 +64,20 @@ index 20c48da..d26c171 100644
  bool bootrom_contains_gpa(uint64_t gpa);
  void *bootrom_gpa2hva(uint64_t gpa, size_t len);
 +void *bootrom_alloc(size_t size);
+diff --git a/vmm/hv/src/include/xhyve/virtio.h b/vmm/hv/src/include/xhyve/virtio.h
+index 05cf4b4..6334e43 100644
+--- a/vmm/hv/src/include/xhyve/virtio.h
++++ b/vmm/hv/src/include/xhyve/virtio.h
+@@ -483,7 +483,8 @@ vq_interrupt_locked(struct virtio_softc *vs, struct vqueue_info *vq)
+ 		/* The guest may have reset the device in the meantime. */
+ 		vs->vs_isr |= VTCFG_ISR_QUEUES;
+ 		pci_generate_msi(vs->vs_pi, 0);
+-		pci_lintr_assert(vs->vs_pi);
++		if (vs->vs_pi->pi_lintr.pin > 0)
++			pci_lintr_assert(vs->vs_pi);
+ 	}
+ }
+ 
 diff --git a/vmm/hv/src/include/xhyve/vmm/vmm.h b/vmm/hv/src/include/xhyve/vmm/vmm.h
 index 333c08b..d2e2278 100644
 --- a/vmm/hv/src/include/xhyve/vmm/vmm.h
@@ -472,6 +486,52 @@ index 4fe015a..359c820 100644
  	if (getenv("UVM_VMM_SET") != NULL)
  		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
  
+diff --git a/vmm/hv/src/lib/virtio.c b/vmm/hv/src/lib/virtio.c
+index b32203c..e29989e 100644
+--- a/vmm/hv/src/lib/virtio.c
++++ b/vmm/hv/src/lib/virtio.c
+@@ -27,6 +27,7 @@
+ 
+ #include <stdio.h>
+ #include <stdint.h>
++#include <stdlib.h>
+ #include <pthread.h>
+ #include <sys/param.h>
+ #include <sys/uio.h>
+@@ -97,7 +98,7 @@ vi_reset_dev(struct virtio_softc *vs)
+ 	vs->vs_negotiated_caps = 0;
+ 	vs->vs_curq = 0;
+ 	/* vs->vs_status = 0; -- redundant */
+-	if (vs->vs_isr)
++	if (vs->vs_isr && vs->vs_pi->pi_lintr.pin > 0)
+ 		pci_lintr_deassert(vs->vs_pi);
+ 	vs->vs_isr = 0;
+ 	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
+@@ -145,8 +146,13 @@ vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix)
+ 	/* Only 1 MSI vector for bhyve */
+ 	pci_emul_add_msicap(vs->vs_pi, 1);
+ 
+-	/* Legacy interrupts are mandatory for virtio devices */
+-	pci_lintr_request(vs->vs_pi);
++	/*
++	 * Legacy interrupts are mandatory for virtio devices. But macOS takes one wherever there is one, and then writes to the
++	 * IOAPIC four times for each interrupt. UVM_VMM_VIRTIO_PIN=0 with -W: there is only MSI.
++	 */
++	const char *pin = getenv("UVM_VMM_VIRTIO_PIN");
++	if (use_msix || pin == NULL || *pin != '0')
++		pci_lintr_request(vs->vs_pi);
+ 
+ 	return (0);
+ }
+@@ -735,7 +741,7 @@ bad:
+ 	case VTCFG_R_ISR:
+ 		value = vs->vs_isr;
+ 		vs->vs_isr = 0;		/* a read clears this flag */
+-		if (value)
++		if (value && pi->pi_lintr.pin > 0)
+ 			pci_lintr_deassert(pi);
+ 		break;
+ 	case VTCFG_R_CFGVEC:
 diff --git a/vmm/hv/src/lib/vmm/intel/vmx.c b/vmm/hv/src/lib/vmm/intel/vmx.c
 index e91de29..df0a56c 100644
 --- a/vmm/hv/src/lib/vmm/intel/vmx.c
