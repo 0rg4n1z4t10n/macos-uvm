@@ -5,7 +5,7 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 cp log/warm.txt "$W/vmm/guest/build/warm"
 both() { hfsimage hfsall; CACHE_HASHES=code hfsimage hfscode; }
-mounted both; cat hfsall/disk.img hfscode/disk.img > /dev/null
+rm -rf hfs; mounted both; df -h . | tail -1; cat hfsall/disk.img hfscode/disk.img > /dev/null
 k=(old warm both code)
 for r in 1 2 3 4 5 6; do
   for i in 0 1 2 3; do
