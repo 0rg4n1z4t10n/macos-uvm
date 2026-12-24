@@ -114,8 +114,8 @@ static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, ui
     }
 }
 
-/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the test's result: a compare with
- * zero whose branch leads to the code that names the panic text. */
+/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the branch that leads
+ * to the code with the panic text. */
 static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
     const char *text = memmem(k, klen, "rootvp not authenticated after mounting", 39);
     if (!text) return;
@@ -135,7 +135,13 @@ static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_lay
             if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
             int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
             if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) == text_va) {
-                out->root_check_va = va + p - lo + out->kc_va;
+                while (p >= 4 && rd32(k + fo + p - 4) >> 26 != 0x25) p -= 4;
+                uint64_t from = p > 0x100000 ? p - 0x100000 : 0, to = fs - p > 0x100000 ? p + 0x100000 : fs - 4;
+                for (uint64_t q = from; q < to; q += 4) {
+                    uint32_t w = rd32(k + fo + q);
+                    if ((w & 0x7e000000) != 0x34000000 && (w & 0xff000010) != 0x54000000) continue;
+                    if (q + (uint64_t)((int64_t)((uint64_t)(w >> 5 & 0x7ffff) << 45) >> 43) == p) out->root_check_va = va + q - lo + out->kc_va;
+                }
                 return;
             }
         }
@@ -246,7 +252,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_resolve_placeholders(root);
     dt_node *chosen = dt_ensure(root, "chosen");
     dt_set64(chosen, "dram-base", m->ram_base);
-    dt_set64(chosen, "dram-size", m->shown_ram ? m->shown_ram : m->ram_size);
+    dt_set64(chosen, "dram-size", m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed);
     dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
     static const char *ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain",
@@ -403,7 +409,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 96, &dt_va, 8);
     memcpy(ba + 104, &dt_len, 4);
     snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
-    memcpy(ba + 1144, m->shown_ram ? &m->shown_ram : &m->ram_size, 8);
+    memcpy(ba + 1144, &m->ram_size, 8);
     return 0;
 }
 

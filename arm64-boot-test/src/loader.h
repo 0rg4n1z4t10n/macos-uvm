@@ -12,7 +12,6 @@ typedef struct {
     uint64_t ram_base, ram_size;
     uint64_t gicd, gicd_size, gicr, gicr_size;
     uint64_t uart, rtc;
-    uint64_t shown_ram; /* what the guest reports as its memory, if not all; the rest holds the RAM disk */
     int cpus;
     uint64_t timebase;
     int minimal_tree;
@@ -45,7 +44,7 @@ typedef struct {
     uint64_t site_va[MAX_SITES];
     uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */
     unsigned sleep_ms;
-    uint64_t root_check_va;
+    uint64_t root_check_va; /* the branch taken when the root disk isn't sealed by Apple; only looked for with root_volume */
     int nkexts;
     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
     char kernel_uuid[40];

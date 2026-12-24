@@ -5,7 +5,7 @@ name: Apple silicon boot test
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
+    paths: [arm64-boot-test/gfx/start, arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
 
 permissions:
   contents: read
@@ -18,6 +18,7 @@ jobs:
       app: ${{ steps.c.outputs.app }}
       rig: ${{ steps.c.outputs.rig }}
       rig_on: ${{ steps.c.outputs.rig_on }}
+      gfx: ${{ steps.c.outputs.gfx }}
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -37,6 +38,7 @@ jobs:
         run: |
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
           echo "app=$(grep -cx arm64-boot-test/app/release <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "gfx=$(grep -cx arm64-boot-test/gfx/start <<< "$f")" >> "$GITHUB_OUTPUT"
           echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
@@ -121,3 +123,15 @@ jobs:
       - env:
           GITHUB_TOKEN: ${{ github.token }}
         run: arm64-boot-test/rig/session.sh
+
+  gfx:
+    name: What the graphics framework offers
+    needs: parts
+    if: needs.parts.outputs.gfx != '0'
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          clang -fobjc-arc -Wall -o /tmp/probe arm64-boot-test/gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics
+          /tmp/probe

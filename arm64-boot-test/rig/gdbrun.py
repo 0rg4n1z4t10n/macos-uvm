@@ -4,7 +4,7 @@ QEMU's debugger stops the guest at registers that only Apple's processors have, 
 notes where the kernel starts to wait.
 usage: gdbrun.py DIR SECONDS [QEMU options]
 """
-import bisect, collections, ctypes, mmap, os, re, socket, subprocess, sys, tempfile, threading, time
+import bisect, collections, ctypes, json, mmap, os, re, socket, subprocess, sys, tempfile, threading, time
 
 work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
 WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
@@ -231,16 +231,18 @@ def deliver():
 
 
 def ask():
-    """Waits for the agent in the guest, then runs one command there."""
+    """Waits for the agent in the guest, then runs an echo and each line of rig/ask there."""
     if lib.ask_ready(listener, int(seconds * 1000)): return
     print(f"{time.time() - start:7.2f} AGENT READY", flush=True)
-    out = C.create_string_buffer(4096)
-    for _ in range(3):
-        t = time.time()
-        status = lib.ask_run(folder.encode(), 3, 7070, b'{"op":"exec","argv":["/bin/echo","hello from macOS"]}', out, 4096, 60000)
-        print(f"{time.time() - start:7.2f} COMMAND status {status} after {time.time() - t:.2f} s: {out.value.decode(errors='replace')!r}", flush=True)
     global deadline, state
-    state, deadline = "the command was answered", time.time()
+    out, lines = C.create_string_buffer(60000), ["echo hello from macOS"]
+    if os.path.exists("rig/ask"): lines += [l.strip() for l in open("rig/ask") if l.strip()]
+    for l in lines:
+        t = time.time()
+        deadline = max(deadline, t + 200)
+        status = lib.ask_run(folder.encode(), 3, 7070, json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]}).encode(), out, 60000, 180000)
+        print(f"{time.time() - start:7.2f} COMMAND {l!r} status {status} after {time.time() - t:.2f} s:\n{out.value.decode(errors='replace')}", flush=True)
+    state, deadline = "the commands were answered", time.time()
 
 
 if lay.get("ecam"):
@@ -253,6 +255,10 @@ if lay.get("ecam"):
     if listener < 0 or lib.pci_start(C.byref(pci), 3, folder.encode()): sys.exit("the PCI device couldn't start")
     for d in disks:
         if lib.pci_add_disk(d.encode(), True): sys.exit("the disk couldn't be added")
+    if lay.get("net"):
+        switch = subprocess.Popen(["gvproxy", "-listen-vfkit", f"unixgram://{folder}/net.sock", "-ssh-port", "-1"], stdout=open(f"{work}/net.txt", "w"), stderr=subprocess.STDOUT)
+        while not os.path.exists(f"{folder}/net.sock"): time.sleep(0.05)
+        if lib.pci_add_net(lib.net_connect(f"{folder}/net.sock".encode(), f"{folder}/card.sock".encode()), bytes.fromhex("5a94efe40cee")): sys.exit("the network card couldn't be added")
 
 
 def device_access():
@@ -441,4 +447,4 @@ t = open(serial, errors="replace").read()
 print(t if len(t) < 60000 else t[:30000] + "\n[...]\n" + t[-30000:])
 print("--- QEMU notes")
 for l, n in collections.Counter(l for l in log.splitlines() if "xception" not in l and not l.startswith("...")).most_common(20): print(n, l)
-q.kill()
+q.kill(); lay.get("net") and switch.kill()

@@ -136,11 +136,11 @@ static uint64_t base_size(void) {
     return stat(in_cache(@"base.img").fileSystemRepresentation, &st) || st.st_size <= 2 * VOLUME_AT ? 0 : (uint64_t)st.st_size - 2 * VOLUME_AT;
 }
 
-/* Memory for the machine that also holds what the words ask for. */
-static void make_room(machine *m, const char *args) {
-    if (![[@(args) componentsSeparatedByString:@" "] containsObject:@"+base"]) return;
-    m->shown_ram = m->ram_size;
-    m->ram_size += (base_size() + 0x1ffffff) & ~0x1ffffffull;
+/* Memory for the machine that also holds the disk, if the words ask for that. The guest counts it as its own. */
+static bool make_room(machine *m, const char *args) {
+    bool base = [[@(args) componentsSeparatedByString:@" "] containsObject:@"+base"];
+    if (base) m->ram_size += (base_size() + 0x1ffffff) & ~0x1ffffffull;
+    return base;
 }
 
 static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
@@ -176,6 +176,8 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
     else if (!g.sleep) *wait &= ~(0xffffu << 5);
+    if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
+    else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
     if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, @"base.img", VOLUME_AT);
     return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk, 0) : 0;
 }
@@ -307,9 +309,8 @@ static int place(const char *dir, int cpus, const char *extra) {
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
-    make_room(&m, args.UTF8String);
+    bool base = make_room(&m, args.UTF8String);
     if (load(&m, args.UTF8String, 3, false, false, &ram, &l)) return 1;
-    bool base = m.shown_ram != 0;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
@@ -332,6 +333,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
+    if (strstr(extra, "+net")) [j appendString:@"net 1\n"];
     [j appendFormat:@"ram_size %#llx\n", m.ram_size];
     [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\necam %#llx\necam_size %#llx\npci_mem %#llx\npci_mem_size %#llx\nmsi_frame %#llx\n", cpus, l.aes_pa[0], l.aes_irq,
      m.ecam, m.ecam_size, m.pci_mem, m.pci_mem_size, m.msi_frame];
@@ -340,11 +342,6 @@ static int place(const char *dir, int cpus, const char *extra) {
         if (!strstr(boot_symbol(&l, l.kc_va + i * 4) ?: "", "kernel")) continue;
         if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
         if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
-    }
-    if (l.root_check_va) {
-        printf("root check at %#llx:", l.root_check_va);
-        for (int i = -40; i < 12; i++) printf(" %08x", *(uint32_t *)(ram + (l.root_check_va - l.virt_base) + i * 4));
-        printf("\n");
     }
     printf("nonce slot wait %u ms at %#llx\n", l.sleep_ms, l.sleep_va);
     printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
