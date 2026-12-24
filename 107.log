@@ -1,0 +1,45 @@
+== 107
+ROW tag                fw kernel  load1  ready    cmd
+dyld-a: not ready
+disk6s1	macOS Base System
+disk6s2	Preboot
+/dev/disk6s1      1280 1067       124    90%   59306 1276200    4%   /private/tmp/uvm-rsys
+ditto: /private/tmp/uvm-rsys/System/Library/dyld.uvm/.BC.T_wq7VL7: No space left on device
+could not unpack System/Library/dyld
+ROW dyld-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1 UNCOMPRESS=System/Library/dyld
+mkrecovery: container grown at 87 s
+/dev/disk6s1      1280 1067       124    90%   59306 1276200    4%   /private/tmp/uvm-rsys
+ditto: /private/tmp/uvm-rsys/System/Library/dyld.uvm/.BC.T_wq7VL7: No space left on device
+could not unpack System/Library/dyld
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+grep: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+all-a: not ready
+disk6s1	macOS Base System
+disk6s2	Preboot
+/dev/disk6s1      1280 1067       124    90%   59306 1276200    4%   /private/tmp/uvm-rsys
+ditto: /private/tmp/uvm-rsys/System/Library/dyld.uvm/.BC.T_vsrB2Y: No space left on device
+could not unpack System/Library/dyld
+ROW all-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1 UNCOMPRESS=System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec
+mkrecovery: container grown at 112 s
+/dev/disk6s1      1280 1067       124    90%   59306 1276200    4%   /private/tmp/uvm-rsys
+ditto: /private/tmp/uvm-rsys/System/Library/dyld.uvm/.BC.T_vsrB2Y: No space left on device
+could not unpack System/Library/dyld
+plain-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW plain-a             -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 2 s
+mkrecovery: image written at 2 s
+quiet-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           105
+ROW quiet-a          9.71      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_get_out_of_my_way=1

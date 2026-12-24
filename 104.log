@@ -1,0 +1,245 @@
+== 104
+ROW uvm-2           11.57  26.94  39.04  45.20  45.75 | guest: start 17.672618 mounted 17.692337 data 17.851089 services 18.134172  start 18.30 listen 18.30 now 18.31 | REBUILD=1 BOOT_TIMEOUT=100
+  39.194 AMFI: code signature validation failed.
+  39.867 libignition: 1:   initproc            : 0x1
+  44.766 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  44.782 AMFI: code signature validation failed.
+  44.836 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  44.854 AMFI: code signature validation failed.
+  44.855 AMFI: bailing out because of restricted entitlements.
+  44.867 AMFI: When validating /usr/local/uvm/uvm-net:
+  44.913 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  45.049 UVM-PID1 up: start 17.672618 mounted 17.692337 data 17.851089 services 18.134172 
+  45.075 UVM-PID1 net ended (signal 9)
+  45.097 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  45.115 AMFI: code signature validation failed.
+  45.140 AMFI: bailing out because of restricted entitlements.
+  45.156 AMFI: When validating /usr/local/uvm/uvm-net:
+  45.231 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  45.299 dns: listening on /var/run/mDNSResponder, 0 servers
+  45.325 UVM-PID1 net ended (signal 9)
+  45.422 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  45.437 AMFI: code signature validation failed.
+  45.446 AMFI: bailing out because of restricted entitlements.
+  45.454 AMFI: When validating /usr/local/uvm/uvm-net:
+  45.508 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  45.626 UVM-PID1 net ended (signal 9)
+  45.701 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  45.720 AMFI: code signature validation failed.
+  45.729 AMFI: bailing out because of restricted entitlements.
+  45.739 AMFI: When validating /usr/local/uvm/uvm-net:
+  45.789 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  45.850 UVM-PID1 net ended (signal 9)
+{"version": 1, "osVersion": "15.8.3", "hostname": "uvm", "kernelBootTime": 1798080795.0, "agentStartTime": 1798080802.649713, "pid": 2, "startNs": 18303707693, "listenNs": 18304992554, "nowNs": 19831474542, "features": ["put", "get", "started"]} 5.832 ms
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+  PID   TT  STAT      TIME COMMAND
+    1   ??  S      0:05.97 /sbin/launchd
+    2   ??  Ss     0:00.30 /usr/local/uvm/uvm-init agent --ready 7071
+    3   ??  Ss     0:00.18 /usr/local/uvm/uvm-init dns
+   12   ??  Ss     0:00.20 /bin/sh -c id; ps ax; cat /var/run/uvm-init.txt; ifconfig en0; netstat -rn -f inet; cat /etc/resolv.conf; /usr/local/uvm/lookup -p 20 localhost github.com nosuchname.invalid
+   15   ??  R      0:00.05 ps ax
+start 17.672618
+mounted 17.692337
+data 17.851089
+services 18.134172
+ifconfig: interface en0 does not exist
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+127.0.0.1          127.0.0.1          UH                    lo0       
+cat: /etc/resolv.conf: No such file or directory
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: No such file or directory
+lo0: 127.0.0.1
+lo0: ::1
+route to 1.1.1.1: Network is unreachable
+getaddrinfo            localhost: 51.12 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo again      localhost: 3.90 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo ADDRCONFIG localhost: 3.43 ms, 0 (ok) ::1 127.0.0.1
+gethostbyname          localhost: 7.27 ms, localhost
+res_query              localhost: 62.58 ms, -1 bytes
+parallel               localhost: 123.59 ms for 20 threads, 0 failed
+getaddrinfo            github.com: 18807.66 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      github.com: 10012.09 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG github.com: 10008.50 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          github.com: 10024.39 ms, Unknown host
+res_query              github.com: 7.03 ms, -1 bytes
+parallel               github.com: 10145.92 ms for 20 threads, 20 failed
+getaddrinfo            nosuchname.invalid: 10065.39 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      nosuchname.invalid: 10017.89 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG nosuchname.invalid: 10041.97 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          nosuchname.invalid: 10030.62 ms, Unknown host
+res_query              nosuchname.invalid: 5.11 ms, -1 bytes
+parallel               nosuchname.invalid: 10158.60 ms for 20 threads, 20 failed
+curl: (6) Could not resolve host: github.com
+000 dns 0.000000 all 10.736310
+vsock 852.051 guest>host 00000003.00001b9e > 00000002.0001000b RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 80
+vsock 852.051 closed 00000002.0001000b <> 00000003.00001b9e
+vsock 862.006 guest>host 00000003.00001b9e > 00000002.00010004 RW len 320 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 872.049 guest>host 00000003.00001b9e > 00000002.00010004 RW len 74 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 872.061 guest>host 00000003.00001b9e > 00000002.00010004 RW len 66 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 882.194 host connects 00000002.0001000c <> 00000003.00001b9e
+vsock 882.194 host>guest 00000002.0001000c > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 882.196 guest>host 00000003.00001b9e > 00000002.0001000c RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 882.196 host>guest 00000002.0001000c > 00000003.00001b9e RW len 80 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 882.200 guest>host 00000003.00001b9e > 00000002.0001000c RW len 235 type 1 flags 0 buf_alloc 524288 fwd_cnt 80
+vsock 882.200 guest>host 00000003.00001b9e > 00000002.0001000c SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 80
+vsock 882.201 host>guest 00000002.0001000c > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 235
+vsock 882.205 guest>host 00000003.00001b9e > 00000002.0001000c RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 80
+vsock 882.205 closed 00000002.0001000c <> 00000003.00001b9e
+vsock 882.232 guest>host 00000003.00001b9e > 00000002.00010004 RW len 86 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 882.238 guest>host 00000003.00001b9e > 00000002.00010004 RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 882.239 guest>host 00000003.00001b9e > 00000002.00010004 SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 266
+vsock 882.239 host>guest 00000002.00010004 > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 2538
+vsock 882.244 guest>host 00000003.00001b9e > 00000002.00010004 RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 266
+vsock 882.244 closed 00000002.00010004 <> 00000003.00001b9e
+vsock 882.428 host connects 00000002.0001000d <> 00000003.00001b9e
+vsock 882.428 host>guest 00000002.0001000d > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 882.429 guest>host 00000003.00001b9e > 00000002.0001000d RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 882.429 host>guest 00000002.0001000d > 00000003.00001b9e RW len 214 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 892.550 host connects 00000002.0001000e <> 00000003.00001b9e
+vsock 892.550 host>guest 00000002.0001000e > 00000003.00001b9e REQUEST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 892.551 guest>host 00000003.00001b9e > 00000002.0001000e RESPONSE len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 892.551 host>guest 00000002.0001000e > 00000003.00001b9e RW len 80 type 1 flags 0 buf_alloc 524288 fwd_cnt 0
+vsock 892.554 guest>host 00000003.00001b9e > 00000002.0001000e RW len 235 type 1 flags 0 buf_alloc 524288 fwd_cnt 80
+vsock 892.554 guest>host 00000003.00001b9e > 00000002.0001000e SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 80
+vsock 892.554 host>guest 00000002.0001000e > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 235
+vsock 892.556 guest>host 00000003.00001b9e > 00000002.0001000e RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 80
+vsock 892.556 closed 00000002.0001000e <> 00000003.00001b9e
+vsock 895.086 guest>host 00000003.00001b9e > 00000002.0001000d RW len 50 type 1 flags 0 buf_alloc 524288 fwd_cnt 214
+vsock 895.178 guest>host 00000003.00001b9e > 00000002.0001000d RW len 36 type 1 flags 0 buf_alloc 524288 fwd_cnt 214
+vsock 895.181 guest>host 00000003.00001b9e > 00000002.0001000d RW len 17 type 1 flags 0 buf_alloc 524288 fwd_cnt 214
+vsock 895.181 guest>host 00000003.00001b9e > 00000002.0001000d SHUTDOWN len 0 type 1 flags 2 buf_alloc 524288 fwd_cnt 214
+vsock 895.181 host>guest 00000002.0001000d > 00000003.00001b9e SHUTDOWN len 0 type 1 flags 3 buf_alloc 524288 fwd_cnt 103
+vsock 895.184 guest>host 00000003.00001b9e > 00000002.0001000d RST len 0 type 1 flags 0 buf_alloc 524288 fwd_cnt 214
+vsock 895.184 closed 00000002.0001000d <> 00000003.00001b9e
+ROW uvm-amfi        10.06  20.73  29.11  33.39  33.82 | guest: start 12.164771 mounted 12.183308 data 12.338341 services 12.400284  start 12.68 listen 12.68 now 12.69 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+  29.653 libignition: 1:   initproc            : 0x1
+  33.095 AMFI: [non-fatal] unable to accelerate context: uvm-net-555549447cf47d77bd8138e6b7510948f1156533 | 245
+  33.116 UVM-PID1 up: start 12.164771 mounted 12.183308 data 12.338341 services 12.400284 
+  33.391 dns: listening on /var/run/mDNSResponder, 0 servers
+  33.431 [uvm-net: killed] sending signal 9 and force exiting process
+  33.458 UVM-PID1 net ended (signal 9)
+  33.512 [uvm-net: killed] sending signal 9 and force exiting process
+  33.532 UVM-PID1 net ended (signal 9)
+  33.614 [uvm-net: killed] sending signal 9 and force exiting process
+  33.634 UVM-PID1 net ended (signal 9)
+  33.760 [uvm-net: killed] sending signal 9 and force exiting process
+  33.778 UVM-PID1 net ended (signal 9)
+  33.998 [uvm-net: killed] sending signal 9 and force exiting process
+  34.013 UVM-PID1 net ended (signal 9)
+  34.397 [uvm-net: killed] sending signal 9 and force exiting process
+  34.415 UVM-PID1 net ended (signal 9)
+  35.099 [uvm-net: killed] sending signal 9 and force exiting process
+  35.118 UVM-PID1 net ended (signal 9)
+{"version": 1, "osVersion": "15.8.3", "hostname": "uvm", "kernelBootTime": 1798080986.0, "agentStartTime": 1798080991.555296, "pid": 2, "startNs": 12675764168, "listenNs": 12676527938, "nowNs": 14612830020, "features": ["put", "get", "started"]} 5.038 ms
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+  PID   TT  STAT      TIME COMMAND
+    1   ??  S      0:03.72 /sbin/launchd
+    2   ??  Ss     0:00.26 /usr/local/uvm/uvm-init agent --ready 7071
+    3   ??  Ss     0:00.16 /usr/local/uvm/uvm-init dns
+   13   ??  Ss     0:00.14 /bin/sh -c id; ps ax; cat /var/run/uvm-init.txt; ifconfig en0; netstat -rn -f inet; cat /etc/resolv.conf; /usr/local/uvm/lookup -p 20 localhost github.com nosuchname.invalid
+   15   ??  R      0:00.04 ps ax
+start 12.164771
+mounted 12.183308
+data 12.338341
+services 12.400284
+ifconfig: interface en0 does not exist
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+127.0.0.1          127.0.0.1          UH                    lo0       
+cat: /etc/resolv.conf: No such file or directory
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: No such file or directory
+lo0: 127.0.0.1
+lo0: ::1
+lo0: fe80::1%lo0
+route to 1.1.1.1: Network is unreachable
+getaddrinfo            localhost: 88.86 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo again      localhost: 4.84 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo ADDRCONFIG localhost: 4.33 ms, 0 (ok) ::1 127.0.0.1
+gethostbyname          localhost: 5.46 ms, localhost
+res_query              localhost: 48.06 ms, -1 bytes
+parallel               localhost: 142.45 ms for 20 threads, 0 failed
+getaddrinfo            github.com: 16545.92 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      github.com: 10008.47 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG github.com: 10014.24 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          github.com: 10022.38 ms, Unknown host
+res_query              github.com: 4.28 ms, -1 bytes
+parallel               github.com: 10128.89 ms for 20 threads, 20 failed
+getaddrinfo            nosuchname.invalid: 10021.02 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      nosuchname.invalid: 10019.35 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG nosuchname.invalid: 10032.80 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          nosuchname.invalid: 10008.20 ms, Unknown host
+res_query              nosuchname.invalid: 4.45 ms, -1 bytes
+parallel               nosuchname.invalid: 10084.07 ms for 20 threads, 20 failed
+curl: (6) Could not resolve host: github.com
+000 dns 0.000000 all 10.339466
+/dev/disk2s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/etc/:
+total 336
+drwxr-xr-x  3 root  wheel  3168 Dec 24 02:56 .
+drwxr-xr-x  5 root  wheel   264 Dec 24 02:56 ..
+lrwxr-xr-x  1 root  wheel    46 Dec 24 02:56 asl -> /System/Library/Templates/Data/private/etc/asl
+lrwxr-xr-x  1 root  wheel    51 Dec 24 02:56 asl.conf -> /System/Library/Templates/Data/private/etc/asl.conf
+lrwxr-xr-x  1 root  wheel    52 Dec 24 02:56 auto_home -> /System/Library/Templates/Data/private/etc/auto_home
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 auto_master -> /System/Library/Templates/Data/private/etc/auto_master
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 autofs.conf -> /System/Library/Templates/Data/private/etc/autofs.conf
+lrwxr-xr-x  1 root  wheel    49 Dec 24 02:56 bashrc -> /System/Library/Templates/Data/private/etc/bashrc
+lrwxr-xr-x  1 root  wheel    64 Dec 24 02:56 bashrc_Apple_Terminal -> /System/Library/Templates/Data/private/etc/bashrc_Apple_Terminal
+lrwxr-xr-x  1 root  wheel    51 Dec 24 02:56 gettytab -> /System/Library/Templates/Data/private/etc/gettytab
+-rw-r--r--  1 root  wheel  3904 Dec 24 02:56 group
+-rw-r--r--  1 root  wheel   213 Dec 24 02:56 hosts
+lrwxr-xr-x  1 root  wheel    59 Dec 24 02:56 kern_loader.conf -> /System/Library/Templates/Data/private/etc/kern_loader.conf
+lrwxr-xr-x  1 root  wheel    36 Dec 24 02:56 localtime -> /var/db/timezone/zoneinfo/US/Pacific
+lrwxr-xr-x  1 root  wheel    52 Dec 24 02:56 locate.rc -> /System/Library/Templates/Data/private/etc/locate.rc
+lrwxr-xr-x  1 root  wheel    53 Dec 24 02:56 manpaths.d -> /System/Library/Templates/Data/private/etc/manpaths.d
+-rw-------  1 root  wheel  9846 Dec 24 02:56 master.passwd
+lrwxr-xr-x  1 root  wheel    57 Dec 24 02:56 newsyslog.conf -> /System/Library/Templates/Data/private/etc/newsyslog.conf
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 newsyslog.d -> /System/Library/Templates/Data/private/etc/newsyslog.d
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 notify.conf -> /System/Library/Templates/Data/private/etc/notify.conf
+lrwxr-xr-x  1 root  wheel    48 Dec 24 02:56 pam.d -> /System/Library/Templates/Data/private/etc/pam.d
+-rw-r--r--  1 root  wheel  9196 Dec 24 02:56 passwd
+lrwxr-xr-x  1 root  wheel    50 Dec 24 02:56 paths.d -> /System/Library/Templates/Data/private/etc/paths.d
+lrwxr-xr-x  1 root  wheel    48 Dec 24 02:56 pf.os -> /System/Library/Templates/Data/private/etc/pf.os
+lrwxr-xr-x  1 root  wheel    52 Dec 24 02:56 protocols -> /System/Library/Templates/Data/private/etc/protocols
+lrwxr-xr-x  1 root  wheel    30 Dec 24 02:56 rc.cdrom -> /usr/libexec/rc_script_wrapper
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 rc.cdrom.sh -> /System/Library/Templates/Data/private/etc/rc.cdrom.sh
+lrwxr-xr-x  1 root  wheel    52 Dec 24 02:56 rc.common -> /System/Library/Templates/Data/private/etc/rc.common
+lrwxr-xr-x  1 root  wheel    22 Dec 24 02:56 resolv.conf -> ../var/run/resolv.conf
+lrwxr-xr-x  1 root  wheel    46 Dec 24 02:56 rpc -> /System/Library/Templates/Data/private/etc/rpc
+lrwxr-xr-x  1 root  wheel    51 Dec 24 02:56 security -> /System/Library/Templates/Data/private/etc/security
+lrwxr-xr-x  1 root  wheel    51 Dec 24 02:56 services -> /System/Library/Templates/Data/private/etc/services
+-rw-r--r--  1 root  wheel   189 Dec 24 02:56 shells
+drwxr-xr-x  5 root  wheel  1056 Dec 24 02:56 ssh
+lrwxr-xr-x  1 root  wheel    46 Dec 24 02:56 ssl -> /System/Library/Templates/Data/private/etc/ssl
+lrwxr-xr-x  1 root  wheel    54 Dec 24 02:56 syslog.conf -> /System/Library/Templates/Data/private/etc/syslog.conf
+lrwxr-xr-x  1 root  wheel    47 Dec 24 02:56 ttys -> /System/Library/Templates/Data/private/etc/ttys
+lrwxr-xr-x  1 root  wheel    63 Dec 24 02:56 zshrc_Apple_Terminal -> /System/Library/Templates/Data/private/etc/zshrc_Apple_Terminal
+
+/var/run:
+total 24
+drwxrwxr-x   2 root  wheel  176 Dec 24 02:56 .
+drwxr-xr-x  10 root  wheel  704 Dec 24 02:56 ..
+srw-rw-rw-   1 root  wheel    0 Dec 24 02:56 mDNSResponder
+-rw-r--r--   1 root  wheel   68 Dec 24 02:56 uvm-init.txt
+
+/Volumes:
+total 0
+drwxr-xr-x   2 root  wheel    0 Dec 24 02:56 .
+drwxr-xr-x  24 root  wheel  768 Dec 24 02:51 ..
+ls: /dev/cu.*: No such file or directory
+/sbin/md5
+/bin/dd
+/bin/stty
+/usr/bin/dig
+/usr/bin/host
+/usr/sbin/sshd
+kern.hostname: uvm
+[exit 0 after 429 s]

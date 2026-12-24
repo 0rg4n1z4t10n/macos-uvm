@@ -1,0 +1,21 @@
+== 113
+pkill: signalling pid 57300: Operation not permitted
+"disk5" ejected.
+"disk4" ejected.
+hdiutil: couldn't eject "disk7" - Resource busy
+ROW tag                fw kernel  load1  ready    cmd
+room-a: not ready
+ditto: /private/tmp/uvm-pack-from/sys/System/Library/Filesystems/./exfat.fs/Contents/Resources/de.lproj: No such file or directory
+ditto: /private/tmp/uvm-pack-from/sys/System/Library/Filesystems/./exfat.fs/Contents/Resources/he.lproj: No such file or directory
+ditto: /private/tmp/uvm-pack-from/sys/System/Cryptexes/./OS/System/Library/PrivateFrameworks/Safari.framework/Versions/A/Resources/id.lproj/NewBookmark.strings: No such file or directory
+ditto: /private/tmp/uvm-pack-from/sys/System/Cryptexes/./OS/System/Library/PrivateFrameworks/Safari.framework/Versions/A/Resources/id.lproj/AccountDetailTOTPSecretEntryViewController.strings: No such file or directory
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/BaseSystem-3072m.cdr: No such file or directory
+ROW room-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=nothing
+repack: volumes made (disk9s2, disk9s3) at 37 s
+grep: vm/serial.log: No such file or directory
+tail: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused

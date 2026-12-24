@@ -1,0 +1,26 @@
+== 102
+hdiutil: attach failed - No such file or directory
+mount_apfs: volume could not be mounted: Block device required
+mount: /private/tmp/bs failed with 74
+       1       7      37 /tmp/config.txt
+open(): 2: No such file or directory
+== strings
+error: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: can't open file: /tmp/bs/sbin/launchd (No such file or directory)
+== sizes
+du: /tmp/bs/System/Library/Templates/Data: No such file or directory
+find: /tmp/bs/System/Library/Templates/Data: No such file or directory
+       0
+/tmp/bs/sbin/mount_tmpfs: cannot open `/tmp/bs/sbin/mount_tmpfs' (No such file or directory)
+ls: /tmp/bs/bin/dd: No such file or directory
+ls: /tmp/bs/bin/stty: No such file or directory
+ls: /tmp/bs/sbin/md5: No such file or directory
+ls: /tmp/bs/usr/bin/cksum: No such file or directory
+ls: /tmp/bs/usr/bin/dig: No such file or directory
+ls: /tmp/bs/usr/bin/host: No such file or directory
+ls: /tmp/bs/usr/bin/md5: No such file or directory
+ls: /tmp/bs/usr/libexec/sftp-server: No such file or directory
+ls: /tmp/bs/usr/libexec/sshd*: No such file or directory
+ls: /tmp/bs/usr/sbin/sshd: No such file or directory
+umount: /tmp/bs: not currently mounted
+hdiutil: detach failed - No such file or directory
+[exit 1 after 6 s]

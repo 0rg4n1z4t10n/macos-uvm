@@ -1,0 +1,42 @@
+== 115
+hdiutil: couldn't eject "disk7" - Resource busy
+"disk6" ejected.
+hdiutil: couldn't eject "disk10" - Resource busy
+hdiutil: couldn't eject "disk10" - Resource busy
+codesign -f -s - --entitlements uvm-vmm.entitlements build/uvm-vmm-core
+ROW tag                fw kernel  load1  ready    cmd
+room-a: not ready
+/dev/disk6s1      2871 1062      1723    39%   59310 17649560    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 74 s
+mkrecovery: recovery inspected at 74 s
+mkrecovery: image changed at 80 s
+hdiutil: couldn't eject "disk5" - Resource busy
+ROW room-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=nothing
+mkrecovery: unpacked nothing at 72 s
+repack: system copied at 55 s
+volume 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F is now FFBC7ED3-74F2-4BCF-B946-BA1A3F9058A8
+/dev/disk11s1      2871 1062      1723    39%   59310 17649720    0%   /private/tmp/uvm-pack-to/sys
+repack: Preboot copied at 58 s
+mkrecovery: unpacked nothing at 72 s
+/dev/disk6s1      2871 1062      1723    39%   59310 17649560    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 74 s
+mkrecovery: recovery inspected at 74 s
+mkrecovery: image changed at 80 s
+grep: vm/serial.log: No such file or directory
+tail: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+dyld-a: not ready
+
+mount_apfs: volume could not be mounted: Block device required
+mount: /private/tmp/uvm-rsys failed with 74
+ROW dyld-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+grep: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+all-a: not ready
+
+mount_apfs: volume could not be mounted: Block device required
+mount: /private/tmp/uvm-rsys failed with 74

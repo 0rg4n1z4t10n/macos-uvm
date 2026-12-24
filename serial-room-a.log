@@ -1,0 +1,9 @@
+   7.795 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   7.808 BdsDxe: starting Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   8.602 00:000 00:000 OCC: Missing compatible GOP - Not Found
+   8.643 [2J[001;001H[2J[001;001HOpenCore Boot Menu (REL-106-2025-11-03)
+   8.643 
+   8.649 > 1. Reset NVRAM[004;001H  2. Toggle SIP (Disabled)[005;001H
+   8.653  |Shutdown|  |Restart|
+   8.653 
+  53.124 Choose the Operating System: OK

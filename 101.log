@@ -1,0 +1,40 @@
+== 101
+== tmpfs mount arguments
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man/man8/mount_tmpfs.8
+00000001000008f2	xorl	%eax, %eax
+00000001000008f4	callq	0x100000ab4                     ## symbol stub for: _fprintf
+00000001000008f9	movq	(%rbx), %r9
+00000001000008fc	jmp	0x100000906
+00000001000008fe	movq	%r15, %r13
+0000000100000901	jmp	0x100000906
+0000000100000903	movq	%rcx, %r13
+0000000100000906	movq	-0x68(%rbp), %r8
+000000010000090a	movq	-0x70(%rbp), %rax
+000000010000090e	movq	%r12, %rsi
+0000000100000911	testq	%rax, %rax
+0000000100000914	movl	$0xf4240, %edi                  ## imm = 0xF4240
+0000000100000919	cmovneq	%rax, %rdi
+000000010000091d	xorl	%ebx, %ebx
+000000010000091f	movq	%r13, %rax
+0000000100000922	xorl	%edx, %edx
+0000000100000924	divq	%r9
+0000000100000927	leaq	-0x90(%rbp), %rcx
+000000010000092e	movq	%rax, (%rcx)
+0000000100000931	movq	%rdi, 0x8(%rcx)
+0000000100000935	movzbl	-0x60(%rbp), %eax
+0000000100000939	andl	$0x1, %eax
+000000010000093c	movq	%rax, 0x10(%rcx)
+0000000100000940	leaq	0x27c(%rip), %rdi               ## literal pool for: "tmpfs"
+0000000100000947	movl	%r8d, %edx
+000000010000094a	callq	0x100000ad2                     ## symbol stub for: _mount
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/agenttrial.sh: line 14: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+ROW uvm-1               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=120
+cat: vm/vm-up.out: No such file or directory
+grep: vm/serial.log: No such file or directory
+grep: vm/vmm.err: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+[exit 255 after 50 s]

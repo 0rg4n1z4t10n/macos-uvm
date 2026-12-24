@@ -1,0 +1,61 @@
+== 103
+codesign -f -s - --entitlements net_entitlements.plist build/uvm-init
+ROW uvm-1           12.39  23.59  32.02      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=120
+vsock 597.006 vtsock: 1 byte read pci reg 7
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+vsock 597.043 guest sets status 0xf
+vsock 597.043 the guest's driver is up
+first serial output     12.392 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           23.591 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        27.818 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                31.395 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            31.395 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 32.022 s  load_init_program: attempting to load /sbin/launchd
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                   32.965 s  panic(cpu 1 caller 0xffffff8026510075): unexpected SIGKILL of launchd (CS_KILLED) with rea
+serial lines           547
+  27.945 AMFI: queried model name from device tree: ACPI
+  27.949 calling mpo_policy_init for AMFI
+  27.955 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  27.958 AMFI: Booted in a VM
+  29.401 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  29.420 AMFI: unable to obtain local signing public key from AKS: e00002bc
+  29.465 AMFI: developer mode is force enabled on this platform
+  29.496 AMFI: finished: 1 1
+  32.555 AMFI: '/sbin/launchd' is adhoc signed.
+  32.578 AMFI: code signature validation failed.
+  32.591 AMFI: bailing out because of restricted entitlements.
+  32.606 AMFI: When validating /sbin/launchd:
+  32.965 panic(cpu 1 caller 0xffffff8026510075): unexpected SIGKILL of launchd (CS_KILLED) with reason -- namespace 3 code 0x1 description When validating /sbin/launchd:
+  32.975 Backtrace (CPU 1), panicked thread: 0xffffff8b6192b0c8, Frame : Return Address
+  33.255 Panic diags file unavailable, panic occurred prior to initialization
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock, guest_cid = 00000003
+vsock 569.303 Connect socket is /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock/connect
+vsock 569.303 Connect socket /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock/connect is fd 7
+vsock 596.291 guest resets the device
+vsock 596.292 guest sets status 0x1
+vsock 597.004 guest sets status 0x1
+vsock 597.005 guest sets status 0x3
+vsock 597.005 guest sets status 0xb
+vsock 597.005 vtsock: 1 byte read pci reg 0
+vsock 597.005 vtsock: 1 byte read pci reg 1
+vsock 597.006 vtsock: 1 byte read pci reg 2
+vsock 597.006 vtsock: 1 byte read pci reg 3
+vsock 597.006 vtsock: 1 byte read pci reg 4
+vsock 597.006 vtsock: 1 byte read pci reg 5
+vsock 597.006 vtsock: 1 byte read pci reg 6
+vsock 597.006 vtsock: 1 byte read pci reg 7
+vsock 597.043 guest sets status 0xf
+vsock 597.043 the guest's driver is up
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+[exit 255 after 146 s]

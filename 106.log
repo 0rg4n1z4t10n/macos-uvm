@@ -1,0 +1,33 @@
+== 106
+ROW tag                fw kernel  load1  ready    cmd
+ROW dyld-a           9.38  20.36  29.82      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1 UNCOMPRESS=System/Library/dyld
+mkrecovery: unpacked System/Library/dyld at 103 s
+/dev/disk1s1    332471 213385    104338    68% 2263702 1068424720    0%   /System/Volumes/Data
+mkrecovery: recovery attached at 103 s
+mkrecovery: recovery inspected at 103 s
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/uvm-rsys/System/Library/LaunchDaemons/com.github.uvm.init.plist'
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+ROW plain-a          8.13  15.63  23.71  28.79  29.44 | guest: start 12.385613 mounted 12.411226 data 12.582821 services 12.655901  start 13.18 listen 13.19 now 13.20 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+dyld-b: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW dyld-b              -      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+plain-b: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           453
+ROW plain-b          9.40  19.69  28.75      -      - | guest: start 12.260649 mounted 12.277080 data 12.420732 services 12.478155   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+dyld-c: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1715
+ROW dyld-c          15.28  40.35  52.09      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+ROW plain-c         10.16  21.85  30.98  35.55  36.12 | guest: start 13.179397 mounted 13.203400 data 13.352027 services 13.419927  start 13.72 listen 13.72 now 13.73 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 amfi_get_out_of_my_way=1
+[exit 0 after 752 s]

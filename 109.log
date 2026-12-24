@@ -1,0 +1,40 @@
+== 109
+src/lib/pci_virtio_block.c:138:7: error: use of undeclared identifier 'n'
+  138 |                 if (n < 2) {
+      |                     ^
+src/lib/pci_virtio_block.c:139:15: error: use of undeclared identifier 'vq'
+  139 |                         vq_disable(vq);
+      |                                    ^
+src/lib/pci_virtio_block.c:140:4: error: non-void function 'print_vbh_op' should return a value [-Wreturn-mismatch]
+  140 |                         return;
+      |                         ^
+3 errors generated.
+make: *** [build/lib/pci_virtio_block.o] Error 1
+make: *** Waiting for unfinished jobs....
+make: *** Waiting for unfinished jobs....
+ROW tag                fw kernel  load1  ready    cmd
+dyld-a: not ready
+partition 1: 1280 to 4095 MB
+Started APFS operation
+Error: -69743: The new size must be different than the existing size
+ROW dyld-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+Error: -69743: The new size must be different than the existing size
+partition 1: 1280 to 4095 MB
+all-a: not ready
+partition 1: 1280 to 4095 MB
+Started APFS operation
+Error: -69743: The new size must be different than the existing size
+ROW all-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec
+Error: -69743: The new size must be different than the existing size
+ROW plain-a          9.17  19.20  29.53  66.16  66.65 | guest: start 46.440784 mounted 46.461494 data 46.596688 services 46.646657  start 46.98 listen 46.99 now 46.99 | REBUILD=1 BOOT_TIMEOUT=100
+ROW quiet-a          8.71      -      -  27.48  27.94 | guest: start 8.827080 mounted 8.845894 data 9.000948 services 9.035044  start 9.53 listen 9.53 now 9.54 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+no image dyld
+no image all
+plain-b: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                   23.617 s  panic(cpu 1 caller 0xffffff8009d37bda): Kernel trap at 0xffffff800b385432, type = 14=page 
+serial lines           403
+ROW plain-b          8.54  18.16      -      -      - | guest:   | BOOT_TIMEOUT=100
+ROW quiet-b          9.81      -      -  33.66  34.41 | guest: start 11.699393 mounted 11.747379 data 12.070713 services 12.137047  start 12.68 listen 12.68 now 12.69 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0

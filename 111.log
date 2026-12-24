@@ -1,0 +1,31 @@
+== 111
+== 2048 MB
+APFS Container Resize error code is 49157
+A problem occurred; undoing all changes
+Modifying partition map
+Error: -69606: A problem occurred while resizing APFS Container structures
+2026-12-24 03:41:01.277 Df kernel[0:487ab] (apfs) spaceman_alloc:8155: disk9 Found enough data to allocate outside the soft block-out range, re-enable soft block-out range
+2026-12-24 03:41:01.318 Df kernel[0:487ab] (apfs) nx_resize_mark_metadata_allocated:6903: disk9 new spaceman internal pool bitmaps area (16 blocks) moved from 8523 to 33366
+2026-12-24 03:41:01.318 Df kernel[0:487ab] (apfs) nx_global_extent_manipulation_unlock:6063: disk9 nx_global_extent_manipulation_unlock(1, 2), (1, 8, 0, 0)
+2026-12-24 03:41:01.318 Df kernel[0:487ab] (apfs) nx_resize:7434: disk9 nx_resize failed with error 5
+2026-12-24 03:41:01.383 Df kernel[0:487ab] (apfs) container_unload:2101: vnode_close() invoked in the container unload path
+2026-12-24 03:41:01.384 Df kernel[0:48842] (apfs) dev_init:310: disk9 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+2026-12-24 03:41:01.384 Df kernel[0:48842] (apfs) dev_init:313: disk9 device_handle block size 4096 block count 327680 features 16 internal
+2026-12-24 03:41:01.421 Df kernel[0:48842] (apfs) nx_mount:1308: disk9 initializing cache w/hash_size 8192 and cache size 32768
+2026-12-24 03:41:01.478 Df kernel[0:4b367] (apfs) containerEFIGetVersion:7689: found cached efi version: 2332140013704003 for container: /dev/disk1
+2026-12-24 03:41:03.442 Df kernel[0:4b4af] (apfs) apfs_snap_vnop_getattr:855: disk1s5 Tidemark for snap with xid 628 is 13384260
+2026-12-24 03:41:04.587 Df kernel[0:48842] (apfs) nx_mount:1630: disk9 checkpoint search: largest xid 101, best xid 101 @ 7
+2026-12-24 03:41:04.587 Df kernel[0:48842] (apfs) nx_mount:1657: disk9 stable checkpoint indices: desc 6 data 14
+2026-12-24 03:41:04.587 Df kernel[0:48842] (apfs) container_unload:2101: vnode_close() invoked in the container unload path
+2026-12-24 03:41:18.856 Df kernel[0:4baf2] (apfs) container_get_dangling_mounts:4482: Found 0 dangling mounts on /dev/disk9
+2026-12-24 03:41:19.018 Df kernel[0:4baf3] (apfs) cryptoAlloc:653: Using 64 buffers with size 16384, 512 buffers size 65536
+2026-12-24 03:41:19.880 Df kernel[0:4bafc] (apfs) dev_init:310: disk8s1 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+2026-12-24 03:41:19.880 Df kernel[0:4bafc] (apfs) dev_init:313: disk8s1 device_handle block size 4096 block count 327680 features 0 internal
+2026-12-24 03:41:20.126 Df kernel[0:4bafc] (apfs) nx_mount:1308: disk8s1 initializing cache w/hash_size 8192 and cache size 32768
+2026-12-24 03:41:26.783 Df kernel[0:196] (apfs) tx_flush:1362: disk1 xid 15348 tx stats: # 1360 owait 46 29669us finish 1246 bar2 1233 f 377 enter 35 fq 16 33 140us close 0us prep 303us flush 8386us
+2026-12-24 03:41:28.081 Df kernel[0:4bafc] (apfs) nx_mount:1630: disk8s1 checkpoint search: largest xid 101, best xid 101 @ 7
+2026-12-24 03:41:28.081 Df kernel[0:4bafc] (apfs) nx_mount:1657: disk8s1 stable checkpoint indices: desc 6 data 14
+2026-12-24 03:41:30.161 Df kernel[0:4be48] (apfs) dev_init:310: disk9 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+2026-12-24 03:41:30.161 Df kernel[0:4be48] (apfs) dev_init:313: disk9 device_handle block size 4096 block count 327680 features 16 internal
+2026-12-24 03:41:30.299 Df kernel[0:4be48] (apfs) nx_mount:1308: disk9 initializing cache w/hash_size 8192 and cache size 32768
+2026-12-24 03:41:34.321 Df log[33493:4bfb6] [com.apple.log:] log run noninteractively, parent: 26693 (bash), args: 'log' 'show' '--start' '2026-12-24 03:38:49' '--style' 'compact' '--predicate' '(sender CONTAINS "apfs") OR (proces

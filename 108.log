@@ -1,0 +1,113 @@
+== 108
+ROW tag                fw kernel  load1  ready    cmd
+ROW signed-a        10.76  28.17  35.48  40.61  41.11 | guest: start 11.586341 mounted 11.612367 data 11.939169 services 12.020666  start 12.47 listen 12.47 now 12.47 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=3
+  32.576 AMFI: queried model name from device tree: ACPI
+  32.580 calling mpo_policy_init for AMFI
+  32.587 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  32.589 AMFI: Booted in a VM
+  33.966 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  33.982 AMFI: unable to obtain local signing public key from AKS: e00002bc
+  33.990 AMFI: developer mode is force enabled on this platform
+  33.993 AMFI: finished: 1 1
+  35.525 AMFI: '/sbin/launchd' is adhoc signed.
+  35.538 AMFI: code signature validation failed.
+  36.769 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  36.774 ASP: AMFI pointer initialized
+  36.900 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  40.101 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  40.123 AMFI: code signature validation failed.
+  40.169 UVM-PID1 up: start 11.586341 mounted 11.612367 data 11.939169 services 12.020666 
+  40.622 dns: listening on /var/run/mDNSResponder, 0 servers
+  40.912 disks: disk3s1 on /Volumes/uvmdata at 12.762 s
+  40.934 AMFI: '/usr/local/uvm/uvm-ifname.dylib' is adhoc signed.
+  40.954 AMFI: code signature validation failed.
+  45.990 net: en0 192.168.65.7/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 5223.2, up 0.1, dhcp 32.8, setup 11.7, all 5371.7
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether ae:7c:0b:40:39:74
+	inet 192.168.65.7 netmask 0xffffff00 broadcast 192.168.65.255
+	media: autoselect <full-duplex,flow-control>
+	status: active
+nameserver 192.168.65.1
+200 dns 0.508392 all 0.835388
+mount_hfs: Resource busy
+mount_hfs: error on mount(): error = -1.
+
+real	0m0.081s
+user	0m0.005s
+sys	0m0.036s
+
+real	0m0.038s
+user	0m0.006s
+sys	0m0.037s
+dyld[16]: <A1EF8CAD-316B-3761-9E8D-9273F6C6482E> /usr/libexec/configd
+dyld[16]: <A4C84994-4BA9-3F33-8C85-195F06D1EFEC> /usr/local/uvm/uvm-ifname.dylib
+dyld[16]: <2D9EF5BD-17D1-3544-BF2F-39AE517923AC> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[16]: <1543AE46-3195-3C5B-84E2-AC4C3AC49C49> /usr/lib/libbsm.0.dylib
+dyld[16]: <438C3EAA-1EB3-301E-81F8-91382B1EF565> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+.file
+.fseventsd
+.nofollow
+.resolve
+.vol
+.VolumeIcon.icns
+Applications
+bin
+cores
+dev
+etc
+Install macOS Sequoia.app
+Library
+opt
+private
+sbin
+System
+tmp
+Users
+usr
+var
+Volumes
+changed ls: 0
+disk3s1 /Volumes/uvmdata 12.762
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmdata (hfs, local, journaled)
+== A ghcr.io
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27238
+;ghcr.io.			IN	A
+ghcr.io.		98	IN	A	172.182.252.136
+;; Query time: 24 msec
+== AAAA ghcr.io
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 36018
+;ghcr.io.			IN	AAAA
+ghcr.io.		255	IN	SOA	dns1.p09.nsone.net. hostmaster.nsone.net. 1656467285 43200 7200 1209600 3600
+;; Query time: 18 msec
+== A api.github.com
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 62588
+;api.github.com.			IN	A
+api.github.com.		88	IN	A	172.182.252.137
+;; Query time: 21 msec
+== AAAA api.github.com
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 47102
+;api.github.com.			IN	AAAA
+github.com.		233	IN	SOA	ns-1707.awsdns-21.co.uk. awsdns-hostmaster.amazon.com. 1 7200 900 1209600 86400
+;; Query time: 19 msec
+== A apple.com
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 11710
+;apple.com.			IN	A
+apple.com.		20	IN	A	17.253.144.10
+;; Query time: 18 msec
+== AAAA apple.com
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 58455
+;apple.com.			IN	AAAA
+apple.com.		20	IN	AAAA	2620:149:af0::10
+;; Query time: 18 msec
+getaddrinfo            codeload.github.com: 207.91 ms, 0 (ok) 172.182.252.132
+getaddrinfo again      codeload.github.com: 3.68 ms, 0 (ok) 172.182.252.132
+getaddrinfo ADDRCONFIG codeload.github.com: 2.23 ms, 0 (ok) 172.182.252.132
+getaddrinfo            raw.githubusercontent.com: 35.22 ms, 0 (ok) 185.199.108.133 185.199.110.133 185.199.111.133 185.199.109.133
+getaddrinfo again      raw.githubusercontent.com: 3.96 ms, 0 (ok) 185.199.108.133 185.199.110.133 185.199.111.133 185.199.109.133
+getaddrinfo ADDRCONFIG raw.githubusercontent.com: 2.49 ms, 0 (ok) 185.199.108.133 185.199.110.133 185.199.111.133 185.199.109.133
+== who else has the entitlement
+/tmp/bs/usr/libexec/configd
+[exit 0 after 115 s]

@@ -1,0 +1,23 @@
+== 110
+codesign -f -s - --entitlements uvm-vmm.entitlements build/uvm-vmm-core
+ROW tag                fw kernel  load1  ready    cmd
+dyld-a: not ready
+Growing APFS data structures
+APFS Container Resize error code is 49157
+A problem occurred; undoing all changes
+Modifying partition map
+Error: -69606: A problem occurred while resizing APFS Container structures
+ROW dyld-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+Error: -69606: A problem occurred while resizing APFS Container structures
+Modifying partition map
+Modifying partition map
+grep: vm/serial.log: No such file or directory
+all-a: not ready
+Growing APFS data structures
+APFS Container Resize error code is 49157
+A problem occurred; undoing all changes
+Modifying partition map
+Error: -69606: A problem occurred while resizing APFS Container structures
+ROW all-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec
+Error: -69606: A problem occurred while resizing APFS Container structures
+grep: vm/serial.log: No such file or directory

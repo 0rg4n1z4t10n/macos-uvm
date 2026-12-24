@@ -1,0 +1,32 @@
+== 112
+"disk4" ejected.
+hdiutil: couldn't eject "disk5" - Resource busy
+"disk6" ejected.
+"disk8" ejected.
+ROW tag                fw kernel  load1  ready    cmd
+dyld-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           9
+ROW dyld-a          10.36      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+Error setting APFS Volume role: Unable to set the APFS Volume Role (-69599)
+repack: unpacked System/Library/dyld at 416 s
+Error setting APFS Volume role: Unable to set the APFS Volume Role (-69599)
+repack: volumes made (disk8s1, disk8s2) at 64 s
+repack: system copied at 415 s
+repack: unpacked System/Library/dyld at 416 s
+volume 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F is now 746D83D5-DCBF-433B-B4C5-F47933C8622F
+/dev/disk8s1      2871 1068      1717    39%   59350 17583440    0%   /private/tmp/uvm-pack-to/sys
+repack: Preboot copied at 416 s
+mkrecovery: recovery attached at 422 s
+mkrecovery: recovery inspected at 422 s
+mkrecovery: image changed at 423 s
+mkrecovery: image written at 423 s
+  11.359 
+  11.366 > 1. Reset NVRAM[004;001H  2. Toggle SIP (Disabled)[005;001H
+  11.369  |Shutdown|  |Restart|
+  11.369 
+  53.982 Choose the Operating System: OK
+uvmctl: cannot connect to vm/vsock/connect: Connection refused

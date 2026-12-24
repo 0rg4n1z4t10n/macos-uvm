@@ -1,0 +1,46 @@
+== 116
+hdiutil: couldn't eject "disk7" - Resource busy
+ROW tag                fw kernel  load1  ready    cmd
+room-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           9
+ROW room-a           7.79      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=nothing
+mkrecovery: unpacked nothing at 8 s
+mkrecovery: unpacked nothing at 8 s
+/dev/disk5s1      2871 1062      1723    39%   59310 17649560    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 8 s
+mkrecovery: recovery inspected at 8 s
+mkrecovery: image changed at 9 s
+mkrecovery: image written at 9 s
+   8.643 
+   8.649 > 1. Reset NVRAM[004;001H  2. Toggle SIP (Disabled)[005;001H
+   8.653  |Shutdown|  |Restart|
+   8.653 
+  53.124 Choose the Operating System: OK
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+dyld-a: not ready
+disk5s1	macOS Base System
+disk5s2	Preboot
+ditto: unrecognized option `--noPreserveHFSCompression'
+Usage: ditto [ <options> ] src [ ... src ] dst
+could not unpack System/Library/dyld
+ROW dyld-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+could not unpack System/Library/dyld
+grep: vm/serial.log: No such file or directory
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+all-a: not ready
+disk5s1	macOS Base System
+disk5s2	Preboot
+ditto: unrecognized option `--noPreserveHFSCompression'
+Usage: ditto [ <options> ] src [ ... src ] dst
+could not unpack System/Library/dyld
+ROW all-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec
+could not unpack System/Library/dyld
+grep: vm/serial.log: No such file or directory
