@@ -43,7 +43,7 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Off, and being tried in another form (live 200):
+Off, and being tried in another form (live 201):
 
 - The library cache's signature in two parts (`CACHE_HASHES=later`, README.md): dyld gets a small one, the kernel the full one after the
   first command. Loading `uvm-init` takes 0.19 s less than with one signature for the code, less in 7 of 7 pairs of starts (live 196 and 197);
