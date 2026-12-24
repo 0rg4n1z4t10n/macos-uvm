@@ -27,7 +27,6 @@ mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work
 if [ -n "$xcode" ]; then
   at "$xcode" /uvm/xcode noatime
   ln -sfn /uvm/xcode/Xcode.app /uvm/Xcode.app
-  [ -d /uvm/xcode/Caches ] && ln -sfn /uvm/xcode/Caches $CS/Caches
 fi
 [ -n "$runtime" ] && at "$runtime" /uvm/runtime rdonly,noatime
 if [ "$1" = -n ]; then
