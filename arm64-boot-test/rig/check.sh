@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the loader on a hosted Mac: fetch the parts, place them, start the kernel under emulation.
 # Apple's files stay in ~/Library/Caches and $WORK on this machine.
-# rig/runs holds one run per line: a name, then boot arguments. Two run at a time, because this runner has three cores.
+# rig/runs holds one run per line: a name, the number of CPUs, then boot arguments. Two run at a time, because this runner has three cores.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 T=build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
@@ -12,12 +12,12 @@ rm -rf "$WORK"; mkdir -p "$WORK"
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
 clang -dynamiclib -O1 -o "$WORK/devices.dylib" src/aes.c src/decode.c || exit 1
-run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" > "$WORK/$1/out.txt" 2>&1 &&
+run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 names=()
-while read -r name args; do
+while read -r name cpus args; do
   [ -z "$name" ] && continue
-  names+=("$name"); run "$name" "$args" < /dev/null &
+  names+=("$name"); run "$name" "$cpus" "$args" < /dev/null &
   ((${#names[@]} % 2 == 0)) && wait
 done < rig/runs
 wait

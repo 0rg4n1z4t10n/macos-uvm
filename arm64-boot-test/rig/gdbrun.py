@@ -44,7 +44,7 @@ serial, notes, sock, mon = (f"{work}/{n}" for n in ("serial.txt", "qemu.txt", "g
 for f in (serial, notes, sock, mon):
     if os.path.exists(f): os.remove(f)
 q = subprocess.Popen([
-    "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", "1",
+    "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", str(lay["cpus"]),
     "-display", "none", "-monitor", f"unix:{mon},server=on,wait=off", "-serial", f"file:{serial}", "-S",
     "-gdb", f"unix:{sock},server=on,wait=off", "-d", "unimp,guest_errors", "-D", notes,
     "-global", "gpex-pcihost.allow-unmapped-accesses=off",
@@ -77,6 +77,25 @@ def recv(timeout=None):
 
 def send(c): s.sendall(f"${c}#{sum(c.encode()) & 255:02x}".encode())
 def cmd(c): send(c); return recv()
+
+
+thread = "1"
+
+
+def stopped(r):
+    """Makes the CPU that stopped the one whose registers are read."""
+    global thread
+    t = re.search(r"thread:([0-9a-f]+)", r)
+    if t and t.group(1) != thread: thread = t.group(1); cmd(f"Hg{thread}")
+
+
+def step(pc):
+    """Runs one instruction on this CPU alone, past a breakpoint."""
+    if pc: cmd(f"z0,{pc:x},4")
+    cmd(f"vCont;s:{thread}")
+    if pc: cmd(f"Z0,{pc:x},4")
+
+
 def sysreg(n): return reg(sysregs[n])
 def reg(n): return int.from_bytes(bytes.fromhex(cmd(f"p{n:x}")), "little")
 def setreg(n, v): cmd(f"P{n:x}={v.to_bytes(8, 'little').hex()}")
@@ -153,7 +172,6 @@ def physical(pa, n=0, data=None):
 
 @MEM
 def aes_mem(_, pa, buf, n, write):
-    print(f"        aes {'writes' if write else 'reads'} {n} bytes at {pa:#x}")
     if write: physical(pa, data=C.string_at(buf, n))
     else: C.memmove(buf, physical(pa, n), n)
     return True
@@ -194,7 +212,7 @@ def device_access():
         physical(lay["gicd"] + (0x200 if now else 0x280) + intid // 32 * 4, data=(1 << intid % 32).to_bytes(4, "little"))
     x = lay["set_elr_reg"]
     values.setdefault(x, reg(x))
-    setreg(x, elr + 4); setreg(32, lay["set_elr"]); cmd("s")
+    setreg(x, elr + 4); setreg(32, lay["set_elr"]); step(0)
     for r, v in values.items():
         if r < 31: setreg(r, v & (1 << 64) - 1)
     setreg(32, lay["eret"])
@@ -258,9 +276,10 @@ while time.time() < deadline:
         r = recv(min(2, max(0.01, deadline - time.time())))
         if r is None: look()
     if r is None: s.sendall(b"\x03"); recv(5); break
+    stopped(r)
     pc = reg(32)
     if pc in vectors:
-        if not device_access(): cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
+        if not device_access(): step(pc)
         continue
     kind = actions.get(pc)
     if kind and kind[0] != "reg" and pc >> 40 and (base := sysreg("VBAR_EL1")) not in vectors:
@@ -279,8 +298,8 @@ while time.time() < deadline:
                 seen[w[1]] += 1
         if not pending[pc]: del pending[pc]
         if not kind:
-            cmd(f"z0,{pc:x},4")
-            if pc in pending: cmd("s"); cmd(f"Z0,{pc:x},4")
+            if pc in pending: step(pc)
+            else: cmd(f"z0,{pc:x},4")
             continue
     if not kind: state = f"unexpected stop {r} at {where(pc)}"; break
     if kind[0] == "reg":
@@ -305,7 +324,7 @@ while time.time() < deadline:
         key = (kind[1], *trace(5))
         if not seen[key] and len(seen) < 900: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
         seen[key] += 1
-    cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
+    step(pc)
 
 pc = reg(32)
 print(f"{seen['lookup']} lookups by name")

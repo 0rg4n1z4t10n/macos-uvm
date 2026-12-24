@@ -38,7 +38,7 @@ static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
                     "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree] [--map-disk]\n"
-                    "       uvm-boot-test place DIR [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
+                    "       uvm-boot-test place DIR CPUS [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
 
@@ -138,9 +138,9 @@ static void write_symbols(const boot_layout *l, NSString *path) {
     [out writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
 }
 
-static int place(const char *dir, const char *extra) {
+static int place(const char *dir, int cpus, const char *extra) {
     machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
-                 .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
+                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:@"%s serial=3 -v wdt=-1 keepsyms=1 %s", BASE_ARGS, extra];
@@ -165,7 +165,7 @@ static int place(const char *dir, const char *extra) {
         if ((w[i] & 0xffd80000) == 0xd5180000 && (crn == 11 || crn == 15) && boot_symbol(&l, l.kc_va + i * 4))
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
-    [j appendFormat:@"aes %#llx\naes2 %#llx\naes_irq %#x\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq];
+    [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\n", cpus, l.aes_pa[0], l.aes_irq];
     int found[2] = {0, 0};
     for (uint64_t i = 0; i < l.kc_size / 4 && !(found[0] && found[1]); i++) {
         if (!strstr(boot_symbol(&l, l.kc_va + i * 4) ?: "", "kernel")) continue;
@@ -315,7 +315,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
-        if ([cmd isEqual:@"place"] && argc > 2) return place(argv[2], argc > 3 ? argv[3] : "");
+        if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
         if ([cmd isEqual:@"tree"]) {
             blob b = map_file(@"devicetree.raw");
             dt_node *n = b.data ? dt_parse(b.data, b.len) : NULL;
