@@ -1,0 +1,1 @@
+ROW 6-off-trim     0.60 0.65 | guest: start 1.0 services 1.1 net 1.5 

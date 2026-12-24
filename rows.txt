@@ -1,0 +1,8 @@
+ROW 0-ref-finished 0.51 0.57 | guest: start 1.0 services 1.1 net 1.5 
+ROW 1-ref-finished 0.52 0.58 | guest: start 1.0 services 1.1 net 1.5 
+ROW 2-off-serial   0.66 0.73 | guest: start 1.0 services 1.1 net 1.5 
+ROW 3-off-pages    0.61 0.67 | guest: start 1.0 services 1.1 net 1.5 
+ROW 4-off-keepsyms 0.57 0.63 | guest: start 1.0 services 1.1 net 1.5 
+ROW 5-off-fresh    0.59 0.65 | guest: start 1.0 services 1.1 net 1.5 
+ROW 6-off-trim     0.60 0.65 | guest: start 1.0 services 1.1 net 1.5 
+ROW 7-ref-finished 0.50 0.56 | guest: start 1.0 services 1.1 net 1.5 

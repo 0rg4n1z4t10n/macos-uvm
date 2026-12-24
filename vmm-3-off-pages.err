@@ -1,0 +1,1 @@
+standin: virtio-blk hfs serial=0 keepsyms=1 named 4 4G BOOT_FLAGS=0x49 DROP_CLASSES=IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt* FRESH_MEMORY=1 PAGES_LATER=5000 PAGE_CHUNK=1 SMC=1 SYSTEM_ID=00407969c4e657a57cf6a1fb8b3cd5d3 TRIM=1
