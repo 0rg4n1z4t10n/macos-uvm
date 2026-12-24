@@ -18,5 +18,5 @@ for v in a b c; do
   "$T" fast2m-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=2048
   grep -h -i "superpage\|2 MB" vm/vmm.err | head -3
   "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; unset VMM_CORE
-done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
+done 2>&1 | grep --line-buffered -v "Terminated\|sleep 0.05\|vsock.py\|^done"
 for f in 4g fast fast2m delay3; do echo "== $f"; grep -h "init/release time\|delaying init" log/serial-$f-?.log; done

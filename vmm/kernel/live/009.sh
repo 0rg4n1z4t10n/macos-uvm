@@ -11,4 +11,4 @@ for v in a b c; do
   "$T" noiolog-$v "${base[@]}" BOOT_ARGS="serial=0x13"
   "$T" nbuf-$v "${base[@]}" BOOT_ARGS="serial=3 nbuf=1024"
   "$T" x2apic-$v "${base[@]}" VMM_FLAGS="-W -x"
-done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
+done 2>&1 | grep --line-buffered -v "Terminated\|sleep 0.05\|vsock.py\|^done"
