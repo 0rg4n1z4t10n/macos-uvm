@@ -86,7 +86,7 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
 | 614 | unit tests | not measured yet |
 | 615 | UI test | not measured yet |
-| 617 | app built for iPhone; signing | not measured yet |
+| 620 | app built for iPhone; signing | not measured yet |
 | 619 | iPhone's start with and without `diagnosticd` | not measured yet |
 | 618 | the VM's start with each addition | not measured yet |
 
