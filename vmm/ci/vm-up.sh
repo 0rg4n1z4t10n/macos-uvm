@@ -63,9 +63,7 @@ export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; prin
 echo "$UVM_T0" > t0
 rm -f vmm-silent.*
 start() {
-  # Two VMs at once often lose GitHub's Intel Macs.
-  for _ in $(seq 20); do pgrep -f "$VMM_CORE" > /dev/null || break; sleep 1; done
-  pgrep -fl "$VMM_CORE" && { echo "an earlier uvm-vmm still runs: not starting another"; exit 1; }
+  onevm || exit 1
   rm -f stdin serial.log vmm.err; mkfifo stdin
   nohup sleep 100000 > stdin 2>/dev/null &
   echo $! > stdin-holder.pid
