@@ -1,0 +1,13 @@
+== 167
+make: `build/hostfs' is up to date.
+dyld_shared_cache_x86_64: signature at 731.2, 5.72
+  0x7ff800000000 offset 0.0 size 515.6 r-x
+  0x7ff840000000 offset 515.6 size 49.2 r--
+  0x7ff84313c000 offset 564.9 size 10.2 rw-
+  0x7ff880000000 offset 575.1 size 156.1 r--
+dyld_shared_cache_x86_64.01: signature at 115.1, 0.91
+  0x7ff900000000 offset 0.0 size 57.0 r-x
+  0x7ff940000000 offset 57.0 size 5.5 r--
+  0x7ff940580000 offset 62.5 size 2.3 rw-
+  0x7ff980000000 offset 64.8 size 50.3 r--
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 67 s:  "disk": {"volume": "92B779E9-D1DF-8373-8665-857317315222", "disk": 2193469440, "files": 47446, 

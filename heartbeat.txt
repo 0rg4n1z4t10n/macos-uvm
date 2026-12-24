@@ -1,0 +1,14 @@
+15:38:11
+System-wide memory free percentage: 91%
+Pages free:                              605608.
+Pages wired down:                        323771.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+   94  11632  90.0   07:07 /usr/libexec/configd
+  168  10332  33.4   07:05 /usr/libexec/airportd
+  178  11844  17.2   07:05 /usr/sbin/mDNSResponder
+  405  13600  13.6   06:53 /usr/libexec/UserEventAgent (Aqua)
+ 6810   6936   5.7   03:16 /usr/libexec/InternetSharing
+ps: stdout: Broken pipe

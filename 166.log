@@ -1,0 +1,147 @@
+== 166
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+/Users/runner/work/macos-uvm/macos-uvm/out/hfs made in 132 s:  "disk": {"volume": "607B7BD1-4BFA-80DF-BA31-01C9E1C988EA", "disk": 2193465344, "files": 47445, "f
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/cachemap.py", line 6, in <module>
+    with open(path, "rb") as f:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64'
+ROW hfs-list       13.00 13.55 | guest: start 10.435082 mounted 10.443644 services 10.576927 data 10.739562 net 10.865 
+kcboot: kext list 636383 bytes, was 4326396 (47 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+3.414 pmap_initialized | 3.884 kernproc | 3.997 gIOCatalogue | 4.152 kernelcache_uuid_valid | 5.092 real_ncpus | 5.099 real_ncpus | 9.479 nbuf_headers | 9.479 nbuf_headers | 9.480 nbuf_headers | 9.483 nbuf_headers | 10.361 rootdev | 10.361 rootvp | 10.401 rootvnode | 
+/usr/lib/dyld: 0.6 of 1.0 MB in memory, 6 ranges, in 12 parts of 64 KB (0.8 MB)
+/usr/local/uvm/uvm-init: 0.1 of 0.3 MB in memory, 2 ranges, in 3 parts of 64 KB (0.2 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64: 12.4 of 734.8 MB in memory, 68 ranges, in 241 parts of 64 KB (15.1 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 1.8 of 115.6 MB in memory, 12 ranges, in 39 parts of 64 KB (2.4 MB)
+/usr/local/uvm/uvm-net: 0.1 of 0.3 MB in memory, 4 ranges, in 3 parts of 64 KB (0.2 MB)
+/bin/sh: 0.0 of 0.0 MB in memory, 1 ranges, in 1 parts of 64 KB (0.1 MB)
+/bin/bash: 0.4 of 0.6 MB in memory, 9 ranges, in 9 parts of 64 KB (0.6 MB)
+/usr/bin/true: 0.0 of 0.0 MB in memory, 0 ranges, in 0 parts of 64 KB (0.0 MB)
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init init                                                                 
+    6     2 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock       
+    7     2 /usr/local/uvm/uvm-init dns 
+    8     2 /usr/local/uvm/uvm-net net en0
+    9     2 /usr/local/uvm/uvm-init disks                                                                
+   24     6 ps axo pid,ppid,command
+      76     833 /Users/runner/work/macos-uvm/macos-uvm/vmm/guest/build/warm
+15.8584 MB listed
+/Users/runner/work/macos-uvm/macos-uvm/out/hfs made in 73 s:  "disk": {"volume": "C90C036D-9326-8EE3-82B6-DB0421315A48", "disk": 2193469440, "files": 47446, "fo
+ROW hfs-fork-1     4.01 4.48 | guest: start 3.113613 mounted 3.124050 services 3.183040 data 3.328049 net 3.435 
+kcboot: kext list 636383 bytes, was 4326396 (35 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.252 pmap_initialized | 1.480 kernproc | 1.543 gIOCatalogue | 1.621 kernelcache_uuid_valid | 1.810 real_ncpus | 1.813 real_ncpus | 2.368 nbuf_headers | 2.369 nbuf_headers | 2.371 nbuf_headers | 2.737 rootdev | 2.738 rootvp | 2.786 rootvnode | 
+ROW hfs-warm-1     3.54 3.93 | guest: start 2.739639 mounted 2.741425 services 2.769716 data 2.892102 net 2.958 
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.235 pmap_initialized | 1.477 kernproc | 1.544 gIOCatalogue | 1.644 kernelcache_uuid_valid | 1.789 real_ncpus | 1.792 real_ncpus | 2.370 nbuf_headers | 2.598 rootdev | 2.603 rootvp | 2.646 rootvnode | 
+ROW hfs-old-1      3.88 4.28 | guest: start 2.784932 mounted 2.790020 services 2.812147 data 2.978542 net 3.070 
+kcboot: kext list 636383 bytes, was 4326396 (45 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.453 pmap_initialized | 1.678 kernproc | 1.748 gIOCatalogue | 1.842 kernelcache_uuid_valid | 2.020 real_ncpus | 2.024 real_ncpus | 2.557 nbuf_headers | 2.558 nbuf_headers | 2.825 rootdev | 2.828 rootvp | 2.878 rootvnode | 
+ROW hfs-warm-2     3.68 4.04 | guest: start 2.951671 mounted 2.953295 services 2.977380 data 3.088226 net 3.149 
+kcboot: kext list 636383 bytes, was 4326396 (38 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.254 pmap_initialized | 1.523 kernproc | 1.613 gIOCatalogue | 1.697 kernelcache_uuid_valid | 1.902 real_ncpus | 1.907 real_ncpus | 2.503 nbuf_headers | 2.781 rootdev | 2.789 rootvp | 2.816 rootvnode | 
+ROW hfs-old-2      3.97 4.35 | guest: start 2.939408 mounted 2.944856 services 2.967173 data 3.137520 net 3.222 
+kcboot: kext list 636383 bytes, was 4326396 (51 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.545 pmap_initialized | 1.776 kernproc | 1.838 gIOCatalogue | 1.938 kernelcache_uuid_valid | 2.086 real_ncpus | 2.089 real_ncpus | 2.618 nbuf_headers | 2.620 nbuf_headers | 2.869 rootdev | 2.870 rootvp | 2.900 rootvnode | 
+ROW hfs-fork-2     3.54 3.96 | guest: start 2.716675 mounted 2.721462 services 2.764083 data 2.899933 net 2.990 
+kcboot: kext list 636383 bytes, was 4326396 (43 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.184 pmap_initialized | 1.439 kernproc | 1.503 gIOCatalogue | 1.581 kernelcache_uuid_valid | 1.732 real_ncpus | 1.737 real_ncpus | 2.275 nbuf_headers | 2.517 rootdev | 2.519 rootvp | 2.548 rootvnode | 
+ROW hfs-old-3      3.36 3.79 | guest: start 2.583707 mounted 2.592736 services 2.635220 data 2.762053 net 2.845 
+kcboot: kext list 636383 bytes, was 4326396 (26 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.126 pmap_initialized | 1.357 kernproc | 1.416 gIOCatalogue | 1.509 kernelcache_uuid_valid | 1.657 real_ncpus | 1.659 real_ncpus | 2.129 nbuf_headers | 2.336 rootdev | 2.337 rootvp | 2.366 rootvnode | 
+ROW hfs-fork-3     4.26 4.97 | guest: start 3.396106 mounted 3.402568 services 3.445983 data 3.633977 net 3.741 
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.184 pmap_initialized | 1.401 kernproc | 1.463 gIOCatalogue | 1.559 kernelcache_uuid_valid | 1.682 real_ncpus | 1.685 real_ncpus | 2.301 nbuf_headers | 2.304 nbuf_headers | 2.629 rootdev | 2.632 rootvp | 2.672 rootvnode | 
+ROW hfs-warm-3     3.92 4.37 | guest: start 3.048821 mounted 3.050759 services 3.081090 data 3.216404 net 3.289 
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.323 pmap_initialized | 1.587 kernproc | 1.658 gIOCatalogue | 1.771 kernelcache_uuid_valid | 1.969 real_ncpus | 1.970 real_ncpus | 2.483 nbuf_headers | 2.485 nbuf_headers | 2.744 rootdev | 2.746 rootvp | 2.779 rootvnode | 
+ROW hfs-fork-4     4.13 4.66 | guest: start 3.233758 mounted 3.239970 services 3.288171 data 3.437125 net 3.515 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.327 pmap_initialized | 1.605 kernproc | 1.674 gIOCatalogue | 1.799 kernelcache_uuid_valid | 2.010 real_ncpus | 2.012 real_ncpus | 2.632 nbuf_headers | 2.635 nbuf_headers | 2.916 rootdev | 2.916 rootvp | 2.967 rootvnode | 
+ROW hfs-warm-4     4.01 4.40 | guest: start 3.141694 mounted 3.145018 services 3.189140 data 3.353181 net 3.476 
+kcboot: kext list 636383 bytes, was 4326396 (31 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.286 pmap_initialized | 1.547 kernproc | 1.627 gIOCatalogue | 1.720 kernelcache_uuid_valid | 1.931 real_ncpus | 1.934 real_ncpus | 2.482 nbuf_headers | 2.483 nbuf_headers | 2.722 rootdev | 2.722 rootvp | 2.755 rootvnode | 
+ROW hfs-old-4      3.70 4.15 | guest: start 2.784189 mounted 2.790903 services 2.815382 data 2.995257 net 3.072 
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.237 pmap_initialized | 1.473 kernproc | 1.533 gIOCatalogue | 1.613 kernelcache_uuid_valid | 1.787 real_ncpus | 1.791 real_ncpus | 2.247 nbuf_headers | 2.485 rootdev | 2.485 rootvp | 2.512 rootvnode | 
+ROW hfs-warm-5     3.59 3.93 | guest: start 2.834333 mounted 2.836259 services 2.863692 data 2.975510 net 3.056 
+kcboot: kext list 636383 bytes, was 4326396 (27 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.180 pmap_initialized | 1.433 kernproc | 1.496 gIOCatalogue | 1.571 kernelcache_uuid_valid | 1.753 real_ncpus | 2.365 nbuf_headers | 2.623 rootdev | 2.625 rootvp | 2.658 rootvnode | 
+ROW hfs-old-5      3.87 4.35 | guest: start 3.000438 mounted 3.008270 services 3.032872 data 3.202791 net 3.297 
+kcboot: kext list 636383 bytes, was 4326396 (32 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.203 pmap_initialized | 1.444 kernproc | 1.530 gIOCatalogue | 1.614 kernelcache_uuid_valid | 1.821 real_ncpus | 1.823 real_ncpus | 1.827 real_ncpus | 2.355 nbuf_headers | 2.629 rootdev | 2.631 rootvp | 2.678 rootvnode | 
+ROW hfs-fork-5     4.01 4.55 | guest: start 3.057780 mounted 3.069034 services 3.153621 data 3.326743 net 3.407 
+kcboot: kext list 636383 bytes, was 4326396 (45 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.291 pmap_initialized | 1.520 kernproc | 1.587 gIOCatalogue | 1.686 kernelcache_uuid_valid | 1.863 real_ncpus | 1.866 real_ncpus | 2.341 nbuf_headers | 2.342 nbuf_headers | 2.603 rootdev | 2.603 rootvp | 2.642 rootvnode | 
+ROW hfs-old-6      3.68 4.16 | guest: start 2.789242 mounted 2.794162 services 2.819353 data 2.999045 net 3.075 
+kcboot: kext list 636383 bytes, was 4326396 (31 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.244 pmap_initialized | 1.478 kernproc | 1.541 gIOCatalogue | 1.642 kernelcache_uuid_valid | 1.776 real_ncpus | 1.778 real_ncpus | 2.305 nbuf_headers | 2.555 rootdev | 2.556 rootvp | 2.585 rootvnode | 
+ROW hfs-fork-6     4.25 4.74 | guest: start 3.250438 mounted 3.256542 services 3.303626 data 3.448411 net 3.539 
+kcboot: kext list 636383 bytes, was 4326396 (47 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.472 pmap_initialized | 1.725 kernproc | 1.794 gIOCatalogue | 1.868 kernelcache_uuid_valid | 2.041 real_ncpus | 2.045 real_ncpus | 2.688 nbuf_headers | 2.981 rootdev | 2.982 rootvp | 3.043 rootvnode | 
+ROW hfs-warm-6     3.61 4.02 | guest: start 2.764342 mounted 2.766785 services 2.804180 data 2.939585 net 3.024 
+kcboot: kext list 636383 bytes, was 4326396 (30 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.219 pmap_initialized | 1.445 kernproc | 1.529 gIOCatalogue | 1.602 kernelcache_uuid_valid | 1.804 real_ncpus | 1.807 real_ncpus | 2.302 nbuf_headers | 2.551 rootdev | 2.553 rootvp | 2.584 rootvnode | 
+fork  ready 4.07 first command 4.61 (4.48 3.96 4.97 4.66 4.55 4.74)
+warm  ready 3.65 first command 4.03 (3.93 4.04 4.37 4.40 3.93 4.02)
+old   ready 3.79 first command 4.22 (4.28 4.35 3.79 4.15 4.35 4.16)
+[exit 0 after 409 s]

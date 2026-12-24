@@ -1,0 +1,62 @@
+ROW hfs-late-1     5.16 5.48 | guest: start 3.801080 process-1 3.081280 init 3.187899 mounted 3.803321 services 3.840945 data 3.899077 net 4.015 agent start 3.902283 listen 3.907824 now 3.911481
+1.953 pmap_initialized | 2.215 kernproc | 2.312 gIOCatalogue | 2.400 kernelcache_uuid_valid | 2.671 real_ncpus | 2.675 real_ncpus | 2.675 real_ncpus | 3.756 nbuf_headers | 4.282 rootdev | 4.283 rootvp | 4.319 rootvnode | 
+NET hfs-late-1 address 6.09 started 6.13 lookup_(1282_ms) 7.42 connected 7.44 answer_HTTP/1.1_301 7.46
+ROW hfs-now-1      3.98 4.43 | guest: start 3.296525 process-1 1.967243 init 2.091504 mounted 3.299552 services 3.336694 data 3.415032 net 3.511 agent start 3.419119 listen 3.424437 now 3.429694
+1.090 pmap_initialized | 1.323 kernproc | 1.393 gIOCatalogue | 1.473 kernelcache_uuid_valid | 1.644 real_ncpus | 1.648 real_ncpus | 2.243 nbuf_headers | 2.470 rootdev | 2.471 rootvp | 2.506 rootvnode | 
+NET hfs-now-1 address 5.36 started 5.42 lookup_(1657_ms) 7.07 connected 7.10 answer_HTTP/1.1_301 7.12
+ROW hfs-look-1     4.28 4.57 | guest: start 3.375245 process-1 2.315568 init 2.604514 mounted 3.377042 services 3.407163 data 3.460528 net 3.534 agent start 3.462626 listen 3.469088 now 3.475157
+1.346 pmap_initialized | 1.584 kernproc | 1.641 gIOCatalogue | 1.720 kernelcache_uuid_valid | 1.925 real_ncpus | 1.927 real_ncpus | 1.929 real_ncpus | 2.427 nbuf_headers | 3.061 rootdev | 3.065 rootvp | 3.102 rootvnode | 
+NET hfs-look-1 address 5.21 started 5.25 lookup_(1290_ms) 6.54 connected 6.57 answer_HTTP/1.1_301 6.59
+ROW hfs-base-1     4.30 4.66 | guest: start 3.504043 process-1 2.456584 init 2.551207 mounted 3.507250 services 3.562065 data 3.687963 net 3.787 agent start 3.691111 listen 3.696353 now 3.701990
+1.178 pmap_initialized | 1.411 kernproc | 1.476 gIOCatalogue | 1.555 kernelcache_uuid_valid | 1.708 real_ncpus | 1.710 real_ncpus | 2.587 nbuf_headers | 2.588 nbuf_headers | 2.590 nbuf_headers | 3.016 rootdev | 3.019 rootvp | 3.047 rootvnode | 
+NET hfs-base-1 address 5.23 started 5.24 lookup_(1780_ms) 7.02 connected 7.05 answer_HTTP/1.1_301 7.07
+ROW hfs-now-2      4.89 5.32 | guest: start 3.849296 process-1 2.081151 init 2.275443 mounted 3.855175 services 3.965516 data 4.265055 net 4.416 agent start 4.272440 listen 4.278975 now 4.285314
+1.162 pmap_initialized | 1.397 kernproc | 1.461 gIOCatalogue | 1.543 kernelcache_uuid_valid | 1.729 real_ncpus | 1.734 real_ncpus | 1.735 real_ncpus | 2.258 nbuf_headers | 2.647 rootdev | 2.650 rootvp | 2.676 rootvnode | 
+NET hfs-now-2 address 6.66 started 6.71 lookup_(1874_ms) 8.58 connected 8.61 answer_HTTP/1.1_301 8.63
+ROW hfs-late-2     3.56 3.87 | guest: start 2.856192 process-1 2.138653 init 2.231808 mounted 2.858227 services 2.890559 data 2.944904 net 3.011 agent start 2.946850 listen 2.952655 now 2.956159
+1.356 pmap_initialized | 1.635 kernproc | 1.694 gIOCatalogue | 1.775 kernelcache_uuid_valid | 1.967 real_ncpus | 1.969 real_ncpus | 2.457 nbuf_headers | 2.707 rootdev | 2.708 rootvp | 2.737 rootvnode | 
+NET hfs-late-2 address 4.61 started 4.62 lookup_(1096_ms) 5.72 connected 5.75 answer_HTTP/1.1_301 5.77
+ROW hfs-base-2     3.72 4.00 | guest: start 2.798619 process-1 2.051650 init 2.146325 mounted 2.800794 services 2.838847 data 2.911114 net 2.994 agent start 2.914681 listen 2.921494 now 2.933401
+1.551 pmap_initialized | 1.769 kernproc | 1.837 gIOCatalogue | 1.944 kernelcache_uuid_valid | 2.079 real_ncpus | 2.081 real_ncpus | 2.564 nbuf_headers | 2.796 rootdev | 2.797 rootvp | 2.826 rootvnode | 
+NET hfs-base-2 address 4.61 started 4.64 lookup_(1465_ms) 6.11 connected 6.13 answer_HTTP/1.1_301 6.16
+ROW hfs-look-2     3.36 3.69 | guest: start 2.632864 process-1 1.930191 init 2.024082 mounted 2.635071 services 2.665579 data 2.725554 net 2.804 agent start 2.728387 listen 2.733548 now 2.743155
+1.191 pmap_initialized | 1.434 kernproc | 1.500 gIOCatalogue | 1.579 kernelcache_uuid_valid | 1.762 real_ncpus | 1.764 real_ncpus | 2.251 nbuf_headers | 2.507 rootdev | 2.511 rootvp | 2.543 rootvnode | 
+NET hfs-look-2 address 4.44 started 4.46 lookup_(1438_ms) 5.90 connected 5.93 answer_HTTP/1.1_301 5.95
+ROW hfs-look-3     13.14 13.80 | guest: start 11.708783 process-1 9.310085 init 9.456180 mounted 11.711498 services 12.099562 data 12.236563 net 12.508 agent start 12.238093 listen 12.251311 now 12.256874
+2.044 pmap_initialized | 2.430 kernproc | 2.510 gIOCatalogue | 2.617 kernelcache_uuid_valid | 3.136 real_ncpus | 3.139 real_ncpus | 3.142 real_ncpus | 9.076 nbuf_headers | 9.077 nbuf_headers | 10.051 rootdev | 10.054 rootvp | 10.093 rootvnode | 
+NET hfs-look-3 address 14.61 started 14.64 lookup_(2034_ms) 16.67 connected 16.70 answer_HTTP/1.1_301 16.72
+ROW hfs-base-3     5.73 6.11 | guest: start 4.506391 process-1 3.244398 init 3.394925 mounted 4.510255 services 4.554602 data 4.634568 net 4.738 agent start 4.637531 listen 4.646564 now 4.652860
+1.869 pmap_initialized | 2.187 kernproc | 2.276 gIOCatalogue | 2.422 kernelcache_uuid_valid | 2.672 real_ncpus | 2.675 real_ncpus | 2.677 real_ncpus | 3.746 nbuf_headers | 3.747 nbuf_headers | 4.272 rootdev | 4.273 rootvp | 4.308 rootvnode | 
+NET hfs-base-3 address 6.84 started 6.88 lookup_(1844_ms) 8.72 connected 8.75 answer_HTTP/1.1_301 8.77
+ROW hfs-late-3     6.07 6.50 | guest: start 4.919529 process-1 3.870227 init 3.989604 mounted 4.923475 services 4.968433 data 5.086212 net 5.491 agent start 5.090775 listen 5.101628 now 5.162205
+2.121 pmap_initialized | 2.471 kernproc | 2.559 gIOCatalogue | 2.680 kernelcache_uuid_valid | 3.004 real_ncpus | 3.014 real_ncpus | 4.356 nbuf_headers | 4.358 nbuf_headers | 4.715 rootdev | 4.721 rootvp | 4.769 rootvnode | 
+NET hfs-late-3 address 7.34 started 7.35 lookup_(4396_ms) 11.75 connected 11.79 answer_HTTP/1.1_301 11.81
+ROW hfs-now-3      6.52 7.02 | guest: start 4.850467 process-1 3.243507 init 3.387198 mounted 4.854071 services 4.930603 data 5.009202 net 5.118 agent start 5.016693 listen 5.025380 now 5.032181
+2.828 pmap_initialized | 3.122 kernproc | 3.227 gIOCatalogue | 3.319 kernelcache_uuid_valid | 3.536 real_ncpus | 3.539 real_ncpus | 4.272 nbuf_headers | 4.276 nbuf_headers | 4.686 rootdev | 4.693 rootvp | 4.723 rootvnode | 
+NET hfs-now-3 address 8.14 started 8.20 lookup_(2039_ms) 10.24 connected 10.28 answer_HTTP/1.1_301 10.30
+ROW hfs-base-4     4.45 4.79 | guest: start 3.607359 process-1 2.581220 init 2.691323 mounted 3.610056 services 3.652573 data 3.724721 net 3.813 agent start 3.727595 listen 3.736816 now 3.742705
+1.413 pmap_initialized | 1.729 kernproc | 1.828 gIOCatalogue | 1.973 kernelcache_uuid_valid | 2.213 real_ncpus | 2.219 real_ncpus | 2.809 nbuf_headers | 2.810 nbuf_headers | 3.221 rootdev | 3.221 rootvp | 3.273 rootvnode | 
+NET hfs-base-4 address 5.46 started 5.48 lookup_(1462_ms) 6.94 connected 6.97 answer_HTTP/1.1_301 6.99
+ROW hfs-look-4     4.53 5.02 | guest: start 3.699695 process-1 2.525993 init 2.665827 mounted 3.702313 services 3.753493 data 3.837030 net 3.952 agent start 3.841273 listen 3.848617 now 3.853214
+1.269 pmap_initialized | 1.522 kernproc | 1.587 gIOCatalogue | 1.668 kernelcache_uuid_valid | 1.835 real_ncpus | 1.838 real_ncpus | 1.840 real_ncpus | 2.699 nbuf_headers | 2.700 nbuf_headers | 3.130 rootdev | 3.136 rootvp | 3.197 rootvnode | 
+NET hfs-look-4 address 5.78 started 5.83 lookup_(1789_ms) 7.62 connected 7.64 answer_HTTP/1.1_301 7.66
+ROW hfs-now-4      4.75 5.19 | guest: start 3.892565 process-1 2.846133 init 2.971225 mounted 3.898309 services 3.955208 data 4.046133 net 4.147 agent start 4.047779 listen 4.056844 now 4.063038
+1.377 pmap_initialized | 1.746 kernproc | 1.837 gIOCatalogue | 1.987 kernelcache_uuid_valid | 2.245 real_ncpus | 3.189 nbuf_headers | 3.490 rootdev | 3.493 rootvp | 3.525 rootvnode | 
+NET hfs-now-4 address 6.22 started 6.29 lookup_(1919_ms) 8.22 connected 8.24 answer_HTTP/1.1_301 8.27
+ROW hfs-late-4     4.23 4.53 | guest: start 3.419995 process-1 2.339783 init 2.514919 mounted 3.423057 services 3.465527 data 3.526027 net 3.611 agent start 3.528527 listen 3.537958 now 3.544385
+1.372 pmap_initialized | 1.652 kernproc | 1.723 gIOCatalogue | 1.806 kernelcache_uuid_valid | 2.012 real_ncpus | 2.013 real_ncpus | 2.548 nbuf_headers | 2.549 nbuf_headers | 2.551 nbuf_headers | 2.554 nbuf_headers | 2.948 rootdev | 2.951 rootvp | 3.004 rootvnode | 
+NET hfs-late-4 address 5.11 started 5.13 lookup_(1615_ms) 6.75 connected 6.78 answer_HTTP/1.1_301 6.80
+ROW hfs-late-5     3.96 4.30 | guest: start 3.135019 process-1 2.148157 init 2.245431 mounted 3.137609 services 3.182226 data 3.250575 net 3.348 agent start 3.252939 listen 3.259421 now 3.269422
+1.276 pmap_initialized | 1.534 kernproc | 1.609 gIOCatalogue | 1.705 kernelcache_uuid_valid | 1.961 real_ncpus | 1.963 real_ncpus | 2.468 nbuf_headers | 2.472 nbuf_headers | 2.787 rootdev | 2.790 rootvp | 2.824 rootvnode | 
+NET hfs-late-5 address 4.97 started 4.99 lookup_(1878_ms) 6.87 connected 6.90 answer_HTTP/1.1_301 6.92
+ROW hfs-now-5      4.63 5.16 | guest: start 3.726673 process-1 2.406198 init 2.587339 mounted 3.730421 services 3.784346 data 3.898036 net 4.048 agent start 3.900974 listen 3.911108 now 3.919116
+1.456 pmap_initialized | 1.713 kernproc | 1.796 gIOCatalogue | 1.895 kernelcache_uuid_valid | 2.105 real_ncpus | 2.108 real_ncpus | 2.109 real_ncpus | 2.694 nbuf_headers | 2.695 nbuf_headers | 2.695 nbuf_headers | 2.696 nbuf_headers | 3.052 rootdev | 3.054 rootvp | 3.099 rootvnode | 
+NET hfs-now-5 address 6.32 started 6.44 lookup_(2424_ms) 8.87 connected 8.90 answer_HTTP/1.1_301 8.92
+ROW hfs-look-5     4.10 4.54 | guest: start 3.210613 process-1 2.087962 init 2.192182 mounted 3.219244 services 3.298043 data 3.385653 net 3.576 agent start 3.396224 listen 3.420870 now 3.429908
+1.234 pmap_initialized | 1.494 kernproc | 1.569 gIOCatalogue | 1.652 kernelcache_uuid_valid | 1.827 real_ncpus | 1.830 real_ncpus | 2.392 nbuf_headers | 2.392 nbuf_headers | 2.394 nbuf_headers | 2.708 rootdev | 2.709 rootvp | 2.743 rootvnode | 
+NET hfs-look-5 address 5.27 started 5.28 lookup_(1426_ms) 6.71 connected 6.74 answer_HTTP/1.1_301 6.76
+ROW hfs-base-5     4.15 4.47 | guest: start 3.095615 process-1 2.212702 init 2.343119 mounted 3.097812 services 3.145089 data 3.215294 net 3.311 agent start 3.218050 listen 3.226961 now 3.232693
+1.544 pmap_initialized | 1.809 kernproc | 1.878 gIOCatalogue | 1.985 kernelcache_uuid_valid | 2.164 real_ncpus | 2.170 real_ncpus | 2.805 nbuf_headers | 3.087 rootdev | 3.089 rootvp | 3.122 rootvnode | 
+NET hfs-base-5 address 5.07 started 5.10 lookup_(1443_ms) 6.54 connected 6.57 answer_HTTP/1.1_301 6.59
+ROW hfs-now-6      4.63 5.07 | guest: start 3.703805 process-1 2.097602 init 2.266294 mounted 3.706381 services 3.752735 data 3.845724 net 3.987 agent start 3.859063 listen 3.873452 now 3.886666
+1.374 pmap_initialized | 1.595 kernproc | 1.676 gIOCatalogue | 1.761 kernelcache_uuid_valid | 1.964 real_ncpus | 1.967 real_ncpus | 1.971 real_ncpus | 2.485 nbuf_headers | 2.788 rootdev | 2.788 rootvp | 2.831 rootvnode | 

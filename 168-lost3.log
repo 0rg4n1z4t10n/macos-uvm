@@ -1,0 +1,7 @@
+== 168
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 37 s:  "disk": {"volume": "FB9D7889-D59F-89C4-BF03-F96BD4EFBE06", "disk": 2193469440, "files": 47446, 
+/Users/runner/work/macos-uvm/macos-uvm/out/hfscode made in 20 s:  "disk": {"volume": "F0D6215E-EA1C-8D9A-BCB1-DD62466B524A", "disk": 2192068608, "files": 47446,
+/dev/disk1s1   325Gi   210Gi   100Gi    68%    2.3M  1.0G    0%   /System/Volumes/Data
