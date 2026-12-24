@@ -1,6 +1,7 @@
 # Guest memory: 400 MB of fresh memory written in the booted guest, per backing and run call. Same firmware (BHYVE-min) and OpenCore throughout.
 "$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
-git clone -q --depth 1 -b claude/own-kernel-e8u16e "https://github.com/$GITHUB_REPOSITORY" "$OUT/ownk" && make -C "$OUT/ownk/vmm/hv" -j4 build/uvm-vmm-core > log/ownk-make.txt 2>&1 || grep -A3 error log/ownk-make.txt | head -20
+make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
+perl -e 'alarm 60; exec @ARGV' git clone -q --depth 1 -b claude/own-kernel-e8u16e "https://github.com/$GITHUB_REPOSITORY" "$OUT/ownk" && make -C "$OUT/ownk/vmm/hv" -j4 build/uvm-vmm-core > log/ownk-make.txt 2>&1 || grep -A3 error log/ownk-make.txt | head -20
 export TOUCH=400
 T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
 base=(PID1=1 FB=0 FWNAME=BHYVE-min)

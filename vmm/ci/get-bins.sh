@@ -8,7 +8,7 @@ name=bins-$(git -C "$root" rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git -C "$
 [ "$(cat "$OUT/bins.name" 2>/dev/null)" = "$name" ] && exit 0
 for i in $(seq 90); do
   rm -rf "$OUT/bins.new"
-  if git clone -q --depth 1 -b "vmm-logs/$name" "https://github.com/$GITHUB_REPOSITORY" "$OUT/bins.new" 2>/dev/null; then
+  if perl -e 'alarm 60; exec @ARGV' git clone -q --depth 1 -b "vmm-logs/$name" "https://github.com/$GITHUB_REPOSITORY" "$OUT/bins.new" 2>/dev/null; then
     rm -rf "$OUT/bins"; mv "$OUT/bins.new" "$OUT/bins"; echo "$name" > "$OUT/bins.name"; echo "$name"; exit 0
   fi
   sleep 20
