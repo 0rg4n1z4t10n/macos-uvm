@@ -1,5 +1,6 @@
 # All cuts together on the OpenCore path: serial off, unpacked library cache, fast firmware; against serial off alone and against serial off with the unpacked cache. Five boots each, order rotated.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
+make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error|warning"
 rm -rf bins; git clone -q --depth 1 -b vmm-logs/bins-0e4031d39ef1-49c0777b81f8 "https://github.com/$GITHUB_REPOSITORY" bins; ls bins bins/oc
 image plain BOOT_ARGS=serial=0
 image dyld UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0
