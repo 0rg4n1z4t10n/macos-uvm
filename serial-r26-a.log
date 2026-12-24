@@ -1,0 +1,1076 @@
+   8.232 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-BE00-A146-6DAA" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   8.252 BdsDxe: starting Boot0001 "UEFI BHYVE SATA DISK BHYVE-BE00-A146-6DAA" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   9.747 00:000 00:000 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   9.756 00:009 00:009 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   9.758 00:018 00:009 AAPL: #[EB|H:IS] 0
+   9.764 00:023 00:004 AAPL: #[EB|LOG:INIT] 2026-12-24T07:16:42
+   9.773 00:026 00:003 AAPL: #[EB|VERSION] <"bootbase.efi 583~6005 (Official), built 2026-10-12T02:35:16-0700">
+   9.810 00:034 00:008 AAPL: #[EB|BUILD] <"BUILD-INFO[403]:{"DisplayName":"bootbase.efi","DisplayVersion":"583~6005","RecordUuid":"2D0903FA-37A4-4446-9248-EAEA8424A67E","BuildTime":"2026-10-12T02:35:16-0700","ProjectName":"efiboot","ProductName":"bootbase.efi","SourceVersion":"583","BuildVersion":"6005","BuildConfiguration":"Release","BuildType":"Official","Compiler":"clang-2100.0.123.2","SdkVersion":"26.7","SdkBuild":"25G325","TargetArchitectures":"x86_64"}">
+   9.818 00:071 00:036 AAPL: #[EB.CFG.DEV|!] Err(0xE) <- RT.GV booter-strict-xmlparser 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   9.821 00:080 00:008 AAPL: #[EB|CFG:DEV] r5 0x0 0x0
+   9.824 00:083 00:003 AAPL: #[EB|H:IS] 0
+   9.827 00:085 00:002 AAPL: #[EB|WL:MODE] 0
+   9.835 00:088 00:003 AAPL: #[EB|CFG:ARG] boot-save-log 0x0000000000000002 (0x0000000000000002 < 0xFFFFFFFFFFFFFFFF) default
+   9.845 00:097 00:008 AAPL: #[EB|CFG:ARG] wake-save-log 0x0000000000000002 (0x0000000000000002 < 0x0000000000000002) default
+   9.853 00:107 00:009 AAPL: #[EB|CFG:ARG] console       0x0000000000000001 (0x0000000000000001 < 0x0000000000000001) default
+   9.862 00:115 00:008 AAPL: #[EB|CFG:ARG] serial        0x0000000000000001 (0x0000000000000001 < 0x0000000000000000) default
+   9.871 00:124 00:008 AAPL: #[EB|CFG:ARG] preoslog      0x0000000000000001 (0x0000000000000001 < 0xFFFFFFFFFFFFFFFF) default
+   9.879 00:132 00:008 AAPL: #[EB|CFG:ARG] timestamps    0x0000000000000000 (0x0000000000000000 < 0xFFFFFFFFFFFFFFFF) default
+   9.894 00:141 00:008 AAPL: #[EB|CFG:ARG] log-level     0x0000000000000001 (0x0000000000000001 & 0x0000000000000021) default
+   9.900 00:152 00:010 AAPL: #[EB|CFG:ARG] breakpoint    0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+   9.909 00:162 00:010 AAPL: #[EB|CFG:ARG] kc-read-size  0x0000000000100000 (0x0000000000100000 < 0xFFFFFFFFFFFFFFFF) default
+   9.920 00:171 00:008 AAPL: #[EB|CFG:ARG] force-error   0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+   9.922 00:182 00:010 AAPL: #[EB|H:IS] 0
+   9.930 00:184 00:002 AAPL: #[EB|WL] 0 0 0x01 0x01   0 0x00
+   9.936 00:192 00:007 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+   9.938 00:198 00:005 AAPL: #[EB|B:VAw]
+   9.943 00:200 00:002 AAPL: #[EB|B:IAw]
+   9.947 00:204 00:004 AAPL: #[EB|WL] 0 0 0x01 0x01   2 0x00
+   9.949 00:208 00:004 AAPL: #[EB.BST.IDT|+]
+   9.951 00:211 00:002 AAPL: #[EB.BST.IDT|-]
+   9.955 00:213 00:002 AAPL: #[EB|WL] 0 0 0x01 0x01   3 0x00
+   9.959 00:217 00:004 AAPL: #[EB|WL] 0 0 0x01 0x01   4 0x00
+   9.962 00:221 00:003 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+   9.965 00:224 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   5 0x00
+   9.969 00:227 00:003 AAPL: #[EB.H.CHK|BM] 0x0000000000000000
+   9.977 00:231 00:003 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   9.981 00:239 00:008 AAPL: #[EB|WL] 0 0 0x01 0x01  23 0x0E
+   9.988 00:243 00:003 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+   9.993 00:249 00:006 AAPL: #[EB|WL] 0 0 0x01 0x01  24 0x0E
+  10.044 00:254 00:005 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  10.054 00:306 00:051 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  10.061 00:315 00:009 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  10.069 00:323 00:007 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  10.072 00:330 00:007 AAPL: #[EB|H:NOT]
+  10.075 00:333 00:002 AAPL: #[EB|SB:P] 0x0
+  10.092 00:336 00:003 AAPL: #[EB|LIMG:DP] Acpi(PNP0A03,0)/Pci(3|0)/SATA(0,FFFF)/HD(Part1,Sig8CE094F5-35C2-4203-B8EC-597551F9D04F)/VenMedia(BE74FCF7-0B7C-49F3-9147-01F4042E6842)
+  10.104 00:356 00:019 AAPL: #[EB|LIMG:FP] \799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D\System\Library\CoreServices\boot.efi
+  10.107 00:365 00:009 AAPL: #[EB|LIMG:OPT] 
+  10.119 00:370 00:004 AAPL: #[EB.OPT.LXF|F] <"\\799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  10.132 00:380 00:010 AAPL: #[EB.LD.LF|IN] 0 1 <"\\799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D\\System\\Library\\CoreServices\\com.apple.Boot.plist"> <"0">
+  10.143 00:394 00:013 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"\\799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  10.146 00:405 00:010 AAPL: #[EB.OPT.LXF|LF!] Err(0xE)
+  10.153 00:408 00:002 AAPL: #[EB.OPT.LXF|F] <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist">
+  10.160 00:414 00:006 AAPL: #[EB.LD.LF|IN] 0 1 <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist"> <"0">
+  10.164 00:424 00:009 AAPL: #[EB|KF] <"">
+  10.166 00:426 00:002 AAPL: #[EB|MBA:CL] <"">
+  10.169 00:428 00:002 AAPL: #[EB|MBA:NV] <"serial=3">
+  10.172 00:431 00:002 AAPL: #[EB|MBA:KF] <"">
+  10.175 00:433 00:002 AAPL: #[EB|MBA:OUT] <"serial=3">
+  10.179 00:436 00:002 AAPL: #[EB|OPT:BM] 0x80100
+  10.182 00:441 00:004 AAPL: #[EB|P:CPR] N
+  10.184 00:443 00:002 AAPL: #[EB|P:MPI] N
+  10.186 00:445 00:002 AAPL: #[EB|P:BPI] N
+  10.192 00:448 00:002 AAPL: #[EB.OPT.RKS|!] Err(0xE) <- BS.LocP EDB4A040-6D8A-11EC-8FAD-3E22FB93ADCF
+  10.196 00:454 00:006 AAPL: #[EB|KMR] 203943936
+  10.199 00:458 00:003 AAPL: #[EB.CS.CSKSD|+]
+  10.209 00:461 00:003 AAPL: #[EB.CS.CSKSD|!] Err(0xE) <- RT.GV boot-info-payload 8D63D4FE-BD3C-4AAD-881D-86FD974BC1DF
+  10.213 00:471 00:009 AAPL: #[EB|WL] 0 0 0x01 0x01   6 0x0E
+  10.215 00:474 00:003 AAPL: #[EB.CS.LFC|+]
+  10.225 00:477 00:002 AAPL: #[EB.LD.LF|IN] 0 1 <"System\\Library\\Caches\\com.apple.corestorage\\EncryptedRoot.plist.wipekey"> <"0">
+  10.233 00:490 00:013 AAPL: #[EB.FS.AGSVH|PU] 799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D
+  10.244 00:495 00:005 AAPL: #[EB.FS.AGSVH|!] Err(0xE) <- BS.LocHB 59D76AE4-37E3-55A7-B460-EF13D46E6020
+  10.247 00:506 00:010 AAPL: #[EB.G.CS|-?] Ok(0)
+  10.256 00:509 00:003 AAPL: #[EB.LD.LF|IN] 0 1 <"<null string>"> <"1">
+  10.282 00:541 00:031 AAPL: #[EB.B.SBS|SZ] 723512
+  10.292 00:548 00:007 AAPL: #[EB|B:SHA] <533497daaddedb9fbf210b8916da7450d9f2354f>
+  10.302 00:554 00:005 AAPL: #[EB.WL.PWLFNV|!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  10.303 00:561 00:006 AAPL: #[EB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+  10.434 00:691 00:130 AAPL: #[EB|WL:DT] 0xffffffff
+  10.444 00:696 00:004 AAPL: #[EB.LD.LKC|D] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+  10.456 00:708 00:012 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+  10.465 00:718 00:009 AAPL: #[EB.LD.LKC|R.2] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc">
+  20.471 10:725 10:006 AAPL: #[EB.LD.LKFS|-?] Ok(0)
+  20.491 10:739 00:014 AAPL: #[EB.LD.LKC|-?] Ok(0)
+  20.495 10:747 00:008 AAPL: #[EB|BST:REV1]
+  20.499 10:752 00:004 AAPL: #[EB|CSR:IN] 0x00000FEF
+  20.506 10:755 00:003 AAPL: #[EB|CSR:OUT] 0x00000FEF
+  20.511 10:763 00:007 AAPL: #[EB.BST.FBS|+]
+  20.530 10:779 00:016 AAPL: #[EB.BST.FBS|ADSZ] 0
+  20.534 10:786 00:006 AAPL: #[EB.BST.FBS|KSSZ] 0
+  20.538 10:790 00:003 AAPL: #[EB|SB:SBGMFNS] x86legacyap.im4m
+  20.551 10:795 00:005 AAPL: #[EB|RH:PF] usr\standalone\OS.dmg.root_hash
+  20.563 10:808 00:012 AAPL: #[EB|RH:MF] <"usr\\standalone\\OS.dmg.root_hash.x86legacyap.im4m">
+  20.570 10:819 00:011 AAPL: #[EB.LD.LF|IN] 0 1 <"usr\\standalone\\OS.dmg.root_hash"> <"0">
+  20.576 10:826 00:007 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"usr\\standalone\\OS.dmg.root_hash">
+  20.582 10:833 00:006 AAPL: #[EB.RH.LRH|P!] Err(0xE) <- EB.LD.LF
+  20.595 10:839 00:005 AAPL: #[EB.BST.FBS|!] Err(0xE) <- EB.RH.LRH
+  20.608 10:856 00:017 AAPL: #[EB|LOG:DT] 2026-12-24T07:16:53
+  20.622 10:869 00:013 AAPL: #[EB|LOG:EXITBS:START] 2026-12-24T07:16:53
+  20.637 #[EB|LOG:EXITBS:END] _
+  20.639 #[EB.BST.FBS|-]
+  20.641 #[EB|B:BOOT]
+  20.645 #[EB|LOG:HANDOFF TO XNU] _
+  20.652 ======== End of efiboot serial output. ========
+  20.785 PMAP: PCID enabled
+  20.801 Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64
+  21.030 pmap_startup() delaying init/free of page nums > 0x200000
+  24.047 pmap_startup() init/release time: 3014145 microsec
+  24.056 pmap_startup() delayed init/release of 0 pages
+  24.072 vm_page_bootstrap: 948618 free pages, 91766 wired pages, (up to 0 of which are delayed free)
+  24.081 VM bootstrap: 73 maps, 128 entries and 16 nodes available
+  24.088 Maximum number of VM swap files: 100
+  24.100 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  26.069 vm: "vm_compressor_mode" is 4
+  26.086 VM bootstrap done: 69 maps, 105 entries and 10 nodes left
+  26.178 standard timeslicing quantum is 10000 us
+  26.182 standard background quantum is 2500 us
+  26.191 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  26.199 Firehose configured: 16 chunks, 8 io pages
+  26.261 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  26.265 Long logs support configured: size: 16384
+  26.269 [trap_telemetry] trap_telemetry_init
+  26.278 mig_table_max_displ = 90 mach_kobj_count = 384
+  27.378 vm: creating swapout thread
+  27.383 vm: creating swapfile creation thread
+  27.387 vm: creating swapfile GC thread
+  27.419 IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+  27.425 IOServicePH::systemPowerChange to 0x30
+  27.435 IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+  27.505 ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:47:18 PDT 2026; root:AppleImage4-349.160.2~642/AppleImage4/RELEASE_X86_64
+  27.511 calling mpo_policy_init for AppleImage4
+  27.526 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  27.532 initUDIDEnforcement: /product node not found
+  27.539 AMFI: queried model name from device tree: ACPI
+  27.544 calling mpo_policy_init for AMFI
+  27.551 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  27.554 AMFI: Booted in a VM
+  27.558 calling mpo_policy_init for Sandbox
+  27.565 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  27.570 calling mpo_policy_init for Quarantine
+  27.578 Security policy loaded: Quarantine policy (Quarantine)
+  27.587 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  27.596 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+  27.602 ACMTRM: isFastSimTarget: isFastSim = NO.
+  27.621 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  27.621 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  27.627 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  27.636 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+  27.721 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  27.721 AppleCredentialManager: initImpl: called, KE[1].
+  27.721 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  27.721 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  27.721 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  27.756 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  27.766 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  27.784 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030323a30313a303100>.
+  27.796 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  27.809 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  27.822 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  27.845 ACM: Env_SetDataProvider: data provider *set* for var[69].
+  27.882 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  27.894 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  27.906 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  27.934 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  27.942 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  27.956 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  27.966 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  27.978 ACM: SEPControl_SetCallback: ACM control provider *set* for control code[4].
+  27.984 ACMFirstResponderKernelService: init: called, .
+  27.993 ACMTRM-S: init: called, starting PersistentStore service.
+  28.000 ACMTRM-A: init: called, starting TRM Analytics service.
+  28.007 ACMTRM-C: init: called, starting AccessoryCache service.
+  28.013 ACMTRM: init: called, starting TRM service.
+  28.022 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  28.032 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  28.044 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  28.058 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  28.071 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  28.085 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  28.098 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  28.111 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  28.123 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  28.135 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  28.149 ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0xffffffff <--- not found.
+  28.157 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  28.170 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  28.182 ACMTRM: initU32FromBootArg: trm_analytics_period = 0xffffffff <--- not found.
+  28.193 ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0xffffffff <--- not found.
+  28.205 ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0xffffffff <--- not found.
+  28.218 ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0xffffffff <--- not found.
+  28.230 ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0xffffffff <--- not found.
+  28.241 ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0xffffffff <--- not found.
+  28.254 ACMTRM: initU32FromBootArg: trm_policy_timeout = 0xffffffff <--- not found.
+  28.268 ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0xffffffff <--- not found.
+  28.279 ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0xffffffff <--- not found.
+  28.293 ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0xffffffff <--- not found.
+  28.316 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.340 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.363 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.407 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakYugB5ZqQ6F081OYSlbaoAulGGMNeMa-t1jJo/Library/Caches/com.apple.xbs/TemporaryDirectory.0oIuAA/Sources/AppleCredentialManager/AppleCredenACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+  28.433 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.443 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+  28.450 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+  28.470 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.491 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.511 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.556 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakYugB5ZqQ6F081OYSlbaoAulGGMNeMa-t1jJo/Library/Caches/com.apple.xbs/TemporaryDirectory.0oIuAA/Sources/AppleCredentialManager/AppleCredentialManACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+  28.580 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  28.587 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+  28.597 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+  28.606 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+  28.616 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+  28.625 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+  28.659 ACMTRM: _mapAndPublishTRM: sent kACMTRMMessage_PropertyChanged(#changes=4) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255, CUR: U(0) -(255).
+  28.672 ACMTRM: _mapAndPublishTRM: sent kACMHIDRMMessage_PropertyChanged(#changes=1) while LOCKED(1), HIDRM: DISABLED.
+  28.685 ACMTRM: _notifyClientsLocalHelper: sent kIOMessageServicePropertyChange(0xe0000130) -> 0x0.
+  28.691 ACMLockdownModeKernelService: init: called, .
+  28.700 ACMLockdownModeKernelService: init: returning, result = true.
+  28.707 AppleCredentialManager: initImpl: KE[1] INITED.
+  28.715 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+  28.722 AppleCredentialManager: startImpl: called, KE[1].
+  28.732 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  28.741 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+  28.747 ACMLockdownModeKernelService: start: called, .
+  28.755 ACMLockdownModeKernelService: start: returning, result = true.
+  28.762 AppleCredentialManager: startImpl: registering notifications.
+  28.768 AppleCredentialManager: startImpl: KE[1] STARTED.
+  28.775 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+  28.786 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+  28.800 "AppleKeyStore":pid:0,:368: starting (BUILT: Oct 12 2026 02:25:19) ("normal" variant 🌽 , 2155.160.13.0.1)
+  28.806 "AppleKeyStore":pid:0,:513: _sep_enabled = 0
+  28.810 [AppleLockdownMode - start] started
+  28.822 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+  28.832 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+  28.840 Registered CoreAnalyticsHub functions with xnu.
+  28.854 virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+  28.859 RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  28.870 ACPI: XSDT 0x00000000BFBFC000 00005C (v01 BHYVE  BVFACP   00000001      01000013)
+  28.879 ACPI: FACP 0x00000000BFBF7000 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+  28.889 ACPI: DSDT 0x00000000BFBF3000 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+  28.894 ACPI: FACS 0x00000000BFBFE000 000040
+  28.906 ACPI: APIC 0x00000000BFBF8000 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+  28.916 ACPI: HPET 0x00000000BFBF6000 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+  28.926 ACPI: MCFG 0x00000000BFBF5000 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+  28.936 ACPI: SSDT 0x00000000BFBF4000 000060 (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+  28.946 ACPI: BGRT 0x00000000BE4E9000 000038 (v01 INTEL  EDK2     00000002      01000013)
+  28.955 ACPI: SSDT 0x00000000BFBFD000 00010B (v02 ACDT   SsdtEC   00001000 INTL 20190509)
+  28.969 ACPI Error: [\_SB_.PCI0] Namespace lookup failure, AE_NOT_FOUND (20160930/dswload-292)
+  28.982 ACPI Exception: AE_NOT_FOUND, During name lookup/catalog (20160930/psobject-310)
+  28.999 ACPI Exception: AE_NOT_FOUND, (SSDT:  SsdtEC) while loading table (20160930/tbxfload-319)
+  29.011 ACPI Error: 1 table load failures, 2 successful (20160930/tbxfload-342)
+  29.039 pci (build 00:24:34 Oct 12 2026), flags 0xc3080, log mode flags 0x4, log flags 0x80000001, log RCs 0xffffffff
+  29.053 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+  29.060 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+  29.069 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+  29.075 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+  29.085 ASP: initializing bastion sandbox callback
+  29.093 no external trust caches found (segment length is zero)
+  29.150 IOAPIC: Version 0x11 Vectors 64:87
+  29.160 ACPI: Executed 1 blocks of module-level executable AML code
+  29.165 ACPI: sleep states S5
+  29.183 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  29.189 RTC: Only single RAM bank (128 bytes)
+  29.200 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  29.210 Lilu    config: @ automatically disabling on an unsupported operating system
+  29.220 Lilu    config: @ found a disabling argument or no arguments, exiting
+  29.227 VirtualSMC      init: @ failed to call parent 7
+  29.230 HPET: probeHPET() failed
+  29.241 VirtualSMC     efend: @ failed to load efi rt services for status
+  29.253 VirtualSMC      prov: @ legacy mode, most of the features are disabled!
+  29.265 VirtualSMC      vsmc: @ ignoring booter rev info due to forced gen 1
+  29.278 VirtualSMC     efend: @ failed to load efi rt services for serials
+  29.288 Lilu       rtc: @ rtc read failure 1 bytes from 180 E00002C2
+  29.298 VirtualSMC     efend: @ no extra rtc memory is present for key erase
+  29.305 lockdown_mode: lockdown mode in nvram is off
+  29.311 Copyright (c) 1982, 1986, 1989, 1991, 1993
+  29.329 	The Regents of the University of California. All rights reserved.
+  29.329 
+  29.335 MAC Framework successfully initialized
+  29.343 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  29.355 AMFI: unable to obtain local signing public key from AKS: e00002e6
+  29.365 AMFI: developer mode is force enabled on this platform
+  29.368 AMFI: finished: 1 1
+  29.375 [ PCI configuration begin ]
+  29.383 [IOPCIConfigurator::configure()] PCI configuration PC00
+  29.431 console relocated to 0xc0000000
+  29.439 [ PCI configuration end, bridges 1, devices 6 ]
+  29.493 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  29.493 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  29.495 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  29.506 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  29.513 [AHCI][PRT][00050000] InitializePort::689:Port 0
+  29.533 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  29.547 [AHCI][PRT][00030000] EnablePortOperation::3281:Enabling port 0
+  29.560 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+  29.569 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+  29.579 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+  29.591 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  29.605 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+  29.612 [AHCI][00050000] start::226:provider: <ptr>
+  29.622 [AHCI][00050000] start::291:Successfully initialized AHCI device
+  29.642 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  29.656 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+  29.663 [AHCI][00030000] start::226:provider: <ptr>
+  29.678 [AHCI][00030000] start::291:Successfully initialized AHCI device
+  29.692 [AHCI][HBA][00050000] start::519:Successfully initialized AHCI controller
+  29.704 [AHCI][HBA][00030000] start::519:Successfully initialized AHCI controller
+  29.712 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+  29.721 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+  29.727 [AHCI][DISK][00050000] start::420:
+  29.734 [AHCI][DISK][00030000] start::420:
+  29.747 [AHCI][DISK][00030000] start::530:Successfully initialized AHCI drive
+  29.763 using 16384 buffer headers and 10240 cluster IO buffer headers
+  29.772 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+  29.786 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+  29.801 apfs_module_start:3724: load: com.apple.filesystems.apfs, v2811.160.7, apfs-2811.160.7.702.4, 2026/10/11
+  29.812 ktriage_register_subsystem_strings: set subsystem 7 strings
+  29.823 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+  29.837 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+  29.904 [AHCI][DISK][00050000] start::530:Successfully initialized AHCI drive
+  29.915 ktriage_register_subsystem_strings: set subsystem 8 strings
+  29.931 mbinit: done [96 MB total pool size, (64/32) split]
+  29.939 New aio workqueue implementation selected
+  29.953 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+  29.969 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+  29.976 com.apple.AppleFSCompressionTypeDataless kmod start
+  29.984 com.apple.AppleFSCompressionTypeZlib kmod start
+  30.000 ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+  30.012 com.apple.AppleFSCompressionTypeDataless load succeeded
+  30.025 com.apple.AppleFSCompressionTypeZlib load succeeded
+  30.044 ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+  30.052 Setting up notifier for CoreAnalyticsHub
+  30.073 ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+  30.079 calling mpo_policy_init for ASP
+  30.091 calling mpo_policy_initbsd for ASP
+  30.097 ASP: NVRAM pointer initialized
+  30.100 ASP: No recovery key set
+  30.110 Security policy loaded: Apple System Policy (ASP)
+  30.118 skip attaching fsw to lo0 using legacy TX model
+  30.135 ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+  30.149 ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+  30.158 is_arv_enabled:3885: ================ ARV enabled ================
+  30.165 apfs_sysctl_register:1328: done registering sysctls.
+  30.176 rooting via boot-uuid from /chosen: 799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D
+  30.213 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+  30.219 AppleFileSystemDriver: using apfs-preboot-uuid
+  30.231 cryptoAlloc:626: Using 64 buffers with size 16384, 512 buffers size 65536
+  30.240 swcrypto_threadpool_init:1133: Starting ThreadPool
+  30.252 swcrypto_threadpool_init:1155: 4 threads would be used for the ThreadPool
+  30.270 specread_work_queue_init:155: number of threads used for specread work queue 3
+  30.287 dev_init:296: disk0s1 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:37:17)
+  30.306 dev_init:299: disk0s1 device_handle block size 4096 block count 364032 features 0 internal 
+  30.343 fletcher64_init:88: Selecting AVX2 implementation of fletcher64
+  30.377 nx_mount:1230: disk0s1 initializing cache w/hash_size 8192 and cache size 32768
+  30.390 nx_mount:1548: disk0s1 checkpoint search: largest xid 105, best xid 105 @ 9
+  30.409 nx_mount:1575: disk0s1 stable checkpoint indices: desc 8 data 19
+  30.431 authenticate_efi_forwarded_roothash:3984: evaluating authenticity of root hash
+  30.462 populate_value_from_memory_descriptor:14523: populate_value_from_memory_descriptor md is NULL
+  30.483 apfs_extract_root_hash_and_manifest_x86:14579: populate_value_from_memory_descriptor for root hash failed: 22
+  30.503 authenticate_efi_forwarded_roothash:3989: apfs_extract_root_hash_and_manifest failed with error: Invalid argument (22)
+  30.514 AppleFileSystemDriver: publishing boot-uuid-media=disk2s1 (macOS Base System)
+  30.562 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartitionScheme/Untitled 1@1/AppleAPFSConBSD root: disk2s1, major 1, minor 5
+  30.576 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x5), isssd is (0)
+  30.583 bufattr_get_apfs:9423: Volume not mounted
+  30.589 disk2s1: device is not readable.
+  30.596 hfs_mountfs: buf_meta_bread failed with 13
+  30.606 hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+  30.611 hfs_mountroot failed: 13
+  30.619 apfs_vfsop_mountroot:3122: apfs: mountroot called!
+  30.641 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x5), isssd is (0)
+  30.647 dev_init:296: disk2 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:37:17)
+  30.662 dev_init:299: disk2 device_handle block size 4096 block count 364032 features 16 internal 
+  30.675 nx_mount:1230: disk2 initializing cache w/hash_size 16384 and cache size 40960
+  30.692 nx_mount:1548: disk2 checkpoint search: largest xid 105, best xid 105 @ 9
+  30.702 nx_mount:1575: disk2 stable checkpoint indices: desc 8 data 19
+  30.721 er_state_obj_get_for_recovery:8439: disk2s1 No ER state object for volume macOS Base System - rolling is not happening, nothing to recover.
+  30.735 fs_lookup_root_snapshot_name:375: disk2s1 failed to get root-snapshot-name from DT
+  30.758 apfs_find_named_root_snapshot_xid:2129: disk2s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+  30.772 apfs_find_named_root_snapshot_xid:2167: disk2s1 The global payload bytes pointer is NULL
+  30.790 apfs_vfsop_mount:2886: disk2s1 failed to find named root snapshot: Need authenticator (81)
+  30.814 apfs_log_op_with_proc:3197: disk2s1 mounting volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  30.845 handle_mount:890: disk2s1 vol-uuid: 799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D block size: 4096 block count: 364032 (unencrypted; flags: 0x1; features: 1.0.12)
+  30.858 handle_mount:903: disk2s1 setting dev block size to 4096 from 512
+  30.873 nx_volume_group_update:712: disk2s1 Volume macOS Base System is not in a volume group
+  30.895 apfs_log_op_with_proc:3197: disk2s1 mount-complete volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  30.903 load_init_program: attempting to load /sbin/launchd
+  30.907 vm: initializing swap
+  30.911 vm: starting swapout thread
+  30.918 vm: starting swapfile creation thread
+  30.924 vm: starting swapfile GC thread
+  30.928 VM Swap Subsystem is ON
+  30.942 ReadFileWrapper::open failed (errno 2) /System/Library/Security/OSLaunchPolicyData
+  30.949 ReadFileWrapper::fileSize error, no file
+  30.957 fetchPseudoTrustcacheData_locked: file not found
+  30.981 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  30.991 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+  31.003 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  31.020 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+  31.028 [AHCI][00020000] start::226:provider: <ptr>
+  31.055 [AHCI][00020000] start::291:Successfully initialized AHCI device
+  31.145 [AHCI][HBA][00020000] start::519:Successfully initialized AHCI controller
+  31.150 [AHCI][DISK][00020000] start::420:
+  31.158 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+  31.217 [AHCI][DISK][00020000] start::530:Successfully initialized AHCI drive
+  31.226 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+  31.242 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+  31.350 shared_region: 0x7bfe22dde3b8ad47 [1(launchd)] check_np(0x7ff7bcee2d38) vm_shared_region_start_address() returned 0x1
+  31.524 Darwin Ignition Sequence Version 1.0.0: Sun Oct 11 23:43:09 PDT 2026; root:libignition-58~38688/libignition_core/RELEASE_X86_64
+  31.534 libignition: 1: arguments           :
+  31.543 libignition: 1:   ignition level    : 0x5
+  31.559 libignition: 1:   force dylib root  : 0x0
+  31.620 libignition: 1:   halt after stage  : n/a
+  31.627 libignition: 1: configuration         :
+  31.635 libignition: 1:   program             : launchd
+  31.642 libignition: 1:   os environment      : n/a
+  31.657 libignition: 1:   rd                  : n/a
+  31.664 libignition: 1:   arp0                : n/a
+  31.664 libignition: 1:   rp                  : n/a
+  31.664 libignition: 1:   pivot src           : n/a
+  31.669 libignition: 1:   root ramdisk        : 0x0
+  31.688 libignition: 1:   restore             : 0x0
+  31.690 libignition: 1:   root device info    : 0x0
+  31.710 libignition: 1:   can haz debugger    : 0x0
+  31.753 libignition: 1:   rootfs mount flags  : 0x480d001
+  31.795 libignition: 1:   ecid                : 0x0
+  31.807 libignition: 1:   volume group uuid   : 799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D
+  31.815 libignition: 1:   hardware target     : x86legacyap
+  31.824 libignition: 1:   initproc            : 0x1
+  31.832 libignition: 1:   single user         : 0x0
+  31.842 libignition: 1:   userspace reboot    : 0x0
+  31.849 libignition: 1:   x86 translated      : 0x0
+  31.857 libignition: 1:   secure boot level   : 0x3
+  31.863 libignition: 1:   os version          : n/a
+  31.867 libignition: 1: parameters          :
+  31.900 libignition: 1:   version           : 0x1
+  31.908 libignition: 1:   argc              : 0x1
+  31.917 libignition: 1:   log fd            : 0xffffffffffffffff
+  31.919 libignition: 1:   platform          : 0x1
+  31.925 libignition: 1: boot spec           :
+  31.930 libignition: 1:   name              : local
+  31.945 libignition: 1:   stage count       : 0x8
+  31.957 libignition: 1:        hello: commence primary ignition
+  31.967 libignition: 1:        hello: hello from launchd.1
+  31.975 libignition: 1:      preboot: mounting preboot
+  31.987 libignition: 1:      preboot: preboot device: /dev/disk2s2
+  32.015 libignition: 1:      preboot: preboot mount point: /System/Volumes/Preboot
+  32.078 libignition: 1:      preboot: mounting preboot: dev = /dev/disk2s2, uid = 0, gid = 0
+  32.090 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x5), isssd is (0)
+  32.108 spaceman_metazone_init:111: disk2 no metazone for device 0, of size 1491075072 bytes, block_size 4096
+  32.164 spaceman_allocation_init:503: disk2 Initialize soft block-out range 0 0er_state_obj_get_for_recovery:8439: disk2s2 No ER state object for volume Preboot - rolling is not happening, nothing to recover.
+  32.173 spaceman_scan_free_blocks:4461: disk2 scan took 0.022796 s (no trims)
+  32.189 spaceman_fxc_print_stats:477: disk2 dev 0 smfree 28999/364032 table 128/128 blocks 14362 25:112:1061 49.52% range 5573:351280 96.49% scans 1
+  32.208 spaceman_fxc_print_stats:496: disk2 dev 0 scan_stats[2]: foundmax 1061 extents 8605 blocks 14637 long 25 avg 1 50.47% range 4011:353788 97.18%
+  32.223 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.237 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.250 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.293 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.329 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 64 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.357 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.375 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.396 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.415 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.446 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.466 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.485 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.506 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.527 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.544 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.564 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.580 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.594 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.610 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.626 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.642 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 95 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.660 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.675 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.690 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.706 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.723 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.738 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.751 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.766 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.780 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.792 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.806 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.820 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.836 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.852 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 256 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.868 _vnode_dev_unmap_flush_and_unlock:1822: disk2 trim'ing 93 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+  32.881 spaceman_scan_free_blocks:4431: disk2 scan took 0.002350 s, trims took 0.001089 s
+  32.893 spaceman_scan_free_blocks:4435: disk2 28999 blocks free in 8733 extents, avg 3.32
+  32.907 spaceman_scan_free_blocks:4444: disk2 28999 blocks trimmed in 8733 extents (0 us/trim, 8019283 trims/s)
+  32.922 spaceman_scan_free_blocks:4447: disk2 trim distribution 1:7892 2+:166 4+:410 16+:215 64+:36 256+:14
+  32.937 apfs_log_op_with_proc:3197: disk2s2 mounting volume Preboot, requested by: launchd (pid 1); parent: kernel_task (pid 0)
+  32.958 handle_mount:890: disk2s2 vol-uuid: 3A6F4A14-D8DE-4C0D-8B94-C0BEC421D213 block size: 4096 block count: 364032 (unencrypted; flags: 0x1; features: 1.0.2)
+  32.968 handle_mount:903: disk2s2 setting dev block size to 4096 from 512
+  32.982 apfs_lowdisk_check_volume:355: disk2s2 sending lowdisk notification: 0x2000 N with free: 33144 status: 0x2000 N
+  32.995 nx_volume_group_update:706: disk2s2 Volume Preboot role 0x10 is not a System or Data volume
+  33.013 apfs_log_op_with_proc:3197: disk2s2 mount-complete volume Preboot, requested by: launchd (pid 1); parent: kernel_task (pid 0)
+  33.023 libignition: 1: cryptex1 sniff: detecting cryptex1 directory
+  33.031 libignition: 1: cryptex1 sniff: ignition failed: 8
+  33.037 libignition: 1: ignition boot failed: 8
+  33.041 ignite() returned 8
+  33.043 ignition disabled
+  33.062 shared_region: 0x7bfe22dde3b8ad47 [1(launchd)] check_np(0x7ff7bcee1c88) vm_shared_region_start_address() returned 0x1
+  33.292 Previous shutdown cause: 5
+  33.298 DSMOS has arrived
+  34.419 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  34.429 ASP: AMFI pointer initialized
+  34.813 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  34.953 dyld: simulator status (/ rw: true; kernel: false, platform: false; pthread: false
+  38.857 com.apple.xpc.launchd|2026-12-24 07:17:10.339331 <Notice>: hello, launchd UUID: 818BE5AC-FB6C-32C5-96BB-9853613C3948
+  38.903 com.apple.xpc.launchd|2026-12-24 07:17:11.202901 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 02:23:26 PDT 2026; root:libxpc_executables-3102.160.5.700.1~3/launchd/RELEASE_X86_64
+  38.955 skip attaching fsw to lo0 using legacy TX model
+  38.968 com.apple.xpc.launchd|2026-12-24 07:17:11.203114 <Notice>: boot-args = serial=3
+  38.986 com.apple.xpc.launchd|2026-12-24 07:17:11.203390 <Notice>: BaseSystem environment starting.
+  39.000 com.apple.xpc.launchd|2026-12-24 07:17:11.264567 (system) <Notice>: entering ondemand mode
+  39.013 com.apple.xpc.launchd|2026-12-24 07:17:11.274650 (system) <Notice>: created
+  39.038 com.apple.xpc.launchd|2026-12-24 07:17:11.381736 (exclaves-boot) <Notice>: Doing boot task
+  39.054 com.apple.xpc.launchd|2026-12-24 07:17:11.385595 (fsck) <Notice>: Skipping boot-task
+  39.069 com.apple.xpc.launchd|2026-12-24 07:17:11.385709 (mount-phase-1) <Notice>: Doing boot task
+  47.131 mount_by_role:448: failed to find volume with role = 8 in APFS container with volcnt = 0 for root device /dev/disk2s1 with status 49245
+  47.140 mount_vm:689: No VM volume on /dev/disk2s1, creating
+  47.150 apfs_newfs:32344: disk2s3 FS will NOT be encrypted.
+  47.193 mount_vm:692: Created VM volume on /dev/disk2s1, re-trying mount again
+  47.205 mount_by_role:526: Mounting /dev/disk2s3 on /System/Volumes/VM
+  47.218 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x5), isssd is (0)
+  47.229 set_cloneinfo_id_epoch:29733: disk2s3 set cloneinfo_id_epoch to 16
+  47.249 er_state_obj_get_for_recovery:8439: disk2s3 No ER state object for volume VM - rolling is not happening, nothing to recover.
+  47.267 apfs_log_op_with_proc:3197: disk2s3 mounting volume VM, requested by: apfs_boot_util (pid 2); parent: launchd (pid 1)
+  47.290 handle_mount:890: disk2s3 vol-uuid: 459D4B03-3DBA-4801-B462-FF00B00B73A3 block size: 4096 block count: 364032 (unencrypted; flags: 0x1; features: 1.0.2)
+  47.303 handle_mount:903: disk2s3 setting dev block size to 4096 from 512
+  47.320 apfs_lowdisk_check_volume:355: disk2s3 sending lowdisk notification: 0x2000 N with free: 33137 status: 0x2000 N
+  47.323 nx_volume_group_update:706: disk2s3 Volume VM role 0x8 is not a System or Data volume
+  47.339 apfs_log_op_with_proc:3197: disk2s3 mount-complete volume VM, requested by: apfs_boot_util (pid 2); parent: launchd (pid 1)
+  47.353 kern_direct_file(/System/Volumes/VM/kernelcore): vp size 0, alloc 0, mp free 135266304, keep free 1048576
+  47.370 mount_by_role:490: volume /dev/disk2s2 with role = 10 already mounted at /System/Volumes/Preboot in APFS container for root device /dev/disk2s1
+  47.387 mount_by_role:448: failed to find volume with role = c0 in APFS container with volcnt = 0 for root device /dev/disk2s1 with status 49245
+  47.399 mount_phase_one:1910: Update volume mount failed - error c05d (errno 93). Ignoring...
+  47.406 kern_open_file_for_direct_io(<ptr>, 0)
+  47.409 kern_open_file_for_direct_io took 63 ms
+  47.421 Opened file /System/Volumes/VM/kernelcore, size 1048576, extents 1, maxio 2000000 ssd 0
+  47.428 polled file major 1, minor 0, blocksize 4096, pollers 5
+  47.437 SMCPI::probe ERROR: kRootDomainSleepReasonKey not found
+  47.452 Opened corefile of size 1 MB
+  47.521 com.apple.xpc.launchd|2026-12-24 07:17:19.857374 (data-protection) <Notice>: Doihandle_get_dev_by_role:13157: disk2s1 lookup takes place in a volume group, but the source volume is not in one
+  47.523 ng boot task
+  47.538 com.apple.xpc.launchd|2026-12-24 07:17:19.867452 (data-protection) <Notice>: optional boot task not present
+  47.551 com.apple.xpc.launchd|2026-12-24 07:17:19.867517 (detect-installed-roots) <Notice>: Doing boot task
+  47.564 com.apple.xpc.launchd|2026-12-24 07:17:19.867684 <Notice>: No cookie from system volume
+  47.576 com.apple.xpc.launchd|2026-12-24 07:17:19.867723 <Notice>: No cookie from system volume
+  47.595 com.apple.xpc.launchd|2026-12-24 07:17:19.867754 <Notice>: No cookie: /System/Volumes/Preboot/799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D/.roots-installed
+  47.615 com.apple.xpc.launchd|2026-12-24 07:17:19.867918 <Notice>: No cookie: /System/Volumes/iSCPreboot/799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D/.roots-installed
+  47.627 com.apple.xpc.launchd|2026-12-24 07:17:19.867938 (select-boot-mode) <Notice>: Doing boot task
+  47.641 com.apple.xpc.launchd|2026-12-24 07:17:19.867984 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 22
+  47.661 com.apple.xpc.launchd|2026-12-24 07:17:19.868014 <Notice>: No cookie: /System/Volumes/Preboot/799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D/var/db/.com.apple.eacs
+  47.684 com.apple.xpc.launchd|2026-12-24 07:17:19.868282 <Notice>: No cookie: /System/Volumes/Preboot/799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D/var/db/.com.apple.templatemigration
+  47.697 com.apple.xpc.launchd|2026-12-24 07:17:19.868296 (commit-boot-mode) <Notice>: Doing boot task
+  47.708 com.apple.xpc.launchd|2026-12-24 07:17:19.868305 <Notice>: boot-mode committed: (null)
+  47.721 com.apple.xpc.launchd|2026-12-24 07:17:19.868315 (auto-pivot-root) <Notice>: Doing boot task
+  47.737 com.apple.xpc.launchd|2026-12-24 07:17:19.868326 (allow-non-platform-code) <Notice>: Doing boot task
+  47.750 com.apple.xpc.launchd|2026-12-24 07:17:19.868333 <Notice>: allowing non-platform code now
+  47.765 com.apple.xpc.launchd|2026-12-24 07:17:19.868349 (restore-datapartition) <Notice>: Doing boot task
+  47.791 AMFI: [non-fatal] unable to accelerate context: com.apple.rc_script_wrapper | 65285
+  48.053 rc.temporaryDataVolume -- Arguments:[]
+  48.165 + /usr/libexec/bs-data-tasks -P 1
+  48.187 AMFI: [non-fatal] unable to accelerate context: com.apple.bs-data-tasks | 65285
+  48.223 Running phase: 1
+  48.244 handle_get_dev_by_role:13157: disk2s1 lookup takes place in a volume group, but the source volume is not in one
+  48.260 stash_data_volume_unlock_record: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 22 (Invalid argument)
+  48.272 + /sbin/umount -f -v -A -t tmpfs
+  48.316 + /sbin/mount_tmpfs -s 2684354560 /System/Volumes/Data
+  48.368 + ditto /System/Library/Templates/Data /System/Volumes/Data/
+  48.391 AMFI: [non-fatal] unable to accelerate context: com.apple.ditto | 65285
+  55.176 + mkdir -p /var/log/dm
+  55.287 + mkdir -p /var/tmp/RecoveryTemp
+  55.379 + mkdir -p /var/tmp/InstallerCookies
+  55.525 + mkdir -p /var/tmp/OSISPredicateUpdateProductTemp
+  55.591 + mkdir -p /var/root/Library/Keychains
+  55.635 + mkdir -p /var/root/Library/Containers
+  55.676 + mkdir -p -m 1777 /var/db/mds
+  55.714 + /usr/libexec/setlanguage
+  56.038 Found language hint: en-US
+  56.042 Text will layout left to right.
+  56.052 + /sbin/mount_tmpfs -s 33554432 /Volumes
+  56.086 + /usr/libexec/prebootensurer
+  56.124 AMFI: [non-fatal] unable to accelerate context: com.apple.prebootensurer | 65285
+  56.156 This tool is only designed to run on ARM based Macs.
+  56.162 + /usr/libexec/bs-data-tasks -P 2
+  56.222 Running phase: 2
+  56.239 handle_get_dev_by_role:13157: disk2s1 lookup takes place in a volume group, but the source volume is not in one
+  56.245 fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 22
+  56.250 + set +ex
+  56.268 com.apple.xpc.launchd|2026-12-24 07:17:28.610546 (mount-phase-2) <Notice>: Skipping boot-task
+  56.283 com.apple.xpc.launchd|2026-12-24 07:17:28.610979 (enable-swap) <Notice>: Skipping boot-task
+  56.297 com.apple.xpc.launchd|2026-12-24 07:17:28.611460 (sandbox-enable-root-translation) <Notice>: Doing boot task
+  56.308 com.apple.xpc.launchd|2026-12-24 07:17:28.611824 (rc.cdrom) <Notice>: Doing boot task
+  56.354 rc.cdrom -- Arguments:[]
+  56.427 apfs_log_op_with_proc:3197: disk2s1 updating mounted volume macOS Base System, requested by: mount_apfs (pid 25); parent: mount (pid 24)
+  56.552 rc.prelogindata -- Arguments:[]
+  56.608 vnode_create_internal: alias vnode (vid = 446030263) is in state of change (start) v_flags = 0x820 v_numoutput = 0
+  56.625 vnode_create_internal: alias vnode (vid = 446030263), is in state of change (end) v_flags = 0x820 v_numoutput = 0
+  56.641 vnode_create_internal: alias vnode (vid = 441900096) is in state of change (start) v_flags = 0x820 v_numoutput = 0
+  56.659 vnode_create_internal: alias vnode (vid = 441900096), is in state of change (end) v_flags = 0x820 v_numoutput = 0
+  57.848 /SystemVolume.plist: (The file bSystemVolume.plistb couldnbt be opened because there is no such file.)
+  58.032 Setting up PreLogin for 799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D
+  58.381 AppleCredentialManagerUserClient: start: SUID=-1.
+  58.398 ACMTRM: _onBaseSystemBooted: BaseSystem booted (bootMode='') - TRM enabled, TRM will start from BS daemon.
+  58.409 Sucessfully notified ACM TRM about being BaseSystem booted in () mode.
+  58.415 ACMTRM: _onRecoveryEntered: Recovery entered....
+  58.421 ACMTRM: _mapAndPublishTRM: set TRM_Recovery = True.
+  58.449 ACMTRM: _mapAndPublishTRM: sent kACMTRMMessage_PropertyChanged(#changes=1) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=1 RP=259200/255 UP=86400/255, CUR: U(0) -(255).
+  58.462 ACMTRM: _notifyClientsLocalHelper: sent kIOMessageServicePropertyChange(0xe0000130) -> 0xe00002c7.
+  58.468 Sucessfully notified ACM TRM about being in the RecoveryOS.
+  58.488 com.apple.xpc.launchd|2026-12-24 07:17:30.827743 (init-with-data-volume) <Notice>: Doing boot task
+  58.631 UVM-INIT pid 43 up (parent 1)
+  58.887 com.apple.xpc.launchd|2026-12-24 07:17:31.217192 (deferred_install) <Notice>: Skipping boot-task
+  58.934 com.apple.xpc.launchd|2026-12-24 07:17:31.217367 (MobileAssetEarlyBootTask) <Notice>: Skipping boot-task
+  58.956 com.apple.xpc.launchd|2026-12-24 07:17:31.217488 (fips) <Notice>: Doing boot task
+  59.034 About to call the FIPS_POST function in the corecrypto.dylib
+  59.036 Tracing: disabled
+  59.046 UVM-INIT up 29 s after kernel start
+  59.067 FIPSPOST_USER [38267723743] fipspost_post:157: [FIPSPOST][Module-ID] Apple corecrypto Module v26.0 [Intel, User, Software, SL1, N/A]
+  59.130 FIPSPOST_USER [38294696267] fipspost_post:165: PASSED: (3 ms) - fipspost_post_hmac
+  59.180 FIPSPOST_USER [38383051925] fipspost_post:170: PASSED: (23 ms) - fipspost_post_integrity
+  59.201 FIPSPOST_USER [38404197899] fipspost_post:175: PASSED: (0 ms) - fipspost_post_indicator
+  59.239 FIPSPOST_USER [38425824101] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ecb
+  59.385 FIPSPOST_USER [38462838010] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cbc
+  59.405 FIPSPOST_USER [38613952466] fipspost_post:178: PASSED: (4 ms) - fipspost_post_rsa_sig
+  59.516 FIPSPOST_USER [38680706118] fipspost_post:179: PASSED: (54 ms) - fipspost_post_ecdsa
+  59.543 FIPSPOST_USER [38744036786] fipspost_post:180: PASSED: (4 ms) - fipspost_post_ecdh
+  59.556 FIPSPOST_USER [38764356369] fipspost_post:181: PASSED: (0 ms) - fipspost_post_aes_ccm
+  59.570 FIPSPOST_USER [38779740460] fipspost_post:182: PASSED: (0 ms) - fipspost_post_aes_gcm
+  59.589 FIPSPOST_USER [38794380043] fipspost_post:183: PASSED: (0 ms) - fipspost_post_aes_cmac
+  59.603 FIPSPOST_USER [38811921883] fipspost_post:184: PASSED: (0 ms) - fipspost_post_hkdf
+  59.649 FIPSPOST_USER [38857044971] fipspost_post:185: PASSED: (30 ms) - fipspost_post_pbkdf
+  59.663 FIPSPOST_USER [38873206886] fipspost_post:186: PASSED: (0 ms) - fipspost_post_drbg_hmac
+  59.679 FIPSPOST_USER [38887782817] fipspost_post:188: PASSED: (0 ms) - fipspost_post_kdf_ctr
+  59.754 FIPSPOST_USER [38903284157] fipspost_post:189: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+  59.793 FIPSPOST_USER [38978294077] fipspost_post:190: PASSED: (0 ms) - fipspost_post_aes_xts
+  59.818 FIPSPOST_USER [39017398874] fipspost_post:191: PASSED: (0 ms) - fipspost_post_drbg_ctr
+  59.832 FIPSPOST_USER [39043262189] fipspost_post:193: PASSED: (14 ms) - fipspost_post_ffdh
+  59.859 FIPSPOST_USER [39065945130] fipspost_post:194: PASSED: (11 ms) - fipspost_post_rsa_enc_dec
+  59.875 FIPSPOST_USER [39081125040] fipspost_post:195: PASSED: (0 ms) - fipspost_post_shake
+  59.894 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+  59.911 FIPSPOST_USER [39111966704] fipspost_post:196: PASSED: (12 ms) - fipspost_post_mlkem
+  59.937 FIPSPOST_USER [39146482102] fipspost_post:197: PASSED: (11 ms) - fipspost_post_mldsa
+  59.957 FIPSPOST_USER [39161277280] fipspost_post:217: all tests PASSED (893 ms)
+  59.975 Returned from calling the FIPS_POST function in the corecrypto.dylib: result = true
+  59.996 com.apple.xpc.launchd|2026-12-24 07:17:32.332699 (keystore-init) <Notice>: Skipping boot-task
+  60.013 com.apple.xpc.launchd|2026-12-24 07:17:32.332836 (cache-start) <Notice>: Doing boot task
+  60.270 libBootCache: Unable to open /var/db/BootCache.playlist: 2 No such file or directory
+  60.296 libBootCache: Unable to open /var/db/BootCaches/PreheatedUser/Merged.playlist: 2 No such file or directory
+  60.311 libBootCache: Unable to open /var/db/BootCaches/PreheatedUser/Login.playlist: 2 No such file or directory
+  60.321 vsockd: socket: Operation not supported by device
+  60.588 com.apple.xpc.launchd|2026-12-24 07:17:32.915057 (dirs_cleaner) <Notice>: Skippi[System Event] [39786291468] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+  60.601 [System Event] [39786338420] [INFO] [Subsystem: launchd] [Event: fsck] Skipping boot-task
+  60.620 [System Event] [39786377028] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Doing boot task
+  60.632 [System Event] [39786440206] [INFO] [Subsystem: launchd] [Event: data-protection] Doing boot task
+  60.651 [System Event] [39786491597] [INFO] [Subsystem: launchd] [Event: data-protection] optional boot task not present
+  60.667 [System Event] [39786530624] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Doing boot task
+  60.680 [System Event] [39786754496] [INFO] [Subsystem: launchd] [Event: select-boot-mode] Doing boot task
+  60.697 [System Event] [39786969646] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+  60.711 [System Event] [39787065745] [INFO] [Subsystem: launchd] [Event: auto-pivot-root] Doing boot task
+  60.725 [System Event] [39787130150] [INFO] [Subsystem: launchd] [Event: allow-non-platform-code] Doing boot task
+  60.742 [System Event] [39787253494] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+  60.785 [System Event] [39787309537] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Skipping boot-task
+  60.805 [System Event] [39787364170] [INFO] [Subsystem: launchd] [Event: enable-swap] Skipping boot-task
+  60.825 [System Event] [39787402722] [INFO] [Subsystem: launchd] [Event: sandbox-enable-root-translation] Doing boot task
+  60.842 [System Event] [39787442110] [INFO] [Subsystem: launchd] [Event: rc.cdrom] Doing boot task
+  60.861 [System Event] [39787482578] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+  60.878 [System Event] [39787546147] [INFO] [Subsystem: launchd] [Event: deferred_install] Skipping boot-task
+  60.894 [System Event] [39787585710] [INFO] [Subsystem: launchd] [Event: MobileAssetEarlyBootTask] Skipping boot-task
+  60.907 [System Event] [39787623785] [INFO] [Subsystem: launchd] [Event: fips] Doing boot task
+  60.921 [System Event] [39787661890] [INFO] [Subsystem: launchd] [Event: keystore-init] Skipping boot-task
+  60.935 [System Event] [39788526531] [INFO] [Subsystem: launchd] [Event: cache-start] Doing boot task
+  60.948 [System Event] [39788576398] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Skipping boot-task
+  60.963 [System Event] [39788617943] [INFO] [Subsystem: launchd] [Event: dirs_cleaner-usr] Skipping boot-task
+  60.978 [System Event] [39792407401] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+  60.991 [System Event] [39792464655] [INFO] [Subsystem: launchd] [Event: init_featureflags] Doing boot task
+  60.992 ng boot-task
+  61.005 com.apple.xpc.launchd|2026-12-24 07:17:32.915951 (dirs_cleaner-usr) <Notice>: Skipping boot-task
+  61.029 com.apple.xpc.launchd|2026-12-24 07:17:32.918286 <Notice>: Last log repeated 1 times
+  61.077 com.apple.xpc.launchd|2026-12-24 07:17:32.916079 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+  61.104 com.apple.xpc.launchd|2026-12-24 07:17:32.920564 <Notice>: Flushed 39 logs [limit: 20]
+  61.113 com.apple.xpc.launchd|2026-12-24 07:17:32.922377 (xpcroleaccountd) <Notice>: Skipping boot-task
+  61.125 com.apple.xpc.launchd|2026-12-24 07:17:32.922397 (init_featureflags) <Notice>: Doing boot task
+  61.730 AMFI: [non-fatal] unable to accelerate context: com.apple.init_featureflags | 65285
+  80.634 [System Event] [59832812510] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+  80.648 com.apple.xpc.launchd|2026-12-24 07:17:52.963000 (EndpointSecurity) <Notice>: Skipping boot-task
+  80.664 [System Event] [59863215327] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+  80.676 com.apple.xpc.launchd|2026-12-24 07:17:52.963270 (rc.server) <Notice>: Skipping boot-task
+  80.691 [System Event] [59891102809] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+  80.703 com.apple.xpc.launchd|2026-12-24 07:17:52.963274 (tzinit) <Notice>: Skipping boot-task
+  80.716 [System Event] [59917044347] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+  80.727 com.apple.xpc.launchd|2026-12-24 07:17:52.963277 (dirhelper) <Notice>: Skipping boot-task
+  80.742 [System Event] [59941992895] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+  80.758 com.apple.xpc.launchd|2026-12-24 07:17:52.963280 (rootless-init) <Notice>: Skipping boot-task
+  80.776 [System Event] [59972318337] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+  80.812 com.apple.xpc.launchd|2026-12-24 07:17:52.963283 (finish-demo-restore) <Notice>: Skipping boot-task
+  80.837 [System Event] [60026406436] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+  80.853 com.apple.xpc.launchd|2026-12-24 07:17:52.963667 (systemstats) <Notice>: Skipping boot-task
+  80.870 [System Event] [60067670227] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+  80.884 com.apple.xpc.launchd|2026-12-24 07:17:52.963671 (prng_seedctl) <Notice>: Skipping boot-task
+  80.903 [System Event] [60098480732] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+  80.918 com.apple.xpc.launchd|2026-12-24 07:17:52.963790 (workload-properties-init) <Notice>: Skipping boot-task
+  80.933 [System Event] [60132138933] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+  80.945 com.apple.xpc.launchd|2026-12-24 07:17:52.963793 (init-exclavekit) <Notice>: Skipping boot-task
+  80.959 [System Event] [60160060533] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+  80.974 com.apple.xpc.launchd|2026-12-24 07:17:53.003852 (trial-factors-v1) <Notice>: reading known trial factors from 3 paths
+  80.998 com.apple.xpc.launchd|2026-12-24 07:17:53.003857 (trial-factors-v1) <Notice>:   [0] => /System/Library/Trial/AllowedFactorsAndDefaults/KnownFactors.ENHANCED_DEBUGGING_LIBSANITIZERS.plist
+  81.023 com.apple.xpc.launchd|2026-12-24 07:17:53.003858 (trial-factors-v1) <Notice>:   [1] => /System/Library/Trial/AllowedFactorsAndDefaults/KnownFactors.PROBABILISTIC_GUARD_MALLOC_TARGETED_COVERAGE.plist
+  81.047 com.apple.xpc.launchd|2026-12-24 07:17:53.003859 (trial-factors-v1) <Notice>:   [2] => /System/Library/Trial/AllowedFactorsAndDefaults/KnownFactors.KSS_CHECKED_ALLOCATIONS_PREFLIGHT.plist
+  81.074 com.apple.xpc.launchd|2026-12-24 07:17:53.019705 (trial-factors-v1) <Notice>: reading active trial factors from /Library/Trial/NamespaceDescriptors/v2/activeLowLevelFactors.plist
+  81.103 com.apple.xpc.launchd|2026-12-24 07:17:53.019746 (trial-factors-v1) <Warning>: failed to process path: /Library/Trial/NamespaceDescriptors/v2/activeLowLevelFactors.plist: No such file or directory: 2
+  81.122 com.apple.xpc.launchd|2026-12-24 07:17:53.019771 (boot) <Notice>: Early boot complete. Continuing system boot.
+  81.137 com.apple.xpc.launchd|2026-12-24 07:17:53.019900 (system) <Notice>: entering bootstrap mode
+  81.160 com.apple.xpc.launchd|2026-12-24 07:17:53.116257 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.mobile.softwareupdated
+  81.203 com.apple.xpc.launchd|2026-12-24 07:17:53.119289 (system/com.apple.DumpPanicRecoveryOS) <Notice>: Did not import service from caller: path = /System/Library/LaunchDaemons/com.apple.DumpPanicRecoveryOS.plist, caller = launchd[1], error = 152: Service cannot load in current boot environment
+  81.222 com.apple.xpc.launchd|2026-12-24 07:17:53.146989 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.notifyd
+  81.244 com.apple.xpc.launchd|2026-12-24 07:17:53.150366 (com.apple.syslogd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.262 com.apple.xpc.launchd|2026-12-24 07:17:53.150399 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.syslogd
+  81.281 com.apple.xpc.launchd|2026-12-24 07:17:53.182084 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.bsd.dirhelper
+  81.319 com.apple.xpc.launchd|2026-12-24 07:17:53.185471 (system/com.apple.recoverylogd) <Notice>: Did not import service from caller: path = /System/Library/LaunchDaemons/com.apple.recoverylogd.plist, caller = launchd[1], error = 152: Service cannot load in current boot environment
+  81.339 com.apple.xpc.launchd|2026-12-24 07:17:53.197825 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.apsd
+  81.361 com.apple.xpc.launchd|2026-12-24 07:17:53.209512 (com.apple.opendirectoryd) <Error>: The HopefullyExitsLast key is no longer respected. Please remove it.
+  81.384 com.apple.xpc.launchd|2026-12-24 07:17:53.209515 (com.apple.opendirectoryd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.402 com.apple.xpc.launchd|2026-12-24 07:17:53.209545 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.opendirectoryd
+  81.426 com.apple.xpc.launchd|2026-12-24 07:17:53.217990 (com.apple.logd) <Error>: Unknown key for plist importer (key: BeginTransactionAtShutdown type: bool)
+  81.446 com.apple.xpc.launchd|2026-12-24 07:17:53.218001 (com.apple.logd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.471 com.apple.xpc.launchd|2026-12-24 07:17:53.218016 (system/com.apple.logd - BSDSystemLogger) <Warning>: System logger socket was not opened during early boot. (Proceeding anyway)
+  81.487 com.apple.xpc.launchd|2026-12-24 07:17:53.218028 (system) <Notice>: pending spawn, service not yet activated: com.apple.logd
+  81.499 com.apple.xpc.launchd|2026-12-24 07:17:53.467548 <Notice>: Last log repeated 1 times
+  81.513 com.apple.xpc.launchd|2026-12-24 07:17:53.221719 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.logd
+  81.532 com.apple.xpc.launchd|2026-12-24 07:17:53.234548 (com.apple.configd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.549 com.apple.xpc.launchd|2026-12-24 07:17:53.234588 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.configd
+  81.569 com.apple.xpc.launchd|2026-12-24 07:17:53.239909 (com.apple.gssd) <Error>: Unknown key for plist importer (key: BeginTransactionAtShutdown type: bool)
+  81.588 com.apple.xpc.launchd|2026-12-24 07:17:53.256447 (com.apple.KernelEventAgent) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.603 com.apple.xpc.launchd|2026-12-24 07:17:53.256477 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.KernelEventAgent
+  81.622 com.apple.xpc.launchd|2026-12-24 07:17:53.268307 (com.apple.timed) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.639 com.apple.xpc.launchd|2026-12-24 07:17:53.268838 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.timed
+  81.661 com.apple.xpc.launchd|2026-12-24 07:17:53.275485 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.lightsoutmanagementRecoveryOSd
+  81.699 com.apple.xpc.launchd|2026-12-24 07:17:53.283644 (system/com.apple.securityd.system) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.securityd.system.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  81.727 com.apple.xpc.launchd|2026-12-24 07:17:53.286147 (system/com.apple.audio.coreaudiod) <Warning>: The endpoint "com.apple.coremedia.systemcontroller.xpc" defined in plist already exists and is owned by: com.apple.audiomxd
+  81.738 com.apple.xpc.launchd|2026-12-24 07:17:53.468859 <Notice>: Flushed 35 logs [limit: 20]
+  81.757 com.apple.xpc.launchd|2026-12-24 07:17:53.338368 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.coreservices.launchservicesd
+  81.775 com.apple.xpc.launchd|2026-12-24 07:17:53.341229 (com.apple.fseventsd) <Error>: The HopefullyExitsLast key is no longer respected. Please remove it.
+  81.794 com.apple.xpc.launchd|2026-12-24 07:17:53.341234 (com.apple.fseventsd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.811 com.apple.xpc.launchd|2026-12-24 07:17:53.341258 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.fseventsd
+  81.831 com.apple.xpc.launchd|2026-12-24 07:17:53.360850 (com.apple.BlueTool) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+  81.856 com.apple.xpc.launchd|2026-12-24 07:17:53.384242 (system/com.apple.alf) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+  81.875 com.apple.xpc.launchd|2026-12-24 07:17:53.390877 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.bluetoothd
+  81.905 com.apple.xpc.launchd|2026-12-24 07:17:53.398665 (system/com.apple.kcgend) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.kcgend.plist, caller = launchd[1], error = 138: Service cannot be loaded on this hardware
+  81.935 com.apple.xpc.launchd|2026-12-24 07:17:53.428007 (system/com.apple.prngseedd) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.prngseedd.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  81.955 com.apple.xpc.launchd|2026-12-24 07:17:53.432686 (com.apple.imklaunchdaemon) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  81.975 com.apple.xpc.launchd|2026-12-24 07:17:53.432717 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.imklaunchdaemon
+  81.992 com.apple.xpc.launchd|2026-12-24 07:17:53.437599 (system/com.apple.xpc.smd) <Notice>: internal event: WILL_SPAWN, code = 0
+  82.011 com.apple.xpc.launchd|2026-12-24 07:17:53.437630 (system/com.apple.xpc.smd) <Notice>: service state: spawn scheduled
+  82.028 com.apple.xpc.launchd|2026-12-24 07:17:53.437634 (system/com.apple.xpc.smd) <Notice>: service state: spawning
+  82.043 com.apple.xpc.launchd|2026-12-24 07:17:53.438440 (system/com.apple.xpc.smd) <Notice>: launching: system support
+  82.061 com.apple.xpc.launchd|2026-12-24 07:17:53.467898 (system/com.apple.xpc.smd [94]) <Notice>: xpcproxy spawned with pid 94
+  82.078 com.apple.xpc.launchd|2026-12-24 07:17:53.467908 (system/com.apple.xpc.smd [94]) <Notice>: internal event: SPAWNED, code = 0
+  82.094 com.apple.xpc.launchd|2026-12-24 07:17:53.467911 (system/com.apple.xpc.smd [94]) <Notice>: service state: xpcproxy
+  82.112 com.apple.xpc.launchd|2026-12-24 07:17:53.468389 (com.apple.GSSCred) <Error>: Unknown key for plist importer (key: RunLoopType type: string)
+  82.136 com.apple.xpc.launchd|2026-12-24 07:17:53.468764 (com.apple.diskarbitrationd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.153 com.apple.xpc.launchd|2026-12-24 07:17:53.468782 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.diskarbitrationd
+  82.165 com.apple.xpc.launchd|2026-12-24 07:17:53.470262 <Notice>: Flushed 21 logs [limit: 20]
+  82.182 com.apple.xpc.launchd|2026-12-24 07:17:53.469798 (system/com.apple.xpc.smd [94]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  82.200 com.apple.xpc.launchd|2026-12-24 07:17:53.472566 (com.apple.AppSSODaemon) <Error>: Unknown key for plist importer (key: LSBackgroundOnly type: bool)
+  82.219 com.apple.xpc.launchd|2026-12-24 07:17:53.480292 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.kernelmanagerd
+  82.238 com.apple.xpc.launchd|2026-12-24 07:17:53.530639 (com.apple.startupdiskhelper) <Notice>: This key does not do anything: OnDemand
+  82.258 com.apple.xpc.launchd|2026-12-24 07:17:53.531594 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.locationd
+  82.283 com.apple.xpc.launchd|2026-12-24 07:17:53.537856 (com.apple.powerd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.303 com.apple.xpc.launchd|2026-12-24 07:17:53.538141 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.powerd
+  82.326 com.apple.xpc.launchd|2026-12-24 07:17:53.587779 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.AppleCredentialManagerDaemon
+  82.351 com.apple.xpc.launchd|2026-12-24 07:17:53.590764 (com.apple.dfrRecoveryd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.372 com.apple.xpc.launchd|2026-12-24 07:17:53.591252 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.dfrRecoveryd
+  82.412 com.apple.xpc.launchd|2026-12-24 07:17:53.600107 (system/com.apple.hidd) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.hidd.darwinos.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  82.433 com.apple.xpc.launchd|2026-12-24 07:17:53.604766 (com.apple.softwareupdatemaccontrollerd) <Error>: Unknown key for plist importer (key: LaunchOnDemand type: bool)
+  82.456 com.apple.xpc.launchd|2026-12-24 07:17:53.619553 (com.apple.FileCoordination) <Error>: Unknown key for plist importer (key: TransactionTimeLimitEnabled type: bool)
+  82.480 com.apple.xpc.launchd|2026-12-24 07:17:53.634406 (com.apple.efilogin-helper) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+  82.542 com.apple.xpc.launchd|2026-12-24 07:17:53.639567 (com.apple.displaypolicyd) <Error>: Unknown key for plist importer (key: SHAuthorizationRight type: string)
+  82.566 com.apple.xpc.launchd|2026-12-24 07:17:53.639913 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.displaypolicyd
+  82.587 com.apple.xpc.launchd|2026-12-24 07:17:53.675080 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.init
+  82.610 com.apple.xpc.launchd|2026-12-24 07:17:53.688902 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.automation.trampoline
+  82.635 com.apple.xpc.launchd|2026-12-24 07:17:53.704364 (com.apple.distnoted.xpc.daemon) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.657 com.apple.xpc.launchd|2026-12-24 07:17:53.704700 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.distnoted.xpc.daemon
+  82.677 com.apple.xpc.launchd|2026-12-24 07:17:53.708818 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.cmio.registerassistantservice
+  82.698 com.apple.xpc.launchd|2026-12-24 07:17:53.724143 (system/com.apple.AppleQEMUGuestAgent) <Warning>: (lint): Assuming EnablePressuredExit=false given EnableTransactions=false.
+  82.722 com.apple.xpc.launchd|2026-12-24 07:17:53.728294 (system/com.apple.remoted) <Warning>: (lint): _PanicOnCrash key: AutomationOnly not enabled in the current environment
+  82.745 com.apple.xpc.launchd|2026-12-24 07:17:53.728650 (com.apple.remoted) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.763 com.apple.xpc.launchd|2026-12-24 07:17:53.728675 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.remoted
+  82.783 com.apple.xpc.launchd|2026-12-24 07:17:53.732381 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.wifiFirmwareLoader
+  82.808 com.apple.xpc.launchd|2026-12-24 07:17:53.736957 (com.apple.UserEventAgent-System) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  82.834 com.apple.xpc.launchd|2026-12-24 07:17:53.737319 (system/com.apple.UserEventAgent-System) <Notice>: internal event: WILL_SPAWN, code = 0
+  82.871 com.apple.xpc.launchd|2026-12-24 07:17:53.737322 (system/com.apple.UserEventAgent-System) <Notice>: service state: spawn scheduled
+  82.893 com.apple.xpc.launchd|2026-12-24 07:17:53.737324 (system/com.apple.UserEventAgent-System) <Notice>: service state: spawning
+  82.915 com.apple.xpc.launchd|2026-12-24 07:17:53.738051 (system/com.apple.UserEventAgent-System) <Notice>: launching: system support
+  82.949 com.apple.xpc.launchd|2026-12-24 07:17:53.818411 (system/com.apple.diagnosticd - com.apple.diagnosticd.reflect-listener) <Notice>: Clamping socket path mode 777 to 666
+  82.994 com.apple.xpc.launchd|2026-12-24 07:17:55.296976 (system/com.apple.UserEventAgent-System [95]) <Notice>: xpcproxy spawned with pid 95
+  83.025 com.apple.xpc.launchd|2026-12-24 07:17:55.297366 (system/com.apple.UserEventAgent-System [95]) <Notice>: internal event: SPAWNED, code = 0
+  83.051 com.apple.xpc.launchd|2026-12-24 07:17:55.297371 (system/com.apple.UserEventAgent-System [95]) <Notice>: service state: xpcproxy
+  83.077 com.apple.xpc.launchd|2026-12-24 07:17:55.298284 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.iconservices.iconservicesd
+  83.093 [System Event] [62288422222] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+  83.122 com.apple.xpc.launchd|2026-12-24 07:17:55.298478 (system/com.apple.mobile.usermanagerd) <Warning>: (lint): _PanicOnCrash key: InternalOnly not enabled in the current environment
+  83.142 com.apple.xpc.launchd|2026-12-24 07:17:55.298498 (com.apple.mobile.usermanagerd) <Notice>: This key does not do anything: OnDemand
+  83.163 com.apple.xpc.launchd|2026-12-24 07:17:55.298553 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.mobile.usermanagerd
+  83.185 com.apple.xpc.launchd|2026-12-24 07:17:55.300681 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.sandboxd
+  83.213 com.apple.xpc.launchd|2026-12-24 07:17:55.300888 (system/com.apple.ReportCrash.Root) <Error>: (lint): Unrecognized MachService property: DrainMessagesOnCrash
+  83.239 com.apple.xpc.launchd|2026-12-24 07:17:55.301619 (com.apple.icloud.findmydeviced) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+  83.261 com.apple.xpc.launchd|2026-12-24 07:17:55.301658 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.icloud.findmydeviced
+  83.283 com.apple.xpc.launchd|2026-12-24 07:17:55.302334 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.securityd
+  83.306 com.apple.xpc.launchd|2026-12-24 07:17:55.303012 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.MobileFileIntegrity
+  83.328 com.apple.xpc.launchd|2026-12-24 07:17:55.303172 (com.apple.hidd) <Error>: Unknown key for plist importer (key: Group type: string)
+  83.353 com.apple.xpc.launchd|2026-12-24 07:17:55.303733 (system/com.apple.msrpc.srvsvc) <Warning>: (lint): Assuming EnablePressuredExit=false given EnableTransactions=false.
+  83.375 com.apple.xpc.launchd|2026-12-24 07:17:55.312159 (com.apple.AppSSOAgent.login) <Error>: Unknown key for plist importer (key: LSBackgroundOnly type: bool)
+  83.393 com.apple.xpc.launchd|2026-12-24 07:17:55.312440 (system/com.apple.UserEventAgent-System [95]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+  83.432 com.apple.xpc.launchd|2026-12-24 07:17:55.332478 (system/com.apple.DumpPanicRecoveryOS) <Notice>: Did not import service from caller: path = /System/Library/LaunchDaemons/com.apple.DumpPanicRecoveryOS.plist, caller = launchd[1], error = 152: Service cannot load in current boot environment
+  83.469 com.apple.xpc.launchd|2026-12-24 07:17:55.350171 (system/com.apple.recoverylogd) <Notice>: Did not import service from caller: path = /System/Library/LaunchDaemons/com.apple.recoverylogd.plist, caller = launchd[1], error = 152: Service cannot load in current boot environment
+  83.506 com.apple.xpc.launchd|2026-12-24 07:17:55.355273 (system/com.apple.securityd.system) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.securityd.system.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  83.541 com.apple.xpc.launchd|2026-12-24 07:17:55.361496 (system/com.apple.kcgend) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.kcgend.plist, caller = launchd[1], error = 138: Service cannot be loaded on this hardware
+  83.579 com.apple.xpc.launchd|2026-12-24 07:17:55.361939 (system/com.apple.prngseedd) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.prngseedd.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  83.615 com.apple.xpc.launchd|2026-12-24 07:17:55.394785 (system/com.apple.hidd) <Error>: Could not import service from caller: path = /System/Library/LaunchDaemons/com.apple.hidd.darwinos.plist, caller = launchd[1], error = 158: Service cannot be loaded on current os variant
+  83.643 com.apple.xpc.launchd|2026-12-24 07:17:55.404397 (system) <Error>: Failed to bootstrap path: path = /System/Cryptexes/App/System/Library/LaunchDaemons, error = 2: No such file or directory
+  83.674 com.apple.xpc.launchd|2026-12-24 07:17:55.404872 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.LocalAuthentication.userauthd.plist, error = 37: Operation already in progress
+  83.699 com.apple.xpc.launchd|2026-12-24 07:17:55.404875 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.sandboxd.plist, error = 37: Operation already in progress
+  83.727 com.apple.xpc.launchd|2026-12-24 07:17:55.404877 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.netauth.sys.auth.plist, error = 37: Operation already in progress
+  83.753 com.apple.xpc.launchd|2026-12-24 07:17:55.404879 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.lsd.plist, error = 37: Operation already in progress
+  83.780 com.apple.xpc.launchd|2026-12-24 07:17:55.404880 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.init.plist, error = 37: Operation already in progress
+  83.809 com.apple.xpc.launchd|2026-12-24 07:17:55.404881 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.tccd.system.plist, error = 37: Operation already in progress
+  83.840 com.apple.xpc.launchd|2026-12-24 07:17:55.404883 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.AppleCredentialManagerDaemon.plist, error = 37: Operation already in progress
+  83.870 com.apple.xpc.launchd|2026-12-24 07:17:55.404884 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ReportSystemMemory.plist, error = 37: Operation already in progress
+  83.896 com.apple.xpc.launchd|2026-12-24 07:17:55.404886 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.AppSSODaemon.plist, error = 37: Operation already in progress
+  83.922 com.apple.xpc.launchd|2026-12-24 07:17:55.404887 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.bootinstalld.plist, error = 37: Operation already in progress
+  83.952 com.apple.xpc.launchd|2026-12-24 07:17:55.404895 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.audio.systemsoundserverd.plist, error = 37: Operation already in progress
+  83.980 com.apple.xpc.launchd|2026-12-24 07:17:55.404898 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.AssetCacheLocatorService.plist, error = 37: Operation already in progress
+  84.005 com.apple.xpc.launchd|2026-12-24 07:17:55.404899 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.BlueTool.plist, error = 37: Operation already in progress
+  84.033 com.apple.xpc.launchd|2026-12-24 07:17:55.404901 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.storagekitd.plist, error = 37: Operation already in progress
+  84.061 com.apple.xpc.launchd|2026-12-24 07:17:55.404902 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.audiomxd.plist, error = 37: Operation already in progress
+  84.087 com.apple.xpc.launchd|2026-12-24 07:17:55.404904 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobileassetd.plist, error = 37: Operation already in progress
+  84.113 com.apple.xpc.launchd|2026-12-24 07:17:55.404905 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.apsd.plist, error = 37: Operation already in progress
+  84.138 com.apple.xpc.launchd|2026-12-24 07:17:55.404906 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.akd.plist, error = 37: Operation already in progress
+  84.165 com.apple.xpc.launchd|2026-12-24 07:17:55.404908 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist, error = 37: Operation already in progress
+  84.189 com.apple.xpc.launchd|2026-12-24 07:17:55.404910 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.pboard.plist, error = 37: Operation already in progress
+  84.217 com.apple.xpc.launchd|2026-12-24 07:17:55.404911 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.adid.plist, error = 37: Operation already in progress
+  84.245 com.apple.xpc.launchd|2026-12-24 07:17:55.404912 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.CoreAuthentication.daemon.plist, error = 37: Operation already in progress
+  84.274 com.apple.xpc.launchd|2026-12-24 07:17:55.404914 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.wifi.WiFiAgent.BaseSystem.plist, error = 37: Operation already in progress
+  84.303 com.apple.xpc.launchd|2026-12-24 07:17:55.404915 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.BTServer.le.plist, error = 37: Operation already in progress
+  84.336 com.apple.xpc.launchd|2026-12-24 07:17:55.404917 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.InstallerDiagnostics.installerdiagd.BaseSystem.plist, error = 37: Operation already in progress
+  84.364 com.apple.xpc.launchd|2026-12-24 07:17:55.404919 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.MobileFileIntegrity.plist, error = 37: Operation already in progress
+  84.393 com.apple.xpc.launchd|2026-12-24 07:17:55.404920 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.NRDUpdated.plist, error = 37: Operation already in progress
+  84.420 com.apple.xpc.launchd|2026-12-24 07:17:55.404922 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.usermanagerd.plist, error = 37: Operation already in progress
+  84.448 com.apple.xpc.launchd|2026-12-24 07:17:55.404923 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.distnoted.xpc.daemon.plist, error = 37: Operation already in progress
+  84.474 com.apple.xpc.launchd|2026-12-24 07:17:55.404925 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ioupsd.plist, error = 37: Operation already in progress
+  84.504 com.apple.xpc.launchd|2026-12-24 07:17:55.404926 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.automation.trampoline.plist, error = 37: Operation already in progress
+  84.533 com.apple.xpc.launchd|2026-12-24 07:17:55.404928 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.iconservices.iconservicesagent.plist, error = 37: Operation already in progress
+  84.559 com.apple.xpc.launchd|2026-12-24 07:17:55.404929 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.hdiejectd.plist, error = 37: Operation already in progress
+  84.584 com.apple.xpc.launchd|2026-12-24 07:17:55.404931 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.security.authhost.plist, error = 37: Operation already in progress
+  84.611 com.apple.xpc.launchd|2026-12-24 07:17:55.404932 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.osanalytics.osanalyticshelper.plist, error = 37: Operation already in progress
+  84.640 com.apple.xpc.launchd|2026-12-24 07:17:55.404934 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.tzlinkd.plist, error = 37: Operation already in progress
+  84.670 com.apple.xpc.launchd|2026-12-24 07:17:55.404935 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.deleted_helper.plist, error = 37: Operation already in progress
+  84.699 com.apple.xpc.launchd|2026-12-24 07:17:55.404937 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.xpc.roleaccountd.plist, error = 37: Operation already in progress
+  84.729 com.apple.xpc.launchd|2026-12-24 07:17:55.404953 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.taskgated.plist, error = 37: Operation already in progress
+  84.757 com.apple.xpc.launchd|2026-12-24 07:17:55.404955 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.afpfs_checkafp.plist, error = 37: Operation already in progress
+  84.786 com.apple.xpc.launchd|2026-12-24 07:17:55.404957 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.kernelmanagerd.plist, error = 37: Operation already in progress
+  84.817 com.apple.xpc.launchd|2026-12-24 07:17:55.404958 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.filesystems.userfsd.plist, error = 37: Operation already in progress
+  84.852 com.apple.xpc.launchd|2026-12-24 07:17:55.404960 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.SecureBackupDaemon.recovery.plist, error = 37: Operation already in progress
+  84.881 com.apple.xpc.launchd|2026-12-24 07:17:55.404961 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.scrod.plist, error = 37: Operation already in progress
+  84.909 com.apple.xpc.launchd|2026-12-24 07:17:55.404962 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.fseventsd.plist, error = 37: Operation already in progress
+  84.937 com.apple.xpc.launchd|2026-12-24 07:17:55.404964 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.trustd.plist, error = 37: Operation already in progress
+  84.974 com.apple.xpc.launchd|2026-12-24 07:17:55.404966 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.storage_mounter.plist, error = 37: Operation already in progress
+  85.034 com.apple.xpc.launchd|2026-12-24 07:17:55.404967 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.audio.AudioComponentRegistrar.daemon.plist, error = 37: Operation already in progress
+  85.092 com.apple.xpc.launchd|2026-12-24 07:17:55.404969 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.fontmover.plist, error = 37: Operation already in progress
+  85.109 com.apple.xpc.launchd|2026-12-24 07:17:55.409958 <Notice>: Flushed 50 logs [limit: 20]
+  85.138 com.apple.xpc.launchd|2026-12-24 07:17:55.404970 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.msrpc.srvsvc.plist, error = 37: Operation already in progress
+  85.167 com.apple.xpc.launchd|2026-12-24 07:17:55.404972 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.hidd.plist, error = 37: Operation already in progress
+  85.195 com.apple.xpc.launchd|2026-12-24 07:17:55.404973 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.kernelmanager_helper.plist, error = 37: Operation already in progress
+  85.223 com.apple.xpc.launchd|2026-12-24 07:17:55.404975 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ReportCrash.Root.plist, error = 37: Operation already in progress
+  85.249 com.apple.xpc.launchd|2026-12-24 07:17:55.404976 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.cvmsServ.plist, error = 37: Operation already in progress
+  85.279 com.apple.xpc.launchd|2026-12-24 07:17:55.404978 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.UserEventAgent-System.plist, error = 37: Operation already in progress
+  85.311 com.apple.xpc.launchd|2026-12-24 07:17:55.404979 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.wifiFirmwareLoader.plist, error = 37: Operation already in progress
+  85.348 com.apple.xpc.launchd|2026-12-24 07:17:55.404980 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.secinitd.plist, error = 37: Operation already in progress
+  85.388 com.apple.xpc.launchd|2026-12-24 07:17:55.404982 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.softwareupdatemaccontrollerd.plist, error = 37: Operation already in progress
+  85.430 com.apple.xpc.launchd|2026-12-24 07:17:55.404983 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.dfrRecoveryd.plist, error = 37: Operation already in progress
+  85.476 com.apple.xpc.launchd|2026-12-24 07:17:55.404985 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diskmanagementstartup.plist, error = 37: Operation already in progress
+  85.509 com.apple.xpc.launchd|2026-12-24 07:17:55.404986 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.TrustEvaluationAgent.system.plist, error = 37: Operation already in progress
+  85.539 com.apple.xpc.launchd|2026-12-24 07:17:55.404988 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.xpc.uscwoap.plist, error = 37: Operation already in progress
+  85.573 com.apple.xpc.launchd|2026-12-24 07:17:55.404989 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.filesystems.userfs_helper.plist, error = 37: Operation already in progress
+  85.604 com.apple.xpc.launchd|2026-12-24 07:17:55.404990 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.security.authtrampoline.plist, error = 37: Operation already in progress
+  85.631 com.apple.xpc.launchd|2026-12-24 07:17:55.404992 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ctkd.plist, error = 37: Operation already in progress
+  85.660 com.apple.xpc.launchd|2026-12-24 07:17:55.404993 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.system_installd.plist, error = 37: Operation already in progress
+  85.694 com.apple.xpc.launchd|2026-12-24 07:17:55.404995 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.recovery.storeaccountd.plist, error = 37: Operation already in progress
+  85.726 com.apple.xpc.launchd|2026-12-24 07:17:55.404996 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.security.agent.login.plist, error = 37: Operation already in progress
+  85.761 com.apple.xpc.launchd|2026-12-24 07:17:55.404998 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist, error = 37: Operation already in progress
+  85.800 com.apple.xpc.launchd|2026-12-24 07:17:55.405000 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.securityd.system.plist, error = 158: Service cannot be loaded on current os variant
+  85.831 com.apple.xpc.launchd|2026-12-24 07:17:55.405001 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.SubmitDiagInfo.plist, error = 37: Operation already in progress
+  85.864 com.apple.xpc.launchd|2026-12-24 07:17:55.405002 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.lightsoutmanagementRecoveryOSd.plist, error = 37: Operation already in progress
+  85.899 com.apple.xpc.launchd|2026-12-24 07:17:55.405004 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.cfprefsd.xpc.daemon.plist, error = 37: Operation already in progress
+  85.928 com.apple.xpc.launchd|2026-12-24 07:17:55.405005 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ifdreader.plist, error = 37: Operation already in progress
+  85.961 com.apple.xpc.launchd|2026-12-24 07:17:55.405007 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.logd.plist, error = 37: Operation already in progress
+  85.996 com.apple.xpc.launchd|2026-12-24 07:17:55.405008 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.opendirectorydInstaller.plist, error = 37: Operation already in progress
+  86.036 com.apple.xpc.launchd|2026-12-24 07:17:55.405009 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.usbsmartcardreaderd.plist, error = 37: Operation already in progress
+  86.076 com.apple.xpc.launchd|2026-12-24 07:17:55.405011 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ocspd.plist, error = 37: Operation already in progress
+  86.110 com.apple.xpc.launchd|2026-12-24 07:17:55.405012 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.srp-mdns-proxy.plist, error = 37: Operation already in progress
+  86.147 com.apple.xpc.launchd|2026-12-24 07:17:55.405014 (system) <Error>: Failed to bootstrap path: path = /private/var/db/ManagedConfigurationFiles/BackgroundTaskServices/LaunchDaemons, error = 2: No such file or directory
+  86.181 com.apple.xpc.launchd|2026-12-24 07:17:55.405017 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.xartstorageremoted.plist, error = 37: Operation already in progress
+  86.210 com.apple.xpc.launchd|2026-12-24 07:17:55.405019 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.runningboardd.plist, error = 37: Operation already in progress
+  86.244 com.apple.xpc.launchd|2026-12-24 07:17:55.405020 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.backgroundtaskmanagementd.plist, error = 37: Operation already in progress
+  86.279 com.apple.xpc.launchd|2026-12-24 07:17:55.405022 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.iconservices.iconservicesd.plist, error = 37: Operation already in progress
+  86.312 com.apple.xpc.launchd|2026-12-24 07:17:55.405023 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.AppleQEMUGuestAgent.plist, error = 37: Operation already in progress
+  86.359 com.apple.xpc.launchd|2026-12-24 07:17:55.405025 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diskimagesiod.spb.plist, error = 37: Operation already in progress
+  86.396 com.apple.xpc.launchd|2026-12-24 07:17:55.405026 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.kuncd.plist, error = 37: Operation already in progress
+  86.432 com.apple.xpc.launchd|2026-12-24 07:17:55.405028 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.afpfs_afpLoad.plist, error = 37: Operation already in progress
+  86.464 com.apple.xpc.launchd|2026-12-24 07:17:55.405029 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.displaypolicyd.plist, error = 37: Operation already in progress
+  86.497 com.apple.xpc.launchd|2026-12-24 07:17:55.405031 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.recovery.storeuid.plist, error = 37: Operation already in progress
+  86.531 com.apple.xpc.launchd|2026-12-24 07:17:55.405032 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.recovery.storeassetd.plist, error = 37: Operation already in progress
+  86.560 com.apple.xpc.launchd|2026-12-24 07:17:55.405034 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.corecaptured.plist, error = 37: Operation already in progress
+  86.588 com.apple.xpc.launchd|2026-12-24 07:17:55.405035 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.trustdFileHelper.plist, error = 37: Operation already in progress
+  86.615 com.apple.xpc.launchd|2026-12-24 07:17:55.405037 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.coreservicesd.plist, error = 37: Operation already in progress
+  86.646 com.apple.xpc.launchd|2026-12-24 07:17:55.405038 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diskimagesiod.plist, error = 37: Operation already in progress
+  86.677 com.apple.xpc.launchd|2026-12-24 07:17:55.405040 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.imklaunchdaemon.plist, error = 37: Operation already in progress
+  86.711 com.apple.xpc.launchd|2026-12-24 07:17:55.405041 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.prngseedd.plist, error = 158: Service cannot be loaded on current os variant
+  86.741 com.apple.xpc.launchd|2026-12-24 07:17:55.405043 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.bluetoothd.plist, error = 37: Operation already in progress
+  86.772 com.apple.xpc.launchd|2026-12-24 07:17:55.405044 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.alf.agent.plist, error = 37: Operation already in progress
+  86.801 com.apple.xpc.launchd|2026-12-24 07:17:55.405046 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.storereceiptinstaller.plist, error = 37: Operation already in progress
+  86.831 com.apple.xpc.launchd|2026-12-24 07:17:55.405047 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diagnosticservicesd.plist, error = 37: Operation already in progress
+  86.880 com.apple.xpc.launchd|2026-12-24 07:17:55.405049 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.recoverydiagnosed.plist, error = 37: Operation already in progress
+  86.913 com.apple.xpc.launchd|2026-12-24 07:17:55.405050 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.KernelEventAgent.plist, error = 37: Operation already in progress
+  86.944 com.apple.xpc.launchd|2026-12-24 07:17:55.405052 (system) <Error>: Failed to bootstrap path: path = /Library/Apple/System/Library/LaunchDaemons, error = 2: No such file or directory
+  86.976 com.apple.xpc.launchd|2026-12-24 07:17:55.405053 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.powerd.swd.plist, error = 37: Operation already in progress
+  87.010 com.apple.xpc.launchd|2026-12-24 07:17:55.405054 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.filesystems.fskitd.plist, error = 37: Operation already in progress
+  87.042 com.apple.xpc.launchd|2026-12-24 07:17:55.405056 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.icloud.findmydeviced.FMM_recovery.plist, error = 37: Operation already in progress
+  87.073 com.apple.xpc.launchd|2026-12-24 07:17:55.405058 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.ContainerMigrationService.plist, error = 37: Operation already in progress
+  87.101 com.apple.xpc.launchd|2026-12-24 07:17:55.405059 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.efilogin-helper.plist, error = 37: Operation already in progress
+  87.130 com.apple.xpc.launchd|2026-12-24 07:17:55.405061 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.installd.plist, error = 37: Operation already in progress
+  87.162 com.apple.xpc.launchd|2026-12-24 07:17:55.405062 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.tmp_cleaner.plist, error = 37: Operation already in progress
+  87.196 com.apple.xpc.launchd|2026-12-24 07:17:55.405064 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.startupdiskhelper.plist, error = 37: Operation already in progress
+  87.227 com.apple.xpc.launchd|2026-12-24 07:17:55.405065 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.CryptoTokenKit.ahp.plist, error = 37: Operation already in progress
+  87.259 com.apple.xpc.launchd|2026-12-24 07:17:55.405066 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mDNSResponder.plist, error = 37: Operation already in progress
+  87.291 com.apple.xpc.launchd|2026-12-24 07:17:55.405068 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diskarbitrationd.plist, error = 37: Operation already in progress
+  87.319 com.apple.xpc.launchd|2026-12-24 07:17:55.405069 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.airportd.plist, error = 37: Operation already in progress
+  87.346 com.apple.xpc.launchd|2026-12-24 07:17:55.405070 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.xpc.smd.plist, error = 37: Operation already in progress
+  87.374 com.apple.xpc.launchd|2026-12-24 07:17:55.405072 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.findmymac.plist, error = 37: Operation already in progress
+  87.400 com.apple.xpc.launchd|2026-12-24 07:17:55.405074 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diagnosticd.plist, error = 37: Operation already in progress
+  87.428 com.apple.xpc.launchd|2026-12-24 07:17:55.405082 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.newsyslog.plist, error = 37: Operation already in progress
+  87.454 com.apple.xpc.launchd|2026-12-24 07:17:55.405084 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.timed.plist, error = 37: Operation already in progress
+  87.484 com.apple.xpc.launchd|2026-12-24 07:17:55.405086 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobileactivationd.plist, error = 37: Operation already in progress
+  87.514 com.apple.xpc.launchd|2026-12-24 07:17:55.405087 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.applekeystored.plist, error = 37: Operation already in progress
+  87.543 com.apple.xpc.launchd|2026-12-24 07:17:55.405089 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.notifyd.plist, error = 37: Operation already in progress
+  87.572 com.apple.xpc.launchd|2026-12-24 07:17:55.405090 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.remoted.plist, error = 37: Operation already in progress
+  87.602 com.apple.xpc.launchd|2026-12-24 07:17:55.405092 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.logd_helper.plist, error = 37: Operation already in progress
+  87.634 com.apple.xpc.launchd|2026-12-24 07:17:55.405093 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.appleh16camerad.recovery.plist, error = 37: Operation already in progress
+  87.666 com.apple.xpc.launchd|2026-12-24 07:17:55.405094 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.asr.plist, error = 37: Operation already in progress
+  87.695 com.apple.xpc.launchd|2026-12-24 07:17:55.405095 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.netauth.sys.gui.plist, error = 37: Operation already in progress
+  87.757 com.apple.xpc.launchd|2026-12-24 07:17:55.405096 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.FileCoordination.plist, error = 37: Operation already in progress
+  87.864 com.apple.xpc.launchd|2026-12-24 07:17:55.405097 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.diskimagesiod.ram.plist, error = 37: Operation already in progress
+  87.909 com.apple.xpc.launchd|2026-12-24 07:17:55.405098 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.hidd.darwinos.plist, error = 158: Service cannot be loaded on current os variant
+  87.939 com.apple.xpc.launchd|2026-12-24 07:17:55.405100 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.Kerberos.kcm.plist, error = 37: Operation already in progress
+  87.969 com.apple.xpc.launchd|2026-12-24 07:17:55.405101 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.fskit.fskit_helper.plist, error = 37: Operation already in progress
+  88.000 com.apple.xpc.launchd|2026-12-24 07:17:55.405102 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.systemkeychain.plist, error = 37: Operation already in progress
+  88.027 com.apple.xpc.launchd|2026-12-24 07:17:55.405104 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.GSSCred.plist, error = 37: Operation already in progress
+  88.062 com.apple.xpc.launchd|2026-12-24 07:17:55.405105 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.storage_mounter_proxy.plist, error = 37: Operation already in progress
+  88.100 com.apple.xpc.launchd|2026-12-24 07:17:55.405107 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.kcgend.plist, error = 138: Service cannot be loaded on this hardware
+  88.136 com.apple.xpc.launchd|2026-12-24 07:17:55.405109 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.SCHelper.plist, error = 37: Operation already in progress
+  88.172 com.apple.xpc.launchd|2026-12-24 07:17:55.405111 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.centaurid.plist, error = 37: Operation already in progress
+  88.213 com.apple.xpc.launchd|2026-12-24 07:17:55.405112 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist, error = 37: Operation already in progress
+  88.250 com.apple.xpc.launchd|2026-12-24 07:17:55.405114 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.obliteration.plist, error = 37: Operation already in progress
+  88.285 com.apple.xpc.launchd|2026-12-24 07:17:55.405116 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.security.cryptexd.plist, error = 37: Operation already in progress
+  88.314 com.apple.xpc.launchd|2026-12-24 07:17:55.405117 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.logd_reporter.plist, error = 37: Operation already in progress
+  88.345 com.apple.xpc.launchd|2026-12-24 07:17:55.405118 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.findmymacmessenger.plist, error = 37: Operation already in progress
+  88.372 com.apple.xpc.launchd|2026-12-24 07:17:55.405120 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mobile.softwareupdated.plist, error = 37: Operation already in progress
+  88.397 com.apple.xpc.launchd|2026-12-24 07:17:55.405121 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.AppSSOAgent.login.plist, error = 37: Operation already in progress
+  88.423 com.apple.xpc.launchd|2026-12-24 07:17:55.405122 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.DesktopServicesHelper.plist, error = 37: Operation already in progress
+  88.449 com.apple.xpc.launchd|2026-12-24 07:17:55.405124 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.securityd.plist, error = 37: Operation already in progress
+  88.480 com.apple.xpc.launchd|2026-12-24 07:17:55.405125 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.recovery.storedownloadd.plist, error = 37: Operation already in progress
+  88.507 com.apple.xpc.launchd|2026-12-24 07:17:55.405134 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.analyticsd.plist, error = 37: Operation already in progress
+  88.530 com.apple.xpc.launchd|2026-12-24 07:17:55.405136 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.powerd.plist, error = 37: Operation already in progress
+  88.555 com.apple.xpc.launchd|2026-12-24 07:17:55.405137 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.locationd.plist, error = 37: Operation already in progress
+  88.582 com.apple.xpc.launchd|2026-12-24 07:17:55.405139 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.corestorage.corestoragehelperd.installer.plist, error = 37: Operation already in progress
+  88.607 com.apple.xpc.launchd|2026-12-24 07:17:55.405140 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.devicerecoveryd.plist, error = 37: Operation already in progress
+  88.631 com.apple.xpc.launchd|2026-12-24 07:17:55.405142 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.gkreport.plist, error = 37: Operation already in progress
+  88.661 com.apple.xpc.launchd|2026-12-24 07:17:55.405143 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.cmio.registerassistantservice.plist, error = 37: Operation already in progress
+  88.692 com.apple.xpc.launchd|2026-12-24 07:17:55.405145 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.mDNSResponderHelper.plist, error = 37: Operation already in progress
+  88.721 com.apple.xpc.launchd|2026-12-24 07:17:55.405147 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.coreservices.sharedfilelistd.plist, error = 37: Operation already in progress
+  88.748 com.apple.xpc.launchd|2026-12-24 07:17:55.405148 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.pluginkit.pkd.plist, error = 37: Operation already in progress
+  88.776 com.apple.xpc.launchd|2026-12-24 07:17:55.405149 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.bridgeOSUpdateProxy.plist, error = 37: Operation already in progress
+  88.800 com.apple.xpc.launchd|2026-12-24 07:17:55.405151 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.gssd.plist, error = 37: Operation already in progress
+  88.829 com.apple.xpc.launchd|2026-12-24 07:17:55.405152 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.configd.plist, error = 37: Operation already in progress
+  88.859 com.apple.xpc.launchd|2026-12-24 07:17:55.405154 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.bosreporter.plist, error = 37: Operation already in progress
+  88.886 com.apple.xpc.launchd|2026-12-24 07:17:55.405155 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist, error = 37: Operation already in progress
+  88.914 com.apple.xpc.launchd|2026-12-24 07:17:55.405157 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.syslogd.plist, error = 37: Operation already in progress
+  88.926 com.apple.xpc.launchd|2026-12-24 07:17:55.405189 (system) <Notice>: exiting bootstrap mode
+  88.939 com.apple.xpc.launchd|2026-12-24 07:17:55.405221 (cache-tag) <Notice>: Skipping boot-task
+  88.950 com.apple.xpc.launchd|2026-12-24 07:17:55.405223 (system) <Notice>: exiting ondemand mode
+  88.967 com.apple.xpc.launchd|2026-12-24 07:17:55.405227 (system/com.apple.wifiFirmwareLoader) <Notice>: internal event: WILL_SPAWN, code = 0
+  88.984 com.apple.xpc.launchd|2026-12-24 07:17:55.405231 (system/com.apple.wifiFirmwareLoader) <Notice>: service state: spawn scheduled
+  89.001 com.apple.xpc.launchd|2026-12-24 07:17:55.405233 (system/com.apple.wifiFirmwareLoader) <Notice>: service state: spawning
+  89.017 com.apple.xpc.launchd|2026-12-24 07:17:55.405278 (system/com.apple.wifiFirmwareLoader) <Notice>: launching: speculative
+  89.030 com.apple.xpc.launchd|2026-12-24 07:17:55.421028 <Notice>: Flushed 124 logs [limit: 20]
+  89.047 com.apple.xpc.launchd|2026-12-24 07:17:57.380375 (system/com.apple.wifiFirmwareLoader [99]) <Notice>: xpcproxy spawned with pid 99
+  89.067 com.apple.xpc.launchd|2026-12-24 07:17:57.381007 (system/com.apple.wifiFirmwareLoader [99]) <Notice>: internal event: SPAWNED, code = 0
+  89.084 com.apple.xpc.launchd|2026-12-24 07:17:57.381012 (system/com.apple.wifiFirmwareLoader [99]) <Notice>: service state: xpcproxy
+  89.101 com.apple.xpc.launchd|2026-12-24 07:17:57.381018 (system/com.apple.fseventsd) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.118 com.apple.xpc.launchd|2026-12-24 07:17:57.381021 (system/com.apple.fseventsd) <Notice>: service state: spawn scheduled
+  89.135 com.apple.xpc.launchd|2026-12-24 07:17:57.381023 (system/com.apple.fseventsd) <Notice>: service state: spawning
+  89.150 com.apple.xpc.launchd|2026-12-24 07:17:57.381095 (system/com.apple.fseventsd) <Notice>: launching: speculative
+  89.171 com.apple.xpc.launchd|2026-12-24 07:18:01.493356 (system/com.apple.fseventsd [104]) <Notice>: xpcproxy spawned with pid 104
+  89.187 com.apple.xpc.launchd|2026-12-24 07:18:01.493660 (system/com.apple.fseventsd [104]) <Notice>: internal event: SPAWNED, code = 0
+  89.204 com.apple.xpc.launchd|2026-12-24 07:18:01.493665 (system/com.apple.fseventsd [104]) <Notice>: service state: xpcproxy
+  89.222 com.apple.xpc.launchd|2026-12-24 07:18:01.493671 (system/com.apple.configd) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.238 com.apple.xpc.launchd|2026-12-24 07:18:01.493675 (system/com.apple.configd) <Notice>: service state: spawn scheduled
+  89.253 com.apple.xpc.launchd|2026-12-24 07:18:01.493677 (system/com.apple.configd) <Notice>: service state: spawning
+  89.270 com.apple.xpc.launchd|2026-12-24 07:18:01.493824 (system/com.apple.configd) <Notice>: launching: speculative
+  89.285 com.apple.xpc.launchd|2026-12-24 07:18:01.494600 (system/com.apple.configd [113]) <Notice>: xpcproxy spawned with pid 113
+  89.300 com.apple.xpc.launchd|2026-12-24 07:18:01.494609 (system/com.apple.configd [113]) <Notice>: internal event: SPAWNED, code = 0
+  89.314 com.apple.xpc.launchd|2026-12-24 07:18:01.494611 (system/com.apple.configd [113]) <Notice>: service state: xpcproxy
+  89.332 com.apple.xpc.launchd|2026-12-24 07:18:01.494614 (system/com.apple.powerd) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.348 com.apple.xpc.launchd|2026-12-24 07:18:01.494616 (system/com.apple.powerd) <Notice>: service state: spawn scheduled
+  89.363 com.apple.xpc.launchd|2026-12-24 07:18:01.494617 (system/com.apple.powerd) <Notice>: service state: spawning
+  89.379 com.apple.xpc.launchd|2026-12-24 07:18:01.494670 (system/com.apple.powerd) <Notice>: launching: speculative
+  89.418 com.apple.xpc.launchd|2026-12-24 07:18:01.722608 (system/com.apple.powerd [114]) <Notice>: xpcproxy spawned with pid 114
+  89.418 com.apple.xpc.launchd|2026-12-24 07:18:01.722864 (system/com.apple.powerd [114]) <Notice>: internal event: SPAWNED, code = 0
+  89.431 com.apple.xpc.launchd|2026-12-24 07:18:01.722867 (system/com.apple.powerd [114]) <Notice>: service state: xpcproxy
+  89.448 com.apple.xpc.launchd|2026-12-24 07:18:01.722872 (system/com.apple.automation.trampoline) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.465 com.apple.xpc.launchd|2026-12-24 07:18:01.722874 (system/com.apple.automation.trampoline) <Notice>: service state: spawn scheduled
+  89.481 com.apple.xpc.launchd|2026-12-24 07:18:01.722875 (system/com.apple.automation.trampoline) <Notice>: service state: spawning
+  89.500 com.apple.xpc.launchd|2026-12-24 07:18:01.722913 (system/com.apple.automation.trampoline) <Notice>: launching: speculative
+  89.519 com.apple.xpc.launchd|2026-12-24 07:18:01.723493 (system/com.apple.automation.trampoline [115]) <Notice>: xpcproxy spawned with pid 115
+  89.536 com.apple.xpc.launchd|2026-12-24 07:18:01.723500 (system/com.apple.automation.trampoline [115]) <Notice>: internal event: SPAWNED, code = 0
+  89.553 com.apple.xpc.launchd|2026-12-24 07:18:01.723502 (system/com.apple.automation.trampoline [115]) <Notice>: service state: xpcproxy
+  89.569 com.apple.xpc.launchd|2026-12-24 07:18:01.723504 (system/com.apple.MobileFileIntegrity) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.585 com.apple.xpc.launchd|2026-12-24 07:18:01.723507 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawn scheduled
+  89.600 com.apple.xpc.launchd|2026-12-24 07:18:01.723508 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawning
+  89.618 com.apple.xpc.launchd|2026-12-24 07:18:01.723544 (system/com.apple.MobileFileIntegrity) <Notice>: launching: speculative
+  89.635 com.apple.xpc.launchd|2026-12-24 07:18:01.724314 (system/com.apple.MobileFileIntegrity [116]) <Notice>: xpcproxy spawned with pid 116
+  89.653 com.apple.xpc.launchd|2026-12-24 07:18:01.724323 (system/com.apple.MobileFileIntegrity [116]) <Notice>: internal event: SPAWNED, code = 0
+  89.670 com.apple.xpc.launchd|2026-12-24 07:18:01.724326 (system/com.apple.MobileFileIntegrity [116]) <Notice>: service state: xpcproxy
+  89.685 com.apple.xpc.launchd|2026-12-24 07:18:01.724329 (system/com.apple.remoted) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.699 com.apple.xpc.launchd|2026-12-24 07:18:01.724332 (system/com.apple.remoted) <Notice>: service state: spawn scheduled
+  89.715 com.apple.xpc.launchd|2026-12-24 07:18:01.724334 (system/com.apple.remoted) <Notice>: service state: spawning
+  89.728 com.apple.xpc.launchd|2026-12-24 07:18:01.724403 (system/com.apple.remoted) <Notice>: launching: speculative
+  89.750 com.apple.xpc.launchd|2026-12-24 07:18:02.070811 (system/com.apple.remoted [117]) <Notice>: xpcproxy spawned with pid 117
+  89.769 com.apple.xpc.launchd|2026-12-24 07:18:02.071129 (system/com.apple.remoted [117]) <Notice>: internal event: SPAWNED, code = 0
+  89.783 com.apple.xpc.launchd|2026-12-24 07:18:02.071134 (system/com.apple.remoted [117]) <Notice>: service state: xpcproxy
+  89.802 com.apple.xpc.launchd|2026-12-24 07:18:02.071139 (system/com.apple.lightsoutmanagementRecoveryOSd) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.819 com.apple.xpc.launchd|2026-12-24 07:18:02.071142 (system/com.apple.lightsoutmanagementRecoveryOSd) <Notice>: service state: spawn scheduled
+  89.835 com.apple.xpc.launchd|2026-12-24 07:18:02.071144 (system/com.apple.lightsoutmanagementRecoveryOSd) <Notice>: service state: spawning
+  89.851 com.apple.xpc.launchd|2026-12-24 07:18:02.071197 (system/com.apple.lightsoutmanagementRecoveryOSd) <Notice>: launching: speculative
+  89.871 com.apple.xpc.launchd|2026-12-24 07:18:02.072573 (system/com.apple.lightsoutmanagementRecoveryOSd [119]) <Notice>: xpcproxy spawned with pid 119
+  89.888 com.apple.xpc.launchd|2026-12-24 07:18:02.072590 (system/com.apple.lightsoutmanagementRecoveryOSd [119]) <Notice>: internal event: SPAWNED, code = 0
+  89.904 com.apple.xpc.launchd|2026-12-24 07:18:02.072594 (system/com.apple.lightsoutmanagementRecoveryOSd [119]) <Notice>: service state: xpcproxy
+  89.919 com.apple.xpc.launchd|2026-12-24 07:18:02.072597 (system/com.apple.logd) <Notice>: internal event: WILL_SPAWN, code = 0
+  89.934 com.apple.xpc.launchd|2026-12-24 07:18:02.072602 (system/com.apple.logd) <Notice>: service state: spawn scheduled
+  89.949 com.apple.xpc.launchd|2026-12-24 07:18:02.072604 (system/com.apple.logd) <Notice>: service state: spawning
+  89.964 com.apple.xpc.launchd|2026-12-24 07:18:02.072660 (system/com.apple.logd) <Notice>: launching: speculative
+  89.993 com.apple.xpc.launchd|2026-12-24 07:18:02.307643 (system/com.apple.logd [120]) <Notice>: xpcproxy spawned with pid 120
+  90.005 com.apple.xpc.launchd|2026-12-24 07:18:02.307990 (system/com.apple.logd [120]) <Notice>: internal event: SPAWNED, code = 0
+  90.022 com.apple.xpc.launchd|2026-12-24 07:18:02.307994 (system/com.apple.logd [120]) <Notice>: service state: xpcproxy
+  90.042 com.apple.xpc.launchd|2026-12-24 07:18:02.308004 (system/com.apple.icloud.findmydeviced) <Notice>: internal event: WILL_SPAWN, code = 0
+  90.063 com.apple.xpc.launchd|2026-12-24 07:18:02.308006 (system/com.apple.icloud.findmydeviced) <Notice>: service state: spawn scheduled
+  90.083 com.apple.xpc.launchd|2026-12-24 07:18:02.308008 (system/com.apple.icloud.findmydeviced) <Notice>: service state: spawning
+  90.102 com.apple.xpc.launchd|2026-12-24 07:18:02.308052 (system/com.apple.icloud.findmydeviced) <Notice>: launching: speculative
+  90.123 com.apple.xpc.launchd|2026-12-24 07:18:02.308819 (system/com.apple.icloud.findmydeviced [121]) <Notice>: xpcproxy spawned with pid 121
+  90.160 com.apple.xpc.launchd|2026-12-24 07:18:02.308828 (system/com.apple.icloud.findmydeviced [121]) <Notice>: internal event: SPAWNED, code = 0
+  90.195 com.apple.xpc.launchd|2026-12-24 07:18:02.308831 (system/com.apple.icloud.findmydeviced [121]) <Notice>: service state: xpcproxy
+  90.212 com.apple.xpc.launchd|2026-12-24 07:18:02.308835 (system/com.apple.imklaunchdaemon) <Notice>: internal event: WILL_SPAWN, code = 0
+  90.249 com.apple.xpc.launchd|2026-12-24 07:18:02.308837 (system/com.apple.imklaunchdaemon) <Notice>: service state: spawn scheduled
+  90.271 com.apple.xpc.launchd|2026-12-24 07:18:02.308839 (system/com.apple.imklaunchdaemon) <Notice>: service state: spawning
+  90.289 com.apple.xpc.launchd|2026-12-24 07:18:02.308896 (system/com.apple.imklaunchdaemon) <Notice>: launching: speculative
+  90.315 com.apple.xpc.launchd|2026-12-24 07:18:02.318585 (system/com.apple.imklaunchdaemon [122]) <Notice>: xpcproxy spawned with pid 122
+  90.339 com.apple.xpc.launchd|2026-12-24 07:18:02.318609 (system/com.apple.imklaunchdaemon [122]) <Notice>: internal event: SPAWNED, code = 0
+  90.368 com.apple.xpc.launchd|2026-12-24 07:18:02.318611 (system/com.apple.imklaunchdaemon [122]) <Notice>: service state: xpcproxy
+  90.399 com.apple.xpc.launchd|2026-12-24 07:18:02.318615 (system/com.apple.mobile.softwareupdated) <Notice>: internal event: WILL_SPAWN, code = 0
+  90.422 com.apple.xpc.launchd|2026-12-24 07:18:02.318618 (system/com.apple.mobile.softwareupdated) <Notice>: service state: spawn scheduled
+  90.444 com.apple.xpc.launchd|2026-12-24 07:18:02.318619 (system/com.apple.mobile.softwareupdated) <Notice>: service state: spawning
+  90.461 com.apple.xpc.launchd|2026-12-24 07:18:02.318664 (system/com.apple.mobile.softwareupdated) <Notice>: launching: speculative

@@ -1,0 +1,54 @@
+== 2
+ls: rec: No such file or directory
+.:
+total 16916208
+drwxr-xr-x  20 runner  staff         640 Dec 24 07:12 .
+drwxr-xr-x   8 runner  staff         256 Dec 24 07:13 ..
+-rw-r--r--   1 runner  staff  3221110784 Dec 24 07:10 BaseSystem.cdr
+-rw-r--r--   1 runner  staff        3352 Dec 24 07:08 BaseSystem.chunklist
+-rw-r--r--   1 runner  staff  2147483648 Dec 24 07:11 data.cdr
+drwxr-xr-x   3 runner  staff          96 Dec 24 07:11 datadir
+drwxr-xr-x  10 runner  staff         320 Dec 24 07:12 fb
+-rw-r--r--   1 runner  staff       58865 Dec 24 07:10 fetch.txt
+-rw-r--r--   1 runner  staff     4194304 Dec 24 07:12 fw.fd
+-rw-r--r--   1 runner  staff    67108864 Dec 24 07:12 oc.cdr
+drwxr-xr-x   3 runner  staff          96 Dec 24 07:11 ocdir
+-rw-r--r--   1 runner  staff          18 Dec 24 07:13 ready.t
+-rw-r--r--   1 runner  staff         374 Dec 24 07:12 serial.log
+prw-r--r--   1 runner  staff           0 Dec 24 07:13 stdin
+-rw-r--r--   1 runner  staff           6 Dec 24 07:12 stdin-holder.pid
+-rw-r--r--   1 runner  staff          18 Dec 24 07:12 t0
+-rw-r--r--   1 runner  staff  3221110784 Dec 24 07:10 uvmrec.cdr
+-rw-r--r--   1 runner  staff        1276 Dec 24 07:13 vm-up.out
+-rw-r--r--   1 runner  staff        1636 Dec 24 07:12 vmm.err
+drwxr-xr-x   2 runner  staff          64 Dec 24 07:12 vsock
+Chunk 69 (10485760 bytes)                                                     
+Chunk 70 (10485760 bytes)                                                     
+Chunk 71 (10485760 bytes)                                                     
+Chunk 72 (10485760 bytes)                                                     
+Chunk 73 (10485760 bytes)                                                     
+Chunk 74 (10485760 bytes)                                                     
+Chunk 75 (10485760 bytes)                                                     
+Chunk 76 (10485760 bytes)                                                     
+Chunk 77 (10485760 bytes)                                                     
+Chunk 78 (10485760 bytes)                                                     
+Chunk 79 (10485760 bytes)                                                     
+Chunk 80 (10485760 bytes)                                                     
+Chunk 81 (10485760 bytes)                                                     
+Chunk 82 (10485760 bytes)                                                     
+Chunk 83 (10485760 bytes)                                                     
+Chunk 84 (10485760 bytes)                                                     
+Chunk 85 (3513950 bytes)                                                      
+
+Image verification complete!
+
+no kernel after 45 s: Enter at OpenCore's menu
+uvm-vmm exited
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 on at 0xc2000000
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: BAR1 off at 0xc2000000
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: BAR1 off at 0xc0000000
+fbuf: BAR0 off at 0x[exit 0 after 6 s]

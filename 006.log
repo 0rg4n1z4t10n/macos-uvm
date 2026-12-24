@@ -1,0 +1,175 @@
+== 6
+recovery volume disk1s3
+Volume Recovery on disk1s3 mounted
+-rw-r--r--  1 root  wheel  1462025716 Dec 14 04:11 /Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE/BaseSystem.dmg
+
+/Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE:
+total 2856272
+drwxr-xr-x  96 root      wheel           3072 Dec 15 06:30 .
+drwxr-xr-x   3 root      wheel             96 Dec 14 04:13 ..
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.root_hash.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67801-042.dmg.root_hash.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67801-042.dmg.trustcache.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67801-042.dmg.trustcache.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67801-042.dmg.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.root_hash.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67924-042.dmg.root_hash.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 141-67924-042.dmg.trustcache.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67924-042.dmg.trustcache.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 141-67924-042.dmg.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        3174 Nov  6 06:17 apticket.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        3175 Nov  6 06:17 apticket.x86legacyap.im4m
+-rw-r--r--@  1 _unknown  _unknown        5332 Dec 14 03:56 BaseSystem.chunklist
+-rw-r--r--   1 root      wheel     1462025716 Dec 14 04:11 BaseSystem.dmg
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 BaseSystem.dmg.x86.trustcache.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 boot.efi.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 boot.efi.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 bootbase.efi.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 bootbase.efi.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j152fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j160ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j185ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j185fap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j214ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j214kap.im4m
+-rw-r--r--   1 _unknown  _unknown        2800 Nov  6 06:17 BootKernelExtensions.kc.j215ap.im4m
+-rw-r--r--   1 _unknown  _unknown        2801 Nov  6 06:17 BootKernelExtensions.kc.x86legacyap.im4m
+-rw-r--r--   1 _unknown  _unknown          32 Oct 15 06:05 BridgeVersion.bin
+-rw-r--r--   1 _unknown  _unknown         522 Oct 15 06:05 BridgeVersion.plist
+-rw-r--r--   1 _unknown  _unknown         790 Oct 15 06:05 PlatformSupport.plist
+-r--r--r--   1 _unknown  _unknown         604 Nov  6 05:12 SystemVersion.plist
+total 2912328
+drwxr-xr-x   3 runner  staff          96 Dec 24 07:15 .
+drwxr-xr-x  13 runner  staff         416 Dec 24 07:14 ..
+-rw-r--r--   1 runner  staff  1491109376 Dec 24 07:15 BaseSystem.cdr
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18: 21122 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW r26-a               8.2   20.8   30.9   58.6   59.9 vsock      -  | 
+r26-a ended at 203 s
+disk21s1	macOS Base System
+disk21s2	Preboot
+mkrecovery: recovery attached at 3 s
+mkrecovery: recovery inspected at 3 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 4 s
+first serial output      8.232 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-BE00-A146-6DAA" from PciRoot(0x0
+OpenCore               -
+kernel banner           20.801 s  Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2
+ACPI/platform up        27.505 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:47:18 PDT 2026; root:AppleImage
+BSD init                30.562 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            30.562 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 30.903 s  load_init_program: attempting to load /sbin/launchd
+uvm init                58.631 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           655
+  58.631 UVM-INIT pid 43 up (parent 1)
+  59.046 UVM-INIT up 29 s after kernel start
+  59.894 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18: 28410 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW r26-b               8.3   21.6   30.2   47.8   48.2 vsock      -  | 
+r26-b ended at 310 s
+first serial output      8.283 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-BE00-A146-6DAA" from PciRoot(0x0
+OpenCore               -
+kernel banner           21.639 s  Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2
+ACPI/platform up        26.417 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                29.718 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            29.718 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 30.183 s  load_init_program: attempting to load /sbin/launchd
+uvm init                47.844 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           673
+  47.844 UVM-INIT pid 43 up (parent 1)
+  48.018 UVM-INIT up 18 s after kernel start
+  48.244 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Darwin localhost 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64 x86_64
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.4Gi   1.2Gi   123Mi    91%     60k  1.3M    5%   /
+devfs          179Ki   179Ki     0Bi   100%     618     0  100%   /dev
+/dev/disk3s2   1.4Gi    81Mi   123Mi    40%      62  1.3M    0%   /System/Volumes/Preboot
+/dev/disk3s3   1.4Gi   1.0Mi   123Mi     1%       1  1.3M    0%   /System/Volumes/VM
+tmpfs          2.5Gi   7.9Mi   2.5Gi     1%    1.7k  998k    0%   /System/Volumes/Data
+tmpfs           32Mi   4.0Ki    32Mi     1%       3  1.0M    0%   /Volumes
+[exit 0 after 319 s]

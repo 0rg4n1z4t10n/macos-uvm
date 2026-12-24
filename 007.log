@@ -1,0 +1,33 @@
+== 7
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Darwin iMac.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64 x86_64
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1   1.4Gi   1.2Gi    93Mi    93%     60k  951k    6%   /
+ROW n1                  8.1   17.8   28.1   45.8   46.2 vsock      -  | 
+start 1 done at 107 s, System-wide memory free percentage: 88%, 1744.31 MB wired
+ROW n2                  7.1   15.4   23.8   41.6   42.1 vsock      -  | 
+start 2 done at 217 s, System-wide memory free percentage: 88%, 1744.98 MB wired
+ROW n3                  7.9   17.1   27.1   47.4   47.9 vsock      -  | 
+start 3 done at 326 s, System-wide memory free percentage: 88%, 1745.57 MB wired
+ROW n4                  7.5   15.8   22.5   40.5   41.1 vsock      -  | 
+start 4 done at 446 s, System-wide memory free percentage: 88%, 1745.17 MB wired
+ROW n5                  7.9   17.1   27.8   48.5   49.3 vsock      -  | 
+start 5 done at 558 s, System-wide memory free percentage: 88%, 1741.64 MB wired
+ROW n6                  8.4   17.6   25.6   45.1   45.6 vsock      -  | 
+start 6 done at 671 s, System-wide memory free percentage: 88%, 1739.06 MB wired
+ROW n7                  7.7   16.7   26.0   48.5   49.1 vsock      -  | 
+start 7 done at 784 s, System-wide memory free percentage: 88%, 1740.37 MB wired
+ROW n8                  8.4   17.8   25.4   45.3   45.7 vsock      -  | 
+start 8 done at 901 s, System-wide memory free percentage: 88%, 1739.73 MB wired
+ROW n9                  7.5   16.4   24.8   48.1   48.7 vsock      -  | 
+start 9 done at 1011 s, System-wide memory free percentage: 88%, 1740.32 MB wired
+ROW n10                 8.3      -      -      -      - vsock      -  | 
+start 10 done at 1101 s, System-wide memory free percentage: 88%, 1731.57 MB wired
+ROW n11                 7.7   16.3   24.9   41.2   41.7 vsock      -  | 
+start 11 done at 1214 s, System-wide memory free percentage: 88%, 1734.62 MB wired
+ROW n12                 7.2   15.8   26.6   44.5   45.3 vsock      -  | 
+start 12 done at 1321 s, System-wide memory free percentage: 88%, 1735.82 MB wired
+ROW n13                 7.0   14.9   22.7   38.7   39.2 vsock      -  | 
+start 13 done at 1429 s, System-wide memory free percentage: 88%, 1736.5 MB wired

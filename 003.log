@@ -1,0 +1,145 @@
+== 3
+ls: rec: No such file or directory
+-rw-r--r--  1 runner  staff  3221110784 Dec 24 07:10 BaseSystem.cdr
+-rw-r--r--  1 runner  staff  2147483648 Dec 24 07:11 data.cdr
+-rw-r--r--  1 runner  staff    67108864 Dec 24 07:12 oc.cdr
+-rw-r--r--  1 runner  staff  3221110784 Dec 24 07:10 uvmrec.cdr
+hdiutil: imageinfo failed - No such file or directory
+-rw-r--r--  1 runner  staff  3221110784 Dec 24 07:10 BaseSystem.cdr
+/dev/disk20         	GUID_partition_scheme          	
+/dev/disk20s1       	Apple_HFS                      	
+disk /dev/disk20
+volumes.py exit 0
+/dev/disk20 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        +3.2 GB     disk20
+   1:                  Apple_HFS macOS Base System       2.9 GB     disk20s1
+APFS Containers (10 found)
+|
++-- Container disk1 53A442A4-71FB-44B7-B200-768D7C9F8EB6
+|   ====================================================
+|   APFS Container Reference:     disk1
+|   Size (Capacity Ceiling):      348622118912 B (348.6 GB)
+|   Capacity In Use By Volumes:   213329731584 B (213.3 GB) (61.2% used)
+|   Capacity Not Allocated:       135292387328 B (135.3 GB) (38.8% free)
+|   |
+|   +-< Physical Store disk0s2 68854906-5EBF-4FD6-96FE-1653CF5207E6
+|   |   -----------------------------------------------------------
+|   |   APFS Physical Store Disk:   disk0s2
+|   |   Size:                       348622118912 B (348.6 GB)
+|   |
+|   +-> Volume disk1s1 EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE
+|   |   ---------------------------------------------------
+|   |   APFS Volume Disk (Role):   disk1s1 (Data)
+|   |   Name:                      Macintosh HD - Data (Case-insensitive)
+|   |   Mount Point:               /System/Volumes/Data
+|   |   Capacity Consumed:         195971354624 B (196.0 GB)
+|   |   Sealed:                    No
+|   |   FileVault:                 No
+|   |
+|   +-> Volume disk1s2 FDE8B1D4-0B03-4C47-A3CC-7E7B58D416D9
+|   |   ---------------------------------------------------
+|   |   APFS Volume Disk (Role):   disk1s2 (Preboot)
+|   |   Name:                      Preboot (Case-insensitive)
+|   |   Mount Point:               /System/Volumes/Preboot
+|   |   Capacity Consumed:         3109527552 B (3.1 GB)
+|   |   Sealed:                    No
+|   |   FileVault:                 No
+|   |
+|   +-> Volume disk1s3 BB23464B-79D1-4B20-9B99-640BBFDE35D2
+|   |   ---------------------------------------------------
+|   |   APFS Volume Disk (Role):   disk1s3 (Recovery)
+|   |   Name:                      Recovery (Case-insensitive)
+|   |   Mount Point:               Not Mounted
+|   |   Capacity Consumed:         1462472704 B (1.5 GB)
+|   |   Sealed:                    No
+|   |   FileVault:                 No
+|   |
+|   +-> Volume disk1s4 B216158F-5D00-4F9A-BF36-519B34A2E94E
+|   |   ---------------------------------------------------
+|   |   APFS Volume Disk (Role):   disk1s4 (VM)
+|   |   Name:                      VM (Case-insensitive)
+|   |   Mount Point:               /System/Volumes/VM
+|   |   Capacity Consumed:         1069056 B (1.1 MB)
+|   |   Sealed:                    No
+|   |   FileVault:                 No
+|   |
+|   +-> Volume disk1s5 5BEBBB5A-BD06-4746-93A7-0B140D9184CB
+|       ---------------------------------------------------
+|       APFS Volume Disk (Role):   disk1s5 (System)
+|       Name:                      Macintosh HD (Case-insensitive)
+|       Mount Point:               Not Mounted
+|       Capacity Consumed:         12637241344 B (12.6 GB)
+|       Sealed:                    Yes
+|       FileVault:                 No
+|       |
+|       Snapshot:                  A3F08DB7-E545-4830-B108-412494176C5F
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AllDisks</key>
+	<array>
+		<string>disk20</string>
+		<string>disk20s1</string>
+	</array>
+	<key>AllDisksAndPartitions</key>
+	<array>
+		<dict>
+			<key>Content</key>
+			<string>GUID_partition_scheme</string>
+			<key>DeviceIdentifier</key>
+			<string>disk20</string>
+			<key>OSInternal</key>
+			<false/>
+			<key>Partitions</key>
+			<array>
+				<dict>
+					<key>Content</key>
+					<string>Apple_HFS</string>
+					<key>DeviceIdentifier</key>
+					<string>disk20s1</string>
+					<key>DiskUUID</key>
+					<string>E4B9DDBF-5CFE-49FD-8379-550FD5AE6DB5</string>
+					<key>Size</key>
+					<integer>2877136896</integer>
+					<key>VolumeName</key>
+					<string>macOS Base System</string>
+					<key>VolumeUUID</key>
+					<string>A146FB03-9294-30F8-88E0-7AFFD2085FE5</string>
+				</dict>
+			</array>
+			<key>Size</key>
+			<integer>3221110784</integer>
+		</dict>
+	</array>
+	<key>VolumesFromDisks</key>
+	<array/>
+	<key>WholeDisks</key>
+	<array>
+		<string>disk20</string>
+	</array>
+</dict>
+</plist>
+  |   "FullName" = "Macintosh HD - Data"
+  |   "BSD Name" = "disk1s1"
+  |   "FullName" = "Preboot"
+  |   "BSD Name" = "disk1s2"
+  |     "FullName" = "CheerSecurityFizzB25G342.x86_64SystemCryptex"
+  |     "FullName" = "SafariFizzBTahoe625B47.SafariCryptex"
+        "FullName" = "CheerSecurityFizzB25G342.x86_64SystemCryptex"
+  |   "FullName" = "Recovery"
+  |   "BSD Name" = "disk1s3"
+  |   "FullName" = "VM"
+  |   "BSD Name" = "disk1s4"
+  |   "BSD Name" = "disk1s5"
+  |   "FullName" = "Macintosh HD"
+    |   "FullName" = "com.apple.os.update-C504F81773F7A187617F0EB9D360502DFCCF5E5D36F4E346E233F63C9099A00C"
+    |   "BSD Name" = "disk1s5s1"
+  |   "FullName" = "Update"
+  |   "BSD Name" = "disk1s6"
+  |   "FullName" = "WatchOS 26.4 Simulator"
+  |   "BSD Name" = "disk3s1"
+  |   "FullName" = "iOS 26.2 Simulator"
+"disk20" ejected.
+[exit 0 after 7 s]

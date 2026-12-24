@@ -1,0 +1,28 @@
+== 1
+HOST 26.7.3 25G342, Macmini6,2, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, 4 CPUs, 14 GB, hv 1, System Integrity Protection status: disabled.
+bins-0e4031d39ef1-49c0777b81f8
+no local recovery image; fetching from Apple's recovery service
+du: /Users/runner/work/macos-uvm/macos-uvm/out/vm/rec/BaseSystem.dmg: No such file or directory
+recovery image: /Users/runner/work/macos-uvm/macos-uvm/out/vm/rec/BaseSystem.dmg ()
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/rec/BaseSystem.dmg: No such file or directory
+recovery image after 116 s
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  9845 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+==> vm/vm-up.out <==
+
+mount_apfs: volume could not be mounted: Block device required
+mount: /private/tmp/uvm-rsys failed with 74
+tail: vm/vmm.err: No such file or directory
+trial a ended at 149 s
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18: 11530 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW b                   9.0      -      -      -      - vsock      -  | 
+trial b ended at 275 s
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENXIO)
+[exit 1 after 278 s]
