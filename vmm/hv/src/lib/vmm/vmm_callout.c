@@ -49,6 +49,8 @@ static pthread_cond_t callout_cnd;
 static pthread_cond_t callout_done;
 static struct callout *callout_queue;
 static struct callout *callout_running;
+/* When the thread wakes up by itself; 0: it is up, or on its way. */
+static uint64_t callout_wake_at;
 static bool initialized = false;
 
 static inline uint64_t nanos_to_abs(uint64_t nanos) {
@@ -169,14 +171,18 @@ static void *callout_thread_func(UNUSED void *arg) {
     c = callout_queue;
 
     if (!c) {
+      callout_wake_at = UINT64_MAX;
       pthread_cond_wait(&callout_cnd, &callout_mtx);
+      callout_wake_at = 0;
       continue;
     }
 
     mat = mach_absolute_time();
     if (mat < c->timeout) {
       mat_to_ts(c->timeout - mat, &ts);
+      callout_wake_at = c->timeout;
       pthread_cond_timedwait_relative_np(&callout_cnd, &callout_mtx, &ts);
+      callout_wake_at = 0;
       continue;
     }
 
@@ -232,7 +238,7 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
   UNUSED sbintime_t precision, void (*ftn)(void *), void *arg, int flags)
 {
   int result;
-  bool is_next_timeout;
+  bool too_late;
 
   pthread_mutex_lock(&callout_mtx);
 
@@ -250,11 +256,15 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
 
   callout_insert(c);
 
-  is_next_timeout = (c == callout_queue);
+  /* A thread that wakes up early looks again, so most resets need no signal. */
+  too_late = c->timeout < callout_wake_at;
+  if (too_late) {
+    callout_wake_at = 0;
+  }
 
   pthread_mutex_unlock(&callout_mtx);
 
-  if (is_next_timeout) {
+  if (too_late) {
     pthread_cond_signal(&callout_cnd);
   }
 

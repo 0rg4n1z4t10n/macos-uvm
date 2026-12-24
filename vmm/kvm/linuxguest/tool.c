@@ -4,6 +4,9 @@
 //   tool serve ADDRESS                     echo server, one process per connection
 //   tool reflect ADDRESS                   connect, then send back what comes
 //   tool echo ADDRESS BYTES [CONNECTIONS]  send data, compare what comes back
+//   tool trips ADDRESS COUNT               one byte there and back, COUNT times
+//   tool calls ADDRESS COUNT               a new connection each time, 100 bytes there and back
+//   tool speed FILE BLOCK MEGABYTES [r]    reads past the cache, in order or at random
 //   tool tsc                               the TSC's rate against CLOCK_MONOTONIC
 //   tool ticks SECONDS                     sleeps and signals on every CPU at once
 //
@@ -247,6 +250,70 @@ static void echo(const char *address, uint64_t total, int connections)
 	exit(bad != 0);
 }
 
+static int compare_times(const void *a, const void *b)
+{
+	double x = *(const double *)a, y = *(const double *)b;
+	return x < y ? -1 : x > y;
+}
+
+static void print_times(const char *what, double *took, int count)
+{
+	qsort(took, (size_t)count, sizeof(*took), compare_times);
+	printf("%d %s, us: median %.0f, 99%% %.0f, longest %.0f\n", count, what, took[count / 2] * 1e6,
+	    took[count * 99 / 100] * 1e6, took[count - 1] * 1e6);
+}
+
+static void trips(const char *address, int count, bool connect_each)
+{
+	double *took = calloc((size_t)count, sizeof(*took));
+	int fd = connect_each ? -1 : open_address(address, false);
+	size_t size = connect_each ? 100 : 1;
+
+	for (int i = 0; i < count; i++) {
+		uint8_t out[100], in[100];
+		size_t got = 0;
+		double start = now();
+		if (connect_each)
+			fd = open_address(address, false);
+		for (size_t k = 0; k < size; k++)
+			out[k] = pattern((uint64_t)i, k);
+		write_all(fd, out, size);
+		while (got < size) {
+			ssize_t k = read(fd, in + got, size - got);
+			if (k <= 0)
+				die("read", address);
+			got += (size_t)k;
+		}
+		if (memcmp(in, out, size))
+			die("wrong bytes from", address);
+		if (connect_each)
+			close(fd);
+		took[i] = now() - start;
+	}
+	print_times(connect_each ? "connections" : "round trips", took, count);
+}
+
+static void speed(const char *path, size_t block, uint64_t megabytes, bool random)
+{
+	int fd = open(path, O_RDONLY | O_DIRECT), count = (int)((megabytes << 20) / block);
+	double *took = calloc((size_t)count, sizeof(*took)), start = now();
+	uint64_t x = 1;
+	void *buf;
+
+	if (fd < 0 || posix_memalign(&buf, 4096, block))
+		die("open", path);
+	for (int i = 0; i < count; i++) {
+		x = x * 6364136223846793005ull + 1442695040888963407ull;
+		uint64_t at = random ? (x >> 33) % (uint64_t)count : (uint64_t)i;
+		double t = now();
+		if (pread(fd, buf, block, (off_t)(at * block)) != (ssize_t)block)
+			die("read", path);
+		took[i] = now() - t;
+	}
+	printf("%zu bytes %s: %.0f MB/s, ", block, random ? "at random" : "in order", (double)count * (double)block / (now() - start) / 1e6);
+	print_times("reads", took, count);
+}
+
 static uint64_t tsc(void)
 {
 	uint32_t lo, hi;
@@ -296,6 +363,14 @@ int main(int argc, char **argv)
 	}
 	if (argc >= 4 && !strcmp(what, "echo"))
 		echo(argv[2], strtoull(argv[3], NULL, 0), argc > 4 ? atoi(argv[4]) : 1);
+	if (argc == 4 && (!strcmp(what, "trips") || !strcmp(what, "calls"))) {
+		trips(argv[2], atoi(argv[3]), what[0] == 'c');
+		return 0;
+	}
+	if (argc >= 5 && !strcmp(what, "speed")) {
+		speed(argv[2], strtoul(argv[3], NULL, 0), strtoull(argv[4], NULL, 0), argc > 5);
+		return 0;
+	}
 	if (argc == 3 && !strcmp(what, "ticks"))
 		ticks(atof(argv[2]));
 	if (!strcmp(what, "tsc")) {
@@ -306,6 +381,6 @@ int main(int argc, char **argv)
 		printf("%.0f\n", (double)(b - a) / (now() - t0) / 1000);
 		return 0;
 	}
-	fprintf(stderr, "tool serve|reflect|echo|tsc|ticks ...\n");
+	fprintf(stderr, "tool serve|reflect|echo|trips|calls|speed|tsc|ticks ...\n");
 	return 2;
 }

@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
+#include <unistd.h>
 #include <assert.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
@@ -820,6 +821,22 @@ vmx_inject_nmi(struct vmx *vmx, int vcpu)
 	vm_nmi_clear(vmx->vm, vcpu);
 }
 
+/*
+ * The shadow of sti or mov ss ends with the instruction the VMM completed. It
+ * matters only to an event about to be injected, so most exits don't look.
+ */
+static uint32_t
+vmx_interruptibility(struct vmx *vmx, int vcpu, uint64_t guestrip)
+{
+	uint32_t gi = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_INTERRUPTIBILITY);
+
+	if (vmx->state[vcpu].nextrip != guestrip && (gi & HWINTR_BLOCKING)) {
+		gi &= ~HWINTR_BLOCKING;
+		vmcs_write(vcpu, VMCS_GUEST_INTERRUPTIBILITY, gi);
+	}
+	return (gi);
+}
+
 static void
 vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
     uint64_t guestrip)
@@ -827,17 +844,6 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 	int vector, need_nmi_exiting, extint_pending;
 	uint64_t rflags, entryinfo;
 	uint32_t gi, info;
-
-	if (vmx->state[vcpu].nextrip != guestrip) {
-		gi = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_INTERRUPTIBILITY);
-		if (gi & HWINTR_BLOCKING) {
-			VCPU_CTR2(vmx->vm, vcpu, "Guest interrupt blocking "
-			    "cleared due to rip change: %#llx/%#llx",
-			    vmx->state[vcpu].nextrip, guestrip);
-			gi &= ~HWINTR_BLOCKING;
-			vmcs_write(vcpu, VMCS_GUEST_INTERRUPTIBILITY, gi);
-		}
-	}
 
 	if (vm_entry_intinfo(vmx->vm, vcpu, &entryinfo)) {
 		KASSERT((entryinfo & VMCS_INTR_VALID) != 0, ("%s: entry "
@@ -877,7 +883,7 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 		 * "NMI window exiting" handler.
 		 */
 		need_nmi_exiting = 1;
-		gi = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_INTERRUPTIBILITY);
+		gi = vmx_interruptibility(vmx, vcpu, guestrip);
 		if ((gi & (HWINTR_BLOCKING | NMI_BLOCKING)) == 0) {
 			info = (uint32_t) vmcs_read(vcpu, VMCS_ENTRY_INTR_INFO);
 			if ((info & VMCS_INTR_VALID) == 0) {
@@ -944,7 +950,7 @@ vmx_inject_interrupts(struct vmx *vmx, int vcpu, struct vlapic *vlapic,
 		goto cantinject;
 	}
 
-	gi = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_INTERRUPTIBILITY);
+	gi = vmx_interruptibility(vmx, vcpu, guestrip);
 	if (gi & HWINTR_BLOCKING) {
 		VCPU_CTR2(vmx->vm, vcpu, "Cannot inject vector %d due to "
 		    "Guest Interruptibility-state %#x", vector, gi);
@@ -1439,7 +1445,19 @@ inout_str_seginfo(struct vmx *vmx, int vcpuid, uint32_t inst_info, int in,
 static void
 vmx_paging_info(struct vm_guest_paging *paging, int vcpu)
 {
+	uint32_t csar;
+
 	paging->cr3 = vmcs_guest_cr3(vcpu);
+	if (vmcs_read(vcpu, VMCS_GUEST_IA32_EFER) & EFER_LMA) {
+		csar = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_CS_ACCESS_RIGHTS);
+		/* 64-bit code, not conforming: its DPL is the CPL */
+		if ((csar & 0x2004) == 0x2000) {
+			paging->cpl = (csar >> 5) & 3;
+			paging->cpu_mode = CPU_MODE_64BIT;
+			paging->paging_mode = PAGING_MODE_64;
+			return;
+		}
+	}
 	paging->cpl = vmx_cpl(vcpu);
 	paging->cpu_mode = vmx_cpu_mode(vcpu);
 	paging->paging_mode = vmx_paging_mode(vcpu);
@@ -1734,7 +1752,11 @@ emulate_wrmsr(struct vmx *vmx, int vcpuid, u_int num, uint64_t val, bool *retu)
 	int error;
 
 	HYPERKIT_VMX_WRITE_MSR(vcpuid, num, val);
-	if (lapic_msr(num))
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		vlapic_set_tsc_deadline(vm_lapic(vmx->vm, vcpuid), val,
+		    __builtin_ia32_rdtsc() + vmcs_read(vcpuid, VMCS_TSC_OFFSET));
+		error = 0;
+	} else if (lapic_msr(num))
 		error = lapic_wrmsr(vmx->vm, vcpuid, num, val, retu);
 	else
 		error = vmx_wrmsr(vmx, vcpuid, num, val);
@@ -1749,7 +1771,10 @@ emulate_rdmsr(struct vmx *vmx, int vcpuid, u_int num, bool *retu)
 	uint32_t eax, edx;
 	int error;
 
-	if (lapic_msr(num))
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		result = vlapic_get_tsc_deadline(vm_lapic(vmx->vm, vcpuid));
+		error = 0;
+	} else if (lapic_msr(num))
 		error = lapic_rdmsr(vmx->vm, vcpuid, num, &result, retu);
 	else
 		error = vmx_rdmsr(vmx, vcpuid, num, &result);
@@ -1764,6 +1789,39 @@ emulate_rdmsr(struct vmx *vmx, int vcpuid, u_int num, bool *retu)
 	HYPERKIT_VMX_READ_MSR(vcpuid, num, result);
 
 	return (error);
+}
+
+/* Exits that an instruction causes by itself: never while an event is being delivered. */
+static bool
+vmx_exit_is_instruction(uint32_t reason)
+{
+	switch (reason) {
+	case EXIT_REASON_CPUID:
+	case EXIT_REASON_HLT:
+	case EXIT_REASON_CR_ACCESS:
+	case EXIT_REASON_INOUT:
+	case EXIT_REASON_RDMSR:
+	case EXIT_REASON_WRMSR:
+		return (true);
+	default:
+		return (false);
+	}
+}
+
+static bool
+vmx_exit_has_qualification(uint32_t reason)
+{
+	switch (reason) {
+	case EXIT_REASON_CPUID:
+	case EXIT_REASON_HLT:
+	case EXIT_REASON_RDMSR:
+	case EXIT_REASON_WRMSR:
+	case EXIT_REASON_EXT_INTR:
+	case EXIT_REASON_INTR_WINDOW:
+		return (false);
+	default:
+		return (true);
+	}
 }
 
 static int
@@ -1798,7 +1856,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 	 * See "Information for VM Exits During Event Delivery" in Intel SDM
 	 * for details.
 	 */
-	idtvec_info = (uint32_t) vmcs_idt_vectoring_info(vcpu);
+	idtvec_info = vmx_exit_is_instruction(reason) ? 0 : (uint32_t) vmcs_idt_vectoring_info(vcpu);
 	if (idtvec_info & VMCS_IDT_VEC_VALID) {
 		idtvec_info &= ~(1u << 12); /* clear undefined bit */
 		exitintinfo = idtvec_info;
@@ -1966,18 +2024,6 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 		 * host interrupt handler in the VM's softc. We will inject
 		 * this virtual interrupt during the subsequent VM enter.
 		 */
-		intr_info = (uint32_t) vmcs_read(vcpu, VMCS_EXIT_INTR_INFO);
-
-		/*
-		 * XXX: Ignore this exit if VMCS_INTR_VALID is not set.
-		 * This appears to be a bug in VMware Fusion?
-		 */
-		if (!(intr_info & VMCS_INTR_VALID))
-			return (1);
-		KASSERT((intr_info & VMCS_INTR_VALID) != 0 &&
-		    (intr_info & VMCS_INTR_T_MASK) == VMCS_INTR_T_HWINTR,
-		    ("VM exit interruption info invalid: %#x", intr_info));
-
 		/*
 		 * This is special. We want to treat this as an 'handled'
 		 * VM-exit but not increment the instruction pointer.
@@ -2099,7 +2145,9 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
 		} else if (ept_emulation_fault(qual)) {
-			vmexit_inst_emul(vmexit, gpa, vmcs_gla(vcpu), vcpu);
+			/* The address only serves to check the decoded instruction against. */
+			vmexit_inst_emul(vmexit, gpa, (gpa & ~0xfffull) == DEFAULT_APIC_BASE ?
+			    VIE_INVALID_GLA : vmcs_gla(vcpu), vcpu);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_INST_EMUL, 1);
 		}
 		/*
@@ -2219,18 +2267,18 @@ uvm_hist(volatile uint64_t *key, volatile uint64_t *cnt, uint64_t k)
 	cnt[low] = 1;
 }
 
-static void
-uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual);
+static bool uvm_state_wanted[VM_MAXCPU];
+static void uvm_note_state(int vcpu, uint64_t rip);
 
 static void
-uvm_note_vmexit(int vcpu, struct vm_exit *vmexit, uint32_t reason)
+uvm_note_vmexit(int vcpu, struct vm_exit *vmexit, uint32_t reason, uint64_t qual)
 {
 	if (vcpu < 0 || vcpu >= VM_MAXCPU)
 		return;
 	if (vmexit->exitcode == VM_EXITCODE_INST_EMUL)
 		uvm_hist(uvm_mmio_key[vcpu], uvm_mmio_cnt[vcpu], vmexit->u.inst_emul.gpa & ~0xfffULL);
 	else if ((reason & 0xffff) == EXIT_REASON_INOUT)
-		uvm_hist(uvm_io_key[vcpu], uvm_io_cnt[vcpu], (vmexit->u.vmx.exit_qualification >> 16) & 0xffff);
+		uvm_hist(uvm_io_key[vcpu], uvm_io_cnt[vcpu], (qual >> 16) & 0xffff);
 }
 
 static void
@@ -2245,7 +2293,17 @@ uvm_note_exit(int vcpu, uint64_t rip, uint32_t reason, uint64_t qual)
 	uvm_last_qual[vcpu] = qual;
 	if (r == EXIT_REASON_INOUT)
 		uvm_last_ioport[vcpu] = (uint32_t) (qual >> 16) & 0xffff;
-	/* VMCS can only be read on the vCPU's own thread, which this is. */
+	if (__atomic_load_n(&uvm_state_wanted[vcpu], __ATOMIC_ACQUIRE)) {
+		uvm_note_state(vcpu, rip);
+		__atomic_store_n(&uvm_state_wanted[vcpu], false, __ATOMIC_RELEASE);
+	}
+}
+
+/* Runs on the vCPU's own thread, the only one that can read its VMCS. Each read is a call into the host's kernel, so
+ * it happens for a dump and not at every exit. */
+static void
+uvm_note_state(int vcpu, uint64_t rip)
+{
 	uvm_cs_base[vcpu] = vmcs_read(vcpu, VMCS_GUEST_CS_BASE);
 	uvm_cs_sel[vcpu] = (uint32_t) vmcs_read(vcpu, VMCS_GUEST_CS_SELECTOR);
 	uvm_cr0[vcpu] = vmcs_read(vcpu, VMCS_GUEST_CR0);
@@ -2268,6 +2326,20 @@ void
 uvm_dump_vcpus(void)
 {
 	int v, r;
+	for (v = 0; v < VM_MAXCPU; v++)
+		if (uvm_last_rip[v] != 0) {
+			hv_vcpuid_t id = (hv_vcpuid_t) v;
+			__atomic_store_n(&uvm_state_wanted[v], true, __ATOMIC_RELEASE);
+			hv_vcpu_interrupt(&id, 1);
+		}
+	/* One that is halted does not answer. */
+	for (r = 0; r < 50; r++) {
+		usleep(1000);
+		for (v = 0; v < VM_MAXCPU && !__atomic_load_n(&uvm_state_wanted[v], __ATOMIC_ACQUIRE); v++)
+			;
+		if (v == VM_MAXCPU)
+			break;
+	}
 	for (v = 0; v < VM_MAXCPU; v++) {
 		uint64_t total = 0;
 		char top[256] = "";
@@ -2284,11 +2356,12 @@ uvm_dump_vcpus(void)
 		    v, (unsigned long long) total, (unsigned long long) uvm_last_rip[v],
 		    uvm_last_reason[v], (unsigned long long) uvm_last_qual[v],
 		    uvm_last_ioport[v], top);
-		fprintf(stderr, "uvm-vmm: vcpu%d cs=%#x base=%#llx cr0=%#llx rflags=%#llx activity=%u intr=%#x code=%02x %02x %02x %02x %02x %02x %02x %02x\n",
-		    v, uvm_cs_sel[v], (unsigned long long) uvm_cs_base[v], (unsigned long long) uvm_cr0[v],
-		    (unsigned long long) uvm_rflags[v], uvm_activity[v], uvm_intr[v],
-		    uvm_code[v][0], uvm_code[v][1], uvm_code[v][2], uvm_code[v][3],
-		    uvm_code[v][4], uvm_code[v][5], uvm_code[v][6], uvm_code[v][7]);
+		if (!__atomic_exchange_n(&uvm_state_wanted[v], false, __ATOMIC_ACQ_REL))
+			fprintf(stderr, "uvm-vmm: vcpu%d cs=%#x base=%#llx cr0=%#llx rflags=%#llx activity=%u intr=%#x code=%02x %02x %02x %02x %02x %02x %02x %02x\n",
+			    v, uvm_cs_sel[v], (unsigned long long) uvm_cs_base[v], (unsigned long long) uvm_cr0[v],
+			    (unsigned long long) uvm_rflags[v], uvm_activity[v], uvm_intr[v],
+			    uvm_code[v][0], uvm_code[v][1], uvm_code[v][2], uvm_code[v][3],
+			    uvm_code[v][4], uvm_code[v][5], uvm_code[v][6], uvm_code[v][7]);
 		{
 			char buf[512];
 			size_t m = 0;
@@ -2324,6 +2397,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	struct vm_exit *vmexit;
 	struct vlapic *vlapic;
 	uint32_t exit_reason;
+	uint64_t qualification;
 	hv_return_t hvr;
 
 	vmx = arg;
@@ -2334,10 +2408,6 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 	vmcs_write(vcpu, VMCS_GUEST_RIP, ((uint64_t) rip));
 
 	do {
-		KASSERT(vmcs_guest_rip(vcpu) == ((uint64_t) rip),
-			("%s: vmcs guest rip mismatch %#llx/%#llx",
-				__func__, vmcs_guest_rip(vcpu), ((uint64_t) rip)));
-
 		handled = UNHANDLED;
 
 		vmx_inject_interrupts(vmx, vcpu, vlapic, ((uint64_t) rip));
@@ -2362,9 +2432,11 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		/* Collect some information for VM exit processing */
 		rip = (register_t) vmcs_guest_rip(vcpu);
 		vmexit->rip = (uint64_t) rip;
-		vmexit->inst_length = (int) vmexit_instruction_length(vcpu);
 		vmexit->u.vmx.exit_reason = exit_reason = vmcs_exit_reason(vcpu);
-		vmexit->u.vmx.exit_qualification = vmcs_exit_qualification(vcpu);
+		vmexit->inst_length = exit_reason == EXIT_REASON_EXT_INTR || exit_reason == EXIT_REASON_INTR_WINDOW ?
+		    0 : (int) vmexit_instruction_length(vcpu);
+		qualification = vmx_exit_has_qualification(exit_reason) ? vmcs_exit_qualification(vcpu) : 0;
+		vmexit->u.vmx.exit_qualification = qualification;
 		/* Update 'nextrip' */
 		vmx->state[vcpu].nextrip = (uint64_t) rip;
 		if (hvr == HV_SUCCESS) {
@@ -2374,8 +2446,8 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 			xhyve_abort("vmentry error\n");
 		}
 		vmx_exit_trace(vmx, vcpu, ((uint64_t) rip), exit_reason, handled);
-		uvm_note_vmexit(vcpu, vmexit, exit_reason);
-		uvm_note_exit(vcpu, vmexit->rip, exit_reason, vmexit->u.vmx.exit_qualification);
+		uvm_note_vmexit(vcpu, vmexit, exit_reason, qualification);
+		uvm_note_exit(vcpu, vmexit->rip, exit_reason, qualification);
 		rip = (register_t) vmexit->rip;
 
 		vm_check_for_unpause(vm, vcpu);

@@ -1,7 +1,30 @@
 #include "tk.h"
 
-uint32_t lapic_read(uint32_t reg) { return read32(platform.lapic + reg); }
-void lapic_write(uint32_t reg, uint32_t value) { write32(platform.lapic + reg, value); }
+/* The VMM decides at reset whether the local APIC is reached over MSRs (x2APIC). */
+bool x2apic(void)
+{
+	static int on = -1;
+	if (on < 0)
+		on = rdmsr(0x1b) >> 10 & 1;
+	return on;
+}
+
+uint32_t lapic_read(uint32_t reg)
+{
+	if (!x2apic())
+		return read32(platform.lapic + reg);
+	uint32_t value = (uint32_t)rdmsr(0x800 + (reg >> 4));
+	return reg == 0x20 ? value << 24 : value;
+}
+
+void lapic_write(uint32_t reg, uint32_t value)
+{
+	if (!x2apic())
+		write32(platform.lapic + reg, value);
+	else if (reg != 0xd0 && reg != 0xe0)
+		wrmsr(0x800 + (reg >> 4), value);
+}
+
 void lapic_eoi(void) { lapic_write(0xb0, 0); }
 
 void lapic_enable(void)
@@ -20,6 +43,10 @@ void lapic_enable(void)
 void lapic_ipi(uint32_t apic_id, uint32_t low)
 {
 	uint64_t flags;
+	if (x2apic()) {
+		wrmsr(0x830, (uint64_t)apic_id << 32 | low);
+		return;
+	}
 	asm volatile("pushfq; popq %0; cli" : "=r"(flags) :: "memory");
 	for (int i = 0; i < 1000000 && lapic_read(0x300) & 0x1000; i++)
 		asm volatile("pause");

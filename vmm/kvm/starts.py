@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Start firmware or our own XNU in uvm-vmm many times: does each start print, and does it get to its end?
 
-    starts.py [-n STARTS] [-j AT_ONCE] [-t SECONDS] [-c CPUS] [-m MB] [-u TEXT] [-v] [-o FOLDER] FILE [-- uvm-vmm options]
+    starts.py [-n STARTS] [-j AT_ONCE] [-t SECONDS] [-c CPUS] [-m MB] [-u TEXT] [-e STATUS] [-v] [-o FOLDER] FILE [-- uvm-vmm options]
 
 FILE is a firmware (.fd) or a kernel collection of our own XNU (.kc, vmm/kernel/linux/boot/mkcollection.py), which
 starts without firmware; -r gives it a disk in memory with process 1, -a its boot arguments. A start is good when the
 regular expression TEXT comes out of the serial port (default: the shell, the message for a machine without disks, or
-the last line of our process 1). The output of bad starts, with the VMM's own at the end, is kept in FOLDER; -v prints
-it for every start. UVM_VMM names the VMM's program. XNU sees an Intel processor on
-any host. Apple's kernels don't belong here: they stay on Macs.
+the last line of our process 1), or with -e when the VMM ends with STATUS (2: the guest asked for a restart, which our
+process 1 does last, so it works with -a serial=0 too). The output of bad starts, with the VMM's own at the end, is kept in FOLDER; -v prints
+it for every start. UVM_VMM names the VMM's program. XNU sees an Intel processor on any host.
+Apple's kernels don't belong here: they stay on Macs.
 """
 import argparse
 import concurrent.futures
@@ -55,10 +56,16 @@ def start(number, o, more):
             if first is None:
                 first = now
             out += data
-            if re.search(o.until.encode(), out):
+            if o.ends is None and re.search(o.until.encode(), out):
                 done = now
             elif PANIC in out:
                 break
+        if o.ends is not None and done is None:
+            try:
+                if p.wait(max(began + o.seconds - time.monotonic(), 0.1)) == o.ends:
+                    done = time.monotonic() - began
+            except subprocess.TimeoutExpired:
+                pass
         if p.poll() is None:
             p.send_signal(signal.SIGQUIT)
             try:
@@ -89,6 +96,7 @@ def main():
     p.add_argument("-u", dest="until", default="Interactive Shell|No bootable option|press a key|UVM-INIT done")
     p.add_argument("-r", dest="ramdisk")
     p.add_argument("-a", dest="arguments", default="serial=3 debug=0x8")
+    p.add_argument("-e", dest="ends", type=int)
     p.add_argument("-v", dest="verbose", action="store_true")
     p.add_argument("-o", dest="folder", default=".")
     o = p.parse_args(own)
