@@ -1,6 +1,8 @@
 /*
  * Test tool, not part of uvm-init: shows what name lookups do on this system, and how long they take.
  *   lookup [-p COUNT] NAME...
+ *   lookup -t NAME   says "lookup", "connected" and "answer" as soon as the name is found, a TCP connection
+ *                    to its port 80 is open and an HTTP request is answered; tries until then.
  * Every check runs in its own process, so that one that hangs or crashes is reported as that.
  */
 #include <arpa/inet.h>
@@ -174,8 +176,39 @@ static void show_system(void)
     close(s);
 }
 
+static int first_answer(const char *name)
+{
+    static const struct timespec pause = { 0, 5000000 };
+    struct addrinfo hints = { .ai_family = AF_INET, .ai_socktype = SOCK_STREAM }, *list = NULL;
+    char text[512];
+    double end = now() + LIMIT_S * 1e3;
+
+    setvbuf(stdout, NULL, _IONBF, 0);
+    while (getaddrinfo(name, "80", &hints, &list)) {
+        if (now() > end)
+            return 1;
+        nanosleep(&pause, NULL);
+    }
+    puts("lookup");
+    int n = snprintf(text, sizeof text, "HEAD / HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", name);
+    for (; now() < end; nanosleep(&pause, NULL)) {
+        int s = socket(AF_INET, SOCK_STREAM, 0);
+        if (s >= 0 && !connect(s, list->ai_addr, list->ai_addrlen)) {
+            puts("connected");
+            if (write(s, text, (size_t)n) == n && read(s, text, sizeof text) > 12) {
+                printf("answer %.12s\n", text);
+                return 0;
+            }
+        }
+        close(s);
+    }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "-t"))
+        return first_answer(argv[2]);
     int i = 1;
     if (argc > 3 && !strcmp(argv[1], "-p")) {
         parallel = atoi(argv[2]);
