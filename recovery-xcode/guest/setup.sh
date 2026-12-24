@@ -39,4 +39,5 @@ mkdir -p $CS/Profiles/Runtimes; rm -rf $CS/Profiles/DeviceTypes/Apple\ Vision*
 for r in /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
   [ -d "$r" ] && ln -sfn "$r" "$CS/Profiles/Runtimes/$(basename "$r")"
 done
+(perl /usr/local/uvm/tcpd.pl < /dev/null > /dev/null 2>&1 &)
 mount | grep uvm; ls -la $CS/Profiles/Runtimes
