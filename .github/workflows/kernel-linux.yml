@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 13
+# run 14
 
 on:
   workflow_dispatch:
@@ -104,12 +104,22 @@ jobs:
           sudo mount -o remount,mode=755 /sys/kernel/debug
           $linux/collection/lists.py "$RUNNER_TEMP/lists"
           export VMM="$hv/build/uvm-vmm-core" MEM=4096
-          whole=UVM_VMM_WHOLE_KEXT_LIST=1
+          for low in 3072 512 256; do
+            for n in 1 2; do
+              UVM_VMM_LOWMEM=$low $linux/boot/vmm-try.sh "$k/byte" "$RUNNER_TEMP/init" "delay_above_gb=1 nbuf=2048 uvm_press=1"
+              UVM_VMM_LOWMEM=$low $linux/boot/vmm-try.sh "$k/ours" "$RUNNER_TEMP/init" "delay_above_gb=1 fresh_memory=2 uvm_touch=1"
+            done
+          done
+          for mem in 2048 8192; do
+            MEM=$mem UVM_VMM_LOWMEM=512 $linux/boot/vmm-try.sh "$k/byte" "$RUNNER_TEMP/init" "delay_above_gb=1 nbuf=2048 uvm_press=1"
+          done
+          gb=delay_above_gb=1
           for smp in 1 4; do
             echo "== $smp processors, 4 GB, 3000 made-up personalities"
             COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              before="$k,UVM_VMM_LINKEDIT=1,$whole" keepsyms="$k,keepsyms=1,$whole" linkedit="$k,$whole" ids="$k" \
-              usb="$k,UVM_VMM_DROP_CLASSES=IOUSB*" all="$k/ours,delay_above_mb=256,delayed_low=1,nbuf=1024,UVM_VMM_DROP_CLASSES=IOUSB*"
+              unchanged="$k,UVM_VMM_LINKEDIT=1,UVM_VMM_WHOLE_KEXT_LIST=1" ids="$k" byte="$k/byte" dma="$k/byte,$gb,max_valid_dma_addr=512,nbuf=1024" low3072="$k/byte,$gb,nbuf=2048" \
+              low512="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=512" low256="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=256" \
+              usb256="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=256,UVM_VMM_DROP_CLASSES=IOUSB*"
           done
 
       - name: Where the rest goes
