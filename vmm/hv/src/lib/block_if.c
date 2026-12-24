@@ -45,6 +45,7 @@
 
 #include <xhyve/xhyve.h>
 #include <xhyve/block_if.h>
+#include <xhyve/block_map.h>
 #include <xhyve/dtrace.h>
 
 #include "mirage_block_c.h"
@@ -97,6 +98,7 @@ struct blockif_ctxt {
 	int			bc_magic;
 	char			ident[16];
 	int			bc_fd;
+	struct block_map	*bc_map;	/* the disk is a map of host files */
 #ifdef HAVE_OCAML_QCOW
 	mirage_block_handle	bc_mbh;
 #endif
@@ -166,7 +168,9 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PREADV_ENABLED())
 		HYPERKIT_BLOCK_PREADV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_fd >= 0)
+	if (bc->bc_map != NULL)
+		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
+	else if (bc->bc_fd >= 0)
 		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
 
 #ifdef HAVE_OCAML_QCOW
@@ -285,6 +289,8 @@ out:
 static int
 block_flush(struct blockif_ctxt *bc)
 {
+	if (bc->bc_map != NULL)
+		return (0);
 	if (bc->bc_fd >= 0) {
 		if (bc->bc_ischr) {
 			if (ioctl(bc->bc_fd, DKIOCSYNCHRONIZECACHE))
@@ -307,6 +313,8 @@ block_flush(struct blockif_ctxt *bc)
 static int
 block_close(struct blockif_ctxt *bc)
 {
+	if (bc->bc_map != NULL)
+		block_map_close(bc->bc_map);
 	if (bc->bc_fd >= 0)
 		return (close(bc->bc_fd));
 #ifdef HAVE_OCAML_QCOW
@@ -575,6 +583,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	int extra, fd, i, sectsz;
 	size_t delete_alignment;
 	void *delete_zero_buf;
+	struct block_map *map = NULL;
+	int bad_map;
 	int nocache, sync, candelete, geom, ssopt, pssopt;
 	mirage_block_handle mbh;
 	int use_mirage = 0;
@@ -716,6 +726,11 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	size = sbuf.st_size;
 	psectsz = psectoff = 0;
 	geom = 0;
+	if (fd >= 0 && (map = block_map_open(fd, &size, &bad_map)) != NULL) {
+		ro = 1;
+		candelete = 0;
+	} else if (fd >= 0 && bad_map)
+		goto err;
 	if (S_ISCHR(sbuf.st_mode)) {
 #ifdef __FreeBSD__
 		if (ioctl(fd, DIOCGMEDIASIZE, &size) < 0 ||
@@ -787,6 +802,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_magic = (int)BLOCKIF_SIG;
 	snprintf(bc->ident, sizeof(bc->ident), "blk:%s", ident);
 	bc->bc_fd = fd;
+	bc->bc_map = map;
 #ifdef HAVE_OCAML_QCOW
 	bc->bc_mbh = mbh;
 #endif
@@ -817,6 +833,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 
 	return (bc);
 err:
+	if (map != NULL)
+		block_map_close(map);
 	if (fd >= 0)
 		close(fd);
 #ifdef HAVE_OCAML_QCOW

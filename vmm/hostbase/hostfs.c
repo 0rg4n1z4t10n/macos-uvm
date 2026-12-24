@@ -1,0 +1,946 @@
+/* Makes the boot disk of a microVM from files of the Mac it runs on, without mounting anything,
+ * without root, and without changing the Mac.
+ *
+ *   hostfs map   SPEC OUT.map     a disk whose file contents stay where they are: OUT.map holds the
+ *                                 folders, names and sizes, and says which host file each block is in.
+ *                                 uvm-vmm reads it as a disk (block_if.c).
+ *   hostfs image SPEC OUT.img     the same disk with the contents copied in, for any Mac
+ *   hostfs copy  IN.map OUT.img   the second from the first
+ *   hostfs list  IN.map           the host files a map refers to
+ *
+ * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
+ *   volume NAME
+ *   tree HOST_FOLDER GUEST_FOLDER     everything below, on the same volume, that everyone may read
+ *   file HOST_FILE GUEST_FILE [MODE]  owned by root
+ *   dir GUEST_FOLDER [MODE]
+ *   link GUEST_FILE TARGET
+ *   drop GUEST_PATH
+ *
+ * The disk has one HFS+ volume, which macOS's kernel can start from and which is simple enough to be
+ * written in one pass: every file is one run of blocks. The same input gives the same bytes. */
+#define _GNU_SOURCE
+#define _DARWIN_C_SOURCE
+#define _FILE_OFFSET_BITS 64
+#include "hostfs.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define BLOCK 4096u
+#define NODE 8192u
+#define PART_START (1u << 20)
+#define HFS_EPOCH 2082844800u
+#define ROOT_ID 2
+#define FIRST_ID 16
+
+#ifdef __APPLE__
+#define MTIME_NS(st) ((uint64_t)(st).st_mtimespec.tv_sec * 1000000000u + (uint64_t)(st).st_mtimespec.tv_nsec)
+#else
+#define MTIME_NS(st) ((uint64_t)(st).st_mtim.tv_sec * 1000000000u + (uint64_t)(st).st_mtim.tv_nsec)
+#endif
+
+struct item {
+	struct item *parent, *child, *next;
+	char *name, *host, *target;
+	uint64_t size, mtime, inode;
+	uint32_t id, uid, gid, block, children;
+	mode_t mode;
+};
+
+static char volume[256] = "uvm";
+static struct item *root;
+static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
+
+static void die(const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	fputs("hostfs: ", stderr);
+	vfprintf(stderr, fmt, ap);
+	fputc('\n', stderr);
+	va_end(ap);
+	exit(1);
+}
+
+static void *need(void *p)
+{
+	if (p == NULL)
+		die("out of memory");
+	return p;
+}
+
+/* The tree */
+
+static struct item *find(struct item *dir, const char *name, size_t len)
+{
+	for (struct item *i = dir->child; i; i = i->next)
+		if (strlen(i->name) == len && !strncasecmp(i->name, name, len))
+			return i;
+	return NULL;
+}
+
+static struct item *add(struct item *dir, const char *name, size_t len, mode_t mode)
+{
+	struct item *i = need(calloc(1, sizeof *i));
+	i->name = need(strndup(name, len));
+	i->parent = dir;
+	i->mode = mode;
+	i->next = dir->child;
+	dir->child = i;
+	return i;
+}
+
+static void drop(struct item *gone)
+{
+	struct item **at = &gone->parent->child;
+	while (*at != gone)
+		at = &(*at)->next;
+	*at = gone->next;
+}
+
+/* The item at PATH, made (with the folders above it) if it isn't there and MODE isn't 0. */
+static struct item *at_path(const char *path, mode_t mode)
+{
+	struct item *i = root;
+	while (*(path += strspn(path, "/"))) {
+		size_t len = strcspn(path, "/");
+		bool last = path[len + strspn(path + len, "/")] == 0;
+		struct item *next = find(i, path, len);
+		if (!S_ISDIR(i->mode))
+			die("%s: %s is not a folder", path, i->name);
+		if (next && last && mode && !(S_ISDIR(mode) && S_ISDIR(next->mode))) {
+			drop(next);
+			next = NULL;
+		}
+		if (!next && !mode)
+			return NULL;
+		i = next ? next : add(i, path, len, last ? mode : S_IFDIR | 0755);
+		path += len;
+	}
+	return i;
+}
+
+static bool plain(const char *name)
+{
+	for (; *name; name++)
+		if ((unsigned char)*name >= 0x80 || (unsigned char)*name < 0x20)
+			return false;
+	return true;
+}
+
+static void take_stat(struct item *i, const struct stat *st)
+{
+	i->mode = st->st_mode;
+	i->uid = st->st_uid;
+	i->gid = st->st_gid;
+	i->mtime = MTIME_NS(*st);
+	i->inode = st->st_ino;
+	i->size = S_ISREG(st->st_mode) ? (uint64_t)st->st_size : 0;
+}
+
+/* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
+static void take_tree(struct item *dir, const char *host, dev_t dev)
+{
+	DIR *d = opendir(host);
+	bool fresh = dir->child == NULL;
+	if (d == NULL) {
+		skipped_private++;
+		return;
+	}
+	for (struct dirent *e; (e = readdir(d));) {
+		struct stat st;
+		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || fstatat(dirfd(d), e->d_name, &st, AT_SYMLINK_NOFOLLOW) < 0)
+			continue;
+		if (!plain(e->d_name)) {
+			skipped_names++;
+			continue;
+		}
+		if (st.st_dev != dev || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
+			continue;
+		if (!S_ISLNK(st.st_mode) && !(st.st_mode & (S_ISDIR(st.st_mode) ? 0005 : 0004))) {
+			skipped_private++;
+			continue;
+		}
+		struct item *i = fresh ? NULL : find(dir, e->d_name, strlen(e->d_name));
+		if (i && !(S_ISDIR(st.st_mode) && S_ISDIR(i->mode))) {
+			drop(i);
+			i = NULL;
+		}
+		if (!i)
+			i = add(dir, e->d_name, strlen(e->d_name), 0);
+		take_stat(i, &st);
+		if (S_ISLNK(st.st_mode)) {
+			char target[4096];
+			ssize_t n = readlinkat(dirfd(d), e->d_name, target, sizeof target);
+			if (n < 0)
+				die("%s/%s: %s", host, e->d_name, strerror(errno));
+			i->target = need(strndup(target, (size_t)n));
+			continue;
+		}
+		size_t len = strlen(host) + strlen(e->d_name) + 2;
+		char *path = need(malloc(len));
+		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
+		if (S_ISDIR(st.st_mode)) {
+			take_tree(i, path, dev);
+			free(path);
+		} else
+			i->host = path;
+	}
+	closedir(d);
+}
+
+static void read_spec(const char *path)
+{
+	FILE *f = fopen(path, "r");
+	char *line = NULL;
+	size_t cap = 0;
+	ssize_t n;
+	int number = 0;
+	if (f == NULL)
+		die("%s: %s", path, strerror(errno));
+	while ((n = getline(&line, &cap, f)) >= 0) {
+		char *field[4] = {NULL}, *rest = line;
+		struct stat st;
+		number++;
+		line[strcspn(line, "\n")] = 0;
+		if (*line == 0 || *line == '#')
+			continue;
+		for (int i = 0; i < 4 && rest; i++)
+			field[i] = strsep(&rest, "\t");
+		const char *what = field[0], *a = field[1], *b = field[2];
+		mode_t mode = (mode_t)strtoul(field[3] ? field[3] : !strcmp(what, "dir") && b ? b : "0", NULL, 8);
+		if (!a || ((!strcmp(what, "tree") || !strcmp(what, "file") || !strcmp(what, "link")) && !b))
+			die("%s:%d: a field is missing", path, number);
+		if (!strcmp(what, "volume"))
+			snprintf(volume, sizeof volume, "%s", a);
+		else if (!strcmp(what, "tree")) {
+			if (stat(a, &st) < 0 || !S_ISDIR(st.st_mode))
+				die("%s:%d: no folder %s", path, number, a);
+			struct item *i = at_path(b, S_IFDIR | 0755);
+			take_stat(i, &st);
+			take_tree(i, a, st.st_dev);
+		} else if (!strcmp(what, "file")) {
+			if (stat(a, &st) < 0 || !S_ISREG(st.st_mode))
+				die("%s:%d: no file %s", path, number, a);
+			struct item *i = at_path(b, S_IFREG | 0644);
+			take_stat(i, &st);
+			i->uid = i->gid = 0;
+			if (mode)
+				i->mode = S_IFREG | mode;
+			i->host = need(realpath(a, NULL));
+		} else if (!strcmp(what, "dir"))
+			at_path(a, S_IFDIR | 0755)->mode = S_IFDIR | (mode ? mode : 0755);
+		else if (!strcmp(what, "link"))
+			at_path(a, S_IFLNK | 0755)->target = need(strdup(b));
+		else if (!strcmp(what, "drop")) {
+			struct item *i = at_path(a, 0);
+			if (i && i != root)
+				drop(i);
+		} else
+			die("%s:%d: %s?", path, number, what);
+	}
+	free(line);
+	fclose(f);
+}
+
+/* Where the disk goes: a map (contents of host files by reference) or an image. */
+
+static struct {
+	int fd;
+	bool copy;
+	uint64_t end;
+	struct map_run *runs;
+	struct map_file *files;
+	size_t nruns, nfiles, cap_runs, cap_files, names_len, names_cap;
+	char *names;
+	uint64_t own, theirs;
+} out;
+
+static void write_at(int fd, const void *data, size_t len, uint64_t to)
+{
+	for (ssize_t n; len; data = (const char *)data + n, len -= (size_t)n, to += (uint64_t)n)
+		if ((n = pwrite(fd, data, len, (off_t)to)) <= 0)
+			die("writing: %s", strerror(errno));
+}
+
+static void add_run(uint64_t disk, uint64_t len, uint64_t where, uint32_t file)
+{
+	struct map_run *last = out.nruns ? &out.runs[out.nruns - 1] : NULL;
+	if (last && last->file == file && last->disk + last->len == disk && last->where + last->len == where) {
+		last->len += len;
+		return;
+	}
+	if (out.nruns == out.cap_runs)
+		out.runs = need(realloc(out.runs, (out.cap_runs = out.cap_runs * 2 + 1024) * sizeof *out.runs));
+	out.runs[out.nruns++] = (struct map_run){disk, len, where, file, 0};
+}
+
+static void put(uint64_t disk, const void *data, size_t len)
+{
+	static const char zeros[BLOCK];
+	const char *p = data;
+	for (size_t n; len; p += n, disk += n, len -= n) {
+		n = len < BLOCK ? len : BLOCK;
+		if (!memcmp(p, zeros, n))
+			continue;
+		out.own += n;
+		if (out.copy) {
+			write_at(out.fd, p, n, disk);
+			continue;
+		}
+		write_at(out.fd, p, n, out.end);
+		add_run(disk, n, out.end, 0);
+		out.end += n;
+	}
+}
+
+static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint64_t inode)
+{
+	size_t len = strlen(path) + 1;
+	if (out.nfiles == out.cap_files)
+		out.files = need(realloc(out.files, (out.cap_files = out.cap_files * 2 + 1024) * sizeof *out.files));
+	while (out.names_len + len > out.names_cap)
+		out.names = need(realloc(out.names, out.names_cap = out.names_cap * 2 + 65536));
+	memcpy(out.names + out.names_len, path, len);
+	out.files[out.nfiles++] = (struct map_file){out.names_len, size, mtime, inode};
+	out.names_len += len;
+	return (uint32_t)out.nfiles;
+}
+
+static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t disk)
+{
+	static char buf[1 << 20];
+	struct stat st;
+	int fd = open(path, O_RDONLY);
+	if (fd < 0 || fstat(fd, &st) < 0)
+		die("%s: %s", path, strerror(errno));
+	if ((uint64_t)st.st_size != size || MTIME_NS(st) != mtime)
+		die("%s has changed", path);
+	for (uint64_t at = 0; at < size;) {
+		ssize_t n = read(fd, buf, sizeof buf);
+		if (n <= 0)
+			die("%s: %s", path, n ? strerror(errno) : "ends early");
+		write_at(out.fd, buf, (size_t)n, disk + at);
+		at += (uint64_t)n;
+	}
+	close(fd);
+}
+
+static void put_file(uint64_t disk, const struct item *i)
+{
+	out.theirs += i->size;
+	if (out.copy)
+		copy_file(i->host, i->size, i->mtime, disk);
+	else
+		add_run(disk, i->size, 0, name_file(i->host, i->size, i->mtime, i->inode));
+}
+
+static int by_disk(const void *a, const void *b)
+{
+	uint64_t x = ((const struct map_run *)a)->disk, y = ((const struct map_run *)b)->disk;
+	return x < y ? -1 : x > y;
+}
+
+static void finish(uint64_t disk_size)
+{
+	if (out.copy) {
+		if (ftruncate(out.fd, (off_t)disk_size) < 0)
+			die("%s", strerror(errno));
+		return;
+	}
+	struct map_header h = {MAP_MAGIC, disk_size, out.nruns, 0, out.nfiles, 0, 0, out.names_len};
+	qsort(out.runs, out.nruns, sizeof *out.runs, by_disk);
+	h.runs_at = (out.end + 7) & ~7ull;
+	h.files_at = h.runs_at + out.nruns * sizeof *out.runs;
+	h.names_at = h.files_at + out.nfiles * sizeof *out.files;
+	write_at(out.fd, out.runs, out.nruns * sizeof *out.runs, h.runs_at);
+	write_at(out.fd, out.files, out.nfiles * sizeof *out.files, h.files_at);
+	write_at(out.fd, out.names, out.names_len, h.names_at);
+	write_at(out.fd, &h, sizeof h, 0);
+}
+
+/* HFS+ (Apple's Technical Note 1150) */
+
+struct buf {
+	uint8_t *p;
+	size_t len, cap;
+};
+
+static void be(struct buf *b, uint64_t v, int bytes)
+{
+	if (b->len + 8 > b->cap)
+		b->p = need(realloc(b->p, b->cap = b->cap * 2 + 1024));
+	while (bytes--)
+		b->p[b->len++] = (uint8_t)(v >> 8 * bytes);
+}
+#define be16(b, v) be(b, v, 2)
+#define be32(b, v) be(b, v, 4)
+#define be64(b, v) be(b, v, 8)
+
+static void zeros(struct buf *b, size_t n)
+{
+	while (n--)
+		be(b, 0, 1);
+}
+
+static uint32_t hfs_time(uint64_t ns)
+{
+	uint64_t s = ns / 1000000000u + HFS_EPOCH;
+	return s > UINT32_MAX ? UINT32_MAX : (uint32_t)s;
+}
+
+static uint32_t blocks_of(uint64_t size)
+{
+	return (uint32_t)((size + BLOCK - 1) / BLOCK);
+}
+
+static uint64_t content_size(const struct item *i)
+{
+	return S_ISLNK(i->mode) ? strlen(i->target) : i->size;
+}
+
+static void fork_data(struct buf *b, uint64_t size, uint32_t start, uint32_t blocks)
+{
+	be64(b, size);
+	be32(b, 0);
+	be32(b, blocks);
+	be32(b, blocks ? start : 0);
+	be32(b, blocks);
+	zeros(b, 7 * 8);
+}
+
+struct record {
+	uint32_t parent;
+	const char *name;
+	const struct item *item;
+	bool thread;
+};
+
+static struct record *records;
+static size_t nrecords;
+
+static int lower(char c)
+{
+	return c >= 'A' && c <= 'Z' ? c + 32 : (unsigned char)c;
+}
+
+/* The order of the kernel's FastUnicodeCompare for ASCII; ':' is '/' on the disk. */
+static int by_key(const void *pa, const void *pb)
+{
+	const struct record *a = pa, *b = pb;
+	if (a->parent != b->parent)
+		return a->parent < b->parent ? -1 : 1;
+	for (const char *x = a->name, *y = b->name;; x++, y++) {
+		int c = lower(*x == ':' ? '/' : *x), d = lower(*y == ':' ? '/' : *y);
+		if (c != d)
+			return c - d;
+		if (!c)
+			return 0;
+	}
+}
+
+static void unicode(struct buf *b, const char *name)
+{
+	be16(b, strlen(name));
+	for (; *name; name++)
+		be16(b, *name == ':' ? '/' : *name);
+}
+
+static void key(struct buf *b, const struct record *r)
+{
+	be16(b, 6 + 2 * strlen(r->name));
+	be32(b, r->parent);
+	unicode(b, r->name);
+}
+
+static void value(struct buf *b, const struct record *r)
+{
+	const struct item *i = r->item;
+	bool dir = S_ISDIR(i->mode), sym = S_ISLNK(i->mode);
+	uint32_t when = hfs_time(i->mtime);
+	if (r->thread) {
+		be16(b, dir ? 3 : 4);
+		be16(b, 0);
+		be32(b, i->parent ? i->parent->id : 1);
+		unicode(b, i->name);
+		return;
+	}
+	be16(b, dir ? 1 : 2);
+	be16(b, dir ? 0 : 2);
+	be32(b, dir ? i->children : 0);
+	be32(b, i->id);
+	for (int n = 0; n < 4; n++)
+		be32(b, when);
+	be32(b, 0);
+	be32(b, i->uid);
+	be32(b, i->gid);
+	be16(b, 0);
+	be16(b, (uint16_t)i->mode);
+	be32(b, dir ? 0 : 1);
+	be32(b, sym ? 0x736c6e6b : 0);
+	be32(b, sym ? 0x72686170 : 0);
+	zeros(b, 8 + 16 + 4 + 4);
+	if (!dir) {
+		fork_data(b, content_size(i), i->block, blocks_of(content_size(i)));
+		zeros(b, 80);
+	}
+}
+
+struct tree {
+	uint8_t *nodes;
+	uint32_t node_size, used, cap, depth, top, first_leaf, last_leaf, records;
+};
+
+static uint8_t *new_node(struct tree *t, int kind, int height, uint32_t back)
+{
+	if (t->used == t->cap) {
+		t->nodes = need(realloc(t->nodes, (size_t)(t->cap = t->cap * 2 + 64) * t->node_size));
+	}
+	uint8_t *n = t->nodes + (size_t)t->used * t->node_size;
+	memset(n, 0, t->node_size);
+	n[8] = (uint8_t)kind;
+	n[9] = (uint8_t)height;
+	if (back) {
+		uint8_t *b = t->nodes + (size_t)back * t->node_size;
+		for (int i = 0; i < 4; i++) {
+			b[i] = (uint8_t)(t->used >> (24 - 8 * i));
+			n[4 + i] = (uint8_t)(back >> (24 - 8 * i));
+		}
+	}
+	t->used++;
+	return n;
+}
+
+static void put16(uint8_t *p, size_t v)
+{
+	p[0] = (uint8_t)(v >> 8);
+	p[1] = (uint8_t)v;
+}
+
+/* Adds a record to the node; false if it is full. */
+static bool append(uint8_t *node, uint32_t node_size, size_t *at, const struct buf *b)
+{
+	unsigned count = (unsigned)node[10] << 8 | node[11];
+	if (*at + b->len + 2 * (count + 2) > node_size)
+		return false;
+	memcpy(node + *at, b->p, b->len);
+	put16(node + node_size - 2 * (count + 1), *at);
+	*at += b->len;
+	put16(node + node_size - 2 * (count + 2), *at);
+	put16(node + 10, count + 1);
+	return true;
+}
+
+static void header_node(struct tree *t, uint32_t total, unsigned max_key, uint32_t attributes)
+{
+	uint8_t *n = t->nodes;
+	struct buf b = {0}, map = {0};
+	size_t at = 14;
+	be16(&b, t->depth);
+	be32(&b, t->top);
+	be32(&b, t->records);
+	be32(&b, t->first_leaf);
+	be32(&b, t->last_leaf);
+	be16(&b, t->node_size);
+	be16(&b, max_key);
+	be32(&b, total);
+	be32(&b, total - t->used);
+	be16(&b, 0);
+	be32(&b, total * t->node_size);
+	be16(&b, 0);
+	be32(&b, attributes);
+	zeros(&b, 64);
+	append(n, t->node_size, &at, &b);
+	b.len = 0;
+	zeros(&b, 128);
+	append(n, t->node_size, &at, &b);
+	size_t bytes = t->node_size - at - 8;
+	if (t->used > bytes * 8)
+		die("too many files for one volume");
+	for (size_t i = 0; i < bytes; i++)
+		be(&map, t->used >= 8 * (i + 1) ? 0xff : t->used > 8 * i ? 0xff00 >> (t->used - 8 * i) & 0xff : 0, 1);
+	append(n, t->node_size, &at, &map);
+	free(b.p);
+	free(map.p);
+}
+
+static struct tree catalog(void)
+{
+	struct tree t = {.node_size = NODE};
+	struct buf b = {0};
+	size_t at = 14, *first, *above, level, made;
+	uint8_t *n;
+
+	new_node(&t, 1, 0, 0);
+	first = need(malloc((nrecords + 1) * sizeof *first));
+	above = need(malloc((nrecords + 1) * sizeof *above));
+	level = 0;
+	n = new_node(&t, 0xff, 1, 0);
+	first[level++] = 0;
+	t.first_leaf = 1;
+	for (size_t i = 0; i < nrecords; i++) {
+		b.len = 0;
+		key(&b, &records[i]);
+		value(&b, &records[i]);
+		if (!append(n, NODE, &at, &b)) {
+			n = new_node(&t, 0xff, 1, t.used - 1);
+			first[level++] = i;
+			at = 14;
+			append(n, NODE, &at, &b);
+		}
+	}
+	t.last_leaf = t.used - 1;
+	t.records = (uint32_t)nrecords;
+	t.depth = 1;
+	for (uint32_t below = 1; level > 1; level = made) {
+		uint32_t start = t.used;
+		made = 0;
+		t.depth++;
+		for (size_t i = 0; i < level; i++) {
+			b.len = 0;
+			key(&b, &records[first[i]]);
+			be32(&b, below + (uint32_t)i);
+			if (made == 0 || !append(n, NODE, &at, &b)) {
+				n = new_node(&t, 0, (int)t.depth, made ? t.used - 1 : 0);
+				above[made++] = first[i];
+				at = 14;
+				append(n, NODE, &at, &b);
+			}
+		}
+		memcpy(first, above, made * sizeof *first);
+		below = start;
+	}
+	t.top = t.used - 1;
+	header_node(&t, t.used, 516, 6);
+	free(first);
+	free(above);
+	free(b.p);
+	return t;
+}
+
+static void collect(const struct item *i)
+{
+	static size_t cap;
+	if (nrecords + 2 > cap)
+		records = need(realloc(records, (cap = cap * 2 + 4096) * sizeof *records));
+	records[nrecords++] = (struct record){i->parent ? i->parent->id : 1, i->name, i, false};
+	records[nrecords++] = (struct record){i->id, "", i, true};
+	for (const struct item *c = i->child; c; c = c->next)
+		collect(c);
+}
+
+/* Numbers every item in the order of names, so that the same files give the same volume. */
+static int by_name(const void *a, const void *b)
+{
+	const struct record x = {.name = (*(struct item *const *)a)->name}, y = {.name = (*(struct item *const *)b)->name};
+	return by_key(&x, &y);
+}
+
+static void number(struct item *dir, uint32_t *id)
+{
+	size_t n = 0;
+	struct item **list;
+	for (struct item *i = dir->child; i; i = i->next)
+		n++;
+	dir->children = (uint32_t)n;
+	if (n == 0)
+		return;
+	list = need(malloc(n * sizeof *list));
+	n = 0;
+	for (struct item *i = dir->child; i; i = i->next)
+		list[n++] = i;
+	qsort(list, n, sizeof *list, by_name);
+	for (size_t i = 0; i < n; i++) {
+		if (i && !by_name(&list[i - 1], &list[i]))
+			die("two items named %s", list[i]->name);
+		list[i]->next = i + 1 < n ? list[i + 1] : NULL;
+		list[i]->id = (*id)++;
+		S_ISDIR(list[i]->mode) ? nfolders++ : S_ISLNK(list[i]->mode) ? nlinks++ : nfiles++;
+	}
+	dir->child = list[0];
+	free(list);
+	for (struct item *i = dir->child; i; i = i->next)
+		if (S_ISDIR(i->mode))
+			number(i, id);
+}
+
+static void place(struct item *dir, uint32_t *block)
+{
+	for (struct item *i = dir->child; i; i = i->next) {
+		if (S_ISDIR(i->mode)) {
+			place(i, block);
+			continue;
+		}
+		uint64_t end = (uint64_t)*block + blocks_of(content_size(i));
+		if (end > UINT32_MAX - 16)
+			die("more than 16 TB");
+		i->block = *block;
+		*block = (uint32_t)end;
+	}
+}
+
+static void put_contents(const struct item *dir, uint64_t volume_at)
+{
+	for (const struct item *i = dir->child; i; i = i->next) {
+		uint64_t at = volume_at + (uint64_t)i->block * BLOCK;
+		if (S_ISDIR(i->mode))
+			put_contents(i, volume_at);
+		else if (S_ISLNK(i->mode))
+			put(at, i->target, strlen(i->target));
+		else if (i->size)
+			put_file(at, i);
+	}
+}
+
+static uint64_t mix(uint64_t h, const void *data, size_t len)
+{
+	for (const uint8_t *p = data; len--; p++)
+		h = (h ^ *p) * 0x100000001b3u;
+	return h ^ h >> 29;
+}
+
+/* Partition table */
+
+static uint32_t crc32(const void *data, size_t len)
+{
+	uint32_t c = ~0u;
+	for (const uint8_t *p = data; len--; p++) {
+		c ^= *p;
+		for (int k = 0; k < 8; k++)
+			c = c >> 1 ^ (0xedb88320u & (0u - (c & 1)));
+	}
+	return ~c;
+}
+
+static void le(uint8_t *p, uint64_t v, int bytes)
+{
+	for (int i = 0; i < bytes; i++)
+		p[i] = (uint8_t)(v >> 8 * i);
+}
+
+static void gpt(uint64_t disk_size, uint64_t part_size, const uint8_t disk_id[16], const uint8_t part_id[16])
+{
+	static const uint8_t hfs[16] = {0, 'S', 'F', 'H', 0, 0, 0xaa, 0x11, 0xaa, 0x11, 0, 0x30, 0x65, 0x43, 0xec, 0xac};
+	uint8_t mbr[512] = {0}, head[512] = {0}, entries[128 * 128] = {0};
+	uint64_t last = disk_size / 512 - 1;
+	mbr[446 + 2] = 2;
+	mbr[446 + 4] = 0xee;
+	memset(mbr + 446 + 5, 0xff, 3);
+	le(mbr + 446 + 8, 1, 4);
+	le(mbr + 446 + 12, last > UINT32_MAX ? UINT32_MAX : last, 4);
+	mbr[510] = 0x55;
+	mbr[511] = 0xaa;
+	memcpy(entries, hfs, 16);
+	memcpy(entries + 16, part_id, 16);
+	le(entries + 32, PART_START / 512, 8);
+	le(entries + 40, (PART_START + part_size) / 512 - 1, 8);
+	for (size_t i = 0; i < strlen(volume) && i < 35; i++)
+		entries[56 + 2 * i] = (uint8_t)volume[i];
+	for (int copy = 0; copy < 2; copy++) {
+		memset(head, 0, sizeof head);
+		memcpy(head, "EFI PART", 8);
+		le(head + 8, 0x10000, 4);
+		le(head + 12, 92, 4);
+		le(head + 24, copy ? last : 1, 8);
+		le(head + 32, copy ? 1 : last, 8);
+		le(head + 40, 34, 8);
+		le(head + 48, last - 33, 8);
+		memcpy(head + 56, disk_id, 16);
+		le(head + 72, copy ? last - 32 : 2, 8);
+		le(head + 80, 128, 4);
+		le(head + 84, 128, 4);
+		le(head + 88, crc32(entries, sizeof entries), 4);
+		le(head + 16, crc32(head, 92), 4);
+		put((copy ? last : 1) * 512, head, sizeof head);
+		put((copy ? last - 32 : 2) * 512, entries, sizeof entries);
+	}
+	put(0, mbr, sizeof mbr);
+}
+
+static void make_id(uint8_t id[16], uint64_t hash, const char *what)
+{
+	for (int half = 0; half < 2; half++) {
+		uint64_t h = mix(mix(hash + (uint64_t)half, what, strlen(what)), volume, strlen(volume));
+		memcpy(id + 8 * half, &h, 8);
+	}
+	id[7] = (id[7] & 0x0f) | 0x80;
+	id[8] = (id[8] & 0x3f) | 0x80;
+}
+
+static uint64_t identity(void)
+{
+	uint64_t h = 0xcbf29ce484222325u;
+	for (size_t n = 0; n < nrecords; n++) {
+		const struct item *i = records[n].item;
+		uint64_t facts[] = {i->id, i->mode, i->uid, i->gid, i->size, i->mtime};
+		if (records[n].thread)
+			continue;
+		h = mix(mix(h, facts, sizeof facts), i->name, strlen(i->name));
+		if (i->target)
+			h = mix(h, i->target, strlen(i->target));
+	}
+	return h;
+}
+
+static void make_disk(void)
+{
+	uint32_t id = FIRST_ID, used = 1;
+	uint64_t newest = 0, disk_size, volume_at = PART_START;
+	struct buf vh = {0};
+	uint8_t disk_id[16], part_id[16], *bits;
+
+	root->name = volume;
+	root->id = ROOT_ID;
+	number(root, &id);
+	place(root, &used);
+	collect(root);
+	qsort(records, nrecords, sizeof *records, by_key);
+	for (size_t i = 0; i < nrecords; i++)
+		newest = records[i].item->mtime > newest ? records[i].item->mtime : newest;
+	uint64_t hash = identity();
+
+	struct tree cat = catalog(), ext = {.node_size = BLOCK};
+	new_node(&ext, 1, 0, 0);
+	header_node(&ext, 1, 10, 2);
+	uint32_t cat_at = used, cat_blocks = cat.used * (NODE / BLOCK);
+	uint32_t ext_at = cat_at + cat_blocks, map_at = ext_at + 1, total = map_at + 1, map_blocks;
+	do
+		map_blocks = (total + 8 * BLOCK - 1) / (8 * BLOCK);
+	while (total != map_at + map_blocks + 1 && (total = map_at + map_blocks + 1));
+
+	be16(&vh, 0x482b);
+	be16(&vh, 4);
+	be32(&vh, 1u << 8);
+	be32(&vh, 0x31302e30);
+	be32(&vh, 0);
+	for (int i = 0; i < 4; i++)
+		be32(&vh, i == 2 ? 0 : hfs_time(newest));
+	be32(&vh, nfiles + nlinks);
+	be32(&vh, nfolders);
+	be32(&vh, BLOCK);
+	be32(&vh, total);
+	be32(&vh, 0);
+	be32(&vh, 0);
+	be32(&vh, BLOCK);
+	be32(&vh, BLOCK);
+	be32(&vh, id);
+	be32(&vh, 1);
+	be64(&vh, 1);
+	zeros(&vh, 24);
+	be64(&vh, hash);
+	fork_data(&vh, (uint64_t)map_blocks * BLOCK, map_at, map_blocks);
+	fork_data(&vh, BLOCK, ext_at, 1);
+	fork_data(&vh, (uint64_t)cat_blocks * BLOCK, cat_at, cat_blocks);
+	zeros(&vh, 160);
+
+	put_contents(root, volume_at);
+	put(volume_at + (uint64_t)cat_at * BLOCK, cat.nodes, (size_t)cat.used * NODE);
+	put(volume_at + (uint64_t)ext_at * BLOCK, ext.nodes, BLOCK);
+	bits = need(calloc(map_blocks, BLOCK));
+	memset(bits, 0xff, total / 8);
+	if (total % 8)
+		bits[total / 8] = (uint8_t)(0xff00 >> total % 8);
+	put(volume_at + (uint64_t)map_at * BLOCK, bits, (size_t)map_blocks * BLOCK);
+	put(volume_at + 1024, vh.p, vh.len);
+	put(volume_at + (uint64_t)total * BLOCK - 1024, vh.p, vh.len);
+	disk_size = volume_at + (uint64_t)total * BLOCK + PART_START;
+	make_id(disk_id, hash, "disk");
+	make_id(part_id, hash, "volume");
+	gpt(disk_size, (uint64_t)total * BLOCK, disk_id, part_id);
+	finish(disk_size);
+
+	const uint8_t *p = part_id;
+	printf("{\"volume\": \"%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X\", \"disk\": %llu, \"files\": %llu, "
+	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
+	    p[3], p[2], p[1], p[0], p[5], p[4], p[7], p[6], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15],
+	    (unsigned long long)disk_size, (unsigned long long)nfiles, (unsigned long long)nfolders, (unsigned long long)nlinks,
+	    (unsigned long long)out.theirs, (unsigned long long)out.own, (unsigned long long)skipped_private,
+	    (unsigned long long)skipped_names);
+}
+
+/* Reading a map again */
+
+struct map {
+	int fd;
+	struct map_header h;
+	struct map_run *runs;
+	struct map_file *files;
+	char *names;
+};
+
+static void *load(int fd, uint64_t at, uint64_t len)
+{
+	char *p = need(malloc(len + 1));
+	if (pread(fd, p, len, (off_t)at) != (ssize_t)len)
+		die("the map ends early");
+	p[len] = 0;
+	return p;
+}
+
+static struct map read_map(const char *path)
+{
+	struct map m = {.fd = open(path, O_RDONLY)};
+	if (m.fd < 0 || pread(m.fd, &m.h, sizeof m.h, 0) != sizeof m.h || memcmp(m.h.magic, MAP_MAGIC, sizeof m.h.magic))
+		die("%s is not a map", path);
+	m.runs = load(m.fd, m.h.runs_at, m.h.nruns * sizeof *m.runs);
+	m.files = load(m.fd, m.h.files_at, m.h.nfiles * sizeof *m.files);
+	m.names = load(m.fd, m.h.names_at, m.h.names_len);
+	return m;
+}
+
+static void copy_map(const char *path)
+{
+	struct map m = read_map(path);
+	for (uint64_t i = 0; i < m.h.nruns; i++) {
+		const struct map_run *r = &m.runs[i];
+		if (r->file == 0) {
+			char *p = load(m.fd, r->where, r->len);
+			write_at(out.fd, p, r->len, r->disk);
+			free(p);
+		} else
+			copy_file(m.names + m.files[r->file - 1].name, r->len, m.files[r->file - 1].mtime, r->disk);
+	}
+	finish(m.h.disk);
+}
+
+int main(int argc, char **argv)
+{
+	const char *what = argc > 1 ? argv[1] : "";
+	bool make = argc == 4 && (!strcmp(what, "map") || !strcmp(what, "image")), copy = argc == 4 && !strcmp(what, "copy");
+	if (argc == 3 && !strcmp(what, "list")) {
+		struct map m = read_map(argv[2]);
+		for (uint64_t i = 0; i < m.h.nfiles; i++)
+			printf("%llu\t%s\n", (unsigned long long)m.files[i].size, m.names + m.files[i].name);
+		return 0;
+	}
+	if (!make && !copy) {
+		fputs("usage: hostfs map SPEC OUT.map | image SPEC OUT.img | copy IN.map OUT.img | list IN.map\n", stderr);
+		return 64;
+	}
+	char part[4096];
+	snprintf(part, sizeof part, "%s.part", argv[3]);
+	out.copy = copy || !strcmp(what, "image");
+	out.end = sizeof(struct map_header);
+	if ((out.fd = open(part, O_RDWR | O_CREAT | O_TRUNC, 0600)) < 0)
+		die("%s: %s", part, strerror(errno));
+	if (copy)
+		copy_map(argv[2]);
+	else {
+		root = need(calloc(1, sizeof *root));
+		root->mode = S_IFDIR | 0755;
+		read_spec(argv[2]);
+		make_disk();
+	}
+	if (close(out.fd) < 0 || rename(part, argv[3]) < 0)
+		die("%s: %s", argv[3], strerror(errno));
+	return 0;
+}
