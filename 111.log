@@ -1,0 +1,128 @@
+== 111
+bins-0e4031d39ef1-49c0777b81f8
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until-sp first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until-sp again failed
+ps: Invalid process id: ˜} Gø
+HOST t-until-sp rss , wired 1279 MB, free 3815 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-plain first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-plain again failed
+ps: Invalid process id: ˜} Gø
+HOST t-plain rss , wired 1274 MB, free 3579 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until again failed
+ps: Invalid process id: ˜} Gø
+HOST t-until rss , wired 1276 MB, free 3752 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-sp first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-sp again failed
+ps: Invalid process id: ˜} Gø
+HOST t-sp rss , wired 1286 MB, free 3734 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-ownk-sp first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-ownk-sp again failed
+ps: Invalid process id: ˜} Gø
+HOST t-ownk-sp rss , wired 1294 MB, free 3595 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-prefault first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-prefault again failed
+ps: Invalid process id: ˜} Gø
+HOST t-prefault rss , wired 1295 MB, free 3122 MB
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/vmm.err'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until-sp-x first failed
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+TOUCH t-until-sp-x again failed
+ps: Invalid process id: ˜} Gø
+HOST t-until-sp-x rss , wired 1303 MB, free 2575 MB
