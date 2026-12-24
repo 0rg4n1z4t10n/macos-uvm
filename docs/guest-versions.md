@@ -63,9 +63,9 @@ the builds were 26.6.2, 15.4.1, 14.6.1, 13.4.1, 12.5.1, 11.6 and the last recove
 
 | macOS | Kernel on disk (file) | Loader (`kcboot.c`) | Virtio drivers in it (file) | Network card | Commands | `netkey.py` |
 |---|---|---|---|---|---|---|
-| 26 | collection | as it is | disk, network, vsock | virtio | vsock | NETKEY26 |
+| 26 | collection | as it is | disk, network, vsock | virtio | vsock | the check is there; whether our change fits is being read |
 | 15 | collection | as it is | the same | virtio | vsock | works (15.8.3) |
-| 14 | collection | as it is | the same | virtio | vsock | NETKEY14 |
+| 14 | collection | as it is | the same | virtio | vsock | the same |
 | 13 | collection | as it is | the same | virtio; the driver for the e1000 card is gone | vsock | not needed: no such check up to 13 |
 | 12 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
 | 11 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
