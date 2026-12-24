@@ -44,15 +44,15 @@ jobs:
       - name: The download works
         run: arm64-boot-test/build.sh tool && arm64-boot-test/build/uvm-boot-test fetch | tail -5
       - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
-      - run: |
-          app="arm64-boot-test/build/dmg/macOS Boot Test.app"
-          lipo -archs "$app/Contents/MacOS/BootTest" "$app/Contents/Helpers/uvm-boot-test"
-          codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test"
-          shasum -a 256 arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: macos-boot-test
           path: arm64-boot-test/build/*.dmg
+      - run: |
+          app="arm64-boot-test/build/dmg/macOS Boot Test.app"
+          file "$app/Contents/MacOS/BootTest" "$app/Contents/Helpers/uvm-boot-test"
+          codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test"
+          shasum -a 256 arm64-boot-test/build/*.dmg
 
   report:
     name: The report ends cleanly without a hypervisor
