@@ -1,4 +1,8 @@
-# Last, because two Macs were lost in hvbench: what one exit costs, then how several vCPUs map memory together.
+# Direct kernel boot, round e: plain, then with extra vCPUs that map the guest's memory.
+make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
+T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
+base=(PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45)
+"$T" kc-plain-e "${base[@]}"
+"$T" kc-warm-e "${base[@]}" UVM_VMM_MEM=warm
+grep -h "warm-up" log/vmm-kc-warm-e.err
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-[ -f log/198-lost1.log ] && { echo "a Mac was lost here; not again"; exit 0; }
-./hvbench -t 40 -n 20000 -r run exit; sleep 8; ./hvbench -t 40 -m 128 -r run par

@@ -23,7 +23,7 @@
 #define	MB		(1024ULL * 1024)
 #define	GB		(1024 * MB)
 #define	CHUNK		(256 * 1024ULL)
-#define	HELPER_GPA	(64 * GB)
+#define	HELPER_GPA	(48 * GB)	/* below 2^36: a Mac that is a VM may have no more */
 #define	MAX_RAM		(32 * GB)
 #define	MAX_THREADS	8
 #define	MAX_RANGES	8
@@ -159,8 +159,32 @@ next_chunk(uint64_t *gpa)
 }
 
 static void
+explain(hv_vcpuid_t v)
+{
+	static const struct { const char *name; uint32_t field; } f[] = {
+		{"instruction error", VMCS_RO_INSTR_ERROR}, {"exit reason", VMCS_RO_EXIT_REASON},
+		{"qualification", VMCS_RO_EXIT_QUALIFIC}, {"entry", VMCS_CTRL_VMENTRY_CONTROLS},
+		{"exit", VMCS_CTRL_VMEXIT_CONTROLS}, {"cpu", VMCS_CTRL_CPU_BASED}, {"cpu2", VMCS_CTRL_CPU_BASED2},
+		{"efer", VMCS_GUEST_IA32_EFER}, {"cr0", VMCS_GUEST_CR0}, {"cr3", VMCS_GUEST_CR3}, {"cr4", VMCS_GUEST_CR4},
+	};
+	uint32_t a = 0x80000008, b, c = 0, d;
+	uint64_t x;
+	size_t i;
+
+	__asm__ __volatile__("cpuid" : "+a" (a), "=b" (b), "+c" (c), "=d" (d));
+	fprintf(stderr, "uvm-vmm: memory warm-up: physical addresses %u bits", a & 0xff);
+	for (i = 0; i < sizeof(f) / sizeof(f[0]); i++) {
+		x = ~0ULL;
+		hv_vmx_vcpu_read_vmcs(v, f[i].field, &x);
+		fprintf(stderr, ", %s %#llx", f[i].name, (unsigned long long) x);
+	}
+	fprintf(stderr, "\n");
+}
+
+static void
 helper_run(hv_vcpuid_t v, uint64_t code)
 {
+	static int told;
 	uint64_t gpa = 0, len, reason;
 
 	while (!stop && !failed && (len = next_chunk(&gpa)) != 0) {
@@ -169,8 +193,12 @@ helper_run(hv_vcpuid_t v, uint64_t code)
 		    hv_vcpu_write_register(v, HV_X86_RCX, len / PAGE)))
 			return;
 		do {
-			if (!need("hv_vcpu_run", hv_vcpu_run(v)) ||
-			    !need("the exit reason", hv_vmx_vcpu_read_vmcs(v, VMCS_RO_EXIT_REASON, &reason)))
+			if (!need("hv_vcpu_run", hv_vcpu_run(v))) {
+				if (__sync_bool_compare_and_swap(&told, 0, 1))
+					explain(v);
+				return;
+			}
+			if (!need("the exit reason", hv_vmx_vcpu_read_vmcs(v, VMCS_RO_EXIT_REASON, &reason)))
 				return;
 			reason &= 0xffff;
 		} while (reason == VMX_REASON_EPT_VIOLATION || reason == VMX_REASON_IRQ);
