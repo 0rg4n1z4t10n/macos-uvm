@@ -16,7 +16,7 @@ CC_x86_64 := clang -arch x86_64 -mmacosx-version-min=$(MIN)
 CC_arm64  := clang -arch arm64 -mmacosx-version-min=$(MIN)
 endif
 
-all: build/uvm-init build/uvm-start build/uvm-net build/uvm-ifname.dylib build/lookup build/resident
+all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident
 
 build/%-x86_64: ; @mkdir -p build; $(CC_x86_64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/%-arm64:  ; @mkdir -p build; $(CC_arm64) $(CFLAGS) -o $@ $(filter %.c,$^)
@@ -29,11 +29,6 @@ build/ifname-%: CFLAGS += -dynamiclib -install_name /usr/local/uvm/uvm-ifname.dy
 build/uvm-init: build/uvm-init-x86_64 build/uvm-init-arm64
 	strip build/uvm-init-x86_64 build/uvm-init-arm64
 	lipo -create -output $@ build/uvm-init-x86_64 build/uvm-init-arm64
-	codesign -f -s - $@
-build/uvm-start: start.c
-	@mkdir -p build
-	clang -arch x86_64 -mmacosx-version-min=$(MIN) $(CFLAGS) -ffreestanding -fno-builtin -fno-stack-protector -static -nostdlib -Wl,-e,_start -o $@ $<
-	strip $@
 	codesign -f -s - $@
 # The same program with the entitlement to name network interfaces (README.md). Process 1 itself has none.
 build/uvm-net: build/uvm-init net_entitlements.plist

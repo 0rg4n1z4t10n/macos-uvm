@@ -6,7 +6,6 @@ down() { "$B/vm-down.sh" > /dev/null 2>&1; rm -f vm/uvmrec.cdr; }
 image() { local k=$1; shift; down; rm -f "rec-$k.cdr"; "$T" "$k-a" REBUILD=1 BOOT_TIMEOUT=100 "$@"; grep -a -E "unpack|No space|Error" vm/vm-up.out; [ -s vm/ready.json ] && ln -f vm/uvmrec.cdr "rec-$k.cdr"; }
 boot() { local k=$1 t=$2; shift 2; down; [ -f "rec-$k.cdr" ] || { echo "no image $k"; return; }; ln -f "rec-$k.cdr" vm/uvmrec.cdr; "$T" "$t" BOOT_TIMEOUT=100 "$@"; }
 KEY=com.apple.security.uvm-names-network-interfaces
-FILES="/System/Library/dyld/dyld_shared_cache_x86_64 /System/Library/dyld/dyld_shared_cache_x86_64.01 /usr/lib/dyld /usr/local/uvm/uvm-init /usr/local/uvm/uvm-net /usr/local/uvm/lookup /usr/bin/true /bin/sh /bin/bash"
 [ -f "$GITHUB_WORKSPACE/vmm/guest/build/uvm-init" ] || make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -E "error:|warning:"
 # web IMAGE TAG [VAR=VALUE]...: boot, and VM start to a name lookup, a connection and an answered request on the internet.
 outside() {

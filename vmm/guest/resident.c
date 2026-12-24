@@ -1,6 +1,5 @@
 /* Test tool, not part of uvm-init: which parts of files are in memory.
- *   resident [-l] FILE...      -l writes the list that uvm-start reads: "=FILE", then "OFFSET LENGTH" in KB
- *                              of its parts, joined where less than GAP apart */
+ *   resident [-l] FILE...      -l lists the ranges, as offset and length in KB */
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +9,6 @@
 #include <unistd.h>
 
 #define PART (64ul << 20)
-#define GAP (128ul << 10)
 
 int main(int argc, char **argv)
 {
@@ -23,10 +21,8 @@ int main(int argc, char **argv)
             perror(argv[i]);
             continue;
         }
-        size_t size = (size_t)st.st_size, in = 0, ranges = 0, chunks = 0, start = 0, end = 0, last_chunk = (size_t)-1;
+        size_t size = (size_t)st.st_size, in = 0, ranges = 0, chunks = 0, start = 0, last_chunk = (size_t)-1;
         int open_range = 0;
-        if (list)
-            printf("=%s\n", argv[i]);
         char *vec = malloc(PART / page + 1);
         for (size_t at = 0; at < size; at += PART) {
             size_t len = size - at < PART ? size - at : PART;
@@ -44,22 +40,17 @@ int main(int argc, char **argv)
                     last_chunk = off >> 16;
                     chunks++;
                 }
-                if (here && !open_range)
-                    ranges++;
-                open_range = here;
-                if (list && here) {
-                    if (end && off - end >= GAP) {
-                        printf("%zu %zu\n", start >> 10, (end - start) >> 10);
-                        end = 0;
-                    }
-                    if (!end)
-                        start = off;
-                    end = off + page;
+                if (here != open_range) {
+                    if (here)
+                        start = off, ranges++;
+                    else if (list)
+                        printf("%zu %zu\n", start >> 10, (off - start) >> 10);
+                    open_range = here;
                 }
             }
         }
-        if (end)
-            printf("%zu %zu\n", start >> 10, (end - start) >> 10);
+        if (open_range && list)
+            printf("%zu %zu\n", start >> 10, (size - start) >> 10);
         fprintf(list ? stderr : stdout, "%s: %.1f of %.1f MB in memory, %zu ranges, in %zu parts of 64 KB (%.1f MB)\n", argv[i],
                 (double)(in * page) / 1048576, (double)size / 1048576, ranges, chunks, (double)chunks / 16);
         free(vec);
