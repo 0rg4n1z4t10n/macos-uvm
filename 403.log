@@ -1,0 +1,8 @@
+== 403
+runtime disk: /dev/disk6
+no kernel after 45 s: Enter at OpenCore's menu
+no kernel after 90 s: Enter at OpenCore's menu
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/boot.sh: line 7: 39274 Killed: 9               "$T/vm.sh" wait 420
+runtime disk: /dev/disk6
+a VM is already running
+[exit 137 after 234 s]

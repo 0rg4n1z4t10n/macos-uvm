@@ -1,0 +1,23 @@
+== 402
+Thu Dec 24 04:12:07 UTC 2026
+/dev/disk3s1     12087 4262      7791    36%   82055 79787840    0%   /private/tmp/uvm-xcode
+iPhoneOS.platform
+iPhoneSimulator.platform
+MacOSX.platform
+              disk0       cpu    load average
+    KB/t  tps  MB/s  us sy id   1m   5m   15m
+  118.76  352 40.77  15 22 63  0.90 2.18 5.30
+    7.88   23  0.17   1  2 97  0.90 2.18 5.30
+    5.68   23  0.13   2  3 95  0.83 2.14 5.27
+sort: Broken pipe
+17233   08:35   2.1 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_sh
+31058   00:00   1.5 git credential-osxkeychain store
+31057   00:01   1.3 /usr/local/opt/git/libexec/git-core/git-remote-https https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5
+  631   20:37   0.7 /usr/libexec/taskgated
+  990   19:49   0.5 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1779649804
+31055   00:01   0.4 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 push -qf https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1
+17248   08:33   0.3 ditto /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform /tmp/uvm-xcode/Xcode.app/Conte
+31056   00:01   0.2 /usr/local/opt/git/libexec/git-core/git remote-https https://x-access-token:ghs_15368_eyJhbGciOiJFUzI1NiIsInR5
+/dev/disk1s1    332471 237383     79315    75% 2270946 812193240    0%   /System/Volumes/Data
+ 4:12  up 22 mins, 1 user, load averages: 1.39 2.18 5.21
+[exit 0 after 32 s]
