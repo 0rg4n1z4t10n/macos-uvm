@@ -2,7 +2,17 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] [EARLY=1] [PID1=1] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm|uvm-init] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] [KEEP=REGEX] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest/pid1.c, uvm-init is its child), PID1=uvm-init uvm-init itself. TRIM=1 makes
+# Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
+# makes launchd's job the agent instead of init.sh; JOB="agent net dns" also gives it our network
+# services, which then run on across a hand-over, for a KEEP without configd and mDNSResponder. KEEP leaves only
+# the Apple jobs whose label matches. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
+# UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
+# (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
+# dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
+# the packed file, saves nothing (live script 122). A path that doesn't exist only makes the image larger.
+# The library cache then also gets a smaller signature (resign.py), unless RESIGN is empty.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +24,13 @@ lap() { echo "mkrecovery: $1 at $((SECONDS - t0)) s"; }
 disk=""
 cleanup() { sudo umount "$sys" "$pre" >/dev/null 2>&1 || true; [ -n "$disk" ] && hdiutil detach -force "$disk" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-rm -f "$out"; cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
+rm -f "$out"
+if [ -n "${UNCOMPRESS:-}" ]; then
+  big=${src%.cdr}-${SIZE_MB:-3072}m.cdr
+  [ -f "$big" ] || { "$here/repack.sh" "$src" "$big.new" "${SIZE_MB:-3072}" && mv "$big.new" "$big"; }
+  src=$big
+fi
+cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
 disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$out" | awk 'NR==1 {print $1}')
 vols=$(python3 "$here/volumes.py" "$disk")
 echo "$vols"
@@ -22,6 +38,11 @@ sysvol=$(echo "$vols" | awk -F'\t' '$2 != "Preboot" && $2 != "Recovery" && $2 !=
 prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
+for p in ${UNCOMPRESS:-}; do
+  [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
+done
+[[ "${UNCOMPRESS:-}" = *Library/dyld* && "${RESIGN-1}" = 1 ]] && sudo python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
+[ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
 [ "${INSPECT:-1}" = 1 ] && (
@@ -45,7 +66,10 @@ lap "recovery attached"
 ) > "$facts" 2>&1
 lap "recovery inspected"
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
-sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" --add com.github.uvm.init=/usr/local/uvm/init.sh
+job=(--add com.github.uvm.init=/usr/local/uvm/init.sh)
+[ -n "${JOB:-}" ] && { job=(); for j in $JOB; do job+=(--add-plist "$here/com.github.uvm.$j.plist"); done; }
+[ -n "${KEEP:-}" ] && args+=(--keep "$KEEP")
+sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" "${job[@]}"
 { echo "== launchd jobs"; cat /tmp/uvm-jobs.txt; } >> "$facts"
 sudo mkdir -p "$sys/usr/local/uvm"
 sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$here/vsockd.pl" "$sys/usr/local/uvm/"
@@ -59,12 +83,30 @@ if [ -n "${EARLY:-}" ]; then
   printf '\n/usr/local/uvm/init.sh > /dev/console 2>&1 < /dev/null &\n' | sudo tee -a "$rc" >/dev/null
   sudo chmod 555 "$rc"
 fi
+guest=$here/../guest/build
+for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
-  sudo install -m 755 -o root -g wheel "$here/pid1.sh" "$sys/sbin/launchd"
+  case $PID1 in uvm) p=$guest/uvm-pid1 ;; uvm-init) p=$guest/uvm-init ;; *) p=$here/pid1.sh ;; esac
+  sudo install -m 755 -o root -g wheel "$p" "$sys/sbin/launchd"
+fi
+if [ -n "${TRIM:-}" ]; then
+  sudo find "$sys/System/Library/Filesystems/apfs.fs" "$sys/usr/libexec" -name apfs_boot_util -print -exec cp "$sys/usr/bin/true" {} \;
+  for p in usr/libexec/cc_fips_test usr/sbin/BootCacheControl; do [ -e "$sys/$p" ] && sudo cp "$sys/usr/bin/true" "$sys/$p"; done
+  rc=$sys/usr/libexec/rc.temporaryDataVolume.sh
+  sudo cp "$here/datavolume.sh" "$rc" && sudo chmod 755 "$rc"
+  (cd "$sys/System/Library/Templates/Data" && sudo find . -type d ! -path './private/etc*' -print0) | sudo tee "$sys/usr/local/uvm/folders" > /dev/null
+  rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
+  sudo cp "$here/rc.cdrom.sh" "$rc" && sudo chmod 555 "$rc"
+fi
+if [ -n "${SSHKEY:-}" ]; then
+  k=$(mktemp -d); ssh-keygen -q -t ed25519 -N "" -f "$k/ssh_host_ed25519_key"
+  sudo install -m 600 -o root -g wheel "$k/ssh_host_ed25519_key" "$here/sshd_config" "$sys/usr/local/uvm/"
+  sudo install -m 644 -o root -g wheel "$SSHKEY" "$sys/usr/local/uvm/authorized_keys"
+  rm -rf "$k"
 fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"
-hdiutil detach "$disk" >/dev/null; disk=""
+hdiutil detach "$disk" >/dev/null 2>&1 || { sync; sleep 1; hdiutil detach -force "$disk" >/dev/null; }; disk=""
 lap "image written"

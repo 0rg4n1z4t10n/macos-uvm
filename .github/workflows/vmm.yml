@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**', '!claude/project-thread-jbhtcc']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', '!vmm/ci/check.sh', '!vmm/ci/check/**', '!vmm/hv/linux-check/**', .github/workflows/vmm.yml]
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
@@ -55,10 +55,6 @@ jobs:
             [ -n "$j" ] || j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' ')
           fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
-
-  # A Mac job starts only when vmm/ci/check.sh finds nothing wrong (about a minute, on Linux).
-  check:
-    uses: ./.github/workflows/linux-checks.yml
 
   probe:
     name: Probe Intel runner
@@ -136,7 +132,7 @@ jobs:
 
   vz-boot:
     name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
-    needs: [plan, check]
+    needs: plan
     if: contains(needs.plan.outputs.jobs, 'vz-boot')
     runs-on: macos-15-intel
     timeout-minutes: 45
@@ -168,7 +164,7 @@ jobs:
   firmware:
     name: Build edk2 drivers and bhyve UEFI
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'kboot') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'live') || contains(needs.plan.outputs.jobs, 'kboot') || (github.event_name == 'workflow_dispatch' && inputs.full)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -207,7 +203,7 @@ jobs:
 
   vz-serial:
     name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
-    needs: [plan, variants, check]
+    needs: [plan, variants]
     if: contains(needs.plan.outputs.jobs, 'vz-serial')
     runs-on: macos-15-intel
     timeout-minutes: 20
@@ -241,7 +237,7 @@ jobs:
   # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
   live:
     name: Live session
-    needs: [plan, check]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'live')
     concurrency:
       group: vmm-live-${{ github.ref_name }}
@@ -252,11 +248,12 @@ jobs:
     with:
       name: live
       dir: vmm/live
+      firmware: firmware
 
   # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
   kboot:
     name: Direct kernel boot session
-    needs: [plan, firmware, check]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'kboot')
     concurrency:
       group: vmm-kboot-${{ github.ref_name }}
@@ -271,7 +268,7 @@ jobs:
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI
-    needs: [plan, firmware, check]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
     timeout-minutes: 55

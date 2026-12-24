@@ -1,0 +1,262 @@
+name: vmm-linux
+
+# uvm-vmm on Linux with KVM: device tests, fuzzing, hundreds of starts and our own XNU, started directly.
+# Every push to a branch that has this file and changes the VMM runs it. "gate" sums it up; a workflow with
+# Mac jobs can call this one ahead of them. It takes about 10 minutes.
+on:
+  push:
+    branches: [master, 'claude/**']
+    paths:
+      - 'vmm/hv/**'
+      - 'vmm/kvm/**'
+      - '!vmm/**/*.md'
+      - '.github/workflows/vmm-linux.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vmm-linux-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  devices:
+    name: device tests and fuzzing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libblocksruntime-dev > /dev/null
+          # More random bits than this are too many for ThreadSanitizer.
+          sudo sysctl -q vm.mmap_rnd_bits=28
+          clang --version | head -1
+          echo "OUT=$RUNNER_TEMP/devices" >> "$GITHUB_ENV"
+      - name: Tests
+        run: vmm/hv/tests/run.sh plain
+      - name: Tests with the address and undefined behaviour sanitizers
+        if: ${{ !cancelled() }}
+        run: vmm/hv/tests/run.sh asan
+      - name: Tests with the thread sanitizer
+        if: ${{ !cancelled() }}
+        run: vmm/hv/tests/run.sh tsan
+      - name: Known inputs
+        if: ${{ !cancelled() }}
+        run: JOBS=$(nproc) vmm/hv/tests/run.sh corpus
+      - name: Look for new ones
+        if: ${{ !cancelled() }}
+        run: JOBS=$(nproc) vmm/hv/tests/run.sh fuzz 45
+      - name: Keep what was found
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.job }}
+          path: |
+            ${{ runner.temp }}/devices/*.found
+            ${{ runner.temp }}/devices/*.log
+
+  uvm-vmm-linux:
+    name: Linux guest on uvm-vmm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - &open-kvm
+        name: Open /dev/kvm to the runner user
+        run: |
+          sudo chmod 0666 /dev/kvm
+          grep -m1 'model name' /proc/cpuinfo
+      - &build
+        name: Build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev > /dev/null
+          make -C vmm/hv -j4 core
+      - name: Packages
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends busybox-static cpio zstd > /dev/null
+      - name: 1 CPU
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/linuxguest.sh -b uvm -c 1 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux1"
+      - name: 4 CPUs
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux4"
+      - name: Config space as read-only memory against exits, 4 CPUs
+        if: ${{ !cancelled() }}
+        env:
+          UVM_KVM_COSTS: 1
+        run: |
+          status=0
+          for m in 0 1 0 1; do
+            UVM_VMM_CFG_MEM=$m vmm/kvm/linuxguest.sh -b uvm -c 4 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/cfgmem$m" || status=1
+            echo "UVM_VMM_CFG_MEM=$m: $(grep -a 'uvm-vmm: cost' "$RUNNER_TEMP/tk/cfgmem$m/output.txt" | tail -1)"
+            grep -a -E '^ *[0-9]+ .*mmio (read|write) e0' "$RUNNER_TEMP/tk/cfgmem$m/output.txt" | head -3
+          done
+          exit $status
+      - &keep-output
+        name: Keep the output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.job }}
+          path: ${{ runner.temp }}/tk/**/*.txt
+
+  uvm-vmm:
+    name: test kernel on uvm-vmm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # An INIT and SIPI for a CPU that runs already is ignored.
+      UVM_VMM_ARGUMENTS: skip=smp-init-again
+    steps:
+      - uses: actions/checkout@v4
+      - *open-kvm
+      - *build
+      - name: Test kernel, 1 CPU
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/testkernel.sh -b uvm -c 1 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c1"
+      - name: Test kernel with x2APIC, 1 and 4 CPUs
+        if: ${{ !cancelled() }}
+        env:
+          UVM_VMM_OPTIONS: -x
+        run: |
+          status=0
+          for cpus in 1 4; do
+            vmm/kvm/testkernel.sh -b uvm -c $cpus -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/x$cpus" || status=1
+          done
+          exit $status
+      - name: Odd requests that the VMM has to survive
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for name in ahci-narrow-write pit-modes pic-modes apic-widths memory-hole pci-config; do
+            echo "::group::$name"
+            vmm/kvm/testkernel.sh -b uvm -c 1 -t 20 -a "robust only=pci-enumerate,robust-$name" -o "$RUNNER_TEMP/tk/$name" || { status=1; echo "::warning::uvm-vmm does not survive robust-$name"; }
+            echo '::endgroup::'
+          done
+          exit $status
+      - name: Test kernel started the way macOS is, without firmware
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for set in "1 2048" "4 5120"; do
+            read -r cpus megabytes <<< "$set"
+            vmm/kvm/testkernel.sh -d -c "$cpus" -m "$megabytes" -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/direct$cpus" || status=1
+          done
+          exit $status
+      - name: Test kernel, 2 CPUs
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/testkernel.sh -b uvm -c 2 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c2"
+      - name: Test kernel, 4 CPUs, memory above 4 GB
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/testkernel.sh -b uvm -c 4 -m 5120 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c4"
+      - name: 200 starts, 4 at a time
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/testkernel.sh -b uvm -c 2 -n 200 -j 4 -t 60 -a "quiet $UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/many"
+      - *keep-output
+
+  firmware:
+    name: firmware on uvm-vmm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - *open-kvm
+      - *build
+      - name: Our own builds of edk2
+        run: |
+          git fetch -q --depth 1 origin vmm-logs/bins-d1d4b3c41f36-49c0777b81f8
+          mkdir "$RUNNER_TEMP/fw"
+          for f in BHYVE BHYVE-min BHYVE-uvm; do git show "FETCH_HEAD:$f.fd" > "$RUNNER_TEMP/fw/$f.fd"; done
+      - name: 100 starts of each
+        run: |
+          status=0
+          for f in BHYVE BHYVE-min BHYVE-uvm; do
+            for cpus in 1 4; do
+              vmm/kvm/starts.py -n 50 -j 2 -t 10 -m 2048 -c $cpus -o "$RUNNER_TEMP/tk/$f-$cpus" "$RUNNER_TEMP/fw/$f.fd" || status=1
+            done
+          done
+          exit $status
+      - *keep-output
+
+  # The kernel and its patches stay on the runner: nothing here is kept (vmm/kernel/linux/README.md says why).
+  xnu:
+    name: our own XNU on uvm-vmm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
+      KERNEL_COMMIT: a117e8936019d3cb9f5835a1c01ebd6da5962b91
+    steps:
+      - uses: actions/checkout@v4
+      - *open-kvm
+      - *build
+      - name: Kernel tools
+        run: |
+          sudo apt-get install -y -q --no-install-recommends clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh bc > /dev/null
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3 > /dev/null
+          git init -q "$RUNNER_TEMP/puredarwin"
+          git -C "$RUNNER_TEMP/puredarwin" fetch -q --depth 1 https://github.com/PureDarwin/PureDarwin "$PUREDARWIN_COMMIT"
+          git -C "$RUNNER_TEMP/puredarwin" checkout -q FETCH_HEAD
+          mkdir "$RUNNER_TEMP/source"
+          if ls vmm/kernel/linux | grep -qx build.sh; then
+            git archive HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          else
+            git fetch -q --depth 1 origin "$KERNEL_COMMIT"
+            git archive FETCH_HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          fi
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+      - name: Build the kernel
+        run: |
+          linux=$RUNNER_TEMP/source/vmm/kernel/linux
+          CCTOOLS="$RUNNER_TEMP/cctools" PUREDARWIN="$RUNNER_TEMP/puredarwin" "$linux/build.sh" "$RUNNER_TEMP/kernel" > "$RUNNER_TEMP/build.log" 2>&1 ||
+            { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          CCTOOLS="$RUNNER_TEMP/cctools" CLANG=clang-18 "$linux/init/build.sh" "$RUNNER_TEMP/init"
+          "$linux/boot/mkcollection.py" "$RUNNER_TEMP/kernel/kernel" "$RUNNER_TEMP/open.kc"
+      - name: One start, 1 CPU
+        run: vmm/kvm/starts.py -v -t 60 -m 2048 -r "$RUNNER_TEMP/init" -o "$RUNNER_TEMP/tk/one" "$RUNNER_TEMP/open.kc"
+      - name: One start, 4 CPUs
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/starts.py -v -t 60 -c 4 -m 2048 -r "$RUNNER_TEMP/init" -o "$RUNNER_TEMP/tk/four" "$RUNNER_TEMP/open.kc"
+      - name: 40 starts with 1, 2 and 4 CPUs
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for cpus in 1 2 4; do
+            vmm/kvm/starts.py -n 40 -t 60 -c $cpus -m 2048 -r "$RUNNER_TEMP/init" -o "$RUNNER_TEMP/tk/$cpus" "$RUNNER_TEMP/open.kc" || status=1
+          done
+          for f in $(ls "$RUNNER_TEMP"/tk/[124]/*.txt 2>/dev/null | head -3); do echo "== $f"; tail -60 "$f"; done
+          exit $status
+      - name: Where a start's time goes
+        if: ${{ !cancelled() }}
+        run: |
+          start() { vmm/kvm/starts.py -m 4096 -r "$RUNNER_TEMP/init" -a serial=0 -e 2 "$@"; }
+          for cpus in 1 4; do
+            echo "::group::steps and exits, $cpus CPUs"
+            UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 start -v -c $cpus "$RUNNER_TEMP/open.kc"
+            echo '::endgroup::'
+            for memory in "" small touched; do
+              echo "== $cpus CPUs, memory: ${memory:-2 MB pages}"
+              UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 UVM_KVM_MEMORY=$memory start -v -c $cpus "$RUNNER_TEMP/open.kc" | grep -E 'memory$|hand-over|exits,'
+              UVM_KVM_MEMORY=$memory start -n 10 -c $cpus "$RUNNER_TEMP/open.kc"
+            done
+            echo "== $cpus CPUs, x2APIC"
+            start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x
+          done
+
+  gate:
+    name: gate
+    needs: [devices, uvm-vmm-linux, uvm-vmm, firmware, xnu]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: |
+          echo '${{ toJSON(needs) }}' | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo '${{ toJSON(needs) }}' | jq -e 'all(.[]; .result == "success")'

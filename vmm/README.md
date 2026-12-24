@@ -57,9 +57,7 @@ VMM), and logs verbose kernel output to the serial port.
 - `firmware/`: builds edk2 pieces on Linux: Virtio10, VirtioSerialDxe (stock and
   patched), TerminalDxe, OVMF, bhyve UEFI; `serialtest.efi` writes a marker to
   every serial port.
-- `tools/`: `vmxcap` (VMX capabilities and VM exit cost), `hvbench` (cost of a
-  first touch of guest RAM for each way to back it, of a VM exit, of a VMCS
-  access and of `hv_vcpu_interrupt`, with both run calls), `smc-osk` (reads the
+- `tools/`: `vmxcap` (VMX capabilities and VM exit cost), `smc-osk` (reads the
   host SMC's OSK keys at run time, so neither repo nor logs hold them), `ocr`
   (Vision OCR of VM screens into CI logs).
 - `ci/`: the experiment scripts the workflow runs.
@@ -242,21 +240,66 @@ one Intel runner, single boots unless noted.
   only has to place it, fill boot_args and a device tree, and enter `_start` in 32-bit
   protected mode with paging off and boot_args in eax.
 
-### Speed switches
+### Direct kernel boot: `-f kcboot` (2026-12-24 10:00Z)
 
-Environment variables of `uvm-vmm-core`, for comparing on one build. Nothing
-here has run on a Mac yet (2026-12-24).
+uvm-vmm starts macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
+(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback (`vmm/firmware/README.md`, "The fallback").
 
-| Variable | Effect |
-|---|---|
-| `UVM_VMM_TIMELINE=1` | `uvm-time: <ms> <event>` lines on stderr, counted from `UVM_T0` or the process start: the core's own steps and the firmware's marks (port 0xB1D4, value 0xB1D8). After each, and every 250 ms, vCPU 0's exits by reason, its time in the guest, in our handlers and halted, and the busiest ports, MMIO pages and 16 MB regions of RAM with EPT violations. |
-| `UVM_VMM_RUN_UNTIL=1` | `hv_vcpu_run_until(FOREVER)` instead of `hv_vcpu_run`. The old call comes back for every EPT violation in mapped RAM, although the kernel has resolved it (SDK header). |
-| `UVM_VMM_MEM=prefault` | Background threads (`UVM_VMM_MEM_THREADS`, 2) touch guest RAM: the first 512 MB, the last 512 MB below 3 GB, RAM above 4 GB, then the rest, up to `UVM_VMM_MEM_MB` (0: all). |
-| `UVM_VMM_MEM=superpage` | 2 MB host pages for the first `UVM_VMM_MEM_MB` (1024) in that order, but low memory first; allocated before the VM starts. Falls back to plain memory with a message. |
-| `UVM_VMM_VMCS_FULL=1` | Reads the VMCS about as often as before (12 fields per I/O exit); without it, an I/O exit reads 4 and a RAM fault 5. |
-| `UVM_VMM_FASTBLK=0` | Hides the firmware's fast disk port (0xB1D0, `lib/uvm_fastblk.c`), which is otherwise always there. |
+One command, from Apple's recovery image as downloaded (`BaseSystem.dmg`) or from our own image (`.cdr`):
 
-`-w` only makes unknown MSRs harmless; it wires no memory.
+    vmm/ci/direct-boot.sh IMAGE VMDIR      # starts the VM in the background
+    vmm/ci/direct-boot.sh --stop VMDIR     # powers it off
+
+It converts a `.dmg` to a raw disk once, takes the kernel collection and boot UUID from the image's
+Preboot volume, makes the VM's own `system-id` once (kept in VMDIR, so a VM keeps its platform UUID and
+no two VMs share one), refuses to start while another VM runs on the Mac, and runs
+
+    uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
+        -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
+
+Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
+thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of
+memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), TRIM (default 1: the loader shortens
+the kernel's driver list and leaves out the USB, Bluetooth and Thunderbolt drivers; TRIM=0 keeps them, which USB
+passthrough would need; the kernel thread measured 6.96 s against 8.32 s on three Macs), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
+default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
+`vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
+
+What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with
+the kexts' chained fixups left to the kernel (`KC_hdrs_vaddr`); boot_args; a device tree like boot.efi's
+(/chosen, /efi, /efi/platform with `system-id`); an EFI memory map; a GDT; an EFI system table whose
+runtime services act as an empty NVRAM (GetVariable and GetNextVariableName find nothing, SetVariable
+drops the value, QueryVariableInfo gives sizes, the rest return EFI_UNSUPPORTED); uvm-vmm's ACPI and
+SMBIOS tables. Entry at the collection's LC_UNIXTHREAD address, 32-bit protected mode, paging off.
+
+Why `system-id` and the NVRAM: Apple's kernel (not the public source) waits in
+`bootstrapPublishPlatformData`, run from the boot-only segments' static destructor in
+`OSKextRemoveKextBootstrap`, for the IOPlatformUUID resource. On Intel that is published only once an
+NVRAM controller registers (AppleEFINVRAM, which needs the EFI variable services) and is built from
+/efi/platform `system-id`. Found with a thread dump of guest memory (below).
+
+Times (kboot 044, one Mac, 4 GB, 4 CPUs, guest-init's agent as process 1, dyld unpacked, serial=0):
+first command 9.2 to 13.4 s from VM start, average 11.4 s over five boots, against 22.6 and 26.7 s
+through firmware with the same image. Apple's own recovery image boots straight to launchd's services.
+With the KVM thread's second batch (kboot 047, same Mac): 8.2 to 9.7 s, average 8.95 s. Later Macs ran
+slower (9.6 to 17 s) and slow down as a session goes on; GitHub's Intel Macs have been lost after 11 to 17 VM
+starts, so a session stays near eight.
+With the kernel thread's boot arguments and FRESH_MEMORY (kboot 061, one Mac, virtio-blk, interleaved):
+2 GB 5.48 s, 4 GB 6.04 and 6.38 s, 8 GB 6.21 and 6.54 s, against 7.80 and 8.25 s for 4 GB without them.
+Memory size now costs about 0.3 s per doubling instead of about 3 s; these are direct-boot.sh's defaults.
+On a slow Mac (kboot 063) the same defaults gave 8.9 to 10.5 s, and direct-boot.sh itself 8.65 s from the command
+with the collection cached. With the shorter driver list too (kboot 069): 5.7 to 7.2 s, and 5.43 s with the
+process-1 thread's static process 1 (PID1=uvm, not a default yet). Boot flags 0x49 and 0x79 measured the same.
+
+The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
+serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s
+(median 12.6), shell after 26.4 to 36.2 s (median 28.1).
+
+Debug aids: `UVM_VMM_MEMDUMP=SECONDS,DIR` writes guest memory; `vmm/tools/kthreads.py` lists the kernel's
+threads in it with wait events and backtraces (offsets from the KDK's dSYM via `vmm/tools/kdkoffsets.py`);
+`UVM_VMM_PEEK=GPA,...`; `vmm/tools/kdkaddr.py`, `kcsym.py`, `kcdis.py`, `kcplist.py` read the collection
+and the KDK on the runner. A live session doesn't rebuild uvm-vmm by itself: a script that changes it must
+run `make -C vmm/hv`.
 
 ## What CI can't do
 

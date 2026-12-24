@@ -68,9 +68,6 @@ emulate_rdmsr(UNUSED int vcpu, uint32_t num, uint64_t *val)
 	case MSR_DRAM_ENERGY_STATUS:
 		*val = 0;
 		break;
-	case 0x35: /* MSR_CORE_THREAD_COUNT: XNU takes 0 as one core */
-		*val = ((uint64_t) guest_ncpus << 16) | (uint64_t) guest_ncpus;
-		break;
 	case MSR_RAPL_POWER_UNIT:
 		/*
 		 * Use the default value documented in section
@@ -98,7 +95,8 @@ init_msr(void)
 	cpu_vendor[2] = regs[2];
 	cpu_vendor[3] = 0;
 
-	if (strcmp(((char *) cpu_vendor), "GenuineIntel") == 0) {
+	if (strcmp(((char *) cpu_vendor), "GenuineIntel") == 0 ||
+	    strcmp(((char *) cpu_vendor), "AuthenticAMD") == 0) {
 		return 0;
 	} else {
 		fprintf(stderr, "Unknown cpu vendor \"%s\"\n", ((char *) cpu_vendor));

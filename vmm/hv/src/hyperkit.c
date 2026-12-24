@@ -74,9 +74,9 @@
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/firmware/kcboot.h>
-#include <xhyve/uvm_fastblk.h>
+#include <xhyve/marks.h>
 #include <xhyve/uvm_kboot.h>
-#include <xhyve/uvm_time.h>
+#include <xhyve/uvm_prof.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -130,7 +130,10 @@ static struct bhyvestats {
 static struct mt_vmm_info {
 	pthread_t mt_thr;
 	int mt_vcpu;
+	bool mt_created, mt_started;
 } mt_vmm_info[VM_MAXCPU];
+static pthread_mutex_t ap_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t ap_cond = PTHREAD_COND_INITIALIZER;
 
 static uint64_t (*fw_func)(void);
 
@@ -245,6 +248,31 @@ spinup_ap_realmode(int newcpu, uint64_t *rip)
 	assert(error == 0);
 }
 
+static void *vcpu_thread(void *param);
+
+/*
+ * Creates the other processors, one after the other, before the first one runs. Created only when the guest started them,
+ * macOS now and then crashed on GitHub's nested Macs right then: processor 0, which was running, had a wrong stack pointer.
+ * UVM_VMM_LATE_CPUS=1 is the old way. The framework numbers processors in the order they're created, so 0 comes first.
+ */
+static void
+create_aps(void)
+{
+	int cpu, error;
+
+	for (cpu = 1; cpu < guest_ncpus; cpu++) {
+		mt_vmm_info[cpu].mt_vcpu = cpu;
+		error = pthread_create(&mt_vmm_info[cpu].mt_thr, NULL, vcpu_thread,
+			&mt_vmm_info[cpu]);
+		assert(error == 0);
+		pthread_mutex_lock(&ap_lock);
+		while (!mt_vmm_info[cpu].mt_created)
+			pthread_cond_wait(&ap_cond, &ap_lock);
+		pthread_mutex_unlock(&ap_lock);
+	}
+	uvm_mark("other processors");
+}
+
 static void *
 vcpu_thread(void *param)
 {
@@ -269,10 +297,21 @@ vcpu_thread(void *param)
 	error = xh_vcpu_reset(vcpu);
 	assert(error == 0);
 
+	if (vcpu != BSP) {
+		pthread_mutex_lock(&ap_lock);
+		mtp->mt_created = true;
+		pthread_cond_broadcast(&ap_cond);
+		while (!mtp->mt_started)
+			pthread_cond_wait(&ap_cond, &ap_lock);
+		pthread_mutex_unlock(&ap_lock);
+	}
+
 	if (vcpu == BSP) {
+		uvm_mark("first processor");
+		if (getenv("UVM_VMM_LATE_CPUS") == NULL)
+			create_aps();
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
-		if (uvm_timeline)
-			uvm_time_event("firmware loaded");
+		uvm_mark("hand-over");
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
@@ -309,6 +348,15 @@ vcpu_add(int fromcpu, int newcpu, uint64_t rip)
 	mt_vmm_info[newcpu].mt_vcpu = newcpu;
 
 	vmexit[newcpu].rip = rip;
+
+	if (mt_vmm_info[newcpu].mt_created) {
+		pthread_mutex_lock(&ap_lock);
+		mt_vmm_info[newcpu].mt_started = true;
+		pthread_cond_broadcast(&ap_cond);
+		pthread_mutex_unlock(&ap_lock);
+		return;
+	}
+	mt_vmm_info[newcpu].mt_started = true;
 
 	error = pthread_create(&mt_vmm_info[newcpu].mt_thr, NULL, vcpu_thread,
 		&mt_vmm_info[newcpu]);
@@ -418,7 +466,8 @@ static int
 vmexit_spinup_ap(struct vm_exit *vme, int *pvcpu)
 {
 	assert(vme->u.spinup_ap.vcpu != 0);
-	assert(vme->u.spinup_ap.vcpu < guest_ncpus);
+	if (vme->u.spinup_ap.vcpu >= guest_ncpus)
+		return (VMEXIT_CONTINUE);
 
 	vcpu_add(*pvcpu, vme->u.spinup_ap.vcpu, vme->u.spinup_ap.rip);
 
@@ -519,14 +568,9 @@ static int
 vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 {
 	enum vm_suspend_how how;
-	const char *stop = getenv("UVM_VMM_STOP");
-	int tidy = stop == NULL || strcmp(stop, "exit") != 0;
-	int err;
 
 	how = vme->u.suspended.how;
 
-	if (tidy)
-		xh_vcpu_destroy(*pvcpu);
 	vcpu_delete(*pvcpu);
 
 	if (*pvcpu != BSP) {
@@ -541,9 +585,6 @@ vmexit_suspend(struct vm_exit *vme, int *pvcpu)
 		pthread_cond_wait(&resetcpu_cond, &resetcpu_mtx);
 	}
 	pthread_mutex_unlock(&resetcpu_mtx);
-
-	if (tidy && (err = xh_vmm_release()) != 0)
-		fprintf(stderr, "uvm-vmm: hv_vm_destroy: %#x\n", (unsigned) err);
 
 	switch ((int) (how)) {
 	case VM_SUSPEND_POWEROFF:
@@ -627,9 +668,6 @@ vcpu_loop(int vcpu, uint64_t startrip)
 
 	error = xh_vm_set_register(vcpu, VM_REG_GUEST_RIP, startrip);
 	assert(error == 0);
-
-	if (uvm_timeline && vcpu == BSP)
-		uvm_time_first_run();
 
 	while (1) {
 		error = xh_vm_run(vcpu, &vmexit[vcpu]);
@@ -900,6 +938,7 @@ uvm_power_off(void)
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
 		dispatch_get_global_queue(0, 0), ^{
 			fprintf(stderr, "uvm-vmm: vCPUs did not stop, exiting\n");
+			uvm_prof_stop();
 			_exit(124);
 		});
 }
@@ -914,9 +953,8 @@ main(int argc, char *argv[])
 	size_t memsize;
 	struct sigaction sa_ign;
 
-	uvm_time_init();
-	if (uvm_timeline)
-		uvm_time_event("main");
+	uvm_mark("main");
+	uvm_prof_init();
 
 	bvmcons = 0;
 	dump_guest_memory = 0;
@@ -1030,13 +1068,12 @@ main(int argc, char *argv[])
 	caml_startup(argv) ;
 	caml_release_runtime_system();
 #endif
+	uvm_mark("options");
 	error = xh_vm_create();
 	if (error) {
 		fprintf(stderr, "Unable to create VM (%d)\n", error);
 		exit(1);
 	}
-	if (uvm_timeline)
-		uvm_time_event("VM created");
 
 	if (guest_ncpus < 1) {
 		fprintf(stderr, "Invalid guest vCPUs (%d)\n", guest_ncpus);
@@ -1050,14 +1087,14 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
+	uvm_mark("VM");
 	error = xh_vm_setup_memory(memsize, VM_MMAP_ALL);
 	if (error) {
 		fprintf(stderr, "Unable to setup memory (%d)\n", error);
 		exit(1);
 	}
-	if (uvm_timeline)
-		uvm_time_event("memory set up");
 
+	uvm_mark("memory");
 	error = init_msr();
 	if (error) {
 		fprintf(stderr, "init_msr error %d\n", error);
@@ -1078,15 +1115,12 @@ main(int argc, char *argv[])
 	rtc_init(rtc_localtime);
 	sci_init();
 
+	uvm_mark("chips");
 	/*
 	 * Exit if a device emulation finds an error in it's initilization
 	 */
 	if (init_pci() != 0)
 		exit(1);
-	uvm_fastblk_ports();
-	uvm_time_ports();
-	if (uvm_timeline)
-		uvm_time_event("init_pci done");
 
 	if (gdb_port != 0)
 		init_dbgport(gdb_port);
@@ -1105,17 +1139,17 @@ main(int argc, char *argv[])
 
 	error = smbios_build();
 	assert(error == 0);
+	uvm_mark("SMBIOS");
 
 	if (acpi) {
 		error = acpi_build(guest_ncpus);
 		assert(error == 0);
+		uvm_mark("ACPI");
 	}
 
 	if (bootrom()) {
 		fwctl_init();
 	}
-	if (uvm_timeline)
-		uvm_time_event("tables done");
 
 	rip = 0;
 
@@ -1186,6 +1220,18 @@ main(int argc, char *argv[])
 		});
 		dispatch_resume(pk);
 	}
+	/* UVM_VMM_MEMDUMP=SECONDS,DIR: write guest memory to DIR/mem (sparse,
+	 * offset = guest physical address) that many seconds after start. */
+	if (getenv("UVM_VMM_MEMDUMP") != NULL) {
+		static char mdir[1024];
+		char *comma;
+		long secs = strtol(getenv("UVM_VMM_MEMDUMP"), &comma, 10);
+		if (secs > 0 && *comma == ',') {
+			snprintf(mdir, sizeof(mdir), "%s", comma + 1);
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC),
+				dispatch_get_global_queue(0, 0), ^{ uvm_kboot_memdump(mdir); });
+		}
+	}
 	if (getenv("UVM_VMM_TIMEOUT") != NULL) {
 		long secs = strtol(getenv("UVM_VMM_TIMEOUT"), NULL, 10);
 		if (secs > 0) {
@@ -1197,6 +1243,7 @@ main(int argc, char *argv[])
 		}
 	}
 
+	uvm_mark("signals");
 	vcpu_add(BSP, BSP, rip);
 
 	/*

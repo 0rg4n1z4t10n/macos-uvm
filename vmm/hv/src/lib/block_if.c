@@ -41,13 +41,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
-#include <signal.h>
 #include <unistd.h>
 
-#include <xhyve/support/atomic.h>
 #include <xhyve/xhyve.h>
-#include <xhyve/mevent.h>
 #include <xhyve/block_if.h>
+#include <xhyve/block_map.h>
 #include <xhyve/dtrace.h>
 
 #include "mirage_block_c.h"
@@ -100,6 +98,7 @@ struct blockif_ctxt {
 	int			bc_magic;
 	char			ident[16];
 	int			bc_fd;
+	struct block_map	*bc_map;	/* the disk is a map of host files */
 #ifdef HAVE_OCAML_QCOW
 	mirage_block_handle	bc_mbh;
 #endif
@@ -117,6 +116,7 @@ struct blockif_ctxt {
 	pthread_t		bc_btid[BLOCKIF_NUMTHR];
         pthread_mutex_t		bc_mtx;
         pthread_cond_t		bc_cond;
+	pthread_cond_t		bc_done;	/* a request got BST_DONE */
 
 	/* Request elements and free/pending/busy queues */
 	TAILQ_HEAD(, blockif_elem) bc_freeq;
@@ -124,18 +124,6 @@ struct blockif_ctxt {
 	TAILQ_HEAD(, blockif_elem) bc_busyq;
 	struct blockif_elem	bc_reqs[BLOCKIF_MAXREQ];
 };
-
-static pthread_once_t blockif_once = PTHREAD_ONCE_INIT;
-
-struct blockif_sig_elem {
-	pthread_mutex_t			bse_mtx;
-	pthread_cond_t			bse_cond;
-	int				bse_pending;
-	struct blockif_sig_elem		*bse_next;
-};
-
-static struct blockif_sig_elem *blockif_bse_head;
-
 
 static ssize_t
 _preadv(int fd, const struct iovec *iov, int iovcnt, off_t offset)
@@ -180,7 +168,9 @@ block_preadv(struct blockif_ctxt *bc, const struct iovec *iov, int iovcnt,
 	if (HYPERKIT_BLOCK_PREADV_ENABLED())
 		HYPERKIT_BLOCK_PREADV(offset, iovec_len(iov, iovcnt));
 
-	if (bc->bc_fd >= 0)
+	if (bc->bc_map != NULL)
+		ret = block_map_preadv(bc->bc_map, iov, iovcnt, offset);
+	else if (bc->bc_fd >= 0)
 		ret = _preadv(bc->bc_fd, iov, iovcnt, offset);
 
 #ifdef HAVE_OCAML_QCOW
@@ -299,6 +289,8 @@ out:
 static int
 block_flush(struct blockif_ctxt *bc)
 {
+	if (bc->bc_map != NULL)
+		return (0);
 	if (bc->bc_fd >= 0) {
 		if (bc->bc_ischr) {
 			if (ioctl(bc->bc_fd, DKIOCSYNCHRONIZECACHE))
@@ -321,6 +313,8 @@ block_flush(struct blockif_ctxt *bc)
 static int
 block_close(struct blockif_ctxt *bc)
 {
+	if (bc->bc_map != NULL)
+		block_map_close(bc->bc_map);
 	if (bc->bc_fd >= 0)
 		return (close(bc->bc_fd));
 #ifdef HAVE_OCAML_QCOW
@@ -425,14 +419,18 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 	if (br->br_iovcnt <= 1)
 		buf = NULL;
 	err = 0;
-	switch (be->be_op) {
+	if (be->be_op != BOP_FLUSH && (br->br_offset < 0 || br->br_resid < 0 ||
+	    br->br_offset > bc->bc_size ||
+	    br->br_resid > bc->bc_size - br->br_offset))
+		err = EINVAL;
+	else switch (be->be_op) {
 	case BOP_READ:
 		if (buf == NULL) {
 			if ((len = block_preadv(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;
@@ -474,8 +472,8 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 			if ((len = block_pwritev(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;
@@ -522,7 +520,10 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 		break;
 	}
 
+	pthread_mutex_lock(&bc->bc_mtx);
 	be->be_status = BST_DONE;
+	pthread_cond_broadcast(&bc->bc_done);
+	pthread_mutex_unlock(&bc->bc_mtx);
 
 	(*br->br_callback)(br, err);
 }
@@ -569,39 +570,6 @@ blockif_thr(void *arg)
 	return (NULL);
 }
 
-static void
-blockif_sigcont_handler(UNUSED int signal, UNUSED enum ev_type type,
-			UNUSED void *arg)
-{
-	struct blockif_sig_elem *bse;
-
-	for (;;) {
-		/*
-		 * Process the entire list even if not intended for
-		 * this thread.
-		 */
-		do {
-			bse = blockif_bse_head;
-			if (bse == NULL)
-				return;
-		} while (!atomic_cmpset_ptr((uintptr_t *)&blockif_bse_head,
-					    (uintptr_t)bse,
-					    (uintptr_t)bse->bse_next));
-
-		pthread_mutex_lock(&bse->bse_mtx);
-		bse->bse_pending = 0;
-		pthread_cond_signal(&bse->bse_cond);
-		pthread_mutex_unlock(&bse->bse_mtx);
-	}
-}
-
-static void
-blockif_init(void)
-{
-	mevent_add(SIGCONT, EVF_SIGNAL, blockif_sigcont_handler, NULL);
-	(void) signal(SIGCONT, SIG_IGN);
-}
-
 struct blockif_ctxt *
 blockif_open(const char *optstr, const char *ident, int ro)
 {
@@ -615,6 +583,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	int extra, fd, i, sectsz;
 	size_t delete_alignment;
 	void *delete_zero_buf;
+	struct block_map *map = NULL;
+	int bad_map;
 	int nocache, sync, candelete, geom, ssopt, pssopt;
 	mirage_block_handle mbh;
 	int use_mirage = 0;
@@ -624,8 +594,6 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	char *mirage_qcow_stats_config = NULL;
 	struct mirage_block_stat msbuf;
 #endif
-
-	pthread_once(&blockif_once, blockif_init);
 
 	fd = -1;
 	mbh = -1;
@@ -698,6 +666,9 @@ blockif_open(const char *optstr, const char *ident, int ro)
 		abort();
 #endif
 	} else {
+		/* Before the lock, so that several VMs can share a map. */
+		if (block_map_is(nopt))
+			ro = 1;
 		fd = open(nopt, (ro ? O_RDONLY : O_RDWR) | extra);
 		if ((fd < 0) && !ro) {
 			/* Attempt a r/w fail with a r/o open */
@@ -724,6 +695,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 			goto err;
 		}
 		delete_alignment = (size_t)fsbuf.f_bsize;
+		if (delete_alignment & (delete_alignment - 1))
+			delete_alignment = 4096;
 #ifdef __APPLE__
 		{
 			/* Check to see whether we can use F_PUNCHHOLE on this file */
@@ -756,6 +729,11 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	size = sbuf.st_size;
 	psectsz = psectoff = 0;
 	geom = 0;
+	if (fd >= 0 && (map = block_map_open(fd, &size, &bad_map)) != NULL) {
+		ro = 1;
+		candelete = 0;
+	} else if (fd >= 0 && bad_map)
+		goto err;
 	if (S_ISCHR(sbuf.st_mode)) {
 #ifdef __FreeBSD__
 		if (ioctl(fd, DIOCGMEDIASIZE, &size) < 0 ||
@@ -827,6 +805,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_magic = (int)BLOCKIF_SIG;
 	snprintf(bc->ident, sizeof(bc->ident), "blk:%s", ident);
 	bc->bc_fd = fd;
+	bc->bc_map = map;
 #ifdef HAVE_OCAML_QCOW
 	bc->bc_mbh = mbh;
 #endif
@@ -842,6 +821,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_delete_zero_buf = delete_zero_buf;
 	pthread_mutex_init(&bc->bc_mtx, NULL);
 	pthread_cond_init(&bc->bc_cond, NULL);
+	pthread_cond_init(&bc->bc_done, NULL);
 	TAILQ_INIT(&bc->bc_freeq);
 	TAILQ_INIT(&bc->bc_pendq);
 	TAILQ_INIT(&bc->bc_busyq);
@@ -856,6 +836,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 
 	return (bc);
 err:
+	if (map != NULL)
+		block_map_close(map);
 	if (fd >= 0)
 		close(fd);
 #ifdef HAVE_OCAML_QCOW
@@ -928,42 +910,6 @@ blockif_delete(struct blockif_ctxt *bc, struct blockif_req *breq)
 }
 
 int
-blockif_direct(struct blockif_ctxt *bc, int write, void *buf, off_t offset,
-	size_t len)
-{
-	char *p = buf;
-	size_t chunk;
-	ssize_t n;
-
-	assert(bc->bc_magic == (int)BLOCKIF_SIG);
-	if (bc->bc_fd < 0)
-		return (EOPNOTSUPP);
-	if (write && bc->bc_rdonly)
-		return (EROFS);
-	while (len > 0) {
-		chunk = MIN(len, (size_t)16 << 20);
-		n = write ? pwrite(bc->bc_fd, p, chunk, offset) :
-		    pread(bc->bc_fd, p, chunk, offset);
-		if (n < 0 && errno == EINTR)
-			continue;
-		if (n <= 0)
-			return (n < 0 ? errno : EIO);
-		p += n;
-		offset += n;
-		len -= (size_t)n;
-	}
-	return (0);
-}
-
-int
-blockif_direct_flush(struct blockif_ctxt *bc)
-{
-
-	assert(bc->bc_magic == (int)BLOCKIF_SIG);
-	return (block_flush(bc));
-}
-
-int
 blockif_cancel(struct blockif_ctxt *bc, struct blockif_req *breq)
 {
 	struct blockif_elem *be;
@@ -1004,36 +950,15 @@ blockif_cancel(struct blockif_ctxt *bc, struct blockif_req *breq)
 	}
 
 	/*
-	 * Interrupt the processing thread to force it return
-	 * prematurely via it's normal callback path.
+	 * Wait until it is through with the caller's buffers.
 	 */
-	while (be->be_status == BST_BUSY) {
-		struct blockif_sig_elem bse, *old_head;
-
-		pthread_mutex_init(&bse.bse_mtx, NULL);
-		pthread_cond_init(&bse.bse_cond, NULL);
-
-		bse.bse_pending = 1;
-
-		do {
-			old_head = blockif_bse_head;
-			bse.bse_next = old_head;
-		} while (!atomic_cmpset_ptr((uintptr_t *)&blockif_bse_head,
-					    (uintptr_t)old_head,
-					    (uintptr_t)&bse));
-
-		pthread_kill(be->be_tid, SIGCONT);
-
-		pthread_mutex_lock(&bse.bse_mtx);
-		while (bse.bse_pending)
-			pthread_cond_wait(&bse.bse_cond, &bse.bse_mtx);
-		pthread_mutex_unlock(&bse.bse_mtx);
-	}
+	while (be->be_req == breq && be->be_status == BST_BUSY)
+		pthread_cond_wait(&bc->bc_done, &bc->bc_mtx);
 
 	pthread_mutex_unlock(&bc->bc_mtx);
 
 	/*
-	 * The processing thread has been interrupted.  Since it's not
+	 * The processing thread has done the i/o.  Since it's not
 	 * clear if the callback has been invoked yet, return EBUSY.
 	 */
 	return (EBUSY);

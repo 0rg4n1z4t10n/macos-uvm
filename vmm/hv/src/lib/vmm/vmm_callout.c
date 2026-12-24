@@ -46,8 +46,11 @@ static mach_timebase_info_data_t timebase_info;
 static pthread_t callout_thread;
 static pthread_mutex_t callout_mtx;
 static pthread_cond_t callout_cnd;
+static pthread_cond_t callout_done;
 static struct callout *callout_queue;
-static bool work;
+static struct callout *callout_running;
+/* When the thread wakes up by itself; 0: it is up, or on its way. */
+static uint64_t callout_wake_at;
 static bool initialized = false;
 
 static inline uint64_t nanos_to_abs(uint64_t nanos) {
@@ -86,13 +89,12 @@ void binuptime(struct bintime *bt) {
 }
 
 void getmicrotime(struct timeval *tv) {
-  uint64_t ns, sns;
+  uint64_t ns;
 
   ns = abs_to_nanos(mach_absolute_time());
 
-  sns = (ns / 1000000000);
-  tv->tv_sec = (long) sns;
-  tv->tv_usec = (int) ((ns - sns) / 1000);
+  tv->tv_sec = (long) (ns / 1000000000);
+  tv->tv_usec = (int) ((ns % 1000000000) / 1000);
 }
 
 static void callout_insert(struct callout *c) {
@@ -153,74 +155,74 @@ static void callout_remove(struct callout *c) {
   c->queued = 0;
 }
 
+#ifdef __APPLE__
+/*
+ * XNU lets an ordinary thread's timed wait run over by an eighth, up to 1 ms, and has it queue behind the busy vCPUs
+ * when it wakes. The guest's timers are as late as this thread. UVM_VMM_TIMER_THREAD=ordinary, to compare.
+ */
+static void callout_thread_realtime(void) {
+  thread_time_constraint_policy_data_t policy = {
+    .period = 0,
+    .computation = (uint32_t)nanos_to_abs(100000),
+    .constraint = (uint32_t)nanos_to_abs(500000),
+    .preemptible = TRUE,
+  };
+  const char *kind = getenv("UVM_VMM_TIMER_THREAD");
+
+  if (kind == NULL || strcmp(kind, "ordinary") != 0) {
+    thread_policy_set(pthread_mach_thread_np(pthread_self()), THREAD_TIME_CONSTRAINT_POLICY,
+      (thread_policy_t)&policy, THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+  }
+}
+#endif
+
 static void *callout_thread_func(UNUSED void *arg) {
   struct callout *c;
   struct timespec ts;
-  uint64_t delta, mat;
-  int ret;
+  uint64_t mat;
+  void (*handler)(void *);
+  void *argument;
 
   pthread_setname_np("callout");
+#ifdef __APPLE__
+  callout_thread_realtime();
+#endif
 
   pthread_mutex_lock(&callout_mtx);
 
   while (true) {
-    /* wait for work */
-    while (!callout_queue) {
-      pthread_cond_wait(&callout_cnd, &callout_mtx);
-    };
-
-    /* get the callout with the nearest timout */
+    /* the queue may have changed in any way since the last look at it */
     c = callout_queue;
 
-    if (!(c->flags & (CALLOUT_ACTIVE | CALLOUT_PENDING))) {
-      abort();
-    }
-
-    /* wait for timeout */
-    ret = 0;
-    while ((ret != ETIMEDOUT) && !work) {
-      mat = mach_absolute_time();
-      if (mat >= c->timeout) {
-        /* XXX: it might not be worth sleeping for very short timeouts */
-        ret = ETIMEDOUT;
-        break;
-      }
-
-      delta = c->timeout - mat;
-      mat_to_ts(delta, &ts);
-      ret = pthread_cond_timedwait_relative_np(&callout_cnd, &callout_mtx, &ts);
-    };
-
-    work = false;
-
-    if (!(ret == ETIMEDOUT) || !c->queued) {
+    if (!c) {
+      callout_wake_at = UINT64_MAX;
+      pthread_cond_wait(&callout_cnd, &callout_mtx);
+      callout_wake_at = 0;
       continue;
     }
 
-    /* dispatch */
-    c->flags &= ~CALLOUT_PENDING;
+    mat = mach_absolute_time();
+    if (mat < c->timeout) {
+      mat_to_ts(c->timeout - mat, &ts);
+      callout_wake_at = c->timeout;
+      pthread_cond_timedwait_relative_np(&callout_cnd, &callout_mtx, &ts);
+      callout_wake_at = 0;
+      continue;
+    }
+
+    callout_remove(c);
+    __atomic_and_fetch(&c->flags, ~CALLOUT_PENDING, __ATOMIC_ACQ_REL);
+    handler = c->callout;
+    argument = c->argument;
+    callout_running = c;
 
     pthread_mutex_unlock(&callout_mtx);
-    c->callout(c->argument);
+    handler(argument);
     pthread_mutex_lock(&callout_mtx);
 
-    /* note: after the handler has been invoked the callout structure can look
-     *       much differently, the handler may have rescheduled the callout or
-     *       even freed it.
-     *
-     *       if the callout is still enqueued it means that it hasn't been
-     *       freed by the user
-     *
-     *       reset || drain || !stop
-     */
-
-    if (c->queued) {
-      /* if the callout hasn't been rescheduled, remove it */
-      if (((c->flags & CALLOUT_PENDING) == 0) || (c->flags & CALLOUT_WAITING)) {
-        c->flags |= CALLOUT_COMPLETED;
-        callout_remove(c);
-      }
-    }
+    /* the handler may have freed the callout: compare it, don't use it */
+    callout_running = NULL;
+    pthread_cond_broadcast(&callout_done);
   }
 
   return NULL;
@@ -232,48 +234,26 @@ void callout_init(struct callout *c, int mpsafe) {
   }
 
   memset(c, 0, sizeof(struct callout));
-
-  if (pthread_cond_init(&c->wait, NULL)) {
-    abort();
-  }
 }
 
-static int callout_stop_safe_locked(struct callout *c, int drain) {
-  int result = 0;
-
-  if ((drain) && (pthread_self() != callout_thread) && (callout_pending(c) ||
-    (callout_active(c) && !callout_completed(c))))
-  {
-    if (c->flags & CALLOUT_WAITING) {
-      abort();
-    }
-
-    /* wait for callout */
-    c->flags |= CALLOUT_WAITING;
-    work = true;
-
-    pthread_cond_signal(&callout_cnd);
-
-    while (!(c->flags & CALLOUT_COMPLETED)) {
-      pthread_cond_wait(&c->wait, &callout_mtx);
-    }
-
-    c->flags &= ~CALLOUT_WAITING;
-    result = 1;
-  }
+static int callout_stop_locked(struct callout *c) {
+  int pending = c->queued;
 
   callout_remove(c);
+  __atomic_and_fetch(&c->flags, ~(CALLOUT_ACTIVE | CALLOUT_PENDING), __ATOMIC_ACQ_REL);
 
-  /* clear flags */
-  c->flags &= ~(CALLOUT_ACTIVE | CALLOUT_PENDING | CALLOUT_COMPLETED |
-    CALLOUT_WAITING);
-
-  return (result);
+  return (pending);
 }
 
 int callout_stop_safe(struct callout *c, int drain) {
   pthread_mutex_lock(&callout_mtx);
-  callout_stop_safe_locked(c, drain);
+  if (drain && !pthread_equal(pthread_self(), callout_thread)) {
+    callout_remove(c);
+    while (callout_running == c) {
+      pthread_cond_wait(&callout_done, &callout_mtx);
+    }
+  }
+  callout_stop_locked(c);
   pthread_mutex_unlock(&callout_mtx);
   return 0;
 }
@@ -282,17 +262,11 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
   UNUSED sbintime_t precision, void (*ftn)(void *), void *arg, int flags)
 {
   int result;
-  bool is_next_timeout;
-
-  is_next_timeout = false;
+  bool too_late;
 
   pthread_mutex_lock(&callout_mtx);
 
-  if (!((flags == 0) || (flags == C_ABSOLUTE)) || (c->flags !=0)) {
-    /* FIXME */
-    //printf("XHYVE: callout_reset_sbt 0x%08x 0x%08x\r\n", flags, c->flags);
-    //abort();
-  }
+  result = callout_stop_locked(c);
 
   c->timeout = sbt2mat(sbt);
 
@@ -300,24 +274,22 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
     c->timeout += mach_absolute_time();
   }
 
-  result = callout_stop_safe_locked(c, 0);
-
   c->callout = ftn;
   c->argument = arg;
-  c->flags |= (CALLOUT_PENDING | CALLOUT_ACTIVE);
+  __atomic_or_fetch(&c->flags, CALLOUT_PENDING | CALLOUT_ACTIVE, __ATOMIC_ACQ_REL);
 
   callout_insert(c);
 
-  if (c == callout_queue) {
-    work = true;
-    is_next_timeout = true;
+  /* A thread that wakes up early looks again, so most resets need no signal. */
+  too_late = c->timeout < callout_wake_at;
+  if (too_late) {
+    callout_wake_at = 0;
   }
 
   pthread_mutex_unlock(&callout_mtx);
 
-  if (is_next_timeout) {
+  if (too_late) {
     pthread_cond_signal(&callout_cnd);
-    is_next_timeout = false;
   }
 
   return (result);
@@ -338,8 +310,11 @@ void callout_system_init(void) {
     abort();
   }
 
+  if (pthread_cond_init(&callout_done, NULL)) {
+    abort();
+  }
+
   callout_queue = NULL;
-  work = false;
 
   if (pthread_create(&callout_thread, /*&attr*/ NULL, &callout_thread_func,
     NULL))

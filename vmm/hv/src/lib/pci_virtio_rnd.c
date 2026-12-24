@@ -101,35 +101,39 @@ pci_vtrnd_notify(void *vsc, struct vqueue_info *vq)
 	struct iovec iov;
 	struct pci_vtrnd_softc *sc;
 	int len, n;
-	uint16_t idx;
+	uint16_t flags, idx;
 
 	sc = vsc;
 
 	if (sc->vrsc_fd < 0) {
-		vq_endchains(vq, 0);
+		vq_endchains_locked(vq, 0);
 		return;
 	}
 
 	while (vq_has_descs(vq)) {
-		n = vq_getchain(vq, &idx, &iov, 1, NULL);
-		if (n < 0) {
-			fprintf(stderr, "vtrnd: vtrnd_notify(): n %d\r\n", n);
+		n = vq_getchain(vq, &idx, &iov, 1, &flags);
+		if (n < 1 || (flags & VRING_DESC_F_WRITE) == 0) {
+			vq_disable(vq);
 			return;
 		}
 
-		len = (int) read(sc->vrsc_fd, iov.iov_base, iov.iov_len);
+		len = 0;
+		if (iov.iov_len > 0) {
+			len = (int) read(sc->vrsc_fd, iov.iov_base,
+			    min(iov.iov_len, (size_t)65536));
+
+			/* Catastrophe if unable to read from /dev/random */
+			assert(len > 0);
+		}
 
 		DPRINTF(("vtrnd: vtrnd_notify(): %d\r\n", len));
-
-		/* Catastrophe if unable to read from /dev/random */
-		assert(len > 0);
 
 		/*
 		 * Release this chain and handle more
 		 */
 		vq_relchain(vq, idx, (uint32_t)len);
 	}
-	vq_endchains(vq, 1);	/* Generate interrupt if appropriate. */
+	vq_endchains_locked(vq, 1);	/* Generate interrupt if appropriate. */
 }
 
 
@@ -158,6 +162,7 @@ pci_vtrnd_init(struct pci_devinst *pi, UNUSED char *opts)
 	}
 
 	sc = calloc(1, sizeof(struct pci_vtrnd_softc));
+	pthread_mutex_init(&sc->vrsc_mtx, NULL);
 
 	vi_softc_linkup(&sc->vrsc_vs, &vtrnd_vi_consts, sc, pi, &sc->vrsc_vq);
 	sc->vrsc_vs.vs_mtx = &sc->vrsc_mtx;

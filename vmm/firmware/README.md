@@ -6,13 +6,32 @@
 |---|---|
 | `BHYVE.fd` | edk2's bhyve platform as it is. |
 | `BHYVE-debug.fd` | The same, logging to COM1. |
-| `BHYVE-min.fd` | The same without the drivers uvm-vmm has no use for. Works with any version of the VMM and any device it has. |
-| `BHYVE-uvm.fd` | Our own platform, `UvmPkg/`: the fastest. Boots `\EFI\BOOT\BOOTx64.EFI` from the first disk's EFI system partition and does nothing else: no boot menu, no network, no PS/2 or USB. |
+| `BHYVE-min.fd` | The same without the drivers uvm-vmm has no use for. **The fallback**, see below. Works with any version of the VMM and any device it has. |
+| `BHYVE-uvm.fd` | Our own platform, `UvmPkg/`: the fastest, but not usable with the VMM on this branch: its disk port (0xB1D0) is in the VMM of commit 128e6de only. Boots `\EFI\BOOT\BOOTx64.EFI` from the first disk's EFI system partition and does nothing else: no boot menu, no network, no PS/2 or USB. |
 | `BHYVE-uvm-prof.fd` | `BHYVE-uvm.fd` that also marks the start and end of every driver on the VMM's timeline. |
 
     BUILD_ONLY=uvm WORK=/path/to/edk2 OUT=/path/to/out ./build-edk2.sh   # only the last two
     ./fwmarks.py vmm.err /path/to/edk2                                   # table of the timeline marks
     ./fwsize.py BHYVE-uvm.fd /path/to/edk2                               # what is in the image
+
+## The fallback: BHYVE-min
+
+uvm-vmm normally starts Apple's kernel collection itself (`-f kcboot`, `vmm/README.md`). The
+firmware path is for what that can't start: a system without a kernel collection it can load, such
+as an older macOS, anything else that boots through EFI, or a direct boot that fails. Nothing
+switches over by itself yet; whoever starts the VM picks `-f bootrom,BHYVE-min.fd` and a disk with
+OpenCore (`vmm/ci/vm-up.sh` without `KCBOOT`, with `FWNAME=BHYVE-min`).
+
+- **RAM:** more than 1 GB. The firmware keeps its page tables and volumes from 1 GB on, out of the
+  way of every address boot.efi may pick for the kernel. With 1 GB it dies without a message;
+  1,100 MB is the least that was seen to start. `vm-up.sh` refuses `MEM=1G`.
+- **A silent start:** the first output comes after 2 to 3 s. Twice on hosted Macs, once with
+  BHYVE-min and once with BHYVE, nothing came at all while the VMM ran on (runs 51498685485 and
+  51491573145). It never happened in 500 starts in QEMU or 300 of uvm-vmm on KVM; the cause is
+  unknown. The rule: no serial output 25 s after the start means stop the VMM and start it again,
+  once. `vm-up.sh` does so and keeps `vmm-silent.err` and `vmm-silent.sample` in the VM's folder.
+- **Time:** the kernel's first line after 10.9 s and a shell after 28.0 s, against 17.4 and 32.6 s with
+  BHYVE (medians of 6 and 5 boots taking turns on one hosted Mac, 4 GB, run 51540482054).
 
 ## How BHYVE-uvm saves time
 
@@ -26,6 +45,20 @@ without hardware virtualization, 2 GB, one AHCI disk, `test/run.sh`):
 | device memory accesses | 2,967 | 1,929 | 10 |
 | CPUID, MSRs | 11,612 | 6,696 | 4 |
 | memory pages touched | 10,730 | 9,281 | 318 |
+
+On a hosted Mac (i7-8700B, itself a VM), 4 GB of guest RAM, the times from the
+VMM's start to the macOS kernel's first line:
+
+| Mac | BHYVE | BHYVE-min | BHYVE-uvm |
+|---|---|---|---|
+| run 51498685485, `hv_vcpu_run` | 21.9, 21.8, 20.9 s | 14.1, 11.6 s and one start that printed nothing | |
+| run 51533892240, `hv_vcpu_run_until` | | 11.5 s | 8.9 s |
+
+boot.efi puts the kernel at one of 256 addresses, picked at random, and gives up
+if the firmware uses any of that memory; OpenCore then stops at its menu.
+`slidetest.efi` asks for each: BHYVE refuses 10 of the 256 (about 1 boot in 26),
+BHYVE-min and BHYVE-uvm none (BHYVE-min also refused those 10 before its memory
+moved to 1 GB). Checked in QEMU with 2, 3 and 4 GB of RAM.
 
 Most port reads of the other two are polls of the ACPI PM timer, so their number
 follows the machine's speed; the rest doesn't.

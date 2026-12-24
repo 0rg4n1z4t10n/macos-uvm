@@ -50,6 +50,7 @@ struct vioapic {
 	pthread_mutex_t lock;
 	uint32_t id;
 	uint32_t ioregsel;
+	bool tmr_stale; /* a masked entry changed since the vlapics last looked */
 	struct {
 		uint64_t reg;
 		int acnt; /* sum of pin asserts (+1) and deasserts (-1) */
@@ -349,10 +350,15 @@ vioapic_write(struct vioapic *vioapic, int vcpuid, uint32_t addr, uint32_t data)
 		/*
 		 * If any fields in the redirection table entry (except mask
 		 * or polarity) have changed then rendezvous all the vcpus
-		 * to update their vlapic trigger-mode registers.
+		 * to update their vlapic trigger-mode registers. That stops
+		 * them all, so it waits until the entry can interrupt.
 		 */
 		changed = last ^ vioapic->rtbl[pin].reg;
-		if (changed & ~((uint64_t) (IOART_INTMASK | IOART_INTPOL))) {
+		if (changed & ~((uint64_t) (IOART_INTMASK | IOART_INTPOL)))
+			vioapic->tmr_stale = true;
+		if (vioapic->tmr_stale &&
+		    (vioapic->rtbl[pin].reg & IOART_INTMASK) == IOART_INTMCLR) {
+			vioapic->tmr_stale = false;
 			VIOAPIC_CTR1(vioapic, "ioapic pin%d: recalculate "
 			    "vlapic trigger-mode register", pin);
 			VIOAPIC_UNLOCK(vioapic);

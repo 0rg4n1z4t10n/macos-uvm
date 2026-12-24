@@ -50,7 +50,6 @@ int xh_vm_create(void);
 void xh_vm_destroy(void);
 int xh_vcpu_create(int vcpu);
 void xh_vcpu_destroy(int vcpu);
-int xh_vmm_release(void);
 int xh_vm_get_memory_seg(uint64_t gpa, size_t *ret_len);
 int xh_vm_setup_memory(size_t len, enum vm_mmap_style vms);
 void *xh_vm_map_gpa(uint64_t gpa, size_t len);

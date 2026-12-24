@@ -1,16 +1,11 @@
-# Guest memory: 400 MB of fresh memory written in the booted guest, per backing and run call. Same firmware (BHYVE-min) and OpenCore throughout.
-"$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
-[ -d "$OUT/ownk" ] || perl -e 'alarm 60; exec @ARGV' git clone -q --depth 1 -b claude/own-kernel-e8u16e "https://github.com/$GITHUB_REPOSITORY" "$OUT/ownk" && make -C "$OUT/ownk/vmm/hv" -j4 build/uvm-vmm-core > log/ownk-make.txt 2>&1 || grep -A3 error log/ownk-make.txt | head -20
-export TOUCH=400
-T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
-base=(PID1=1 FB=0 FWNAME=BHYVE-min)
-"$T" t-plain REBUILD=1 "${base[@]}"
-"$T" t-until "${base[@]}" UVM_VMM_RUN_UNTIL=1
-"$T" t-prefault "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=prefault
-"$T" t-until-sp1g "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=1024
-"$T" t-until-sp "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
-"$T" t-ownk-sp "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_SUPERPAGES=1 VMM_CORE="$OUT/ownk/vmm/hv/build/uvm-vmm-core"
-"$T" t-sp "${base[@]}" UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
-"$T" t-until-sp-nop "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0 PAUSE_EXIT=0
-"$T" t-until-sp-x "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0 VMM_FLAGS=-x
+# Direct boot with Apple's kernel: process 1's load to the first web answer, disk as an SSD against a turning one. Makes the images that the next scripts use.
+cd "$GITHUB_WORKSPACE" && make -C vmm/hv -j4 > "$OUT/make.log" 2>&1 || { grep -B2 -A3 "error" "$OUT/make.log" | head -40; exit 1; }
+hv=$GITHUB_WORKSPACE/vmm/ci/../hv/build; rm -rf "$OUT/turning"; cp -R vmm/hv "$OUT/turning"; rm -rf "$OUT/turning/build"; sed -i '' 's/buf\[217\] = 1;/buf[217] = 0;/' "$OUT/turning/src/lib/pci_ahci.c"
+make -C "$OUT/turning" -j4 > "$OUT/make2.log" 2>&1; cp "$OUT/turning/build/uvm-vmm-core" "$hv/uvm-vmm-core-turning"; md5 -q "$hv"/uvm-vmm-core*
+make -C vmm/guest 2>&1 | grep -E "error:|warning:"; cd "$OUT"
+. "$GITHUB_WORKSPACE/vmm/ci/image.sh"
+export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1; : > empty.txt
+image base WARM=$OUT/empty.txt BOOT_ARGS=serial=0
+web base ssd-1; uc exec -- /usr/local/uvm/resident -l $FILES > warm-ssd.txt; awk 'NF == 2 {n += $2} END {print n / 1024 " MB to read ahead"}' warm-ssd.txt; cp warm-ssd.txt log/
+VMM_CORE=$hv/uvm-vmm-core-turning web base turning-1; uc exec -- /usr/local/uvm/resident $FILES | head -2
+web base ssd-2; VMM_CORE=$hv/uvm-vmm-core-turning web base turning-2
