@@ -8,7 +8,8 @@
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w), FB=0 (no framebuffer), VSOCK=1,
-# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS.
+# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS. The core also sees the
+# UVM_VMM_* switches listed in vmm/README.md ("Speed switches"); its timeline goes to vmm.err.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
@@ -30,7 +31,7 @@ cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_TIMELINE,UVM_VMM_RUN_UNTIL,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_MEM_THREADS,UVM_VMM_FASTBLK)
 mkdir -p fb vsock
 WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')

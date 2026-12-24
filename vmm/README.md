@@ -57,7 +57,9 @@ VMM), and logs verbose kernel output to the serial port.
 - `firmware/`: builds edk2 pieces on Linux: Virtio10, VirtioSerialDxe (stock and
   patched), TerminalDxe, OVMF, bhyve UEFI; `serialtest.efi` writes a marker to
   every serial port.
-- `tools/`: `vmxcap` (VMX capabilities and VM exit cost), `smc-osk` (reads the
+- `tools/`: `vmxcap` (VMX capabilities and VM exit cost), `hvbench` (cost of a
+  first touch of guest RAM for each way to back it, of a VM exit, of a VMCS
+  access and of `hv_vcpu_interrupt`, with both run calls), `smc-osk` (reads the
   host SMC's OSK keys at run time, so neither repo nor logs hold them), `ocr`
   (Vision OCR of VM screens into CI logs).
 - `ci/`: the experiment scripts the workflow runs.
@@ -237,6 +239,21 @@ one Intel runner, single boots unless noted.
   runner. XNU (`osfmk/i386/i386_init.c`) slides the kext collection itself, so a loader
   only has to place it, fill boot_args and a device tree, and enter `_start` in 32-bit
   protected mode with paging off and boot_args in eax.
+
+### Speed switches
+
+Environment variables of `uvm-vmm-core`, all off by default. Compiled for macOS
+only; none has been timed yet (2026-12-24).
+
+| Variable | Effect |
+|---|---|
+| `UVM_VMM_TIMELINE=1` | `uvm-time: <ms> <event>` lines on stderr, counted from `UVM_T0` or the process start: the core's own steps and the firmware's marks (port 0xB1D4, value 0xB1D8). After each, and every 250 ms, vCPU 0's exits by reason, its time in the guest, in our handlers and halted, and the busiest ports, MMIO pages and 16 MB regions of RAM with EPT violations. |
+| `UVM_VMM_RUN_UNTIL=1` | `hv_vcpu_run_until(FOREVER)` instead of `hv_vcpu_run`. The old call comes back for every EPT violation in mapped RAM, although the kernel has resolved it (SDK header). |
+| `UVM_VMM_MEM=prefault` | Background threads (`UVM_VMM_MEM_THREADS`, 2) touch guest RAM: the first 512 MB, the last 512 MB below 3 GB, RAM above 4 GB, then the rest, up to `UVM_VMM_MEM_MB` (0: all). |
+| `UVM_VMM_MEM=superpage` | 2 MB host pages for the first `UVM_VMM_MEM_MB` (1024) in that order, but low memory first; allocated before the VM starts. Falls back to plain memory with a message. |
+| `UVM_VMM_FASTBLK=0` | Hides the firmware's fast disk port (0xB1D0, `lib/uvm_fastblk.c`), which is otherwise always there. |
+
+`-w` only makes unknown MSRs harmless; it wires no memory.
 
 ## What CI can't do
 
