@@ -12,4 +12,4 @@ sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.vmnet Sha
 sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.vmnet Shared_Net_Mask 255.255.255.0
 "$VMM/ci/get-basesystem.sh"
 CACHE=host ADD=$T/../added.txt "$T/mkroot.sh" "$PWD/BaseSystem.cdr" "$PWD/root.raw" 2>&1
-wait; cat share.txt
+wait; cat share.txt; "$T/runtime.sh"

@@ -23,6 +23,7 @@ while IFS='|' read -r n dev; do
   esac
 done < <(vols)
 mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work
+[ -d /uvm/Caches ] && rm -rf $CS/Caches && ln -sfn /uvm/Caches $CS/Caches
 if [ -n "$xcode" ]; then
   at "$xcode" /uvm/xcode noatime
   ln -sfn /uvm/xcode/Xcode.app /uvm/Xcode.app
@@ -35,7 +36,7 @@ if [ "$1" = -n ]; then
   [ -n "$3" ] && nfs "$3" /uvm/runtime
   [ -n "$4" ] && nfs "$4" /uvm/simcaches && rm -rf $CS/Caches && ln -sfn /uvm/simcaches $CS/Caches
 fi
-mkdir -p $CS/Profiles/Runtimes
+mkdir -p $CS/Profiles/Runtimes; rm -rf $CS/Profiles/DeviceTypes/Apple\ Vision*
 for r in /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
   [ -d "$r" ] && ln -sfn "$r" "$CS/Profiles/Runtimes/$(basename "$r")"
 done

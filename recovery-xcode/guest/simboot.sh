@@ -11,5 +11,5 @@ t=$SECONDS; $S boot "$id"; echo "boot rc $? after $((SECONDS - t)) s"
 $S list devices | grep "$id"
 ( $S bootstatus "$id" & p=$!; sleep "${WAIT:-60}"; kill $p 2> /dev/null ) 2>&1 | tail -15
 echo "== processes"; ps axo pid,ppid,%cpu,rss,command | grep -iE "sim" | grep -v grep | cut -c1-170 | head -40
-echo "== CoreSimulator.log"; tail -40 /var/root/Library/Logs/CoreSimulator/CoreSimulator.log | cut -c1-400
+echo "== CoreSimulator.log"; grep -v 'Vision Pro' /var/root/Library/Logs/CoreSimulator/CoreSimulator.log | tail -40 | cut -c1-400
 echo "== crashes"; ls -t /Library/Logs/DiagnosticReports /var/root/Library/Logs/DiagnosticReports 2> /dev/null | head
