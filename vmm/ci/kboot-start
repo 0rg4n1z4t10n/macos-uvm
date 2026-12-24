@@ -1,1 +1,1 @@
-first=044  # 0921 with the session watch
+first=050  setup="050"  # 1020 new Mac: fewer calls, x2APIC, virtio-blk, memory and CPUs
