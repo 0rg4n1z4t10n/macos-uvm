@@ -16,13 +16,16 @@ It doesn't install or start a full macOS. The kernel's only disk is the small re
 
 ## Signing
 
-The app is signed ad hoc. To sign it with a Developer ID, sign the helper first and keep its entitlement:
+The app comes ad hoc signed, and its helper already carries the one entitlement it needs, `com.apple.security.hypervisor`. So
+signing is optional. Without it, macOS blocks the first start: allow the app under System Settings, Privacy & Security, Open Anyway.
+
+To sign it with your own certificate, drag the app to Applications, then run the script from the open disk image:
 
 ```sh
-codesign -f -s "Developer ID Application: …" --options runtime --timestamp \
-  --entitlements app/entitlements.plist "macOS Boot Test.app/Contents/Helpers/uvm-boot-test"
-codesign -f -s "Developer ID Application: …" --options runtime --timestamp "macOS Boot Test.app"
+bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: …"
 ```
+
+It signs the helper, then the app, and checks the result. macOS may still ask once, because the app isn't notarized.
 
 ## Kernel changes, in memory only
 

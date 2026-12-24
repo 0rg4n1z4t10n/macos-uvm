@@ -33,6 +33,6 @@ P
 codesign -s - --force --options runtime --entitlements app/entitlements.plist "$app/Contents/Helpers/uvm-boot-test"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
-cp README.md $out/dmg/ 2>/dev/null || true
+cp README.md app/entitlements.plist app/sign.sh $out/dmg/
 hdiutil create -quiet -volname "macOS Boot Test" -srcfolder $out/dmg -ov -format UDZO "$out/macos-boot-test-$VERSION.dmg"
 ls -l $out

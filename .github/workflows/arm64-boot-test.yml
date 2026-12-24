@@ -55,7 +55,7 @@ jobs:
           shasum -a 256 arm64-boot-test/build/*.dmg
 
   report:
-    name: The report ends cleanly without a hypervisor
+    name: Check the app
     needs: app
     runs-on: macos-15
     timeout-minutes: 15
@@ -63,10 +63,34 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: macos-boot-test
-      - run: |
-          hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg macos-boot-test-*.dmg
+      - name: The disk image holds nothing unexpected
+        run: |
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint /tmp/dmg macos-boot-test-*.dmg
+          cd /tmp/dmg
+          find . -type f -not -path './.fseventsd/*' -exec stat -f '%z %N' {} + | sort -k2 | tee /tmp/files.txt
+          cat > /tmp/expected.txt <<'L'
+          ./README.md
+          ./entitlements.plist
+          ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
+          ./macOS Boot Test.app/Contents/Info.plist
+          ./macOS Boot Test.app/Contents/MacOS/BootTest
+          ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources
+          ./sign.sh
+          L
+          cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
+          test -z "$(find . -type l)"
+          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 1000000
+      - name: The report ends cleanly without a hypervisor
+        run: |
           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
           grep -q "== 3c" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
+          grep -q "returned 0xfae9400f" /tmp/report.txt
+      - name: The signing script works
+        run: |
+          cp -R "/tmp/dmg/macOS Boot Test.app" /Applications/
+          bash /tmp/dmg/sign.sh -
+          "/Applications/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" probe 2>&1 | tee /tmp/probe.txt || true
+          grep -q "returned 0xfae9400f" /tmp/probe.txt
 
   rig:
     name: Check the loader under emulation
