@@ -1,5 +1,6 @@
 # Our process 1 against Apple's launchd with only our agent as its job, plain and with its boot tasks trimmed; three boots each, interleaved.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
+down; for i in plain dyld; do [ -f rec-$i.cdr ] && for z in "gzip -6" "zstd -3 -T0" "zstd -19 -T0 --long=27"; do echo "$i image, $z: $(perl -e 'alarm 280; exec @ARGV' $z -c rec-$i.cdr | wc -c) of $(du -k rec-$i.cdr | cut -f1) KB on disk"; done; done
 image uvm UNCOMPRESS=System/Library/dyld
 image trim PID1= TRIM=1 JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
 image launchd PID1= EARLY= JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
