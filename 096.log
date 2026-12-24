@@ -1,0 +1,95 @@
+== 96
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 46 s:  "disk": {"vol
+LEFT nbuf-1 
+MEM nbuf-1 free 2881 MB compressed 0 MB file-backed 8330 MB pageouts 191. swapouts 0.
+TOP nbuf-1 5799 top 12.2;401 cfprefsd 0.8 ;0 kernel_task 0.6 ;
+HOST nbuf-1 first use of a page 1.30 us, arithmetic 36 ms load { 14.14 16.09 7.57 }
+
+ROW nbuf-1         1.72 1.80 1.77 | guest: start 1.478726 process-1 1.122533 init 1.252267 mounted 1.480309 services 1.488937 data 1.509599 net 1.605 agent start 1.512158 listen 1.515295 now 1.520566
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nonbuf-1 
+MEM nonbuf-1 free 2883 MB compressed 0 MB file-backed 8333 MB pageouts 191. swapouts 0.
+TOP nonbuf-1 5888 top 11.8;0 kernel_task 1.3 ;944 provjobd36802922 0.4 ;
+HOST nonbuf-1 first use of a page 1.34 us, arithmetic 39 ms load { 13.17 15.86 7.53 }
+
+ROW nonbuf-1       1.93 1.99 1.96 | guest: start 1.667780 process-1 1.213081 init 1.379673 mounted 1.669515 services 1.677891 data 1.701989 net 1.774 agent start 1.704780 listen 1.708367 now 1.713831
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nbuf-2 
+MEM nbuf-2 free 2888 MB compressed 0 MB file-backed 8333 MB pageouts 191. swapouts 0.
+TOP nbuf-2 6115 top 11.9;0 kernel_task 1.1 ;944 provjobd36802922 0.5 ;
+HOST nbuf-2 first use of a page 1.32 us, arithmetic 36 ms load { 12.19 15.61 7.49 }
+
+ROW nbuf-2         1.74 1.82 1.79 | guest: start 1.466888 process-1 1.105074 init 1.237523 mounted 1.468590 services 1.477775 data 1.500413 net 1.589 agent start 1.503045 listen 1.507212 now 1.511862
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nonbuf-2 
+MEM nonbuf-2 free 2917 MB compressed 0 MB file-backed 8334 MB pageouts 191. swapouts 0.
+TOP nonbuf-2 6216 SafariBookmarksS 24.8;6232 top 11.7;6215 dataaccessd 11.5;
+HOST nonbuf-2 first use of a page 1.43 us, arithmetic 36 ms load { 11.29 15.37 7.46 }
+
+ROW nonbuf-2       1.91 1.99 1.96 | guest: start 1.640089 process-1 1.195065 init 1.355589 mounted 1.642255 services 1.650380 data 1.674142 net 1.765 agent start 1.681013 listen 1.686170 now 1.695962
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nonbuf-3 
+MEM nonbuf-3 free 2901 MB compressed 0 MB file-backed 8346 MB pageouts 191. swapouts 0.
+TOP nonbuf-3 6457 top 11.9;944 provjobd36802922 0.4 ;0 kernel_task 0.2 ;
+HOST nonbuf-3 first use of a page 1.56 us, arithmetic 36 ms load { 10.47 15.13 7.42 }
+
+ROW nonbuf-3       1.90 1.97 1.93 | guest: start 1.602336 process-1 1.183929 init 1.347358 mounted 1.604063 services 1.613284 data 1.635583 net 1.706 agent start 1.638775 listen 1.642226 now 1.646554
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nbuf-3 
+MEM nbuf-3 free 2906 MB compressed 0 MB file-backed 8346 MB pageouts 191. swapouts 0.
+TOP nbuf-3 6566 top 11.9;0 kernel_task 4.0 ;127 securityd 0.5 ;
+HOST nbuf-3 first use of a page 1.32 us, arithmetic 36 ms load { 9.79 14.91 7.39 }
+
+ROW nbuf-3         1.74 1.81 1.78 | guest: start 1.477429 process-1 1.096455 init 1.222064 mounted 1.479532 services 1.487149 data 1.511013 net 1.582 agent start 1.514451 listen 1.518545 now 1.522563
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nonbuf-4 
+MEM nonbuf-4 free 2969 MB compressed 0 MB file-backed 8346 MB pageouts 191. swapouts 0.
+TOP nonbuf-4 6753 top 11.9;133 dasd 2.9 ;0 kernel_task 1.8 ;
+HOST nonbuf-4 first use of a page 1.60 us, arithmetic 37 ms load { 9.33 14.73 7.37 }
+
+ROW nonbuf-4       1.88 1.95 1.92 | guest: start 1.606957 process-1 1.196651 init 1.350280 mounted 1.608501 services 1.616971 data 1.642275 net 1.708 agent start 1.645196 listen 1.647922 now 1.651747
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT nbuf-4 
+MEM nbuf-4 free 2962 MB compressed 0 MB file-backed 8347 MB pageouts 191. swapouts 0.
+TOP nbuf-4 6869 top 11.5;176 airportd 0.4 ;944 provjobd36802922 0.4 ;
+HOST nbuf-4 first use of a page 1.52 us, arithmetic 35 ms load { 8.74 14.52 7.33 }
+
+ROW nbuf-4         1.74 1.82 1.79 | guest: start 1.479525 process-1 1.109492 init 1.244320 mounted 1.481159 services 1.491218 data 1.512704 net 1.592 agent start 1.515707 listen 1.518466 now 1.522391
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LEFT end 
+MEM end free 2964 MB compressed 0 MB file-backed 8347 MB pageouts 191. swapouts 0.
+TOP end 7084 top 11.9;88 fseventsd 0.6 ;0 kernel_task 0.4 ;
+HOST end first use of a page 1.50 us, arithmetic 36 ms load { 8.20 14.31 7.30 }
+
+nbuf: 1.77 1.78 1.79 1.79, median 1.79
+no nbuf: 1.92 1.93 1.96 1.96, median 1.94
+CFG_MEM on: 1.78 1.79 1.92 1.96, median 1.85
+CFG_MEM off: 1.77 1.79 1.93 1.96, median 1.86
+in order: nbuf-1 1.77 nonbuf-1 1.96 nbuf-2 1.79 nonbuf-2 1.96 nonbuf-3 1.93 nbuf-3 1.78 nonbuf-4 1.92 nbuf-4 1.79
+[exit 0 after 120 s]

@@ -1,0 +1,13 @@
+21:15:01
+System-wide memory free percentage: 90%
+Pages free:                                6023.
+Pages wired down:                        357165.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 5195   8176  97.3   00:04 /usr/local/opt/perl/bin/perl /usr/local/bin/shasum -a 256 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.Xdmj2LOkWi/S
+ 5004  41256   1.8   00:12 /System/Library/PrivateFrameworks/UIFoundation.framework/Versions/A/XPCServices/nsattributedstringagent.xpc/Contents/MacOS/
+  263  68576   1.6   02:22 /System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated
+  953  81356   1.3   01:31 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+ 5009  16776   0.9   00:12 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple
