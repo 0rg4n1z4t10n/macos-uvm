@@ -276,7 +276,7 @@ CHECK(129, trap_xm, "trap-xm")
 
 CHECK(130, paging, "paging-remap")
 {
-	static uint64_t table[512] __attribute__((aligned(4096)));
+	static volatile uint64_t table[512] __attribute__((aligned(4096)));
 	static uint64_t a[512] __attribute__((aligned(4096))), b[512] __attribute__((aligned(4096)));
 	static uint64_t level2[512] __attribute__((aligned(4096)));
 	const uintptr_t va = 5ull << 30;
@@ -301,8 +301,11 @@ CHECK(130, paging, "paging-remap")
 		ok = ok && p[0] == 0xbbbb;
 	}
 	REQUIRE(ok, "stale translation");
+	/* The table may be read before the access that has to mark it is done. */
+	asm volatile("mfence");
 	REQUIRE((table[0] & 0x60) == 0x20, "pte %lx after a read", table[0]);
 	p[1] = 7;
+	asm volatile("mfence");
 	REQUIRE((table[0] & 0x60) == 0x60, "pte %lx after a write", table[0]);
 	table[0] = (uintptr_t)b | 1;
 	invlpg(va);
@@ -336,8 +339,11 @@ CHECK(141, msr_write, "msr-write")
 	};
 	for (unsigned i = 0; i < sizeof(msrs) / 4; i++) {
 		uint32_t msr = msrs[i];
+		uint32_t lo = 0, hi = 0;
+		REQUIRE(!TRAP("rdmsr", : "+a"(lo), "+d"(hi) : "c"(msr) : "r11"), "reading %x faults", msr);
 		uint64_t old = rdmsr(msr), value = msr == 0xc0000084 ? 0x47700 : msr == 0x174 ? 8 : 0x123456789000;
-		wrmsr(msr, value);
+		REQUIRE(!TRAP("wrmsr", : : "c"(msr), "a"((uint32_t)value), "d"((uint32_t)(value >> 32)) : "r11"),
+		    "writing %lx to %x faults", value, msr);
 		uint64_t got = rdmsr(msr);
 		wrmsr(msr, old);
 		REQUIRE(got == value, "msr %x: wrote %lx, read %lx", msr, value, got);

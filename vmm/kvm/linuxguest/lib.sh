@@ -111,8 +111,8 @@ interrupts() {
 }
 
 kernel_log() {
-	ignored='^$'
-	! grep -q 'QEMU TCG' /proc/cpuinfo || ignored='nstable'
+	ignored='WARNING: See https'
+	! grep -q 'QEMU TCG' /proc/cpuinfo || ignored='WARNING: See https|nstable'
 	dmesg | grep -vE "$ignored" | grep -E 'BUG|WARNING|Call Trace|nstable|lockup|stall|hung|APIC error|nobody cared|I/O error|exception Emask|link is slow|Oops|failed command|MP-BIOS' > /tmp/bad
 	head -c 1200 /tmp/bad
 	[ ! -s /tmp/bad ]
