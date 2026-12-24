@@ -1,0 +1,12 @@
+BLOCK standin2 off1s2  macOS  8a8d732
+HOST 500 40 570 700
+START 0 ref:finished 0.61 0.66 0.40
+START 1 ref:finished 0.48 0.53 0.40
+START 2 off:virtio 0.56 0.61 0.40
+START 3 off:chunk 0.64 0.69 0.40
+START 4 off:later 0.52 0.58 0.40
+START 5 off:flags 0.48 0.53 0.40
+START 6 off:netkey 0.48 0.52 6.00
+START 7 ref:finished 0.48 0.53 0.40
+HOST 500 40 570 700
+DONE

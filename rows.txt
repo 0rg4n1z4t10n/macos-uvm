@@ -1,0 +1,8 @@
+ROW 0-ref-finished 0.61 0.66 | guest: start 1.0 services 1.1 net 1.5 
+ROW 1-ref-finished 0.48 0.53 | guest: start 1.0 services 1.1 net 1.5 
+ROW 2-off-virtio   0.56 0.61 | guest: start 1.0 services 1.1 net 1.5 
+ROW 3-off-chunk    0.64 0.69 | guest: start 1.0 services 1.1 net 1.5 
+ROW 4-off-later    0.52 0.58 | guest: start 1.0 services 1.1 net 1.5 
+ROW 5-off-flags    0.48 0.53 | guest: start 1.0 services 1.1 net 1.5 
+ROW 6-off-netkey   0.48 0.52 | guest: start 1.0 services 1.1 net 7.1 
+ROW 7-ref-finished 0.48 0.53 | guest: start 1.0 services 1.1 net 1.5 
