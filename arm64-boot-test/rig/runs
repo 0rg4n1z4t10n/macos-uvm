@@ -1,4 +1,4 @@
-base 1
+sleep 1 +sleep
 own 1 +own
-nonce 1 +chosen/image4-allow-magazine-updates=1
+nosleep 1
 full 1 +full

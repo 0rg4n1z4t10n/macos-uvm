@@ -75,6 +75,44 @@ static void entry_range(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_
     }
 }
 
+/* The address of a function in one entry of the kernel collection, 0 if it has no such symbol. */
+static uint64_t symbol_in(const uint8_t *k, size_t klen, uint64_t fileoff, const char *name) {
+    if (fileoff + 32 > klen) return 0;
+    uint64_t off = fileoff + 32;
+    for (uint32_t i = 0, n = rd32(k + fileoff + 16); i < n && off + 24 <= klen; i++, off += rd32(k + off + 4)) {
+        if (rd32(k + off) != 2) continue;
+        uint64_t syms = rd32(k + off + 8), count = rd32(k + off + 12), strs = rd32(k + off + 16), size = rd32(k + off + 20);
+        if (syms + count * 16 > klen || strs + size > klen) return 0;
+        for (uint64_t s = syms; s < syms + count * 16; s += 16) {
+            uint32_t at = rd32(k + s);
+            if (at < size && !strncmp((const char *)k + strs + at, name, size - at) && (k[s + 4] & 0xe) == 0xe) return rd64(k + s + 8);
+        }
+    }
+    return 0;
+}
+
+/* Image4 clears a dozen nonce slots at each start when the settings store is empty, and sleeps after each write. In its storageWrite
+ * this finds the constant argument of the first call that has one, which is that sleep. */
+static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
+    uint64_t va = symbol_in(k, klen, fileoff, "_storageWrite"), at = 0;
+    if (!va) return;
+    uint64_t off = 32;
+    for (uint32_t i = 0, n = rd32(k + 16); i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t sva = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) == LC_SEGMENT_64 && va >= sva && va - sva + 0x200 <= fs) at = fo + (va - sva);
+    }
+    if (!at || at + 0x200 > klen) return;
+    for (uint64_t i = 0; i < 0x200; i += 4) {
+        uint32_t w = rd32(k + at + i);
+        if (w == 0xd65f0fff || w == 0xd65f03c0) return;
+        if ((w & 0xffe0001f) != 0x52800000 || (w >> 5 & 0xffff) == 0 || (w >> 5 & 0xffff) > 1000) continue;
+        if ((rd32(k + at + i + 4) & 0xfc000000) != 0x94000000) continue;
+        out->sleep_ms = w >> 5 & 0xffff;
+        out->sleep_va = va - lo + out->kc_va + i;
+        return;
+    }
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -120,6 +158,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         } else if (c == LC_FILESET_ENTRY && out->nkexts < MAX_KEXTS) {
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
+            if (!strcmp(out->kexts[out->nkexts].name, "com.apple.security.Image4")) find_nonce_sleep(k, klen, rd64(k + off + 16), lo, out);
             entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
             if (out->kexts[out->nkexts].hi) out->nkexts++;
         }

@@ -29,3 +29,4 @@ done < rig/runs
 wait
 for n in "${names[@]}"; do echo "== $n"; cat "$WORK/$n/out.txt"; done
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
+grep -iE "nvram.*(setprop|getprop|copyprop|handle)|storage(write|read|init)|magazine|slotinit|slotwrite" "$WORK/$first/symbols.txt" | cut -d' ' -f2 | sort -u | head -80

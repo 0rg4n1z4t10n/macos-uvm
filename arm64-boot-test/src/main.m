@@ -114,10 +114,11 @@ static int prepare_kernel(void) {
 }
 
 /* Words that start with + are for the loader: +own starts the prepared disk, +node/property=number sets a value in the device tree. */
-static NSString *take_words(NSString *args, NSMutableString *tree, bool *own) {
+static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
         if ([w isEqual:@"+own"]) *own = true;
+        else if ([w isEqual:@"+sleep"]) *sleep = true;
         else if ([w hasPrefix:@"+"]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else [rest addObject:w];
     }
@@ -134,8 +135,8 @@ static int map_over(uint8_t *at, size_t len, NSString *name) {
 
 static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     NSMutableString *tree = [NSMutableString string];
-    bool own = false;
-    const char *args = take_words(@(all_args), tree, &own).UTF8String;
+    bool own = false, sleep = false;
+    const char *args = take_words(@(all_args), tree, &own, &sleep).UTF8String;
     NSString *disk = own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
@@ -157,6 +158,9 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
         return -1;
     }
     if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw")) return -1;
+    uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
+    if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
+    else if (!sleep) *wait &= ~(0xffffu << 5);
     return map_disk ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk) : 0;
 }
 
@@ -315,6 +319,7 @@ static int place(const char *dir, int cpus, const char *extra) {
         if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
         if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
     }
+    printf("nonce slot wait %u ms at %#llx\n", l.sleep_ms, l.sleep_va);
     printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
     [j writeToFile:[d stringByAppendingPathComponent:@"layout.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];

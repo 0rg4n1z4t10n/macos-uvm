@@ -41,6 +41,8 @@ typedef struct {
     uint32_t aes_irq;
     int nsites;
     uint64_t site_va[MAX_SITES];
+    uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */
+    unsigned sleep_ms;
     int nkexts;
     struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
     char kernel_uuid[40];
