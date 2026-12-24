@@ -162,7 +162,7 @@ def aes_mem(_, pa, buf, n, write):
 lib = C.CDLL(os.path.join(os.path.dirname(os.path.abspath(work)), "devices.dylib"))
 lib.aes_interrupt.restype = lib.decode_access.restype = C.c_bool
 lib.aes_read.restype = C.c_uint32
-engine, pages, line = Aes(mem=aes_mem), {}, False
+engine, pages, line = Aes(mem=aes_mem), set(), False
 intid = lay["aes_irq"] + (32 if lay["aes_irq"] < 32 else 0)
 
 
@@ -172,12 +172,10 @@ def device_access():
     global line
     if sysreg("ESR_EL1") >> 26 != 0x25: return False
     va, elr = sysreg("FAR_EL1"), sysreg("ELR_EL1")
-    if va >> 14 not in pages:
-        r = re.search(r"gpa: (0x[0-9a-f]+)", hmp(f"gva2gpa {va & ~0x3fff:#x}"))
-        pages[va >> 14] = int(r.group(1), 16) if r else -1
-        if 0 <= pages[va >> 14] < 0x40000000: print(f"        fault at {pages[va >> 14] + (va & 0x3fff):#x} from {where(elr)}", flush=True)
-    pa = pages[va >> 14] + (va & 0x3fff)
+    r = re.search(r"gpa: (0x[0-9a-f]+)", hmp(f"gva2gpa {va:#x}"))
+    pa = int(r.group(1), 16) if r else 0
     if not 0x10000000 <= pa < 0x40000000: return False
+    if pa >> 14 not in pages: pages.add(pa >> 14); print(f"        first access to {pa:#x} from {where(elr)}", flush=True)
     ours = lay["aes"] <= pa < lay["aes"] + 0x4000
     a, word = Access(), int.from_bytes(bytes.fromhex(cmd(f"m{elr:x},4")), "little")
     if not lib.decode_access(word, C.byref(a)) or a.simd: sys.exit(f"undecoded access {word:#x} at {where(elr)}")
