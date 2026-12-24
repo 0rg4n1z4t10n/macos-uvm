@@ -242,7 +242,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 300
     concurrency:
-      group: vmm-live
+      group: vmm-live-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
       contents: write  # logs go to vmm-logs/<run>-live
@@ -260,6 +260,7 @@ jobs:
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
           make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+          make -C vmm/guest
       - name: Scripts from vmm/live
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

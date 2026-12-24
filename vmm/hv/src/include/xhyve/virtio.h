@@ -146,7 +146,7 @@ struct vring_avail {
 	uint16_t va_idx; /* counts to 65535, then cycles */
 	uint16_t va_ring[]; /* size N, reported in QNUM value */
 /*	uint16_t va_used_event; -- after N ring entries */
-} __packed;
+} __packed __aligned(2);
 
 #define	VRING_USED_F_NO_NOTIFY		1
 struct vring_used {
@@ -154,7 +154,7 @@ struct vring_used {
 	uint16_t vu_idx; /* counts to 65535, then cycles */
 	struct virtio_used vu_ring[]; /* size N */
 /*	uint16_t vu_avail_event; -- after N ring entries */
-} __packed;
+} __packed __aligned(2);
 
 /*
  * The address of any given virtual queue is determined by a single
@@ -212,6 +212,7 @@ struct vring_used {
 #define	VIRTIO_VENDOR		0x1AF4
 #define	VIRTIO_DEV_NET		0x1000
 #define	VIRTIO_DEV_BLOCK	0x1001
+#define	VIRTIO_DEV_CONSOLE	0x1003
 #define	VIRTIO_DEV_RANDOM	0x1005
 #define VIRTIO_DEV_9P		0x1009
 #define VIRTIO_DEV_SOCK		0x103f /* In the legacy range. */
@@ -224,6 +225,16 @@ struct vring_used {
  * 20 and 22 with the remaining configuration registers at 24.
  * If MSI-X is not enabled, those two registers disappear and
  * the remaining configuration registers start at offset 20.
+ *
+ * "Enabled" is what the legacy spec says and what bhyve, QEMU and Linux's
+ * and FreeBSD's drivers do.  macOS (AppleVirtIO) instead reads the device
+ * registers at 24 as soon as the device has an MSI-X capability, enabled
+ * or not.  The two can't be told apart from their accesses: 24 is a valid
+ * device register in both layouts, and Linux's network driver, for one,
+ * may read max_virtqueue_pairs (at 28) first, before it enables MSI-X.
+ * Without an MSI-X capability both use 20, so devices for macOS guests
+ * must not have one: the -W flag for all devices, or use_msix = 0 in
+ * vi_intr_init().
  */
 #define VTCFG_R_HOSTCAP		0
 #define VTCFG_R_GUESTCAP	4
@@ -364,6 +375,8 @@ struct virtio_consts {
 	void (*vc_apply_features)(void *, uint64_t);
 	/* hypervisor-provided capabilities */
 	uint64_t vc_hv_caps;
+	/* called after the guest wrote a nonzero status, with vs_mtx held */
+	void (*vc_set_status)(void *, uint8_t);
 };
 
 /*
@@ -435,7 +448,26 @@ static inline int
 vq_has_descs(struct vqueue_info *vq)
 {
 	return (vq_ring_ready(vq) && vq->vq_last_avail !=
-	    vq->vq_avail->va_idx);
+	    __atomic_load_n(&vq->vq_avail->va_idx, __ATOMIC_ACQUIRE));
+}
+
+/*
+ * Tell the guest whether it needs to notify us about new "available"
+ * descriptors.  This is only a hint, notifications can still arrive.
+ * After vq_kick_enable() the caller must check vq_has_descs() again.
+ */
+static inline void
+vq_kick_disable(struct vqueue_info *vq)
+{
+	__atomic_store_n(&vq->vq_used->vu_flags, VRING_USED_F_NO_NOTIFY,
+	    __ATOMIC_RELAXED);
+}
+
+static inline void
+vq_kick_enable(struct vqueue_info *vq)
+{
+	__atomic_store_n(&vq->vq_used->vu_flags, 0, __ATOMIC_RELAXED);
+	__atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
 /*
@@ -449,9 +481,12 @@ vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq)
 		pci_generate_msix(vs->vs_pi, vq->vq_msix_idx);
 	else {
 		VS_LOCK(vs);
-		vs->vs_isr |= VTCFG_ISR_QUEUES;
-		pci_generate_msi(vs->vs_pi, 0);
-		pci_lintr_assert(vs->vs_pi);
+		/* The guest may have reset the device in the meantime. */
+		if (vq_ring_ready(vq)) {
+			vs->vs_isr |= VTCFG_ISR_QUEUES;
+			pci_generate_msi(vs->vs_pi, 0);
+			pci_lintr_assert(vs->vs_pi);
+		}
 		VS_UNLOCK(vs);
 	}
 }
@@ -466,7 +501,13 @@ int vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 	int n_iov, uint16_t *flags);
 void vq_retchain(struct vqueue_info *vq);
 void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
+int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);
 void vq_endchains(struct vqueue_info *vq, int used_all_avail);
+size_t vq_iov_total(const struct iovec *iov, int n);
+void vq_iov_skip(struct iovec **iov, int *n, size_t bytes);
+void vq_iov_clip(struct iovec *iov, int *n, size_t bytes);
+void vq_iov_read(const struct iovec *iov, void *buf, size_t bytes);
+void vq_iov_write(const struct iovec *iov, const void *buf, size_t bytes);
 uint64_t vi_pci_read(int vcpu, struct pci_devinst *pi, int baridx,
 	uint64_t offset, int size);
 void vi_pci_write(int vcpu, struct pci_devinst *pi, int baridx, uint64_t offset,

@@ -2,7 +2,10 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] [EARLY=1] [PID1=1] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [SSHKEY=FILE.pub] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest). TRIM=1 makes
+# Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. SSHKEY
+# lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -59,9 +62,26 @@ if [ -n "${EARLY:-}" ]; then
   printf '\n/usr/local/uvm/init.sh > /dev/console 2>&1 < /dev/null &\n' | sudo tee -a "$rc" >/dev/null
   sudo chmod 555 "$rc"
 fi
+guest=$here/../guest/build
+[ -f "$guest/uvm-init" ] && sudo install -m 755 -o root -g wheel "$guest/uvm-init" "$guest/lookup" "$sys/usr/local/uvm/"
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
-  sudo install -m 755 -o root -g wheel "$here/pid1.sh" "$sys/sbin/launchd"
+  p=$here/pid1.sh; [ "$PID1" = uvm ] && p=$guest/uvm-init
+  sudo install -m 755 -o root -g wheel "$p" "$sys/sbin/launchd"
+fi
+if [ -n "${TRIM:-}" ]; then
+  sudo find "$sys/System/Library/Filesystems/apfs.fs" "$sys/usr/libexec" -name apfs_boot_util -print -exec cp "$sys/usr/bin/true" {} \;
+  rc=$sys/usr/libexec/rc.temporaryDataVolume.sh
+  sudo cp "$here/datavolume.sh" "$rc" && sudo chmod 755 "$rc"
+  rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
+  sudo cp "$here/rc.cdrom.sh" "$rc" && sudo chmod 555 "$rc"
+  sudo cp "$here/com.github.uvm.agent.plist" "$sys/System/Library/LaunchDaemons/"
+fi
+if [ -n "${SSHKEY:-}" ]; then
+  k=$(mktemp -d); ssh-keygen -q -t ed25519 -N "" -f "$k/ssh_host_ed25519_key"
+  sudo install -m 600 -o root -g wheel "$k/ssh_host_ed25519_key" "$here/sshd_config" "$sys/usr/local/uvm/"
+  sudo install -m 644 -o root -g wheel "$SSHKEY" "$sys/usr/local/uvm/authorized_keys"
+  rm -rf "$k"
 fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
