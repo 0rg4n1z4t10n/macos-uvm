@@ -12,7 +12,9 @@ if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$d
 fi
 if [ -z "$src" ]; then
   echo "no local recovery image; fetching from Apple's recovery service"
-  python3 "$OSXKVM/fetch-macOS-v2.py" -s sequoia -o "$PWD/rec" >/dev/null
+  # Its signature check asks for the terminal's width, so it needs a terminal.
+  FETCH=$OSXKVM/fetch-macOS-v2.py script -q /dev/null bash -c 'stty cols 80; exec python3 "$FETCH" -s sequoia -o "$PWD/rec"' > fetch.txt < /dev/null ||
+    { tr '\r' '\n' < fetch.txt | tail -5; exit 1; }
   src=$PWD/rec/BaseSystem.dmg
 fi
 echo "recovery image: $src ($(sudo du -h "$src" | cut -f1))"
