@@ -186,6 +186,10 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
 
     set_nvram(chosen);
 
+    dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
+    dt_set64(manifest, "ECID", 0x7576u);
+    dt_set(manifest, "BNCH", in->seed + 8, 48);
+
     dt_node *asmb = dt_ensure(root, "chosen/asmb");
     dt_set64(asmb, "lp-sip0", in->sip_flags);
     dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);

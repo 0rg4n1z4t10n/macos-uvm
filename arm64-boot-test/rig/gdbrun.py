@@ -154,6 +154,9 @@ while time.time() < deadline:
             if reg(0) & (0xffffffff if w[2] else ~0) == w[2] and not seen[w[1]]:
                 print(f"{time.time() - start:7.2f} missing {w[1][1]!r} ({w[1][0]}) asked by {where(pc)}", flush=True)
                 seen[w[1]] += 1
+            elif w[1][1].startswith("/") and not seen[w[1]]:
+                print(f"{time.time() - start:7.2f} opened {w[1][1]!r} for {where(pc)}", flush=True)
+                seen[w[1]] += 1
         if not pending[pc]: del pending[pc]
         if not kind:
             cmd(f"z0,{pc:x},4")
