@@ -170,7 +170,7 @@ enum RecoveryBase {
         try HostTool.run(["/usr/bin/hdiutil", "convert", "-quiet", dmg.path, "-format", "UDTO", "-o", raw.path])
         var outputs = ["disk.img"]
         if direct {
-            let tree = vmmTree()!
+            let tree = try writableTree(store: store, recipe: recipe)
             try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path], environment: directFlags)
             outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"]
             base.files = hex(try sha256(of: work.appendingPathComponent("sources.sha256")))
@@ -193,6 +193,21 @@ enum RecoveryBase {
         #else
         throw UVMError.usage("recovery-based images run on Intel Macs")
         #endif
+    }
+
+    /// mkbase.sh builds the guest programs beside itself; an installed tree is root's, so it runs from this user's copy.
+    static func writableTree(store: Store, recipe: String) throws -> URL {
+        guard let tree = vmmTree() else { throw UVMError.notFound("uvm's base tools (vmm/ci/mkbase.sh)") }
+        if access(tree.appendingPathComponent("guest").path, W_OK) == 0 { return tree }
+        let copy = store.paths.cache.appendingPathComponent("vmm-tree/\(recipe.prefix(16))", isDirectory: true)
+        if FileManager.default.fileExists(atPath: copy.appendingPathComponent("ci/mkbase.sh").path) { return copy }
+        let partial = copy.deletingLastPathComponent().appendingPathComponent("partial-\(getpid())")
+        try? FileManager.default.removeItem(at: partial)
+        try FileManager.default.createDirectory(at: partial.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: tree, to: partial)
+        try? FileManager.default.removeItem(at: copy)
+        try FileManager.default.moveItem(at: partial, to: copy)
+        return copy
     }
 
     /// The same base: the same files, whatever container they came in.

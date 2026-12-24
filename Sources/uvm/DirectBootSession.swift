@@ -153,8 +153,13 @@ final class DirectBootSession: @unchecked Sendable {
             return !stopRequested
         }
         guard first, let process = locked({ self.process }) else { return }
-        process.pressPowerButton()
-        DispatchQueue.global().asyncAfter(deadline: .now() + 20) {
+        let vm = vmDirectory
+        Thread.detachNewThread {
+            if let fd = try? VsockHost.connect(vmDirectory: vm, port: AgentProtocol.port) {
+                try? AgentClient.shutdown(FrameChannel(fd: fd))
+            }
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 15) {
             if process.isRunning { process.powerOff() }
         }
     }

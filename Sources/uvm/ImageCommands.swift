@@ -51,6 +51,7 @@ struct Push: AsyncParsableCommand {
 
     @Option(name: .long, help: "Additional tags to point at the same manifest.") var tag: [String] = []
     @Option(name: .long, help: "Parallel uploads.") var concurrency: Int = 4
+    @Flag(name: .long, help: "Run the checks and list what would be uploaded, without uploading.") var dryRun = false
     @Argument(help: "Local image.") var image: String
     @Argument(help: "Remote reference (default: the local name).") var target: String?
 
@@ -58,7 +59,8 @@ struct Push: AsyncParsableCommand {
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
         let local = try store.image(ref)
-        let remote = try ImageReference(parsing: target ?? image).requireRemote()
+        let remote = try ImageReference(parsing: target ?? image)
+        if !dryRun { _ = try remote.requireRemote() }
         let config = try local.bundle.config()
         if let base = config.base {
             try PushPolicy.check(base: base)
@@ -75,6 +77,10 @@ struct Push: AsyncParsableCommand {
                 Console.info("disk \(disk.name): \(entries.count) files")
                 for e in entries { Console.info("  \(e.path) (\(e.size) bytes, sha256 \(e.sha256.prefix(12)))") }
             }
+        }
+        if dryRun {
+            Console.info("dry run: nothing uploaded")
+            return
         }
         let start = Date()
         let digest = try await ImageTransfer(concurrency: max(1, concurrency))

@@ -232,7 +232,7 @@ public final class DirectBootProcess: @unchecked Sendable {
 
     public var isRunning: Bool { exitStatus == nil }
 
-    /// The guest's power button: a graceful stop.
+    /// The guest's power button. macOS recovery ignores it: stop through the agent's shutdown, then power off.
     public func pressPowerButton() { _ = kill(pid, SIGTERM) }
 
     /// Powers the VM off at once.

@@ -1,10 +1,13 @@
 # A small image on the macOS recovery base (Intel Macs). Each Mac gets Apple's
 # recovery from Apple itself; the image holds only its SHA-256 and the data disk,
-# mounted at /Volumes/uvmdata in the guest, which is the only disk kept.
+# mounted at /Volumes/uvmdata in the guest, which is the only disk kept. Its bin
+# folder comes first on the PATH of commands run in the VM.
 from: recovery
 cpus: 4
 memory: 4GiB
 disk: 1GiB
+layer:
+  path: [bin]
 provision:
   - copy: { src: ./hello.sh, dst: bin/hello.sh }
   - run: chmod 755 bin/hello.sh && bin/hello.sh > built.txt

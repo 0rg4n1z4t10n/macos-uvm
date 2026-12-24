@@ -10,7 +10,15 @@ on:
   workflow_dispatch:
     inputs:
       vm:
-        description: Also boot VMs (recovery round trip with a push to GHCR, plain image)
+        description: Also boot VMs (build, run, cp and stop on the recovery base)
+        type: boolean
+        default: false
+      push:
+        description: With vm, push the image to GHCR and pull it back
+        type: boolean
+        default: false
+      plain:
+        description: With vm, also run the plain Intel image test
         type: boolean
         default: false
 
@@ -124,17 +132,20 @@ jobs:
         run: |
           mkdir -p logs
           nohup bash -c 'while sleep 10; do
-            for f in "$HOME/Library/Application Support/macos-uvm"/instances/*/vm.log "$HOME/Library/Application Support/macos-uvm"/tmp/*/console.log; do
-              [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
+            for f in "$HOME/Library/Application Support/macos-uvm"/instances/*/vm.log "$HOME/Library/Application Support/macos-uvm"/tmp/*/console.log \
+                     "$HOME/Library/Application Support/macos-uvm"/instances/*/logs/*/* "$HOME/Library/Application Support/macos-uvm"/tmp/*/logs/*/* \
+                     /tmp/uvm-$(id -u)/*/serial.log /tmp/uvm-$(id -u)/*/events.jsonl /tmp/uvm-$(id -u)/*/uvm-start.log; do
+              [ -f "$f" ] && cp "$f" "logs/$(basename "$(dirname "$(dirname "$f")")")-$(basename "$(dirname "$f")")-$(basename "$f")"; done; done' >/dev/null 2>&1 &
           nohup vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*" >/dev/null 2>&1 &
-      - name: Recovery base round trip (build, push to GHCR, pull, run)
+      - name: Recovery base round trip (build, push to GHCR when asked, pull, run)
         timeout-minutes: 30
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PUSH: ${{ inputs.push && '1' || '0' }}
           REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
         run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - name: Plain Intel image on uvm-vmm
-        if: always()
+        if: always() && inputs.plain
         timeout-minutes: 12
         run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
       - name: Final log beacon

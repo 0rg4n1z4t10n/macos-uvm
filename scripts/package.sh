@@ -72,6 +72,14 @@ if [ -z "$vmm_missing" ]; then
   make_oc opencore-recovery --csr 0xFEF
   mkdir -p "$LIBEXEC/recovery"
   install -m 755 vmm/recovery/*.sh vmm/recovery/*.py vmm/recovery/*.pl "$LIBEXEC/recovery/"
+  # Direct kernel boot: uvm-start (with direct-boot.sh beside it), and the tree mkbase.sh runs to make a base.
+  clang -O2 -arch x86_64 -o "$LIBEXEC/uvm-start" vmm/tools/uvm-start.c
+  codesign --force --sign - "$LIBEXEC/uvm-start"
+  install -m 755 vmm/ci/direct-boot.sh vmm/ci/stopvmm.sh "$LIBEXEC/"
+  mkdir -p "$LIBEXEC/vmm"
+  tar -C vmm --exclude 'build' --exclude '__pycache__' --exclude '*.log' -cf - ci recovery hostbase guest | tar -C "$LIBEXEC/vmm" -xf -
+  make -s -C "$LIBEXEC/vmm/guest" > "$WORK/guest-make.log" 2>&1 || { tail -30 "$WORK/guest-make.log"; exit 1; }
+  make -s -C "$LIBEXEC/vmm/hostbase" > "$WORK/hostbase-make.log" 2>&1 || { tail -30 "$WORK/hostbase-make.log"; exit 1; }
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
   codesign --force --sign - "$LIBEXEC/smc-osk"
   cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"
@@ -152,7 +160,8 @@ usr/local/share/macos-uvm/examples/minimal/uvm.yaml usr/local/share/macos-uvm/ru
 usr/local/share/macos-uvm/licenses/NOTICE.md"
 [ -f "$LIBEXEC/uvm-vmm" ] && need="$need usr/local/libexec/macos-uvm/uvm-vmm usr/local/libexec/macos-uvm/uvm-vmm-core
 usr/local/libexec/macos-uvm/firmware/BHYVE.fd usr/local/libexec/macos-uvm/opencore.img usr/local/share/macos-uvm/licenses/hyperkit.txt
-usr/local/libexec/macos-uvm/opencore-recovery.img usr/local/libexec/macos-uvm/recovery/mkrecovery.sh"
+usr/local/libexec/macos-uvm/opencore-recovery.img usr/local/libexec/macos-uvm/recovery/mkrecovery.sh
+usr/local/libexec/macos-uvm/uvm-start usr/local/libexec/macos-uvm/direct-boot.sh usr/local/libexec/macos-uvm/vmm/ci/mkbase.sh"
 for f in $need; do
   grep -q "$f" <<< "$payload" || { echo "PKG is missing $f" >&2; exit 1; }
 done

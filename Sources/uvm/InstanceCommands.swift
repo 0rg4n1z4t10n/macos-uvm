@@ -35,6 +35,88 @@ struct Exec: AsyncParsableCommand {
     }
 }
 
+struct Copy: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "cp", abstract: "Copy a file into or out of a running instance.",
+        discussion: "One side is INSTANCE:PATH. - stands for stdin or stdout. uvm cp ./tool vm1:/Volumes/uvmdata/bin/tool")
+
+    @Option(name: [.customShort("u"), .long], help: "Owner of a file copied in (default: the image's user).") var user: String?
+    @Option(name: [.customShort("m"), .long], help: "Mode of a file copied in, in octal (default: the local file's, or 644).") var mode: String?
+    @Argument(help: "Source: a local path, - or INSTANCE:PATH.") var source: String
+    @Argument(help: "Destination: a local path, - or INSTANCE:PATH.") var destination: String
+
+    static func split(_ arg: String) -> (instance: String, path: String)? {
+        guard let colon = arg.firstIndex(of: ":"), colon != arg.startIndex, !arg.hasPrefix("/"), !arg.hasPrefix("./") else { return nil }
+        let name = String(arg[..<colon])
+        guard name.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == "." }) else { return nil }
+        return (name, String(arg[arg.index(after: colon)...]))
+    }
+
+    func run() async throws {
+        let from = Self.split(source), to = Self.split(destination)
+        guard (from == nil) != (to == nil) else { throw UVMError.usage("give exactly one side as INSTANCE:PATH") }
+        let remote = from ?? to!
+        guard remote.path.hasPrefix("/") else { throw UVMError.usage("the path in the instance must be absolute (\(remote.path))") }
+        let store = try openStore()
+        let instance = try store.instance(remote.instance)
+        guard instance.state == .running else { throw UVMError("instance \(remote.instance) is not running", tag: "not-running") }
+        try requireAgent(instance)
+        let control = ControlSocket.path(for: instance.bundle.url, name: remote.instance)
+        signal(SIGPIPE, SIG_IGN)
+        if to != nil {
+            var fileMode: UInt16 = 0o644
+            let fd: Int32
+            if source == "-" {
+                fd = 0
+            } else {
+                fd = open(source, O_RDONLY)
+                guard fd >= 0 else { throw UVMError.notFound(source) }
+                var st = stat()
+                if fstat(fd, &st) == 0 {
+                    guard (st.st_mode & S_IFMT) == S_IFREG else { close(fd); throw UVMError.usage("\(source) is not a regular file") }
+                    fileMode = UInt16(st.st_mode & 0o777)
+                }
+            }
+            defer { if fd != 0 { close(fd) } }
+            if let mode {
+                guard let m = UInt16(mode, radix: 8), m <= 0o7777 else { throw UVMError.usage("bad mode \(mode)") }
+                fileMode = m
+            }
+            let defaultUser = try instance.bundle.config().defaultUser
+            let owner = user ?? defaultUser
+            let bytes = try await Task.detached {
+                try AgentClient.put(try ControlSocket.openAgent(control), path: remote.path, mode: fileMode, user: owner, from: fd)
+            }.value
+            Console.info("copied \(bytes) bytes to \(destination)")
+        } else {
+            let out: Int32
+            var temp: String?
+            if destination == "-" {
+                out = 1
+            } else {
+                temp = destination + ".uvm-\(getpid())"
+                out = open(temp!, O_WRONLY | O_CREAT | O_TRUNC, 0o600)
+                guard out >= 0 else { throw UVMError("cannot write \(destination): \(String(cString: strerror(errno)))") }
+            }
+            do {
+                let info = try await Task.detached {
+                    try AgentClient.get(try ControlSocket.openAgent(control), path: remote.path) { try FD.writeAll(out, $0) }
+                }.value
+                if let temp {
+                    fchmod(out, mode_t(info.mode & 0o777))
+                    close(out)
+                    guard rename(temp, destination) == 0 else {
+                        throw UVMError("cannot write \(destination): \(String(cString: strerror(errno)))")
+                    }
+                }
+            } catch {
+                if let temp { close(out); unlink(temp) }
+                throw error
+            }
+        }
+    }
+}
+
 struct Shell: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Open an interactive login shell in a running instance.")
 
