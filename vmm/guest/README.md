@@ -71,9 +71,11 @@ Apple's network driver names a card only for a program with the entitlement
 `com.apple.networking.ionetworkstack.user-client`, which macOS accepts only from Apple's own
 programs while its code signing checks are on. An ad hoc signed program may carry entitlements
 that start with `com.apple.security.` (others get it killed), so `uvm-net` has
-`com.apple.security.uvm-names-network-interfaces` and the driver is made to ask for that one: one
-string of the same length, changed by OpenCore (`mkopencore.py --own-net-entitlement KEY`) or in
-the kernel collection itself for a direct boot (`netkey.py COLLECTION KEY`). That takes 0.05 s.
+`com.apple.security.uvm-names-network-interfaces` and the driver is made to accept that one. For a direct
+boot `netkey.py COLLECTION KEY` changes the kernel collection: both checks ask for Apple's
+entitlement and then for ours, so that configd still works after a hand-over to launchd. Through
+OpenCore (`mkopencore.py --own-net-entitlement KEY`) ours takes the place of Apple's, so configd
+can't name cards there. That takes 0.05 s.
 
 With an unchanged driver `net` starts configd with `uvm-ifname.dylib` loaded, which makes that one
 kernel call and ends the process before configd's own code runs. This takes 2 to 9 s, because
