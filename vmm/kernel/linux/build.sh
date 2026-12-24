@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds our own XNU with the open stand-ins of open/ on Linux.
 # Usage: build.sh WORKDIR      Env: CCTOOLS (see setup.sh), PUREDARWIN (a checkout), EXTRA_PATCHES, JOBS
-# The kernel is at WORKDIR/kernel, its symbols at WORKDIR/kernel.dSYM. Run it, don't publish it: see README.md.
+# The kernel is at WORKDIR/kernel, its symbols at WORKDIR/kernel.dSYM. What a published one needs: publish/, README.md.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P)
 mkdir -p "$1"

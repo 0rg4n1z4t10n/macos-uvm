@@ -118,6 +118,7 @@ UVMPlatformExpert::start(IOService *provider)
 		return false;
 	}
 	IOLog("UVMPlatformExpert: %u processors\n", count);
+	IOLog("This test kernel is built from source under the Apple Public Source License 2.0: https://github.com/0rg4n1z4t10n/macos-uvm\n");
 
 	IOCPUInterruptController *controller = OSTypeAlloc(IOCPUInterruptController);
 	if (controller->initCPUInterruptController(count) != kIOReturnSuccess) {

@@ -12,13 +12,21 @@ sysctls, forks, waits and restarts the machine.
     CCTOOLS=$PWD/cctools init/build.sh /tmp/k/init
     SMP=4 INIT=/tmp/k/init boot/try.sh /tmp/k
 
-`.github/workflows/kernel-linux.yml` does the same on a GitHub Linux runner with KVM.
+`.github/workflows/kernel-linux.yml` does the same on a GitHub Linux runner with KVM and publishes the kernels as a pre-release named
+`test-kernel-` and a hash of what went into them. Nothing has to be built to use them:
+
+    publish/fetch.sh /tmp/k both ours contiguous             # /tmp/k/kernel, /tmp/k/init and /tmp/k/NAME/kernel
+    SMP=4 INIT=/tmp/k/init boot/try.sh /tmp/k
+
+`both` has patches 0001 and 0003 of `../patches`, `ours` those and `proposals/*.patch`, `contiguous` a test. For a checkout with other sources than
+the published ones, say which with `TAG=test-kernel-...`.
 
 | | |
 |---|---|
 | `setup.sh`, `files/` | Stand-ins for `xcrun`, `iig`, `codesign`, `plutil`, `sw_vers` and four host tools of XNU's build |
 | `build.sh` | The whole build |
 | `open/` | Our code for what Apple keeps closed, and `mkpatch.sh`, which adds it to XNU |
+| `publish/` | Packs the kernels with source and notices, checks them, gets them |
 | `boot/mkcollection.py` | Wraps the kernel in a collection (`MH_FILESET`) without drivers; XNU doesn't start without one |
 | `boot/mkboot.py`, `boot/stub.c` | A multiboot file with the same hand-over as kcboot (`vmm/hv/src/lib/firmware/kcboot.c`) |
 | `init/` | Process 1: a static program without a C library |
@@ -62,7 +70,7 @@ disk as `/sbin/launchd`. `mkpatch.sh` turns it on and fixes two faults in it.
 Out of reach without Apple's drivers: PCI, disks, APFS and HFS, networking. Apple's `launchd` and `dyld` stay on Macs by
 the rule above, and would need the real pthread too.
 
-## Licences: run it, don't publish it
+## Licences
 
 The kernel's source is under the Apple Public Source License 2.0. It allows running and publishing our own build, changed
 or not. For a published one it asks for:
@@ -89,8 +97,15 @@ of 368 object files 366 come out byte for byte the same; the other two swap byte
 That covers x86_64 only. They were written with Apple's headers at hand to check against, so this is not a clean-room
 rewrite in the strict sense.
 
-Until someone decides otherwise, no kernel binary goes into an artifact, a cache, a branch or an image. `mkpatch.sh`'s
-output quotes the headers it removes, so it stays on the machine too. This is a reading of the texts, not legal advice.
+**Published since 24 December 2026**, by decision of the project's owner. Only kernels built here on Linux go out, never the Mac's build, which uses Apple's
+Kernel Debug Kit. `publish/pack.py` puts what the licence asks for next to them:
+
+- all files we changed or added, in full, each with a note of what it is and the date, and the licence's notice where it was missing;
+- the licence, the notices of other authors whose code is in the kernel, and `publish/NOTICE.md`, which says where the source is. The kernel says so too when it starts;
+- a name without Apple's trademarks.
+
+`publish/check.py` stops it if one of the 44 headers is anywhere in the source tree or among the files the compiler read, by content. `mkpatch.sh`'s
+output still quotes the headers it removes, so it stays on the machine. Keep a pre-release up for at least 12 months. This is a reading of the texts, not legal advice.
 
 ## Sources
 

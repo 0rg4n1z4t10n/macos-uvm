@@ -82,7 +82,7 @@ and XNU gives up after that one page (vm_resident.c:1770). A request without a l
 
 Which kind AppleVirtIO asks for can't be seen from here. `UVM_VMM_WATCH=vm_delayed_count` on a Mac would show it.
 
-So keep `UVM_VMM_PAGE_CHUNK=1` with either.
+With `UVM_VMM_PAGE_CHUNK=1` it was one page in all four cases (uvm-vmm with KVM, run 51589846307). So keep it with either.
 
 ## 5. BSD's tables
 
