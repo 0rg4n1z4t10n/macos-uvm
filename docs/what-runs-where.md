@@ -25,7 +25,7 @@ Measured from every GitHub Actions run of this repository between 2026-12-23 00:
 | macOS version tests | 18 |
 | CI and releases | 4 |
 
-- **Waiting costs as much as working.** Mac jobs waited 48 hours in total for a runner (median 8 minutes, one in ten over 34). 43 of those hours passed while fewer than five of our Macs were running, so the shortage is GitHub's supply of `macos-15-intel`, not our limit of five.
+- **Waiting costs as much as working.** Mac jobs waited 48 hours in total for a runner (median 8 minutes, one in ten over 34). 43 of those hours passed while fewer than five of our Macs were running, so the shortage is GitHub's supply of `macos-15-intel`, not our limit of five. `macos-26-intel` isn't clearly quicker: the first six jobs there waited 0.7, 3.4, 4.2, 16.2, 16.8 and 41.8 minutes.
 - **Live sessions sit idle.** In the seven sessions with a complete record, scripts ran for 203 of 295 minutes.
 - **Building uvm-vmm is cheap:** 25 to 60 seconds a session. A binary linked on Linux works in principle (`KEEP=DIR vmm/ci/check.sh vmm/hv/Makefile`), but it comes from another compiler than the one we ship, so timings should not use it.
 
@@ -38,6 +38,43 @@ Measured from every GitHub Actions run of this repository between 2026-12-23 00:
 `.github/workflows/linux-checks.yml` runs it on every push (27 s) and other workflows can call it: add a job with `uses: ./.github/workflows/linux-checks.yml` and name it in the Mac job's `needs`. `[no check]` in the commit message gets a push past a wrong finding. A push with `[skip ci]` isn't checked on GitHub, so run the script first.
 
 Replayed over the history, it finds the compile errors behind two failed live scripts and a missing folder that spoiled timed boots in four sessions. It can't find what only shows when a guest runs.
+
+## Macs that went silent
+
+Times are UTC. "Last log" is the last push to the session's log branch. "Confirmed" means GitHub itself ended the job with "The hosted runner lost communication with the server", which it does about 44 minutes after the last sign of life; the others we cancelled before that. Free memory is macOS's count of free pages in the last heartbeat (one a minute; the first sessions had none). No session had compressed memory.
+
+| Run | Runner | Started | Last log | Minutes | VM starts | At the end | Free MB | Confirmed |
+|---|---|---|---|---|---|---|---|---|
+| 51436464895 live | 15 | 12-23 21:17 | 21:21 | 5 | 0 | first VM starting | | no |
+| 51443523463 live | 15 | 12-23 21:40 | 21:45 | 5 | 2 | VM starting | | no |
+| 51446616445 live | 15 | 12-23 22:15 | 00:01 | 106 | 8 | VM booting | | no |
+| 51470727310 live | 15 | 12-24 00:39 | 01:45 | 66 | 10 | VM work | | no |
+| 51471753116 xcode | 15 | 00:19 | 02:38 | 139 | 8 | idle after a script; silent some time before 02:54 | | no |
+| 51491573145 live | 15 | 02:42 | 04:13 | 91 | 42 | between VMs | 4434 | no |
+| 51492636208 live | 15 | 02:43 | 02:43 | 1 | 0 | tiny VM writing 256 MB (hvbench) | | no |
+| 51491198646 kernel | 15 | 02:43 | 03:10 | 27 | 7 | VM starting | 1125 | no |
+| 51494900524 live | 15 | 03:20 | 03:20 | 1 | 0 | fetching and compiling, no VM | | no |
+| 51498685485 kernel | 15 | 03:27 | 04:11 | 43 | 23 | VM running | 191 | no |
+| 51500144817 live | 15 | 03:36 | 03:41 | 5 | 0 | first VM starting | 1272 | no |
+| 51503431346 live | 15 | 04:15 | 04:22 | 7 | 1 | two scripts at once | 2174 | yes |
+| 51507815063 kernel | 15 | 04:30 | 05:32 | 63 | 17 | VM running | 88 | yes |
+| 51507746677 live | 15 | 04:32 | 04:59 | 27 | 19 | between VMs | 1548 | yes |
+| 51527909426 kboot | 15 | 06:36 | 06:39 | 3 | 0 | copying BaseSystem.dmg, no VM so far | 637 | no |
+| 51528037137 live | 15 | 06:37 | 06:54 | 16 | 18 | VM running | 201 | no |
+| 51527756360 kernel | 15 | 06:57 | 07:35 | 38 | 19 | between VMs | 418 | no |
+| 51527792768 live | 15 | 07:01 | 07:09 | 8 | 3 | fourth VM starting | 29 | no |
+| 51531191016 kboot | 15 | 07:04 | 07:07 | 3 | 0 | copying BaseSystem.dmg, Spotlight busy, no VM so far | 1905 | no |
+| 51532258574 live | 15 | 07:18 | 07:36 | 18 | 19 | one second after a clean VM stop | 2490 | no |
+| 51532098847 hosts | **26** | 07:07 | 07:44 | 37 | 17 | VM shutting down | 1098 | waiting for GitHub |
+| 51533892240 live | 15 | 07:48 | 07:52 | 4 | 2 | third VM, 9 s in; Spotlight off | 3577 | no |
+
+What it shows so far:
+
+- **It isn't only our logging.** GitHub confirmed all three cases that nobody cancelled early.
+- **macOS 26 doesn't prevent it.** The first session there went silent after 17 VM starts.
+- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 12 starts. The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is what 1 in 12 predicts.
+- **It can't be only VMs.** Three sessions went silent before their first VM (two of them in the same file copy). Those three weren't confirmed by GitHub.
+- **Not free memory:** 29 MB to 4.4 GB at the end.
 
 ## To do when the paused streams resume
 
