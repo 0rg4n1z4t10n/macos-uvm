@@ -40,6 +40,8 @@
 
 #define KICK_SIGNAL SIGRTMIN
 #define MAX_SLOTS 32
+#define MSR_AMD_NB_CFG 0xc001001f	/* Linux on AMD takes these for granted */
+#define MSR_AMD_DE_CFG 0xc0011029
 #define SYNCED (KVM_SYNC_X86_REGS | KVM_SYNC_X86_SREGS | KVM_SYNC_X86_EVENTS)
 
 enum access_state {
@@ -86,6 +88,25 @@ static struct apic_page apic_pages[VM_MAXCPU];
 
 static struct { uint64_t gpa, size; bool used; } slots[MAX_SLOTS];
 static pthread_mutex_t slots_lock = PTHREAD_MUTEX_INITIALIZER;
+
+/* The last things that happened, for uvm_dump_vcpus(). */
+#define RECENT 48
+static struct { uint8_t vcpu, what; bool in; uint32_t n; uint64_t rip, where, val; } recent[RECENT];
+static uint32_t recent_next;
+
+static void
+note(int vcpuid, uint32_t what, bool in, uint32_t n, uint64_t where, uint64_t val)
+{
+	uint32_t i = __atomic_fetch_add(&recent_next, 1, __ATOMIC_RELAXED) % RECENT;
+
+	recent[i].vcpu = (uint8_t)vcpuid;
+	recent[i].what = (uint8_t)what;
+	recent[i].in = in;
+	recent[i].n = n;
+	recent[i].rip = vcpus[vcpuid].regs.rip;
+	recent[i].where = where;
+	recent[i].val = val;
+}
 
 uint64_t
 uvm_kvm_tsc_hz(void)
@@ -557,6 +578,8 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 	case MSR_MTRR4kBase ... MSR_MTRR4kBase + 8:
 	case MSR_MTRR16kBase ... MSR_MTRR16kBase + 1:
 	case MSR_MTRR64kBase:
+	case MSR_AMD_NB_CFG:
+	case MSR_AMD_DE_CFG:
 		*val = 0;
 		return (0);
 	case MSR_IA32_MISC_ENABLE:
@@ -586,6 +609,8 @@ wrmsr(int vcpuid, uint32_t num, uint64_t val, bool *retu)
 	case MSR_MTRR4kBase ... MSR_MTRR4kBase + 8:
 	case MSR_MTRR16kBase ... MSR_MTRR16kBase + 1:
 	case MSR_MTRR64kBase:
+	case MSR_AMD_NB_CFG:
+	case MSR_AMD_DE_CFG:
 		return (0);
 	case MSR_MTRRcap:
 		vm_inject_gp(the_vm, vcpuid);
@@ -663,6 +688,11 @@ take_access(int vcpuid)
 	} else {
 		if (a->in)
 			memcpy(a->data, &val, a->size);
+		else
+			memcpy(&val, a->data, a->size);
+		if (a->kind != KVM_EXIT_IO || (v->run->io.port & 0xff00) != 0x300)
+			note(vcpuid, a->kind, a->in, a->size, a->kind == KVM_EXIT_IO ? v->run->io.port : a->gpa,
+		    a->size == 8 ? val : val & ((1ull << 8 * a->size) - 1));
 		a->data += a->size;
 		a->left -= a->size;
 		if (a->kind == KVM_EXIT_MMIO)
@@ -716,6 +746,7 @@ inject(int vcpuid, struct vlapic *vlapic)
 		xhyve_abort("kvm: KVM_INTERRUPT: %s\n", strerror(errno));
 	run->ready_for_interrupt_injection = 0;
 	v->vectors[vector & 0xff]++;
+	note(vcpuid, 0, false, 0, (uint64_t)vector, 0);
 	if (extint) {
 		vm_extint_clear(the_vm, vcpuid);
 		vatpic_intr_accepted(the_vm, vector);
@@ -778,7 +809,27 @@ uvm_dump_vcpus(void)
 		for (int k = 0; k < 256; k++)
 			if (v->vectors[k] != 0)
 				fprintf(stderr, " v%d=%llu", k, (unsigned long long)v->vectors[k]);
+		fprintf(stderr, "\nuvm-vmm: vcpu%d if=%d shadow=%d ready=%d window=%d injected=%d apic svr=%#x tpr=%#x ppr=%#x", i,
+		    v->run->if_flag, v->run->s.regs.events.interrupt.shadow, v->run->ready_for_interrupt_injection,
+		    v->run->request_interrupt_window, v->run->s.regs.events.interrupt.injected,
+		    apic_pages[i].reg[0xf0 / 4], apic_pages[i].reg[0x80 / 4], apic_pages[i].reg[0xa0 / 4]);
+		for (int k = 0; k < 8; k++)
+			if (apic_pages[i].reg[(0x100 + 16 * k) / 4] != 0 || apic_pages[i].reg[(0x200 + 16 * k) / 4] != 0)
+				fprintf(stderr, " isr%d=%#x irr%d=%#x", k, apic_pages[i].reg[(0x100 + 16 * k) / 4],
+				    k, apic_pages[i].reg[(0x200 + 16 * k) / 4]);
 		fprintf(stderr, "\n");
+	}
+	for (uint32_t k = recent_next < RECENT ? 0 : recent_next; k < (recent_next < RECENT ? recent_next : recent_next + RECENT); k++) {
+		uint32_t i = k % RECENT;
+
+		if (recent[i].what == 0)
+			fprintf(stderr, "uvm-vmm: vcpu%d %#llx vector %#llx\n", recent[i].vcpu,
+			    (unsigned long long)recent[i].rip, (unsigned long long)recent[i].where);
+		else
+			fprintf(stderr, "uvm-vmm: vcpu%d %#llx %s %s%u %#llx %#llx\n", recent[i].vcpu,
+			    (unsigned long long)recent[i].rip, recent[i].what == KVM_EXIT_IO ? "port" : "mmio",
+			    recent[i].in ? "r" : "w", recent[i].n, (unsigned long long)recent[i].where,
+			    (unsigned long long)recent[i].val);
 	}
 }
 
