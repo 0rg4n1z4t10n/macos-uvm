@@ -24,7 +24,7 @@ row() {
 }
 # When the kernel's start reached a point: variables that are set at one place each.
 steps=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode
-steps() { grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
+steps() { grep "^kcboot: " vm/vmm.err | grep -v "collection at" | cut -c9-90 | tr '\n' ';'; echo; grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
 # What the kernel of a boot that hung last said, from the VMM's copy of its memory.
 hang() {
   [ -s mdump/mem ] || return
