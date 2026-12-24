@@ -43,13 +43,16 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured (live 196):
+Off, and being tried in another form (live 200):
 
-- The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md), the large one handed over beside the start or after
-  the first command. With hashes for the whole file: 0.91 s beside the start and 0.83 after the first command, against 1.01 (live 176, six rounds).
-  The boot argument it needs, `cs_enforcement_disable=1`, turns off what the kernel calls system enforcement: that one signature
-  covers each part of the library cache that is mapped, for all programs or for one that maps parts of it itself (`vm_unix.c`).
-  Enforcement for programs is off by default on a Mac. A program can have it for itself (`CS_ENFORCEMENT`), and would be killed at a page
-  without a hash. On an Intel Mac of 420 processes only Apple's `UserEventAgent` had it (live 181); Developer ID programs with the hardened runtime,
-  such as GitHub's Node, don't, and hardened test programs loaded 26 libraries without the full signature (live 180). So only the
-  switch to launchd has to wait for it.
+- The library cache's signature in two parts (`CACHE_HASHES=later`, README.md): dyld gets a small one, the kernel the full one after the
+  first command. Loading `uvm-init` takes 0.19 s less than with one signature for the code, less in 7 of 7 pairs of starts (live 196 and 197);
+  300 short programs and 38 others right after the first command failed no more often than without it, four starts each.
+  The kernel then mustn't check that one signature covers each mapped part of the cache (`vm_unix.c`, at the first program's mapping).
+  With `cs_enforcement_disable=1` that check is off for the VM's whole life. The argument does more than that, too: `kern_codesigning.c` in the public
+  source also sets "allow any signature" and "get out of my way" from it, for Apple's code signing driver. So it's no default.
+  `UVM_VMM_CACHE_LATER=1` instead has the VMM turn off this one check in memory until the agent first calls, before any command
+  runs, with nothing told to Apple's driver.
+  Until the full signature is there (2 s after the start at most), a program with `CS_ENFORCEMENT` would be killed at a page without a hash. On an
+  Intel Mac only Apple's `UserEventAgent` of 420 processes had it (live 181); Developer ID programs with the hardened runtime, such as GitHub's Node,
+  don't, and hardened test programs loaded 26 libraries without the full signature (live 180). So launchd alone waits for it.

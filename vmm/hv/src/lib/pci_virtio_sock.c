@@ -78,6 +78,7 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 #include <xhyve/xhyve.h>
@@ -1016,6 +1017,7 @@ tx_message(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr,
 	if (hdr->op == VIRTIO_VSOCK_OP_REQUEST) {
 		struct vtsock_conn *old;
 
+		kcboot_guest_called();
 		if (c != NULL) {
 			conn_drain(c, true);
 			return;
