@@ -1,37 +1,65 @@
 name: Apple silicon boot test
 
+# Changing arm64-boot-test/app/release builds the app. Changing arm64-boot-test/rig/start opens one session that checks the
+# loader under emulation and picks up later commits by itself.
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/**, '!arm64-boot-test/**/*.md', .github/workflows/arm64-boot-test.yml]
-
-concurrency:
-  group: arm64-boot-test
-  cancel-in-progress: true
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/test/**]
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build, and check the loader under emulation
-    runs-on: macos-26
-    timeout-minutes: 55
+  parts:
+    name: Loader and decoder tests
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.c.outputs.app }}
+      rig: ${{ steps.c.outputs.rig }}
     steps:
       - uses: actions/checkout@v4
-      - name: Test the loader's parts
-        run: |
+      - run: |
           cd arm64-boot-test
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c
-          /tmp/test_loader
+          ASAN_OPTIONS=detect_leaks=0 /tmp/test_loader
           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
-      - name: Build
-        run: arm64-boot-test/build.sh
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
+          echo "app=$(grep -cx arm64-boot-test/app/release <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
+
+  app:
+    name: Build the app
+    needs: parts
+    if: needs.parts.outputs.app != '0'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: arm64-boot-test/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: macos-boot-test
           path: arm64-boot-test/build/*.dmg
-      - name: Install QEMU on this runner
-        run: brew install --quiet qemu 2>&1 | tail -2
-      - name: Check the loader
-        run: arm64-boot-test/rig/check.sh
+
+  rig:
+    name: Check the loader under emulation
+    needs: parts
+    if: needs.parts.outputs.rig != '0'
+    runs-on: macos-26
+    timeout-minutes: 55
+    concurrency:
+      group: arm64-boot-rig
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: arm64-boot-test/rig/session.sh

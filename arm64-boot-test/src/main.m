@@ -13,7 +13,7 @@
 #define VERSION "dev"
 #endif
 
-static const char *BASE_ARGS = "rd=md0 -noprogress wdt=-1 keepsyms=1";
+static const char *BASE_ARGS = "rd=md0 -noprogress -nobsdmgroot wdt=-1 keepsyms=1";
 
 static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
 

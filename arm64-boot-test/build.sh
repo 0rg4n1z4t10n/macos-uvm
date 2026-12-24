@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/uvm-boot-test, the app and the DMG. Needs an Apple silicon SDK of macOS 15 or later.
+# Builds build/uvm-boot-test, the app and the DMG; "build.sh tool" builds only the first. Needs an Apple silicon SDK of macOS 15 or later.
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=${VERSION:-0.0.1}
@@ -7,6 +7,8 @@ out=build; rm -rf $out; mkdir -p $out
 flags=(-arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra -Wno-unused-parameter -DVERSION="\"$VERSION\"")
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test src/main.m src/fetch.m src/vmm.c src/probe.c src/loader.c src/dt.c src/decode.c \
   src/probe_guest.S -framework Foundation -framework Hypervisor -framework Virtualization -lcompression
+codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
+[ "${1:-}" = tool ] && exit
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 470 MB}/" app/App.swift > $out/App.swift
@@ -25,7 +27,6 @@ cat > "$app/Contents/Info.plist" <<P
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 </dict></plist>
 P
-codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
 codesign -s - --force --options runtime --entitlements app/entitlements.plist "$app/Contents/Helpers/uvm-boot-test"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
