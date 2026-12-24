@@ -8,7 +8,7 @@ STAGES = ["memory", "drivers' lists", "processors", "to BSD", "root disk", "moun
 logs, first, second = sys.argv[1:]
 rows = {}
 for line in open(logs + "/rows.txt"):
-    row = re.match(r"ROW (\S+) +([\d.]+) ([\d.]+) \|", line)
+    row = re.match(r"ROW (\S+) +([\d.]+) ([\d.]+)(?: [\d.-]+)? \|", line)
     if row:
         rows[row[1]] = float(row[2]), float(row[3])
 starts = {}

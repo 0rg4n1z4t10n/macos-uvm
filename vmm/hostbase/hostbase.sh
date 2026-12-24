@@ -27,9 +27,8 @@ make_base() { # KIND WHAT DIR
   "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
-    "$hostfs" copy "$new/disk.map" "$new/disk.img"
-    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
-      xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
+    "$hostfs" copy "$new/disk.map" "$new/disk.img" "$new/sources.sha256"
+    shasum -a 256 "$kernel" >> "$new/sources.sha256"
     rm "$new/disk.map"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }

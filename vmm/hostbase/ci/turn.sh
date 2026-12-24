@@ -1,12 +1,12 @@
 #!/bin/bash
-# Lets the boot threads' jobs have the Intel Macs first. turn.sh: waits until none of them waits for one.
-# turn.sh RUN: while our session in RUN still waits for its Mac, cancels RUN as soon as one of theirs waits too.
+# Lets every other thread's jobs have the Intel Macs first (boot, edk2, Xcode, the runner, the uvm tool). turn.sh: waits until none of them waits for one.
+# turn.sh RUN: while our session in RUN still waits for its Mac, cancels RUN as soon as one of another thread's waits too.
 # Needs gh with GH_TOKEN (actions: read, or write with RUN) and GITHUB_REPOSITORY.
 set -uo pipefail
 api=repos/$GITHUB_REPOSITORY/actions mine=${1:-}
 waiting() {
   local r
-  for r in $(gh api "$api/runs?per_page=60" --jq '.workflow_runs[] | select(.status != "completed" and (.head_branch | test("zzi2w0|zojnqy|e8u16e")) and (.path | test("vmm.yml|kernel.yml"))) | .id'); do
+  for r in $(gh api "$api/runs?per_page=100" --jq '.workflow_runs[] | select(.status != "completed" and (.head_branch | startswith("claude/host-base") | not)) | .id'); do
     gh api "$api/runs/$r/jobs?per_page=60" --jq '.jobs as $all | [$all[] | select(.status == "in_progress" and (.name | test("ask")))] | length as $has
       | $all[] | select($has == 0 and .status == "queued" and ((.labels | join(",")) | test("intel"))) | "\(.run_id) \(.name)"'
   done

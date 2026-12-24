@@ -5,7 +5,7 @@
  *                                 folders, names and sizes, and says which host file each block is in.
  *                                 uvm-vmm reads it as a disk (block_if.c).
  *   hostfs image SPEC OUT.img     the same disk with the contents copied in, for any Mac
- *   hostfs copy  IN.map OUT.img   the second from the first
+ *   hostfs copy  IN.map OUT.img [SHA256SUMS]   the second from the first, and the hashes of the files it took
  *   hostfs list  IN.map           the host files a map refers to
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
@@ -207,62 +207,108 @@ static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 }
 
 /* SHA-256 (FIPS 180-4) */
+#ifdef __APPLE__
+#include <CommonCrypto/CommonDigest.h>
+typedef CC_SHA256_CTX sha;
+static void sha_begin(sha *s) { CC_SHA256_Init(s); }
+static void sha_add(sha *s, const uint8_t *data, size_t len) { CC_SHA256_Update(s, data, (CC_LONG)len); }
+static void sha_end(sha *s, uint8_t hash[32]) { CC_SHA256_Final(hash, s); }
+#else
+typedef struct {
+	uint32_t h[8];
+	uint64_t len;
+	uint8_t block[64];
+} sha;
+
+static uint32_t sha_k[64], sha_first[8];
+
+/* The first 32 bits of the fractions of the primes' cube and square roots. */
+__attribute__((constructor)) static void sha_constants(void)
+{
+	for (uint32_t n = 0, p = 2; n < 64; p++) {
+		bool prime = true;
+		for (uint32_t d = 2; d * d <= p; d++)
+			prime &= p % d != 0;
+		if (!prime)
+			continue;
+		for (int root = 3; root >= 2; root--) {
+			unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
+			while (high - low > 1) {
+				unsigned __int128 mid = (low + high) / 2;
+				bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
+				*(under ? &low : &high) = mid;
+			}
+			if (root == 3)
+				sha_k[n] = (uint32_t)low;
+			else if (n < 8)
+				sha_first[n] = (uint32_t)low;
+		}
+		n++;
+	}
+}
+
+static void sha_block(uint32_t h[8], const uint8_t *block)
+{
+	uint32_t w[64], v[8];
+	for (int i = 0; i < 16; i++)
+		w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
+#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
+	for (int i = 16; i < 64; i++)
+		w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
+		    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
+	memcpy(v, h, sizeof v);
+	for (int i = 0; i < 64; i++) {
+		uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + sha_k[i] + w[i];
+		uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
+		memmove(v + 1, v, 7 * sizeof *v);
+		v[4] += a;
+		v[0] = a + b;
+	}
+	for (int i = 0; i < 8; i++)
+		h[i] += v[i];
+}
+
+static void sha_begin(sha *s)
+{
+	*s = (sha){0};
+	memcpy(s->h, sha_first, sizeof s->h);
+}
+
+static void sha_add(sha *s, const uint8_t *data, size_t len)
+{
+	for (size_t n; len; data += n, len -= n, s->len += n) {
+		size_t have = s->len % 64;
+		if (!have && len >= 64) {
+			sha_block(s->h, data);
+			n = 64;
+			continue;
+		}
+		n = len < 64 - have ? len : 64 - have;
+		memcpy(s->block + have, data, n);
+		if (have + n == 64)
+			sha_block(s->h, s->block);
+	}
+}
+
+static void sha_end(sha *s, uint8_t hash[32])
+{
+	uint64_t bits = s->len * 8;
+	uint8_t end[72] = {0x80};
+	size_t pad = 1 + (119 - s->len % 64) % 64;
+	for (int i = 0; i < 8; i++)
+		end[pad + (size_t)i] = (uint8_t)(bits >> (56 - 8 * i));
+	sha_add(s, end, pad + 8);
+	for (int i = 0; i < 32; i++)
+		hash[i] = (uint8_t)(s->h[i / 4] >> (24 - 8 * (i % 4)));
+}
+#endif
+
 static void sha256(const uint8_t *data, size_t len, uint8_t out_hash[32])
 {
-	static uint32_t k[64], first[8];
-	uint32_t h[8];
-	if (!k[0])
-		for (uint32_t n = 0, p = 2; n < 64; p++) {
-			bool prime = true;
-			for (uint32_t d = 2; d * d <= p; d++)
-				prime &= p % d != 0;
-			if (!prime)
-				continue;
-			/* The first 32 bits of the fractions of the primes' cube and square roots. */
-			for (int root = 3; root >= 2; root--) {
-				unsigned __int128 low = 0, high = (unsigned __int128)1 << 40;
-				while (high - low > 1) {
-					unsigned __int128 mid = (low + high) / 2;
-					bool under = root == 3 ? mid * mid <= (((unsigned __int128)p << 96) - 1) / mid : mid * mid <= (unsigned __int128)p << 64;
-					*(under ? &low : &high) = mid;
-				}
-				if (root == 3)
-					k[n] = (uint32_t)low;
-				else if (n < 8)
-					first[n] = (uint32_t)low;
-			}
-			n++;
-		}
-	memcpy(h, first, sizeof h);
-	for (size_t at = 0, end = (len + 8) / 64 * 64 + 64; at < end; at += 64) {
-		uint8_t block[64] = {0};
-		uint32_t w[64], v[8];
-		if (at < len)
-			memcpy(block, data + at, len - at < 64 ? len - at : 64);
-		if (len >= at && len - at < 64)
-			block[len - at] = 0x80;
-		if (at + 64 == end)
-			for (int i = 0; i < 8; i++)
-				block[56 + i] = (uint8_t)((uint64_t)len * 8 >> (56 - 8 * i));
-		for (int i = 0; i < 16; i++)
-			w[i] = (uint32_t)block[4 * i] << 24 | (uint32_t)block[4 * i + 1] << 16 | (uint32_t)block[4 * i + 2] << 8 | block[4 * i + 3];
-#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
-		for (int i = 16; i < 64; i++)
-			w[i] = w[i - 16] + w[i - 7] + (ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ w[i - 15] >> 3) +
-			    (ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ w[i - 2] >> 10);
-		memcpy(v, h, sizeof v);
-		for (int i = 0; i < 64; i++) {
-			uint32_t a = v[7] + (ROR(v[4], 6) ^ ROR(v[4], 11) ^ ROR(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + k[i] + w[i];
-			uint32_t b = (ROR(v[0], 2) ^ ROR(v[0], 13) ^ ROR(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
-			memmove(v + 1, v, 7 * sizeof *v);
-			v[4] += a;
-			v[0] = a + b;
-		}
-		for (int i = 0; i < 8; i++)
-			h[i] += v[i];
-	}
-	for (int i = 0; i < 32; i++)
-		out_hash[i] = (uint8_t)(h[i / 4] >> (24 - 8 * (i % 4)));
+	sha s;
+	sha_begin(&s);
+	sha_add(&s, data, len);
+	sha_end(&s, out_hash);
 }
 
 static uint32_t get32(const uint8_t *p)
@@ -637,12 +683,16 @@ static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint6
 	return (uint32_t)out.nfiles;
 }
 
-static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk)
+/* With HASH, the file's own; with DISK as NOWHERE nothing is written. */
+#define NOWHERE UINT64_MAX
+static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk, uint8_t *hash)
 {
 	static _Thread_local char *buf;
 	const size_t room = 1 << 20;
 	struct stat st;
+	sha sum;
 	int fd = open(path, O_RDONLY);
+	sha_begin(&sum);
 	buf = buf ? buf : need(malloc(room));
 	if (fd < 0 || fstat(fd, &st) < 0)
 		die("%s: %s", path, strerror(errno));
@@ -652,9 +702,14 @@ static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t 
 		size_t n = len - at < room ? (size_t)(len - at) : room;
 		if (!read_at(fd, buf, n, from + at))
 			die("%s can't be read", path);
-		write_at(out.fd, buf, n, disk + at);
+		if (disk != NOWHERE)
+			write_at(out.fd, buf, n, disk + at);
+		if (hash)
+			sha_add(&sum, (uint8_t *)buf, n);
 		at += n;
 	}
+	if (hash)
+		sha_end(&sum, hash);
 	close(fd);
 }
 
@@ -665,7 +720,7 @@ static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint6
 		return;
 	out.theirs += len;
 	if (out.copy)
-		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from);
+		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from, NULL);
 	else
 		add_run(disk + from, len, from, name_file(i->host, i->host_size, i->mtime, i->inode));
 }
@@ -1239,12 +1294,15 @@ static struct map read_map(const char *path)
 	return m;
 }
 
-/* One thread unless HOSTFS_COPIERS says more: with eight and the hashes alongside, a base took ten minutes on GitHub's Macs, not one. */
+/* One thread unless HOSTFS_COPIERS says more: with eight and the hashes alongside, a base took ten minutes on GitHub's Macs, not one.
+ * Files copied whole are hashed on the way, so each is read once; those that come in parts are read again at the end. */
 #define COPIERS 8
 #define PIECE (16u << 20)
 static struct {
 	struct map m;
-	uint64_t run, at;
+	uint64_t run, at, file;
+	uint8_t (*hashes)[32];
+	bool *hashed;
 	pthread_mutex_t lock;
 } todo = {.lock = PTHREAD_MUTEX_INITIALIZER};
 
@@ -1269,30 +1327,84 @@ static void *copier(void *arg)
 			free(p);
 		} else {
 			const struct map_file *f = &m->files[r->file - 1];
-			copy_file(m->names + f->name, f->size, f->mtime, r->where + at, len, r->disk + at);
+			bool whole = todo.hashes && r->where + at == 0 && len == f->size;
+			copy_file(m->names + f->name, f->size, f->mtime, r->where + at, len, r->disk + at, whole ? todo.hashes[r->file - 1] : NULL);
+			if (whole)
+				todo.hashed[r->file - 1] = true;
 		}
 	}
 }
 
-static void copy_map(const char *path)
+static void *hasher(void *arg)
+{
+	const struct map *m = &todo.m;
+	for (;;) {
+		pthread_mutex_lock(&todo.lock);
+		uint64_t i = todo.file;
+		while (i < m->h.nfiles && todo.hashed[i])
+			i++;
+		todo.file = i + 1;
+		pthread_mutex_unlock(&todo.lock);
+		if (i >= m->h.nfiles)
+			return arg;
+		copy_file(m->names + m->files[i].name, m->files[i].size, m->files[i].mtime, 0, m->files[i].size, NOWHERE, todo.hashes[i]);
+	}
+}
+
+static void with_threads(void *(*work)(void *))
 {
 	pthread_t threads[COPIERS];
 	const char *want = getenv("HOSTFS_COPIERS");
 	int n = want ? atoi(want) : 1;
 	n = n < 1 ? 1 : n > COPIERS ? COPIERS : n;
-	todo.m = read_map(path);
 	for (int i = 0; i < n; i++)
-		if (pthread_create(&threads[i], NULL, copier, NULL))
+		if (pthread_create(&threads[i], NULL, work, NULL))
 			die("no thread to copy with");
 	for (int i = 0; i < n; i++)
 		pthread_join(threads[i], NULL);
+}
+
+static int by_path(const void *a, const void *b)
+{
+	const struct map *m = &todo.m;
+	return strcmp(m->names + m->files[*(const uint32_t *)a].name, m->names + m->files[*(const uint32_t *)b].name);
+}
+
+static void copy_map(const char *path, const char *sums)
+{
+	todo.m = read_map(path);
+	uint64_t n = todo.m.h.nfiles;
+	if (sums) {
+		todo.hashes = need(calloc(n + 1, sizeof *todo.hashes));
+		todo.hashed = need(calloc(n + 1, sizeof *todo.hashed));
+	}
+	with_threads(copier);
 	finish(todo.m.h.disk);
+	if (!sums)
+		return;
+	with_threads(hasher);
+	uint32_t *order = need(malloc((n + 1) * sizeof *order));
+	for (uint32_t i = 0; i < n; i++)
+		order[i] = i;
+	qsort(order, n, sizeof *order, by_path);
+	FILE *f = fopen(sums, "w");
+	if (!f)
+		die("%s: %s", sums, strerror(errno));
+	for (uint64_t i = 0; i < n; i++) {
+		if (i && !by_path(&order[i - 1], &order[i]))
+			continue;
+		for (int k = 0; k < 32; k++)
+			fprintf(f, "%02x", todo.hashes[order[i]][k]);
+		fprintf(f, "  %s\n", todo.m.names + todo.m.files[order[i]].name);
+	}
+	if (fclose(f))
+		die("%s: %s", sums, strerror(errno));
 }
 
 int main(int argc, char **argv)
 {
 	const char *what = argc > 1 ? argv[1] : "";
-	bool make = argc == 4 && (!strcmp(what, "map") || !strcmp(what, "image")), copy = argc == 4 && !strcmp(what, "copy");
+	bool make = argc == 4 && (!strcmp(what, "map") || !strcmp(what, "image")), copy = (argc == 4 || argc == 5) && !strcmp(what, "copy");
 	if (argc == 3 && !strcmp(what, "list")) {
 		struct map m = read_map(argv[2]);
 		for (uint64_t i = 0; i < m.h.nfiles; i++)
@@ -1300,7 +1412,7 @@ int main(int argc, char **argv)
 		return 0;
 	}
 	if (!make && !copy) {
-		fputs("usage: hostfs map SPEC OUT.map | image SPEC OUT.img | copy IN.map OUT.img | list IN.map\n", stderr);
+		fputs("usage: hostfs map SPEC OUT.map | image SPEC OUT.img | copy IN.map OUT.img [SHA256SUMS] | list IN.map\n", stderr);
 		return 64;
 	}
 	char part[4096];
@@ -1310,7 +1422,7 @@ int main(int argc, char **argv)
 	if ((out.fd = open(part, O_RDWR | O_CREAT | O_TRUNC, 0600)) < 0)
 		die("%s: %s", part, strerror(errno));
 	if (copy)
-		copy_map(argv[2]);
+		copy_map(argv[2], argv[4]);
 	else {
 		root = need(calloc(1, sizeof *root));
 		root->mode = S_IFDIR | 0755;

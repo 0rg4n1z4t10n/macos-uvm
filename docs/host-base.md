@@ -7,10 +7,11 @@ Pedro's two modes, beside today's recovery image from Apple:
 2. **Image:** an image made from the host's files, with its own kernel. It runs on another Mac with the same kind of processor,
    whatever macOS that Mac has.
 
-**State, 2026-12-24:** both are written and pass their tests on Linux. A Mac has started VMs from the same kind of disk with recovery's files
-in it, faster than from APFS (see "HFS+ or APFS for the base"). **No VM has started from the host's own files or kernel yet.** What is measured,
-read or only expected is marked below: **[M]** measured on a Mac, with the log, **[L]** tested on
-Linux, **[S]** read in Apple's published source, **[E]** expected.
+**State, 2026-12-24, 17:00Z: no VM has started from a host's own files or kernel yet.** Both modes are written and pass their tests on Linux;
+script 011 tries them on a Mac. What has started, on macOS 15 and 26, is the same kind of disk filled with the files of the **recovery system** that
+the Mac keeps on its Recovery volume, with recovery's kernel. That needs no download either. It is now the default base (`vmm/ci/mkbase.sh`).
+
+Marks below: **[M]** measured on a Mac, with the log, **[L]** tested on Linux, **[S]** read in Apple's published source, **[E]** expected.
 
 ## What a Mac has on its disk
 
@@ -125,7 +126,7 @@ libraries recovery doesn't have.
 1. Does the host's own kernel collection start a VM? It is made to start any Mac of its processor type, and the KDK for 15.8.3 and recovery
    on that Mac are the same build, so probably **[E]**. Which drivers for VMs it holds shows in the first test. Apple's virtio driver is
    in the start-up set of recovery's.
-2. Does macOS 26's kernel take an HFS+ volume of ours as its root, as 15's does?
+2. (Answered: macOS 26 starts from our HFS+ disk too.)
 3. What the 5 GB library cache costs at start.
 4. Must kernel and files match? Mode 1 and 2 always take both from one system. The host's kernel with recovery's files is only a test.
 
@@ -161,7 +162,7 @@ Compared with today's APFS disk: same files, same kernel, network card on, in tu
 | First command answered | 0.35 | 0.34 | 4 of 6 |
 | **In all, from the command that starts the VM** | **3.92** (3.78 to 3.97) | **3.55** (3.50 to 4.01) | 4 of 6 |
 
-- **Apple's kernel takes our HFS+ disk as its root**, 16 of 16 starts on two Macs, and mounts it read-only.
+- **Apple's kernel takes our HFS+ disk as its root**, 16 of 16 starts on two Macs with macOS 15, and mounts it read-only. macOS 26 does too, see below.
 - **The gain is the 0.25 s between disk and root.** No APFS container has to be opened, and APFS starts only when BSD has come up
   (`vmm/kernel/linux/DISK-WAIT.md`), while HFS+ has nothing to prepare. The kernel thread has a setting that lets APFS start earlier
   (`UVM_VMM_EARLY_CLASSES`); it may get part of the same gain and wasn't on here.
@@ -170,7 +171,28 @@ Compared with today's APFS disk: same files, same kernel, network card on, in tu
 - **The guest needed one fix.** With an HFS+ root the kernel calls the root "root_device". Our disk service didn't recognise it and mounted the
   disk a second time, with programs of its own that ran beside the first command and cost 0.2 to 0.3 s (51595025038-hostbase, 005's trace, 006.log).
   `vmm/guest/disks.c` now compares device numbers.
-- **Making the disk** took 33 and 54 s against 263 and 238 s for `repack.sh` and `mkrecovery.sh` on the same two Macs.
+- These starts had `UVM_VMM_PAGES_LATER=5000`, which isn't a default any more because locking memory (`mlock`) fails with it. So the times aren't today's.
+
+### macOS 26
+
+macOS 26.7.3's kernel takes the HFS+ disk as its root as well, 4 of 4 starts on a Mac with that version, with the files and the kernel of its own recovery system
+**[M]** (51604713045-hostbase, 008.log, which ran on another branch by accident). Three rounds in turns, medians: disk to mounted root 0.31 s against 0.75
+on APFS, faster in 3 of 3; first command 6.53 s against 7.23, faster in 2 of 3. The totals aren't a fair race: the APFS disk had its library cache still
+packed, `UVM_VMM_PAGES_LATER=5000` was on, and that Mac was slow and uneven.
+
+### The time to make the disk
+
+| Version of the tool | Times on GitHub's Macs, seconds **[M]** |
+|---|---|
+| One thread copies, then `shasum` (before a60899c) | 20 to 155 in 12 disks, most 33 to 90 |
+| Eight threads copy while four `shasum` run (a60899c) | 382 to 781 in 8 disks on macOS 15, 585 on macOS 26 |
+| `repack.sh` and `mkrecovery.sh`, for APFS | 238 and 263 |
+
+- **The threads made it about ten times slower.** They were added without a measurement on a Mac. Only about 30 s of the ten minutes were spent
+  computing (kboot 077), the rest was waiting. For what isn't known yet: the reads through the mounted disk image, or the writes in any order into one file.
+- Now one thread copies again, and hashes each file on the way, so 48,000 files are opened once and not twice **[L]**. Script 010 times that on a Mac, with 1 to 8
+  threads and with Apple's packed image mounted directly, and records what the slow case waits for.
+- It happens once for each macOS version on a Mac. Every image after that starts from a clone of the base, which takes no time.
 
 ### What HFS+ can't do
 
@@ -197,12 +219,14 @@ version's base has to be APFS again. The image format needs no change for that, 
 
 ## The Mac sessions
 
-004 to 007 have run. Written and waiting: 008, 010, then 001 and 003, in `vmm/hostbase/live`, each session started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
+Scripts are in `vmm/hostbase/live`; a push to `vmm/hostbase/ci/session-on` starts a session with the number in `vmm/ci/hostbase-start`. It waits on Linux
+until no other job waits for an Intel Mac (`ci/turn.sh`).
 
-| Script | Settles | Time |
+| Script | Settles | State |
 |---|---|---|
-| 001 | What the host has, and how long the map takes. No VM | about 8 min |
-| 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
-| 004 to 007 | HFS+ against APFS with the same recovery files. 007 is the one to run again: it stands alone, 14 starts | about 7 min |
-| 008 | macOS 26 from an HFS+ disk, on macos-26-intel. 8 starts | about 8 min |
-| 010 | Host's kernel with recovery's files, then live mode, first with messages. 7 starts | about 8 min |
+| 004 to 007 | HFS+ against APFS with recovery's files, macOS 15. 007 is the one to run again | done |
+| 008 | The same with macOS 26 | done |
+| 010 | What the time to make the disk goes into. No VM | next |
+| 011 | The host's own kernel with recovery's files, then live mode. At most 7 starts | next |
+| 001 | What an Intel Mac has. No VM | waiting |
+| 003 | An image made from the host's files, and started | waiting |
