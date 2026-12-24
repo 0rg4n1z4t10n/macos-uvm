@@ -1,0 +1,24 @@
+## @file
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 1.29
+  BASE_NAME      = UvmResetVector
+  FILE_GUID      = 1BA0062E-C779-4582-8566-336AE8F78F09
+  MODULE_TYPE    = USER_DEFINED
+  VERSION_STRING = 1.0
+
+[Sources]
+  ResetVector.nasmb
+
+[Packages]
+  MdePkg/MdePkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
+  UvmPkg/UvmPkg.dec
+
+[BuildOptions]
+  *_*_X64_NASMB_FLAGS = -I$(WORKSPACE)/UefiCpuPkg/ResetVector/Vtf0/
+
+[Pcd]
+  gUvmPkgTokenSpaceGuid.PcdUvmSecFvBase
+  gUvmPkgTokenSpaceGuid.PcdUvmPageTableBase

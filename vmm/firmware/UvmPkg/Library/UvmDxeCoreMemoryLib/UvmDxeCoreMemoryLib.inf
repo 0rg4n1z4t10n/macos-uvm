@@ -1,0 +1,24 @@
+## @file
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmDxeCoreMemoryLib
+  FILE_GUID      = 5b1f61a6-26f1-4c0e-8a4a-0f7a2f5c1d04
+  MODULE_TYPE    = DXE_CORE
+  VERSION_STRING = 1.0
+  LIBRARY_CLASS  = MemoryAllocationLib|DXE_CORE
+
+[Sources]
+  UvmDxeCoreMemoryLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  PcdLib
+
+[Pcd]
+  gUvmPkgTokenSpaceGuid.PcdUvmFallbackFvBase
