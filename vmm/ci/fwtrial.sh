@@ -5,6 +5,8 @@
 # much fresh memory, twice, and what the VMM holds on the host.
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
+# The pause lets the session's log leave the Mac first: some Macs stop answering at a VM start.
+echo "START $1 at $(date -u +%T)"; sleep 8
 "$here/trial.sh" "$@" UVM_VMM_TIMELINE=1 2>&1 | grep -v Terminated
 cp "$VMDIR/vmm.err" "${LOGDIR:-log}/vmm-$1.err"
 python3 - "$1" "$VMDIR/vmm.err" "$VMDIR/serial.log" <<'P'

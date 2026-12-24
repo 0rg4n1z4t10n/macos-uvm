@@ -5,11 +5,12 @@ make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error l
 export TOUCH=400
 T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
 base=(PID1=1 FB=0 FWNAME=BHYVE-min)
-"$T" t-until-sp REBUILD=1 "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
-"$T" t-plain "${base[@]}"
+"$T" t-plain REBUILD=1 "${base[@]}"
 "$T" t-until "${base[@]}" UVM_VMM_RUN_UNTIL=1
-"$T" t-sp "${base[@]}" UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
-"$T" t-ownk-sp "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_SUPERPAGES=1 VMM_CORE="$OUT/ownk/vmm/hv/build/uvm-vmm-core"
 "$T" t-prefault "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=prefault
-"$T" t-until-sp-x "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0 VMM_FLAGS=-x
+"$T" t-until-sp1g "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=1024
+"$T" t-until-sp "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
+"$T" t-ownk-sp "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_SUPERPAGES=1 VMM_CORE="$OUT/ownk/vmm/hv/build/uvm-vmm-core"
+"$T" t-sp "${base[@]}" UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0
 "$T" t-until-sp-nop "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0 PAUSE_EXIT=0
+"$T" t-until-sp-x "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=0 VMM_FLAGS=-x
