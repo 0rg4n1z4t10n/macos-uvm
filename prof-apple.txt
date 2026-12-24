@@ -1,0 +1,381 @@
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/apple.prof: 13.7 s, 4 vCPUs, 23014 samples every 1000 us, 78 kernel images; 19016 interrupts sent, 0 ticks lost
+time 0 is epoch 1798109030.741
+
+== timeline: 0.1 s slices; idle, guest, VMM as % of one vCPU; VMM time by cause
+    0.40 vcpu0 idle   0 guest  63 vmm   1 exits    480 | self: vstart 57%, [firmware] 3%, PE_set_kc_header 2%, fix_desc64 1% | total: vstart 61%, [user] 61%, [firmware] 3%, PE_set_kc_header 2% | exits: RAM first touch, read 1%
+    0.40 all   idle   0 guest  63 vmm   1 exits    480 | self: vstart 57%, [firmware] 3%, PE_set_kc_header 2%, fix_desc64 1% | total: vstart 61%, [user] 61%, [firmware] 3%, PE_set_kc_header 2% | exits: RAM first touch, read 1%
+    0.50 vcpu0 idle   0 guest  99 vmm   1 exits    755 | self: kernel_collection_adjust_fileset_entry_addrs 71%, __bzero 15%, vstart 12%, kernel_collection_adjust_mh_addrs 1% | total: vstart 100%, [user] 100%, kernel_collection_adjust_mh_addrs 72%, kernel_collection_adjust_fileset_entry_addrs 71% | exits: RAM first touch, read 1%
+    0.50 all   idle   0 guest  99 vmm   1 exits    755 | self: kernel_collection_adjust_fileset_entry_addrs 71%, __bzero 15%, vstart 12%, kernel_collection_adjust_mh_addrs 1% | total: vstart 100%, [user] 100%, kernel_collection_adjust_mh_addrs 72%, kernel_collection_adjust_fileset_entry_addrs 71% | exits: RAM first touch, read 1%
+    0.60 vcpu0 idle   0 guest  94 vmm   6 exits    737 | self: __bzero 66%, cpuid_vmm_info 19%, early_random_init 9%, cpuid_set_cache_info 2% | total: vstart 81%, [user] 81%, __bzero 66%, x86_init_wrapper 19% | exits: RAM first touch, write 1%
+    0.60 all   idle   0 guest  94 vmm   6 exits    737 | self: __bzero 66%, cpuid_vmm_info 19%, early_random_init 9%, cpuid_set_cache_info 2% | total: vstart 81%, [user] 81%, __bzero 66%, x86_init_wrapper 19% | exits: RAM first touch, write 1%
+    0.70 vcpu0 idle   0 guest  97 vmm   3 exits    767 | self: vm_page_bootstrap 58%, __bzero 7%, lck_mtx_init 4%, cpuid_vmm_info 3% | total: x86_init_wrapper 100%, i386_init 100%, machine_startup 63%, kernel_bootstrap 62% | exits: RAM first touch, write 1%
+    0.70 all   idle   0 guest  97 vmm   3 exits    767 | self: vm_page_bootstrap 58%, __bzero 7%, lck_mtx_init 4%, cpuid_vmm_info 3% | total: x86_init_wrapper 100%, i386_init 100%, machine_startup 63%, kernel_bootstrap 62% | exits: RAM first touch, write 1%
+    0.80 vcpu0 idle   0 guest  98 vmm   2 exits    754 | self: vm_page_bootstrap 100% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    0.80 all   idle   0 guest  98 vmm   2 exits    754 | self: vm_page_bootstrap 100% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    0.90 vcpu0 idle   0 guest  99 vmm   1 exits    735 | self: pmap_startup 76%, vm_page_bootstrap 20%, lck_mtx_lock_spin_always 3%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    0.90 all   idle   0 guest  99 vmm   1 exits    735 | self: pmap_startup 76%, vm_page_bootstrap 20%, lck_mtx_lock_spin_always 3%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    1.00 vcpu0 idle   0 guest  99 vmm   1 exits    841 | self: pmap_startup 94%, lck_mtx_lock_spin_always 3%, vm_page_free_queue_enter_list 2%, vm_page_queue_enter_clump 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.00 all   idle   0 guest  99 vmm   1 exits    841 | self: pmap_startup 94%, lck_mtx_lock_spin_always 3%, vm_page_free_queue_enter_list 2%, vm_page_queue_enter_clump 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.10 vcpu0 idle   0 guest  99 vmm   1 exits    791 | self: pmap_startup 100% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.10 all   idle   0 guest  99 vmm   1 exits    791 | self: pmap_startup 100% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.20 vcpu0 idle   0 guest  99 vmm   1 exits    791 | self: pmap_startup 96%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    1.20 all   idle   0 guest  99 vmm   1 exits    791 | self: pmap_startup 96%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    1.30 vcpu0 idle   0 guest  99 vmm   1 exits    857 | self: pmap_startup 97%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1%, lck_mtx_unlock_slow 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, pmap_startup 101% | exits: RAM first touch, write 1%
+    1.30 all   idle   0 guest  99 vmm   1 exits    857 | self: pmap_startup 97%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1%, lck_mtx_unlock_slow 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, pmap_startup 101% | exits: RAM first touch, write 1%
+    1.40 vcpu0 idle   0 guest  99 vmm   1 exits    825 | self: pmap_startup 98%, vm_page_queue_enter_clump 1%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.40 all   idle   0 guest  99 vmm   1 exits    825 | self: pmap_startup 98%, vm_page_queue_enter_clump 1%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.50 vcpu0 idle   0 guest  99 vmm   1 exits    806 | self: pmap_startup 99%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.50 all   idle   0 guest  99 vmm   1 exits    806 | self: pmap_startup 99%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.60 vcpu0 idle   0 guest  99 vmm   1 exits    811 | self: pmap_startup 97%, vm_page_queue_enter_clump 2%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.60 all   idle   0 guest  99 vmm   1 exits    811 | self: pmap_startup 97%, vm_page_queue_enter_clump 2%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.70 vcpu0 idle   0 guest  99 vmm   1 exits    809 | self: pmap_startup 96%, lck_mtx_unlock_slow 2%, lck_mtx_lock_spin_always 1%, pmap_next_page 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.70 all   idle   0 guest  99 vmm   1 exits    809 | self: pmap_startup 96%, lck_mtx_unlock_slow 2%, lck_mtx_lock_spin_always 1%, pmap_next_page 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.80 vcpu0 idle   0 guest  99 vmm   1 exits    846 | self: pmap_startup 95%, vm_page_free_queue_enter_list 4%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.80 all   idle   0 guest  99 vmm   1 exits    846 | self: pmap_startup 95%, vm_page_free_queue_enter_list 4%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.90 vcpu0 idle   0 guest  99 vmm   1 exits    840 | self: pmap_startup 95%, vm_page_queue_enter_clump 4%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    1.90 all   idle   0 guest  99 vmm   1 exits    840 | self: pmap_startup 95%, vm_page_queue_enter_clump 4%, lck_mtx_lock_spin_always 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.00 vcpu0 idle   0 guest  99 vmm   1 exits    832 | self: pmap_startup 96%, vm_page_queue_enter_clump 3%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    2.00 all   idle   0 guest  99 vmm   1 exits    832 | self: pmap_startup 96%, vm_page_queue_enter_clump 3%, vm_page_free_queue_enter_list 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, vm_page_bootstrap 100% | exits: RAM first touch, write 1%
+    2.10 vcpu0 idle   0 guest  99 vmm   1 exits    844 | self: pmap_startup 97%, IOLockUnlock 1%, vm_page_queue_enter_clump 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    2.10 all   idle   0 guest  99 vmm   1 exits    844 | self: pmap_startup 97%, IOLockUnlock 1%, vm_page_queue_enter_clump 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    2.20 vcpu0 idle   0 guest  99 vmm   1 exits    862 | self: pmap_startup 99%, vm_page_queue_enter_clump 1%, pmap_next_page 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, pmap_startup 101% | exits: RAM first touch, write 1%
+    2.20 all   idle   0 guest  99 vmm   1 exits    862 | self: pmap_startup 99%, vm_page_queue_enter_clump 1%, pmap_next_page 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, pmap_startup 101% | exits: RAM first touch, write 1%
+    2.30 vcpu0 idle   0 guest  99 vmm   1 exits    829 | self: pmap_startup 95%, vm_page_free_queue_enter_list 2%, vm_page_queue_enter_clump 1%, pmap_next_page 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.30 all   idle   0 guest  99 vmm   1 exits    829 | self: pmap_startup 95%, vm_page_free_queue_enter_list 2%, vm_page_queue_enter_clump 1%, pmap_next_page 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.40 vcpu0 idle   0 guest  99 vmm   1 exits    782 | self: pmap_startup 96%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1%, vm_page_queue_enter_clump 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.40 all   idle   0 guest  99 vmm   1 exits    782 | self: pmap_startup 96%, vm_page_free_queue_enter_list 2%, lck_mtx_lock_spin_always 1%, vm_page_queue_enter_clump 1% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.50 vcpu0 idle   0 guest  99 vmm   1 exits    656 | self: pmap_startup 96%, vm_page_queue_enter_clump 2%, vm_page_free_queue_enter_list 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    2.50 all   idle   0 guest  99 vmm   1 exits    656 | self: pmap_startup 96%, vm_page_queue_enter_clump 2%, vm_page_free_queue_enter_list 1% | total: machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99%, pmap_startup 99% | exits: RAM first touch, write 1%
+    2.60 vcpu0 idle   0 guest  99 vmm   1 exits    803 | self: pmap_startup 96%, lck_mtx_lock_spin_always 2%, vm_page_queue_enter_clump 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.60 all   idle   0 guest  99 vmm   1 exits    803 | self: pmap_startup 96%, lck_mtx_lock_spin_always 2%, vm_page_queue_enter_clump 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, pmap_startup 100% | exits: RAM first touch, write 1%
+    2.70 vcpu0 idle   0 guest  99 vmm   1 exits    803 | self: __bzero 59%, pmap_startup 33%, zalloc_random_uniform32 2%, lck_mtx_unlock_slow 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, i386_init 101% | exits: RAM first touch, write 1%
+    2.70 all   idle   0 guest  99 vmm   1 exits    803 | self: __bzero 59%, pmap_startup 33%, zalloc_random_uniform32 2%, lck_mtx_unlock_slow 1% | total: machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101%, i386_init 101% | exits: RAM first touch, write 1%
+    2.80 vcpu0 idle   0 guest  99 vmm   1 exits    857 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    2.80 all   idle   0 guest  99 vmm   1 exits    857 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    2.90 vcpu0 idle   0 guest  99 vmm   1 exits    949 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    2.90 all   idle   0 guest  99 vmm   1 exits    949 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.00 vcpu0 idle   0 guest  99 vmm   1 exits    949 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.00 all   idle   0 guest  99 vmm   1 exits    949 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.10 vcpu0 idle   0 guest  99 vmm   1 exits    875 | self: __bzero 99% | total: kmem_range_init 99%, machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99% | exits: RAM first touch, write 1%
+    3.10 all   idle   0 guest  99 vmm   1 exits    875 | self: __bzero 99% | total: kmem_range_init 99%, machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99% | exits: RAM first touch, write 1%
+    3.20 vcpu0 idle   0 guest  99 vmm   1 exits    864 | self: __bzero 98%, vm_page_alloc_list 2% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.20 all   idle   0 guest  99 vmm   1 exits    864 | self: __bzero 98%, vm_page_alloc_list 2% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.30 vcpu0 idle   0 guest  99 vmm   1 exits    891 | self: __bzero 101% | total: kmem_range_init 101%, machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101% | exits: RAM first touch, write 1%
+    3.30 all   idle   0 guest  99 vmm   1 exits    891 | self: __bzero 101% | total: kmem_range_init 101%, machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101% | exits: RAM first touch, write 1%
+    3.40 vcpu0 idle   0 guest  99 vmm   1 exits    912 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.40 all   idle   0 guest  99 vmm   1 exits    912 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.50 vcpu0 idle   0 guest  99 vmm   1 exits    939 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.50 all   idle   0 guest  99 vmm   1 exits    939 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.60 vcpu0 idle   0 guest  99 vmm   1 exits    932 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.60 all   idle   0 guest  99 vmm   1 exits    932 | self: __bzero 100% | total: kmem_range_init 100%, machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100% | exits: RAM first touch, write 1%
+    3.70 vcpu0 idle   0 guest  99 vmm   1 exits    968 | self: __bzero 99% | total: kmem_range_init 99%, machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99% | exits: RAM first touch, write 1%
+    3.70 all   idle   0 guest  99 vmm   1 exits    968 | self: __bzero 99% | total: kmem_range_init 99%, machine_startup 99%, x86_init_wrapper 99%, kernel_bootstrap 99% | exits: RAM first touch, write 1%
+    3.80 vcpu0 idle   0 guest  99 vmm   1 exits    890 | self: __bzero 101% | total: kmem_range_init 101%, machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101% | exits: RAM first touch, write 1%
+    3.80 all   idle   0 guest  99 vmm   1 exits    890 | self: __bzero 101% | total: kmem_range_init 101%, machine_startup 101%, x86_init_wrapper 101%, kernel_bootstrap 101% | exits: RAM first touch, write 1%
+    3.90 vcpu0 idle   0 guest  99 vmm   1 exits    883 | self: __bzero 54%, strcmp 29%, pmap_init 4%, vm_page_alloc_list 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, i386_init 100% | exits: RAM first touch, write 1%
+    3.90 all   idle   0 guest  99 vmm   1 exits    883 | self: __bzero 54%, strcmp 29%, pmap_init 4%, vm_page_alloc_list 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, i386_init 100% | exits: RAM first touch, write 1%
+    4.00 vcpu0 idle   0 guest  99 vmm   1 exits    859 | self: __bzero 70%, strcmp 10%, ccsha256_ltc_compress 2%, zone_create_ext 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, i386_init 100% | exits: RAM first touch, write 1%
+    4.00 all   idle   0 guest  99 vmm   1 exits    859 | self: __bzero 70%, strcmp 10%, ccsha256_ltc_compress 2%, zone_create_ext 2% | total: machine_startup 100%, x86_init_wrapper 100%, kernel_bootstrap 100%, i386_init 100% | exits: RAM first touch, write 1%
+    4.10 vcpu0 idle   0 guest  98 vmm   1 exits    858 | self: __bzero 82%, thread_call_initialize 3%, zalloc_ext 1%, smp_init 1% | total: __bzero 82%, machine_startup 69%, x86_init_wrapper 69%, kernel_bootstrap 69% | exits: RAM first touch, write 1%
+    4.10 all   idle   0 guest  98 vmm   1 exits    858 | self: __bzero 82%, thread_call_initialize 3%, zalloc_ext 1%, smp_init 1% | total: __bzero 82%, machine_startup 69%, x86_init_wrapper 69%, kernel_bootstrap 69% | exits: RAM first touch, write 1%
+    4.20 vcpu0 idle   0 guest  99 vmm   1 exits    833 | self: __bzero 38%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 8%, getString 6%, OSUnserializeXMLparse 4% | total: call_continuation 100%, kernel_bootstrap_thread 100%, PE_init_iokit 89%, KLDBootstrap::readStartupExtensions 64% | exits: RAM first touch, write 1%
+    4.20 all   idle   0 guest  99 vmm   1 exits    833 | self: __bzero 38%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 8%, getString 6%, OSUnserializeXMLparse 4% | total: call_continuation 100%, kernel_bootstrap_thread 100%, PE_init_iokit 89%, KLDBootstrap::readStartupExtensions 64% | exits: RAM first touch, write 1%
+    4.30 vcpu0 idle   0 guest  99 vmm   1 exits    751 | self: __bzero 44%, corecrypto`ccn_addmul1 2%, corecrypto`ccdigest_final_64be 2%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 2% | total: call_continuation 98%, _IOConfigThread::main 50%, IOService::probeCandidates 50%, IOService::doServiceMatch 50% | exits: -
+    4.30 all   idle   0 guest  99 vmm   1 exits    751 | self: __bzero 44%, corecrypto`ccn_addmul1 2%, corecrypto`ccdigest_final_64be 2%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 2% | total: call_continuation 98%, _IOConfigThread::main 50%, IOService::probeCandidates 50%, IOService::doServiceMatch 50% | exits: -
+    4.40 vcpu0 idle   1 guest  96 vmm   2 exits   1039 | self: __bzero 24%, legacy_write 8%, legacy_read 4%, _os_log_with_args_internal 4% | total: call_continuation 97%, _IOConfigThread::main 83%, IOService::probeCandidates 83%, IOService::doServiceMatch 83% | exits: -
+    4.40 all   idle   6 guest 107 vmm   3 exits   1187 | self: __bzero 24%, legacy_write 13%, delay_for_interval 6%, memmove 5% | total: call_continuation 109%, _IOConfigThread::main 91%, IOService::probeCandidates 91%, IOService::doServiceMatch 91% | exits: -
+    4.50 vcpu0 idle  14 guest  82 vmm   4 exits   1008 | self: ml_phys_read_data 10%, legacy_write 9%, mp_rendezvous_action 8%, __bzero 8% | total: call_continuation 73%, IOService::probeCandidates 62%, IOService::doServiceMatch 62%, _IOConfigThread::main 61% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, PAUSE 1%
+    4.50 all   idle  86 guest 284 vmm  23 prof 1 exits   3896 | self: mp_rendezvous_action 50%, ml_phys_read_data 34%, legacy_write 32%, legacy_read_icr 22% | total: call_continuation 279%, IOService::probeCandidates 243%, IOService::doServiceMatch 243%, _IOConfigThread::main 241% | exits: MMIO 0xfec00010 write IOAPIC 9%, PAUSE 3%, MMIO 0xfee00300 write LAPIC ICR low 2%
+    4.60 vcpu0 idle   0 guest  95 vmm   5 exits   1345 | self: legacy_read_icr 41%, pmap_flush_tlbs 26%, legacy_write_icr 25%, l003 3% | total: OSKext::removeKextBootstrap 100%, call_continuation 100%, kernel_bootstrap_thread 100%, ml_static_mfree 94% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, PAUSE 1%
+    4.60 all   idle  10 guest 357 vmm  32 exits   5411 | self: lck_rw_grab 128%, IOACPIFamily`IOACPIPlatformDevice::ioRead8 63%, IOACPIFamily`IOACPIPlatformDevice::ioWrite8 49%, legacy_read_icr 45% | total: call_continuation 381%, _IOConfigThread::main 276%, IOService::probeCandidates 276%, IOService::doServiceMatch 276% | exits: port 0x300 out SMC 19%, PAUSE 4%, MMIO 0xfee00300 write LAPIC ICR low 3%
+    4.70 vcpu0 idle   1 guest  95 vmm   4 exits    690 | self: legacy_read_icr 45%, legacy_write_icr 28%, pmap_flush_tlbs 23%, legacy_read 2% | total: call_continuation 99%, pmap_remove_options 99%, OSKext::removeKextBootstrap 99%, pmap_remove_range_options 99% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00300 read LAPIC ICR low 1%
+    4.70 all   idle  18 guest 369 vmm  12 prof 1 exits   4720 | self: lck_rw_grab 185%, IOACPIFamily`IOACPIPlatformDevice::ioWrite8 54%, legacy_read_icr 45%, IOACPIFamily`IOACPIPlatformDevice::ioRead8 40% | total: call_continuation 394%, _IOConfigThread::main 294%, IOService::doServiceMatch 294%, IOService::probeCandidates 196% | exits: PAUSE 5%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    4.80 vcpu0 idle   0 guest  96 vmm   4 exits    912 | self: pmap_flush_tlbs 47%, legacy_write_icr 27%, legacy_read_icr 22%, legacy_write 2% | total: call_continuation 99%, OSKext::removeKextBootstrap 99%, pmap_remove_options 99%, pmap_remove_range_options 99% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, PAUSE 1%
+    4.80 all   idle  32 guest 356 vmm  10 prof 1 exits   4293 | self: lck_rw_grab 182%, legacy_write 50%, pmap_flush_tlbs 48%, legacy_write_icr 28% | total: call_continuation 346%, IOService::doServiceMatch 205%, _IOConfigThread::main 205%, pmap_remove_options 189% | exits: PAUSE 6%, MMIO 0xfee00300 write LAPIC ICR low 2%
+    4.90 vcpu0 idle   2 guest  92 vmm   6 exits   1415 | self: legacy_read_icr 41%, legacy_write_icr 29%, pmap_flush_tlbs 22%, lck_rw_grab 3% | total: call_continuation 98%, OSKext::removeKextBootstrap 98%, kernel_bootstrap_thread 98%, ml_static_mfree 98% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee00300 read LAPIC ICR low 1%, MMIO 0xfee00310 write LAPIC ICR high 1%
+    4.90 all   idle  72 guest 313 vmm  14 exits   4407 | self: lck_rw_grab 146%, legacy_read_icr 50%, legacy_write_icr 38%, legacy_write 34% | total: call_continuation 313%, IOService::doServiceMatch 170%, _IOConfigThread::main 170%, lck_rw_grab 147% | exits: PAUSE 5%, MMIO 0xfee00300 write LAPIC ICR low 4%, MMIO 0xfee000b0 write LAPIC EOI 2%
+    5.00 vcpu0 idle   1 guest  93 vmm   6 exits   1429 | self: legacy_read_icr 38%, legacy_write_icr 28%, pmap_flush_tlbs 27%, legacy_read 3% | total: call_continuation 97%, OSKext::removeKextBootstrap 96%, kernel_bootstrap_thread 96%, ml_static_mfree 96% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee00310 read LAPIC ICR high 1%, MMIO 0xfee00300 read LAPIC ICR low 1%
+    5.00 all   idle 114 guest 272 vmm  12 exits   4019 | self: lck_rw_grab 112%, legacy_read_icr 45%, legacy_write 37%, legacy_write_icr 34% | total: call_continuation 263%, _IOConfigThread::main 159%, IOService::probeCandidates 159%, IOService::doServiceMatch 159% | exits: MMIO 0xfee00300 write LAPIC ICR low 4%, PAUSE 4%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    5.10 vcpu0 idle   6 guest  88 vmm   6 exits   1323 | self: pmap_flush_tlbs 31%, legacy_write_icr 30%, legacy_read_icr 28%, lapic_send_ipi 2% | total: call_continuation 92%, OSKext::removeKextBootstrap 92%, kernel_bootstrap_thread 92%, ml_static_mfree 92% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, PAUSE 1%, MMIO 0xfee00310 read LAPIC ICR high 1%
+    5.10 all   idle 133 guest 253 vmm  13 exits   3556 | self: lck_rw_grab 88%, legacy_write_icr 35%, legacy_read_icr 32%, pmap_flush_tlbs 32% | total: call_continuation 246%, IOService::probeCandidates 119%, _IOConfigThread::main 119%, IOService::doServiceMatch 118% | exits: PAUSE 4%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    5.20 vcpu0 idle   0 guest  96 vmm   4 exits    905 | self: legacy_read_icr 33%, legacy_write_icr 33%, pmap_flush_tlbs 18%, legacy_write 5% | total: call_continuation 99%, OSKext::removeKextBootstrap 90%, kernel_bootstrap_thread 90%, ml_static_mfree 90% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00380 write LAPIC timer count 1%, PAUSE 1%
+    5.20 all   idle  46 guest 341 vmm  12 prof 1 exits   3936 | self: lck_rw_grab 101%, legacy_write 55%, legacy_read_icr 35%, legacy_write_icr 35% | total: call_continuation 302%, _IOConfigThread::main 169%, IOService::doServiceMatch 169%, IOService::probeCandidates 169% | exits: PAUSE 6%, MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00380 write LAPIC timer count 1%
+    5.30 vcpu0 idle   0 guest  96 vmm   4 exits    905 | self: legacy_write_icr 33%, pmap_flush_tlbs 29%, legacy_read_icr 27%, legacy_write 9% | total: call_continuation 100%, pmap_remove_options 100%, pmap_remove_range_options 100%, OSKext::removeKextBootstrap 100% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00380 write LAPIC timer count 1%, PAUSE 1%
+    5.30 all   idle  46 guest 341 vmm  12 prof 1 exits   3936 | self: lck_rw_grab 288%, legacy_write_icr 33%, pmap_flush_tlbs 29%, legacy_read_icr 27% | total: lck_rw_lock_shared_gen 296%, IOAHCIFamily`IOAHCIPort::start 296%, IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests 296%, kernel_memory_populate_object_and_unlock 296% | exits: PAUSE 6%, MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00380 write LAPIC timer count 1%
+    5.40 vcpu0 idle   0 guest  97 vmm   3 exits    849 | self: pmap_flush_tlbs 87%, legacy_read_icr 7%, legacy_write_icr 5%, legacy_read 1% | total: call_continuation 100%, OSKext::removeKextBootstrap 100%, pmap_remove_options 100%, pmap_remove_range_options 100% | exits: PAUSE 1%, MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xfee00310 read LAPIC ICR high 1%
+    5.40 all   idle  12 guest 376 vmm  11 prof 1 exits   3818 | self: lck_rw_grab 280%, pmap_flush_tlbs 87%, legacy_write 15%, legacy_read_icr 7% | total: lck_rw_lock_shared_gen 298%, IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests 298%, kernel_memory_populate_object_and_unlock 298%, IORWLockRead 298% | exits: PAUSE 9%, MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xfee00310 read LAPIC ICR high 1%
+    5.50 vcpu0 idle   0 guest  95 vmm   5 exits    949 | self: pmap_flush_tlbs 73%, legacy_read_icr 17%, legacy_write_icr 9%, legacy_write 2% | total: call_continuation 101%, OSKext::removeKextBootstrap 101%, pmap_remove_options 101%, pmap_remove_range_options 101% | exits: PAUSE 3%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    5.50 all   idle   3 guest 384 vmm  13 exits   4399 | self: lck_rw_grab 271%, pmap_flush_tlbs 73%, legacy_write 26%, legacy_read_icr 17% | total: IOAHCIFamily`IOAHCIPort::start 297%, IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests 297%, kernel_memory_populate_object_and_unlock 297%, kernel_memory_populate_pmap_enter 297% | exits: PAUSE 9%, MMIO 0xfee000b0 write LAPIC EOI 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    5.60 vcpu0 idle   1 guest  93 vmm   6 exits   1364 | self: pmap_flush_tlbs 36%, legacy_write_icr 35%, legacy_read_icr 23%, lck_rw_grab 2% | total: call_continuation 100%, OSKext::removeKextBootstrap 99%, kernel_bootstrap_thread 99%, ml_static_mfree 99% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, PAUSE 1%, MMIO 0xfee00310 write LAPIC ICR high 1%
+    5.60 all   idle  64 guest 320 vmm  14 prof 1 exits   4550 | self: lck_rw_grab 141%, legacy_write 40%, legacy_write_icr 39%, pmap_flush_tlbs 36% | total: call_continuation 252%, IOService::probeCandidates 178%, IOService::doServiceMatch 175%, _IOConfigThread::main 160% | exits: PAUSE 6%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee003e0 write LAPIC timer divide 1%
+    5.70 vcpu0 idle   1 guest  93 vmm   6 exits   1364 | self: legacy_write_icr 33%, legacy_read_icr 30%, pmap_flush_tlbs 29%, legacy_write 2% | total: call_continuation 98%, OSKext::removeKextBootstrap 95%, kernel_bootstrap_thread 95%, ml_static_mfree 95% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, PAUSE 1%, MMIO 0xfee00310 write LAPIC ICR high 1%
+    5.70 all   idle  64 guest 320 vmm  14 prof 1 exits   4550 | self: lck_rw_grab 189%, legacy_write_icr 37%, legacy_read_icr 36%, pmap_flush_tlbs 30% | total: call_continuation 325%, IOService::startCandidate 235%, IOService::probeCandidates 232%, IOService::doServiceMatch 229% | exits: PAUSE 6%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee003e0 write LAPIC timer divide 1%
+    5.80 vcpu0 idle   1 guest  93 vmm   6 exits   1395 | self: legacy_read_icr 38%, legacy_write_icr 35%, pmap_flush_tlbs 23%, legacy_write 3% | total: call_continuation 100%, OSKext::removeKextBootstrap 98%, kernel_bootstrap_thread 98%, ml_static_mfree 98% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee00310 write LAPIC ICR high 1%, MMIO 0xfee00300 read LAPIC ICR low 1%
+    5.80 all   idle  90 guest 297 vmm  12 prof 1 exits   3969 | self: lck_rw_grab 136%, __bzero 46%, legacy_read_icr 40%, legacy_write_icr 36% | total: call_continuation 317%, _IOConfigThread::main 206%, IOService::probeCandidates 204%, IOService::doServiceMatch 203% | exits: PAUSE 4%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    5.90 vcpu0 idle   0 guest  94 vmm   5 exits    957 | self: legacy_write_icr 41%, legacy_read_icr 39%, pmap_flush_tlbs 12%, hw_lock_lock_contended 2% | total: call_continuation 100%, OSKext::removeKextBootstrap 98%, kernel_bootstrap_thread 98%, ml_static_mfree 98% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00300 read LAPIC ICR low 1%
+    5.90 all   idle  80 guest 307 vmm  10 prof 2 exits   3125 | self: __bzero 106%, lck_rw_grab 99%, legacy_write_icr 42%, legacy_read_icr 40% | total: call_continuation 338%, IOService::probeCandidates 218%, IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start 217%, IOService::startCandidate 217% | exits: PAUSE 3%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    6.00 vcpu0 idle   0 guest  94 vmm   4 exits    926 | self: legacy_write_icr 30%, pmap_flush_tlbs 26%, legacy_read_icr 23%, legacy_write 6% | total: call_continuation 98%, OSKext::removeKextBootstrap 93%, kernel_bootstrap_thread 93%, ml_static_mfree 93% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00300 read LAPIC ICR low 1%
+    6.00 all   idle  79 guest 309 vmm  10 prof 2 exits   3080 | self: lck_rw_grab 85%, legacy_write 45%, legacy_write_icr 34%, legacy_read_icr 29% | total: call_continuation 275%, _IOConfigThread::main 130%, IOService::probeCandidates 130%, IOService::doServiceMatch 130% | exits: PAUSE 3%, MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    6.10 vcpu0 idle   1 guest  93 vmm   5 exits   1123 | self: legacy_read_icr 34%, pmap_flush_tlbs 30%, legacy_write_icr 26%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 5% | total: call_continuation 100%, OSKext::removeKextBootstrap 100%, kernel_bootstrap_thread 100%, ml_static_mfree 100% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, host interrupt 1%, MMIO 0xfee00310 write LAPIC ICR high 1%
+    6.10 all   idle 138 guest 250 vmm  12 exits   3215 | self: lck_rw_grab 75%, legacy_read_icr 37%, legacy_write_icr 36%, legacy_write 36% | total: call_continuation 241%, _IOConfigThread::main 106%, IOService::probeCandidates 105%, IOService::doServiceMatch 105% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, PAUSE 3%, MMIO 0xfee000b0 write LAPIC EOI 1%
+    6.20 vcpu0 idle   1 guest  94 vmm   4 exits   1062 | self: __bzero 30%, legacy_read_icr 20%, legacy_write_icr 15%, pmap_flush_tlbs 13% | total: call_continuation 98%, kernel_bootstrap_thread 97%, OSKext::removeKextBootstrap 52%, pmap_remove_options 52% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, RAM first touch, read 1%
+    6.20 all   idle 196 guest 195 vmm   9 exits   2421 | self: legacy_write 40%, lck_rw_grab 34%, __bzero 30%, legacy_read_icr 26% | total: call_continuation 217%, kernel_bootstrap_thread 97%, OSKext::removeKextBootstrap 52%, pmap_remove_options 52% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, PAUSE 2%, RAM first touch, read 1%
+    6.30 vcpu0 idle   0 guest  97 vmm   3 exits    941 | self: __bzero 98%, vm_page_alloc_list 2% | total: bsd_bufferinit 100%, call_continuation 100%, bsd_startupearly 100%, vm_page_alloc_list 100% | exits: RAM first touch, read 2%, RAM first touch, write 1%
+    6.30 all   idle 279 guest 118 vmm   4 exits   1161 | self: __bzero 98%, vm_page_alloc_list 2%, call_continuation 1% | total: call_continuation 101%, bsd_bufferinit 100%, bsd_startupearly 100%, vm_page_alloc_list 100% | exits: RAM first touch, read 2%, RAM first touch, write 1%
+    6.40 vcpu0 idle   0 guest  99 vmm   1 exits    908 | self: __bzero 97%, IOACPIFamily`IOACPIPlatformDevice::ioWrite8 1%, IOACPIFamily`IOACPIPlatformDevice::ioRead8 1%, legacy_write_icr 1% | total: call_continuation 100%, kernel_bootstrap_thread 100%, bsd_init 100%, __bzero 97% | exits: RAM first touch, write 1%
+    6.40 all   idle 298 guest 101 vmm   1 exits    937 | self: __bzero 97%, legacy_write 2%, IOACPIFamily`IOACPIPlatformDevice::ioWrite8 1%, IOACPIFamily`IOACPIPlatformDevice::ioRead8 1% | total: call_continuation 102%, kernel_bootstrap_thread 100%, bsd_init 100%, __bzero 97% | exits: RAM first touch, write 1%
+    6.50 vcpu0 idle   1 guest  98 vmm   2 exits    886 | self: m_clalloc 60%, __bzero 30%, legacy_write_icr 2%, au_evclassmap_insert 2% | total: call_continuation 100%, kernel_bootstrap_thread 100%, bsd_init 100%, m_clalloc 63% | exits: RAM first touch, write 1%
+    6.50 all   idle 281 guest 117 vmm   2 exits   1072 | self: m_clalloc 68%, __bzero 30%, legacy_write 5%, legacy_read 3% | total: call_continuation 111%, kernel_bootstrap_thread 100%, bsd_init 100%, m_clalloc 71% | exits: RAM first touch, write 1%
+    6.60 vcpu0 idle  20 guest  78 vmm   2 exits    733 | self: __bzero 68%, legacy_read_icr 2%, dlil_create_input_thread 2%, skmem_cache_create 2% | total: call_continuation 97%, kernel_bootstrap_thread 96%, bsd_init 96%, __bzero 68% | exits: -
+    6.60 all   idle 230 guest 165 vmm   4 exits   1506 | self: __bzero 69%, legacy_write 14%, legacy_read_icr 4%, legacy_read 4% | total: call_continuation 115%, kernel_bootstrap_thread 96%, bsd_init 96%, __bzero 69% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, RAM first touch, write 1%
+    6.70 vcpu0 idle  25 guest  73 vmm   2 exits    691 | self: legacy_write 16%, __bzero 16%, m_clalloc 8%, legacy_read 4% | total: call_continuation 66%, kernel_bootstrap_thread 31%, bsd_init 31%, IOService::doServiceMatch 27% | exits: -
+    6.70 all   idle 217 guest 178 vmm   5 exits   1623 | self: __bzero 83%, legacy_write 50%, legacy_read 16%, legacy_read_icr 15% | total: call_continuation 230%, IOService::doServiceMatch 153%, _IOConfigThread::main 149%, IOService::probeCandidates 147% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, RAM first touch, write 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    6.80 vcpu0 idle  45 guest  53 vmm   2 exits    666 | self: AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler 5%, legacy_read_icr 4%, legacy_write 3%, legacy_write_icr 2% | total: call_continuation 15%, idle_thread 15%, processor_idle 15%, hndl_allintrs 14% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    6.80 all   idle 221 guest 171 vmm   8 exits   2232 | self: __bzero 37%, legacy_write 20%, legacy_read 16%, legacy_read_icr 15% | total: call_continuation 144%, _IOConfigThread::main 68%, IOService::probeCandidates 68%, IOService::doServiceMatch 68% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00320 read LAPIC LVT timer 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    6.90 vcpu0 idle  45 guest  51 vmm   3 exits    682 | self: AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 14%, legacy_write 9%, legacy_read 8%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 6% | total: call_continuation 66%, _IOConfigThread::main 44%, apfs`AppleAPFSContainer::probe 44%, IOService::doServiceMatch 44% | exits: MMIO 0xc0000538 write 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    6.90 all   idle 223 guest 168 vmm   9 exits   2298 | self: legacy_write 33%, legacy_read 29%, legacy_write_icr 19%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 15% | total: call_continuation 146%, rtc_lapic_set_timer 53%, thread_dispatch 53%, timer_resync_deadlines 53% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    7.00 vcpu0 idle  26 guest  68 vmm   5 exits    750 | self: __bzero 13%, legacy_write 12%, legacy_read_icr 11%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 6% | total: call_continuation 41%, vfs_mountroot 29%, apfs`nx_mount 28%, bsd_init 27% | exits: MMIO 0xc0000538 write 2%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    7.00 all   idle 224 guest 166 vmm   9 exits   1829 | self: legacy_write 52%, legacy_read_icr 25%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 17%, __bzero 14% | total: call_continuation 139%, rtc_lapic_set_timer 56%, thread_dispatch 56%, timer_resync_deadlines 56% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 2%, MMIO 0xfee00380 write LAPIC timer count 1%
+    7.10 vcpu0 idle  23 guest  72 vmm   4 exits    979 | self: legacy_write 13%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 13%, legacy_write_icr 8%, legacy_read_icr 8% | total: apfs`_vnode_dev_read 41%, apfs`vnode_dev_read 41%, apfs`nx_buf_bread 40%, IOStorageFamily`IOBlockStorageDriver::prepareRequest 36% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    7.10 all   idle 222 guest 169 vmm   9 exits   2237 | self: legacy_write 52%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 26%, legacy_read_icr 20%, legacy_write_icr 17% | total: call_continuation 121%, IOWorkLoop::threadMain 57%, rtc_lapic_set_timer 54%, thread_dispatch 54% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, PAUSE 1%
+    7.20 vcpu0 idle  22 guest  73 vmm   4 exits   1050 | self: legacy_write 15%, __bzero 13%, legacy_read_icr 10%, legacy_read 8% | total: call_continuation 55%, kernel_bootstrap_thread 45%, bsd_init 27%, apfs`nx_buf_bread 26% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    7.20 all   idle 221 guest 169 vmm   8 exits   2365 | self: legacy_write 47%, legacy_read 17%, legacy_write_icr 15%, __bzero 15% | total: call_continuation 124%, rtc_lapic_set_timer 49%, timer_resync_deadlines 49%, thread_dispatch 48% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, PAUSE 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    7.30 vcpu0 idle  31 guest  65 vmm   3 exits    902 | self: legacy_read_icr 18%, legacy_write_icr 17%, __bzero 10%, pmap_flush_tlbs 9% | total: call_continuation 60%, vm_free_delayed_pages 35%, pmap_remove_options 35%, pmap_remove_range_options 35% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    7.30 all   idle 223 guest 168 vmm   8 exits   2265 | self: lck_rw_grab 30%, legacy_write 25%, legacy_read_icr 24%, legacy_write_icr 23% | total: call_continuation 102%, bsdinit_task 57%, __mac_execve 57%, ast_taken_user 57% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, PAUSE 1%, MMIO 0xc0000538 write 1%
+    7.40 vcpu0 idle  21 guest  78 vmm   1 exits    753 | self: __bzero 57%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 4%, machine_idle 2%, pmap_nest 1% | total: ast_taken_user 64%, return_from_trap 64%, bsdinit_task 61%, __mac_execve 61% | exits: RAM first touch, write 1%
+    7.40 all   idle 280 guest 116 vmm   3 exits   1254 | self: __bzero 61%, legacy_write 19%, legacy_read 7%, machine_idle 5% | total: __mac_execve 73%, exec_activate_image 72%, exec_mach_imgact 70%, ast_taken_user 64% | exits: RAM first touch, write 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    7.50 vcpu0 idle  14 guest  84 vmm   1 exits    765 | self: _bcopy 29%, AppleFSCompressionTypeZlib`lzvn_decode_buffer 23%, memmove 9%, AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler 3% | total: user_trap 67%, vm_fault_internal 67%, AppleFSCompressionTypeZlib`compression_decode_buffer 67%, hndl_alltraps 67% | exits: RAM first touch, write 1%
+    7.50 all   idle 285 guest 112 vmm   3 exits   1119 | self: _bcopy 29%, AppleFSCompressionTypeZlib`lzvn_decode_buffer 26%, legacy_write 24%, memmove 9% | total: AppleFSCompressionTypeZlib`compression_decode_buffer 73%, decmpfs_fetch_uncompressed_data 72%, vm_fault_internal 70%, user_trap 69% | exits: RAM first touch, write 1%
+    7.60 vcpu0 idle  14 guest  84 vmm   1 exits    765 | self: __bzero 55%, AppleFSCompressionTypeZlib`lzvn_decode_buffer 12%, _bcopy 9%, memmove 4% | total: unix_syscall64 58%, hndl_unix_scall64 58%, __bzero 55%, sys_fcntl_nocancel 51% | exits: RAM first touch, write 1%
+    7.60 all   idle 285 guest 112 vmm   3 exits   1119 | self: __bzero 55%, AppleFSCompressionTypeZlib`lzvn_decode_buffer 12%, _bcopy 9%, memmove 4% | total: unix_syscall64 58%, hndl_unix_scall64 58%, __bzero 55%, sys_fcntl_nocancel 51% | exits: RAM first touch, write 1%
+    7.70 vcpu0 idle  19 guest  79 vmm   1 exits    701 | self: __bzero 96%, legacy_write 2%, legacy_read_icr 2% | total: sys_fcntl_nocancel 99%, unix_syscall64 99%, hndl_unix_scall64 99%, kalloc_large 96% | exits: RAM first touch, write 1%
+    7.70 all   idle 285 guest 112 vmm   2 exits   1030 | self: __bzero 96%, legacy_write 5%, legacy_read_icr 2%, [firmware] 1% | total: sys_fcntl_nocancel 99%, unix_syscall64 99%, hndl_unix_scall64 99%, kalloc_large 96% | exits: RAM first touch, write 1%
+    7.80 vcpu0 idle  77 guest  23 vmm   0 exits    200 | self: legacy_write 3%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 3%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 1%, IOMemoryDescriptor::getDescriptorID 1% | total: call_continuation 8%, IOWorkLoop::threadMain 7%, AppleAHCIPort`AppleAHCIEventSource::checkForWork 6%, IOWorkLoop::runEventSources 6% | exits: -
+    7.80 all   idle 292 guest 106 vmm   2 exits    917 | self: _bcopy 93%, legacy_write 8%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 4%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 3% | total: sys_fcntl_nocancel 100%, unix_syscall64 100%, vn_rdwr_64 100%, hndl_unix_scall64 100% | exits: RAM first touch, read 1%
+    7.90 vcpu0 idle  99 guest   1 vmm   0 exits     11 | self: - | total: - | exits: -
+    7.90 all   idle 299 guest  99 vmm   1 exits    852 | self: _bcopy 95%, legacy_write 3%, copyio 1%, legacy_read 1% | total: sys_fcntl_nocancel 100%, uio_copyout_phys_sys 100%, cluster_read_copy 100%, unix_syscall64 100% | exits: RAM first touch, read 1%
+    8.00 vcpu0 idle  86 guest  13 vmm   1 exits    200 | self: legacy_write 6%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 5%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 2%, machine_idle 1% | total: call_continuation 15%, IOWorkLoop::threadMain 8%, idle_thread 7%, legacy_write 6% | exits: -
+    8.00 all   idle 286 guest 111 vmm   2 exits    996 | self: __bzero 32%, _bcopy 29%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 21%, legacy_write 12% | total: unix_syscall64 88%, hndl_unix_scall64 88%, sys_fcntl_nocancel 79%, _bcopy 32% | exits: -
+    8.10 vcpu0 idle  32 guest  63 vmm   4 exits    977 | self: legacy_write 16%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 12%, legacy_write_icr 11%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 6% | total: call_continuation 56%, IOWorkLoop::threadMain 36%, IOWorkLoop::runEventSources 25%, AppleAHCIPort`AppleAHCIEventSource::checkForWork 23% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    8.10 all   idle 228 guest 164 vmm   8 exits   2145 | self: legacy_write 49%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 25%, legacy_read 14%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 12% | total: call_continuation 92%, rtc_lapic_set_timer 56%, thread_dispatch 56%, timer_resync_deadlines 56% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00380 write LAPIC timer count 1%, MMIO 0xc0000538 write 1%
+    8.20 vcpu0 idle  27 guest  69 vmm   4 exits   1008 | self: AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 24%, legacy_write 16%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 15%, legacy_write_icr 13% | total: call_continuation 88%, IOWorkLoop::threadMain 56%, IOWorkLoop::runEventSources 46%, AppleAHCIPort`AppleAHCIEventSource::checkForWork 45% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    8.20 all   idle 223 guest 168 vmm   8 exits   2160 | self: legacy_write 49%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 24%, legacy_write_icr 20%, legacy_read_icr 15% | total: call_continuation 134%, IOWorkLoop::threadMain 56%, idle_thread 55%, rtc_lapic_set_timer 55% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    8.30 vcpu0 idle  22 guest  73 vmm   4 exits    967 | self: legacy_write 19%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 12%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 9%, legacy_read_icr 7% | total: call_continuation 47%, IOWorkLoop::threadMain 26%, apfs`obj_get 23%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 22% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    8.30 all   idle 221 guest 169 vmm   9 exits   2230 | self: legacy_write 55%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 23%, legacy_read 14%, legacy_write_icr 14% | total: call_continuation 114%, thread_dispatch 59%, rtc_lapic_set_timer 58%, timer_resync_deadlines 58% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    8.40 vcpu0 idle  25 guest  71 vmm   4 exits    932 | self: legacy_write 13%, legacy_read 11%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 11%, __bzero 8% | total: apfs`obj_get 32%, apfs`bt_iterate_lookup 31%, apfs`bt_lookup_internal 31%, apfs`btree_node_get 31% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    8.40 all   idle 223 guest 167 vmm   9 exits   2288 | self: legacy_write 55%, legacy_write_icr 22%, legacy_read_icr 17%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 17% | total: call_continuation 116%, rtc_lapic_set_timer 57%, thread_dispatch 57%, timer_resync_deadlines 57% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00380 write LAPIC timer count 1%
+    8.50 vcpu0 idle  28 guest  68 vmm   4 exits    922 | self: legacy_write 11%, __bzero 10%, legacy_read_icr 7%, legacy_read 7% | total: apfs`obj_get 36%, apfs`iterate_raw_jobjs_with_hint 36%, apfs`bt_iterate_lookup 34%, apfs`bt_lookup_internal 34% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    8.50 all   idle 226 guest 165 vmm   9 exits   2318 | self: legacy_write 42%, legacy_read_icr 24%, legacy_read 21%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 18% | total: call_continuation 115%, IOWorkLoop::threadMain 56%, thread_dispatch 50%, rtc_lapic_set_timer 49% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    8.60 vcpu0 idle  28 guest  68 vmm   4 exits    922 | self: legacy_write 12%, legacy_read_icr 12%, __bzero 10%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 10% | total: apfs`obj_get 41%, apfs`iterate_raw_jobjs_with_hint 37%, apfs`bt_iterate_lookup 36%, apfs`bt_lookup_internal 36% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    8.60 all   idle 226 guest 165 vmm   9 exits   2318 | self: legacy_write 51%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 27%, legacy_read_icr 22%, legacy_read 14% | total: call_continuation 117%, rtc_lapic_set_timer 56%, thread_dispatch 56%, timer_resync_deadlines 56% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    8.70 vcpu0 idle  24 guest  71 vmm   4 exits    972 | self: __bzero 13%, legacy_read_icr 11%, legacy_write 11%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 9% | total: apfs`obj_get 51%, apfs`iterate_raw_jobjs_with_hint 46%, apfs`bt_iterate_lookup 45%, apfs`bt_lookup_internal 45% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    8.70 all   idle 220 guest 170 vmm   9 exits   2421 | self: legacy_write 38%, legacy_write_icr 25%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 25%, legacy_read_icr 21% | total: call_continuation 104%, apfs`obj_get 51%, IOWorkLoop::threadMain 51%, rtc_lapic_set_timer 47% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    8.80 vcpu0 idle  25 guest  71 vmm   4 exits    958 | self: legacy_write 13%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 13%, __bzero 11%, legacy_read_icr 6% | total: apfs`obj_get 31%, apfs`nx_buf_bread 28%, apfs`_vnode_dev_read 28%, apfs`vnode_dev_read 28% | exits: MMIO 0xc0000538 write 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    8.80 all   idle 218 guest 172 vmm  10 exits   2403 | self: legacy_write 56%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 18%, legacy_write_icr 16%, legacy_read 14% | total: call_continuation 109%, rtc_lapic_set_timer 58%, thread_dispatch 58%, timer_resync_deadlines 58% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    8.90 vcpu0 idle  26 guest  70 vmm   3 exits    860 | self: corecrypto`AccelerateCrypto_SHA256_compress_AVX2 13%, legacy_write 8%, legacy_read_icr 8%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 7% | total: vm_fault_internal 45%, user_trap 43%, hndl_alltraps 41%, apfs`apfs_vnop_pagein 22% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    8.90 all   idle 241 guest 151 vmm   8 exits   2011 | self: legacy_write 36%, legacy_read 21%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 20%, legacy_write_icr 17% | total: call_continuation 106%, IOWorkLoop::threadMain 46%, rtc_lapic_set_timer 45%, vm_fault_internal 45% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    9.00 vcpu0 idle  26 guest  70 vmm   3 exits    864 | self: corecrypto`AccelerateCrypto_SHA256_compress_AVX2 16%, legacy_write 13%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 5%, memmove 5% | total: vm_fault_internal 41%, user_trap 39%, hndl_alltraps 35%, vm_fault_page 24% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    9.00 all   idle 243 guest 149 vmm   7 exits   1989 | self: legacy_write 37%, legacy_read 18%, legacy_write_icr 17%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 16% | total: call_continuation 98%, rtc_lapic_set_timer 45%, thread_dispatch 45%, timer_resync_deadlines 45% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    9.10 vcpu0 idle  27 guest  70 vmm   3 exits    870 | self: legacy_write 25%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 19%, legacy_read_icr 5%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 5% | total: vm_fault_internal 37%, hndl_alltraps 36%, user_trap 36%, call_continuation 27% | exits: MMIO 0xc0000538 write 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    9.10 all   idle 247 guest 146 vmm   7 exits   1948 | self: legacy_write 53%, legacy_write_icr 23%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 19%, legacy_read_icr 12% | total: call_continuation 99%, legacy_write 53%, rtc_lapic_set_timer 51%, thread_dispatch 51% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00320 write LAPIC LVT timer 1%, MMIO 0xc0000538 write 1%
+    9.20 vcpu0 idle  20 guest  77 vmm   3 exits    791 | self: corecrypto`AccelerateCrypto_SHA256_compress_AVX2 24%, legacy_read_icr 9%, legacy_write 8%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 7% | total: vm_fault_internal 43%, hndl_alltraps 43%, user_trap 43%, call_continuation 24% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    9.20 all   idle 192 guest 199 vmm   9 exits   2106 | self: legacy_write 46%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 24%, AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 15%, legacy_read_icr 14% | total: call_continuation 106%, legacy_write 46%, thread_dispatch 45%, rtc_lapic_set_timer 44% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xfee00320 write LAPIC LVT timer 1%, MMIO 0xc0000538 write 1%
+    9.30 vcpu0 idle  18 guest  79 vmm   3 exits    807 | self: __bzero 16%, legacy_write 13%, legacy_write_icr 9%, corecrypto`AccelerateCrypto_SHA256_compress_AVX2 8% | total: user_trap 40%, vm_fault_internal 39%, hndl_alltraps 39%, hndl_allintrs 18% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    9.30 all   idle 165 guest 224 vmm  10 exits   2392 | self: legacy_write 66%, __bzero 51%, legacy_write_icr 26%, legacy_read 25% | total: vm_fault_internal 105%, user_trap 100%, hndl_alltraps 99%, call_continuation 85% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, MMIO 0xc0000538 write 1%, MMIO 0xfee00320 write LAPIC LVT timer 1%
+    9.40 vcpu0 idle   6 guest  88 vmm   5 exits    873 | self: legacy_write 22%, legacy_write_icr 13%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 10%, legacy_read_icr 10% | total: IOStorageFamily`IOBlockStorageDriver::prepareRequest 25%, IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite 25%, IOStorageFamily`IOBlockStorageDriver::executeRequest 25%, spec_strategy 25% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%, MMIO 0xc0000538 write 1%
+    9.40 all   idle  43 guest 341 vmm  16 prof 1 exits   3614 | self: legacy_write 98%, legacy_write_icr 43%, legacy_read_icr 34%, hw_lock_lock_contended 28% | total: vm_fault_internal 104%, user_trap 103%, thread_dispatch 102%, hndl_alltraps 102% | exits: MMIO 0xfee00300 write LAPIC ICR low 4%, MMIO 0xc0000538 write 2%, PAUSE 1%
+    9.50 vcpu0 idle   6 guest  91 vmm   3 exits    834 | self: lck_rw_grab 18%, __bzero 15%, legacy_write 10%, legacy_read_icr 7% | total: unix_syscall64 47%, hndl_unix_scall64 45%, namei 34%, lookup 34% | exits: MMIO 0xc0000538 write 1%
+    9.50 all   idle  43 guest 344 vmm  12 prof 1 exits   2751 | self: legacy_write 70%, legacy_write_icr 33%, _bcopy 29%, __bzero 25% | total: unix_syscall64 142%, hndl_unix_scall64 141%, call_continuation 105%, thread_invoke 82% | exits: MMIO 0xfee00300 write LAPIC ICR low 4%, MMIO 0xc0000538 write 2%, PAUSE 2%
+    9.60 vcpu0 idle   6 guest  91 vmm   3 exits    834 | self: hw_lck_ticket_contended 36%, __bzero 8%, legacy_write 6%, lck_rw_grab 5% | total: unix_syscall64 55%, hndl_unix_scall64 55%, fstatat_internal 55%, stat64 52% | exits: MMIO 0xc0000538 write 1%
+    9.60 all   idle  43 guest 344 vmm  12 prof 1 exits   2751 | self: hw_lck_ticket_contended 104%, __bzero 36%, legacy_write 32%, memmove 19% | total: unix_syscall64 195%, hndl_unix_scall64 195%, fstatat_internal 163%, stat64 159% | exits: MMIO 0xfee00300 write LAPIC ICR low 4%, MMIO 0xc0000538 write 2%, PAUSE 2%
+    9.70 vcpu0 idle  15 guest  82 vmm   3 exits    833 | self: legacy_write 21%, __bzero 17%, legacy_read_icr 10%, legacy_write_icr 6% | total: hndl_alltraps 32%, user_trap 32%, vm_fault_internal 27%, hndl_allintrs 23% | exits: MMIO 0xfee00300 write LAPIC ICR low 1%
+    9.70 all   idle  78 guest 308 vmm  13 prof 1 exits   2876 | self: legacy_write 78%, __bzero 78%, legacy_write_icr 29%, legacy_read_icr 25% | total: user_trap 125%, hndl_alltraps 123%, vm_fault_internal 118%, call_continuation 89% | exits: MMIO 0xfee00300 write LAPIC ICR low 3%, MMIO 0xc0000538 write 2%, MMIO 0xfee00380 write LAPIC timer count 1%
+    9.80 vcpu0 idle  24 guest  71 vmm   4 exits    741 | self: legacy_read_icr 13%, AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest 10%, legacy_write 10%, AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated 6% | total: call_continuation 37%, hndl_allintrs 27%, interrupt 27%, AppleACPIPlatform`AppleACPICPUInterruptController::handleInterrupt 23% | exits: port 0x2010 out 1%, MMIO 0xfee00300 write LAPIC ICR low 1%
+    9.80 all   idle 146 guest 243 vmm  10 exits   2374 | self: legacy_write 43%, __bzero 29%, legacy_read 21%, legacy_read_icr 19% | total: call_continuation 105%, unix_syscall64 67%, hndl_unix_scall64 67%, rtc_lapic_set_timer 54% | exits: MMIO 0xfee00300 write LAPIC ICR low 2%, port 0x2010 out 1%, MMIO 0xfee00320 read LAPIC LVT timer 1%
+    9.90 vcpu0 idle  13 guest  65 vmm  22 exits    340 | self: legacy_read 38%, IOPCIFamily`IOPCIDevice::ioWrite16 37%, legacy_write 11%, fq_if_is_grp_all_paced 5% | total: call_continuation 57%, rtc_lapic_set_timer 49%, thread_dispatch 49%, timer_resync_deadlines 49% | exits: port 0x2010 out 21%
+    9.90 all   idle  78 guest 293 vmm  28 exits   2034 | self: __bzero 79%, pmap_flush_tlbs 68%, lck_rw_grab 44%, legacy_read 44% | total: call_continuation 172%, unix_syscall64 129%, hndl_unix_scall64 129%, kext`hfs_MountHFSPlusVolume 83% | exits: port 0x2010 out 21%, PAUSE 2%, MMIO 0xc0000538 write 2%
+
+== 0.29 to 10.00 s, all vCPUs: 16799 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+   2925.2  17.4%     39.0  __bzero
+   2679.2  15.9%     80.0  lck_rw_grab
+   1925.0  11.5%    112.0  legacy_write
+   1751.0  10.4%     18.0  pmap_startup
+   1036.0   6.2%     52.0  legacy_read_icr
+   1030.0   6.1%    133.0  legacy_write_icr
+    680.2   4.0%     23.0  pmap_flush_tlbs
+    586.0   3.5%     30.0  legacy_read
+    450.0   2.7%     22.0  AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest
+    308.0   1.8%      5.0  _bcopy
+    207.0   1.2%     16.0  AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest
+    187.0   1.1%      2.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+    178.0   1.1%      0.0  vm_page_bootstrap
+    171.0   1.0%     45.0  AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated
+    168.0   1.0%      8.0  hw_lock_lock_contended
+    140.0   0.8%      1.0  machine_idle
+    133.0   0.8%      0.0  hw_lck_ticket_contended
+    129.0   0.8%      6.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+    125.0   0.7%     20.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+    100.0   0.6%      1.0  [firmware]
+     97.0   0.6%      0.0  memmove
+     77.0   0.5%      1.0  m_clalloc
+     76.0   0.5%      1.0  AppleFSCompressionTypeZlib`lzvn_decode_buffer
+     71.0   0.4%      2.0  kernel_collection_adjust_fileset_entry_addrs
+     71.0   0.4%      1.0  AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler
+     70.0   0.4%      0.0  vstart
+     56.0   0.3%      5.0  ml_phys_read_data
+     55.0   0.3%      3.0  mp_rendezvous_action
+     49.0   0.3%      3.0  lck_mtx_unlock_slow
+     49.0   0.3%      0.0  AppleAHCIPort`AppleAHCIPort::WritePxSERR
+     40.0   0.2%      0.0  lck_mtx_lock_spinwait_x86
+     39.0   0.2%      0.0  strcmp
+     38.2   0.2%     37.2  IOPCIFamily`IOPCIDevice::ioWrite16
+     32.0   0.2%      0.0  [user]
+     24.0   0.1%      2.0  lck_mtx_lock_contended
+     24.0   0.1%      0.0  idle_thread
+     22.0   0.1%      7.0  cpuid_vmm_info
+     22.0   0.1%     17.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+     22.0   0.1%      1.0  thread_block_reason
+     20.0   0.1%      0.0  vm_page_free_queue_enter_list
+
+-- total, with callees
+   9262.4  55.1%  call_continuation
+   4051.0  24.1%  IOService::doServiceMatch
+   4018.0  23.9%  _IOConfigThread::main
+   3832.0  22.8%  IOService::probeCandidates
+   3496.0  20.8%  x86_init_wrapper
+   3488.0  20.8%  i386_init
+   3432.0  20.4%  machine_startup
+   3431.0  20.4%  kernel_bootstrap
+   3292.0  19.6%  vm_mem_bootstrap
+   3255.2  19.4%  kmem_alloc_guard_internal
+   3049.0  18.2%  IOService::startCandidate
+   2996.2  17.8%  __bzero
+   2680.2  16.0%  lck_rw_grab
+   2519.2  15.0%  pmap_enter_options
+   2482.2  14.8%  IORWLockRead
+   2475.2  14.7%  lck_rw_lock_shared_gen
+   2431.2  14.5%  kernel_memory_populate_object_and_unlock
+   2397.2  14.3%  kernel_memory_populate_pmap_enter
+   2367.0  14.1%  kernel_bootstrap_thread
+   2124.2  12.6%  vm_page_alloc_list
+   2078.0  12.4%  lapic_send_ipi
+   1995.2  11.9%  zone_expand_locked
+   1995.0  11.9%  vm_page_bootstrap
+   1953.2  11.6%  zalloc_item
+   1947.2  11.6%  pmap_remove_options
+   1925.0  11.5%  legacy_write
+   1892.0  11.3%  timer_resync_deadlines
+   1891.0  11.3%  rtc_lapic_set_timer
+   1813.0  10.8%  pmap_startup
+   1811.0  10.8%  thread_dispatch
+   1786.2  10.6%  pmap_flush_tlbs
+   1752.2  10.4%  pmap_remove_range_options
+   1659.0   9.9%  ml_static_mfree
+   1610.0   9.6%  OSKext::removeKextBootstrap
+   1482.0   8.8%  thread_invoke
+   1401.0   8.3%  kernel_startup_initialize_upto
+   1328.0   7.9%  IOWorkLoop::threadMain
+   1265.0   7.5%  AppleAHCIPort`AppleAHCI::start
+   1263.4   7.5%  unix_syscall64
+   1255.4   7.5%  hndl_unix_scall64
+
+-- self by image
+  14903.6  88.7%  kernel
+    960.0   5.7%  AppleAHCIPort
+    254.0   1.5%  IOACPIFamily
+    206.0   1.2%  corecrypto
+    100.0   0.6%  [firmware]
+     76.0   0.5%  AppleFSCompressionTypeZlib
+     51.2   0.3%  IOPCIFamily
+     38.0   0.2%  apfs
+     32.0   0.2%  sandbox
+     32.0   0.2%  [user]
+     25.0   0.1%  AppleAPIC
+     11.0   0.1%  AppleACPIPlatform
+     11.0   0.1%  kext
+      8.0   0.0%  IOStorageFamily
+      8.0   0.0%  AppleMobileFileIntegrity
+      6.0   0.0%  IOHIDFamily
+      6.0   0.0%  AppleVirtIO
+      6.0   0.0%  IOAHCIBlockStorage
+      5.0   0.0%  AppleCredentialManager
+      5.0   0.0%  AppleKeyStore
+      4.0   0.0%  IONetworkingFamily
+      4.0   0.0%  IOSkywalkFamily
+      3.0   0.0%  IOUSBHostFamily
+      3.0   0.0%  EndpointSecurity
+      3.0   0.0%  IOBluetoothFamily
+      3.0   0.0%  IOTimeSyncFamily
+      3.0   0.0%  IOAHCIFamily
+      3.0   0.0%  IOUSBFamily
+      3.0   0.0%  IOSurface
+      2.0   0.0%  Compression
+      2.0   0.0%  CoreTrust
+      2.0   0.0%  AppleImage4
+      2.0   0.0%  IOSCSIArchitectureModelFamily
+      2.0   0.0%  AppleUSBTDM
+      2.0   0.0%  AppleSMC
+      2.0   0.0%  AppleEFINVRAM
+      2.0   0.0%  AppleRTC
+      1.0   0.0%  CoreAnalyticsFamily
+      1.0   0.0%  AppleDiskImages2
+      1.0   0.0%  AppleUSBCommon
+
+-- exits by reason: ms in the VMM, count, us each
+   9243.7      2567   3601.1  HLT
+    419.0    115063      3.6  EPT violation
+     99.4     48140      2.1  PAUSE
+     48.8      3467     14.1  I/O port
+      9.1       317     28.6  CPUID
+      6.5      6308      1.0  host interrupt
+      1.9      1579      1.2  interrupt window
+      0.4        57      7.2  RDMSR
+      0.1        19      5.6  WRMSR
+      0.0        19      1.8  CR access
+      0.0         4      1.3  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+    106.4      6298     16.9  MMIO 0xfee00300 write LAPIC ICR low
+     50.8     39671      1.3  RAM first touch, write
+     28.0      7150      3.9  MMIO 0xfee00380 write LAPIC timer count
+     27.7      7192      3.8  MMIO 0xfee000b0 write LAPIC EOI
+     27.4       756     36.3  MMIO 0xc0000538 write
+     24.2      7154      3.4  MMIO 0xfee00320 read LAPIC LVT timer
+     22.5         3   7507.4  port 0x2010 out
+     21.2      7158      3.0  MMIO 0xfee00320 write LAPIC LVT timer
+     19.7        30    655.9  port 0x300 out SMC
+     18.4      6292      2.9  MMIO 0xfee00310 read LAPIC ICR high
+     18.3      6292      2.9  MMIO 0xfee00300 read LAPIC ICR low
+     16.7      6298      2.7  MMIO 0xfee00310 write LAPIC ICR high
+     11.2      6852      1.6  RAM first touch, read
+     10.3        79    130.9  MMIO 0xfec00010 write IOAPIC
+      8.9      1852      4.8  MMIO 0xfee003e0 write LAPIC timer divide
+      5.6      1338      4.2  MMIO 0xc0000514 write
+      5.5      1336      4.1  MMIO 0xc0000510 read
+      3.6       752      4.8  MMIO 0xc0000534 write
+      3.0       668      4.5  MMIO 0xc0000408 read
+      2.8       759      3.7  MMIO 0xc0000530 write
+      2.8       668      4.2  MMIO 0xc0000530 read
+      2.7       670      4.0  MMIO 0xc0000408 write
+      2.7       668      4.0  MMIO 0xc0000514 read
+      2.5       668      3.7  MMIO 0xc0000534 read
+      2.4       670      3.6  MMIO 0xc0000518 read
+      2.4       669      3.6  MMIO 0xc0000510 write
+      2.4       668      3.5  MMIO 0xc0000538 read
+      2.3       672      3.5  MMIO 0xc0000520 read
+      2.3      1244      1.9  port 0x71 in RTC
+      1.8      1247      1.5  port 0x70 out RTC
+      1.3        16     79.0  MMIO 0xc0000138 write
+      0.9        27     31.9  MMIO 0xc0000938 write
+      0.7       184      3.6  port 0x304 in SMC
+      0.4       256      1.5  port 0x73 in
+      0.4       264      1.4  port 0x72 out
+      0.3        10     32.9  CPUID 0x4
+      0.3         9     32.5  CPUID 0x7
+      0.3        82      3.1  MMIO 0xfec00000 write IOAPIC
+      0.2        53      4.3  MMIO 0xc0000910 read
+      0.2        55      3.7  MMIO 0xc0000914 write
+
+profiler: 48.1 ms taking 16215 samples, 3.0 us each, not counted above

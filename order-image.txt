@@ -1,0 +1,369 @@
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sen
+time 0 is epoch 1798108913.906
+
+-- first seen, last seen, seconds between, ms running
+   0.680    8.248   7.568    493.0  vstart
+   0.685    8.990   8.305     17.0  ml_phys_write_data
+   0.870    1.064   0.194    194.0  kernel_collection_adjust_mh_addrs
+   0.870    1.064   0.194    194.0  kernel_collection_adjust_fileset_entry_addrs
+   1.065    9.966   8.901   3025.0  __bzero
+   1.154    5.857   4.703     25.0  early_random
+   1.154    1.169   0.015     15.0  early_random_init
+   1.172    8.315   7.143   4915.0  x86_init_wrapper
+   1.172    6.066   4.894   4894.0  i386_init
+   1.172    1.194   0.022     22.0  tsc_init
+   1.172    1.194   0.022     22.0  cpuid_vmm_info
+   1.200    8.028   6.828   2288.0  kernel_startup_initialize_upto
+   1.233    6.066   4.833   4833.0  machine_startup
+   1.234    6.066   4.832   4832.0  kernel_bootstrap
+   1.235    5.871   4.636   4636.0  vm_mem_bootstrap
+   1.235    3.718   2.483   2483.0  vm_page_bootstrap
+   1.238   10.001   8.763   2084.1  pmap_enter_options
+   1.447    3.718   2.271   2270.0  pmap_startup
+   1.465    9.030   7.565     68.0  vm_page_free_queue_enter_list
+   1.518    7.484   5.966     17.0  lck_mtx_lock_spin_always
+   1.529    3.530   2.001     28.0  vm_page_queue_enter_clump
+   3.722    5.862   2.140     15.0  zone_create_ext
+   3.729    5.702   1.973   1973.0  kmem_range_init
+   3.730    9.958   6.228   3848.0  kmem_alloc_guard_internal
+   3.732    9.948   6.216   2394.0  vm_page_alloc_list
+   3.732    5.700   1.968   1968.0  pmap_init
+   5.688   10.001   4.313   2042.1  kernel_memory_populate_object_and_unlock
+   5.688   10.001   4.313   2018.1  kernel_memory_populate_pmap_enter
+   5.688    9.772   4.084     28.0  pmap_expand
+   5.700    9.020   3.320     15.0  kernel_memory_populate
+   5.704   10.001   4.297   1226.1  zone_expand_locked
+   5.705    5.857   0.152    152.0  kalloc_init
+   5.716    5.832   0.116    116.0  kalloc_type_view_init_fixed
+   5.720    5.856   0.136    109.0  strcmp
+   5.720    5.830   0.110     90.0  kalloc_type_cmp_fixed
+   5.720    5.830   0.110    110.0  qsort.specialized.13
+   5.857   10.001   4.144   1402.1  pmap_remove_options
+   5.857   10.001   4.144   1390.1  pmap_remove_range_options
+   5.857    9.472   3.615     65.0  vm_map_delete
+   5.857    9.472   3.615     52.0  kmem_free_guard
+   5.858    9.451   3.593     36.0  vm_fault_unwire
+   5.862   10.001   4.139    359.1  kalloc_ext
+   5.862   10.001   4.139   1186.1  zalloc_item
+   5.875    5.893   0.018     18.0  create_buffers_triage
+   5.875    5.893   0.018     18.0  create_buffers
+   5.896    9.958   4.062    566.0  kalloc_large
+   5.896    5.940   0.044     44.0  oslog_init_log_queues
+   5.896    5.940   0.044     44.0  log_queue_init_memory
+   5.965    5.989   0.024     24.0  mapping_free_prime
+   5.967    8.631   2.664     18.0  zone_early_scramble_rr
+   6.029   10.001   3.972    542.1  legacy_write
+   6.031   10.001   3.970    351.1  timer_resync_deadlines
+   6.038   10.001   3.963   1417.1  ml_static_mfree
+   6.038   10.001   3.963   1483.1  pmap_flush_tlbs
+   6.039    9.755   3.716     21.0  vm_page_create_canonical
+   6.066   10.001   3.935    227.1  thread_dispatch
+   6.066    9.997   3.931     91.0  Thread_continue
+   6.066    9.997   3.931     91.0  thread_continue
+   6.067   10.001   3.934   3422.1  kernel_bootstrap_thread
+   6.067   10.001   3.934   7707.3  call_continuation
+   6.067    9.470   3.403    404.0  stack_alloc
+   6.068    9.470   3.402    428.0  kernel_thread_start_priority
+   6.069    9.463   3.394     19.0  clear_wait
+   6.069    9.463   3.394     20.0  thread_start
+   6.070   10.001   3.931    152.1  thread_block_reason
+   6.070   10.001   3.931    158.1  thread_invoke
+   6.070   10.000   3.930     55.0  waitq_wakeup64_nthreads_locked
+   6.070   10.000   3.930     36.0  thread_wakeup_prim
+   6.082    6.120   0.038     38.0  kdp_init
+   6.132    8.010   1.878   1876.0  PE_init_iokit
+   6.140    6.181   0.041     41.0  InitIOKit
+   6.140    6.177   0.037     37.0  OSlibkernInit
+   6.141    9.364   3.223    135.0  OSRuntimeInitializeCPP
+   6.141    9.364   3.223    134.0  OSRuntimeCallStructorsInSection
+   6.162    9.065   2.903     15.0  IORegistryEntry::setProperty
+   6.171    9.135   2.964     25.0  OSKext::lookupKextWithIdentifier
+   6.171    9.100   2.929     39.0  OSMetaClass::postModLoad
+   6.172    9.216   3.044     58.0  OSDictionary::setObject
+   6.179    9.419   3.240     79.0  IOService::init
+   6.179    9.419   3.240     76.0  IORegistryEntry::init
+   6.181    8.010   1.829   1827.0  KLDBootstrap::readStartupExtensions
+   6.181    7.883   1.702   1702.0  KLDBootstrap::readPrelinkedExtensions
+   6.181    7.840   1.659   1659.0  OSUnserializeXML
+   6.181    7.839   1.658   1658.0  OSUnserializeXMLparse
+   6.182    7.838   1.656     67.0  getTag
+   6.184    9.989   3.805     44.0  OSDictionary::MetaClass::alloc
+   6.185    7.837   1.652    137.0  getString
+   6.186    7.812   1.626     51.0  OSString::initWithCString
+   6.187    7.817   1.630     44.0  OSString::MetaClass::alloc
+   6.189    9.990   3.801     24.0  memmove
+   6.192    7.829   1.637     35.0  OSNumber::MetaClass::alloc
+   6.194    9.104   2.910     30.0  OSArray::MetaClass::alloc
+   6.200    9.421   3.221    121.0  OSDictionary::initWithCapacity
+   6.202    8.631   2.429     15.0  OSData::MetaClass::alloc
+   6.225    9.990   3.765     87.0  OSSymbol::withCString
+   6.225    9.100   2.875     63.0  OSSymbol::MetaClass::alloc
+   6.286    8.588   2.302     21.0  OSSymbolPool::findSymbol
+   6.288    9.017   2.729     16.0  OSData::initWithCapacity
+   6.288    9.017   2.729     16.0  OSData::initWithBytes
+   7.840    7.883   0.043     43.0  OSKext::addKextsFromKextCollection
+   7.841    7.883   0.042     31.0  OSKext::initWithPrelinkedInfoDict
+   7.843    7.882   0.039     16.0  pmap_mark_range
+   7.843    7.882   0.039     16.0  OSKext::setVMAttributes
+   7.844    9.033   1.189     34.0  OSDictionary::getObject
+   7.860    9.472   1.612     86.0  trap_from_kernel
+   7.860    9.472   1.612     84.0  kernel_trap
+   7.860    9.344   1.484     78.0  vm_fault_internal
+   7.883    9.364   1.481    699.0  OSKext::loadKextWithIdentifier
+   7.884    9.364   1.480    696.0  OSKext::load
+   7.885    7.957   0.072     70.0  KLDBootstrap::loadKernelExternalComponents
+   7.886    9.346   1.460    423.0  OSKext::updateLoadedKextSummaries
+   7.888    9.346   1.458    410.0  vm_map_protect
+   7.889    9.364   1.475    184.0  OSKext::start
+   7.889    7.943   0.054     54.0  corecrypto`fipspost_post
+   7.889    7.943   0.054     54.0  corecrypto`corecrypto_kext_start
+   7.896    7.914   0.018     17.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+   7.896    7.914   0.018     17.0  corecrypto`ccdigest_update_internal
+   7.898    7.914   0.016     16.0  corecrypto`fipspost_post_integrity
+   7.898    7.914   0.016     16.0  corecrypto`fipspost_get_hmac
+   7.958    8.010   0.052     52.0  OSKext::sendAllKextPersonalitiesToCatalog
+   7.959    8.443   0.484     37.0  OSOrderedSet::setObject
+   7.959    8.010   0.051     51.0  IOCatalogue::addDrivers
+   7.959    8.009   0.050     29.0  IOServiceOrdering
+   7.960    8.009   0.049     26.0  IOServiceObjectOrder
+   7.963    9.216   1.253     18.0  OSDictionary::ensureCapacity
+   7.963    9.216   1.253     26.0  krealloc_ext
+   8.010    9.347   1.337     69.0  IOWorkLoop::init
+   8.011    9.470   1.459    357.0  IOService::registerService
+   8.012    9.470   1.458    349.0  _IOServiceJob::pingConfig
+   8.012    9.470   1.458    349.0  _IOConfigThread::configThread
+   8.028   10.001   1.973    621.1  lapic_interrupt
+   8.028   10.001   1.973    348.1  rtc_lapic_set_timer
+   8.028   10.001   1.973    634.1  hndl_allintrs
+   8.028   10.001   1.973    116.1  legacy_read
+   8.028   10.001   1.973    629.1  interrupt
+   8.028    9.957   1.929    123.0  rtclock_intr
+   8.042   10.001   1.959   3864.2  IOService::doServiceMatch
+   8.042   10.001   1.959   3859.2  _IOConfigThread::main
+   8.043   10.001   1.958   3834.2  IOService::probeCandidates
+   8.043    9.364   1.321    624.0  IOCatalogue::isModuleLoaded
+   8.043    8.866   0.823     24.0  OSKext::resolveDependencies
+   8.050   10.001   1.951   3075.2  IOService::startCandidate
+   8.050    8.399   0.349     67.0  AppleACPIPlatform`AppleACPIPlatformExpert::start
+   8.055    9.322   1.267     36.0  IOService::PMinit
+   8.065    8.586   0.521     25.0  IOGeneralMemoryDescriptor::makeMapping
+   8.065    8.586   0.521     25.0  IOMemoryDescriptor::makeMapping
+   8.065    8.586   0.521     24.0  IOGeneralMemoryDescriptor::doMap
+   8.065    8.586   0.521     25.0  IOMemoryDescriptor::createMappingInTask
+   8.076    8.381   0.305     16.0  AppleACPIPlatform`AcpiNsWalkNamespace
+   8.079    9.958   1.879    230.0  OSObject_typed_operator_new
+   8.080    9.957   1.877     43.0  thread_quantum_expire
+   8.080    9.957   1.877     43.0  timer_intr
+   8.080    9.957   1.877     43.0  running_timers_expire
+   8.097    9.346   1.249    406.0  pmap_protect_options
+   8.142    9.130   0.988     43.0  OSMetaClass::allocClassWithName
+   8.150   10.000   1.850     36.0  IOWorkLoop::runEventSources
+   8.150   10.000   1.850     41.0  IOWorkLoop::threadMain
+   8.150    9.465   1.315     20.0  IOPMWorkQueue::checkRequestQueue
+   8.150    9.465   1.315     20.0  IOService::actionPMWorkQueueInvoke
+   8.156    9.472   1.316     23.0  thread_preempted_in_kernel
+   8.161    8.381   0.220     15.0  AppleACPIPlatform`AcpiWalkNamespace
+   8.167    8.332   0.165    100.0  ml_processor_register
+   8.167    8.332   0.165    100.0  AppleACPIPlatform`AppleACPICPU::startSerialized
+   8.167    8.332   0.165    101.0  AppleACPIPlatform`AppleACPICPU::start
+   8.172    9.472   1.300     26.0  lck_mtx_lock_wait_x86
+   8.172    9.472   1.300     40.0  lck_mtx_lock_contended
+   8.190    9.322   1.132     33.0  thread_call_allocate
+   8.212    9.964   1.752    129.0  thread_call_thread
+   8.212    9.964   1.752    115.0  thread_call_invoke
+   8.216    9.625   1.409    199.0  IOWorkLoop::runAction
+   8.238    8.330   0.092     90.0  intel_startCPU
+   8.238    8.330   0.092     90.0  processor_boot
+   8.238    8.330   0.092     90.0  cpu_topology_start_cpu
+   8.238    8.330   0.092     90.0  processor_dostartup
+   8.244    8.473   0.229    278.0  mp_rendezvous_action
+   8.244    8.315   0.071     59.0  delay_for_interval
+   8.244    8.315   0.071     59.0  start_cpu
+   8.248    8.315   0.067     21.0  i386_init_slave
+   8.248    8.315   0.067     21.0  do_init_slave
+   8.259    9.337   1.078     41.0  ml_set_interrupts_enabled
+   8.263   10.001   1.738    439.1  legacy_read_icr
+   8.263   10.001   1.738    861.1  lapic_send_ipi
+   8.263    8.467   0.204     20.0  mp_cpus_call1
+   8.264    9.999   1.735    179.0  idle_thread
+   8.264    9.999   1.735    164.0  processor_idle
+   8.264    9.024   0.760    197.0  cpu_signal_handler
+   8.264    8.473   0.209    196.0  mp_cpus_call_action
+   8.316   10.000   1.684     41.0  cpu_interrupt
+   8.316   10.000   1.684    420.0  legacy_write_icr
+   8.316   10.000   1.684     83.0  thread_setrun
+   8.317    9.997   1.680     44.0  lapic_set_timer
+   8.333    8.363   0.030     30.0  AppleAPIC`AppleAPICInterruptController::start
+   8.334    9.787   1.453     31.0  machine_idle
+   8.334    9.053   0.719     30.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+   8.334    8.361   0.027     27.0  AppleAPIC`AppleAPICInterruptController::resetVectorTable
+   8.363    9.053   0.690     72.0  IOInterruptController::registerInterrupt
+   8.363    9.052   0.689     67.0  IOSharedInterruptController::initInterruptController
+   8.377    8.976   0.599     84.0  AppleACPIPlatform`AcpiOsExtPCIConfigRead
+   8.377    8.976   0.599     84.0  AppleACPIPlatform`AcpiOsReadPciConfiguration
+   8.377    8.976   0.599     79.0  ml_phys_read_data
+   8.380    9.430   1.050     17.0  OSCollectionIterator::MetaClass::alloc
+   8.383    9.775   1.392     28.0  hw_lock_lock_contended
+   8.383    8.816   0.433    412.0  AppleACPIPlatform`AppleACPIPCI::start
+   8.384    9.778   1.394     43.0  cause_ast_check
+   8.384    8.816   0.432    411.0  IOPCIFamily`IOPCIBridge::start
+   8.384    8.816   0.432    411.0  IOPCIFamily`IOPCIHostBridge::start
+   8.388    9.774   1.386     29.0  IORWLockUnlock
+   8.388    8.499   0.111    109.0  IOPCIFamily`IOPCIConfigurator::addHostBridge
+   8.388    8.499   0.111    109.0  IOPCIFamily`IOPCIBridge::configOp
+   8.389    9.135   0.746     24.0  IOCatalogue::personalityIsBoot
+   8.391    8.900   0.509    397.0  AppleRTC`AppleRTC::start
+   8.391    8.761   0.370    300.0  AppleRTC`AppleRTC::rtcRead
+   8.391    8.761   0.370    359.0  AppleRTC`AppleRTC::rtcSafeRead
+   8.391    8.758   0.367    191.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+   8.395    8.761   0.366    163.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+   8.395    8.499   0.104    102.0  IOPCIFamily`IOPCIConfigurator::iterate
+   8.395    8.499   0.104    102.0  IOPCIFamily`IOPCIConfigurator::doConfigure
+   8.395    8.499   0.104    102.0  IOPCIFamily`IOPCIConfigurator::configure
+   8.395    8.480   0.085     83.0  IOPCIFamily`IOPCIConfigurator::scanProc
+   8.395    8.410   0.015     15.0  IOPCIFamily`IOPCIConfigurator::bridgeScanBus
+   8.397    8.976   0.579     84.0  AppleACPIPlatform`AppleACPIPlatformExpert::readAddressSpace
+   8.397    8.937   0.540     73.0  AppleACPIPlatform`AppleACPIPCI::configRead32
+   8.410    8.473   0.063     62.0  IOPCIFamily`IOPCIConfigurator::deviceProbeRanges
+   8.410    8.473   0.063     62.0  IOPCIFamily`IOPCIConfigurator::safeProbeBaseAddressRegister
+   8.410    8.473   0.063     62.0  mp_rendezvous
+   8.410    8.473   0.063     62.0  IOPCIFamily`IOPCIConfigurator::bridgeProbeChildRanges
+   8.412    8.502   0.090     33.0  AppleSMC`AppleSMC::start
+   8.414    9.776   1.362     64.0  IOCommandGate::runAction
+   8.414    8.602   0.188     55.0  AppleSMC`AppleSMC::smcReadKeyPMIOStatic
+   8.414    8.602   0.188     55.0  AppleSMC`AppleSMC::smcReadKeyWithSMC
+   8.414    8.602   0.188     19.0  AppleSMC`AppleSMC::smcReadStatus
+   8.414    8.602   0.188     55.0  AppleSMC`AppleSMC::smcReadKeyPMIO
+   8.414    8.558   0.144     44.0  AppleSMC`AppleSMC::smcWriteData8
+   8.424    8.990   0.566     17.0  AppleACPIPlatform`AcpiOsExtPCIConfigWrite
+   8.424    8.990   0.566     17.0  AppleACPIPlatform`AppleACPIPlatformExpert::writeAddressSpace
+   8.427    9.330   0.903     54.0  IOService::invokeNotifier
+   8.427    8.500   0.073     16.0  AppleSMC`AppleSMC::smcRegisterNotifications
+   8.427    8.499   0.072     16.0  IOService::addMatchingNotification
+   8.487   10.001   1.514   2110.1  lck_rw_lock_shared_gen
+   8.487   10.001   1.514   2110.1  IORWLockRead
+   8.487   10.000   1.513   2253.0  lck_rw_grab
+   8.499    9.989   1.490     23.0  IOService::serviceMatching
+   8.499    8.937   0.438     27.0  IOPCIFamily`IOPCIConfigurator::findPCICapability
+   8.499    8.937   0.438     27.0  IOPCIFamily`IOPCIBridge::extendedFindPCICapability
+   8.499    8.593   0.094     83.0  IOPCIFamily`IOPCIBridge::probeBusGated
+   8.499    8.593   0.094     83.0  IOPCIFamily`IOPCIBridge::probeBus
+   8.520   10.001   1.481   1456.1  OSKext::removeKextBootstrap
+   8.520    8.558   0.038     37.0  bootstrapPublishPlatformData
+   8.520    8.558   0.038     38.0  _GLOBAL__D_a
+   8.525    8.593   0.068     58.0  IOPCIFamily`IOPCIBridge::publishNub
+   8.526    8.558   0.032     31.0  l004
+   8.527    8.602   0.075     45.0  Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::matcher
+   8.527    8.602   0.075     45.0  Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::_matcher
+   8.540    8.590   0.050     24.0  IOPCIFamily`IOPCIDevice::attach
+   8.544    9.958   1.414    488.0  IOMalloc_internal
+   8.555    8.586   0.031     25.0  IOPCIFamily`IOPCIBridge::getNubResources
+   8.559    9.967   1.408    380.0  IORWLockWrite
+   8.559    9.967   1.408    380.0  lck_rw_lock_exclusive_gen
+   8.559    8.577   0.018     18.0  IOService::temporaryPowerClampOn
+   8.559    8.577   0.018     18.0  IOService::acquirePMRequest
+   8.559    8.577   0.018     18.0  IOPMRequest::MetaClass::alloc
+   8.578    9.964   1.386    106.0  zone_expand_async
+   8.587    9.430   0.843     18.0  IORegistryEntry::getProperty
+   8.593    8.761   0.168    166.0  AppleRTC`AppleRTC::rtcRecordTracePoint
+   8.593    8.761   0.168    166.0  IOService::callPlatformFunction
+   8.593    8.761   0.168    166.0  IOPMrootDomain::callPlatformFunction
+   8.596    8.761   0.165    163.0  AppleRTC`AppleRTC::updateChecksum
+   8.628    9.337   0.709     21.0  pmap_query_pagesize
+   8.807    9.344   0.537     55.0  vm_fault_enter
+   8.814    9.470   0.656     32.0  sleep_with_inheritor_and_turnstile
+   8.816    9.068   0.252     38.0  OSMetaClass::addInstance
+   8.816    8.855   0.039     40.0  OSOrderedSet::MetaClass::alloc
+   8.931    9.775   0.844     16.0  wakeup_with_inheritor_and_turnstile
+   8.935    8.982   0.047     18.0  AppleVirtIO`AppleVirtIOPCITransport::start
+   8.937    8.962   0.025     25.0  IOUSBHostFamily`AppleUSBHostResourcesTypeC::MetaClass::alloc
+   8.943    9.470   0.527    562.0  AppleAHCIPort`AppleAHCI::start
+   8.943    9.430   0.487     17.0  IORegistryIterator::getNextObjectRecursive
+   9.031    9.470   0.439    487.0  AppleAHCIPort`AppleAHCI::CreatePorts
+   9.031    9.470   0.439    486.0  AppleAHCIPort`AppleAHCI::CreateIndividualPort
+   9.070    9.470   0.400    460.0  IOAHCIFamily`IOAHCIPort::start
+   9.070    9.470   0.400    470.0  AppleAHCIPort`AppleAHCIPort::AttachPort
+   9.070    9.347   0.277     58.0  IOAHCIFamily`IOAHCIPort::CreateWorkLoop
+   9.070    9.347   0.277     58.0  IOAHCIFamily`AppleAHCIWorkLoop::Create
+   9.070    9.347   0.277     58.0  IOAHCIFamily`AppleAHCIWorkLoop::init
+   9.071    9.100   0.029     29.0  OSSymbol::withCStringNoCopy
+   9.106    9.773   0.667    842.0  IOBufferMemoryDescriptor::inTaskWithPhysicalMask
+   9.106    9.411   0.305    196.0  AppleAHCIPort`AppleAHCIPort::InitializePort
+   9.106    9.129   0.023     23.0  IOBufferMemoryDescriptor::MetaClass::alloc
+   9.129    9.958   0.829   1306.0  IOBufferMemoryDescriptor::initWithPhysicalMask
+   9.129    9.772   0.643    785.0  IOKernelAllocateWithPhysicalRestrict
+   9.130    9.281   0.151     53.0  IOUSBFamily`AppleUSBLegacyRoot::start
+   9.155    9.775   0.620     35.0  IOGeneralMemoryDescriptor::initWithOptions
+   9.156    9.775   0.619     32.0  vm_map_create_upl
+   9.156    9.775   0.619     32.0  IOGeneralMemoryDescriptor::wireVirtual
+   9.156    9.775   0.619     32.0  IOGeneralMemoryDescriptor::prepare
+   9.156    9.187   0.031     30.0  upl_create
+   9.156    9.187   0.031     30.0  vm_object_iopl_request
+   9.185    9.209   0.024     24.0  IODMACommand::withSpecification
+   9.185    9.204   0.019     19.0  IODMACommand::MetaClass::alloc
+   9.220    9.962   0.742    862.0  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount
+   9.220    9.962   0.742    862.0  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests
+   9.220    9.962   0.742    862.0  AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount
+   9.220    9.479   0.259     53.0  cpm_allocate
+   9.281    9.962   0.681    189.0  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsFromSingleBuffer
+   9.281    9.958   0.677    183.0  IOAHCIFamily`AHCIRequest::Create
+   9.281    9.958   0.677    183.0  IOAHCIFamily`AHCIRequest::MetaClass::alloc
+   9.289    9.462   0.173    114.0  AppleAHCIPort`AppleAHCIPort::StartPort
+   9.289    9.328   0.039     35.0  AppleAHCIPort`AppleAHCIPort::InitializePowerManagement
+   9.347    9.419   0.072     72.0  AppleAHCIPort`AppleAHCIPort::ScanForDevices
+   9.347    9.419   0.072     72.0  IOAHCIFamily`IOAHCIPort::CreateDevice
+   9.347    9.419   0.072     72.0  IOAHCIFamily`IOAHCIDevice::init
+   9.419   10.001   0.582   1347.1  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources
+   9.419   10.001   0.582   1367.2  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start
+   9.419   10.001   0.582   1340.1  IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources
+   9.430    9.962   0.532    833.0  IOAHCIFamily`IOAHCIPort::SetAHCIRequestCount
+   9.430    9.962   0.532    832.0  IOAHCIFamily`IOAHCIDevice::SetAHCIRequestCount
+   9.430    9.472   0.042     50.0  IOBufferMemoryDescriptor::free
+   9.430    9.472   0.042     50.0  IOAHCIFamily`IOAHCIPort::DeallocateAHCIRequests
+   9.431    9.472   0.041     49.0  IOKernelFreePhysical
+   9.431    9.451   0.020     34.0  pmap_change_wiring
+   9.464   10.001   0.537     17.1  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateSATARequests
+   9.464   10.001   0.537     17.1  IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateSATARequests
+   9.465    9.958   0.493    487.0  IOBufferMemoryDescriptor::withCapacity
+   9.754   10.001   0.247     15.1  IOAHCIBlockStorage`IOAHCIDiskQueueManager::CreateSATARequests
+   9.964    9.990   0.026     25.0  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::DetermineDeviceFeatures
+   9.966    9.990   0.024     23.0  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::CheckForTRIMEnableVariable
+
+== 0.38 to 10.00 s, all vCPUs: 13452 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+   2969.0  22.1%     60.0  __bzero
+   2251.0  16.7%     79.0  lck_rw_grab
+   2190.0  16.3%     32.0  pmap_startup
+   1022.0   7.6%     11.0  OSUnserializeXMLparse
+    694.0   5.2%     39.0  pmap_flush_tlbs
+
+-- total, with callees
+   7707.3  57.3%  call_continuation
+   4915.0  36.5%  x86_init_wrapper
+   4894.0  36.4%  i386_init
+   4833.0  35.9%  machine_startup
+   4832.0  35.9%  kernel_bootstrap
+
+-- self by image
+  12826.3  95.3%  kernel
+    354.0   2.6%  IOACPIFamily
+     51.0   0.4%  corecrypto
+     45.0   0.3%  [firmware]
+     33.0   0.2%  AppleAPIC
+
+-- exits by reason: ms in the VMM, count, us each
+   1030.4       225   4570.3  HLT
+    195.1     52881      3.7  EPT violation
+    116.1     36589      3.2  PAUSE
+     35.2      3364     10.5  I/O port
+     18.3      6970      2.6  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     66.1     31600      2.1  RAM first touch, write
+     31.8      2170     14.6  MMIO 0xfee00300 write LAPIC ICR low
+     28.2        30    940.7  port 0x300 out SMC
+     21.2        69    307.3  MMIO 0xfec00010 write IOAPIC
+     13.0      2300      5.6  MMIO 0xfee000b0 write LAPIC EOI
+
+profiler: 59.6 ms taking 10758 samples, 5.5 us each, not counted above

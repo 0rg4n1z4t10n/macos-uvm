@@ -1,0 +1,930 @@
+#### 0.4 to 1.7 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 0.40 to 1.70 s, all vCPUs: 1186 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    383.0  32.3%      8.0  pmap_startup
+    194.0  16.4%      1.0  vm_page_bootstrap
+    180.0  15.2%      2.0  vstart
+    126.0  10.6%      2.0  kernel_collection_adjust_fileset_entry_addrs
+     75.0   6.3%      1.0  __bzero
+     50.1   4.2%      0.0  strcmp
+     42.0   3.5%      1.0  pmap_init
+     27.0   2.3%      0.0  [firmware]
+     17.0   1.4%      6.0  cpuid_vmm_info
+      8.0   0.7%      0.0  early_random_init
+      8.0   0.7%      0.0  vm_page_queue_enter_clump
+      7.0   0.6%      0.0  lck_mtx_lock_spin_always
+      4.0   0.3%      0.0  PE_set_kc_header
+      3.0   0.3%      0.0  strncmp
+      3.0   0.3%      0.0  vm_page_free_queue_enter_list
+      3.0   0.3%      0.0  kalloc_init
+      2.0   0.2%      0.0  __strncpy_chk
+      2.0   0.2%      0.0  qsort.specialized.12
+      2.0   0.2%      0.0  lck_grp_startup_init
+      2.0   0.2%      0.0  lck_attr_startup_init
+      2.0   0.2%      0.0  lck_mtx_init
+      2.0   0.2%      0.0  console_printbuf_putc
+      2.0   0.2%      0.0  lck_mtx_unlock_slow
+      2.0   0.2%      0.0  pmap_next_page
+      2.0   0.2%      0.0  kalloc_type_view_copy
+      1.0   0.1%      0.0  ml_phys_write_data
+      1.0   0.1%      0.0  serial_init
+      1.0   0.1%      0.0  memcpy
+      1.0   0.1%      0.0  ___chkstk_darwin
+      1.0   0.1%      0.0  cpuid_set_info
+
+-- total, with callees
+    772.1  65.1%  i386_init
+    772.1  65.1%  x86_init_wrapper
+    727.1  61.3%  kernel_bootstrap
+    727.1  61.3%  machine_startup
+    725.1  61.1%  vm_mem_bootstrap
+    602.0  50.8%  vm_page_bootstrap
+    406.0  34.2%  pmap_startup
+    387.0  32.6%  [user]
+    387.0  32.6%  vstart
+    131.1  11.1%  kernel_startup_initialize_upto
+    126.0  10.6%  kernel_collection_adjust_fileset_entry_addrs
+    126.0  10.6%  kernel_collection_adjust_mh_addrs
+     75.0   6.3%  __bzero
+     63.1   5.3%  kalloc_init
+     53.1   4.5%  kalloc_type_view_init_fixed
+     51.1   4.3%  qsort.specialized.13
+     50.1   4.2%  strcmp
+     50.0   4.2%  kmem_range_init
+     49.0   4.1%  kalloc_type_cmp_fixed
+     47.0   4.0%  pmap_init
+     27.0   2.3%  [firmware]
+     21.0   1.8%  vm_page_free_queue_enter_list
+     18.0   1.5%  tsc_init
+     17.0   1.4%  cpuid_vmm_info
+     12.0   1.0%  early_random
+     12.0   1.0%  early_random_init
+     11.0   0.9%  kmem_alloc_guard_internal
+      9.0   0.8%  vm_page_alloc_list
+      8.0   0.7%  vm_page_queue_enter_clump
+      7.0   0.6%  lck_mtx_lock_spin_always
+
+-- self by image
+   1159.1  97.7%  kernel
+     27.0   2.3%  [firmware]
+
+-- exits by reason: ms in the VMM, count, us each
+      9.9      8892      1.1  EPT violation
+      6.7       287     23.3  CPUID
+      0.3       481      0.6  host interrupt
+      0.2        11     19.1  RDMSR
+      0.1        15      7.8  I/O port
+      0.0         4      5.3  WRMSR
+      0.0         2      1.7  CR access
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      6.7      5916      1.1  RAM first touch, write
+      3.1      2972      1.0  RAM first touch, read
+      0.1         5     28.1  CPUID 0x4
+      0.1         2     45.9  RDMSR 0x199
+      0.1         3     28.5  CPUID 0x7
+      0.1         3     28.5  CPUID 0x0
+      0.1         3     28.4  CPUID 0xd
+      0.1         1     74.1  MMIO 0xfe03601c write
+      0.1         2     31.2  CPUID 0x1
+      0.1         1     57.3  RDMSR 0x35
+      0.0         2     21.2  port 0x3ff out COM1
+      0.0         2     20.5  port 0x3ff in COM1
+      0.0         1     34.7  CPUID 0x40002f00
+      0.0         1     31.2  CPUID 0x40000010
+      0.0         1     30.7  CPUID 0x4000af00
+      0.0         1     29.5  CPUID 0x40007400
+      0.0         1     29.0  CPUID 0x40005700
+      0.0         1     28.2  CPUID 0x16
+      0.0         1     28.1  CPUID 0x5
+      0.0         1     27.7  CPUID 0x80000003
+      0.0         2     13.8  RDMSR 0x198
+      0.0         1     27.6  CPUID 0x80000002
+      0.0         1     27.6  CPUID 0x80000001
+      0.0         1     27.6  CPUID 0x80000004
+      0.0         1     27.4  RDMSR 0x1d9
+      0.0         1     27.3  CPUID 0x2
+      0.0         1     27.2  CPUID 0x80000006
+      0.0         1     27.2  CPUID 0x80000000
+      0.0         1     27.1  CPUID 0x80000008
+      0.0         1     26.4  CPUID 0x40000900
+
+profiler: 1.9 ms taking 1067 samples, 1.7 us each, not counted above
+375000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup 375000
+193000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap 193000
+178000 [user];vstart 178000
+124000 [user];vstart;kernel_collection_adjust_mh_addrs;kernel_collection_adjust_fileset_entry_addrs 124000
+60000 [user];vstart;__bzero 60000
+41000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init 41000
+27000 [firmware] 27000
+15000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 15000
+14000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 14000
+11000 x86_init_wrapper;i386_init;tsc_init;cpuid_vmm_info 11000
+11000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 11000
+8000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;vm_page_queue_enter_clump 8000
+8000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;[VMM: EPT violation] 8000
+8000 [user];vstart;early_random;early_random_init 8000
+7000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_lock_spin_always 7000
+7000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 7000
+6000 x86_init_wrapper;i386_init;tsc_init;cpuid_vmm_info;[VMM: CPUID] 6000
+6000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 6000
+4000 [user];vstart;PE_set_kc_header 4000
+3000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list 3000
+2000 x86_init_wrapper;i386_init;timer_call_init;printf;__doprnt;console_printbuf_putc 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_unlock_slow 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;pmap_next_page 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;vm_mem_bootstrap;kalloc_init 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;kernel_memory_populate_object_and_unlock;kernel_memory_populate_pmap_enter;pmap_enter_options;pmap_expand;__bzero 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 2000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;kalloc_type_view_parse;kalloc_type_view_copy 2000
+2000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_mtx_init 2000
+2000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_grp_startup_init 2000
+2000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_grp_init_flags;__bzero 2000
+#### 1.7 to 2.8 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 1.70 to 2.80 s, all vCPUs: 1100 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    526.1  47.8%      6.0  __bzero
+    239.0  21.7%      2.0  OSUnserializeXMLparse
+     64.9   5.9%      0.0  strcmp
+     64.0   5.8%      1.0  getString
+     47.0   4.3%      1.0  getTag
+      9.0   0.8%      0.0  zone_expand_locked
+      9.0   0.8%      0.0  getCFEncodedData
+      8.0   0.7%      0.0  pmap_enter_options
+      7.0   0.6%      0.0  OSDictionary::setObject
+      6.0   0.5%      0.0  strlen
+      6.0   0.5%      0.0  OSSymbolPool::findSymbol
+      5.0   0.5%      0.0  zone_create_ext
+      4.0   0.4%      0.0  ccsha256_ltc_compress
+      4.0   0.4%      0.0  zone_early_scramble_rr
+      4.0   0.4%      0.0  zalloc_item
+      3.0   0.3%      0.0  OSString::MetaClass::alloc
+      3.0   0.3%      0.0  hw_lock_to
+      3.0   0.3%      0.0  zone_meta_find_and_clear_bit
+      3.0   0.3%      0.0  zfree_item
+      2.0   0.2%      0.0  memcpy
+      2.0   0.2%      0.0  vm_page_lookup
+      2.0   0.2%      0.0  zone_scramble_va_and_unlock
+      2.0   0.2%      0.0  waitq_bootstrap
+      2.0   0.2%      0.0  cpu_thread_alloc
+      2.0   0.2%      2.0  cpuid_set_info
+      2.0   0.2%      0.0  thread_call_initialize
+      2.0   0.2%      0.0  sysctl_register_oid_locked
+      2.0   0.2%      0.0  sysctl_register_oid_early
+      2.0   0.2%      0.0  zalloc_ext
+      2.0   0.2%      0.0  random_bool_gen_bits
+
+-- total, with callees
+    830.1  75.5%  kernel_bootstrap_thread
+    830.1  75.5%  call_continuation
+    770.1  70.0%  PE_init_iokit
+    728.1  66.2%  OSUnserializeXML
+    728.1  66.2%  KLDBootstrap::readPrelinkedExtensions
+    728.1  66.2%  KLDBootstrap::readStartupExtensions
+    728.1  66.2%  OSUnserializeXMLparse
+    526.1  47.8%  __bzero
+    387.1  35.2%  zalloc_item
+    371.1  33.7%  zone_expand_locked
+    269.9  24.5%  i386_init
+    269.9  24.5%  x86_init_wrapper
+    269.9  24.5%  machine_startup
+    269.9  24.5%  kernel_bootstrap
+    210.9  19.2%  kernel_startup_initialize_upto
+    175.0  15.9%  kmem_alloc_guard_internal
+    173.0  15.7%  vm_page_alloc_list
+    140.1  12.7%  kalloc_ext
+     97.9   8.9%  vm_mem_bootstrap
+     84.9   7.7%  kalloc_init
+     70.0   6.4%  getString
+     69.0   6.3%  OSSymbol::withCString
+     66.9   6.1%  kalloc_type_view_init_fixed
+     66.0   6.0%  kalloc_large
+     64.9   5.9%  strcmp
+     64.9   5.9%  qsort.specialized.13
+     61.0   5.5%  oslog_init_log_queues
+     61.0   5.5%  log_queue_init_memory
+     51.1   4.6%  OSString::initWithCString
+     47.0   4.3%  kalloc_type_cmp_fixed
+
+-- self by image
+   1100.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+      4.7      4625      1.0  EPT violation
+      0.8        27     28.8  CPUID
+      0.4       732      0.5  host interrupt
+      0.1        12      9.1  RDMSR
+      0.0         3      5.8  WRMSR
+      0.0         2      2.9  CR access
+      0.0         1      0.9  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      2.8      2795      1.0  RAM first touch, write
+      1.8      1791      1.0  RAM first touch, read
+      0.1         5     29.7  CPUID 0x4
+      0.1         3     30.5  CPUID 0xd
+      0.1         3     28.9  CPUID 0x7
+      0.1         1     65.8  RDMSR 0x35
+      0.1         6     10.4  MMIO 0xfee00380 write LAPIC timer count
+      0.1         2     29.0  CPUID 0x0
+      0.0         1     32.4  CPUID 0x80000004
+      0.0         1     32.3  CPUID 0x1
+      0.0         1     31.6  CPUID 0x80000008
+      0.0         1     31.3  CPUID 0x80000001
+      0.0         1     30.8  CPUID 0x80000006
+      0.0         1     29.2  RDMSR 0x1d9
+      0.0         1     28.3  CPUID 0x80000000
+      0.0         1     28.2  CPUID 0x80000003
+      0.0         1     28.1  CPUID 0x80000002
+      0.0         1     28.0  CPUID 0x5
+      0.0         1     27.8  CPUID 0x2
+      0.0         7      3.7  MMIO 0xfee00320 read LAPIC LVT timer
+      0.0         1     24.8  CPUID 0x80000007
+      0.0         1     23.3  CPUID 0xa
+      0.0         1     23.0  CPUID 0x15
+      0.0         1     22.9  CPUID 0x6
+      0.0         8      2.3  MMIO 0xfee00320 write LAPIC LVT timer
+      0.0         1     14.3  WRMSR 0x1d9
+      0.0         1     10.5  MMIO 0xfee000e0 write LAPIC DFR
+      0.0         3      2.1  MMIO 0xfee003e0 write LAPIC timer divide
+      0.0         2      2.0  MMIO 0xfee00280 write LAPIC ESR
+      0.0         2      2.0  MMIO 0xfee00020 read LAPIC ID
+
+profiler: 2.8 ms taking 1009 samples, 2.8 us each, not counted above
+237000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 237000
+88000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 88000
+63000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 63000
+59000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kernel_startup_initialize_upto;oslog_init_log_queues;log_queue_init_memory;kalloc_large;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 59000
+46146 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::initWithCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 46146
+46000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getTag 46000
+42000 call_continuation;kernel_bootstrap_thread;kdp_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 42000
+37000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 37000
+30000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 30000
+29000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSNumber::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 29000
+25000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kernel_startup_initialize_upto;create_buffers_triage;create_buffers;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 25000
+23000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbol::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 23000
+23000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 23000
+22000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 22000
+22000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 22000
+14000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;mapping_free_prime;zalloc_item;zone_expand_locked;__bzero 14000
+13000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 13000
+10000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 10000
+9854 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;strcmp 9854
+9000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getCFEncodedData 9000
+7000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 7000
+6000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 6000
+6000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbolPool::findSymbol 6000
+6000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::setObject 6000
+5000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;strcmp 5000
+5000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSData::initWithBytes;OSData::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 5000
+4000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_var;kalloc_type_view_parse;kalloc_type_view_copy;kalloc_type_set_type_hash;strlen 4000
+4000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;coalitions_init;init_task_ledgers;ledger_entry_add_with_flags;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 4000
+4000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;buildArray;OSArray::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 4000
+3000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kernel_startup_initialize_upto;cpu_data_startup_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 3000
+#### 2.8 to 3.8 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 2.80 to 3.80 s, all vCPUs: 1941 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    273.9  14.1%      8.0  __bzero
+    164.1   8.5%     26.0  legacy_write
+    157.0   8.1%      6.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+    119.0   6.1%     24.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+    102.0   5.3%      0.0  OSUnserializeXMLparse
+     92.0   4.7%      6.0  mp_rendezvous_action
+     81.0   4.2%      1.0  vm_get_delayed_page
+     72.0   3.7%      4.0  lck_rw_grab
+     65.0   3.3%      5.0  ml_phys_read_data
+     59.0   3.0%      3.0  legacy_write_icr
+     59.0   3.0%      3.0  legacy_read_icr
+     57.0   2.9%      2.0  legacy_read
+     52.0   2.7%      0.0  AppleCredentialManager`_GLOBAL__sub_I_ACMRestrictedModeAnalyticsKernelService.cpp
+     43.0   2.2%      1.0  pmap_flush_tlbs
+     41.0   2.1%      0.0  vm_free_delayed_pages_contig
+     39.0   2.0%     19.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+     19.0   1.0%      0.0  getString
+     18.0   0.9%      0.0  machine_idle
+     17.0   0.9%      0.0  OSDictionary::getObject
+     16.0   0.8%      0.0  delay_for_interval
+     14.0   0.7%      0.0  OSDictionary::setObject
+     12.0   0.6%      1.0  ml_phys_write_data
+     11.0   0.6%      0.0  memmove
+      9.1   0.5%      0.0  [firmware]
+      9.0   0.5%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+      9.0   0.5%      0.0  ml_set_interrupts_enabled
+      8.0   0.4%      0.0  getTag
+      8.0   0.4%      0.0  pmap_enter_options
+      7.0   0.4%      0.0  OSSymbolPool::findSymbol
+      7.0   0.4%      0.0  lck_rw_init
+
+-- total, with callees
+   1854.1  95.5%  call_continuation
+   1179.1  60.7%  IOService::doServiceMatch
+   1178.1  60.7%  _IOConfigThread::main
+   1171.1  60.3%  IOService::probeCandidates
+    878.1  45.2%  IOService::startCandidate
+    540.9  27.9%  kernel_bootstrap_thread
+    339.9  17.5%  PE_init_iokit
+    339.9  17.5%  KLDBootstrap::readStartupExtensions
+    299.0  15.4%  kmem_alloc_guard_internal
+    298.1  15.4%  AppleRTC`AppleRTC::start
+    290.0  14.9%  AppleRTC`AppleRTC::rtcSafeRead
+    273.9  14.1%  __bzero
+    258.0  13.3%  OSKext::loadKextWithIdentifier
+    255.0  13.1%  OSKext::load
+    249.9  12.9%  KLDBootstrap::readPrelinkedExtensions
+    239.0  12.3%  AppleRTC`AppleRTC::rtcRead
+    231.9  11.9%  zalloc_item
+    229.9  11.8%  zone_expand_locked
+    221.9  11.4%  OSUnserializeXML
+    220.9  11.4%  OSUnserializeXMLparse
+    207.0  10.7%  OSKext::start
+    205.0  10.6%  IOCatalogue::isModuleLoaded
+    194.1  10.0%  hndl_allintrs
+    193.1   9.9%  interrupt
+    193.1   9.9%  lapic_interrupt
+    192.0   9.9%  AppleAHCIPort`AppleAHCI::start
+    179.0   9.2%  IOWorkLoop::runAction
+    174.0   9.0%  IOPCIFamily`IOPCIBridge::start
+    174.0   9.0%  IOPCIFamily`IOPCIHostBridge::start
+    172.0   8.9%  AppleACPIPlatform`AppleACPIPCI::start
+
+-- self by image
+   1434.0  73.9%  kernel
+    276.0  14.2%  IOACPIFamily
+     58.0   3.0%  AppleCredentialManager
+     41.0   2.1%  AppleAPIC
+     24.0   1.2%  corecrypto
+     10.0   0.5%  IOHIDFamily
+     10.0   0.5%  AppleAHCIPort
+      9.1   0.5%  [firmware]
+      9.0   0.5%  AppleVirtIO
+      8.0   0.4%  AppleKeyStore
+      6.0   0.3%  sandbox
+      5.0   0.3%  AppleMobileFileIntegrity
+      5.0   0.3%  AppleSMC
+      5.0   0.3%  AppleACPIPlatform
+      4.0   0.2%  IOUSBHostFamily
+      4.0   0.2%  IOBluetoothFamily
+      3.0   0.2%  IOUSBMassStorageDriver
+      3.0   0.2%  EndpointSecurity
+      3.0   0.2%  IOSkywalkFamily
+      3.0   0.2%  IOTimeSyncFamily
+      2.0   0.1%  AppleImage4
+      2.0   0.1%  IOSCSIArchitectureModelFamily
+      2.0   0.1%  quarantine
+      2.0   0.1%  DiskImages
+      2.0   0.1%  AppleSystemPolicy
+      1.0   0.1%  Compression
+      1.0   0.1%  CoreTrust
+      1.0   0.1%  AppleDiskImages2
+      1.0   0.1%  AppleUSBCommon
+      1.0   0.1%  AppleLockdownMode
+
+-- exits by reason: ms in the VMM, count, us each
+    326.0       162   2008.4  HLT
+     59.1      8475      7.0  EPT violation
+     29.5      3121      9.5  I/O port
+      9.8      3540      2.8  PAUSE
+      5.1       880      5.8  host interrupt
+      0.4       220      1.9  interrupt window
+      0.2        34      7.0  RDMSR
+      0.1         3     32.2  CPUID
+      0.1        15      5.6  CR access
+      0.1        12      5.9  WRMSR
+      0.0         3      1.7  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     19.3        30    644.9  port 0x300 out SMC
+     10.0        69    145.0  MMIO 0xfec00010 write IOAPIC
+      7.7       505     15.2  MMIO 0xfee000b0 write LAPIC EOI
+      6.1      1897      3.2  RAM first touch, write
+      5.4       420     12.9  MMIO 0xfee00300 write LAPIC ICR low
+      5.2      1161      4.5  port 0x71 in RTC
+      4.6       627      7.3  MMIO 0xfee00380 write LAPIC timer count
+      4.1       633      6.5  MMIO 0xfee00320 write LAPIC LVT timer
+      4.0       630      6.3  MMIO 0xfee00320 read LAPIC LVT timer
+      3.2      1163      2.7  port 0x70 out RTC
+      3.1      1331      2.3  RAM first touch, read
+      2.2        72     30.2  MMIO 0xfec00000 write IOAPIC
+      1.5       414      3.7  MMIO 0xfee00300 read LAPIC ICR low
+      1.4       414      3.4  MMIO 0xfee00310 read LAPIC ICR high
+      1.2       420      3.0  MMIO 0xfee00310 write LAPIC ICR high
+      0.9         5    173.2  MMIO 0xc0000404 write
+      0.8        46     17.9  MMIO 0xfee003e0 write LAPIC timer divide
+      0.5       217      2.5  port 0x73 in
+      0.5       184      2.6  port 0x304 in SMC
+      0.4         1    392.5  MMIO 0xc0000108 write
+      0.4         4     96.1  MMIO 0xe0028000 read
+      0.4       226      1.6  port 0x72 out
+      0.3         3    100.0  MMIO 0xe0038024 read
+      0.2        27      9.0  MMIO 0xe0038004 read
+      0.2        27      8.8  MMIO 0xe0030004 read
+      0.2         1    226.5  MMIO 0xe003003c write
+      0.2        15     14.9  MMIO 0xe0030040 read
+      0.2         4     50.8  MMIO 0xc0000000 read
+      0.2         7     27.5  MMIO 0xe0038004 write
+      0.2        16     11.1  MMIO 0xe0030034 read
+
+profiler: 12.8 ms taking 1696 samples, 7.5 us each, not counted above
+102000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 102000
+80000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCo
+75000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;IOService::callPlatformFunction;IOPMrootDomain::callPlatformFunction;AppleRTC`AppleRTC::rtcRecordTracePoint;AppleRTC`AppleRTC::updateChecksum;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioRead8 75000
+63000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioRead8 63000
+57000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;IOService::callPlatformFunction;IOPMrootDomain::callPlatformFunction;AppleRTC`AppleRTC::rtcRecordTracePoint;AppleRTC`AppleRTC::updateChecksum;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioWrite8 57000
+53000 call_continuation;kernel_bootstrap_thread;bsd_init;bsd_bufferinit;bsd_startupearly;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 53000
+52000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;OSRuntimeCallStructorsInSection;AppleCredentialManager`_GLOBAL__sub_I_ACMRestrictedModeAnalyticsKernelService.cpp 52000
+41000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCo
+41000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOPCIFamily`IOPCIBridge::probeBus;IOWorkLoop::runAction;IOPCIFamily`IOPCIBridge::probeBusGated;IOPCIFamily`IOPCIBridge::publishNub;IORegistryEntry::getProperty;IORegistryIterator::getNextObje
+37000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs 37000
+36000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioWrite8 36000
+21000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs;lapic_send_ipi;legacy_write_icr 21000
+20000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs;lapic_send_ipi;legacy_read_icr 20000
+20000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 20000
+20000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::invokeNotifier;Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::_matcher;Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::matcher;AppleSMC`AppleSMC::smcReadKeyWithSMC;IOCommandGate::runAction;AppleSMC`AppleSMC::smcReadKeyPMIOStatic;AppleSMC`AppleSMC::smcReadKeyPMIO;AppleSMC`AppleSMC::smcWriteData8;IOACPIFamily`IOACPIPlatform
+19000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 19000
+19000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 19000
+18000 call_continuation;idle_thread;processor_idle;machine_idle 18000
+18000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 18000
+17000 call_continuation;kernel_bootstrap_thread;kernel_startup_initialize_upto;ulock_initialize;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 17000
+16000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPICPU::start;AppleACPIPlatform`AppleACPICPU::startSerialized;ml_processor_register;cpu_topology_start_cpu;processor_boot;processor_dostartup;intel_startCPU;mp_rendezvous_action;start_cpu;delay_for_interval 16000
+14000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 14000
+14000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::setObject 14000
+13000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAPIC`AppleAPICInterruptController::start;AppleAPIC`AppleAPICInterruptController::resetVectorTable;AppleAPIC`AppleAPICInterruptController::writeVectorEntry;[VMM: EPT violation] 13000
+13000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOPCIFamily`IOPCIBridge::probeBus;IOWorkLoop::runAction;IOPCIFamily`IOPCIBridge::probeBusGated;IOPCIFamily`IOPCIBridge::extendedFindPCICapability;IOPCIFamily`IOPCIConfigurator::findPCICapabil
+12000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;OSKext::sendAllKextPersonalitiesToCatalog;IOCatalogue::addDrivers;OSOrderedSet::setObject;IOServiceOrdering;IOServiceObjectOrder;OSDictionary::getObject 12000
+12000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 12000
+12000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::loadKernelExternalComponents;OSKext::loadKextWithIdentifier;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;Compression`compression_kext_start;lz4_stage_registration_callback;lz4_stage_initialize;Compression`lz4_stream_init;Compression`realloc_stream_state;kalloc_large;kmem_alloc_guard_internal;vm
+12000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAPIC`AppleAPICInterruptController::start;AppleAPIC`AppleAPICInterruptController::resetVectorTable;AppleAPIC`AppleAPICInterruptController::writeVectorEntry 12000
+11000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOPCIFamily`IOPCIBridge::probeBus;IOWorkLoop::runAction;IOPCIFamily`IOPCIBridge::probeBusGated;IOPCIFamily`IOPCIBridge::publishNub;AppleACPIPlatform`AppleACPIPCI::configRead32;AppleACPIPlatfo
+#### 3.8 to 4.8 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 3.80 to 4.80 s, all vCPUs: 1983 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    539.0  27.2%      1.0  vm_get_delayed_page
+    328.1  16.6%      2.0  vm_free_delayed_pages_contig
+    290.0  14.6%      3.0  __bzero
+    189.9   9.6%     10.0  legacy_write
+    158.0   8.0%      3.0  m_clalloc
+     72.0   3.6%      2.0  legacy_read_icr
+     72.0   3.6%      4.0  legacy_read
+     64.0   3.2%      5.0  legacy_write_icr
+     26.0   1.3%      0.0  hw_lock_lock_contended
+     19.0   1.0%      0.0  lck_mtx_unlock_slow
+     18.0   0.9%      2.0  lck_mtx_lock_spinwait_x86
+     11.9   0.6%      0.0  [firmware]
+      8.0   0.4%      0.0  pf_purge_thread_fn
+      5.0   0.3%      0.0  thread_block_reason
+      5.0   0.3%      0.0  pmap_flush_tlbs
+      5.0   0.3%      0.0  machine_idle
+      4.0   0.2%      0.0  sdt_load_machsect
+      4.0   0.2%      2.0  IOPCIFamily`IOPCIDevice::ioRead8
+      3.0   0.2%      0.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+      3.0   0.2%      0.0  dlil_init
+      3.0   0.2%      0.0  IOLockLock
+      2.0   0.1%      0.0  AppleRTC`AppleRTC::setPowerState
+      2.0   0.1%      0.0  run_queue_enqueue
+      2.0   0.1%      0.0  devfs_make_symlink
+      2.0   0.1%      0.0  recount_enter_intel_interrupt
+      2.0   0.1%      0.0  pmap_find_pa
+      2.0   0.1%      0.0  IOLockUnlock
+      2.0   0.1%      0.0  pfinit
+      2.0   0.1%      0.0  ifnet_detacher_thread_cont
+      2.0   0.1%      0.0  mptcp_init
+
+-- total, with callees
+   1835.9  92.6%  call_continuation
+   1274.1  64.3%  kmem_alloc_guard_internal
+   1102.0  55.6%  IOService::doServiceMatch
+   1102.0  55.6%  _IOConfigThread::main
+   1099.0  55.4%  IOService::probeCandidates
+   1043.0  52.6%  IOService::startCandidate
+    997.1  50.3%  IOBufferMemoryDescriptor::initWithPhysicalMask
+    994.1  50.1%  AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount
+    994.1  50.1%  IOKernelAllocateWithPhysicalRestrict
+    994.1  50.1%  cpm_allocate
+    994.1  50.1%  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount
+    994.1  50.1%  IOBufferMemoryDescriptor::inTaskWithPhysicalMask
+    994.1  50.1%  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests
+    994.1  50.1%  IOAHCIFamily`IOAHCIPort::start
+    993.1  50.1%  AppleAHCIPort`AppleAHCIPort::AttachPort
+    993.1  50.1%  AppleAHCIPort`AppleAHCI::CreateIndividualPort
+    993.1  50.1%  AppleAHCIPort`AppleAHCI::CreatePorts
+    989.1  49.9%  AppleAHCIPort`AppleAHCI::start
+    980.1  49.4%  vm_free_delayed_pages_contig
+    610.0  30.8%  vm_get_delayed_page
+    567.0  28.6%  bsd_init
+    567.0  28.6%  kernel_bootstrap_thread
+    293.0  14.8%  vm_page_alloc_list
+    290.0  14.6%  __bzero
+    245.0  12.4%  freelist_populate
+    234.0  11.8%  m_clalloc
+    213.0  10.7%  rtc_lapic_set_timer
+    213.0  10.7%  timer_resync_deadlines
+    189.9   9.6%  legacy_write
+    145.9   7.4%  hndl_allintrs
+
+-- self by image
+   1940.0  97.8%  kernel
+     11.9   0.6%  [firmware]
+      6.0   0.3%  IOUSBFamily
+      6.0   0.3%  IOPCIFamily
+      4.0   0.2%  IOHIDFamily
+      3.9   0.2%  AppleRTC
+      3.0   0.2%  IOACPIFamily
+      2.0   0.1%  IOSurface
+      1.0   0.1%  AppleBusPowerController
+      1.0   0.1%  AppleFSCompressionTypeZlib
+      1.0   0.1%  AppleSyntheticGameController
+      1.0   0.1%  lifs
+      1.0   0.1%  apfs
+      1.0   0.1%  BootCache
+
+-- exits by reason: ms in the VMM, count, us each
+   2022.9        57  35449.2  HLT
+     31.9      8632      3.7  EPT violation
+      1.6       525      3.1  PAUSE
+      1.6       294      5.4  I/O port
+      1.3      1381      0.9  host interrupt
+      0.1       102      1.2  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      6.8      3845      1.8  RAM first touch, write
+      5.4       572      9.4  MMIO 0xfee00380 write LAPIC timer count
+      4.1       572      7.2  MMIO 0xfee00320 read LAPIC LVT timer
+      3.6       231     15.5  MMIO 0xfee00300 write LAPIC ICR low
+      3.3       382      8.7  MMIO 0xfee000b0 write LAPIC EOI
+      2.6      1692      1.5  RAM first touch, read
+      2.4       572      4.2  MMIO 0xfee00320 write LAPIC LVT timer
+      1.3       231      5.8  MMIO 0xfee00310 read LAPIC ICR high
+      1.2       231      5.0  MMIO 0xfee00310 write LAPIC ICR high
+      1.0       231      4.1  MMIO 0xfee00300 read LAPIC ICR low
+      0.7         3    227.4  port 0x2052 out
+      0.2        72      3.2  MMIO 0xfee003e0 write LAPIC timer divide
+      0.2        83      2.1  port 0x71 in RTC
+      0.1         6     23.0  port 0x2052 in
+      0.1        84      1.5  port 0x70 out RTC
+      0.1         1    117.7  port 0x2023 in
+      0.1        39      1.9  port 0x73 in
+      0.1         1     57.2  port 0x2020 in
+      0.1        38      1.5  port 0x72 out
+      0.0         1     32.7  port 0x2022 in
+      0.0         1     27.5  port 0x2024 in
+      0.0         1     17.2  port 0x2021 in
+      0.0         4      2.4  port 0x2012 in
+      0.0         1      8.0  port 0x200e out
+      0.0         2      2.1  port 0x2012 out
+      0.0         1      2.8  port 0x2055 in
+      0.0         1      2.8  port 0x2040 in
+      0.0         1      2.7  port 0x2000 in
+      0.0         1      2.7  port 0x204e out
+      0.0         1      2.6  port 0x201a in
+
+profiler: 11.8 ms taking 1758 samples, 6.7 us each, not counted above
+538000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithC
+326146 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithC
+141000 call_continuation;kernel_bootstrap_thread;bsd_init;freelist_populate;m_clalloc 141000
+57000 call_continuation;kernel_bootstrap_thread;bsd_init;vfsinit;nchinit;hashinit;kalloc_large;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 57000
+47000 call_continuation;kernel_bootstrap_thread;bsd_init;kalloc_large;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 47000
+24000 call_continuation;kernel_bootstrap_thread;bsd_init;fsevents_init;kernel_memory_populate;vm_page_alloc_list;__bzero 24000
+19854 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 19854
+18000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCo
+18000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;pmap_flush_tlbs;lapic_send_ipi;legacy_read_icr 18000
+17000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 17000
+17000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_write 17000
+17000 call_continuation;kernel_bootstrap_thread;bsd_init;fbt_init;kalloc_large;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 17000
+17000 call_continuation;idle_thread;thread_invoke;hw_lock_lock_contended 17000
+17000 _IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`I
+15000 call_continuation;kernel_bootstrap_thread;bsd_init;dtrace_postinit;dtrace_module_loaded;sdt_load_machsect;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 15000
+14000 call_continuation;mbuf_worker_thread_init;mbuf_worker_thread;freelist_populate;m_clalloc 14000
+13000 call_continuation;mbuf_worker_thread_init;mbuf_worker_thread;freelist_populate;m_clalloc;kmem_alloc_guard_internal;vm_page_alloc_list;vm_page_grablo;lck_mtx_lock_contended;lck_mtx_lock_wait_x86;waitq_assert_wait64;waitq_assert_wait64_locked;turnstile_update_inheritor_locked;thread_recompute_kernel_promotion_locked;cause_ast_check;lapic_send_ipi;legacy_write_icr 13000
+13000 call_continuation;mbuf_worker_thread_init;mbuf_worker_thread;freelist_populate;m_clalloc;kmem_alloc_guard_internal;vm_page_alloc_list;vm_page_grablo;lck_mtx_lock_contended;lck_mtx_lock_wait_x86;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 13000
+13000 call_continuation;kernel_bootstrap_thread;bsd_init;kernel_thread_start_priority;stack_alloc;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 13000
+12000 call_continuation;mbuf_worker_thread_init;mbuf_worker_thread;freelist_populate;m_clalloc;kmem_alloc_guard_internal;vm_page_alloc_list;vm_page_grablo;lck_mtx_lock_contended;lck_mtx_lock_spinwait_x86 12000
+11854 [firmware] 11854
+11000 _IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`I
+10000 call_continuation;mbuf_worker_thread_init;mbuf_worker_thread;freelist_populate;m_clalloc;kmem_alloc_guard_internal;vm_page_alloc_list;vm_page_grablo;lck_mtx_lock_contended;lck_mtx_lock_wait_x86;waitq_assert_wait64;waitq_assert_wait64_locked;turnstile_update_inheritor_locked;thread_recompute_kernel_promotion_locked;cause_ast_check;lapic_send_ipi;legacy_read_icr 10000
+10000 call_continuation;kernel_bootstrap_thread;bsd_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 10000
+8000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 8000
+8000 pf_purge_thread_fn 8000
+8000 IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests;IOBufferMemoryDescriptor::inTaskWithPhysical
+8000 call_continuation;idle_thread;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 8000
+7000 IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests;IOBufferMemoryDescriptor::inTaskWithPhysical
+7000 _IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IO
+#### 4.8 to 5.8 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 4.80 to 5.80 s, all vCPUs: 2647 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    700.0  26.4%     15.0  __bzero
+    566.1  21.4%     75.0  legacy_write
+    218.1   8.2%     19.0  legacy_read
+    193.0   7.3%      2.0  vm_get_delayed_page
+    118.9   4.5%      1.0  vm_free_delayed_pages_contig
+    117.0   4.4%      8.0  hw_lck_ticket_contended
+     94.1   3.6%     11.0  legacy_write_icr
+     72.0   2.7%      4.0  legacy_read_icr
+     68.0   2.6%      5.0  AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest
+     60.0   2.3%      8.0  hw_lock_lock_contended
+     44.0   1.7%     10.0  AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated
+     41.0   1.5%     22.0  OSMetaClass::OSMetaClass
+     40.0   1.5%     11.0  pmap_flush_tlbs
+     34.0   1.3%      2.0  AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest
+     28.0   1.1%      1.0  lck_mtx_lock_contended
+     21.0   0.8%      6.0  m_clalloc
+     20.0   0.8%      2.0  [firmware]
+     19.0   0.7%      9.0  IOPCIFamily`IOPCIDevice::ioRead8
+     14.0   0.5%      1.0  AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler
+     12.0   0.5%      2.0  IOStorageFamily`IOMediaBSDClient::getProvider
+     11.0   0.4%      0.0  waitq_wakeup64_nthreads_locked
+     10.0   0.4%      0.0  idle_thread
+     10.0   0.4%      0.0  pmap_enter_options
+     10.0   0.4%      0.0  machine_idle
+      8.0   0.3%      0.0  thread_block_reason
+      8.0   0.3%      1.0  AppleAHCIPort`AppleAHCIPort::WritePxSERR
+      7.0   0.3%      0.0  IOPCIFamily`IOPCIDevice::ioRead16
+      5.0   0.2%      0.0  assert_wait_timeout
+      5.0   0.2%      0.0  OSKext::dropMatchingReferences
+      3.0   0.1%      0.0  lck_mtx_lock_spin_always
+
+-- total, with callees
+   2468.3  93.2%  call_continuation
+   2068.1  78.1%  IOService::doServiceMatch
+   2063.1  77.9%  IOService::probeCandidates
+   2042.1  77.1%  _IOConfigThread::main
+   1677.9  63.4%  IOService::startCandidate
+   1337.9  50.5%  kmem_alloc_guard_internal
+   1316.9  49.7%  IOBufferMemoryDescriptor::initWithPhysicalMask
+    904.0  34.1%  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start
+    814.0  30.7%  IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources
+    814.0  30.7%  IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources
+    728.0  27.5%  IOBufferMemoryDescriptor::withCapacity
+    717.0  27.1%  IOMalloc_internal
+    709.0  26.8%  kalloc_large
+    701.0  26.5%  __bzero
+    643.3  24.3%  rtc_lapic_set_timer
+    643.3  24.3%  timer_resync_deadlines
+    603.0  22.8%  hndl_allintrs
+    603.0  22.8%  interrupt
+    595.9  22.5%  IOKernelAllocateWithPhysicalRestrict
+    591.9  22.4%  cpm_allocate
+    566.1  21.4%  legacy_write
+    528.9  20.0%  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount
+    528.9  20.0%  IOAHCIFamily`IOAHCIPort::AllocateAHCIRequests
+    528.9  20.0%  AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount
+    522.0  19.7%  lapic_interrupt
+    516.0  19.5%  vm_page_alloc_list
+    511.9  19.3%  IOBufferMemoryDescriptor::inTaskWithPhysicalMask
+    475.9  18.0%  IOAHCIFamily`IOAHCIPort::start
+    475.9  18.0%  AppleAHCIPort`AppleAHCIPort::AttachPort
+    473.9  17.9%  AppleAHCIPort`AppleAHCI::CreatePorts
+
+-- self by image
+   2386.3  90.1%  kernel
+    174.0   6.6%  AppleAHCIPort
+     32.0   1.2%  IOPCIFamily
+     20.0   0.8%  [firmware]
+     18.0   0.7%  IOStorageFamily
+      9.0   0.3%  IOAHCIBlockStorage
+      3.0   0.1%  IONetworkingFamily
+      2.0   0.1%  AppleEFINVRAM
+      1.0   0.0%  AppleVirtIO
+      1.0   0.0%  AppleXsanScheme
+      1.0   0.0%  apfs
+
+-- exits by reason: ms in the VMM, count, us each
+   1349.5        54  25209.5  HLT
+     97.8      6774     14.4  EPT violation
+     19.0       183    104.2  interrupt window
+     15.4      1396     11.0  PAUSE
+      9.5        25    380.4  I/O port
+      5.2      1128      4.6  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     28.3       768     36.9  MMIO 0xfee00380 write LAPIC timer count
+     13.8       770     17.9  MMIO 0xfee00320 read LAPIC LVT timer
+      9.0       395     22.7  MMIO 0xfee000b0 write LAPIC EOI
+      8.8      2146      4.1  RAM first touch, write
+      8.8         2   4409.4  port 0x2052 in
+      8.6       768     11.1  MMIO 0xfee00320 write LAPIC LVT timer
+      4.4       177     24.8  MMIO 0xfee00300 write LAPIC ICR low
+      3.7        13    286.3  MMIO 0xc0000538 write
+      3.6        12    297.4  MMIO 0xc0000938 write
+      2.5       177     13.9  MMIO 0xfee00300 read LAPIC ICR low
+      2.0         8    243.8  MMIO 0xc0000934 write
+      1.6       177      9.1  MMIO 0xfee00310 write LAPIC ICR high
+      1.3       568      2.3  RAM first touch, read
+      1.1        13     82.6  MMIO 0xc0000408 write
+      1.0       177      5.8  MMIO 0xfee00310 read LAPIC ICR high
+      1.0         8    116.6  MMIO 0xc0000138 write
+      0.8        26     32.3  MMIO 0xc0000510 read
+      0.7        13     55.6  MMIO 0xc0000510 write
+      0.7        15     48.0  MMIO 0xc0000530 write
+      0.6         9     66.4  MMIO 0xc0000118 read
+      0.5        14     36.1  MMIO 0xc0000518 read
+      0.4        79      5.4  MMIO 0xfee003e0 write LAPIC timer divide
+      0.4        17     25.2  MMIO 0xc0000110 read
+      0.3        14     21.1  MMIO 0xc0000930 write
+      0.3         5     55.4  port 0x204e out
+      0.3         9     30.0  MMIO 0xc0000534 write
+      0.2         2     98.8  port 0x2012 out
+      0.2        10     17.4  MMIO 0xc0000130 write
+      0.2         5     33.5  MMIO 0xc0000134 write
+      0.1        27      4.5  MMIO 0xc0000514 write
+
+profiler: 75.0 ms taking 1777 samples, 42.2 us each, not counted above
+511000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOBufferMemoryDescriptor::withCapacity;IOBufferMemoryDescriptor::initWithPhysicalMask;IOMalloc_internal;kalloc_large;kmem_
+188000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithC
+110854 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithC
+63000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 63000
+48000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOBufferMemoryDescriptor::withCapacity;IOBufferMemoryDescriptor::initWithPhysicalMask;IOMalloc_internal;kalloc_large;kmem_a
+42000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOAHCIFamily`IOAHCIDevice::SetAHCIRequestCount;IOAHCIFamily`IOAHCIPort::SetAHCIRequestCount;AppleAHCIPort`AppleAHCIPort::Al
+35000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 35000
+33000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOBufferMemoryDescriptor::withCapacity;IOBufferMemoryDescriptor::initWithPhysicalMask;IOMalloc_internal;kalloc_large;kmem_a
+32000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOBufferMemoryDescriptor::withCapacity;IOBufferMemoryDescriptor::initWithPhysicalMask;IOMalloc_internal;kalloc_large;kmem_a
+30000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::start;IOAHCIBlockStorage`AppleAHCIDiskDriver::AllocateResources;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AllocateResources;IOBufferMemoryDescriptor::withCapacity;IOBufferMemoryDescriptor::initWithPhysicalMask;IOMalloc_internal;kalloc_large;kmem_a
+29000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCo
+24000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;pmap_flush_tlbs 24000
+24000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;OSRuntimeCallStructorsInSection;AppleXsanScheme`_GLOBAL__sub_I_AppleXsanDriver.cpp;hndl_allintrs;interrupt;lapic_interrupt;rtclock_intr;timer_intr;running_timers_expire;thread_quantum_expire;timer_resync_deadline
+21000 call_continuation;IOWorkLoop::threadMain;thread_block_reason;thread_invoke;hw_lock_lock_contended 21000
+21000 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 21000
+20000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;OSRuntimeCallStructorsInSection;AppleXsanScheme`_GLOBAL__sub_I_AppleXsanDriver.cpp;OSMetaClass::OSMetaClass;[VMM: interrupt window] 20000
+19000 call_continuation;idle_thread;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 19000
+19000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOStorageFamily`IOFDiskPartitionScheme::probe;IOStorageFamily`IOFDiskPartitionScheme::scan;IOStorageFamily`IOStorage::read;IOStorageFamily`IOBlockStorageDriver::prepareRequest;IOStorageFamily`IOBlockStorageDriver::executeRequest;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite;IOAHCIBlockStorage`IOAHCIDiskQue
+19000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;OSRuntimeCallStructorsInSection;AppleXsanScheme`_GLOBAL__sub_I_AppleXsanDriver.cpp;OSMetaClass::OSMetaClass 19000
+18000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::start;OSRuntimeInitializeCPP;OSRuntimeCallStructorsInSection;AppleXsanScheme`_GLOBAL__sub_I_AppleXsanDriver.cpp;hndl_allintrs;interrupt;lapic_interrupt;rtclock_intr;timer_intr;running_timers_expire;thread_quantum_expire;timer_resync_deadline
+18000 [firmware] 18000
+17000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 17000
+15000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;thread_call_enter1;_pending_call_enqueue;thread
+15000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleVirtIO`AppleVirtIOSocket::start;AppleVirtIO`AppleVirtIOSocket::constructTransactions;AppleVirtIO`AppleVirtIOSocket::constructTransaction;AppleVirtIO`AppleVirtIOSocket::newReceiveTransaction;AppleVirtIO`AppleVirtIOSocket::allocatePacket;mbuf_allocpacket;m_allocpacket_internal;mcache_alloc_e
+15000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleVirtIO`AppleVirtIONetwork::start;AppleVirtIO`AppleVirtIOPCITransport::allocateQueue;AppleVirtIO`AppleVirtIOTransport::allocateQueue;AppleVirtIO`AppleVirtIOQueue::withTransport;AppleVirtIO`AppleVirtIOQueue::initWithTransport;IOBufferMemoryDescriptor::withOptions;IOBufferMemoryDescriptor::in
+15000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCo
+14000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;thread_call_enter1;lck_ticket_contended;hw_lck_
+14000 call_continuation;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 14000
+13000 IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAHCIPort`AppleAHCI::start;AppleAHCIPort`AppleAHCI::CreatePorts;AppleAHCIPort`AppleAHCI::CreateIndividualPort;AppleAHCIPort`AppleAHCIPort::AttachPort;IOAHCIFamily`IOAHCIPort::start;AppleAHCIPort`AppleAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHCIRequestsWithCount;IOAHCIFamily`IOAHCIPort::AllocateAHC
+13000 call_continuation;hndl_allintrs;interrupt;lapic_interrupt;rtclock_intr;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 13000
+#### 5.8 to 6.8 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof: 20.0 s, 4 vCPUs, 35108 samples every 1000 us, 211 kernel images; 32164 interrupts sent, 0 ticks lost
+time 0 is epoch 1798113696.636
+
+== 5.80 to 6.80 s, all vCPUs: 1940 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    613.0  31.6%     80.0  legacy_write
+    234.9  12.1%     26.0  legacy_read
+    226.0  11.7%      8.0  __bzero
+    140.9   7.3%     29.0  legacy_write_icr
+    126.1   6.5%     13.0  legacy_read_icr
+    112.0   5.8%     14.0  AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest
+     53.0   2.7%     16.0  AppleAHCIPort`AppleAHCIPort::ProcessAHCIRequestGated
+     51.0   2.6%      5.0  AppleAHCIPort`AppleAHCIPort::FilterInterruptRequest
+     51.0   2.6%      5.0  hw_lock_lock_contended
+     50.0   2.6%      0.0  machine_idle
+     32.0   1.6%      2.0  AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler
+     24.0   1.2%      0.0  [firmware]
+     23.0   1.2%      0.0  lck_mtx_unlock_slow
+     16.0   0.8%      0.0  lck_mtx_lock_spinwait_x86
+     15.0   0.8%      0.0  AppleAHCIPort`AppleAHCIPort::WritePxSERR
+     11.0   0.6%      1.0  idle_thread
+     10.0   0.5%      8.0  pmap_switch_context
+      9.0   0.5%      2.0  hw_lck_ticket_contended
+      7.0   0.4%      0.0  interrupt
+      6.0   0.3%      0.0  ml_set_interrupts_enabled
+      6.0   0.3%      0.0  lapic_interrupt
+      5.0   0.3%      0.0  zone_meta_find_and_clear_bit
+      5.0   0.3%      0.0  lck_mtx_lock_contended
+      4.0   0.2%      0.0  random_bool_gen_bits
+      4.0   0.2%      0.0  strnlen
+      4.0   0.2%      0.0  upl_deallocate
+      4.0   0.2%      0.0  waitq_wakeup64_nthreads_locked
+      3.0   0.2%      0.0  OSDictionary::getObject
+      3.0   0.2%      0.0  thread_invoke
+      3.0   0.2%      0.0  waitq_assert_wait64
+
+-- total, with callees
+   1772.9  91.4%  call_continuation
+    634.7  32.7%  timer_resync_deadlines
+    634.7  32.7%  rtc_lapic_set_timer
+    613.0  31.6%  legacy_write
+    608.7  31.4%  IOService::doServiceMatch
+    592.7  30.6%  _IOConfigThread::main
+    589.7  30.4%  IOService::probeCandidates
+    588.7  30.3%  thread_dispatch
+    536.7  27.7%  thread_invoke
+    443.1  22.8%  idle_thread
+    422.1  21.8%  IOWorkLoop::threadMain
+    405.1  20.9%  hndl_allintrs
+    405.1  20.9%  interrupt
+    374.7  19.3%  thread_block_reason
+    285.0  14.7%  apfs`AppleAPFSContainer::probe
+    283.0  14.6%  apfs`nx_mount
+    267.0  13.8%  lapic_send_ipi
+    266.1  13.7%  processor_idle
+    266.1  13.7%  IOWorkLoop::runEventSources
+    260.0  13.4%  thread_setrun
+    250.1  12.9%  lapic_interrupt
+    248.1  12.8%  AppleAHCIPort`AppleAHCIEventSource::checkForWork
+    248.1  12.8%  AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest
+    247.7  12.8%  IOStorageFamily`IOStorage::read
+    247.0  12.7%  cpu_interrupt
+    240.0  12.4%  lapic_set_timer
+    234.9  12.1%  legacy_read
+    226.0  11.7%  IOService::startCandidate
+    226.0  11.7%  __bzero
+    216.0  11.1%  zalloc_item
+
+-- self by image
+   1617.9  83.4%  kernel
+    263.0  13.6%  AppleAHCIPort
+     25.0   1.3%  apfs
+     24.0   1.2%  [firmware]
+      5.0   0.3%  sandbox
+      2.0   0.1%  IOAHCIBlockStorage
+      2.0   0.1%  kext
+      1.0   0.1%  AppleAPIC
+
+-- exits by reason: ms in the VMM, count, us each
+   2014.3       297   6773.6  HLT
+    127.0      6417     19.8  EPT violation
+      5.9       749      7.9  PAUSE
+      2.1       627      3.4  host interrupt
+      0.8       122      6.4  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     18.8       769     24.4  MMIO 0xfee00320 read LAPIC LVT timer
+     14.9       468     31.8  MMIO 0xfee000b0 write LAPIC EOI
+     14.3       770     18.6  MMIO 0xfee00380 write LAPIC timer count
+     12.8       770     16.6  MMIO 0xfee00320 write LAPIC LVT timer
+     11.5        78    147.2  MMIO 0xc0000538 write
+      8.3       346     24.1  MMIO 0xfee00300 write LAPIC ICR low
+      6.5       345     18.9  MMIO 0xfee00310 write LAPIC ICR high
+      5.9       520     11.3  RAM first touch, write
+      4.7       345     13.6  MMIO 0xfee00310 read LAPIC ICR high
+      4.1       345     11.8  MMIO 0xfee00300 read LAPIC ICR low
+      3.7       226     16.4  MMIO 0xfee003e0 write LAPIC timer divide
+      3.4        77     43.8  MMIO 0xc0000530 read
+      2.4       156     15.4  MMIO 0xc0000510 read
+      2.3         7    352.4  MMIO 0xc0000138 write
+      1.8         3    646.1  MMIO 0xc0000938 write
+      1.7       155     11.1  MMIO 0xc0000514 write
+      1.4        78     18.5  MMIO 0xc0000520 read
+      1.2        78     15.3  MMIO 0xc0000518 read
+      1.0        78     12.4  MMIO 0xc0000408 write
+      0.8        78      9.6  MMIO 0xc0000534 write
+      0.6        78      8.3  MMIO 0xc0000534 read
+      0.6        78      8.1  MMIO 0xc0000510 write
+      0.5        78      6.9  MMIO 0xc0000408 read
+      0.5        78      6.6  MMIO 0xc0000538 read
+      0.5        78      6.0  MMIO 0xc0000530 write
+      0.5        78      6.0  MMIO 0xc0000514 read
+      0.3         7     49.9  MMIO 0xc0000118 read
+      0.3       114      2.9  RAM first touch, read
+      0.3         3    110.8  MMIO 0xc0000934 write
+      0.3         6     52.5  MMIO 0xc0000134 write
+
+profiler: 107.8 ms taking 1759 samples, 61.3 us each, not counted above
+131146 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 131146
+99000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;apfs`AppleAPFSContainerScheme::start;apfs`CryptoBufferDescriptor::withCapacity;IOMallocData;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 99000
+98000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest 98000
+62000 call_continuation;IOWorkLoop::threadMain;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_write 62000
+60000 call_continuation;idle_thread;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 60000
+57000 call_continuation;idle_thread;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 57000
+50000 call_continuation;idle_thread;processor_idle;machine_idle 50000
+42000 call_continuation;thread_call_thread;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_write 42000
+32000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_write 32000
+30000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 30000
+28000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;thread_call_enter1;_pending_call_enqueue;thread
+25146 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;thread_call_enter1;_pending_call_enqueue;thread
+25000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;IOStorageFamily`IOBlockStorageDriver::prepareRe
+24000 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;legacy_write;[VMM: EPT violation] 24000
+24000 [firmware] 24000
+21000 call_continuation;IOWorkLoop::threadMain;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_read 21000
+20000 call_continuation;IOWorkLoop::threadMain;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_write;[VMM: EPT violation] 20000
+20000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;apfs`AppleAPFSContainer::probe;apfs`nx_mount;apfs`nx_checkpoint_find_highest_xid;apfs`iokit_read;IOStorageFamily`IOStorage::read;IOStorageFamily`IOStorageSyncer::wait;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_write 20000
+19000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 19000
+18000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;AppleAHCIPort`AppleAHCIPort::CompleteCommands;AppleAHCIPort`AppleAHCIPort::AHCICompleteRequest;IOAHCIFamily`IOAHCIDevice::CompleteRequest;IOAHCIBlockStorage`IOAHCIDiskQueueManager::RequestCallback;IOStorageFamily`IOBlockStorageDriver::prepareRe
+17000 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;AppleACPIPlatform`AppleACPICPUInterruptController::handleInterrupt;AppleACPIPlatform`AppleACPIPlatformExpert::dispatchGlobalInterrupt;AppleAPIC`AppleAPICInterruptController::handleInterrupt;IOSharedInterruptController::handleInterrupt;AppleAHCIPort`AppleAHCI::PrimaryInterruptHandler 17000
+17000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;apfs`AppleAPFSContainer::probe;apfs`nx_mount;apfs`nx_checkpoint_find_highest_xid;apfs`iokit_read;IOStorageFamily`IOStorage::read;IOStorageFamily`IOBlockStorageDriver::prepareRequest;IOStorageFamily`IOBlockStorageDriver::executeRequest;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite;IOAHCIBlockStorage`IOAHCID
+16000 IOService::doServiceMatch;IOService::probeCandidates;apfs`AppleAPFSContainer::probe;apfs`nx_mount;apfs`nx_checkpoint_find_highest_xid;apfs`iokit_read;IOStorageFamily`IOStorage::read;IOStorageFamily`IOBlockStorageDriver::prepareRequest;IOStorageFamily`IOBlockStorageDriver::executeRequest;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite;IOAHCIBlockStorage`IOAHCIDiskQueueManager::DriveActiveQueue;IOAHCI
+15000 call_continuation;IOWorkLoop::threadMain;thread_block_reason;thread_invoke;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 15000
+15000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;apfs`AppleAPFSContainer::probe;apfs`nx_mount;apfs`nx_checkpoint_find_highest_xid;apfs`iokit_read;IOStorageFamily`IOStorage::read;IOStorageFamily`IOBlockStorageDriver::prepareRequest;IOStorageFamily`IOBlockStorageDriver::executeRequest;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite;lck_mtx_unlock_slow 15000
+14000 call_continuation;thread_call_thread;thread_call_invoke;IOAHCIBlockStorage`IOAHCIDiskQueueManager::DriveActiveQueue;lck_mtx_lock_contended;lck_mtx_lock_wait_x86;waitq_assert_wait64;waitq_assert_wait64_locked;turnstile_update_inheritor_locked;hw_lock_lock_contended 14000
+14000 call_continuation;IOWorkLoop::threadMain;IOWorkLoop::runEventSources;AppleAHCIPort`AppleAHCIEventSource::checkForWork;AppleAHCIPort`AppleAHCIPort::HandleInterruptRequest;[VMM: EPT violation] 14000
+14000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;apfs`AppleAPFSContainerScheme::start;apfs`CryptoBufferDescriptor::withCapacity;OSObject_typed_operator_new;zalloc_item;zone_expand_locked;__bzero 14000
+14000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;apfs`AppleAPFSContainer::probe;apfs`nx_mount;apfs`iokit_read;IOStorageFamily`IOStorage::read;IOStorageFamily`IOBlockStorageDriver::prepareRequest;IOStorageFamily`IOBlockStorageDriver::executeRequest;IOAHCIBlockStorage`IOAHCIBlockStorageDriver::AsyncReadWrite;lck_mtx_unlock_wakeup_tail;waitq_wakeup64_nthreads_locked;thre
+13000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;lapic_set_timer;legacy_read 13000

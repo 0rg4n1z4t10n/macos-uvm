@@ -1,0 +1,14 @@
+12:02:45
+System-wide memory free percentage: 90%
+Pages free:                              975204.
+Pages wired down:                        337213.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    97Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+34038 195612  83.4   00:02 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /
+34043    996  30.4   00:01 /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++filt -n
+  544   7360   0.5   17:40 /System/Library/PrivateFrameworks/FamilyCircle.framework/Versions/A/Resources/familycircled
+  635   2736   0.3   17:26 /usr/libexec/taskgated
+  144   2816   0.3   18:01 /usr/sbin/notifyd
+ps: stdout: Broken pipe

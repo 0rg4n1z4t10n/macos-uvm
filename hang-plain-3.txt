@@ -1,0 +1,184 @@
+[    0.020692]: Longterm timer threshold: 1000 ms
+[    0.024313]: PMAP: PCID enabled
+[    0.027166]: Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+[    0.165213]: pmap_startup() delaying init/free of page nums > 0x200000
+[    1.626343]: pmap_startup() init/release time: 1461265 microsec
+[    1.626351]: pmap_startup() delayed init/release of 0 pages
+[    1.626352]: vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+[    1.629881]: VM boostrap: 64 maps, 153 entries and 128 holes available
+[    1.631015]: Maximum number of VM swap files: 100
+[    1.632258]: kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+[    2.827008]: "vm_compressor_mode" is 4
+[    2.829238]: VM bootstrap done: 48 maps, 113 entries and 117 holes left
+[    2.998609]: Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+[    2.999065]: Long logs support configured: size: 16384
+[    2.999165]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[    3.001224]: Firehose configured: 16 chunks, 8 io pages
+[    3.001323]: [trap_telemetry] trap_telemetry_init
+[    3.002150]: standard timeslicing quantum is 10000 us
+[    3.002154]: standard background quantum is 2500 us
+[    3.002721]: mig_table_max_displ = 54 mach_kobj_count = 379
+[    3.934411]: PMRD: PMTraceWorker 0x75d4262952cc1d7
+[    3.937131]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[    3.948021]: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+[    3.948548]: calling mpo_policy_init for AppleImage4
+[    3.948554]: Security policy loaded: AppleImage4 hooks (AppleImage4)
+[    3.957000]: PMRD: power event 7 args 0x75d425dc8746547 0x0
+[    3.957014]: PMRD: power event 7 args 0x75d425dc8745287 0x0
+[    3.958528]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[    3.958953]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    3.959114]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[    3.960779]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[    3.960786]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[    3.960996]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[    3.961447]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[    3.961459]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[    3.961462]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    3.961464]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x30064
+[    3.961469]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    3.961470]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[    3.961473]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    3.963052]: ACPI: ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+[    3.963076]: 
+[    3.964286]: ACPI: ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
+[    3.964301]: 
+[    3.964334]: ACPI: ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+[    3.964345]: 
+[    3.964365]: ACPI: ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+[    3.964375]: 
+[    3.964520]: ACPI: ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+[    3.964700]: 
+[    3.964731]: ACPI: ACPI: FACS 0x00000000000F2BC0 000040FACS 0x00000000000F2BC0 000040
+[    3.964737]: 
+[    3.964757]: ACPI: ACPI: FACS 0x00000000000F2BC0 000040FACS 0x00000000000F2BC0 000040
+[    3.964762]: 
+[    3.964784]: ACPI: ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+[    3.964793]: 
+[    3.964815]: ACPI: ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+[    3.964826]: 
+[    3.964848]: ACPI: ACPI: SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+[    3.964858]: 
+[    3.969000]: ACPI: ACPI: 2 ACPI AML tables successfully acquired and loaded2 ACPI AML tables successfully acquired and loaded
+[    3.969011]: 
+[    3.985749]: pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+[    3.985762]: pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+[    3.990396]: PMRD: power event 7 args 0x75d425dc8745787 0x0
+[    3.990587]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[    3.990603]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    3.991833]: AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+[    3.992094]: AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+[    3.994013]: cpu_data_alloc(1) <ptr> desc_table: <ptr> ldt: <ptr> int_stack: 0x<ptr>-0x<ptr>
+[    3.994025]: AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+[    3.994693]: cpu_data_alloc(2) <ptr> desc_table: <ptr> ldt: <ptr> int_stack: 0x<ptr>-0x<ptr>
+[    3.994819]: AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+[    3.995333]: cpu_data_alloc(3) <ptr> desc_table: <ptr> ldt: <ptr> int_stack: 0x<ptr>-0x<ptr>
+[    3.997760]: com_apple_sockwall_start(): Disabling legacy firewall NKE.initUDIDEnforcement: /product node not found
+[    3.999709]: AMFI: queried model name from device tree: BHYVE
+[    3.999839]: calling mpo_policy_init for AMFI
+[    3.999844]: Security policy loaded: Apple Mobile File Integrity (AMFI)
+[    4.000201]: AMFI: Booted in a VM
+[    4.000208]: calling mpo_policy_init for Sandbox
+[    4.000506]: virtual machine detectedApplied builtin kext configuration.Security policy loaded: Seatbelt sandbox policy (Sandbox)
+[    4.010160]: calling mpo_policy_init for Quarantine
+[    4.010427]: Security policy loaded: Quarantine policy (Quarantine)
+[    4.011199]: Initializing vnode cacheASP: initializing bastion sandbox callback
+[    4.011898]: no external trust caches found (segment length is zero)
+[    4.023372]: TimeSyncTime is mach_absolute_time nanoseconds
+[    4.029295]: ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+[    4.029399]: ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+[    4.029404]: ACMTRM: isFastSimTarget: isFastSim = NO.
+[    4.029411]: ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+[    4.029415]: ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+[    4.029417]: AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+[    4.029428]: AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+[    4.031328]: AppleCyrus[0x100000121]::probe(IOResources)
+[    4.032451]: AppleKeyStoreTest[0x100000125]::probe(IOResources)
+[    4.036037]: AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+[    4.036048]: AppleCredentialManager: initImpl: called, KE[1].
+[    4.036942]: AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+[    4.046031]: Started cpu 1 (lapic id 00000001)
+[    4.048102]: ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+[    4.048669]: ACM: InitCredentialEngine: Global credential set created, CS[20].
+[    4.048684]: ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+[    4.048690]: ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+[    4.048879]: ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+[    4.048886]: ACM: Env_SetDataProvider: data provider *set* for var[25].
+[    4.048891]: ACM: Env_SetDataProvider: data provider *set* for var[27].
+[    4.048894]: ACM: Env_SetDataProvider: data provider *set* for var[36].
+[    4.048897]: ACM: Env_SetDataProvider: data provider *set* for var[22].
+[    4.048900]: ACM: Env_SetDataProvider: data provider *set* for var[29].
+[    4.048902]: ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+[    4.048906]: ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+[    4.048910]: ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+[    4.048915]: ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+[    4.049039]: ACM: Env_SetDataProvider: data provider *set* for var[47].
+[    4.049057]: ACMFirstResponderKernelService: init: called, .
+[    4.049724]: ACMTRM-S: init: called, starting PersistentStore service.
+[    4.050142]: ACMTRM-A: init: called, starting TRM Analytics service.
+[    4.050280]: ACMTRM-C: init: called, starting AccessoryCache service.
+[    4.050286]: ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+[    4.050292]: ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+[    4.050299]: ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+[    4.050438]: ACMTRM: init: called, starting TRM service.
+[    4.050572]: ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+[    4.050581]: ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+[    4.050594]: ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+[    4.050600]: ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+[    4.050605]: ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+[    4.050609]: ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+[    4.050615]: ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+[    4.050625]: ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+[    4.050633]: ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+[    4.050639]: ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+[    4.050891]: ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+[    4.050898]: ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+[    4.050903]: ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+[    4.050907]: ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+[    4.050912]: ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+[    4.050916]: ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+[    4.050920]: ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+[    4.051083]: ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+[    4.051091]: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.051209]: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.051220]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.054902]: Started cpu 2 (lapic id 00000002)
+[    4.051237]: AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:2508
+[    4.055192]: ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+[    4.055198]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.055215]: ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+[    4.055220]: ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+[    4.055224]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.055235]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.055245]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.055259]: AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestrictedModeKernelService.cpp:2534
+[    4.055270]: ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+[    4.055274]: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+[    4.055418]: ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+[    4.055536]: ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+[    4.055546]: ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+[    4.055551]: ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+[    4.055558]: ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+[    4.055563]: ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255 HID=0, CUR: U(0) -(255).
+[    4.055584]: ACMLockdownModeKernelService: init: called, .
+[    4.055588]: ACMLockdownModeKernelService: init: returning, result = true.
+[    4.055593]: AppleCredentialManager: initImpl: KE[1] INITED.
+[    4.055598]: AppleCredentialManager: initImpl: returning, KE[1] -> true.
+[    4.055602]: AppleCredentialManager: startImpl: called, KE[1].
+[    4.056115]: ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+[    4.056123]: ACMLockdownModeKernelService: start: called, .
+[    4.056126]: ACMLockdownModeKernelService: start: returning, result = true.
+[    4.056515]: AppleCredentialManager: startImpl: registering notifications.
+[    4.056528]: AppleCredentialManager: startImpl: KE[1] STARTED.
+[    4.056530]: PMRD: power event 7 args 0x75d425dc87460e7 0x0
+[    4.056533]: AppleCredentialManager: startImpl: returning, KE[1] -> true.
+[    4.056538]: AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+[    4.056544]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x60064
+[    4.056547]: AppleCyrus[0x100000121]::start(IOResources) <1>
+[    4.056800]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    4.056811]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x70064
+[    4.056815]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    4.057235]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x80064
+[    4.057329]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    4.058807]: [0 (ctx)] virtual bool AppleDiskImagesController::start(IOService *)::163: kext version: 385.140.4
+[    4.065268]: Debugger: Unexpected kernel trap number: 0xe, RIP: 0x3, CR2: 0x3
+

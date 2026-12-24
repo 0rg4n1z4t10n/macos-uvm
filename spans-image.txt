@@ -1,0 +1,828 @@
+#### 6.3 to 7.3 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 6.30 to 7.30 s, all vCPUs: 1000 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    624.1  62.4%     10.0  OSUnserializeXMLparse
+    197.9  19.8%      3.0  __bzero
+     80.0   8.0%      1.0  getString
+     35.0   3.5%      2.0  getTag
+     11.0   1.1%      0.0  zalloc_item
+     10.0   1.0%      0.0  getCFEncodedData
+      6.0   0.6%      0.0  zone_early_scramble_rr
+      5.0   0.5%      0.0  random_bool_gen_bits
+      4.0   0.4%      0.0  OSSymbolPool::insertSymbol
+      3.0   0.3%      0.0  zfree_item
+      3.0   0.3%      0.0  OSSymbolPool::findSymbol
+      2.0   0.2%      0.0  kalloc_ext
+      2.0   0.2%      0.0  zone_expand_locked
+      2.0   0.2%      0.0  zalloc_cached_import
+      2.0   0.2%      0.0  getNumber
+      2.0   0.2%      0.0  kernel_memory_populate_object_and_unlock
+      2.0   0.2%      0.0  vm_page_insert_internal
+      1.0   0.1%      0.0  OSObject::taggedRelease
+      1.0   0.1%      0.0  zcram_and_lock
+      1.0   0.1%      0.0  pmap_pte.5869
+      1.0   0.1%      0.0  OSSymbol::taggedRetain
+      1.0   0.1%      0.0  zfree_ext
+      1.0   0.1%      0.0  OSNumber::init
+      1.0   0.1%      0.0  pmap_enter_options
+
+-- total, with callees
+   1000.0 100.0%  OSUnserializeXMLparse
+   1000.0 100.0%  KLDBootstrap::readStartupExtensions
+   1000.0 100.0%  OSUnserializeXML
+   1000.0 100.0%  PE_init_iokit
+   1000.0 100.0%  kernel_bootstrap_thread
+   1000.0 100.0%  KLDBootstrap::readPrelinkedExtensions
+   1000.0 100.0%  call_continuation
+    227.9  22.8%  zalloc_item
+    205.9  20.6%  zone_expand_locked
+    197.9  19.8%  __bzero
+     98.0   9.8%  kalloc_ext
+     86.0   8.6%  getString
+     56.0   5.6%  OSSymbol::withCString
+     35.0   3.5%  getTag
+     30.0   3.0%  OSString::initWithCString
+     26.9   2.7%  OSString::MetaClass::alloc
+     24.0   2.4%  OSSymbol::MetaClass::alloc
+     23.0   2.3%  OSDictionary::initWithCapacity
+     22.0   2.2%  OSNumber::MetaClass::alloc
+     14.0   1.4%  OSData::initWithCapacity
+     14.0   1.4%  OSData::initWithBytes
+     11.0   1.1%  zone_early_scramble_rr
+     10.0   1.0%  getCFEncodedData
+      8.0   0.8%  OSDictionary::MetaClass::alloc
+
+-- self by image
+   1000.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+      2.7      1723      1.6  EPT violation
+      0.6       677      0.9  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      1.6      1040      1.5  RAM first touch, write
+      1.1       684      1.6  RAM first touch, read
+
+profiler: 13.4 ms taking 559 samples, 23.9 us each, not counted above
+614097 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 614097
+79000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 79000
+40000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 40000
+33000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getTag 33000
+24000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::initWithCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 24000
+22903 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 22903
+22000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 22000
+20000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 20000
+18000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbol::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 18000
+17000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSNumber::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 17000
+14000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSData::initWithBytes;OSData::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 14000
+10000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getCFEncodedData 10000
+10000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;[VMM: host interrupt] 10000
+7000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 7000
+4000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbolPool::insertSymbol 4000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zfree_item 3000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero;[VMM: EPT violation] 3000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbolPool::findSymbol 3000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item 3000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSData::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 3000
+#### 7.3 to 8.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 7.30 to 8.50 s, all vCPUs: 1732 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    384.9  22.2%      1.0  OSUnserializeXMLparse
+    205.0  11.8%     10.0  mp_rendezvous_action
+    186.0  10.7%      1.0  __bzero
+     90.0   5.2%      9.0  legacy_write
+     59.0   3.4%      3.0  delay_for_interval
+     59.0   3.4%      2.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+     41.0   2.4%      1.0  legacy_read_icr
+     36.0   2.1%      2.0  pmap_flush_tlbs
+     33.1   1.9%      1.0  ml_phys_read_data
+     33.1   1.9%      3.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+     31.0   1.8%      1.0  OSDictionary::setObject
+     29.0   1.7%      0.0  getString
+     29.0   1.7%      3.0  legacy_write_icr
+     27.0   1.6%      0.0  legacy_read
+     26.0   1.5%     14.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+     24.0   1.4%      2.0  machine_idle
+     23.0   1.3%      1.0  OSDictionary::getObject
+     17.0   1.0%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     17.0   1.0%      0.0  intel_startCPU
+     14.0   0.8%      3.0  hw_lock_lock_contended
+     13.0   0.8%      0.0  getTag
+     13.0   0.8%      4.0  ml_set_interrupts_enabled
+     13.0   0.8%      0.0  mp_rendezvous
+     12.0   0.7%      1.0  OSSymbolPool::findSymbol
+
+-- total, with callees
+   1648.3  95.2%  call_continuation
+    732.9  42.3%  kernel_bootstrap_thread
+    707.9  40.9%  PE_init_iokit
+    707.9  40.9%  KLDBootstrap::readStartupExtensions
+    657.3  37.9%  IOService::probeCandidates
+    655.3  37.8%  IOService::doServiceMatch
+    653.3  37.7%  _IOConfigThread::main
+    582.9  33.6%  KLDBootstrap::readPrelinkedExtensions
+    539.9  31.2%  OSUnserializeXML
+    538.9  31.1%  OSUnserializeXMLparse
+    485.3  28.0%  IOService::startCandidate
+    278.0  16.0%  mp_rendezvous_action
+    246.0  14.2%  interrupt
+    246.0  14.2%  lapic_interrupt
+    246.0  14.2%  hndl_allintrs
+    221.0  12.8%  OSKext::loadKextWithIdentifier
+    218.0  12.6%  OSKext::load
+    196.0  11.3%  mp_cpus_call_action
+    196.0  11.3%  cpu_signal_handler
+    187.0  10.8%  __bzero
+    146.0   8.4%  IOCatalogue::isModuleLoaded
+    143.0   8.3%  idle_thread
+    133.0   7.7%  zalloc_item
+    132.0   7.6%  processor_idle
+
+-- self by image
+   1473.0  85.0%  kernel
+     92.1   5.3%  IOACPIFamily
+     51.0   2.9%  corecrypto
+     28.1   1.6%  AppleAPIC
+     21.0   1.2%  AppleACPIPlatform
+      8.0   0.5%  IOPCIFamily
+      5.0   0.3%  IOSkywalkFamily
+      5.0   0.3%  IOHIDFamily
+      4.1   0.2%  AppleSMC
+      4.0   0.2%  AppleCredentialManager
+      4.0   0.2%  IOTimeSyncFamily
+      4.0   0.2%  [firmware]
+      3.0   0.2%  AppleImage4
+      3.0   0.2%  IOUSBHostFamily
+      3.0   0.2%  sandbox
+      3.0   0.2%  IOBluetoothFamily
+      2.0   0.1%  IOStorageFamily
+      2.0   0.1%  AppleSSE
+      2.0   0.1%  EndpointSecurity
+      1.0   0.1%  watchdog
+      1.0   0.1%  AppleSEPManager
+      1.0   0.1%  CoreTrust
+      1.0   0.1%  AppleDiskImages2
+      1.0   0.1%  AppleFDEKeyStore
+
+-- exits by reason: ms in the VMM, count, us each
+    141.0       115   1222.0  HLT
+     37.6      4014      9.4  EPT violation
+     15.5      4009      3.9  PAUSE
+      4.3        63     68.9  interrupt window
+      4.1      1293      3.2  host interrupt
+      2.4      1058      2.3  I/O port
+      0.2        34      5.4  RDMSR
+      0.1        12     10.2  WRMSR
+      0.1         3     38.2  CPUID
+      0.0        15      2.9  CR access
+      0.0         3      2.1  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     19.7        53    373.4  MMIO 0xfec00010 write IOAPIC
+      4.8       111     43.2  MMIO 0xfee000b0 write LAPIC EOI
+      2.2       116     19.1  MMIO 0xfee00300 write LAPIC ICR low
+      1.8       228      8.1  MMIO 0xfee00320 write LAPIC LVT timer
+      1.8      1172      1.5  RAM first touch, write
+      1.7       953      1.7  RAM first touch, read
+      1.2       420      2.9  port 0x71 in RTC
+      1.1       225      4.8  MMIO 0xfee00320 read LAPIC LVT timer
+      0.9       222      3.9  MMIO 0xfee00380 write LAPIC timer count
+      0.7       421      1.6  port 0x70 out RTC
+      0.3       110      2.9  MMIO 0xfee00310 read LAPIC ICR high
+      0.3       116      2.7  MMIO 0xfee00310 write LAPIC ICR high
+      0.3       110      2.7  MMIO 0xfee00300 read LAPIC ICR low
+      0.2        89      2.8  port 0x304 in SMC
+      0.2        56      3.3  MMIO 0xfec00000 write IOAPIC
+      0.2         2     97.0  MMIO 0xe00f801c write
+      0.2        17     10.2  MMIO 0xe0000004 read
+      0.1         3     44.7  RDMSR 0x1d9
+      0.1         2     67.0  MMIO 0xe0028008 read
+      0.1         3     38.2  CPUID 0x7
+      0.1         3     36.9  WRMSR 0x1d9
+      0.1        29      3.2  MMIO 0xfee003e0 write LAPIC timer divide
+      0.1        18      5.0  MMIO 0xe0010004 read
+      0.0         8      5.9  MMIO 0xe003000d read
+
+profiler: 7.6 ms taking 1353 samples, 5.6 us each, not counted above
+sort: Broken pipe
+383903 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 383903
+98000 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 98000
+56000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPICPU::start;AppleACPIPlatform`AppleACPICPU::startSerialized;ml_processor_register;cpu_topology_start_cpu;processor_boot;processor_dostartup;intel_startCPU;mp_rendezvous_action;start_cpu;delay_for_interval 56000
+47000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioRead8 47000
+31000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;pmap_flush_tlbs 31000
+30000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 30000
+30000 call_continuation;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 30000
+29000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::setObject 29000
+29000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 29000
+27097 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioWrite8 27097
+27000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 27000
+22000 call_continuation;idle_thread;processor_idle;machine_idle 22000
+20000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;OSKext::sendAllKextPersonalitiesToCatalog;IOCatalogue::addDrivers;OSOrderedSet::setObject;IOServiceOrdering;IOServiceObjectOrder;OSDictionary::getObject 20000
+20000 call_continuation;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 20000
+17000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOPCIFamily`IOPCIBridge::configOp;IOWorkLoop::runAction;IOPCIFamily`IOPCIBridge::configOp;IOPCIFamily`IOPCIConfigurator::addHostBridge;IOPCIFamily`IOPCIConfigurator::configure;IOPCIFamily`IOP
+17000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPICPU::start;AppleACPIPlatform`AppleACPICPU::startSerialized;ml_processor_register;cpu_topology_start_cpu;processor_boot;processor_dostartup;intel_startCPU 17000
+16000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::loadKernelExternalComponents;OSKext::loadKextWithIdentifier;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::load;OSKext::start;corecrypto`corecrypto_kext_start;corecrypto`fipspost_post;corecrypto`fipspost_post_integrity;corecrypto`fipspost_get_hmac;corecrypto`ccdigest_update_internal;corecrypto`Accelera
+15000 Thread_continue;thread_continue;thread_dispatch;timer_resync_deadlines;rtc_lapic_set_timer;legacy_read 15000
+15000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOPCIFamily`IOPCIBridge::configOp;IOWorkLoop::runAction;IOPCIFamily`IOPCIBridge::configOp;IOPCIFamily`IOPCIConfigurator::addHostBridge;IOPCIFamily`IOPCIConfigurator::configure;IOPCIFamily`IOP
+14000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleAPIC`AppleAPICInterruptController::start;AppleAPIC`AppleAPICInterruptController::resetVectorTable;AppleAPIC`AppleAPICInterruptController::writeVectorEntry;[VMM: EPT violation] 14000
+#### 0.5 to 2.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 0.50 to 2.50 s, all vCPUs: 1827 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+   1010.1  55.3%     15.0  pmap_startup
+    210.0  11.5%      5.0  vm_page_bootstrap
+    194.0  10.6%      3.0  kernel_collection_adjust_fileset_entry_addrs
+    184.0  10.1%      2.0  vstart
+     94.0   5.1%      0.0  __bzero
+     22.0   1.2%      8.0  cpuid_vmm_info
+     12.0   0.7%      0.0  vm_page_queue_enter_clump
+     11.0   0.6%      0.0  pmap_next_page
+      8.0   0.4%      0.0  early_random_init
+      8.0   0.4%      0.0  vm_page_free_queue_enter_list
+      8.0   0.4%      0.0  lck_mtx_lock_spin_always
+      7.0   0.4%      1.0  [firmware]
+      4.0   0.2%      0.0  qsort.specialized.12
+      3.0   0.2%      0.0  PE_set_kc_header
+      3.0   0.2%      0.0  lck_attr_startup_init
+      3.0   0.2%      0.0  lck_mtx_init
+      3.0   0.2%      0.0  lck_mtx_unlock_slow
+      2.0   0.1%      0.0  strncmp
+      2.0   0.1%      2.0  cpuid_set_info
+      2.0   0.1%      0.0  ml_get_timebase
+      2.0   0.1%      0.0  cpu_desc_init
+      2.0   0.1%      0.0  kernel_startup_initialize_upto
+      2.0   0.1%      0.0  csr_bootstrap
+      2.0   0.1%      0.0  lck_rw_startup_init
+
+-- total, with callees
+   1328.1  72.7%  x86_init_wrapper
+   1328.1  72.7%  i386_init
+   1267.1  69.4%  machine_startup
+   1266.1  69.3%  kernel_bootstrap
+   1265.1  69.2%  vm_mem_bootstrap
+   1265.1  69.2%  vm_page_bootstrap
+   1052.1  57.6%  pmap_startup
+    492.0  26.9%  vstart
+    490.0  26.8%  [user]
+    194.0  10.6%  kernel_collection_adjust_fileset_entry_addrs
+    194.0  10.6%  kernel_collection_adjust_mh_addrs
+     94.0   5.1%  __bzero
+     31.0   1.7%  vm_page_free_queue_enter_list
+     22.0   1.2%  cpuid_vmm_info
+     22.0   1.2%  tsc_init
+     22.0   1.2%  kernel_startup_initialize_upto
+     15.0   0.8%  early_random
+     15.0   0.8%  early_random_init
+     12.0   0.7%  vm_page_queue_enter_clump
+     11.0   0.6%  pmap_next_page
+      8.0   0.4%  lck_mtx_lock_spin_always
+      7.0   0.4%  [firmware]
+      5.0   0.3%  lck_grp_init_flags
+      4.0   0.2%  cpuid_set_info
+
+-- self by image
+   1820.1  99.6%  kernel
+      7.0   0.4%  [firmware]
+
+-- exits by reason: ms in the VMM, count, us each
+     16.2     10512      1.5  EPT violation
+      8.1       287     28.4  CPUID
+      1.3       985      1.3  host interrupt
+      0.2        11     20.2  RDMSR
+      0.1        15      5.3  I/O port
+      0.0         4      5.7  WRMSR
+      0.0         2      2.2  CR access
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     12.2      7856      1.6  RAM first touch, write
+      3.9      2652      1.5  RAM first touch, read
+      0.2         5     36.2  CPUID 0x4
+      0.1         1    138.9  CPUID 0x40003e00
+      0.1         1    134.9  CPUID 0x40000800
+      0.1         3     34.2  CPUID 0x0
+      0.1         3     34.0  CPUID 0x7
+      0.1         3     31.9  CPUID 0xd
+      0.1         2     39.3  RDMSR 0x199
+      0.1         2     34.8  CPUID 0x1
+      0.1         1     60.6  RDMSR 0x35
+      0.1         1     51.3  CPUID 0x4000af00
+      0.0         1     48.1  CPUID 0x40002300
+      0.0         1     47.0  CPUID 0x40002400
+      0.0         1     39.5  CPUID 0x4000bc00
+      0.0         2     19.7  RDMSR 0x198
+      0.0         1     39.3  CPUID 0x40000010
+      0.0         1     39.0  CPUID 0x2
+      0.0         2     18.9  port 0x3ff out COM1
+      0.0         1     36.3  CPUID 0x40002f00
+      0.0         1     36.1  CPUID 0x4000c000
+      0.0         1     35.9  RDMSR 0x1d9
+      0.0         1     34.5  CPUID 0x40006400
+      0.0         1     34.3  CPUID 0x40008f00
+
+profiler: 5.7 ms taking 1591 samples, 3.6 us each, not counted above
+995097 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup 995097
+205000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap 205000
+191000 [user];vstart;kernel_collection_adjust_mh_addrs;kernel_collection_adjust_fileset_entry_addrs 191000
+180000 [user];vstart 180000
+90000 [user];vstart;__bzero 90000
+15000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;[VMM: EPT violation] 15000
+14000 x86_init_wrapper;i386_init;tsc_init;cpuid_vmm_info 14000
+12000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;vm_page_queue_enter_clump 12000
+11000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;pmap_next_page 11000
+8000 x86_init_wrapper;i386_init;tsc_init;cpuid_vmm_info;[VMM: CPUID] 8000
+8000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_lock_spin_always 8000
+8000 [user];vstart;early_random;early_random_init 8000
+7000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list 7000
+6000 [firmware] 6000
+4000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;[VMM: EPT violation] 4000
+4000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_grp_init_flags;__bzero 4000
+4000 x86_init_wrapper;i386_init;kernel_startup_bootstrap;qsort.specialized.12 4000
+3000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_unlock_slow 3000
+3000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_mtx_init 3000
+3000 x86_init_wrapper;i386_init;kernel_startup_initialize_upto;lck_attr_startup_init 3000
+#### 2.5 to 4.2 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 2.50 to 4.20 s, all vCPUs: 1700 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+   1179.9  69.4%     17.0  pmap_startup
+    467.1  27.5%     17.0  __bzero
+     16.0   0.9%      0.0  vm_page_queue_enter_clump
+      9.0   0.5%      0.0  vm_page_free_queue_enter_list
+      8.0   0.5%      0.0  lck_mtx_lock_spin_always
+      3.0   0.2%      0.0  pmap_next_page
+      2.0   0.1%      0.0  zalloc_random_uniform32
+      1.0   0.1%      0.0  IOLockUnlock
+      1.0   0.1%      0.0  lck_mtx_unlock_slow
+      1.0   0.1%      0.0  memcpy
+      1.0   0.1%      0.0  zone_bootstrap
+      1.0   0.1%      0.0  zone_create_ext
+      1.0   0.1%      0.0  zone_init_defaults
+      1.0   0.1%      0.0  __vm_map_init_block_invoke
+      1.0   0.1%      0.0  vm_map_enter
+      1.0   0.1%      0.0  vm_map_store_lookup_entry
+      1.0   0.1%      0.0  strncmp
+      1.0   0.1%      0.0  kmem_suballoc
+      1.0   0.1%      0.0  kmem_alloc_guard_internal
+      1.0   0.1%      1.0  vm_map_simplify
+      1.0   0.1%      0.0  vm_page_free_queue_grab
+      1.0   0.1%      0.0  vm_page_alloc_list
+
+-- total, with callees
+   1700.0 100.0%  i386_init
+   1700.0 100.0%  kernel_bootstrap
+   1700.0 100.0%  vm_mem_bootstrap
+   1700.0 100.0%  x86_init_wrapper
+   1700.0 100.0%  machine_startup
+   1217.9  71.6%  vm_page_bootstrap
+   1217.9  71.6%  pmap_startup
+    472.1  27.8%  kernel_startup_initialize_upto
+    471.1  27.7%  kmem_range_init
+    470.1  27.7%  kmem_alloc_guard_internal
+    468.1  27.5%  pmap_init
+    468.1  27.5%  vm_page_alloc_list
+    467.1  27.5%  __bzero
+     35.0   2.1%  vm_page_free_queue_enter_list
+     16.0   0.9%  vm_page_queue_enter_clump
+      8.0   0.5%  lck_mtx_lock_spin_always
+      4.0   0.2%  zone_bootstrap
+      3.0   0.2%  pmap_next_page
+      3.0   0.2%  zone_create_ext
+      3.0   0.2%  kmem_scramble_ranges
+      2.0   0.1%  zalloc_random_uniform32
+      2.0   0.1%  vm_object_bootstrap
+      2.0   0.1%  vm_map_init
+      2.0   0.1%  kmem_init
+
+-- self by image
+   1700.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+     17.6     10423      1.7  EPT violation
+      6.7       878      7.7  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     17.5     10376      1.7  RAM first touch, write
+      0.1        47      1.6  RAM first touch, read
+
+profiler: 6.0 ms taking 1486 samples, 4.0 us each, not counted above
+1162903 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup 1162903
+449097 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 449097
+17000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;[VMM: EPT violation] 17000
+16000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;vm_page_queue_enter_clump 16000
+11000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero;[VMM: host interrupt] 11000
+9000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list 9000
+8000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_lock_spin_always 8000
+6000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero;[VMM: EPT violation] 6000
+3000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;pmap_next_page 3000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;zone_bootstrap;zalloc_random_uniform32 2000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;zone_bootstrap;read_erandom_generate;generate;memcpy 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;zone_bootstrap 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;lck_mtx_unlock_slow 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_page_bootstrap;pmap_startup;vm_page_free_queue_enter_list;IOLockUnlock 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_object_bootstrap;zone_create_ext;zone_init_defaults 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_object_bootstrap;zone_create_ext 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_map_init;zone_create_ext;__vm_map_init_block_invoke 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;vm_map_init;zone_cram_early;__bzero 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kmem_init;vm_map_enter;vm_map_locate_space_fixed;vm_map_store_lookup_entry 1000
+1000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kmem_init;vm_map_enter 1000
+#### 4.2 to 5.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 4.20 to 5.50 s, all vCPUs: 1300 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+   1295.0  99.6%     29.0  __bzero
+      5.0   0.4%      0.0  vm_page_alloc_list
+
+-- total, with callees
+   1300.0 100.0%  kmem_alloc_guard_internal
+   1300.0 100.0%  kernel_bootstrap
+   1300.0 100.0%  machine_startup
+   1300.0 100.0%  i386_init
+   1300.0 100.0%  vm_page_alloc_list
+   1300.0 100.0%  pmap_init
+   1300.0 100.0%  kmem_range_init
+   1300.0 100.0%  kernel_startup_initialize_upto
+   1300.0 100.0%  vm_mem_bootstrap
+   1300.0 100.0%  x86_init_wrapper
+   1295.0  99.6%  __bzero
+
+-- self by image
+   1300.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+     25.0      7005      3.6  EPT violation
+      2.2       845      2.6  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     25.0      7005      3.6  RAM first touch, write
+
+profiler: 5.8 ms taking 1105 samples, 5.2 us each, not counted above
+1266000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 1266000
+27000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero;[VMM: EPT violation] 27000
+5000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list 5000
+2000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero;[VMM: host interrupt] 2000
+#### 5.5 to 6.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 5.50 to 6.50 s, all vCPUs: 1000 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    557.0  55.7%      8.0  __bzero
+    109.0  10.9%      3.0  strcmp
+     47.0   4.7%      0.0  getString
+     39.0   3.9%      2.0  getTag
+     35.0   3.5%      0.0  OSUnserializeXMLparse
+     10.0   1.0%      0.0  zone_expand_locked
+     10.0   1.0%      0.0  sysctl_register_oid_early
+     10.0   1.0%      0.0  getCFEncodedData
+      9.0   0.9%      0.0  zone_create_ext
+      7.0   0.7%      0.0  ccsha256_ltc_compress
+      6.0   0.6%      0.0  zone_early_scramble_rr
+      6.0   0.6%      0.0  zalloc_item
+      5.0   0.5%      0.0  kalloc_type_view_copy
+      5.0   0.5%      0.0  strlen
+      5.0   0.5%      0.0  waitq_bootstrap
+      5.0   0.5%      1.0  OSDictionary::setObject
+      4.0   0.4%      0.0  pmap_init
+      4.0   0.4%      0.0  random_bool_gen_bits
+      4.0   0.4%      0.0  vc_progress_initialize
+      4.0   0.4%      0.0  OSSymbolPool::findSymbol
+      3.0   0.3%      2.0  cpuid_set_info
+      3.0   0.3%      0.0  thread_call_initialize
+      3.0   0.3%      2.0  gc_putc_normal
+      3.0   0.3%      0.0  getNumber
+
+-- total, with callees
+    565.9  56.6%  x86_init_wrapper
+    565.9  56.6%  i386_init
+    565.9  56.6%  kernel_bootstrap
+    565.9  56.6%  machine_startup
+    557.0  55.7%  __bzero
+    478.9  47.9%  kernel_startup_initialize_upto
+    433.1  43.3%  kernel_bootstrap_thread
+    433.1  43.3%  call_continuation
+    370.9  37.1%  vm_mem_bootstrap
+    368.1  36.8%  PE_init_iokit
+    364.9  36.5%  kmem_alloc_guard_internal
+    361.9  36.2%  vm_page_alloc_list
+    319.1  31.9%  OSUnserializeXMLparse
+    319.1  31.9%  KLDBootstrap::readStartupExtensions
+    319.1  31.9%  KLDBootstrap::readPrelinkedExtensions
+    319.1  31.9%  OSUnserializeXML
+    219.1  21.9%  zalloc_item
+    205.1  20.5%  zone_expand_locked
+    201.9  20.2%  kmem_range_init
+    199.9  20.0%  pmap_init
+    152.0  15.2%  kalloc_init
+    116.0  11.6%  kalloc_type_view_init_fixed
+    110.0  11.0%  qsort.specialized.13
+    109.0  10.9%  strcmp
+
+-- self by image
+   1000.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+     11.8      5520      2.1  EPT violation
+      0.9        27     35.0  CPUID
+      0.8        12     64.6  RDMSR
+      0.7       653      1.1  host interrupt
+      0.0         3      8.8  WRMSR
+      0.0         2      2.2  CR access
+      0.0         1      1.9  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      6.6      3697      1.8  RAM first touch, write
+      5.1      1784      2.8  RAM first touch, read
+      0.7         1    721.0  RDMSR 0x35
+      0.2         5     39.0  CPUID 0x4
+      0.1         3     37.3  CPUID 0x7
+      0.1         3     35.1  CPUID 0xd
+      0.1         2     36.9  CPUID 0x0
+      0.0         7      5.9  MMIO 0xfee00320 read LAPIC LVT timer
+      0.0         1     39.5  RDMSR 0x1d9
+      0.0         1     37.4  CPUID 0x2
+      0.0         1     37.0  CPUID 0x80000008
+      0.0         1     36.3  CPUID 0x80000003
+      0.0         1     36.1  CPUID 0x1
+      0.0         6      6.0  MMIO 0xfee00380 write LAPIC timer count
+      0.0         1     35.7  CPUID 0x80000000
+      0.0         1     35.5  CPUID 0x80000006
+      0.0         1     32.9  CPUID 0x80000002
+      0.0         1     32.6  CPUID 0x80000001
+      0.0         1     32.6  CPUID 0x80000004
+      0.0         1     32.3  CPUID 0x5
+      0.0         1     30.3  CPUID 0x15
+      0.0         1     27.6  CPUID 0xa
+      0.0         1     26.5  CPUID 0x6
+      0.0         1     26.4  CPUID 0x80000007
+
+profiler: 3.2 ms taking 888 samples, 3.6 us each, not counted above
+185903 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kmem_range_init;pmap_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 185903
+47000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 47000
+43000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kernel_startup_initialize_upto;oslog_init_log_queues;log_queue_init_memory;kalloc_large;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 43000
+37000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 37000
+37000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getTag 37000
+35000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 35000
+35000 call_continuation;kernel_bootstrap_thread;kdp_init;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 35000
+30000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 30000
+27000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 27000
+24097 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 24097
+23000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 23000
+22000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;mapping_free_prime;zalloc_item;zone_expand_locked;__bzero 22000
+20000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSNumber::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 20000
+18000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;kernel_startup_initialize_upto;create_buffers_triage;create_buffers;kmem_alloc_guard_internal;vm_page_alloc_list;__bzero 18000
+18000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 18000
+17000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 17000
+16000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::initWithCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 16000
+14000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 14000
+10000 x86_init_wrapper;i386_init;machine_startup;kernel_bootstrap;vm_mem_bootstrap;kernel_startup_initialize_upto;kalloc_init;kalloc_type_view_init_fixed;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;qsort.specialized.13;kalloc_type_cmp_fixed;strcmp 10000
+10000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getCFEncodedData 10000
+#### 6.5 to 7.5 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 6.50 to 7.50 s, all vCPUs: 1000 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    783.1  78.3%     10.0  OSUnserializeXMLparse
+    114.9  11.5%      2.0  __bzero
+     50.0   5.0%      1.0  getString
+     19.0   1.9%      1.0  getTag
+      7.0   0.7%      0.0  zalloc_item
+      4.0   0.4%      0.0  OSSymbolPool::insertSymbol
+      3.0   0.3%      0.0  zone_early_scramble_rr
+      2.0   0.2%      0.0  getCFEncodedData
+      2.0   0.2%      0.0  random_bool_gen_bits
+      2.0   0.2%      0.0  kernel_memory_populate_object_and_unlock
+      2.0   0.2%      0.0  vm_page_insert_internal
+      2.0   0.2%      0.0  zfree_item
+      1.0   0.1%      0.0  zalloc_cached_import
+      1.0   0.1%      0.0  pmap_enter_options
+      1.0   0.1%      0.0  kfree_ext
+      1.0   0.1%      0.0  lck_ticket_lock
+      1.0   0.1%      0.0  kalloc_ext
+      1.0   0.1%      0.0  OSSymbolPool::findSymbol
+      1.0   0.1%      0.0  memcmp
+      1.0   0.1%      0.0  lck_mtx_lock_spin_always
+      1.0   0.1%      0.0  zone_expand_locked
+
+-- total, with callees
+   1000.0 100.0%  call_continuation
+   1000.0 100.0%  OSUnserializeXMLparse
+   1000.0 100.0%  kernel_bootstrap_thread
+   1000.0 100.0%  KLDBootstrap::readStartupExtensions
+   1000.0 100.0%  OSUnserializeXML
+   1000.0 100.0%  KLDBootstrap::readPrelinkedExtensions
+   1000.0 100.0%  PE_init_iokit
+    134.9  13.5%  zalloc_item
+    122.9  12.3%  zone_expand_locked
+    114.9  11.5%  __bzero
+     55.0   5.5%  kalloc_ext
+     54.0   5.4%  OSSymbol::withCString
+     51.0   5.1%  getString
+     23.0   2.3%  OSSymbol::MetaClass::alloc
+     22.0   2.2%  OSString::MetaClass::alloc
+     22.0   2.2%  OSString::initWithCString
+     19.0   1.9%  getTag
+      7.0   0.7%  kernel_memory_populate_object_and_unlock
+      5.0   0.5%  OSData::initWithCapacity
+      5.0   0.5%  OSData::initWithBytes
+      5.0   0.5%  zone_early_scramble_rr
+      4.0   0.4%  OSSymbolPool::insertSymbol
+      3.0   0.3%  OSNumber::MetaClass::alloc
+      3.0   0.3%  vm_page_insert_internal
+
+-- self by image
+   1000.0 100.0%  kernel
+
+-- exits by reason: ms in the VMM, count, us each
+      1.6       794      2.0  EPT violation
+      1.0       832      1.1  host interrupt
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      1.0       535      1.8  RAM first touch, write
+      0.6       259      2.3  RAM first touch, read
+
+profiler: 13.1 ms taking 486 samples, 26.9 us each, not counted above
+773097 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 773097
+49000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 49000
+24903 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 24903
+22000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 22000
+21000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::initWithCString;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 21000
+18000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 18000
+18000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getTag 18000
+16000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbol::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 16000
+10000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;[VMM: host interrupt] 10000
+5000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSData::initWithBytes;OSData::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 5000
+4000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbolPool::insertSymbol 4000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSString::MetaClass::alloc;zalloc_item 3000
+3000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSNumber::MetaClass::alloc;zalloc_item;zone_expand_locked;__bzero 3000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zfree_item 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;kernel_memory_populate_object_and_unlock;vm_page_insert_internal 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero;[VMM: EPT violation] 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_early_scramble_rr 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;OSSymbol::MetaClass::alloc;zalloc_item;zone_expand_locked;kernel_memory_populate_object_and_unlock 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSSymbol::withCString;kalloc_ext;zalloc_item 2000
+2000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::initWithCapacity;kalloc_ext;zalloc_item;zone_expand_locked;__bzero 2000
+#### 7.5 to 9 s
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/image.prof: 17.6 s, 4 vCPUs, 26537 samples every 1000 us, 211 kernel images; 22944 interrupts sent, 0 ticks lost
+time 0 is epoch 1798108913.906
+
+== 7.50 to 9.00 s, all vCPUs: 3304 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    658.2  19.9%     19.1  lck_rw_grab
+    257.0   7.8%     26.0  pmap_flush_tlbs
+    241.0   7.3%     16.0  legacy_write
+    205.0   6.2%     10.0  mp_rendezvous_action
+    203.9   6.2%      1.0  OSUnserializeXMLparse
+    191.0   5.8%      5.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+    188.0   5.7%      1.0  __bzero
+    175.0   5.3%      5.0  legacy_read_icr
+    163.0   4.9%     33.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+    133.1   4.0%     13.1  legacy_write_icr
+     79.0   2.4%      1.0  ml_phys_read_data
+     59.0   1.8%      3.0  delay_for_interval
+     58.0   1.8%      0.0  legacy_read
+     39.0   1.2%      4.0  ml_set_interrupts_enabled
+     31.0   0.9%      1.0  OSDictionary::setObject
+     28.0   0.8%      0.0  getString
+     28.0   0.8%      2.0  machine_idle
+     27.0   0.8%     15.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+     23.0   0.7%      1.0  OSDictionary::getObject
+     22.0   0.7%      0.0  l004
+     20.0   0.6%      0.0  [firmware]
+     17.0   0.5%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     17.0   0.5%      0.0  intel_startCPU
+     16.0   0.5%      1.0  ml_phys_write_data
+
+-- total, with callees
+   3176.2  96.1%  call_continuation
+   1824.2  55.2%  IOService::doServiceMatch
+   1822.2  55.1%  _IOConfigThread::main
+   1760.2  53.3%  IOService::probeCandidates
+   1118.1  33.8%  IOService::startCandidate
+   1011.0  30.6%  kernel_bootstrap_thread
+    658.2  19.9%  lck_rw_grab
+    572.1  17.3%  OSKext::loadKextWithIdentifier
+    569.1  17.2%  OSKext::load
+    514.1  15.6%  pmap_flush_tlbs
+    507.9  15.4%  PE_init_iokit
+    507.9  15.4%  KLDBootstrap::readStartupExtensions
+    497.1  15.0%  IOCatalogue::isModuleLoaded
+    478.1  14.5%  OSKext::removeKextBootstrap
+    437.1  13.2%  ml_static_mfree
+    432.1  13.1%  pmap_remove_options
+    423.2  12.8%  lck_rw_lock_shared_gen
+    423.2  12.8%  IORWLockRead
+    421.2  12.7%  pmap_enter_options
+    421.1  12.7%  pmap_remove_range_options
+    412.0  12.5%  AppleACPIPlatform`AppleACPIPCI::start
+    411.0  12.4%  IOPCIFamily`IOPCIBridge::start
+    411.0  12.4%  IOPCIFamily`IOPCIHostBridge::start
+    397.0  12.0%  AppleRTC`AppleRTC::start
+
+-- self by image
+   2746.2  83.1%  kernel
+    354.0  10.7%  IOACPIFamily
+     51.0   1.5%  corecrypto
+     30.0   0.9%  AppleAPIC
+     22.0   0.7%  AppleACPIPlatform
+     20.0   0.6%  [firmware]
+     11.0   0.3%  IOPCIFamily
+      5.0   0.2%  AppleSMC
+      5.0   0.2%  IOSkywalkFamily
+      5.0   0.2%  IOHIDFamily
+      5.0   0.2%  AppleRTC
+      4.0   0.1%  AppleCredentialManager
+      4.0   0.1%  IOTimeSyncFamily
+      4.0   0.1%  AppleVirtIO
+      3.0   0.1%  AppleImage4
+      3.0   0.1%  IOUSBHostFamily
+      3.0   0.1%  sandbox
+      3.0   0.1%  IOBluetoothFamily
+      3.0   0.1%  AppleAHCIPort
+      2.0   0.1%  IOStorageFamily
+      2.0   0.1%  AppleSSE
+      2.0   0.1%  EndpointSecurity
+      2.0   0.1%  AppleEFINVRAM
+      1.0   0.0%  watchdog
+
+-- exits by reason: ms in the VMM, count, us each
+    374.4       149   2518.4  HLT
+     61.2      8590      7.1  EPT violation
+     52.8     13678      3.9  PAUSE
+     35.1      3348     10.5  I/O port
+      4.8      1687      2.9  host interrupt
+      4.8       201     23.7  interrupt window
+      0.2        34      5.4  RDMSR
+      0.1        12     10.2  WRMSR
+      0.1         3     38.2  CPUID
+      0.0        15      2.9  CR access
+      0.0         3      2.1  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     28.2        30    940.7  port 0x300 out SMC
+     20.6        60    346.0  MMIO 0xfec00010 write IOAPIC
+     11.1       775     14.3  MMIO 0xfee00300 write LAPIC ICR low
+      7.6       796      9.5  MMIO 0xfee000b0 write LAPIC EOI
+      3.2      1235      2.6  port 0x71 in RTC
+      2.6       453      5.8  MMIO 0xfee00320 write LAPIC LVT timer
+      2.4       769      3.1  MMIO 0xfee00300 read LAPIC ICR low
+      2.2       775      2.8  MMIO 0xfee00310 write LAPIC ICR high
+      2.1       770      2.8  MMIO 0xfee00310 read LAPIC ICR high
+      2.1       447      4.7  MMIO 0xfee00380 write LAPIC timer count
+      2.1      1238      1.7  port 0x70 out RTC
+      1.9      1219      1.6  RAM first touch, write
+      1.9       450      4.2  MMIO 0xfee00320 read LAPIC LVT timer
+      1.7      1022      1.7  RAM first touch, read
+      0.5       184      2.7  port 0x304 in SMC
+      0.4       256      1.6  port 0x73 in
+      0.4         3    127.1  MMIO 0xe0010030 read
+      0.4       264      1.4  port 0x72 out
+      0.2        63      3.3  MMIO 0xfec00000 write IOAPIC
+      0.2         2     97.0  MMIO 0xe00f801c write
+      0.2        20      9.6  MMIO 0xe0000004 read
+      0.2        54      3.1  MMIO 0xfee003e0 write LAPIC timer divide
+      0.1        66      2.2  port 0x300 in SMC
+      0.1         3     45.9  MMIO 0xe0028008 read
+
+profiler: 12.5 ms taking 2559 samples, 4.9 us each, not counted above
+sort: Broken pipe
+202903 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse 202903
+188000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPIPCI::start;IOPCIFamily`IOPCIHostBridge::start;IOPCIFamily`IOPCIBridge::start;IOService::registerService;_IOServiceJob::pingConfig;_IOConfigThread::configThread;kernel_thread_start_priority;stack_alloc;kmem_alloc_guard_internal;kernel_memory_populate_object_and_unlock
+184000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;IORWLockWrite;lck_rw_lock_exclusive_gen;lck_rw_grab 184000
+181000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs 181000
+119000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs;lapic_send_ipi;legacy_read_icr 119000
+98000 call_continuation;idle_thread;processor_idle;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 98000
+88000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioRead8 88000
+79000 call_continuation;kernel_bootstrap_thread;OSKext::removeKextBootstrap;ml_static_mfree;pmap_remove_options;pmap_remove_range_options;pmap_flush_tlbs;lapic_send_ipi;legacy_write_icr 79000
+76000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;IOService::callPlatformFunction;IOPMrootDomain::callPlatformFunction;AppleRTC`AppleRTC::rtcRecordTracePoint;AppleRTC`AppleRTC::updateChecksum;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioRead8 76000
+66000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;IOService::callPlatformFunction;IOPMrootDomain::callPlatformFunction;AppleRTC`AppleRTC::rtcRecordTracePoint;AppleRTC`AppleRTC::updateChecksum;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioWrite8 66000
+57000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;AppleRTC`AppleRTC::rtcRead;IOACPIFamily`IOACPIPlatformDevice::ioWrite8 57000
+56000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleACPIPlatform`AppleACPICPU::start;AppleACPIPlatform`AppleACPICPU::startSerialized;ml_processor_register;cpu_topology_start_cpu;processor_boot;processor_dostartup;intel_startCPU;mp_rendezvous_action;start_cpu;delay_for_interval 56000
+54000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;IORWLockWrite;lck_rw_lock_exclusive_gen;lck_rw_grab 54000
+51000 call_continuation;hndl_allintrs;interrupt;lapic_interrupt;legacy_write 51000
+44000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOCatalogue::isModuleLoaded;OSKext::loadKextWithIdentifier;OSKext::load;OSKext::updateLoadedKextSummaries;vm_map_protect;pmap_protect_options;pmap_flush_tlbs 44000
+29000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;zalloc_item;zone_expand_locked;__bzero 29000
+29000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;OSDictionary::setObject 29000
+28000 call_continuation;kernel_bootstrap_thread;PE_init_iokit;KLDBootstrap::readStartupExtensions;KLDBootstrap::readPrelinkedExtensions;OSUnserializeXML;OSUnserializeXML;OSUnserializeXMLparse;getString 28000
+28000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::invokeNotifier;Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::_matcher;Dont_Steal_Mac_OS_X`Dont_Steal_Mac_OS_X::matcher;AppleSMC`AppleSMC::smcReadKeyWithSMC;IOCommandGate::runAction;AppleSMC`AppleSMC::smcReadKeyPMIOStatic;AppleSMC`AppleSMC::smcReadKeyPMIO;AppleSMC`AppleSMC::smcWriteData8;IOACPIFamily`IOACPIPlatform
+27000 call_continuation;_IOConfigThread::main;IOService::doServiceMatch;IOService::probeCandidates;IOService::startCandidate;AppleRTC`AppleRTC::start;AppleRTC`AppleRTC::rtcSafeRead;hndl_allintrs;interrupt;lapic_interrupt;cpu_signal_handler;mp_cpus_call_action;mp_rendezvous_action 27000

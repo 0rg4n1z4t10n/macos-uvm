@@ -1,0 +1,59 @@
+== 466
+ROW tag                fw kernel  load1  ready    cmd
+ROW plain-5             -      -      -  13.28  14.17 | guest: exec 8.891127 start 11.660868 mounted 11.677167 services 11.726829 data 12.126277 net 12.610 disk 12.508  start 12.24 listen 12.25 now 12.27 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode
+NET plain-5        address 14.44 lookup 17.65 answer 17.79
+
+4.740 pmap_initialized 0x1 | 5.142 kernproc 0xe510a1a0 | 5.208 gIOCatalogue 0xe50ae010 | 6.455 kernelcache_uuid_valid 0x1 | 6.760 real_ncpus 0x2 | 6.763 real_ncpus 0x3 | 6.766 real_ncpus 0x4 | 8.868 nbuf_headers 0x16de | 8.870 nbuf_headers 0x4000 | 9.433 rootvp 0xe53704a8 | 9.623 rootvnode 0xe536f110 | 
+ROW args-5              -      -      -  14.23  14.83 | guest: exec 9.165316 start 12.776098 mounted 12.787051 services 12.839696 data 13.200097 net 13.604 disk 13.575  start 13.35 listen 13.36 now 13.38 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024
+NET args-5         address 15.09 lookup 17.87 answer 18.01
+
+3.038 pmap_initialized 0x1 | 3.388 kernproc 0xa09131a0 | 3.483 gIOCatalogue 0x71abbb0 | 4.285 kernelcache_uuid_valid 0x1 | 4.542 real_ncpus 0x4 | 9.008 nbuf_headers 0x400 | 9.642 rootvp 0xa0726df0 | 9.810 rootvnode 0xa0726ce8 | 
+ROW byte-5              -      -      -  13.14  13.71 | guest: exec 9.015681 start 11.579106 mounted 11.590611 services 11.639398 data 12.077592 net 12.363 disk 12.246  start 12.16 listen 12.17 now 12.18 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_FRESH_MEMORY=1
+NET byte-5         address 13.90 lookup 16.09 answer 16.24
+pmap_init's zeroing found 1 times, taken out;
+3.653 pmap_initialized 0x1 | 3.949 kernproc 0x6cc831a0 | 4.060 gIOCatalogue 0x39820220 | 4.990 kernelcache_uuid_valid 0x1 | 5.222 real_ncpus 0x2 | 5.224 real_ncpus 0x3 | 5.227 real_ncpus 0x4 | 7.538 nbuf_headers 0x4000 | 8.469 rootvp 0x6cb90320 | 9.117 rootvnode 0x6cb90950 | 
+ROW keep-5              -      -      -  12.47  13.67 | guest: exec 7.184749 start 9.982820 mounted 10.005219 services 10.106586 data 11.410185 net 12.397 disk 11.919  start 11.45 listen 11.46 now 11.48 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode BOOT_ARGS=serial=0 keepsyms=1
+NET keep-5         address 13.97 lookup 16.14 answer 16.28
+
+4.751 pmap_initialized 0x1 | 5.033 kernproc 0x3d06b1a0 | 5.111 gIOCatalogue 0x704f49d0 | 5.887 kernelcache_uuid_valid 0x1 | 6.136 real_ncpus 0x4 | 7.171 nbuf_headers 0x4000 | 7.765 rootvp 0x709366b8 | 7.936 rootvnode 0x70935d70 | 
+ROW all-5               -      -      -  10.59  11.25 | guest: exec 6.029341 start 9.216693 mounted 9.223581 services 9.279266 data 9.595371 net 10.086 disk 10.061  start 9.65 listen 9.66 now 9.67 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024 keepsyms=1 UVM_VMM_FRESH_MEMORY=1
+NET all-5          address 11.54 lookup 14.04 answer 14.18
+pmap_init's zeroing found 1 times, taken out;
+1.563 pmap_initialized 0x1 | 1.893 kernproc 0xcd0a91a0 | 2.008 gIOCatalogue 0x66dc1640 | 2.856 kernelcache_uuid_valid 0x1 | 3.142 real_ncpus 0x2 | 3.146 real_ncpus 0x4 | 3.511 nbuf_headers 0x400 | 6.139 rootvp 0x33cc2950 | 6.480 rootvnode 0x33cc37c0 | 
+plain        ready          11.41  10.73  10.93  13.28  avg  11.59  min  10.73  max  13.28   +0.00  (4 of 5 boots)
+plain        first command  11.89  11.17  11.33  14.17  avg  12.14  min  11.17  max  14.17   +0.00  (4 of 5 boots)
+plain        address        12.18  11.47  11.48  14.44  avg  12.39  min  11.47  max  14.44   +0.00  (4 of 5 boots)
+plain        name lookup    14.08  13.25  14.01  17.65  avg  14.75  min  13.25  max  17.65   +0.00  (4 of 5 boots)
+plain        web answer     14.13  13.30  14.14  17.79  avg  14.84  min  13.30  max  17.79   +0.00  (4 of 5 boots)
+args         ready          11.41  12.43  11.71  13.16  14.23  avg  12.59  min  11.41  max  14.23   +1.00  (5 of 5 boots)
+args         first command  11.97  12.87  12.51  13.71  14.83  avg  13.18  min  11.97  max  14.83   +1.04  (5 of 5 boots)
+args         address        12.71  13.16  13.06  14.04  15.09  avg  13.61  min  12.71  max  15.09   +1.22  (5 of 5 boots)
+args         name lookup    14.69  15.16  15.11  16.19  17.87  avg  15.80  min  14.69  max  17.87   +1.06  (5 of 5 boots)
+args         web answer     14.74  15.21  15.16  16.33  18.01  avg  15.89  min  14.74  max  18.01   +1.05  (5 of 5 boots)
+byte         ready           9.49  12.22  10.30  10.96  13.14  avg  11.22  min   9.49  max  13.14   -0.37  (5 of 5 boots)
+byte         first command   9.92  12.72  10.81  11.55  13.71  avg  11.74  min   9.92  max  13.71   -0.40  (5 of 5 boots)
+byte         address        10.08  12.92  11.01  11.78  13.90  avg  11.94  min  10.08  max  13.90   -0.45  (5 of 5 boots)
+byte         name lookup    11.45  15.58  12.96  14.94  16.09  avg  14.20  min  11.45  max  16.09   -0.54  (5 of 5 boots)
+byte         web answer     11.50  15.62  13.02  15.08  16.24  avg  14.29  min  11.50  max  16.24   -0.55  (5 of 5 boots)
+keep         ready           8.64  11.54  11.50  10.77  12.47  avg  10.98  min   8.64  max  12.47   -0.60  (5 of 5 boots)
+keep         first command   9.08  12.02  12.48  11.39  13.67  avg  11.73  min   9.08  max  13.67   -0.41  (5 of 5 boots)
+keep         address         9.27  12.15  12.72  11.76  13.97  avg  11.97  min   9.27  max  13.97   -0.42  (5 of 5 boots)
+keep         name lookup    11.36  14.19  15.21  13.98  16.14  avg  14.18  min  11.36  max  16.14   -0.57  (5 of 5 boots)
+keep         web answer     11.40  14.24  15.27  14.13  16.28  avg  14.26  min  11.40  max  16.28   -0.58  (5 of 5 boots)
+all          ready           8.63   8.69   8.84  12.59  10.59  avg   9.87  min   8.63  max  12.59   -1.72  (5 of 5 boots)
+all          first command   9.28   9.13   9.30  13.13  11.25  avg  10.42  min   9.13  max  13.13   -1.72  (5 of 5 boots)
+all          address         9.67  10.27   9.39  13.39  11.54  avg  10.85  min   9.39  max  13.39   -1.54  (5 of 5 boots)
+all          name lookup    11.66  13.39  11.38  15.48  14.04  avg  13.19  min  11.38  max  15.48   -1.56  (5 of 5 boots)
+all          web answer     11.71  13.44  11.45  15.62  14.18  avg  13.28  min  11.45  max  15.62   -1.56  (5 of 5 boots)
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+plain            4           4.44           1.37           0.28           1.93           0.54           0.21           2.12          13.35
+args             5           2.75           1.10           0.23           3.31           0.59           0.19           3.50          13.37
+byte             5           3.17           1.25           0.28           2.46           0.70           0.28           2.16          11.73
+keep             5           4.69           1.23           0.24           0.93           0.62           0.18           2.22          11.80
+all              5           1.81           1.28           0.25           0.43           1.74           0.25           3.34          10.48
+ROW prof-quick          -      -      -  13.65  14.53 | guest: exec 6.489009 start 10.865020 mounted 10.887460 services 11.085737 data 12.628184 net 13.337 disk 13.038  start 12.63 listen 12.67 now 12.69 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PROF=/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/quick.prof
+NET prof-quick     address 15.40 lookup 19.24 answer 19.41
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.633 pmap_initialized 0x1 | 1.959 kernproc 0x33aa71a0 | 2.063 gIOCatalogue 0x33a500a0 | 3.054 kernelcache_uuid_valid 0x1 | 3.314 real_ncpus 0x2 | 3.317 real_ncpus 0x4 | 3.684 nbuf_headers 0x400 | 6.683 rootvp 0x208530 | 7.086 rootvnode 0x209df0 | 
+exec 6.489009 start 10.865020 mounted 10.887460 services 11.085737 data 12.628184 
+[exit 0 after 187 s]
