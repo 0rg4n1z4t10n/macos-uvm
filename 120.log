@@ -1,0 +1,32 @@
+== 120
+ROW tag                fw kernel  load1  ready    cmd
+ROW plain-a         11.29      -      -  30.82  31.12 | guest: start 8.133302 mounted 8.150478 data 8.280179 services 8.330646 net disk 8.668  start 8.59 listen 8.59 now 8.60 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-a          11.28      -      -  29.23  29.66 | guest: start 8.386780 mounted 8.394188 data 8.598417 services 8.686541 net disk 9.005  start 8.90 listen 8.90 now 8.91 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 104 s
+hot-a: not ready
+    ~~~~^^^^^^^^^^^^^^^
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/hotraw.py", line 80, in main
+    fork.write(data)
+    ~~~~~~~~~~^^^^^^
+OSError: [Errno 28] No space left on device
+ROW hot-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 HOTRAW=1 BOOT_ARGS=serial=0
+OSError: [Errno 28] No space left on device
+OSError: [Errno 28] No space left on device
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+ROW plain-1          8.36      -      -  25.80  26.25 | guest: start 8.447500 mounted 8.466936 data 8.626362 services 8.684159 net disk 9.039  start 8.94 listen 8.94 now 8.95 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-1           8.40      -      -  25.26  25.59 | guest: start 8.253970 mounted 8.259082 data 8.444000 services 8.494043 net disk 8.820  start 8.73 listen 8.73 now 8.74 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+no image hot
+ROW plain-2          8.31      -      -  26.56  26.92 | guest: start 9.083525 mounted 9.100034 data 9.250920 services 9.301542 net disk 9.682  start 9.62 listen 9.62 now 9.63 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-2           9.20      -      -  27.45  27.90 | guest: start 8.543015 mounted 8.550550 data 8.709477 services 8.757694 net disk 9.123  start 9.06 listen 9.06 now 9.06 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-3           9.68      -      -  40.78  42.64 | guest: start 14.549415 mounted 14.592125 data 15.237897 services 15.849405 net disk 17.942  start 17.23 listen 17.23 now 17.26 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+no image hot
+ROW plain-3         10.16      -      -  40.24  40.71 | guest: start 14.038094 mounted 14.064871 data 14.235614 services 14.312847 net disk 14.768  start 14.64 listen 14.64 now 14.66 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+no image hot
+== our own entitlement for naming the network card
+no image hot
+no image hot
+no image hot
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+no image hot
+[exit 0 after 587 s]

@@ -1,0 +1,72 @@
+== 121
+ROW tag                fw kernel  load1  ready    cmd
+ROW hot-a            8.52  16.71  23.77  28.07  28.87 | guest: start 10.827051 mounted 10.839652 data 10.972676 services 11.209072 net 20.371 disk 11.748  start 11.37 listen 11.38 now 11.38 | REBUILD=1 BOOT_TIMEOUT=100 HOTRAW=1
+mkrecovery: unpacked the hot parts of the library cache at 15 s
+dyld_shared_cache_x86_64: type 8, 644 of 11791 chunks as they are (90 were), 339.2 MB in place of 321.0 MB
+dyld_shared_cache_x86_64.01: type 8, 140 of 1856 chunks as they are (8 were), 48.1 MB in place of 43.1 MB
+mkrecovery: unpacked the hot parts of the library cache at 15 s
+/dev/disk5s1      1280 1092       100    92%   59308 1024840    5%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 15 s
+mkrecovery: recovery inspected at 15 s
+mkrecovery: image changed at 16 s
+mkrecovery: image written at 16 s
+  20.929 AMFI: queried model name from device tree: ACPI
+  20.933 calling mpo_policy_init for AMFI
+  20.939 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  20.942 AMFI: Booted in a VM
+  22.318 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  22.366 AMFI: unable to obtain local signing public key from AKS: e00002bc
+  22.387 AMFI: developer mode is force enabled on this platform
+  22.398 AMFI: finished: 1 1
+  23.881 AMFI: '/sbin/launchd' is adhoc signed.
+  23.888 AMFI: code signature validation failed.
+  24.979 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  24.983 ASP: AMFI pointer initialized
+  25.110 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  27.680 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  27.695 AMFI: code signature validation failed.
+  27.731 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  27.749 AMFI: code signature validation failed.
+  27.757 AMFI: bailing out because of restricted entitlements.
+  27.763 AMFI: When validating /usr/local/uvm/uvm-net:
+  27.803 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  27.861 proc 4: load code signature error 4 for file "uvm-net"
+  28.539 AMFI: '/usr/local/uvm/uvm-ifname.dylib' is adhoc signed.
+  28.555 AMFI: code signature validation failed.
+  37.063 net: en0 192.168.65.2/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 8855.4, up 0.1, dhcp 42.5, setup 12.0, all 8981.6
+/bin/sh: line 1:    26 Killed: 9               /usr/local/uvm/uvm-net net en0
+exit 0
+lo0 gif0 stf0 en0
+total 1824
+drwxr-xr-x  11 root  admin     352 Dec 24 07:29 .
+drwxr-xr-x   3 root  admin      96 Dec 24 07:29 ..
+-rwxr-xr-x   1 root  wheel    3475 Dec 24 07:29 init.sh
+-rwxr-xr-x   1 root  wheel  119328 Dec 24 07:29 lookup
+-rw-r--r--   1 root  admin       8 Dec 24 07:29 mode
+-rwxr-xr-x   1 root  wheel  101360 Dec 24 07:29 resident
+-rwxr-xr-x   1 root  wheel    2334 Dec 24 07:29 shell.sh
+-rwxr-xr-x   1 root  wheel  101392 Dec 24 07:29 uvm-ifname.dylib
+-rwxr-xr-x   1 root  wheel  292640 Dec 24 07:29 uvm-init
+-rwxr-xr-x   1 root  wheel  293136 Dec 24 07:29 uvm-net
+-rwxr-xr-x   1 root  wheel     886 Dec 24 07:29 vsockd.pl
+ROW netent-log       8.45  17.68  26.18  30.05  30.53 | guest: start 11.993399 mounted 12.009484 data 12.141961 services 12.299969 net disk 12.515  start 12.40 listen 12.40 now 12.41 | BOOT_TIMEOUT=100 OC_FLAGS=--own-net-entitlement
+  29.805 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  29.819 AMFI: code signature validation failed.
+  29.851 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  29.863 AMFI: code signature validation failed.
+  29.869 AMFI: bailing out because of restricted entitlements.
+  29.874 AMFI: When validating /usr/local/uvm/uvm-net:
+  29.905 mac_vnode_check_signature: /usr/local/uvm/uvm-net: code signature validation failed fatally: When validating /usr/local/uvm/uvm-net:
+  29.940 proc 4: load code signature error 4 for file "uvm-net"
+  30.232 AMFI: '/usr/local/uvm/uvm-ifname.dylib' is adhoc signed.
+  30.245 AMFI: code signature validation failed.
+  36.604 net: naming interfaces from configd: 0xe00002c1
+  36.612 net: naming interfaces through configd: status 0x100
+/System/Library/dyld/dyld_shared_cache_x86_64: 57.2 of 736.9 MB in memory, 277 ranges, in 1142 parts of 64 KB (71.4 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 9.3 of 116.0 MB in memory, 50 ranges, in 196 parts of 64 KB (12.2 MB)
+ROW hot-4            8.82      -      -  29.38  29.82 | guest: start 9.545503 mounted 9.560104 data 9.690053 services 9.722807 net 14.957 disk 10.102  start 10.04 listen 10.04 now 10.04 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW plain-4          8.28      -      -  29.40  29.84 | guest: start 9.924746 mounted 9.943841 data 10.091437 services 10.161869 net disk 10.674  start 10.61 listen 10.61 now 10.62 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-4           8.96      -      -  67.45  68.04 | guest: start 6.954246 mounted 6.959310 data 7.152107 services 7.222322 net disk 8.002  start 7.54 listen 7.54 now 7.56 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW ent-4            7.99      -      -  29.93  30.35 | guest: start 11.709482 mounted 11.730910 data 11.860954 services 11.910257 net disk 12.339  start 12.27 listen 12.27 now 12.28 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement
+ROW ent-5            9.35      -      -  30.76  31.29 | guest: start 10.285219 mounted 10.301107 data 10.461770 services 10.518761 net disk 11.087  start 10.97 listen 10.97 now 10.98 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 OC_FLAGS=--own-net-entitlement
+ROW dyld-5           9.03      -      -  29.99  30.44 | guest: start 9.292889 mounted 9.300958 data 9.519787 services 9.599968 net disk 9.960  start 9.90 listen 9.90 now 9.91 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
