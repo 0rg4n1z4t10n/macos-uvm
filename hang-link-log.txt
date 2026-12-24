@@ -1,0 +1,22 @@
+[    0.019047]: Longterm timer threshold: 1000 ms
+[    0.022515]: PMAP: PCID enabled
+[    0.027456]: Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+[    0.188427]: pmap_startup() delaying init/free of page nums > 0x40000
+[    0.584915]: pmap_startup() init/release time: 396622 microsec
+[    0.590802]: pmap_startup() delayed init/release of 783922 pages
+[    0.596741]: vm_page_bootstrap: 240439 free pages, 799945 wired pages, (up to 783922 of which are delayed free)
+[    0.611844]: VM boostrap: 64 maps, 153 entries and 128 holes available
+[    0.620120]: Maximum number of VM swap files: 100
+[    0.626320]: kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+[    0.692920]: "vm_compressor_mode" is 4
+[    0.699656]: VM bootstrap done: 48 maps, 113 entries and 117 holes left
+[    0.919704]: Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+[    0.930257]: Long logs support configured: size: 16384
+[    0.935976]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[    0.946364]: Firehose configured: 16 chunks, 8 io pages
+[    0.952694]: [trap_telemetry] trap_telemetry_init
+[    0.966546]: standard timeslicing quantum is 10000 us
+[    0.975863]: standard background quantum is 2500 us
+[    0.981389]: mig_table_max_displ = 54 mach_kobj_count = 379
+[    2.461110]: MACH Reboot
+

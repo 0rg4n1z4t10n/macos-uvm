@@ -1,0 +1,856 @@
+#### 0.4 to 1.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 0.40 to 1.60 s, all vCPUs: 1174 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    336.0  28.6%      9.0  pmap_startup
+    250.0  21.3%     12.0  __bzero
+    180.0  15.3%      1.0  vm_page_bootstrap
+     69.0   5.9%      3.0  strcmp
+     41.0   3.5%      1.0  pmap_init
+     28.0   2.4%      0.0  kalloc_type_view_copy
+     23.0   2.0%      1.0  kernel_collection_adjust_fileset_entry_addrs
+     19.0   1.6%      7.0  cpuid_vmm_info
+     16.0   1.4%      1.0  OSKext::initWithPrelinkedInfoDict
+     12.0   1.0%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+      6.0   0.5%      0.0  early_random_init
+      6.0   0.5%      0.0  lck_attr_startup_init
+      6.0   0.5%      0.0  ccsha256_ltc_compress
+      6.0   0.5%      0.0  getString
+      5.0   0.4%      0.0  lck_mtx_lock_spin_always
+      5.0   0.4%      0.0  vm_page_queue_enter_clump
+      5.0   0.4%      0.0  vm_page_free_queue_enter_list
+      5.0   0.4%      0.0  OSSymbolPool::findSymbol
+      4.8   0.4%      0.0  corecrypto`ccn_addmul1
+      4.0   0.3%      0.0  lck_mtx_unlock_slow
+      4.0   0.3%      0.0  zone_expand_locked
+      4.0   0.3%      0.0  getTag
+      4.0   0.3%      0.0  OSUnserializeXMLparse
+      3.0   0.3%      2.0  cpuid_set_info
+      3.0   0.3%      0.0  __doprnt
+      3.0   0.3%      0.0  strlen
+      3.0   0.3%      0.0  thread_call_initialize
+      3.0   0.3%      0.0  InitIOKit
+      2.0   0.2%      0.0  [firmware]
+      2.0   0.2%      0.0  PE_parse_boot_argn_internal
+
+-- total, with callees
+    886.0  75.5%  i386_init
+    886.0  75.5%  x86_init_wrapper
+    843.0  71.8%  kernel_bootstrap
+    843.0  71.8%  machine_startup
+    725.0  61.8%  vm_mem_bootstrap
+    535.0  45.6%  vm_page_bootstrap
+    354.0  30.2%  pmap_startup
+    265.0  22.6%  kernel_startup_initialize_upto
+    250.0  21.3%  __bzero
+    186.8  15.9%  kernel_bootstrap_thread
+    186.8  15.9%  call_continuation
+    146.8  12.5%  PE_init_iokit
+    124.0  10.6%  kalloc_init
+    122.8  10.5%  KLDBootstrap::readStartupExtensions
+    120.0  10.2%  kmem_alloc_guard_internal
+    112.0   9.5%  vm_page_alloc_list
+    100.0   8.5%  kalloc_type_view_init_fixed
+     97.0   8.3%  [user]
+     97.0   8.3%  vstart
+     97.0   8.3%  KLDBootstrap::readPrelinkedExtensions
+     77.0   6.6%  zalloc_item
+     76.0   6.5%  zone_expand_locked
+     70.0   6.0%  qsort.specialized.13
+     69.0   5.9%  strcmp
+     59.0   5.0%  OSUnserializeXMLparse
+     59.0   5.0%  OSUnserializeXML
+     55.0   4.7%  kalloc_type_cmp_fixed
+     51.0   4.3%  kmem_range_init
+     47.0   4.0%  pmap_init
+     38.0   3.2%  OSKext::addKextsFromKextCollection
+
+-- self by image
+   1151.0  98.1%  kernel
+     20.8   1.8%  corecrypto
+      2.0   0.2%  [firmware]
+
+-- exits by reason: ms in the VMM, count, us each
+     13.0     10079      1.3  EPT violation
+      8.1       314     25.9  CPUID
+      0.2       433      0.6  host interrupt
+      0.2        23     10.4  RDMSR
+      0.0        15      2.9  I/O port
+      0.0         7      5.1  WRMSR
+      0.0         4      1.8  CR access
+      0.0         1      7.6  interrupt window
+      0.0         1      1.8  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      9.6      7742      1.2  RAM first touch, write
+      2.6      2253      1.1  RAM first touch, read
+      0.5         1    514.8  MMIO 0xfe03601c write
+      0.3        10     30.1  CPUID 0x4
+      0.2         6     30.8  CPUID 0x7
+      0.2         6     30.3  CPUID 0xd
+      0.2         5     31.5  CPUID 0x0
+      0.2        19      8.0  MMIO 0xfee00380 write LAPIC timer count
+      0.1         3     31.0  CPUID 0x1
+      0.1         1     87.1  CPUID 0x40001d00
+      0.1         2     40.3  RDMSR 0x35
+      0.1         2     35.9  RDMSR 0x199
+      0.1         2     30.7  CPUID 0x80000002
+      0.1         2     30.6  CPUID 0x80000004
+      0.1         2     30.6  CPUID 0x80000003
+      0.1         2     30.5  CPUID 0x2
+      0.1         2     30.4  CPUID 0x80000001
+      0.1         2     30.3  CPUID 0x80000000
+      0.1         2     30.3  CPUID 0x5
+      0.1         2     30.2  CPUID 0x80000008
+      0.1         2     30.2  CPUID 0x80000006
+      0.1        20      2.9  MMIO 0xfee00320 read LAPIC LVT timer
+      0.1         1     53.0  CPUID 0x40000700
+      0.0         2     24.4  CPUID 0x6
+      0.0         2     24.4  CPUID 0x15
+      0.0         2     24.4  CPUID 0xa
+      0.0         2     24.3  CPUID 0x80000007
+      0.0         1     43.0  CPUID 0x40000010
+      0.0        21      2.0  MMIO 0xfee00320 write LAPIC LVT timer
+      0.0         1     38.6  CPUID 0x4000d300
+
+profiler: 1.4 ms taking 1045 samples, 1.4 us each, not counted above
+#### 1.6 to 2.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 1.60 to 2.60 s, all vCPUs: 1894 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    497.0  26.2%      9.0  __bzero
+    182.8   9.7%     17.0  legacy_write
+    120.0   6.3%      2.0  IOACPIFamily`IOACPIPlatformDevice::ioRead8
+     83.0   4.4%      5.0  IOACPIFamily`IOACPIPlatformDevice::ioWrite8
+     79.8   4.2%      6.0  legacy_read_icr
+     76.0   4.0%      3.0  legacy_write_icr
+     72.0   3.8%      5.0  lck_rw_grab
+     70.0   3.7%      1.0  pmap_flush_tlbs
+     60.0   3.2%      2.0  legacy_read
+     59.0   3.1%      0.0  mp_rendezvous_action
+     59.0   3.1%      3.0  m_clalloc
+     41.0   2.2%      3.0  ml_phys_read_data
+     41.0   2.2%      0.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     33.0   1.7%      0.0  IOInterruptController::enableInterrupt
+     32.0   1.7%      0.0  OSDictionary::setObject
+     15.0   0.8%      0.0  ml_phys_write_data
+     15.0   0.8%      1.0  IOPCIFamily`IOPCIDevice::ioRead8
+     14.0   0.7%      0.0  hw_lock_lock_contended
+     12.0   0.6%      0.0  delay_for_interval
+     10.0   0.5%      0.0  OSRuntimeCallStructorsInSection
+     10.0   0.5%      0.0  memmove
+      9.0   0.5%      0.0  AppleAPIC`AppleAPICInterruptController::writeVectorEntry
+      9.0   0.5%      1.0  AppleAPIC`AppleAPICInterruptController::enableVector
+      8.0   0.4%      0.0  pmap_enter_options
+      8.0   0.4%      3.0  IOPCIFamily`IOPCIDevice::ioWrite16
+      7.0   0.4%      0.0  ml_set_interrupts_enabled
+      7.0   0.4%      0.0  machine_idle
+      4.0   0.2%      0.0  strncmp
+      4.0   0.2%      0.0  pat_init
+      4.0   0.2%      0.0  [firmware]
+
+-- total, with callees
+   1800.0  95.0%  call_continuation
+    881.8  46.6%  _IOConfigThread::main
+    880.8  46.5%  IOService::doServiceMatch
+    880.8  46.5%  IOService::probeCandidates
+    700.2  37.0%  kernel_bootstrap_thread
+    590.0  31.2%  bsd_init
+    534.8  28.2%  IOService::startCandidate
+    501.0  26.5%  kmem_alloc_guard_internal
+    497.0  26.2%  __bzero
+    422.0  22.3%  vm_page_alloc_list
+    363.0  19.2%  bsd_bufferinit
+    357.0  18.9%  bsd_startupearly
+    235.0  12.4%  OSKext::loadKextWithIdentifier
+    232.0  12.3%  OSKext::load
+    215.0  11.4%  AppleRTC`AppleRTC::start
+    214.0  11.3%  hndl_allintrs
+    211.0  11.1%  interrupt
+    211.0  11.1%  IOCatalogue::isModuleLoaded
+    210.0  11.1%  AppleRTC`AppleRTC::rtcSafeRead
+    195.8  10.3%  timer_resync_deadlines
+    195.8  10.3%  rtc_lapic_set_timer
+    182.8   9.7%  legacy_write
+    180.0   9.5%  AppleRTC`AppleRTC::rtcRead
+    164.0   8.7%  zone_expand_locked
+    161.0   8.5%  zalloc_item
+    155.8   8.2%  lapic_send_ipi
+    151.0   8.0%  lapic_interrupt
+    147.8   7.8%  thread_dispatch
+    135.8   7.2%  pmap_flush_tlbs
+    133.2   7.0%  OSKext::start
+
+-- self by image
+   1514.5  80.0%  kernel
+    203.0  10.7%  IOACPIFamily
+     60.0   3.2%  AppleAPIC
+     33.0   1.7%  IOPCIFamily
+     15.0   0.8%  AppleACPIPlatform
+     10.2   0.5%  corecrypto
+      4.0   0.2%  AppleSMC
+      4.0   0.2%  AppleCredentialManager
+      4.0   0.2%  sandbox
+      4.0   0.2%  AppleKeyStore
+      4.0   0.2%  [firmware]
+      3.0   0.2%  AppleMobileFileIntegrity
+      3.0   0.2%  IONetworkingFamily
+      3.0   0.2%  IOSkywalkFamily
+      3.0   0.2%  IOHIDFamily
+      3.0   0.2%  AppleVirtIO
+      3.0   0.2%  IOUSBFamily
+      2.0   0.1%  IOUSBHostFamily
+      2.0   0.1%  IOUSBMassStorageDriver
+      2.0   0.1%  IOTimeSyncFamily
+      2.0   0.1%  AppleSyntheticGameController
+      2.0   0.1%  IOSurface
+      1.0   0.1%  pthread
+      1.0   0.1%  AppleSEPManager
+      1.0   0.1%  CoreAnalyticsFamily
+      1.0   0.1%  AppleImage4
+      1.0   0.1%  IOBluetoothFamily
+      1.0   0.1%  AppleSystemPolicy
+      1.0   0.1%  EndpointSecurity
+      1.0   0.1%  AppleRTC
+
+-- exits by reason: ms in the VMM, count, us each
+   1437.4       132  10849.9  HLT
+     37.3     13039      2.9  EPT violation
+     10.8      3726      2.9  I/O port
+      6.3      4339      1.4  PAUSE
+      0.6       727      0.8  host interrupt
+      0.3       319      1.0  interrupt window
+      0.1        34      4.1  RDMSR
+      0.1         3     34.0  CPUID
+      0.1        12      5.4  WRMSR
+      0.0        15      1.6  CR access
+      0.0         3      1.4  XSETBV
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      7.9      4506      1.7  RAM first touch, write
+      6.0       511     11.7  MMIO 0xfee00300 write LAPIC ICR low
+      5.5       967      5.7  MMIO 0xfee00380 write LAPIC timer count
+      2.6       970      2.7  MMIO 0xfee00320 read LAPIC LVT timer
+      2.4       973      2.4  MMIO 0xfee00320 write LAPIC LVT timer
+      2.3      1247      1.8  port 0x70 out RTC
+      2.2      1244      1.7  port 0x71 in RTC
+      2.0       668      2.9  MMIO 0xfee000b0 write LAPIC EOI
+      1.9      1536      1.2  RAM first touch, read
+      1.6       505      3.2  MMIO 0xfee00310 read LAPIC ICR high
+      1.4        12    116.3  port 0x2110 out
+      1.4       505      2.7  MMIO 0xfee00300 read LAPIC ICR low
+      1.2       156      7.4  MMIO 0xfec00010 write IOAPIC
+      1.1       511      2.2  MMIO 0xfee00310 write LAPIC ICR high
+      0.7         1    740.4  port 0x2028 out
+      0.7        20     35.3  port 0x2090 out
+      0.5        12     44.0  port 0x2010 out
+      0.4       184      2.2  port 0x304 in SMC
+      0.4       159      2.4  MMIO 0xfec00000 write IOAPIC
+      0.4       256      1.5  port 0x73 in
+      0.3       123      2.6  MMIO 0xfee003e0 write LAPIC timer divide
+      0.3        12     26.2  port 0x2013 in
+      0.3       264      1.1  port 0x72 out
+      0.1        66      1.8  port 0x300 in SMC
+      0.1         3     34.8  RDMSR 0x1d9
+      0.1         3     34.0  CPUID 0x7
+      0.1        27      3.5  MMIO 0xe0038004 read
+      0.1        30      2.6  port 0x300 out SMC
+      0.1         3     30.4  port 0x21d2 out
+      0.1        27      2.9  MMIO 0xe0030004 read
+
+profiler: 4.4 ms taking 1753 samples, 2.5 us each, not counted above
+#### 2.6 to 3.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 2.60 to 3.60 s, all vCPUs: 1200 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    304.0  25.3%      7.0  __bzero
+    219.0  18.2%      3.0  _bcopy
+    205.2  17.1%     17.0  legacy_write
+     63.0   5.2%      3.0  legacy_read
+     55.0   4.6%      7.0  legacy_write_icr
+     41.2   3.4%      2.0  legacy_read_icr
+     33.0   2.7%      1.0  AppleFSCompressionTypeZlib`lzvn_decode_buffer
+     30.0   2.5%      2.0  AppleAPIC`AppleAPICInterruptController::enableVector
+     21.0   1.7%      8.0  IOPCIFamily`IOPCIDevice::ioWrite16
+     21.0   1.7%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     19.0   1.6%      0.0  machine_idle
+     19.0   1.6%      0.0  apfs`apfs_pagein
+     15.0   1.2%      1.0  IOPCIFamily`IOPCIDevice::ioRead8
+     13.8   1.1%      1.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+      9.0   0.7%      0.0  pmap_enter_options
+      9.0   0.7%      0.0  memmove
+      7.0   0.6%      0.0  m_clalloc
+      5.0   0.4%      2.0  [firmware]
+      4.0   0.3%      0.0  idle_thread
+      3.0   0.2%      0.0  recount_switch_thread
+      3.0   0.2%      0.0  pmap_flush_tlbs
+      2.0   0.2%      0.0  IOPCIFamily`IOPCIDevice::ioWrite8
+      2.0   0.2%      0.0  kernel_memory_populate_object_and_unlock
+      2.0   0.2%      1.0  hw_lock_lock_contended
+      2.0   0.2%      0.0  lapic_set_timer
+      2.0   0.2%      0.0  kfree_ext
+      2.0   0.2%      0.0  zalloc_ext
+      2.0   0.2%      0.0  quarantine`hook_proc_notify_exec_complete
+      2.0   0.2%      0.0  recount_enter_intel_interrupt
+      2.0   0.2%      0.0  phys_attribute_clear
+
+-- total, with callees
+    540.0  45.0%  call_continuation
+    409.0  34.1%  unix_syscall64
+    407.0  33.9%  hndl_unix_scall64
+    371.0  30.9%  sys_fcntl_nocancel
+    304.0  25.3%  __bzero
+    255.0  21.2%  cluster_read_copy
+    255.0  21.2%  cluster_read_ext
+    238.2  19.8%  rtc_lapic_set_timer
+    238.2  19.8%  timer_resync_deadlines
+    229.0  19.1%  uio_copyout_phys_sys
+    221.2  18.4%  thread_dispatch
+    221.0  18.4%  _bcopy
+    219.0  18.2%  copyio
+    213.0  17.7%  vn_rdwr_64
+    213.0  17.7%  apfs`apfs_vnop_read
+    212.0  17.7%  kmem_alloc_guard_internal
+    205.2  17.1%  legacy_write
+    196.2  16.4%  IOService::doServiceMatch
+    195.2  16.3%  _IOConfigThread::main
+    190.2  15.9%  IOService::probeCandidates
+    190.0  15.8%  kalloc_large
+    187.0  15.6%  cluster_copy_ubc_data_internal
+    186.0  15.5%  memory_object_control_uiomove
+    178.0  14.8%  thread_invoke
+    168.0  14.0%  vm_page_alloc_list
+    141.0  11.7%  thread_block_reason
+    133.2  11.1%  IOService::startCandidate
+    129.0  10.7%  IOWorkLoop::threadMain
+    116.0   9.7%  vm_fault_internal
+    112.8   9.4%  idle_thread
+
+-- self by image
+   1009.5  84.1%  kernel
+     43.8   3.6%  AppleAPIC
+     39.0   3.2%  IOPCIFamily
+     35.0   2.9%  apfs
+     33.0   2.7%  AppleFSCompressionTypeZlib
+     22.0   1.8%  corecrypto
+      6.0   0.5%  sandbox
+      5.0   0.4%  [firmware]
+      2.0   0.2%  AppleVirtIO
+      2.0   0.2%  quarantine
+      2.0   0.2%  AppleMobileFileIntegrity
+      1.0   0.1%  IONetworkingFamily
+
+-- exits by reason: ms in the VMM, count, us each
+   2786.8       443   6287.3  HLT
+     32.5     12517      2.6  EPT violation
+      5.2       452     11.4  I/O port
+      0.6       249      2.3  PAUSE
+      0.3       443      0.7  host interrupt
+      0.1       116      1.0  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      6.3       394     16.0  MMIO 0xfee00300 write LAPIC ICR low
+      5.7      1066      5.3  MMIO 0xfee00380 write LAPIC timer count
+      4.6      3567      1.3  RAM first touch, write
+      4.1       199     20.5  port 0x2090 out
+      3.3      1066      3.1  MMIO 0xfee00320 read LAPIC LVT timer
+      3.2      2547      1.3  RAM first touch, read
+      2.4      1066      2.3  MMIO 0xfee00320 write LAPIC LVT timer
+      1.8       644      2.7  MMIO 0xfee000b0 write LAPIC EOI
+      1.1       381      2.8  MMIO 0xfec00010 write IOAPIC
+      0.9       395      2.3  MMIO 0xfee00310 read LAPIC ICR high
+      0.9       380      2.4  MMIO 0xfec00000 write IOAPIC
+      0.9       395      2.2  MMIO 0xfee00300 read LAPIC ICR low
+      0.8       394      2.0  MMIO 0xfee00310 write LAPIC ICR high
+      0.6       223      2.7  MMIO 0xfee003e0 write LAPIC timer divide
+      0.6       191      2.9  port 0x2093 in
+      0.1         1    137.2  port 0x21a4 in
+      0.1         1    109.3  port 0x2194 in
+      0.1         1     77.2  port 0x21a0 in
+      0.0         3     10.5  port 0x21d2 out
+      0.0         1     41.8  port 0x21a1 in
+      0.0         7      3.4  port 0x21d2 in
+      0.0         1     26.7  port 0x21a2 in
+      0.0         1     25.3  port 0x21a3 in
+      0.0         7      2.7  port 0x2192 in
+      0.0         5      2.1  port 0x21ce out
+      0.0         3      2.4  port 0x218e out
+      0.0         1      9.3  port 0x2198 in
+      0.0         3      2.3  port 0x2192 out
+      0.0         3      2.5  port 0x21c8 out
+      0.0         3      2.3  port 0x21cc in
+
+profiler: 2.6 ms taking 1340 samples, 1.9 us each, not counted above
+#### 3.6 to 4.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 3.60 to 4.60 s, all vCPUs: 1202 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    376.8  31.4%     20.0  legacy_write
+    134.0  11.2%      6.0  legacy_read
+     99.0   8.2%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     97.0   8.1%      0.0  __bzero
+     71.8   6.0%     10.0  legacy_write_icr
+     54.0   4.5%      1.0  legacy_read_icr
+     51.2   4.3%      2.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     51.0   4.2%      2.0  AppleAPIC`AppleAPICInterruptController::enableVector
+     34.0   2.8%      0.0  memmove
+     33.8   2.8%      0.0  machine_idle
+     26.0   2.2%      6.0  IOPCIFamily`IOPCIDevice::ioWrite16
+     26.0   2.2%      3.0  IOPCIFamily`IOPCIDevice::ioRead8
+     20.0   1.7%      0.0  hw_lock_lock_contended
+     17.0   1.4%      0.0  [firmware]
+      8.0   0.7%      0.0  [user]
+      5.0   0.4%      0.0  _bcopy
+      5.0   0.4%      0.0  lck_rw_grab
+      5.0   0.4%      1.0  sandbox`storage_class_cache_lookup
+      4.0   0.3%      0.0  phys_attribute_clear
+      4.0   0.3%      0.0  thread_block_reason
+      3.0   0.2%      0.0  pmap_enter_options
+      2.0   0.2%      0.0  AppleFSCompressionTypeZlib`lzvn_decode_buffer
+      2.0   0.2%      0.0  lck_mtx_lock_spin_always
+      2.0   0.2%      0.0  apfs`iterate_raw_jobjs_with_hint
+      2.0   0.2%      0.0  apfs`bt_lookup_internal
+      2.0   0.2%      0.0  apfs`apfs_load_inode_internal
+      2.0   0.2%      0.0  _sleep
+      2.0   0.2%      0.0  AppleVirtIO`AppleVirtIOPCITransport::sharedInterruptOccurred
+      2.0   0.2%      0.0  vnode_create_internal
+      2.0   0.2%      0.0  IORWLockUnlock
+
+-- total, with callees
+    505.0  42.0%  call_continuation
+    439.8  36.6%  thread_dispatch
+    437.8  36.4%  timer_resync_deadlines
+    437.8  36.4%  rtc_lapic_set_timer
+    376.8  31.4%  legacy_write
+    303.0  25.2%  thread_invoke
+    299.8  24.9%  user_trap
+    299.8  24.9%  hndl_alltraps
+    297.8  24.8%  vm_fault_internal
+    261.0  21.7%  idle_thread
+    235.0  19.6%  IOWorkLoop::threadMain
+    214.0  17.8%  thread_block_reason
+    167.0  13.9%  processor_idle
+    159.0  13.2%  hndl_allintrs
+    159.0  13.2%  interrupt
+    158.0  13.2%  namei
+    157.8  13.1%  Thread_continue
+    157.8  13.1%  thread_continue
+    157.0  13.1%  lookup
+    156.0  13.0%  apfs`apfs_vnop_lookup
+    152.8  12.7%  lapic_set_timer
+    151.0  12.6%  IOWorkLoop::runEventSources
+    149.0  12.4%  IOInterruptEventSource::checkForWork
+    148.0  12.3%  nameiat
+    144.0  12.0%  apfs`iterate_raw_jobjs_with_hint
+    137.0  11.4%  apfs`apfs_load_inode_internal
+    135.0  11.2%  fstatat_internal
+    135.0  11.2%  apfs`bt_lookup_internal
+    134.0  11.2%  legacy_read
+    133.0  11.1%  apfs`bt_iterate_lookup
+
+-- self by image
+    893.3  74.3%  kernel
+    102.2   8.5%  AppleAPIC
+    102.0   8.5%  corecrypto
+     52.0   4.3%  IOPCIFamily
+     17.0   1.4%  [firmware]
+     12.0   1.0%  apfs
+      8.0   0.7%  [user]
+      7.0   0.6%  sandbox
+      4.0   0.3%  AppleVirtIO
+      2.0   0.2%  AppleFSCompressionTypeZlib
+      1.0   0.1%  AppleMobileFileIntegrity
+      1.0   0.1%  tmpfs
+
+-- exits by reason: ms in the VMM, count, us each
+   2786.0       846   3294.2  HLT
+     42.6     12995      3.3  EPT violation
+     10.1       846     11.9  I/O port
+      0.8       420      1.8  PAUSE
+      0.4       547      0.8  host interrupt
+      0.1       109      1.2  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      9.4       579     16.3  MMIO 0xfee00300 write LAPIC ICR low
+      8.6       427     20.1  port 0x2090 out
+      6.1      1918      3.2  MMIO 0xfee00320 write LAPIC LVT timer
+      6.0      1917      3.1  MMIO 0xfee00380 write LAPIC timer count
+      5.3      1919      2.8  MMIO 0xfee00320 read LAPIC LVT timer
+      3.1      1001      3.1  MMIO 0xfee000b0 write LAPIC EOI
+      2.2       846      2.7  MMIO 0xfec00000 write IOAPIC
+      2.0       846      2.4  MMIO 0xfec00010 write IOAPIC
+      1.5       419      3.6  port 0x2093 in
+      1.5       487      3.1  MMIO 0xfee003e0 write LAPIC timer divide
+      1.5       579      2.6  MMIO 0xfee00310 write LAPIC ICR high
+      1.4       579      2.5  MMIO 0xfee00310 read LAPIC ICR high
+      1.4      1027      1.4  RAM first touch, write
+      1.3       579      2.2  MMIO 0xfee00300 read LAPIC ICR low
+      1.2       719      1.7  RAM first touch, read
+
+profiler: 3.9 ms taking 1744 samples, 2.2 us each, not counted above
+#### 4.6 to 5.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 4.60 to 5.60 s, all vCPUs: 1866 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    357.2  19.1%     23.0  legacy_write
+    243.8  13.1%      7.0  __bzero
+    165.0   8.8%      8.0  legacy_read
+    137.2   7.4%     18.0  legacy_write_icr
+    119.0   6.4%      3.0  legacy_read_icr
+    112.0   6.0%      5.0  AppleFSCompressionTypeZlib`lzvn_decode_buffer
+     56.0   3.0%      8.0  _bcopy
+     53.0   2.8%      0.0  memmove
+     50.0   2.7%      2.0  AppleAPIC`AppleAPICInterruptController::enableVector
+     49.0   2.6%      6.0  hw_lock_lock_contended
+     43.0   2.3%      0.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     39.2   2.1%      0.0  machine_idle
+     38.0   2.0%     14.0  IOPCIFamily`IOPCIDevice::ioWrite16
+     34.0   1.8%      4.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     29.0   1.6%      0.0  [user]
+     29.0   1.6%      0.0  IOPCIFamily`IOPCIDevice::ioRead8
+     23.0   1.2%      1.0  pmap_flush_tlbs
+     22.0   1.2%      0.0  hw_lck_ticket_contended
+     13.0   0.7%      0.0  hw_lock_bit_to_contended
+     12.0   0.6%      0.0  [firmware]
+     12.0   0.6%      0.0  cache_lookup_path
+     11.0   0.6%      0.0  lck_rw_grab
+     11.0   0.6%      1.0  thread_block_reason
+      7.0   0.4%      0.0  ml_set_interrupts_enabled
+      5.0   0.3%      0.0  apfs`apfs_vnop_lookup
+      5.0   0.3%      0.0  vm_page_lookup
+      5.0   0.3%      0.0  lck_mtx_lock_spinwait_x86
+      4.0   0.2%      0.0  sandbox`eval
+      4.0   0.2%      0.0  pmap_enter_options
+      4.0   0.2%      0.0  vm_fault_internal
+
+-- total, with callees
+    606.0  32.5%  unix_syscall64
+    594.0  31.8%  hndl_unix_scall64
+    518.2  27.8%  call_continuation
+    437.2  23.4%  timer_resync_deadlines
+    436.2  23.4%  rtc_lapic_set_timer
+    424.0  22.7%  hndl_alltraps
+    424.0  22.7%  user_trap
+    414.0  22.2%  vm_fault_internal
+    379.2  20.3%  thread_dispatch
+    357.2  19.1%  legacy_write
+    301.0  16.1%  thread_invoke
+    289.2  15.5%  hndl_allintrs
+    287.2  15.4%  interrupt
+    261.0  14.0%  namei
+    256.2  13.7%  lapic_send_ipi
+    254.0  13.6%  lookup
+    243.8  13.1%  __bzero
+    239.2  12.8%  thread_setrun
+    237.0  12.7%  thread_block_reason
+    234.0  12.5%  apfs`apfs_vnop_lookup
+    231.0  12.4%  IOWorkLoop::threadMain
+    227.2  12.2%  idle_thread
+    202.0  10.8%  AppleFSCompressionTypeZlib`compression_decode_buffer
+    202.0  10.8%  apfs`apfs_vnop_read
+    200.0  10.7%  nameiat
+    199.0  10.7%  apfs`apfs_load_inode_internal
+    198.0  10.6%  fstatat_internal
+    191.0  10.2%  vn_read
+    191.0  10.2%  vn_read_common
+    190.0  10.2%  decmpfs_read_compressed
+
+-- self by image
+   1456.5  78.0%  kernel
+    112.0   6.0%  AppleFSCompressionTypeZlib
+     84.0   4.5%  AppleAPIC
+     67.0   3.6%  IOPCIFamily
+     46.0   2.5%  corecrypto
+     32.0   1.7%  apfs
+     29.0   1.6%  [user]
+     12.0   0.6%  [firmware]
+     12.0   0.6%  sandbox
+     11.0   0.6%  kext
+      2.0   0.1%  tmpfs
+      2.0   0.1%  AppleVirtIO
+      1.0   0.1%  AppleMobileFileIntegrity
+
+-- exits by reason: ms in the VMM, count, us each
+   2114.1       600   3521.6  HLT
+     61.9     13490      4.6  EPT violation
+     14.4       580     24.8  I/O port
+      5.4      1952      2.8  PAUSE
+      4.6       953      4.8  host interrupt
+      0.5       318      1.7  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     18.9       776     24.3  MMIO 0xfee00300 write LAPIC ICR low
+     12.2       271     45.2  port 0x2090 out
+      8.2      2487      3.3  RAM first touch, write
+      6.7      1588      4.2  MMIO 0xfee00380 write LAPIC timer count
+      6.5      1586      4.1  MMIO 0xfee00320 read LAPIC LVT timer
+      5.1      1587      3.2  MMIO 0xfee00320 write LAPIC LVT timer
+      3.6      1112      3.3  MMIO 0xfee000b0 write LAPIC EOI
+      2.8       776      3.6  MMIO 0xfee00310 read LAPIC ICR high
+      2.6       776      3.3  MMIO 0xfee00310 write LAPIC ICR high
+      1.9       576      3.4  MMIO 0xfec00000 write IOAPIC
+      1.9       776      2.4  MMIO 0xfee00300 read LAPIC ICR low
+      1.8       576      3.1  MMIO 0xfec00010 write IOAPIC
+      1.0       251      4.0  port 0x2093 in
+      1.0       611      1.6  RAM first touch, read
+      0.9       263      3.4  MMIO 0xfee003e0 write LAPIC timer divide
+      0.6        17     38.0  port 0x2110 out
+      0.2        11     18.7  port 0x21d0 out
+      0.2         1    163.9  port 0x2010 out
+      0.1         5     12.6  port 0x2190 out
+      0.1        17      3.3  port 0x2113 in
+      0.0         1     25.4  port 0x2013 in
+      0.0         5      4.8  port 0x21d3 in
+      0.0         2      3.4  port 0x2193 in
+
+profiler: 8.3 ms taking 2030 samples, 4.1 us each, not counted above
+#### 5.6 to 6.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 5.60 to 6.60 s, all vCPUs: 1257 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    284.0  22.6%     10.0  legacy_write
+    141.0  11.2%      2.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+    141.0  11.2%      4.0  memmove
+    100.0   8.0%      5.0  legacy_read
+     92.2   7.3%      1.0  __bzero
+     89.0   7.1%     22.0  legacy_write_icr
+     85.0   6.8%      6.0  legacy_read_icr
+     51.0   4.1%      0.0  machine_idle
+     32.0   2.5%      2.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     31.0   2.5%      4.0  AppleAPIC`AppleAPICInterruptController::enableVector
+     30.0   2.4%      6.0  IOPCIFamily`IOPCIDevice::ioWrite16
+     19.0   1.5%      3.0  IOPCIFamily`IOPCIDevice::ioRead8
+     16.0   1.3%      0.0  hw_lock_lock_contended
+     13.0   1.0%      0.0  [firmware]
+     11.0   0.9%      0.0  [user]
+      8.0   0.6%      0.0  phys_attribute_clear
+      4.0   0.3%      0.0  vm_page_free_prepare_object
+      3.0   0.2%      0.0  waitq_wakeup64_nthreads_locked
+      3.0   0.2%      0.0  vm_shared_region_slide_page
+      3.0   0.2%      0.0  processor_idle
+      3.0   0.2%      0.0  thread_block_reason
+      3.0   0.2%      0.0  zalloc_item
+      3.0   0.2%      0.0  AppleFSCompressionTypeZlib`lzvn_decode_buffer
+      2.0   0.2%      0.0  lapic_interrupt
+      2.0   0.2%      0.0  zfree_ext
+      2.0   0.2%      0.0  lck_ticket_lock
+      2.0   0.2%      0.0  pmap_pte.5869
+      2.0   0.2%      0.0  apfs`APFSOSNumberAtomic::addValue
+      2.0   0.2%      0.0  rebase_chain
+      2.0   0.2%      0.0  recount_leave_user
+
+-- total, with callees
+    543.0  43.2%  call_continuation
+    522.2  41.5%  hndl_alltraps
+    521.2  41.5%  user_trap
+    517.2  41.1%  vm_fault_internal
+    326.0  25.9%  thread_dispatch
+    322.0  25.6%  timer_resync_deadlines
+    322.0  25.6%  rtc_lapic_set_timer
+    303.0  24.1%  idle_thread
+    288.0  22.9%  vm_fault_page
+    284.0  22.6%  legacy_write
+    253.0  20.1%  shared_region_pager_data_request
+    244.0  19.4%  thread_invoke
+    218.0  17.3%  IOWorkLoop::threadMain
+    217.0  17.3%  processor_idle
+    182.0  14.5%  hndl_allintrs
+    179.0  14.2%  interrupt
+    174.0  13.8%  lapic_send_ipi
+    172.0  13.7%  cpu_interrupt
+    172.0  13.7%  thread_setrun
+    163.0  13.0%  thread_block_reason
+    163.0  13.0%  lapic_set_timer
+    143.0  11.4%  cs_validate_page
+    143.0  11.4%  cs_validate_hash
+    141.0  11.2%  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+    141.0  11.2%  corecrypto`ccdigest_update_internal
+    141.0  11.2%  memmove
+    141.0  11.2%  IOInterruptEventSource::checkForWork
+    141.0  11.2%  IOWorkLoop::runEventSources
+    133.0  10.6%  AppleACPIPlatform`AppleACPICPUInterruptController::handleInterrupt
+    115.0   9.1%  AppleACPIPlatform`AppleACPIPlatformExpert::dispatchGlobalInterrupt
+
+-- self by image
+    961.2  76.5%  kernel
+    143.0  11.4%  corecrypto
+     63.0   5.0%  AppleAPIC
+     49.0   3.9%  IOPCIFamily
+     13.0   1.0%  [firmware]
+     11.0   0.9%  [user]
+      8.0   0.6%  apfs
+      3.0   0.2%  AppleFSCompressionTypeZlib
+      2.0   0.2%  AppleVirtIO
+      1.0   0.1%  sandbox
+      1.0   0.1%  AppleACPIPlatform
+      1.0   0.1%  tmpfs
+      1.0   0.1%  AppleMobileFileIntegrity
+
+-- exits by reason: ms in the VMM, count, us each
+   2722.9      1001   2718.9  HLT
+     43.0     14349      3.0  EPT violation
+      7.5       682     11.0  I/O port
+      0.8       319      2.4  PAUSE
+      0.4       518      0.7  host interrupt
+      0.1        90      0.9  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+     12.8       772     16.5  MMIO 0xfee00300 write LAPIC ICR low
+      6.3       336     18.7  port 0x2090 out
+      4.9      1631      3.0  MMIO 0xfee00380 write LAPIC timer count
+      4.1      1631      2.5  MMIO 0xfee00320 read LAPIC LVT timer
+      3.6      1631      2.2  MMIO 0xfee00320 write LAPIC LVT timer
+      3.3      1129      3.0  MMIO 0xfee000b0 write LAPIC EOI
+      2.8      2168      1.3  RAM first touch, write
+      2.0       772      2.6  MMIO 0xfee00310 read LAPIC ICR high
+      1.7       678      2.5  MMIO 0xfec00000 write IOAPIC
+      1.7       772      2.2  MMIO 0xfee00310 write LAPIC ICR high
+      1.7       772      2.2  MMIO 0xfee00300 read LAPIC ICR low
+      1.6       678      2.3  MMIO 0xfec00010 write IOAPIC
+      1.5       633      2.4  MMIO 0xfee003e0 write LAPIC timer divide
+      1.4      1082      1.3  RAM first touch, read
+      1.1       336      3.3  port 0x2093 in
+      0.1         7     19.7  port 0x21d0 out
+      0.0         3      3.2  port 0x21d3 in
+
+profiler: 4.0 ms taking 2084 samples, 1.9 us each, not counted above
+#### 6.6 to 7.6 s
+kprof: /Library/Developer/KDKs/KDK_15.8.3_24H241.kdk/System/Library/Kernels/kernel.kasan: not the guest's build (UUID differs), no symbols from it
+/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/best.prof: 7.4 s, 4 vCPUs, 11173 samples every 1000 us, 211 kernel images; 7925 interrupts sent, 0 ticks lost
+time 0 is epoch 1798117887.037
+
+== 6.60 to 7.60 s, all vCPUs: 575 ms not idle
+
+-- self: ms, % of the time not idle, ms of it in the VMM
+    134.0  23.3%      8.0  legacy_write
+     66.0  11.5%      3.0  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     57.0   9.9%     10.0  legacy_write_icr
+     54.0   9.4%      2.0  legacy_read
+     42.0   7.3%      1.0  legacy_read_icr
+     28.0   4.9%      0.0  machine_idle
+     26.0   4.5%      0.0  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     23.0   4.0%      0.0  __bzero
+     22.0   3.8%      1.0  AppleAPIC`AppleAPICInterruptController::enableVector
+     17.0   3.0%      5.0  IOPCIFamily`IOPCIDevice::ioWrite16
+     17.0   3.0%      0.0  memmove
+     12.0   2.1%      1.0  IOPCIFamily`IOPCIDevice::ioRead8
+     11.0   1.9%      0.0  [firmware]
+      8.0   1.4%      0.0  [user]
+      5.0   0.9%      0.0  hw_lock_lock_contended
+      3.0   0.5%      0.0  thread_dispatch
+      2.0   0.3%      0.0  _rtc_nanotime_read
+      2.0   0.3%      0.0  phys_attribute_clear
+      2.0   0.3%      0.0  tcp_input
+      2.0   0.3%      0.0  tcp_output
+      2.0   0.3%      0.0  vm_fault_internal
+      2.0   0.3%      0.0  sandbox`eval
+      1.0   0.2%      0.0  pmap_enter_options
+      1.0   0.2%      0.0  sched_dualq_thread_avoid_processor
+      1.0   0.2%      0.0  apfs`perform_spec_telemetry
+      1.0   0.2%      0.0  cpu_interrupt
+      1.0   0.2%      0.0  hw_lock_to
+      1.0   0.2%      0.0  vm_fault_enter_prepare
+      1.0   0.2%      0.0  kernel+0xc000..
+      1.0   0.2%      0.0  vnode_pagein
+
+-- total, with callees
+    310.0  53.9%  call_continuation
+    188.0  32.7%  idle_thread
+    162.0  28.2%  user_trap
+    162.0  28.2%  hndl_alltraps
+    161.0  28.0%  vm_fault_internal
+    153.0  26.6%  timer_resync_deadlines
+    153.0  26.6%  rtc_lapic_set_timer
+    150.0  26.1%  thread_dispatch
+    146.0  25.4%  processor_idle
+    134.0  23.3%  legacy_write
+    118.0  20.5%  interrupt
+    118.0  20.5%  hndl_allintrs
+    114.0  19.8%  IOWorkLoop::threadMain
+    107.0  18.6%  thread_invoke
+    101.0  17.6%  thread_setrun
+    100.0  17.4%  cpu_interrupt
+     99.0  17.2%  lapic_send_ipi
+     84.0  14.6%  AppleACPIPlatform`AppleACPICPUInterruptController::handleInterrupt
+     84.0  14.6%  IOInterruptEventSource::checkForWork
+     82.0  14.3%  IOWorkLoop::runEventSources
+     76.0  13.2%  AppleAPIC`AppleAPICInterruptController::handleInterrupt
+     76.0  13.2%  AppleACPIPlatform`AppleACPIPlatformExpert::dispatchGlobalInterrupt
+     68.0  11.8%  cs_validate_hash
+     68.0  11.8%  cs_validate_page
+     68.0  11.8%  thread_block_reason
+     66.0  11.5%  corecrypto`AccelerateCrypto_SHA256_compress_AVX2
+     66.0  11.5%  corecrypto`ccdigest_update_internal
+     62.0  10.8%  waitq_wakeup64_nthreads_locked
+     61.0  10.6%  AppleVirtIO`AppleVirtIOPCITransport::sharedInterruptOccurred
+     59.0  10.3%  vm_fault_enter
+
+-- self by image
+    407.0  70.8%  kernel
+     66.0  11.5%  corecrypto
+     48.0   8.3%  AppleAPIC
+     29.0   5.0%  IOPCIFamily
+     11.0   1.9%  [firmware]
+      8.0   1.4%  [user]
+      3.0   0.5%  apfs
+      2.0   0.3%  sandbox
+      1.0   0.2%  AppleFSCompressionTypeZlib
+
+-- exits by reason: ms in the VMM, count, us each
+   3398.8       671   5061.5  HLT
+     23.9      7645      3.1  EPT violation
+      4.5       428     10.4  I/O port
+      0.2       248      0.7  host interrupt
+      0.1         3     30.9  CPUID
+      0.1        42      1.4  PAUSE
+      0.0         7      0.9  interrupt window
+
+-- exits by port, address, register: ms in the VMM, count, us each
+      7.3       461     15.8  MMIO 0xfee00300 write LAPIC ICR low
+      3.6       984      3.6  MMIO 0xfee00380 write LAPIC timer count
+      3.5       201     17.5  port 0x2090 out
+      2.3       984      2.3  MMIO 0xfee00320 read LAPIC LVT timer
+      2.1       984      2.1  MMIO 0xfee00320 write LAPIC LVT timer
+      1.8       686      2.6  MMIO 0xfee000b0 write LAPIC EOI
+      1.2       461      2.5  MMIO 0xfee00310 read LAPIC ICR high
+      1.1       419      2.7  MMIO 0xfec00000 write IOAPIC
+      0.9       461      2.0  MMIO 0xfee00300 read LAPIC ICR low
+      0.9       461      1.9  MMIO 0xfee00310 write LAPIC ICR high
+      0.9       693      1.3  RAM first touch, read
+      0.9       419      2.1  MMIO 0xfec00010 write IOAPIC
+      0.6       201      3.1  port 0x2093 in
+      0.5       418      1.2  RAM first touch, write
+      0.5       215      2.1  MMIO 0xfee003e0 write LAPIC timer divide
+      0.2        11     16.9  port 0x21d0 out
+      0.1         7     16.6  port 0x2190 out
+      0.0         1     31.2  CPUID 0x0
+      0.0         1     31.1  CPUID 0x1
+      0.0         1     30.3  CPUID 0x4
+      0.0         5      4.2  port 0x2193 in
+      0.0         4      3.3  port 0x21d3 in
+
+profiler: 2.0 ms taking 1160 samples, 1.7 us each, not counted above

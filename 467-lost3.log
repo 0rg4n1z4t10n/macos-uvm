@@ -1,0 +1,7 @@
+== 467
+ROW tag                fw kernel  load1  ready    cmd
+ROW early-21            -      -      -   4.52   4.92 | guest: exec 2.226379 start 3.629897 mounted 3.635582 services 3.671010 data 3.935196 net 4.270 disk 4.246  start 3.98 listen 4.00 now 4.01 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGE_CHUNK=1 UVM_VMM_LINKEDIT=0 UVM_VMM_TRIM=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 UVM_VMM_EARLY_CLASSES=AppleAPFSContainerScheme
+NET early-21       address 5.33 lookup 6.60 answer 6.65
+kext list 636383 bytes, was 4326396 (46 ms);no __LINKEDIT in memory (3 ms);pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;page chunk found 2 times, now 16 MB;
+1.060 pmap_initialized 0x1 | 1.296 kernproc 0x8fe691a0 | 1.360 gIOCatalogue 0xf6104b20 | 1.465 kernelcache_uuid_valid 0x1 | 1.647 real_ncpus 0x3 | 1.650 real_ncpus 0x4 | 2.127 nbuf_headers 0x4000 | 2.535 rootvp 0x5c700740 | 2.629 rootvnode 0x5c701ce8 | 
+92763  kernel collection copied 92, 22857  hand-over 22, 119 ms in the VMM before the kernel

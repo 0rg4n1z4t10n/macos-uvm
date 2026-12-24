@@ -1,0 +1,99 @@
+   0.859 PMAP: PCID enabled
+   0.872 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   1.027 pmap_startup() delaying init/free of page nums > 0x40000
+   1.423 pmap_startup() init/release time: 396622 microsec
+   1.429 pmap_startup() delayed init/release of 783922 pages
+   1.440 vm_page_bootstrap: 240439 free pages, 799945 wired pages, (up to 783922 of which are delayed free)
+   1.451 VM boostrap: 64 maps, 153 entries and 128 holes available
+   1.457 Maximum number of VM swap files: 100
+   1.467 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   1.528 "vm_compressor_mode" is 4
+   1.540 VM bootstrap done: 48 maps, 113 entries and 117 holes left
+   1.762 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   1.768 Long logs support configured: size: 16384
+   1.776 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   1.785 Firehose configured: 16 chunks, 8 io pages
+   1.798 [trap_telemetry] trap_telemetry_init
+   1.808 standard timeslicing quantum is 10000 us
+   1.813 standard background quantum is 2500 us
+   1.820 mig_table_max_displ = 54 mach_kobj_count = 379
+   2.840 panic(cpu 0 caller 0xffffff8000537bda): Kernel trap at 0xffffff80003ea96a, type = 14=page fault, registers:
+   2.852 CR0: 0x000000008001002b, CR2: 0xffffff8003ade7d8, CR3: 0x00000000034bd000, CR4: 0x00000000000606e0
+   2.864 RAX: 0x000000000000de7d, RBX: 0xffffff8004886b60, RCX: 0x00000000000de7d1, RDX: 0xffffffa014b4a0c8
+   2.877 RSP: 0xffffffbd2b4df9b0, RBP: 0xffffffbd2b4df9b0, RSI: 0x0000000002000000, RDI: 0xffffff8003ade7d0
+   2.890 R8:  0x0000000000000000, R9:  0x0000000000000001, R10: 0x0000000000004400, R11: 0x0000000000000030
+   2.903 R12: 0x00000000000de7d1, R13: 0xffffff8003ade7d0, R14: 0xffffff8003600000, R15: 0xffffff8001367a80
+   2.916 RFL: 0x0000000000010002, RIP: 0xffffff80003ea96a, CS:  0x0000000000000008, SS:  0x0000000000000000
+   2.927 Fault CR2: 0xffffff8003ade7d8, Error code: 0x0000000000000003, Fault CPU: 0x0 VMM, PL: 1, VF: 5
+   2.928 
+   2.936 Panicked task 0xffffffa4e17ca980: 11 threads: pid 0: 
+   2.946 Backtrace (CPU 0), panicked thread: 0xffffffa014b4a0c8, Frame : Return Address
+   2.952 0xffffffbd2b4df250 : 0xffffff80003d18a1 
+   2.957 0xffffffbd2b4df2a0 : 0xffffff8000548426 
+   2.962 0xffffffbd2b4df2e0 : 0xffffff800053757c 
+   2.967 0xffffffbd2b4df3a0 : 0xffffff8000366971 
+   2.972 0xffffffbd2b4df3c0 : 0xffffff80003d1b97 
+   2.977 0xffffffbd2b4df4c0 : 0xffffff80003d121b 
+   2.983 0xffffffbd2b4df530 : 0xffffff8000bd0c2d 
+   2.988 0xffffffbd2b4df620 : 0xffffff8000537bda 
+   2.994 0xffffffbd2b4df7e0 : 0xffffff8000537789 
+   3.000 0xffffffbd2b4df8a0 : 0xffffff8000366971 
+   3.006 0xffffffbd2b4df8c0 : 0xffffff80003ea96a 
+   3.012 0xffffffbd2b4df9b0 : 0xffffff80004cd02c 
+   3.017 0xffffffbd2b4dfa20 : 0xffffff8000489599 
+   3.021 0xffffffbd2b4dfaa0 : 0xffffff8000444d73 
+   3.026 0xffffffbd2b4dfc10 : 0xffffff80004492b0 
+   3.031 0xffffffbd2b4dfc80 : 0xffffff8000a4ff71 
+   3.036 0xffffffbd2b4dfc90 : 0xffffff8000a53ae9 
+   3.040 0xffffffbd2b4dfd10 : 0xffffff8000a624ce 
+   3.045 0xffffffbd2b4dfe50 : 0xffffff8000a6224e 
+   3.050 0xffffffbd2b4dfe80 : 0xffffff8000ce88ce 
+   3.055 0xffffffbd2b4dfec0 : 0xffffff8000ce868b 
+   3.059 0xffffffbd2b4dff00 : 0xffffff8000b946f1 
+   3.064 0xffffffbd2b4dff50 : 0xffffff8000413a1e 
+   3.069 0xffffffbd2b4dffa0 : 0xffffff800036619e 
+   3.075          can't perform kext scan: no kext summary
+   3.083 Process name corresponding to current thread (0xffffffa014b4a0c8): Unknown
+   3.091 Boot args: serial=3 delay_above_gb=1 max_valid_dma_addr=512
+   3.092 
+   3.094 Mac OS version:
+   3.095 Not yet set
+   3.096 
+   3.097 Kernel version:
+   3.112 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   3.119 Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9
+   3.121 roots installed: 0
+   3.126 KernelCache slide: 0x0000000000000000
+   3.131 KernelCache base:  0xffffff8000200000
+   3.136 Kernel slide:      0x00000000000e8000
+   3.141 Kernel text base:  0xffffff80002e8000
+   3.145 __HIB  text base: 0xffffff8000100000
+   3.148 System shutdown begun: NO
+   3.156 Panic diags file unavailable, panic occurred prior to initialization
+   3.159 Hibernation exit count: 0
+   3.159 
+   3.164 System uptime in nanoseconds: 2326381085
+   3.172 Last Sleep:           absolute           base_tsc          base_nano
+   3.176   Uptime  : 0x000000008b6e1c93
+   3.184   Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000
+   3.192   Wake    : 0x0000000000000000 0x00000197441bbf21 0x0000000000000000
+   3.205 Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+   3.207 Zone info:
+   3.213   Zone map: 0xffffff901481f000 - 0xffffffb01481f000
+   3.219   . PGZ   : 0xffffff901481f000 - 0xffffff9015020000
+   3.225   . VM    : 0xffffff9015020000 - 0xffffff94e1bb8000
+   3.231   . RO    : 0xffffff94e1bb8000 - 0xffffff967b4f5000
+   3.237   . GEN0  : 0xffffff967b4f5000 - 0xffffff9b4808d000
+   3.243   . GEN1  : 0xffffff9b4808d000 - 0xffffffa014c26000
+   3.249   . GEN2  : 0xffffffa014c26000 - 0xffffffa4e17bf000
+   3.255   . GEN3  : 0xffffffa4e17bf000 - 0xffffffa9ae358000
+   3.262   . DATA  : 0xffffffa9ae358000 - 0xffffffb01481f000
+   3.268   Metadata: 0xffffffb01482f000 - 0xffffffb03482f000
+   3.274   Bitmaps : 0xffffffb03482f000 - 0xffffffb03542f000
+   3.276   Extra   : 0 - 0
+   3.277 
+   3.279 loaded kexts:
+   3.280 (none)
+   3.283 
+   3.294 ** In Memory Panic Stackshot Succeeded ** Bytes Traced 1958 (Uncompressed 4928) **
+   3.295 MACH Reboot

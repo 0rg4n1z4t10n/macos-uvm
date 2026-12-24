@@ -1,0 +1,67 @@
+Backtrace (CPU %d), panicked thread: %p, Frame : Return Address | 
+panic(cpu 0 caller 0xffffff8000537bda): Kernel trap at 0xffffff8000101092, type = 14=page fault, registers: | com.apple.kernel:_sync_iss_to_iks+0x3fa, com.apple.kernel:_memmove+0x12
+CR0: 0x000000008001002b, CR2: 0x0000000000000002, CR3: 0x0000000004212000, CR4: 0x00000000000606e0 | 
+RAX: 0x000000012b18a9bf, RBX: 0x000000012b1a2f78, RCX: 0x000000005033540c, RDX: 0x0000000000000001 | 
+RSP: 0xffffffe1862dbb78, RBP: 0xffffffe1862dbb50, RSI: 0x0000000000000002, RDI: 0xffffff80011a4890 | com.apple.kernel:_pal_rtc_nanotime_info+0x0
+R8:  0x0000000000000000, R9:  0x0000000000000000, R10: 0x0000820000000017, R11: 0x0000000000000040 | 
+R12: 0x00000000fffe7960, R13: 0x0000000000000246, R14: 0xffffff80011a4890, R15: 0x0000000000000001 | com.apple.kernel:_pal_rtc_nanotime_info+0x0
+RFL: 0x0000000000010206, RIP: 0xffffff8000101092, CS:  0x0000000000000008, SS:  0x0000000000000000 | com.apple.kernel:_memmove+0x12
+Fault CR2: 0x0000000000000002, Error code: 0x0000000000000000, Fault CPU: 0x0 VMM, PL: 1, VF: 5 | 
+Panicked task 0xffffff94d511b980: 40 threads: pid 0:  | 
+Backtrace (CPU 0), panicked thread: 0xffffff8b3b980b30, Frame : Return Address | 
+0xffffffe1862db410 : 0xffffff80003d18a1 mach_kernel : _handle_debugger_trap + 0x4c1 | com.apple.kernel:_handle_debugger_trap+0x4c1
+0xffffffe1862db460 : 0xffffff8000548426 mach_kernel : _kdp_i386_trap + 0x126 | com.apple.kernel:_kdp_i386_trap+0x126
+0xffffffe1862db4a0 : 0xffffff800053757c mach_kernel : _kernel_trap + 0x75c | com.apple.kernel:_kernel_trap+0x75c
+0xffffffe1862db560 : 0xffffff8000366971 mach_kernel : _return_from_trap + 0xc1 | com.apple.kernel:_return_from_trap+0xc1
+0xffffffe1862db580 : 0xffffff80003d1b97 mach_kernel : _DebuggerTrapWithState + 0x67 | com.apple.kernel:_DebuggerTrapWithState+0x67
+0xffffffe1862db680 : 0xffffff80003d121b mach_kernel : _panic_trap_to_debugger + 0x1fb | com.apple.kernel:_panic_trap_to_debugger+0x1fb
+0xffffffe1862db6f0 : 0xffffff8000bd0c2d mach_kernel : _panic + 0x81 | com.apple.kernel:_panic+0x81
+0xffffffe1862db7e0 : 0xffffff8000537bda mach_kernel : _sync_iss_to_iks + 0x3fa | com.apple.kernel:_sync_iss_to_iks+0x3fa
+0xffffffe1862db9a0 : 0xffffff8000537789 mach_kernel : _kernel_trap + 0x969 | com.apple.kernel:_kernel_trap+0x969
+0xffffffe1862dba60 : 0xffffff8000366971 mach_kernel : _return_from_trap + 0xc1 | com.apple.kernel:_return_from_trap+0xc1
+0xffffffe1862dba80 : 0xffffff8000101092  | com.apple.kernel:_memmove+0x12
+0xffffffe1862dbb50 : 0x10206  | 
+No mapping exists for frame pointer | 
+Backtrace terminated-invalid frame pointer 0x8 | 
+Process name corresponding to current thread (0xffffff8b3b980b30): Unknown | 
+Boot args: serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 | 
+Mac OS version: | 
+Not yet set | 
+Kernel version: | 
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64 | 
+Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9 | 
+roots installed: 0 | 
+KernelCache slide: 0x0000000000000000 | 
+KernelCache base:  0xffffff8000200000 | com.apple.kernel:_gIOHibernateState+0x61ef0
+Kernel slide:      0x00000000000e8000 | 
+Kernel text base:  0xffffff80002e8000 | com.apple.kernel:__mh_execute_header+0x0
+__HIB  text base: 0xffffff8000100000 | com.apple.kernel:_pstart+0x0
+System model name: BHYVE (Mac-AA95B1DDAB278B95) | 
+System shutdown begun: NO | 
+Panic diags file unavailable, panic occurred prior to initialization | 
+Hibernation exit count: 0 | 
+System uptime in nanoseconds: 5036561080 | 
+Last Sleep:           absolute           base_tsc          base_nano | 
+  Uptime  : 0x000000012c33e2ec | 
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000 | 
+  Wake    : 0x0000000000000000 0x000001de4850d622 0x0000000000000000 | 
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space | 
+Zone info: | 
+  Zone map: 0xffffff80081f0000 - 0xffffffa0081f0000 | 
+  . PGZ   : 0xffffff80081f0000 - 0xffffff80089f1000 | 
+  . VM    : 0xffffff80089f1000 - 0xffffff84d5589000 | 
+  . RO    : 0xffffff84d5589000 - 0xffffff866eec6000 | 
+  . GEN0  : 0xffffff866eec6000 - 0xffffff8b3ba5e000 | 
+  . GEN1  : 0xffffff8b3ba5e000 - 0xffffff90085f7000 | 
+  . GEN2  : 0xffffff90085f7000 - 0xffffff94d5190000 | 
+  . GEN3  : 0xffffff94d5190000 - 0xffffff99a1d29000 | 
+  . DATA  : 0xffffff99a1d29000 - 0xffffffa0081f0000 | 
+  Metadata: 0xffffffb9fd13b000 - 0xffffffba1d13b000 | 
+  Bitmaps : 0xffffffba1d13b000 - 0xffffffba1dd3b000 | 
+  Extra   : 0 - 0 | 
+last started kext at 4875340411: @!ASystemPolicy	2.0.0 (addr 0xffffff8001c6e000, size 61440) | com.apple.driver.AppleSyntheticGameController:__ZL19AppleGCResource_ktv+0xf40
+loaded kexts: | 
+@!ASystemPolicy	2.0.0 | 
+@nke.applicationfirewall	406 | 
+0xffffff800053cf00 com.apple.kernel:_halt_all_cpus+0x30
+0xffffff80005424b0 com.apple.kernel:_mp_cpus_call_cpu_init+0x1c0

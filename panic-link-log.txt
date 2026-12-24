@@ -1,0 +1,67 @@
+Backtrace (CPU %d), panicked thread: %p, Frame : Return Address | 
+panic(cpu 0 caller 0xffffff8000537bda): Kernel trap at 0xffffff80003ea96a, type = 14=page fault, registers: | com.apple.kernel:_sync_iss_to_iks+0x3fa, com.apple.kernel:_lck_ticket_lock+0x1a
+CR0: 0x000000008001002b, CR2: 0xffffff8003ade7d8, CR3: 0x00000000034bd000, CR4: 0x00000000000606e0 | 
+RAX: 0x000000000000de7d, RBX: 0xffffff8004886b60, RCX: 0x00000000000de7d1, RDX: 0xffffffa014b4a0c8 | 
+RSP: 0xffffffbd2b4df9b0, RBP: 0xffffffbd2b4df9b0, RSI: 0x0000000002000000, RDI: 0xffffff8003ade7d0 | 
+R8:  0x0000000000000000, R9:  0x0000000000000001, R10: 0x0000000000004400, R11: 0x0000000000000030 | 
+R12: 0x00000000000de7d1, R13: 0xffffff8003ade7d0, R14: 0xffffff8003600000, R15: 0xffffff8001367a80 | com.apple.kernel:_osversion+0x28410
+RFL: 0x0000000000010002, RIP: 0xffffff80003ea96a, CS:  0x0000000000000008, SS:  0x0000000000000000 | com.apple.kernel:_lck_ticket_lock+0x1a
+Fault CR2: 0xffffff8003ade7d8, Error code: 0x0000000000000003, Fault CPU: 0x0 VMM, PL: 1, VF: 5 | 
+Panicked task 0xffffffa4e17ca980: 11 threads: pid 0:  | 
+Backtrace (CPU 0), panicked thread: 0xffffffa014b4a0c8, Frame : Return Address | 
+0xffffffbd2b4df250 : 0xffffff80003d18a1  | com.apple.kernel:_handle_debugger_trap+0x4c1
+0xffffffbd2b4df2a0 : 0xffffff8000548426  | com.apple.kernel:_kdp_i386_trap+0x126
+0xffffffbd2b4df2e0 : 0xffffff800053757c  | com.apple.kernel:_kernel_trap+0x75c
+0xffffffbd2b4df3a0 : 0xffffff8000366971  | com.apple.kernel:_return_from_trap+0xc1
+0xffffffbd2b4df3c0 : 0xffffff80003d1b97  | com.apple.kernel:_DebuggerTrapWithState+0x67
+0xffffffbd2b4df4c0 : 0xffffff80003d121b  | com.apple.kernel:_panic_trap_to_debugger+0x1fb
+0xffffffbd2b4df530 : 0xffffff8000bd0c2d  | com.apple.kernel:_panic+0x81
+0xffffffbd2b4df620 : 0xffffff8000537bda  | com.apple.kernel:_sync_iss_to_iks+0x3fa
+0xffffffbd2b4df7e0 : 0xffffff8000537789  | com.apple.kernel:_kernel_trap+0x969
+0xffffffbd2b4df8a0 : 0xffffff8000366971  | com.apple.kernel:_return_from_trap+0xc1
+0xffffffbd2b4df8c0 : 0xffffff80003ea96a  | com.apple.kernel:_lck_ticket_lock+0x1a
+0xffffffbd2b4df9b0 : 0xffffff80004cd02c  | com.apple.kernel:_vm_page_insert_internal+0xac
+0xffffffbd2b4dfa20 : 0xffffff8000489599  | com.apple.kernel:_revalidate_text_page+0x1189
+0xffffffbd2b4dfaa0 : 0xffffff8000444d73  | com.apple.kernel:_workload_config_available+0x1053
+0xffffffbd2b4dfc10 : 0xffffff80004492b0  | com.apple.kernel:_workload_config_available+0x5590
+0xffffffbd2b4dfc80 : 0xffffff8000a4ff71  | com.apple.kernel:__ZNK6OSData9MetaClass5allocEv+0x21
+0xffffffbd2b4dfc90 : 0xffffff8000a53ae9  | com.apple.kernel:__ZN6OSKext25initWithPrelinkedInfoDictEP12OSDictionaryb7kc_kind+0xa89
+0xffffffbd2b4dfd10 : 0xffffff8000a624ce  | com.apple.kernel:__ZN6OSKext26addKextsFromKextCollectionEP14mach_header_64P12OSDictionaryPKcPP6OSData7kc_kind+0x24e
+0xffffffbd2b4dfe50 : 0xffffff8000a6224e  | com.apple.kernel:__ZN6OSKext26addKextsFromKextCollectionEP14mach_header_64P12OSDictionaryPKcR11OSSharedPtrI6OSDataE7kc_kind+0x1e
+0xffffffbd2b4dfe80 : 0xffffff8000ce88ce  | com.apple.kernel:__ZN12KLDBootstrap23readPrelinkedExtensionsEP14mach_header_647kc_kind+0x11e
+0xffffffbd2b4dfec0 : 0xffffff8000ce868b  | com.apple.kernel:__ZN12KLDBootstrap21readStartupExtensionsEv+0x7b
+0xffffffbd2b4dff00 : 0xffffff8000b946f1  | com.apple.kernel:_PE_init_iokit+0x261
+0xffffffbd2b4dff50 : 0xffffff8000413a1e  | com.apple.kernel:_scale_setup+0x6ae
+0xffffffbd2b4dffa0 : 0xffffff800036619e  | com.apple.kernel:_call_continuation+0x2e
+         can't perform kext scan: no kext summary | 
+Process name corresponding to current thread (0xffffffa014b4a0c8): Unknown | 
+Boot args: serial=3 delay_above_gb=1 max_valid_dma_addr=512 | 
+Mac OS version: | 
+Not yet set | 
+Kernel version: | 
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64 | 
+Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9 | 
+roots installed: 0 | 
+KernelCache slide: 0x0000000000000000 | 
+KernelCache base:  0xffffff8000200000 | com.apple.kernel:_gIOHibernateState+0x61ef0
+Kernel slide:      0x00000000000e8000 | 
+Kernel text base:  0xffffff80002e8000 | com.apple.kernel:__mh_execute_header+0x0
+__HIB  text base: 0xffffff8000100000 | com.apple.kernel:_pstart+0x0
+System shutdown begun: NO | 
+Panic diags file unavailable, panic occurred prior to initialization | 
+Hibernation exit count: 0 | 
+System uptime in nanoseconds: 2326381085 | 
+Last Sleep:           absolute           base_tsc          base_nano | 
+  Uptime  : 0x000000008b6e1c93 | 
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000 | 
+  Wake    : 0x0000000000000000 0x00000197441bbf21 0x0000000000000000 | 
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space | 
+Zone info: | 
+  Zone map: 0xffffff901481f000 - 0xffffffb01481f000 | 
+  . PGZ   : 0xffffff901481f000 - 0xffffff9015020000 | 
+  . VM    : 0xffffff9015020000 - 0xffffff94e1bb8000 | 
+  . RO    : 0xffffff94e1bb8000 - 0xffffff967b4f5000 | 
+  . GEN0  : 0xffffff967b4f5000 - 0xffffff9b4808d000 | 
+  . GEN1  : 0xffffff9b4808d000 - 0xffffffa014c26000 | 
+  . GEN2  : 0xffffffa014c26000 - 0xffffffa4e17bf000 | 
+  . GEN3  : 0xffffffa4e17bf000 - 0xffffffa9ae358000 | 

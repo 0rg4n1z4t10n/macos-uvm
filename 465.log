@@ -1,0 +1,166 @@
+== 465
+ROW tag                fw kernel  load1  ready    cmd
+ROW best-3              -      -      -   4.06   4.51 | guest: exec 1.903598 start 3.101912 mounted 3.108820 services 3.140024 data 3.472211 net 3.769 disk 3.689  start 3.48 listen 3.48 now 3.50 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGE_CHUNK=1 UVM_VMM_LINKEDIT=0 UVM_VMM_TRIM=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512
+NET best-3         address 4.59 lookup 6.01 answer 6.07
+kext list 636383 bytes, was 4326396 (39 ms);no __LINKEDIT in memory (7 ms);pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;page chunk found 2 times, now 16 MB;
+1.034 pmap_initialized 0x1 | 1.239 kernproc 0x641741a0 | 1.292 gIOCatalogue 0x30ce70d0 | 1.373 kernelcache_uuid_valid 0x1 | 1.529 real_ncpus 0x2 | 1.533 real_ncpus 0x4 | 1.940 nbuf_headers 0x1d62 | 1.943 nbuf_headers 0x4000 | 2.292 rootvp 0x977dcef8 | 2.372 rootvnode 0x977dbd70 | 
+79131  kernel collection copied 79, 16133  hand-over 16, 100 ms in the VMM before the kernel
+ROW new-3               -      -      -   7.59   8.47 | guest: exec 4.176215 start 5.859045 mounted 5.865972 services 5.910207 data 6.682400 net 7.468 disk 7.052  start 6.69 listen 6.69 now 6.70 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET new-3          address 9.35 lookup 13.75 answer 13.81
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.502 pmap_initialized 0x1 | 1.739 kernproc 0x6643f1a0 | 1.816 gIOCatalogue 0x32fb2670 | 2.603 kernelcache_uuid_valid 0x1 | 2.827 real_ncpus 0x2 | 2.829 real_ncpus 0x4 | 3.762 nbuf_headers 0x246 | 3.762 nbuf_headers 0x9e5 | 3.763 nbuf_headers 0x1f9f | 3.764 nbuf_headers 0x3776 | 3.768 nbuf_headers 0x4000 | 4.772 rootvp 0x98f8f298 | 4.910 rootvnode 0x98f8e530 | 
+57382  kernel collection copied 57, 30163  hand-over 30, 93 ms in the VMM before the kernel
+chunk-3: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW chunk-3             -      -      -      -      - | guest:   | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGE_CHUNK=1
+not ready:        0 bytes of serial output
+uvm-vmm: vcpu1 exits=769881 last rip=0xffffff80005424b0 reason=40 qual=0 ioport=0 | r1=6892 r10=1 r28=5 r31=11 r32=4 r40=762870 r48=97 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x82 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v222=1
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=62
+uvm-vmm: vcpu1 io ports: none
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/direct.sh: line 20: 17269 Terminated: 15          network "$3" > vm/net.row
+Backtrace (CPU %d), panicked thread: %p, Frame : Return Address | 
+panic(cpu 0 caller 0xffffff8000537bda): Kernel trap at 0xffffff8000101092, type = 14=page fault, registers: | com.apple.kernel:_sync_iss_to_iks+0x3fa, com.apple.kernel:_memmove+0x12
+CR0: 0x000000008001002b, CR2: 0x0000000000000002, CR3: 0x0000000004212000, CR4: 0x00000000000606e0 | 
+RAX: 0x000000012b18a9bf, RBX: 0x000000012b1a2f78, RCX: 0x000000005033540c, RDX: 0x0000000000000001 | 
+RSP: 0xffffffe1862dbb78, RBP: 0xffffffe1862dbb50, RSI: 0x0000000000000002, RDI: 0xffffff80011a4890 | com.apple.kernel:_pal_rtc_nanotime_info+0x0
+R8:  0x0000000000000000, R9:  0x0000000000000000, R10: 0x0000820000000017, R11: 0x0000000000000040 | 
+R12: 0x00000000fffe7960, R13: 0x0000000000000246, R14: 0xffffff80011a4890, R15: 0x0000000000000001 | com.apple.kernel:_pal_rtc_nanotime_info+0x0
+RFL: 0x0000000000010206, RIP: 0xffffff8000101092, CS:  0x0000000000000008, SS:  0x0000000000000000 | com.apple.kernel:_memmove+0x12
+Fault CR2: 0x0000000000000002, Error code: 0x0000000000000000, Fault CPU: 0x0 VMM, PL: 1, VF: 5 | 
+Panicked task 0xffffff94d511b980: 40 threads: pid 0:  | 
+Backtrace (CPU 0), panicked thread: 0xffffff8b3b980b30, Frame : Return Address | 
+0xffffffe1862db410 : 0xffffff80003d18a1 mach_kernel : _handle_debugger_trap + 0x4c1 | com.apple.kernel:_handle_debugger_trap+0x4c1
+0xffffffe1862db460 : 0xffffff8000548426 mach_kernel : _kdp_i386_trap + 0x126 | com.apple.kernel:_kdp_i386_trap+0x126
+0xffffffe1862db4a0 : 0xffffff800053757c mach_kernel : _kernel_trap + 0x75c | com.apple.kernel:_kernel_trap+0x75c
+0xffffffe1862db560 : 0xffffff8000366971 mach_kernel : _return_from_trap + 0xc1 | com.apple.kernel:_return_from_trap+0xc1
+0xffffffe1862db580 : 0xffffff80003d1b97 mach_kernel : _DebuggerTrapWithState + 0x67 | com.apple.kernel:_DebuggerTrapWithState+0x67
+0xffffffe1862db680 : 0xffffff80003d121b mach_kernel : _panic_trap_to_debugger + 0x1fb | com.apple.kernel:_panic_trap_to_debugger+0x1fb
+0xffffffe1862db6f0 : 0xffffff8000bd0c2d mach_kernel : _panic + 0x81 | com.apple.kernel:_panic+0x81
+0xffffffe1862db7e0 : 0xffffff8000537bda mach_kernel : _sync_iss_to_iks + 0x3fa | com.apple.kernel:_sync_iss_to_iks+0x3fa
+0xffffffe1862db9a0 : 0xffffff8000537789 mach_kernel : _kernel_trap + 0x969 | com.apple.kernel:_kernel_trap+0x969
+0xffffffe1862dba60 : 0xffffff8000366971 mach_kernel : _return_from_trap + 0xc1 | com.apple.kernel:_return_from_trap+0xc1
+0xffffffe1862dba80 : 0xffffff8000101092  | com.apple.kernel:_memmove+0x12
+0xffffffe1862dbb50 : 0x10206  | 
+No mapping exists for frame pointer | 
+Backtrace terminated-invalid frame pointer 0x8 | 
+Process name corresponding to current thread (0xffffff8b3b980b30): Unknown | 
+Boot args: serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 | 
+Mac OS version: | 
+Not yet set | 
+Kernel version: | 
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64 | 
+Kernel UUID: 747934E9-FD01-36AB-8E97-06A578AB22F9 | 
+roots installed: 0 | 
+KernelCache slide: 0x0000000000000000 | 
+KernelCache base:  0xffffff8000200000 | com.apple.kernel:_gIOHibernateState+0x61ef0
+Kernel slide:      0x00000000000e8000 | 
+Kernel text base:  0xffffff80002e8000 | com.apple.kernel:__mh_execute_header+0x0
+__HIB  text base: 0xffffff8000100000 | com.apple.kernel:_pstart+0x0
+System model name: BHYVE (Mac-AA95B1DDAB278B95) | 
+System shutdown begun: NO | 
+Panic diags file unavailable, panic occurred prior to initialization | 
+Hibernation exit count: 0 | 
+System uptime in nanoseconds: 5036561080 | 
+Last Sleep:           absolute           base_tsc          base_nano | 
+  Uptime  : 0x000000012c33e2ec | 
+  Sleep   : 0x0000000000000000 0x0000000000000000 0x0000000000000000 | 
+  Wake    : 0x0000000000000000 0x000001de4850d622 0x0000000000000000 | 
+Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space | 
+Zone info: | 
+  Zone map: 0xffffff80081f0000 - 0xffffffa0081f0000 | 
+  . PGZ   : 0xffffff80081f0000 - 0xffffff80089f1000 | 
+  . VM    : 0xffffff80089f1000 - 0xffffff84d5589000 | 
+  . RO    : 0xffffff84d5589000 - 0xffffff866eec6000 | 
+  . GEN0  : 0xffffff866eec6000 - 0xffffff8b3ba5e000 | 
+  . GEN1  : 0xffffff8b3ba5e000 - 0xffffff90085f7000 | 
+  . GEN2  : 0xffffff90085f7000 - 0xffffff94d5190000 | 
+  . GEN3  : 0xffffff94d5190000 - 0xffffff99a1d29000 | 
+  . DATA  : 0xffffff99a1d29000 - 0xffffffa0081f0000 | 
+  Metadata: 0xffffffb9fd13b000 - 0xffffffba1d13b000 | 
+  Bitmaps : 0xffffffba1d13b000 - 0xffffffba1dd3b000 | 
+  Extra   : 0 - 0 | 
+last started kext at 4875340411: @!ASystemPolicy	2.0.0 (addr 0xffffff8001c6e000, size 61440) | com.apple.driver.AppleSyntheticGameController:__ZL19AppleGCResource_ktv+0xf40
+loaded kexts: | 
+@!ASystemPolicy	2.0.0 | 
+@nke.applicationfirewall	406 | 
+0xffffff800053cf00 com.apple.kernel:_halt_all_cpus+0x30
+0xffffff80005424b0 com.apple.kernel:_mp_cpus_call_cpu_init+0x1c0
+[    4.960658]: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+[    4.960663]: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+[    4.975073]: Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[    4.975091]: virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[    4.998084]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x90064
+[    4.998093]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    5.009815]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0xa0064
+[    5.009825]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    5.028582]: **** [IOBluetoothFamily][start] -- completed successfully for HIDShim
+[    5.031908]: PMRD: power event 7 args 0x611d136416617eb7 0x0
+[    5.031925]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0xb0064
+[    5.031940]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[    5.032227]: Debugger: Unexpected kernel trap number: 0xe, RIP: 0x<ptr>, CR2: 0x2
+[    5.049782]: MACH Reboot
+
+total 8604432
+drwxr-xr-x  3 runner  staff          96 Dec 24 13:14 .
+drwxr-xr-x  7 runner  staff         224 Dec 24 13:14 ..
+-rw-r--r--  1 runner  staff  5368643584 Dec 24 13:16 mem
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;page chunk found 2 times, now 16 MB;
+2.048 pmap_initialized 0x1 | 2.362 kernproc 0xd511b1a0 | 2.473 gIOCatalogue 0x3ba53940 | 5.502 kernelcache_uuid_valid 0x1 | 5.977 real_ncpus 0x2 | 5.978 real_ncpus 0x3 | 5.980 real_ncpus 0x4 | 
+91444  kernel collection copied 91, 41241  hand-over 41, 142 ms in the VMM before the kernel
+ROW trim-3              -      -      -   6.57   6.98 | guest: exec 3.867871 start 5.168494 mounted 5.176523 services 5.208878 data 5.394427 net 5.612 disk 5.609  start 5.45 listen 5.46 now 5.47 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_TRIM=1
+NET trim-3         address 7.12 lookup 8.99 answer 9.05
+kext list 636383 bytes, was 4326396 (60 ms);pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.980 pmap_initialized 0x1 | 2.257 kernproc 0xe1c921a0 | 2.344 gIOCatalogue 0x48530dc0 | 2.480 kernelcache_uuid_valid 0x1 | 2.750 real_ncpus 0x2 | 2.753 real_ncpus 0x3 | 2.757 real_ncpus 0x4 | 3.903 nbuf_headers 0xeda | 3.906 nbuf_headers 0x4000 | 4.677 rootvp 0x487089d0 | 4.813 rootvnode 0x48707428 | 
+262133  kernel collection copied 262, 14907  hand-over 14, 298 ms in the VMM before the kernel
+ROW new-4               -      -      -  10.09  10.71 | guest: exec 4.137989 start 7.727794 mounted 7.737917 services 7.872085 data 8.606645 net 9.256 disk 9.230  start 8.63 listen 8.91 now 8.92 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000
+NET new-4          address 11.13 lookup 13.49 answer 13.54
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.848 pmap_initialized 0x1 | 2.132 kernproc 0x590151a0 | 2.211 gIOCatalogue 0x25b46730 | 3.233 kernelcache_uuid_valid 0x1 | 3.524 real_ncpus 0x3 | 3.527 real_ncpus 0x4 | 4.123 nbuf_headers 0x4000 | 4.964 rootvp 0x260a6190 | 5.133 rootvnode 0x260a6ce8 | 
+62514  kernel collection copied 62, 13314  hand-over 13, 82 ms in the VMM before the kernel
+ROW chunk-4             -      -      -   8.17   9.38 | guest: exec 4.627516 start 6.415359 mounted 6.422855 services 6.456819 data 6.760196 net 7.639 disk 7.034  start 6.76 listen 6.77 now 6.78 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGE_CHUNK=1
+NET chunk-4        address 9.47 lookup 11.33 answer 11.39
+pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;page chunk found 2 times, now 16 MB;
+2.117 pmap_initialized 0x1 | 2.543 kernproc 0x6d2b71a0 | 2.643 gIOCatalogue 0x69cb070 | 3.840 kernelcache_uuid_valid 0x1 | 4.113 real_ncpus 0x2 | 4.162 real_ncpus 0x3 | 4.177 real_ncpus 0x4 | 5.266 nbuf_headers 0x4000 | 5.754 rootvp 0x6c543a0 | 5.878 rootvnode 0x6c548c8 | 
+76031  kernel collection copied 76, 44963  hand-over 44, 126 ms in the VMM before the kernel
+ROW trim-4              -      -      -   5.92   6.32 | guest: exec 2.957123 start 4.345486 mounted 4.352622 services 4.387242 data 4.637711 net 4.893 disk 4.747  start 4.69 listen 4.70 now 4.71 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_TRIM=1
+NET trim-4         address 6.38 lookup 7.97 answer 8.02
+kext list 636383 bytes, was 4326396 (39 ms);pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;
+1.898 pmap_initialized 0x1 | 2.142 kernproc 0x3a6581a0 | 2.214 gIOCatalogue 0x6da946a0 | 2.299 kernelcache_uuid_valid 0x1 | 2.493 real_ncpus 0x3 | 2.495 real_ncpus 0x4 | 3.109 nbuf_headers 0x1b7a | 3.111 nbuf_headers 0x4000 | 3.929 rootvp 0x6dc4ed70 | 4.040 rootvnode 0x6dc4fad8 | 
+129191  kernel collection copied 129, 17602  hand-over 17, 154 ms in the VMM before the kernel
+ROW best-4              -      -      -   6.54   7.04 | guest: exec 3.320272 start 5.183034 mounted 5.192368 services 5.233040 data 5.708432 net 5.944 disk 5.969  start 5.71 listen 5.72 now 5.78 | BOOT_TIMEOUT=100 KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode UVM_VMM_MARKS=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_PAGE_CHUNK=1 UVM_VMM_LINKEDIT=0 UVM_VMM_TRIM=1 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512
+NET best-4         address 7.14 lookup 8.66 answer 8.71
+kext list 636383 bytes, was 4326396 (56 ms);no __LINKEDIT in memory (3 ms);pmap_init's zeroing found 1 times, taken out;the remaining pages are freed 5000 ms later;page chunk found 2 times, now 16 MB;
+1.430 pmap_initialized 0x1 | 1.703 kernproc 0x4adcc1a0 | 1.776 gIOCatalogue 0x179692e0 | 1.894 kernelcache_uuid_valid 0x1 | 2.116 real_ncpus 0x2 | 2.119 real_ncpus 0x4 | 3.236 nbuf_headers 0x4000 | 3.775 rootvp 0xe44073a0 | 3.898 rootvnode 0xe4407088 | 
+92861  kernel collection copied 92, 53769  hand-over 53, 152 ms in the VMM before the kernel
+new          ready           7.04   7.59   7.59  10.09  avg   8.08  min   7.04  max  10.09   +0.00  (4 of 4 boots)
+new          first command   7.41   8.01   8.47  10.71  avg   8.65  min   7.41  max  10.71   +0.00  (4 of 4 boots)
+new          address         7.64   8.21   9.35  11.13  avg   9.08  min   7.64  max  11.13   +0.00  (4 of 4 boots)
+new          name lookup     9.28  10.64  13.75  13.49  avg  11.79  min   9.28  max  13.75   +0.00  (4 of 4 boots)
+new          web answer      9.47  25.95  13.81  13.54  avg  15.69  min   9.47  max  25.95   +0.00  (4 of 4 boots)
+chunk        ready           7.79   7.93   8.17  avg   7.96  min   7.79  max   8.17   -0.11  (3 of 4 boots)
+chunk        first command   8.21   8.28   9.38  avg   8.62  min   8.21  max   9.38   -0.03  (3 of 4 boots)
+chunk        address         8.37   8.46   9.47  avg   8.77  min   8.37  max   9.47   -0.32  (3 of 4 boots)
+chunk        name lookup     9.89   9.92  11.33  avg  10.38  min   9.89  max  11.33   -1.41  (3 of 4 boots)
+chunk        web answer     10.02  10.06  11.39  avg  10.49  min  10.02  max  11.39   -5.20  (3 of 4 boots)
+trim         ready           7.13   6.91   6.57   5.92  avg   6.63  min   5.92  max   7.13   -1.45  (4 of 4 boots)
+trim         first command   7.67   7.57   6.98   6.32  avg   7.13  min   6.32  max   7.67   -1.52  (4 of 4 boots)
+trim         address         7.86   7.71   7.12   6.38  avg   7.27  min   6.38  max   7.86   -1.81  (4 of 4 boots)
+trim         name lookup     9.32   9.64   8.99   7.97  avg   8.98  min   7.97  max   9.64   -2.81  (4 of 4 boots)
+trim         web answer      9.45   9.80   9.05   8.02  avg   9.08  min   8.02  max   9.80   -6.61  (4 of 4 boots)
+best         ready           7.31   7.61   4.06   6.54  avg   6.38  min   4.06  max   7.61   -1.70  (4 of 4 boots)
+best         first command   8.68   8.15   4.51   7.04  avg   7.09  min   4.51  max   8.68   -1.56  (4 of 4 boots)
+best         address         8.72   8.24   4.59   7.14  avg   7.17  min   4.59  max   8.72   -1.91  (4 of 4 boots)
+best         name lookup    11.67   9.84   6.01   8.66  avg   9.04  min   6.01  max  11.67   -2.74  (4 of 4 boots)
+best         web answer     11.81   9.98   6.07   8.71  avg   9.14  min   6.07  max  11.81   -6.55  (4 of 4 boots)
+             boots         memory drivers' lists     processors         to BSD      root disk          mount      process 1  first command
+new              4           1.65           1.16           0.24           0.71           0.89           0.14           2.25           8.59
+chunk            3           1.97           1.63           0.37           0.98           0.51           0.17           1.78           8.64
+trim             4           2.03           0.43           0.21           0.78           0.96           0.13           1.68           7.55
+best             4           1.70           0.50           0.27           0.96           0.56           0.12           1.67           7.09
+[exit 0 after 365 s]
