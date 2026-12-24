@@ -1,1 +1,1 @@
-first=061  setup=""  # 1215 new Mac: kernel thread settings at 2, 4, 8 GB against 4 GB without
+first=063  setup=""  # 1240 another Mac: the new defaults, five boots and direct-boot.sh twice

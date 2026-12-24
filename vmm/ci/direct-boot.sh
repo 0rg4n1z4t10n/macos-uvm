@@ -6,8 +6,8 @@
 # VMDIR keeps this VM's files: the raw disk (for a .dmg), the kernel collection and boot UUID taken
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
 # UUID and no two VMs share one), serial.log, vsock/ and uvm-vmm.pid.
-# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1;
-# serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), NET=1 (virtio-net through vmnet, as root),
+# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, only
+# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
 # DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
@@ -45,6 +45,8 @@ if [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; then
 fi
 
 [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
+fast="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
+bootargs=${BOOT_ARGS:-$fast}
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1}
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
@@ -54,7 +56,7 @@ mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
 [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
-args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1}")
+args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 if [ -n "${FOREGROUND:-}" ]; then
   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"
 fi
