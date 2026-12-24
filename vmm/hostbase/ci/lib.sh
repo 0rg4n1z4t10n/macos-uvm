@@ -9,17 +9,20 @@ build() {
 }
 now() { python3 -c 'import time; print(time.time())'; }
 guest() { local t=$1; shift; python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
-# boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent and to a command's end.
+# When the kernel's start reached a point (UVM_VMM_WATCH), for vmm/kernel/steps.py.
+steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
+# boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.
 boot() {
   local tag=$1 dir=vm-$1 w; shift
   mkdir -p "$dir/vsock"; rm -f "$dir/ready.json" "$dir"/vsock/00000002.*
   python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" > "$dir/ready.json" 2> "$dir/ready.err" & w=$!
   for _ in $(seq 60); do [ -S "$dir/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   now > "$dir/t0"
-  VMDIR=$dir "$@" > "$dir/start.log" 2>&1 || { echo "$tag: not started"; tail -5 "$dir/start.log"; }
+  UVM_T0=$(cat "$dir/t0") VMDIR=$dir "$@" > "$dir/start.log" 2>&1 || { echo "$tag: not started"; tail -5 "$dir/start.log"; }
   while kill -0 $w 2> /dev/null; do sleep 0.1; pgrep -f uvm-vmm-core > /dev/null || { sleep 1; kill $w 2> /dev/null; }; done
   if [ -s "$dir/ready.json" ]; then guest "$tag" true && now > "$dir/cmd.t"; fi
-  python3 - "$tag" "$dir" <<'P'
+  [ -s "$dir/ready.json" ] && guest "$tag" 'cat /var/run/uvm-init.txt' 2> /dev/null | tr '\n' ' ' > "$dir/marks.txt"
+  python3 - "$tag" "$dir" <<'P' | tee -a log/rows.txt
 import json, sys
 tag, d = sys.argv[1:]
 def read(name):
@@ -28,7 +31,7 @@ def read(name):
 t0 = float(read("t0"))
 ready = json.loads(read("ready.json").splitlines()[0])["t"] if read("ready.json").strip() else None
 cmd = float(read("cmd.t")) - t0 if read("cmd.t") else None
-print("ROW %-16s ready %s  first command %s" % (tag, *("%.2f" % x if x else "never" for x in (ready, cmd))))
+print("ROW %-14s %s | guest: %s" % (tag, " ".join("%.2f" % x if x else "-" for x in (ready, cmd)), read("marks.txt")))
 P
   grep -a "kcboot:\|changed since\|map of host" "$dir/vmm.err" | head -4
   cp "$dir/serial.log" "log/serial-$tag.log" 2> /dev/null; cp "$dir/vmm.err" "log/vmm-$tag.err" 2> /dev/null

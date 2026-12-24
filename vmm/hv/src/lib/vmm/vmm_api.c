@@ -27,6 +27,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 #include <assert.h>
 #include <errno.h>
@@ -185,8 +186,14 @@ xh_vm_setup_memory(size_t len, enum vm_mmap_style vms)
 	 * create another 'highmem' segment above 4GB for the remainder.
 	 */
 
-	lowmem = (len > lowmem_limit) ? lowmem_limit : len;
-	highmem = (len > lowmem_limit) ? (len - lowmem) : 0;
+	size_t most = lowmem_limit;
+	const char *mb = getenv("UVM_VMM_LOWMEM");
+
+	/* In MB. macOS sets up memory above 4 GB late with delay_above_gb=1; the devices' window stays at lowmem_limit. */
+	if (mb != NULL && strtoul(mb, NULL, 0) >= 128 && strtoul(mb, NULL, 0) < (most >> 20))
+		most = strtoul(mb, NULL, 0) << 20;
+	lowmem = (len > most) ? most : len;
+	highmem = len - lowmem;
 
 	if (lowmem > 0) {
 		addr = (vms == VM_MMAP_ALL) ? &lowmem_addr : NULL;

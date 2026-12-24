@@ -154,7 +154,7 @@ Script 004 compares the two with the same files, in turns.
 
 ## The first Mac session
 
-Written and waiting: `vmm/hostbase/live/001.sh` to `004.sh`, started by a push to `vmm/ci/hostbase-start`.
+Written and waiting: `vmm/hostbase/live/001.sh` to `004.sh`, started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
 
 | Script | Settles | Time |
 |---|---|---|

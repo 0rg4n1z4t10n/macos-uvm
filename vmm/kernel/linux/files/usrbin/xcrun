@@ -1,0 +1,9 @@
+#!/bin/bash
+S=@LX@/sdk/Platforms/MacOSX.platform
+while [ $# -gt 0 ]; do case $1 in
+ -verbose) shift;; -sdk|--sdk) shift 2;;
+ -show-sdk-path|--show-sdk-path) echo $S/Developer/SDKs/MacOSX15.5.sdk; exit;;
+ -show-sdk-version|--show-sdk-version) echo 15.5; exit;;
+ -show-sdk-platform-path) echo $S; exit;;
+ -find|--find) for d in @LX@/tools; do [ -x $d/$2 ] && { echo $d/$2; exit; }; done; echo "xcrun: error: unable to find utility \"$2\"" >&2; exit 72;;
+ *) t=$1; shift; exec @LX@/tools/$t "$@";; esac; done

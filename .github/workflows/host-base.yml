@@ -1,12 +1,13 @@
 name: Host base
 
 # What a Mac's own system offers a microVM (vmm/hostbase). A push to vmm/hostbase/ci/facts-on
-# lists the files of the runners it names, one after the other; a push to vmm/ci/hostbase-start
-# starts a session that runs vmm/hostbase/live/NNN.sh.
+# lists the files of the runners it names, one after the other; a push to vmm/hostbase/ci/session-on
+# starts one session that runs vmm/hostbase/live/NNN.sh, from the number in vmm/ci/hostbase-start on.
+# session-watch.yml has no part in it: a lost Mac is not asked for again.
 on:
   push:
     branches: ['claude/**']
-    paths: [vmm/hostbase/ci/facts-on, vmm/ci/hostbase-start]
+    paths: [vmm/hostbase/ci/facts-on, vmm/hostbase/ci/session-on]
 
 permissions:
   contents: write
@@ -27,7 +28,7 @@ jobs:
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
           on=[]; grep -qx vmm/hostbase/ci/facts-on <<< "$f" && on=$(grep -v '^#' vmm/hostbase/ci/facts-on | jq -Rnc '[inputs | select(length > 0)]')
           echo "facts=$on" >> "$GITHUB_OUTPUT"
-          grep -qx vmm/ci/hostbase-start <<< "$f" && echo "session=1" >> "$GITHUB_OUTPUT"
+          grep -qx vmm/hostbase/ci/session-on <<< "$f" && echo "session=1" >> "$GITHUB_OUTPUT"
           . vmm/ci/hostbase-start
           echo "labels=${labels:-[\"macos-15-intel\", \"macos-15-intel\"]}" >> "$GITHUB_OUTPUT"
 

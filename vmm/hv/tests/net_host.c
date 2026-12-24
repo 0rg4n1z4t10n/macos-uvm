@@ -56,7 +56,16 @@ net_taken(void)
 extern const void *test_pci_de_vnet_vmnet;
 static void (^callback)(interface_event_t, xpc_object_t);
 
-struct vm_dev *net_add_device(void) { return (vm_add_device(test_pci_de_vnet_vmnet, "x,mac=02:00:00:00:00:01")); }
+/* The device starts its interface on a thread of its own. */
+struct vm_dev *
+net_add_device(void)
+{
+	struct vm_dev *dev = vm_add_device(test_pci_de_vnet_vmnet, "x,mac=02:00:00:00:00:01");
+
+	while (__atomic_load_n((void **)&callback, __ATOMIC_ACQUIRE) == NULL)
+		usleep(50);
+	return (dev);
+}
 
 const char *xpc_dictionary_get_string(xpc_object_t d, const char *key) { (void)d, (void)key; return ("02:00:00:00:00:01"); }
 uint64_t xpc_dictionary_get_uint64(xpc_object_t d, const char *key) { (void)d; return (strcmp(key, "mtu") == 0 ? 1500 : MAX_FRAME); }
@@ -88,8 +97,18 @@ vmnet_interface_set_event_callback(interface_ref i, interface_event_t e, const c
 	pthread_t t;
 
 	(void)i, (void)e, (void)q;
-	callback = Block_copy(cb);
+	if (cb == NULL)
+		return (VMNET_SUCCESS);
+	__atomic_store_n((void **)&callback, (void *)Block_copy(cb), __ATOMIC_RELEASE);
 	pthread_create(&t, NULL, events, NULL);
+	return (VMNET_SUCCESS);
+}
+
+vmnet_return_t
+vmnet_stop_interface(interface_ref i, const char *q, void (^done)(vmnet_return_t))
+{
+	(void)i, (void)q;
+	done(VMNET_SUCCESS);
 	return (VMNET_SUCCESS);
 }
 
