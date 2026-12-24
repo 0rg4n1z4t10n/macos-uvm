@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 3
+# run 4
 
 on:
   workflow_dispatch:
@@ -59,24 +59,31 @@ jobs:
 
       - name: Kernels with changes
         run: |
-          p=vmm/kernel/patches
-          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" serial $p/0001-*
-          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" free $p/0003-*
-          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" both $p/0001-* $p/0003-*
+          v=vmm/kernel/linux/variant.sh p=vmm/kernel/patches ours=vmm/kernel/linux/proposals k=$RUNNER_TEMP/kernel
+          $v "$k" serial $p/0001-*
+          $v "$k" free $p/0003-*
+          $v "$k" both $p/0001-* $p/0003-*
+          $v "$k" ours $p/0001-* $p/0003-* $ours/*
 
       - name: Time them against each other
         run: |
           sudo mount -o remount,mode=755 /sys/kernel/debug
           k=$RUNNER_TEMP/kernel
+          late=delay_above_mb=256,delayed_low=1
           for smp in 1 4; do
             echo "== $smp processors, 4 GB"
             SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              unchanged="$k" serial="$k/serial" free="$k/free" both="$k/both" late="$k/both,delay_above_gb=1"
+              unchanged="$k" serial="$k/serial" free="$k/free" both="$k/both"
+            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
+              both="$k/ours" late="$k/ours,$late" zeroed="$k/ours,fresh_memory=1" all="$k/ours,$late,fresh_memory=1"
           done
 
       - name: Where the time goes
         run: |
           for smp in 1 4; do
-            echo "== $smp processors, 4 GB, both changes"
-            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 20 "$RUNNER_TEMP/kernel/both"
+            for more in "" " delay_above_mb=256 delayed_low=1 fresh_memory=1"; do
+              echo "== $smp processors, 4 GB, both changes$more"
+              SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 15 --stage-top 12 \
+                --args "serial=3 rd=md0$more" "$RUNNER_TEMP/kernel/ours"
+            done
           done

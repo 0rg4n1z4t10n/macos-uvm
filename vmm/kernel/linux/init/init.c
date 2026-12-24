@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #define SYSCALL(n) (0x2000000 | (n))
-enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_select = 93, SYS_sysctlbyname = 274 };
+enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_munmap = 73, SYS_select = 93, SYS_mmap = 197, SYS_sysctlbyname = 274 };
 
 static long
 call(long n, long a, long b, long c, long d, long e, long f)
@@ -69,11 +69,71 @@ pause_ms(long ms)
 	call(SYS_select, 0, 0, 0, 0, (long)&t, 0);
 }
 
+static long
+sysctl(const char *name, void *value, long size)
+{
+	return call(SYS_sysctlbyname, (long)name, length(name), (long)value, (long)&size, 0, 0);
+}
+
+static int
+has(const char *text, const char *word)
+{
+	for (; *text; text++) {
+		long i = 0;
+		while (word[i] && text[i] == word[i]) {
+			i++;
+		}
+		if (!word[i]) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
+static void
+free_pages(void)
+{
+	uint32_t pages = 0;
+
+	sysctl("vm.page_free_count", &pages, sizeof(pages));
+	report("UVM-INIT free pages: ", pages);
+}
+
+/* With uvm_touch=1 among the boot arguments: use a quarter of the memory at once, then see that it holds what was written. */
+static void
+touch(void)
+{
+	static char args[1024];
+	uint64_t size = 0, wrong = 0;
+	uint64_t *p;
+
+	if (sysctl("kern.bootargs", args, sizeof(args) - 1) < 0 || !has(args, "uvm_touch=1")) {
+		return;
+	}
+	sysctl("hw.memsize", &size, sizeof(size));
+	size /= 4;
+	free_pages();
+	p = (uint64_t *)call(SYS_mmap, 0, (long)size, 3, 0x1002, -1, 0);
+	for (uint64_t i = 0; i < size / 8; i += 512) {
+		wrong += p[i] != 0;
+		p[i] = i;
+	}
+	free_pages();
+	for (uint64_t i = 0; i < size / 8; i += 512) {
+		wrong += p[i] != i;
+	}
+	call(SYS_munmap, (long)p, (long)size, 0, 0, 0, 0);
+	report("UVM-INIT touched MB: ", (long)(size >> 20));
+	report("UVM-INIT wrong pages: ", (long)wrong);
+	pause_ms(500);
+	free_pages();
+}
+
 __attribute__((noreturn, used)) static void
 run(void)
 {
 	char text[128];
-	long size = sizeof(text), status = 0;
+	long status = 0;
 
 	console = call(SYS_open, (long)"/dev/console", 2, 0, 0, 0, 0);
 	say("UVM-INIT hello from process ");
@@ -81,8 +141,7 @@ run(void)
 	say("\n");
 	for (int i = 0; i < 2; i++) {
 		const char *name = i ? "kern.version" : "kern.osrelease";
-		size = sizeof(text);
-		if (call(SYS_sysctlbyname, (long)name, length(name), (long)text, (long)&size, 0, 0) >= 0) {
+		if (sysctl(name, text, sizeof(text)) >= 0) {
 			say("UVM-INIT ");
 			say(text);
 			say("\n");
@@ -107,6 +166,7 @@ run(void)
 		pause_ms(100);
 		report("UVM-INIT waited, times 100 ms: ", i);
 	}
+	touch();
 	say("UVM-INIT done\n");
 	call(SYS_reboot, 0, 0, 0, 0, 0, 0);
 	for (;;) {
