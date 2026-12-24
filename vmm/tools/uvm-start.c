@@ -8,7 +8,7 @@
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
  * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
  * ../kernel/sets/product.txt, UVM_VMM_LINKEDIT, UVM_VMM_LOWMEM, UVM_VMM_SET, UVM_VMM_FAST_IPI, UVM_VMM_READ_NOW,
- * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, each one empty to turn it off), and
+ * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_READY, each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
@@ -252,7 +252,7 @@ main(int argc, char **argv)
 	const char *product[][2] = {
 		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
-		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", "1"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
 	};
 	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
 		const char *v = env_or(product[i][0], product[i][1]);

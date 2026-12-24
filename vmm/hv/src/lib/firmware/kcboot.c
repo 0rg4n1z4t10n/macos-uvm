@@ -18,6 +18,7 @@
  */
 
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -1050,7 +1051,11 @@ kcboot(void)
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
 	const char *ready = getenv("UVM_VMM_READY");
-	char *key = ready != NULL ? ready_key(&st, drop_linkedit) : NULL;
+	char *key = ready != NULL && *ready != '\0' ? ready_key(&st, drop_linkedit) : NULL, ready_file[PATH_MAX];
+	if (key == NULL || !ready_path(ready, config.kc, key, ready_file, sizeof(ready_file)))
+		ready = NULL;
+	else
+		ready = ready_file;
 	struct ready kept = {0};
 	if (ready != NULL && ready_map(ready, key, guest, lowmem, &kept)) {
 		fprintf(stderr, "kcboot: the kernel is ready from an earlier start\n");

@@ -93,6 +93,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 41 | [Interrupt routes for slots 9 to 30](#41-interrupt-routes-for-slots-9-to-30) | default | nothing; more than two disks need it | no switch |
 | 42 | [The kernel thread's product setup](#42-the-kernel-threads-product-setup-by-default) | default | about 1.7 s | each variable set to nothing |
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
+| 44 | [The prepared kernel kept for the next start](#44-the-prepared-kernel-kept-for-the-next-start) | default | 0.5 s, kernel thread | `UVM_VMM_READY=` |
 
 ## 1. Apple's recovery system as the base
 
@@ -536,6 +537,23 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Risks and limits:** a driver that was left out stays out until the VM starts again. [`vmm/kernel/KEXTS.md`](../vmm/kernel/KEXTS.md) says what stops working without each group; a VM with a window needs `sets/window.txt`, which hasn't been started yet.
   Reading a file that is in memory takes about twice as long with the smaller table of page buckets (200 MB in 0.037 to 0.054 s against 0.018 to 0.035, the kernel thread's figure, not checked).
 - **Turn it off:** set the variable to nothing, for instance `UVM_VMM_KEXTS=` for every bundle of the collection.
+- **State:** default.
+
+## 44. The prepared kernel kept for the next start
+
+- **What and where:** `UVM_VMM_READY` (`vmm/hv/src/lib/firmware/ready.c`, the kernel thread's, 658b0fe). The VMM keeps guest memory as the direct boot leaves it after copying, trimming and changing the kernel
+  collection (about 51 MB, written without its zero blocks), and the next start maps that file privately in its place. With `1`, the default of `direct-boot.sh` and `uvm-start`, the files lie beside the kernel collection
+  (after links), so VMs whose folders are new each time find them; with `DIR/` they lie in DIR. Each file is named by a hash of everything its content depends on: the collection's, the kexts file's and the VMM's size and time,
+  both memory sizes and the settings that change the loaded kernel (`ready_key()` in `kcboot.c`). A start that uses one marks it as used; making a new one deletes all but the four used last, and helpers' leftovers older than 10 minutes.
+- **Problem:** preparing the kernel took 130 to 330 ms of each start, and the copy's pages were first touches.
+- **Why this way:** only the kernel collection's range is in the file. Everything of one VM is written after the mapping, fresh at each start: the device tree with the machine ID (`system-id`) and the kernel's random seed,
+  the memory map, the boot arguments and the time. The kernel's address has no random offset in any start of ours (`kslide` 0), with or without the file. The mapping is private, so no VM writes to the file. A new file is
+  written under a temporary name and then renamed, so two first starts at once each get a whole one. A file with another key, a short file or one that isn't ours counts as none and is made again.
+- **Measured:** by the kernel thread, 2.90 s in the middle against 3.42, 5 of 5 rounds on one Mac (`523.log` on 51671074067-kernel); preparing takes 3 to 5 ms in place of 130 to 330. The first start writes the file,
+  which costs it 0.1 to 0.5 s.
+- **Risks and limits:** the file holds Apple's kernel, so like `boot.kc` it stays on the Mac and is never pushed. A copy of a collection that loses its time (`cp` without `-p`) only makes a new file. A setting that changes the loaded
+  kernel has to be in `ready_key()`, or a start would take a file made with another value. Each file takes up to about 51 MB of disk, four at most beside one collection.
+- **Turn it off:** `UVM_VMM_READY=` (nothing).
 - **State:** default.
 
 ## The benchmark

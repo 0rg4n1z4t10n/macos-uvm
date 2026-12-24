@@ -3,6 +3,10 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/time.h>
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <xhyve/firmware/ready.h>
 #include <xhyve/vmm/vmm_mem.h>
@@ -61,6 +65,45 @@ main(void)
 	long_key[4999] = 0;
 	ready_save(FILE_NAME, long_key, a, &what);
 	CHECK(access(FILE_NAME, F_OK) != 0);
+
+	/* named by the key beside the collection or in a folder; only the files used last stay */
+	char path[4096], again[4096], dir[] = "/tmp/test_ready.XXXXXX", kc[4200], link[4200];
+	CHECK(mkdtemp(dir) != NULL);
+	snprintf(kc, sizeof(kc), "%s/boot.kc", dir);
+	snprintf(link, sizeof(link), "/tmp/test_ready-link.kc");
+	FILE *k = fopen(kc, "w");
+	CHECK(k != NULL && fclose(k) == 0);
+	unlink(link);
+	CHECK(symlink(kc, link) == 0);
+	CHECK(ready_path("1", link, "a", path, sizeof(path)) && strncmp(path, dir, strlen(dir)) == 0 && strstr(path, "/ready-") != NULL);
+	CHECK(ready_path("1", kc, "a", again, sizeof(again)) && strcmp(path, again) == 0);
+	CHECK(ready_path("1", kc, "b", again, sizeof(again)) && strcmp(path, again) != 0);
+	snprintf(kc, sizeof(kc), "%s/", dir);
+	CHECK(ready_path(kc, "x", "a", again, sizeof(again)) && strcmp(path, again) == 0);
+	CHECK(ready_path(FILE_NAME, "x", "a", again, sizeof(again)) && strcmp(again, FILE_NAME) == 0);
+	CHECK(!ready_path("1", "/nonexistent/boot.kc", "a", again, sizeof(again)));
+	snprintf(kc, sizeof(kc), "%s/ready-0.mem.1", dir);
+	k = fopen(kc, "w");
+	CHECK(k != NULL && fclose(k) == 0);
+	struct timeval old[2] = {{time(NULL) - 3600, 0}, {time(NULL) - 3600, 0}};
+	CHECK(utimes(kc, old) == 0);
+	char keys[READY_KEEP + 2][16];
+	for (int i = 0; i < READY_KEEP + 2; i++) {
+		snprintf(keys[i], sizeof(keys[i]), "k%d", i);
+		CHECK(ready_path("1", link, keys[i], path, sizeof(path)));
+		ready_save(path, keys[i], a, &what);
+		old[0].tv_sec = old[1].tv_sec = time(NULL) - 100 + i;
+		CHECK(utimes(path, old) == 0);
+	}
+	CHECK(access(kc, F_OK) != 0);
+	CHECK(ready_path("1", link, keys[1], path, sizeof(path)) && access(path, F_OK) != 0);
+	CHECK(ready_path("1", link, keys[2], path, sizeof(path)) && ready_map(path, keys[2], b, RAM, &got));
+	CHECK(ready_path("1", link, "k9", path, sizeof(path)));
+	ready_save(path, "k9", a, &what);
+	CHECK(ready_path("1", link, keys[2], path, sizeof(path)) && access(path, F_OK) == 0);
+	CHECK(ready_path("1", link, keys[3], path, sizeof(path)) && access(path, F_OK) != 0);
+	struct stat st;
+	CHECK(ready_path("1", link, "k9", path, sizeof(path)) && stat(path, &st) == 0 && (st.st_mode & 0777) == 0644);
 	puts("test_ready: ok");
 	return 0;
 }

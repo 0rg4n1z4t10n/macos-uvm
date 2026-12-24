@@ -21,12 +21,13 @@ PRODUCT = {
     "UVM_VMM_SET": "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144", "UVM_VMM_FAST_IPI": "1", "UVM_VMM_READ_NOW": "128",
     "UVM_VMM_PAGES_LATER": "5000", "UVM_VMM_PAGES_PRIORITY": "20",
 }
+READY = {"UVM_VMM_READY": "1"}
 
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
     "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
+    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT, **READY,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
@@ -96,6 +97,7 @@ OFF_SETTINGS = {
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
     "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=2048", "")}),
+    "ready": (44, "The prepared kernel kept for the next start", {"UVM_VMM_READY": ""}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -142,6 +144,7 @@ ADD = [
     ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": FINISHED["BOOT_ARGS"], **PRODUCT}),
     ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-list"}),
     ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs"}),
+    ("ready", 44, "The prepared kernel kept for the next start", READY),
 ]
 
 LEFT_OUT = [
@@ -164,7 +167,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys(PRODUCT, "")}
+                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **READY}, "")}
         else:
             config = apply(config, change)
         out.append((name, config))
@@ -198,7 +201,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
+                turned = pieces[9 * r % len(pieces):] + pieces[:9 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):
