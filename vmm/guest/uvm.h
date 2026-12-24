@@ -9,8 +9,14 @@ int dns_listen(void);
 extern int dns_listener;
 int disks_main(int argc, char **argv);
 
-/* The process that ran a service before launchd did. */
+/* layers.c */
+int layer_found(const char *mounted);
+void layers_wait(int count);
+char *layers_path(const char *rest);
+void layers_load_services(void);
+
 #define FIRST_COMMAND "/private/var/run/uvm-first-command"
+/* The process that ran a service before launchd did. */
 #define RUN_PID "/private/var/run/uvm-%s.pid"
 
 /* uvm-init, as the child of pid1.c, ends with this for process 1 to become launchd. */
