@@ -1,0 +1,318 @@
+6951b92 The recovery system as the base: Apple's key and Apple's own tool open it
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 473 s]
+src/main.m:101:12: warning: unused function 'prepare_kernel' [-Wunused-function]
+  101 | static int prepare_kernel(void) {
+      |            ^~~~~~~~~~~~~~
+1 warning generated.
+[built at 487 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part base-trustcache type=bstc stored=24368 unpacked=26736
+part base 022-22616-092.dmg.aea
+
+real	0m5.540s
+user	0m12.160s
+sys	0m3.875s
+/Users/runner/Library/Caches/macos-uvm-boot-test/base.dmg: DOS/MBR boot sector; partition 1 : ID=0xee, start-CHS (0x3ff,254,63), end-CHS (0x3ff,254,63), startsector 1, 3608648 sectors, extended partition table (last)
+Format Description: UDIF read-only
+Class Name: CUDIFDiskImage
+Checksum Type: CRC32
+Size Information:
+	CUDIFEncoding-bytes-total: 1779095040
+	Total Empty Bytes: 68533248
+	Sector Count: 3608649
+	Total Bytes: 1847628288
+	CUDIFEncoding-bytes-wasted: 0
+	Total Non-Empty Bytes: 1779095040
+	Compressed Ratio: 1
+	CUDIFEncoding-bytes-in-use: 1779095040
+	Compressed Bytes: 1779095040
+Checksum Value: $457437C6
+Segments:
+	0: /Users/runner/Library/Caches/macos-uvm-boot-test/base.dmg
+Partition Information:
+	3:
+		Name: Apple_Free
+		Partition Number: 3
+		Checksum Type: CRC32
+		Checksum Value: $00000000
+	4:
+		Name: Apple_APFS
+		Partition Number: 4
+		Checksum Type: CRC32
+		Checksum Value: $9D7C558D
+	0:
+		Name: MBR
+		Partition Number: 0
+		Checksum Type: CRC32
+		Checksum Value: $E274DB40
+	5:
+		Name: Backup GPT Table
+		Partition Number: 5
+		Checksum Type: CRC32
+		Checksum Value: $2C24F09A
+	1:
+		Name: Primary GPT Header
+		Partition Number: 1
+		Checksum Type: CRC32
+		Checksum Value: $7DE3815A
+	6:
+		Name: Backup GPT Header
+		Partition Number: 6
+		Checksum Type: CRC32
+		Checksum Value: $41E8A2FC
+	2:
+		Name: Primary GPT Table
+		Partition Number: 2
+		Checksum Type: CRC32
+		Checksum Value: $2C24F09A
+Format: UDRO
+Backing Store Information:
+	URL: file:///Users/runner/Library/Caches/macos-uvm-boot-test/base.dmg
+	Name: base.dmg
+	Class Name: CUDIFEncoding
+	Backing Store Information:
+		URL: file:///Users/runner/Library/Caches/macos-uvm-boot-test/base.dmg
+		Name: base.dmg
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_APFS                     	
+/dev/disk3          	EF57347C-0000-11AA-AA11-0030654	
+/dev/disk3s1        	41504653-0000-11AA-AA11-0030654	/private/tmp/uvm-base
+   Device Identifier:         disk3s1
+   Device Node:               /dev/disk3s1
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               macOS Base System
+   Mounted:                   Yes
+   Mount Point:               /private/tmp/uvm-base
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Disabled
+
+   OS Can Be Installed:       No
+   Media Type:                Generic
+   Protocol:                  Disk Image
+   SMART Status:              Not Supported
+
+   Disk Size:                 1.8 GB (1847590912 Bytes) (exactly 3608576 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Volume Used Space:         1.7 GB (1702772736 Bytes) (exactly 3325728 512-Byte-Units)
+   Container Total Space:     1.8 GB (1847590912 Bytes) (exactly 3608576 512-Byte-Units)
+   Container Free Space:      136.9 MB (136933376 Bytes) (exactly 267448 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           Yes
+   Volume Read-Only:          Yes (read-only mount flag set)
+
+   Device Location:           External
+   Removable Media:           Removable
+   Media Removal:             Software-Activated
+
+   Solid State:               Info not available
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk2s1
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    Yes
+   Locked:                    No
+
+/dev/disk3s1     1804288 1662864    133724    93%   63224 1337240    5%   /private/tmp/uvm-base
+	<string>F19F2E34-FB3B-11F1-B23D-F814AA4CD761</string>
+	<string>26C91</string>
+	<string>1983-2026 Apple Inc.</string>
+	<string>macOS</string>
+	<string>27.3.1</string>
+	<string>27.3.1</string>
+	<string>27.3</string>
+lrwxr-xr-x  1 runner  staff  48 Dec 18 23:37 System/Cryptexes/ExclaveOS -> ../../System/Volumes/Preboot/Cryptexes/ExclaveOS
+
+.:
+total 0
+drwxr-xr-x  24 runner  staff   768 Dec 18 23:37 .
+drwxrwxrwt   9 root    wheel   288 Dec 24 22:05 ..
+----------   1 runner  staff     0 Dec 18 23:37 .file
+drwxr-xr-x   2 runner  staff    64 Dec 18 23:37 .nofollow
+drwxr-xr-x   2 runner  staff    64 Dec 18 23:37 .resolve
+drwxr-xr-x   2 runner  staff    64 Dec 18 23:37 .vol
+lrwxr-xr-x   1 runner  staff    36 Dec 18 23:37 .VolumeIcon.icns -> System/Volumes/Data/.VolumeIcon.icns
+drwxrwxr-x   3 runner  staff    96 Dec 18 23:37 Applications
+drwxr-xr-x@ 35 runner  staff  1120 Dec 18 23:37 bin
+lrwxr-xr-x   1 runner  staff    25 Dec 18 23:37 cores -> System/Volumes/Data/cores
+dr-xr-xr-x   2 runner  staff    64 Dec 18 23:37 dev
+lrwxr-xr-x@  1 runner  staff    11 Dec 18 23:37 etc -> private/etc
+drwxr-xr-x   3 runner  staff    96 Dec 18 23:37 Install macOS 27 Golden Gate.app
+lrwxr-xr-x   1 runner  staff    27 Dec 18 23:37 Library -> System/Volumes/Data/Library
+lrwxr-xr-x   1 runner  staff    23 Dec 18 23:37 opt -> System/Volumes/Data/opt
+drwxr-xr-x   2 runner  staff    64 Dec 18 23:37 pkg
+lrwxr-xr-x   1 runner  staff    27 Dec 18 23:37 private -> System/Volumes/Data/private
+drwxr-xr-x@ 73 runner  staff  2336 Dec 18 23:37 sbin
+drwxr-xr-x@ 10 runner  staff   320 Dec 18 23:37 System
+lrwxr-xr-x@  1 runner  staff    11 Dec 18 23:37 tmp -> private/tmp
+lrwxr-xr-x   1 runner  staff    25 Dec 18 23:37 Users -> System/Volumes/Data/Users
+drwxr-xr-x@  8 runner  staff   256 Dec 18 23:37 usr
+lrwxr-xr-x@  1 runner  staff    11 Dec 18 23:37 var -> private/var
+drwxr-xr-x   2 runner  staff    64 Dec 18 23:37 Volumes
+
+Applications:
+total 0
+drwxrwxr-x   3 runner  staff   96 Dec 18 23:37 .
+drwxr-xr-x  24 runner  staff  768 Dec 18 23:37 ..
+drwxr-xr-x   2 runner  staff   64 Dec 18 23:37 Utilities
+
+System/Applications:
+total 0
+drwxr-xr-x   5 runner  staff  160 Dec 18 23:37 .
+drwxr-xr-x@ 10 runner  staff  320 Dec 18 23:37 ..
+drwxr-xr-x   3 runner  staff   96 Dec 18 23:37 RepairAssistant.app
+drwxr-xr-x   6 runner  staff  192 Dec 18 23:37 Utilities
+drwxr-xr-x   3 runner  staff   96 Dec 18 23:37 Web Browser.app
+
+System/Cryptexes/App:
+total 0
+drwxr-xr-x  4 runner  staff  128 Dec 18 23:37 .
+drwxr-xr-x  5 runner  staff  160 Dec 18 23:37 ..
+drwxr-xr-x  4 runner  staff  128 Dec 18 23:37 System
+drwxr-xr-x  3 runner  staff   96 Dec 18 23:37 usr
+
+System/Cryptexes/OS:
+total 0
+drwxr-xr-x  4 runner  staff  128 Dec 18 23:37 .
+drwxr-xr-x  5 runner  staff  160 Dec 18 23:37 ..
+drwxr-xr-x  3 runner  staff   96 Dec 18 23:37 System
+drwxr-xr-x  3 runner  staff   96 Dec 18 23:37 usr
+1622416	.
+1451716	./System
+1344912	./System/Library
+505996	./System/Library/dyld
+185876	./System/Library/PrivateFrameworks
+184392	./System/Library/Extensions
+149332	./usr
+128112	./System/Library/Frameworks
+97300	./System/Library/Fonts/Base
+97300	./System/Library/Fonts
+67320	./usr/share
+60584	./System/Library/Isp/afpp
+60584	./System/Library/Isp
+55408	./System/Library/Frameworks/QuartzCore.framework
+54624	./System/Library/CoreServices
+54324	./System/Cryptexes
+41700	./usr/share/firmware
+34420	./System/Cryptexes/App
+34416	./System/Cryptexes/App/System
+33884	./System/Library/Extensions/AGXMetalG15X_M1.bundle
+33640	./System/Library/CoreServices/CoreTypes.bundle
+28708	./System/Library/Security
+28628	./System/Library/Security/Certificates.bundle
+27024	./System/Library/Extensions/AGXMetalG17X.bundle
+26840	./usr/share/firmware/bluetooth
+26128	./usr/standalone
+26104	./usr/standalone/i386
+25824	./System/Applications
+24596	./usr/libexec
+24052	./System/Library/Audio
+23832	./System/Library/Audio/Tunings
+19904	./System/Cryptexes/OS/System
+19904	./System/Cryptexes/OS
+19556	./System/Library/PrivateFrameworks/AuthKitUI.framework
+19440	./Install macOS 27 Golden Gate.app/Contents
+19440	./Install macOS 27 Golden Gate.app
+17192	./System/Library/Frameworks/AppKit.framework
+16892	./System/Installation/CDIS
+16892	./System/Installation
+16748	./System/Library/Extensions/AGXMetalG15X_M2.bundle
+16152	./usr/share/icu
+15720	./System/Applications/Utilities
+15716	./System/Library/PrivateFrameworks/ScreenReader.framework
+15632	./System/Library/DriverExtensions
+15476	./usr/sbin
+15456	./System/Library/Frameworks/Carbon.framework
+15324	./Install macOS 27 Golden Gate.app/Contents/Resources
+14860	./usr/share/firmware/wifi
+14312	./System/Library/PrivateFrameworks/SFSymbols.framework
+13908	./usr/bin
+sort: Broken pipe
+-rwxr-xr-x  1 runner  staff  restricted,compressed  23724032 Dec 18 23:37 ./System/DriverKit/System/Library/dyld/dyld_shared_cache_arm64e
+-rwxr-xr-x  1 runner  staff  restricted,compressed     18037 Dec 18 23:37 ./System/DriverKit/System/Library/dyld/dyld_shared_cache_arm64e.atlas
+-rwxr-xr-x  1 runner  staff  restricted,compressed   3571712 Dec 18 23:37 ./System/DriverKit/System/Library/dyld/dyld_shared_cache_arm64e.symbols
+-rwxr-xr-x  1 runner  staff  restricted,compressed    245760 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e
+-rwxr-xr-x  1 runner  staff  restricted,compressed 131121152 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.01
+-rwxr-xr-x  1 runner  staff  restricted,compressed    245760 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.02
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130711552 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.03
+-rwxr-xr-x  1 runner  staff  restricted,compressed    245760 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.04
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130711552 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.05
+-rwxr-xr-x  1 runner  staff  restricted,compressed    294912 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.06
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130727936 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.07
+-rwxr-xr-x  1 runner  staff  restricted,compressed    294912 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.08
+-rwxr-xr-x  1 runner  staff  restricted,compressed 131104768 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.09
+-rwxr-xr-x  1 runner  staff  restricted,compressed    245760 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.10
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130433024 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.11
+-rwxr-xr-x  1 runner  staff  restricted,compressed     81920 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.12
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130334720 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.13
+-rwxr-xr-x  1 runner  staff  restricted,compressed     49152 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.14
+-rwxr-xr-x  1 runner  staff  restricted,compressed 130662400 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.15
+-rwxr-xr-x  1 runner  staff  restricted,compressed    212992 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.16
+-rwxr-xr-x  1 runner  staff  restricted,compressed 101957632 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.17.dylddata
+-rwxr-xr-x  1 runner  staff  restricted,compressed  46006272 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.18.dyldreadonly
+-rwxr-xr-x  1 runner  staff  restricted,compressed 332840960 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.19.dyldlinkedit
+-rwxr-xr-x  1 runner  staff  restricted,compressed    377060 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.atlas
+-rwxr-xr-x  1 runner  staff  restricted,compressed    284298 Dec 18 23:37 ./System/Library/dyld/dyld_shared_cache_arm64e.map
+-rwxr-xr-x  1 runner  staff  restricted,compressed 647744 Dec 18 23:37 sbin/launchd
+-rwxr-xr-x  1 runner  staff  restricted,compressed 51888 Dec 18 23:37 bin/sh
+-r-xr-xr-x  1 runner  staff  restricted,compressed 667584 Dec 18 23:37 bin/bash
+ls: bin/zsh: No such file or directory
+-rwxr-xr-x  1 runner  staff  restricted,compressed 34880 Dec 18 23:37 usr/bin/true
+-rwxr-xr-x  1 runner  staff  restricted,compressed 223328 Dec 18 23:37 usr/bin/curl
+-rwxr-xr-x  1 runner  staff  restricted,compressed 52496 Dec 18 23:37 usr/bin/perl
+-rwxr-xr-x  1 runner  staff  restricted,compressed 798800 Dec 18 23:37 usr/bin/ssh
+ls: usr/bin/open: No such file or directory
+ls: usr/bin/osascript: No such file or directory
+-rwxr-xr-x  1 runner  staff  restricted,compressed 227088 Dec 18 23:37 usr/libexec/amfid
+-rwxr-xr-x  1 runner  staff  restricted,compressed 151472 Dec 18 23:37 usr/libexec/xpcproxy
+-rwxr-xr-x  1 runner  staff  restricted,compressed 74256 Dec 18 23:37 usr/libexec/runningboardd
+-rwxr-xr-x  1 runner  staff  restricted,compressed 56784 Dec 18 23:37 usr/libexec/lsd
+drwxr-xr-x  4 runner  staff  restricted 128 Dec 18 23:37 System/Library/PrivateFrameworks/SkyLight.framework
+ls: System/Library/CoreServices/WindowServer: No such file or directory
+ls: System/Library/CoreServices/Dock.app: No such file or directory
+ls: System/Library/CoreServices/Finder.app: No such file or directory
+ls: System/Library/CoreServices/loginwindow.app: No such file or directory
+ls: System/Library/CoreServices/SystemUIServer.app: No such file or directory
+drwxr-xr-x  3 runner  staff  restricted 96 Dec 18 23:37 System/Library/CoreServices/RecoveryOS Agent.app
+lrwxr-xr-x  1 runner  staff  restricted 71 Dec 18 23:37 System/Library/Frameworks/WebKit.framework -> ../../../System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework
+ls: System/Library/Frameworks/ParavirtualizedGraphics.framework: No such file or directory
+drwxr-xr-x  6 runner  staff  restricted 192 Dec 18 23:37 System/Library/Frameworks/Metal.framework
+drwxr-xr-x  5 runner  staff  restricted 160 Dec 18 23:37 System/Library/Frameworks/VideoToolbox.framework
+ls: usr/sbin/WindowServer: No such file or directory
+-rwxr-xr-x  1 runner  staff  restricted,compressed 54048 Dec 18 23:37 usr/sbin/cfprefsd
+-rwxr-xr-x  1 runner  staff  restricted,compressed 112384 Dec 18 23:37 usr/sbin/distnoted
+./System/Cryptexes/App/System/Applications/Safari.app
+./System/Cryptexes/OS/System/Library/PrivateFrameworks/SafariPlatformSupport.framework
+./System/Cryptexes/OS/System/Library/PrivateFrameworks/Safari.framework
+acfs.kext acfsctl.kext AGXFirmwareKextG13GRTBuddy.kext AGXFirmwareKextG13XRTBuddy.kext AGXFirmwareKextG14GRTBuddy.kext AGXFirmwareKextG14XRTBuddy.kext AGXFirmwareKextG15CRTBuddy.kext AGXFirmwareKextG15GRTBuddy.kext AGXFirmwareKextG15SRTBuddy.kext AGXFirmwareKextG16GRTBuddy.kext AGXFirmwareKextG16XRTBuddy.kext AGXFirmwareKextG17GRTBuddy.kext AGXFirmwareKextG17PRTBuddy.kext AGXFirmwareKextG17XRTBuddy.kext AGXFirmwareKextG18GRTBuddy.kext AGXFirmwareKextG19PRTBuddy.kext AGXFirmwareKextRTBuddy64.kext AGXG13G.kext AGXG13X.kext AGXG14G.kext AGXG14X.kext AGXG15C.kext AGXG15G.kext AGXG15S.kext AGXG16G.kext AGXG16X.kext AGXG17G.kext AGXG17P.kext AGXG17X.kext AGXG18G.kext AGXG19P.kext AGXMetal13_3.bundle AGXMetalG13X.bundle AGXMetalG14G.bundle AGXMetalG14X.bundle AGXMetalG15G_B0.bundle AGXMetalG15G_C0.bundle AGXMetalG15X_M1.bundle AGXMetalG15X_M2.bundle AGXMetalG16G_A0.bundle AGXMetalG16G_B0.bundle AGXMetalG16X.bundle AGXMetalG17G.bundle AGXMetalG17P.bundle AGXMetalG17X.bundle AGXMetalG18G.bundle AGXMetalG19P.bundle ALF.kext apfs.kext Apple16X50Serial.kext AppleAHCIPort.kext AppleARMWatchdogTimer.kext AppleBacklight.kext AppleBacklightExpert.kext AppleBCMWLANBusInterfacePCIe.kext AppleBCMWLANCore.kext AppleBluetoothMultitouch.kext AppleConvergedIPCOLYBTControl.kext AppleConvergedPCI.kext AppleCredentialManager.kext AppleDiskImages2.kext AppleDisplayManager.kext AppleEffaceableBlockDevice.kext AppleEffaceableNOR.kext AppleEffaceableStorage.kext AppleEffaceableTDM.kext AppleEmbeddedOSSupportHost.kext AppleEmbeddedPCIE.kext AppleFDEKeyStore.kext AppleFileSystemDriver.kext AppleFIVRDriver.kext AppleFSCompressionTypeDataless.kext AppleFSCompressionTypeZlib.kext AppleGraphicsControl.kext AppleGraphicsPowerManagement.kext AppleHIDKeyboard.kext AppleHIDMouse.kext AppleHIDTransport.kext AppleHPM.kext AppleImage4.kext AppleInputDeviceSupport.kext AppleIntelLpssDmac.kext AppleIntelLpssGspi.kext AppleIntelLpssI2C.kext AppleIntelLpssI2CController.kext AppleIntelLpssSpiController.kext AppleIntelLpssUARTCommon.kext AppleIntelLpssUARTv0.kext AppleIntelLpssUARTv1.kext AppleIntelSlowAdaptiveClocking.kext AppleIRController.kext AppleKeyStore.kext AppleLSIFusionMPT.kext AppleM2ScalerCSC.kext AppleMatch.kext AppleMobileDispH13G-DCP.kext AppleMobileDispH13G-DFR.kext AppleMobileDispH14G-DCP.kext AppleMobileDispH14G-DFR.kext AppleMobileDispH14P-DCP.kext AppleMobileDispH15G-DCP.kext AppleMobileDispH16G-DCP.kext AppleMobileDispH17G-DCP.kext AppleMobileDispH17P-DCP.kext AppleMobileDispH18G-DCP.kext AppleMobileDispH19P-DCP.kext AppleMobileDispT600X-DCP.kext AppleMobileDispT602X-DCP.kext AppleMobileDispT603C-DCP.kext AppleMobileDispT603S-DCP.kext AppleMobileDispT604X-DCP.kext AppleMobileDispT605X-DCP.kext AppleMobileFileIntegrity.kext AppleMultitouchDriver.kext AppleOnboardSerial.kext AppleParavirtGPUMetalIOGPUFamily.bundle ApplePCIeCPIODMAGen3p0.kext ApplePCIePIODMAGen3p0.kext ApplePIODMA.kext ApplePM40100MgmtEP.kext ApplePVPanic.kext AppleRAID.kext AppleSDXC.kext AppleSEPManager.kext AppleSmartBatteryManager.kext AppleSMBusController.kext AppleSMBusPCI.kext AppleSMC.kext AppleSMCLMU.kext AppleSPINAND.kext AppleStockholmControl.kext AppleStorageDrivers.kext AppleSystemPolicy.kext AppleT6000PCIeC.kext AppleT600xPCIe.kext AppleT6020PCIeCPIODMA.kext AppleT6020PCIePIODMA.kext AppleT602xPCIe.kext AppleT6030PCIe.kext AppleT6031PCIe.kext AppleT6032PCIeC.kext AppleT6040PCIe.kext AppleT6040PCIeC.kext AppleT6050PCIe.kext AppleT6050PCIeC.kext AppleT6050PCIeGE.kext AppleT8027PCIe.kext AppleT8103PCIe.kext AppleT8103PCIeC.kext AppleT8103PCIeCPIODMA.kext AppleT8110PCIe.kext AppleT8112PCIe.kext AppleT8122PCIe.kext AppleT8122PCIeC.kext AppleT8132PCIe.kext AppleT8132PCIeC.kext AppleT8140PCIe.kext AppleT8142PCIe.kext AppleT8142PCIeC.kext AppleT8150PCIe.kext AppleT8152PCIe.kext AppleT8152PCIeC.kext AppleT8160PCIe.kext AppleThunderboltDPAdapters.kext AppleThunderboltEDMService.kext AppleThunderboltIP.kext AppleThunderboltNHI.kext AppleThunderboltPCIAdapters.kext AppleThunderboltUTDM.kext AppleTopCase.kext AppleUSBACM.kext AppleUSBAudio.kext AppleUSBCDC.kext AppleUSBCommon.kext AppleUSBDisplays.kext AppleUSBDMM.kext AppleUSBECM.kext AppleUSBEEM.kext AppleUSBEthernet.kext AppleUSBNCM.kext AppleUSBNetworking.kext AppleUSBRealtek8153Patcher.kext AppleUSBSerial.kext AppleUSBWCM.kext AppleVADriver.bundle AppleVirtIO.kext AppleVirtualGraphics.kext AppleVPKeyStore.kext AppleXsanScheme.kext autofs.kext BCMWLANFirmware4378_Hashstore.kext BCMWLANFirmware4387_Hashstore.kext BootCache.kext cd9660.kext cddafs.kext corecrypto.kext CoreStorage.kext CoreTrust.kext EAP-RSA.ppp ExclaveSEPManagerProxy.kext exfat.kext HFS.kext InvalidateHmac.kext IOAccelerator2D.plugin IOAcceleratorFamily2.kext IOACPIFamily.kext IOAHCIFamily.kext IOATAFamily.kext IOAudioFamily.kext IOAVBFamily.kext IOBDStorageFamily.kext IOBufferCopyController.kext IOBufferCopyEngineFamily.kext IOCDStorageFamily.kext IODARTFamily.kext IOGraphicsFamily.kext IOHDIXController.kext IOHIDFamily.kext IOHIDPowerSource.kext IOMobileGraphicsFamily-DCP.kext IOMobileGraphicsFamily.kext IONDRVSupport.kext IONetworkFamily.kext IONetworkingFamily.kext IONVMeFamily.kext IOPCIFamily.kext IOPlatformPluginFamily.kext IOReportFamily.kext IOSCSIArchitectureModelFamily.kext IOSCSIParallelFamily.kext IOSerialFamily.kext IOSkywalkFamily.kext IOSlowAdaptiveClockingFamily.kext IOSMBusFamily.kext IOStorageFamily.kext IOStreamFamily.kext IOSurface.kext IOThunderboltFamily.kext IOTimeSyncFamily.kext IOUSBDeviceFamily.kext IOUSBHostFamily.kext IOUSBMassStorageDriver.kext IOUserEthernet.kext IOUserSerial.kext IOVideoFamily.kext KextAudit.kext L2TP.kext Libm.kext lifs.kext mcxalr.kext msdosfs.kext nfs.kext NVMeSMARTLib.plugin NVSMU.kext PPPoE.kext pthread.kext Quarantine.kext SEPHibernation.kext SMARTLib.plugin smbfs.kext SoftRAID.kext System.kext tmpfs.kext triggers.kext udf.kext watchdog.kext webdav_fs.kext WLANDriver.kext 
+System/Library/LaunchAgents: com.apple.AccessibilityVisualsAgent.plist com.apple.ak.auth.authKitUIMacService.plist com.apple.analyticsagent.plist com.apple.appsleepd.plist com.apple.AssetCacheLocatorService.plist com.apple.AssistiveControl.plist com.apple.audio.AudioComponentRegistrar.plist com.apple.backgroundtaskmanagement.agent.plist com.apple.cache_delete.plist com.apple.cfprefsd.xpc.agent.plist com.apple.cmio.LaunchCMIOUserExtensionsAgent.plist com.apple.containermanagerd.plist com.apple.ContainerMigrationService.plist com.apple.CoreAuthentication.agent.plist com.apple.coreservices.sharedfilelistd.plist com.apple.CryptoTokenKit.ahp.agent.plist com.apple.ctkd.plist com.apple.cvmsCompAgent_arm64_1.plist com.apple.cvmsCompAgent_arm64.plist com.apple.cvmsCompAgent_x86_64_1.plist com.apple.cvmsCompAgent_x86_64.plist com.apple.cvmsCompAgent3600_arm64_1.plist com.apple.cvmsCompAgent3600_arm64.plist com.apple.distnoted.xpc.agent.plist com.apple.DwellControl.plist com.apple.FilesystemUI.plist com.apple.findmymacmessenger.plist com.apple.fontd.useragent.plist com.apple.FontWorker.plist com.apple.fskit.fskit_agent.plist com.apple.guidedbrowsingd.plist com.apple.iconservices.iconservicesagent.plist com.apple.imklaunchagent.plist com.apple.installd.user.plist com.apple.installerauthagent.plist com.apple.KeyboardAccessAgent.plist com.apple.locationaccessstored.plist com.apple.loginwindowLite.plist com.apple.lsd.plist com.apple.MenuBarAgent.plist com.apple.netauth.user.auth.plist com.apple.netauth.user.gui.plist com.apple.pboard.plist com.apple.PlatformSSOUIAgent.plist com.apple.powerchime.plist com.apple.recoveryos_agent.plist com.apple.RepairAssistant.plist com.apple.ReportCrash.plist com.apple.secd.plist com.apple.security.agent.plist com.apple.security.KeychainStasher.plist com.apple.ServicesUIAgent.plist com.apple.speech.speechsynthesisd.arm64.plist com.apple.tccd.plist com.apple.testmanagerd.plist com.apple.TextInputMenuAgent.plist com.apple.TextInputSwitcher.plist com.apple.trustd.agent.plist com.apple.TrustEvaluationAgent.plist com.apple.universalaccessd.plist com.apple.UserEventAgent-CryptexContainer.plist com.apple.VoiceOver.plist com.apple.webkit.webpushd.plist  System/Library/LaunchDaemons: com.apple.adid.plist com.apple.airportd.plist com.apple.akd.plist com.apple.alf.agent.plist com.apple.analyticsd.plist com.apple.AppleCredentialManagerDaemon.plist com.apple.appleh13camerad.plist com.apple.appleh16camerad.recovery.plist com.apple.applekeystored.plist com.apple.AppleQEMUGuestAgent.plist com.apple.AppSSOAgent.login.plist com.apple.AppSSODaemon.plist com.apple.apsd.plist com.apple.asr.plist com.apple.AssetCacheLocatorService.plist com.apple.audio.AudioComponentRegistrar.daemon.plist com.apple.audio.coreaudiod.plist com.apple.audio.systemsoundserverd.plist com.apple.audiomxd.plist com.apple.automation.trampoline.plist com.apple.backgroundtaskmanagementd.plist com.apple.biometrickitd.plist com.apple.BlueTool.plist com.apple.bluetoothd.plist com.apple.bootinstalld.plist com.apple.bridgeOSUpdateProxy.plist com.apple.bsd.dirhelper.plist com.apple.BTServer.le.plist com.apple.cameraispd.recovery.plist com.apple.captiveagent.plist com.apple.centaurid.plist com.apple.cfprefsd.xpc.daemon.plist com.apple.cmio.registerassistantservice.plist com.apple.configd.plist com.apple.containermanagerd.system.plist com.apple.ContainerMigrationService.plist com.apple.CoreAuthentication.daemon.plist com.apple.corebrightnessbasesysd.plist com.apple.corecaptured.plist com.apple.coreservices.launchservicesd.plist com.apple.coreservices.sharedfilelistd.plist com.apple.coreservicesd.plist com.apple.corestorage.corestoragehelperd.installer.plist com.apple.CryptoTokenKit.ahp.plist com.apple.ctkd.plist com.apple.cvmsServ.plist com.apple.deleted_helper.plist com.apple.DesktopServicesHelper.plist com.apple.DesktopServicesScriptingHelper.plist com.apple.devicerecoveryd.plist com.apple.dfrRecoveryd.plist com.apple.diagnosticd.plist com.apple.diagnosticservicesd.plist com.apple.diskarbitrationd.plist com.apple.diskimagesiod.plist com.apple.diskimagesiod.ram.plist com.apple.diskimagesiod.spb.plist com.apple.diskimagespawner.plist com.apple.diskmanagementstartup.plist com.apple.displaypolicyd.plist com.apple.distnoted.xpc.daemon.plist com.apple.DumpPanicRecoveryOS.plist com.apple.FileCoordination.plist com.apple.filesystems.fskitd.plist com.apple.filesystems.userfs_helper.plist com.apple.filesystems.userfsd.plist com.apple.findmymac.plist com.apple.findmymacmessenger.plist com.apple.fontmover.plist com.apple.fseventsd.plist com.apple.fskit.fskit_helper.plist com.apple.GSSCred.plist com.apple.gssd.plist com.apple.hdiejectd.plist com.apple.hidd.darwinos.plist com.apple.hidd.plist com.apple.icloud.findmydeviced.FMM_recovery.plist com.apple.iconservices.iconservicesagent.plist com.apple.iconservices.iconservicesd.plist com.apple.ifdreader.plist com.apple.imklaunchdaemon.plist com.apple.installandsetup.migrationModeSwitcher.plist com.apple.installd.plist com.apple.installer.instlogd.plist com.apple.InstallerDiagnostics.installerdiagd.BaseSystem.plist com.apple.InstallerProgress.plist com.apple.iomfb_bics_daemon.plist com.apple.ioupsd.plist com.apple.jetsamproperties.Mac.plist com.apple.kcgend.plist com.apple.Kerberos.kcm.plist com.apple.KernelEventAgent.plist com.apple.kernelmanager_helper.plist com.apple.kernelmanagerd.plist com.apple.kuncd.plist com.apple.lightsoutmanagementRecoveryOSd.plist com.apple.LocalAuthentication.userauthd.plist com.apple.locationd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.lsd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.memory-maintenance.plist com.apple.mobile.NRDUpdated.plist com.apple.mobile.obliteration.plist com.apple.mobile.softwareupdated.plist com.apple.mobile.storage_mounter_proxy.plist com.apple.mobile.storage_mounter.plist com.apple.mobile.usermanagerd.plist com.apple.mobileactivationd.plist com.apple.mobileassetd.plist com.apple.MobileFileIntegrity.plist com.apple.msrpc.srvsvc.plist com.apple.netauth.sys.auth.plist com.apple.netauth.sys.gui.plist com.apple.newsyslog.plist com.apple.notifyd.plist com.apple.ocspd.plist com.apple.opendirectorydInstaller.plist com.apple.osanalytics.osanalyticshelper.plist com.apple.pboard.plist com.apple.pluginkit.pkd.plist com.apple.postupgraded.plist com.apple.powerd.plist com.apple.powerd.swd.plist com.apple.prngseedd.plist com.apple.recovery.storeaccountd.plist com.apple.recovery.storeassetd.plist com.apple.recovery.storedownloadd.plist com.apple.recovery.storeuid.plist com.apple.recoverydiagnosed.plist com.apple.recoverylogd.plist com.apple.recoveryosd.plist com.apple.remoted.plist com.apple.ReportCrash.Root.plist com.apple.ReportSystemMemory.plist com.apple.runningboardd.plist com.apple.sandboxd.plist com.apple.SCHelper.plist com.apple.scrod.plist com.apple.secinitd.plist com.apple.SecureBackupDaemon.recovery.plist com.apple.security.agent.login.plist com.apple.security.authhost.plist com.apple.security.authtrampoline.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.smbd.mac-sharing-mode.plist com.apple.sntpd.plist com.apple.softwareupdatemaccontrollerd.plist com.apple.srp-mdns-proxy.plist com.apple.startupdiskhelper.plist com.apple.storage.spinandd.plist com.apple.storagekitd.plist com.apple.storereceiptinstaller.plist com.apple.SubmitDiagInfo.plist com.apple.syslogd.plist com.apple.system_installd.plist com.apple.systemkeychain.plist com.apple.systemstatusd.plist com.apple.taskgated.plist com.apple.tccd.system.plist com.apple.timed.plist com.apple.tmp_cleaner.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist com.apple.TrustEvaluationAgent.system.plist com.apple.tzlinkd.plist com.apple.usbsmartcardreaderd.plist com.apple.UserEventAgent-System.plist com.apple.Virtualization.AppleVirtualPlatformHIDBridge.plist com.apple.wifi.WiFiAgent.BaseSystem.plist com.apple.wifiFirmwareLoader.plist com.apple.wifip2pd.plist com.apple.WindowServer.plist com.apple.xartstorageremoted.plist com.apple.xpc.roleaccountd.plist com.apple.xpc.smd.plist ssh.plist 
+ "/System/Library/ExtensionKit/Extensions/AccessKey.appex" => { "/System/Library/ExtensionKit/Extensions/com.apple.fskit.exfat.appex" => { "/System/Library/ExtensionKit/Extensions/com.apple.fskit.ftp.appex" => { "/System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex" => { "/System/Library/ExtensionKit/Extensions/PlatformSSOToken.appex" => { "/System/Library/Frameworks/CryptoTokenKit.framework/PlugIns/ctkcardtoken.appex" => { "/System/Library/Frameworks/CryptoTokenKit.framework/PlugIns/pivtoken.appex" => { "/System/Library/Frameworks/PDFKit.framework/Versions/A/Plugins/PDFImporter.appex" => { "/System/Library/Input Methods/JapaneseIM-KanaTyping.app/Contents/PlugIns/JapaneseIM-KanaTyping.appex" => { "/System/Library/Input Methods/JapaneseIM-RomajiTyping.app/Contents/PlugIns/JapaneseIM-RomajiTyping.appex" => { "/System/Library/Input Methods/KoreanIM.app/Contents/PlugIns/KIM_Extension.appex" => { "/System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIMReduced_Extension.appex" => { "/System/Library/Input Methods/TCIM.app/Contents/PlugIns/TCIMReduced_Extension.appex" => { "/System/Library/Input Methods/VietnameseIM.app/Contents/PlugIns/VIM_Extension.appex" => { "/System/Library/PrivateFrameworks/AuthKit.framework/PlugIns/AKDiagnosticExtension.appex" => { "/System/Library/PrivateFrameworks/BiometricKit.framework/PlugIns/BioLogDiagnostic.appex" => { "/System/Library/LaunchAgents/com.apple.AccessibilityVisualsAgent.plist" => { "/System/Library/LaunchAgents/com.apple.ak.auth.authKitUIMacService.plist" => { "/System/Library/LaunchAgents/com.apple.analyticsagent.plist" => { "/System/Library/LaunchAgents/com.apple.appsleepd.plist" => { "/System/Library/LaunchAgents/com.apple.AssetCacheLocatorService.plist" => { "/System/Library/LaunchAgents/com.apple.AssistiveControl.plist" => { "/System/Library/LaunchAgents/com.apple.audio.AudioComponentRegistrar.plist" => { "/System/Library/LaunchAgents/com.apple.backgroundtaskmanagement.agent.plist" => { "/System/Library/LaunchAgents/com.apple.cache_delete.plist" => { "/System/Library/LaunchAgents/com.apple.cfprefsd.xpc.agent.plist" => { "/System/Library/LaunchAgents/com.apple.cmio.LaunchCMIOUserExtensionsAgent.plist" => { "/System/Library/LaunchAgents/com.apple.containermanagerd.plist" => { "/System/Library/LaunchAgents/com.apple.ContainerMigrationService.plist" => { "/System/Library/LaunchAgents/com.apple.CoreAuthentication.agent.plist" => { "/System/Library/LaunchAgents/com.apple.coreservices.sharedfilelistd.plist" => { "/System/Library/LaunchAgents/com.apple.CryptoTokenKit.ahp.agent.plist" => { "/System/Library/LaunchAgents/com.apple.ctkd.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent_arm64_1.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent_arm64.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent_x86_64_1.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent_x86_64.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent3600_arm64_1.plist" => { "/System/Library/LaunchAgents/com.apple.cvmsCompAgent3600_arm64.plist" => { "/System/Library/LaunchAgents/com.apple.distnoted.xpc.agent.plist" => { "/System/Library/LaunchAgents/com.apple.DwellControl.plist" => { "/System/Library/LaunchAgents/com.apple.FilesystemUI.plist" => { "/System/Library/LaunchAgents/com.apple.findmymacmessenger.plist" => { "/System/Library/LaunchAgents/com.apple.fontd.useragent.plist" => { "/System/Library/LaunchAgents/com.apple.FontWorker.plist" => { "/System/Library/LaunchAgents/com.apple.fskit.fskit_agent.plist" => { "/System/Library/LaunchAgents/com.apple.iconservices.iconservicesagent.plist" => { "/System/Library/LaunchAgents/com.apple.imklaunchagent.plist" => { "/System/Library/LaunchAgents/com.apple.installd.user.plist" => { "/System/Library/LaunchAgents/com.apple.installerauthagent.plist" => { "/System/Library/LaunchAgents/com.apple.KeyboardAccessAgent.plist" => { "/System/Library/LaunchAgents/com.apple.locationaccessstored.plist" => { "/System/Library/LaunchAgents/com.apple.loginwindowLite.plist" => { "/System/Library/LaunchAgents/com.apple.lsd.plist" => { "/System/Library/LaunchAgents/com.apple.MenuBarAgent.plist" => { "/System/Library/LaunchAgents/com.apple.netauth.user.auth.plist" => { "/System/Library/LaunchAgents/com.apple.netauth.user.gui.plist" => { "/System/Library/LaunchAgents/com.apple.pboard.plist" => { "/System/Library/LaunchAgents/com.apple.PlatformSSOUIAgent.plist" => { "/System/Library/LaunchAgents/com.apple.powerchime.plist" => { "/System/Library/LaunchAgents/com.apple.recoveryos_agent.plist" => { "/System/Library/LaunchAgents/com.apple.RepairAssistant.plist" => { "/System/Library/LaunchAgents/com.apple.ReportCrash.plist" => { "/System/Library/LaunchAgents/com.apple.secd.plist" => { "/System/Library/LaunchAgents/com.apple.security.agent.plist" => { "/System/Library/LaunchAgents/com.apple.security.KeychainStasher.plist" => { "/System/Library/LaunchAgents/com.apple.ServicesUIAgent.plist" => { "/System/Library/LaunchAgents/com.apple.speech.speechsynthesisd.arm64.plist" => { "/System/Library/LaunchAgents/com.apple.tccd.plist" => { "/System/Library/LaunchAgents/com.apple.testmanagerd.plist" => { "/System/Library/LaunchAgents/com.apple.TextInputMenuAgent.plist" => { "/System/Library/LaunchAgents/com.apple.TextInputSwitcher.plist" => { "/System/Library/LaunchAgents/com.apple.trustd.agent.plist" => { "/System/Library/LaunchAgents/com.apple.TrustEvaluationAgent.plist" => { "/System/Library/LaunchAgents/com.apple.universalaccessd.plist" => { "/System/Library/LaunchAgents/com.apple.UserEventAgent-CryptexContainer.plist" => { "/System/Library/LaunchAgents/com.apple.VoiceOver.plist" => { "/System/Library/LaunchAngels/com.apple.tcc.AuthorizationPromptService.plist" => { "/System/Library/LaunchDaemons/com.apple.adid.plist" => { "/System/Library/LaunchDaemons/com.apple.airportd.plist" => { "/System/Library/LaunchDaemons/com.apple.akd.plist" => { "/System/Library/LaunchDaemons/com.apple.alf.agent.plist" => { "/System/Library/LaunchDaemons/com.apple.analyticsd.plist" => { "/System/Library/LaunchDaemons/com.apple.AppleCredentialManagerDaemon.plist" => { "/System/Library/LaunchDaemons/com.apple.appleh13camerad.plist" => { "/System/Library/LaunchDaemons/com.apple.appleh16camerad.recovery.plist" => { "/System/Library/LaunchDaemons/com.apple.applekeystored.plist" => { "/System/Library/LaunchDaemons/com.apple.AppleQEMUGuestAgent.plist" => { "/System/Library/LaunchDaemons/com.apple.AppSSOAgent.login.plist" => { "/System/Library/LaunchDaemons/com.apple.AppSSODaemon.plist" => { "/System/Library/LaunchDaemons/com.apple.apsd.plist" => { "/System/Library/LaunchDaemons/com.apple.asr.plist" => { "/System/Library/LaunchDaemons/com.apple.AssetCacheLocatorService.plist" => { "/System/Library/LaunchDaemons/com.apple.audio.AudioComponentRegistrar.daemon.plist" => { "/System/Library/LaunchDaemons/com.apple.audio.coreaudiod.plist" => { "/System/Library/LaunchDaemons/com.apple.audio.systemsoundserverd.plist" => { "/System/Library/LaunchDaemons/com.apple.audiomxd.plist" => { "/System/Library/LaunchDaemons/com.apple.automation.trampoline.plist" => { "/System/Library/LaunchDaemons/com.apple.backgroundtaskmanagementd.plist" => { "/System/Library/LaunchDaemons/com.apple.biometrickitd.plist" => { "/System/Library/LaunchDaemons/com.apple.BlueTool.plist" => { "/System/Library/LaunchDaemons/com.apple.bluetoothd.plist" => { "/System/Library/LaunchDaemons/com.apple.bootinstalld.plist" => { "/System/Library/LaunchDaemons/com.apple.bridgeOSUpdateProxy.plist" => { "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist" => { "/System/Library/LaunchDaemons/com.apple.BTServer.le.plist" => { "/System/Library/LaunchDaemons/com.apple.cameraispd.recovery.plist" => { "/System/Library/LaunchDaemons/com.apple.captiveagent.plist" => { "/System/Library/LaunchDaemons/com.apple.centaurid.plist" => { "/System/Library/LaunchDaemons/com.apple.cfprefsd.xpc.daemon.plist" => { "/System/Library/LaunchDaemons/com.apple.cmio.registerassistantservice.plist" => { "/System/Library/LaunchDaemons/com.apple.configd.plist" => { "/System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist" => { "/System/Library/LaunchDaemons/com.apple.ContainerMigrationService.plist" => { "/System/Library/LaunchDaemons/com.apple.CoreAuthentication.daemon.plist" => { "/System/Library/LaunchDaemons/com.apple.corebrightnessbasesysd.plist" => { "/System/Library/LaunchDaemons/com.apple.corecaptured.plist" => { "/System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist" => { "/System/Library/LaunchDaemons/com.apple.coreservices.sharedfilelistd.plist" => { "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist" => { "/System/Library/LaunchDaemons/com.apple.corestorage.corestoragehelperd.installer.plist" => { "/System/Library/LaunchDaemons/com.apple.CryptoTokenKit.ahp.plist" => { "/System/Library/LaunchDaemons/com.apple.ctkd.plist" => { "/System/Library/LaunchDaemons/com.apple.cvmsServ.plist" => { "/System/Library/LaunchDaemons/com.apple.deleted_helper.plist" => { "/System/Library/LaunchDaemons/com.apple.DesktopServicesHelper.plist" => { "/System/Library/LaunchDaemons/com.apple.DesktopServicesScriptingHelper.plist" => { "/System/Library/LaunchDaemons/com.apple.devicerecoveryd.plist" => { "/System/Library/LaunchDaemons/com.apple.dfrRecoveryd.plist" => { "/System/Library/LaunchDaemons/com.apple.diagnosticd.plist" => { "/System/Library/LaunchDaemons/com.apple.diagnosticservicesd.plist" => { "/System/Library/LaunchDaemons/com.apple.diskarbitrationd.plist" => { "/System/Library/LaunchDaemons/com.apple.diskimagesiod.plist" => { "/System/Library/LaunchDaemons/com.apple.diskimagesiod.ram.plist" => { "/System/Library/LaunchDaemons/com.apple.diskimagesiod.spb.plist" => { "/System/Library/LaunchDaemons/com.apple.diskimagespawner.plist" => { "/System/Library/LaunchDaemons/com.apple.diskmanagementstartup.plist" => { "/System/Library/LaunchDaemons/com.apple.displaypolicyd.plist" => { "/System/Library/LaunchDaemons/com.apple.distnoted.xpc.daemon.plist" => { "/System/Library/LaunchDaemons/com.apple.DumpPanicRecoveryOS.plist" => { "/System/Library/LaunchDaemons/com.apple.FileCoordination.plist" => { "/System/Library/LaunchDaemons/com.apple.filesystems.fskitd.plist" => { "/System/Library/LaunchDaemons/com.apple.filesystems.userfs_helper.plist" => { "/System/Library/LaunchDaemons/com.apple.filesystems.userfsd.plist" => { "/System/Library/LaunchDaemons/com.apple.findmymac.plist" => { "/System/Library/LaunchDaemons/com.apple.findmymacmessenger.plist" => { "/System/Library/LaunchDaemons/com.apple.fontmover.plist" => { "/System/Library/LaunchDaemons/com.apple.fseventsd.plist" => { "/System/Library/LaunchDaemons/com.apple.fskit.fskit_helper.plist" => { "/System/Library/LaunchDaemons/com.apple.GSSCred.plist" => { "/System/Library/LaunchDaemons/com.apple.gssd.plist" => { "/System/Library/LaunchDaemons/com.apple.hdiejectd.plist" => { "/System/Library/LaunchDaemons/com.apple.hidd.darwinos.plist" => { "/System/Library/LaunchDaemons/com.apple.hidd.plist" => { "/System/Library/LaunchDaemons/com.apple.icloud.findmydeviced.FMM_recovery.plist" => { "/System/Library/LaunchDaemons/com.apple.iconservices.iconservicesagent.plist" => { "/System/Library/LaunchDaemons/com.apple.iconservices.iconservicesd.plist" => { "/System/Library/LaunchDaemons/com.apple.ifdreader.plist" => { "/System/Library/LaunchDaemons/com.apple.imklaunchdaemon.plist" => { "/System/Library/LaunchDaemons/com.apple.installandsetup.migrationModeSwitcher.plist" => { "/System/Library/LaunchDaemons/com.apple.installd.plist" => { "/System/Library/LaunchDaemons/com.apple.installer.instlogd.plist" => { "/System/Library/LaunchDaemons/com.apple.InstallerDiagnostics.installerdiagd.BaseSystem.plist" => { "/System/Library/LaunchDaemons/com.apple.InstallerProgress.plist" => { "/System/Library/LaunchDaemons/com.apple.iomfb_bics_daemon.plist" => { "/System/Library/LaunchDaemons/com.apple.ioupsd.plist" => { "/System/Library/LaunchDaemons/com.apple.kcgend.plist" => { "/System/Library/LaunchDaemons/com.apple.Kerberos.kcm.plist" => { "/System/Library/LaunchDaemons/com.apple.KernelEventAgent.plist" => { "/System/Library/LaunchDaemons/com.apple.kernelmanager_helper.plist" => { "/System/Library/LaunchDaemons/com.apple.kernelmanagerd.plist" => { "/System/Library/LaunchDaemons/com.apple.kuncd.plist" => { "/System/Library/LaunchDaemons/com.apple.lightsoutmanagementRecoveryOSd.plist" => { "/System/Library/LaunchDaemons/com.apple.LocalAuthentication.userauthd.plist" => { "/System/Library/LaunchDaemons/com.apple.locationd.plist" => { "/System/Library/LaunchDaemons/com.apple.logd_helper.plist" => { "/System/Library/LaunchDaemons/com.apple.logd_reporter.plist" => { "/System/Library/LaunchDaemons/com.apple.logd.plist" => { "/System/Library/LaunchDaemons/com.apple.lsd.plist" => { "/System/Library/LaunchDaemons/com.apple.mDNSResponder.plist" => { "/System/Library/LaunchDaemons/com.apple.mDNSResponderHelper.plist" => { "/System/Library/LaunchDaemons/com.apple.memory-maintenance.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.NRDUpdated.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.obliteration.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.softwareupdated.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.storage_mounter_proxy.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.storage_mounter.plist" => { "/System/Library/LaunchDaemons/com.apple.mobile.usermanagerd.plist" => { "/System/Library/LaunchDaemons/com.apple.mobileactivationd.plist" => { "/System/Library/LaunchDaemons/com.apple.mobileassetd.plist" => { "/System/Library/LaunchDaemons/com.apple.MobileFileIntegrity.plist" => { "/System/Library/LaunchDaemons/com.apple.msrpc.srvsvc.plist" => { "/System/Library/LaunchDaemons/com.apple.netauth.sys.auth.plist" => { "/System/Library/LaunchDaemons/com.apple.netauth.sys.gui.plist" => { "/System/Library/LaunchDaemons/com.apple.newsyslog.plist" => { "/System/Library/LaunchDaemons/com.apple.notifyd.plist" => { "/System/Library/LaunchDaemons/com.apple.ocspd.plist" => { "/System/Library/LaunchDaemons/com.apple.opendirectorydInstaller.plist" => { "/System/Library/LaunchDaemons/com.apple.osanalytics.osanalyticshelper.plist" => { "/System/Library/LaunchDaemons/com.apple.pboard.plist" => { "/System/Library/LaunchDaemons/com.apple.pluginkit.pkd.plist" => { "/System/Library/LaunchDaemons/com.apple.postupgraded.plist" => { "/System/Library/LaunchDaemons/com.apple.powerd.plist" => { "/System/Library/LaunchDaemons/com.apple.powerd.swd.plist" => { "/System/Library/LaunchDaemons/com.apple.prngseedd.plist" => { "/System/Library/LaunchDaemons/com.apple.recovery.storeaccountd.plist" => { "/System/Library/LaunchDaemons/com.apple.recovery.storeassetd.plist" => { "/System/Library/LaunchDaemons/com.apple.recovery.storedownloadd.plist" => { "/System/Library/LaunchDaemons/com.apple.recovery.storeuid.plist" => { "/System/Library/LaunchDaemons/com.apple.recoverydiagnosed.plist" => { "/System/Library/LaunchDaemons/com.apple.recoverylogd.plist" => { "/System/Library/LaunchDaemons/com.apple.recoveryosd.plist" => { "/System/Library/LaunchDaemons/com.apple.remoted.plist" => { "/System/Library/LaunchDaemons/com.apple.ReportCrash.Root.plist" => { "/System/Library/LaunchDaemons/com.apple.ReportSystemMemory.plist" => { "/System/Library/LaunchDaemons/com.apple.runningboardd.plist" => { "/System/Library/LaunchDaemons/com.apple.sandboxd.plist" => { "/System/Library/LaunchDaemons/com.apple.SCHelper.plist" => { "/System/Library/LaunchDaemons/com.apple.scrod.plist" => { "/System/Library/LaunchDaemons/com.apple.secinitd.plist" => { "/System/Library/LaunchDaemons/com.apple.SecureBackupDaemon.recovery.plist" => { "/System/Library/LaunchDaemons/com.apple.security.agent.login.plist" => { "/System/Library/LaunchDaemons/com.apple.security.authhost.plist" => { "/System/Library/LaunchDaemons/com.apple.security.authtrampoline.plist" => { "/System/Library/LaunchDaemons/com.apple.security.cryptexd.plist" => { "/System/Library/LaunchDaemons/com.apple.securityd.plist" => { "/System/Library/LaunchDaemons/com.apple.securityd.system.plist" => { "/System/Library/LaunchDaemons/com.apple.smbd.mac-sharing-mode.plist" => { "/System/Library/LaunchDaemons/com.apple.sntpd.plist" => { "/System/Library/LaunchDaemons/com.apple.softwareupdatemaccontrollerd.plist" => { "/System/Library/LaunchDaemons/com.apple.srp-mdns-proxy.plist" => { "/System/Library/LaunchDaemons/com.apple.startupdiskhelper.plist" => { "/System/Library/LaunchDaemons/com.apple.storage.spinandd.plist" => { "/System/Library/LaunchDaemons/com.apple.storagekitd.plist" => { "/System/Library/LaunchDaemons/com.apple.storereceiptinstaller.plist" => { "/System/Library/LaunchDaemons/com.apple.SubmitDiagInfo.plist" => { "/System/Library/LaunchDaemons/com.apple.syslogd.plist" => { "/System/Library/LaunchDaemons/com.apple.system_installd.plist" => { "/System/Library/LaunchDaemons/com.apple.systemkeychain.plist" => { "/System/Library/LaunchDaemons/com.apple.systemstatusd.plist" => { "/System/Library/LaunchDaemons/com.apple.taskgated.plist" => { "/System/Library/LaunchDaemons/com.apple.tccd.system.plist" => { "/System/Library/LaunchDaemons/com.apple.timed.plist" => { "/System/Library/LaunchDaemons/com.apple.tmp_cleaner.plist" => { "/System/Library/LaunchDaemons/com.apple.trustd.plist" => { "/System/Library/LaunchDaemons/com.apple.trustdFileHelper.plist" => { "/System/Library/LaunchDaemons/com.apple.TrustEvaluationAgent.system.plist" => { "/System/Library/LaunchDaemons/com.apple.tzlinkd.plist" => { "/System/Library/LaunchDaemons/com.apple.usbsmartcardreaderd.plist" => { "/System/Library/LaunchDaemons/com.apple.UserEventAgent-System.plist" => { "/System/Library/LaunchDaemons/com.apple.Virtualization.AppleVirtualPlatformHIDBridge.plist" => { "/System/Library/LaunchDaemons/com.apple.wifi.WiFiAgent.BaseSystem.plist" => { "/System/Library/LaunchDaemons/com.apple.wifiFirmwareLoader.plist" => { "/System/Library/LaunchDaemons/com.apple.wifip2pd.plist" => { "/System/Library/LaunchDaemons/com.apple.WindowServer.plist" => { "/System/Library/LaunchDaemons/com.apple.xartstorageremoted.plist" => { "/System/Library/LaunchDaemons/com.apple.xpc.roleaccountd.plist" => { "/System/Library/LaunchDaemons/com.apple.xpc.smd.plist" => { "/System/Library/LaunchDaemons/ssh.plist" => { "/System/Library/Frameworks/_LocationEssentials.framework/Versions/A/_LocationEssentials" => { "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate" => { "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib" => { "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage" => { "/System/Library/Frameworks/Accessibility.framework/Versions/A/Accessibility" => { "/System/Library/Frameworks/Accounts.framework/Versions/A/Accounts" => { "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD" => { "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis" => { "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox" => { "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit" => { "/System/Library/Frameworks/AVRouting.framework/Versions/A/AVRouting" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/CommonPanels.framework/Versions/A/CommonPanels" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/Help.framework/Versions/A/Help" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/ImageCapture.framework/Versions/A/ImageCapture" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/Ink.framework/Versions/A/Ink" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/OpenScripting.framework/Versions/A/OpenScripting" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/SecurityHI.framework/Versions/A/SecurityHI" => { "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/SpeechRecognition.framework/Versions/A/SpeechRecognition" => { "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork" => { "/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa" => { "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync" => { "/System/Library/Frameworks/Combine.framework/Versions/A/Combine" => { "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio" => { "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth" => { "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData" => { "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay" => { "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" => { "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" => { "/System/Library/Frameworks/CoreHID.framework/Versions/A/CoreHID" => { "/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation" => { "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia" => { "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit" => { "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList" => { "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText" => { "/System/Library/Frameworks/CoreTransferable.framework/Versions/A/CoreTransferable" => { "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo" => { "/System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN" => { "/System/Library/Frameworks/CrashReportExtension.framework/Versions/A/CrashReportExtension" => { "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit" => { "/System/Library/Frameworks/CryptoTokenKit.framework/Versions/A/CryptoTokenKit" => { "/System/Library/Frameworks/DataDetection.framework/Versions/A/DataDetection" => { "/System/Library/Frameworks/DeveloperToolsSupport.framework/Versions/A/DeveloperToolsSupport" => { "/System/Library/Frameworks/DirectoryService.framework/Versions/A/DirectoryService" => { "/System/Library/Frameworks/DiscRecording.framework/Versions/A/DiscRecording" => { "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration" => { "/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit" => { "/System/Library/Frameworks/ExceptionHandling.framework/Versions/A/ExceptionHandling" => { "/System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation" => { "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation" => { "/System/Library/Frameworks/FSKit.framework/Versions/A/FSKit" => { "/System/Library/Frameworks/GSS.framework/Versions/A/GSS" => { "/System/Library/Frameworks/ImageCaptureCore.framework/Versions/A/ImageCaptureCore" => { "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO" => { "/System/Library/Frameworks/InputMethodKit.framework/Versions/A/InputMethodKit" => { "/System/Library/Frameworks/InstallerPlugins.framework/Versions/A/InstallerPlugins" => { "/System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth" => { "/System/Library/Frameworks/IOBluetoothUI.framework/Versions/A/IOBluetoothUI" => { "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit" => { "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface" => { "/System/Library/Frameworks/IOUSBHost.framework/Versions/A/IOUSBHost" => { "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore" => { "/System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos" => { "/System/Library/Frameworks/KernelManagement.framework/Versions/A/KernelManagement" => { "/System/Library/Frameworks/LatentSemanticMapping.framework/Versions/A/LatentSemanticMapping" => { "/System/Library/Frameworks/LDAP.framework/Versions/A/LDAP" => { "/System/Library/Frameworks/LightweightCodeRequirements.framework/Versions/A/LightweightCodeRequirements" => { "/System/Library/Frameworks/LocalAuthentication.framework/Support/DaemonUtils.framework/Versions/A/DaemonUtils" => { "/System/Library/Frameworks/LocalAuthentication.framework/Support/MechanismBase.framework/Versions/A/MechanismBase" => { "/System/Library/Frameworks/LocalAuthentication.framework/Support/ModuleBase.framework/Versions/A/ModuleBase" => { "/System/Library/Frameworks/LocalAuthentication.framework/Support/SharedUtils.framework/Versions/A/SharedUtils" => { "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication" => { "/System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility" => { "/System/Library/Frameworks/Metal.framework/Versions/A/Metal" => { "/System/Library/Frameworks/NetFS.framework/Versions/A/NetFS" => { "/System/Library/Frameworks/Network.framework/Versions/A/Network" => { "/System/Library/Frameworks/NetworkExtension.framework/Versions/A/NetworkExtension" => { "/System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL" => { "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory" => { "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory" => { "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL" => { "/System/Library/Frameworks/OSLog.framework/Versions/A/OSLog" => { "/System/Library/Frameworks/PCSC.framework/Versions/A/PCSC" => { "/System/Library/Frameworks/PDFKit.framework/Versions/A/PDFKit" => { "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore" => { "/System/Library/Frameworks/Security.framework/Versions/A/Security" => { "/System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation" => { "/System/Library/Frameworks/SecurityInterface.framework/Versions/A/SecurityInterface" => { "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement" => { "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI" => { "/System/Library/Frameworks/SwiftUICore.framework/Versions/A/SwiftUICore" => { "/System/Library/Frameworks/Symbols.framework/Versions/A/Symbols" => { "/System/Library/Frameworks/SyncServices.framework/Versions/A/SyncServices" => { "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration" => { "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/SystemExtensions" => { "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers" => { "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox" => { "/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore" => { "/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy" => { "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit" => { "/System/Library/Frameworks/WiFiAware.framework/Versions/A/WiFiAware" => { "/System/Library/PrivateFrameworks/AAAFoundation.framework/Versions/A/AAAFoundation" => { "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/AccessibilitySupport" => { "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Frameworks/AccessibilityEvents.framework/Versions/A/AccessibilityEvents" => { "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Frameworks/AccessibilityFoundation.framework/Versions/A/AccessibilityFoundation" => { "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Frameworks/AccessibilityKit.framework/Versions/A/AccessibilityKit" => { "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Frameworks/AccessibilityVisuals.framework/Versions/A/AccessibilityVisuals" => { "/System/Library/PrivateFram
+
+ls: System/Library/VideoCodecs: No such file or directory
+System/Library/Displays:
+Contents
+
+System/Library/Video:
+Plug-Ins
+[try 3 took 66 s]

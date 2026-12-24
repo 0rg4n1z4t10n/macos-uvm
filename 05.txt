@@ -1,0 +1,102 @@
+d41e53c The base as a RAM disk, mapped
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 1098 s]
+src/main.m:90:12: warning: unused function 'prepare_kernel' [-Wunused-function]
+   90 | static int prepare_kernel(void) {
+      |            ^~~~~~~~~~~~~~
+1 warning generated.
+[built at 1104 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-init: replacing existing signature
+/Users/runner/work/macos-uvm/macos-uvm/arm64-boot-test/build/helpers/uvm-net: replacing existing signature
+
+real	0m0.016s
+user	0m0.007s
+sys	0m0.009s
+total 10392600
+drwxr-xr-x  14 runner  staff         448 Dec 24 22:09 .
+drwx------+ 57 runner  staff        1824 Dec 24 22:05 ..
+-rw-r--r--   1 runner  staff    52428800 Dec 24 22:02 apps.dmg
+-rw-r--r--@  1 runner  staff        4340 Dec 24 22:08 base-spec.txt
+-rw-r--r--   1 runner  staff       26784 Dec 24 22:08 base-trust.raw
+-rw-r--r--   1 runner  staff       26736 Dec 24 22:05 base-trustcache.raw
+-rw-r--r--@  1 runner  staff          36 Dec 24 22:09 base-volume.txt
+-rw-r--r--   1 runner  staff  1779103744 Dec 24 22:05 base.dmg
+-rw-------   1 runner  staff  3019857920 Dec 24 22:09 base.img
+-rw-r--r--@  1 runner  staff          52 Dec 24 22:00 complete.txt
+-rw-r--r--   1 runner  staff       61216 Dec 24 22:00 devicetree.raw
+-rw-r--r--   1 runner  staff    82149376 Dec 24 22:00 kernel.raw
+-rw-r--r--   1 runner  staff   383778816 Dec 24 22:00 ramdisk.raw
+-rw-r--r--   1 runner  staff       23432 Dec 24 22:00 trustcache.raw
+== base
+nonce slot wait 10 ms at 0xfffffe000f98fce4
+aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 78 MB placed
+vsock init 1:0 = /tmp/uvm-0_mshh6m, guest_cid = 00000003
+registers: {'cpsr': None, 'VBAR_EL1': 284, 'ESR_EL1': 108, 'FAR_EL1': 241, 'ELR_EL1': 143, 'SPSR_EL1': 141, 'SP_EL0': 150} 237
+started, 135 stops, 214874 names; lookups: _ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_ _ZNK15IORegistryEntry12copyPropertyEPKc _ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej _ZNK15IORegistryEntry11getPropertyEPKc _ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej SecureDTLookupEntry SecureDTGetProperty PE_get_default
+   4.88 opened '/chosen' for kernel+0xa54e0 ~stack_privilege+0xe74
+   4.91 opened '/cpus' for kernel+0x93b03c ~PE_consistent_debug_register+0x4a4
+   4.96 opened '/' for kernel+0x93a37c ~PE_get_default+0x220
+   4.96 missing 'target-is-fpga' (SecureDTGetProperty) asked by kernel+0x93a39c ~PE_get_default+0x240
+   4.98 missing 'die-id' (SecureDTGetProperty) asked by kernel+0x1e54c0 ~ml_get_topology_info+0x640
+   4.98 missing 'soc-die-id' (SecureDTGetProperty) asked by kernel+0x1e555c ~ml_get_topology_info+0x6dc
+   4.99 missing 'l2-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5610 ~ml_get_topology_info+0x790
+   4.99 missing 'l2-cache-id' (SecureDTGetProperty) asked by kernel+0x1e5698 ~ml_get_topology_info+0x818
+   4.99 missing 'l3-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5720 ~ml_get_topology_info+0x8a0
+   5.00 missing 'l3-cache-id' (SecureDTGetProperty) asked by kernel+0x1e57a8 ~ml_get_topology_info+0x928
+   5.00 missing 'cpu-uttdbg-reg' (SecureDTGetProperty) asked by kernel+0x1e5830 ~ml_get_topology_info+0x9b0
+   5.00 missing 'cpu-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5878 ~ml_get_topology_info+0x9f8
+   5.00 missing 'coresight-reg' (SecureDTGetProperty) asked by kernel+0x1e58c0 ~ml_get_topology_info+0xa40
+   5.01 missing 'cluster-type' (SecureDTGetProperty) asked by kernel+0x1e590c ~ml_get_topology_info+0xa8c
+   5.01 missing 'cluster-power-down' (SecureDTGetProperty) asked by kernel+0x1e59d4 ~ml_get_topology_info+0xb54
+   5.01 missing 'acc-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bb4 ~ml_get_topology_info+0xd34
+   5.01 missing 'cpm-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bfc ~ml_get_topology_info+0xd7c
+   5.02 missing 'die-cluster-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.02 missing 'cluster-core-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   5.06 opened '/defaults' for kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   5.10 missing 'kern.memstat_reaper_minage_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.14 missing '/product/iopm' () asked by kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   5.17 missing 'kern.memstat_reaper_minapp_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.19 missing 'esdm-fuses' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.23 missing 'kern.memstat_reaper_rescan_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.26 missing 'kern.memstat_reaper_enabled' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.30 missing 'kern.sideband-panic' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.44 missing 'kern.swap_min_capacity' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.50 missing 'kern.entitled_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.58 missing 'kern.entitled_dev_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.62 missing 'kern.gpu_pmem_selector' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.66 missing 'kern.memstat_fg_sort_order' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.69 missing 'kern.memstat_critical_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.73 missing 'kern.memstat_idle_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.77 missing 'kern.memstat_pressure_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.81 opened '/chosen/asmb' for kernel+0x98da38 ~csblob_entitlements_dictionary_set+0x64
+   5.85 opened '/chosen/manifest-properties' for kernel+0x98db0c ~csblob_entitlements_dictionary_set+0x138
+   5.85 missing 'iuos' (SecureDTGetProperty) asked by kernel+0x98db38 ~csblob_entitlements_dictionary_set+0x164
+   5.95 missing 'kern.memstat_reaper_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   5.99 missing 'kern.memstat_ballast_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.03 missing 'kern.max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.05 opened '/machine-timeouts' for kernel+0x84c90 ~lck_mtx_gate_assert+0x3dc
+   6.09 missing '/chosen/machine-timeouts' () asked by kernel+0x84cb0 ~lck_mtx_gate_assert+0x3fc
+   6.09 missing 'debug-ack' (SecureDTGetProperty) asked by kernel+0x84ce8 ~lck_mtx_gate_assert+0x434
+   6.10 missing 'global-scale' (SecureDTGetProperty) asked by kernel+0x84ea4 ~lck_mtx_gate_assert+0x5f0
+   6.12 kprintf: vm_cache_geometry_colors: 16
+   6.12 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   6.13 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   6.17 missing 'hw.memsize' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   6.17 missing 'hw.memsize' (PE_get_default) asked by kernel+0x98bac4 ~pmap_ce_free_acceleration_buffer+0x7a0
+   6.19 panic: inconsistent DRAM size reported by iBoot: dram-size 0x0x1b4000000, memSizeActual 0x0x100000000 @arm_init.c:611 < kernel+0x98c348 ~pmap_ce_free_acceleration_buffer+0x1024 < kernel+0x98b444 ~pmap_ce_free_acceleration_buffer+0x120
+454 lookups by name
+ended after 240.0 s: time limit; kernel+0x5e158 ~task_coalition_role_for_type+0x3c4c; now: kernel+0x5de00 ~task_coalition_role_for_type+0x38f4 < kernel+0x97d1d0 ~Assert+0x0 < kernel+0x98c348 ~pmap_ce_free_acceleration_buffer+0x1024 < kernel+0x98b444 ~pmap_ce_free_acceleration_buffer+0x120
+encryption device: 0 commands, 0 failed
+exceptions in 2 s: {}
+--- console
+
+--- QEMU notes
+[try 5 took 299 s]

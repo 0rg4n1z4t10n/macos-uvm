@@ -1,0 +1,641 @@
+2f4cd96 Rig: what Apple's recovery system for virtual machines holds
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Activating qemu @11.2.0_0+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc
+--->  Updating database of binaries
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 194 s]
+src/main.m:101:12: warning: unused function 'prepare_kernel' [-Wunused-function]
+  101 | static int prepare_kernel(void) {
+      |            ^~~~~~~~~~~~~~
+1 warning generated.
+[built at 199 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+022-22616-092.dmg.aea method=0 stored=1308622848 size=1308622848 parts= BaseSystem
+141-78526-093.dmg method=8 stored=33372814 size=52428800 parts= Cryptex1,AppOS
+141-78556-092.dmg method=8 stored=324473441 size=383778843 parts= RestoreRamDisk
+141-78567-093.dmg.aea method=0 stored=301989888 size=301989888 parts=
+141-78690-093.dmg method=8 stored=330471249 size=392167451 parts=
+141-78703-092.dmg.aea method=0 stored=2415919104 size=2415919104 parts= Cryptex1,SystemOS
+141-78712-093.dmg.aea method=0 stored=2348810240 size=2348810240 parts=
+141-78745-091.dmg method=8 stored=5587154974 size=6545211392 parts= Cryptex1,RosettaOS
+141-78788-090.dmg.aea method=0 stored=11274289152 size=11274289152 parts= OS
+BootabilityBundle/Restore/Bootability/BootabilityBrain.framework/Versions/A/BootabilityBrain method=8 stored=2412230 size=6077680 parts=
+BuildManifest.plist method=8 stored=1813074 size=36513175 parts=
+Firmware/022-22616-092.dmg.aea.root_hash method=8 stored=69 size=229 parts= BaseSystemVolume
+Firmware/022-22616-092.dmg.aea.trustcache method=8 stored=24368 size=26759 parts= Ap,BaseSystemTrustCache
+Firmware/141-78526-093.dmg.root_hash method=8 stored=68 size=229 parts= Cryptex1,AppVolume
+Firmware/141-78526-093.dmg.trustcache method=8 stored=1993 size=2135 parts= Cryptex1,AppTrustCache
+Firmware/141-78556-092.dmg.trustcache method=8 stored=22495 size=23455 parts= RestoreTrustCache
+Firmware/141-78567-093.dmg.aea.integrity_catalog method=8 stored=1005309 size=2155937 parts=
+Firmware/141-78703-092.dmg.aea.root_hash method=8 stored=68 size=229 parts= Cryptex1,SystemVolume
+Firmware/141-78703-092.dmg.aea.trustcache method=8 stored=3197 size=3503 parts= Cryptex1,SystemTrustCache
+Firmware/141-78745-091.dmg.root_hash method=8 stored=69 size=229 parts= Cryptex1,RosettaVolume
+Firmware/141-78745-091.dmg.trustcache method=8 stored=1297 size=1367 parts= Cryptex1,RosettaTrustCache
+Firmware/141-78788-090.dmg.aea.mtree method=8 stored=78377253 size=79251040 parts= Ap,SystemVolumeCanonicalMetadata
+Firmware/141-78788-090.dmg.aea.root_hash method=8 stored=140 size=229 parts= SystemVolume
+Firmware/141-78788-090.dmg.aea.trustcache method=8 stored=400437 size=445897 parts= StaticTrustCache
+Firmware/AOP/aopfw-j700aop.RELEASE.im4p method=8 stored=787253 size=3014681 parts=
+Firmware/AOP/aopfw-j704aop.RELEASE.im4p method=8 stored=935159 size=3555353 parts=
+Firmware/AOP/aopfw-j773gaop.RELEASE.im4p method=8 stored=395719 size=1798169 parts=
+Firmware/AOP/aopfw-j775caop.RELEASE.im4p method=8 stored=471549 size=1736729 parts=
+Firmware/AOP/aopfw-j775daop.RELEASE.im4p method=8 stored=471549 size=1736729 parts=
+Firmware/AOP/aopfw-j804aop.RELEASE.im4p method=8 stored=935898 size=3637273 parts=
+Firmware/AOP/aopfw-j813aop.RELEASE.im4p method=8 stored=935159 size=3555353 parts=
+Firmware/AOP/aopfw-j815aop.RELEASE.im4p method=8 stored=935159 size=3555353 parts=
+Firmware/AOP/aopfw-j833aop.RELEASE.im4p method=8 stored=935898 size=3637273 parts=
+Firmware/AOP/aopfw-j873gaop.RELEASE.im4p method=8 stored=466171 size=2129945 parts=
+Firmware/AOP/aopfw-j873saop.RELEASE.im4p method=8 stored=471549 size=1736729 parts=
+Firmware/AOP/aopfw-k114caop.RELEASE.im4p method=8 stored=972079 size=3768345 parts=
+Firmware/AOP/aopfw-k114saop.RELEASE.im4p method=8 stored=972079 size=3768345 parts=
+Firmware/AOP/aopfw-k116caop.RELEASE.im4p method=8 stored=972079 size=3768345 parts=
+Firmware/AOP/aopfw-k116saop.RELEASE.im4p method=8 stored=972079 size=3768345 parts=
+Firmware/AOP/aopfw-mac13gaop.RELEASE.im4p method=8 stored=358912 size=1351705 parts=
+Firmware/AOP/aopfw-mac13jaop.RELEASE.im4p method=8 stored=400251 size=1527833 parts=
+Firmware/AOP/aopfw-mac14gaop.RELEASE.im4p method=8 stored=424563 size=1617945 parts=
+Firmware/AOP/aopfw-mac14jaop.RELEASE.im4p method=8 stored=414206 size=1585177 parts=
+Firmware/AOP/aopfw-mac15gaop.RELEASE.im4p method=8 stored=437730 size=1908761 parts=
+Firmware/AOP/aopfw-mac15jaop.RELEASE.im4p method=8 stored=473079 size=2158617 parts=
+Firmware/AOP/aopfw-mac15saop.RELEASE.im4p method=8 stored=458983 size=2093081 parts=
+Firmware/AOP/aopfw-mac16gaop.RELEASE.im4p method=8 stored=531318 size=2207769 parts=
+Firmware/AOP/aopfw-mac16gaop_l4.RELEASE.im4p method=8 stored=531984 size=2207769 parts=
+Firmware/AOP/aopfw-mac16jaop.RELEASE.im4p method=8 stored=519112 size=2367513 parts=
+Firmware/AOP/aopfw-mac17jaop.RELEASE.im4p method=8 stored=905052 size=3571737 parts=
+Firmware/AOP2/aop2fw-j704aop2.RELEASE.im4p method=8 stored=319667 size=1458201 parts=
+Firmware/AOP2/aop2fw-j775caop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-j775daop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-j804aop2.RELEASE.im4p method=8 stored=338653 size=1540121 parts=
+Firmware/AOP2/aop2fw-j813aop2.RELEASE.im4p method=8 stored=319667 size=1458201 parts=
+Firmware/AOP2/aop2fw-j815aop2.RELEASE.im4p method=8 stored=319667 size=1458201 parts=
+Firmware/AOP2/aop2fw-j833aop2.RELEASE.im4p method=8 stored=338653 size=1540121 parts=
+Firmware/AOP2/aop2fw-j873gaop2.RELEASE.im4p method=8 stored=338653 size=1540121 parts=
+Firmware/AOP2/aop2fw-j873saop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-k114caop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-k114saop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-k116caop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-k116saop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/AOP2/aop2fw-mac17jaop2.RELEASE.im4p method=8 stored=319485 size=1458201 parts=
+Firmware/DP855/X1521/X1521.bin method=8 stored=187259 size=1404636 parts=
+Firmware/DP855/X1712/X1712.bin method=8 stored=174443 size=1417226 parts=
+Firmware/DP855/X1712B/X1712B.bin method=8 stored=174443 size=1417227 parts=
+Firmware/DP855/X1719/X1719.bin method=8 stored=174455 size=1417226 parts=
+Firmware/DP855/X1719B/X1719B.bin method=8 stored=174456 size=1417227 parts=
+Firmware/DP855/X1719C/X1719C.bin method=8 stored=249443 size=2081461 parts=
+Firmware/DP855/X1768/X1768.bin method=8 stored=178689 size=1417226 parts=
+Firmware/DP855/X1769/X1769.bin method=8 stored=251565 size=2081460 parts=
+Firmware/DP855/X2180/X2180.bin method=8 stored=184617 size=1417226 parts=
+Firmware/DP855/X2181/X2181.bin method=8 stored=182089 size=1417226 parts=
+Firmware/DP855/X3090/X3090.bin method=8 stored=249445 size=2081460 parts=
+Firmware/DP855/X3091/X3091.bin method=8 stored=174752 size=1417226 parts=
+Firmware/DP855/X3200/X3200.bin method=8 stored=206659 size=1417226 parts=
+Firmware/DP855/X3240/X3240.bin method=8 stored=183554 size=1417226 parts=
+Firmware/DP855/X3241/X3241.bin method=8 stored=182643 size=1417226 parts=
+Firmware/J314C_InputDevice.im4p method=8 stored=1342521 size=2314245 parts=
+Firmware/J314S_InputDevice.im4p method=8 stored=1342521 size=2314245 parts=
+Firmware/J316C_InputDevice.im4p method=8 stored=1344636 size=2316957 parts=
+Firmware/J316S_InputDevice.im4p method=8 stored=1344636 size=2316957 parts=
+Firmware/J413_MtpFirmware.im4p method=8 stored=468769 size=1782594 parts=
+Firmware/K114_KiwiFirmware.im4p method=8 stored=754410 size=2722859 parts=
+Firmware/K114_MtpFirmware.im4p method=8 stored=294597 size=1366626 parts=
+Firmware/K116_KiwiFirmware.im4p method=8 stored=1463183 size=4849520 parts=
+Firmware/K116_MtpFirmware.im4p method=8 stored=294934 size=1374981 parts=
+Firmware/SE/Stockholm7.RELEASE.sefw method=8 stored=21627055 size=21641968 parts=
+Firmware/SE/Stockholm8.RELEASE.sefw method=8 stored=29414950 size=29427989 parts=
+Firmware/SE/StockholmJ.RELEASE.sefw method=8 stored=9409142 size=9416131 parts=
+Firmware/SmartIOFirmware_ASCv4.im4p method=8 stored=70175 size=1136421 parts=
+Firmware/SmartIOFirmware_ASCv5.im4p method=8 stored=71591 size=1140621 parts=
+Firmware/SmartIOFirmware_ASCv6.im4p method=8 stored=71591 size=1140621 parts=
+Firmware/SmartIOFirmware_ASCv7.im4p method=8 stored=71659 size=1140621 parts=
+Firmware/SmartIOFirmware_ASCv8.im4p method=8 stored=73833 size=1149397 parts=
+Firmware/agx/armfw1_g17g.im4p method=8 stored=505919 size=3363145 parts=
+Firmware/agx/armfw1_g17p.im4p method=8 stored=850701 size=5689273 parts=
+Firmware/agx/armfw1_g17x.im4p method=8 stored=545402 size=3461665 parts=
+Firmware/agx/armfw1_g18g.im4p method=8 stored=358735 size=2274617 parts=
+Firmware/agx/armfw_g13g.im4p method=8 stored=498520 size=3069841 parts=
+Firmware/agx/armfw_g13x.im4p method=8 stored=520360 size=3119089 parts=
+Firmware/agx/armfw_g14c.im4p method=8 stored=386455 size=2800441 parts=
+Firmware/agx/armfw_g14d.im4p method=8 stored=388544 size=2800441 parts=
+Firmware/agx/armfw_g14g.im4p method=8 stored=377053 size=2177849 parts=
+Firmware/agx/armfw_g14s.im4p method=8 stored=192689 size=1400257 parts=
+Firmware/agx/armfw_g15c.im4p method=8 stored=402085 size=3356713 parts=
+Firmware/agx/armfw_g15d.im4p method=8 stored=404575 size=3356713 parts=
+Firmware/agx/armfw_g15g.im4p method=8 stored=591759 size=3578153 parts=
+Firmware/agx/armfw_g15s.im4p method=8 stored=389923 size=3356649 parts=
+Firmware/agx/armfw_g16c.im4p method=8 stored=432020 size=2536953 parts=
+Firmware/agx/armfw_g16g.im4p method=8 stored=420221 size=2636185 parts=
+Firmware/agx/armfw_g16s.im4p method=8 stored=430546 size=2536953 parts=
+Firmware/agx/armfw_g17g.im4p method=8 stored=519505 size=3510529 parts=
+Firmware/agx/armfw_g17p.im4p method=8 stored=867357 size=5934873 parts=
+Firmware/agx/armfw_g17x.im4p method=8 stored=514872 size=3510745 parts=
+Firmware/agx/armfw_g18g.im4p method=8 stored=351063 size=2340089 parts=
+Firmware/all_flash/DeviceTree.vma2macosap.im4p method=8 stored=6555 size=6597 parts= RestoreDeviceTree DeviceTree
+Firmware/all_flash/LLB.j180d.RELEASE.im4p method=8 stored=1113968 size=1118516 parts=
+Firmware/all_flash/LLB.j314c.RELEASE.im4p method=8 stored=1138982 size=1143623 parts=
+Firmware/all_flash/LLB.j314s.RELEASE.im4p method=8 stored=1123143 size=1127421 parts=
+Firmware/all_flash/LLB.j316c.RELEASE.im4p method=8 stored=1140033 size=1144919 parts=
+Firmware/all_flash/LLB.j316s.RELEASE.im4p method=8 stored=1124777 size=1129400 parts=
+Firmware/all_flash/LLB.j375c.RELEASE.im4p method=8 stored=1060222 size=1064976 parts=
+Firmware/all_flash/LLB.j375d.RELEASE.im4p method=8 stored=1091303 size=1098050 parts=
+Firmware/all_flash/LLB.j413.RELEASE.im4p method=8 stored=1137696 size=1144064 parts=
+Firmware/all_flash/LLB.j414c.RELEASE.im4p method=8 stored=1146664 size=1150325 parts=
+Firmware/all_flash/LLB.j414s.RELEASE.im4p method=8 stored=1137734 size=1140841 parts=
+Firmware/all_flash/LLB.j415.RELEASE.im4p method=8 stored=1140755 size=1146736 parts=
+Firmware/all_flash/LLB.j416c.RELEASE.im4p method=8 stored=1147726 size=1151789 parts=
+Firmware/all_flash/LLB.j416s.RELEASE.im4p method=8 stored=1135216 size=1138769 parts=
+Firmware/all_flash/LLB.j433.RELEASE.im4p method=8 stored=1099464 size=1103547 parts=
+Firmware/all_flash/LLB.j434.RELEASE.im4p method=8 stored=1095652 size=1099618 parts=
+Firmware/all_flash/LLB.j473.RELEASE.im4p method=8 stored=1066380 size=1072662 parts=
+Firmware/all_flash/LLB.j474s.RELEASE.im4p method=8 stored=1048956 size=1052379 parts=
+Firmware/all_flash/LLB.j475c.RELEASE.im4p method=8 stored=1063218 size=1066563 parts=
+Firmware/all_flash/LLB.j475d.RELEASE.im4p method=8 stored=1099025 size=1103666 parts=
+Firmware/all_flash/LLB.j493.RELEASE.im4p method=8 stored=1162379 size=1169376 parts=
+Firmware/all_flash/LLB.j504.RELEASE.im4p method=8 stored=1169332 size=1172955 parts=
+Firmware/all_flash/LLB.j514c.RELEASE.im4p method=8 stored=1329983 size=1336258 parts=
+Firmware/all_flash/LLB.j514m.RELEASE.im4p method=8 stored=1327682 size=1334165 parts=
+Firmware/all_flash/LLB.j514s.RELEASE.im4p method=8 stored=1212444 size=1217905 parts=
+Firmware/all_flash/LLB.j516c.RELEASE.im4p method=8 stored=1333801 size=1340150 parts=
+Firmware/all_flash/LLB.j516m.RELEASE.im4p method=8 stored=1331837 size=1338221 parts=
+Firmware/all_flash/LLB.j516s.RELEASE.im4p method=8 stored=1209417 size=1214717 parts=
+Firmware/all_flash/LLB.j575c.RELEASE.im4p method=8 stored=1512411 size=1527485 parts=
+Firmware/all_flash/LLB.j575d.RELEASE.im4p method=8 stored=1339614 size=1348944 parts=
+Firmware/all_flash/LLB.j604.RELEASE.im4p method=8 stored=1419491 size=1427034 parts=
+Firmware/all_flash/LLB.j613.RELEASE.im4p method=8 stored=1159138 size=1163057 parts=
+Firmware/all_flash/LLB.j614c.RELEASE.im4p method=8 stored=1605961 size=1621256 parts=
+Firmware/all_flash/LLB.j614s.RELEASE.im4p method=8 stored=1547160 size=1559472 parts=
+Firmware/all_flash/LLB.j615.RELEASE.im4p method=8 stored=1158266 size=1162127 parts=
+Firmware/all_flash/LLB.j616c.RELEASE.im4p method=8 stored=1606345 size=1621776 parts=
+Firmware/all_flash/LLB.j616s.RELEASE.im4p method=8 stored=1547479 size=1560174 parts=
+Firmware/all_flash/LLB.j623.RELEASE.im4p method=8 stored=1333304 size=1342028 parts=
+Firmware/all_flash/LLB.j624.RELEASE.im4p method=8 stored=1335335 size=1343896 parts=
+Firmware/all_flash/LLB.j700.RELEASE.im4p method=8 stored=1821150 size=1828649 parts=
+Firmware/all_flash/LLB.j704.RELEASE.im4p method=8 stored=1551514 size=1556860 parts=
+Firmware/all_flash/LLB.j713.RELEASE.im4p method=8 stored=1403537 size=1411395 parts=
+Firmware/all_flash/LLB.j714c.RELEASE.im4p method=8 stored=1783724 size=1792036 parts=
+Firmware/all_flash/LLB.j714s.RELEASE.im4p method=8 stored=1751796 size=1760007 parts=
+Firmware/all_flash/LLB.j715.RELEASE.im4p method=8 stored=1403426 size=1410871 parts=
+Firmware/all_flash/LLB.j716c.RELEASE.im4p method=8 stored=1784421 size=1792812 parts=
+Firmware/all_flash/LLB.j716s.RELEASE.im4p method=8 stored=1750899 size=1759039 parts=
+Firmware/all_flash/LLB.j773g.RELEASE.im4p method=8 stored=1328769 size=1336439 parts=
+Firmware/all_flash/LLB.j773s.RELEASE.im4p method=8 stored=1451395 size=1463735 parts=
+Firmware/all_flash/LLB.j775c.RELEASE.im4p method=8 stored=1668358 size=1676545 parts=
+Firmware/all_flash/LLB.j775d.RELEASE.im4p method=8 stored=1737268 size=1747182 parts=
+Firmware/all_flash/LLB.j804.RELEASE.im4p method=8 stored=1854818 size=1867397 parts=
+Firmware/all_flash/LLB.j813.RELEASE.im4p method=8 stored=1531732 size=1537133 parts=
+Firmware/all_flash/LLB.j815.RELEASE.im4p method=8 stored=1530975 size=1536720 parts=
+Firmware/all_flash/LLB.j833ct.RELEASE.im4p method=8 stored=2031888 size=2044364 parts=
+Firmware/all_flash/LLB.j873g.RELEASE.im4p method=8 stored=1763972 size=1776535 parts=
+Firmware/all_flash/LLB.j873s.RELEASE.im4p method=8 stored=1652887 size=1660550 parts=
+Firmware/all_flash/LLB.k114c.RELEASE.im4p method=8 stored=1808943 size=1817063 parts=
+Firmware/all_flash/LLB.k114s.RELEASE.im4p method=8 stored=1782021 size=1789912 parts=
+Firmware/all_flash/LLB.k116c.RELEASE.im4p method=8 stored=1807135 size=1815141 parts=
+Firmware/all_flash/LLB.k116s.RELEASE.im4p method=8 stored=1780310 size=1788115 parts=
+Firmware/all_flash/LLB.vma2.RELEASE.im4p method=8 stored=347531 size=347555 parts= LLB
+Firmware/all_flash/applelogo@2x~mac-USBc.im4p method=8 stored=7259 size=8477 parts= AppleLogo RestoreLogo
+Firmware/all_flash/iBoot.j514c.RELEASE.im4p method=8 stored=1097119 size=1103347 parts=
+Firmware/all_flash/iBoot.j514m.RELEASE.im4p method=8 stored=1096918 size=1103514 parts=
+Firmware/all_flash/iBoot.j516c.RELEASE.im4p method=8 stored=1096755 size=1103465 parts=
+Firmware/all_flash/iBoot.j516m.RELEASE.im4p method=8 stored=1096844 size=1103330 parts=
+Firmware/all_flash/iBoot.j575c.RELEASE.im4p method=8 stored=1316050 size=1331563 parts=
+Firmware/all_flash/iBoot.j575d.RELEASE.im4p method=8 stored=1156634 size=1167872 parts=
+Firmware/all_flash/iBoot.j604.RELEASE.im4p method=8 stored=1178192 size=1185902 parts=
+Firmware/all_flash/iBoot.j614c.RELEASE.im4p method=8 stored=1342139 size=1357162 parts=
+Firmware/all_flash/iBoot.j614s.RELEASE.im4p method=8 stored=1296690 size=1307930 parts=
+Firmware/all_flash/iBoot.j616c.RELEASE.im4p method=8 stored=1341650 size=1356969 parts=
+Firmware/all_flash/iBoot.j616s.RELEASE.im4p method=8 stored=1296481 size=1307574 parts=
+Firmware/all_flash/iBoot.j623.RELEASE.im4p method=8 stored=1154999 size=1162549 parts=
+Firmware/all_flash/iBoot.j624.RELEASE.im4p method=8 stored=1154661 size=1162465 parts=
+Firmware/all_flash/iBoot.j700.RELEASE.im4p method=8 stored=1282933 size=1289460 parts=
+Firmware/all_flash/iBoot.j704.RELEASE.im4p method=8 stored=1207655 size=1211946 parts=
+Firmware/all_flash/iBoot.j713.RELEASE.im4p method=8 stored=1175671 size=1183137 parts=
+Firmware/all_flash/iBoot.j714c.RELEASE.im4p method=8 stored=1514099 size=1522973 parts=
+Firmware/all_flash/iBoot.j714s.RELEASE.im4p method=8 stored=1479216 size=1487922 parts=
+Firmware/all_flash/iBoot.j715.RELEASE.im4p method=8 stored=1175432 size=1183377 parts=
+Firmware/all_flash/iBoot.j716c.RELEASE.im4p method=8 stored=1514827 size=1523675 parts=
+Firmware/all_flash/iBoot.j716s.RELEASE.im4p method=8 stored=1479205 size=1487457 parts=
+Firmware/all_flash/iBoot.j773g.RELEASE.im4p method=8 stored=1152770 size=1160116 parts=
+Firmware/all_flash/iBoot.j773s.RELEASE.im4p method=8 stored=1271563 size=1282716 parts=
+Firmware/all_flash/iBoot.j775c.RELEASE.im4p method=8 stored=1487756 size=1496573 parts=
+Firmware/all_flash/iBoot.j775d.RELEASE.im4p method=8 stored=1560895 size=1572985 parts=
+Firmware/all_flash/iBoot.j804.RELEASE.im4p method=8 stored=1528014 size=1540624 parts=
+Firmware/all_flash/iBoot.j813.RELEASE.im4p method=8 stored=1204534 size=1208529 parts=
+Firmware/all_flash/iBoot.j815.RELEASE.im4p method=8 stored=1204309 size=1208629 parts=
+Firmware/all_flash/iBoot.j833ct.RELEASE.im4p method=8 stored=1505902 size=1518591 parts=
+Firmware/all_flash/iBoot.j873g.RELEASE.im4p method=8 stored=1502547 size=1515089 parts=
+Firmware/all_flash/iBoot.j873s.RELEASE.im4p method=8 stored=1452175 size=1460453 parts=
+Firmware/all_flash/iBoot.k114c.RELEASE.im4p method=8 stored=1537445 size=1545940 parts=
+Firmware/all_flash/iBoot.k114s.RELEASE.im4p method=8 stored=1502171 size=1510028 parts=
+Firmware/all_flash/iBoot.k116c.RELEASE.im4p method=8 stored=1536940 size=1545465 parts=
+Firmware/all_flash/iBoot.k116s.RELEASE.im4p method=8 stored=1501533 size=1509975 parts=
+Firmware/all_flash/iBoot.vma2.RELEASE.im4p method=8 stored=413237 size=413222 parts= iBoot
+Firmware/all_flash/recoverymode@2x~mac-USBc.im4p method=8 stored=29013 size=155804 parts= RecoveryMode
+Firmware/all_flash/recoveryoslogo1@2x~mac-USBc.im4p method=8 stored=192512 size=216954 parts= Ap,rOSLogo1
+Firmware/all_flash/recoveryoslogo2@2x~mac-USBc.im4p method=8 stored=128276 size=146878 parts= Ap,rOSLogo2
+Firmware/all_flash/sep-firmware.j180d.RELEASE.im4p method=8 stored=5934241 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j274.RELEASE.im4p method=8 stored=6114523 size=6113518 parts=
+Firmware/all_flash/sep-firmware.j293.RELEASE.im4p method=8 stored=6114527 size=6113518 parts=
+Firmware/all_flash/sep-firmware.j313.RELEASE.im4p method=8 stored=6114528 size=6113518 parts=
+Firmware/all_flash/sep-firmware.j314c.RELEASE.im4p method=8 stored=5950619 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j314s.RELEASE.im4p method=8 stored=5950618 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j316c.RELEASE.im4p method=8 stored=5950621 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j316s.RELEASE.im4p method=8 stored=5950621 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j375c.RELEASE.im4p method=8 stored=5950619 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j375d.RELEASE.im4p method=8 stored=5950622 size=5949678 parts=
+Firmware/all_flash/sep-firmware.j413.RELEASE.im4p method=8 stored=6130909 size=6129902 parts=
+Firmware/all_flash/sep-firmware.j414c.RELEASE.im4p method=8 stored=5934242 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j414s.RELEASE.im4p method=8 stored=5934239 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j415.RELEASE.im4p method=8 stored=6130912 size=6129902 parts=
+Firmware/all_flash/sep-firmware.j416c.RELEASE.im4p method=8 stored=5934240 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j416s.RELEASE.im4p method=8 stored=5934243 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j433.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j434.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j456.RELEASE.im4p method=8 stored=6114521 size=6113518 parts=
+Firmware/all_flash/sep-firmware.j457.RELEASE.im4p method=8 stored=6114520 size=6113518 parts=
+Firmware/all_flash/sep-firmware.j473.RELEASE.im4p method=8 stored=6130906 size=6129902 parts=
+Firmware/all_flash/sep-firmware.j474s.RELEASE.im4p method=8 stored=5934237 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j475c.RELEASE.im4p method=8 stored=5934244 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j475d.RELEASE.im4p method=8 stored=5934240 size=5933294 parts=
+Firmware/all_flash/sep-firmware.j493.RELEASE.im4p method=8 stored=6130908 size=6129902 parts=
+Firmware/all_flash/sep-firmware.j504.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j514c.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j514m.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j514s.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j516c.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j516m.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j516s.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j575c.RELEASE.im4p method=8 stored=5918570 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j575d.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j604.RELEASE.im4p method=8 stored=6081208 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j613.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j614c.RELEASE.im4p method=8 stored=5918571 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j614s.RELEASE.im4p method=8 stored=5918569 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j615.RELEASE.im4p method=8 stored=5933582 size=5931772 parts=
+Firmware/all_flash/sep-firmware.j616c.RELEASE.im4p method=8 stored=5918570 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j616s.RELEASE.im4p method=8 stored=5918573 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j623.RELEASE.im4p method=8 stored=6081210 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j624.RELEASE.im4p method=8 stored=6081206 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j700.RELEASE.im4p method=8 stored=6164160 size=6166564 parts=
+Firmware/all_flash/sep-firmware.j704.RELEASE.im4p method=8 stored=5951064 size=5953514 parts=
+Firmware/all_flash/sep-firmware.j713.RELEASE.im4p method=8 stored=6081202 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j714c.RELEASE.im4p method=8 stored=5985048 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j714s.RELEASE.im4p method=8 stored=5985047 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j715.RELEASE.im4p method=8 stored=6081207 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j716c.RELEASE.im4p method=8 stored=5985048 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j716s.RELEASE.im4p method=8 stored=5985044 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j773g.RELEASE.im4p method=8 stored=6081209 size=6079700 parts=
+Firmware/all_flash/sep-firmware.j773s.RELEASE.im4p method=8 stored=5918567 size=5921543 parts=
+Firmware/all_flash/sep-firmware.j775c.RELEASE.im4p method=8 stored=5985040 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j775d.RELEASE.im4p method=8 stored=5985045 size=5994786 parts=
+Firmware/all_flash/sep-firmware.j804.RELEASE.im4p method=8 stored=5983696 size=5984122 parts=
+Firmware/all_flash/sep-firmware.j813.RELEASE.im4p method=8 stored=5951059 size=5953514 parts=
+Firmware/all_flash/sep-firmware.j815.RELEASE.im4p method=8 stored=5951065 size=5953514 parts=
+Firmware/all_flash/sep-firmware.j833ct.RELEASE.im4p method=8 stored=5983692 size=5984122 parts=
+Firmware/all_flash/sep-firmware.j873g.RELEASE.im4p method=8 stored=5983693 size=5984122 parts=
+Firmware/all_flash/sep-firmware.j873s.RELEASE.im4p method=8 stored=5985039 size=5994786 parts=
+Firmware/all_flash/sep-firmware.k114c.RELEASE.im4p method=8 stored=6132550 size=6142242 parts=
+Firmware/all_flash/sep-firmware.k114s.RELEASE.im4p method=8 stored=6132545 size=6142242 parts=
+Firmware/all_flash/sep-firmware.k116c.RELEASE.im4p method=8 stored=6132549 size=6142242 parts=
+Firmware/all_flash/sep-firmware.k116s.RELEASE.im4p method=8 stored=6132547 size=6142242 parts=
+Firmware/ane/h13_ane_fw_styx_j5x_release.im4p method=8 stored=357856 size=5079065 parts=
+Firmware/ane/h14_ane_fw_bia_j4xx_release.im4p method=8 stored=348610 size=1654809 parts=
+Firmware/ane/h15_ane_fw_themis_j51y_release.im4p method=8 stored=353320 size=1605657 parts=
+Firmware/ane/h16_ane_fw_leto_j7x_release.im4p method=8 stored=342911 size=1556505 parts=
+Firmware/ane/h17_ane0_fw_hyperion_j71y_release.im4p method=8 stored=342895 size=1556505 parts=
+Firmware/ane/h17_ane1_fw_hyperion_j71y_release.im4p method=8 stored=342899 size=1556505 parts=
+Firmware/ane/h17_ane_fw_theia_d9x_release.im4p method=8 stored=342713 size=1556505 parts=
+Firmware/ane/h17_ane_fw_theia_j73y_release.im4p method=8 stored=342750 size=1556505 parts=
+Firmware/ane/h18_ane0_fw_kirkland_j8xx_release.im4p method=8 stored=354418 size=1572889 parts=
+Firmware/ane/h18_ane1_fw_kirkland_j8xx_release.im4p method=8 stored=354393 size=1572889 parts=
+Firmware/ane/t600x_ane0_fw_eos_jc3x_release.im4p method=8 stored=358156 size=5177369 parts=
+Firmware/ane/t600x_ane1_fw_eos_jc3x_release.im4p method=8 stored=358176 size=5177369 parts=
+Firmware/ane/t600x_ane2_fw_eos_jc3x_release.im4p method=8 stored=358197 size=5177369 parts=
+Firmware/ane/t600x_ane3_fw_eos_jc3x_release.im4p method=8 stored=358192 size=5177369 parts=
+Firmware/ane/t602x_ane0_fw_selene_rc4x_release.im4p method=8 stored=349590 size=1720345 parts=
+Firmware/ane/t602x_ane1_fw_selene_rc4x_release.im4p method=8 stored=349633 size=1720345 parts=
+Firmware/ane/t603x_ane0_fw_erebus_ls5x_release.im4p method=8 stored=353482 size=1605657 parts=
+Firmware/ane/t603x_ane0_fw_erebus_pc5x_release.im4p method=8 stored=353489 size=1605657 parts=
+Firmware/ane/t603x_ane1_fw_erebus_pc5x_release.im4p method=8 stored=353473 size=1605657 parts=
+Firmware/ane/t604x_ane_fw_aether_brvx_release.im4p method=8 stored=344727 size=1556505 parts=
+Firmware/ansf.t6020.release.im4p method=8 stored=1097480 size=1101609 parts=
+Firmware/ansf.t6030.release.im4p method=8 stored=1116494 size=1120757 parts=
+Firmware/ansf.t603x.release.im4p method=8 stored=1117109 size=1121397 parts=
+Firmware/ansf.t603x_ASP3.release.im4p method=8 stored=1364866 size=1369515 parts=
+Firmware/ansf.t604x.release.im4p method=8 stored=1360806 size=1366013 parts=
+Firmware/ansf.t6050.release.im4p method=8 stored=1366422 size=1371260 parts=
+Firmware/ansf.t8112.release.im4p method=8 stored=1055490 size=1057687 parts=
+Firmware/ansf.t8122.release.im4p method=8 stored=1099256 size=1102163 parts=
+Firmware/ansf.t8132_ASP3.release.im4p method=8 stored=1342046 size=1345634 parts=
+Firmware/ansf.t8140_largemem.release.im4p method=8 stored=1292971 size=1296088 parts=
+Firmware/ansf.t8142.release.im4p method=8 stored=1342121 size=1345702 parts=
+Firmware/ansf.t8152.release.im4p method=8 stored=1422030 size=1425202 parts=
+Firmware/ave/AppleAVE2FW_H13C.im4p method=8 stored=623972 size=2659705 parts=
+Firmware/ave/AppleAVE2FW_H13D.im4p method=8 stored=623972 size=2659705 parts=
+Firmware/ave/AppleAVE2FW_H13G.im4p method=8 stored=551841 size=2455009 parts=
+Firmware/ave/AppleAVE2FW_H13S.im4p method=8 stored=566792 size=2490441 parts=
+Firmware/ave/AppleAVE2FW_H14C.im4p method=8 stored=624892 size=2659881 parts=
+Firmware/ave/AppleAVE2FW_H14D.im4p method=8 stored=624893 size=2659881 parts=
+Firmware/ave/AppleAVE2FW_H14G.im4p method=8 stored=564729 size=2474649 parts=
+Firmware/ave/AppleAVE2FW_H14S.im4p method=8 stored=624892 size=2659881 parts=
+Firmware/ave/AppleAVE2FW_H15C.im4p method=8 stored=668918 size=2764985 parts=
+Firmware/ave/AppleAVE2FW_H15D.im4p method=8 stored=668919 size=2764985 parts=
+Firmware/ave/AppleAVE2FW_H15G.im4p method=8 stored=604186 size=2579753 parts=
+Firmware/ave/AppleAVE2FW_H15M.im4p method=8 stored=668921 size=2764985 parts=
+Firmware/ave/AppleAVE2FW_H15S.im4p method=8 stored=668849 size=2732145 parts=
+Firmware/ave/AppleAVE2FW_H16C.im4p method=8 stored=672644 size=2765209 parts=
+Firmware/ave/AppleAVE2FW_H16G.im4p method=8 stored=669786 size=2732321 parts=
+Firmware/ave/AppleAVE2FW_H16S.im4p method=8 stored=672078 size=2748705 parts=
+Firmware/ave/AppleAVE2FW_H17.im4p method=8 stored=671193 size=2765161 parts=
+Firmware/ave/AppleAVE2FW_H17D.im4p method=8 stored=674111 size=2781593 parts=
+Firmware/ave/AppleAVE2FW_H17G.im4p method=8 stored=669898 size=2732321 parts=
+Firmware/ave/AppleAVE2FW_H18G.im4p method=8 stored=634640 size=2721025 parts=
+Firmware/dcp/ipad13dcp.im4p method=8 stored=3985881 size=3986796 parts=
+Firmware/dcp/ipad13dcp_restore.im4p method=8 stored=3986954 size=3987816 parts=
+Firmware/dcp/ipad14dcp.im4p method=8 stored=3992869 size=3993447 parts=
+Firmware/dcp/ipad14dcp_restore.im4p method=8 stored=3994692 size=3995155 parts=
+Firmware/dcp/t600xdcp.im4p method=8 stored=3786849 size=3788765 parts=
+Firmware/dcp/t600xdcp_restore.im4p method=8 stored=3787583 size=3789648 parts=
+Firmware/dcp/t602xdcp.im4p method=8 stored=3771577 size=3772673 parts=
+Firmware/dcp/t602xdcp_restore.im4p method=8 stored=3773030 size=3774111 parts=
+Firmware/dcp/t6030dcp.im4p method=8 stored=3769689 size=3770453 parts=
+Firmware/dcp/t6030dcp_restore.im4p method=8 stored=3770752 size=3771346 parts=
+Firmware/dcp/t603xdcp.im4p method=8 stored=3778692 size=3779513 parts=
+Firmware/dcp/t603xdcp_restore.im4p method=8 stored=3779081 size=3779949 parts=
+Firmware/dcp/t604xdcp.im4p method=8 stored=3852718 size=3853932 parts=
+Firmware/dcp/t604xdcp_restore.im4p method=8 stored=3853621 size=3854716 parts=
+Firmware/dcp/t605xdcp.im4p method=8 stored=4620611 size=4628293 parts=
+Firmware/dcp/t605xdcp_restore.im4p method=8 stored=4615273 size=4623266 parts=
+Firmware/dcp/t8122dcp.im4p method=8 stored=3803988 size=3804643 parts=
+Firmware/dcp/t8122dcp_restore.im4p method=8 stored=3805059 size=3805654 parts=
+Firmware/dcp/t8132dcp.im4p method=8 stored=4159725 size=4161311 parts=
+Firmware/dcp/t8132dcp_restore.im4p method=8 stored=4162809 size=4164352 parts=
+Firmware/dcp/t8140dcp.im4p method=8 stored=2357697 size=2365118 parts=
+Firmware/dcp/t8140dcp_restore.im4p method=8 stored=2350954 size=2358357 parts=
+Firmware/dcp/t8142dcp.im4p method=8 stored=4383256 size=4388601 parts=
+Firmware/dcp/t8142dcp_restore.im4p method=8 stored=4383739 size=4388725 parts=
+Firmware/dcp/t8152dcp.im4p method=8 stored=4363126 size=4368296 parts=
+Firmware/dcp/t8152dcp_restore.im4p method=8 stored=4364285 size=4368947 parts=
+Firmware/dfu/iBEC.j514c.RELEASE.im4p method=8 stored=1097119 size=1103347 parts=
+Firmware/dfu/iBEC.j514m.RELEASE.im4p method=8 stored=1096918 size=1103514 parts=
+Firmware/dfu/iBEC.j516c.RELEASE.im4p method=8 stored=1096755 size=1103465 parts=
+Firmware/dfu/iBEC.j516m.RELEASE.im4p method=8 stored=1096844 size=1103330 parts=
+Firmware/dfu/iBEC.j575c.RELEASE.im4p method=8 stored=1316050 size=1331563 parts=
+Firmware/dfu/iBEC.j575d.RELEASE.im4p method=8 stored=1156634 size=1167872 parts=
+Firmware/dfu/iBEC.j604.RELEASE.im4p method=8 stored=1178192 size=1185902 parts=
+Firmware/dfu/iBEC.j614c.RELEASE.im4p method=8 stored=1342139 size=1357162 parts=
+Firmware/dfu/iBEC.j614s.RELEASE.im4p method=8 stored=1296690 size=1307930 parts=
+Firmware/dfu/iBEC.j616c.RELEASE.im4p method=8 stored=1341650 size=1356969 parts=
+Firmware/dfu/iBEC.j616s.RELEASE.im4p method=8 stored=1296481 size=1307574 parts=
+Firmware/dfu/iBEC.j623.RELEASE.im4p method=8 stored=1154999 size=1162549 parts=
+Firmware/dfu/iBEC.j624.RELEASE.im4p method=8 stored=1154661 size=1162465 parts=
+Firmware/dfu/iBEC.j700.RELEASE.im4p method=8 stored=1282933 size=1289460 parts=
+Firmware/dfu/iBEC.j704.RELEASE.im4p method=8 stored=1207655 size=1211946 parts=
+Firmware/dfu/iBEC.j713.RELEASE.im4p method=8 stored=1175671 size=1183137 parts=
+Firmware/dfu/iBEC.j714c.RELEASE.im4p method=8 stored=1514099 size=1522973 parts=
+Firmware/dfu/iBEC.j714s.RELEASE.im4p method=8 stored=1479216 size=1487922 parts=
+Firmware/dfu/iBEC.j715.RELEASE.im4p method=8 stored=1175432 size=1183377 parts=
+Firmware/dfu/iBEC.j716c.RELEASE.im4p method=8 stored=1514827 size=1523675 parts=
+Firmware/dfu/iBEC.j716s.RELEASE.im4p method=8 stored=1479205 size=1487457 parts=
+Firmware/dfu/iBEC.j773g.RELEASE.im4p method=8 stored=1152770 size=1160116 parts=
+Firmware/dfu/iBEC.j773s.RELEASE.im4p method=8 stored=1271563 size=1282716 parts=
+Firmware/dfu/iBEC.j775c.RELEASE.im4p method=8 stored=1487756 size=1496573 parts=
+Firmware/dfu/iBEC.j775d.RELEASE.im4p method=8 stored=1560895 size=1572985 parts=
+Firmware/dfu/iBEC.j804.RELEASE.im4p method=8 stored=1528014 size=1540624 parts=
+Firmware/dfu/iBEC.j813.RELEASE.im4p method=8 stored=1204534 size=1208529 parts=
+Firmware/dfu/iBEC.j815.RELEASE.im4p method=8 stored=1204309 size=1208629 parts=
+Firmware/dfu/iBEC.j833ct.RELEASE.im4p method=8 stored=1505902 size=1518591 parts=
+Firmware/dfu/iBEC.j873g.RELEASE.im4p method=8 stored=1502547 size=1515089 parts=
+Firmware/dfu/iBEC.j873s.RELEASE.im4p method=8 stored=1452175 size=1460453 parts=
+Firmware/dfu/iBEC.k114c.RELEASE.im4p method=8 stored=1537445 size=1545940 parts=
+Firmware/dfu/iBEC.k114s.RELEASE.im4p method=8 stored=1502171 size=1510028 parts=
+Firmware/dfu/iBEC.k116c.RELEASE.im4p method=8 stored=1536940 size=1545465 parts=
+Firmware/dfu/iBEC.k116s.RELEASE.im4p method=8 stored=1501533 size=1509975 parts=
+Firmware/dfu/iBEC.vma2.RELEASE.im4p method=8 stored=413237 size=413222 parts= iBEC
+Firmware/dfu/iBSS.j180d.RELEASE.im4p method=8 stored=1113968 size=1118516 parts=
+Firmware/dfu/iBSS.j314c.RELEASE.im4p method=8 stored=1138982 size=1143623 parts=
+Firmware/dfu/iBSS.j314s.RELEASE.im4p method=8 stored=1123143 size=1127421 parts=
+Firmware/dfu/iBSS.j316c.RELEASE.im4p method=8 stored=1140033 size=1144919 parts=
+Firmware/dfu/iBSS.j316s.RELEASE.im4p method=8 stored=1124777 size=1129400 parts=
+Firmware/dfu/iBSS.j375c.RELEASE.im4p method=8 stored=1060222 size=1064976 parts=
+Firmware/dfu/iBSS.j375d.RELEASE.im4p method=8 stored=1091303 size=1098050 parts=
+Firmware/dfu/iBSS.j413.RELEASE.im4p method=8 stored=1137696 size=1144064 parts=
+Firmware/dfu/iBSS.j414c.RELEASE.im4p method=8 stored=1146664 size=1150325 parts=
+Firmware/dfu/iBSS.j414s.RELEASE.im4p method=8 stored=1137734 size=1140841 parts=
+Firmware/dfu/iBSS.j415.RELEASE.im4p method=8 stored=1140755 size=1146736 parts=
+Firmware/dfu/iBSS.j416c.RELEASE.im4p method=8 stored=1147726 size=1151789 parts=
+Firmware/dfu/iBSS.j416s.RELEASE.im4p method=8 stored=1135216 size=1138769 parts=
+Firmware/dfu/iBSS.j433.RELEASE.im4p method=8 stored=1099464 size=1103547 parts=
+Firmware/dfu/iBSS.j434.RELEASE.im4p method=8 stored=1095652 size=1099618 parts=
+Firmware/dfu/iBSS.j473.RELEASE.im4p method=8 stored=1066380 size=1072662 parts=
+Firmware/dfu/iBSS.j474s.RELEASE.im4p method=8 stored=1048956 size=1052379 parts=
+Firmware/dfu/iBSS.j475c.RELEASE.im4p method=8 stored=1063218 size=1066563 parts=
+Firmware/dfu/iBSS.j475d.RELEASE.im4p method=8 stored=1099025 size=1103666 parts=
+Firmware/dfu/iBSS.j493.RELEASE.im4p method=8 stored=1162379 size=1169376 parts=
+Firmware/dfu/iBSS.j504.RELEASE.im4p method=8 stored=1169332 size=1172955 parts=
+Firmware/dfu/iBSS.j514c.RELEASE.im4p method=8 stored=1329983 size=1336258 parts=
+Firmware/dfu/iBSS.j514m.RELEASE.im4p method=8 stored=1327682 size=1334165 parts=
+Firmware/dfu/iBSS.j514s.RELEASE.im4p method=8 stored=1212444 size=1217905 parts=
+Firmware/dfu/iBSS.j516c.RELEASE.im4p method=8 stored=1333801 size=1340150 parts=
+Firmware/dfu/iBSS.j516m.RELEASE.im4p method=8 stored=1331837 size=1338221 parts=
+Firmware/dfu/iBSS.j516s.RELEASE.im4p method=8 stored=1209417 size=1214717 parts=
+Firmware/dfu/iBSS.j575c.RELEASE.im4p method=8 stored=1512411 size=1527485 parts=
+Firmware/dfu/iBSS.j575d.RELEASE.im4p method=8 stored=1339614 size=1348944 parts=
+Firmware/dfu/iBSS.j604.RELEASE.im4p method=8 stored=1419491 size=1427034 parts=
+Firmware/dfu/iBSS.j613.RELEASE.im4p method=8 stored=1159138 size=1163057 parts=
+Firmware/dfu/iBSS.j614c.RELEASE.im4p method=8 stored=1605961 size=1621256 parts=
+Firmware/dfu/iBSS.j614s.RELEASE.im4p method=8 stored=1547160 size=1559472 parts=
+Firmware/dfu/iBSS.j615.RELEASE.im4p method=8 stored=1158266 size=1162127 parts=
+Firmware/dfu/iBSS.j616c.RELEASE.im4p method=8 stored=1606345 size=1621776 parts=
+Firmware/dfu/iBSS.j616s.RELEASE.im4p method=8 stored=1547479 size=1560174 parts=
+Firmware/dfu/iBSS.j623.RELEASE.im4p method=8 stored=1333304 size=1342028 parts=
+Firmware/dfu/iBSS.j624.RELEASE.im4p method=8 stored=1335335 size=1343896 parts=
+Firmware/dfu/iBSS.j700.RELEASE.im4p method=8 stored=1821150 size=1828649 parts=
+Firmware/dfu/iBSS.j704.RELEASE.im4p method=8 stored=1551514 size=1556860 parts=
+Firmware/dfu/iBSS.j713.RELEASE.im4p method=8 stored=1403537 size=1411395 parts=
+Firmware/dfu/iBSS.j714c.RELEASE.im4p method=8 stored=1783724 size=1792036 parts=
+Firmware/dfu/iBSS.j714s.RELEASE.im4p method=8 stored=1751796 size=1760007 parts=
+Firmware/dfu/iBSS.j715.RELEASE.im4p method=8 stored=1403426 size=1410871 parts=
+Firmware/dfu/iBSS.j716c.RELEASE.im4p method=8 stored=1784421 size=1792812 parts=
+Firmware/dfu/iBSS.j716s.RELEASE.im4p method=8 stored=1750899 size=1759039 parts=
+Firmware/dfu/iBSS.j773g.RELEASE.im4p method=8 stored=1328769 size=1336439 parts=
+Firmware/dfu/iBSS.j773s.RELEASE.im4p method=8 stored=1451395 size=1463735 parts=
+Firmware/dfu/iBSS.j775c.RELEASE.im4p method=8 stored=1668358 size=1676545 parts=
+Firmware/dfu/iBSS.j775d.RELEASE.im4p method=8 stored=1737268 size=1747182 parts=
+Firmware/dfu/iBSS.j804.RELEASE.im4p method=8 stored=1854818 size=1867397 parts=
+Firmware/dfu/iBSS.j813.RELEASE.im4p method=8 stored=1531732 size=1537133 parts=
+Firmware/dfu/iBSS.j815.RELEASE.im4p method=8 stored=1530975 size=1536720 parts=
+Firmware/dfu/iBSS.j833ct.RELEASE.im4p method=8 stored=2031888 size=2044364 parts=
+Firmware/dfu/iBSS.j873g.RELEASE.im4p method=8 stored=1763972 size=1776535 parts=
+Firmware/dfu/iBSS.j873s.RELEASE.im4p method=8 stored=1652887 size=1660550 parts=
+Firmware/dfu/iBSS.k114c.RELEASE.im4p method=8 stored=1808943 size=1817063 parts=
+Firmware/dfu/iBSS.k114s.RELEASE.im4p method=8 stored=1782021 size=1789912 parts=
+Firmware/dfu/iBSS.k116c.RELEASE.im4p method=8 stored=1807135 size=1815141 parts=
+Firmware/dfu/iBSS.k116s.RELEASE.im4p method=8 stored=1780310 size=1788115 parts=
+Firmware/dfu/iBSS.vma2.RELEASE.im4p method=8 stored=347531 size=347555 parts= iBSS
+Firmware/embeddedaudioresources/image4/j293-boot-chime.im4p method=8 stored=902225 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j314c-boot-chime.im4p method=8 stored=914563 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j314s-boot-chime.im4p method=8 stored=914563 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j316c-boot-chime.im4p method=8 stored=969979 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j316s-boot-chime.im4p method=8 stored=969979 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j413-boot-chime.im4p method=8 stored=756574 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j414c-boot-chime.im4p method=8 stored=908009 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j414s-boot-chime.im4p method=8 stored=908009 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j415-boot-chime.im4p method=8 stored=1019022 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j416c-boot-chime.im4p method=8 stored=969979 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j416s-boot-chime.im4p method=8 stored=969979 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j433-boot-chime.im4p method=8 stored=771515 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j434-boot-chime.im4p method=8 stored=771515 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j456-boot-chime.im4p method=8 stored=790605 size=1123745 parts=
+Firmware/embeddedaudioresources/image4/j457-boot-chime.im4p method=8 stored=790605 size=1123745 parts=
+Firmware/embeddedaudioresources/image4/j493-boot-chime.im4p method=8 stored=881881 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j504-boot-chime.im4p method=8 stored=906683 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j514c-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j514m-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j514s-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j516c-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j516m-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j516s-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j604-boot-chime.im4p method=8 stored=906683 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j613-boot-chime.im4p method=8 stored=746760 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j614c-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j614s-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j615-boot-chime.im4p method=8 stored=903483 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j616c-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j616s-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j623-boot-chime.im4p method=8 stored=771515 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j624-boot-chime.im4p method=8 stored=771515 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j704-boot-chime.im4p method=8 stored=906683 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j713-boot-chime.im4p method=8 stored=756574 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j714c-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j714s-boot-chime.im4p method=8 stored=907030 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j715-boot-chime.im4p method=8 stored=903483 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j716c-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j716s-boot-chime.im4p method=8 stored=970448 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j804-boot-chime.im4p method=8 stored=906683 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j813-boot-chime.im4p method=8 stored=775264 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/j815-boot-chime.im4p method=8 stored=976528 size=1671201 parts=
+Firmware/embeddedaudioresources/image4/j833ct-boot-chime.im4p method=8 stored=771515 size=1114145 parts=
+Firmware/embeddedaudioresources/image4/k114c-boot-chime.im4p method=8 stored=848347 size=1905417 parts=
+Firmware/embeddedaudioresources/image4/k114s-boot-chime.im4p method=8 stored=848347 size=1905417 parts=
+Firmware/embeddedaudioresources/image4/k116c-boot-chime.im4p method=8 stored=906622 size=1901661 parts=
+Firmware/embeddedaudioresources/image4/k116s-boot-chime.im4p method=8 stored=906622 size=1901661 parts=
+Firmware/image4/exclavecore_bundle.t6050.RELEASE.im4p method=8 stored=11495375 size=30408938 parts=
+Firmware/image4/exclavecore_bundle.t6050.RELEASE.restore.im4p method=8 stored=6878432 size=17924330 parts=
+Firmware/image4/exclavecore_bundle.t8140.RELEASE.im4p method=8 stored=11561252 size=30556394 parts=
+Firmware/image4/exclavecore_bundle.t8140.RELEASE.restore.im4p method=8 stored=6877210 size=17432810 parts=
+Firmware/image4/exclavecore_bundle.t8142.RELEASE.im4p method=8 stored=11493259 size=29999338 parts=
+Firmware/image4/exclavecore_bundle.t8142.RELEASE.restore.im4p method=8 stored=6877343 size=17498346 parts=
+Firmware/image4/exclavecore_bundle.t8152.RELEASE.im4p method=8 stored=11646176 size=30195946 parts=
+Firmware/image4/exclavecore_bundle.t8152.RELEASE.restore.im4p method=8 stored=6941428 size=17531114 parts=
+Firmware/isp_bni/adc-aion-ls5x.im4p method=8 stored=3797026 size=13516825 parts=
+Firmware/isp_bni/adc-aion-pc5x.im4p method=8 stored=3796920 size=13516825 parts=
+Firmware/isp_bni/adc-astraeus-jc3x.im4p method=8 stored=3706533 size=12173337 parts=
+Firmware/isp_bni/adc-eris-j129.im4p method=8 stored=5641279 size=19480603 parts=
+Firmware/isp_bni/adc-helios-rc4x.im4p method=8 stored=3552065 size=11829273 parts=
+Firmware/isp_bni/adc-hestia-j129.im4p method=8 stored=3871737 size=13877273 parts=
+Firmware/isp_bni/adc-nyx-bc6x.im4p method=8 stored=5241614 size=18497563 parts=
+Firmware/isp_bni/adc-nyx-sc7x.im4p method=8 stored=5324927 size=18661403 parts=
+Firmware/isp_bni/adc-nyx-sck11pm.im4p method=8 stored=5324704 size=18661403 parts=
+Firmware/isp_bni/adc-pallas-j129.im4p method=8 stored=3907499 size=13942809 parts=
+Firmware/isp_bni/adc-rheia-J7xm.im4p method=8 stored=5369199 size=21053467 parts=
+Firmware/isp_bni/adc-rheia-j129.im4p method=8 stored=5369199 size=21053467 parts=
+Firmware/isp_bni/adc-rheia-j70m.im4p method=8 stored=5566966 size=21446683 parts=
+Firmware/isp_bni/adc-silenus-j80m.im4p method=8 stored=5619760 size=19906587 parts=
+Firmware/isp_bni/adc-silenus-j83m.im4p method=8 stored=5659867 size=19988507 parts=
+Firmware/isp_bni/adc-triton-j129.im4p method=8 stored=4031472 size=14254105 parts=
+Firmware/ixora/x2960_x2961.plist method=8 stored=18714739 size=50336179 parts=
+Firmware/pmp/t6050pmp.im4p method=8 stored=241974 size=1077273 parts=
+Firmware/rans.t6020.release.im4p method=8 stored=1097496 size=1101624 parts=
+Firmware/rans.t6030.release.im4p method=8 stored=1116511 size=1120772 parts=
+Firmware/rans.t603x.release.im4p method=8 stored=1117128 size=1121412 parts=
+Firmware/rans.t603x_ASP3.release.im4p method=8 stored=1364884 size=1369530 parts=
+Firmware/rans.t604x.release.im4p method=8 stored=1360822 size=1366028 parts=
+Firmware/rans.t6050.release.im4p method=8 stored=1366451 size=1371275 parts=
+Firmware/rans.t8112.release.im4p method=8 stored=1055500 size=1057702 parts=
+Firmware/rans.t8122.release.im4p method=8 stored=1099270 size=1102178 parts=
+Firmware/rans.t8132_ASP3.release.im4p method=8 stored=1342061 size=1345649 parts=
+Firmware/rans.t8140_largemem.release.im4p method=8 stored=1292987 size=1296103 parts=
+Firmware/rans.t8142.release.im4p method=8 stored=1342134 size=1345717 parts=
+Firmware/rans.t8152.release.im4p method=8 stored=1422030 size=1425202 parts=
+Firmware/rt15m/Release/UARP/RT15.uarp method=8 stored=543364 size=1080381 parts=
+Firmware/scodec/scodec_host_v1.im4p method=8 stored=272236 size=1437233 parts=
+Firmware/scodec/t602xscodec.im4p method=8 stored=271329 size=1418121 parts=
+Firmware/scodec/t8112scodec.im4p method=8 stored=271613 size=1418737 parts=
+Firmware/t2026macG1/Release/ftab.bin method=8 stored=12566005 size=31131284 parts=
+Firmware/t2026macG2/Release/ftab.bin method=8 stored=12997928 size=31860596 parts=
+kernelcache.release.mac13g method=8 stored=32911452 size=32965298 parts=
+kernelcache.release.mac13j method=8 stored=33281387 size=33334360 parts=
+kernelcache.release.mac14g method=8 stored=33547009 size=33600861 parts=
+kernelcache.release.mac14j method=8 stored=33596698 size=33648895 parts=
+kernelcache.release.mac15g method=8 stored=33339799 size=33392856 parts=
+kernelcache.release.mac15j method=8 stored=33837052 size=33889882 parts=
+kernelcache.release.mac15s method=8 stored=33327606 size=33379342 parts=
+kernelcache.release.mac16g method=8 stored=33863813 size=33918252 parts=
+kernelcache.release.mac16j method=8 stored=33754514 size=33807493 parts=
+kernelcache.release.mac17g method=8 stored=34092861 size=34147294 parts=
+kernelcache.release.mac17j method=8 stored=32697793 size=32747338 parts=
+kernelcache.release.mac17p method=8 stored=30776167 size=30825125 parts=
+kernelcache.release.mac18g method=8 stored=33026742 size=33089615 parts=
+kernelcache.release.vma2 method=8 stored=23293292 size=23325952 parts= KernelCache RestoreKernelCache
+218 drivers: kernel kec.Libm kec.pthread driver.AFKHIDTBDevice driver.AppleA7IOP driver.AppleARMGIC driver.AppleARMPMU driver.AppleARMPlatform driver.AppleActuatorDriver driver.AppleAudioClockLibs driver.AppleBCMWLANBusInterfacePCIe driver.AppleBCMWLANCore driver.AppleBSDKextStarter driver.AppleBluetoothDebug driver.AppleBluetoothDebugService driver.AppleBluetoothModule driver.AppleBluetoothMultitouch driver.AppleBluetoothRemote driver.AppleCallbackPowerSource driver.AppleConvergedIPCOLYBTControl driver.AppleConvergedPCI driver.AppleDiagnosticDataAccessReadOnly driver.AppleDiskImages2 driver.AppleEffaceableNOR driver.AppleEffaceableStorage driver.AppleEffaceableTDM driver.AppleEmbeddedLightSensor driver.AppleEmbeddedPCIE driver.AppleEmbeddedTempSensor driver.AppleEmbeddedUSBHost kec.AppleEncryptedArchive driver.AppleFDEKeyStore AppleFSCompression.AppleFSCompressionTypeDataless AppleFSCompression.AppleFSCompressionTypeZlib driver.AppleFileSystemDriver driver.AppleFirmwareKit driver.AppleFirmwareUpdateKext driver.AppleGameControllerPersonality driver.AppleHIDKeyboard driver.AppleBluetoothHIDKeyboard driver.AppleHIDMouse driver.AppleBluetoothHIDMouse driver.AppleUSBHIDMouse driver.AppleIISController security.AppleImage4 driver.AppleInputDeviceSupport driver.AppleLSIFusionMPT driver.AppleM2ScalerCSCDriver driver.AppleM2ScalerParavirtDriver driver.AppleM68Buttons kext.AppleMatch driver.AppleMobileApNonce driver.AppleMobileFileIntegrity driver.AppleMultiFunctionManager driver.AppleMultitouchDriver driver.AppleNANDConfigAccess driver.AppleOLYHAL driver.AppleOnboardSerial driver.ApplePIODMA driver.ApplePVPanic driver.AppleParavirtGPUIOGPUFamily iokit.AppleParavirtIOSurface driver.AppleRAID driver.AppleRSMChannel driver.AppleS8000AES driver.AppleSDXC driver.AppleSEPManager driver.AppleSMC driver.AppleSPU driver.AppleSamsungSerial driver.AppleSerialShim driver.AppleUSBCardReader driver.AppleUSBMassStorageInterfaceNub driver.AppleUSBODD driver.AppleUSBTDM driver.AppleSyntheticGameController AppleSystemPolicy driver.AppleTopCaseHIDEventDriver driver.AppleUSBTopCaseDriver driver.AppleTypeCPhy driver.AppleUIO driver.AppleUSBAudio driver.usb.cdc driver.usb.AppleUSBCommon driver.usb.AppleUSBVHCICommon driver.usb.AppleUSBVHCICommonRSM driver.AppleUSBDeviceMux driver.AppleUSBDeviceNCM driver.usb.cdc.ecm driver.usb.ethernet.asix macos.driver.AppleUSBEthernetHost driver.usb.cdc.ncm driver.usb.networking driver.usb.realtek8153patcher security.AppleVPBootPolicy driver.AppleVPCredentialManager driver.AppleVPKeyStore driver.AppleVideoToolboxParavirtualization driver.AppleVirtIO iokit.AppleVirtIOStorage driver.AppleVirtualPlatform driver.AppleXsanScheme driver.AvpFairPlayDriver BootCache kec.Compression iokit.CoreAnalyticsFamily driver.CoreStorage driver.CoreStorageFsck kext.CoreTrust EXBrightCalibrationConsumer iokit.EndpointSecurity driver.FairPlayIOKit filesystems.hfs.kext iokit.IO80211Family iokit.IOAVBFamily plugin.IOAVBControlPlugin plugin.IOAVBDiscoveryPlugin plugin.IOAVBStreamingPlugin plugin.IOMRPPlugin iokit.IOAVFamily iokit.IOAccessoryManager iokit.IOAccessoryPortUSB iokit.IOAudio2Family iokit.IOAudioFamily iokit.IOBDStorageFamily iokit.IOBluetoothFamily driver.IOBluetoothHIDDriver iokit.IOBufferCopyEngineFamily iokit.IOCDStorageFamily iokit.IOCECFamily iokit.IOCryptoAcceleratorFamily driver.IODARTFamily iokit.IODVDStorageFamily iokit.IOGPUFamily iokit.IOGameControllerFamily iokit.IOGraphicsFamily iokit.IOHDCPFamily driver.DiskImages driver.DiskImages.FileBackingStore driver.DiskImages.KernelBacked driver.DiskImages.RAMBackingStore driver.DiskImages.ReadWriteDiskImage driver.DiskImages.UDIFDiskImage iokit.IOHIDFamily driver.IOImageLoader iokit.IOKitRegistryCompatibility iokit.IOMobileGraphicsFamily iokit.IONetworkingFamily driver.mDNSOffloadUserClient iokit.IOPCIFamily iokit.IOPortFamily iokit.IORSMFamily iokit.IOReportFamily iokit.IOSCSIArchitectureModelFamily iokit.IOSCSIBlockCommandsDevice iokit.IOSCSIMultimediaCommandsDevice iokit.IOSCSIReducedBlockCommandsDevice iokit.SCSITaskUserClient iokit.IOSCSIParallelFamily iokit.IOSerialFamily iokit.IOSkywalkFamily driver.IOSlaveProcessor iokit.IOSlowAdaptiveClockingFamily iokit.IOStorageFamily iokit.IOStreamFamily iokit.IOSurface IOTextEncryptionFamily iokit.IOTimeSyncFamily plugin.IOgPTPPlugin iokit.IOUSBDeviceFamily iokit.IOUSBHostFamily driver.usb.AppleEmbeddedUSBXHCIPCI driver.usb.AppleSynopsysUSBXHCI driver.usb.AppleUSBHostCompositeDevice driver.usb.AppleUSBHostDeviceSupport driver.AppleUSBHostMergeProperties driver.usb.AppleUSBHostPacketFilter driver.usb.AppleUSBHostiOSDevice driver.usb.AppleUSBHub driver.AppleUSBMergeNub driver.usb.AppleUSBRecoveryHost driver.usb.AppleUSBUserHCI driver.usb.AppleUSBVHCI driver.usb.AppleUSBVHCIRSM driver.usb.AppleUSBXHCI driver.usb.AppleUSBXHCIPCI driver.usb.IOUSBHostHIDDevice iokit.IOUSBMassStorageDriver iokit.IOUserEthernet driver.driverkit.serial iokit.IOVideoFamily security.Image4 nke.l2tp nke.ppp nke.pppoe driver.ParavirtualizedCoreAI security.quarantine driver.RTBuddy security.sandbox driver.SoftRAID UVCService filesystems.acfs filesystems.acfsctl filesystems.apfs filesystems.autofs filesystems.cd9660 filesystems.cddafs driver.corecapture kec.corecrypto driver.iPodSBCDriver filesystems.lifs kext.mcx.alr filesystems.nfs filesystems.smbfs filesystems.tmpfs kext.triggers filesystems.udf filesystems.webdav
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part base-trustcache type=bstc stored=24368 unpacked=26736
+part base 022-22616-092.dmg.aea
+total 3466152
+drwxr-xr-x   9 runner  staff         288 Dec 24 22:01 .
+drwx------+ 55 runner  staff        1760 Dec 24 22:00 ..
+-rw-r--r--   1 runner  staff       26736 Dec 24 22:00 base-trustcache.raw
+-rw-r--r--   1 runner  staff  1308622848 Dec 24 22:01 base.dmg.aea
+-rw-r--r--@  1 runner  staff          52 Dec 24 22:00 complete.txt
+-rw-r--r--   1 runner  staff       61216 Dec 24 22:00 devicetree.raw
+-rw-r--r--   1 runner  staff    82149376 Dec 24 22:00 kernel.raw
+-rw-r--r--   1 runner  staff   383778816 Dec 24 22:00 ramdisk.raw
+-rw-r--r--   1 runner  staff       23432 Dec 24 22:00 trustcache.raw
+00000000: 4145 4131 0100 0000 470a 0000 3000 0000  AEA1....G...0...
+00000010: 636f 6d2e 6170 706c 652e 776b 6d73 2e75  com.apple.wkms.u
+00000020: 726c 0068 7474 7073 3a2f 2f77 6b6d 732e  rl.https://wkms.
+00000030: 7364 2e61 7070 6c65 2e63 6f6d 4904 0000  sd.apple.comI...
+00000040: 636f 6d2e 6170 706c 652e 776b 6d73 2e61  com.apple.wkms.a
+00000050: 7574 682d 6461 7461 0043 7234 4536 5530  uth-data.Cr4E6U0
+00000060: 4834 4f66 686c 466b 4e6e 6d31 5479 6652  H4OfhlFkNnm1TyfR
+00000070: 4248 7732 3373 3730 3544 5675 482b 574f  BHw23s705DVuH+WO
+00000080: 3770 3172 364e 7148 6853 7748 4e54 3032  7p1r6NqHhSwHNT02
+00000090: 4d51 4c4c 4635 3341 7636 5462 2b79 4f4c  MQLLF53Av6Tb+yOL
+000000a0: 414e 6b55 5833 6434 3764 4837 6347 696b  ANkUX3d47dH7cGik
+000000b0: 5a47 432f 5859 7144 7453 3776 6130 6432  ZGC/XYqDtS7va0d2
+000000c0: 5a49 5161 4c77 5974 5464 304d 3330 6158  ZIQaLwYtTd0M30aX
+000000d0: 7272 6571 4744 6d61 6973 4651 6539 7872  rreqGDmaisFQe9xr
+000000e0: 6551 3579 4451 4268 4671 6849 3873 6c73  eQ5yDQBhFqhI8sls
+000000f0: 327a 774f 6d61 6944 3557 3462 6a68 6130  2zwOmaiD5W4bjha0
+00000100: 4157 5a62 7a4b 517a 5470 702b 4158 7455  AWZbzKQzTpp+AXtU
+00000110: 707a 7a6c 6967 426d 7968 4167 692b 6952  pzzligBmyhAgi+iR
+00000120: 3977 6565 2f78 4b55 4f6a 5731 5032 3966  9wee/xKUOjW1P29f
+00000130: 4478 3838 5978 5331 466b 5239 7039 7361  Dx88YxS1FkR9p9sa
+00000140: 3343 4e46 6a6e 5863 3741 6b52 684c 2b47  3CNFjnXc7AkRhL+G
+00000150: 494f 6851 3471 6932 6a46 5946 7246 7070  IOhQ4qi2jFYFrFpp
+00000160: 6952 6431 4576 6472 652b 5856 6657 324e  iRd1Evdre+XVfW2N
+00000170: 4364 4775 4562 4153 5866 746f 792b 4458  CdGuEbASXftoy+DX
+00000180: 4832 5473 2f6a 364b 4858 6862 4a56 4731  H2Ts/j6KHXhbJVG1
+00000190: 5370 372f 4e6f 7750 6a6c 4844 4f72 474c  Sp7/NowPjlHDOrGL
+000001a0: 4e43 586d 3446 6a44 3232 4161 6944 796d  NCXm4FjD22AaiDym
+000001b0: 394e 4c6b 7278 494f 7539 2b4d 4c38 5938  9NLkrxIOu9+ML8Y8
+000001c0: 7359 384c 7137 7671 4757 7873 3339 6844  sY8Lq7vqGWxs39hD
+000001d0: 6c42 355a 4f65 4d71 5239 6369 4f35 3644  lB5ZOeMqR9ciO56D
+000001e0: 6674 7771 446e 676a 582b 394a 694e 6669  ftwqDngjX+9JiNfi
+000001f0: 3069 474f 7839 516f 7a79 7243 4454 6839  0iGOx9QozyrCDTh9
+00000200: 596a 3479 3033 364c 4b77 4c58 5750 4a5a  Yj4y036LKwLXWPJZ
+00000210: 7967 7052 4d64 6558 2b68 7639 2b59 367a  ygpRMdeX+hv9+Y6z
+00000220: 5478 734f 6276 4830 6257 3568 6754 5645  TxsObvH0bW5hgTVE
+00000230: 7a71 5a66 6576 572f 4b70 4335 316e 736a  zqZfevW/KpC51nsj
+00000240: 6b76 7261 3547 2b55 4458 5755 6c73 7063  kvra5G+UDXWUlspc
+00000250: 7170 7957 6632 5658 6b77 746e 6652 386b  qpyWf2VXkwtnfR8k
+00000260: 596f 4d34 5a38 3153 7850 6473 6e38 717a  YoM4Z81SxPdsn8qz
+00000270: 424b 4875 5957 5546 5850 4545 5651 5134  BKHuYWUFXPEEVQQ4
+xxd: Broken pipe
+[try 1 took 242 s]

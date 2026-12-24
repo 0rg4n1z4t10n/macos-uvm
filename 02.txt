@@ -1,0 +1,243 @@
+5d745ea PCI: a disk and a network card beside the socket; rig: what the encrypted base needs
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 319 s]
+src/main.m:101:12: warning: unused function 'prepare_kernel' [-Wunused-function]
+  101 | static int prepare_kernel(void) {
+      |            ^~~~~~~~~~~~~~
+1 warning generated.
+[built at 322 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part base-trustcache type=bstc stored=24368 unpacked=26736
+part base 022-22616-092.dmg.aea
+AEA1 header 2631 bytes
+field com.apple.wkms.url: 25 bytes, https://wkms.sd.apple.com
+field com.apple.wkms.auth-data: 1068 bytes
+field saksKey: 1141 bytes
+field com.apple.wkms.fcs-response: 187 bytes
+field com.apple.wkms.fcs-key-url: 83 bytes, https://wkms-public.apple.com/fcs-keys/vUvQAP-V4X7bNB4sVyXsXYQRDSpA5Wy22tc-f9s8KWk=
+op required
+Usage: aea command <options>
+
+Commands:
+
+  encrypt                     Create a new encrypted archive `output_file` from the data in `input_file`
+  decrypt                     Decrypt the contents of encrypted archive `input_file` to `output_file`
+  append                      Append the contents of `input_file` to an existing encrypted archive `output_file`
+  sign                        Sign an existing encrypted archive `output_file`
+  id                          Print archive identifier for `input_file`
+  remove-from-keychain        Remove credentials stored in Keychain for the input archive
+
+Options:
+
+  -v                          Increase verbosity, default is silent
+  -h                          Print usage
+  -i input_file               Input file, default is stdin
+  -o output_file              Output file, default is stdout
+  -profile p                  Archive profile, one of (index and string are both valid):
+                              0: hkdf_sha256_hmac__none__ecdsa_p256
+                              1: hkdf_sha256_aesctr_hmac__symmetric__none
+                              2: hkdf_sha256_aesctr_hmac__symmetric__ecdsa_p256
+                              3: hkdf_sha256_aesctr_hmac__ecdhe_p256__none
+                              4: hkdf_sha256_aesctr_hmac__ecdhe_p256__ecdsa_p256
+                              5: hkdf_sha256_aesctr_hmac__scrypt__none
+  -a algorithm                Compression algorithm, one of lzfse, lzma, zlib, lz4, lzbitmap, none (no compression), default is lzfse
+  -b block_size               Compression and encryption block size, units are b=1 byte, k=2^10 bytes, m=2^20 bytes, g=2^30 bytes,
+                              default value is 1m
+  -t n_threads                Number of worker threads, default is 4 on this machine
+  -range-offset offset        Offset (bytes in uncompressed data) of range to decrypt
+  -range-size size            Size (bytes in uncompressed data) of range to decrypt
+  -padding padding_size       Padding size, units are b=1 byte, k=2^10 bytes, m=2^20 bytes, g=2^30 bytes,
+                              default is defined for each profile. Can also be 'none' or 0 for no padding, or 'adaptive'
+                              for adaptive Padmé padding size. Numerical values other than 0 must be >= 16.
+  -checksum digest            Checksum mode, one of none, murmur64, sha256, default is defined for each profile
+  -keychain                   Use the Keychain to store (encrypt) and lookup (other commands) the archive password or symmetric key
+  -key key_file               File providing key for symmetric encryption mode
+  -key-value key              Key for symmetric encryption mode (hex or base64 encoded)
+  -key-gen                    When encrypting using the symmetric encryption mode. Generate a random
+                              high entropy key, and store it in `key_file`.
+08369a3f37d005524a9b9a9a9bb4a72deecdc7e90aa11dadc98f0ae4fb07efb8
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+.
+./usr
+./usr/bin
+./usr/bin/safaridriver
+./usr/libexec
+./usr/libexec/guidedbrowsingd
+./usr/libexec/SafariBookmarksSyncAgent
+./usr/libexec/SafariHistoryServiceAgent
+./usr/libexec/webpushd
+./usr/libexec/webinspector-wasm-lldb-platform
+./usr/libexec/SafariNotificationAgent
+./usr/libexec/SafariLaunchAgent
+./usr/libexec/webinspectord
+./usr/libexec/com.apple.Safari.History
+./usr/libexec/AuthenticationServicesAgent
+./usr/libexec/PasswordBreachAgent
+./usr/share
+./usr/share/man
+./usr/share/man/man8
+./usr/share/man/man8/SafariLaunchAgent.8
+./usr/share/man/man8/AuthenticationServicesAgent.8
+./usr/share/man/man8/SafariNotificationAgent.8
+./usr/share/man/man8/PasswordBreachAgent.8
+./usr/share/man/man8/SafariBookmarksSyncAgent.8
+./usr/share/man/man8/webinspectord.8
+./usr/share/man/man8/SafariHistoryServiceAgent.8
+./usr/share/man/man8/SafariCloudHistoryPushAgent.8
+./usr/share/man/man8/guidedbrowsingd.8
+./usr/share/man/man1
+./usr/share/man/man1/safaridriver.1
+./Library
+./Library/Application Support
+./Library/Application Support/Mozilla
+./Library/Application Support/Mozilla/NativeMessagingHosts
+./Library/Application Support/Mozilla/NativeMessagingHosts/com.apple.passwordmanager.json
+./Library/Google
+./Library/Google/Chrome
+./Library/Google/Chrome/NativeMessagingHosts
+./Library/Google/Chrome/NativeMessagingHosts/com.apple.passwordmanager.json
+./System
+./System/Library
+./System/Library/Assistant
+./System/Library/Assistant/Plugins
+./System/Library/Assistant/Plugins/Safari.assistantBundle
+./System/Library/Assistant/Plugins/Safari.assistantBundle/Contents
+./System/Library/Assistant/Plugins/Safari.assistantBundle/Contents/_CodeSignature
+./System/Library/Assistant/Plugins/Safari.assistantBundle/Contents/MacOS
+./System/Library/Assistant/Plugins/Safari.assistantBundle/Contents/Info.plist
+./System/Library/Assistant/Plugins/Safari.assistantBundle/Contents/version.plist
+./System/Library/CoreServices
+./System/Library/CoreServices/PasswordsSettingsExtension.appex
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/_CodeSignature
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/_CodeSignature/CodeResources
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/MacOS
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/MacOS/PasswordsSettingsExtension
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/de.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/he.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/en_AU.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ar.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/el.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ja.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/en.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/uk.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/es_419.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/zh_CN.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/es.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/sl.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/da.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/it.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/sk.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/pt_PT.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ms.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/sv.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/cs.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ko.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/no.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/hu.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/zh_HK.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/tr.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/pl.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/zh_TW.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/en_GB.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/vi.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ru.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/fr_CA.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/fr.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/fi.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/id.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/nl.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/th.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/pt.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/en_PH.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ro.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/hr.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/hi.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Resources/ca.lproj
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/Info.plist
+./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents/version.plist
+./System/Library/CoreServices/Web App.app
+./System/Library/CoreServices/Web App.app/Contents
+./System/Library/CoreServices/Web App.app/Contents/_CodeSignature
+./System/Library/CoreServices/Web App.app/Contents/_CodeSignature/CodeResources
+./System/Library/CoreServices/Web App.app/Contents/MacOS
+./System/Library/CoreServices/Web App.app/Contents/MacOS/Web App
+./System/Library/CoreServices/Web App.app/Contents/Resources
+./System/Library/CoreServices/Web App.app/Contents/Resources/de.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/he.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en_AU.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ar.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/el.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ja.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/uk.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/es_419.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/zh_CN.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/es.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/sl.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/da.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/it.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/sk.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/pt_PT.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ms.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/sv.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/cs.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en_IN.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ko.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/Base.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en_CA.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/no.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/hu.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/zh_HK.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/tr.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/pl.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/zh_TW.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/es_US.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en_GB.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/vi.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ru.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/fr_CA.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/fr.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/fi.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/id.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/nl.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/th.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/pt.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/en_PH.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/ro.lproj
+./System/Library/CoreServices/Web App.app/Contents/Resources/hr.lproj
+find: stdout: Undefined error: 0
+41364	.
+38100	./System
+35728	./System/Applications/Safari.app/Contents
+35728	./System/Applications/Safari.app
+35728	./System/Applications
+33852	./System/Applications/Safari.app/Contents/Resources
+3544	./System/Applications/Safari.app/Contents/Resources/Background Images
+3256	./usr
+3196	./usr/libexec
+2372	./System/Library
+2256	./System/Library/CoreServices
+1100	./System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents
+1100	./System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app
+1072	./System/Applications/Safari.app/Contents/Extensions
+828	./System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents/Resources
+712	./System/Library/CoreServices/Web App.app/Contents
+712	./System/Library/CoreServices/Web App.app
+556	./System/Applications/Safari.app/Contents/Extensions/SafariWidgetExtension.appex
+516	./System/Applications/Safari.app/Contents/Extensions/SafariLinkExtension.appex
+444	./System/Library/CoreServices/PasswordsSettingsExtension.appex/Contents
+./System/Library/FeatureFlags/Domain/WindowServer.plist
+System/Library/Frameworks: Accelerate.framework Carbon.framework CFNetwork.framework Cocoa.framework Combine.framework CoreBluetooth.framework CoreFoundation.framework CoreServices.framework CrashReportExtension.framework CryptoKit.framework CryptoTokenKit.framework DirectoryService.framework DiskArbitration.framework Foundation.framework IOKit.framework IOSurface.framework KernelManagement.framework LocalAuthentication.framework NetFS.framework Network.framework OpenDirectory.framework Security.framework SecurityFoundation.framework ServiceManagement.framework SystemConfiguration.framework  System/Library/PrivateFrameworks: Airship.framework AirshipCentauriHelper.framework AlgorithmsInternal.framework apfs_boot_mount.framework APFS.framework AppleConvergedFirmwareUpdater.framework AppleDeviceQuerySupport.framework AppleFirmwareUpdate.framework AppleFSCompression.framework AppleGPIOUser.framework AppleKeyStore.framework AppleMobileFileIntegrity.framework AppleSauce.framework AppleSystemInfo.framework AppServerSupport.framework AsyncAlgorithmsInternal.framework AtomicsInternal.framework BackgroundTaskManagement.framework Backup.framework BezelServices.framework BinaryParsingInternal.framework Bom.framework CentauriController.framework ChunkingLibrary.framework CollectionsInternal.framework CoreAccessories.framework CoreAnalytics.framework CoreCaptureDaemon.framework CoreDiagnostics.framework CoreEmoji.framework CoreNLP.framework CoreServicesInternal.framework CoreServicesStore.framework CoreSymbolication.framework CrashReporterSupport.framework CryptoKitCBridging.framework CryptoKitPrivate.framework DebugSymbols.framework DiskImages.framework DiskImages2.framework Dyld.framework FeatureFlags.framework GenerationalStorage.framework GPUWrangler.framework HID.framework InstalledContentLibrary.framework InstallerDiagnostics.framework InternalSwiftProtobuf.framework IOAccelerator.framework IOMobileFramebuffer.framework IOPresentment.framework KeychainCircle.framework LanguageModeling.framework Lexicon.framework LinguisticData.framework LocalAuthenticationCore.framework LocalAuthenticationCredentialServices.framework LoggingSupport.framework login.framework MediaKit.framework MessageSecurity.framework MetadataUtilities.framework MFAAuthentication.framework MobileInstallation.framework MobileKeyBag.framework MobileSystemServices.framework MSUDataAccessor.framework NetAuth.framework OSAnalytics.framework OSAnalyticsPrivate.framework OSAServicesClient.framework OSASubmissionClient.framework PanicProcessingSupport.framework ParsingInternal.framework ProtectedCloudStorage.framework ProtocolBuffer.framework ReflectionInternal.framework RemoteServiceDiscovery.framework RemoteXPC.framework RuntimeInternal.framework SecCodeWrapper.framework SignpostNotification.framework SoftLinking.framework SoftwareUpdateCoreSupport.framework SwiftASN1.framework SwiftASN1Internal.framework Symbolication.framework TCC.framework TrustEvaluationAgent.framework UIFoundation.framework XCTTargetBootstrap.framework [try 2 took 54 s]
