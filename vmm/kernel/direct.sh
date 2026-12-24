@@ -41,9 +41,9 @@ firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$m
 quick="serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024 keepsyms=1"
 quick() { local kc=$1 tag=$2; shift 2; direct "$kc" "$tag" BOOT_ARGS="$quick" UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 "$@"; }
 round() { local r=$1 i; shift; local names=("$@"); for ((i = 0; i < $#; i++)); do try "${names[(i + r) % $#]}" "$r"; done; }
-averages() { python3 "$K/rows.py" "$rows" "$@"; }
+averages() { python3 "$K/rows.py" "$rows" "$@"; python3 "$K/steps.py" "$LOGDIR" "$@" < "$rows"; }
 turns() {
   local n=$1 r i; shift; local names=("$@")
   for ((r = 0; r < n; r++)); do for ((i = 0; i < $#; i++)); do try "${names[$# == 2 ? i : (i + r) % $#]}" $((r + 1)); done; done
-  python3 "$K/rows.py" "$rows" "$@"
+  averages "$@"
 }

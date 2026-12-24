@@ -34,6 +34,25 @@ boot on one of GitHub's slower Macs (`order-apple.txt`, `prof-apple.txt` on `vmm
 | 6.26 | 7.28 | 1.0 | `bsd_init`: buffers, network, the root disk (about 0.2) | `nbuf=1024` for a part |
 | 7.28 | 9.1 | 1.85 | Process 1 from exec to `main`: exec and unpacking 0.3, the library cache's signature 0.45, `stat64` calls that read APFS nodes one at a time 0.85 (215 reads, 4 ms each) | not the kernel's work |
 
+## What the changes take away, stage by stage
+
+Apple's shipped collection, averages in seconds over the boots of scripts 463 to 465 that got there (run 51563408947, three Macs, all slower
+than the one that gave 9.0 s). The total varies by seconds from boot to boot, the stages much less. `steps.py` makes this table.
+
+| | Boots | Memory setup | Drivers' lists | CPUs up to BSD's buffers | Root disk | Process 1, exec to `main` | First command |
+|---|---|---|---|---|---|---|---|
+| as shipped | 3 | 4.88 | 1.43 | 2.18 | 0.60 | 2.06 | 13.65 (4) |
+| `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` | 3 | 2.61 | 1.04 | 2.90 | 0.58 | 3.33 | 12.92 |
+| `UVM_VMM_FRESH_MEMORY=1` | 3 | 3.08 | 1.26 | 2.30 | 0.65 | 2.10 | 11.28 |
+| `keepsyms=1` | 3 | 4.70 | 1.26 | 0.80 | 0.61 | 2.17 | 11.44 |
+| all of these | 4 | 1.69 | 1.23 | 0.66 | 1.29 | 3.21 | 9.91 |
+
+- Memory setup loses 3.2 s, the kernel's own clean-up 1.5 s.
+- The memory arguments make process 1 slower by more than a second; which of them, and why, is open (472).
+- With everything together the disk drivers aren't ready when BSD asks for the root disk, so 0.7 s of the gain is waited for there.
+- `keepsyms=1` keeps the collection's `__LINKEDIT`, 13.3 MB of the guest's memory.
+- One boot as shipped crashed in Apple's kernel 4 s after its start (page fault at address 3 while the drivers matched). Cause unknown.
+
 ## The direct boot's time, one boot with messages
 
 Our kernel, 4 GB, 4 processors, `serial=3` (`serial-log-1.log` on `vmm-logs/51542450532-kernel`). Seconds from the VMM's start.
