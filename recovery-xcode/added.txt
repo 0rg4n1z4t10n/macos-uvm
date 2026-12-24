@@ -8,6 +8,7 @@
 /System/Library/Frameworks/Foundation.framework
 /System/Library/Frameworks/Metal.framework
 /System/Library/Frameworks/MetalPerformanceShaders.framework
+/System/Library/Frameworks/OpenCL.framework
 /System/Library/Frameworks/OpenGL.framework
 /System/Library/Frameworks/Security.framework
 /System/Library/Frameworks/SwiftData.framework

@@ -51,40 +51,44 @@ VM's time to the first command, to be measured by `live/509.sh`.
 Nothing so far has needed full macOS. All that was missing were files and
 service definitions, which a script takes from the host's own macOS.
 
-### On the base without firmware (written, not run on a Mac yet)
+### On the base without firmware
 
-The base (`vmm/README.md`, `vmm/recovery/README.md`) now starts Apple's kernel
-directly, with a process 1 of ours and none of Apple's services. Xcode's layer
-changes with it:
+The base (`vmm/README.md`, `vmm/recovery/README.md`) starts Apple's kernel
+directly, with a process 1 of ours and none of Apple's services. Xcode is a
+layer on it:
 
 - **No copies.** `tools/mkmap.sh` lists files of the Mac, and the VMM shows the
   list to the VM as a read-only disk (`vmm/hostbase`): Recovery with full macOS's
   library cache, and a disk with Xcode, CoreSimulator and iOS's library cache.
-  The iOS runtime's disk is used in place. Only the iPhone's data, 1 GB, is
-  copied. Preparing by copies took 25 min.
+  Only the iPhone's data, 540 MB, is copied. The lists take 78 to 109 s on a
+  fresh Mac, where preparing by copies took 25 min.
+- **The iOS runtime's disk is used in place**, by its raw device (`/dev/rdiskN`):
+  the VMM asks a device for its size only when it is a raw one, and showed the
+  other kind as an empty disk. It and the work disk are APFS, which uvm-init
+  doesn't mount as a layer, so `guest/mounts.sh` does.
 - **launchd on demand, and its jobs too.** The VM starts without launchd, and
-  `kill -USR1 1` brings it up when the Simulator is wanted. `tools/demand.py`
-  takes away what makes Recovery's jobs start by themselves, so each runs only
-  when a program asks for its service. After the tests `guest/census.sh` lists the
-  jobs that ran: that list is what the layer needs, and the rest can go.
+  `kill -USR1 1` brings it up when the Simulator is wanted, in 3 to 8 s.
+  `tools/demand.py` takes away what makes Recovery's jobs start by themselves, so
+  each runs only when a program asks for its service. After the tests
+  `guest/census.sh` lists the jobs that ran.
 - **The logging service.** iOS's `diagnosticd` used most of a CPU. The VM's own
   `diagnosticd` was started through a socket named `reflect-listener`, and its
-  load rose and fell with iOS's, so iOS probably sends it a copy of its whole
-  log (inferred). The layer leaves the VM's `diagnosticd` out, so that there's
-  nobody to send to. `live/507.sh` starts the same iPhone three times with it and
-  three without, in turns. If iOS's `diagnosticd` still runs, it's switched off
-  inside the iPhone.
+  load rose and fell with iOS's, so iOS probably sends it a copy of its whole log
+  (inferred). `live/617.sh` compares starts with it and without.
 
-| Script | Does | Counts as done when |
+Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
+`vmm-logs/51673501263-xcode`:
+
+| Script | Step | Result in the VM |
 |---|---|---|
-| 501, 502 | disks as maps; first starts from them | a command answers, then launchd is up |
-| 503 | the iPhone's long first start on the Mac itself | - |
-| 504 | app built for the Simulator | `BUILD SUCCEEDED` in the VM |
-| 505 | iPhone starts, unit tests | 4 tests pass in the VM |
-| 506 | UI test | it passes in the VM |
-| 507 | `diagnosticd` with and without | six start times |
-| 508 | iPhone build again, signing | each `codesign --verify` as expected |
-| 509 | start times with each addition, in turns | three starts each |
+| 613 | from the VM's start to a shell with all disks and launchd | 41 s |
+| 613 | app and its tests built for the Simulator | succeeded, 168 s |
+| 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
+| 614 | unit tests | RESULT614 |
+| 615 | UI test | RESULT615 |
+| 616 | app built for iPhone; signing | RESULT616 |
+| 617 | iPhone's start with and without `diagnosticd` | RESULT617 |
+| 618 | the VM's start with each addition | RESULT618 |
 
 ### Where the time goes
 
@@ -107,7 +111,6 @@ Problems on the way that weren't Xcode's:
   out must go from both (`tools/launchjobs.py`), or the Recovery app comes back.
 - diskarbitrationd mounts the work disk by itself, and `diskutil` hangs; the
   setup script takes volume names from `ioreg`.
-- The network card had a wrong address in macOS (`vmm.patch`).
 - `pkill` needs `sysmond`, which Recovery lacks (now in `added.txt`).
 - Large NFS reads stalled for good after some minutes, twice.
 - User lookups fail: Recovery's opendirectoryd job registers only the `.api`
