@@ -1,0 +1,14 @@
+13:02:52
+System-wide memory free percentage: 90%
+Pages free:                              589249.
+Pages wired down:                        332222.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  744   3308   4.0   12:22 /usr/libexec/sysmond
+ 3532   1336   2.7   10:59 /bin/bash vmm/ci/live.sh
+  947  32844   1.8   11:52 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd722431482
+17457    756   1.1   03:03 /bin/bash /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/agenttrial.sh old-a REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Li
+  144   2776   0.9   13:17 /usr/sbin/notifyd
+ps: stdout: Broken pipe

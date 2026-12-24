@@ -1,0 +1,29 @@
+== 65
+ROW tag                fw kernel  load1  ready    cmd
+new-a: not ready
+/dev/disk3s1      2871 1565      1220    57%   59310 12494280    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 347 s
+mkrecovery: recovery inspected at 347 s
+mkrecovery: image changed at 393 s
+hdiutil: couldn't eject "disk2" - Resource busy
+ROW new-a               -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 345 s
+old-a: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           234
+ROW old-a           13.65      -      -      -      - | guest: start 10.375230 mounted 10.384068 services 10.441151 data 10.859715 net 11.340 disk 11.343   | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces PID1=uvm-init RESIGN=
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 53 s
+hostbench: first touch 1 GiB 7193 ms, memset 1 GiB 87 ms, 300M multiply-adds 799 ms
+no image new
+no image old
+no image new
+no image old
+no image new
+no image new
+hostbench: first touch 1 GiB 1344 ms, memset 1 GiB 93 ms, 300M multiply-adds 808 ms
+[exit 0 after 696 s]
