@@ -26,6 +26,7 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
 | The list of what to read ahead has only pages that a start used (`resident -u`, `ci/warmlist.sh`): 7.2 MB in place of 16.5 | The old list had all that was in memory after a start, also what the kernel had only read around the used pages. Reading those costs memory that nobody needs | no list: slower (live 176) | 1.06 s against 1.20 alone, and 0.67 s together with the row above, faster in 5 of 5 rounds; from VM start 3.33 s against 5.31 (medians, live 182) | as for the list itself | `WARM=` with another list |
 | The network's program starts in a thread beside the folders' setup (`start_net()` in `init.c`) | They took 46 ms before the folders were begun | one after the other | about 0.03 s of `uvm-init`'s own part (live 176) | the name service's socket is there before the first command, as before. The services that are copies of `uvm-init` are still made by the main thread, because a copy keeps only one thread and any lock another one held | `uvm.beside=0` |
 | An HFS+ disk that wasn't unmounted is checked with `fsck_hfs -p` before it is mounted, and mounted read-only if that fails; a disk the VMM gives read-only is mounted read-only at once (`mount_disk()` in `disks.c`) | A VM that was stopped hard leaves its disks marked as in use, and macOS refuses to mount such a disk for writing. Layers stayed unmounted and commands waited for them (live 189, three of four starts, always after the first) | only trying again: 20 tries over 3 s all failed (live 189) | none on a clean disk | the check of a large disk takes long; a layer should be read-only or a clone for each VM | give the layer as `PATH:ro` |
+| The agent starts `/bin/bash` itself for `/bin/sh`, with the name it was given (`shell_itself()` in `agent_exec.c`) | Apple's `/bin/sh` is a program that only starts the shell that `/private/var/select/sh` names | a shell that does nothing started beside `uvm-init`, so that the first command finds its memory in use: nothing gained (live 195, four starts); the disk's reads asked for by another process: nothing gained (five starts) | 0.06 s from the agent's answer to the first command's end against 0.12 (medians of five starts each, live 195) | none known: the shell sees the same name, options and environment; where the link names another shell, Apple's program runs | none |
 | While memory is still being set up, `uvm-init` raises the limit for wired memory by what is missing (`raise_limit()` in `init.c`) | With `UVM_VMM_PAGES_LATER` the kernel counts that memory as wired, so `mlock` fails for every program | leaving the setup in the start: about 0.3 s on a slow Mac, more on others (kernel thread) | makes that saving possible, nothing by itself | For the first seconds a program could wire more than Apple allows. It ends at Apple's value | nothing happens when no memory is missing |
 
 Tried and left out:
@@ -42,10 +43,8 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured (live 183):
+Being measured (live 198):
 
-- The disk's reads asked for by another process beside `uvm-init`'s start (`uvm.warm=64`).
-- The first command by `/bin/bash` itself: Apple's `/bin/sh` is a program that only starts it.
 - The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md), the large one handed over beside the start or after
   the first command. With hashes for the whole file: 0.91 s beside the start and 0.83 after the first command, against 1.01 (live 176, six rounds).
   The boot argument it needs, `cs_enforcement_disable=1`, turns off what the kernel calls system enforcement: that one signature

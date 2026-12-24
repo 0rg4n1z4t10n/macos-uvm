@@ -221,17 +221,13 @@ __attribute__((used, noreturn)) void start(void)
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
-	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature,
+	 * 128: leave out the rest of the cache's signature,
 	 * 256: hand it over only after the first command,
-	 * 512: one helper less,
-	 * 1024: a shell that does nothing starts beside uvm-init, so that the first command finds its memory in use. */
+	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 31);
 	helpers -= ahead >> 9 & 1;
-	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
+	if (ahead & 2)
 		warm(ADVISE, 0, 0);
-		if (ahead & 64)
-			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
-	}
 	for (int first = 1;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
@@ -247,12 +243,6 @@ __attribute__((used, noreturn)) void start(void)
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
-		if (first && ahead & 1024 && fork_() == 0) {
-			const char *argv[] = {"/bin/sh", "-c", ":", 0}, *env[] = {0};
-			handle_all((void *)SIG_DFL);
-			SYS(SYS_execve, argv[0], argv, env, 0, 0, 0);
-			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
-		}
 		if (first && !(ahead & 128) && fork_() == 0) {
 			sign_all(!(ahead & 256));
 			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
