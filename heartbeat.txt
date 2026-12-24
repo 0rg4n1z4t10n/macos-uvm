@@ -1,0 +1,14 @@
+14:07:18
+System-wide memory free percentage: 90%
+Pages free:                              723994.
+Pages wired down:                        350289.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+10150 157008  90.7   00:01 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /
+ 7212  27656  47.5   02:03 /usr/libexec/duetexpertd
+10155   8596  33.0   00:00 /usr/libexec/biomesyncd
+  581  29076   5.6   06:45 /usr/libexec/linkd
+  451  17248   4.0   06:56 /System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent
+ps: stdout: Broken pipe
