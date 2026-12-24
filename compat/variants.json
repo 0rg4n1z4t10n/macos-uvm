@@ -113,5 +113,15 @@
     }
    }
   }
+ },
+ "penryn-features": {
+  "opencore": {
+   "Kernel": {
+    "Emulate": {
+     "Cpuid1Data": "hex:7A060100000000000122988000000000",
+     "Cpuid1Mask": "hex:FFFFFFFF00000000FFFFFFFF00000000"
+    }
+   }
+  }
  }
 }
