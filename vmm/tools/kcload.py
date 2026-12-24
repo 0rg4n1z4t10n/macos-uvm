@@ -53,7 +53,17 @@ for cmd, p, size in commands(kc, kernel[2]):
     if cmd == LC_UNIXTHREAD:
         flavor, count = struct.unpack_from("<II", kc, p + 8)
         entry = struct.unpack_from("<Q", kc, p + 16 + 16 * 8)[0]
-print("kernel: header vm %#x file %#x, entry (rip) %#x" % (kernel[1], kernel[2], entry or 0))
+print("kernel: header vm %#x file %#x, LC_UNIXTHREAD rip %#x" % (kernel[1], kernel[2], entry or 0))
+for cmd, p, size in commands(kc, kernel[2]):
+    if cmd == LC_SEGMENT_64:
+        sname = kc[p + 8:p + 24].split(b"\0")[0].decode()
+        nsect = struct.unpack_from("<I", kc, p + 64)[0]
+        for k in range(nsect):
+            q = p + 72 + 80 * k
+            sect = kc[q:q + 16].split(b"\0")[0].decode()
+            addr, ssize = struct.unpack_from("<QQ", kc, q + 32)
+            if sname in ("__HIB", "__TEXT_EXEC") and k < 6:
+                print("  kernel %s,%s vm %#x size %#x" % (sname, sect, addr, ssize))
 
 def chained_fixups():
     dataoff, datasize = fixups
@@ -99,7 +109,7 @@ for fmt, seg_off, page_size, pages in chained_fixups():
         if start == 0xffff:
             continue
         assert not start & 0x8000, "multiple chain starts per page"
-        loc = mh_vm + seg_off + pi * page_size + start - base
+        loc = ((mh_vm + seg_off) & 0xffffffffffffffff) + pi * page_size + start - base
         while True:
             raw = struct.unpack_from("<Q", img, loc)[0]
             target = raw & 0x3fffffff
@@ -110,7 +120,7 @@ for fmt, seg_off, page_size, pages in chained_fixups():
             n += 1
             if not nxt:
                 break
-            loc += nxt * (1 if fmt == 8 else 4)
+            loc += nxt * (1 if fmt == 11 else 4)
 print("applied %d fixups" % n)
 phys0 = base - KERNEL_BASE + kslide
 same = diff = 0
