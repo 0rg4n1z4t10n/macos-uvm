@@ -1,7 +1,7 @@
 # The network card named by our own process with an entitlement of ours: VM start to an address, a name lookup and an answered request, against naming through configd.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 down
-make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error|warning"
+make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 2>&1 | grep -E "error|warning"; make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error|warning"
 export UNCOMPRESS=System/Library/dyld
 good=com.apple.security.uvm-names-network-interfaces
 image own OC_FLAGS="--own-net-entitlement $good"; grep -a -E "net:|AMFI.*uvm" vm/serial.log | cut -c1-200
