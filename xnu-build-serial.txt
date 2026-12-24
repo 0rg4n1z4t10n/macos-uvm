@@ -1,0 +1,164 @@
+==> fetch
+API.h: OK
+RawTypes.h: OK
+Return.h: OK
+Types.h: OK
+TypesConfig.h: OK
+2026-12-24T07:49:01Z fetch 15s
+==> deps
+2026-12-24T07:52:10Z deps 174s
+==> headers
+2026-12-24T07:55:40Z headers 210s
+==> kernel
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0001-serial-write-whole-strings-in-a-VM.patch
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0002-file_vnode_ext-and-vnode_hasmultipath.patch
+2026-12-24T08:01:30Z kernel.patched.RELEASE.lto0 350s
+==> check
+Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-patched/RELEASE_X86_64
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+com.apple.kpi.bsd: 873 exports, Apple 873, missing here 0, only here 0
+com.apple.kpi.dsep: 12 exports, Apple 12, missing here 0, only here 0
+com.apple.kpi.iokit: 2503 exports, Apple 2503, missing here 0, only here 0
+com.apple.kpi.kasan: 0 exports, Apple 0, missing here 0, only here 0
+com.apple.kpi.kcov: 0 exports, Apple 0, missing here 0, only here 0
+com.apple.kpi.libkern: 1009 exports, Apple 1009, missing here 0, only here 0
+com.apple.kpi.mach: 76 exports, Apple 77, missing here 1, only here 0
+  missing: _mach_bridge_register_regwrite_timestamp_callback
+com.apple.kpi.private: 1550 exports, Apple 1680, missing here 130, only here 0
+  missing: __ZN10IOSKMapper10gMetaClassE
+  missing: __ZN10IOSKMapper10superClassE
+  missing: __ZN10IOSKRegion10gMetaClassE
+  missing: __ZN10IOSKRegion10superClassE
+  missing: __ZN15IOSKMemoryArray10gMetaClassE
+  missing: __ZN15IOSKMemoryArray10superClassE
+  missing: __ZN16IOSKMemoryBuffer10gMetaClassE
+  missing: __ZN16IOSKMemoryBuffer10superClassE
+  missing: __ZN16IOSKRegionMapper10gMetaClassE
+  missing: __ZN16IOSKRegionMapper10superClassE
+  missing: __ZN9IOSKArena10gMetaClassE
+  missing: __ZN9IOSKArena10superClassE
+  missing: __ZTV10IOSKMapper
+  missing: __ZTV10IOSKRegion
+  missing: __ZTV15IOSKMemoryArray
+  missing: __ZTV16IOSKMemoryBuffer
+  missing: __ZTV16IOSKRegionMapper
+  missing: __ZTV9IOSKArena
+  missing: _tb_client_connection_activate
+  missing: _tb_client_connection_create
+  missing: _tb_client_connection_create_with_endpoint
+  missing: _tb_client_connection_create_with_endpoint_static
+  missing: _tb_client_connection_destruct
+  missing: _tb_client_connection_message_construct
+  missing: _tb_client_connection_message_destruct
+  missing: _tb_client_connection_message_reset
+  missing: _tb_connection_get_transport
+  missing: _tb_connection_send_query
+  missing: _tb_endpoint_create
+  missing: _tb_endpoint_create_with_data
+  missing: _tb_endpoint_create_with_value
+  missing: _tb_endpoint_create_with_value_static
+  missing: _tb_endpoint_destruct
+  missing: _tb_endpoint_get_data
+  missing: _tb_endpoint_get_interface_identifier
+  missing: _tb_endpoint_get_options
+  missing: _tb_endpoint_get_type
+  missing: _tb_endpoint_get_value
+  missing: _tb_endpoint_set_interface_identifier
+  missing: _tb_forwarding_connection_activate
+  missing: _tb_forwarding_connection_create
+  missing: _tb_forwarding_connection_create_with_endpoint
+  missing: _tb_forwarding_connection_destruct
+  missing: _tb_message_complete
+  missing: _tb_message_configure_received
+  missing: _tb_message_construct
+  missing: _tb_message_decode_bool
+  missing: _tb_message_decode_f32
+  missing: _tb_message_decode_f64
+  missing: _tb_message_decode_s16
+  missing: _tb_message_decode_s32
+  missing: _tb_message_decode_s64
+  missing: _tb_message_decode_s8
+  missing: _tb_message_decode_u16
+  missing: _tb_message_decode_u32
+  missing: _tb_message_decode_u64
+  missing: _tb_message_decode_u8
+  missing: _tb_message_destruct
+  missing: _tb_message_encode_bool
+  missing: _tb_message_encode_buffer
+  missing: _tb_message_encode_f32
+  missing: _tb_message_encode_f64
+  missing: _tb_message_encode_s16
+  missing: _tb_message_encode_s32
+  missing: _tb_message_encode_s64
+  missing: _tb_message_encode_s8
+  missing: _tb_message_encode_u16
+  missing: _tb_message_encode_u32
+  missing: _tb_message_encode_u64
+  missing: _tb_message_encode_u8
+  missing: _tb_message_get_client_identifier
+  missing: _tb_message_get_disposition
+  missing: _tb_message_get_state
+  missing: _tb_message_get_transport_buffer
+  missing: _tb_message_measure_subrange
+  missing: _tb_message_precheck_decoding
+  missing: _tb_message_precheck_encoding
+  missing: _tb_message_raw_decode_bool
+  missing: _tb_message_raw_decode_f32
+  missing: _tb_message_raw_decode_f64
+  missing: _tb_message_raw_decode_s16
+  missing: _tb_message_raw_decode_s32
+  missing: _tb_message_raw_decode_s64
+  missing: _tb_message_raw_decode_s8
+  missing: _tb_message_raw_decode_u16
+  missing: _tb_message_raw_decode_u32
+  missing: _tb_message_raw_decode_u64
+  missing: _tb_message_raw_decode_u8
+  missing: _tb_message_raw_encode_bool
+  missing: _tb_message_raw_encode_f32
+  missing: _tb_message_raw_encode_f64
+  missing: _tb_message_raw_encode_s16
+  missing: _tb_message_raw_encode_s32
+  missing: _tb_message_raw_encode_s64
+  missing: _tb_message_raw_encode_s8
+  missing: _tb_message_raw_encode_u16
+  missing: _tb_message_raw_encode_u32
+  missing: _tb_message_raw_encode_u64
+  missing: _tb_message_raw_encode_u8
+  missing: _tb_message_set_client_identifier
+  missing: _tb_message_set_disposition
+  missing: _tb_message_set_state
+  missing: _tb_message_size_bool
+  missing: _tb_message_size_f32
+  missing: _tb_message_size_f64
+  missing: _tb_message_size_s16
+  missing: _tb_message_size_s32
+  missing: _tb_message_size_s64
+  missing: _tb_message_size_s8
+  missing: _tb_message_size_u16
+  missing: _tb_message_size_u32
+  missing: _tb_message_size_u64
+  missing: _tb_message_size_u8
+  missing: _tb_message_subrange
+  missing: _tb_owned_buffer_allocate
+  missing: _tb_owned_buffer_deallocate
+  missing: _tb_service_connection_activate
+  missing: _tb_service_connection_create
+  missing: _tb_service_connection_create_with_endpoint
+  missing: _tb_service_connection_destruct
+  missing: _tb_service_connection_message_configure_reply
+  missing: _tb_service_connection_message_construct
+  missing: _tb_service_connection_message_destruct
+  missing: _tb_transport_call_message_handler
+  missing: _tb_transport_get_context
+  missing: _tb_transport_message_buffer_copy
+  missing: _tb_transport_message_buffer_wrap_buffer
+  missing: _tb_transport_set_message_handler
+  missing: _tb_transport_set_message_handler_f
+  missing: _tb_transport_set_reply_sent_handler
+com.apple.kpi.unsupported: 255 exports, Apple 255, missing here 0, only here 0
+struct _TrustCache: same layout, 32 bytes
+struct _TrustCacheMutableRuntime: same layout, 8 bytes
+struct _TrustCacheRuntime: same layout, 40 bytes
+struct _TrustCacheQueryToken: same layout, 16 bytes
+struct _TrustCacheInterface: same layout, 120 bytes
+struct _amfi: same layout, 472 bytes
