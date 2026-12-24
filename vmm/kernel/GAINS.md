@@ -19,6 +19,21 @@ measured that yet.
 | Fewer drivers | 0.5 s with 79 of them (9.81 s against 10.28) | 5 boots each, taking turns, one slow outlier |  `kmutil create` with Apple's kernel from the debug kit works, but the kit can't be shipped. Without it: leave drivers out through the device tree or `kcboot`'s copy of the collection |
 | Process 1's start | about 2 s from `load_init_program` to its `main` | one log | Not the kernel's work. Mapping the library cache and checking its signature takes 0.6 s, `dyld` 1.1 s after that. XNU also starts x86_64 programs without `dyld` (`mach_loader.c`, "x86_64 static binaries allowed"), so a static process 1 could prepare disks and network while the library cache is mapped for the agent. Not tried |
 
+## The time before process 1, Apple's kernel
+
+A profile (one sample per ms and processor, no messages), Apple's kernel with the 79 drivers that recovery loads, 4 GB, 4 processors, one
+boot on one of GitHub's slower Macs (`order-apple.txt`, `prof-apple.txt` on `vmm-logs/51563408947-kernel`). Seconds from the VMM's start.
+
+| From | To | Seconds | What | What takes it away |
+|---|---|---|---|---|
+| 0.00 | 0.74 | 0.7 | The VMM starts and loads the collection; the kernel fixes up its headers | |
+| 0.74 | 2.74 | 2.0 | `vm_page_bootstrap`, 1.8 of it page structs in `pmap_startup` | `delay_above_gb=1 max_valid_dma_addr=512` |
+| 2.74 | 3.96 | 1.2 | `pmap_init` zeroes its tables | `UVM_VMM_FRESH_MEMORY=1` |
+| 3.96 | 4.60 | 0.6 | Locks, zones, CPUs, the drivers' property lists (0.09; 0.75 to 1.7 with all of the shipped collection's) | a shorter driver list |
+| 4.60 | 6.26 | 1.65 | `OSKext::removeKextBootstrap` gives the collection's `__LINKEDIT` back page by page, each with a message to every processor. The drivers' matching threads spin on a lock meanwhile, and BSD starts only afterwards | `keepsyms=1` |
+| 6.26 | 7.28 | 1.0 | `bsd_init`: buffers, network, the root disk (about 0.2) | `nbuf=1024` for a part |
+| 7.28 | 9.1 | 1.85 | Process 1 from exec to `main`: exec and unpacking 0.3, the library cache's signature 0.45, `stat64` calls that read APFS nodes one at a time 0.85 (215 reads, 4 ms each) | not the kernel's work |
+
 ## The direct boot's time, one boot with messages
 
 Our kernel, 4 GB, 4 processors, `serial=3` (`serial-log-1.log` on `vmm-logs/51542450532-kernel`). Seconds from the VMM's start.
