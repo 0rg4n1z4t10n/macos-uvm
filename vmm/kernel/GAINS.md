@@ -22,6 +22,12 @@ instructions in the loaded copy, or none.
 | Fewer drivers in the collection | with the kit's `kmutil` | **Partly**: 0.5 s with 79 drivers (5 boots each), but that collection needs Apple's debug kit, which we can't ship | The list can drop a driver's matching entries (`UVM_VMM_DROP_DRIVERS`); its code still gets loaded into memory |
 | Messages in whole strings | 0001: 3.7 s with `serial=3` (3 rounds) | **Not needed** | `serial=0` prints nothing |
 | Our build itself, all else equal | **nothing**: 5.04 s against 4.82 (4 boots each, taking turns, today's default settings) | nothing to bring over | The 1.0 s seen before (8.84 against 9.81, before these settings) is gone, see below |
+| First uses of memory by the processors that wait to be started | the same | **Yes**: 0.7 s, 3.11 against 3.81 to the agent's answer, 3.49 against 4.18 to the first command (3 rounds, 3 of 3, `500.log`) | The VMM alone, `UVM_VMM_AHEAD=FILE` with a list from an earlier start (`UVM_VMM_TOUCHED`); nothing in the guest changes |
+| Small disk reads without a second thread | the same | **Yes**: 0.2 s, 3.45 against 3.68 and 3.89 against 4.12 (3 rounds, `501.log`) | The VMM alone, `UVM_VMM_READ_NOW=128` |
+| Smaller tables (an eighth of the page buckets, 512 MB of page structs) | the same | **Yes**: about 1 s with other small cuts together, 6.26 against 7.27 (4 rounds, `495.log`); one by one not timed yet | `UVM_VMM_SET=vm_page_bucket_count=131072`, `UVM_VMM_LOWMEM=512` |
+| More read ahead at a page fault, no wait before a message between processors | the same | Unclear: 4.49 against 4.75 (4 rounds, `499.log`); the first name lookup 0.75 against 1.03 s (2 starts each) | `UVM_VMM_SET=preheat_min_bytes=32768:262144`, `UVM_VMM_FAST_IPI=1` |
+| The page structs above 1 GB, 5 s later or by a thread that gives way | the same | 5 s later: faster, but **`mlock` fails** until they are set up. The thread isn't timed yet | `UVM_VMM_PAGES_LATER`, `UVM_VMM_PAGES_PRIORITY=20` |
+| Kexts that a VM never uses, out of the loaded collection | the same | Not timed yet; the same without Apple's kit as the row "Fewer drivers" | `UVM_VMM_KEXTS=FILE` |
 | Process 1's start | the same | the same, about 1.4 to 2.2 s from exec to `main` | Not the kernel's work: the library cache is mapped and checked, then `dyld` runs |
 
 ## The time before process 1, Apple's kernel
