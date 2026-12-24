@@ -1,0 +1,12 @@
+BLOCK standin2 add1-6  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:flags 0.78 0.84 0.40
+START 1 add:flags 0.75 0.81 0.40
+START 2 add:trim 0.65 0.71 0.40
+START 3 add:chunk 0.68 0.74 0.40
+START 4 add:later 0.56 0.62 0.40
+START 5 add:chunk 0.61 0.67 0.40
+START 6 add:trim 0.65 0.71 0.40
+START 7 add:flags 0.74 0.81 0.40
+HOST 500 40 570 700
+DONE

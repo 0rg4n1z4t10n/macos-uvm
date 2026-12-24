@@ -1,0 +1,8 @@
+ROW 0-add-flags    0.78 0.84 | guest: start 1.0 services 1.1 net 1.5 
+ROW 1-add-flags    0.75 0.81 | guest: start 1.0 services 1.1 net 1.5 
+ROW 2-add-trim     0.65 0.71 | guest: start 1.0 services 1.1 net 1.5 
+ROW 3-add-chunk    0.68 0.74 | guest: start 1.0 services 1.1 net 1.5 
+ROW 4-add-later    0.56 0.62 | guest: start 1.0 services 1.1 net 1.5 
+ROW 5-add-chunk    0.61 0.67 | guest: start 1.0 services 1.1 net 1.5 
+ROW 6-add-trim     0.65 0.71 | guest: start 1.0 services 1.1 net 1.5 
+ROW 7-add-flags    0.74 0.81 | guest: start 1.0 services 1.1 net 1.5 
