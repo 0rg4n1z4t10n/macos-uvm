@@ -6,7 +6,7 @@
 |---|---|
 | `BHYVE.fd` | edk2's bhyve platform as it is. |
 | `BHYVE-debug.fd` | The same, logging to COM1. |
-| `BHYVE-min.fd` | The same without the drivers uvm-vmm has no use for. Works with any version of the VMM and any device it has. |
+| `BHYVE-min.fd` | The same without the drivers uvm-vmm has no use for. Works with any version of the VMM and any device it has. Needs more than 1 GB of RAM. |
 | `BHYVE-uvm.fd` | Our own platform, `UvmPkg/`: the fastest. Boots `\EFI\BOOT\BOOTx64.EFI` from the first disk's EFI system partition and does nothing else: no boot menu, no network, no PS/2 or USB. |
 | `BHYVE-uvm-prof.fd` | `BHYVE-uvm.fd` that also marks the start and end of every driver on the VMM's timeline. |
 
@@ -26,6 +26,20 @@ without hardware virtualization, 2 GB, one AHCI disk, `test/run.sh`):
 | device memory accesses | 2,967 | 1,929 | 10 |
 | CPUID, MSRs | 11,612 | 6,696 | 4 |
 | memory pages touched | 10,730 | 9,281 | 318 |
+
+On a hosted Mac (i7-8700B, itself a VM), 4 GB of guest RAM, the times from the
+VMM's start to the macOS kernel's first line:
+
+| Mac | BHYVE | BHYVE-min | BHYVE-uvm |
+|---|---|---|---|
+| run 51498685485, `hv_vcpu_run` | 21.9, 21.8, 20.9 s | 14.1, 11.6 s and one start that printed nothing | |
+| run 51533892240, `hv_vcpu_run_until` | | 11.5 s | 8.9 s |
+
+boot.efi puts the kernel at one of 256 addresses, picked at random, and gives up
+if the firmware uses any of that memory; OpenCore then stops at its menu.
+`slidetest.efi` asks for each: BHYVE refuses 10 of the 256 (about 1 boot in 26),
+BHYVE-min and BHYVE-uvm none (BHYVE-min also refused those 10 before its memory
+moved to 1 GB). Checked in QEMU with 2, 3 and 4 GB of RAM.
 
 Most port reads of the other two are polls of the ACPI PM timer, so their number
 follows the machine's speed; the rest doesn't.

@@ -2,7 +2,7 @@
 # Build the edk2 virtio drivers we load into firmware we don't control (for
 # example Virtualization.framework's EFI on Intel), stock and with our patches.
 # Linux (Ubuntu) with gcc, nasm, iasl, uuid-dev, python3, clang, lld.
-# Output: $OUT/{stock,patched}/*.efi, $OUT/serialtest.efi, $OUT/OVMF*.fd,
+# Output: $OUT/{stock,patched}/*.efi, $OUT/{serial,slide}test.efi, $OUT/OVMF*.fd,
 # $OUT/BHYVE{,-debug,-min}.fd (edk2's bhyve platform) and $OUT/BHYVE-uvm{,-prof}.fd (UvmPkg).
 # WORK is the edk2 tree; it is fetched if missing and reused if not.
 # BUILD_ONLY=uvm builds just the UvmPkg flavours.
@@ -82,6 +82,9 @@ if [ "${BUILD_BHYVE:-1}" = 1 ]; then
   # virtio-fs, logo, shell, TPM measurement or boot menu timeout. Without bit 3
   # of PcdDebugPropertyMask, which has release builds too fill all memory that is
   # allocated or freed: boot.efi frees 195 MB, and each new page is a VM exit.
+  # Its memory volumes sit at 1 GB, not 8 MB, where they are in the way of 10 of
+  # the 256 addresses boot.efi may pick for the kernel (slidetest); so this one
+  # needs more than 1 GB of RAM.
   python3 - <<'PY'
 p = "OvmfPkg/Bhyve/BhyveX64.fdf"; s = open(p).read()
 drop = ["Ps2KeyboardDxe", "Ps2MouseDxe", "UdfDxe", "VirtioFsDxe", "LogoDxe", "UhciDxe", "EhciDxe",
@@ -97,14 +100,16 @@ for line in s.splitlines(keepends=True):
 open(p, "w").write("".join(out))
 PY
   build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b RELEASE -n "$JOBS" \
-    -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
+    -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE -D MEMFD_BASE_ADDRESS=0x40000000 \
     --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 \
     --pcd gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask=0x27 >/dev/null
   cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-min.fd"
   git checkout -q -- OvmfPkg/Bhyve/BhyveX64.fdf
   build_uvm
 fi
-clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
-  -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \
-  -o "$OUT/serialtest.efi" "$here/serialtest/serialtest.c"
+for t in serialtest slidetest; do
+  clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
+    -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \
+    -o "$OUT/$t.efi" "$here/$t/$t.c"
+done
 ls -l "$OUT"/*
