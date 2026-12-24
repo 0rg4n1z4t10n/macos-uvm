@@ -28,7 +28,8 @@ steps() { grep "^kcboot: " vm/vmm.err | grep -v "collection at" | cut -c9-90 | t
 # What the kernel of a boot that hung last said, from the VMM's copy of its memory.
 hang() {
   [ -s mdump/mem ] || return
-  sudo chown -R "$USER" mdump; LC_ALL=C grep -aoE 'panic\(cpu[ -~]{0,300}|Debugger message:[ -~]{0,100}|[ -~]*(Kernel trap|page fault|spinlock timeout|busy timeout)[ -~]*' mdump/mem | sort | uniq -c | sort -rn | head -12 | cut -c1-400
+  sudo chown -R "$USER" mdump
+  python3 "$K/panic.py" mdump/mem vm/boot.kc $(grep -oE "last rip=0x[0-9a-f]+" vm/vmm.err | cut -d= -f2 | sort -u) > "$LOGDIR/panic-$1.txt" 2>&1; head -90 "$LOGDIR/panic-$1.txt" | cut -c1-420
   python3 "$K/msgbuf.py" mdump/mem > "$LOGDIR/hang-$1.txt"; tail -15 "$LOGDIR/hang-$1.txt" | cut -c1-200; ls -la mdump; sudo rm -rf "$PWD/mdump"
 }
 direct() {
