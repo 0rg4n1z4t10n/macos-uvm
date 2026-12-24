@@ -112,7 +112,8 @@ static bool run(const char *program, const char *disk, const char *path)
 	return status == 0;
 }
 
-/* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. */
+/* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. A disk that the VMM gives
+ * read-only, such as a layer, is mounted read-only. */
 static bool mount_hfs(const char *dev, const char *path)
 {
 	struct {
@@ -124,7 +125,7 @@ static bool mount_hfs(const char *dev, const char *path)
 		struct timezone zone;
 		int flags, journal_buffer, journal_flags, journal_disable;
 	} args = {.device = dev, .mask = 0755};
-	return mount("hfs", path, 0, &args) == 0;
+	return mount("hfs", path, 0, &args) == 0 || mount("hfs", path, MNT_RDONLY, &args) == 0;
 }
 
 static void record(const char *disk, const char *path)
