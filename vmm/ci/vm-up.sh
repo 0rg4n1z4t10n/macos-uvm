@@ -6,7 +6,7 @@
 # FWNAME (BHYVE or BHYVE-min), OC_LOG (OpenCore's log: serial, or empty for none), NET=1 (virtio-net on vmnet; runs the VMM as
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
-# 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
+# 20 s sooner than launchd would; empty for launchd only, and with PID1=uvm), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), FB=0 (no framebuffer), VSOCK=1,
 # SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
@@ -26,7 +26,7 @@ pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh f
 onevm || exit 1
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
-[ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-1} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
+[ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-$([ "${PID1:-}" = uvm ] || echo 1)} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
 if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage uvmrec.cdr | awk 'NR==1 {print $1}')
   p=$(python3 "$here/../recovery/volumes.py" "$d" | awk -F'\t' '$2 == "Preboot" {print $1}')

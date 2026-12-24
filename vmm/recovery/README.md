@@ -38,8 +38,7 @@ In the guest image only; the Mac's own system is never touched.
 
 With `TRIM=1` (only for launchd as process 1) also: `apfs_boot_util`, `cc_fips_test` and
 `BootCacheControl` become `/usr/bin/true`, `rc.temporaryDataVolume.sh` and `rc.cdrom.sh` become ours.
-With `EARLY=1` a line is added to `rc.cdrom.sh`; `vm-up.sh` still sets that by default, and our
-process 1 doesn't need it.
+With `EARLY=1` a line that starts our serial shell is added to `rc.cdrom.sh`; our process 1 doesn't need it.
 
 A changed system volume has no valid seal, so the guest runs with SIP off (`csr-active-config`
 0xFEF). macOS's code signing checks (AMFI) stay on: everything of ours is signed ad hoc.
