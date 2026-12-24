@@ -1,0 +1,101 @@
+== 90
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 176 s:  "disk": {"vo
+ROW plain-1        6.23 6.56 6.48 | guest: start 5.164803 process-1 2.660865 init 4.173389 mounted 5.168930 services 5.214444 data 5.254424 net 5.614 agent start 5.317509 listen 5.324171 now 5.329256
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS plain-1 all 63270 cmos-a 993
+ROW uip-1          - - - | guest: agent 
+kcboot: kext list 636383 bytes, was 4326396 (67 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+last lines of uip-1:
+ROW uip-2          - - - | guest: agent 
+kcboot: kext list 636383 bytes, was 4326396 (36 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+last lines of uip-2:
+ROW plain-2        3.64 3.86 3.81 | guest: start 3.022488 process-1 2.120552 init 2.377468 mounted 3.024800 services 3.064410 data 3.099250 net 3.262 agent start 3.101397 listen 3.107404 now 3.114979
+kcboot: kext list 636383 bytes, was 4326396 (50 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS plain-2 all 66004 cmos-a 993
+ROW plain-3        3.58 3.74 3.68 | guest: start 2.858986 process-1 2.033170 init 2.265806 mounted 2.861896 services 2.902602 data 2.941049 net 3.092 agent start 2.944596 listen 2.955132 now 2.968803
+kcboot: kext list 636383 bytes, was 4326396 (64 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS plain-3 all 66370 cmos-a 993
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 15603 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- /bin/sh -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW uip-3          - - - | guest: agent 
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+last lines of uip-3:
+N_BASED_CTLS:           0x000000000000003f
+VMCS_PRI_PROC_BASED_CTLS:      0x00000000b5186dfe
+VMCS_SEC_PROC_BASED_CTLS:      0x00000000000000aa
+VMCS_ENTRY_CTLS:               0x00000000000093ff
+VMCS_EXCEPTION_BITMAP:         0x0000000000040000
+VMCS_CR0_MASK:                 0x00000000e0000031
+VMCS_CR0_SHADOW:               0x000000008001002b
+VMCS_CR4_MASK:                 0x0000000000002040
+VMCS_CR4_SHADOW:               0x00000000000200e0
+VMCS_GUEST_PHYSICAL_ADDRESS:   0x00000000fee000b0
+VMCS_GUEST_LINEAR_ADDRESS:     0x0000000000000000
+VMCS_GUEST_CS_SELECTOR:        0x0000000000000008
+VMCS_GUEST_CS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_CS_ACCESS_RIGHTS:   0x000000000000a09b
+VMCS_GUEST_CS_BASE:            0x0000000000000000
+VMCS_GUEST_DS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_DS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_DS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_DS_BASE:            0x0000000000000000
+VMCS_GUEST_ES_SELECTOR:        0x0000000000000000
+VMCS_GUEST_ES_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_ES_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_ES_BASE:            0x0000000000000000
+VMCS_GUEST_FS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_FS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_FS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_FS_BASE:            0x0000000000000000
+VMCS_GUEST_GS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_GS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_GS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_GS_BASE:            0xffffff8001141fc0
+VMCS_GUEST_SS_SELECTOR:        0x0000000000000000
+VMCS_GUEST_SS_LIMIT:           0x00000000ffffffff
+VMCS_GUEST_SS_ACCESS_RIGHTS:   0x000000000001c000
+VMCS_GUEST_SS_BASE:            0x0000000000000000
+VMCS_GUEST_LDTR_SELECTOR:      0x0000000000000030
+VMCS_GUEST_LDTR_LIMIT:         0x0000000000000017
+VMCS_GUEST_LDTR_ACCESS_RIGHTS: 0x0000000000000082
+VMCS_GUEST_LDTR_BASE:          0xfffff692400bf000
+VMCS_GUEST_TR_SELECTOR:        0x0000000000000040
+VMCS_GUEST_TR_LIMIT:           0x0000000000000067
+VMCS_GUEST_TR_ACCESS_RIGHTS:   0x000000000000008b
+VMCS_GUEST_TR_BASE:            0xfffff6924002c6e0
+VMCS_GUEST_GDTR_LIMIT:         0x0000000000000097
+VMCS_GUEST_GDTR_BASE:          0xfffff6924002c640
+VMCS_GUEST_IDTR_LIMIT:         0x0000000000000017
+VMCS_GUEST_IDTR_BASE:          0xfffff692400bf000
+VMCS_GUEST_CR0:                0x000000008001003b
+VMCS_GUEST_CR3:                0x0000000000000000
+VMCS_GUEST_CR4:                0x00000000000626e0
+VMCS_GUEST_IA32_EFER:          0x0000000000000d01
+
+rip: 0xfffff6924000269f rfl: 0x0000000000010086 cr2: 0xfffff69240083080
+rax: 0x0000000000000000 rbx: 0x0000000000000000 rcx: 0x00000000c0000101 rdx: 0x0000000004212000
+rsi: 0x0000000000000070 rdi: 0xffffffa5563f6c80 rbp: 0xffffffff7f7e3c50 rsp: 0xfffff6924000d7c0
+r8:  0x0000000000000000 r9:  0x0000000000989680 r10: 0x0000000000000001 r11: 0x0000000000000001
+r12: 0x0000000000000070 r13: 0x0000000000000070 r14: 0x0000000000000070 r15: 0x0000000000000000
+plain: first command 6.56 3.86 3.74, average 4.72 s over 3; register A reads ['993', '993', '993']
+uip: first command , average 0.00 s over 0; register A reads []
+[exit 0 after 505 s]

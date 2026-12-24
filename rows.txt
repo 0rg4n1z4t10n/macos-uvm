@@ -1,0 +1,9 @@
+ROW plain-1        6.23 6.56 6.48 | guest: start 5.164803 process-1 2.660865 init 4.173389 mounted 5.168930 services 5.214444 data 5.254424 net 5.614 agent start 5.317509 listen 5.324171 now 5.329256
+EXITS plain-1 all 63270 cmos-a 993
+ROW uip-1          - - - | guest: agent 
+ROW uip-2          - - - | guest: agent 
+ROW plain-2        3.64 3.86 3.81 | guest: start 3.022488 process-1 2.120552 init 2.377468 mounted 3.024800 services 3.064410 data 3.099250 net 3.262 agent start 3.101397 listen 3.107404 now 3.114979
+EXITS plain-2 all 66004 cmos-a 993
+ROW plain-3        3.58 3.74 3.68 | guest: start 2.858986 process-1 2.033170 init 2.265806 mounted 2.861896 services 2.902602 data 2.941049 net 3.092 agent start 2.944596 listen 2.955132 now 2.968803
+EXITS plain-3 all 66370 cmos-a 993
+ROW uip-3          - - - | guest: agent 
