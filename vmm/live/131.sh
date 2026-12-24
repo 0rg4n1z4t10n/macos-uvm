@@ -1,9 +1,7 @@
-# Direct boot: launchd's restore mode, which it reads from hw.osenvironment, against 130's; and its own strings and boot tasks about it.
+# Direct boot: the library cache with a signature of 4 MB in place of 7 (resign.py), and reading ahead with the list of an SSD boot, against neither.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1
-L=$(mktemp -d); d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage vm/BaseSystem.cdr | awk 'NR==1 {print $1}'); v=$(python3 "$GITHUB_WORKSPACE/vmm/recovery/volumes.py" "$d" | awk -F'\t' '$2 ~ /Base System/ {print $1}')
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$v" "$L"; strings -a "$L/sbin/launchd" | grep -i -E "restore|osenv|boot-mode|boot mode|recovery|on-demand|ondemand|upgrade|hw\.|kern\.|basesystem|base system" | sort -u | head -90; launchctl plist __TEXT,__config "$L/sbin/launchd" 2>/dev/null | grep -i -B8 -A3 "restore\|recovery\|BaseSystem" | grep -E "= \{|Perform|Require|Allow|Program" | cut -c1-120 | head -120 > log/launchd-tasks.txt; sudo umount "$L"; hdiutil detach "$d" > /dev/null
-
-UVM_VMM_OSENV=recovery boot trim restore-log BOOT_ARGS="serial=3 -restore"; cp vm/serial.log log/serial-restore-full.log; grep -a -E "boot-mode|boot-task|Early boot|ondemand|on-demand|launchd.*restore" vm/serial.log | cut -c1-190 | head -60; uc exec -- /usr/sbin/sysctl hw.osenvironment
-UVM_VMM_OSENV=recovery boot trim restore-1 BOOT_ARGS="serial=0 -restore"
-for k in launchd base trim; do boot $k $k-2 BOOT_ARGS=serial=0; done
+image small RESIGN=1 WARM=$OUT/empty.txt BOOT_ARGS=serial=3; grep -a "resign\|dyld_shared_cache" vm/vm-up.out | cut -c1-600; grep -a -i "shared_cache\|shared region\|signature" vm/serial.log | cut -c1-200 | head
+[ -s vm/ready.json ] && { web small small-1; web base ssd-3; web small small-2; }
+image near WARM=$OUT/warm-ssd.txt BOOT_ARGS=serial=0
+web near near-1; web near near-2

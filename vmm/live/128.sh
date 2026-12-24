@@ -1,6 +1,6 @@
-# Direct boot with Apple's kernel: process 1's load to the first web answer, disk as an SSD against a turning one. Makes the images that 129 uses.
+# Direct boot with Apple's kernel: process 1's load to the first web answer, disk as an SSD against a turning one. Makes the images that the next scripts use.
 cd "$GITHUB_WORKSPACE" && make -C vmm/hv -j4 > "$OUT/make.log" 2>&1 || { grep -B2 -A3 "error" "$OUT/make.log" | head -40; exit 1; }
-hv=$GITHUB_WORKSPACE/vmm/ci/../hv/build; rm -rf "$OUT/turning"; cp -R vmm/hv "$OUT/turning"; sed -i '' 's/buf\[217\] = 1;/buf[217] = 0;/' "$OUT/turning/src/lib/pci_ahci.c"
+hv=$GITHUB_WORKSPACE/vmm/ci/../hv/build; rm -rf "$OUT/turning"; cp -R vmm/hv "$OUT/turning"; rm -rf "$OUT/turning/build"; sed -i '' 's/buf\[217\] = 1;/buf[217] = 0;/' "$OUT/turning/src/lib/pci_ahci.c"
 make -C "$OUT/turning" -j4 > "$OUT/make2.log" 2>&1; cp "$OUT/turning/build/uvm-vmm-core" "$hv/uvm-vmm-core-turning"; md5 -q "$hv"/uvm-vmm-core*
 make -C vmm/guest 2>&1 | grep -E "error:|warning:"; cd "$OUT"
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"

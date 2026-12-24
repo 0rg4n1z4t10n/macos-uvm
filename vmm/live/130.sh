@@ -1,7 +1,11 @@
-# Direct boot: our process 1 (128's base image) against Apple's launchd with only our agent as its job, plain and with its boot tasks trimmed; and the images' packed size.
+# Direct boot with Apple's kernel: process 1's load to the first web answer, disk as an SSD against a turning one. Makes the images that the next scripts use.
+cd "$GITHUB_WORKSPACE" && make -C vmm/hv -j4 > "$OUT/make.log" 2>&1 || { grep -B2 -A3 "error" "$OUT/make.log" | head -40; exit 1; }
+hv=$GITHUB_WORKSPACE/vmm/ci/../hv/build; rm -rf "$OUT/turning"; cp -R vmm/hv "$OUT/turning"; rm -rf "$OUT/turning/build"; sed -i '' 's/buf\[217\] = 1;/buf[217] = 0;/' "$OUT/turning/src/lib/pci_ahci.c"
+make -C "$OUT/turning" -j4 > "$OUT/make2.log" 2>&1; cp "$OUT/turning/build/uvm-vmm-core" "$hv/uvm-vmm-core-turning"; md5 -q "$hv"/uvm-vmm-core*
+make -C vmm/guest 2>&1 | grep -E "error:|warning:"; cd "$OUT"
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-down; for z in "gzip -6" "zstd -3 -T0"; do for f in BaseSystem rec-base; do [ -f "vm/$f.cdr" ] && g=vm/$f.cdr || g=$f.cdr; [ -f "$g" ] && echo "$f, $z: $(perl -e 'alarm 280; exec @ARGV' $z -c "$g" | wc -c) bytes of $(du -k "$g" | cut -f1) KB on disk"; done; done
-export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1
-image trim PID1= TRIM=1 JOB=agent DISABLE=. BOOT_ARGS=serial=3; grep -a -E "boot-task|Early boot|Doing boot" vm/serial.log | cut -c1-170 | tail -40
-image launchd PID1= EARLY= JOB=agent DISABLE=. BOOT_ARGS=serial=3
-for k in base trim launchd; do boot $k $k-1 BOOT_ARGS=serial=0; done
+export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1; : > empty.txt
+image base WARM=$OUT/empty.txt BOOT_ARGS=serial=0
+web base ssd-1; uc exec -- /usr/local/uvm/resident -l $FILES > warm-ssd.txt; awk 'NF == 2 {n += $2} END {print n / 1024 " MB to read ahead"}' warm-ssd.txt; cp warm-ssd.txt log/
+VMM_CORE=$hv/uvm-vmm-core-turning web base turning-1; uc exec -- /usr/local/uvm/resident $FILES | head -2
+web base ssd-2; VMM_CORE=$hv/uvm-vmm-core-turning web base turning-2
