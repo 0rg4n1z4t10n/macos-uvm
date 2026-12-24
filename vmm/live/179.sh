@@ -12,6 +12,7 @@ echo '{"path": ["bin"], "services": ["jobs/com.github.uvm.test.plist"]}' > /Volu
 plutil -create xml1 /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert Label -string com.github.uvm.test /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert ProgramArguments -json '["/bin/sh","-c","id > /private/var/tmp/job; date >> /private/var/tmp/job"]' /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -insert RunAtLoad -bool true /Volumes/layer1/jobs/com.github.uvm.test.plist; ls -lR /Volumes/layer1 | head -20; hdiutil detach "$d"
 [ -f data.dmg ] || hdiutil create -quiet -size 256m -fs APFS -volname data -layout GPTSPUD data.dmg
 export DISKS=layer.dmg HFS=hfsjobs LIMIT=40
+BOOT_ARGS="$KCARGS uvm.layers=1" one hfs-svc1 | cut -c1-60
 sudo python3 "$B/uvmctl.py" --vsock vm-hfs-svc1 exec --timeout 60 -- /bin/sh -c 'cat /Volumes/layer1/jobs/*.plist; (sleep 1; kill -USR1 1) & for i in 3 4 8; do sleep $i; echo "== $i s more"; ps axo pid,ppid,etime,command | grep -E "uvm|launchctl|sbin/launchd"; done
   launchctl print system/com.github.uvm.agent | grep -E "state|runs|exit|reason|signal|pid"; cat /private/var/tmp/job; ls -la /var/run/uvm-layers /var/run/uvm-layers/services; ls /Library/Logs/DiagnosticReports /private/var/root/Library/Logs/DiagnosticReports; dmesg | tail -15
   echo "== by hand"; perl -e "alarm 6; exec \@ARGV" /usr/local/uvm/uvm-init agent --no-vsock --unix /tmp/x.sock --layer-services; echo "status $?"; cat /private/var/tmp/job; launchctl print system/com.github.uvm.test | head -12' 2>&1 | cut -c1-240
