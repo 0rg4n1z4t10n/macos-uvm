@@ -1,10 +1,12 @@
 # Sourced by live scripts: boots of recovery with our process 1, agent and an unpacked library cache (image.sh), in $OUT/best.
 # direct KC TAG [VAR=VALUE]...: our own start of collection kc/KC.kc, serial=0. firmware TAG ...: BHYVE-min, OpenCore, boot.efi.
+# Both paths let our own network program name the card (vmm/guest/README.md): direct needs it done by netkey.py, once a collection.
 # turns N NAME...: N rounds of the function try NAME ROUND, every round starting one name further (two names take turns), then the averages.
 main=$OUT K=$GITHUB_WORKSPACE/vmm/kernel
 export LOGDIR=$main/log OUT=$main/best; mkdir -p "$OUT/vm"; ln -sfn "$LOGDIR" "$OUT/log"; cd "$OUT" || exit 1
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-rows=$main/log/rows.txt
+rows=$main/log/rows.txt key=com.apple.security.uvm-names-network-interfaces
+named() { grep -aq "$key" "$main/kc/$1.kc" || python3 "$GITHUB_WORKSPACE/vmm/guest/netkey.py" "$main/kc/$1.kc" $key; }
 network() {
   rm -f vm/ready.json vm/t0; until [ -s vm/ready.json ]; do sleep 0.02; done
   uc exec --timeout 40 -- /bin/sh -c 'until [ -s /var/run/uvm-net.txt ]; do sleep 0.05; done; echo address
@@ -20,8 +22,8 @@ row() {
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
   if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; fi
 }
-direct() { local kc=$1 tag=$2; shift 2; "$B/vm-down.sh" > /dev/null 2>&1; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 "$@"; }
-firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min "$@"; }
+direct() { local kc=$1 tag=$2; shift 2; "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 "$@"; }
+firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 turns() {
   local n=$1 r i; shift; local names=("$@")
   for ((r = 0; r < n; r++)); do for ((i = 0; i < $#; i++)); do try "${names[$# == 2 ? i : (i + r) % $#]}" $((r + 1)); done; done
