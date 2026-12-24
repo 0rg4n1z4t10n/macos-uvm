@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 14
+# run 15
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 
 env:
   PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
-  VMM_COMMIT: c0192f671a
+  VMM_COMMIT: c5feba6
 
 jobs:
   boot:
@@ -63,6 +63,7 @@ jobs:
           linux=vmm/kernel/linux p=vmm/kernel/patches k=$RUNNER_TEMP/kernel
           $linux/variant.sh "$k" both $p/0001-* $p/0003-*
           $linux/variant.sh "$k" ours $p/0001-* $p/0003-* $linux/proposals/*.patch
+          $linux/variant.sh "$k" contiguous $linux/tests/contiguous.patch
           mkdir "$k/byte"
           $linux/proposals/skip-zeroing.py "$k/kernel" "$k/byte/kernel"
 
@@ -90,10 +91,10 @@ jobs:
 
       - name: Our VMM
         run: |
-          git fetch -q origin claude/project-thread-zzi2w0
+          git fetch -q origin claude/own-kernel-e8u16e
           mkdir "$RUNNER_TEMP/vmm"
           git archive "$VMM_COMMIT" vmm/hv vmm/kvm | tar -x -C "$RUNNER_TEMP/vmm"
-          patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/kcboot.diff
+          patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/defaults.diff
           sudo apt-get install -y -q --no-install-recommends libblocksruntime-dev > /dev/null
           make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
 
@@ -104,22 +105,40 @@ jobs:
           sudo mount -o remount,mode=755 /sys/kernel/debug
           $linux/collection/lists.py "$RUNNER_TEMP/lists"
           export VMM="$hv/build/uvm-vmm-core" MEM=4096
-          for low in 3072 512 256; do
-            for n in 1 2; do
-              UVM_VMM_LOWMEM=$low $linux/boot/vmm-try.sh "$k/byte" "$RUNNER_TEMP/init" "delay_above_gb=1 nbuf=2048 uvm_press=1"
-              UVM_VMM_LOWMEM=$low $linux/boot/vmm-try.sh "$k/ours" "$RUNNER_TEMP/init" "delay_above_gb=1 fresh_memory=2 uvm_touch=1"
+          try() { $linux/boot/vmm-try.sh "$1" "$RUNNER_TEMP/init" "$2"; }
+          for n in 1 2 3; do UVM_VMM_LINKEDIT=0 UVM_VMM_FRESH_MEMORY=1 try "$k" "delay_above_gb=1 max_valid_dma_addr=512"; done
+          cp -R "$RUNNER_TEMP/vmm" "$RUNNER_TEMP/broken"
+          sed -i '/^drop_inside/,/^}/{/__LINKEDIT/,/memset/d}' "$RUNNER_TEMP/broken/vmm/hv/src/lib/firmware/kcprep.c"
+          make -C "$RUNNER_TEMP/broken/vmm/hv" -j4 core > /dev/null
+          for n in 1 2 3; do
+            VMM="$RUNNER_TEMP/broken/vmm/hv/build/uvm-vmm-core" UVM_VMM_LINKEDIT=0 UVM_VMM_FRESH_MEMORY=1 SECS=20 \
+              try "$k" "delay_above_gb=1 max_valid_dma_addr=512" || echo "headers left alone: no start, as expected"
+          done
+
+      - name: Contiguous memory and what is put off
+        run: |
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096 SMP=4 UVM_VMM_FRESH_MEMORY=1
+          for low in 3072 512; do
+            for chunk in 0 1; do
+              echo "chunk $chunk"
+              UVM_VMM_PAGE_CHUNK=$chunk UVM_VMM_LOWMEM=$low vmm/kernel/linux/boot/vmm-try.sh "$RUNNER_TEMP/kernel/contiguous" "$RUNNER_TEMP/init" \
+                "delay_above_gb=1 uvm_contiguous=1"
             done
           done
-          for mem in 2048 8192; do
-            MEM=$mem UVM_VMM_LOWMEM=512 $linux/boot/vmm-try.sh "$k/byte" "$RUNNER_TEMP/init" "delay_above_gb=1 nbuf=2048 uvm_press=1"
-          done
-          gb=delay_above_gb=1
+
+      - name: Smaller tables in BSD's start
+        run: |
+          linux=vmm/kernel/linux k=$RUNNER_TEMP/kernel
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
+          UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" \
+            $linux/boot/vmm-try.sh "$k/ours" "$RUNNER_TEMP/init" "uvm_press=1 mbuf_pool=32 dtrace_kernel_symbol_mode=0"
+          now="$k,delay_above_gb=1,UVM_VMM_LOWMEM=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0,UVM_VMM_TRIM=1"
+          tables="UVM_VMM_DEFAULTS=kern.maxvnodes=20000 kern.maxkfsevents=512"
           for smp in 1 4; do
             echo "== $smp processors, 4 GB, 3000 made-up personalities"
             COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              unchanged="$k,UVM_VMM_LINKEDIT=1,UVM_VMM_WHOLE_KEXT_LIST=1" ids="$k" byte="$k/byte" dma="$k/byte,$gb,max_valid_dma_addr=512,nbuf=1024" low3072="$k/byte,$gb,nbuf=2048" \
-              low512="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=512" low256="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=256" \
-              usb256="$k/byte,$gb,nbuf=2048,UVM_VMM_LOWMEM=256,UVM_VMM_DROP_CLASSES=IOUSB*"
+              now="$now" mbuf32="$now,mbuf_pool=32" dtrace0="$now,dtrace_kernel_symbol_mode=0" "tables=$now,$tables" nbuf4096="$now,nbuf=4096" \
+              "all=$now,mbuf_pool=32,dtrace_kernel_symbol_mode=0,$tables"
           done
 
       - name: Where the rest goes
