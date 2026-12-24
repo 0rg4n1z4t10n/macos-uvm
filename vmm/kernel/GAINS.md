@@ -27,7 +27,9 @@ instructions in the loaded copy, or none.
 | Smaller tables (an eighth of the page buckets, 512 MB of page structs) | the same | **Yes**: about 1 s with other small cuts together, 6.26 against 7.27 (4 rounds, `495.log`); one by one not timed yet | `UVM_VMM_SET=vm_page_bucket_count=131072`, `UVM_VMM_LOWMEM=512` |
 | More read ahead at a page fault, no wait before a message between processors | the same | Unclear: 4.49 against 4.75 (4 rounds, `499.log`); the first name lookup 0.75 against 1.03 s (2 starts each) | `UVM_VMM_SET=preheat_min_bytes=32768:262144`, `UVM_VMM_FAST_IPI=1` |
 | The page structs above 1 GB, 5 s later or by a thread that gives way | the same | 5 s later: faster, but **`mlock` fails** until they are set up. The thread isn't timed yet | `UVM_VMM_PAGES_LATER`, `UVM_VMM_PAGES_PRIORITY=20` |
-| Kexts that a VM never uses, out of the loaded collection | the same | Not timed yet; the same without Apple's kit as the row "Fewer drivers" | `UVM_VMM_KEXTS=FILE` |
+| Kexts that a VM never uses, out of the loaded collection | the same | **Yes**: 0.8 s, 5.35 against 6.16 (3 rounds that vary a lot, `505-lost3.log`). 132 of 211 left out; what stops working without each group is in [KEXTS.md](KEXTS.md) | `UVM_VMM_KEXTS=FILE`, their entries and fixups taken out of the loaded copy |
+| Fixups and symbol tables done by the VMM | the same | **Yes**: about 0.5 s on top of the row above, 4.81 against 5.35 (the same 3 rounds) | `UVM_VMM_LINKEDIT=0`, then without `keepsyms=1` |
+| All of these but `UVM_VMM_AHEAD` (`most+link` in `trace.sh`) | the same | **Yes**: 1.5 to 1.9 s, rounds on two Macs in [BUDGET.md](BUDGET.md) | The settings of the rows above |
 | Process 1's start | the same | the same, about 1.4 to 2.2 s from exec to `main` | Not the kernel's work: the library cache is mapped and checked, then `dyld` runs |
 
 ## The time before process 1, Apple's kernel

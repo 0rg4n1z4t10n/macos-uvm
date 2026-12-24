@@ -16,7 +16,7 @@ while it loads the collection into the VM's memory, so the next start can take a
 | CD, DVD, Blu-ray and card readers | 18 | 684 | Installing from an ISO on an AHCI CD drive. Our own images don't need one |
 | Keyboard, mouse, trackpad, game controllers | 14 | 612 | Typing and clicking in a VM with a window. **Goes back for VMs with a window** |
 | Bluetooth | 10 | 576 | Bluetooth adapters. The family itself stays, since recovery loads it |
-| Disk images | 7 | 224 | `hdiutil` with the older kernel driver, for instance `ram://` disks. **Goes back into the product's list**: jobs open and make images |
+| Disk images | 7 | 224 | `hdiutil` with the older kernel driver, for instance `ram://` disks. **Goes back into the product's list**: jobs open and make images. Not proven either way: `hdiutil` says "Device not configured" with every list, since the services it asks don't run without `launchd` (`505.log`) |
 
 macOS can't fetch a left-out driver later: with this collection it's missing until the VM starts again. So an image has to say what it needs,
 and three lists cover the cases known so far:
@@ -24,7 +24,7 @@ and three lists cover the cases known so far:
 | List | Drivers | For |
 |---|---|---|
 | `sets/loaded.txt` | 79 | Measuring: exactly what recovery loads |
-| `sets/product.txt` | 86 | Runners and commands: the same plus disk images. Not started yet |
+| `sets/product.txt` | 86 | Runners and commands: the same plus disk images. One start, worked |
 | `sets/window.txt` | 118 | A VM with a window: the same plus USB, keyboard and mouse. Not started yet |
 
 Without `UVM_VMM_KEXTS` nothing is left out, which is also the way back when something is missing.

@@ -70,7 +70,7 @@ Set on 24 December. It counts from the start of our VMM to the answer to the fir
 
 | Step | Saves | Leaves | |
 |---|---|---|---|
-| Today's fastest set | | 4.05 | measured, `497.log` |
+| The full set | | 4.05 | measured, `497.log` |
 | Waiting processors use the pages first (`UVM_VMM_AHEAD`) | 0.7 | 3.35 | measured, 3 of 3 rounds, `500.log` |
 | Small disk reads answered in the processor's exit (`UVM_VMM_READ_NOW`) | 0.2 | 3.15 | measured alone, 3 of 3 rounds, `501.log`; whether it adds up with the first is still open |
 | 512 MB of page structs at the start and a smaller hash table: 2,800 pages fewer | 0.2 | 2.95 | estimate |
@@ -88,6 +88,20 @@ Why fewer pages still count with the first step: the Mac's hypervisor hands out 
 processor takes 0.35 ms instead of 0.12. The kernel needs some 12,800 pages before it starts the other processors, about a second at the best pace, and every page fewer saves some 0.08 ms.
 Using the pages on the host's side first doesn't help (`prefault` in `docs/boot-decisions.md`), so the time goes into the guest's mapping, not into finding
 the memory. Mappings of 2 MB would, but each of the three starts with them lost its Mac.
+
+### Everything that needs fewer pages, together
+
+`505-lost3.log` and `505.log` on `vmm-logs/51620132560-kernel`, starts that took turns on two Macs. Seconds from the start of our VMM to the first command's answer:
+
+| | First Mac, 3 rounds | Second Mac, 4 rounds | Median of 7 |
+|---|---|---|---|
+| Full set | 4.82, 6.08, 5.31 | 6.88, 5.56, 4.89, 4.60 | 5.31 |
+| The same without 132 kexts, fixups done by the VMM (`kexts+link`) | (another set of rounds: 5.17, 5.11, 3.61) | 4.60, 4.62, 4.34, 4.40 | 4.60 |
+| Everything (`most+link`) | 3.74, 3.62, 4.39 | 3.29, 6.61, 3.21, 3.28 | **3.62** |
+
+Everything is: `kexts+link`, 512 MB of page structs at the start, an eighth of the page buckets, `nbuf=2048`, reads of 256 KB at a page fault, `UVM_VMM_READ_NOW=128`,
+`UVM_VMM_FAST_IPI=1`, and the rest of the page structs 5 s later by a thread that gives way. The one slow start of 6.61 s was slow in every stage from the root disk on, not in one
+place. The agent answers 0.1 s before the first command does. The memory setup shrinks from 1.8 to 0.9 s, the start of BSD from 1.0 to 0.4.
 
 ### On a physical Mac
 
