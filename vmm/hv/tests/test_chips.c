@@ -67,11 +67,31 @@ test_pit(void)
 	chips_free(vm);
 }
 
+/* Firmware leaves an interrupt untaken or without its EOI behind. */
+static void
+test_pic_init_again(void)
+{
+	struct vm *vm = chips_new();
+
+	pic_init(vm);
+	lapic_put(vm, 0, APIC_OFFSET_LINT0_LVT, APIC_LVT_M | 0x700);
+	vatpic_pulse_irq(vm, 4);
+	CHECK(cpu_intr(vm, 0) == -1);
+	pic_init(vm);
+	vatpic_pulse_irq(vm, 4);
+	CHECK(cpu_intr(vm, 0) == 0x24);
+	pic_init(vm);
+	vatpic_pulse_irq(vm, 4);
+	CHECK(cpu_intr(vm, 0) == 0x24);
+	chips_free(vm);
+}
+
 int
 main(void)
 {
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	RUN(test_pit());
+	RUN(test_pic_init_again());
 	return (0);
 }

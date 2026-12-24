@@ -263,6 +263,11 @@ vatpic_icw1(struct vatpic *vatpic, struct atpic *atpic, uint8_t val)
 	atpic->rd_cmd_reg = 0;
 	atpic->poll = 0;
 	atpic->smm = 0;
+	atpic->sfn = false;
+	atpic->aeoi = false;
+	atpic->rotate = false;
+	atpic->service = 0;
+	atpic->intr_raised = false;
 
 	if ((val & ICW1_SNGL) != 0) {
 		VATPIC_CTR0(vatpic, "vatpic cascade mode required");
