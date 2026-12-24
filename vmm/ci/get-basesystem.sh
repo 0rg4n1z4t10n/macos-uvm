@@ -5,7 +5,8 @@ set -euo pipefail
 [ -f BaseSystem.cdr ] && exit 0
 dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
 src=""
-if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$dev" >/dev/null 2>&1; then
+sudo mdutil -a -i off >/dev/null 2>&1 || true
+if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount -mountOptions nobrowse,rdonly "$dev" >/dev/null 2>&1; then
   mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
   src=$(sudo find "$mp" -maxdepth 3 -name BaseSystem.dmg | head -1)
 fi
@@ -16,5 +17,6 @@ if [ -z "$src" ]; then
 fi
 echo "recovery image: $src ($(sudo du -h "$src" | cut -f1))"
 sudo cp "$src" BaseSystem.dmg && sudo chown "$USER" BaseSystem.dmg
+[ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil unmount "$dev" >/dev/null 2>&1 || true
 hdiutil convert -quiet BaseSystem.dmg -format UDTO -o BaseSystem
 rm -f BaseSystem.dmg
