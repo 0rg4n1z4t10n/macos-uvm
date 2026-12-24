@@ -1,0 +1,1 @@
+standin: ahci-hd init-bigsig serial=0 plain 4 4G BOOT_FLAGS=0x79 DROP_CLASSES=IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt* FRESH_MEMORY=0 PAGES_LATER=0 PAGE_CHUNK=0 SMC=1 SYSTEM_ID=96616c6b4e3e3b1946e91b7630e8d674 TRIM=0

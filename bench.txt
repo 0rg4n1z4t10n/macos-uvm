@@ -1,0 +1,12 @@
+BLOCK standin2 add1-3  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:unpack 1.93 1.94 0.40
+START 1 add:unpack 1.93 1.94 0.40
+START 2 add:direct 1.56 1.62 6.00
+START 3 add:netkey 1.23 1.29 0.40
+START 4 add:resign 1.21 1.27 0.40
+START 5 add:netkey 1.23 1.30 0.40
+START 6 add:direct 1.22 1.29 6.00
+START 7 add:unpack 1.93 1.94 0.40
+HOST 500 40 570 700
+DONE
