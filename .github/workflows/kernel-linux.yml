@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 16
+# run 17
 
 on:
   workflow_dispatch:
@@ -107,13 +107,6 @@ jobs:
           export VMM="$hv/build/uvm-vmm-core" MEM=4096
           try() { $linux/boot/vmm-try.sh "$1" "$RUNNER_TEMP/init" "$2"; }
           for n in 1 2 3; do UVM_VMM_LINKEDIT=0 UVM_VMM_FRESH_MEMORY=1 try "$k" "delay_above_gb=1 max_valid_dma_addr=512"; done
-          cp -R "$RUNNER_TEMP/vmm" "$RUNNER_TEMP/broken"
-          sed -i '/^drop_inside/,/^}/{/__LINKEDIT/,/memset/d}' "$RUNNER_TEMP/broken/vmm/hv/src/lib/firmware/kcprep.c"
-          make -C "$RUNNER_TEMP/broken/vmm/hv" -j4 core > /dev/null
-          for n in 1 2 3; do
-            VMM="$RUNNER_TEMP/broken/vmm/hv/build/uvm-vmm-core" UVM_VMM_LINKEDIT=0 UVM_VMM_FRESH_MEMORY=1 SECS=20 \
-              try "$k" "delay_above_gb=1 max_valid_dma_addr=512" || echo "headers left alone: no start, as expected"
-          done
 
       - name: Contiguous memory and what is put off
         run: |
@@ -137,8 +130,7 @@ jobs:
           for smp in 1 4; do
             echo "== $smp processors, 4 GB, 3000 made-up personalities"
             COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              now="$now" mbuf32="$now,mbuf_pool=32" dtrace0="$now,dtrace_kernel_symbol_mode=0" "tables=$now,$tables" nbuf4096="$now,nbuf=4096" \
-              "all=$now,mbuf_pool=32,dtrace_kernel_symbol_mode=0,$tables"
+              now="$now" wholelist="$k,delay_above_gb=1,UVM_VMM_LOWMEM=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0" "all=$now,mbuf_pool=32,dtrace_kernel_symbol_mode=0,$tables"
           done
 
       - name: Where the rest goes
