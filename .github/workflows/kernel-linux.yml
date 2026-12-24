@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Starts our own Darwin kernels with KVM, in QEMU and in uvm-vmm. They're built from Apple's public source with open stand-ins and
 # published as a pre-release; a checkout whose kernels are already there doesn't build them again (vmm/kernel/linux/README.md).
-# run 25
+# run 26
 
 on:
   workflow_dispatch:
@@ -168,11 +168,12 @@ jobs:
             echo "$(wc -l < "$list") pages, $(awk 'length > 8' "$list" | wc -l) of them above 4 GB"
             for n in 1 2 3; do UVM_VMM_LOWMEM=$low UVM_VMM_AHEAD=$list $linux/boot/vmm-try.sh "$k/both" "$k/init" "$args uvm_press=1"; done
           done
+          UVM_VMM_FAST_IPI=1 $linux/boot/vmm-try.sh "$k/both" "$k/init" "$args uvm_press=1"
           for pages in small ""; do
             echo "== pages: ${pages:-2 MB}"
             now="$k/both,delay_above_gb=1,max_valid_dma_addr=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0,UVM_KVM_MEMORY=$pages"
             low="$k/both,delay_above_gb=1,UVM_VMM_LOWMEM=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0,UVM_KVM_MEMORY=$pages"
-            $linux/boot/bench.py compare --init "$k/init" --rounds 20 now="$now" ahead="$now,UVM_VMM_AHEAD=$RUNNER_TEMP/touched-3072" \
+            sudo -E $linux/boot/bench.py compare --init "$k/init" --rounds 20 now="$now" ipi="$now,UVM_VMM_FAST_IPI=1" ahead="$now,UVM_VMM_AHEAD=$RUNNER_TEMP/touched-3072" \
               low="$low" lowahead="$low,UVM_VMM_AHEAD=$RUNNER_TEMP/touched-512"
           done
 
