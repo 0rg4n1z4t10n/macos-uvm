@@ -259,7 +259,9 @@ UVM_VMM_IOAPIC_ALWAYS=1 (stop all processors for masked IOAPIC entries too), UVM
 SMC keys at the guest's first ask), UVM_VMM_LATE_CPUS=1 (create processors when the guest starts them),
 FB=1 in direct-boot.sh (a framebuffer). UVM_VMM_CFG_MEM=1 maps bus 0's config space read-only into the guest.
 UVM_VMM_FILL=up|down (being timed) gives the VMM a processor of its own, hidden from the guest, that uses each page of guest
-memory once from a low-priority thread, waiting while the guest takes pages itself (UVM_VMM_FILL_QUIET, 1 ms): see src/lib/fill.c.
+memory once from a low-priority thread, waiting while the guest takes pages itself (UVM_VMM_FILL_QUIET, 20 ms): see src/lib/fill.c.
+The host gives out first touches about one at a time, so it doesn't shorten the boot (082: 6.62 s against 6.21 over six
+starts each) and slows memory the guest uses meanwhile; it is for time the guest spends waiting, as a runner before its job.
 
 One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloaded (`BaseSystem.dmg`) or an APFS image (`.cdr`):
 
@@ -271,8 +273,8 @@ One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloade
 the interface for the uvm tool: it finds uvm-vmm-core beside itself, takes `DISKS=PATH[:ro],...` (attached in order
 after the base), `SERIAL=PATH`, and with `EVENTS_FD=N` stays the VMM's parent, writes `started` and `exited` JSON
 lines to that descriptor and exits 0 (powered off), 2 (bad arguments or files), 10 (reset), 11 (triple fault),
-12 (VMM error), 13 (VMM not run), 14 (forced power off) or 128+N (signal N). SIGTERM is the power button, SIGQUIT
-powers off; both are passed to the VMM. The full list is at the top of uvm-start.c.
+12 (VMM error), 13 (VMM not run), 14 (forced power off) or 128+N (signal N). SIGTERM presses the ACPI power button,
+which macOS recovery ignores (session 082), so a graceful stop goes through the agent; SIGQUIT powers off. The full list is at the top of uvm-start.c.
 
 It converts a `.dmg` to a raw disk once, takes the kernel collection and boot UUID from the image's
 Preboot volume, makes the VM's own `system-id` once (kept in VMDIR, so a VM keeps its platform UUID and

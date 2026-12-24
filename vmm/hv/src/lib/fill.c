@@ -7,7 +7,7 @@
  *   UVM_VMM_FILL=up|down    from the lowest or the highest address
  *   UVM_VMM_FILL=FILE       first the pages of FILE, "ADDRESS [PAGES]" per line in hexadecimal, as UVM_VMM_TOUCHED
  *                           writes them, in that order; then the rest from the lowest address
- *   UVM_VMM_FILL_QUIET=MS   wait until the guest has taken no new page for MS milliseconds before each batch (1;
+ *   UVM_VMM_FILL_QUIET=MS   wait until the guest has taken no new page for MS milliseconds before each batch (20;
  *                           0 never waits). KVM doesn't tell when the guest takes a page, so it never waits there
  *   UVM_VMM_FILL_AFTER=S    start S seconds after the VMM (0)
  *   UVM_VMM_FILL_BATCH=N    pages between two looks (64)
@@ -229,7 +229,7 @@ uvm_fill_start(int vcpu)
 		return;
 	}
 	down = strcmp(how, "down") == 0;
-	quiet_ns = (uint64_t)((q != NULL ? atof(q) : 1) * 1e6);
+	quiet_ns = (uint64_t)((q != NULL ? atof(q) : 20) * 1e6);
 	if (b != NULL && atoi(b) > 0)
 		batch = (uint64_t)atoi(b);
 	if (getenv("UVM_VMM_FILL_MB") != NULL && atoi(getenv("UVM_VMM_FILL_MB")) > 0)
