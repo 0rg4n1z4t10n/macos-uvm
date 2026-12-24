@@ -1,3 +1,3 @@
-# Rounds 3 and 4 of script 494's comparison.
+# The default with the shorter kext list (trim) against everything that saves time in its stage (more), four rounds.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-round 43 best hash nbuf; round 44 best hash nbuf; averages best hash nbuf; "$B/vm-down.sh"
+for r in 51 52 53 54; do round $r trim more; done; averages trim more; "$B/vm-down.sh"

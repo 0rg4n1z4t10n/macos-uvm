@@ -9,6 +9,7 @@
 # low: best with 512 MB below 4 GB instead of 3, so max_valid_dma_addr isn't needed. early: best with APFS's container not waiting for BSD's start.
 # small: best with smaller tables for vnodes and file events, and without the Xsan partition driver (linux/DISK-WAIT.md).
 # hash: best with an eighth of the buckets in the table that finds an object's pages, 0.5 instead of 4 MB. nbuf: best with 4096 buffer headers.
+# more: best, hash and low in one.
 # rtc: best with 128 bytes of clock memory instead of 256 (linux/PCI.md).
 # tscd: best with the timer set by one TSC deadline instead of three accesses to the APIC's page. x2APIC stays off.
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
@@ -39,6 +40,7 @@ try() {
     small) best image "small-$2" UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" UVM_VMM_DROP_DRIVERS=com.apple.driver.AppleXsanScheme ;;
     hash) best image "hash-$2" UVM_VMM_SET=vm_page_bucket_count=131072 ;;
     nbuf) best image "nbuf-$2" BOOT_ARGS="${quick/ keepsyms=1/} nbuf=4096" ;;
+    more) best image "more-$2" UVM_VMM_SET=vm_page_bucket_count=131072 UVM_VMM_LOWMEM=512 BOOT_ARGS="serial=0 delay_above_gb=1" ;;
     rtc) best image "rtc-$2" UVM_VMM_SMALL_RTC=1 ;;
     tscd) best image "tscd-$2" UVM_VMM_TSC_DEADLINE=1 ;;
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
