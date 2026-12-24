@@ -2,6 +2,7 @@
  * UVM_VMM_READY=FILE: the kernel as kcboot.c leaves it in guest memory after copying, trimming and changing it, kept from one start for the next.
  * That start maps the file in place of the memory, privately: no copy, and a page comes from the file when the guest first uses it.
  * The file's first page holds a key, everything that the content depends on. With another key the file is made again.
+ * It's written under a name of its own and renamed when it's complete and on the disk, so a start at the same time finds the old file, the new one or none.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -68,7 +69,7 @@ ready_save(const char *path, const char *key, const uint8_t *guest, const struct
 		if (memcmp(guest + what->gpa + at, zero, n) != 0)
 			ok = pwrite(fd, guest + what->gpa + at, n, (off_t)(PAGE + at)) == (ssize_t)n;
 	}
-	ok = ok && pwrite(fd, &h, sizeof(h), 0) == (ssize_t)sizeof(h);
+	ok = ok && pwrite(fd, &h, sizeof(h), 0) == (ssize_t)sizeof(h) && fsync(fd) == 0;
 	ok = close(fd) == 0 && ok;
 	if (!ok || rename(name, path) != 0) {
 		fprintf(stderr, "kcboot: the prepared kernel isn't kept: %s\n", strerror(errno));
