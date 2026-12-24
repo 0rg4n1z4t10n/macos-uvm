@@ -1,19 +1,13 @@
-# UVM_VMM_LAZY_TIMER: timers that are set early enough stay as they are. First whether all of them still go off on time (guest/naps.c), without
-# it and with it; then its time. Before that (near): locks close to the kernel's limit and above it, with the limit raised by process 1 and as Apple has it;
-# nearly all of the memory for one program, and five that lock 500 MB each at once.
+# Where the time of the best set goes (most+link): the kernel's own trace, then with the VMM's samples; a Mac was lost at the start of the latter in 505, so it comes late.
+# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
+# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-naps() {
-  local d=vm-hfs-$1-n; HELD=1 try "$1" n; [ -s "$d/ready.json" ] || return 1
-  sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
-  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
+KIND=kt try most+link t; sleep 10; KIND=prof try most+link p
+short() {
+  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
+  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
+  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
+  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
+  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
 }
-near() {
-  local d=vm-hfs-$1-w mb; HELD=1 FIRST=${2:-} try "$1" w; [ -s "$d/ready.json" ] || return 1
-  for mb in 2600 2900; do sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 400 -- /tmp/memnow -n $mb | sed "s/^/NEAR $1 /"; done
-  sudo python3 "$B/uvmctl.py" --vsock "$d" exec -- /usr/sbin/sysctl vm.global_user_wire_limit vm.page_wire_count; down "hfs-$1-w"
-}
-near late; near now
-export AFTER=500; FIRST=3600 try late all; FIRST=3600 try now all
-FIRSTCMD='for i in 1 2 3 4 5; do /tmp/memnow -n 500 & done; wait' try late many; FIRSTCMD='for i in 1 2 3 4 5; do /tmp/memnow -n 500 & done; wait' try now many; unset AFTER
-naps full; naps lazy && grep -q "50.0 s" "$main/log/naps-lazy.txt" && turns 3 full lazy
-grep -h "kcboot: the timer" "$main/log/vmm-lazy-n.txt"; cat log/rows.txt
+for i in $(seq 12); do short "$i" traced; short "$i" plain; done

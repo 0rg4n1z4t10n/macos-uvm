@@ -73,6 +73,7 @@ as() {
       low*) part=${part#low}; env+="UVM_VMM_LOWMEM=${part:-512}"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
       link) env+="UVM_VMM_LINKEDIT=0"$'\n'; args=${args/ keepsyms=1/} ;;
       kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
+      prod) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/product.txt"$'\n' ;;
       buf) args+=" nbuf=2048" ;;
       colors1) args+=" colors=1" ;;
       clump2) args+=" clump_size=2" ;;
