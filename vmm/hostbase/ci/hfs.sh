@@ -1,5 +1,5 @@
 # Sourced after lib.sh by the scripts that compare hfs/disk.img with apfs.cdr of the same recovery files.
-# both_disks makes them, and the kernel for both in kit/; one hfs-TAG or one apfs-TAG is one start, with the kernel in KIT (kit).
+# HFS names another folder for the first. both_disks makes them, and the kernel for both in kit/; one hfs-TAG or one apfs-TAG is one start, with the kernel in KIT (kit).
 both_disks() {
   "$B/get-basesystem.sh"
   PID1=uvm EARLY='' JOB="agent net dns" UNCOMPRESS=${REPACK-System/Library/dyld usr/lib/dyld} INSPECT=0 "$W/vmm/recovery/mkrecovery.sh" BaseSystem.cdr apfs.cdr facts.txt | grep mkrecovery
@@ -16,8 +16,8 @@ both_disks() {
 export UVM_VMM_TRIM=1 UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*" UVM_VMM_PAGE_CHUNK=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_MARKS=1
 export UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootdev,rootvp,rootvnode
 one() {
-  local disk=apfs.cdr dir=vm-$1; [ "${1%%-*}" = hfs ] && disk=hfs/disk.img
+  local disk=apfs.cdr dir=vm-$1; [ "${1%%-*}" = hfs ] && disk=${HFS:-hfs}/disk.img
   mkdir -p "$dir"; cp "${KIT:-kit}/boot.kc" "$dir/"
-  if [ "${1%%-*}" = hfs ]; then sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1; else cat kit/boot-uuid; fi > "$dir/boot-uuid"
+  if [ "${1%%-*}" = hfs ]; then sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' "${HFS:-hfs}/image.json" | head -1; else cat kit/boot-uuid; fi > "$dir/boot-uuid"
   boot "$1" "$B/direct-boot.sh" "$disk" "$dir"; steps "$1"
 }

@@ -56,13 +56,15 @@ struct item {
 	struct item *parent, *child, *next;
 	char *name, *host, *target;
 	uint8_t *head, *tail;       /* what the first PAGE bytes and those from TAIL_AT on are instead */
-	uint64_t size, mtime, inode, host_size, tail_at;
+	uint8_t *page;              /* what the PAGE bytes from PAGE_AT on are instead */
+	uint64_t size, mtime, inode, host_size, tail_at, page_at;
 	uint32_t id, uid, gid, block, children;
 	mode_t mode;
 };
 
 static char volume[256] = "uvm";
 static struct item *root;
+static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
 static void die(const char *fmt, ...)
@@ -275,6 +277,11 @@ static uint8_t *put32(uint8_t *p, uint32_t v)
 	return p + 4;
 }
 
+static uint32_t get32le(const uint8_t *p)
+{
+	return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
 static uint64_t get64le(const uint8_t *p)
 {
 	uint64_t v = 0;
@@ -294,7 +301,135 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
 /* The kernel reads the signature of the whole library cache before the first program starts: 32 bytes for
  * each 4 KB of it. A signature with the first 20 bytes of each hash is one the kernel knows as well, and
  * can be made from the old one without reading the cache: only the first page changes, which notes the
- * signature's length. vmm/recovery/resign.py does the same to a copy of the file. */
+ * signature's length. vmm/recovery/resign.py does the same to a copy of the file.
+ * With CACHE_HASHES=code only the part up to the end of the code has hashes (a "scatter" range): the kernel
+ * takes other pages unchecked, as long as nobody runs them. It gives the page after the range the next hash,
+ * so there is one more. */
+static uint64_t code_pages(const uint8_t *head, uint64_t pages)
+{
+	uint64_t end = 0;
+	uint32_t at = (uint32_t)get64le(head + 0x10), count = (uint32_t)(get64le(head + 0x10) >> 32);
+	const char *which = getenv("CACHE_HASHES");
+	if (which == NULL || strcmp(which, "code") != 0 || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
+		return pages;
+	for (const uint8_t *m = head + at; m < head + at + 32 * count; m += 32)
+		if (m[28] & 4 && get64le(m + 8) + get64le(m + 16) > end)
+			end = get64le(m + 8) + get64le(m + 16);
+	return end == 0 || end / PAGE + 1 >= pages ? pages : end / PAGE;
+}
+
+/* The first name lookup of a program has libsystem_info load libnetwork, and 212 libraries with it, 20 MB of
+ * them read for the first time: 1.3 s. Libinfo's si_getaddrinfo.c uses it to wake a VPN for the name and to
+ * make IPv6 addresses where a network has no IPv4, neither of which a VM behind our network has. The function
+ * that loads it, _gai_load_libnetwork_once, runs through pthread_once and gives nothing back, and lookups
+ * go on without the library, so here it returns at once. LIBNETWORK=1 keeps it. */
+static bool in_file(const uint8_t *head, uint64_t address, uint64_t len, uint64_t *at)
+{
+	uint32_t maps = get32le(head + 0x10), count = get32le(head + 0x14);
+	if (count > (PAGE - 0x100) / 32 || maps > PAGE - 32 * count)
+		return false;
+	for (const uint8_t *m = head + maps; m < head + maps + 32 * count; m += 32) {
+		uint64_t start = get64le(m), size = get64le(m + 8);
+		if (address >= start && len <= size && address - start <= size - len) {
+			*at = get64le(m + 16) + (address - start);
+			return true;
+		}
+	}
+	return false;
+}
+
+static uint8_t *read_part(int fd, const uint8_t *head, uint64_t address, uint64_t len)
+{
+	uint64_t at;
+	uint8_t *p = NULL;
+	if (len == 0 || len > 16 << 20 || !in_file(head, address, len, &at))
+		return NULL;
+	p = need(malloc(len));
+	if (read_at(fd, p, len, at))
+		return p;
+	free(p);
+	return NULL;
+}
+
+static uint64_t find_library(int fd, const uint8_t *head, const char *path)
+{
+	uint32_t table = get32le(head + 0x1c0), count = get32le(head + 0x1c4);
+	uint64_t found = 0;
+	if (get32le(head + 0x10) <= 0x1c4 || count == 0 || count > 1 << 16)
+		return 0;
+	uint8_t *images = need(malloc(32 * (size_t)count));
+	if (read_at(fd, images, 32 * (size_t)count, table))
+		for (uint32_t n = 0; n < count && !found; n++) {
+			char name[128] = "";
+			if (pread(fd, name, sizeof name - 1, get32le(images + 32 * n + 24)) > 0 && !strcmp(name, path))
+				found = get64le(images + 32 * n);
+		}
+	free(images);
+	return found;
+}
+
+static bool quiet_lookup(int fd, const uint8_t *head, uint8_t **page, uint64_t *page_at)
+{
+	enum { LOADS = 16384 };
+	static const char wanted[] = "/usr/lib/libnetwork.dylib";
+	static const uint8_t entry[] = {0x55, 0x48, 0x89, 0xe5};
+	const char *keep = getenv("LIBNETWORK");
+	uint64_t library, text_at = 0, text_len = 0, strings_at = 0, strings_len = 0, name = 0, load = 0, at;
+	uint8_t *macho = NULL, *text = NULL, *strings = NULL;
+	bool done = false;
+
+	if ((keep && *keep == '1') || !(library = find_library(fd, head, "/usr/lib/system/libsystem_info.dylib")) ||
+	    !(macho = read_part(fd, head, library, LOADS)) || get32le(macho) != 0xfeedfacf || get32le(macho + 4) != 0x1000007)
+		goto end;
+	for (uint32_t c = 0, p = 32; c < get32le(macho + 16) && p <= LOADS - 72; c++) {
+		uint32_t len = get32le(macho + p + 4);
+		if (len < 8 || len > LOADS - p)
+			goto end;
+		if (get32le(macho + p) == 0x19 && !strcmp((char *)macho + p + 8, "__TEXT"))
+			for (uint32_t s = 0; s < get32le(macho + p + 64) && 72 + 80 * (s + 1) <= len; s++) {
+				const uint8_t *section = macho + p + 72 + 80 * s;
+				if (!strncmp((const char *)section, "__text", 16))
+					text_at = get64le(section + 32), text_len = get64le(section + 40);
+				else if (!strncmp((const char *)section, "__cstring", 16))
+					strings_at = get64le(section + 32), strings_len = get64le(section + 40);
+			}
+		p += len;
+	}
+	if (!(text = read_part(fd, head, text_at, text_len)) || !(strings = read_part(fd, head, strings_at, strings_len)))
+		goto end;
+	for (uint64_t n = 0; n + sizeof wanted <= strings_len; n++)
+		if ((n == 0 || strings[n - 1] == 0) && !memcmp(strings + n, wanted, sizeof wanted))
+			name = strings_at + n;
+	int uses = 0;
+	for (uint64_t n = 0; name && n + 7 <= text_len; n++)
+		if (text[n] == 0x48 && text[n + 1] == 0x8d && text[n + 2] == 0x3d &&
+		    text_at + n + 7 + (uint64_t)(int64_t)(int32_t)get32le(text + n + 3) == name)
+			load = n, uses++;
+	if (uses != 1)
+		goto end;
+	uint64_t start = load;
+	while (start && load - start < 512 && memcmp(text + start, entry, sizeof entry))
+		start--;
+	if (memcmp(text + start, entry, sizeof entry) || !in_file(head, text_at + start, 1, &at) || at < PAGE)
+		goto end;
+	*page_at = at / PAGE * PAGE;
+	*page = need(malloc(PAGE));
+	if (!read_at(fd, *page, PAGE, *page_at) || (*page)[at % PAGE] != entry[0]) {
+		free(*page);
+		*page = NULL;
+		goto end;
+	}
+	(*page)[at % PAGE] = 0xc3;
+	fprintf(stderr, "hostfs: name lookups don't load libnetwork (%#llx, %llu bytes before its name is used)\n",
+	    (unsigned long long)(text_at + start), (unsigned long long)(load - start));
+	done = true;
+end:
+	free(macho);
+	free(text);
+	free(strings);
+	return done;
+}
+
 static bool sign_cache(struct item *i)
 {
 	enum { SUPER = 0xfade0cc0, DIRECTORY = 0xfade0c02, REQUIREMENTS = 0xfade0c01, CMS = 0xfade0b01, KEEP = 20, FIXED = 88 };
@@ -325,27 +460,37 @@ static bool sign_cache(struct item *i)
 	if (get32(directory + 28) != pages || hashes > left || pages * 32 > left - hashes || name >= left ||
 	    !memchr(directory + name, 0, left - name))
 		goto end;
-	size_t name_len = strlen((const char *)directory + name) + 1, first = FIXED + name_len + 2 * KEEP;
-	size_t length = first + pages * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
+	uint64_t covered = code_pages(head, pages), slots = covered < pages ? covered + 1 : pages;
+	size_t name_len = strlen((const char *)directory + name) + 1, scatter = covered < pages ? 48 : 0, first = FIXED + name_len + scatter + 2 * KEEP;
+	size_t length = first + slots * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
 	uint8_t *tail = need(calloc(1, room)), *p = tail;
 	for (int b = 0; b < 8; b++)
 		head[0x30 + b] = (uint8_t)((uint64_t)room >> 8 * b);
 	uint32_t index[] = {SUPER, (uint32_t)total, 3, 0, 36, 2, (uint32_t)(36 + length), 0x10000, (uint32_t)(48 + length),
-	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)pages, (uint32_t)at, KEEP << 24 | 3 << 16 | 12};
+	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)slots, (uint32_t)at, KEEP << 24 | 3 << 16 | 12,
+	    0, scatter ? (uint32_t)(FIXED + name_len) : 0};
 	for (size_t n = 0; n < sizeof index / sizeof *index; n++)
 		p = put32(p, index[n]);
 	p = tail + 36 + FIXED;
 	memcpy(p, directory + name, name_len);
 	p += name_len;
+	if (scatter)
+		put32(p, (uint32_t)covered);
+	p += scatter;
 	put32(put32(put32(none, REQUIREMENTS), 12), 0);
 	sha256(none, sizeof none, hash);
 	memcpy(p, hash, KEEP);
 	p += 2 * KEEP;
 	sha256(head, PAGE, hash);
 	memcpy(p, hash, KEEP);
-	for (uint64_t n = 1; n < pages; n++)
+	for (uint64_t n = 1; n < slots; n++)
 		memcpy(p + n * KEEP, directory + hashes + n * 32, KEEP);
-	p += pages * KEEP;
+	if (quiet_lookup(fd, head, &i->page, &i->page_at) && i->page_at / PAGE < slots) {
+		sha256(i->page, PAGE, hash);
+		memcpy(p + i->page_at / PAGE * KEEP, hash, KEEP);
+		changed_cache = true;
+	}
+	p += slots * KEEP;
 	memcpy(p, none, sizeof none);
 	put32(put32(p + sizeof none, CMS), 8);
 	i->head = head;
@@ -418,6 +563,14 @@ static void read_spec(const char *path)
 	}
 	free(line);
 	fclose(f);
+	if (changed_cache) {
+		static uint8_t names[] = "libnetwork\n";
+		struct item *i = at_path("/usr/local/uvm/changed", S_IFREG | 0444);
+		i->host = NULL;
+		i->tail = names;
+		i->tail_at = 0;
+		i->size = sizeof names - 1;
+	}
 }
 
 /* Where the disk goes: a map (contents of host files by reference) or an image. */
@@ -505,18 +658,31 @@ static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t 
 	close(fd);
 }
 
-static void put_file(uint64_t disk, const struct item *i)
+static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint64_t end)
 {
-	uint64_t from = i->head ? PAGE : 0, len = (i->tail ? i->tail_at : i->size) - from;
-	if (i->head) {
-		put(disk, i->head, PAGE);
-		put(disk + i->tail_at, i->tail, i->size - i->tail_at);
-	}
+	uint64_t len = end - from;
+	if (len == 0)
+		return;
 	out.theirs += len;
 	if (out.copy)
 		copy_file(i->host, i->host_size, i->mtime, from, len, disk + from);
 	else
 		add_run(disk + from, len, from, name_file(i->host, i->host_size, i->mtime, i->inode));
+}
+
+static void put_file(uint64_t disk, const struct item *i)
+{
+	uint64_t from = i->head ? PAGE : 0, end = i->tail ? i->tail_at : i->size;
+	if (i->head)
+		put(disk, i->head, PAGE);
+	if (i->tail)
+		put(disk + i->tail_at, i->tail, i->size - i->tail_at);
+	if (i->page) {
+		put_theirs(disk, i, from, i->page_at);
+		put(disk + i->page_at, i->page, PAGE);
+		from = i->page_at + PAGE;
+	}
+	put_theirs(disk, i, from, end);
 }
 
 static int by_disk(const void *a, const void *b)
@@ -1035,10 +1201,11 @@ static void make_disk(void)
 
 	const uint8_t *p = part_id;
 	printf("{\"volume\": \"%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X\", \"disk\": %llu, \"files\": %llu, "
-	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
+	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"changed\": [%s], \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
 	    p[3], p[2], p[1], p[0], p[5], p[4], p[7], p[6], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15],
 	    (unsigned long long)disk_size, (unsigned long long)nfiles, (unsigned long long)nfolders, (unsigned long long)nlinks,
-	    (unsigned long long)out.theirs, (unsigned long long)out.own, (unsigned long long)skipped_private,
+	    (unsigned long long)out.theirs, (unsigned long long)out.own, changed_cache ? "\"libnetwork\"" : "",
+	    (unsigned long long)skipped_private,
 	    (unsigned long long)skipped_names);
 }
 

@@ -3,6 +3,9 @@
 #   mkbase.sh DIR     DIR/disk.img (HFS+, vmm/hostbase), DIR/boot.kc and DIR/boot-uuid (media=UUID)
 # ROOTFS=apfs makes DIR/disk.cdr with mkrecovery.sh instead (slower to build and to start); its kernel
 # collection and boot UUID are taken from the image by direct-boot.sh. PID1 (uvm, or uvm-init) applies to APFS.
+# For a macOS build that vmm/guest/warm has no list for, it starts the image once to make the list, then makes the
+# image again with it (WARMLIST=0: not). Commit the new list.
+# LIBNETWORK=1 and WARM go on to hostbase.sh (vmm/hostbase/hostfs.c, base-spec.sh); they apply to HFS+.
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,8 +29,14 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
-sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
-sudo chown -R "$(id -u)" "$out/hfs"
-mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs boot.kc.src
-sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid
+image() {
+  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
+  sudo chown -R "$(id -u)" "$out/hfs"
+  mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs
+  sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid
+}
+image
+build=$(plutil -extract ProductBuildVersion raw "$mnt/System/Library/CoreServices/SystemVersion.plist")
+if [ "${WARMLIST:-1}" = 1 ] && [ ! -f "$here/../guest/warm/$build.txt" ] && "$here/warmlist.sh" "$out" "$here/../guest/warm/$build.txt"; then image; fi
+rm -f boot.kc.src
 echo "$out/disk.img: $(cat boot-uuid)"

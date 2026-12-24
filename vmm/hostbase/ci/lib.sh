@@ -15,13 +15,12 @@ steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {
 boot() {
   local tag=$1 dir=vm-$1 w g; shift
   mkdir -p "$dir/vsock"; rm -f "$dir/ready.json" "$dir/vmm.t" "$dir"/vsock/00000002.*
-  python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" > "$dir/ready.json" 2> "$dir/ready.err" & w=$!
+  ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- /bin/sh -c true > "$dir/ready.json" 2> "$dir/ready.err" & w=$!
   for _ in $(seq 60); do [ -S "$dir/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   now > "$dir/t0"
   UVM_T0=$(cat "$dir/t0") UVM_VMM_STARTED=$PWD/$dir/vmm.t VMDIR=$dir "$@" > "$dir/start.log" 2>&1 || { echo "$tag: not started"; tail -5 "$dir/start.log"; }
-  ( while sleep 0.5; do pgrep -f uvm-vmm-core > /dev/null || { sleep 1; kill $w; }; done ) 2> /dev/null & g=$!
+  ( while sleep 0.5; do pgrep -f uvm-vmm-core > /dev/null || { sleep 1; ${NET:+sudo} kill $w; }; done ) 2> /dev/null & g=$!
   wait $w; kill $g 2> /dev/null; wait $g 2> /dev/null
-  if [ -s "$dir/ready.json" ]; then guest "$tag" true && now > "$dir/cmd.t"; fi
   [ -s "$dir/ready.json" ] && guest "$tag" "cd /var/run; cat uvm-init.txt; ${NET:+until [ -s uvm-net.txt ]; do sleep 0.1; done; echo net \$(cat uvm-net.txt)}" 2> /dev/null | tr '\n' ' ' > "$dir/marks.txt"
   python3 - "$tag" "$dir" <<'P' | tee -a log/rows.txt
 import json, sys
@@ -31,9 +30,10 @@ def read(name):
     except OSError: return ""
 t0 = float(read("t0"))
 ready = json.loads(read("ready.json").splitlines()[0])["t"] if read("ready.json").strip() else None
-cmd = float(read("cmd.t")) - t0 if read("cmd.t") else None
+cmd = ([json.loads(l).get("t") for l in read("ready.json").splitlines()[1:]] or [None])[0]
+told = json.loads(read("ready.json").splitlines()[0]).get("guest", {}) if ready else {}
 vmm = cmd + t0 - float(read("vmm.t")) if cmd and read("vmm.t").strip() else None
-print("ROW %-14s %s | guest: %s" % (tag, " ".join("%.2f" % x if x else "-" for x in (ready, cmd, vmm)), read("marks.txt")))
+print("ROW %-14s %s | guest: %sagent %s" % (tag, " ".join("%.2f" % x if x else "-" for x in (ready, cmd, vmm)), read("marks.txt"), " ".join("%s %.6f" % (k[:-2], told[k] / 1e9) for k in ("startNs", "listenNs", "nowNs") if k in told)))
 P
   grep -a "kcboot:\|changed since\|map of host" "$dir/vmm.err" | head -4
   cp "$dir/serial.log" "log/serial-$tag.log" 2> /dev/null; cp "$dir/vmm.err" "log/vmm-$tag.err" 2> /dev/null

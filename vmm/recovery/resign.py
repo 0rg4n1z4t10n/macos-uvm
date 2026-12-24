@@ -6,6 +6,7 @@ copies it before the first program starts. SHA-256 cut to 20 bytes is a hash typ
 makes that 4 MB. The file must be stored uncompressed (unpack.py).
 
 resign.py [-n] FILE...     -n: only say what the signature is
+Env: CACHE_HASHES=code hashes only the part up to the end of the code, see hostbase/hostfs.c.
 """
 import hashlib, os, struct, sys
 
@@ -30,18 +31,28 @@ def describe(cd):
             "pages": f[7], "limit": f[8], "hash size": f[9], "hash type": f[10], "platform": f[11], "page shift": f[12]}
 
 
-def codedir(identifier, hashes, limit):
+def code_pages(header, pages):
+    at, count = struct.unpack_from("<2I", header, 0x10)
+    if os.environ.get("CACHE_HASHES") != "code" or count > (PAGE - 0x100) // 32 or at > PAGE - 32 * count:
+        return pages
+    maps = [struct.unpack_from("<3Q2I", header, at + 32 * i) for i in range(count)]
+    end = max([size + offset for _, size, offset, _, prot in maps if prot & 4], default=0)
+    return pages if end == 0 or end // PAGE + 1 >= pages else end // PAGE
+
+
+def codedir(identifier, hashes, limit, covered):
     name = identifier.encode() + b"\0"
     specials = 2
     reqs = struct.pack(">3I", REQS, 12, 0)
     slots = hashlib.sha256(reqs).digest()[:KEEP] + bytes(KEEP)
     names = 88
-    first = names + len(name) + len(slots)
+    scatter = struct.pack(">2I", covered, 0).ljust(48, b"\0") if covered else b""
+    first = names + len(name) + len(scatter) + len(slots)
     head = struct.pack(">9I4B", CODEDIR, first + len(hashes), 0x20400, ADHOC, first, names, specials, len(hashes) // KEEP, limit,
                        KEEP, SHA256_TRUNCATED, 0, PAGE.bit_length() - 1)
-    head += struct.pack(">4IQ3Q", 0, 0, 0, 0, 0, 0, 0, 0)
+    head += struct.pack(">4IQ3Q", 0, names + len(name) if scatter else 0, 0, 0, 0, 0, 0, 0)
     assert len(head) == names
-    return head + name + slots + hashes, reqs
+    return head + name + scatter + slots + hashes, reqs
 
 
 def main(path, look):
@@ -58,7 +69,7 @@ def main(path, look):
         assert at % PAGE == 0 and at < 1 << 32
 
         def build(page0):
-            cd, reqs = codedir(old[0]["identifier"], hashlib.sha256(page0).digest()[:KEEP] + rest, at)
+            cd, reqs = codedir(old[0]["identifier"], hashlib.sha256(page0).digest()[:KEEP] + rest, at, covered if covered < at // PAGE else 0)
             parts = [(0, cd), (2, reqs), (0x10000, struct.pack(">2I", CMS, 8))]
             where, table, body = 12 + 8 * len(parts), b"", b""
             for slot, blob in parts:
@@ -66,8 +77,9 @@ def main(path, look):
                 body += blob
             return struct.pack(">3I", SUPER, where + len(body), len(parts)) + table + body
 
+        covered = code_pages(header, at // PAGE)
         f.seek(PAGE)
-        rest = b"".join(hashlib.sha256(f.read(PAGE)).digest()[:KEEP] for _ in range(at // PAGE - 1))
+        rest = b"".join(hashlib.sha256(f.read(PAGE)).digest()[:KEEP] for _ in range(min(covered + 1, at // PAGE) - 1))
         new = -(-len(build(header)) // PAGE) * PAGE
         header = header[:0x30] + struct.pack("<Q", new) + header[0x38:]
         f.seek(0)
