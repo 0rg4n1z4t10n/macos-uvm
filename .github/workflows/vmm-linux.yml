@@ -1,0 +1,53 @@
+name: vmm-linux
+
+on:
+  push:
+    branches: [claude/project-thread-41damb]
+    paths:
+      - 'vmm/**'
+      - '.github/workflows/vmm-linux.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vmm-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host
+        run: |
+          uname -r; nproc; free -m | sed -n 2p
+          grep -m1 'model name' /proc/cpuinfo
+          grep -m1 -o -w -E 'vmx|svm' /proc/cpuinfo || echo 'no vmx/svm flag'
+          systemd-detect-virt || true
+          ls -l /dev/kvm; id
+          lsmod | grep kvm || true
+          for m in kvm_intel kvm_amd; do
+            test -d /sys/module/$m || continue
+            for p in nested ept npt unrestricted_guest avic enable_apicv vnmi; do
+              f=/sys/module/$m/parameters/$p
+              test ! -e $f || echo "$m $p $(sudo cat $f)"
+            done
+          done
+      - name: Open /dev/kvm to the runner user
+        run: |
+          test -w /dev/kvm && echo 'already writable' || echo 'not writable'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          test -w /dev/kvm || sudo chmod 0666 /dev/kvm
+          ls -l /dev/kvm
+      - name: Probe
+        run: |
+          cc -O2 -Wall -o "$RUNNER_TEMP/kvmprobe" vmm/kvm/probe/kvmprobe.c
+          for i in 1 2 3; do "$RUNNER_TEMP/kvmprobe" > "$RUNNER_TEMP/out.$i" || { cat "$RUNNER_TEMP/out.$i"; exit 1; }; done
+          cat "$RUNNER_TEMP/out.1"
+          grep -h -E '_us|ns_per' "$RUNNER_TEMP"/out.[23]
