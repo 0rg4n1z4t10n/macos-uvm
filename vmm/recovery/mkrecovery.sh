@@ -2,10 +2,10 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [SSHKEY=FILE.pub] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
 # PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest). TRIM=1 makes
-# Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. SSHKEY
-# lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
+# Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
+# makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -48,7 +48,9 @@ lap "recovery attached"
 ) > "$facts" 2>&1
 lap "recovery inspected"
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
-sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" --add com.github.uvm.init=/usr/local/uvm/init.sh
+job=(--add com.github.uvm.init=/usr/local/uvm/init.sh)
+[ "${JOB:-}" = agent ] && job=(--add-plist "$here/com.github.uvm.agent.plist")
+sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" "${job[@]}"
 { echo "== launchd jobs"; cat /tmp/uvm-jobs.txt; } >> "$facts"
 sudo mkdir -p "$sys/usr/local/uvm"
 sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$here/vsockd.pl" "$sys/usr/local/uvm/"
@@ -75,7 +77,6 @@ if [ -n "${TRIM:-}" ]; then
   sudo cp "$here/datavolume.sh" "$rc" && sudo chmod 755 "$rc"
   rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
   sudo cp "$here/rc.cdrom.sh" "$rc" && sudo chmod 555 "$rc"
-  sudo cp "$here/com.github.uvm.agent.plist" "$sys/System/Library/LaunchDaemons/"
 fi
 if [ -n "${SSHKEY:-}" ]; then
   k=$(mktemp -d); ssh-keygen -q -t ed25519 -N "" -f "$k/ssh_host_ed25519_key"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List and change the launchd jobs of a recoveryOS root.
 
-Usage: launchd-edit.py ROOT REPORT [--disable REGEX]... [--add LABEL=PROGRAM]
+Usage: launchd-edit.py ROOT REPORT [--disable REGEX]... [--add LABEL=PROGRAM] [--add-plist FILE]
 
 launchd on macOS 11+ takes system jobs from the cache System/Library/xpc/launchd.plist,
 so jobs are disabled and added there. Every job is listed in REPORT with its program and
@@ -14,6 +14,7 @@ ap.add_argument("root")
 ap.add_argument("report")
 ap.add_argument("--disable", action="append", default=[])
 ap.add_argument("--add", action="append", default=[])
+ap.add_argument("--add-plist", action="append", default=[])
 a = ap.parse_args()
 
 cache = os.path.join(a.root, "System/Library/xpc/launchd.plist")
@@ -26,6 +27,15 @@ def new_job(label, prog):
     return {"Label": label, "ProgramArguments": [prog], "RunAtLoad": True,
             "StandardOutPath": "/dev/console", "StandardErrorPath": "/dev/console",
             "UserName": "root", "POSIXSpawnType": "Interactive"}
+
+added = {}
+for spec in a.add:
+    label, prog = spec.split("=", 1)
+    added[label] = new_job(label, prog)
+for path in a.add_plist:
+    with open(path, "rb") as f:
+        job = plistlib.load(f)
+    added[job["Label"]] = job
 
 rep = open(a.report, "w")
 jobs = {}
@@ -44,9 +54,8 @@ if os.path.exists(cache):
             if off:
                 del entries[path]
     if "LaunchDaemons" in cfg:
-        for spec in a.add:
-            label, prog = spec.split("=", 1)
-            cfg["LaunchDaemons"]["/System/Library/LaunchDaemons/%s.plist" % label] = new_job(label, prog)
+        for label, job in added.items():
+            cfg["LaunchDaemons"]["/System/Library/LaunchDaemons/%s.plist" % label] = job
     with open(cache, "wb") as f:
         plistlib.dump(cfg, f, fmt=plistlib.FMT_BINARY)
 else:
@@ -70,7 +79,6 @@ for d in ("System/Library/LaunchDaemons", "System/Library/LaunchAgents"):
             rep.write("DISABLED %-13s %-60s %s\n" % (d.split("/")[-1] + "/", job.get("Label"), program(job)))
             os.rename(os.path.join(full, name), os.path.join(off_dir, name))
     rep.write("%s: %d plists left\n" % (d, len(os.listdir(full))))
-for spec in a.add:
-    label, prog = spec.split("=", 1)
+for label, job in added.items():
     with open(os.path.join(a.root, "System/Library/LaunchDaemons", label + ".plist"), "wb") as f:
-        plistlib.dump(new_job(label, prog), f)
+        plistlib.dump(job, f)
