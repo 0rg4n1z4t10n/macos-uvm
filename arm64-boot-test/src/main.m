@@ -1,6 +1,8 @@
 #import "fetch.h"
 #include "dt.h"
+#ifdef __arm64__
 #include "hv.h"
+#endif
 #include <getopt.h>
 #include <mach-o/dyld.h>
 #include <spawn.h>
@@ -15,6 +17,7 @@
 
 static const char *BASE_ARGS = "rd=md0 -noprogress -nobsdmgroot wdt=-1 keepsyms=1";
 
+#ifdef __arm64__
 static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
 
 uint64_t guest_clock_rate(void) {
@@ -26,6 +29,8 @@ uint64_t guest_clock_rate(void) {
 void save_guest_clock_rate(uint64_t hz) {
     [[NSString stringWithFormat:@"%llu", hz] writeToFile:clock_file() atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
+
+#endif
 
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
@@ -53,6 +58,7 @@ static int load(const machine *m, const char *args, unsigned slide, uint8_t **ra
     return 0;
 }
 
+#ifdef __arm64__
 static int boot(int argc, char **argv) {
     vm_options o = {.quiet = true, .sample_us = 500, .seconds = 20, .after_user_ms = 300};
     int cpus = 4, mem = 4096, minimal = 0;
@@ -89,6 +95,7 @@ static int boot(int argc, char **argv) {
     printf("stage vm_created_in %.2f\n", now_ms() - t);
     return vm_boot(&m, ram, &l, &o);
 }
+#endif
 
 /* Exported kernel names, so that the emulation rig can say where the kernel waits. */
 static void write_symbols(const boot_layout *l, NSString *path) {
@@ -154,6 +161,7 @@ static int place(const char *dir, const char *extra) {
     return 0;
 }
 
+#ifdef __arm64__
 static pid_t child;
 
 static void end_with_child(int sig) {
@@ -270,17 +278,22 @@ static int report(void) {
     printf("\nend of report\n");
     return 0;
 }
+#endif
 
 int main(int argc, char **argv) {
+#ifdef __arm64__
     process_start_ms = now_ms();
+#endif
     setvbuf(stdout, NULL, _IOLBF, 0);
     @autoreleasepool {
         if (argc < 2) return usage();
         NSString *cmd = @(argv[1]);
+#ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
+#endif
         if ([cmd isEqual:@"place"] && argc > 2) return place(argv[2], argc > 3 ? argv[3] : "");
         if ([cmd isEqual:@"tree"]) {
             blob b = map_file(@"devicetree.raw");

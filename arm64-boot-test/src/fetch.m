@@ -1,5 +1,7 @@
 #import "fetch.h"
+#ifdef __arm64__
 #import <Virtualization/Virtualization.h>
+#endif
 #include <compression.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -131,6 +133,9 @@ static NSData *extract(NSString *name) {
 }
 
 static NSURL *ask_apple(void) {
+#ifndef __arm64__
+    return nil;
+#else
     dispatch_semaphore_t s = dispatch_semaphore_create(0);
     __block NSURL *u;
     [VZMacOSRestoreImage fetchLatestSupportedWithCompletionHandler:^(VZMacOSRestoreImage *r, NSError *e) {
@@ -145,6 +150,7 @@ static NSURL *ask_apple(void) {
     }];
     dispatch_semaphore_wait(s, DISPATCH_TIME_FOREVER);
     return u;
+#endif
 }
 
 static int store(NSString *part, NSString *path) {
