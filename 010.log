@@ -1,0 +1,53 @@
+== 10
+ROW kcboot-b            1.0    1.0      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=45 UVM_VMM_TRACE=15 KCBOOT=1
+   9.829 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   9.842 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   9.862 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=1943 0xfec00000=102 0xe0010000=31 0xe0018000=31 0xe0028000=31 0xe0030000=31 0xe0038000=31 0xe00f8000=31 0xc0000000=264
+uvm-vmm: vcpu0 io ports: 0x3ff=4 0x3fc=2 0x3f9=2 0x3fa=1 0x3fb=4 0x3f8=13592 0x3fd=13590 0x21=1 0xa1=1
+uvm-vmm: vcpu1 exits=3960 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2052 | r1=167 r7=31 r10=1 r12=101 r28=5 r30=524 r31=11 r32=4 r40=596 r48=2519 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=12 v222=122
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=1401 0xfec00000=24 0xe00f8000=49 0xc0000000=199 0xe0000000=100 0xe0008000=1 0xe0010000=90 0xe0018000=90 0xe0020000=1 0xe0028000=83 0xe0030000=86 0xe0038000=109 0xe0040000=1 0xe004800
+uvm-vmm: vcpu1 io ports: 0x404=3 0xb2=1 0x402=16 0x3fd=249 0x3f8=249 0x400=1 0x2052=5
+uvm-vmm: vcpu2 exits=3794 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x3f8 | r1=55 r7=38 r10=1 r12=87 r28=5 r30=475 r31=11 r32=4 r40=587 r48=2530 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=12 v222=106
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=1434 0xfec00000=12 0xe0018000=6 0xc0000000=256 0xe0030000=23 0xe00f8000=18 0xe0010000=6
+uvm-vmm: vcpu2 io ports: 0x304=200 0x300=96 0x31e=16 0x3fd=79 0x3f8=79 0x2012=5
+uvm-vmm: vcpu3 exits=3319 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x3f8 | r1=59 r7=76 r10=1 r12=93 r28=5 r30=812 r31=11 r32=4 r40=389 r48=1868 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=22 v222=128
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=1279 0xe0028000=13 0xc0000000=118 0xfec00000=6
+uvm-vmm: vcpu3 io ports: 0x70=388 0x71=388 0x3fd=18 0x3f8=18
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+165537 symbols
+0xffffff8000539d28: com.apple.kernel __TEXT, _machine_idle+0x1d8
+[exit 0 after 320 s]

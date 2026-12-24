@@ -1,0 +1,8 @@
+== 2
+src/include/xhyve/vmm/vmm_common.h:301:2: error: unknown type name 'size_t'
+  301 |         size_t len;
+      |         ^
+1 error generated.
+make: *** [build/lib/vmm/intel/vmx.o] Error 1
+make: *** Waiting for unfinished jobs....
+[exit 1 after 6 s]

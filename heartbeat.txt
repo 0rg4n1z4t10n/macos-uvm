@@ -1,0 +1,14 @@
+02:53:35
+System-wide memory free percentage: 91%
+Pages free:                              228860.
+Pages wired down:                        313741.
+Pages stored in compressor:                 358.
+Pages occupied by compressor:               116.
+/dev/disk1s5s1   325Gi    10Gi    99Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU  ELAPSED COMMAND
+  983  33764   8.6 01:13:10 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd4211440625
+  830   3372   0.9 01:13:44 /usr/libexec/sysmond
+  609   2712   0.7 01:14:08 /usr/libexec/taskgated
+  144   2788   0.3 01:14:55 /usr/sbin/notifyd
+  996  82152   0.2 01:13:06 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+ps: stdout: Broken pipe

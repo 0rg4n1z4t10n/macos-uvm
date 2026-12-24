@@ -1,0 +1,71 @@
+== 9
+ROW kcboot-a            0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=120 KCBOOT=1
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 1932 bytes
+6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+   0.889 PMAP: PCID enabled
+   0.909 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   1.110 pmap_startup() delaying init/free of page nums > 0x200000
+   3.034 pmap_startup() init/release time: 1926460 microsec
+   3.041 pmap_startup() delayed init/release of 0 pages
+   3.055 vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+   3.068 VM boostrap: 64 maps, 153 entries and 128 holes available
+   3.075 Maximum number of VM swap files: 100
+   3.086 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   4.475 "vm_compressor_mode" is 4
+   4.489 VM bootstrap done: 48 maps, 113 entries and 117 holes left
+   4.714 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   4.721 Long logs support configured: size: 16384
+   4.730 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   4.739 Firehose configured: 16 chunks, 8 io pages
+   4.745 [trap_telemetry] trap_telemetry_init
+   4.752 standard timeslicing quantum is 10000 us
+   4.758 standard background quantum is 2500 us
+   4.766 mig_table_max_displ = 54 mach_kobj_count = 379
+   6.127 Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+   6.137 ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+   6.154 ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
+   6.169 ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+   6.183 ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+   6.200 ACPI BIOS Warning (bug): Incorrect checksum in table [DSDT] - 0x40, should be 0x9D (20160930/tbprint-301)
+   6.213 ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+   6.219 ACPI: FACS 0x00000000000F2BC0 000040
+   6.225 ACPI: FACS 0x00000000000F2BC0 000040
+   6.239 ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+   6.255 ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+   6.269 ACPI: SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+   6.279 ACPI: 2 ACPI AML tables successfully acquired and loaded
+   6.286 calling mpo_policy_init for AppleImage4
+   6.296 Security policy loaded: AppleImage4 hooks (AppleImage4)
+   6.330 initUDIDEnforcement: /product node not found
+   6.338 AMFI: queried model name from device tree: BHYVE
+   6.347 calling mpo_policy_init for AMFI
+   6.358 Security policy loaded: Apple Mobile File Integrity (AMFI)
+   6.362 AMFI: Booted in a VM
+   6.369 calling mpo_policy_init for Sandbox
+...
+   9.263 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+   9.321 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/429
+   9.332 ACMLockdownModeKernelService: init: called, .
+   9.345 ACMLockdownModeKernelService: init: returning, result = true.
+   9.358 AppleCredentialManager: initImpl: KE[1] INITED.
+   9.371 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+   9.383 AppleCredentialManager: startImpl: called, KE[1].
+   9.414 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+   9.428 ACMLockdownModeKernelService: start: called, .
+   9.445 ACMLockdownModeKernelService: start: returning, result = true.
+   9.466 AppleCredentialManager: startImpl: registering notifications.
+   9.481 AppleCredentialManager: startImpl: KE[1] STARTED.
+   9.500 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+   9.526 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+   9.559 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+   9.571 "AppleKeyStore":471:0: _sep_enabled = 0
+   9.579 [AppleLockdownMode - start] started
+   9.586 AppleSSE::start called
+   9.603 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+   9.646 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sourc
+   9.656 AppleSSE::start returning, result = 1
+   9.671 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+   9.703 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+   9.752 DSMOS has arrived
+   9.786 lockdown_mode: lockdown mode in nvram is off
+[exit 0 after 312 s]

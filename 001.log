@@ -1,0 +1,17 @@
+== 1
+total 0
+drwxrwxrwx  3 runner  staff   96 Dec 24 01:45 .
+drwxr-xr-x  6 runner  staff  192 Dec 24 01:41 ..
+-rw-r--r--  1 root    staff    0 Dec 24 01:45 regs
+  0B	kdump
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/tools/kentry.py", line 16, in <module>
+    mem = open(os.path.join(d, "mem"), "rb")
+FileNotFoundError: [Errno 2] No such file or directory: 'kdump/mem'
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  7970 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kload                 -      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W UVM_VMM_KLOAD=/Users/runner/work/macos-uvm/macos-uvm/out/kdump
+uvm-kboot: can't load /Users/runner/work/macos-uvm/macos-uvm/out/kdump/mem
+ROW pid1-ref           13.6   33.4   47.2   55.6   56.5 vsock   57.2  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+[exit 0 after 418 s]

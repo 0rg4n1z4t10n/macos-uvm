@@ -1,0 +1,76 @@
+== 3
+total 4854232
+drwxrwxrwx  4 runner  staff         128 Dec 24 01:55 .
+drwxr-xr-x  9 runner  staff         288 Dec 24 01:54 ..
+-rw-r--r--  1 root    staff  3221225472 Dec 24 01:57 mem
+-rw-r--r--  1 root    staff         658 Dec 24 01:55 regs
+2.3G	kdump
+== registers
+rip=0x2d500052 rax=0x80010023 rdi=0x317d0000 rsp=0x2d59a000 cr0=0x10033 cr3=0x2d505000 cr4=0x2060 efer=0x901 rflags=0x82
+  cs   sel=0x8 base=0x0 limit=0xffffffff access=0xc09f
+  ds   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  es   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  ss   sel=0x30 base=0x0 limit=0xffffffff access=0xc093
+  fs   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  gs   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  ldtr sel=0x0 base=0x0 limit=0xffff access=0x82
+  tr   sel=0x0 base=0x0 limit=0x0 access=0x8b
+  gdtr sel=0x0 base=0x2d539000 limit=0xa0 access=0x8b
+  idtr sel=0x0 base=0xbc01cfa0 limit=0xfff access=0x8b
+== boot_args at 0x317d0000: revision 1 version 2 efiMode 64 debugMode 0x0 flags 0x79
+  CommandLine        'serial=3'
+  MemoryMap          0x3194a000 size 0x990 desc 48 ver 1
+  deviceTree         0x317d7000 len 0x14a4
+  kaddr              0x2d500000 ksize 0x444c000
+  efiRuntime         pages 0x317d9 count 369 virt 0xffffff80317d9
+  efiSystemTable     0x318ba000
+  kslide             0x2d400000
+  performanceData    0x0 0x0
+  keyStore           0x0 0x0
+  bootMem            0x0 0x0
+  PhysicalMemorySize 0x100000000
+  FSBFrequency       134217000
+  pciConfigSpace     0xe0000000 buses 0-255
+  csr                active 0xfef caps 0x0
+  boot_SMC_plimit    0
+  bootProgressMeter  0 0
+  Video              base 0x0 display 2 rowbytes 0 w 0 h 0 depth 0
+  apfsData           0x0 0x0
+  KC_hdrs_vaddr      0x0
+  arvRootHash        0x0 0x0
+  arvManifest        0xffffff802d600000 0x0
+  bsARVRootHash      0x0 0x0
+  bsARVManifest      0x0 0x0
+== EFI memory map
+  Conventional phys 0x0000000000 virt 0x0000000000000000 pages     0xa0 attr 0xf
+  Conventional phys 0x0000100000 virt 0x0000000000000000 pages    0x706 attr 0xf
+  BootData     phys 0x0000806000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  Conventional phys 0x0000807000 virt 0x0000000000000000 pages     0x19 attr 0xf
+  BootData     phys 0x0000820000 virt 0x0000000000000000 pages    0xbe0 attr 0xf
+  Conventional phys 0x0001400000 virt 0x0000000000000000 pages  0x2c100 attr 0xf
+  LoaderData   phys 0x002d500000 virt 0x0000000000000000 pages   0x43ba attr 0xf
+  RtData       phys 0x00318ba000 virt 0xffffff80318ba000 pages      0x1 attr 0x800000000000000f
+  LoaderData   phys 0x00318bb000 virt 0x0000000000000000 pages   0x7ec4 attr 0xf
+  Conventional phys 0x003977f000 virt 0x0000000000000000 pages  0x8287f attr 0xf
+  BootData     phys 0x00bbffe000 virt 0x0000000000000000 pages     0x20 attr 0xf
+  Conventional phys 0x00bc01e000 virt 0x0000000000000000 pages   0x1f15 attr 0xf
+  BootData     phys 0x00bdf33000 virt 0x0000000000000000 pages     0x19 attr 0xf
+  LoaderCode   phys 0x00bdf4c000 virt 0x0000000000000000 pages     0xb2 attr 0xf
+  BootData     phys 0x00bdffe000 virt 0x0000000000000000 pages     0xdd attr 0xf
+  BootCode     phys 0x00be0db000 virt 0x0000000000000000 pages     0xaf attr 0xf
+  Conventional phys 0x00be18a000 virt 0x0000000000000000 pages      0xc attr 0xf
+  BootData     phys 0x00be196000 virt 0x0000000000000000 pages     0x7e attr 0xf
+  Conventional phys 0x00be214000 virt 0x0000000000000000 pages      0x2 attr 0xf
+  BootData     phys 0x00be216000 virt 0x0000000000000000 pages      0x3 attr 0xf
+  LoaderCode   phys 0x00be219000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  Conventional phys 0x00be21a000 virt 0x0000000000000000 pages      0x2 attr 0xf
+  BootData     phys 0x00be21c000 virt 0x0000000000000000 pages     0x1e attr 0xf
+ROW kload              13.1   13.1   28.2   36.7   38.1 vsock   38.8  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W UVM_VMM_KLOAD=/Users/runner/work/macos-uvm/macos-uvm/out/kdump
+uvm-kboot: starting from the capture in /Users/runner/work/macos-uvm/macos-uvm/out/kdump at rip 0x2d500052
+  36.423 UVM-PID1 data ready
+  36.675 UVM-INIT pid 8 up (parent 1)
+  37.444 UVM-INIT up 11 s after kernel start
+  38.113 UVM-SHELL ready (bash 3.2.57(1)-release, pid 8)
+  38.528 UVM-VSOCK listening on port 1024
+ROW pid1-ref           10.8   23.9   33.4   41.6   42.2 vsock   42.7  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+[exit 0 after 293 s]

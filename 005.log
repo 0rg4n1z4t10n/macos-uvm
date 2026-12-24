@@ -1,0 +1,42 @@
+== 5
+KC: filetype 12, 858 load commands, 66125824 bytes
+segments:
+  __TEXT           vm 0xffffff8000200000+0x10000 file 0x0+0x10000
+  __PRELINK_TEXT   vm 0xffffff8000210000+0x0 file 0x10000+0x0
+  __DATA_CONST     vm 0xffffff8000210000+0xd8000 file 0x10000+0xd8000
+  __TEXT_EXEC      vm 0xffffff80002e8000+0xa14000 file 0xe8000+0xa14000
+  __PRELINK_INFO   vm 0xffffff8000cfc000+0x424000 file 0xafc000+0x424000
+  __DATA           vm 0xffffff8001120000+0x2d8000 file 0xf20000+0x2d8000
+  __HIB            vm 0xffffff8000100000+0x100000 file 0x11f8000+0x100000
+  __LINKEDIT       vm 0xffffff80032bc000+0xd54000 file 0x31bc000+0xd54000
+211 fileset entries; first: com.apple.kernel, com.apple.nke.applicationfirewall, com.apple.driver.AppleACPIPlatform, com.apple.driver.AppleACPIButtons
+vm range 0xffffff8000100000-0xffffff8004010000 (63 MB), __TEXT at 0xffffff8000200000
+kernel: header vm 0xffffff80002e8000 file 0xe8000, LC_UNIXTHREAD rip 0xffffff00003e8000
+  kernel __HIB,__text vm 0xffffff8000100000 size 0x454c
+  kernel __HIB,__bootPT vm 0xffffff8000105000 size 0x6000
+  kernel __HIB,__desc vm 0xffffff800010b000 size 0x8b000
+  kernel __HIB,__data vm 0xffffff8000196000 size 0x4070
+  kernel __HIB,__const vm 0xffffff800019b000 size 0x104
+  kernel __HIB,__cstring vm 0xffffff800019c000 size 0x139
+fixup chains: {11: 1201} (pointer format: pages with a chain)
+capture: kslide 0x2d400000 kaddr 0x2d500000 rip 0x2d500052
+applied 402311 fixups
+pages at phys 0x2d500000: 14688 identical, 1456 differ
+  page vm 0xffffff8000100000 (__HIB): 28 bytes differ
+  page vm 0xffffff8000101000 (__HIB): 2 bytes differ
+  page vm 0xffffff8000105000 (__HIB): 6 bytes differ
+  page vm 0xffffff8000106000 (__HIB): 12 bytes differ
+  page vm 0xffffff800010b000 (__HIB): 28 bytes differ
+  page vm 0xffffff800013a000 (__HIB): 64 bytes differ
+  page vm 0xffffff8000183000 (__HIB): 512 bytes differ
+  page vm 0xffffff800019a000 (__HIB): 4 bytes differ
+  page vm 0xffffff8000200000 (__TEXT): 36 bytes differ
+  page vm 0xffffff800020b000 (__TEXT): 2 bytes differ
+  page vm 0xffffff800020f000 (__TEXT): 156 bytes differ
+  page vm 0xffffff8000210000 (__DATA_CONST): 680 bytes differ
+entry at phys -0x7fd2818000 (capture's rip 0x2d500052)
+
+real	0m2.198s
+user	0m1.437s
+sys	0m0.736s
+[exit 0 after 6 s]

@@ -1,0 +1,202 @@
+== registers
+rip=0x2d500052 rax=0x80010023 rdi=0x317d0000 rsp=0x2d59a000 cr0=0x10033 cr3=0x2d505000 cr4=0x2060 efer=0x901 rflags=0x82
+  cs   sel=0x8 base=0x0 limit=0xffffffff access=0xc09f
+  ds   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  es   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  ss   sel=0x30 base=0x0 limit=0xffffffff access=0xc093
+  fs   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  gs   sel=0x10 base=0x0 limit=0xffffffff access=0xc093
+  ldtr sel=0x0 base=0x0 limit=0xffff access=0x82
+  tr   sel=0x0 base=0x0 limit=0x0 access=0x8b
+  gdtr sel=0x0 base=0x2d539000 limit=0xa0 access=0x8b
+  idtr sel=0x0 base=0xbc01cfa0 limit=0xfff access=0x8b
+== boot_args at 0x317d0000: revision 1 version 2 efiMode 64 debugMode 0x0 flags 0x79
+  CommandLine        'serial=3'
+  MemoryMap          0x3194a000 size 0x990 desc 48 ver 1
+  deviceTree         0x317d7000 len 0x14a4
+  kaddr              0x2d500000 ksize 0x444c000
+  efiRuntime         pages 0x317d9 count 369 virt 0xffffff80317d9
+  efiSystemTable     0x318ba000
+  kslide             0x2d400000
+  performanceData    0x0 0x0
+  keyStore           0x0 0x0
+  bootMem            0x0 0x0
+  PhysicalMemorySize 0x100000000
+  FSBFrequency       134217000
+  pciConfigSpace     0xe0000000 buses 0-255
+  csr                active 0xfef caps 0x0
+  boot_SMC_plimit    0
+  bootProgressMeter  0 0
+  Video              base 0x0 display 2 rowbytes 0 w 0 h 0 depth 0
+  apfsData           0x0 0x0
+  KC_hdrs_vaddr      0x0
+  arvRootHash        0x0 0x0
+  arvManifest        0xffffff802d600000 0x0
+  bsARVRootHash      0x0 0x0
+  bsARVManifest      0x0 0x0
+== EFI memory map
+  Conventional phys 0x0000000000 virt 0x0000000000000000 pages     0xa0 attr 0xf
+  Conventional phys 0x0000100000 virt 0x0000000000000000 pages    0x706 attr 0xf
+  BootData     phys 0x0000806000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  Conventional phys 0x0000807000 virt 0x0000000000000000 pages     0x19 attr 0xf
+  BootData     phys 0x0000820000 virt 0x0000000000000000 pages    0xbe0 attr 0xf
+  Conventional phys 0x0001400000 virt 0x0000000000000000 pages  0x2c100 attr 0xf
+  LoaderData   phys 0x002d500000 virt 0x0000000000000000 pages   0x43ba attr 0xf
+  RtData       phys 0x00318ba000 virt 0xffffff80318ba000 pages      0x1 attr 0x800000000000000f
+  LoaderData   phys 0x00318bb000 virt 0x0000000000000000 pages   0x7ec4 attr 0xf
+  Conventional phys 0x003977f000 virt 0x0000000000000000 pages  0x8287f attr 0xf
+  BootData     phys 0x00bbffe000 virt 0x0000000000000000 pages     0x20 attr 0xf
+  Conventional phys 0x00bc01e000 virt 0x0000000000000000 pages   0x1f15 attr 0xf
+  BootData     phys 0x00bdf33000 virt 0x0000000000000000 pages     0x19 attr 0xf
+  LoaderCode   phys 0x00bdf4c000 virt 0x0000000000000000 pages     0xb2 attr 0xf
+  BootData     phys 0x00bdffe000 virt 0x0000000000000000 pages     0xdd attr 0xf
+  BootCode     phys 0x00be0db000 virt 0x0000000000000000 pages     0xaf attr 0xf
+  Conventional phys 0x00be18a000 virt 0x0000000000000000 pages      0xc attr 0xf
+  BootData     phys 0x00be196000 virt 0x0000000000000000 pages     0x7e attr 0xf
+  Conventional phys 0x00be214000 virt 0x0000000000000000 pages      0x2 attr 0xf
+  BootData     phys 0x00be216000 virt 0x0000000000000000 pages      0x3 attr 0xf
+  LoaderCode   phys 0x00be219000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  Conventional phys 0x00be21a000 virt 0x0000000000000000 pages      0x2 attr 0xf
+  BootData     phys 0x00be21c000 virt 0x0000000000000000 pages     0x1e attr 0xf
+  BootCode     phys 0x00be23a000 virt 0x0000000000000000 pages      0xb attr 0xf
+  BootData     phys 0x00be245000 virt 0x0000000000000000 pages     0x5e attr 0xf
+  BootCode     phys 0x00be2a3000 virt 0x0000000000000000 pages      0xb attr 0xf
+  BootData     phys 0x00be2ae000 virt 0x0000000000000000 pages      0xc attr 0xf
+  BootCode     phys 0x00be2ba000 virt 0x0000000000000000 pages      0xa attr 0xf
+  BootData     phys 0x00be2c4000 virt 0x0000000000000000 pages      0xb attr 0xf
+  LoaderCode   phys 0x00be2cf000 virt 0x0000000000000000 pages     0x99 attr 0xf
+  BootData     phys 0x00be368000 virt 0x0000000000000000 pages     0x9a attr 0xf
+  LoaderCode   phys 0x00be402000 virt 0x0000000000000000 pages      0x6 attr 0xf
+  BootData     phys 0x00be408000 virt 0x0000000000000000 pages    0x563 attr 0xf
+  BootCode     phys 0x00be96b000 virt 0x0000000000000000 pages    0x123 attr 0xf
+  RtData       phys 0x00bea8e000 virt 0xffffff80317d9000 pages     0x8d attr 0x800000000000000f
+  BootData     phys 0x00beb1b000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  Conventional phys 0x00beb1c000 virt 0x0000000000000000 pages      0x3 attr 0xf
+  BootData     phys 0x00beb1f000 virt 0x0000000000000000 pages    0xefc attr 0xf
+  BootCode     phys 0x00bfa1b000 virt 0x0000000000000000 pages    0x180 attr 0xf
+  RtCode       phys 0x00bfb9b000 virt 0xffffff8031866000 pages     0x30 attr 0x800000000000000f
+  RtData       phys 0x00bfbcb000 virt 0xffffff8031896000 pages     0x24 attr 0x800000000000000f
+  Reserved     phys 0x00bfbef000 virt 0x0000000000000000 pages      0x4 attr 0xf
+  AcpiReclaim  phys 0x00bfbf3000 virt 0x0000000000000000 pages      0x8 attr 0xf
+  AcpiNvs      phys 0x00bfbfb000 virt 0x0000000000000000 pages      0x4 attr 0xf
+  BootData     phys 0x00bfbff000 virt 0x0000000000000000 pages    0x201 attr 0xf
+  Conventional phys 0x00bfe00000 virt 0x0000000000000000 pages    0x129 attr 0xf
+  Conventional phys 0x00bff29000 virt 0x0000000000000000 pages      0x1 attr 0xf
+  BootData     phys 0x00bff2a000 virt 0x0000000000000000 pages     0x20 attr 0xf
+  BootCode     phys 0x00bff4a000 virt 0x0000000000000000 pages     0x32 attr 0xf
+  RtData       phys 0x00bff7c000 virt 0xffffff80318bb000 pages     0x84 attr 0x800000000000000f
+  Conventional phys 0x0100000000 virt 0x0000000000000000 pages  0x40000 attr 0xf
+== device tree
+  name = '/'
+  compatible = 'ACPI'
+  model = 'ACPI'
+  {
+    name = 'chosen'
+    bootroot-active =  (0)
+    boot-signature = 2e134fd92791031046646a032d94555b80f9006b (20)
+    wake-failure = ffffffff (4)
+    boot-uuid = '6AD8D0E2-EF2D-48D7-944B-470389D3FF1F'
+    apfs-preboot-uuid = '6AD8D0E2-EF2D-48D7-944B-470389D3FF1F'
+    boot-file = 'boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc'
+    boot-device-path = 02010c00d041030a0000000001010600000303120a000000ffff000004012a0001000000220000000000000000002800... (110)
+    boot-file-path = 04049a005c00360041004400380044003000450032002d0045004600320044002d0034003800440037002d0039003400... (158)
+    boot-kernelcache-adler32 = 00000000 (4)
+    boot-args = 'serial=3'
+    random-seed = <64 bytes>
+    booter-build-info = 'BUILD-INFO[402]:{"DisplayName":"bootbase.efi","DisplayVersion":"583~6006","RecordUuid":"F2C83351-1230-4B2A-85F6-10E69FE85167","BuildTime":"2026-10-12T01:50:00-0700","ProjectName":"efiboot","ProductName":"bootbase.efi","SourceVersion":"583","BuildVersion":"6006","BuildConfiguration":"Release","BuildType":"Official","Compiler":"clang-1700.0.13.5","SdkVersion":"15.8","SdkBuild":"24H225","TargetArchitectures":"x86_64"}'
+    booter-name = 'bootbase.efi'
+    booter-version = '583~6006'
+    machine-signature = 00000000 (4)
+    {
+      name = 'memory-map'
+      FailedCLUT = 00107d3100100000 (8)
+      FailedImage = 00207d3171470000 (8)
+    }
+  }
+  {
+    name = 'efi'
+    firmware-vendor = 420048005900560045000000 (12)
+    firmware-revision = 00000100 (4)
+    firmware-abi = 'EFI64'
+    device-properties = d90100000100000007000000390000000100000002010c00d041030a000000000101060000127fff0400160000006200... (473)
+    {
+      name = 'kernel-compatibility'
+      x86_64 = a5d128d8 (4)
+    }
+    {
+      name = 'runtime-services'
+      table = 98ebbebf00000000 (8)
+    }
+    {
+      name = 'configuration-table'
+      {
+        name = 'DCFA911D-26EB-469F-A220-38B7DC461220'
+        guid = 1d91fadceb269f46a22038b7dc461220 (16)
+        table = 188021be00000000 (8)
+      }
+      {
+        name = '8868E871-E4F1-11D3-BC22-0080C73C8881'
+        guid = 71e86888f1e4d311bc220080c73c8881 (16)
+        table = 14a0bfbf00000000 (8)
+        alias = 'ACPI_20'
+      }
+      {
+        name = 'EB9D2D30-2D88-11D3-9A16-0090273FC14D'
+        guid = 302d9deb882dd3119a160090273fc14d (16)
+        table = 00a0bfbf00000000 (8)
+        alias = 'ACPI'
+      }
+      {
+        name = 'EB9D2D31-2D88-11D3-9A16-0090273FC14D'
+        guid = 312d9deb882dd3119a160090273fc14d (16)
+        table = 0010bfbf00000000 (8)
+      }
+      {
+        name = '060CC026-4C0D-4DDA-8F41-595FEF00A502'
+        guid = 26c00c060d4cda4d8f41595fef00a502 (16)
+        table = 18c0bcbf00000000 (8)
+      }
+      {
+        name = '49152E77-1ADA-4764-B7A2-7AFEFED95E8B'
+        guid = 772e1549da1a6447b7a27afefed95e8b (16)
+        table = 8069f6bf00000000 (8)
+      }
+      {
+        name = '4C19049F-4137-4DD3-9C10-8B97A83FFDFA'
+        guid = 9f04194c3741d34d9c108b97a83ffdfa (16)
+        table = 4044f6bf00000000 (8)
+      }
+      {
+        name = '7739F24C-93D7-11D4-9A3A-0090273FC14D'
+        guid = 4cf23977d793d4119a3a0090273fc14d (16)
+        table = 1860a1bf00000000 (8)
+      }
+      {
+        name = '05AD34BA-6F02-4214-952E-4DA0398E2BB9'
+        guid = ba34ad05026f1442952e4da0398e2bb9 (16)
+        table = 004bf6bf00000000 (8)
+      }
+      {
+        name = 'EE4E5898-3914-4259-9D6E-DC7BD79403CF'
+        guid = 98584eee143959429d6edc7bd79403cf (16)
+        table = 18a3a1bf00000000 (8)
+      }
+    }
+    {
+      name = 'platform'
+      Model = 69004d0061006300310039002c0031000000 (18)
+      SystemSerialNumber = 5700300030003000300030003000300030003000300031000000 (26)
+      board-id = 'Mac-AA95B1DDAB278B95'
+      board-rev = 07 (1)
+      StartupPowerEvents = 0000000000000000 (8)
+      InitialTSC = 0000000000000000 (8)
+      FSBFrequency = 28fdff0700000000 (8)
+      DevicePathsSupported = 01000000 (4)
+      REV = 02460f000012 (6)
+      RBr = 'j138_9'
+      RPlt = 'j138'
+    }
+  }
+== kernel collection
+  at 0x2d500000: magic 0xbcc789 filetype 3088056591 ncmds 760238080
+  at 0x0: magic 0x0 filetype 0 ncmds 0

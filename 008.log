@@ -1,0 +1,71 @@
+== 8
+ROW kcboot-a            0.9    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=120 KCBOOT=1
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 1932 bytes
+6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+   0.890 PMAP: PCID enabled
+   0.910 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   1.097 pmap_startup() delaying init/free of page nums > 0x200000
+   3.108 pmap_startup() init/release time: 2012503 microsec
+   3.115 pmap_startup() delayed init/release of 0 pages
+   3.128 vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+   3.141 VM boostrap: 64 maps, 153 entries and 128 holes available
+   3.148 Maximum number of VM swap files: 100
+   3.160 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   4.784 "vm_compressor_mode" is 4
+   4.801 VM bootstrap done: 48 maps, 113 entries and 118 holes left
+   5.094 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   5.104 Long logs support configured: size: 16384
+   5.118 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   5.129 Firehose configured: 16 chunks, 8 io pages
+   5.136 [trap_telemetry] trap_telemetry_init
+   5.145 standard timeslicing quantum is 10000 us
+   5.154 standard background quantum is 2500 us
+   5.162 mig_table_max_displ = 54 mach_kobj_count = 379
+   6.826 ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+   6.917 ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; r
+   6.934 calling mpo_policy_init for AppleImage4
+   7.092 Security policy loaded: AppleImage4 hooks (AppleImage4)
+   7.104 initUDIDEnforcement: /product node not found
+   7.130 AMFI: queried model name from device tree: ACPI
+   7.218 calling mpo_policy_init for AMFI
+   7.235 Security policy loaded: Apple Mobile File Integrity (AMFI)
+   7.246 AMFI: Booted in a VM
+   7.279 calling mpo_policy_init for Sandbox
+   7.303 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+   7.331 calling mpo_policy_init for Quarantine
+   7.365 Security policy loaded: Quarantine policy (Quarantine)
+   7.384 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+   7.412 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+   7.419 ACMTRM: isFastSimTarget: isFastSim = NO.
+   7.434 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+   7.444 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+   7.458 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+   7.471 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+   7.483 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+...
+   9.854 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   9.861 [AHCI][00050000] start::226:provider: <ptr>
+   9.873 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   9.882 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+   9.896 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   9.902 [AHCI][DISK][00020000] start::420:
+   9.907 [AHCI][DISK][00050000] start::420:
+   9.919 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   9.929 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   9.944 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+   9.955 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   9.970 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+   9.983 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+  10.009 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+  10.023 ktriage_register_subsystem_strings: set subsystem 7 strings
+  10.040 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+  10.056 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  10.073 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+  10.082 [AHCI][00030000] start::226:provider: <ptr>
+  10.093 [AHCI][00030000] start::291:Successfully initialized AHCI device
+  10.109 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+  10.118 [AHCI][DISK][00030000] start::420:
+  10.173 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+  10.190 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+  10.208 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+[exit 0 after 309 s]

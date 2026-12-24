@@ -1,0 +1,72 @@
+== 7
+ROW kcboot-a            0.8    0.9      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=120 KCBOOT=1
+kcboot: 402311 fixups
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 1932 bytes
+6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+   0.844 PMAP: PCID enabled
+   0.866 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+   1.091 pmap_startup() delaying init/free of page nums > 0x200000
+   3.350 pmap_startup() init/release time: 2262410 microsec
+   3.357 pmap_startup() delayed init/release of 0 pages
+   3.373 vm_page_bootstrap: 1008058 free pages, 32326 wired pages, (up to 0 of which are delayed free)
+   3.389 VM boostrap: 64 maps, 153 entries and 128 holes available
+   3.399 Maximum number of VM swap files: 100
+   3.413 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   5.243 "vm_compressor_mode" is 4
+   5.258 VM bootstrap done: 48 maps, 113 entries and 119 holes left
+   5.291 panic(cpu 0 caller 0xffffff8000bd2e67): kalloc_type_view_parse: couldn't parse kalloc_type_view structs for kc_format = 2
+   5.294  @kalloc.c:1134
+   5.300 NULL thread->t_tro pointer
+   5.314 Backtrace (CPU 0), panicked thread: 0xffffff80013b9920, Frame : Return Address
+   5.320 0xffffff80001999b0 : 0xffffff80003d18a1 
+   5.328 0xffffff8000199a00 : 0xffffff8000548426 
+   5.336 0xffffff8000199a40 : 0xffffff800053757c 
+   5.343 0xffffff8000199b00 : 0xffffff8000366971 
+   5.350 0xffffff8000199b20 : 0xffffff80003d1b97 
+   5.357 0xffffff8000199c20 : 0xffffff80003d121b 
+   5.364 0xffffff8000199c90 : 0xffffff8000bd0c2d 
+   5.371 0xffffff8000199d80 : 0xffffff8000bd2e67 
+   5.379 0xffffff8000199e10 : 0xffffff8000bd2b09 
+   5.388 0xffffff8000199e30 : 0xffffff8000bd13d4 
+   5.394 0xffffff8000199e50 : 0xffffff8000bd43d1 
+   5.402 0xffffff8000199e90 : 0xffffff8000bd7699 
+   5.410 0xffffff8000199f00 : 0xffffff8000411e0b 
+   5.418 0xffffff8000199f80 : 0xffffff800053cad4 
+   5.427 0xffffff8000199fa0 : 0xffffff800052996d 
+   5.435 0xffffff8000199ff0 : 0xffffff80003661b8 
+   5.449          can't perform kext scan: no kext summaryNULL thread->t_tro pointer
+   5.450 
+   5.464 Process name corresponding to current thread (0xffffff80013b9920): Unknown
+   5.468 Boot args: serial=3
+   5.468 
+   5.471 Mac OS version:
+   5.473 Not yet set
+   5.473 
+   5.477 Kernel version:
+...
+   5.520 __HIB  text base: 0xffffff8000100000
+   5.525 System shutdown begun: NO
+   5.538 Panic diags file unavailable, panic occurred prior to initialization
+   5.543 Hibernation exit count: 0
+   5.543 
+   5.551 System uptime in nanoseconds: 4739153627
+   5.559 Warning: clock is not configured. Can't get time
+   5.579 Compressor Info: 0% of compressed pages limit (OK) and 0% of segments limit (OK) with 0 swapfiles and OK swap space
+   5.580 Zone info:
+   5.591   Zone map: 0xffffff800e196000 - 0xffffffa00e196000
+   5.601   . PGZ   : 0xffffff800e196000 - 0xffffff800e997000
+   5.611   . VM    : 0xffffff800e997000 - 0xffffff84db52f000
+   5.620   . RO    : 0xffffff84db52f000 - 0xffffff8674e6c000
+   5.629   . GEN0  : 0xffffff8674e6c000 - 0xffffff8b41a04000
+   5.640   . GEN1  : 0xffffff8b41a04000 - 0xffffff900e59d000
+   5.649   . GEN2  : 0xffffff900e59d000 - 0xffffff94db136000
+   5.660   . GEN3  : 0xffffff94db136000 - 0xffffff99a7ccf000
+   5.670   . DATA  : 0xffffff99a7ccf000 - 0xffffffa00e196000
+   5.680   Metadata: 0xffffffa016b28000 - 0xffffffa036b28000
+   5.692   Bitmaps : 0xffffffa036b28000 - 0xffffffa037728000
+   5.696   Extra   : 0 - 0
+   5.696 
+   5.700 loaded kexts:
+   5.701 (none)
+   5.704 MACH Reboot
+[exit 0 after 341 s]

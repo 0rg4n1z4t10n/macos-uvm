@@ -1,0 +1,41 @@
+== 12
+ROW kcboot-1cpu         0.8    0.8      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=50 KCBOOT=1 CPUS=1
+   8.842 [AHCI][DISK][00030000] start::420:
+   8.942 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   8.957 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   8.971 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+ROW kcboot-io           0.9    1.0      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=50 KCBOOT=1 BOOT_ARGS=serial=3 io=0x6
+210
+   7.743 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+   8.771 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+   8.780 ACMLockdownModeKernelService: start: called, .
+   8.790 ACMLockdownModeKernelService: start: returning, result = true.
+   8.807 AppleCredentialManager: startImpl: KE[1] STARTED.
+   8.831 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+   8.860 [AppleLockdownMode - start] started
+   8.865 AppleSSE::start called
+   8.908 AppleSSE::start returning, result = 1
+   8.920 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+   8.944 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+   9.244 AppleACPIPlatformExpert[0x10000010c]::start took 1897 ms
+   9.388 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   9.399 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   9.416 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   9.589 [AHCI][00020000] start::226:provider: <ptr>
+   9.599 [AHCI][00050000] start::226:provider: <ptr>
+   9.609 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   9.621 [AHCI][00020000] start::291:Successfully initialized AHCI device
+   9.655 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   9.668 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   9.675 [AHCI][DISK][00050000] start::420:
+   9.682 [AHCI][DISK][00020000] start::420:
+   9.695 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   9.709 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+   9.784 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   9.935 [AHCI][00030000] start::226:provider: <ptr>
+   9.946 [AHCI][00030000] start::291:Successfully initialized AHCI device
+   9.962 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+   9.970 [AHCI][DISK][00030000] start::420:
+   9.980 AppleAHCI[0x10000017e]::start took 568 ms
+  10.028 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+[exit 0 after 624 s]
