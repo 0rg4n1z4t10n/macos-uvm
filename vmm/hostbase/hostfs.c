@@ -293,7 +293,23 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
 /* The kernel reads the signature of the whole library cache before the first program starts: 32 bytes for
  * each 4 KB of it. A signature with the first 20 bytes of each hash is one the kernel knows as well, and
  * can be made from the old one without reading the cache: only the first page changes, which notes the
- * signature's length. vmm/recovery/resign.py does the same to a copy of the file. */
+ * signature's length. vmm/recovery/resign.py does the same to a copy of the file.
+ * With CACHE_HASHES=code only the part up to the end of the code has hashes (a "scatter" range): the kernel
+ * takes other pages unchecked, as long as nobody runs them. It gives the page after the range the next hash,
+ * so there is one more. */
+static uint64_t code_pages(const uint8_t *head, uint64_t pages)
+{
+	uint64_t end = 0;
+	uint32_t at = (uint32_t)get64le(head + 0x10), count = (uint32_t)(get64le(head + 0x10) >> 32);
+	const char *which = getenv("CACHE_HASHES");
+	if (which == NULL || strcmp(which, "code") != 0 || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
+		return pages;
+	for (const uint8_t *m = head + at; m < head + at + 32 * count; m += 32)
+		if (m[28] & 4 && get64le(m + 8) + get64le(m + 16) > end)
+			end = get64le(m + 8) + get64le(m + 16);
+	return end == 0 || end / PAGE + 1 >= pages ? pages : end / PAGE;
+}
+
 static bool sign_cache(struct item *i)
 {
 	enum { SUPER = 0xfade0cc0, DIRECTORY = 0xfade0c02, REQUIREMENTS = 0xfade0c01, CMS = 0xfade0b01, KEEP = 20, FIXED = 88 };
@@ -324,27 +340,32 @@ static bool sign_cache(struct item *i)
 	if (get32(directory + 28) != pages || hashes > left || pages * 32 > left - hashes || name >= left ||
 	    !memchr(directory + name, 0, left - name))
 		goto end;
-	size_t name_len = strlen((const char *)directory + name) + 1, first = FIXED + name_len + 2 * KEEP;
-	size_t length = first + pages * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
+	uint64_t covered = code_pages(head, pages), slots = covered < pages ? covered + 1 : pages;
+	size_t name_len = strlen((const char *)directory + name) + 1, scatter = covered < pages ? 48 : 0, first = FIXED + name_len + scatter + 2 * KEEP;
+	size_t length = first + slots * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;
 	uint8_t *tail = need(calloc(1, room)), *p = tail;
 	for (int b = 0; b < 8; b++)
 		head[0x30 + b] = (uint8_t)((uint64_t)room >> 8 * b);
 	uint32_t index[] = {SUPER, (uint32_t)total, 3, 0, 36, 2, (uint32_t)(36 + length), 0x10000, (uint32_t)(48 + length),
-	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)pages, (uint32_t)at, KEEP << 24 | 3 << 16 | 12};
+	    DIRECTORY, (uint32_t)length, 0x20400, 2, (uint32_t)first, FIXED, 2, (uint32_t)slots, (uint32_t)at, KEEP << 24 | 3 << 16 | 12,
+	    0, scatter ? (uint32_t)(FIXED + name_len) : 0};
 	for (size_t n = 0; n < sizeof index / sizeof *index; n++)
 		p = put32(p, index[n]);
 	p = tail + 36 + FIXED;
 	memcpy(p, directory + name, name_len);
 	p += name_len;
+	if (scatter)
+		put32(p, (uint32_t)covered);
+	p += scatter;
 	put32(put32(put32(none, REQUIREMENTS), 12), 0);
 	sha256(none, sizeof none, hash);
 	memcpy(p, hash, KEEP);
 	p += 2 * KEEP;
 	sha256(head, PAGE, hash);
 	memcpy(p, hash, KEEP);
-	for (uint64_t n = 1; n < pages; n++)
+	for (uint64_t n = 1; n < slots; n++)
 		memcpy(p + n * KEEP, directory + hashes + n * 32, KEEP);
-	p += pages * KEEP;
+	p += slots * KEEP;
 	memcpy(p, none, sizeof none);
 	put32(put32(p + sizeof none, CMS), 8);
 	i->head = head;

@@ -99,6 +99,8 @@ def cache(rnd, pages=700):
     """A file with the parts of a dyld cache that resign.py looks at."""
     at = pages * 4096
     data = bytearray(b"dyld_v1 x86_64h\0".ljust(at, b"\0"))
+    struct.pack_into("<2I", data, 0x10, 0x200, 2)
+    struct.pack_into("<3Q2I3Q2I", data, 0x200, 1 << 32, 8 * 4096, 0, 5, 5, 2 << 32, at - 8 * 4096, 8 * 4096, 1, 1)
     data[4096:] = rnd.randbytes(at - 4096)
     name = b"com.apple.dyld.cache.x86_64h\0"
     hashes = b"".join(hashlib.sha256(bytes(data[i * 4096:(i + 1) * 4096])).digest() for i in range(pages))

@@ -5,7 +5,7 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
 withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; wc -l jobs.spec; EXTRA=$PWD/jobs.spec hfsimage hfsjobs; }
-mounted withjobs; ls -l hfsjobs/disk.img; mv hfs hfs-plain 2> /dev/null; ln -sfn hfsjobs hfs
+mounted withjobs; ls -l hfsjobs/disk.img; export HFS=hfsjobs
 [ -f layer.dmg ] || hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg
 [ -f data.dmg ] || hdiutil create -quiet -size 256m -fs APFS -volname data -layout GPTSPUD data.dmg
 export DISKS="layer.dmg data.dmg"
@@ -18,4 +18,3 @@ for r in 1 2; do
   guest $t 'ps axo pid,ppid,etime,command | head -40; launchctl list | head -40; cat /var/run/uvm-net.txt; mount; ls /Volumes; curl -s -o /dev/null -w "%{http_code} in %{time_total} s\n" https://github.com; cat /private/var/tmp/x; dmesg | tail -8'
   tail -c 1500 vm-$t/serial.log; down $t
 done
-rm hfs; mv hfs-plain hfs 2> /dev/null; true
