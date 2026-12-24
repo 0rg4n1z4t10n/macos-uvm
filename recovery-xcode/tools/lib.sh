@@ -31,7 +31,7 @@ once() {
   for _ in $(seq 100); do [ -S "$d/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   python3 -c 'import time; print(time.time())' > "$d/t0"
   sudo env VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-9G}" CPUS="${CPUS:-4}" DISKS="$*" ${ENVS:-} \
-    BOOT_ARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 ${BOOTARGS-uvm.net=0 uvm.disks=0}" \
+    BOOT_ARGS="${KARGS-serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1} ${BOOTARGS-uvm.net=0 uvm.disks=0}" \
     "$B/direct-boot-x.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
   wait $w; python3 - "$d/ready.json" <<'P'
 import json, sys
