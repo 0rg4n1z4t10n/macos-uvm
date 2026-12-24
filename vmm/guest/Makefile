@@ -16,13 +16,14 @@ CC_x86_64 := clang -arch x86_64 -mmacosx-version-min=$(MIN)
 CC_arm64  := clang -arch arm64 -mmacosx-version-min=$(MIN)
 endif
 
-all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident
+all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident build/ktrace
 
 build/%-x86_64: ; @mkdir -p build; $(CC_x86_64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/%-arm64:  ; @mkdir -p build; $(CC_arm64) $(CFLAGS) -o $@ $(filter %.c,$^)
 build/uvm-init-x86_64 build/uvm-init-arm64: $(SRC) $(HDR)
 build/lookup-x86_64 build/lookup-arm64: lookup.c
 build/resident-x86_64 build/resident-arm64: resident.c
+build/ktrace-x86_64 build/ktrace-arm64: ktrace.c
 build/ifname-x86_64 build/ifname-arm64: ifname.c net_iokit.c net_iokit.h
 build/ifname-%: CFLAGS += -dynamiclib -install_name /usr/local/uvm/uvm-ifname.dylib
 
@@ -37,7 +38,7 @@ build/uvm-net: build/uvm-init net_entitlements.plist
 build/uvm-ifname.dylib: build/ifname-x86_64 build/ifname-arm64
 	lipo -create -output $@ $^
 	codesign -f -s - $@
-build/lookup build/resident: %: %-x86_64 %-arm64
+build/lookup build/resident build/ktrace: %: %-x86_64 %-arm64
 	lipo -create -output $@ $^
 	codesign -f -s - $@
 

@@ -1,8 +1,9 @@
-# Does macOS take a virtio disk for an SSD, as it now does our AHCI one? DKIOCISSOLIDSTATE and what the driver reports, both kinds.
+# What the kernel does from exec of process 1 to main(), from the kernel's own trace since boot: file lookups, reads, faults, system calls.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-export UNCOMPRESS=System/Library/dyld KCBOOT=1
-rm -f vm/boot.kc
-for d in ahci-hd virtio-blk; do
-  boot old "ssd-$d" BOOT_ARGS="serial=0 uvm.net=0" RECDEV=$d
-  uc exec -- /bin/sh -c 'mount | head -2; for n in 0 1 2; do perl -e '"'"'open(D, "/dev/rdisk$ARGV[0]") or die "disk$ARGV[0]: $!\n"; $v = pack("L", 9); ioctl(D, 0x4004644f, $v) or die "ioctl: $!\n"; print "disk$ARGV[0] solid state: ", unpack("L", $v), "\n"'"'"' $n; done; ioreg -r -c IOBlockStorageDevice -d 1 -w 0 | grep -iE "o |medium|characteristics" | cut -c1-300'
-done
+export UNCOMPRESS="System/Library/dyld usr/lib/dyld" NETKEY=$KEY KCBOOT=1
+image trace BOOT_ARGS="serial=0 trace=300000 trace_typefilter=C3,C4,C1f,S0130"
+uc put "$GITHUB_WORKSPACE/vmm/guest/build/ktrace" /tmp/ktrace; uc exec -- /bin/chmod 755 /tmp/ktrace; mkdir -p log
+uc exec -- /tmp/ktrace > log/ktrace.txt; wc -l log/ktrace.txt; uc exec -- cat /var/run/uvm-init.txt
+grep -c LOOKUP log/ktrace.txt; echo "== lookups"; grep LOOKUP log/ktrace.txt | head -150 | cut -c1-150
+echo "== kinds"; awk '{print $4}' log/ktrace.txt | sort | uniq -c | sort -rn | head -40
+gzip -kf log/ktrace.txt
