@@ -243,7 +243,7 @@ one Intel runner, single boots unless noted.
 ### Direct kernel boot: `-f kcboot` (2026-12-24 10:00Z)
 
 uvm-vmm starts macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
-(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback.
+(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback (`vmm/firmware/README.md`, "The fallback").
 
 One command, from Apple's recovery image as downloaded (`BaseSystem.dmg`) or from our own image (`.cdr`):
 
