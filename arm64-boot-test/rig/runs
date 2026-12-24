@@ -1,1 +1,2 @@
 base 1 +base +pci uvm.net=0 uvm.disks=0
+disk 1 +base-disk +pci uvm.net=0 uvm.disks=0

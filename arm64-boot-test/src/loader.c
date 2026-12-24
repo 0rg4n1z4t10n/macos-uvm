@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "loader.h"
 #include "dt.h"
 #include <stdio.h>
@@ -113,6 +114,34 @@ static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, ui
     }
 }
 
+/* A macOS kernel starts only from a volume that Apple sealed, or from a RAM disk. This finds the test's result: a compare with
+ * zero whose branch leads to the code that names the panic text. */
+static void find_root_check(const uint8_t *k, size_t klen, uint64_t lo, boot_layout *out) {
+    const char *text = memmem(k, klen, "rootvp not authenticated after mounting", 39);
+    if (!text) return;
+    while (text > (const char *)k && text[-1]) text--;
+    uint64_t at = (uint64_t)((const uint8_t *)text - k), text_va = 0, off = 32;
+    uint32_t n = rd32(k + 16);
+    for (uint32_t i = 0; i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t fo = rd64(k + off + 40);
+        if (rd32(k + off) == LC_SEGMENT_64 && at - fo < rd64(k + off + 48)) text_va = rd64(k + off + 24) + at - fo;
+    }
+    off = 32;
+    for (uint32_t i = 0; text_va && i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+        if (rd32(k + off) != LC_SEGMENT_64 || !(rd32(k + off + 60) & 4) || fo > klen || fs > klen - fo) continue;
+        for (uint64_t p = 0; p + 8 <= fs; p += 4) {
+            uint32_t a = rd32(k + fo + p), b = rd32(k + fo + p + 4);
+            if ((a & 0x9f000000) != 0x90000000 || (b & 0xffc00000) != 0x91000000 || (b >> 5 & 31) != (a & 31)) continue;
+            int64_t page = (int64_t)((uint64_t)((a >> 5 & 0x7ffff) << 2 | (a >> 29 & 3)) << 43) >> 31;
+            if (((va + p) & ~0xfffull) + (uint64_t)page + (b >> 10 & 0xfff) == text_va) {
+                out->root_check_va = va + p - lo + out->kc_va;
+                return;
+            }
+        }
+    }
+}
+
 static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
     const uint8_t *k = in->kernel.data;
     size_t klen = in->kernel.len;
@@ -164,6 +193,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         }
     }
 
+    if (in->root_volume) find_root_check(k, klen, lo, out);
     for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
     if (in->sites) return 0;
     const uint8_t *mem = ram + kc_off;
@@ -216,7 +246,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_resolve_placeholders(root);
     dt_node *chosen = dt_ensure(root, "chosen");
     dt_set64(chosen, "dram-base", m->ram_base);
-    dt_set64(chosen, "dram-size", m->ram_size);
+    dt_set64(chosen, "dram-size", m->shown_ram ? m->shown_ram : m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed);
     dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
     static const char *ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain",

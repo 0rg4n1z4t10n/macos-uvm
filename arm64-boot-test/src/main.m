@@ -341,6 +341,11 @@ static int place(const char *dir, int cpus, const char *extra) {
         if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
         if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
     }
+    if (l.root_check_va) {
+        printf("root check at %#llx:", l.root_check_va);
+        for (int i = -40; i < 12; i++) printf(" %08x", *(uint32_t *)(ram + (l.root_check_va - l.virt_base) + i * 4));
+        printf("\n");
+    }
     printf("nonce slot wait %u ms at %#llx\n", l.sleep_ms, l.sleep_va);
     printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
