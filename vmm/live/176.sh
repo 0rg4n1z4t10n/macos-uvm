@@ -1,4 +1,4 @@
-# The library cache's signature, which costs first uses of memory: today's (all), hashes for the code only (code), in two parts with commands held until the second is there (held), both (both), and as the lower bound the second part after the first command with nothing held (later). Six starts each in turns; the images are copies of one, signed again.
+# The library cache's signature, which costs first uses of memory: today's (all), hashes for the code only (code), in two parts with commands held until the second is there (held), both (both), and held with two helpers reading ahead in place of three, so that four processes share the four processors (less). Six starts each in turns; the images are copies of one, signed again.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
@@ -11,12 +11,12 @@ again() { # FOLDER HASHES: a copy of hfsall whose library cache is signed in ano
   sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
 }
 again hfscode code; again hfslater later; again hfsboth code,later; cat hfs{all,code,later,both}/disk.img > /dev/null
-k=(all code held both later); n=5
+k=(all code held both less); n=5
 for r in 121 122 123 124 125 126; do for ((i = 0; i < n; i++)); do
   v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
-  case $v in code) HFS=hfscode;; held) HFS=hfslater a=cs_enforcement_disable=1;; both) HFS=hfsboth a=cs_enforcement_disable=1;; later) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287 uvm.hold=0";; esac
+  case $v in code) HFS=hfscode;; held) HFS=hfslater a=cs_enforcement_disable=1;; both) HFS=hfsboth a=cs_enforcement_disable=1;; less) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=543";; esac
   HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r > /dev/null
-  case $v in held|both|later) echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)";; esac
+  case $v in held|both|less) echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)";; esac
   down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
 done; done
 python3 "$H/ci/marks.py" <(grep -E -- "-12[1-6] " log/rows.txt) "${k[@]}"; python3 "$H/ci/hostspeed.py" <(grep -E -- "-12[1-6] " log/rows.txt) log "${k[@]}"

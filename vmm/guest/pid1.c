@@ -17,6 +17,7 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
+static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
 
@@ -118,7 +119,7 @@ static void warm(int which, int names, int more)
 			continue;
 		}
 		if (*line == '?') {
-			if (names && part++ % HELPERS == which)
+			if (names && part++ % helpers == which)
 				SYS(SYS_access, line + 1, 0, 0, 0, 0, 0);
 			continue;
 		}
@@ -136,7 +137,7 @@ static void warm(int which, int names, int more)
 		if (which == ADVISE && file >= 0 && v[1])
 			SYS(SYS_fcntl, file, F_RDADVISE, &all, 0, 0, 0);
 		for (long at = v[0] << 10, stop = (v[0] + v[1]) << 10; which >= 0 && file >= 0 && at < stop; at += (long)sizeof data)
-			if (part++ % HELPERS == which)
+			if (part++ % helpers == which)
 				SYS(SYS_pread, file, data, stop - at < (long)sizeof data ? stop - at : (long)sizeof data, at, 0, 0);
 	}
 }
@@ -221,8 +222,10 @@ __attribute__((used, noreturn)) void start(void)
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
 	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature,
-	 * 256: hand it over only after the first command. */
+	 * 256: hand it over only after the first command,
+	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 31);
+	helpers -= ahead >> 9 & 1;
 	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
 		warm(ADVISE, 0, 0);
 		if (ahead & 64)
@@ -235,7 +238,7 @@ __attribute__((used, noreturn)) void start(void)
 			run(INIT, "init");
 			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
 		}
-		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
+		for (int i = 0; first && (ahead & 1) && i < helpers; i++)
 			if (fork_() == 0) {
 				static const char *const caches[HELPERS] = {CACHE, CACHE ".01"};
 				if (ahead & 32 && caches[i])
