@@ -2,24 +2,24 @@
 """Who still serves the builds that Apple's own lists no longer name? Reads lists of full installers and their copies in the
 Wayback Machine, old software update catalogs there, and asks Apple and the Wayback Machine for each file by header only.
 
-Everything read here is data: only addresses on Apple's own hosts are taken from it. sources.py pages|catalogs|files
+Everything read here is data: only addresses on Apple's own hosts are taken from it. sources.py pages|catalogs|files|kept-HOST
 """
 import html, json, os, plistlib, re, sys, time, urllib.parse
 from inventory_api import get
 
 here = os.path.dirname(os.path.abspath(__file__))
-PAGES = ["how-to-download-macos-catalina-mojave-or-high-sierra-full-installers"] + [
-    n + "-full-installer-database-download-directly-from-apple" for n in
-    ("macos-big-sur", "macos-12-monterey", "macos-ventura-13", "macos-sonoma", "macos-sequoia", "macos-tahoe", "macos-golden-gate")]
+# The other lists name their first builds' addresses today, so their copies add nothing.
+PAGES = ["how-to-download-macos-catalina-mojave-or-high-sierra-full-installers", "macos-big-sur-full-installer-database-download-directly-from-apple"]
 APPLE = re.compile(r"https?://(?:[a-z0-9-]+\.)*(?:cdn-apple|apple)\.com/[^\s\"'<>()\\]+\.(?:pkg|dmg|ipsw|chunklist|sucatalog|dist)\b", re.I)
 AGENT = {"User-Agent": "Mozilla/5.0 (installer source check)"}
 
 
 def fetch(url, tries=4, **more):
+    sys.stdout.flush()
     for n in range(tries):
         time.sleep(1.5)
         try:
-            with get(url, AGENT, timeout=120, **more) as r:
+            with get(url, AGENT, timeout=240, **more) as r:
                 return r.read()
         except Exception as e:
             code = getattr(e, "code", None)
@@ -58,7 +58,7 @@ def pages():
     known = {}
     for name in PAGES:
         url = "https://mrmacintosh.com/%s/" % name
-        copies = [("now", None)] + [(r[0], r[1]) for r in cdx(url, collapse="timestamp:6", filter="statuscode:200")]
+        copies = [("now", None)] + [(r[0], r[1]) for r in cdx(url, collapse="timestamp:5", filter="statuscode:200")]
         print("== %s: %d copies" % (name, len(copies) - 1))
         for stamp, original in copies:
             b = fetch(url) if stamp == "now" else raw(stamp, original)
@@ -98,14 +98,13 @@ def product(p):
 
 
 def catalogs():
+    """Catalogs copied before 2021: later ones list a product only while Apple does."""
     seen, digests = set(), set()
     rows = []
-    for n in ("10.12", "10.13", "10.14", "10.15", "10.16"):
-        rows += cdx("swscan.apple.com/content/catalogs/others/index-%s" % n, matchType="prefix", filter="statuscode:200", collapse="digest")
+    for n in ("10.12", "10.13-", "10.13.", "10.13s", "10.13b", "10.14", "10.15", "10.16"):
+        rows += cdx("swscan.apple.com/content/catalogs/others/index-%s" % n, matchType="prefix", to="2020", filter="statuscode:200", collapse="digest")
     rows = sorted({tuple(r) for r in rows if ".sucatalog" in r[1]})
     print("== %d copies of catalogs" % len(rows))
-    for stamp, url, _, size, digest, _ in rows:
-        print("COPY %s %s %s" % (stamp, size, url.split("/")[-1]))
     for stamp, url, _, _, digest, _ in rows:
         if digest in digests:
             continue
@@ -117,7 +116,7 @@ def catalogs():
         except Exception as e:
             print("  unreadable: %s %s" % (stamp, e))
             continue
-        for pid, p in cat["Products"].items():
+        for pid, p in cat.get("Products", {}).items():
             files = p.get("Packages", [])
             if pid in seen or not any(re.search(r"InstallESDDmg\.pkg|InstallAssistant\.pkg|InstallAssistantAuto|BaseSystem\.dmg", k["URL"]) for k in files):
                 continue
@@ -135,13 +134,16 @@ def files():
         for u in urls:
             old = [r for r in cdx(u) if r[2] in ("200", "-", "206")]
             print("FILE %s %s Apple %s | Wayback %s" % (build, u, head(u), [(r[0], r[2], r[3], r[5]) for r in old][:4]))
-    for host in ("swcdn.apple.com/content/downloads/", "oscdn.apple.com/content/downloads/", "updates.cdn-apple.com/", "updates-http.cdn-apple.com/", "support.apple.com/downloads/"):
-        for part in ("installesd", "installassistant", "basesystem", "installmacosx", "installos", "installosx"):
-            rows = cdx(host, matchType="prefix", filter=["urlkey:.*%s.*" % part, "statuscode:200"], collapse="urlkey", limit="400")
-            print("== %s %s: %d" % (host, part, len(rows)))
-            for r in rows:
-                print("KEPT %s %s %s %s" % (r[0], r[3], r[5], r[1]))
+
+
+def kept(host):
+    """Files of full systems that the Wayback Machine holds itself, whatever their build."""
+    for part in ("installesd", "installassistant", "basesystem", "installmacosx", "installos"):
+        rows = cdx(host, matchType="host" if "/" not in host else "prefix", filter=["urlkey:.*%s.*" % part, "statuscode:200"], collapse="urlkey", limit="2000")
+        print("== %s %s: %d" % (host, part, len(rows)))
+        for r in rows:
+            print("KEPT %s %s %s %s" % (r[0], r[3], r[5], r[1]))
 
 
 for what in sys.argv[1:]:
-    globals()[what]()
+    kept(what[5:]) if what.startswith("kept-") else globals()[what]()

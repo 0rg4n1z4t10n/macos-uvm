@@ -1,0 +1,53 @@
+From 75d2d87bbe0b4ce50aff549f1a37ca74b2d7518d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 17:16:34 +0000
+Subject: [PATCH] netkey.py: room behind the driver's code, for macOS 26
+
+There are 32 unused bytes before it, too few for the check. Its last page has 2,860 behind the code.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/guest/netkey.py | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/vmm/guest/netkey.py b/vmm/guest/netkey.py
+index 1fa31e1..c8e4501 100644
+--- a/vmm/guest/netkey.py
++++ b/vmm/guest/netkey.py
+@@ -5,8 +5,8 @@ collection that is started directly (kcboot), so that nothing checks its signatu
+ netkey.py KERNEL_COLLECTION KEY
+ 
+ IONetworkingFamily asks IOUserClient::copyClientEntitlement for Apple's entitlement in two places. Both
+-calls go to a few instructions put into unused space before the driver's code instead, which ask for ours if
+-the program doesn't have Apple's.
++calls go to a few instructions put into unused space before the driver's code instead, or behind it where macOS 26
++leaves only 32 bytes before it, which ask for ours if the program doesn't have Apple's.
+ """
+ import mmap, struct, sys
+ 
+@@ -31,7 +31,7 @@ def segments(m, header=0):
+ 
+ 
+ def room(m, size):
+-    """The zeros between the driver's load commands and its code: address, file offset."""
++    """The zeros between the driver's load commands and its code, or in the last page of its code: address, file offset."""
+     for at in commands(m, 0, 0x80000035):
+         header, name = struct.unpack_from("<QI", m, at + 16)
+         if m[at + name:].startswith(DRIVER):
+@@ -41,6 +41,13 @@ def room(m, size):
+             where = (first - size) & ~15
+             if where >= header + 32 + struct.unpack_from("<I", m, header + 20)[0] and not any(m[where:where + size]):
+                 return address + where - offset, where
++            for s in commands(m, header, 0x19):
++                address, _, offset, length, _, prot = struct.unpack_from("<4Q2I", m, s + 24)
++                ends = [struct.unpack_from("<I", m, s + 72 + 80 * i + 48)[0] + struct.unpack_from("<Q", m, s + 72 + 80 * i + 40)[0]
++                        for i in range(struct.unpack_from("<I", m, s + 64)[0])]
++                where = (max(ends, default=0) + 15) & ~15
++                if prot & 4 and ends and where + size <= min((max(ends) + 4095) & ~4095, offset + length) and not any(m[where:where + size]):
++                    return address + where - offset, where
+     sys.exit("no room for the second check")
+ 
+ 
+-- 
+2.43.0
+

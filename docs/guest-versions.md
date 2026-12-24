@@ -63,9 +63,9 @@ the builds were 26.6.2, 15.4.1, 14.6.1, 13.4.1, 12.5.1, 11.6 and the last recove
 
 | macOS | Kernel on disk (file) | Loader (`kcboot.c`) | Virtio drivers in it (file) | Network card | Commands | `netkey.py` |
 |---|---|---|---|---|---|---|
-| 26 | collection | as it is | disk, network, vsock | virtio | vsock | the check is there; whether our change fits is being read |
-| 15 | collection | as it is | the same | virtio | vsock | works (15.8.3) |
-| 14 | collection | as it is | the same | virtio | vsock | the same |
+| 26 | collection | as it is | disk, network, vsock | virtio | vsock | stops: only 32 unused bytes before the driver's code; patch 0007 uses those behind it |
+| 15 | collection | as it is | the same | virtio | vsock | runs (15.8.3); fits 15.4.1 |
+| 14 | collection | as it is | the same | virtio | vsock | fits 14.6.1 |
 | 13 | collection | as it is | the same | virtio; the driver for the e1000 card is gone | vsock | not needed: no such check up to 13 |
 | 12 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
 | 11 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
@@ -82,14 +82,46 @@ AHCI disks work on all of them (their driver is in every file), so `DISKDEV=ahci
 that kind of file and leave out the collection's address. Entry point, hand-over and device tree are the same in all versions, and fixed addresses need no
 further work. With an HFS+ root, `media=UUID` works everywhere.
 
-**Changes in the loaded kernel:**
+**Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0`; 0003, 0004 and 0006 on `claude/own-kernel-e8u16e` too.
+None has started a version of macOS yet.
 
-| Change | What was read | To do |
-|---|---|---|
-| No zeroing of zeros (`FRESH_MEMORY`) | The constant that it looks for is there in 15.4.1 and 26.6.2. 13.4.1 and 14.6.1 have `b9 41 01 10 00`, 12.5.1 and 13.0 `b9 41 01 01 00`. 11 and older call a function to clear the memory instead, once | two more constants, and one call to leave out. Until then those kernels just stay as they are |
-| Page records later (`delay_above_gb`, `PAGE_CHUNK`) | Known to 10.14.6 and later, not to 10.13.6 and older | leave the boot arguments out up to 10.13 |
-| Shorter driver list (`TRIM`) | the same list in all | works once the older file is loaded |
-| `keepsyms=1` | known to all | nothing |
+| Patch | What it does | Why this way | Checked on Linux |
+|---|---|---|---|
+| 0003 | `kcboot.c` takes the kernels of 10.7 to 10.15; `vmm/tools/unpack-kernel.py` unpacks them, once for each base disk | The kernel moves its drivers itself, so placing the segments is enough. Unpacking at each start would cost time | the kernels of all nine land in memory as in their files, and every driver is where the kernel's list says |
+| 0004 | No zeroing of zeros on 10.7 to 26, not only from 15.4 | Later 12 to 15.3 have other numbers for the same flag; older ones call a function, and that call goes | found exactly once in all 15; 1 byte changes, or the 5 of the call |
+| 0005 | `uvm-init` names the network card on 11 and 12 | `host_get_io_master` is in every version, `host_get_io_main` only from 13 | builds; that name is in the public source of 10.7 to 26 |
+| 0006 | The smaller step for page records on 11 to 13 | The same number stands near the same variable in a second function there, so the loader left both alone | now one place in each |
+| 0007 | `netkey.py` on 26 | There is room behind the driver's code when there is none before it | a made-up collection of that form; 26's own isn't tried yet |
+
+`compat/ci/loader-check.sh VERSION` does the check: it builds the VMM's own loader as a Linux program, gives it Apple's kernel from the recovery system, and compares
+guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510)).
+`vmm/hv/tests/test_kcboot.py` does the same with made-up kernels in a few seconds and needs no download.
+
+#### Which changes find their place by themselves
+
+Read on the kernels of 10.7.5, 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6, 10.15.7, 11.6, 12.5.1, 13.4.1, 14.6.1, 15.4.1 and 26.6.2, with the patches above.
+"Fits" means that the change finds its place there. **Only on 15.8.3 has any of them run.**
+
+| Change | How it finds its place | Fits | Elsewhere |
+|---|---|---|---|
+| No zeroing (`FRESH_MEMORY`) | function by name, then a number or a call | all 15 | |
+| Page records in small steps (`PAGE_CHUNK`) | variable by name, then a number beside it | 10.14 to 26 | 10.13 and older have no late page records: leave out `delay_above_gb` too |
+| Page records later (`PAGES_LATER`, `PAGES_PRIORITY`) | functions by name, the one call between them | 10.14 to 26 | the same |
+| No wait between processors (`FAST_IPI`) | function and variable by name, then a comparison | 11 to 26 | stays as it is |
+| Lazy timer (`LAZY_TIMER`) | table by name, room behind the code | all but 10.8 and 10.12 | no room there; stays as it is |
+| Variables (`SET=NAME=VALUE`) | by name, only if the old value is right | `vm_page_bucket_count` all; `preheat_min_bytes` from 10.10; `vm_object_copy_delayed_paging_wait_disable` 15 and 26 | stays as it is |
+| Shorter driver list (`TRIM`) | reads the list itself | all 15; the shorter list is whole | |
+| Drivers left out (`KEXTS`) | driver names in a file, the list and each driver's header | 11 to 26 | 10.15 and older: only their entries go, their memory stays |
+| Symbols left out (`LINKEDIT=0`) | the collection's own headers | 11 to 26 | stays in memory |
+| Network card names (`netkey.py`) | Apple's entitlement text, then the two calls after it | 14 and 15; 26 with patch 0007 | 13 and older have no such check |
+| Name lookups without libnetwork (`quiet_lookup`) | library by path, text, then the function's first byte | 15.8.3; needs a library cache | recovery up to 15.4.1 has no cache. 26 not read |
+| **Pages used ahead (`UVM_VMM_AHEAD`)** | **a list of addresses, recorded in one start** | **one build, memory size and set of arguments** | **record it again for each** |
+| **Warm lists (`guest/warm/24H241.txt`)** | **parts of the library cache, by build** | **15.8.3** | `mkbase.sh` makes a new list by itself |
+
+So two of thirteen are tied to 15.8.3, and both are recordings that a script can make again. For new changes: a symbol's name and what the code does there, never an address, and stay out
+when the place isn't the only one.
+
+`keepsyms=1` is known to all.
 
 **Processor model:** kernels up to 10.12 stop on models they don't know, and the VMM passes on the Mac's own. A switch that shows an Ivy Bridge covers all of them.
 
@@ -98,7 +130,7 @@ further work. With an HFS+ root, `media=UUID` works everywhere.
 | What | From | On older ones |
 |---|---|---|
 | Our process 1 (`uvm-pid1`) | 10.7 | nothing: it needs no library and only system calls that all of them have |
-| `uvm-init`, agent, network, names | 13 | 11 and 12 lack `host_get_io_main`; `host_get_io_master` is in every version. Below 10.15 also a build for the older system, another clock call and another way to start programs |
+| `uvm-init`, agent, network, names | 13; 11 with patch 0005 | Below 10.15 also a build for the older system, another clock call and another way to start programs |
 | `uvm-net` as its own program | 14 | up to 13 `uvm-init` should start the network itself. Its entitlement isn't needed there and may get it killed |
 | Commands without vsock | | a listener on TCP in our agent, small; the serial line works already |
 | Memory disks for the writable parts | 11 | a copy of the disk for each VM, with the system volume writable |
