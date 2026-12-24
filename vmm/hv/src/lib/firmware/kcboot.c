@@ -12,7 +12,7 @@
  * mode with paging off and boot_args in %eax, as osfmk/x86_64/start.s expects.
  * Its device tree, EFI memory map and EFI system table follow what boot.efi
  * hands over (vmm/tools/kentry.py shows a captured one); EFI runtime services
- * are stubs that return EFI_UNSUPPORTED. ACPI and SMBIOS tables are uvm-vmm's
+ * are stubs: an empty NVRAM, EFI_UNSUPPORTED for the rest. ACPI and SMBIOS tables are uvm-vmm's
  * own (acpitbl.c, smbiostbl.c).
  */
 
@@ -269,8 +269,16 @@ kcboot(void)
 	memset(gpa(area), 0, end - area);
 
 	/* EFI runtime services: every call returns EFI_UNSUPPORTED. */
-	static const uint8_t stub[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
-	memcpy(gpa(rtcode_pa), stub, sizeof(stub));
+	static const uint8_t unsupported[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
+	static const uint8_t not_found[] = {0x48, 0xb8, 14, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
+	static const uint8_t success[] = {0x31, 0xc0, 0xc3};
+	/* QueryVariableInfo (MS ABI): 64 KB of storage, 32 KB free, 4 KB per variable */
+	static const uint8_t query[] = {0x48, 0xc7, 0x02, 0, 0, 1, 0, 0x49, 0xc7, 0x00, 0, 0x80, 0, 0,
+	    0x49, 0xc7, 0x01, 0, 0x10, 0, 0, 0x31, 0xc0, 0xc3};
+	memcpy(gpa(rtcode_pa), unsupported, sizeof(unsupported));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x10, not_found, sizeof(not_found));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x20, success, sizeof(success));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x30, query, sizeof(query));
 	uint64_t stub_va = KERNEL_BASE | rtcode_pa;
 
 	uint8_t *rt = gpa(rtdata_pa);
@@ -292,6 +300,11 @@ kcboot(void)
 	((uint32_t *)rts)[3] = 24 + 14 * 8;
 	for (int i = 0; i < 14; i++)
 		rts[3 + i] = stub_va;
+	/* an empty NVRAM: GetVariable and GetNextVariableName find nothing, SetVariable drops it */
+	rts[3 + 6] = stub_va + 0x10;
+	rts[3 + 7] = stub_va + 0x10;
+	rts[3 + 8] = stub_va + 0x20;
+	rts[3 + 13] = stub_va + 0x30;
 	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
 
 	uint64_t *sys = (uint64_t *)rt;
@@ -350,6 +363,17 @@ kcboot(void)
 	dt_prop(&t, plat, "REV", "\x02\x46\x0f\x00\x00\x12", 6);
 	dt_str(&t, plat, "RBr", "j138_9");
 	dt_str(&t, plat, "RPlt", "j138");
+	/*
+	 * The kernel derives IOPlatformUUID from system-id, and Apple's build
+	 * waits for that resource before it frees the boot-only segments.
+	 * UVM_VMM_SYSTEM_ID=32 hex digits keeps it stable; it is random otherwise.
+	 */
+	uint8_t sysid[16];
+	const char *sid = getenv("UVM_VMM_SYSTEM_ID");
+	arc4random_buf(sysid, sizeof(sysid));
+	for (int i = 0; sid && strlen(sid) == 32 && i < 16; i++)
+		sscanf(sid + 2 * i, "%2hhx", &sysid[i]);
+	dt_prop(&t, plat, "system-id", sysid, sizeof(sysid));
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);
