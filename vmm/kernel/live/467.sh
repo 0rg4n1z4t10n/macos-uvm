@@ -1,7 +1,10 @@
-# Drivers left out of Apple's shipped collection by its property lists alone, on top of everything else: the 79 that recovery loads
-# (loaded), what sets/minimal.txt and sets/lean.txt name. A boot of each with messages, then round 1; rounds 2 and 3 are script 468.
+# Where the time goes with everything together (settings.sh: best), one boot with samples.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-for s in loaded minimal lean; do
-  drop $s; best "drop-$s" "$s-log" BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512"; grep -aiE "panic|can.t|fail" vm/serial.log | grep -v ACM | head -5 | cut -c1-160
-done
-round 1 all loaded minimal lean; "$B/vm-down.sh"
+. "$main/kdkroot.txt"; mkdir -p prof
+best image prof-best UVM_VMM_PROF="$PWD/prof/best.prof"; cp vm/t0 prof/best.t0; uc exec -- /bin/cat /var/run/uvm-init.txt | tr '\n' ' '; echo; "$B/vm-down.sh" > /dev/null 2>&1; sudo chown "$USER" prof/*
+prof() { python3 "$GITHUB_WORKSPACE/vmm/tools/kprof.py" "$PWD/prof/best.prof" --kdk "$KDKROOT" --t0 @prof/best.t0 "$@" 2>&1; }
+prof --no-timeline --to 12 --top 5 --spans 15 | cut -c1-150 > "$main/log/order-best.txt"
+prof --slice 0.1 --to 12 --top 40 > "$main/log/prof-best.txt"
+for s in "0.4 1.6" "1.6 2.6" "2.6 3.6" "3.6 4.6" "4.6 5.6" "5.6 6.6" "6.6 7.6"; do
+  set -- $s; echo "#### $1 to $2 s"; prof --from "$1" --to "$2" --top 30 --no-timeline
+done > "$main/log/spans-best.txt"
