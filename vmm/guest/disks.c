@@ -135,7 +135,7 @@ static bool run(const char *program, const char *disk, const char *path)
 }
 
 /* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. */
-static bool mount_hfs(const char *dev, const char *path)
+static bool mount_hfs(const char *dev, const char *path, int flags)
 {
 	struct {
 		const char *device;
@@ -146,7 +146,15 @@ static bool mount_hfs(const char *dev, const char *path)
 		struct timezone zone;
 		int flags, journal_buffer, journal_flags, journal_disable;
 	} args = {.device = dev, .mask = 0755};
-	return mount("hfs", path, 0, &args) == 0;
+	return mount("hfs", path, flags, &args) == 0;
+}
+
+/* macOS mounts an HFS+ volume that wasn't unmounted, as when its VM was stopped hard, only after a check, or to read. */
+static bool mount_unclean(const char *raw, const char *dev, const char *path)
+{
+	bool checked = run("/sbin/fsck_hfs", "-p", raw), writable = checked && mount_hfs(dev, path, 0);
+	say("%s wasn't unmounted: %s", dev, writable ? "checked" : checked ? "read-only" : "the check failed, read-only");
+	return writable || mount_hfs(dev, path, MNT_RDONLY);
 }
 
 static void record(const char *disk, const char *path)
@@ -199,7 +207,7 @@ static bool mount_disk(const char *disk)
 	snprintf(path, sizeof path, "/Volumes/%s", name);
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
-	if ((hfs && mount_hfs(dev, path)) || run(program, dev, path)) {
+	if ((hfs && mount_hfs(dev, path, 0)) || run(program, dev, path) || (hfs && mount_unclean(raw, dev, path))) {
 		layer_found(path);
 		record(disk, path);
 		return true;

@@ -65,6 +65,9 @@ Commands and mounts begin at about the same time. With the boot argument `uvm.la
 extra disks are mounted, 10 s at most; whoever starts the VM knows N. `layers.c` has the code; its notes are in
 `/var/run/uvm-layers`, one file for each layer.
 
+A disk that can't be read or mounted at once is tried again for about 2 s. An HFS+ volume whose VM was stopped hard is checked first, and
+mounted read-only where that fails. `/var/run/uvm-disks.log` says what happened. Better give each VM a clone of a layer's disk.
+
 ## Libraries at the start of a program
 
 dyld can use a library file on disk in place of the one in its cache. To know whether it has to, it looks for
