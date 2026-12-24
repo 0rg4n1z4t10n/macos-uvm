@@ -3,7 +3,7 @@
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-{ python3 "$B/warm.py" | grep '^?'; grep -v '^?' log/warm.txt; python3 "$B/warm.py" | grep -v '^?'; } > log/warm-names.txt; export WARM=$PWD/log/warm-names.txt
+export WARM=$W/vmm/guest/warm/24H241.txt; plutil -extract ProductBuildVersion raw /System/Library/CoreServices/SystemVersion.plist
 rm -rf hfs; mounted hfsimage hfsall; cat hfsall/disk.img > /dev/null
 k=(old both adv mix names)
 for r in 21 22 23 24 25 26; do

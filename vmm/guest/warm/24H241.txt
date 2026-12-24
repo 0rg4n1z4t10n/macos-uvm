@@ -1,0 +1,113 @@
+?/System/Library/dyld/dyld_shared_cache_x86_64.01
+?/System/Cryptexes/OS/usr/lib
+?/usr/lib/libSystem.B.dylib
+?/usr/local/uvm/Info.plist
+?/System/Library/CoreServices/AppleInternalVariant.plist
+?/System/Library/CoreServices/AppleFactoryVariant.plist
+?/System/Library/CoreServices/DarwinVariant.plist
+?/System/Library/BaseSystem
+?/System/Library/Templates/Data/private/etc/localtime
+?/System/Library/Templates/Data/private/etc/rc.cdrom
+?/System/Library/Templates/Data/private/etc/resolv.conf
+?/System/Library/Templates/Data/private/etc/ssh/crypto.conf
+?/System/Library/Templates/Data/private/etc/ssh/ssh_host_key
+?/System/Library/Templates/Data/private/etc/ssh/sshd_config.d
+?/System/Library/Templates/Data/private/var/select/sh
+?/bin/Info.plist
+?/usr/share/locale/en_US.UTF-8/LC_CTYPE
+/usr/lib/dyld
+0 404
+472 200
+972 26
+/usr/local/uvm/uvm-init
+0 132
+/System/Library/dyld/dyld_shared_cache_x86_64
+748768 3660
+0 124
+2412 3240
+6088 336
+6460 324
+6868 64
+59980 76
+64308 128
+95328 76
+95900 156
+121876 72
+162748 128
+181160 80
+200812 84
+201556 76
+203784 76
+204260 520
+430160 64
+518652 128
+525628 248
+525908 140
+526108 280
+526536 136
+526704 60
+526808 60
+526916 64
+527028 64
+527300 60
+527720 60
+527924 60
+528332 376
+534224 60
+546036 72
+578416 48
+578756 196
+579068 60
+579484 100
+579668 140
+580816 60
+581412 60
+582904 60
+586096 64
+588880 36
+592052 116
+592236 112
+594432 220
+594964 108
+596104 104
+596480 312
+/System/Library/dyld/dyld_shared_cache_x86_64.01
+117840 576
+0 52
+47800 76
+57664 132
+58440 72
+63888 72
+66336 92
+83624 504
+86060 68
+99792 140
+104264 92
+/usr/local/uvm/uvm-net
+0 132
+/bin/sh
+0 26
+/bin/bash
+0 320
+400 56
+492 119
+/System/Library/Templates/Data/private/etc/group
+0 64
+/System/Library/Templates/Data/private/etc/hosts
+0 64
+/System/Library/Templates/Data/private/etc/master.passwd
+0 64
+/System/Library/Templates/Data/private/etc/passwd
+0 64
+/System/Library/Templates/Data/private/etc/shells
+0 64
+/usr/share/locale/en_US.UTF-8/LC_COLLATE
+0 64
+/usr/share/locale/en_US.UTF-8/LC_MONETARY
+0 64
+/usr/share/locale/en_US.UTF-8/LC_NUMERIC
+0 64
+/usr/share/locale/en_US.UTF-8/LC_TIME
+0 64
+/usr/share/locale/en_US.UTF-8/LC_MESSAGES/LC_MESSAGES
+0 64

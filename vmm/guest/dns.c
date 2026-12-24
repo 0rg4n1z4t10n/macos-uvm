@@ -1358,7 +1358,7 @@ static void first_lookup(void)
     nice(10);
     usleep(200000);
     struct addrinfo hints = { .ai_family = AF_INET, .ai_socktype = SOCK_STREAM }, *list;
-    int failed = getaddrinfo("localhost", "80", &hints, &list);
+    int failed = getaddrinfo("first.localhost", "80", &hints, &list);
     if (verbose)
         say("first lookup: %d", failed);
     _exit(0);
