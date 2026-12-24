@@ -193,11 +193,12 @@ version's base has to be APFS again. The image format needs no change for that, 
 
 ## The Mac sessions
 
-004 to 007 have run. Written and waiting: `vmm/hostbase/live/001.sh` to `003.sh`, started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
+004 to 007 have run. Written and waiting: 008, 010, then 001 and 003, in `vmm/hostbase/live`, each session started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
 
 | Script | Settles | Time |
 |---|---|---|
 | 001 | What the host has, and how long the map takes. No VM | about 8 min |
-| 002 | Host's kernel with recovery's files, then live mode with a serial console. 3 starts | about 6 min |
 | 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
 | 004 to 007 | HFS+ against APFS with the same recovery files. 007 is the one to run again: it stands alone, 14 starts | about 7 min |
+| 008 | macOS 26 from an HFS+ disk, on macos-26-intel. 8 starts | about 8 min |
+| 010 | Host's kernel with recovery's files, then live mode, first with messages. 7 starts | about 8 min |
