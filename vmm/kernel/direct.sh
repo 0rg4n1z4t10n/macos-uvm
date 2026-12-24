@@ -20,11 +20,17 @@ print("NET %-14s %s" % (tag, " ".join("%s %.2f" % (k, got[k] - t0) if k in got e
 row() {
   "$B/vm-down.sh" > /dev/null 2>&1; network "$3" > vm/net.row & local n=$!; sleep 0.2
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
-  if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; fi
+  if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; hang "$3"; fi
+}
+# What the kernel of a boot that hung last said, from the VMM's copy of its memory.
+hang() {
+  [ -s mdump/mem ] || return
+  sudo chown -R "$USER" mdump; LC_ALL=C grep -aoE 'panic\(cpu[ -~]{0,300}|Debugger message:[ -~]{0,100}|[ -~]*(Kernel trap|page fault|spinlock timeout|busy timeout)[ -~]*' mdump/mem | sort | uniq -c | sort -rn | head -12 | cut -c1-400
+  python3 "$K/msgbuf.py" mdump/mem > "$LOGDIR/hang-$1.txt"; tail -15 "$LOGDIR/hang-$1.txt" | cut -c1-200; ls -la mdump; sudo rm -rf "$PWD/mdump"
 }
 direct() {
   local kc=$1 tag=$2; shift 2
-  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 "$@"
+  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" "$@"
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 turns() {
