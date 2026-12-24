@@ -84,6 +84,12 @@ echo "UVM-RC-STARTED $(/usr/bin/uname -a)" > /dev/console
 while :; do /bin/sleep 5; echo "UVM-RC-ALIVE" > /dev/console; done
 P
 sudo chmod 755 "$d/vol/private/etc/rc"
+# 10.5 and later have no rc: launchd starts launchctl, which wants a complete system
+if [ -f "$d/vol/bin/launchctl" ]; then sudo mv "$d/vol/bin/launchctl" "$d/vol/bin/launchctl.apple"; sudo cp "$d/vol/private/etc/rc" "$d/vol/bin/launchctl"; fi
+for b in sbin/launchd bin/sh bin/sleep usr/bin/uname; do
+  [ -f "$d/vol/$b" ] || { echo "missing: $b"; continue; }
+  otool -L "$d/vol/$b" | awk '/^\t/ {print $1}' | sort -u | while read -r l; do [ -e "$d/vol$l" ] || echo "$b needs $l, which the update lacks"; done
+done
 sudo chown -R root:wheel "$d/vol/System/Library/Extensions" "$d/vol/mach_kernel"
 sudo chmod -R go-w "$d/vol/System/Library/Extensions"
 sudo touch "$d/vol/System/Library/Extensions"
