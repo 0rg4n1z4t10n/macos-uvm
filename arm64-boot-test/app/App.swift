@@ -47,14 +47,14 @@ struct ContentView: View {
     private let facts = [
         ("Downloads", "@DOWNLOAD@ from Apple's download server, once. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test. Remove Files deletes it."),
-        ("Permissions", "None. No administrator password and no change to system settings."),
+        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine has no network and sees no files of this Mac."),
         ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Starts Apple's virtual machine kernel directly and times each stage up to its first program.")
+            Text("Starts Apple's virtual machine kernel directly and times each stage up to the first command answered inside it.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 ForEach(facts, id: \.0) { f in
                     GridRow { Text(f.0).bold(); Text(f.1) }

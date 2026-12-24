@@ -14,7 +14,7 @@ codesign -s - --force --options runtime --entitlements app/entitlements.plist $o
 [ "${1:-}" = tool ] && exit
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 470 MB}/" app/App.swift > $out/App.swift
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 560 MB}/" app/App.swift > $out/App.swift
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
 cp $out/uvm-boot-test "$app/Contents/Helpers/"
 guest/get.sh && make -s -C $out/guest/vmm/guest build/uvm-init-arm64
