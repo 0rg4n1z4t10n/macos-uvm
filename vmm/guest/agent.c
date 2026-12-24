@@ -553,6 +553,10 @@ int agent_main(int argc, char **argv)
 	}
 
 	int inherited = successor ? take_over(successor) : -1;
+	if (inherited >= 0)
+		agent_log("listening in place of the agent before");
+	else if (successor && access(successor, F_OK) == 0)
+		agent_log("the agent before didn't hand over: %s", strerror(errno));
 	if (services)
 		start_thread(NULL, layer_services, NULL);
 	if (mux) {
