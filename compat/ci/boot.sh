@@ -44,10 +44,11 @@ kexts=""
 
 mac=52:54:00:75:76:6d
 case $hv-$(field nic) in qemu-virtio) nic=virtio-net-pci ;; qemu-e1000) nic=e1000-82545em ;; uvm-virtio) nic=virtio-net ;; *) nic=e1000 ;; esac
-# The test disks name their root by number, so there macOS must see no other disk:
-# OpenCore goes on a virtio one, which the firmware reads and old macOS doesn't.
-ocdisk=ahci-hd ocqemu="ide-hd,bus=sata.0"
-[ -n "$(field update)" ] && { ocdisk=virtio-blk ocqemu=virtio-blk-pci; }
+# The test disks name their root by number, and two disks come up in any order,
+# so there OpenCore goes on the first partition of the one disk.
+one=$(field update)
+ocqemu=(-drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device ide-hd,bus=sata.0,drive=oc) ocuvm=(-s "2,ahci-hd,$PWD/oc.cdr")
+[ -z "$one" ] || { ocqemu=(); ocuvm=(); }
 dhcp() { # did the guest ask for an address (QEMU) or get one (vmnet)
   if [ "$hv" = qemu ]; then python3 "$here/pcap.py" net.pcap; else sudo cat /var/db/dhcpd_leases 2>/dev/null | tr -d '\n\t'; fi
 }
@@ -58,7 +59,7 @@ start_qemu() { # cpu tag
     ${osk[@]+"${osk[@]}"} -smbios type=2 \
     -drive "if=pflash,format=raw,readonly=on,file=$osxkvm/OVMF_CODE_4M.fd" -drive if=pflash,format=raw,file=vars.fd \
     -device ich9-ahci,id=sata \
-    -drive id=oc,if=none,format=raw,snapshot=on,file=oc.cdr -device "$ocqemu,drive=oc" \
+    ${ocqemu[@]+"${ocqemu[@]}"} \
     -drive id=bs,if=none,format=raw,snapshot=on,file=base.raw -device ide-hd,bus=sata.1,drive=bs \
     -device "$vga" -device ich9-usb-ehci1,id=ehci -device usb-kbd,bus=ehci.0 -device usb-tablet,bus=ehci.0 \
     -netdev user,id=n0,hostfwd=tcp:127.0.0.1:17071-:7070 -device "$nic,netdev=n0,mac=$mac" -object filter-dump,id=dump,netdev=n0,file=net.pcap \
@@ -71,7 +72,7 @@ start_uvm() { # tag
   rm -f stdin; mkfifo stdin; tail -f /dev/null > stdin 2>/dev/null & stdin_pid=$!
   [ -n "${NETTRACE:-}" ] && export UVM_VMM_E1000_TRACE=1
   sudo --preserve-env=UVM_VMM_SMC,UVM_VMM_TRACE,UVM_VMM_TIMEOUT,UVM_VMM_E1000_TRACE "$VMM/hv/build/uvm-vmm-core" -A -H -P -u -w -c "$CPUS" -m "${mem}M" -s 0:0,hostbridge \
-    -s "2,$ocdisk,$PWD/oc.cdr" -s 3,ahci-hd,"$PWD/base.raw" \
+    ${ocuvm[@]+"${ocuvm[@]}"} -s 3,ahci-hd,"$PWD/base.raw" \
     -s 4,fbuf,w=1280,h=800,dump="$PWD/shots-$1" -s "5,$nic" -s 31,lpc -l com1,stdio \
     -f bootrom,"$FW/BHYVE.fd" < stdin 2> "err-$1.log" | python3 "$VMM/ci/ts.py" "serial-$1.log" &
 }
@@ -112,7 +113,8 @@ for var in ${@:-$(field "try.$hv")}; do
     for f in "oc-$tag"/EFI/OC/Drivers/*.efi; do cp "ocd/X64/EFI/OC/Drivers/$(basename "$f")" "$f"; done
     python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" '{"Misc": {"Debug": {"DisplayLevel": 2151678018}}}'
   fi
-  rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$tag" oc
+  for _ in 1 2 3 4; do rm -f oc.cdr; hdiutil create -quiet -fs MS-DOS -volname OPENCORE -size 64m -layout GPTSPUD -format UDTO -srcfolder "oc-$tag" oc; [ -s oc.cdr ] && break; sleep 3; done
+  [ -z "$one" ] || python3 "$here/putoc.py" oc.cdr base.raw || exit 1
   UVM_T0=$(now); export UVM_T0; stdin_pid=""
   if [ "$hv" = qemu ]; then start_qemu "$(variant "$var" cpu)" "$tag"; else start_uvm "$tag"; fi
   pid=$! gui="" why="time limit"

@@ -20,7 +20,7 @@ detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
 ram=""; d=$(mktemp -d); trap '[ -z "$ram" ] || hdiutil detach -quiet "$ram" -force || true; for m in vol dmg; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"' EXIT
 f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
 mkdir -p "$d/vol"; ram=$(hdiutil attach -nomount "ram://4194304" | awk '{print $1}' | head -1)
-diskutil quiet partitionDisk "$ram" GPT HFS+ "Legacy$ver" R
+diskutil quiet partitionDisk "$ram" GPT MS-DOS OPENCORE 80M HFS+ "Legacy$ver" R
 diskutil quiet unmountDisk "$ram"; diskutil list "$ram"
 diskutil quiet mount -mountPoint "$d/vol" "$(diskutil list "$ram" | awk "/Legacy$ver/{print \$NF}")"
 sudo diskutil quiet enableOwnership "$d/vol"
