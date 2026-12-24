@@ -1,0 +1,602 @@
+== host
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE
+System Integrity Protection status: disabled.
+Authenticated Root status: enabled
+VirtualMac2,1
+Apple M1 (Virtual)
+3
+7516192768
+kern.hv_vmm_present: 1
+kern.osproductversion: 26.7.3
+kern.bootargs: 
+hw.target: VMA2MACOSAP
+/dev/disk2s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk2s6 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk2s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk2s4 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk1s2 on /System/Volumes/xarts (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk1s1 on /System/Volumes/iSCPreboot (apfs, local, journaled, nobrowse)
+/dev/disk1s3 on /System/Volumes/Hardware (apfs, local, journaled, nobrowse)
+/dev/disk2s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, root data)
+/dev/disk4s1 on /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_Understanding/purpose_auto/c10eb90af2d4996616c3cd0f6bac0833eb4925fa.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)
+/dev/disk6s1 on /System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+== kernels
+/System/Library/Caches/com.apple.kernelcaches:
+total 0
+drwxr-xr-x   2 root  wheel  -       64 Nov  6 05:12 .
+drwxr-xr-x  13 root  wheel  sunlnk 416 Dec 15 04:50 ..
+
+/System/Library/KernelCollections:
+total 402184
+drwxr-xr-x    6 root  wheel  restricted                  192 Nov  6 05:12 .
+drwxr-xr-x  162 root  wheel  restricted                 5184 Nov  6 05:12 ..
+-rwxr-xr-x    1 root  wheel  restricted             67600384 Nov  6 05:12 BootKernelExtensions.kc
+-rw-r--r--    1 root  wheel  restricted                  702 Nov  6 05:12 BootKernelExtensions.kc.elides
+-rwxr-xr-x    1 root  wheel  restricted,compressed 369213440 Nov  6 05:12 SystemKernelExtensions.kc
+-rw-r--r--    1 root  wheel  restricted,compressed       702 Nov  6 05:12 SystemKernelExtensions.kc.elides
+
+/System/Library/Kernels:
+total 217232
+drwxr-xr-x   16 root  wheel  restricted                 512 Nov  6 05:12 .
+drwxr-xr-x  162 root  wheel  restricted                5184 Nov  6 05:12 ..
+-rwxr-xr-x    1 root  wheel  restricted,compressed 19008056 Nov  6 05:12 kernel
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16745928 Nov  6 05:12 kernel.release.t6000
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16681712 Nov  6 05:12 kernel.release.t6020
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16665288 Nov  6 05:12 kernel.release.t6030
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16685344 Nov  6 05:12 kernel.release.t6031
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16701968 Nov  6 05:12 kernel.release.t6041
+-rwxr-xr-x    1 root  wheel  restricted,compressed 17185912 Nov  6 05:12 kernel.release.t6050
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16961352 Nov  6 05:12 kernel.release.t8103
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16581072 Nov  6 05:12 kernel.release.t8112
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16665424 Nov  6 05:12 kernel.release.t8122
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16665688 Nov  6 05:12 kernel.release.t8132
+-rwxr-xr-x    1 root  wheel  restricted,compressed 17087928 Nov  6 05:12 kernel.release.t8140
+-rwxr-xr-x    1 root  wheel  restricted,compressed 17182216 Nov  6 05:12 kernel.release.t8142
+-rwxr-xr-x    1 root  wheel  restricted,compressed 16403864 Nov  6 05:12 kernel.release.vmapple
+readable a91aad0da9d0a2f545c06859524bb048f4e2e392e46aa12da9fabe652081be53  /System/Library/Kernels/kernel
+Mach-O 64-bit executable x86_64
+readable 7e38c1ca41abcf84ec6af4df38231c339c8ae1faab6dba8bd5f5969d98cf0f9a  /System/Library/Kernels/kernel.release.t6000
+Mach-O 64-bit executable arm64e
+readable 1caaa45c9f0e98eb84e3ad3f68d3835b9eb3310caa5cde468133bf7efce16748  /System/Library/Kernels/kernel.release.t6020
+Mach-O 64-bit executable arm64e
+readable 854e33f389862a8ad5a7238c75901d773c35414b9103bfbfabca092bbae23745  /System/Library/Kernels/kernel.release.t6030
+Mach-O 64-bit executable arm64e
+readable eaddaf75be8f3b8f83144f582ef9557867bd6bf31e305713218f84a46428d8d0  /System/Library/Kernels/kernel.release.t6031
+Mach-O 64-bit executable arm64e
+readable 5bf1ea0685da6d5756dc6cf05ec0a086f5d2a3773b80f91f72650dc41842d9c0  /System/Library/Kernels/kernel.release.t6041
+Mach-O 64-bit executable arm64e
+readable 00d55b69e21edad764a4c1091bd266245a905954554ea3e159c0fd30d19a0bb0  /System/Library/Kernels/kernel.release.t6050
+Mach-O 64-bit executable arm64e
+readable 16d6f3ce4dbe6cede9c65953e11018dfb32ad1991fff43d9b5867029bb869442  /System/Library/Kernels/kernel.release.t8103
+Mach-O 64-bit executable arm64e
+readable 4514bb674922214a21f072bcf9c28ba0feb549bda832d2b6eee0ddb2c94ad560  /System/Library/Kernels/kernel.release.t8112
+Mach-O 64-bit executable arm64e
+readable e28c5220ccb1865a720eac34e7395c1e99446e7f2987582507a2fa844af16b35  /System/Library/Kernels/kernel.release.t8122
+Mach-O 64-bit executable arm64e
+readable bf7beebce2401d135e07cb9528f5c625e1efa7644783c9ea6e266ce5c102d9aa  /System/Library/Kernels/kernel.release.t8132
+Mach-O 64-bit executable arm64e
+readable dbeb2ca4c034e678cf13997a4cf71a42a9421a4c6b4749032a1d0fe84ee4fff2  /System/Library/Kernels/kernel.release.t8140
+Mach-O 64-bit executable arm64e
+readable 57e17ca2df97fea6eaa8876e2196a37f8ff710dc5953a442e3c68bfce2813c7b  /System/Library/Kernels/kernel.release.t8142
+Mach-O 64-bit executable arm64e
+readable 6f3e57127ceae9e718a40fc2d034147ef4879e8081b01ccae800323f79e49781  /System/Library/Kernels/kernel.release.vmapple
+Mach-O 64-bit executable arm64e
+readable 9bb053cf695957c13ce4b5497490b1f24ab69fea1cdeed57138580a8235ba840  /System/Library/KernelCollections/BootKernelExtensions.kc
+Mach-O 64-bit x86_64
+readable e2ca1a80cfe12f048fee7e943cb9bb7c8ba78b4c7f389cfdfcdf67af71ac1a50  /System/Library/KernelCollections/BootKernelExtensions.kc.elides
+ASCII text, with very long lines (701)
+readable b4b618bfb835fc761cf59f00904e4ef865a0d2a6dad3cd76dd827f91c1d8b5a7  /System/Library/KernelCollections/SystemKernelExtensions.kc
+Mach-O 64-bit x86_64
+readable e2ca1a80cfe12f048fee7e943cb9bb7c8ba78b4c7f389cfdfcdf67af71ac1a50  /System/Library/KernelCollections/SystemKernelExtensions.kc.elides
+ASCII text, with very long lines (701)
+== Preboot, and what in it holds a kernel
+total 0
+drwxr-xr-x   7 root  wheel  -          224 Dec 14 04:17 .
+drwxr-xr-x  14 root  wheel  restricted 448 Nov  6 05:12 ..
+d-wx--x--t   3 root  wheel  -           96 Dec 14 04:12 .TemporaryItems
+drwxrwxrwx  12 root  wheel  -          384 Dec 14 04:18 647EDEFE-CD72-4728-856A-24A3A2D6E756
+drwx---r-x   3 root  wheel  -           96 Dec 14 04:02 com.apple.security.cryptexd
+drwxrwxrwx   7 root  wheel  -          224 Dec 14 04:18 Cryptexes
+drwxr-xr-x   2 root  wheel  -           64 Dec 14 04:17 staging
+/System/Volumes/Preboot
+/System/Volumes/Preboot/staging
+/System/Volumes/Preboot/Cryptexes
+/System/Volumes/Preboot/Cryptexes/App
+/System/Volumes/Preboot/Cryptexes/App/usr
+/System/Volumes/Preboot/Cryptexes/App/usr/bin
+/System/Volumes/Preboot/Cryptexes/App/usr/bin/safaridriver
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/SafariBookmarksSyncAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/SafariHistoryServiceAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/webpushd
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/webinspector-wasm-lldb-platform
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/SafariNotificationAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/SafariLaunchAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/webinspectord
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/com.apple.Safari.History
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/AuthenticationServicesAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/libexec/PasswordBreachAgent
+/System/Volumes/Preboot/Cryptexes/App/usr/share
+/System/Volumes/Preboot/Cryptexes/App/usr/share/man
+/System/Volumes/Preboot/Cryptexes/App/usr/share/man/man8
+/System/Volumes/Preboot/Cryptexes/App/usr/share/man/man1
+/System/Volumes/Preboot/Cryptexes/App/Library
+/System/Volumes/Preboot/Cryptexes/App/Library/Application Support
+/System/Volumes/Preboot/Cryptexes/App/Library/Application Support/Mozilla
+/System/Volumes/Preboot/Cryptexes/App/Library/Application Support/Mozilla/NativeMessagingHosts
+/System/Volumes/Preboot/Cryptexes/App/Library/Preferences
+/System/Volumes/Preboot/Cryptexes/App/Library/Preferences/Logging
+/System/Volumes/Preboot/Cryptexes/App/Library/Preferences/Logging/Subsystems
+/System/Volumes/Preboot/Cryptexes/App/Library/Google
+/System/Volumes/Preboot/Cryptexes/App/Library/Google/Chrome
+/System/Volumes/Preboot/Cryptexes/App/Library/Google/Chrome/NativeMessagingHosts
+/System/Volumes/Preboot/Cryptexes/App/System
+/System/Volumes/Preboot/Cryptexes/ExclaveOS
+/System/Volumes/Preboot/Cryptexes/Rosetta
+/System/Volumes/Preboot/Cryptexes/OS
+/System/Volumes/Preboot/Cryptexes/OS/usr
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libstdc++.6.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libiodbcinst.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libMainThreadChecker.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libLaunchServicesSupport.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libLogRedirect.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libhunspell-1.2.0.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_pthread.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_kernel.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_platform.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libiodbc.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libMTLHud.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/swift
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libiodbc.2.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libhunspell-1.2.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libstdc++.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libBacktraceRecording.dylib
+/System/Volumes/Preboot/Cryptexes/OS/usr/lib/libiodbcinst.2.dylib
+/System/Volumes/Preboot/Cryptexes/OS/System
+/System/Volumes/Preboot/Cryptexes/Incoming
+/System/Volumes/Preboot/Cryptexes/Incoming/App
+/System/Volumes/Preboot/Cryptexes/Incoming/OS
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libstdc++.6.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libiodbcinst.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libMainThreadChecker.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libLaunchServicesSupport.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libLogRedirect.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libhunspell-1.2.0.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/system
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libiodbc.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libMTLHud.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/swift
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libiodbc.2.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libhunspell-1.2.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libstdc++.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libBacktraceRecording.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/libiodbcinst.2.dylib
+/System/Volumes/Preboot/Cryptexes/Incoming/OS/System
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/appleLogo.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/flag_picker.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/unknown_userUI.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/sound.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/battery.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/recoveryUI.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/Lucida13.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/disk_passwordUI.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/recovery_user.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/Lucida13White.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/loginui.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/i386/EfiLoginUI/guest_userUI.efires
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/share
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/share/zoneinfo.default
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/share/zoneinfo.default/America
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/share/zoneinfo.default/America/Los_Angeles
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/Signpost
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/shutdown.0.log
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/logd_helper.0.log
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/logd.0.log
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/logdata.statistics.0.jsonl
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/Special
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/timesync
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/HighVolume
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/Persist
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/logdata.statistics.0.txt
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/diagnostics/version.plist
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/61
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/61/FDA053A6113EFA96F02466E75553EB
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/61/A3E3F589FF3D87935F422D61268EF5
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/0D
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/0D/D1974CF70433318EC611747906EEC1
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/0D/22729C421D3B34A2483B91645318AD
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/92
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/92/21FC8FEF7D3795A51C473FD31B5DBE
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/3E
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/3E/09B54AF4CC30C0ABD43AB78D28CCB5
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/68
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/68/58AA186BAD3E2EB7751003C7D9CB7F
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/57
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/57/5D4528625C3C1182D72AA5EC4E07A4
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/3B
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/3B/A604B8B524393A93532129DA65AF1A
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/3B/F0120D481A38F8B98E06027BC95222
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/03
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/03/8D17AD9BDF3FFAA24BA7ED8B0BC784
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/9B
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/9B/38DDD23B8636C4ADD8D24AC9F6EBD2
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/9B/2226B1628034D58CBFEB39846B2E54
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/9B/6AB0D1BAC23D8C876C208F85DA3CF3
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/04
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/04/5A076142443351A03002DE4EDCC5FB
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/04/BDE612EDC633B2A14110266BC1D4E4
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/04/7DBAFAC0DA370B81C422189161397E
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/6A
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/6A/5BE32E8EC5382CB64A84B97BF7DE42
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/69
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/69/D038C8022C3B2F875803FEC1926606
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/69/1EA1AB526136B5844B40AEACA6B988
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/56
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/56/8961214C1033518EB0C8C3D175ED99
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/56/7537FD9ACE39998267C1DC6A9DB282
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/58
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/PreLoginData/uuidtext/58/CA76A3BF4F3460A042E8DFC13368B8
+1346496 -rwxr-xr-x /System/Volumes/Preboot/Cryptexes/OS/usr/lib/system/libsystem_kernel.dylib
+1346496 -rwxr-xr-x /System/Volumes/Preboot/Cryptexes/Incoming/OS/usr/lib/system/libsystem_kernel.dylib
+788133 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/downlevel/current/BuildManifest.plist
+43 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/downlevel/current/app.dmg.trustcache
+381090 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/iBoot.img4
+5021 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/base_system_root_hash.img4
+5021 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/root_hash.img4
+30615 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/FUD/BaseSystemTrustCache.img4
+368898 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/FUD/StaticTrustCache.img4
+11308 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/usr/standalone/firmware/devicetree.img4
+22369125 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/System/Library/Caches/com.apple.kernelcaches/kernelcache
+58309 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/cryptex1/current/BuildManifest.plist
+1415 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/cryptex1/current/app.dmg.trustcache
+3335 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/cryptex1/current/os.dmg.trustcache
+6516 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Firmware/all_flash/DeviceTree.vma2macosap.im4p
+376297 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Firmware/all_flash/iBoot.vma2.RELEASE.im4p
+364105 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Firmware/141-67932-041.dmg.aea.trustcache
+25823 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Firmware/022-22516-042.dmg.aea.trustcache
+58309 -r--r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/BuildManifest.plist
+22364331 -rwxr--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/kernelcache.release.vma2
+2667 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Bootability/Restore/Firmware/Bootability.dmg.trustcache
+4843 -r--r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Bootability/Restore/BuildManifest.plist
+2667 -rw-r--r-- /System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/Bootability/Bootability.trustcache
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/FAD031BC1E50148F7529F4907EE3A74F0BEA3F085442632606170B6F570E3D7CAAD02F9E0E75515A11EF89B5CD90214C/System/Library/Caches/com.apple.kernelcaches/kernelcache
+00000000: 3084 0155 535f 1604 494d 4734 3084 0155  0..US_..IMG40..U
+00000010: 40a5 1604 494d 3450 1604 6b72 6e6c 1626  @...IM4P..krnl.&
+00000020: 4b65 726e 656c 4d61 6e61 6765 6d65 6e74  KernelManagement
+00000030: 5f68 6f73 742d 3438 372e 3130 302e 3131  _host-487.100.11
+00000040: 2e37 3030 2e31 0484 0155 3fa3 6276 7832  .700.1...U?.bvx2
+/System/Volumes/Preboot/647EDEFE-CD72-4728-856A-24A3A2D6E756/restore/kernelcache.release.vma2
+00000000: 3084 0155 40a5 1604 494d 3450 1604 6b72  0..U@...IM4P..kr
+00000010: 6e6c 1626 4b65 726e 656c 4d61 6e61 6765  nl.&KernelManage
+00000020: 6d65 6e74 5f68 6f73 742d 3438 372e 3130  ment_host-487.10
+00000030: 302e 3131 2e37 3030 2e31 0484 0155 3fa3  0.11.700.1...U?.
+00000040: 6276 7832 d408 0100 a020 c0ec 019e 0e20  bvx2..... ..... 
+-- /System/Library/KernelCollections/BootKernelExtensions.kc
+cpu 0x1000007 type 12 uuid 63c931a6a4c0ab5de2fbd1712b1143db, 204 bundles
+  com.apple.driver.AppleACPIPlatform com.apple.driver.AppleACPIButtons com.apple.driver.AppleACPIEC com.apple.driver.AppleDiskImages2 com.apple.driver.AppleFileSystemDriver com.apple.driver.AppleSMC com.apple.driver.AppleSMCRTC com.apple.driver.usb.networking com.apple.driver.AppleVirtIO com.apple.driver.CoreStorage com.apple.driver.CoreStorageFsck com.apple.filesystems.hfs.kext com.apple.filesystems.hfs.encodings.kext com.apple.driver.DiskImages com.apple.driver.DiskImages.FileBackingStore com.apple.driver.DiskImages.HTTPBackingStore com.apple.driver.DiskImages.KernelBacked com.apple.driver.DiskImages.RAMBackingStore com.apple.driver.DiskImages.ReadWriteDiskImage com.apple.driver.DiskImages.SparseDiskImage com.apple.driver.DiskImages.UDIFDiskImage com.apple.iokit.IONetworkingFamily com.apple.driver.AppleVmxnet3Ethernet com.apple.iokit.IOPCIFamily com.apple.iokit.IOStorageFamily com.apple.filesystems.apfs com.apple.kec.corecrypto com.apple.filesystems.lifs com.apple.kec.pthread com.apple.filesystems.tmpfs
+-- /System/Library/KernelCollections/SystemKernelExtensions.kc
+cpu 0x1000007 type 12 uuid 9333620388e3aa7308fc7c9f4d7b21e0, 172 bundles
+  com.apple.driver.AppleParavirtGPU com.apple.driver.AppleRSMChannel com.apple.driver.AppleSMCLMU com.apple.driver.DiskImages.CryptoEncoding com.apple.driver.ACPI_SMC_PlatformPlugin com.apple.driver.AppleSMCPDRC com.apple.driver.SMCMotionSensor com.apple.filesystems.acfs com.apple.filesystems.acfsctl com.apple.filesystems.afpfs com.apple.filesystems.autofs com.apple.filesystems.cd9660 com.apple.filesystems.cddafs com.apple.filesystems.exfat com.apple.filesystems.msdosfs com.apple.filesystems.nfs com.apple.filesystems.smbfs com.apple.filesystems.udf com.apple.filesystems.webdav
+== kernels for VMs
+/System/Library/Kernels/kernel.release.vmapple
+/System/Library/Extensions/AppleVirtualPlatform.kext
+/System/Library/PrivateFrameworks/CoreTime.framework/TimeSources/AppleVirtualPlatformRTCPlugin.bundle
+/System/Library/PrivateFrameworks/AppleVirtualPlatform.framework
+/System/Library/PrivateFrameworks/AppleVirtualPlatform.framework/AppleVirtualPlatform
+/System/Library/LaunchDaemons/com.apple.Virtualization.AppleVirtualPlatformHIDBridge.plist
+/System/Library/Kernels/kernel: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64
+x86_64
+/System/Library/Kernels/kernel.release.t6000: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:16 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6000
+arm64e
+/System/Library/Kernels/kernel.release.t6020: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:28 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6020
+arm64e
+/System/Library/Kernels/kernel.release.t6030: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:39 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6030
+arm64e
+/System/Library/Kernels/kernel.release.t6031: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:31 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6031
+arm64e
+/System/Library/Kernels/kernel.release.t6041: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:48 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6041
+arm64e
+/System/Library/Kernels/kernel.release.t6050: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:41 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6050
+arm64e
+/System/Library/Kernels/kernel.release.t8103: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:24 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8103
+arm64e
+/System/Library/Kernels/kernel.release.t8112: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:40:37 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8112
+arm64e
+/System/Library/Kernels/kernel.release.t8122: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:32 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8122
+arm64e
+/System/Library/Kernels/kernel.release.t8132: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:28 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8132
+arm64e
+/System/Library/Kernels/kernel.release.t8140: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:40:52 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8140
+arm64e
+/System/Library/Kernels/kernel.release.t8142: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:40:18 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T8142
+arm64e
+/System/Library/Kernels/kernel.release.vmapple: @(#)VERSION: Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE
+arm64e
+apfs.kext
+AppleM2ScalerParavirtDriver.kext
+AppleParavirtGPU.kext
+AppleParavirtGPUIOGPUFamily.kext
+AppleParavirtGPUMetal.bundle
+AppleParavirtGPUMetalIOGPUFamily.bundle
+AppleParavirtIOSurface.kext
+AppleVideoToolboxParavirtualization.kext
+AppleVirtIO.kext
+AppleVirtIOBiometrics.kext
+AppleVirtIONeuralEngineDevice.kext
+AppleVirtIOStorage.kext
+AppleVirtualGraphics.kext
+AppleVirtualPlatform.kext
+HFS_MacCentralEurRoman.kext
+HFS_MacChineseSimp.kext
+HFS_MacChineseTrad.kext
+HFS_MacCyrillic.kext
+HFS_MacJapanese.kext
+HFS_MacKorean.kext
+HFS.kext
+HFSEncodings.kext
+IONetworkingFamily.kext
+ar.lproj
+AVPBooter.vmapple2.bin
+AVPBooter.vresearch1.bin
+AVPSEPBooter.vresearch1.bin
+BridgeSupport
+ca.lproj
+cs.lproj
+da.lproj
+de.lproj
+DRMFallback.caar
+el.lproj
+en_AU.lproj
+en_GB.lproj
+en.lproj
+es_419.lproj
+es_US.lproj
+es.lproj
+fi.lproj
+fr_CA.lproj
+fr.lproj
+he.lproj
+hi.lproj
+hr.lproj
+hu.lproj
+id.lproj
+Info.plist
+it.lproj
+ja.lproj
+ko.lproj
+Localizable.loctable
+ms.lproj
+nl.lproj
+no.lproj
+pl.lproj
+pt_PT.lproj
+pt.lproj
+ro.lproj
+ru.lproj
+sk.lproj
+sl.lproj
+== kmutil can make a collection from the host's files
+AppleVirtIO: no program 
+AppleVirtIOStorage: no program 
+AppleVirtualPlatform: no program 
+HFS: no program 
+apfs: no program 
+IONetworkingFamily: no program 
+AppleImage4: no program 
+AppleMobileFileIntegrity: no program 
+cpu 0x100000c type 12 uuid 4f2bb7bab68f78872f39ae03a66b4dbe, 219 bundles
+  com.apple.kernel com.apple.driver.AppleA7IOP com.apple.driver.AppleARMGIC com.apple.driver.AppleARMPMU com.apple.driver.AppleARMPlatform com.apple.driver.AppleActuatorDriver com.apple.driver.AppleAudioClockLibs com.apple.driver.AppleBCMWLANBusInterfacePCIe com.apple.driver.AppleBCMWLANCore com.apple.driver.AppleBSDKextStarter com.apple.driver.AppleBluetoothDebug com.apple.driver.AppleBluetoothDebugService com.apple.driver.AppleBluetoothModule com.apple.driver.AppleBluetoothMultitouch com.apple.driver.AppleBluetoothRemote com.apple.driver.AppleCallbackPowerSource com.apple.driver.AppleConvergedIPCOLYBTControl com.apple.driver.AppleConvergedPCI com.apple.driver.AppleDiagnosticDataAccessReadOnly com.apple.driver.AppleDiskImages2 com.apple.driver.AppleEffaceableNOR com.apple.driver.AppleEffaceableStorage com.apple.driver.AppleEffaceableTDM com.apple.driver.AppleEmbeddedLightSensor com.apple.driver.AppleEmbeddedPCIE com.apple.driver.AppleEmbeddedTempSensor com.apple.driver.AppleEmbeddedUSBHost com.apple.kec.AppleEncryptedArchive com.apple.driver.AppleFDEKeyStore com.apple.AppleFSCompression.AppleFSCompressionTypeDataless com.apple.AppleFSCompression.AppleFSCompressionTypeZlib com.apple.driver.AppleFileSystemDriver com.apple.driver.AppleFirmwareUpdateKext com.apple.driver.AppleGameControllerPersonality com.apple.driver.AppleHIDKeyboard com.apple.driver.AppleBluetoothHIDKeyboard com.apple.driver.AppleHIDMouse com.apple.driver.AppleBluetoothHIDMouse com.apple.driver.AppleUSBHIDMouse com.apple.driver.AppleIISController com.apple.security.AppleImage4 com.apple.driver.AppleInputDeviceSupport com.apple.driver.AppleLSIFusionMPT com.apple.driver.AppleM2ScalerCSCDriver com.apple.driver.AppleM68Buttons com.apple.kext.AppleMatch com.apple.driver.AppleMobileApNonce com.apple.driver.AppleMobileFileIntegrity com.apple.driver.AppleMultiFunctionManager com.apple.driver.AppleMultitouchDriver com.apple.driver.AppleNANDConfigAccess com.apple.driver.AppleOLYHAL com.apple.driver.AppleOnboardSerial com.apple.driver.ApplePIODMA com.apple.driver.ApplePVPanic com.apple.driver.AppleParavirtGPUIOGPUFamily com.apple.iokit.AppleParavirtIOSurface com.apple.driver.AppleRAID com.apple.driver.AppleRSMChannel com.apple.driver.AppleS8000AES com.apple.driver.AppleSDXC com.apple.driver.AppleSEPManager com.apple.driver.AppleSMC com.apple.driver.AppleSPU com.apple.security.SecureRemotePassword com.apple.driver.AppleSamsungSerial com.apple.driver.AppleSerialShim com.apple.driver.AppleUSBCardReader com.apple.driver.AppleUSBMassStorageInterfaceNub com.apple.driver.AppleUSBODD com.apple.driver.AppleUSBTDM com.apple.driver.AppleSyntheticGameController com.apple.AppleSystemPolicy com.apple.driver.AppleTopCaseHIDEventDriver com.apple.driver.AppleUSBTopCaseDriver com.apple.driver.AppleTypeCPhy com.apple.driver.AppleUIO com.apple.driver.AppleUSBAudio com.apple.driver.usb.cdc com.apple.driver.usb.AppleUSBCommon com.apple.driver.usb.AppleUSBVHCICommon com.apple.driver.usb.AppleUSBVHCICommonRSM com.apple.driver.AppleUSBDeviceMux com.apple.driver.AppleUSBDeviceNCM com.apple.driver.usb.cdc.ecm com.apple.driver.usb.ethernet.asix com.apple.macos.driver.AppleUSBEthernetHost com.apple.driver.usb.cdc.ncm com.apple.driver.usb.networking com.apple.driver.usb.realtek8153patcher com.apple.security.AppleVPBootPolicy com.apple.driver.AppleVPCredentialManager com.apple.driver.AppleVPKeyStore com.apple.driver.AppleVideoToolboxParavirtualization com.apple.driver.AppleVirtIO com.apple.iokit.AppleVirtIOStorage com.apple.driver.AppleVirtualPlatform com.apple.driver.AppleXsanScheme com.apple.driver.AvpFairPlayDriver com.apple.BootCache com.apple.kec.Compression com.apple.iokit.CoreAnalyticsFamily com.apple.driver.CoreStorage com.apple.driver.CoreStorageFsck com.apple.kext.CoreTrust com.apple.EXBrightCalibrationConsumer com.apple.iokit.EndpointSecurity com.apple.driver.FairPlayIOKit com.apple.filesystems.hfs.kext com.apple.filesystems.hfs.encodings.kext com.apple.iokit.IO80211Family com.apple.iokit.IOAVBFamily com.apple.plugin.IOAVBControlPlugin com.apple.plugin.IOAVBDiscoveryPlugin com.apple.plugin.IOAVBStreamingPlugin com.apple.plugin.IOMRPPlugin com.apple.iokit.IOAVFamily com.apple.iokit.IOAccessoryManager com.apple.iokit.IOAccessoryPortUSB com.apple.iokit.IOAudio2Family com.apple.iokit.IOAudioFamily com.apple.iokit.IOBDStorageFamily com.apple.iokit.IOBluetoothFamily com.apple.driver.IOBluetoothHIDDriver com.apple.iokit.IOBufferCopyEngineFamily com.apple.iokit.IOCDStorageFamily com.apple.iokit.IOCECFamily com.apple.iokit.IOCryptoAcceleratorFamily com.apple.driver.IODARTFamily com.apple.iokit.IODVDStorageFamily com.apple.iokit.IOGPUFamily com.apple.iokit.IOGameControllerFamily com.apple.iokit.IOGraphicsFamily com.apple.iokit.IOHDCPFamily com.apple.driver.DiskImages com.apple.driver.DiskImages.FileBackingStore com.apple.driver.DiskImages.KernelBacked com.apple.driver.DiskImages.RAMBackingStore com.apple.driver.DiskImages.ReadWriteDiskImage com.apple.driver.DiskImages.UDIFDiskImage com.apple.iokit.IOHIDFamily com.apple.driver.IOImageLoader com.apple.iokit.IOKitRegistryCompatibility com.apple.iokit.IOMobileGraphicsFamily com.apple.iokit.IONetworkingFamily com.apple.driver.mDNSOffloadUserClient com.apple.iokit.IOPCIFamily com.apple.iokit.IOPortFamily com.apple.iokit.IORSMFamily com.apple.iokit.IOReportFamily com.apple.iokit.IOSCSIArchitectureModelFamily com.apple.iokit.IOSCSIBlockCommandsDevice com.apple.iokit.IOSCSIMultimediaCommandsDevice com.apple.iokit.IOSCSIReducedBlockCommandsDevice com.apple.iokit.SCSITaskUserClient com.apple.iokit.IOSCSIParallelFamily com.apple.iokit.IOSerialFamily com.apple.iokit.IOSkywalkFamily com.apple.driver.IOSlaveProcessor com.apple.iokit.IOSlowAdaptiveClockingFamily com.apple.iokit.IOStorageFamily com.apple.iokit.IOStreamFamily com.apple.iokit.IOSurface com.apple.IOTextEncryptionFamily com.apple.iokit.IOTimeSyncFamily com.apple.plugin.IOgPTPPlugin com.apple.iokit.IOUSBDeviceFamily com.apple.iokit.IOUSBHostFamily com.apple.driver.usb.AppleEmbeddedUSBXHCIPCI com.apple.driver.usb.AppleSynopsysUSBXHCI com.apple.driver.usb.AppleUSBHostCompositeDevice com.apple.driver.usb.AppleUSBHostDeviceSupport com.apple.driver.AppleUSBHostMergeProperties com.apple.driver.usb.AppleUSBHostPacketFilter com.apple.driver.usb.AppleUSBHostiOSDevice com.apple.driver.usb.AppleUSBHub com.apple.driver.AppleUSBMergeNub com.apple.driver.usb.AppleUSBRecoveryHost com.apple.driver.usb.AppleUSBUserHCI com.apple.driver.usb.AppleUSBVHCI com.apple.driver.usb.AppleUSBVHCIRSM com.apple.driver.usb.AppleUSBXHCI com.apple.driver.usb.AppleUSBXHCIPCI com.apple.driver.usb.IOUSBHostHIDDevice com.apple.iokit.IOUSBMassStorageDriver com.apple.iokit.IOUserEthernet com.apple.driver.driverkit.serial com.apple.iokit.IOVideoFamily com.apple.nke.l2tp com.apple.kec.Libm com.apple.nke.ppp com.apple.nke.pppoe com.apple.security.quarantine com.apple.driver.RTBuddy com.apple.security.sandbox com.apple.driver.SoftRAID com.apple.UVCService com.apple.filesystems.acfs com.apple.filesystems.acfsctl com.apple.filesystems.afpfs com.apple.filesystems.apfs com.apple.nke.asp_tcp com.apple.filesystems.autofs com.apple.filesystems.cd9660 com.apple.filesystems.cddafs com.apple.driver.corecapture com.apple.kec.corecrypto com.apple.filesystems.exfat com.apple.driver.iPodSBCDriver com.apple.filesystems.lifs com.apple.kext.mcx.alr com.apple.filesystems.msdosfs com.apple.filesystems.nfs com.apple.kec.pthread com.apple.filesystems.smbfs com.apple.filesystems.tmpfs com.apple.kext.triggers com.apple.filesystems.udf com.apple.filesystems.webdav
+-- all
+No variant specified, falling back to release
+DeveloperTools Error: Could not find a SDK or KDK installed that matches system's build version 25G342
+
+real	0m0.131s
+user	0m0.026s
+sys	0m0.048s
+-- all-release
+DeveloperTools Error: Could not find a SDK or KDK installed that matches system's build version 25G342
+
+real	0m0.076s
+user	0m0.028s
+sys	0m0.038s
+-- same
+Missing value for '-b <bundle-identifier>'
+
+real	0m0.105s
+user	0m0.051s
+sys	0m0.039s
+== library cache
+/System/Library/dyld
+ls: /System/Library/dyld: No such file or directory
+/System/Cryptexes/OS/System/Library/dyld
+total 12896064
+drwxr-xr-x  33 root  wheel  restricted                  1056 Nov  6 05:12 .
+drwxr-xr-x   7 root  wheel  restricted                   224 Nov  6 05:12 ..
+-rwxr-xr-x   1 root  admin  restricted,compressed  880601627 Nov  6 05:12 aot_shared_cache.0
+-rwxr-xr-x   1 root  admin  restricted,compressed  942917915 Nov  6 05:12 aot_shared_cache.1
+-rwxr-xr-x   1 root  admin  restricted,compressed  946765211 Nov  6 05:12 aot_shared_cache.2
+-rwxr-xr-x   1 root  admin  restricted,compressed  890376731 Nov  6 05:12 aot_shared_cache.3
+-rwxr-xr-x   1 root  admin  restricted,compressed  790347035 Nov  6 05:12 aot_shared_cache.4
+-rwxr-xr-x   1 root  admin  restricted,compressed  963409307 Nov  6 05:12 aot_shared_cache.5
+-rwxr-xr-x   1 root  admin  restricted,compressed  732802715 Nov  6 05:12 aot_shared_cache.6
+-rwxr-xr-x   1 root  admin  restricted,compressed     573440 Nov  6 05:12 dyld_shared_cache_arm64e
+-rwxr-xr-x   1 root  admin  restricted,compressed 1715437568 Nov  6 05:12 dyld_shared_cache_arm64e.01
+-rwxr-xr-x   1 root  admin  restricted,compressed  234487808 Nov  6 05:12 dyld_shared_cache_arm64e.02.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed  126959616 Nov  6 05:12 dyld_shared_cache_arm64e.03.dyldreadonly
+-rwxr-xr-x   1 root  admin  restricted,compressed  601194496 Nov  6 05:12 dyld_shared_cache_arm64e.04.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed 1817296896 Nov  6 05:12 dyld_shared_cache_arm64e.05
+-rwxr-xr-x   1 root  admin  restricted,compressed  236961792 Nov  6 05:12 dyld_shared_cache_arm64e.06.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed    7290880 Nov  6 05:12 dyld_shared_cache_arm64e.07.dyldreadonly
+-rwxr-xr-x   1 root  admin  restricted,compressed  614006784 Nov  6 05:12 dyld_shared_cache_arm64e.08.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed  182812672 Nov  6 05:12 dyld_shared_cache_arm64e.09
+-rwxr-xr-x   1 root  admin  restricted,compressed   23199744 Nov  6 05:12 dyld_shared_cache_arm64e.10.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed      32768 Nov  6 05:12 dyld_shared_cache_arm64e.11
+-rwxr-xr-x   1 root  admin  restricted,compressed  254328832 Nov  6 05:12 dyld_shared_cache_arm64e.12.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed    2372096 Nov  6 05:12 dyld_shared_cache_arm64e.atlas
+-rwxr-xr-x   1 root  admin  restricted,compressed    1337844 Nov  6 05:12 dyld_shared_cache_arm64e.map
+-rwxr-xr-x   1 root  admin  restricted,compressed  879722496 Nov  6 05:12 dyld_shared_cache_x86_64
+-rwxr-xr-x   1 root  admin  restricted,compressed  794476544 Nov  6 05:12 dyld_shared_cache_x86_64.01
+-rwxr-xr-x   1 root  admin  restricted,compressed  793853952 Nov  6 05:12 dyld_shared_cache_x86_64.02
+-rwxr-xr-x   1 root  admin  restricted,compressed  808550400 Nov  6 05:12 dyld_shared_cache_x86_64.03
+-rwxr-xr-x   1 root  admin  restricted,compressed  758300672 Nov  6 05:12 dyld_shared_cache_x86_64.04
+-rwxr-xr-x   1 root  admin  restricted,compressed  811237376 Nov  6 05:12 dyld_shared_cache_x86_64.05
+-rwxr-xr-x   1 root  admin  restricted,compressed  889438208 Nov  6 05:12 dyld_shared_cache_x86_64.06
+-rwxr-xr-x   1 root  admin  restricted,compressed    1373545 Nov  6 05:12 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x   1 root  admin  restricted,compressed    1150899 Nov  6 05:12 dyld_shared_cache_x86_64.map
+/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld
+total 12896064
+drwxr-xr-x  33 root  wheel  restricted                  1056 Nov  6 05:12 .
+drwxr-xr-x   7 root  wheel  restricted                   224 Nov  6 05:12 ..
+-rwxr-xr-x   1 root  admin  restricted,compressed  880601627 Nov  6 05:12 aot_shared_cache.0
+-rwxr-xr-x   1 root  admin  restricted,compressed  942917915 Nov  6 05:12 aot_shared_cache.1
+-rwxr-xr-x   1 root  admin  restricted,compressed  946765211 Nov  6 05:12 aot_shared_cache.2
+-rwxr-xr-x   1 root  admin  restricted,compressed  890376731 Nov  6 05:12 aot_shared_cache.3
+-rwxr-xr-x   1 root  admin  restricted,compressed  790347035 Nov  6 05:12 aot_shared_cache.4
+-rwxr-xr-x   1 root  admin  restricted,compressed  963409307 Nov  6 05:12 aot_shared_cache.5
+-rwxr-xr-x   1 root  admin  restricted,compressed  732802715 Nov  6 05:12 aot_shared_cache.6
+-rwxr-xr-x   1 root  admin  restricted,compressed     573440 Nov  6 05:12 dyld_shared_cache_arm64e
+-rwxr-xr-x   1 root  admin  restricted,compressed 1715437568 Nov  6 05:12 dyld_shared_cache_arm64e.01
+-rwxr-xr-x   1 root  admin  restricted,compressed  234487808 Nov  6 05:12 dyld_shared_cache_arm64e.02.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed  126959616 Nov  6 05:12 dyld_shared_cache_arm64e.03.dyldreadonly
+-rwxr-xr-x   1 root  admin  restricted,compressed  601194496 Nov  6 05:12 dyld_shared_cache_arm64e.04.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed 1817296896 Nov  6 05:12 dyld_shared_cache_arm64e.05
+-rwxr-xr-x   1 root  admin  restricted,compressed  236961792 Nov  6 05:12 dyld_shared_cache_arm64e.06.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed    7290880 Nov  6 05:12 dyld_shared_cache_arm64e.07.dyldreadonly
+-rwxr-xr-x   1 root  admin  restricted,compressed  614006784 Nov  6 05:12 dyld_shared_cache_arm64e.08.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed  182812672 Nov  6 05:12 dyld_shared_cache_arm64e.09
+-rwxr-xr-x   1 root  admin  restricted,compressed   23199744 Nov  6 05:12 dyld_shared_cache_arm64e.10.dylddata
+-rwxr-xr-x   1 root  admin  restricted,compressed      32768 Nov  6 05:12 dyld_shared_cache_arm64e.11
+-rwxr-xr-x   1 root  admin  restricted,compressed  254328832 Nov  6 05:12 dyld_shared_cache_arm64e.12.dyldlinkedit
+-rwxr-xr-x   1 root  admin  restricted,compressed    2372096 Nov  6 05:12 dyld_shared_cache_arm64e.atlas
+-rwxr-xr-x   1 root  admin  restricted,compressed    1337844 Nov  6 05:12 dyld_shared_cache_arm64e.map
+-rwxr-xr-x   1 root  admin  restricted,compressed  879722496 Nov  6 05:12 dyld_shared_cache_x86_64
+-rwxr-xr-x   1 root  admin  restricted,compressed  794476544 Nov  6 05:12 dyld_shared_cache_x86_64.01
+-rwxr-xr-x   1 root  admin  restricted,compressed  793853952 Nov  6 05:12 dyld_shared_cache_x86_64.02
+-rwxr-xr-x   1 root  admin  restricted,compressed  808550400 Nov  6 05:12 dyld_shared_cache_x86_64.03
+-rwxr-xr-x   1 root  admin  restricted,compressed  758300672 Nov  6 05:12 dyld_shared_cache_x86_64.04
+-rwxr-xr-x   1 root  admin  restricted,compressed  811237376 Nov  6 05:12 dyld_shared_cache_x86_64.05
+-rwxr-xr-x   1 root  admin  restricted,compressed  889438208 Nov  6 05:12 dyld_shared_cache_x86_64.06
+-rwxr-xr-x   1 root  admin  restricted,compressed    1373545 Nov  6 05:12 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x   1 root  admin  restricted,compressed    1150899 Nov  6 05:12 dyld_shared_cache_x86_64.map
+/System/Cryptexes:
+total 0
+drwxr-xr-x   5 root  wheel  160 Nov  6 05:12 .
+drwxr-xr-x@ 10 root  wheel  320 Nov  6 05:12 ..
+lrwxr-xr-x   1 root  wheel   42 Nov  6 05:12 App -> ../../System/Volumes/Preboot/Cryptexes/App
+lrwxr-xr-x   1 root  wheel   48 Nov  6 05:12 ExclaveOS -> ../../System/Volumes/Preboot/Cryptexes/ExclaveOS
+lrwxr-xr-x@  1 root  wheel   41 Nov  6 05:12 OS -> ../../System/Volumes/Preboot/Cryptexes/OS
+
+/System/Volumes/Preboot/Cryptexes:
+total 0
+drwxrwxrwx  7 root  wheel  224 Dec 14 04:18 .
+drwxr-xr-x  7 root  wheel  224 Dec 14 04:17 ..
+drwxr-xr-x  5 root  wheel  160 Oct 22 10:29 App
+drwxrwxrwx  2 root  wheel   64 Dec 14 03:59 ExclaveOS
+drwxrwxrwx  4 root  wheel  128 Dec 14 03:59 Incoming
+drwxr-xr-x  4 root  wheel  128 Nov  6 05:12 OS
+drwxr-xr-x  2 root  wheel   64 Dec 14 04:15 Rosetta
+   10252
+== sizes on disk in MB
+101762	/System/Library
+91492	/System/Library/AssetsV2
+3649	/System/Library/PrivateFrameworks
+2384	/usr
+1631	/usr/local
+810	/System/Library/LinguisticData
+793	/System/Library/Templates
+785	/System/Library/Frameworks
+683	/System/Library/Desktop Pictures
+585	/System/Library/CoreServices
+566	/System/Library/Fonts
+447	/System/Library/Extensions
+283	/System/Library/ExtensionKit
+243	/System/Library/Assistant
+238	/usr/share
+231	/usr/libexec
+205	/System/Library/Caches
+197	/System/Library/KernelCollections
+175	/System/Library/Components
+152	/usr/standalone
+110	/System/Library/CoreImage
+107	/System/Library/Kernels
+81	/usr/bin
+63	/System/Library/Perl
+50	/System/Library/Isp
+42	/System/Library/SpeechBase
+40	/usr/sbin
+38	/System/Library/UserNotifications
+38	/System/Library/Filesystems
+34	/System/Library/Audio
+== files a base would list, and how long the list takes
+   54794 real	0m0.522s user	0m0.185s sys	0m0.427s /bin /sbin /usr
+  277215 real	0m7.503s user	0m2.024s sys	0m4.552s /bin /sbin /usr /System/Library/CoreServices /System/Library/Frameworks /System/Library/PrivateFrameworks
+unreadable to a normal user under /bin /sbin /usr /System/Library:       25
+/usr/bin/sudo
+/usr/libexec/security_authtrampoline
+/usr/libexec/cups/backend/lpd
+/usr/libexec/cups/backend/ipp
+/usr/libexec/cups/backend/smb
+/usr/libexec/cups/backend/dnssd
+/usr/sbin/cupsd
+/usr/sbin/visudo
+/System/Library/Templates/Data/usr/libexec/cups/backend/lpd
+/System/Library/Templates/Data/usr/libexec/cups/backend/ipp
+/System/Library/Templates/Data/usr/libexec/cups/backend/smb
+/System/Library/Templates/Data/usr/libexec/cups/backend/dnssd
+/System/Library/Templates/Data/private/etc/aliases.db
+/System/Library/Templates/Data/private/etc/racoon/psk.txt
+/System/Library/Templates/Data/private/etc/security/audit_control.example
+/System/Library/Templates/Data/private/etc/security/audit_user
+/System/Library/Templates/Data/private/etc/sudoers
+/System/Library/Templates/Data/private/etc/sudo_lecture
+/System/Library/Templates/Data/private/etc/master.passwd
+/System/Library/Templates/Data/private/etc/openldap/slapd.conf.default
+find: /usr/sbin/authserver: Permission denied
+compressed:    16427 of    44198 in /bin /sbin /usr
+names outside ASCII: 62
+== recovery on this Mac
+/dev/disk0 (internal, physical):
+   1:             Apple_APFS_ISC Container disk1         524.3 MB   disk0s1
+   2:                 Apple_APFS Container disk2         343.1 GB   disk0s2
+   3:        Apple_APFS_Recovery                         5.4 GB     disk0s3
+/dev/disk2 (synthesized):
+   3:                APFS Volume Preboot                 7.6 GB     disk2s2
+   4:                APFS Volume Recovery                1.3 GB     disk2s3
+   6:                APFS Volume VM                      20.5 KB    disk2s6
+1567905999 /Volumes/Recovery/647EDEFE-CD72-4728-856A-24A3A2D6E756/usr/standalone/firmware/arm64eBaseSystem.dmg
+96 /Volumes/Recovery/647EDEFE-CD72-4728-856A-24A3A2D6E756/boot/active
+== whole disk readable read-only as root?
+disk2
+/dev/disk0 (internal, physical):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        *349.0 GB   disk0
+   1:             Apple_APFS_ISC Container disk1         524.3 MB   disk0s1
+   2:                 Apple_APFS Container disk2         343.1 GB   disk0s2
+   3:        Apple_APFS_Recovery                         5.4 GB     disk0s3
+    4188
+   Device Node:               /dev/disk2s1s1
+   This disk is an APFS Volume Snapshot.  APFS Information:
+   APFS Snapshot Name:        com.apple.os.update-C504F81773F7A187617F0EB9D360502DFCCF5E5D36F4E346E233F63C9099A00C
+   APFS Snapshot UUID:        EDE9B203-26BF-472C-BA65-45D7342CC987
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    Yes
+   APFS Snapshots are defined upon this APFS Volume.  Snapshot list:
+   Snapshot UUID:             EDE9B203-26BF-472C-BA65-45D7342CC987
