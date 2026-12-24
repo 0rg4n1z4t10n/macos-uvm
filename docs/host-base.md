@@ -150,7 +150,30 @@ Two things might come of it, both **[E]**:
   (51348963643-uvm-vmm); with messages off it is less.
 - **Faster build:** one pass in place of `repack.sh`'s 70 s and `mkrecovery.sh`'s 10 to 15 s.
 
-Script 004 compares the two with the same files, in turns.
+Script 004 compares the two with the same files and the same kernel, in turns, five starts each, stage by stage.
+
+### What HFS+ can't do
+
+HFS+ would hold only the base: a system disk that nobody writes to. Layers, the Data volume and anything a build writes to can stay APFS or
+in memory. From HFS+'s source, `hfs_vfsops.c` and `hfs_vnops.c`, which list what a volume supports **[S]**:
+
+| APFS has | HFS+ | Does the base need it? |
+|---|---|---|
+| Clones: a copy of a file that takes no space (`cp -c`) | no | No, it is read-only. Layers and data do, for a quick `cp -R` of a cache: keep those on APFS |
+| Snapshots | no | No. A VM's changes go to memory or a layer, never into the base; copies of the whole disk are made on the host, whose APFS clones the image file |
+| A sealed system volume, checked by a hash of everything | no | Recovery's disk loses its seal in today's base too, once we change a file, and the guest's kernel accepts that. An image is checked as a whole by its registry digest |
+| "The root is a snapshot", from which dyld knows that no library was replaced | no | Today's base doesn't have it either; our process 1 tells dyld (`vmm/guest/README.md`) |
+| Firmlinks, which join the system and Data volumes under one path | no | Not for recovery, which Apple itself hands out on HFS+ **[M]**. For the host's files we use symbolic links, so `realpath /Users` says `/System/Volumes/Data/Users` |
+| Volumes that share one partition's free space | no | No: one volume, made to size |
+| Compressed files | **yes**, the same kind | We don't use it: `hostfs` stores files unpacked, which starts faster and makes the raw disk larger. The packed image in a registry hardly changes |
+| Sparse files | no | No. A build that writes them needs APFS |
+| File times to the nanosecond | whole seconds | Not for a system disk. For sources and build products yes: tools compare times |
+| Names kept as written | stored in Unicode's decomposed form | `hostfs` leaves names outside ASCII out for now, and counts them |
+
+`hostfs` itself keeps neither extended attributes nor hard links yet (a second name becomes a copy).
+
+**The risk is the future.** Apple treats HFS+ as the old format. macOS 26's source can still start from it; a later macOS may not, and then that
+version's base has to be APFS again. The image format needs no change for that, since a layer is just a disk.
 
 ## The first Mac session
 
@@ -161,4 +184,4 @@ Written and waiting: `vmm/hostbase/live/001.sh` to `004.sh`, started by a push t
 | 001 | What the host has, and how long the map takes. No VM | about 8 min |
 | 002 | Host's kernel with recovery's files, then live mode with a serial console. 3 starts | about 6 min |
 | 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
-| 004 | HFS+ against APFS with the same recovery files. 4 starts. Can run on its own after 002's first part | about 6 min |
+| 004 | HFS+ against APFS with the same recovery files. Stands alone and runs first. 11 starts | about 10 min |
