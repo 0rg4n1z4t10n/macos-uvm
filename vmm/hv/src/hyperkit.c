@@ -130,7 +130,10 @@ static struct bhyvestats {
 static struct mt_vmm_info {
 	pthread_t mt_thr;
 	int mt_vcpu;
+	bool mt_created, mt_started;
 } mt_vmm_info[VM_MAXCPU];
+static pthread_mutex_t ap_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t ap_cond = PTHREAD_COND_INITIALIZER;
 
 static uint64_t (*fw_func)(void);
 
@@ -245,6 +248,31 @@ spinup_ap_realmode(int newcpu, uint64_t *rip)
 	assert(error == 0);
 }
 
+static void *vcpu_thread(void *param);
+
+/*
+ * Creates the other processors, one after the other, before the first one runs. Created only when the guest started them,
+ * macOS now and then crashed on GitHub's nested Macs right then: processor 0, which was running, had a wrong stack pointer.
+ * UVM_VMM_LATE_CPUS=1 is the old way. The framework numbers processors in the order they're created, so 0 comes first.
+ */
+static void
+create_aps(void)
+{
+	int cpu, error;
+
+	for (cpu = 1; cpu < guest_ncpus; cpu++) {
+		mt_vmm_info[cpu].mt_vcpu = cpu;
+		error = pthread_create(&mt_vmm_info[cpu].mt_thr, NULL, vcpu_thread,
+			&mt_vmm_info[cpu]);
+		assert(error == 0);
+		pthread_mutex_lock(&ap_lock);
+		while (!mt_vmm_info[cpu].mt_created)
+			pthread_cond_wait(&ap_cond, &ap_lock);
+		pthread_mutex_unlock(&ap_lock);
+	}
+	uvm_mark("other processors");
+}
+
 static void *
 vcpu_thread(void *param)
 {
@@ -269,8 +297,19 @@ vcpu_thread(void *param)
 	error = xh_vcpu_reset(vcpu);
 	assert(error == 0);
 
+	if (vcpu != BSP) {
+		pthread_mutex_lock(&ap_lock);
+		mtp->mt_created = true;
+		pthread_cond_broadcast(&ap_cond);
+		while (!mtp->mt_started)
+			pthread_cond_wait(&ap_cond, &ap_lock);
+		pthread_mutex_unlock(&ap_lock);
+	}
+
 	if (vcpu == BSP) {
 		uvm_mark("first processor");
+		if (getenv("UVM_VMM_LATE_CPUS") == NULL)
+			create_aps();
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
 		uvm_mark("hand-over");
 	} else {
@@ -309,6 +348,15 @@ vcpu_add(int fromcpu, int newcpu, uint64_t rip)
 	mt_vmm_info[newcpu].mt_vcpu = newcpu;
 
 	vmexit[newcpu].rip = rip;
+
+	if (mt_vmm_info[newcpu].mt_created) {
+		pthread_mutex_lock(&ap_lock);
+		mt_vmm_info[newcpu].mt_started = true;
+		pthread_cond_broadcast(&ap_cond);
+		pthread_mutex_unlock(&ap_lock);
+		return;
+	}
+	mt_vmm_info[newcpu].mt_started = true;
 
 	error = pthread_create(&mt_vmm_info[newcpu].mt_thr, NULL, vcpu_thread,
 		&mt_vmm_info[newcpu]);

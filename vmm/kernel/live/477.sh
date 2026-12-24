@@ -1,15 +1,5 @@
-# Our kernel with the second versions of 0202 (skip: memory that is zero already isn't zeroed) and 0201 (late: page structs above 256 MB
-# in the background). First the count of pages that weren't zero, then round 1 of 5, over scripts 477 to 480.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-direct mem-loaded count-1 BOOT_ARGS="serial=3 fresh_memory=2" UVM_VMM_FRESH_MEMORY=1; grep -a "fresh_memory: " vm/serial.log | tee fresh.txt; grep -a "kcboot: " vm/vmm.err
-grep -q "fresh_memory: 0 of" fresh.txt || exit 1
-late="serial=0 delay_above_mb=256 delayed_low=1"
-try() {
-  case $1 in
-    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
-    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
-    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
-    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
-  esac
-}
-round 1 ref skip late both; "$B/vm-down.sh"
+# The last script of a session: TSC deadlines for the timer (settings.sh: tscd), two boots against two. If the Mac is lost in it, it
+# isn't tried again.
+ls "$OUT"/log/477-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
+round 31 best tscd; round 32 best tscd; averages best tscd; "$B/vm-down.sh"
