@@ -333,9 +333,7 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	r = vmnet_read(vms->iface, &v, &pktcnt);
 
-	assert(r == VMNET_SUCCESS);
-
-	if (pktcnt < 1) {
+	if (r != VMNET_SUCCESS || pktcnt < 1) {
 		return (-1);
 	}
 
@@ -344,7 +342,6 @@ vmn_read(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 static void
 vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
-	vmnet_return_t r;
 	struct vmpktdesc v;
 	int pktcnt;
 	int i;
@@ -355,7 +352,8 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 		v.vm_pkt_size += iov[i].iov_len;
 	}
 
-	assert(v.vm_pkt_size <= vms->max_packet_size);
+	if (v.vm_pkt_size > vms->max_packet_size)
+		return;
 
 	v.vm_pkt_iov = iov;
 	v.vm_pkt_iovcnt = (uint32_t) n;
@@ -363,9 +361,8 @@ vmn_write(struct vmnet_state *vms, struct iovec *iov, int n) {
 
 	pktcnt = 1;
 
-	r = vmnet_write(vms->iface, &v, &pktcnt);
-
-	assert(r == VMNET_SUCCESS);
+	/* A frame the host can't take now is lost, as on a real network. */
+	(void) vmnet_write(vms->iface, &v, &pktcnt);
 }
 
 /*
@@ -546,28 +543,25 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		len = (int) vmn_read(sc->vms, riov, n);
 
 		if (len < 0) {
+			vq_retchain(vq);
 			if (len == -2) {
-					/*
-						* Buffer passed is too short. The reason is unclear
-						* to me but it seems that at boot some firmwares pass
-						* buffers of the standard 1514 Ethernet length whereas the
-						* size expected by Mac OS is 1518.
-						*/
-					iov[0].iov_base = dummybuf;
-					iov[0].iov_len = sizeof(dummybuf);
-					(void) vmn_read(sc->vms, iov, 1);
-					vq_endchains(vq, 1);
-					return;
-					
-			} else if (errno == EWOULDBLOCK) {
-					/*
-						* No more packets, but still some avail ring
-						* entries.  Interrupt if needed/appropriate.
-						*/
-					vq_retchain(vq);
-					vq_endchains(vq, 0);
-					return;
+				/*
+				 * Buffer passed is too short. The reason is unclear
+				 * to me but it seems that at boot some firmwares pass
+				 * buffers of the standard 1514 Ethernet length whereas the
+				 * size expected by Mac OS is 1518.
+				 */
+				iov[0].iov_base = dummybuf;
+				iov[0].iov_len = sizeof(dummybuf);
+				if (vmn_read(sc->vms, iov, 1) >= 0)
+					continue;
 			}
+			/*
+			 * No more packets, but still some avail ring
+			 * entries.  Interrupt if needed/appropriate.
+			 */
+			vq_endchains(vq, 0);
+			return;
 		}
 
 		/*
@@ -759,7 +753,9 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 
 	sc = calloc(1, sizeof(struct pci_vtnet_softc));
 
+	/* vmnet may deliver a frame as soon as vmn_create() is through. */
 	pthread_mutex_init(&sc->vsc_mtx, NULL);
+	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	vi_softc_linkup(&sc->vsc_vs, &vtnet_vi_consts, sc, pi, sc->vsc_queues);
 	sc->vsc_vs.vs_mtx = &sc->vsc_mtx;
@@ -833,7 +829,6 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	sc->rx_merge = 1;
 	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
 	sc->rx_in_progress = 0;
-	pthread_mutex_init(&sc->rx_mtx, NULL);
 
 	/*
 	 * Initialize tx semaphore & spawn TX processing thread.

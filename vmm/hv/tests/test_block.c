@@ -360,8 +360,6 @@ test_blockif(void)
 	free(b);
 }
 
-#define RUN(t) do { double s_ = now_s(); t; printf("%-34s %.2f s\n", #t, now_s() - s_); } while (0)
-
 int
 main(void)
 {

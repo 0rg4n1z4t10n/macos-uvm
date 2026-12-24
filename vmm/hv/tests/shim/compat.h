@@ -1,5 +1,6 @@
 #pragma once
 /* Forced into every VMM source: what macOS's headers give them unasked. */
+#include <fcntl.h>
 #include <limits.h>
 #include <pthread.h>
 #include <stdint.h>
@@ -28,3 +29,7 @@ static inline int compat_flsll(long long x) { return (x ? 64 - __builtin_clzll((
 #define flsll compat_flsll
 #define ffsl(x) __builtin_ffsl(x)
 #define ffsll(x) __builtin_ffsll(x)
+#ifdef NET_TAP
+int net_tap_open(const char *path);
+#define open(path, flags) net_tap_open(path)
+#endif

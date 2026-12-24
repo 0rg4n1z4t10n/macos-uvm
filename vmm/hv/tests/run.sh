@@ -20,10 +20,11 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
-units=${UNITS:-"vsock console block callout chips mevent uart"}
+units=${UNITS:-"vsock console block callout chips mevent uart net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd"
 
 sources() {
+  lib=
   virtio="virtio.c"
   chips="vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c
     vmm/io/vlapic.c vmm/io/vpmtmr.c vmm/io/vrtc.c"
@@ -35,6 +36,8 @@ sources() {
     test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
     test_mevent) t="test_mevent.c kqueue.c"; v="mevent.c"; d="" ;;
     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
+    test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+    test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c md5c.c"; d=-DNET_TAP ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
@@ -59,7 +62,7 @@ build() {
       $inc -c "$here/$f" -o "$o"
     objs="$objs $o"
   done
-  "$@" $objs -o "$bin" -lpthread
+  "$@" $objs -o "$bin" $lib -lpthread
 }
 
 unit() {
@@ -75,7 +78,11 @@ unit() {
       *) echo "unknown variant $variant" >&2; exit 2 ;;
     esac
     for name in $units; do
-      build "test_$name" "$out/$name-$variant" ${CC:-gcc} $san
+      # The network cards look at their state without locks by design.
+      case $variant-$name in tsan-net_*) continue ;; esac
+      # Blocks, which vmnet's functions take, need clang.
+      cc=${CC:-gcc}; [ "$name" != net_vmnet ] || cc=${FUZZ_CC:-clang}
+      build "test_$name" "$out/$name-$variant" $cc $san
       echo "== $name, $variant"
       TEST_SCALE=$scale "$out/$name-$variant"
     done

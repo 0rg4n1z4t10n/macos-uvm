@@ -277,15 +277,6 @@ gvq_intr(struct gvq *q, bool on)
 
 /* Odds and ends */
 
-double
-now_s(void)
-{
-	struct timespec ts;
-
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ((double)ts.tv_sec + (double)ts.tv_nsec / 1e9);
-}
-
 void msleep(int ms) { usleep((useconds_t)ms * 1000); }
 
 void
