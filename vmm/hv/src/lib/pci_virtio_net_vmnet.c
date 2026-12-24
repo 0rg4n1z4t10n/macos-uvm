@@ -198,28 +198,6 @@ struct vmnet_state {
 
 static void pci_vtnet_tap_callback(struct pci_vtnet_softc *sc);
 
-#define VMNET_MAX 8
-static interface_ref started[VMNET_MAX];
-static int nstarted;
-
-/* Hands the interfaces back to macOS before the process ends. */
-static void
-vmn_stop_all(void)
-{
-	for (int i = 0; i < nstarted; i++) {
-		dispatch_semaphore_t stopped = dispatch_semaphore_create(0);
-
-		vmnet_interface_set_event_callback(started[i],
-			VMNET_INTERFACE_PACKETS_AVAILABLE, NULL, NULL);
-		if (vmnet_stop_interface(started[i],
-			dispatch_get_global_queue(0, 0), ^(UNUSED vmnet_return_t status) {
-				dispatch_semaphore_signal(stopped);
-			}) == VMNET_SUCCESS)
-			dispatch_semaphore_wait(stopped,
-				dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t) NSEC_PER_SEC));
-	}
-}
-
 /*
  * Create an interface for the guest using Apple's vmnet framework.
  *
@@ -317,10 +295,6 @@ vmn_create(struct pci_vtnet_softc *sc)
 
 	vms->iface = iface;
 	sc->vms = vms;
-	if (nstarted < VMNET_MAX)
-		started[nstarted++] = iface;
-	if (nstarted == 1)
-		atexit(vmn_stop_all);
 
 	if_q = dispatch_queue_create("org.xhyve.vmnet.iface_q", 0);
 

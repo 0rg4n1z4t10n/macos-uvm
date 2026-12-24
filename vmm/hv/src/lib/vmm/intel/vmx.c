@@ -2391,15 +2391,14 @@ uvm_dump_vcpus(void)
 }
 
 
-/* UVM_VMM_RUN_UNTIL=1: hv_vcpu_run_until; UVM_VMM_NOTES=0: no per-exit histograms or VMCS reads for them. */
-static bool uvm_run_until, uvm_no_notes;
+/* UVM_VMM_NOTES=0: no per-exit histograms or VMCS reads for them. */
+static bool uvm_no_notes;
 
 __attribute__((constructor)) static void
 uvm_run_options(void)
 {
 	const char *e;
 
-	uvm_run_until = (e = getenv("UVM_VMM_RUN_UNTIL")) != NULL && *e == '1';
 	uvm_no_notes = (e = getenv("UVM_VMM_NOTES")) != NULL && *e == '0';
 }
 
@@ -2446,8 +2445,7 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 
 		vmx_run_trace(vmx, vcpu);
 		uvm_prof_enter(vcpu);
-		hvr = uvm_run_until ? hv_vcpu_run_until((hv_vcpuid_t) vcpu, UINT64_MAX) :
-		    hv_vcpu_run((hv_vcpuid_t) vcpu);
+		hvr = hv_vcpu_run((hv_vcpuid_t) vcpu);
 		/* Collect some information for VM exit processing */
 		rip = (register_t) vmcs_guest_rip(vcpu);
 		vmexit->rip = (uint64_t) rip;
