@@ -13,14 +13,7 @@ sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null; sudo chown -R "$(id -
 cmp hfs/boot.kc kit/boot.kc && echo "one kernel for both"
 ls -ls apfs.cdr hfs/disk.img; time cat apfs.cdr hfs/disk.img > /dev/null
 
-export UVM_VMM_TRIM=1 UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*" UVM_VMM_PAGE_CHUNK=1 UVM_VMM_PAGES_LATER=5000 UVM_VMM_MARKS=1
-export UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootdev,rootvp,rootvnode
-one() {
-  local disk=apfs.cdr dir=vm-$1; [ "${1%%-*}" = hfs ] && disk=hfs/disk.img
-  mkdir -p "$dir"; cp kit/boot.kc "$dir/"
-  if [ "${1%%-*}" = hfs ]; then sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1; else cat kit/boot-uuid; fi > "$dir/boot-uuid"
-  boot "$1" "$B/direct-boot.sh" "$disk" "$dir"; steps "$1"
-}
+. "$H/ci/hfs.sh"
 BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1" one hfs-log
 [ -s vm-hfs-log/ready.json ] || { down hfs-log; exit 1; }
 guest hfs-log 'mount; df -m /; sysctl kern.dyld_flags; cat /var/run/uvm-init.txt'; down hfs-log
