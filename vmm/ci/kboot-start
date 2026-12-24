@@ -1,1 +1,1 @@
-first=071  setup=""  # 1412 everything together against the defaults, second Mac
+first=073  setup=""  # 1520 HFS+ base from mkbase.sh: PAGES_LATER off against 5000, lookups and web timed
