@@ -35,21 +35,46 @@
  *                       139bbcd 563d2a7
  */
 
+/*
+ * One thread does all the work: it polls the host's Unix sockets, reads the
+ * guest's TX queue and fills the guest's RX queue.  A virtual CPU only kicks
+ * it (through a pipe) or, for a status change, takes io_mtx, which the thread
+ * holds while it touches the queues.
+ *
+ * Lock order: vssc_mtx (taken by virtio.c around register accesses and by
+ * vq_interrupt()), then io_mtx.  The thread therefore raises interrupts only
+ * after it has dropped io_mtx.  Connections belong to the thread alone.
+ *
+ * Host programs reach the guest in two ways:
+ *   PATH/connect           write "CCCCCCCC.PPPPPPPP\n" (hexadecimal cid and
+ *                          port), then use the socket as the connection
+ *   PATH/CCCCCCCC.PPPPPPPP for the ports given in guest_forwards
+ * and listen on PATH/00000002.PPPPPPPP for connections from the guest.
+ *
+ * A connection made before the guest's driver runs waits for it.  The guest
+ * refusing it (nothing listens on the port) or not answering within
+ * CONNECT_TIMEOUT closes the host's socket.
+ */
+
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
 #include <sys/un.h>
 #include <sys/time.h>
 #include <sys/queue.h>
+#include <sys/resource.h>
 
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 #include <fcntl.h>
 #include <inttypes.h>
-#include <strings.h>
+#include <limits.h>
+#include <poll.h>
+#include <time.h>
 #include <unistd.h>
 #include <errno.h>
 
@@ -64,23 +89,34 @@
 #define VTSOCK_QUEUE_EVT	2
 #define VTSOCK_QUEUES		3
 
-#define VTSOCK_MAXSEGS		32
+/* Without indirect descriptors no valid chain is longer than the ring. */
+#define VTSOCK_MAXSEGS		VTSOCK_RINGSZ
 
-#define VTSOCK_MAXSOCKS	1024
-#define VTSOCK_MAXFWDS	4
+#define VTSOCK_MAXCONNS		1024
+#define VTSOCK_MAXFWDS		4
+#define VTSOCK_RSTRINGSZ	256
 
-/* Number of seconds to wait after sending an OP_SHUTDOWN flags == ALL before
- * we RST the connection ourselves.
- */
-#define SHUTDOWN_RST_DELAY	30
+/* What the guest may send on a connection before the host has read it. */
+#define VTSOCK_BUF_ALLOC	(512*1024)
+/* The largest message guests send (XNU's VSOCK_MAX_PACKET_SIZE and Linux's
+ * VIRTIO_VSOCK_MAX_PKT_BUF_SIZE). */
+#define VTSOCK_MAX_MSG		(64*1024)
+
+/* RX buffers one connection may fill before the others get a turn. */
+#define VTSOCK_RX_BURST		16
+
+/* All in milliseconds. */
+#define CONNECT_TIMEOUT		5000
+#define REQUEST_RESEND_MIN	5
+#define REQUEST_RESEND_MAX	1000
+#define CLOSE_TIMEOUT		30000
+#define CLIENT_CHECK_INTERVAL	1000
+#define ACCEPT_RETRY_DELAY	100
 
 /*
  * Host capabilities
  */
 #define VTSOCK_S_HOSTCAPS 0
-#if 0
-	(VIRTIO_RING_F_INDIRECT_DESC) /* indirect descriptors */
-#endif
 
 /*
  * Config space "registers"
@@ -122,17 +158,9 @@ struct virtio_sock_hdr {
 	uint32_t fwd_cnt;
 } __packed;
 
-/*
- * Debug printf
- */
-static int pci_vtsock_debug = 0;
-static void vtsock_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-static void vtsock_log(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap); }
-#define DPRINTF(params) do { if (pci_vtsock_debug) { vtsock_log params; } } while(0)
-/* Protocol logging */
-#define PPRINTF(params) do { if (pci_vtsock_debug) { vtsock_log params; } } while(0)
-
-/* XXX need to use rx and tx more consistently */
+/* Protocol log on stderr, with UVM_VMM_VSOCK_DEBUG in the environment. */
+static bool pci_vtsock_debug;
+#define DPRINTF(...) do { if (pci_vtsock_debug) vtsock_log(__VA_ARGS__); } while (0)
 
 struct vsock_addr {
 	uint64_t cid;
@@ -140,132 +168,69 @@ struct vsock_addr {
 };
 #define PRIcid "%08"PRIx64
 #define PRIport "%08"PRIx32
-
-#define SCNcid "%08"SCNx64
-#define SCNport "%08"SCNx32
-#define SCNaddr SCNcid "." SCNport
-
-#ifdef PRI_ADDR_PREFIX
-#define PRIaddr PRI_ADDR_PREFIX PRIcid "." PRIport
-#else
 #define PRIaddr PRIcid "." PRIport
-#endif
+#define FMTADDR(a) (a).cid, (a).port
 
 #ifndef CONNECT_SOCKET_NAME
 #define CONNECT_SOCKET_NAME "connect"
 #endif
 
-#define FMTADDR(a) a.cid, a.port
+/* Reserved CIDs */
+#define VMADDR_CID_ANY (uint64_t) -1U
+#define VMADDR_CID_HOST 2
 
-#define WRITE_BUF_LENGTH (128*1024)
+#define VMADDR_CID_MAX UINT32_MAX /* Athough CID's are 64-bit in the protocol, we only support 32-bits */
 
-struct pci_vtsock_sock {
-	pthread_mutex_t mtx;
+#define HELLO_LEN (8 + 1 + 8 + 1) /* %08x.%08x\n */
 
-	/* Either on softc->free_list or softc->inuse_list */
-	LIST_ENTRY(pci_vtsock_sock) list;
-
-	/* For tx and rx thread local use respectively */
-	LIST_ENTRY(pci_vtsock_sock) tx_queue;
-	LIST_ENTRY(pci_vtsock_sock) rx_queue;
-
-	/*
-	 * To allocate a sock:
-	 *
-	 *   Take list_rwlock for writing
-	 *
-	 *     Grab a sock from head of free_list
-	 *
-	 *     If a FREE sock is found take its lock before removing it
-	 *     from the list and setting its state to CONNECTING.
-	 *
-	 *     Add the sock to inuse_list.
-	 *
-	 *   Drop list_rwlock
-	 *
-	 * To free a sock:
-	 *
-	 *   Set state to CLOSING_TX and kick the tx thread[*].
-	 *
-	 * Then the following will happen:
-	 *
-	 * ,-TX thread:
-	 * |
-	 * | The TX loop will take list_rwlock for reading (as part of
-	 * | its normal start of loop processing) and:
-	 * |
-	 * |   Take the socket's lock and discover state == CLOSING_TX
-	 * |
-	 * |   Set state == CLOSING_RX
-	 * |
-	 * |   Note that an RX kick is needed
-	 * |
-         * | Release list_rwlock
-	 * |
-	 * `-Kick the rx thread if required
-	 *
-	 * ,-RX thread:
-	 * |
-	 * | The RX loop will take list_rwlock for reading (as part of
-	 * | its normal start of loop processing) and:
-	 * |
-	 * |   Take the socket's lock and discover state == CLOSING_RX
-	 * |
-	 * |   Put the socket on a local "to be closed" queue
-	 * |
-         * | Release list_rwlock
-	 * |
-	 * | If there a sockets to be closed, take list_rwlock for
-	 * | writing, and for each socket:
-	 * |
-	 * |   close the fd, set state == FREE
-	 * |
-	 * |   remove socket from inuse_list, add to free_list
-	 * |
-	 * |   drop the socket's lock
-	 * |
-	 * `-Drop list_rwlock
-	 *
-	 * [*] Callers in the TX loop (only) may when closing a socket
-	 * choose to skip the initial CLOSING_TX state (which exists
-	 * only to ensure that the fd is not current in the tx select,
-	 * which it cannot be if the TX thread is doing the close) and
-	 * go straight to CLOSING_RX kicking the rx thread instead. If
-	 * the close is initiated by the RX thread (or anywhere else)
-	 * then it must go through the full
-	 * CLOSING_TX->CLOSING_RX->FREE path.
-	 */
+struct vtsock_conn {
+	TAILQ_ENTRY(vtsock_conn) link;
 	enum {
-		SOCK_FREE, /* Initial state */
-		SOCK_CONNECTING,
-		SOCK_CONNECTED,
-		SOCK_CLOSING_TX,
-		SOCK_CLOSING_RX,
+		CONN_HELLO,	 /* the host's client hasn't named its port yet */
+		CONN_WAITING,	 /* REQUEST not sent (yet, or since a reset) */
+		CONN_CONNECTING, /* REQUEST sent */
+		CONN_CONNECTED,
+		CONN_DRAINING,	 /* over for the guest; the host still has data
+				  * to read or the guest a RST to receive */
 	} state;
-	/* fd is:
-	 *   >= 0	When state == CONNECTED,
-	 *     -1	Otherwise
-	 */
 	int fd;
-	uint16_t port_generation;
-	/* valid when SOCK_CONNECTED only */
-	uint32_t local_shutdown, peer_shutdown;
-	time_t rst_deadline; /* When local_shutdown==ALL, expect RST before */
+	short pollfd;		/* index in the poll set or -1 */
 
-	struct vsock_addr local_addr;
-	struct vsock_addr peer_addr;
+	struct vsock_addr local_addr;	/* the host's end */
+	struct vsock_addr peer_addr;	/* the guest's end */
 
-	uint32_t buf_alloc;
-	uint32_t fwd_cnt;
+	int64_t since;		/* when the connection was made */
+	int64_t resend_at;
+	int64_t resend_delay;
+	int64_t close_deadline;	/* for the guest's RST once both ways are shut */
 
-	bool credit_update_required;
-	uint32_t rx_cnt; /* Amount we have sent to the peer */
-	uint32_t peer_buf_alloc; /* From the peer */
-	uint32_t peer_fwd_cnt; /* From the peer */
+	bool rd_ready;		/* the last poll or read promised more data */
+	bool rd_eof;
+	bool client_gone;
+	bool wr_shut;
 
-	/* Write buffer. We do not update fwd_cnt until we drain the _whole_ buffer */
-	uint8_t write_buf[WRITE_BUF_LENGTH];
-	unsigned int write_buf_head, write_buf_tail;
+	bool want_response;
+	bool want_shutdown;
+	bool want_rst;
+	bool want_credit_update;
+	bool credit_requested;
+
+	uint32_t local_shutdown, peer_shutdown; /* VIRTIO_VSOCK_FLAG_* */
+
+	uint32_t rx_cnt;	/* sent to the guest */
+	uint32_t peer_buf_alloc;
+	uint32_t peer_fwd_cnt;
+	uint32_t credit_request_cnt; /* rx_cnt at the last CREDIT_REQUEST */
+
+	uint32_t tx_cnt;	/* received from the guest */
+	uint32_t fwd_cnt;	/* of which the host's socket took this much */
+	uint32_t sent_fwd_cnt;	/* and this is what the guest knows */
+
+	uint8_t *buf;		/* VTSOCK_BUF_ALLOC bytes, made when needed */
+	uint32_t buf_head, buf_used;
+
+	char hello[HELLO_LEN + 1];
+	size_t hello_len;
 };
 
 struct pci_vtsock_forward {
@@ -273,24 +238,15 @@ struct pci_vtsock_forward {
 	uint32_t port;
 };
 
+struct vtsock_rst {
+	struct vsock_addr local_addr, peer_addr;
+	uint16_t type;
+};
+
 /*
  * Per-device softc
  */
-/*
- * Lock order (outer most first): XXX more thought needed.
- *
- *   vssc_mtx is taken by the core and is often held during callbacks
- *   (e.g. it is held during a vq_notify or pci cfg access). It
- *   protects virtio resources.
- *
- *   list_rwlock, protects free and inuse lists (rdlock for traversal)
- *
- *   sock->mtx protects the contents of the sock struct, including the
- *   state.
- *
- *   reply_mtx protects reply_{ring,prod,cons}
- */
-LIST_HEAD(sock_list_head, pci_vtsock_sock);
+TAILQ_HEAD(vtsock_conn_list, vtsock_conn);
 struct pci_vtsock_softc {
 	struct virtio_softc vssc_vs;
 	pthread_mutex_t vssc_mtx;
@@ -298,85 +254,47 @@ struct pci_vtsock_softc {
 	struct vqueue_info vssc_vqs[VTSOCK_QUEUES];
 	struct vtsock_config vssc_cfg;
 
-	/* list_mtx protects free_list and inuse_list heads */
-	pthread_rwlock_t list_rwlock;
-	struct sock_list_head free_list, inuse_list;
-	struct pci_vtsock_sock socks[VTSOCK_MAXSOCKS];
+	/* These three and the queues are protected by io_mtx. */
+	pthread_mutex_t io_mtx;
+	bool driver_ok;
+	int64_t driver_ok_at;
+	bool guest_reset;	/* the thread hasn't cleaned up after a reset */
 
+	int kick_fd, wake_fd;	/* write to kick, poll on wake */
+	bool kick_pending;
+
+	/* The rest belongs to the thread. */
+	pthread_t thread;
+	bool broken;		/* the guest's queues make no sense */
+	bool rx_starved;	/* there is more to send than RX buffers */
+	bool bad_cid_logged;
+	struct vtsock_conn_list conns;
+	int nr_conns;
+	uint32_t next_port;
+	int64_t accept_after;
+	struct vtsock_rst rsts[VTSOCK_RSTRINGSZ]; /* for unknown connections */
+	int rst_head, nr_rsts;
+
+	int connect_fd;
 	struct pci_vtsock_forward fwds[VTSOCK_MAXFWDS];
 	int nr_fwds;
-
-	pthread_t tx_thread;
-	int tx_kick_fd, tx_wake_fd; /* Write to kick, select on wake */
-	bool rx_kick_pending;
-	int connect_fd; /* */
-
-	pthread_t rx_thread;
-	int rx_kick_fd, rx_wake_fd; /* Write to kick, select on wake */
-
-	pthread_mutex_t reply_mtx;
-#define VTSOCK_REPLYRINGSZ (2*VTSOCK_RINGSZ)
-	struct virtio_sock_hdr reply_ring[VTSOCK_REPLYRINGSZ];
-	int reply_prod, reply_cons;
-	/*
-	 * If reply_prod == reply_cons then the ring is empty,
-	 * otherwise there is data in it.
-	 *
-	 * If the ring is not empty then there MUST always be a 1 slot
-	 * buffer between the producer and the consumer pointers
-	 * (i.e. the ring size is effectively one less than expected).
-	 *
-	 * If this invariant is violated and we consume the final free
-	 * slot then reply_prod would have caught up to reply_cons and
-	 * the ring would be considered empty rather than
-	 * full. Therefore we consider the ring full when:
-	 *
-	 *    (reply_prod + 1) % VTSOCK_REPLYRINGSZ == reply_cons.
-	 */
-#define REPLY_RING_EMPTY(sc) (sc->reply_cons == sc->reply_prod)
-//#define REPLY_RING_FULL(sc) ((sc->reply_prod + 1) % VTSOCK_REPLYRINGSZ == sc->reply_cons)
 };
-
-
-/* Protocol stuff */
-
-/* Reserved CIDs */
-#define VMADDR_CID_ANY (uint64_t) -1U
-//#define VMADDR_CID_HYPERVISOR 0
-//#define VMADDR_CID_RESERVED 1
-#define VMADDR_CID_HOST 2
-
-#define VMADDR_CID_MAX UINT32_MAX /* Athough CID's are 64-bit in the protocol, we only support 32-bits */
 
 static void pci_vtsock_reset(void *);
-static void pci_vtsock_notify_tx(void *, struct vqueue_info *);
-static void pci_vtsock_notify_rx(void *, struct vqueue_info *);
+static void pci_vtsock_set_status(void *, uint8_t);
 static int pci_vtsock_cfgread(void *, int, int, uint32_t *);
 static int pci_vtsock_cfgwrite(void *, int, int, uint32_t);
-static void *pci_vtsock_rx_thread(void *vssc);
-
-static bool sock_is_buffering(struct pci_vtsock_sock *sock);
 
 static struct virtio_consts vtsock_vi_consts = {
-	"vtsock", /* our name */
-	VTSOCK_QUEUES,
-	sizeof(struct vtsock_config), /* config reg size */
-	pci_vtsock_reset, /* reset */
-	NULL, /* no device-wide qnotify */
-	pci_vtsock_cfgread, /* read PCI config */
-	pci_vtsock_cfgwrite, /* write PCI config */
-	NULL, /* apply negotiated features */
-	VTSOCK_S_HOSTCAPS, /* our capabilities */
+	.vc_name = "vtsock",
+	.vc_nvq = VTSOCK_QUEUES,
+	.vc_cfgsize = sizeof(struct vtsock_config),
+	.vc_reset = pci_vtsock_reset,
+	.vc_cfgread = pci_vtsock_cfgread,
+	.vc_cfgwrite = pci_vtsock_cfgwrite,
+	.vc_hv_caps = VTSOCK_S_HOSTCAPS,
+	.vc_set_status = pci_vtsock_set_status,
 };
-
-static void pci_vtsock_reset(void *vsc)
-{
-	struct pci_vtsock_softc *sc = vsc;
-
-	DPRINTF(("vtsock: device reset requested !\n"));
-	vi_reset_dev(&sc->vssc_vs);
-	/* XXX TODO: close/reset all socks */
-}
 
 static const char * const opnames[] = {
 	[VIRTIO_VSOCK_OP_INVALID] = "INVALID",
@@ -389,1726 +307,1121 @@ static const char * const opnames[] = {
 	[VIRTIO_VSOCK_OP_CREDIT_REQUEST] = "CREDIT_REQUEST"
 };
 
-static int max_fd(int a, int b)
+static int64_t
+now_ms(void)
 {
-	if (a > b)
-		return a;
-	else
-		return b;
+	struct timespec ts;
+
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ((int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+}
+
+static void vtsock_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void
+vtsock_log(const char *fmt, ...)
+{
+	char line[256];
+	int64_t t = now_ms();
+	va_list ap;
+
+	va_start(ap, fmt);
+	vsnprintf(line, sizeof(line), fmt, ap);
+	va_end(ap);
+	fprintf(stderr, "vsock %"PRId64".%03d %s\n", t / 1000, (int)(t % 1000),
+		line);
+}
+
+static void
+log_hdr(const char *dir, const struct virtio_sock_hdr *hdr)
+{
+	DPRINTF("%s "PRIaddr" > "PRIaddr" %s len %"PRIu32" type %u flags %"PRIx32
+		" buf_alloc %"PRIu32" fwd_cnt %"PRIu32,
+		dir, hdr->src_cid, hdr->src_port, hdr->dst_cid, hdr->dst_port,
+		hdr->op < nitems(opnames) ? opnames[hdr->op] : "?", hdr->len,
+		hdr->type, hdr->flags, hdr->buf_alloc, hdr->fwd_cnt);
+}
+
+static void
+kick(struct pci_vtsock_softc *sc)
+{
+	char c = 0;
+
+	if (!__atomic_exchange_n(&sc->kick_pending, true, __ATOMIC_SEQ_CST))
+		(void)!write(sc->kick_fd, &c, 1);
+}
+
+/* Host sockets */
+
+static int
+set_nonblock(int fd)
+{
+	int flags = fcntl(fd, F_GETFL);
+
+	return (flags < 0 ? -1 : fcntl(fd, F_SETFL, flags | O_NONBLOCK));
+}
+
+static void
+set_buffer(int fd, int opt)
+{
+	int size;
+
+	/* The system may allow less; the default works too, only slower. */
+	for (size = VTSOCK_BUF_ALLOC; size >= 64*1024; size /= 2)
+		if (setsockopt(fd, SOL_SOCKET, opt, &size, sizeof(size)) == 0)
+			break;
+}
+
+static int
+setup_socket(int fd)
+{
+	if (set_nonblock(fd) < 0)
+		return (-1);
+	set_buffer(fd, SO_SNDBUF);
+	set_buffer(fd, SO_RCVBUF);
+	return (0);
 }
 
 /*
- * Returns >= 0 number of fds on success or -1 to indicate caller
- * should retry. On any failure which cannot be retried logs and exits.
+ * True when the client closed its socket, false when it only shut down its
+ * sending side.  Asking for POLLOUT alone tells the two apart on macOS, where
+ * POLLHUP with POLLIN also stands for the latter.
  */
-static int xselect(const char *ctx,
-		   int nfds, fd_set *readfds, fd_set *writefds,
-		   fd_set *errorfds, struct timeval *timeout)
+static bool
+client_gone(struct vtsock_conn *c)
 {
-	int rc = select(nfds, readfds, writefds, errorfds, timeout);
-	if (rc >= 0) return rc;
+	struct pollfd p = { .fd = c->fd, .events = POLLOUT };
 
-	/*
-	 * http://pubs.opengroup.org/onlinepubs/009695399/functions/select.html
-	 * lists EINTR, EBADF and EINVAL. EINTR is recoverable and should be
-	 * retried.
-	 */
-	if (errno == EINTR) return -1;
-	/*
-	 * OSX select(2) man page lists EAGAIN in addition to the above.
-	 * EAGAIN should be retried.
-	*/
-	if (errno == EAGAIN) return -1;
-
-	fprintf(stderr, "%s: select() failed %d: %s\n",
-		ctx, errno, strerror(errno));
-	abort();
+	if (!c->client_gone && poll(&p, 1, 0) == 1 &&
+	    (p.revents & (POLLHUP | POLLERR | POLLNVAL)))
+		c->client_gone = true;
+	return (c->client_gone);
 }
 
-static size_t iovec_clip(struct iovec **iov, int *iov_len, size_t bytes)
+/* Connections */
+
+static struct vtsock_conn *
+conn_new(struct pci_vtsock_softc *sc, int fd)
 {
-	size_t ret = 0;
-	int i;
-	for (i = 0; i < *iov_len && ret < bytes; i++) {
-		if ((bytes-ret) < (*iov)[i].iov_len)
-			(*iov)[i].iov_len = bytes - ret;
-		ret += (*iov)[i].iov_len;
+	struct vtsock_conn *c;
+
+	if (sc->nr_conns >= VTSOCK_MAXCONNS) {
+		DPRINTF("too many connections");
+		return (NULL);
 	}
-	*iov_len = i;
-	return ret;
+	c = calloc(1, sizeof(*c));
+	if (c == NULL)
+		return (NULL);
+	c->fd = fd;
+	c->pollfd = -1;
+	c->since = now_ms();
+	TAILQ_INSERT_TAIL(&sc->conns, c, link);
+	sc->nr_conns++;
+	return (c);
 }
 
-/* Pulls @bytes from @iov into @buf. @buf can be NULL, in which case this just discards @bytes */
-static size_t iovec_pull(struct iovec **iov, int *iov_len, void *buf, size_t bytes)
+static void
+conn_free(struct pci_vtsock_softc *sc, struct vtsock_conn *c)
 {
-	size_t res = 0;
+	DPRINTF("closed "PRIaddr" <> "PRIaddr, FMTADDR(c->local_addr),
+		FMTADDR(c->peer_addr));
+	if (c->fd >= 0)
+		close(c->fd);
+	free(c->buf);
+	TAILQ_REMOVE(&sc->conns, c, link);
+	sc->nr_conns--;
+	free(c);
+}
 
-	//DPRINTF(("iovec_pull %zd bytes into %p. iov=%p, iov_len=%d\n",
-	//	 bytes, (void *)buf, (void *)*iov, *iov_len));
+static struct vtsock_conn *
+conn_lookup(struct pci_vtsock_softc *sc, struct vsock_addr local_addr,
+	    struct vsock_addr peer_addr)
+{
+	struct vtsock_conn *c;
 
-	while (res < bytes && *iov_len) {
-		size_t c = (bytes - res) < (*iov)[0].iov_len ? (bytes - res) : (*iov)[0].iov_len;
+	TAILQ_FOREACH(c, &sc->conns, link)
+		if ((c->state == CONN_CONNECTING || c->state == CONN_CONNECTED) &&
+		    c->local_addr.port == local_addr.port &&
+		    c->peer_addr.port == peer_addr.port &&
+		    c->local_addr.cid == local_addr.cid &&
+		    c->peer_addr.cid == peer_addr.cid)
+			return (c);
+	return (NULL);
+}
 
-		//DPRINTF(("Copy %zd/%zd bytes from base=%p to buf=%p\n",
-		//	 c, (*iov)[0].iov_len, (void*)(*iov)[0].iov_base, (void*)buf));
+/* The connection is over for the guest. */
+static void
+conn_drain(struct vtsock_conn *c, bool rst)
+{
+	c->state = CONN_DRAINING;
+	c->want_rst = rst;
+	if (c->buf_used == 0 && c->fd >= 0) {
+		close(c->fd);
+		c->fd = -1;
+	}
+}
 
-		if (buf) memcpy(buf, (*iov)[0].iov_base, c);
+static bool
+conn_reading(const struct vtsock_conn *c)
+{
+	return (c->state == CONN_CONNECTED && !c->rd_eof &&
+		!(c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX));
+}
 
-		(*iov)[0].iov_len -= c;
-		(*iov)[0].iov_base = (char *)(*iov)[0].iov_base + c;
+static uint32_t
+conn_peer_free(const struct vtsock_conn *c)
+{
+	uint32_t in_flight = c->rx_cnt - c->peer_fwd_cnt;
 
-		//DPRINTF(("iov %p is now %zd bytes at %p\n", (void *)*iov,
-		//	 (*iov)[0].iov_len, (void *)(*iov)[0].iov_base));
+	return (in_flight < c->peer_buf_alloc ? c->peer_buf_alloc - in_flight : 0);
+}
 
-		if ((*iov)[0].iov_len == 0) {
-			(*iov)++;
-			(*iov_len)--;
-			//DPRINTF(("iov elem consumed, now iov=%p, iov_len=%d\n", (void *)*iov, *iov_len));
+static void
+conn_local_shutdown(struct vtsock_conn *c, uint32_t flags)
+{
+	if ((c->local_shutdown | flags) != c->local_shutdown) {
+		c->local_shutdown |= flags;
+		c->want_shutdown = true;
+	}
+}
+
+static void
+conn_check_client(struct vtsock_conn *c)
+{
+	if (client_gone(c))
+		conn_local_shutdown(c, VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
+}
+
+/* The client takes no more data. */
+static void
+conn_epipe(struct vtsock_conn *c)
+{
+	c->fwd_cnt += c->buf_used;
+	c->buf_used = 0;
+	conn_local_shutdown(c, VIRTIO_VSOCK_FLAG_SHUTDOWN_RX);
+}
+
+static void
+conn_flush(struct vtsock_conn *c)
+{
+	while (c->buf_used > 0) {
+		uint32_t first = min(c->buf_used, VTSOCK_BUF_ALLOC - c->buf_head);
+		struct iovec iov[2] = {
+			{ .iov_base = c->buf + c->buf_head, .iov_len = first },
+			{ .iov_base = c->buf, .iov_len = c->buf_used - first },
+		};
+		ssize_t n = writev(c->fd, iov, iov[1].iov_len ? 2 : 1);
+
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
+			if (errno != EAGAIN)
+				conn_epipe(c);
+			break;
 		}
-
-		if (buf) buf = (char *)buf + c;
-		//DPRINTF(("buf now %p\n", (void *)buf));
-
-		res += c;
+		c->buf_head = (c->buf_head + (uint32_t)n) % VTSOCK_BUF_ALLOC;
+		c->buf_used -= (uint32_t)n;
+		c->fwd_cnt += (uint32_t)n;
 	}
-	//DPRINTF(("iovec_pull pulled %zd/%zd bytes\n", res, bytes));
-
-	return res;
+	if (c->buf_used > 0)
+		return;
+	if (c->state == CONN_DRAINING) {
+		close(c->fd);
+		c->fd = -1;
+	} else if ((c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) &&
+		   !c->wr_shut) {
+		shutdown(c->fd, SHUT_WR);
+		c->wr_shut = true;
+	}
 }
 
-static size_t iovec_push(struct iovec **iov, int *iov_len, void *buf, size_t bytes)
+/* False if the guest sent more than it may. */
+static bool
+conn_write(struct vtsock_conn *c, struct iovec *iov, int n, uint32_t len)
 {
-	size_t res = 0;
+	ssize_t done = 0;
 
-	//DPRINTF(("iovec_push %zd bytes from %p. iov=%p, iov_len=%d\n",
-	//	 bytes, (void *)buf, (void *)*iov, *iov_len));
+	c->tx_cnt += len;
+	if (c->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX) {
+		/* Sent before the guest knew. */
+		c->fwd_cnt += len;
+		return (true);
+	}
+	if (len > VTSOCK_BUF_ALLOC - c->buf_used)
+		return (false);
 
-	while (res < bytes && *iov_len) {
-		size_t c = (bytes - res) < (*iov)[0].iov_len ? (bytes - res) : (*iov)[0].iov_len;
-
-		//DPRINTF(("Copy %zd/%zd bytes from buf=%p to base=%p\n",
-		//	 c, (*iov)[0].iov_len, (void *)buf, (void *)(*iov)[0].iov_base));
-
-		memcpy((*iov)[0].iov_base, buf, c);
-
-		(*iov)[0].iov_len -= c;
-		(*iov)[0].iov_base = (char *)(*iov)[0].iov_base + c;
-
-		//DPRINTF(("iov %p is now %zd bytes at %p\n", (void *)*iov,
-		//	 (*iov)[0].iov_len, (void *)(*iov)[0].iov_base));
-
-		if ((*iov)[0].iov_len == 0) {
-			(*iov)++;
-			(*iov_len)--;
-			//DPRINTF(("iov elem consumed, now iov=%p, iov_len=%d\n", (void *)*iov, *iov_len));
+	if (c->buf_used == 0) {
+		do
+			done = writev(c->fd, iov, n);
+		while (done < 0 && errno == EINTR);
+		if (done < 0) {
+			if (errno != EAGAIN) {
+				c->fwd_cnt += len;
+				conn_epipe(c);
+				return (true);
+			}
+			done = 0;
 		}
-
-		buf = (char *)buf + c;
-		//DPRINTF(("buf now %p\n", (void *)buf));
-
-		res += c;
+		c->fwd_cnt += (uint32_t)done;
+		len -= (uint32_t)done;
+		if (len == 0)
+			return (true);
+		vq_iov_skip(&iov, &n, (size_t)done);
+		c->buf_head = 0;
 	}
 
-	return res;
-}
-
-static void dprint_iovec(struct iovec *iov, int iovec_len, const char *ctx)
-{
-	int i;
-	if (!pci_vtsock_debug) return;
-	DPRINTF(("%s: IOV:%p ELEMS:%d\n", ctx, (void *)iov, iovec_len));
-	for (i = 0; i < iovec_len; i++)
-		DPRINTF(("%s:  %d = %zu @ %p\n",
-			 ctx, i, iov[i].iov_len, (void *)iov[i].iov_base));
-}
-
-static void dprint_chain(struct iovec *iov, int iovec_len, const char *ctx)
-{
-	int i;
-	if (!pci_vtsock_debug) return;
-	DPRINTF(("%s: CHAIN:%p ELEMS:%d\n", ctx, (void *)iov, iovec_len));
-	for (i = 0; i < iovec_len; i++)
-		DPRINTF(("%s:  %d = %zu @ %p\n",
-			 ctx, i, iov[i].iov_len, (void *)iov[i].iov_base));
-}
-
-
-static void dprint_header(struct virtio_sock_hdr *hdr, bool tx, const char *ctx)
-{
-	if (!pci_vtsock_debug) return;
-	assert(hdr->op < nitems(opnames));
-
-	DPRINTF(("%s: %sSRC:"PRIaddr" DST:"PRIaddr"\n",
-		 ctx, tx ? "<=" : "=>",
-		 hdr->src_cid, hdr->src_port, hdr->dst_cid, hdr->dst_port));
-	DPRINTF(("%s:   LEN:%08"PRIx32" TYPE:%04"PRIx16" OP:%"PRId16"=%s\n",
-		 ctx, hdr->len, hdr->type, hdr->op,
-		 opnames[hdr->op] ? opnames[hdr->op] : "<unknown>"));
-	DPRINTF(("%s:  FLAGS:%08"PRIx32" BUF_ALLOC:%08"PRIx32" FWD_CNT:%08"PRIx32"\n",
-		 ctx, hdr->flags, hdr->buf_alloc, hdr->fwd_cnt));
-}
-
-static void put_sock(struct pci_vtsock_sock *s)
-{
-	int err = pthread_mutex_unlock(&s->mtx);
-	assert(err == 0);
-}
-
-static struct pci_vtsock_sock *get_sock(struct pci_vtsock_sock *s)
-{
-	int err = pthread_mutex_lock(&s->mtx);
-	assert(err == 0);
-	return s;
-}
-
-/* Returns a locked sock */
-static struct pci_vtsock_sock *lookup_sock(struct pci_vtsock_softc *sc,
-					   uint16_t type,
-					   struct vsock_addr local_addr,
-					   struct vsock_addr peer_addr)
-{
-	struct pci_vtsock_sock *s;
-
-	assert(type == VIRTIO_VSOCK_TYPE_STREAM);
-
-	pthread_rwlock_rdlock(&sc->list_rwlock);
-	LIST_FOREACH(s, &sc->inuse_list, list) {
-		get_sock(s);
-
-		if ((s->state == SOCK_CONNECTED || s->state == SOCK_CONNECTING) &&
-		    s->peer_addr.cid == peer_addr.cid &&
-		    s->peer_addr.port == peer_addr.port &&
-		    s->local_addr.cid == local_addr.cid &&
-		    s->local_addr.port == local_addr.port) {
-			goto found;
-		}
-
-		put_sock(s);
+	if (c->buf == NULL) {
+		c->buf = malloc(VTSOCK_BUF_ALLOC);
+		if (c->buf == NULL)
+			return (false);
 	}
+	for (; n > 0; iov++, n--) {
+		uint32_t tail = (c->buf_head + c->buf_used) % VTSOCK_BUF_ALLOC;
+		uint32_t bytes = (uint32_t)iov->iov_len;
+		uint32_t first = min(bytes, VTSOCK_BUF_ALLOC - tail);
 
-	s = NULL;
-
-found:
-	pthread_rwlock_unlock(&sc->list_rwlock);
-	return s;
-}
-
-
-/* Returns NULL on failure or a locked socket on success */
-static struct pci_vtsock_sock *alloc_sock(struct pci_vtsock_softc *sc)
-{
-	struct pci_vtsock_sock *s;
-
-	pthread_rwlock_wrlock(&sc->list_rwlock);
-	s = LIST_FIRST(&sc->free_list);
-	if (s) {
-		get_sock(s);
-		LIST_REMOVE(s, list);
-		LIST_INSERT_HEAD(&sc->inuse_list, s, list);
-		s->state = SOCK_CONNECTING;
+		memcpy(c->buf + tail, iov->iov_base, first);
+		memcpy(c->buf, (char *)iov->iov_base + first, bytes - first);
+		c->buf_used += bytes;
 	}
-	pthread_rwlock_unlock(&sc->list_rwlock);
-
-	if (!s) return NULL;
-
-	s->buf_alloc = WRITE_BUF_LENGTH;
-	s->fwd_cnt = 0;
-
-	s->peer_buf_alloc = 0;
-	s->peer_fwd_cnt = 0;
-	s->rx_cnt = 0;
-	s->credit_update_required = false;
-
-	s->local_shutdown = 0;
-	s->peer_shutdown = 0;
-
-	s->write_buf_head = s->write_buf_tail = 0;
-
-	return s;
+	return (true);
 }
 
-/* Caller must hold sc->list_rwlock AND s->lock. This function will
- * free s and release s->lock but not sc->list_rwlock
+/*
+ * The guest must hear about room for more data before it would have to wait
+ * for it, but not after every message: each update costs it an interrupt.
  */
-static void free_sock(struct pci_vtsock_softc *sc, struct pci_vtsock_sock *s)
+static bool
+conn_credit_due(const struct vtsock_conn *c)
 {
-	LIST_REMOVE(s, list);
-	s->state = SOCK_FREE;
+	uint32_t news = c->fwd_cnt - c->sent_fwd_cnt;
+	uint32_t known_free = VTSOCK_BUF_ALLOC - (c->tx_cnt - c->sent_fwd_cnt);
 
-	LIST_INSERT_HEAD(&sc->free_list, s, list);
-
-	put_sock(s);
+	if (c->want_credit_update)
+		return (true);
+	if (news == 0 || (c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX))
+		return (false);
+	return (news >= VTSOCK_BUF_ALLOC / 4 ||
+		(known_free < 2 * VTSOCK_MAX_MSG &&
+		 (news >= VTSOCK_MAX_MSG || c->buf_used == 0)));
 }
 
-static int set_socket_options(struct pci_vtsock_sock *s)
+static struct vtsock_conn *
+connect_host(struct pci_vtsock_softc *sc, struct vsock_addr local_addr,
+	     struct vsock_addr peer_addr)
 {
-	int rc, buf_alloc = (int)s->buf_alloc;
-	socklen_t opt_len;
-
-	rc = setsockopt(s->fd, SOL_SOCKET, SO_SNDBUF,
-			&buf_alloc, sizeof(buf_alloc));
-	if ( rc < 0 ) {
-		DPRINTF(("Failed to set SO_SNDBUF on fd %d: %s\n",
-			 s->fd, strerror(errno)));
-		return rc;
-	}
-
-	rc = setsockopt(s->fd, SOL_SOCKET, SO_RCVBUF,
-			&buf_alloc, sizeof(buf_alloc));
-	if ( rc < 0 ) {
-		DPRINTF(("Failed to set SO_RCVBUF on fd %d: %s\n",
-			 s->fd, strerror(errno)));
-		return rc;
-	}
-
-	opt_len = sizeof(buf_alloc);
-	rc = getsockopt(s->fd, SOL_SOCKET, SO_SNDBUF,
-			&buf_alloc, &opt_len);
-	if ( rc < 0 ) {
-		DPRINTF(("Failed to get SO_SNDBUF on fd %d: %s\n",
-			 s->fd, strerror(errno)));
-		return rc;
-	}
-	/* If we didn't get what we asked for then expose this to the other end */
-	if (buf_alloc < (int)s->buf_alloc) {
-		PPRINTF(("fd %d SO_SNDBUF is 0x%x not 0x%x as requested, clamping\n",
-			 s->fd, buf_alloc, s->buf_alloc));
-		s->buf_alloc = (uint32_t)buf_alloc;
-	}
-
-	return 0;
-}
-
-
-/* On success the socket returned will be locked, the caller is
- * responsible for calling put_sock() on it.
- */
-static struct pci_vtsock_sock *connect_sock(struct pci_vtsock_softc *sc,
-					    struct vsock_addr local_addr,
-					    struct vsock_addr peer_addr,
-					    uint32_t peer_buf_alloc,
-					    uint32_t peer_fwd_cnt)
-{
-	struct pci_vtsock_sock *s;
 	struct sockaddr_un un;
-	int rc, fd = -1;
+	struct vtsock_conn *c;
+	int fd;
 
-	s = alloc_sock(sc);
-	if (s == NULL) {
-		DPRINTF(("TX: No available socks\n"));
-		goto err;
-	}
-
-	DPRINTF(("TX: Assigned sock %ld at %p\n",
-		 s - &sc->socks[0], (void *)s));
-
-	bzero(&un, sizeof(un));
-
-	un.sun_len = 0; /* Unused? */
+	memset(&un, 0, sizeof(un));
 	un.sun_family = AF_UNIX;
-	rc = snprintf(un.sun_path, sizeof(un.sun_path),
-		     "%s/"PRIaddr, sc->path, FMTADDR(local_addr));
-	if (rc < 0) {
-		DPRINTF(("TX: Failed to format socket path\n"));
-		goto err;
-	}
+	snprintf(un.sun_path, sizeof(un.sun_path), "%s/"PRIaddr, sc->path,
+		 FMTADDR(local_addr));
 
 	fd = socket(AF_UNIX, SOCK_STREAM, 0);
 	if (fd < 0) {
-		DPRINTF(("TX: socket failed for %s: %s\n",
-			 un.sun_path, strerror(errno)));
-		goto err;
+		DPRINTF("socket: %s", strerror(errno));
+		return (NULL);
 	}
-
-	if (fd >= FD_SETSIZE) {
-		DPRINTF(("TX: socket fd %d > FD_SETSIZE %d\n", fd, FD_SETSIZE));
-		goto err;
+	if (setup_socket(fd) < 0 ||
+	    connect(fd, (struct sockaddr *)&un, sizeof(un)) < 0) {
+		DPRINTF("connect to %s: %s", un.sun_path, strerror(errno));
+		close(fd);
+		return (NULL);
 	}
-
-	rc = connect(fd, (struct sockaddr *)&un, sizeof(un));
-	if (rc < 0) {
-		DPRINTF(("TX: connect failed for %s: %s\n",
-			 un.sun_path, strerror(errno)));
-		goto err;
+	c = conn_new(sc, fd);
+	if (c == NULL) {
+		close(fd);
+		return (NULL);
 	}
-
-	rc = fcntl(fd, F_SETFL, O_NONBLOCK);
-	if (rc < 0) {
-		DPRINTF(("TX: O_NONBLOCK failed for %s: %s\n",
-			 un.sun_path, strerror(errno)));
-		goto err;
-	}
-
-	DPRINTF(("TX: Socket path %s opened on fd %d\n", un.sun_path, fd));
-
-	s->fd = fd;
-	s->peer_addr = peer_addr;
-	s->local_addr = local_addr;
-
-	s->peer_buf_alloc = peer_buf_alloc;
-	s->peer_fwd_cnt = peer_fwd_cnt;
-
-	rc = set_socket_options(s);
-	if (rc < 0) goto err;
-
-	PPRINTF(("TX: SOCK connected (%d) "PRIaddr" <=> "PRIaddr"\n",
-		 s->fd, FMTADDR(s->local_addr), FMTADDR(s->peer_addr)));
-	s->state = SOCK_CONNECTED;
-
-	return s;
-
-err:
-	if (fd >= 0) close(fd);
-	if (s) {
-		pthread_rwlock_wrlock(&sc->list_rwlock);
-		free_sock(sc, s);
-		pthread_rwlock_unlock(&sc->list_rwlock);
-	}
-	return NULL;
+	c->local_addr = local_addr;
+	c->peer_addr = peer_addr;
+	return (c);
 }
 
-static void kick_rx(struct pci_vtsock_softc *sc, const char *why)
+/* The client has named its port, or it is a forwarded one. */
+static void
+conn_start(struct pci_vtsock_softc *sc, struct vtsock_conn *c, uint32_t port)
 {
-	char dummy;
-	ssize_t nr;
-	sc->rx_kick_pending = false;
-	nr = write(sc->rx_kick_fd, &dummy, 1);
-	assert(nr == 1);
-	DPRINTF(("RX: kicked rx thread: %s\n", why));
+	struct vtsock_conn *other;
+
+	c->peer_addr.cid = sc->vssc_cfg.guest_cid;
+	c->peer_addr.port = port;
+	c->local_addr.cid = VMADDR_CID_HOST;
+	do {
+		/* Above TCP's ports; no reuse until the counter wraps. */
+		if (++sc->next_port <= 0xffff || sc->next_port == UINT32_MAX)
+			sc->next_port = 0x10000;
+		TAILQ_FOREACH(other, &sc->conns, link)
+			if (other != c && other->local_addr.port == sc->next_port)
+				break;
+	} while (other != NULL);
+	c->local_addr.port = sc->next_port;
+	c->since = now_ms();
+	c->state = CONN_WAITING;
+	DPRINTF("host connects "PRIaddr" <> "PRIaddr"%s", FMTADDR(c->local_addr),
+		FMTADDR(c->peer_addr),
+		sc->driver_ok ? "" : " (waits for the guest's driver)");
 }
 
-static void kick_tx(struct pci_vtsock_softc *sc, const char *why)
+/* Reads no further than the hello, the rest is for the guest. */
+static void
+conn_hello(struct pci_vtsock_softc *sc, struct vtsock_conn *c)
 {
-	char dummy;
-	ssize_t nr;
-	nr = write(sc->tx_kick_fd, &dummy, 1);
-	assert(nr == 1);
-	DPRINTF(("TX: kicked tx thread: %s\n", why));
-}
+	uint64_t cid;
+	uint32_t port;
+	ssize_t n;
+	int end = 0;
 
-/* Reflect peer_shutdown into local fd */
-static void shutdown_peer_local_fd(struct pci_vtsock_sock *s, uint32_t mode,
-				       const char *ctx)
-{
-	int rc;
-	int how;
-	const char *how_str;
-	uint32_t new = mode | s->peer_shutdown;
-	uint32_t set = s->peer_shutdown ^ new;
-	uint32_t new_local = s->local_shutdown;
-
-	assert((mode & ~VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL) == 0);
-	assert(mode != 0);
-
-	DPRINTF(("%s: PEER CUR %"PRIx32", MODE %"PRIx32", NEW %"PRIx32", SET %"PRIx32"\n",
-		 ctx, s->peer_shutdown, mode, new, set));
-
-	switch (set) {
-	case 0:
+	n = read(c->fd, c->hello + c->hello_len, HELLO_LEN - c->hello_len);
+	if (n < 0 && (errno == EAGAIN || errno == EINTR))
 		return;
-	case VIRTIO_VSOCK_FLAG_SHUTDOWN_TX:
-		if (sock_is_buffering(s))
-		{
-			PPRINTF(("%s: fd: %d SHUT_WR while buffering, deferring local shutdown\n", ctx, s->fd));
-			how = 0;
-			how_str = "none";
-		} else  {
-			how = SHUT_WR;
-			how_str = "SHUT_WR";
-			new_local |= VIRTIO_VSOCK_FLAG_SHUTDOWN_RX;
+	if (n <= 0) {
+		DPRINTF("client left without naming a port");
+		conn_free(sc, c);
+		return;
+	}
+	c->hello_len += (size_t)n;
+	if (c->hello_len < HELLO_LEN)
+		return;
+	if (sscanf(c->hello, "%8"SCNx64".%8"SCNx32"%n", &cid, &port, &end) != 2 ||
+	    end != HELLO_LEN - 1 || c->hello[end] != '\n' ||
+	    cid != sc->vssc_cfg.guest_cid) {
+		DPRINTF("client asked for a bad address");
+		conn_free(sc, c);
+		return;
+	}
+	conn_start(sc, c, port);
+}
+
+static void
+accept_clients(struct pci_vtsock_softc *sc, int listen_fd, const uint32_t *port)
+{
+	struct vtsock_conn *c;
+	int fd;
+
+	while ((fd = accept(listen_fd, NULL, NULL)) >= 0) {
+		if (setup_socket(fd) < 0 || (c = conn_new(sc, fd)) == NULL) {
+			close(fd);
+			continue;
 		}
-		break;
-	case VIRTIO_VSOCK_FLAG_SHUTDOWN_RX:
-		how = SHUT_RD;
-		how_str = "SHUT_RD";
-		new_local = s->local_shutdown | VIRTIO_VSOCK_FLAG_SHUTDOWN_TX;
-		break;
-	case VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL:
-		if (sock_is_buffering(s)) {
-			PPRINTF(("%s: fd: %d SHUT_RDWR while buffering, deferring local SHUT_WR\n", ctx, s->fd));
-			how = SHUT_RD;
-			how_str = "SHUT_RD";
-			new_local |= VIRTIO_VSOCK_FLAG_SHUTDOWN_TX;
-		} else {
-			how = SHUT_RDWR;
-			how_str = "SHUT_RDWR";
-			new_local |= VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL;
+		if (port != NULL)
+			conn_start(sc, c, *port);
+		else
+			conn_hello(sc, c);
+	}
+	if (errno != EAGAIN && errno != EINTR && errno != ECONNABORTED) {
+		fprintf(stderr, "vsock: accept: %s\r\n", strerror(errno));
+		sc->accept_after = now_ms() + ACCEPT_RETRY_DELAY;
+	}
+}
+
+/* Host to guest */
+
+/* False if there is no usable chain; *room is what it holds. */
+static bool
+rx_chain(struct pci_vtsock_softc *sc, struct iovec *iov, int *n, uint16_t *idx,
+	 size_t *room)
+{
+	struct vqueue_info *vq = &sc->vssc_vqs[VTSOCK_QUEUE_RX];
+
+	while (vq_has_descs(vq)) {
+		*n = vq_getchain(vq, idx, iov, VTSOCK_MAXSEGS, NULL);
+		if (*n <= 0 || *n > VTSOCK_MAXSEGS) {
+			sc->broken = true;
+			return (false);
 		}
+		*room = vq_iov_total(iov, *n);
+		if (*room >= sizeof(struct virtio_sock_hdr))
+			return (true);
+		vq_relchain(vq, *idx, 0);
+	}
+	sc->rx_starved = true;
+	return (false);
+}
+
+static void
+conn_hdr(struct vtsock_conn *c, struct virtio_sock_hdr *hdr, uint16_t op,
+	 uint32_t flags, uint32_t len)
+{
+	*hdr = (struct virtio_sock_hdr) {
+		.src_cid = c->local_addr.cid,
+		.src_port = c->local_addr.port,
+		.dst_cid = c->peer_addr.cid,
+		.dst_port = c->peer_addr.port,
+		.len = len,
+		.type = VIRTIO_VSOCK_TYPE_STREAM,
+		.op = op,
+		.flags = flags,
+		.buf_alloc = VTSOCK_BUF_ALLOC,
+		.fwd_cnt = c->fwd_cnt,
+	};
+	c->sent_fwd_cnt = c->fwd_cnt;
+	/*
+	 * XNU stores a REQUEST's credit with the listening socket, not with
+	 * the new one, so there it doesn't count.
+	 */
+	if (op != VIRTIO_VSOCK_OP_REQUEST)
+		c->want_credit_update = false;
+}
+
+static bool
+rx_send(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr)
+{
+	struct iovec iov[VTSOCK_MAXSEGS];
+	uint16_t idx;
+	size_t room;
+	int n;
+
+	if (!rx_chain(sc, iov, &n, &idx, &room))
+		return (false);
+	log_hdr("host>guest", hdr);
+	vq_iov_write(iov, hdr, sizeof(*hdr));
+	vq_relchain(&sc->vssc_vqs[VTSOCK_QUEUE_RX], idx, sizeof(*hdr));
+	return (true);
+}
+
+static bool
+conn_send(struct pci_vtsock_softc *sc, struct vtsock_conn *c, uint16_t op,
+	  uint32_t flags)
+{
+	struct virtio_sock_hdr hdr;
+
+	if (!vq_has_descs(&sc->vssc_vqs[VTSOCK_QUEUE_RX])) {
+		sc->rx_starved = true;
+		return (false);
+	}
+	conn_hdr(c, &hdr, op, flags, 0);
+	return (rx_send(sc, &hdr));
+}
+
+/* Moves one chain's worth of data; false if there is nothing to move. */
+static bool
+conn_send_data(struct pci_vtsock_softc *sc, struct vtsock_conn *c)
+{
+	struct vqueue_info *vq = &sc->vssc_vqs[VTSOCK_QUEUE_RX];
+	struct iovec iov[VTSOCK_MAXSEGS], data[VTSOCK_MAXSEGS], *d = data;
+	struct virtio_sock_hdr hdr;
+	uint32_t peer_free = conn_peer_free(c);
+	uint16_t idx;
+	size_t room;
+	ssize_t len;
+	int n, dn;
+
+	if (peer_free == 0 || !rx_chain(sc, iov, &n, &idx, &room))
+		return (false);
+
+	room -= sizeof(hdr);
+	if (room == 0) {
+		vq_relchain(vq, idx, 0);
+		return (true);
+	}
+	room = min(room, peer_free);
+	memcpy(data, iov, (size_t)n * sizeof(iov[0]));
+	dn = n;
+	vq_iov_skip(&d, &dn, sizeof(hdr));
+	vq_iov_clip(d, &dn, room);
+	do
+		len = readv(c->fd, d, dn);
+	while (len < 0 && errno == EINTR);
+	if (len <= 0) {
+		vq_retchain(vq);
+		c->rd_ready = false;
+		if (len < 0 && errno == EAGAIN)
+			return (false);
+		c->rd_eof = true;
+		conn_local_shutdown(c, VIRTIO_VSOCK_FLAG_SHUTDOWN_TX);
+		conn_check_client(c);
+		return (false);
+	}
+	if ((size_t)len < room)
+		c->rd_ready = false;
+
+	c->rx_cnt += (uint32_t)len;
+	conn_hdr(c, &hdr, VIRTIO_VSOCK_OP_RW, 0, (uint32_t)len);
+	log_hdr("host>guest", &hdr);
+	vq_iov_write(iov, &hdr, sizeof(hdr));
+	vq_relchain(vq, idx, (uint32_t)(sizeof(hdr) + (size_t)len));
+	return (true);
+}
+
+/*
+ * XNU announces free space only once most of its buffer has been read, so
+ * ask when half of it is in use and there is more to send.
+ */
+static bool
+conn_credit_wanted(const struct vtsock_conn *c)
+{
+	return (c->rd_ready && !c->credit_requested &&
+		conn_peer_free(c) < c->peer_buf_alloc / 2 &&
+		c->rx_cnt - c->credit_request_cnt >= c->peer_buf_alloc / 4);
+}
+
+/* Returns true if something was sent. */
+static bool
+conn_send_pending(struct pci_vtsock_softc *sc, struct vtsock_conn *c,
+		  int64_t now)
+{
+	bool sent = false;
+	int i;
+
+	switch (c->state) {
+	case CONN_HELLO:
+		return (false);
+
+	case CONN_WAITING:
+		c->resend_delay = REQUEST_RESEND_MIN;
+		c->resend_at = now;
+		/* FALLTHROUGH */
+	case CONN_CONNECTING:
+		/*
+		 * XNU drops a REQUEST without an answer when it comes between
+		 * the driver posting its RX buffers and registering with the
+		 * vsock domain, so repeat it.  A guest that did answer ignores
+		 * the repetition: it matches the connection it has.
+		 */
+		if (now < c->resend_at || client_gone(c) ||
+		    !conn_send(sc, c, VIRTIO_VSOCK_OP_REQUEST, 0))
+			return (false);
+		c->state = CONN_CONNECTING;
+		c->resend_at = now + c->resend_delay;
+		c->resend_delay = min(c->resend_delay * 2, REQUEST_RESEND_MAX);
+		return (true);
+
+	case CONN_CONNECTED:
+		if (c->want_response) {
+			if (!conn_send(sc, c, VIRTIO_VSOCK_OP_RESPONSE, 0))
+				return (sent);
+			c->want_response = false;
+			sent = true;
+		}
+		for (i = 0; i < VTSOCK_RX_BURST && conn_reading(c) &&
+		     c->rd_ready && conn_send_data(sc, c); i++)
+			sent = true;
+		if (c->want_shutdown) {
+			if (!conn_send(sc, c, VIRTIO_VSOCK_OP_SHUTDOWN,
+				       c->local_shutdown))
+				return (sent);
+			c->want_shutdown = false;
+			sent = true;
+		}
+		if (conn_reading(c) && conn_credit_wanted(c)) {
+			if (!conn_send(sc, c, VIRTIO_VSOCK_OP_CREDIT_REQUEST, 0))
+				return (sent);
+			c->credit_requested = true;
+			c->credit_request_cnt = c->rx_cnt;
+			sent = true;
+		}
+		if (conn_credit_due(c)) {
+			if (!conn_send(sc, c, VIRTIO_VSOCK_OP_CREDIT_UPDATE, 0))
+				return (sent);
+			sent = true;
+		}
+		return (sent);
+
+	case CONN_DRAINING:
+		if (c->want_rst && conn_send(sc, c, VIRTIO_VSOCK_OP_RST, 0)) {
+			c->want_rst = false;
+			sent = true;
+		}
+		return (sent);
+	}
+	return (false);
+}
+
+static bool
+rx_process(struct pci_vtsock_softc *sc, int64_t now)
+{
+	struct vtsock_conn *c;
+	bool sent = false;
+	int i;
+
+	sc->rx_starved = false;
+	while (sc->nr_rsts > 0) {
+		struct vtsock_rst *r = &sc->rsts[sc->rst_head];
+		struct virtio_sock_hdr hdr = {
+			.src_cid = r->local_addr.cid,
+			.src_port = r->local_addr.port,
+			.dst_cid = r->peer_addr.cid,
+			.dst_port = r->peer_addr.port,
+			.type = r->type,
+			.op = VIRTIO_VSOCK_OP_RST,
+		};
+		if (!rx_send(sc, &hdr))
+			return (sent);
+		sc->rst_head = (sc->rst_head + 1) % VTSOCK_RSTRINGSZ;
+		sc->nr_rsts--;
+		sent = true;
+	}
+
+	for (i = sc->nr_conns; i > 0 && !sc->rx_starved && !sc->broken; i--) {
+		c = TAILQ_FIRST(&sc->conns);
+		if (conn_send_pending(sc, c, now))
+			sent = true;
+		/* With no buffers left it goes first next time. */
+		if (!sc->rx_starved) {
+			TAILQ_REMOVE(&sc->conns, c, link);
+			TAILQ_INSERT_TAIL(&sc->conns, c, link);
+		}
+	}
+	return (sent);
+}
+
+/* Guest to host */
+
+static void
+queue_rst(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr)
+{
+	struct vtsock_rst *r;
+
+	if (hdr->op == VIRTIO_VSOCK_OP_RST)
+		return;
+	r = &sc->rsts[(sc->rst_head + sc->nr_rsts++) % VTSOCK_RSTRINGSZ];
+	r->local_addr.cid = hdr->dst_cid;
+	r->local_addr.port = hdr->dst_port;
+	r->peer_addr.cid = hdr->src_cid;
+	r->peer_addr.port = hdr->src_port;
+	r->type = hdr->type;
+}
+
+static void
+tx_message(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr,
+	   struct iovec *iov, int n)
+{
+	struct vsock_addr local_addr = { hdr->dst_cid, hdr->dst_port };
+	struct vsock_addr peer_addr = { hdr->src_cid, hdr->src_port };
+	struct vtsock_conn *c;
+
+	log_hdr("guest>host", hdr);
+
+	if (hdr->src_cid != sc->vssc_cfg.guest_cid && !sc->bad_cid_logged) {
+		sc->bad_cid_logged = true;
+		fprintf(stderr, "vsock: the guest thinks its CID is %"PRIu64
+			", not %"PRIu64"\r\n", hdr->src_cid,
+			sc->vssc_cfg.guest_cid);
+	}
+	if (hdr->src_cid != sc->vssc_cfg.guest_cid ||
+	    hdr->dst_cid != VMADDR_CID_HOST ||
+	    hdr->type != VIRTIO_VSOCK_TYPE_STREAM) {
+		queue_rst(sc, hdr);
+		return;
+	}
+
+	c = conn_lookup(sc, local_addr, peer_addr);
+
+	if (hdr->op == VIRTIO_VSOCK_OP_REQUEST) {
+		struct vtsock_conn *old;
+
+		if (c != NULL) {
+			conn_drain(c, true);
+			return;
+		}
+		/* A RST still queued for the ports' last use would hit the
+		 * new connection. */
+		TAILQ_FOREACH(old, &sc->conns, link)
+			if (old->want_rst &&
+			    old->local_addr.port == local_addr.port &&
+			    old->peer_addr.port == peer_addr.port)
+				old->want_rst = false;
+		c = connect_host(sc, local_addr, peer_addr);
+		if (c == NULL) {
+			queue_rst(sc, hdr);
+			return;
+		}
+		c->peer_buf_alloc = hdr->buf_alloc;
+		c->peer_fwd_cnt = hdr->fwd_cnt;
+		c->state = CONN_CONNECTED;
+		c->want_response = true;
+		c->rd_ready = true;
+		return;
+	}
+
+	if (c == NULL) {
+		queue_rst(sc, hdr);
+		return;
+	}
+	if (hdr->op == VIRTIO_VSOCK_OP_RST) {
+		conn_drain(c, false);
+		return;
+	}
+
+	c->peer_buf_alloc = hdr->buf_alloc;
+	c->peer_fwd_cnt = hdr->fwd_cnt;
+
+	if (c->state == CONN_CONNECTING) {
+		if (hdr->op != VIRTIO_VSOCK_OP_RESPONSE) {
+			conn_drain(c, true);
+			return;
+		}
+		c->state = CONN_CONNECTED;
+		c->rd_ready = true;
+		/* See conn_hdr(): saves XNU asking before it can send. */
+		c->want_credit_update = true;
+		return;
+	}
+
+	switch (hdr->op) {
+	case VIRTIO_VSOCK_OP_RESPONSE:
+		break;
+	case VIRTIO_VSOCK_OP_SHUTDOWN:
+		c->peer_shutdown |= hdr->flags & VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL;
+		if (c->peer_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL) {
+			conn_drain(c, true);
+			break;
+		}
+		if (hdr->flags & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX)
+			shutdown(c->fd, SHUT_RD);
+		conn_flush(c);
+		break;
+	case VIRTIO_VSOCK_OP_RW:
+		if ((c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) ||
+		    vq_iov_total(iov, n) < hdr->len) {
+			conn_drain(c, true);
+			break;
+		}
+		vq_iov_clip(iov, &n, hdr->len);
+		if (n > 0 && !conn_write(c, iov, n, hdr->len))
+			conn_drain(c, true);
+		break;
+	case VIRTIO_VSOCK_OP_CREDIT_UPDATE:
+		c->credit_requested = false;
+		break;
+	case VIRTIO_VSOCK_OP_CREDIT_REQUEST:
+		c->want_credit_update = true;
 		break;
 	default:
-		abort();
-	}
-
-	if (how) {
-		rc = shutdown(s->fd, how);
-		DPRINTF(("%s: shutdown_peer: shutdown(%d, %s)\n", ctx, s->fd, how_str));
-		if (rc < 0 && errno != ENOTCONN) {
-			DPRINTF(("%s: shutdown(%d, %s) for peer shutdown failed: %s\n",
-				 ctx, s->fd, how_str, strerror(errno)));
-			abort();
-		}
-	}
-
-	s->local_shutdown = new_local;
-	s->peer_shutdown = new;
-}
-
-/* The caller must have sent something (probably OP_RST, but perhaps
- * OP_SHUTDOWN) to the peer already.
- */
-static void close_sock(struct pci_vtsock_softc *sc,  struct pci_vtsock_sock *s,
-		       const char *ctx)
-{
-	if (!s) return;
-	DPRINTF(("%s: Closing sock %p\n", ctx, (void *)s));
-
-	shutdown_peer_local_fd(s, VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL, ctx);
-
-	s->state = SOCK_CLOSING_TX;
-	kick_tx(sc, "sock closed");
-}
-
-/*
- * Caller should send OP_SHUTDOWN with flags == s->local_shutdown after calling this.
- */
-static void shutdown_local_sock(const char *ctx,
-				struct pci_vtsock_sock *s,
-				uint32_t mode)
-{
-	uint32_t new, set;
-
-	assert((mode & ~VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL) == 0);
-
-	if (s->state != SOCK_CONNECTED) return;
-
-	assert(s->local_shutdown != VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
-
-	DPRINTF(("%s: fd %d: LOCAL SHUTDOWN 0x%"PRIx32" (0x%"PRIx32")\n",
-		 ctx, s->fd, mode, s->peer_shutdown));
-
-	new = mode | s->local_shutdown;
-	set = s->local_shutdown ^ new;
-	s->local_shutdown = new;
-
-	DPRINTF(("%s: setting 0x%"PRIx32" mode is now 0x%"PRIx32" (peer 0x%"PRIx32")\n",
-		 ctx, set, s->local_shutdown, s->peer_shutdown));
-
-	if (s->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX && s->write_buf_tail > 0) {
-		PPRINTF(("%s: discarding %d bytes from buffer\n", ctx,
-			 s->write_buf_tail - s->write_buf_head));
-		s->write_buf_tail = s->write_buf_head = 0;
-	}
-
-	if (s->local_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL)
-		s->rst_deadline = time(NULL) + SHUTDOWN_RST_DELAY;
-}
-
-static void set_credit_update_required(struct pci_vtsock_softc *sc,
-				       struct pci_vtsock_sock *sock)
-{
-	if (sock->credit_update_required) return;
-	sock->credit_update_required = true;
-	sc->rx_kick_pending = true;
-}
-
-static void send_response_common(struct pci_vtsock_softc *sc,
-				 struct vsock_addr local_addr,
-				 struct vsock_addr peer_addr,
-				 uint16_t op, uint16_t type, uint32_t flags,
-				 uint32_t buf_alloc, uint32_t fwd_cnt)
-{
-	struct virtio_sock_hdr *hdr;
-	int slot;
-
-	assert(op != VIRTIO_VSOCK_OP_RW);
-	assert(flags == 0 || op == VIRTIO_VSOCK_OP_SHUTDOWN);
-
-	pthread_mutex_lock(&sc->reply_mtx);
-
-	slot = sc->reply_prod++;
-	if (sc->reply_prod == VTSOCK_REPLYRINGSZ)
-		sc->reply_prod = 0;
-	DPRINTF(("TX: QUEUING REPLY IN SLOT %x (prod %x, cons %x)\n",
-		 slot, sc->reply_prod, sc->reply_cons));
-	/*
-	 * We have just incremented reply_prod above but we hold the
-	 * lock so the consumer cannot have caught us up. Hence for
-	 * the ring to appear empty it must actually have just overflowed.
-	 */
-	assert(!REPLY_RING_EMPTY(sc));
-
-	hdr = &sc->reply_ring[slot];
-
-	hdr->src_cid = local_addr.cid;
-	hdr->src_port = local_addr.port;
-
-	hdr->dst_cid = peer_addr.cid;
-	hdr->dst_port = peer_addr.port;
-
-	hdr->len = 0;
-	hdr->type = type;
-	hdr->op = op;
-	hdr->flags = flags;
-
-	hdr->buf_alloc = buf_alloc;
-	hdr->fwd_cnt = fwd_cnt;
-
-	dprint_header(hdr, 0, "TX");
-
-	pthread_mutex_unlock(&sc->reply_mtx);
-
-	sc->rx_kick_pending = true;
-}
-
-static void send_response_sock(struct pci_vtsock_softc *sc,
-				 uint16_t op, uint32_t flags,
-				 const struct pci_vtsock_sock *sock)
-{
-	send_response_common(sc, sock->local_addr, sock->peer_addr,
-			     op, VIRTIO_VSOCK_TYPE_STREAM, flags,
-			     sock->buf_alloc, sock->fwd_cnt);
-}
-
-static void send_response_nosock(struct pci_vtsock_softc *sc, uint16_t op,
-				 uint16_t type,
-				 struct vsock_addr local_addr,
-				 struct vsock_addr peer_addr)
-{
-	send_response_common(sc, local_addr, peer_addr,
-			     op, type, 0, 0, 0);
-}
-
-static bool sock_is_buffering(struct pci_vtsock_sock *sock)
-{
-	return sock->write_buf_tail > 0;
-}
-
-static int buffer_write(struct pci_vtsock_sock *sock,
-			uint32_t len, struct iovec *iov, int iov_len)
-{
-	size_t nr;
-	if (len > WRITE_BUF_LENGTH - sock->write_buf_tail) {
-		DPRINTF(("TX: fd %d unable to buffer write of 0x%"PRIx32" bytes,"
-			 " buffer use 0x%x/0x%x, 0x%x remaining\n",
-			 sock->fd, len, sock->write_buf_tail,
-			 WRITE_BUF_LENGTH,
-			 WRITE_BUF_LENGTH - sock->write_buf_tail));
-		return -1;
-	}
-
-	nr = iovec_pull(&iov, &iov_len,
-			&sock->write_buf[sock->write_buf_tail], len);
-	assert(nr == len);
-	assert(iov_len == 0);
-
-	sock->write_buf_tail += nr;
-	DPRINTF(("TX: fd %d buffered 0x%"PRIx32" bytes (0x%x/0x%x)\n",
-		 sock->fd, len, sock->write_buf_tail, WRITE_BUF_LENGTH));
-
-	return 0;
-}
-
-static void buffer_drain(struct pci_vtsock_softc *sc,
-			 struct pci_vtsock_sock *sock)
-{
-	ssize_t nr;
-
-	DPRINTF(("TX: buffer drain on fd %d 0x%x-0x%x/0x%x\n",
-		 sock->fd, sock->write_buf_head, sock->write_buf_tail,
-		 WRITE_BUF_LENGTH));
-
-	assert(sock_is_buffering(sock));
-	assert(sock->write_buf_head < sock->write_buf_tail);
-
-	nr = write(sock->fd, &sock->write_buf[sock->write_buf_head],
-		   sock->write_buf_tail - sock->write_buf_head);
-	if (nr == -1) {
-		if (errno == EPIPE) {
-			/* Assume EOF and shutdown */
-			shutdown_local_sock("TX", sock, VIRTIO_VSOCK_FLAG_SHUTDOWN_RX);
-			send_response_sock(sc, VIRTIO_VSOCK_OP_SHUTDOWN,
-					   sock->local_shutdown, sock);
-			return;
-		} else if (errno == EAGAIN) {
-			return;
-		} else {
-			PPRINTF(("TX: write fd=%d failed with %d %s\n", sock->fd,
-				 errno, strerror(errno)));
-			send_response_sock(sc, VIRTIO_VSOCK_OP_RST, 0, sock);
-			close_sock(sc, sock, "TX");
-			return;
-		}
-	}
-
-	DPRINTF(("TX: drained %zd/%"PRId32" bytes\n", nr,
-		 sock->write_buf_tail - sock->write_buf_head));
-	sock->write_buf_head += nr;
-	if (sock->write_buf_head < sock->write_buf_tail)
-		return;
-
-	/* Buffer completely drained, reset and update peer.  NB: We
-	 * only update fwd_cnt once the buffer is empty rather than as
-	 * we go, in the hopes that we then won't need to buffer so
-	 * much as we go on.
-	 */
-	DPRINTF(("TX: fd %d buffer drained of 0x%x bytes\n",
-		 sock->fd, sock->write_buf_head));
-	sock->fwd_cnt += sock->write_buf_head;
-	sock->write_buf_head = sock->write_buf_tail = 0;
-
-	/* shutdown_peer_local_fd will have deferred this if we were buffering */
-	if ((sock->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) &&
-	    !(sock->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX)) {
-		int rc = shutdown(sock->fd, SHUT_WR);
-		PPRINTF(("TX: buffer_drained, performing pending shutdown(%d, SHUT_WR)\n", sock->fd));
-		if (rc < 0 && errno != ENOTCONN) {
-			DPRINTF(("TX: shutdown(%d, SHUT_WR) after buffer drain failed: %s\n",
-				 sock->fd, strerror(errno)));
-			abort();
-		}
-		sock->local_shutdown |= VIRTIO_VSOCK_FLAG_SHUTDOWN_RX;
-	}
-
-	set_credit_update_required(sc, sock);
-}
-
-/* -> 1 == success, update peer credit
- * -> 0 == success, don't update peer credit
- */
-static int handle_write(struct pci_vtsock_softc *sc,
-			struct pci_vtsock_sock *sock,
-			uint32_t len, struct iovec *iov, int iov_len)
-{
-	ssize_t num;
-
-	if (sock_is_buffering(sock)) {
-		return buffer_write(sock, len, iov, iov_len);
-	}
-
-	num = writev(sock->fd, iov, iov_len);
-	if (num == -1) {
-		if (errno == EPIPE) {
-			/* Assume EOF and shutdown */
-			PPRINTF(("TX: writev fd=%d failed with EPIPE => SHUTDOWN_RX\n", sock->fd));
-			shutdown_local_sock("TX", sock, VIRTIO_VSOCK_FLAG_SHUTDOWN_RX);
-			send_response_sock(sc, VIRTIO_VSOCK_OP_SHUTDOWN,
-					   sock->local_shutdown, sock);
-			return 0;
-		} else if (errno == EAGAIN) {
-			num = 0;
-		} else {
-			PPRINTF(("TX: writev fd=%d failed with %d %s\n", sock->fd,
-				 errno, strerror(errno)));
-			return -1;
-		}
-	}
-
-	DPRINTF(("TX: wrote %zd/%"PRId32" bytes\n", num, len));
-	sock->fwd_cnt += num;
-	if (num == len) {
-		return 1;
-	} else { /* Buffer the rest */
-		size_t pulled = iovec_pull(&iov, &iov_len, NULL, (size_t)num);
-		assert(pulled == (size_t)num);
-		return buffer_write(sock, len - (uint32_t)num, iov, iov_len);
-	}
-}
-
-static void pci_vtsock_proc_tx(struct pci_vtsock_softc *sc,
-			       struct vqueue_info *vq)
-{
-	struct pci_vtsock_sock *sock;
-	struct iovec iov_array[VTSOCK_MAXSEGS], *iov = iov_array;
-	uint16_t idx, flags[VTSOCK_MAXSEGS];
-	struct virtio_sock_hdr hdr;
-	int iovec_len;
-	size_t pulled;
-
-	iovec_len = vq_getchain(vq, &idx, iov, VTSOCK_MAXSEGS, flags);
-	if (iovec_len < 0) {
-		fprintf(stderr, "TX: failed to get chain at idx %"PRIx16"\n", idx);
-		return;
-	}
-
-	assert(iovec_len <= VTSOCK_MAXSEGS);
-
-	DPRINTF(("TX: chain with %d buffers at idx %"PRIx16"\n",
-		 iovec_len, idx));
-	dprint_chain(iov, iovec_len, "TX");
-	//assert(iov[0].iov_len >= sizeof(*hdr));
-	//hdr = iov[0].iov_base;
-
-	pulled = iovec_pull(&iov, &iovec_len, &hdr, sizeof(hdr));
-	assert(pulled == sizeof(hdr));
-
-	dprint_header(&hdr, 1, "TX");
-
-	dprint_iovec(iov, iovec_len, "TX");
-
-	if (hdr.src_cid != sc->vssc_cfg.guest_cid ||
-	    hdr.dst_cid != VMADDR_CID_HOST ||
-	    hdr.type != VIRTIO_VSOCK_TYPE_STREAM) {
-		DPRINTF(("TX: Bad src/dst address/type\n"));
-		send_response_nosock(sc, VIRTIO_VSOCK_OP_RST,
-				     hdr.type,
-				     (struct vsock_addr) {
-					     .cid = hdr.dst_cid,
-					     .port =hdr.dst_port
-				     },
-				     (struct vsock_addr) {
-					     .cid = hdr.src_cid,
-					     .port =hdr.src_port
-				     });
-		vq_relchain(vq, idx, 0);
-		return;
-	}
-
-	sock = lookup_sock(sc, VIRTIO_VSOCK_TYPE_STREAM,
-			   (struct vsock_addr) {
-				   .cid = hdr.dst_cid,
-					   .port =hdr.dst_port
-			   },
-			   (struct vsock_addr) {
-				   .cid = hdr.src_cid,
-					   .port =hdr.src_port
-			   });
-
-	if (sock) {
-		sock->peer_buf_alloc = hdr.buf_alloc;
-		sock->peer_fwd_cnt = hdr.fwd_cnt;
-	}
-
-	switch (hdr.op) {
-	case VIRTIO_VSOCK_OP_INVALID:
-		PPRINTF(("TX: => INVALID\n"));
-		goto do_rst;
-
-	case VIRTIO_VSOCK_OP_REQUEST:
-		/* Attempt to (re)connect existing sock? Naughty! */
-		/* Or is it -- what are the semantics? */
-		if (sock) {
-			PPRINTF(("TX: Attempt to reconnect sock\n"));
-			goto do_rst;
-		}
-
-		if (hdr.dst_cid == sc->vssc_cfg.guest_cid) {
-			PPRINTF(("TX: Attempt to connect back to guest\n!"));
-			goto do_rst;
-		}
-
-		sock = connect_sock(sc,
-				    (struct vsock_addr){
-					    .cid = hdr.dst_cid, .port = hdr.dst_port
-				    },
-				    (struct vsock_addr){
-					    .cid = hdr.src_cid, .port = hdr.src_port
-				    }, hdr.buf_alloc, hdr.fwd_cnt);
-		if (!sock) {
-			PPRINTF(("TX: Failed to open sock\n"));
-			goto do_rst;
-		}
-
-		send_response_sock(sc, VIRTIO_VSOCK_OP_RESPONSE, 0, sock);
-		vq_relchain(vq, idx, 0);
-		/* No rx kick required, send_response_sock did one */
-		break;
-
-	case VIRTIO_VSOCK_OP_RESPONSE:
-		if (!sock) {
-			PPRINTF(("TX: RESPONSE to non-existent sock\n"));
-			goto do_rst;
-		}
-		if (sock->state != SOCK_CONNECTING) {
-			PPRINTF(("TX: RESPONSE to non-connecting sock (state %d)\n",
-				 sock->state));
-			goto do_rst;
-		}
-		PPRINTF(("TX: SOCK connected (%d) "PRIaddr" <=> "PRIaddr"\n",
-			 sock->fd, FMTADDR(sock->local_addr), FMTADDR(sock->peer_addr)));
-		sock->state = SOCK_CONNECTED;
-		vq_relchain(vq, idx, 0);
-		kick_rx(sc, "new outgoing sock");
-		break;
-
-	case VIRTIO_VSOCK_OP_RST:
-		/* No response */
-		if (!sock)
-			PPRINTF(("TX: RST to non-existent sock\n"));
-		close_sock(sc, sock, "TX");
-		vq_relchain(vq, idx, 0);
-		break;
-
-	case VIRTIO_VSOCK_OP_SHUTDOWN:
-		if (!sock) {
-			DPRINTF(("TX: SHUTDOWN to non-existent sock "PRIcid"."PRIport"\n",
-				 hdr.dst_cid, hdr.dst_port));
-			goto do_rst;
-		}
-		if (sock->state != SOCK_CONNECTED) {
-			PPRINTF(("TX: SHUTDOWN to non-connected sock (state %d)\n",
-				 sock->state));
-			goto do_rst;
-		}
-		if (hdr.flags & ~VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL) {
-			PPRINTF(("TX: SHUTDOWN with reserved flags %"PRIx32"\n",
-				 hdr.flags));
-			goto do_rst; /* ??? */
-		}
-		if (!(hdr.flags & VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL)) {
-			PPRINTF(("TX: SHUTDOWN with no flags %"PRIx32"\n",
-				 hdr.flags));
-			goto do_rst; /* ??? */
-		}
-
-		shutdown_peer_local_fd(sock, hdr.flags, "TX");
-
-		/* If the peer is now SHUTDOWN_ALL then we should send
-		 * a RST to the peer to finalise the shutdown.
-		 */
-		if (sock->peer_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL)
-			goto do_rst;
-
-		vq_relchain(vq, idx, 0);
-		break;
-
-	case VIRTIO_VSOCK_OP_RW:
-	{
-		int rc;
-
-		if (!sock) {
-			PPRINTF(("TX: RW with no sock\n"));
-			goto do_rst;
-		}
-		if (sock->state != SOCK_CONNECTED) {
-			PPRINTF(("TX: RW to non-connected sock (state %d)\n",
-				 sock->state));
-			goto do_rst;
-		}
-		if (sock->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) {
-			PPRINTF(("TX: RW to socket with peer_shutdown.TX\n"));
-			goto do_rst;
-		}
-		if (sock->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX) {
-			PPRINTF(("TX: RW to socket with local_shutdown.RX\n"));
-			goto do_rst;
-		}
-		rc = handle_write(sc, sock, hdr.len, iov, iovec_len);
-		if (rc < 0) goto do_rst;
-		vq_relchain(vq, idx, 0);
-		if (rc == 1)
-			set_credit_update_required(sc, sock);
+		conn_drain(c, true);
 		break;
 	}
-
-	case VIRTIO_VSOCK_OP_CREDIT_UPDATE:
-		if (!sock) {
-			PPRINTF(("TX: CREDIT_UPDATE to non-existent sock\n"));
-			goto do_rst;
-		}
-		if (sock->state != SOCK_CONNECTED) {
-			PPRINTF(("TX: CREDIT_UPDATE to non-connected sock (state %d)\n",
-				 sock->state));
-			goto do_rst;
-		}
-		/* No response needed, we updated above */
-		vq_relchain(vq, idx, 0);
-		/* But kick rx thread to attempt to send more */
-		sc->rx_kick_pending = true;
-		break;
-
-	case VIRTIO_VSOCK_OP_CREDIT_REQUEST:
-		if (!sock) {
-			PPRINTF(("TX: CREDIT_REQUEST to non-existent sock\n"));
-			goto do_rst;
-		}
-		if (sock->state != SOCK_CONNECTED) {
-			PPRINTF(("TX: CREDIT_REQUEST to non-connected sock (state %d)\n",
-				 sock->state));
-			goto do_rst;
-		}
-		vq_relchain(vq, idx, 0);
-		set_credit_update_required(sc, sock);
-		break;
-	}
-
-	if (sock)
-		put_sock(sock);
-
-	return;
-
-do_rst:
-	if (sock)
-		send_response_sock(sc, VIRTIO_VSOCK_OP_RST, 0, sock);
-	else
-		send_response_nosock(sc, VIRTIO_VSOCK_OP_RST, hdr.type,
-				     (struct vsock_addr) {
-					     .cid = hdr.dst_cid,
-					     .port =hdr.dst_port
-				     },
-				     (struct vsock_addr) {
-					     .cid = hdr.src_cid,
-					     .port =hdr.src_port
-				     });
-	vq_relchain(vq, idx, 0);
-	close_sock(sc, sock, "TX");
-	if (sock) put_sock(sock);
-	return;
 }
 
-static void handle_connect_fd(struct pci_vtsock_softc *sc, int accept_fd, uint64_t cid, uint32_t port)
+static bool
+tx_process(struct pci_vtsock_softc *sc)
 {
-	int fd, rc;
-	char buf[8 + 1 + 8 + 1 + 1]; /* %08x.%08x\n\0 */
-	ssize_t bytes;
-	struct pci_vtsock_sock *sock = NULL;
-
-	fd = accept(accept_fd, NULL, NULL);
-	if (fd < 0) {
-		fprintf(stderr,
-			"TX: Unable to accept incoming connection: %d (%s)\n",
-			errno, strerror(errno));
-		return;
-	}
-
-	if (fd >= FD_SETSIZE) {
-		fprintf(stderr, "TX: Unable to accept incoming connection: fd %d > FD_SETSIZE %d\n",
-			fd, FD_SETSIZE);
-		close(fd);
-		goto err;
-	}
-
-	DPRINTF(("TX: Connect attempt on connect fd => %d\n", fd));
-
-	if (cid == VMADDR_CID_ANY) {
-		do {
-			bytes = read(fd, buf, sizeof(buf)-1);
-		} while (bytes == -1 && errno == EAGAIN);
-
-		if (bytes != sizeof(buf) - 1) {
-			DPRINTF(("TX: Short read on connect %zd/%zd\n", bytes, sizeof(buf)-1));
-			if (bytes == -1) DPRINTF(("TX: errno: %s\n", strerror(errno)));
-			goto err;
-		}
-		buf[sizeof(buf)-1] = '\0';
-
-		if (buf[sizeof(buf)-2] != '\n') {
-			DPRINTF(("TX: No newline on connect %s\n", buf));
-			goto err;
-		}
-
-		DPRINTF(("TX: Connect to %s", buf));
-
-		rc = sscanf(buf, SCNaddr"\n", &cid, &port);
-		if (rc != 2) {
-			DPRINTF(("TX: Failed to parse connect attempt\n"));
-			goto err;
-		}
-		DPRINTF(("TX: Connection requested to "PRIaddr"\n", cid, port));
-	} else {
-		DPRINTF(("TX: Forwarding connection to "PRIaddr"\n", cid, port));
-	}
-
-	if (cid >= VMADDR_CID_MAX) {
-		DPRINTF(("TX: Attempt to connect to CID over 32-bit\n"));
-		goto err;
-	}
-	if (cid != sc->vssc_cfg.guest_cid) {
-		DPRINTF(("TX: Attempt to connect to non-guest CID\n"));
-		goto err;
-	}
-
-	sock = alloc_sock(sc);
-
-	if (sock == NULL) {
-		DPRINTF(("TX: No available sockets for connect\n"));
-		goto err;
-	}
-
-	DPRINTF(("TX: Assigned sock %ld at %p for connect\n",
-		 sock - &sc->socks[0], (void *)sock));
-
-	sock->fd = fd;
-	sock->peer_addr.cid = cid;
-	sock->peer_addr.port = port;
-	sock->local_addr.cid = VMADDR_CID_HOST;
-	/* Start at 2^16 to be larger than a TCP port, add a
-	 * generation counter to reduce port reuse.
-	 * XXX Allocate properly.
-         */
-	sock->local_addr.port = ((uint32_t)(sock - &sc->socks[0] + 1) << 16)
-		+ (++sock->port_generation);
-
-	rc = set_socket_options(sock);
-	if (rc < 0) goto err;
-
-	put_sock(sock);
-
-	PPRINTF(("TX: SOCK connecting (%d) "PRIaddr" <=> "PRIaddr"\n",
-		 sock->fd, FMTADDR(sock->local_addr), FMTADDR(sock->peer_addr)));
-	send_response_sock(sc, VIRTIO_VSOCK_OP_REQUEST, 0, sock);
-
-	return;
-err:
-	if (sock) {
-		pthread_rwlock_wrlock(&sc->list_rwlock);
-		free_sock(sc, sock);
-		pthread_rwlock_unlock(&sc->list_rwlock);
-	}
-	close(fd);
-}
-
-static void *pci_vtsock_tx_thread(void *vsc)
-{
-	struct pci_vtsock_softc *sc = vsc;
 	struct vqueue_info *vq = &sc->vssc_vqs[VTSOCK_QUEUE_TX];
-	fd_set rfd, wfd;
-	LIST_HEAD(tx_queue, pci_vtsock_sock) queue;
-
-	pthread_setname_np("vsock:tx");
-
-	assert(sc);
-	assert(sc->tx_wake_fd != -1);
-	assert(sc->connect_fd != -1);
-
-	while(1) {
-		bool kick_rx_closing = false;
-		int i, nrfd, maxfd, nr;
-		int buffering = 0;
-		struct pci_vtsock_sock *s;
-		struct timeval *select_timeout = NULL, select_timeout_5s;
-
-		LIST_INIT(&queue);
-
-		FD_ZERO(&rfd);
-		FD_ZERO(&wfd);
-
-		FD_SET(sc->tx_wake_fd, &rfd);
-		maxfd = sc->tx_wake_fd;
-
-		FD_SET(sc->connect_fd, &rfd);
-		maxfd = max_fd(sc->connect_fd, maxfd);
-		nrfd = 2;
-
-		for (i = 0; i < sc->nr_fwds; i++) {
-			struct pci_vtsock_forward *fwd = &sc->fwds[i];
-			assert(fwd->listen_fd != -1);
-			FD_SET(fwd->listen_fd, &rfd);
-			maxfd = max_fd(fwd->listen_fd, maxfd);
-			nrfd++;
-		}
-
-		pthread_rwlock_rdlock(&sc->list_rwlock);
-		LIST_FOREACH(s, &sc->inuse_list, list) {
-			get_sock(s);
-
-			switch (s->state) {
-			case SOCK_CLOSING_TX: /* Closing comes through here */
-				if (sock_is_buffering(s))
-					break;
-
-			        /* Close down */
-				assert(s->local_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL ||
-				       s->peer_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
-
-				DPRINTF(("TX: Closing sock %p fd %d local %"PRIx32" peer %"PRIx32"\n",
-					 (void *)s, s->fd,
-					 s->local_shutdown,
-					 s->peer_shutdown));
-				PPRINTF(("TX: SOCK closed (%d) "PRIaddr" <=> "PRIaddr"\n",
-					 s->fd,
-					 FMTADDR(s->local_addr), FMTADDR(s->peer_addr)));
-
-				s->state = SOCK_CLOSING_RX;
-
-				kick_rx_closing = true;
-
-				put_sock(s);
-				continue;
-			case SOCK_CONNECTED:
-				break;
-			case SOCK_FREE:
-			case SOCK_CONNECTING:
-			case SOCK_CLOSING_RX:
-				put_sock(s);
-				continue;
-			}
-			assert(s->fd >= 0);
-
-			if (s->local_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL) {
-				time_t now = time(NULL);
-
-				/* Has deadline for peer to return a RST expired? */
-				if (now > s->rst_deadline) {
-					send_response_sock(sc, VIRTIO_VSOCK_OP_RST, 0, s);
-					close_sock(sc, s, "TX");
-					put_sock(s);
-					continue;
-				} else if (select_timeout == NULL) {
-					select_timeout_5s.tv_sec = 5;
-					select_timeout_5s.tv_usec = 0;
-					select_timeout = &select_timeout_5s;
-				}
-			}
-
-			if (s->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX) {
-				put_sock(s);
-				continue;
-			}
-
-			if (sock_is_buffering(s)) {
-				FD_SET(s->fd, &wfd);
-				maxfd = max_fd(s->fd, maxfd);
-				buffering++;
-				nrfd++;
-				LIST_INSERT_HEAD(&queue, s, tx_queue);
-			}
-			put_sock(s);
-		}
-		pthread_rwlock_unlock(&sc->list_rwlock);
-		assert(maxfd < FD_SETSIZE);
-
-		if (kick_rx_closing)
-			kick_rx(sc, "tx closing");
-
-		DPRINTF(("TX: *** selecting on %d fds (buffering: %d)\n",
-			 nrfd, buffering));
-		nr = xselect("TX", maxfd + 1, &rfd, &wfd, NULL, select_timeout);
-		if (nr < 0) continue;
-		DPRINTF(("TX:\nTX: *** %d/%d fds are readable/writeable\n", nr, nrfd));
-
-		if (FD_ISSET(sc->tx_wake_fd, &rfd)) {
-			/* Eat the notification(s) */
-			char dummy[128];
-			ssize_t rd_dummy = read(sc->tx_wake_fd, &dummy, sizeof(dummy));
-			assert(rd_dummy >= 1);
-			/* Restart select now that we have some descriptors */
-			DPRINTF(("TX: thread got %zd kicks (have descs: %s)\n",
-				 rd_dummy,
-				 vq_has_descs(vq) ? "yes" : "no"));
-		}
-
-		if (FD_ISSET(sc->connect_fd, &rfd)) {
-			DPRINTF(("TX: Handling connect fd\n"));
-			handle_connect_fd(sc, sc->connect_fd, VMADDR_CID_ANY, 0);
-		}
-
-		for (i = 0; i < sc->nr_fwds; i++) {
-			struct pci_vtsock_forward *fwd = &sc->fwds[i];
-			if (FD_ISSET(fwd->listen_fd, &rfd)) {
-				DPRINTF(("Attempt to connect to forwarded guest port %"PRId32"\n", fwd->port));
-				handle_connect_fd(sc, fwd->listen_fd, sc->vssc_cfg.guest_cid, fwd->port);
-			}
-		}
-
-		if (buffering) {
-			LIST_FOREACH(s, &queue, tx_queue) {
-				get_sock(s);
-				if (s->state != SOCK_CONNECTED && s->state != SOCK_CLOSING_TX) {
-					put_sock(s);
-					continue;
-				}
-				if (FD_ISSET(s->fd, &wfd)) {
-					buffer_drain(sc, s);
-				}
-				put_sock(s);
-			}
-		}
-
-		while (vq_has_descs(vq))
-			pci_vtsock_proc_tx(sc, vq);
-
-		if (vq_ring_ready(vq))
-			vq_endchains(vq, 1);
-
-		if (sc->rx_kick_pending) {
-			kick_rx(sc, "end of tx loop");
-		}
-		DPRINTF(("TX: All work complete\n"));
-	}
-}
-
-static void pci_vtsock_notify_tx(void *vsc, struct vqueue_info *vq)
-{
-	struct pci_vtsock_softc *sc = vsc;
-
-	assert(vq == &sc->vssc_vqs[VTSOCK_QUEUE_TX]);
-	kick_tx(sc, "notify");
-}
-
-/*
- * Returns:
- *  -1 == no descriptors available, nothing sent, s->credit_update_required untouched
- *   0 == nothing done (sock has shutdown, peer has no buffers, nothing on Unix socket)
- *  >0 == number of bytes read
- *
- * If return is >= 0 then will have sent something to the other end
- * (an OP_CREDIT_UPDATE if no other traffic was generated) and thus
- * s->credit_update_required will be false on exit if return is >= 0.
- */
-static ssize_t pci_vtsock_proc_rx(struct pci_vtsock_softc *sc,
-				  struct vqueue_info *vq,
-				  struct pci_vtsock_sock *s)
-{
-	struct virtio_sock_hdr *hdr;
-	struct iovec iov_array[VTSOCK_MAXSEGS], *iov = iov_array;
-	uint16_t flags[VTSOCK_MAXSEGS];
+	struct iovec iov_array[VTSOCK_MAXSEGS], *iov;
+	struct virtio_sock_hdr hdr;
+	bool worked = false;
 	uint16_t idx;
-	uint32_t peer_free;
-	int iovec_len;
-	size_t pushed;
-	ssize_t len;
+	int i, n;
 
-	assert(s->fd >= 0);
-
-	if (!vq_has_descs(vq)) {
-		DPRINTF(("RX: no queues!\n"));
-		return -1;
-	}
-
-	iovec_len = vq_getchain(vq, &idx, iov, VTSOCK_MAXSEGS, flags);
-	DPRINTF(("RX: virtio-vsock: got %d elem rx chain\n", iovec_len));
-	dprint_chain(iov, iovec_len, "RX");
-
-	assert(iovec_len >= 1);
-	/* XXX needed so we can update len after the read */
-	assert(iov[0].iov_len >= sizeof(*hdr));
-
-	hdr = iov[0].iov_base;
-	hdr->src_cid = s->local_addr.cid;
-	hdr->src_port = s->local_addr.port;
-	hdr->dst_cid = s->peer_addr.cid;
-	hdr->dst_port = s->peer_addr.port;
-	hdr->len = 0; /* XXX */
-	hdr->type = VIRTIO_VSOCK_TYPE_STREAM;
-	hdr->op = VIRTIO_VSOCK_OP_RW;
-	hdr->flags = 0;
-	hdr->buf_alloc = s->buf_alloc;
-	hdr->fwd_cnt = s->fwd_cnt;
-
-	peer_free = s->peer_buf_alloc - (s->rx_cnt - s->peer_fwd_cnt);
-	DPRINTF(("RX:\tpeer free = %"PRIx32"\n", peer_free));
-	if (!peer_free) goto credit_update; /* No space */
-
-	pushed = iovec_push(&iov, &iovec_len, hdr, sizeof(*hdr));
-	assert(pushed == sizeof(*hdr));
-
-	iovec_clip(&iov, &iovec_len, peer_free);
-
-	len = readv(s->fd, iov, iovec_len);
-	if (len == -1) {
-		if (errno == EAGAIN) { /* Nothing to read/would block */
-			DPRINTF(("RX: readv fd=%d EAGAIN\n", s->fd));
-			goto credit_update;
+	/*
+	 * Every message may need a RST, so stop while those can't be sent:
+	 * the guest has to post RX buffers first ("Virtqueue Flow Control"
+	 * in the specification).
+	 */
+	for (i = 0; i < VTSOCK_RINGSZ && sc->nr_rsts < VTSOCK_RSTRINGSZ &&
+	     vq_has_descs(vq); i++) {
+		iov = iov_array;
+		n = vq_getchain(vq, &idx, iov, VTSOCK_MAXSEGS, NULL);
+		if (n <= 0 || n > VTSOCK_MAXSEGS) {
+			sc->broken = true;
+			return (worked);
 		}
-		PPRINTF(("RX: readv fd=%d failed with %d %s\n",
-			 s->fd, errno, strerror(errno)));
-		hdr->op = VIRTIO_VSOCK_OP_RST;
-		hdr->flags = 0;
-		hdr->len = 0;
-		dprint_header(hdr, 0, "RX");
-		s->credit_update_required = false;
-		vq_relchain(vq, idx, sizeof(*hdr));
-		close_sock(sc, s, "RX");
-		return 0;
+		if (vq_iov_total(iov, n) >= sizeof(hdr)) {
+			vq_iov_read(iov, &hdr, sizeof(hdr));
+			vq_iov_skip(&iov, &n, sizeof(hdr));
+			tx_message(sc, &hdr, iov, n);
+		}
+		vq_relchain(vq, idx, 0);
+		worked = true;
 	}
-	DPRINTF(("RX: readv put %zd bytes into iov\n", len));
-	if (len == 0) { /* Not actually anything to read -- EOF */
-		PPRINTF(("RX: readv fd=%d EOF => SHUTDOWN_TX\n", s->fd));
-		shutdown_local_sock("RX", s, VIRTIO_VSOCK_FLAG_SHUTDOWN_TX);
-		hdr->op = VIRTIO_VSOCK_OP_SHUTDOWN;
-		hdr->flags = s->local_shutdown;
-		hdr->len = 0;
-		dprint_header(hdr, 0, "RX");
-		s->credit_update_required = false;
-		vq_relchain(vq, idx, sizeof(*hdr));
-		return 0;
-	}
-	hdr->len = (uint32_t)len;
-
-	s->rx_cnt += len;
-
-	dprint_header(hdr, 0, "RX");
-	s->credit_update_required = false;
-	vq_relchain(vq, idx, sizeof(*hdr) + (uint32_t)len);
-
-	return len;
-
-credit_update:
-	if (s->credit_update_required) {
-		hdr->op = VIRTIO_VSOCK_OP_CREDIT_UPDATE;
-		hdr->flags = 0;
-		hdr->len = 0;
-		dprint_header(hdr, 0, "RX");
-		s->credit_update_required = false;
-		vq_relchain(vq, idx, sizeof(*hdr));
-	} else {
-		vq_retchain(vq);
-	}
-	return 0;
+	return (worked);
 }
 
-/* True if there is more to do */
-static bool rx_do_one_reply(struct pci_vtsock_softc *sc,
-			    struct vqueue_info *vq)
+/* The thread */
+
+static void
+handle_guest_reset(struct pci_vtsock_softc *sc)
 {
-	struct virtio_sock_hdr *hdr;
-	struct iovec iov_array[VTSOCK_MAXSEGS], *iov = iov_array;
-	int iovec_len;
-	uint16_t idx;
-	size_t pushed;
-	int slot;
-	bool more_to_do = false;
+	struct vtsock_conn *c;
 
-	if (REPLY_RING_EMPTY(sc))
-		goto done;
-
-	slot = sc->reply_cons++;
-	if (sc->reply_cons == VTSOCK_REPLYRINGSZ)
-		sc->reply_cons = 0;
-
-	hdr = &sc->reply_ring[slot];
-
-	iovec_len = vq_getchain(vq, &idx, iov, VTSOCK_MAXSEGS, NULL);
-	DPRINTF(("RX: reply: got %d elem rx chain for slot %x (prod %x, cons %x)\n",
-		 iovec_len, slot, sc->reply_prod, sc->reply_cons));
-
-	assert(iovec_len >= 1);
-
-	pushed = iovec_push(&iov, &iovec_len, hdr, sizeof(*hdr));
-	assert(pushed == sizeof(*hdr));
-
-	vq_relchain(vq, idx, sizeof(*hdr));
-
-	more_to_do = !REPLY_RING_EMPTY(sc);
-
-done:
-	return more_to_do;
+	sc->nr_rsts = 0;
+	TAILQ_FOREACH(c, &sc->conns, link)
+		if (c->state == CONN_CONNECTING)
+			c->state = CONN_WAITING;
+		else if (c->state == CONN_CONNECTED ||
+			 c->state == CONN_DRAINING)
+			conn_drain(c, false);
 }
 
-/* true on success, false if no descriptors */
-static bool send_credit_update(struct vqueue_info *vq,
-			       struct pci_vtsock_sock *s)
+/* Whatever depends on time alone.  Returns when to look again. */
+static int64_t
+handle_timers(struct pci_vtsock_softc *sc, int64_t now)
 {
-	struct virtio_sock_hdr *hdr;
-	struct iovec iov_array[VTSOCK_MAXSEGS], *iov = iov_array;
-	uint16_t idx;
-	int iovec_len;
+	struct vtsock_conn *c, *next;
+	int64_t wake = INT64_MAX, expires;
+	bool in_shut, out_shut;
 
-	assert(s->fd >= 0);
-
-	if (!vq_has_descs(vq)) {
-		DPRINTF(("RX: no queues for credit update!\n"));
-		return false;
-	}
-
-	iovec_len = vq_getchain(vq, &idx, iov, VTSOCK_MAXSEGS, NULL);
-	DPRINTF(("RX: virtio-vsock: got %d elem rx chain for credit update\n", iovec_len));
-	dprint_chain(iov, iovec_len, "RX");
-
-	assert(iovec_len >= 1);
-	assert(iov[0].iov_len >= sizeof(*hdr));
-
-	hdr = iov[0].iov_base;
-	hdr->src_cid = s->local_addr.cid;
-	hdr->src_port = s->local_addr.port;
-	hdr->dst_cid = s->peer_addr.cid;
-	hdr->dst_port = s->peer_addr.port;
-	hdr->len = 0;
-	hdr->type = VIRTIO_VSOCK_TYPE_STREAM;
-	hdr->op = VIRTIO_VSOCK_OP_CREDIT_UPDATE;
-	hdr->flags = 0;
-	hdr->buf_alloc = s->buf_alloc;
-	hdr->fwd_cnt = s->fwd_cnt;
-
-	dprint_header(hdr, 0, "RX");
-
-	vq_relchain(vq, idx, sizeof(*hdr));
-
-	return true;
-}
-
-static void *pci_vtsock_rx_thread(void *vsc)
-{
-	struct pci_vtsock_softc *sc = vsc;
-	struct vqueue_info *vq = &sc->vssc_vqs[VTSOCK_QUEUE_RX];
-	fd_set rfd;
-	bool poll_socks = true;
-	struct pci_vtsock_sock *s, *ts;
-	LIST_HEAD(rx_queue, pci_vtsock_sock) queue;
-	LIST_HEAD(rx_closing_queue, pci_vtsock_sock) closing_queue;
-
-	assert(sc);
-	assert(sc->rx_wake_fd != -1);
-
-	pthread_setname_np("vsock:rx");
-
-rx_done:
-
-	while (1) {
-		int nrfd, maxfd, nr;
-		bool did_some_work = true;
-		bool pending_credit_updates = false;
-		struct timeval zero_timeout = {
-			.tv_sec = 0,
-			.tv_usec = 0,
-		};
-
-		FD_ZERO(&rfd);
-
-		LIST_INIT(&queue);
-		LIST_INIT(&closing_queue);
-
-		FD_SET(sc->rx_wake_fd, &rfd);
-		maxfd = sc->rx_wake_fd;
-		nrfd = 1;
-
-		pthread_rwlock_rdlock(&sc->list_rwlock);
-		LIST_FOREACH(s, &sc->inuse_list, list) {
-			bool polling = true;
-			uint32_t peer_free;
-
-			get_sock(s);
-
-			if (s->state == SOCK_CLOSING_RX) { /* Closing comes through here */
-				assert(s->local_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL ||
-				       s->peer_shutdown == VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
-
-				DPRINTF(("RX: Closing sock %p fd %d local %"PRIx32" peer %"PRIx32"\n",
-					 (void *)s, s->fd,
-					 s->local_shutdown,
-					 s->peer_shutdown));
-				PPRINTF(("RX: SOCK closed (%d) "PRIaddr" <=> "PRIaddr"\n",
-					 s->fd,
-					 FMTADDR(s->local_addr), FMTADDR(s->peer_addr)));
-
-				close(s->fd);
-				s->fd = -1;
-
-				/* Cannot move to free list with only
-				 * rdlock on list_rwlock, queue on a
-				 * local list */
-				LIST_INSERT_HEAD(&closing_queue, s, rx_queue);
-
-				put_sock(s);
-				continue;
-			}
-
-			if (s->state != SOCK_CONNECTED || !poll_socks) {
-				put_sock(s);
-				continue;
-			}
-
-			if (s->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX)
-				polling = false;
-
-			if (s->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX)
-				polling = false;
-
-			if (s->credit_update_required)
-				pending_credit_updates = true;
-
-			assert(s->fd >= 0);
-			peer_free = s->peer_buf_alloc - (s->rx_cnt - s->peer_fwd_cnt);
-			DPRINTF(("RX: sock %p (%d): peer free = %"PRId32"\n",
-				 (void*)s, s->fd, peer_free));
-			if (peer_free == 0)
-				polling = false;
-
-			if (polling) {
-				FD_SET(s->fd, &rfd);
-				maxfd = max_fd(s->fd, maxfd);
-				nrfd++;
-			}
-
-			if (polling || s->credit_update_required)
-				LIST_INSERT_HEAD(&queue, s, rx_queue);
-
-			put_sock(s);
-		}
-		pthread_rwlock_unlock(&sc->list_rwlock);
-
-		if (!LIST_EMPTY(&closing_queue)) {
-			pthread_rwlock_wrlock(&sc->list_rwlock);
-
-			LIST_FOREACH(s, &closing_queue, rx_queue) {
-				get_sock(s);
-				free_sock(sc, s);
-			}
-
-			pthread_rwlock_unlock(&sc->list_rwlock);
-		}
-
-		/* Unlocked during select */
-		assert(maxfd < FD_SETSIZE);
-
-		DPRINTF(("RX: *** thread selecting on %d fds (socks: %s)\n",
-			 nrfd, poll_socks ? "yes" : "no"));
-
-		/*
-		 * If we have pending_credit_updates then pass zero
-		 * timeout to poll the fds but don't block so we will
-		 * immediately handle whatever work we can, including
-		 * the pending credit updates.
-		 */
-		nr = xselect("RX", maxfd + 1, &rfd, NULL, NULL,
-			    pending_credit_updates ? &zero_timeout : NULL);
-		if (nr < 0) continue;
-		DPRINTF(("RX:\nRX: *** %d/%d fds are readable (descs: %s)\n",
-			 nr, nrfd, vq_has_descs(vq) ? "yes" : "no"));
-
-		if (FD_ISSET(sc->rx_wake_fd, &rfd)) {
-			/* Eat the notification(s) */
-			char dummy[128];
-			ssize_t rd_dummy = read(sc->rx_wake_fd, &dummy, 128);
-			assert(rd_dummy >= 1);
-			/* Restart select now that we have some
-			 * descriptors. It's possible that synchronous
-			 * responses sent from the tx thread have
-			 * eaten them all though, so check.
-			 */
-			DPRINTF(("RX: thread got %zd kicks (have descs: %s)\n",
-				 rd_dummy, vq_has_descs(vq) ? "yes" : "no"));
-
-// XXX need to check sockets in order to process the reply ring, so
-// cannot make this tempting looking optimisation.
-//
-//			if (nr == 1) {
-//				 /* Must have been the kicker fd, in
-//				  * which case there is no point
-//				  * checking the socks.
-//				  */
-//				DPRINTF(("RX: Kicked w/ no other fds -- restarting select()\n"));
-//				goto rx_done;
-//			}
-
-			/* We might have some descriptors, so it might be worth polling the socks again */
-			poll_socks = true;
-		}
-
-		if (!vq_has_descs(vq)) {
-			DPRINTF(("RX: No descs -- restarting select()\n"));
-			poll_socks = false; /* Don't poll socks next time */
-			goto rx_done;
-		}
-
-		while (did_some_work) {
-			int nr_data_rx = 0;
-			bool more_replies_pending = true; /* Assume there is */
-			did_some_work = false;
-
-			DPRINTF(("RX: Handling pending replies first\n"));
-			pthread_mutex_lock(&sc->reply_mtx);
-			while (vq_has_descs(vq)) {
-				more_replies_pending = rx_do_one_reply(sc, vq);
-				if (!more_replies_pending) break;
-				did_some_work = true;
-			}
-			pthread_mutex_unlock(&sc->reply_mtx);
-
-			if (more_replies_pending) {
-				DPRINTF(("RX: No more descriptors for pending replies\n"));
-				poll_socks = false; /* Still replies to send, so don't handle socks yet */
-				vq_endchains(vq, 1);
-				goto rx_done;
-			}
-
-			DPRINTF(("RX: Checking all socks\n"));
-
-			LIST_FOREACH_SAFE(s, &queue, rx_queue, ts) {
-				/*
-				 * Check for new replies in the reply
-				 * ring frequently in order to avoid
-				 * possible deadlock due to filling
-				 * both vrings with data leaving no
-				 * space for replies. See "Virtqueue
-				 * Flow Control" in the spec.
-				 */
-				if (nr_data_rx++ >= 8) {
-					bool replies_pending;
-					pthread_mutex_lock(&sc->reply_mtx);
-					replies_pending = !REPLY_RING_EMPTY(sc);
-					pthread_mutex_unlock(&sc->reply_mtx);
-					if (replies_pending) break;
-				}
-
-				get_sock(s);
-
-				if (s->state != SOCK_CONNECTED) {
-					LIST_REMOVE(s, rx_queue);
-					put_sock(s);
-					continue;
-				}
-
-				assert(s->fd >= 0);
-
-				if (FD_ISSET(s->fd, &rfd)) {
-					ssize_t bytes;
-					DPRINTF(("RX: event on sock %p fd %d\n",
-						 (void *)s, s->fd));
-					bytes = pci_vtsock_proc_rx(sc, vq, s);
-					if (bytes == -1) {
-						/* Consumed all descriptors, stop */
-						DPRINTF(("RX: No more descriptors\n"));
-						vq_endchains(vq, 1);
-						put_sock(s);
-						goto rx_done;
-					} else if (bytes == 0) {
-						LIST_REMOVE(s, rx_queue);
-						FD_CLR(s->fd, &rfd);
-					} else {
-						did_some_work = true;
-					}
-					/*
-					 * If proc_rx returned >= 0
-					 * then it is guaranteed to
-					 * have sent something and
-					 * thus a credit update is no
-					 * longer required. We have
-					 * handled the < 0 case above.
-					 */
-					assert(s->credit_update_required == false);
-				} else if (s->credit_update_required) {
-					if (send_credit_update(vq, s)) {
-						s->credit_update_required = false;
-					} else {
-						/* Consumed all descriptors, stop */
-						DPRINTF(("RX: No more descriptors\n"));
-						vq_endchains(vq, 1);
-						put_sock(s);
-						goto rx_done;
-					}
+	TAILQ_FOREACH_SAFE(c, &sc->conns, link, next) {
+		switch (c->state) {
+		case CONN_HELLO:
+			break;
+		case CONN_WAITING:
+		case CONN_CONNECTING:
+			expires = INT64_MAX;
+			if (sc->driver_ok)
+				expires = CONNECT_TIMEOUT +
+				    (c->since > sc->driver_ok_at ?
+				     c->since : sc->driver_ok_at);
+			if (now >= expires || client_gone(c)) {
+				DPRINTF(PRIaddr" <> "PRIaddr": %s",
+					FMTADDR(c->local_addr),
+					FMTADDR(c->peer_addr), now >= expires ?
+					"no answer from the guest" :
+					"the client gave up");
+				if (c->state == CONN_WAITING) {
+					conn_free(sc, c);
 				} else {
-					/* Was nothing to do */
-					LIST_REMOVE(s, rx_queue);
+					conn_drain(c, true);
+					wake = now;
 				}
-
-				put_sock(s);
+				break;
 			}
+			wake = min(wake, expires);
+			wake = min(wake, now + CLIENT_CHECK_INTERVAL);
+			/* If it is overdue it waits for an RX buffer. */
+			if (c->state == CONN_CONNECTING && c->resend_at > now)
+				wake = min(wake, c->resend_at);
+			break;
+		case CONN_CONNECTED:
+			if (c->rd_eof && !c->client_gone) {
+				conn_check_client(c);
+				if (c->client_gone)
+					wake = now;
+				else
+					wake = min(wake, now + CLIENT_CHECK_INTERVAL);
+			}
+			else if (!c->client_gone && !c->rd_eof &&
+			    (conn_peer_free(c) == 0 || !conn_reading(c))) {
+				if (client_gone(c)) {
+					conn_local_shutdown(c, conn_reading(c) ?
+					    VIRTIO_VSOCK_FLAG_SHUTDOWN_RX :
+					    VIRTIO_VSOCK_FLAG_SHUTDOWN_ALL);
+					wake = now;
+				} else
+					wake = min(wake, now + CLIENT_CHECK_INTERVAL);
+			}
+			in_shut = (c->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX) ||
+				(c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX);
+			out_shut = (c->local_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_RX) ||
+				(c->peer_shutdown & VIRTIO_VSOCK_FLAG_SHUTDOWN_TX);
+			if (!in_shut || !out_shut)
+				break;
+			if (c->close_deadline == 0)
+				c->close_deadline = now + CLOSE_TIMEOUT;
+			if (now >= c->close_deadline) {
+				conn_drain(c, true);
+				wake = now;
+			} else {
+				wake = min(wake, c->close_deadline);
+			}
+			break;
+		case CONN_DRAINING:
+			if (c->fd < 0 && !c->want_rst)
+				conn_free(sc, c);
+			break;
+		}
+	}
+	return (wake);
+}
+
+static int
+build_poll_set(struct pci_vtsock_softc *sc, struct pollfd *p, int64_t now)
+{
+	struct vtsock_conn *c;
+	bool accepting = now >= sc->accept_after;
+	int i, n = 0;
+
+	p[n++] = (struct pollfd) { .fd = sc->wake_fd, .events = POLLIN };
+	p[n++] = (struct pollfd) { .fd = accepting ? sc->connect_fd : -1,
+				   .events = POLLIN };
+	for (i = 0; i < sc->nr_fwds; i++)
+		p[n++] = (struct pollfd) {
+			.fd = accepting ? sc->fwds[i].listen_fd : -1,
+			.events = POLLIN };
+
+	/* A closed socket is always ready, so list only what has a use. */
+	TAILQ_FOREACH(c, &sc->conns, link) {
+		short events = 0;
+
+		if (c->state == CONN_HELLO || (conn_reading(c) && !c->rd_ready &&
+		    conn_peer_free(c) > 0))
+			events |= POLLIN;
+		if (c->buf_used > 0)
+			events |= POLLOUT;
+		c->pollfd = -1;
+		if (events != 0) {
+			c->pollfd = (short)n;
+			p[n++] = (struct pollfd) { .fd = c->fd, .events = events };
+		}
+	}
+	return (n);
+}
+
+static void
+handle_poll_set(struct pci_vtsock_softc *sc, const struct pollfd *p)
+{
+	struct vtsock_conn *c, *next;
+	char drain[16];
+	int i;
+
+	if (p[0].revents != 0) {
+		(void)!read(sc->wake_fd, drain, sizeof(drain));
+		__atomic_store_n(&sc->kick_pending, false, __ATOMIC_SEQ_CST);
+	}
+	TAILQ_FOREACH_SAFE(c, &sc->conns, link, next) {
+		if (c->pollfd < 0 || p[c->pollfd].revents == 0)
+			continue;
+		if (c->state == CONN_HELLO) {
+			conn_hello(sc, c);
+			continue;
+		}
+		if (c->buf_used > 0)
+			conn_flush(c);
+		if (p[c->pollfd].events & POLLIN)
+			c->rd_ready = true;
+	}
+	if (p[1].revents != 0)
+		accept_clients(sc, sc->connect_fd, NULL);
+	for (i = 0; i < sc->nr_fwds; i++)
+		if (p[2 + i].revents != 0)
+			accept_clients(sc, sc->fwds[i].listen_fd,
+				       &sc->fwds[i].port);
+}
+
+static void *
+pci_vtsock_thread(void *vsc)
+{
+	struct pci_vtsock_softc *sc = vsc;
+	struct vqueue_info *rxq = &sc->vssc_vqs[VTSOCK_QUEUE_RX];
+	struct vqueue_info *txq = &sc->vssc_vqs[VTSOCK_QUEUE_TX];
+	struct pollfd p[2 + VTSOCK_MAXFWDS + VTSOCK_MAXCONNS];
+	int64_t now, wake;
+
+#ifdef __APPLE__
+	pthread_setname_np("vsock");
+#endif
+	wake = INT64_MAX;
+	now = now_ms();
+	for (;;) {
+		bool busy = false, rx_intr = false, tx_intr = false;
+		int nfds, timeout;
+
+		if (now < sc->accept_after)
+			wake = min(wake, sc->accept_after);
+		timeout = wake == INT64_MAX ? -1 : wake <= now ? 0 :
+			(int)min(wake - now, INT_MAX);
+		nfds = build_poll_set(sc, p, now);
+		if (poll(p, (nfds_t)nfds, timeout) < 0) {
+			if (errno != EINTR && errno != EAGAIN) {
+				perror("vsock: poll");
+				abort();
+			}
+			continue;
 		}
 
-		DPRINTF(("RX: All work complete\n"));
-		vq_endchains(vq, 0);
+		pthread_mutex_lock(&sc->io_mtx);
+		if (sc->guest_reset) {
+			sc->guest_reset = false;
+			sc->broken = false;
+			handle_guest_reset(sc);
+		}
+		handle_poll_set(sc, p);
+		now = now_ms();
+		if (sc->driver_ok && !sc->broken) {
+			busy = tx_process(sc);
+			busy |= !sc->broken && rx_process(sc, now);
+			rx_intr = vq_endchains_need_intr(rxq, 1);
+			tx_intr = vq_endchains_need_intr(txq, 1);
+			if (sc->broken) {
+				fprintf(stderr, "vsock: bad queue, stopped "
+					"until the guest resets the device\r\n");
+				handle_guest_reset(sc);
+			}
+		}
+		wake = handle_timers(sc, now);
+		if (busy) {
+			vq_kick_disable(rxq);
+			vq_kick_disable(txq);
+			wake = now;
+		} else if (sc->driver_ok && !sc->broken) {
+			if (sc->nr_rsts < VTSOCK_RSTRINGSZ) {
+				vq_kick_enable(txq);
+				if (vq_has_descs(txq))
+					wake = now;
+			}
+			if (sc->rx_starved) {
+				vq_kick_enable(rxq);
+				if (vq_has_descs(rxq))
+					wake = now;
+			}
+		}
+		pthread_mutex_unlock(&sc->io_mtx);
+
+		/* Without MSI-X both queues share one interrupt. */
+		if (rx_intr)
+			vq_interrupt(&sc->vssc_vs, rxq);
+		if (tx_intr && (!rx_intr || pci_msix_enabled(sc->vssc_vs.vs_pi)))
+			vq_interrupt(&sc->vssc_vs, txq);
 	}
+	return (NULL);
 }
 
+/* Called by virtio.c on a virtual CPU's thread */
 
-static void pci_vtsock_notify_rx(void *vsc, struct vqueue_info *vq)
+static void
+pci_vtsock_reset(void *vsc)
 {
 	struct pci_vtsock_softc *sc = vsc;
 
-	assert(vq == &sc->vssc_vqs[VTSOCK_QUEUE_RX]);
-	assert(sc->rx_wake_fd >= 0);
-
-	kick_rx(sc, "notify");
+	DPRINTF("guest resets the device");
+	pthread_mutex_lock(&sc->io_mtx);
+	vi_reset_dev(&sc->vssc_vs);
+	sc->driver_ok = false;
+	sc->guest_reset = true;
+	pthread_mutex_unlock(&sc->io_mtx);
+	kick(sc);
 }
 
-static void pci_vtsock_notify_evt(void *vsc, struct vqueue_info *vq)
+/* vssc_mtx is held here, so nothing else changes driver_ok or sets up queues. */
+static void
+check_driver(struct pci_vtsock_softc *sc)
 {
-	struct pci_vtsock_softc *sc = vsc;
-
-	DPRINTF(("vtsock: evt notify sc=%p vq=%zd(%p)\n",
-		 (void *)sc, vq - &sc->vssc_vqs[VTSOCK_QUEUE_RX], (void *)vq));
+	if (sc->driver_ok ||
+	    !(sc->vssc_vs.vs_status & VTCFG_STATUS_DRIVER_OK) ||
+	    !vq_ring_ready(&sc->vssc_vqs[VTSOCK_QUEUE_RX]) ||
+	    !vq_ring_ready(&sc->vssc_vqs[VTSOCK_QUEUE_TX]))
+		return;
+	DPRINTF("the guest's driver is up");
+	pthread_mutex_lock(&sc->io_mtx);
+	sc->driver_ok = true;
+	sc->driver_ok_at = now_ms();
+	pthread_mutex_unlock(&sc->io_mtx);
 }
+
+static void
+pci_vtsock_set_status(void *vsc, uint8_t status)
+{
+	DPRINTF("guest sets status %#x", status);
+	check_driver(vsc);
+	kick(vsc);
+}
+
+static void
+pci_vtsock_notify(void *vsc, UNUSED struct vqueue_info *vq)
+{
+	check_driver(vsc);
+	kick(vsc);
+}
+
+static void
+pci_vtsock_notify_evt(UNUSED void *vsc, UNUSED struct vqueue_info *vq)
+{
+	DPRINTF("guest posted event buffers");
+}
+
+/* Set up */
 
 static int listen_un(struct sockaddr_un *un)
 {
@@ -2142,7 +1455,7 @@ static int listen_un(struct sockaddr_un *un)
 
 	rc = fcntl(fd, F_SETFL, O_NONBLOCK);
 	if (rc < 0) {
-		perror("O_NONBLOCK failed for unix socket\n");
+		perror("O_NONBLOCK failed for unix socket");
 		return -1;
 	}
 
@@ -2158,7 +1471,6 @@ static int open_connect_socket(struct pci_vtsock_softc *sc)
 
 	bzero(&un, sizeof(un));
 
-	un.sun_len = 0; /* Unused? */
 	un.sun_family = AF_UNIX;
 	rc = snprintf(un.sun_path, sizeof(un.sun_path),
 		     "%s/"CONNECT_SOCKET_NAME, sc->path);
@@ -2166,7 +1478,7 @@ static int open_connect_socket(struct pci_vtsock_softc *sc)
 		perror("Failed to format connect socket path");
 		return 1;
 	}
-	DPRINTF(("Connect socket is %s\n", un.sun_path));
+	DPRINTF("Connect socket is %s", un.sun_path);
 
 	fd = listen_un(&un);
 	if (fd < 0) {
@@ -2175,9 +1487,8 @@ static int open_connect_socket(struct pci_vtsock_softc *sc)
 	}
 
 	sc->connect_fd = fd;
-	assert(sc->connect_fd < FD_SETSIZE);
 
-	DPRINTF(("Connect socket %s is fd %d\n", un.sun_path, fd));
+	DPRINTF("Connect socket %s is fd %d", un.sun_path, fd);
 
 	return 0;
 }
@@ -2198,7 +1509,6 @@ static int open_one_forward_socket(struct pci_vtsock_softc *sc, uint32_t port)
 
 	bzero(&un, sizeof(un));
 
-	un.sun_len = 0; /* Unused? */
 	un.sun_family = AF_UNIX;
 	rc = snprintf(un.sun_path, sizeof(un.sun_path),
 		     "%s/"PRIaddr, sc->path, sc->vssc_cfg.guest_cid, port);
@@ -2233,11 +1543,10 @@ static int open_one_forward_socket(struct pci_vtsock_softc *sc, uint32_t port)
 	}
 
 	fwd->listen_fd = fd;
-	assert(fwd->listen_fd < FD_SETSIZE);
 
 	fwd->port = port;
 
-	DPRINTF(("forwarding port %"PRId32" to the guest\n", port));
+	DPRINTF("forwarding port %"PRId32" to the guest", port);
 
 	return 0;
 }
@@ -2281,9 +1590,6 @@ err:
 
 }
 
-static int pci_vtsock_cfgread(void *, int, int, uint32_t *);
-static int pci_vtsock_cfgwrite(void *, int, int, uint32_t);
-
 static char *
 copy_up_to_comma(const char *from)
 {
@@ -2301,13 +1607,15 @@ copy_up_to_comma(const char *from)
 static int
 pci_vtsock_init(struct pci_devinst *pi, char *opts)
 {
-	pci_vtsock_debug = getenv("UVM_VMM_VSOCK_DEBUG") != NULL;
 	uint64_t guest_cid = VMADDR_CID_ANY;
-	const char *path = NULL;
+	char *path = NULL;
 	char *guest_forwards = NULL;
 	struct pci_vtsock_softc *sc;
 	struct sockaddr_un un;
+	struct rlimit nofile;
 	int i, pipefds[2];
+
+	pci_vtsock_debug = getenv("UVM_VMM_VSOCK_DEBUG") != NULL;
 
 	if (opts == NULL) {
 		printf("virtio-sock: configuration required\n");
@@ -2367,18 +1675,8 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 
 	sc = calloc(1, sizeof(struct pci_vtsock_softc));
 
-	LIST_INIT(&sc->free_list);
-	LIST_INIT(&sc->inuse_list);
-
-	for (i = 0; i < VTSOCK_MAXSOCKS; i++) {
-		struct pci_vtsock_sock *str = &sc->socks[i];
-		int err = pthread_mutex_init(&str->mtx, NULL);
-		assert(err == 0);
-		str->state = SOCK_FREE;
-		str->fd = -1;
-		str->port_generation = 0;
-		LIST_INSERT_HEAD(&sc->free_list, str, list);
-	}
+	TAILQ_INIT(&sc->conns);
+	sc->next_port = 0xffff;
 
 	sc->nr_fwds = 0;
 	for (i = 0; i < VTSOCK_MAXFWDS; i++) {
@@ -2387,20 +1685,19 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 	}
 
 	pthread_mutex_init(&sc->vssc_mtx, NULL);
-	pthread_mutex_init(&sc->reply_mtx, NULL);
-	pthread_rwlock_init(&sc->list_rwlock, NULL);
+	pthread_mutex_init(&sc->io_mtx, NULL);
 
-	sc->path = strdup(path);
+	sc->path = path;
 
 	/* init virtio softc and virtqueues */
 	vi_softc_linkup(&sc->vssc_vs, &vtsock_vi_consts, sc, pi, sc->vssc_vqs);
 	sc->vssc_vs.vs_mtx = &sc->vssc_mtx;
 
 	sc->vssc_vqs[VTSOCK_QUEUE_RX].vq_qsize = VTSOCK_RINGSZ;
-	sc->vssc_vqs[VTSOCK_QUEUE_RX].vq_notify = pci_vtsock_notify_rx;
+	sc->vssc_vqs[VTSOCK_QUEUE_RX].vq_notify = pci_vtsock_notify;
 
 	sc->vssc_vqs[VTSOCK_QUEUE_TX].vq_qsize = VTSOCK_RINGSZ;
-	sc->vssc_vqs[VTSOCK_QUEUE_TX].vq_notify = pci_vtsock_notify_tx;
+	sc->vssc_vqs[VTSOCK_QUEUE_TX].vq_notify = pci_vtsock_notify;
 
 	/* Unused, make it small */
 	sc->vssc_vqs[VTSOCK_QUEUE_EVT].vq_qsize = 4;
@@ -2421,7 +1718,8 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 	pci_set_cfgdata16(pi, PCIR_SUBDEV_0, VIRTIO_TYPE_SOCK);
 	pci_set_cfgdata16(pi, PCIR_SUBVEND_0, VIRTIO_VENDOR);
 
-	if (vi_intr_init(&sc->vssc_vs, 1, fbsdrun_virtio_msix()))
+	/* No MSI-X, or macOS reads guest_cid from the wrong place: see virtio.h. */
+	if (vi_intr_init(&sc->vssc_vs, 1, 0))
 		return (1);
 	vi_set_io_bar(&sc->vssc_vs, 0);
 
@@ -2432,31 +1730,21 @@ pci_vtsock_init(struct pci_devinst *pi, char *opts)
 	if (open_forward_sockets(sc, guest_forwards))
 		return (1);
 
-	if (pipe(pipefds))
-		return (1);
-	sc->tx_wake_fd = pipefds[0];
-	sc->tx_kick_fd = pipefds[1];
-
-	assert(sc->tx_wake_fd < FD_SETSIZE);
-
-	sc->rx_kick_pending = false;
-
-	if (pthread_create(&sc->tx_thread, NULL,
-			   pci_vtsock_tx_thread, sc))
-		return (1);
+	/* macOS lets a process open only 256 files unless it asks for more. */
+	if (getrlimit(RLIMIT_NOFILE, &nofile) == 0 &&
+	    nofile.rlim_cur < 2 * VTSOCK_MAXCONNS) {
+		nofile.rlim_cur = min(nofile.rlim_max, 2 * VTSOCK_MAXCONNS);
+		(void)setrlimit(RLIMIT_NOFILE, &nofile);
+	}
 
 	if (pipe(pipefds))
 		return (1);
-	sc->rx_wake_fd = pipefds[0];
-	sc->rx_kick_fd = pipefds[1];
+	sc->wake_fd = pipefds[0];
+	sc->kick_fd = pipefds[1];
+	if (set_nonblock(sc->wake_fd) < 0 || set_nonblock(sc->kick_fd) < 0)
+		return (1);
 
-	assert(sc->rx_wake_fd < FD_SETSIZE);
-
-	sc->reply_prod = 0;
-	sc->reply_cons = 0;
-
-	if (pthread_create(&sc->rx_thread, NULL,
-			   pci_vtsock_rx_thread, sc))
+	if (pthread_create(&sc->thread, NULL, pci_vtsock_thread, sc))
 		return (1);
 
 	return (0);
@@ -2466,7 +1754,7 @@ static int
 pci_vtsock_cfgwrite(UNUSED void *vsc, int offset, UNUSED int size,
 	UNUSED uint32_t value)
 {
-	DPRINTF(("vtsock: write to readonly reg %d\n\r", offset));
+	DPRINTF("vtsock: write to readonly reg %d", offset);
 	return (1);
 }
 
@@ -2476,7 +1764,7 @@ pci_vtsock_cfgread(void *vsc, int offset, int size, uint32_t *retval)
 	struct pci_vtsock_softc *sc = vsc;
 	void *ptr;
 
-	DPRINTF(("vtsock: %d byte read pci reg %d\n\r", size, offset));
+	DPRINTF("vtsock: %d byte read pci reg %d", size, offset);
 
 	/* our caller has already verified offset and size */
 	ptr = (uint8_t *)&sc->vssc_cfg + offset;

@@ -531,7 +531,10 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		 * Get descriptor chain.
 		 */
 		n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
-		assert(n >= 1 && n <= VTNET_MAXSEGS);
+		if (n < 1 || n > VTNET_MAXSEGS) {
+			vq_disable(vq);
+			return;
+		}
 
 		/*
 		 * Get a pointer to the rx header, and use the
@@ -629,7 +632,10 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 	 * up two lengths: packet length and transfer length.
 	 */
 	n = vq_getchain(vq, &idx, iov, VTNET_MAXSEGS, NULL);
-	assert(n >= 1 && n <= VTNET_MAXSEGS);
+	if (n < 1 || n > VTNET_MAXSEGS) {
+		vq_disable(vq);
+		return;
+	}
 	plen = 0;
 	tlen = (int)iov[0].iov_len;
 	for (i = 1; i < n; i++) {
