@@ -23,7 +23,7 @@ after() {
   local d=vm-hfs-$1; [ -s "$d/ready.json" ] || return
   local uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
   "${uc[@]}" put -m 755 "$W/vmm/guest/build/lookup" /tmp/lookup; "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
-  "${uc[@]}" exec --timeout "${AFTER:-40}" -- /bin/sh -c "/tmp/memnow; /tmp/lookup -t github.com; ${MEMNOW:+/tmp/memnow -w $MEMNOW}" 2> /dev/null | python3 -c '
+  "${uc[@]}" exec --timeout "${AFTER:-40}" -- /bin/sh -c "/tmp/memnow ${FIRST:-}; /tmp/lookup -t github.com; ${MEMNOW:+/tmp/memnow -w $MEMNOW}" 2> /dev/null | python3 -c '
 import sys, time
 t0 = float(open(sys.argv[1]).read())
 print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip()) for line in iter(sys.stdin.readline, "")))' "$d/t0" "$1" | tee -a log/rows.txt
@@ -54,7 +54,7 @@ with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { c
 # turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
 # with +, on top of the full set; all and most are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
 as() {
-  local part set='' rest all=${1//most/all+buf+kexts} args=$bootargs; all=${all//all/hash+low+read256+here+thread}; env=''
+  local part set='' rest all=${1//most/all+buf+kexts} args=$bootargs; all=${all//all/hash+low+read256+here+late}; env=''
   for part in ${all//+/ }; do
     case $part in
       full) ;;
@@ -70,6 +70,7 @@ as() {
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
       thread) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
+      late) env+="UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
       here) env+="UVM_VMM_READ_NOW=128"$'\n' ;;
       lazy) env+="UVM_VMM_LAZY_TIMER=1"$'\n' ;;
       nopin) env+="UVM_VMM_VIRTIO_PIN=0"$'\n' ;;

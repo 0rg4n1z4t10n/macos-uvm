@@ -1,5 +1,6 @@
-/* Test tool: memnow [-w] [MB]. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime.
- * -w: tries to lock 1 MB and 100 MB until it works. */
+/* Test tool: memnow [-r] [-w] [MB]. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime.
+ * -r: first raises the limit on locked memory by the pages that aren't set up yet, which count as locked. -w: tries to lock
+ * 1 MB and 100 MB until it works. */
 #include <errno.h>
 #include <mach/mach.h>
 #include <stdio.h>
@@ -52,8 +53,24 @@ static int lock(size_t mb, double until)
 	return error;
 }
 
+/* Page structs exist for vm.pages pages. What the kernel itself takes at its start (some 230 MB) never gets any. */
+static void raise_limit(void)
+{
+	uint64_t memory = 0, limit = 0, taken = 300 << 20;
+	unsigned pages = 0;
+	size_t a = sizeof(memory), b = sizeof(limit), c = sizeof(pages);
+	int error = sysctlbyname("hw.memsize", &memory, &a, NULL, 0) | sysctlbyname("vm.global_user_wire_limit", &limit, &b, NULL, 0) |
+	    sysctlbyname("vm.pages", &pages, &c, NULL, 0);
+	uint64_t missing = memory - ((uint64_t)pages << 12), raised = limit + (missing > taken ? missing - taken : 0);
+	if (error == 0)
+		error = sysctlbyname("vm.global_user_wire_limit", NULL, NULL, &raised, sizeof(raised));
+	printf("limit %llu to %llu MB, %u pages %s\n", (unsigned long long)(limit >> 20), (unsigned long long)(raised >> 20), pages, error ? strerror(errno) : "ok");
+}
+
 int main(int argc, char **argv)
 {
+	int more = argc > 1 && strcmp(argv[1], "-r") == 0;
+	argc -= more, argv += more;
 	int wait = argc > 1 && strcmp(argv[1], "-w") == 0, error;
 	size_t size = (size_t)(argc > 1 + wait ? atoi(argv[1 + wait]) : 0) << 20, bad = 0, length = sizeof(uint64_t);
 	uint64_t limit = 0;
@@ -61,6 +78,8 @@ int main(int argc, char **argv)
 	unsigned char *p;
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
+	if (more)
+		raise_limit();
 	error = lock(1, wait ? uptime() + 60 : 0);
 	if (wait) {
 		error |= lock(100, uptime() + 60);
