@@ -427,7 +427,7 @@ static void
 vm_free_mem_seg(struct mem_seg *seg)
 {
 	if (seg->object != NULL) {
-		vmm_mem_free(seg->gpa, seg->len, seg->object);
+		vmm_ram_free(seg->gpa, seg->len, seg->object);
 	}
 
 	bzero(seg, sizeof(*seg));
@@ -553,7 +553,7 @@ vm_malloc(struct vm *vm, uint64_t gpa, size_t len)
 
 	seg = &vm->mem_segs[vm->num_mem_segs];
 
-	if ((object = vmm_mem_alloc(gpa, len)) == NULL)
+	if ((object = vmm_ram_alloc(gpa, len)) == NULL)
 		return (ENOMEM);
 
 	seg->gpa = gpa;
