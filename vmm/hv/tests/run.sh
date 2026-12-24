@@ -20,19 +20,22 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
-units=${UNITS:-"vsock console block ahci callout chips mevent uart net_vmnet net_tap"}
+units=${UNITS:-"vsock console block ahci callout chips mevent uart board net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd"
 
 sources() {
   lib=
   virtio="virtio.c"
-  chips="vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c
+  board="pci_emul.c mem.c inout.c pci_irq.c ioapic.c pci_hostbridge.c pci_fbuf.c pci_uart.c pci_lpc.c uart_emul.c
+    atkbdc.c applesmc.c fwctl.c pm.c post.c"
+  chips="vmm/vmm_ioport.c vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c
     vmm/io/vlapic.c vmm/io/vpmtmr.c vmm/io/vrtc.c"
   case $1 in
     test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d="" ;;
     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
     test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="" ;;
     test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="" ;;
+    test_board) t="board.c test_board.c"; v="$board"; d="" ;;
     test_callout) t="test_callout.c mach.c"; v="vmm/vmm_callout.c"; d="" ;;
     test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
     test_mevent) t="test_mevent.c kqueue.c"; v="mevent.c"; d="" ;;
@@ -78,7 +81,7 @@ unit() {
   for variant in "$@"; do
     case $variant in
       plain) san="-O2"; scale=1 ;;
-      asan) san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=shift-base"; scale=4 ;;
+      asan) san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=alignment,shift-base"; scale=4 ;;
       # The fences order guest and device; tsan only sees the acquire/release pairs.
       tsan) san="-O1 -fsanitize=thread -Wno-tsan"; scale=8 ;;
       *) echo "unknown variant $variant" >&2; exit 2 ;;

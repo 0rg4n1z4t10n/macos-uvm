@@ -86,12 +86,31 @@ test_pic_init_again(void)
 	chips_free(vm);
 }
 
+/* Sizes and modes that the chips don't have. */
+static void
+test_ports(void)
+{
+	static const int ports[] = { 0x20, 0x21, 0xa0, 0xa1, 0x4d0, 0x4d1, 0x40, 0x41, 0x42, 0x43, 0x61, 0x70, 0x71, 0x408 };
+	struct vm *vm = chips_new();
+	uint32_t v;
+
+	for (size_t i = 0; i < sizeof(ports) / sizeof(ports[0]); i++)
+		for (int bytes = 1; bytes <= 4; bytes *= 2) {
+			CHECK(port_io(vm, true, ports[i], bytes, &v));
+			for (v = 0; v < 256; v++)
+				CHECK(port_io(vm, false, ports[i], bytes, &v));
+		}
+	CHECK(io_in(vm, 0x20, 2) == 0xffff);
+	chips_free(vm);
+}
+
 int
 main(void)
 {
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	RUN(test_pit());
+	RUN(test_ports());
 	RUN(test_pic_init_again());
 	return (0);
 }

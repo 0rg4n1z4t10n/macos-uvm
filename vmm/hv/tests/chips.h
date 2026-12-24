@@ -28,12 +28,15 @@ struct vm {
 	struct vpmtmr *pmtmr;
 	struct vrtc *rtc;
 	struct vm_exit exit[CHIP_CPUS];
+	uint64_t rax;
 	int extint[CHIP_CPUS], nmi, fault;
 };
 
 struct vm *chips_new(void);
 void chips_free(struct vm *vm);
 
+/* False if the VMM would have ended. */
+bool port_io(struct vm *vm, bool in, int port, int bytes, uint32_t *v);
 uint32_t io_in(struct vm *vm, int port, int bytes);
 void io_out(struct vm *vm, int port, int bytes, uint32_t v);
 uint32_t lapic_get(struct vm *vm, int cpu, uint32_t off);

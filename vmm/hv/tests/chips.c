@@ -2,6 +2,8 @@
 #include "check.h"
 #include <unistd.h>
 #include <xhyve/support/atomic.h>
+#include <xhyve/vmm/vmm_instruction_emul.h>
+#include <xhyve/vmm/vmm_ioport.h>
 
 struct vlapic *vm_lapic(struct vm *vm, int cpu) { return (cpu >= 0 && cpu < CHIP_CPUS ? vm->lapic[cpu] : NULL); }
 struct vatpic *vm_atpic(struct vm *vm) { return (vm->atpic); }
@@ -13,6 +15,8 @@ struct vrtc *vm_rtc(struct vm *vm) { return (vm->rtc); }
 struct vm_exit *vm_exitinfo(struct vm *vm, int cpu) { return (&vm->exit[cpu]); }
 int vm_apicid2vcpuid(struct vm *vm, int id) { (void)vm; return (id); }
 void vcpu_notify_event(struct vm *vm, int cpu, bool lapic) { (void)vm, (void)cpu, (void)lapic; }
+int vm_set_register(struct vm *vm, int cpu, enum vm_reg_name reg, uint64_t v) { (void)cpu, (void)reg; vm->rax = v; return (0); }
+uint64_t vie_size2mask(int size) { return (size == 8 ? ~0ull : (1ull << (size * 8)) - 1); }
 int vm_inject_extint(struct vm *vm, int cpu) { __atomic_store_n(&vm->extint[cpu], 1, __ATOMIC_SEQ_CST); return (0); }
 int vm_inject_nmi(struct vm *vm, int cpu) { (void)cpu; __atomic_store_n(&vm->nmi, 1, __ATOMIC_SEQ_CST); return (0); }
 
@@ -91,32 +95,33 @@ chips_free(struct vm *vm)
 	free(vm);
 }
 
-static int
-io(struct vm *vm, bool in, int port, int bytes, uint32_t *v)
+bool
+port_io(struct vm *vm, bool in, int port, int bytes, uint32_t *v)
 {
-	switch (port) {
-	case 0x20: case 0x21: return (vatpic_master_handler(vm, 0, in, port, bytes, v));
-	case 0xa0: case 0xa1: return (vatpic_slave_handler(vm, 0, in, port, bytes, v));
-	case 0x4d0: case 0x4d1: return (vatpic_elc_handler(vm, 0, in, port, bytes, v));
-	case 0x40: case 0x41: case 0x42: case 0x43: return (vatpit_handler(vm, 0, in, port, bytes, v));
-	case 0x61: return (vatpit_nmisc_handler(vm, 0, in, port, bytes, v));
-	case 0x70: return (vrtc_addr_handler(vm, 0, in, port, bytes, v));
-	case 0x71: return (vrtc_data_handler(vm, 0, in, port, bytes, v));
-	case 0x408: return (vpmtmr_handler(vm, 0, in, port, bytes, v));
-	}
-	return (-1);
+	struct vm_exit e = { 0 };
+	bool retu = false;
+
+	e.u.inout.in = in;
+	e.u.inout.port = (uint16_t)port;
+	e.u.inout.bytes = (uint16_t)(bytes & 7);
+	e.u.inout.eax = in ? 0 : *v;
+	if (vm_handle_inout(vm, 0, &e, &retu) != 0 || retu)
+		return (false);
+	if (in)
+		*v = (uint32_t)vm->rax;
+	return (true);
 }
 
 uint32_t
 io_in(struct vm *vm, int port, int bytes)
 {
-	uint32_t v = 0xffffffff;
+	uint32_t v;
 
-	(void)io(vm, true, port, bytes, &v);
+	CHECK(port_io(vm, true, port, bytes, &v));
 	return (v);
 }
 
-void io_out(struct vm *vm, int port, int bytes, uint32_t v) { (void)io(vm, false, port, bytes, &v); }
+void io_out(struct vm *vm, int port, int bytes, uint32_t v) { CHECK(port_io(vm, false, port, bytes, &v)); }
 
 uint32_t
 lapic_get(struct vm *vm, int cpu, uint32_t off)
