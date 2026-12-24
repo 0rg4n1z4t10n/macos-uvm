@@ -155,6 +155,27 @@ static void callout_remove(struct callout *c) {
   c->queued = 0;
 }
 
+#ifdef __APPLE__
+/*
+ * XNU lets an ordinary thread's timed wait run over by an eighth, up to 1 ms, and has it queue behind the busy vCPUs
+ * when it wakes. The guest's timers are as late as this thread. UVM_VMM_TIMER_THREAD=ordinary, to compare.
+ */
+static void callout_thread_realtime(void) {
+  thread_time_constraint_policy_data_t policy = {
+    .period = 0,
+    .computation = (uint32_t)nanos_to_abs(100000),
+    .constraint = (uint32_t)nanos_to_abs(500000),
+    .preemptible = TRUE,
+  };
+  const char *kind = getenv("UVM_VMM_TIMER_THREAD");
+
+  if (kind == NULL || strcmp(kind, "ordinary") != 0) {
+    thread_policy_set(pthread_mach_thread_np(pthread_self()), THREAD_TIME_CONSTRAINT_POLICY,
+      (thread_policy_t)&policy, THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+  }
+}
+#endif
+
 static void *callout_thread_func(UNUSED void *arg) {
   struct callout *c;
   struct timespec ts;
@@ -163,6 +184,9 @@ static void *callout_thread_func(UNUSED void *arg) {
   void *argument;
 
   pthread_setname_np("callout");
+#ifdef __APPLE__
+  callout_thread_realtime();
+#endif
 
   pthread_mutex_lock(&callout_mtx);
 
