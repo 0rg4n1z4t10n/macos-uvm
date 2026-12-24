@@ -12,6 +12,7 @@
 		<string>7071</string>
 		<string>--take-over</string>
 		<string>/private/var/run/uvm-agent.sock</string>
+		<string>--layer-services</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

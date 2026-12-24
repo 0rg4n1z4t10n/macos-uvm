@@ -4,6 +4,7 @@
  * restarts any that end, and reaps orphans. Boot arguments:
  *   uvm.net=0        no network and no name lookups
  *   uvm.disks=0      don't mount extra disks (disks.c)
+ *   uvm.layers=N     commands wait until N extra disks are mounted (layers.c)
  *   uvm.shell=1      also run the serial console shell (shell.sh)
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
@@ -346,7 +347,7 @@ static void fill_data(void)
 
 static struct service {
 	int (*run)(int, char **);
-	char *argv[8];
+	char *argv[10];
 	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
@@ -534,6 +535,11 @@ int init_main(int argc, char **argv)
 	if (on("uvm.look", false))
 		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);
+	static char layers[8];
+	if (services[DISKS].enabled && bootarg("uvm.layers", layers, sizeof layers)) {
+		services[AGENT].argv[6] = "--layers";
+		services[AGENT].argv[7] = layers;
+	}
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;

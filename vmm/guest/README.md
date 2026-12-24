@@ -39,9 +39,31 @@ The boot argument `amfi_allow_any_signature=1` lets developers' programs run wit
 loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
-`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`. Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
+
+## Layers
+
+A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volumes/NAME`, NAME being its volume name. A file
+`uvm-layer.json` at its top says what it adds to the system; without one it adds nothing:
+
+```json
+{"order": 100, "path": ["bin", "tools/bin"], "services": ["jobs/com.example.db.plist"]}
+```
+
+- `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
+  keeps it.
+- `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
+  are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
+- `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
+
+Paths are inside the layer: no `/` at the start, no `..`, no `:`. A wrong file is reported in the log and ignored, and the
+layer is still mounted. Unknown names are ignored.
+
+Commands and mounts begin at about the same time. With the boot argument `uvm.layers=N` a command waits until N
+extra disks are mounted, 10 s at most; whoever starts the VM knows N. `layers.c` has the code; its notes are in
+`/var/run/uvm-layers`, one file for each layer.
 
 ## Libraries at the start of a program
 
