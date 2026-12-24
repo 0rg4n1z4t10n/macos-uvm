@@ -120,7 +120,10 @@ int conn_fill(struct conn *c)
 	ssize_t r = recv(c->fd, c->in + c->end, IO_BUF - c->end, MSG_DONTWAIT);
 	if (r > 0)
 		c->end += (size_t)r;
-	else if (r == 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
+	else if (r == 0) {
+		errno = 0;
+		return 0;
+	} else if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
 		return 0;
 	return 1;
 }

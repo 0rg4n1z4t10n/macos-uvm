@@ -247,13 +247,17 @@ static void sweep(struct exec *x)
 static void *input_thread(void *arg)
 {
 	struct exec *x = arg;
+	errno = 0;
 	input_loop(x);
+	int e = errno;
 	stdin_shut(x);
 	pthread_mutex_lock(&x->lock);
 	x->gone = !x->reaped;
 	pthread_mutex_unlock(&x->lock);
-	if (x->gone)
+	if (x->gone) {
+		agent_log("exec: process %d ends, the host left: %s", (int)x->ch.pid, e ? strerror(e) : "end of the connection");
 		sweep(x);
+	}
 	pthread_mutex_lock(&x->lock);
 	x->swept = 1;
 	pthread_cond_broadcast(&x->cond);

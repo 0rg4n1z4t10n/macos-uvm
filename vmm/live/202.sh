@@ -5,11 +5,11 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mou
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
 withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; EXTRA=$PWD/jobs.spec hfsimage "$1"; }
-[ -s hfslater/image.json ] || { CACHE_HASHES=later mounted withjobs hfslater; cat hfslater/disk.img > /dev/null; }
+rm -rf hfs*; mounted withjobs hfsall; CACHE_HASHES=later mounted withjobs hfslater; cat hfs{later,all}/disk.img > /dev/null
 after() {
   guest "$1" 'curl --version > /dev/null; sysctl -w vm.cs_debug=1; kill -USR1 1'; sleep 4; local i st bad=0
   for i in 1 2 3 4 5 6 7 8; do guest "$1" 'echo after the switch' > one.txt 2>&1; st=$?; [ $st = 0 ] || { bad=$((bad + 1)); echo "$1 command $i: status $st $(cat one.txt)"; }; done; echo "$1: $bad of 8 failed"
-  [ $bad = 0 ] || { for c in "/usr/bin/true" "/bin/bash -c :" "/bin/sh -c :" "/usr/local/uvm/signed -p"; do sudo python3 "$B/uvmctl.py" --vsock "vm-$1" exec --timeout 20 -- $c > one.txt 2>&1; echo "$c: status $? $(head -c 300 one.txt)"; done; sudo python3 "$B/uvmctl.py" --vsock "vm-$1" exec --timeout 20 -- /sbin/dmesg 2>&1 | grep -vE "bad offset" | tail -40 | cut -c1-240; cat "vm-$1/serial.log" | tail -5; }
+  [ $bad = 0 ] || { sudo python3 "$B/uvmctl.py" --vsock "vm-$1" get /private/var/log/uvm-agent.log agent.log; sudo cat agent.log | tail -12; tail -5 "vm-$1/serial.log"; tail -5 "vm-$1/vmm.err"; }
 }
 eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
 turns() { # ROUNDS VARIANTS WHAT: starts in turns
@@ -20,4 +20,4 @@ turns() { # ROUNDS VARIANTS WHAT: starts in turns
     down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
   done; done
 }
-turns "221 222 223 224 225 226 227 228 229 230" "later" after
+turns "221 222 223 224 225 226 227 228 229 230" "new later" after
