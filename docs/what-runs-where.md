@@ -76,6 +76,7 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51556084018 kernel | 15 | 09:42 | 09:52 | 9 | 1 | second VM starting, with vmnet | 940 | no |
 | 51555284666 live | 15 | 09:51 | 09:55 | 4 | 0 | hvbench's first VM, one vCPU, writing to 64 MB of fresh memory; the same step as 51492636208 | 3730 | no |
 | 51554522371 kboot | 15 | 09:30 | 10:00 | 30 | 16 | 17th VM, 10 s in | 2988 | no |
+| 51555284666 live, second Mac | 15 | 10:05 | 10:07 | 2 | 0 | first VM starting (direct boot, 1 GB in 2 MB pages) | | no |
 
 What it shows so far:
 
@@ -100,6 +101,8 @@ A workflow that calls `mac-session.yml` gets all of this; the scripts stay as th
 - **The next Mac carries on:** `live.sh` takes over the logs so far and runs the script that was cut off again. If later scripts need what an earlier one made (a disk, a build), name those scripts in the start file: `setup="014 016"`. The cut-off script's log is kept as `NNN-lost1.log`.
 - **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
 - **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
+
+First real use, 2026-12-24: three Macs were lost between 09:52 and 10:00 UTC. Each run was ended five to six minutes after the last log and started again; new Macs came after 4 and 9 minutes for the first two. One session carried on. One failed, because GitHub refuses a job's token a ref to a commit whose workflow files are no longer on any branch; `claim.sh` now points its ref at the default branch.
 
 `vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
 
