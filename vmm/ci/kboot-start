@@ -1,1 +1,1 @@
-first=050  setup="050"  # 1020 new Mac: fewer calls, x2APIC, virtio-blk, memory and CPUs
+first=061  setup=""  # 1215 new Mac: kernel thread settings at 2, 4, 8 GB against 4 GB without

@@ -14,3 +14,4 @@ cd "$OUT"
 K=com.apple.security.uvm-names-network-interfaces
 [ -f rec-quiet.cdr ] || image quiet UNCOMPRESS=System/Library/dyld BOOT_ARGS="serial=0" NETKEY=$K
 ls -l rec-quiet.cdr
+cc -O2 -o "$OUT/hostbench" "$W/vmm/tools/hostbench.c" && "$OUT/hostbench" "$OUT/rec-quiet.cdr"
