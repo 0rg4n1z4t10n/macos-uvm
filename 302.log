@@ -1,0 +1,40 @@
+== 302
+CoreTypes.pkg
+MobileDevice.pkg
+MobileDeviceDevelopment.pkg
+XcodeSystemResources.pkg
+com.apple.pkg.MobileDevice
+com.apple.pkg.CoreTypes.1900A26
+com.apple.pkg.MobileDeviceDevelopment
+com.apple.pkg.XcodeSystemResources
+com.apple.pkg.CoreTypes.1900A22
+package-id: com.apple.pkg.MobileDevice
+version: 4.0.0.0.1.1759975070
+volume: /
+location: Library/Apple/
+install-time: 1797314374
+groups: com.apple.findsystemfiles 
+/Library/Apple/System/Library/Receipts/com.apple.pkg.MobileDevice.bom
+/Library/Apple/System/Library/Receipts/com.apple.pkg.MobileDevice.plist
+No receipt for 'com.apple.pkg.CoreTypes' found at '/'.
+/Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A22.bom
+/Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A22.plist
+/Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A26.bom
+/Library/Apple/System/Library/Receipts/com.apple.pkg.CoreTypes.1900A26.plist
+package-id: com.apple.pkg.XcodeSystemResources
+version: 26.3.0.0.1771627831
+volume: /
+location: 
+install-time: 1797315823
+/Library/Apple/System/Library/Receipts/com.apple.pkg.XcodeSystemResources.bom
+/Library/Apple/System/Library/Receipts/com.apple.pkg.XcodeSystemResources.plist
+package-id: com.apple.pkg.MobileDeviceDevelopment
+version: 16.4.0.9000000001.1667398374
+volume: /
+location: Library/Apple/
+install-time: 1797312903
+groups: com.apple.FindSystemFiles.pkg-group com.apple.DevToolsNonRelocatable.pkg-group com.apple.DevToolsNonRelocatableShared.pkg-group com.apple.iPhoneSDK.pkg-group 
+/Library/Apple/System/Library/Receipts/com.apple.pkg.MobileDeviceDevelopment.bom
+/Library/Apple/System/Library/Receipts/com.apple.pkg.MobileDeviceDevelopment.plist
+No receipt for 'com.apple.pkg.XcodeExtensionSupport' found at '/'.
+[exit 1 after 7 s]

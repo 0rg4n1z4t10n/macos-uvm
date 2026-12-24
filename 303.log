@@ -1,0 +1,3 @@
+== 303
+runtime disk: none
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/boot.sh: line 10:  4012 Terminated: 15          "$T/vm.sh" start "$PWD/root.raw" "$PWD/work.dmg" ${r:+"/dev/r$r,ro"} "$@"

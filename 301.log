@@ -1,0 +1,78 @@
+== 301
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+10240	work.dmg
+GPT now covers 12582912 sectors
+Finished APFS operation
+mkroot: root mounted (disk34s1) at 259 s
+1.8G	/tmp/uvm-root/System/Library/dyld
+mkroot: host shared cache copied at 490 s
+added 275 MB
+mkroot: host paths added at 520 s
+LaunchDaemons: 170 files, 56 removed
+LaunchAgents: 60 files, 20 removed
+sections: {'AppExtensions': 16, 'LaunchDaemons': 225, 'AppRemovalServices': 0, 'SystemLibraryTreeState': 403, 'Symlinks': 402}
+/dev/disk34s1   6.0Gi   2.8Gi   3.1Gi    48%     65k   32M    0%   /private/tmp/uvm-root
+mkroot: image written at 522 s
+mkxcode: disk made at 238 s
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/prep.sh: line 13: 45194 Killed: 9               "$T/device.sh" > devicelog.txt 2>&1
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/xxlimited.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_testimportmultiple.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/zlib.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/termios.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_decimal.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha1.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_codecs_kr.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_bisect.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_scproxy.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/syslog.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_datetime.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_asyncio.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_curses_panel.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_testinternalcapi.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_queue.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_elementtree.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_codecs_iso2022.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/cmath.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_codecs_hk.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_multibytecodec.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_json.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_zoneinfo.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_contextvars.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_statistics.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_struct.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_ctypes.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_heapq.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_codecs_jp.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_csv.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_testmultiphase.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_lsprof.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/unicodedata.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha256.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_testbuffer.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_opcode.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_tkinter.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_curses.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/math.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_multiprocessing.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha512.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_sha3.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_testcapi.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/nis.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/select.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_dbm.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_codecs_tw.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_random.cpython-39-darwin.so: No such file or directory
+ditto: /private/tmp/uvm-xcode/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/lib-dynload/_socket.cpython-39-darwin.so: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/prep.sh: line 14: 23537 Killed: 9               "$T/mkxcode.sh" "$PWD/xcode.dmg"
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/prep.sh: line 14: 23536 Killed: 9               ( "$T/runtime.sh" > runtime.txt 2>&1; "$T/device.sh" > devicelog.txt 2>&1; "$T/putdevice.sh" >> devicelog.txt 2>&1 )
+
+real	5m45.790s
+user	0m0.155s
+sys	0m13.606s
+/dev/disk34s1   9.8Gi   3.8Gi   6.0Gi    39%      13   63M    0%   /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.xMstRzXusB
+20747159040 bytes transferred in 755.580798 secs (27458558 bytes/sec)
+-rw-r--r--  1 runner  staff  20747159040 Dec 24 03:22 runtime.raw
+
+real	25m52.481s
+user	0m8.944s
+sys	3m37.378s

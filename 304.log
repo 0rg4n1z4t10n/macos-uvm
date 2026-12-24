@@ -1,0 +1,5 @@
+== 304
+ls: *.raw: No such file or directory
+-rw-r--r--  1 runner  staff   1338634905 Dec 24 02:57 BaseSystem.dmg
+-rw-r--r--@ 1 runner  staff  10737418240 Dec 24 02:59 work.dmg
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-304.sh: line 3: 45529 Killed: 9               sleep 2
