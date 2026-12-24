@@ -85,6 +85,30 @@ again with new values, so the ten waits stay.
 | Kernel put in place once, then mapped with `--map-kernel` | Unpacking and patching at each start costs the rest of that time. Each start still gets a random kernel address | Expected. The report times both |
 | First program found by sampling every 0.5 ms | No change to the guest is needed | Measured on a Mac. The report compares starts without interruptions, to show what the sampling costs |
 
+## The base
+
+| Choice | Why | State |
+|---|---|---|
+| Apple's recovery system as the base | It comes with the restore image we already use, is made to run without a login, and holds the shell, network tools, the library cache, Safari and WebKit. The restore RAM disk used before has none of the last three | Answers commands under emulation |
+| Decrypted with the key Apple's key service hands out | The recovery system for virtual machines is encrypted. Its header names Apple's public key service, and macOS's own `aea` tool decrypts it. Nothing is worked around, and each Mac does it for itself | Works on GitHub's Macs. Pedro was told |
+| Written anew as one HFS+ volume | The kernel mounts it without APFS's containers and snapshots. We leave out drivers for real Macs, and the same input gives the same bytes | As on Intel |
+| Our two programs in the trust cache | The kernel runs only programs it knows before Apple's signature service is up. The list is ours to extend because we load it | Measured on a Mac for the first process |
+| `uvm-net` signed with Apple's network entitlement | macOS lets only entitled programs name a network card. The trust cache makes the kernel accept the entitlement, so no kernel change is needed. The Intel route changes a string in the driver | Under emulation: `en0` is there |
+| Root as a mapped RAM disk (`+base`) | No kernel change. Costs address space, not memory, since pages are read from the file when used. The guest counts the disk as part of its own memory | Under emulation |
+| Root on our disk device (`+base-disk`), one branch of the kernel skipped | The kernel stops for any root disk that isn't a RAM disk or sealed by Apple ("rootvp not authenticated"). We turn the branch after that check into nothing, in memory. The disk itself stays read-only | Under emulation. The real Mac decides which of the two becomes the default |
+| Kernel arguments `rd=md0` only for the RAM disk, `root-matching` with the partition's UUID for the disk | With several disks the root isn't always the first one. The UUID is the volume's own | Under emulation, root was `disk1` with two layers |
+| Shown memory includes the mapped disk | The kernel compares the tree's `dram-size` with the arguments, and both with where things lie. Any other split stops it with "inconsistent DRAM size" or "total memory size" | Under emulation |
+
+## Our disk and network devices
+
+| Choice | Why | State |
+|---|---|---|
+| Own virtio-blk, not the Intel monitor's | That one is tied to its block layer and one queue thread. Ours answers small reads on the asking processor and gives larger ones to four threads | Tests on Linux; the limit of 64 KB is a guess until the Mac run |
+| Network frames over a datagram socket, in vfkit's protocol | gvproxy (Apache-2.0, used by Podman) speaks it and needs no administrator rights. A helper with vmnet can sit behind the same socket later | Under emulation |
+| gvproxy as its makers built it, pinned by its hash | It's a Go program of its own. Building it adds nothing | Used by the test |
+| The card looks for the switch from its own thread | The start doesn't wait for gvproxy. What the guest sends before that stays in its queue | Tests on Linux |
+| The card's settings area is 64 bytes long | Apple's driver showed an address of zeros with the 8 bytes that the fields need, and never read them | Being checked |
+
 ## Still to separate
 
 Each of these is on because it works, not because its share is known. After the first run on a real Mac, turn them off one at a

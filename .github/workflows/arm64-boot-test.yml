@@ -11,13 +11,9 @@ permissions:
   contents: read
 
 jobs:
-  parts:
+  tests:
     name: Loader and decoder tests
     runs-on: ubuntu-latest
-    outputs:
-      app: ${{ steps.c.outputs.app }}
-      rig: ${{ steps.c.outputs.rig }}
-      rig_on: ${{ steps.c.outputs.rig_on }}
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -31,6 +27,16 @@ jobs:
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
           sudo ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
           for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
+
+  parts:
+    name: What this push asks for
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.c.outputs.app }}
+      rig: ${{ steps.c.outputs.rig }}
+      rig_on: ${{ steps.c.outputs.rig_on }}
+    steps:
+      - uses: actions/checkout@v4
       - id: c
         env:
           GH_TOKEN: ${{ github.token }}

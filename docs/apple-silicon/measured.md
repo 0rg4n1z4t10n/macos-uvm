@@ -1,5 +1,39 @@
 # Measured on a real Apple silicon Mac
 
+## Boot test 0.0.6: our first process answers a command
+
+Pedro's M5 Max, macOS 26.7.2, 2026-12-24. Same guest, with our own first process in front of Apple's launchd. Milliseconds from the start
+of our tool, five starts each, no network and no real disk.
+
+| Start | Kernel entered | First program | Agent ready | First command answered |
+|---|---|---|---|---|
+| As 0.0.5 | 66 to 68 | 248 to 249 (one 136) | - | - |
+| Image4 waits set to 0 | 63 to 69 | 139 to 145 | - | - |
+| Disk mapped | 24 to 28 | 97 to 106 | - | - |
+| Disk and kernel mapped | 6 (first 10) | 83 to 88 (first 168) | - | - |
+| **Our first process, 4 processors, 4 GB** | **9** | **99 to 103** | **128 to 131** | **140 to 143** |
+| Never interrupted for sampling | 9 | - | 128 to 131 | 140 to 143 |
+| Own keys for each process | 9 to 10 | - | 126 to 131 | 137 to 143 |
+| 1 processor | 9 | - | 131 to 132 | 143 to 144 |
+| 2 processors | 9 to 12 | - | 127 to 134 | 139 to 146 |
+| 2 GB | 9 | - | 125 to 128 | 136 to 140 |
+
+- **30 of 30 starts with our first process answered**, in 136 to 146 ms.
+- **What each change was worth:** no Image4 waits about 100 ms, disk mapped about 40, kernel mapped about 15.
+- **Where the rest goes:** 9 ms until the kernel runs, about 90 in the kernel, 28 from the first program to the agent, 12 for the command.
+- **No measurable difference:** number of processors, 2 or 4 GB, one key set for all or one for each process, sampling.
+- **The start with every device of Apple's tree panicked** in the driver of the PCI bus's interrupts. That start had no PCI bus from us, so
+  the test was wrong, not the tree. The whole tree must always come with our bus.
+
+## The real base, under emulation only
+
+Apple's recovery system 27.3.1 as the base, on GitHub's Macs under QEMU, where times mean nothing. It answers commands with the base mapped
+as a RAM disk and with the base on our disk device. With our network card and gvproxy it gets an address and fetches pages over http and
+https. Two extra disks are mounted as layers, their folders are on the agent's PATH, and a program with only an ad hoc signature runs from
+one.
+
+## Boot test 0.0.5
+
 Boot test 0.0.5 on Pedro's Mac, 2026-12-24: M5 Max, 128 GB, macOS 26.7.2. Guest: Apple's kernel from macOS 27.3.1 with recovery's RAM
 disk. "First program" is the first instruction of macOS's own launchd. No command of ours ran in the guest yet.
 
