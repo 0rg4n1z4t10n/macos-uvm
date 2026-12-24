@@ -33,7 +33,7 @@ they are never uploaded, cached or logged.
 ## Direct boot
 
 `uvm-vmm -f kcboot` starts a collection with our kernel without firmware, OpenCore or boot.efi, up to a shell
-(run 51527756360, `kcboot-trace`, 2026-12-24). Apple's kernel stops there in three collections out of three: a destructor
+(run 51527756360, `kcboot-trace`, 2026-12-24). Apple's kernel stops there, with recovery's own collection and with only the drivers we load (`306.log`): a destructor
 inside `OSKext::removeKextBootstrap` calls `bootstrapPublishPlatformData`, which waits for a service that never appears
 (found by the VMM thread's thread dump). The public source has no such function, so our kernel doesn't stop, and doesn't
 publish whatever that function publishes; `live/405.sh` lists the difference. `direct.sh` has the helpers for timed boots.
