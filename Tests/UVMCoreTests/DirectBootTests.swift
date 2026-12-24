@@ -149,3 +149,31 @@ final class DirectBootSupervisorTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: s.spec.vmDirectory.appendingPathComponent("tries"), encoding: .utf8), "1\n")
     }
 }
+
+final class LayerManifestTests: XCTestCase {
+    let dir = URL(fileURLWithPath: "/tmp")
+
+    func testLayerDescriptor() throws {
+        let m = try BuildManifest.parse("""
+        from: recovery:15
+        layer:
+          name: tools
+          order: 50
+          path: [bin, opt/node/bin]
+          services: jobs/com.example.db.plist
+        """, baseDirectory: dir)
+        XCTAssertEqual(m.layer.name, "tools")
+        XCTAssertEqual(String(decoding: m.layer.descriptor!, as: UTF8.self),
+                       #"{"order":50,"path":["bin","opt\/node\/bin"],"services":["jobs\/com.example.db.plist"]}"#)
+        XCTAssertNil(try BuildManifest.parse("from: recovery", baseDirectory: dir).layer.descriptor)
+        XCTAssertEqual(try BuildManifest.parse("from: recovery", baseDirectory: dir).layer.name, "uvmdata")
+    }
+
+    func testLayerRefusals() {
+        for bad in ["layer: {path: [/usr/bin]}", "layer: {path: [a/../b]}", "layer: {services: ['a:b']}",
+                    "layer: {order: 1000}", "layer: {name: 'a b'}", "layer: {extra: 1}"] {
+            XCTAssertThrowsError(try BuildManifest.parse("from: recovery\n" + bad, baseDirectory: dir), bad)
+        }
+        XCTAssertThrowsError(try BuildManifest.parse("from: ipsw:latest\nlayer: {path: [bin]}", baseDirectory: dir))
+    }
+}

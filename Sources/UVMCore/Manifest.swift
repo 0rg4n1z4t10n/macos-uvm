@@ -78,6 +78,57 @@ public struct BuildManifest: Equatable, Sendable {
     public var recoveryScript: [String]?
     /// Directory relative paths are resolved against.
     public var baseDirectory: URL
+    /// The disk a recovery-based build writes, and what it adds to the guest (uvm-layer.json, vmm/guest/README.md).
+    public var layer = Layer()
+
+    public struct Layer: Equatable, Sendable {
+        public var name = "uvmdata"
+        public var path: [String] = []
+        public var services: [String] = []
+        public var order: Int?
+
+        public init() {}
+
+        /// The layer's uvm-layer.json, or nil when it adds nothing.
+        public var descriptor: Data? {
+            guard !path.isEmpty || !services.isEmpty || order != nil else { return nil }
+            var object: [String: Any] = [:]
+            if let order { object["order"] = order }
+            if !path.isEmpty { object["path"] = path }
+            if !services.isEmpty { object["services"] = services }
+            return try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+        }
+
+        static func parse(_ node: Any) throws -> Layer {
+            guard let map = node as? [String: Any] else { throw UVMError.usage("layer must be a mapping") }
+            if let unknown = map.keys.first(where: { !["name", "path", "services", "order"].contains($0) }) {
+                throw UVMError.usage("unknown key layer.\(unknown)")
+            }
+            var layer = Layer()
+            if let name = map["name"] {
+                layer.name = "\(name)"
+                guard !layer.name.isEmpty, layer.name.count <= 27,
+                      layer.name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" || $0 == ".") }),
+                      !layer.name.hasPrefix(".")
+                else { throw UVMError.usage("layer.name is a volume name: up to 27 letters, digits, '-', '_' or '.'") }
+            }
+            func paths(_ key: String) throws -> [String] {
+                guard let value = map[key] else { return [] }
+                let list = (value as? [Any])?.map { "\($0)" } ?? ["\(value)"]
+                for p in list where p.isEmpty || p.hasPrefix("/") || p.contains(":") || p.split(separator: "/").contains("..") {
+                    throw UVMError.usage("layer.\(key): '\(p)' must be a path inside the layer (no leading /, no .., no :)")
+                }
+                return list
+            }
+            layer.path = try paths("path")
+            layer.services = try paths("services")
+            if let order = map["order"] {
+                guard let n = Int("\(order)"), (0...999).contains(n) else { throw UVMError.usage("layer.order is 0 to 999") }
+                layer.order = n
+            }
+            return layer
+        }
+    }
 
     public static let defaultFileNames = ["uvm.yaml", "uvm.yml", "Uvmfile"]
 
@@ -110,7 +161,7 @@ public struct BuildManifest: Equatable, Sendable {
             throw UVMError.usage("manifest must be a YAML mapping")
         }
         let known: Set<String> = ["apiVersion", "kind", "from", "cpus", "memory", "disk", "display", "user",
-                                  "env", "labels", "provision", "metadata", "sip", "recovery"]
+                                  "env", "labels", "provision", "metadata", "sip", "recovery", "layer"]
         if let unknown = root.keys.first(where: { !known.contains($0) }) {
             throw UVMError.usage("unknown manifest key '\(unknown)'")
         }
@@ -177,6 +228,10 @@ public struct BuildManifest: Equatable, Sendable {
         if let recovery = root["recovery"] {
             guard let list = recovery as? [Any] else { throw UVMError.usage("recovery must be a list of steps") }
             manifest.recoveryScript = list.map { "\($0)" }
+        }
+        if let layer = root["layer"] {
+            guard case .recovery = source else { throw UVMError.usage("layer: is for images built from recovery") }
+            manifest.layer = try Layer.parse(layer)
         }
         manifest.env = try stringMap(root["env"], "env")
         manifest.labels = try stringMap(root["labels"], "labels")

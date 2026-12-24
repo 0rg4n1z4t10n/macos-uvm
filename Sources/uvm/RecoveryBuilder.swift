@@ -12,8 +12,8 @@ import Glibc
 /// Each step's data disk is cached under a key chained from the base and the steps.
 @MainActor
 final class RecoveryBuilder {
-    static let dataDisk = "uvmdata"
-    static let guestData = "/Volumes/uvmdata"
+    var dataDisk: String { manifest.layer.name }
+    var guestData: String { "/Volumes/" + manifest.layer.name }
 
     let store: Store
     let manifest: BuildManifest
@@ -44,12 +44,14 @@ final class RecoveryBuilder {
         config.base = base
         config.osVersion = base.osVersion
         config.osBuild = base.osBuild
-        config.disks = [DiskSpec(name: Self.dataDisk, size: dataSize)]
+        config.disks = [DiskSpec(name: dataDisk, size: dataSize)]
         config.labels = manifest.labels
         config.created = nil
 
         var keys: [String] = []
-        var key = Self.hash("recovery", base.sha256, base.recipe, String(dataSize), String(config.cpuCount), String(config.memorySize))
+        let descriptor = manifest.layer.descriptor.map { String(decoding: $0, as: UTF8.self) } ?? ""
+        var key = Self.hash("recovery", base.sha256, base.recipe, String(dataSize), String(config.cpuCount), String(config.memorySize),
+                            dataDisk, descriptor)
         keys.append(key)
         for step in manifest.steps {
             key = Self.hash(key, try describe(step))
@@ -61,15 +63,15 @@ final class RecoveryBuilder {
         defer { try? FileManager.default.removeItem(at: work) }
         try bundle.writeConfig(config)
         try FileManager.default.copyItem(at: baseDisk, to: bundle.diskURL)
-        try FileManager.default.createDirectory(at: bundle.diskURL(named: Self.dataDisk).deletingLastPathComponent(),
+        try FileManager.default.createDirectory(at: bundle.diskURL(named: dataDisk).deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
 
         var done = 0
         if useCache {
             for i in stride(from: keys.count - 1, through: 0, by: -1) {
-                let cached = cacheRoot.appendingPathComponent(keys[i]).appendingPathComponent("\(Self.dataDisk).img")
+                let cached = cacheRoot.appendingPathComponent(keys[i]).appendingPathComponent("\(dataDisk).img")
                 if FileManager.default.fileExists(atPath: cached.path) {
-                    try FileManager.default.copyItem(at: cached, to: bundle.diskURL(named: Self.dataDisk))
+                    try FileManager.default.copyItem(at: cached, to: bundle.diskURL(named: dataDisk))
                     done = i + 1
                     log(i == 0 ? "data disk from cache" : "steps 1-\(i) from cache")
                     break
@@ -77,7 +79,7 @@ final class RecoveryBuilder {
             }
         }
         if done == 0 {
-            try makeDataDisk(at: bundle.diskURL(named: Self.dataDisk), size: dataSize)
+            try makeDataDisk(at: bundle.diskURL(named: dataDisk), size: dataSize)
             try saveToCache(bundle, key: keys[0])
             done = 1
         }
@@ -122,10 +124,13 @@ final class RecoveryBuilder {
         try? FileManager.default.removeItem(at: src)
         try FileManager.default.createDirectory(at: src.appendingPathComponent("work"), withIntermediateDirectories: true)
         FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-session").path, contents: nil)
+        if let descriptor = manifest.layer.descriptor {
+            FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-layer.json").path, contents: descriptor)
+        }
         defer { try? FileManager.default.removeItem(at: src) }
         let out = url.deletingPathExtension()
         let mb = max(64, size / (1024 * 1024))
-        try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", Self.dataDisk,
+        try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", dataDisk,
                           "-size", "\(mb)m", "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", src.path, out.path])
         try FileManager.default.moveItem(at: out.appendingPathExtension("cdr"), to: url)
         #else
@@ -137,7 +142,7 @@ final class RecoveryBuilder {
         let dir = cacheRoot.appendingPathComponent(key)
         try? FileManager.default.removeItem(at: dir)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try FileManager.default.copyItem(at: bundle.diskURL(named: Self.dataDisk), to: dir.appendingPathComponent("\(Self.dataDisk).img"))
+        try FileManager.default.copyItem(at: bundle.diskURL(named: dataDisk), to: dir.appendingPathComponent("\(dataDisk).img"))
     }
 
     private func snapshot(handle: VMHandle, bundle: VMBundle, key: String) async throws {
@@ -163,7 +168,7 @@ final class RecoveryBuilder {
             guard let data = try? Data(contentsOf: url) else { throw UVMError.notFound("script \(url.path)") }
             return Self.hash("script", Digest.sha256(data), args.joined(separator: "\u{0}"), envText(env))
         case let .copy(src, dst, _):
-            return Self.hash("copy", try Self.contentHash(manifest.resolve(src)), try Self.guestPath(dst))
+            return Self.hash("copy", try Self.contentHash(manifest.resolve(src)), try guestPath(dst))
         case .reboot, .disable, .offline:
             throw UVMError.usage("recovery-based images support run, script and copy steps")
         }
@@ -171,7 +176,7 @@ final class RecoveryBuilder {
 
     /// Only the data disk is kept, so copies go there: relative paths are under
     /// /Volumes/uvmdata, and absolute ones must be too.
-    static func guestPath(_ dst: String) throws -> String {
+    func guestPath(_ dst: String) throws -> String {
         if dst.hasPrefix("/") {
             guard dst == guestData || dst.hasPrefix(guestData + "/") else {
                 throw UVMError.usage("copy destination \(dst) would be lost: only the data disk (\(guestData)) is kept in recovery-based images")
@@ -195,7 +200,7 @@ final class RecoveryBuilder {
             try check(await exec(handle, ["/bin/bash", guest] + args, env: env), n)
         case let .copy(src, dst, _):
             let url = manifest.resolve(src)
-            let target = try Self.guestPath(dst)
+            let target = try guestPath(dst)
             log("step \(n): copy \(url.lastPathComponent) to \(target)")
             try await copy(handle, from: url, to: target, step: n)
         case .reboot, .disable, .offline:
@@ -231,9 +236,9 @@ final class RecoveryBuilder {
     private func exec(_ handle: VMHandle, _ argv: [String], env: [String: String], stdin: Data? = nil) async throws -> Int32 {
         var merged = manifest.env
         for (k, v) in env { merged[k] = v }
-        merged["UVM_DATA"] = Self.guestData
+        merged["UVM_DATA"] = guestData
         let channel = try await handle.connectAgent()
-        let request = AgentProtocol.Request(op: .exec, argv: argv, env: merged, user: "root", cwd: Self.guestData)
+        let request = AgentProtocol.Request(op: .exec, argv: argv, env: merged, user: "root", cwd: guestData)
         let log = self.log
         return try await Task.detached {
             try AgentClient.exec(channel, request,
