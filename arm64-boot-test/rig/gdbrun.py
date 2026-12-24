@@ -115,7 +115,24 @@ def trace(depth=9):
     return [where(a | 0xffff800000000000) for a in out]
 
 
-cmd("qSupported")
+cmd("qSupported:qXfer:features:read+")
+
+
+def feature(name):
+    out = ""
+    while True:
+        r = cmd(f"qXfer:features:read:{name}:{len(out):x},ffb")
+        if not r or r[0] not in "lm": return out
+        out += r[1:]
+        if r[0] == "l": return out
+
+
+sysregs = {}
+for x in re.findall(r'href="([^"]+)"', feature("target.xml")):
+    for r in re.findall(r"<reg [^>]*>", feature(x)):
+        a = dict(re.findall(r'(\w+)="([^"]*)"', r))
+        if "regnum" in a: sysregs[a["name"]] = int(a["regnum"])
+print("registers:", {n: sysregs.get(n) for n in ("cpsr", "VBAR_EL1", "ESR_EL1", "FAR_EL1", "ELR_EL1", "SPSR_EL1", "SP_EL0")}, len(sysregs))
 actions = {va: ("reg", w) for va, w in impdef.items()}
 for a, n in syms:
     if n in WAITS or any(m in n for m in MATCHES): actions[a] = ("wait", n)

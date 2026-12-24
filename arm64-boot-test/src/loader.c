@@ -234,7 +234,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
     dt_set(gic, "reg", greg, sizeof greg);
     static const char *never[] = {"gfx", "iosurface-mapper", "avp-ctrr"};
-    static const char *extra[] = {"aes", "avp-rtc", "pvpanic", "pcie", "pl061-buttons"};
+    static const char *extra[] = {"avp-rtc", "pvpanic", "pcie", "pl061-buttons"};
     for (size_t i = 0; i < sizeof never / sizeof *never; i++) dt_remove_child(io, never[i]);
     if (m->minimal_tree) {
         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
@@ -243,6 +243,12 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         dt_remove_child(io, "pl031-rtc");
     }
     dt_setrange(dt_child(io, "uart0"), "reg", m->uart - soc, 0x1000);
+    dt_node *aes = dt_child(io, "aes");
+    dt_prop *areg = aes ? dt_get(aes, "reg") : NULL, *airq = aes ? dt_get(aes, "interrupts") : NULL;
+    if (areg && areg->len >= 32 && airq && airq->len >= 4) {
+        for (int i = 0; i < 2; i++) l->aes_pa[i] = soc + rd64(areg->data + i * 16);
+        l->aes_irq = rd32(airq->data);
+    }
     if (!dt_path(root, "options")) return -1;
     return 0;
 }

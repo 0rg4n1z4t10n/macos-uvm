@@ -33,6 +33,8 @@ typedef struct {
 typedef struct {
     uint64_t entry_pa, bootargs_pa, kc_pa, kc_va, kc_size, tc_pa, dt_pa, dt_size, ramdisk_pa, top_pa, virt_base;
     uint64_t load_start;
+    uint64_t aes_pa[2];
+    uint32_t aes_irq;
     int nsites;
     uint64_t site_va[MAX_SITES];
     int nkexts;

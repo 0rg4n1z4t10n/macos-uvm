@@ -165,6 +165,14 @@ static int place(const char *dir, const char *extra) {
         if ((w[i] & 0xffd80000) == 0xd5180000 && (crn == 11 || crn == 15) && boot_symbol(&l, l.kc_va + i * 4))
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
+    [j appendFormat:@"aes %#llx\naes2 %#llx\naes_irq %#x\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq];
+    int found[2] = {0, 0};
+    for (uint64_t i = 0; i < l.kc_size / 4 && !(found[0] && found[1]); i++) {
+        if (!strstr(boot_symbol(&l, l.kc_va + i * 4) ?: "", "kernel")) continue;
+        if (!found[0] && (w[i] & ~31u) == 0xd5184020) found[0] = 1, [j appendFormat:@"set_elr %#llx\nset_elr_reg %#x\n", l.kc_va + i * 4, w[i] & 31];
+        if (!found[1] && w[i] == 0xd69f03e0) found[1] = 1, [j appendFormat:@"eret %#llx\n", l.kc_va + i * 4];
+    }
+    printf("aes %#llx %#llx interrupt %#x, helper instructions %d %d\n", l.aes_pa[0], l.aes_pa[1], l.aes_irq, found[0], found[1]);
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
     [j writeToFile:[d stringByAppendingPathComponent:@"layout.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
     write_symbols(&l, [d stringByAppendingPathComponent:@"symbols.txt"]);
