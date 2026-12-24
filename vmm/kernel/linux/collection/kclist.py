@@ -26,3 +26,5 @@ print("text per key, roughly:", size.most_common(20))
 gone = [(b, n, q.get("CFBundleIdentifierKernel", q.get("CFBundleIdentifier"))) for b, n, q in per if q.get("CFBundleIdentifierKernel", q.get("CFBundleIdentifier", b)) not in have]
 print("naming a bundle that is not listed:", gone or "none")
 print("libraries not listed:", sorted({(x["CFBundleIdentifier"], l) for x in k for l in x.get("OSBundleLibraries") or {} if l not in have}) or "none")
+for c in ("IOResources", "IOPlatformExpertDevice", "IOACPIPlatformDevice", "IOPCIDevice"):
+    print(c + ":", " ".join(sorted({b.replace("com.apple.", "") + ("" if q.get("IOMatchCategory") is None else "/" + str(q["IOMatchCategory"])) for b, n, q in per if q.get("IOProviderClass") == c})))

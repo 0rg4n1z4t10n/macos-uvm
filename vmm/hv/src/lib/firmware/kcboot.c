@@ -505,22 +505,31 @@ load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
 	}
 }
 
-/* With UVM_VMM_TRIM=1. UVM_VMM_DROP_CLASSES=A,B*: drivers for these provider classes (B*: all that start with B) stay out of the kext list. */
-static int
-may_go(void *classes, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
+/* Whether NAME is in LIST: names with commas between them, X* for all that start with X. */
+static bool
+listed(const char *list, const char *name, size_t name_len)
 {
-	(void)bundle, (void)bundle_len;
-	if (what == KC_TRIM_KEY)
-		return 1;
-	if (what != KC_TRIM_PERSONALITY || name == NULL)
-		return 0;
-	for (const char *c = classes; *c; c += strcspn(c, ","), c += *c == ',') {
+	for (const char *c = list; c != NULL && *c; c += strcspn(c, ","), c += *c == ',') {
 		size_t len = strcspn(c, ",");
 		if (len > 1 && c[len - 1] == '*' ? name_len >= len - 1 && memcmp(c, name, len - 1) == 0
 		    : name_len == len && memcmp(c, name, len) == 0)
-			return 1;
+			return true;
 	}
-	return 0;
+	return false;
+}
+
+/*
+ * With UVM_VMM_TRIM=1, what stays out of the kext list: keys the kernel doesn't read, the matching entries for the provider classes
+ * in UVM_VMM_DROP_CLASSES, and those of the bundles in UVM_VMM_DROP_DRIVERS. The bundles themselves stay listed.
+ */
+static int
+may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
+{
+	const char *const *drop = ctx;
+
+	if (what != KC_TRIM_PERSONALITY)
+		return what == KC_TRIM_KEY;
+	return listed(drop[1], bundle, bundle_len) || (name != NULL && listed(drop[0], name, name_len));
 }
 
 static void
@@ -531,14 +540,14 @@ trim_kext_list(const uint8_t *segment)
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
 		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
 			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
-	char *classes = getenv("UVM_VMM_DROP_CLASSES");
+	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS")};
 
 	if (at < vmaddr || at >= vmaddr + vmsize)
 		return;
 	char *list = gpa(at - KERNEL_BASE);
 	size_t room = vmaddr + vmsize - at, was = strnlen(list, room);
 	double before = seconds();
-	size_t now = kc_trim_prelink_info(list, room, classes != NULL ? may_go : NULL, classes);
+	size_t now = kc_trim_prelink_info(list, room, may_go, drop);
 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
