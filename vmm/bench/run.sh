@@ -25,21 +25,36 @@ push() {
 host() { ./hostbench "$1" | tee -a log/host.txt | sed -n 's/^hostbench: first touch 1 GiB \([0-9]*\) ms, memset 1 GiB \([0-9]*\) ms, 300M multiply-adds \([0-9]*\) ms, read [0-9]* MB uncached \([0-9]*\) ms.*/HOST \1 \2 \3 \4/p' >> log/bench.txt; }
 clone() { cp -c "$1" "$2" 2> /dev/null || cp "$1" "$2"; cat "$2" > /dev/null; }
 
+# outside DIR: once the VM in DIR has answered its first command, when it first finds a name and gets an answer from a web server (web.t).
+outside() {
+  until [ -s "$1/cmd.t" ] || [ -e "$1/over" ]; do sleep 0.02; done
+  [ -s "$1/cmd.t" ] || return
+  sudo python3 "$B/uvmctl.py" --vsock "$1" exec --timeout 45 -- /usr/local/uvm/lookup -t github.com 2> /dev/null | python3 -c '
+import sys, time
+t0 = float(open(sys.argv[1] + "/t0").read())
+for line in iter(sys.stdin.readline, ""):
+    if line.split():
+        print(line.split()[0], "%.2f" % (time.time() - t0))' "$1" > "$1/web.t"
+}
+
 # start TAG direct|firmware IMAGE VAR=VALUE...: a fresh copy of the image, in memory as far as the Mac keeps it there, and one start.
 start() {
-  local tag=$1 way=$2 image=$3 key=""; shift 3
+  local tag=$1 way=$2 image=$3 key="" dir w; shift 3
   [[ " $* " = *" NETKEY=1 "* ]] && key=$KEY
   if [ "$way" = direct ]; then
-    local dir=$OUT/vm-$tag
-    mkdir -p "$dir"; clone "image-$image/disk.img" "$dir/disk.img"
+    dir=$OUT/vm-$tag; mkdir -p "$dir"; clone "image-$image/disk.img" "$dir/disk.img"
     cp "image-$image/boot-uuid" "$dir/"; cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"
+    outside "$dir" & w=$!
     boot "$tag" env "$@" NETKEY= "$B/direct-boot.sh" "$dir/disk.img" "$dir"
+    touch "$dir/over"; wait $w; cp "$dir/web.t" "log/web-$tag.txt" 2> /dev/null
     down "$tag"; sudo rm -rf "$OUT/vm-$tag"
   else
     VMDIR=$OUT/vm "$B/vm-down.sh" > /dev/null 2>&1; mkdir -p vm
     [ -e vm/BaseSystem.cdr ] || ln BaseSystem.cdr vm/
-    rm -f vm/uvmrec.cdr; clone "image-$image/disk.img" vm/uvmrec.cdr
+    dir=$OUT/vm; rm -f vm/uvmrec.cdr vm/cmd.t vm/t0 vm/over vm/web.t; clone "image-$image/disk.img" vm/uvmrec.cdr
+    outside "$dir" & w=$!
     "$trial" "$tag" BOOT_TIMEOUT=200 "$@" NETKEY="$key"
+    touch vm/over; wait $w; cp vm/web.t "log/web-$tag.txt" 2> /dev/null
     cp vm/vmm.err "log/vmm-$tag.err" 2> /dev/null
     VMDIR=$OUT/vm "$B/vm-down.sh" > /dev/null 2>&1
   fi
@@ -59,7 +74,7 @@ while read -r line <&3; do
   tag=$pos-${config//:/-}
   echo "== $(date -u +%T) $tag: $*"
   start "$tag" "$@" 2>&1 < /dev/null | tee "log/start-$tag.txt"
-  "$here/bench.py" row "$block" "$pos" "$config" < "log/start-$tag.txt" >> log/bench.txt
+  "$here/bench.py" row "$pos" "$config" "log/web-$tag.txt" < "log/start-$tag.txt" >> log/bench.txt
   tail -1 log/bench.txt; push
   if pgrep -f uvm-vmm-core > /dev/null; then echo "the VM of $tag doesn't stop: this block needs another Mac"; exit 1; fi
 done 3< plan.txt

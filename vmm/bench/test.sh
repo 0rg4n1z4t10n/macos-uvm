@@ -20,28 +20,30 @@ left() { fetch; python3 "$here/bench.py" plan "git:$dir/got" | python3 -c 'impor
 bins=bins-$(git -C "$root" rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git -C "$root" rev-parse HEAD:vmm/opencore | cut -c1-12)
 block() { mkdir -p "$dir/$1"; echo "$bins" > "$dir/$1/bins.name"; OUT=$dir/$1 GITHUB_REPOSITORY=none/none "$here/run.sh" "$1" > "$dir/$1.txt" 2>&1; }
 
-block add1-3; check "firmware starts and direct ones on one Mac" [ "$(grep -c '^START.* [0-9.]* [0-9.]* [0-9.]*$' "$dir/add1-3/log/bench.txt")" = 8 ]
+block add1-3; check "firmware starts and direct ones on one Mac" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ ' "$dir/add1-3/log/bench.txt")" = 8 ]
 block off1s1; check "a block without firmware starts" grep -q '^DONE' "$dir/off1s1/log/bench.txt"
 grep -q '^DONE' "$dir/off1s1/log/bench.txt" || tail -30 "$dir/off1s1.txt"
-check "its eight starts all answered" [ "$(grep -c '^START.* [0-9.]* [0-9.]* [0-9.]*$' "$dir/off1s1/log/bench.txt")" = 8 ]
+check "its eight starts all answered" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+$' "$dir/off1s1/log/bench.txt")" = 8 ]
 standin() { grep -h '^standin' "$dir/off1s1/log/vmm-$1.err"; }
 check "serial off reaches the kernel" [ "$(standin 2-off-serial | grep -c 'serial=3 delay')" = 1 ]
 check "the driver list off reaches the VMM" [ "$(standin 6-off-trim | grep -c ' TRIM=0')" = 1 ]
-check "the reference has every piece" [ "$(standin 1-ref-finished | grep -c 'virtio-blk hfs serial=0 delay.*keepsyms=1 named 4 4G .*BOOT_FLAGS=0x49.*FRESH_MEMORY=1.*PAGES_LATER=5000.*PAGE_CHUNK=1.*TRIM=1')" = 1 ]
+check "the reference has every piece" [ "$(standin 1-ref-finished | grep -vE 'PAGES_LATER|_WAIT|UNALIGNED|ALWAYS|LATE|TIMER|ROTATING' | grep -c 'blind virtio-blk hfs serial=0 delay.*keepsyms=1 named 4 4G .*BOOT_FLAGS=0x49.*FRESH_MEMORY=1.*PAGE_CHUNK=1.*TRIM=1')" = 1 ]
 check "nothing of a VM is left" [ -z "$(ls -d "$dir"/off1s1/vm-* 2> /dev/null)" ]
 check "the token isn't in the output" bash -c "! grep -rq secret-token '$dir/off1s1' '$dir/off1s1.txt'"
 check "the block isn't asked for again" bash -c "! grep -qw off1s1 <<< '$(left)'"
 
-setsid bash -c "OUT=$dir/off1s3 GITHUB_REPOSITORY=none/none '$here/run.sh' off1s3" > "$dir/lost.txt" 2>&1 &
-mkdir -p "$dir/off1s3"
-for _ in $(seq 100); do [ "$(grep -c '^START' "$dir/off1s3/log/bench.txt" 2> /dev/null)" -ge 3 ] 2> /dev/null && break; sleep 0.3; done
+setsid bash -c "OUT=$dir/off1s4 GITHUB_REPOSITORY=none/none '$here/run.sh' off1s4" > "$dir/lost.txt" 2>&1 &
+mkdir -p "$dir/off1s4"
+for _ in $(seq 100); do [ "$(grep -c '^START' "$dir/off1s4/log/bench.txt" 2> /dev/null)" -ge 3 ] 2> /dev/null && break; sleep 0.3; done
 sleep 0.5; kill -9 -- -$!;  pkill -QUIT -f standin/uvm-vmm-core || sudo -n pkill -QUIT -f standin/uvm-vmm-core; wait 2> /dev/null
 fetch
-check "a lost Mac's starts are kept" [ "$(git -C "$dir/got" show refs/bench/7-test-off1s3:bench.txt | grep -c '^START')" -ge 2 ]
-check "and its block is asked for again" grep -qw off1s3 <<< "$(left)"
-rm -rf "$dir/off1s3"; block off1s3
-check "the second try finishes it" bash -c "! grep -qw off1s3 <<< '$(left)'"
-check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
+check "a lost Mac's starts are kept" [ "$(git -C "$dir/got" show refs/bench/7-test-off1s4:bench.txt | grep -c '^START')" -ge 2 ]
+check "and its block is asked for again" grep -qw off1s4 <<< "$(left)"
+rm -rf "$dir/off1s4"; block off1s4
+check "the second try finishes it" bash -c "! grep -qw off1s4 <<< '$(left)'"
+block off1s3
+check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE 'TIMER_SIGNAL=always|MEM_UNALIGNED=1|VMNET_WAIT=1|IOAPIC_ALWAYS=1.*SMC_LATE=1|standin: screen')" = 5 ]
+check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s4/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"
 check "the table reads the branches" grep -q '| 6 | Silent serial line | +0.1' "$dir/table.md"
