@@ -9,13 +9,14 @@ measured that yet.
 
 | Gain | Size | How sure | With Apple's kernel |
 |---|---|---|---|
-| No firmware, OpenCore or boot.efi | about 10 s to the first command | 5 boots against 4, taking turns; the kernels differed too | Done: `kcboot` starts Apple's collection |
+| No firmware, OpenCore or boot.efi | about 10 s to the first command with our kernel, about 8 s with Apple's | 5 boots against 4, taking turns, our kernel only on the direct side; Apple's shipped collection on the direct boot in another session, 10.28 s (5 of 5) | Done: `kcboot` starts Apple's collection |
+| Our kernel instead of Apple's, all else equal | 1.0 s | 4 boots against 5, taking turns, spread as large as the gain; one of ours hung | Not explained yet |
 | Messages in whole strings (0001) | 3.7 s from kernel to shell with `serial=3` | 3 rounds of 3 | `serial=0` prints nothing, so there is nothing to save |
 | Boot memory freed in runs (0003) | none seen | 3 rounds of 3 | Not needed: the direct boot loads the kernel low, without the gap that this patch frees faster |
-| `pmap_init`'s tables not cleared (0202) | about 1.2 s | 1 to 2 boots, stopped early; to be repeated with its second version | The VMM's memory is zero already (0 of 10,633 pages weren't). One flag of one `kmem_alloc` call would have to change in memory |
+| `pmap_init`'s tables not cleared (0202) | about 1.2 s | 1 to 2 boots, stopped early; to be repeated with its second version | The VMM's memory is zero already (0 of 10,633 pages weren't). `kcboot` takes the flag out of the loaded copy with `UVM_VMM_FRESH_MEMORY=1`; Apple's 15.8.3 kernel has the place exactly once. Not booted yet |
 | Page structs set up later (0201) | small alone, about 0.6 s on top of 0202 | the same 2 rounds | `delay_above_gb=3` delays the top 1 GB, but `kernel_bootstrap_thread` then does the work before process 1. Skipping that call is a change in memory, and it needs what 0201's review found (free-memory targets, compressor, `mlock`) |
 | Less memory, or less address space | not measured on the direct boot | queued | The VMM's choice. `pmap_init`'s tables cover everything up to the last address: 5 GB for a 4 GB guest, because 1 GB of it sits above 4 GiB, but 3 GB for a 3 GB guest |
-| Fewer drivers | not measured on the direct boot | queued | `kmutil create` with Apple's kernel from the debug kit works, but the kit can't be shipped. Without it: leave drivers out through the device tree or `kcboot`'s copy of the collection |
+| Fewer drivers | 0.5 s with 79 of them (9.81 s against 10.28) | 5 boots each, taking turns, one slow outlier |  `kmutil create` with Apple's kernel from the debug kit works, but the kit can't be shipped. Without it: leave drivers out through the device tree or `kcboot`'s copy of the collection |
 | Process 1's start | about 2 s from `load_init_program` to its `main` | one log | Not the kernel's work. Mapping the library cache and checking its signature takes 0.6 s, `dyld` 1.1 s after that. XNU also starts x86_64 programs without `dyld` (`mach_loader.c`, "x86_64 static binaries allowed"), so a static process 1 could prepare disks and network while the library cache is mapped for the agent. Not tried |
 
 ## The direct boot's time, one boot with messages
