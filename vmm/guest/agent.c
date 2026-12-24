@@ -477,7 +477,7 @@ static void announce(void)
 		start_thread(NULL, ready_thread, NULL);
 }
 
-int agent_layers;
+int agent_layers, agent_signature;
 
 static void *layer_services(void *unused)
 {
@@ -488,7 +488,7 @@ static void *layer_services(void *unused)
 
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET] [--layers N] [--layer-services]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET] [--layers N] [--layer-services] [--signature]\n", stderr);
 	return 2;
 }
 
@@ -506,6 +506,10 @@ int agent_main(int argc, char **argv)
 		const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
 		if (!strcmp(a, "--no-vsock")) {
 			vsock = 0;
+			continue;
+		}
+		if (!strcmp(a, "--signature")) {
+			agent_signature = 1;
 			continue;
 		}
 		if (!strcmp(a, "--layer-services")) {
@@ -549,6 +553,10 @@ int agent_main(int argc, char **argv)
 	}
 
 	int inherited = successor ? take_over(successor) : -1;
+	if (inherited >= 0)
+		agent_log("listening in place of the agent before");
+	else if (successor && access(successor, F_OK) == 0)
+		agent_log("the agent before didn't hand over: %s", strerror(errno));
 	if (services)
 		start_thread(NULL, layer_services, NULL);
 	if (mux) {

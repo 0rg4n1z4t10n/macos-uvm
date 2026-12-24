@@ -1,1 +1,1 @@
-first=092  setup=""  # the product setup as uvm-start's default
+first=092  setup=""  # the product setup as uvm-start's default, with the library cache hashed for its code only

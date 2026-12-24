@@ -1,4 +1,4 @@
-# The kernel thread's product setup as the default of uvm-start: five plain starts and five with one layer, no switches but the layer's,
+# The kernel thread's product setup as the default of uvm-start, on a base made again with the control channel thread's c4df134 (library cache hashed for its code only, shorter read-ahead list): five plain starts and five with one layer, no switches but the layer's,
 # taking turns; hostspeed before each, UVM_VMM_CFG_MEM=1 on every other start.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1

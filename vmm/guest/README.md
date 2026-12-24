@@ -85,6 +85,15 @@ A library put on disk in place of a cached one is therefore ignored, as on a nor
 The first program with libraries also has the kernel read the library cache's signature and map the cache. After
 that a new program such as `true` takes about 25 ms.
 
+Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
+only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
+`CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
+hands to the kernel beside `uvm-init`'s start. Such an image
+needs the boot argument `cs_enforcement_disable=1`: the kernel otherwise wants one signature to cover the whole cache.
+Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash, so the agent holds
+commands, and `uvm-init` launchd, until `/var/run/uvm-signed` says so; if it never does, commands fail. `build/signed`
+shows how far the kernel has hashes for a file.
+
 ## Reading ahead
 
 Between process 1 and the first command, most of the time goes into waiting for the disk and into the first use of each
@@ -96,9 +105,10 @@ after the first command has ended (`/var/run/uvm-first-command`), so that it nev
 The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` makes it with one start of the image, and
 `ci/mkbase.sh` does so for a build without one. `uvm.warm=N` is a sum of 1 (helpers), 2 (the disk is asked first), 4 (helpers look
 up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel) and
-64 (2 is done by another process); 31 is the default.
+64 (2 is done by another process), 128 (the full signature is never handed over) and 256 (only after the first command), both for tests with `uvm.hold=0`, and 512 (two helpers in place of three); 31 is the default.
 
-`uvm-init` starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
+`uvm-init` starts the agent first, then the network's program and the disks in a thread while it sets up the folders
+(`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
 (`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
 
 ## Name lookups
