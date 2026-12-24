@@ -12,7 +12,17 @@ rm -rf "$WORK"; mkdir -p "$WORK"
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
 clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c || exit 1
+layer() {
+  local at="$WORK/layer-$1"; rm -rf "$at" "$at".*; mkdir -p "$at/bin" "$WORK/src"
+  printf '{"order": %s, "path": ["bin"]}\n' "$1" > "$at/uvm-layer.json"
+  printf '#!/bin/sh\necho script of layer %s\n' "$1" > "$at/bin/script-$1"; chmod +x "$at/bin/script-$1"
+  printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/src/p.c"
+  clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/src/p.c"
+  hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
+  echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
+}
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
+  { [[ "$3" != *uvm.layers=* ]] || for i in $(seq "${3##*uvm.layers=}"); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
@@ -29,3 +39,4 @@ done < rig/runs
 wait
 for n in "${names[@]}"; do echo "== $n"; cat "$WORK/$n/out.txt"; done
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
+[ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }

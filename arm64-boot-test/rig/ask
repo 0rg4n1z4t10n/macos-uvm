@@ -1,3 +1,4 @@
-cat /var/run/uvm-init.txt; ifconfig -a; cat /var/run/uvm-net.txt; cat /etc/resolv.conf; df -k
-curl -sS -m 100 -o /dev/null -w '%{http_code} %{time_namelookup} %{time_total}\n' http://captive.apple.com/
-netstat -rn; arp -an; ls -la /var/run
+mount; cat /var/run/uvm-disks.log; ls /Volumes /var/run/uvm-layers; echo $PATH
+script-1; script-2
+program-1; echo status $?
+curl -sS -m 60 -o /dev/null -w '%{http_code} %{time_namelookup} %{time_total}\n' https://www.apple.com/
