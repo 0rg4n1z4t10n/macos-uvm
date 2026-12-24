@@ -63,14 +63,20 @@ public protocol VMBackend {
     /// Guest architectures it runs on this host.
     var architectures: [String] { get }
     var features: Set<BackendFeature> { get }
+    /// What it can do for one image (defaults to `features`).
+    func features(for config: VMConfig) -> Set<BackendFeature>
     /// nil when usable here, else why not.
     func unavailableReason() -> String?
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
 }
 
 extension VMBackend {
-    public func require(_ feature: BackendFeature) throws {
-        guard features.contains(feature) else { throw UVMError.usage("the \(name) backend \(feature.missingMessage)") }
+    public func features(for config: VMConfig) -> Set<BackendFeature> { features }
+
+    public func require(_ feature: BackendFeature, for config: VMConfig) throws {
+        guard features(for: config).contains(feature) else {
+            throw UVMError.usage("the \(name) backend \(feature.missingMessage)\(config.base == nil && name == "vmm" ? " for images without a recovery base" : "")")
+        }
     }
 }
 
@@ -96,6 +102,12 @@ public final class ExternalBackend: VMBackend {
     public var availability: (() -> String?)?
     private let defaultFeatures: Set<BackendFeature>
     private var probedFeatures: Set<BackendFeature>?
+    /// Narrows `features` for one image.
+    public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
+
+    public func features(for config: VMConfig) -> Set<BackendFeature> {
+        imageFeatures.map { $0(config, features) } ?? features
+    }
 
     public init(name: String, program: URL, architectures: [String], extraArguments: [String] = [],
                 features: Set<BackendFeature> = Set(BackendFeature.allCases)) {

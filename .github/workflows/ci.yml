@@ -60,7 +60,10 @@ jobs:
     name: Installed PKG boots macOS recovery with uvm-vmm (Intel)
     needs: macos
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -76,13 +79,20 @@ jobs:
           echo "OSXKVM=$PWD" >> "$GITHUB_ENV"
       - name: End-to-end
         run: scripts/test-vmm.sh 2>&1 | tee vmm-test.txt; exit "${PIPESTATUS[0]}"
+      - name: Recovery base round trip (build, push to GHCR, pull, run)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REF: ghcr.io/${{ github.repository_owner }}/uvm-test-recovery:ci-${{ github.run_id }}
+        run: scripts/test-recovery.sh 2>&1 | tee recovery-test.txt; exit "${PIPESTATUS[0]}"
       - if: always()
-        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -E "PASS|FAIL|after|Darwin|launchd" vmm-test.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hE "PASS|FAIL|after|Darwin|launchd" vmm-test.txt recovery-test.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   macos-arm64:
     name: Apple silicon build and tests (best effort)
     # GitHub's hosted Apple silicon Macs have no nested virtualization, so
     # nothing here boots a VM; it compiles and tests the Virtualization code.
+    if: github.ref == 'refs/heads/master'
     runs-on: macos-15
     timeout-minutes: 60
     continue-on-error: true

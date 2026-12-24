@@ -21,6 +21,7 @@ enum ImageOps {
                 let transfer = ImageTransfer()
                 _ = try await transfer.pull(manifest: manifest, digest: digest, client: client, into: staging,
                                             progress: quiet ? nil : Console.progress("pull"))
+                try await RecoveryBase.materialize(store: store, bundle: VMBundle(url: staging), quiet: quiet)
                 image = try store.commitImage(from: staging, as: remote,
                                               meta: ImageMeta(reference: remote.description, manifestDigest: digest, source: remote.description))
             } catch {
@@ -58,6 +59,15 @@ struct Push: AsyncParsableCommand {
         let ref = try ImageReference(parsing: image)
         let local = try store.image(ref)
         let remote = try ImageReference(parsing: target ?? image).requireRemote()
+        let config = try local.bundle.config()
+        if let base = config.base {
+            Console.info("base: \(base.reference) (each Mac gets it from Apple; not pushed)")
+            for disk in config.disks {
+                let entries = try DiskContents.list(local.bundle.diskURL(named: disk.name))
+                Console.info("disk \(disk.name): \(entries.count) files")
+                for e in entries { Console.info("  \(e.path) (\(e.size) bytes)") }
+            }
+        }
         let start = Date()
         let digest = try await ImageTransfer(concurrency: max(1, concurrency))
             .push(bundle: local.bundle, to: remote, extraTags: tag, progress: Console.progress("push"))
@@ -164,7 +174,6 @@ struct Build: AsyncParsableCommand {
 
     func run() async throws {
         try requireMacOS()
-        #if os(macOS) && arch(arm64)
         let store = try openStore()
         var dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
         if let example {
@@ -184,6 +193,18 @@ struct Build: AsyncParsableCommand {
         var manifest = try BuildManifest.load(from: manifestURL)
         if file != nil, context != "." { manifest.baseDirectory = dir }
         let target = try ImageReference(parsing: tag)
+        if case .recovery = manifest.source {
+            let builder = await RecoveryBuilder(store: store, manifest: manifest, log: { Console.info($0) })
+            await MainActor.run { builder.useCache = !noCache }
+            let image = try await builder.build(tag: target)
+            Console.output(image.reference.description)
+            if push {
+                var p = try Push.parse([target.description])
+                try await p.run()
+            }
+            return
+        }
+        #if os(macOS) && arch(arm64)
         let builder = await ImageBuilder(store: store, manifest: manifest, log: { Console.info($0) }) { ref in
             try await ImageOps.pull(store: store, ref: ref, quiet: false)
         }
@@ -194,6 +215,8 @@ struct Build: AsyncParsableCommand {
             var p = try Push.parse([target.description])
             try await p.run()
         }
+        #else
+        throw UVMError.usage("this manifest builds on Apple silicon Macs; on Intel Macs use `from: recovery`")
         #endif
     }
 }

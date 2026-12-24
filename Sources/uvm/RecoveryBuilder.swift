@@ -1,0 +1,320 @@
+import Foundation
+import UVMCore
+#if canImport(Darwin)
+import Darwin
+#else
+import Glibc
+#endif
+
+/// Builds images on the macOS recovery base (Intel): disk.img is the recovery boot
+/// disk this Mac makes from Apple's file, and the steps' results live on the data
+/// disk (disks/uvmdata.img, /Volumes/uvmdata in the guest), the only disk pushed.
+/// Each step's data disk is cached under a key chained from the base and the steps.
+@MainActor
+final class RecoveryBuilder {
+    static let dataDisk = "uvmdata"
+    static let guestData = "/Volumes/uvmdata"
+
+    let store: Store
+    let manifest: BuildManifest
+    let log: (String) -> Void
+    var useCache = true
+
+    init(store: Store, manifest: BuildManifest, log: @escaping (String) -> Void) {
+        self.store = store
+        self.manifest = manifest
+        self.log = log
+    }
+
+    private var cacheRoot: URL { store.paths.cache.appendingPathComponent("recovery-steps", isDirectory: true) }
+
+    func build(tag: ImageReference) async throws -> LocalImage {
+        guard case let .recovery(version, sha) = manifest.source else { throw UVMError("not a recovery manifest") }
+        let start = Date()
+        var want: BaseImage?
+        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
+        let (base, baseDisk) = try await RecoveryBase.prepare(store: store, want: want, version: version, log: log)
+        log("base \(base.reference)")
+
+        let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024
+        var config = VMConfig(cpuCount: manifest.cpus ?? 4, memorySize: manifest.memory ?? 4 * 1024 * 1024 * 1024,
+                              diskSize: 0, display: manifest.display ?? VMConfig.Display(width: 1280, height: 800, pixelsPerInch: 72),
+                              defaultUser: "root", agent: true)
+        config.arch = Arch.amd64
+        config.base = base
+        config.osVersion = base.osVersion
+        config.osBuild = base.osBuild
+        config.disks = [DiskSpec(name: Self.dataDisk, size: dataSize)]
+        config.labels = manifest.labels
+        config.created = nil
+
+        var keys: [String] = []
+        var key = Self.hash("recovery", base.sha256, base.recipe, String(dataSize), String(config.cpuCount), String(config.memorySize))
+        keys.append(key)
+        for step in manifest.steps {
+            key = Self.hash(key, try describe(step))
+            keys.append(key)
+        }
+
+        let work = try store.paths.makeTemporaryDirectory(prefix: "build")
+        let bundle = VMBundle(url: work)
+        defer { try? FileManager.default.removeItem(at: work) }
+        try bundle.writeConfig(config)
+        try FileManager.default.copyItem(at: baseDisk, to: bundle.diskURL)
+        try FileManager.default.createDirectory(at: bundle.diskURL(named: Self.dataDisk).deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+
+        var done = 0
+        if useCache {
+            for i in stride(from: keys.count - 1, through: 0, by: -1) {
+                let cached = cacheRoot.appendingPathComponent(keys[i]).appendingPathComponent("\(Self.dataDisk).img")
+                if FileManager.default.fileExists(atPath: cached.path) {
+                    try FileManager.default.copyItem(at: cached, to: bundle.diskURL(named: Self.dataDisk))
+                    done = i + 1
+                    log(i == 0 ? "data disk from cache" : "steps 1-\(i) from cache")
+                    break
+                }
+            }
+        }
+        if done == 0 {
+            try makeDataDisk(at: bundle.diskURL(named: Self.dataDisk), size: dataSize)
+            try saveToCache(bundle, key: keys[0])
+            done = 1
+        }
+
+        if done < keys.count {
+            let backend = try Backends.select(nil, for: config)
+            try backend.require(.agent, for: config)
+            let control = ControlSocket.path(for: work, name: "build")
+            var options = LaunchOptions(controlPath: control)
+            options.logPath = work.appendingPathComponent("console.log").path
+            log("booting the recovery VM (\(backend.name))")
+            let handle = try await backend.launch(bundle: bundle, config: config, options: options)
+            var stopped = false
+            do {
+                let info = try await handle.waitForAgent(timeout: 600)
+                log("guest shell ready after \(Self.seconds(since: start)) (macOS \(info.osVersion))")
+                for i in done..<keys.count {
+                    let step = manifest.steps[i - 1]
+                    try await run(step, number: i, handle: handle)
+                    try await snapshot(handle: handle, bundle: bundle, key: keys[i])
+                }
+                await handle.stop(timeout: 60, force: false)
+                stopped = true
+            } catch {
+                if !stopped { await handle.stop(timeout: 0, force: true) }
+                if let log = try? String(contentsOfFile: options.logPath!, encoding: .utf8) {
+                    self.log("last console lines:\n" + log.split(separator: "\n").suffix(15).joined(separator: "\n"))
+                }
+                throw error
+            }
+        }
+
+        let image = try store.saveImage(from: bundle, as: tag,
+                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
+        log("built \(tag) in \(Self.seconds(since: start))")
+        return image
+    }
+
+    private func makeDataDisk(at url: URL, size: UInt64) throws {
+        #if os(macOS)
+        let src = url.deletingLastPathComponent().appendingPathComponent("datadir-\(getpid())")
+        try? FileManager.default.removeItem(at: src)
+        try FileManager.default.createDirectory(at: src.appendingPathComponent("work"), withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: src.appendingPathComponent("uvm-session").path, contents: nil)
+        defer { try? FileManager.default.removeItem(at: src) }
+        let out = url.deletingPathExtension()
+        let mb = max(64, size / (1024 * 1024))
+        try HostTool.run(["/usr/bin/hdiutil", "create", "-quiet", "-fs", "JHFS+", "-volname", Self.dataDisk,
+                          "-size", "\(mb)m", "-layout", "GPTSPUD", "-format", "UDTO", "-srcfolder", src.path, out.path])
+        try FileManager.default.moveItem(at: out.appendingPathExtension("cdr"), to: url)
+        #else
+        throw UVMError.usage("recovery-based images are built on Intel Macs")
+        #endif
+    }
+
+    private func saveToCache(_ bundle: VMBundle, key: String) throws {
+        let dir = cacheRoot.appendingPathComponent(key)
+        try? FileManager.default.removeItem(at: dir)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: bundle.diskURL(named: Self.dataDisk), to: dir.appendingPathComponent("\(Self.dataDisk).img"))
+    }
+
+    private func snapshot(handle: VMHandle, bundle: VMBundle, key: String) async throws {
+        _ = try await exec(handle, ["/bin/sync"], env: [:])
+        let paused = (try? ControlSocket.command(handle.controlPath, "PAUSE")) == "OK"
+        defer { if paused { _ = try? ControlSocket.command(handle.controlPath, "RESUME") } }
+        try saveToCache(bundle, key: key)
+    }
+
+    // MARK: Steps
+
+    func describe(_ step: BuildManifest.Step) throws -> String {
+        func envText(_ env: [String: String]) -> String {
+            var e = manifest.env
+            for (k, v) in env { e[k] = v }
+            return e.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
+        }
+        switch step {
+        case let .run(command, env, _):
+            return Self.hash("run", command, envText(env))
+        case let .script(path, args, env, _):
+            let url = manifest.resolve(path)
+            guard let data = try? Data(contentsOf: url) else { throw UVMError.notFound("script \(url.path)") }
+            return Self.hash("script", Digest.sha256(data), args.joined(separator: "\u{0}"), envText(env))
+        case let .copy(src, dst, _):
+            return Self.hash("copy", try Self.contentHash(manifest.resolve(src)), try Self.guestPath(dst))
+        case .reboot, .disable, .offline:
+            throw UVMError.usage("recovery-based images support run, script and copy steps")
+        }
+    }
+
+    /// Only the data disk is kept, so copies go there: relative paths are under
+    /// /Volumes/uvmdata, and absolute ones must be too.
+    static func guestPath(_ dst: String) throws -> String {
+        if dst.hasPrefix("/") {
+            guard dst == guestData || dst.hasPrefix(guestData + "/") else {
+                throw UVMError.usage("copy destination \(dst) would be lost: only the data disk (\(guestData)) is kept in recovery-based images")
+            }
+            return dst
+        }
+        return guestData + "/" + dst
+    }
+
+    private func run(_ step: BuildManifest.Step, number n: Int, handle: VMHandle) async throws {
+        switch step {
+        case let .run(command, env, _):
+            log("step \(n): run \(command.split(separator: "\n").first ?? "")")
+            try check(await exec(handle, ["/bin/bash", "-e", "-c", command], env: env), n)
+        case let .script(path, args, env, _):
+            let url = manifest.resolve(path)
+            log("step \(n): script \(url.lastPathComponent)")
+            let guest = "/tmp/uvm-step-\(n)-\(url.lastPathComponent)"
+            try check(await exec(handle, ["/bin/sh", "-c", "cat > '\(guest)' && chmod 755 '\(guest)'"], env: [:],
+                                 stdin: try Data(contentsOf: url)), n)
+            try check(await exec(handle, ["/bin/bash", guest] + args, env: env), n)
+        case let .copy(src, dst, _):
+            let url = manifest.resolve(src)
+            let target = try Self.guestPath(dst)
+            log("step \(n): copy \(url.lastPathComponent) to \(target)")
+            try await copy(handle, from: url, to: target, step: n)
+        case .reboot, .disable, .offline:
+            throw UVMError.usage("recovery-based images support run, script and copy steps")
+        }
+    }
+
+    private func copy(_ handle: VMHandle, from url: URL, to dst: String, step: Int) async throws {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound(url.path) }
+        let q = dst.replacingOccurrences(of: "'", with: "'\\''")
+        if isDir.boolValue {
+            let tar = Process()
+            tar.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
+            tar.arguments = ["-C", url.path, "-cf", "-", "."]
+            let pipe = Pipe()
+            tar.standardOutput = pipe
+            try tar.run()
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            tar.waitUntilExit()
+            guard tar.terminationStatus == 0 else { throw UVMError("tar failed for \(url.path)") }
+            try check(await exec(handle, ["/bin/sh", "-c", "mkdir -p '\(q)' && tar -C '\(q)' -xf -"], env: [:], stdin: data), step)
+        } else {
+            try check(await exec(handle, ["/bin/sh", "-c", "mkdir -p \"$(dirname '\(q)')\" && cat > '\(q)'"], env: [:],
+                                 stdin: try Data(contentsOf: url)), step)
+        }
+    }
+
+    private func check(_ status: Int32, _ step: Int) throws {
+        guard status == 0 else { throw UVMError("build step \(step) failed with exit status \(status)", tag: "build-failed") }
+    }
+
+    private func exec(_ handle: VMHandle, _ argv: [String], env: [String: String], stdin: Data? = nil) async throws -> Int32 {
+        var merged = manifest.env
+        for (k, v) in env { merged[k] = v }
+        merged["UVM_DATA"] = Self.guestData
+        let channel = try await handle.connectAgent()
+        let request = AgentProtocol.Request(op: .exec, argv: argv, env: merged, user: "root", cwd: Self.guestData)
+        let log = self.log
+        return try await Task.detached {
+            try AgentClient.exec(channel, request,
+                                 io: .init(stdin: nil, stdout: { d in log("  " + String(decoding: d, as: UTF8.self).trimmingCharacters(in: .newlines)) },
+                                           stderr: { d in log("  " + String(decoding: d, as: UTF8.self).trimmingCharacters(in: .newlines)) }),
+                                 stdinData: stdin ?? Data())
+        }.value
+    }
+
+    static func hash(_ parts: String...) -> String {
+        String(Digest.sha256(Data(parts.joined(separator: "\u{1}").utf8)).dropFirst("sha256:".count))
+    }
+
+    static func contentHash(_ url: URL) throws -> String {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw UVMError.notFound(url.path) }
+        if !isDir.boolValue { return Digest.sha256(try Data(contentsOf: url)) }
+        var parts: [String] = []
+        let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey])
+        while let item = e?.nextObject() as? URL {
+            let rel = String(item.path.dropFirst(url.path.count))
+            if (try? item.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                parts.append(rel + ":" + Digest.sha256(try Data(contentsOf: item)))
+            } else {
+                parts.append(rel + "/")
+            }
+        }
+        return Digest.sha256(Data(parts.sorted().joined(separator: "\n").utf8))
+    }
+
+    static func seconds(since date: Date) -> String {
+        String(format: "%.1f s", Date().timeIntervalSince(date))
+    }
+}
+
+/// Lists what a data disk holds and refuses Apple's programs, before a push.
+enum DiskContents {
+    struct Entry { var path: String; var size: UInt64 }
+
+    static func list(_ disk: URL) throws -> [Entry] {
+        #if os(macOS)
+        let mount = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-disk-\(getpid())-\(UUID().uuidString.prefix(6))")
+        try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: mount) }
+        try HostTool.run(["/usr/bin/hdiutil", "attach", "-quiet", "-readonly", "-nobrowse", "-noverify",
+                          "-imagekey", "diskimage-class=CRawDiskImage", "-mountpoint", mount.path, disk.path])
+        defer { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
+        var entries: [Entry] = []
+        let e = FileManager.default.enumerator(at: mount, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey])
+        while let item = e?.nextObject() as? URL {
+            let values = try? item.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values?.isRegularFile == true else { continue }
+            let rel = String(item.path.dropFirst(mount.path.count))
+            if rel.hasPrefix("/.fseventsd") || rel.hasPrefix("/.Spotlight") || rel.hasPrefix("/.Trashes") { continue }
+            if try appleSigned(item) {
+                throw UVMError("\(disk.lastPathComponent) holds a program signed by Apple (\(rel)); Apple's files can't be pushed",
+                               tag: "apple-file")
+            }
+            entries.append(Entry(path: rel, size: UInt64(values?.fileSize ?? 0)))
+        }
+        return entries.sorted { $0.path < $1.path }
+        #else
+        throw UVMError.usage("listing a disk needs macOS")
+        #endif
+    }
+
+    private static func appleSigned(_ url: URL) throws -> Bool {
+        guard let h = FileHandle(forReadingAtPath: url.path) else { return false }
+        let magic = h.readData(ofLength: 4)
+        try? h.close()
+        let machO: [[UInt8]] = [[0xcf, 0xfa, 0xed, 0xfe], [0xce, 0xfa, 0xed, 0xfe], [0xca, 0xfe, 0xba, 0xbe]]
+        guard machO.contains(Array(magic)) else { return false }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
+        p.arguments = ["-dvv", url.path]
+        let err = Pipe()
+        p.standardError = err
+        p.standardOutput = FileHandle.nullDevice
+        try p.run()
+        let text = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        p.waitUntilExit()
+        return text.contains("Authority=Software Signing") || text.contains("Authority=Apple Code Signing Certification Authority")
+    }
+}

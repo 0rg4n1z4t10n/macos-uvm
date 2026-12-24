@@ -6,7 +6,7 @@ import Yams
 /// ```yaml
 /// apiVersion: uvm/v1alpha1   # optional
 /// kind: Image                # optional
-/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, or an image reference
+/// from: ipsw:latest          # or ipsw:<url|path>, disk:<bundle dir>, recovery[:<macOS version>][@sha256:<hex>], or an image reference
 /// cpus: 4
 /// memory: 8GiB
 /// disk: 80GiB
@@ -39,6 +39,9 @@ public struct BuildManifest: Equatable, Sendable {
         case image(ImageReference)
         /// A directory with config.json, disk.img and nvram.bin made elsewhere.
         case bundle(String)
+        /// macOS recovery (Intel), fetched by this Mac from Apple; `disk` sizes the data disk,
+        /// the only disk that is kept and pushed.
+        case recovery(version: String?, sha256: String?)
     }
 
     public struct User: Equatable, Sendable {
@@ -129,6 +132,18 @@ public struct BuildManifest: Equatable, Sendable {
             source = .ipsw(value == "latest" || value.isEmpty ? nil : value, sha256: sha)
         } else if fromText.hasPrefix("disk:") {
             source = .bundle(String(fromText.dropFirst(5)))
+        } else if fromText == "recovery" || fromText.hasPrefix("recovery:") || fromText.hasPrefix("recovery@") {
+            var rest = Substring(fromText.dropFirst("recovery".count))
+            var sha: String?
+            if let at = rest.range(of: "@sha256:") {
+                sha = rest[at.upperBound...].lowercased()
+                rest = rest[..<at.lowerBound]
+                guard sha!.count == 64, sha!.allSatisfy({ $0.isHexDigit }) else {
+                    throw UVMError.usage("recovery@sha256: needs 64 hex digits")
+                }
+            }
+            let version = rest.hasPrefix(":") ? String(rest.dropFirst()) : nil
+            source = .recovery(version: version?.isEmpty == true ? nil : version, sha256: sha)
         } else {
             source = .image(try ImageReference(parsing: fromText))
         }

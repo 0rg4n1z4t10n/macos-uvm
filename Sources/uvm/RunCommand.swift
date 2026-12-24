@@ -139,11 +139,11 @@ enum VMSession {
                     agentTimeout: Double, command: [String], user: String?, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
         let backend = try Backends.select(backendName, for: image.config)
-        if !shares.isEmpty { try backend.require(.shares) }
-        if graphics { try backend.require(.graphics) }
-        if recovery { try backend.require(.recovery) }
-        if !command.isEmpty { try backend.require(.agent) }
-        let agentReachable = image.config.agent && backend.features.contains(.agent)
+        if !shares.isEmpty { try backend.require(.shares, for: image.config) }
+        if graphics { try backend.require(.graphics, for: image.config) }
+        if recovery { try backend.require(.recovery, for: image.config) }
+        if !command.isEmpty { try backend.require(.agent, for: image.config) }
+        let agentReachable = image.config.agent && backend.features(for: image.config).contains(.agent)
         let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
         if detached { _ = setsid() }
         let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
