@@ -33,21 +33,58 @@ right; the wallpaper and two widgets were missing on the first screenshot.
 
 ### What Recovery can take, and what needs full macOS
 
-Seen in the booted VM unless marked.
+Seen in the booted VM unless marked. Disk is what the addition holds; on the
+user's own Mac a map of the Mac's files (below) copies none of it. Start is the
+VM's time to the first command, to be measured by `live/509.sh`.
 
-| Needed for | Can Recovery take it? | How |
-|---|---|---|
-| Compilers, linker | already works | - |
-| xcodebuild and its plug-ins | yes | host's shared cache, `added.txt` |
-| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime |
-| Simulator service without a login session | yes | nothing to add |
-| iPhone Simulator up to the home screen without a GPU | yes, drawn in software | iOS runtime and its cache on local disks |
-| Simulator build, unit tests, UI tests | not tried yet | - |
-| Signing | not tried yet | - |
-| User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot |
+| Needed for | Can Recovery take it? | How | Disk | Start |
+|---|---|---|---|---|
+| Compilers, linker | already works | Xcode on its own disk | 4.4 GB | open |
+| xcodebuild and its plug-ins | yes | full macOS's library cache, `added.txt` | 5.0 GB in place of 0.9, and 0.28 GB | open |
+| App for iPhone, unsigned, with storyboard and asset catalog | yes, 348 s | same, plus CoreSimulator and an iOS runtime | 30 MB, 20.7 GB | open |
+| Simulator service without a login session | yes | launchd with Recovery's own jobs | under 1 MB | 0 until launchd is asked for, then about 12 s with all jobs (first-process thread's figure) |
+| iPhone Simulator up to the home screen without a GPU | yes, drawn in software | iOS runtime and its cache on local disks | 3.7 GB | open |
+| Simulator build, unit tests, UI tests | not tried yet | - | - | - |
+| Signing | not tried yet | - | - | - |
+| User lookups (`getpwuid`) | not yet | full opendirectoryd job made every program wait at boot | - | - |
 
 Nothing so far has needed full macOS. All that was missing were files and
-service definitions, which a script copies from the host's own macOS.
+service definitions, which a script takes from the host's own macOS.
+
+### On the base without firmware (written, not run on a Mac yet)
+
+The base (`vmm/README.md`, `vmm/recovery/README.md`) now starts Apple's kernel
+directly, with a process 1 of ours and none of Apple's services. Xcode's layer
+changes with it:
+
+- **No copies.** `tools/mkmap.sh` lists files of the Mac, and the VMM shows the
+  list to the VM as a read-only disk (`vmm/hostbase`): Recovery with full macOS's
+  library cache, and a disk with Xcode, CoreSimulator and iOS's library cache.
+  The iOS runtime's disk is used in place. Only the iPhone's data, 1 GB, is
+  copied. Preparing by copies took 25 min.
+- **launchd on demand, and its jobs too.** The VM starts without launchd, and
+  `kill -USR1 1` brings it up when the Simulator is wanted. `tools/demand.py`
+  takes away what makes Recovery's jobs start by themselves, so each runs only
+  when a program asks for its service. After the tests `guest/census.sh` lists the
+  jobs that ran: that list is what the layer needs, and the rest can go.
+- **The logging service.** iOS's `diagnosticd` used most of a CPU. The VM's own
+  `diagnosticd` was started through a socket named `reflect-listener`, and its
+  load rose and fell with iOS's, so iOS probably sends it a copy of its whole
+  log (inferred). The layer leaves the VM's `diagnosticd` out, so that there's
+  nobody to send to. `live/507.sh` starts the same iPhone three times with it and
+  three without, in turns. If iOS's `diagnosticd` still runs, it's switched off
+  inside the iPhone.
+
+| Script | Does | Counts as done when |
+|---|---|---|
+| 501, 502 | disks as maps; first starts from them | a command answers, then launchd is up |
+| 503 | the iPhone's long first start on the Mac itself | - |
+| 504 | app built for the Simulator | `BUILD SUCCEEDED` in the VM |
+| 505 | iPhone starts, unit tests | 4 tests pass in the VM |
+| 506 | UI test | it passes in the VM |
+| 507 | `diagnosticd` with and without | six start times |
+| 508 | iPhone build again, signing | each `codesign --verify` as expected |
+| 509 | start times with each addition, in turns | three starts each |
 
 ### Where the time goes
 

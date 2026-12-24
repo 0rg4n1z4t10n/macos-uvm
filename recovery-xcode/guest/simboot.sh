@@ -14,5 +14,6 @@ for _ in $(seq "${WAIT:-60}"); do kill -0 $p 2> /dev/null || break; sleep 1; don
 echo "bootstatus after $((SECONDS - t)) s"; tail -5 /tmp/bs.txt
 kill -0 $p 2> /dev/null || { $S io "$id" screenshot /uvm/tmp/shot.png; ls -la /uvm/tmp/shot.png; }
 echo "== processes"; ps axo pid,ppid,%cpu,rss,command | grep -iE "sim" | grep -v grep | cut -c1-170 | head -40
+echo "== processor time"; ps axo time,rss,command | sort -r | head -20 | cut -c1-150
 echo "== CoreSimulator.log"; grep -v 'Vision Pro' /var/root/Library/Logs/CoreSimulator/CoreSimulator.log | tail -40 | cut -c1-400
 echo "== crashes"; ls -t /Library/Logs/DiagnosticReports /var/root/Library/Logs/DiagnosticReports 2> /dev/null | head

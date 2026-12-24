@@ -1,0 +1,9 @@
+#!/bin/bash
+# In the VM: shut the iPhone down, start it again, and say how long that took and what used the processor.
+S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl
+export HOME=/var/root
+id=$($S list devices | grep uvm-iphone | grep -oE '[0-9A-F-]{36}' | head -1)
+$S shutdown "$id" 2> /dev/null; sleep 2
+t=$SECONDS; $S boot "$id"; $S bootstatus "$id" > /tmp/bs.txt 2>&1
+echo "started in $((SECONDS - t)) s: $(tail -1 /tmp/bs.txt)"
+ps axo time,%cpu,command | sort -r | head -8 | cut -c1-140

@@ -1,43 +1,37 @@
 #!/bin/bash
-# In the VM: mount the work disk on /uvm, and find Xcode and the iOS runtime,
-# each on a disk of its own or, with "-n", over NFS from the VM's host:
-# setup.sh [-n XCODE_PATH_ON_HOST [RUNTIME_VOLUME_ON_HOST [SIM_CACHES_ON_HOST]]]
-CS=/Library/Developer/CoreSimulator
-vols() { # names and devices of all APFS volumes (diskutil hangs in Recovery)
-  ioreg -rw0 -c AppleAPFSVolume | sed -nE 's/.*"(FullName|BSD Name)" = "(.*)"/\2/p' | paste -d'|' - -
+# In the VM, after launchd has taken over: mount Xcode's disk, the iOS runtime's and the work disk (each known by a
+# file on it), and put into /Library, which is in memory, what CoreSimulator and Xcode look for there.
+D=/Library/Developer CS=/Library/Developer/CoreSimulator
+/sbin/ifconfig lo0 127.0.0.1 up 2> /dev/null
+try() { # DEVICE: its volume's place, or nothing
+  local t=/Volumes/.try
+  mkdir -p $t
+  mount_apfs -o rdonly,noatime "$1" $t 2> /dev/null || mount_hfs -o rdonly "$1" $t 2> /dev/null || return
+  if [ -f $t/.uvm-work ]; then echo /uvm; elif [ -f $t/.uvm-xcode ]; then echo /uvm/xcode
+  elif [ -d $t/Library/Developer/CoreSimulator/Profiles/Runtimes ]; then echo /uvm/runtime; fi
+  umount -f $t
 }
-at() { # DEVICE FOLDER OPTIONS
-  mount | grep -q " on $2 " && return
-  old=$(mount | sed -nE "s|^/dev/$1 on (.*) \(.*|\1|p"); [ -n "$old" ] && umount -f "$old"
-  mkdir -p "$2"; mount_apfs -o "$3" "/dev/$1" "$2"
-}
-nfs() { # HOST_PATH FOLDER
-  mount | grep -q " on $2 " && return
-  mkdir -p "$2"; mount_nfs -o ro,vers=3,nolocks,resvport,retrycnt=0,rsize=65536,actimeo=600 "$host:$1" "$2"
-}
-while IFS='|' read -r n dev; do
-  case $n in
-    uvmdev) at "$dev" /uvm noatime ;;
-    uvmxcode) xcode=$dev ;;
-    *[Ss]imulator*|iOS*) runtime=$dev ;;
-  esac
-done < <(vols)
-mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work
-[ -d /uvm/Caches ] && rm -rf $CS/Caches && ln -sfn /uvm/Caches $CS/Caches
-if [ -n "$xcode" ]; then
-  at "$xcode" /uvm/xcode noatime
-  [ -L /uvm/Xcode.app ] || rmdir /uvm/Xcode.app 2> /dev/null; ln -sfn /uvm/xcode/Xcode.app /uvm/Xcode.app
-fi
-[ -n "$runtime" ] && at "$runtime" /uvm/runtime rdonly,noatime
-if [ "$1" = -n ]; then
-  for _ in $(seq 60); do host=$(ipconfig getoption en0 router); [ -n "$host" ] && break; sleep 1; done
-  [ -n "$2" ] && nfs "$2" /uvm/Xcode.app
-  [ -n "$3" ] && nfs "$3" /uvm/runtime
-  [ -n "$4" ] && nfs "$4" /uvm/simcaches && rm -rf $CS/Caches && ln -sfn /uvm/simcaches $CS/Caches
-fi
-mkdir -p $CS/Profiles/Runtimes; rm -rf $CS/Profiles/DeviceTypes/Apple\ Vision*
-for r in /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do
-  [ -d "$r" ] && ln -sfn "$r" "$CS/Profiles/Runtimes/$(basename "$r")"
+found=()
+for dev in /dev/disk*s*; do
+  mount | grep -q "^$dev on " && continue
+  at=$(try "$dev"); [ -n "$at" ] && found+=("$at $dev")
 done
-(perl /usr/local/uvm/tcpd.pl < /dev/null > /dev/null 2>&1 &)
-mount | grep uvm; ls -la $CS/Profiles/Runtimes
+while read -r at dev; do
+  case $at in
+    /uvm) mount_apfs -o noatime "$dev" /uvm ;;
+    /uvm/xcode) mkdir -p "$at"; mount_hfs -o rdonly "$dev" "$at" ;;
+    /uvm/runtime) mkdir -p "$at"; mount_apfs -o rdonly,noatime "$dev" "$at" ;;
+  esac || echo "can't mount $dev on $at"
+done < <(printf '%s\n' "${found[@]}" | sort)
+[ -f /uvm/.uvm-work ] || { echo "no work disk"; ls /dev/disk*; exit 1; }
+mkdir -p /uvm/root/Library/Developer /uvm/tmp /uvm/work $CS/Profiles/Runtimes $CS/Caches/dyld /var/root/Library /var/db /Library/Preferences
+[ -d $D/PrivateFrameworks ] || cp -Rp /uvm/xcode/add/Developer/. $D/
+for c in /uvm/xcode/caches/dyld/*; do mkdir -p "$CS/Caches/dyld/${c##*/}"; ln -sfn "$c"/* "$CS/Caches/dyld/${c##*/}/"; done
+for r in /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime; do ln -sfn "$r" "$CS/Profiles/Runtimes/${r##*/}"; done
+ln -sfn /uvm/xcode/Xcode.app /uvm/Xcode.app; ln -sfn /uvm/Xcode.app /Applications/Xcode.app
+ln -sfn /uvm/Xcode.app/Contents/Developer /var/db/xcode_select_link
+ln -sfn /uvm/root/Library/Developer /var/root/Library/Developer
+cp /uvm/xcode/add/com.apple.dt.Xcode.plist /Library/Preferences/
+r=/Library/Apple/System/Library/Receipts; mkdir -p $r; cp -p /uvm/xcode/add/Receipts/* $r/
+while read -r p; do mkdir -p "$(dirname "$p")"; ln -sfn "${p#/Library/Apple}" "$p"; done < /usr/local/uvm/xcode-links
+mount | grep uvm; ls -la $CS/Profiles/Runtimes | tail -n +2

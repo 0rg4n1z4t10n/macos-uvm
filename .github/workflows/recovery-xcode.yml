@@ -1,6 +1,8 @@
 name: Xcode in macOS Recovery
 
 # Experiments of recovery-xcode/: Xcode inside macOS Recovery, booted in uvm-vmm.
+# A push to recovery-xcode/ci/start starts one session, which waits on Linux until no
+# boot job and no other resumed stream needs a Mac, and gives way if one comes first.
 on:
   push:
     branches: [claude/recovery-xcode-uhz9gc]
@@ -16,15 +18,14 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 71e9888f93f79ff185b4e23ea4246cd78265a496
-  COMPAT_REF: refs/heads/claude/project-thread-yqp5jv
+  VMM_REF: a76bb8814f572662ae90c2ed16103e5af2d72af7
 
 jobs:
   check:
     uses: ./.github/workflows/linux-checks.yml
 
-  patched-vmm:
-    name: uvm-vmm with vmm.patch compiles
+  vmm:
+    name: uvm-vmm compiles
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,35 +34,39 @@ jobs:
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
-      - run: |
-          git -C vmm-src apply "$PWD/recovery-xcode/vmm.patch"
-          vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile
+      - run: vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile
 
-  firmware:
+  turn:
+    name: Wait for our turn
+    needs: [check, vmm]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.VMM_REF }}
-      - id: cache
-        uses: actions/cache@v4
-        with:
-          path: fw/
-          key: xcode-firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
-      - if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld > /dev/null
-          BUILD_OVMF=0 OUT=$PWD/fw vmm/firmware/build-edk2.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xcode-firmware
-          path: fw/
-          retention-days: 7
+      - run: recovery-xcode/ci/turn.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  yield:
+    name: Give way while we wait
+    needs: turn
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: recovery-xcode/ci/turn.sh "$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   live:
     name: xcode (ask ${{ matrix.ask }})
-    needs: [check, patched-vmm, firmware]
+    needs: turn
     strategy:
       fail-fast: false
       matrix:
@@ -69,12 +74,10 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 340
     permissions:
-      contents: write
+      contents: write  # logs go to vmm-logs/<run>-xcode
     env:
       VMM: ${{ github.workspace }}/vmm-src/vmm
-      FW: ${{ github.workspace }}/fw
       OSXKVM: ${{ github.workspace }}/osx-kvm
-      COMPAT: ${{ github.workspace }}/compat-src/compat
     steps:
       - uses: actions/checkout@v4
       - id: claim
@@ -86,22 +89,11 @@ jobs:
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
-      - uses: actions/checkout@v4
-        if: steps.claim.outputs.won
-        with:
-          ref: ${{ env.COMPAT_REF }}
-          path: compat-src
-      - uses: actions/download-artifact@v4
-        if: steps.claim.outputs.won
-        with:
-          name: xcode-firmware
-          path: fw
-      - name: OpenCore files and uvm-vmm
+      - name: uvm-vmm, and the tool that fetches recovery if this Mac has none
         if: steps.claim.outputs.won
         run: |
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
-          git -C "$VMM/.." apply "$GITHUB_WORKSPACE/recovery-xcode/vmm.patch"
           make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
       - name: Scripts from recovery-xcode/live
         if: steps.claim.outputs.won
