@@ -435,8 +435,8 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 			if ((len = block_preadv(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;
@@ -478,8 +478,8 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 			if ((len = block_pwritev(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;

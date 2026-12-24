@@ -5,8 +5,10 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <signal.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <xhyve/block_if.h>
@@ -172,6 +174,24 @@ test_out_of_range(void)
 		CHECK(pattern_ok(1, 1024, DATA(r) + 1024, 3072));
 	}
 	CHECK(fstat(image_fd, &st) == 0 && st.st_size == SIZE);
+	free(r);
+}
+
+/* The host's disk fills up in the middle of a write. */
+static void
+test_short_write(void)
+{
+	struct req *r = new_req(64 << 10);
+	struct rlimit old, half;
+
+	driver_start(IRQ_MSI);
+	signal(SIGXFSZ, SIG_IGN);
+	CHECK(getrlimit(RLIMIT_FSIZE, &old) == 0);
+	half = (struct rlimit){ .rlim_cur = SIZE / 2, .rlim_max = old.rlim_max };
+	CHECK(setrlimit(RLIMIT_FSIZE, &half) == 0);
+	CHECK(request(r, WRITE, SECTORS / 2 - 8, 8192, 2) == S_IOERR);
+	CHECK(setrlimit(RLIMIT_FSIZE, &old) == 0);
+	CHECK(request(r, WRITE, SECTORS / 2 - 8, 8192, 2) == S_OK);
 	free(r);
 }
 
@@ -363,6 +383,7 @@ main(void)
 	RUN(test_depth(IRQ_MSI));
 	RUN(test_depth(IRQ_INTX));
 	RUN(test_out_of_range());
+	RUN(test_short_write());
 	RUN(test_same_request_twice());
 	RUN(test_reset());
 	unlink(image);
