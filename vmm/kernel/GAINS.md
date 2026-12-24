@@ -36,21 +36,26 @@ boot on one of GitHub's slower Macs (`order-apple.txt`, `prof-apple.txt` on `vmm
 
 ## What the changes take away, stage by stage
 
-Apple's shipped collection, averages in seconds over the boots of scripts 463 to 465 that got there (run 51563408947, three Macs, all slower
-than the one that gave 9.0 s). The total varies by seconds from boot to boot, the stages much less. `steps.py` makes this table.
+Apple's shipped collection, averages in seconds over five rounds that took turns (run 51563408947, four Macs, all slower than the one
+that gave 9.0 s). The total varies by seconds from boot to boot, the stages much less. `steps.py` makes this table.
 
-| | Boots | Memory setup | Drivers' lists | CPUs up to BSD's buffers | Root disk | Process 1, exec to `main` | First command |
+| | Boots | Memory setup | Drivers' lists | CPUs up to BSD's buffers | Root disk | Process 1, exec to `main` | First command, five rounds |
 |---|---|---|---|---|---|---|---|
-| as shipped | 3 | 4.88 | 1.43 | 2.18 | 0.60 | 2.06 | 13.65 (4) |
-| `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` | 3 | 2.61 | 1.04 | 2.90 | 0.58 | 3.33 | 12.92 |
-| `UVM_VMM_FRESH_MEMORY=1` | 3 | 3.08 | 1.26 | 2.30 | 0.65 | 2.10 | 11.28 |
-| `keepsyms=1` | 3 | 4.70 | 1.26 | 0.80 | 0.61 | 2.17 | 11.44 |
-| all of these | 4 | 1.69 | 1.23 | 0.66 | 1.29 | 3.21 | 9.91 |
+| as shipped | 4 | 4.44 | 1.37 | 2.21 | 0.54 | 2.12 | 12.14 (1 of 5 crashed) |
+| `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` | 5 | 2.75 | 1.10 | 3.54 | 0.59 | 3.50 | 13.18 |
+| `UVM_VMM_FRESH_MEMORY=1` | 5 | 3.17 | 1.25 | 2.74 | 0.70 | 2.16 | 11.74 |
+| `keepsyms=1` | 5 | 4.69 | 1.23 | 1.17 | 0.62 | 2.22 | 11.73 |
+| all of these | 5 | 1.81 | 1.28 | 0.68 | 1.74 | 3.34 | 10.42 |
 
-- Memory setup loses 3.2 s, the kernel's own clean-up 1.5 s.
-- The memory arguments make process 1 slower by more than a second; which of them, and why, is open (472).
-- With everything together the disk drivers aren't ready when BSD asks for the root disk, so 0.7 s of the gain is waited for there.
-- `keepsyms=1` keeps the collection's `__LINKEDIT`, 13.3 MB of the guest's memory.
+- With everything together the first command comes 1.7 s sooner, in four of five rounds. 1 GB and 2.5 GB of memory filled and read back were right.
+- `nbuf=1024` seems to make process 1 a second slower: about 3.1 s from exec to `main` in the boots with it, about 2.0 in those
+  without, 2.15 in the one boot with everything else. It's out of the settings and gets timed both ways (scripts 463 to 466 of the next run).
+- The longer wait for the root disk has its cause in `delay_above_gb`. A request for contiguous memory calls `vm_free_delayed_pages_contig()`,
+  which sets up 1 GB of the put-off page structs at once while less than 1 GB is free. The first AHCI driver runs into that: 1.4 s.
+  `UVM_VMM_PAGE_CHUNK=1` makes it 16 MB in the loaded copy. Not booted yet.
+- `keepsyms=1` keeps the collection's `__LINKEDIT`, 13.3 MB of the guest's memory. `UVM_VMM_LINKEDIT=0` leaves it out from the start
+  instead (`kcprep.c`). Not booted yet.
+- `UVM_VMM_TRIM=1` takes object numbers that nothing refers to out of the kext list (`kctrim.c`). Not booted yet.
 - One boot as shipped crashed in Apple's kernel 4 s after its start (page fault at address 3 while the drivers matched). Cause unknown.
 
 ## The direct boot's time, one boot with messages
