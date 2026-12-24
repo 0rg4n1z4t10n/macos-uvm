@@ -1,5 +1,5 @@
 # Smaller kernel collections with Apple's own kernel: the kexts a normal boot loads, then the minimal set.
-cd "$OUT"; . ./kdkroot.txt; export KDKROOT
+cd "$OUT"; cp vm/t0 prof/x2dl.t0; . ./kdkroot.txt; export KDKROOT
 K="$GITHUB_WORKSPACE/vmm/kernel"; T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
