@@ -281,7 +281,7 @@ func (s *Supervisor) cycle(ctx context.Context, p config.Pool, key string, log *
 	}
 
 	spec := vm.RunSpec{
-		Name: name, Image: p.Image, CPUs: p.CPUs, Memory: p.Memory, ExtraArgs: p.ExtraArgs,
+		Name: name, Image: p.Image, CPUs: p.CPUs, Memory: p.Memory, ExtraArgs: p.ExtraArgs, Command: p.Command,
 		Shares: []vm.Share{{HostDir: dir, Tag: ShareTag, ReadOnly: true}},
 	}
 	// The VM's context is not ctx: on shutdown the registration goes first,
@@ -411,7 +411,7 @@ loop:
 		return errors.New(reason)
 	case reason != "":
 		return nil
-	case runErr != nil:
+	case runErr != nil && !ranJob:
 		return runErr
 	case !online:
 		return errors.New("VM powered off before its runner came online; check the VM log")

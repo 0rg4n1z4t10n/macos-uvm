@@ -39,6 +39,7 @@ type RunSpec struct {
 	Memory    string
 	Shares    []Share
 	ExtraArgs []string
+	Command   []string
 }
 
 // Instance is one row of `uvm ls --format json`.
@@ -119,7 +120,11 @@ func RunArgs(spec RunSpec) []string {
 		args = append(args, "-v", v)
 	}
 	args = append(args, spec.ExtraArgs...)
-	return append(args, spec.Image)
+	args = append(args, spec.Image)
+	if len(spec.Command) > 0 {
+		args = append(append(args, "--"), spec.Command...)
+	}
+	return args
 }
 
 func (c *CLI) output(ctx context.Context, args ...string) ([]byte, error) {

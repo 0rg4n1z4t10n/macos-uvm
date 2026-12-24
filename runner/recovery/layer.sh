@@ -21,15 +21,7 @@ echo "$sha  $tgz" | shasum -a 256 -c - > /dev/null || { echo "layer: checksum mi
 rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"
-# Recovery enforces library validation: a process may only load libraries
-# with its own Team ID. The runner's programs and its .NET libraries are signed
-# differently, so sign them all ad hoc (no Team ID) on the host.
-n=0
-while IFS= read -r -d '' f; do
-  file -b "$f" | grep -q Mach-O || continue
-  codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
-done < <(find "$dir/actions-runner/bin" -type f -print0)
-echo "layer: $n runner files signed ad hoc"
+
 
 case ${GIT:-clt} in
   clt)
@@ -67,5 +59,15 @@ for h in github.com api.github.com codeload.github.com objects.githubusercontent
   [ -n "$a" ] && echo "$a $h" >> "$dir/hosts"
 done
 echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
-install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/net-dns.sh" "$dir/"
+# Recovery enforces library validation (a process loads only libraries with its own Team ID), and
+# Developer ID signatures need Apple's amfid, which the base doesn't run. Ad hoc signatures on
+# every program and library of the layer satisfy both.
+n=0
+while IFS= read -r -d '' f; do
+  file -b "$f" | grep -q Mach-O || continue
+  codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
+done < <(find "$dir/actions-runner" "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
+echo "layer: $n programs and libraries signed ad hoc"
+printf '%s\n' trustd notifyd > "$dir/jobs"
+install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/services.sh" "$here/guest/net-dns.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'

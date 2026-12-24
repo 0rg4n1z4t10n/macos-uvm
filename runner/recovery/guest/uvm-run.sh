@@ -1,14 +1,16 @@
 #!/bin/bash
-# uvm-run.sh: started by Recovery's uvm init from each data volume. If a
-# one-time runner config was given to this VM, run that one job; init powers
-# the VM off afterwards. Without a config it does nothing.
+# uvm-run.sh: the entry point of a runner VM, run by `uvm run IMAGE -- /Volumes/actions-runner/uvm-run.sh`
+# (or by Recovery's older init from each data volume). Starts the Apple services the runner needs,
+# then runs the one job whose config the VM was given. Without a config it does nothing.
 here=$(cd "$(dirname "$0")" && pwd)
+cfg=""
 for f in /Volumes/uvm-runner/jitconfig "/Volumes/My Shared Files/uvm-runner/jitconfig" /private/var/run/uvm-runner/jitconfig "$here/jitconfig"; do
-  if [ -s "$f" ]; then
-    echo "uvm-run: runner config found at $f"
-    cp "$f" "$here/tmp.jit" && chmod 600 "$here/tmp.jit"
-    rm -f "$f" 2>/dev/null
-    exec "$here/run-job.sh" "$here/tmp.jit"
-  fi
+  [ -s "$f" ] && { cfg=$f; break; }
 done
-echo "uvm-run: no runner config; nothing to do"
+[ -n "$cfg" ] || { echo "uvm-run: no runner config; nothing to do"; exit 0; }
+echo "uvm-run: runner config found at $cfg"
+mkdir -p /private/var/run/uvm-runner && chmod 700 /private/var/run/uvm-runner
+cp "$cfg" /private/var/run/uvm-runner/job.jit && chmod 600 /private/var/run/uvm-runner/job.jit
+rm -f "$cfg" 2> /dev/null
+"$here/services.sh" || echo "uvm-run: some services didn't start; trying the job anyway"
+exec "$here/run-job.sh" /private/var/run/uvm-runner/job.jit
