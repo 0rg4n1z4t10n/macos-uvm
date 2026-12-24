@@ -23,7 +23,9 @@ Tried and left out:
 - Unpacking only the parts of the library cache that a start reads: 4.3 s, against 4.0 packed and 2.8 all unpacked.
 - Reading those parts ahead from the first process, one after the other: moved the time, saved none.
 - Network naming through Apple's `configd` with its code replaced: works, but slower than our own program.
+- Hashes for the code part of the library cache only (`CACHE_HASHES=code`, off): no gain shown in 4 rounds, and a damaged image could give
+  wrong data without anyone noticing.
 - `trace`, `ktrace.c` and `resident.c` are test tools and not in the image's start.
 
 Being measured: services as copies of `uvm-init` in place of new programs (`uvm.fork=0` turns it off), three helpers that read
-what comes next on idle processors (`uvm.warm=0`), hashes for the code part of the library cache only (`CACHE_HASHES=code`).
+what comes next on idle processors (`uvm.warm=0`).
