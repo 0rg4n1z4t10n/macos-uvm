@@ -16,8 +16,8 @@ on:
         description: Which Intel jobs to run (vz-boot, uvm-vmm, vz-serial)
         default: "vz-boot uvm-vmm"
   push:
-    branches: ['claude/**', '!claude/own-kernel-*']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', '!vmm/hostbase/**', '!vmm/ci/hostbase-start', '!vmm/ci/check.sh', '!vmm/ci/check/**', '!vmm/hv/linux-check/**', .github/workflows/vmm.yml]
+    branches: ['claude/**']
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
 
 permissions:
   contents: read

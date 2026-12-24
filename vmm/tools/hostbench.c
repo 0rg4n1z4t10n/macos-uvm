@@ -24,6 +24,17 @@ main(int argc, char **argv)
 	double t;
 	char *m;
 
+	if (argc > 2 && strcmp(argv[1], "-t") == 0) {
+		len = (size_t)atoi(argv[2]) << 20;
+		m = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+		if (m == MAP_FAILED)
+			return 1;
+		t = now();
+		for (size_t i = 0; i < len; i += pg)
+			m[i] = 1;
+		printf("%.0f\n", now() - t);
+		return 0;
+	}
 	m = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
 	if (m == MAP_FAILED)
 		return 1;

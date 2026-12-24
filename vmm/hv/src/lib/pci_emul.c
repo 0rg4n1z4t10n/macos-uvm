@@ -29,9 +29,14 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <pthread.h>
 #include <errno.h>
 #include <assert.h>
+#include <sys/mman.h>
+#include <Hypervisor/hv.h>
 
 #include <xhyve/support/linker_set.h>
 #include <xhyve/vmm/vmm_api.h>
@@ -1193,6 +1198,49 @@ pci_ecfg_base(void)
 #define	BUSIO_ROUNDUP		32
 #define	BUSMEM_ROUNDUP		(1024 * 1024)
 
+/*
+ * UVM_VMM_CFG_MEM=1: bus 0's config space as read-only guest memory, so a read
+ * costs no exit. Writes still exit to pci_emul_ecfg_handler; every change of a
+ * device's config data is copied to its page (pci_set_cfgdata*).
+ */
+static void
+pci_cfgmem(void)
+{
+	const char *on = getenv("UVM_VMM_CFG_MEM");
+	struct pci_devinst *pi;
+	uint8_t *mem;
+	uint32_t v;
+
+	if (on == NULL || *on != '1' || pci_businfo[0] == NULL)
+		return;
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			if ((pi = pci_businfo[0]->slotinfo[slot].si_funcs[func].fi_devi) != NULL &&
+			    pi->pi_d->pe_cfgread != NULL) {
+				fprintf(stderr, "pci: %s reads its own config space, so it stays in exits\n", pi->pi_d->pe_emu);
+				return;
+			}
+	mem = mmap(NULL, 1 << 20, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+	if (mem == MAP_FAILED)
+		return;
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			for (int coff = 0; coff < 4096; coff += 4) {
+				v = ~0u;
+				pci_cfgrw(0, 1, 0, slot, func, coff, 4, &v);
+				memcpy(mem + (slot << 15 | func << 12 | coff), &v, 4);
+			}
+	if (hv_vm_map(mem, PCI_EMUL_ECFG_BASE, 1 << 20, HV_MEMORY_READ) != HV_SUCCESS) {
+		fprintf(stderr, "pci: config space stays in exits (hv_vm_map failed)\n");
+		munmap(mem, 1 << 20);
+		return;
+	}
+	for (int slot = 0; slot < MAXSLOTS; slot++)
+		for (int func = 0; func < MAXFUNCS; func++)
+			if ((pi = pci_businfo[0]->slotinfo[slot].si_funcs[func].fi_devi) != NULL)
+				pi->pi_cfgpage = mem + (slot << 15 | func << 12);
+}
+
 int
 init_pci(void)
 {
@@ -1310,6 +1358,7 @@ init_pci(void)
 	error = register_mem(&mr);
 	assert(error == 0);
 
+	pci_cfgmem();
 	return (0);
 }
 

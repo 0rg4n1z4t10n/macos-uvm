@@ -13,9 +13,10 @@ hfs_disk() {
   sudo chown -R "$(id -u)" hfs; [ -f hfs/disk.img ] && python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY" && ls -l hfs/disk.img kit
 }
 export NET=1; SYM=''
+echo "client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start"
 bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
 kdebug="trace=600000 trace_typefilter=C1,C3,C4,C5,C7,C0x1f"
-plain() { fresh "$1"; UVMCTL_TIMES=$PWD/vm-hfs-$1/ctl.txt one "hfs-$1"; after "$1"; keep "$1"; }
+plain() { fresh "$1"; one "hfs-$1"; after "$1"; keep "$1"; }
 # The VMM's messages go straight to the logs, which are saved while the VM runs: a lost Mac takes the rest along.
 fresh() { mkdir -p "vm-hfs-$1"; ln -sf "$main/log/vmm-$1.txt" "vm-hfs-$1/vmm.err"; }
 # The first real work after the first command: a name lookup with an HTTP answer, and memory that is locked.
@@ -28,14 +29,19 @@ import sys, time
 t0 = float(open(sys.argv[1]).read())
 print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip()) for line in iter(sys.stdin.readline, "")))' "$d/t0" "$1" | tee -a log/rows.txt
 }
-keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; cat "$d/ctl.txt" "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; [ -n "${HELD:-}" ] || down "hfs-$1"; rm -f "$d/boot.kc"; }
+# When the first command began and ended, on the host's clock, for tools/budget.py.
+client() { python3 -c '
+import json, sys
+t0 = float(open(sys.argv[1] + "/t0").read()); c = json.loads(open(sys.argv[1] + "/ready.json").read().splitlines()[1])
+print("python %.6f\nend %.6f" % (t0 + c["t"] - c["command_ms"] / 1000, t0 + c["t"]))' "$1"; }
+keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; client "$d"; cat "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; [ -n "${HELD:-}" ] || down "hfs-$1"; rm -f "$d/boot.kc"; }
 traced() {
   [ -f "$main/kdkroot.txt" ] || "$W/vmm/kernel/kdk.sh" > "$main/kdkroot.txt" 2> "$main/log/kdk.txt" || return
   . "$main/kdkroot.txt"
   local n=$1 d=vm-hfs-$1 args=$bootargs; fresh "$n"
   [ "$2" != prof ] && args="$bootargs $kdebug"
   [ "$2" != kt ] && export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10
-  UVMCTL_TIMES=$PWD/$d/ctl.txt BOOT_ARGS=$args one "hfs-$n"; unset UVM_VMM_PROF
+  BOOT_ARGS=$args one "hfs-$n"; unset UVM_VMM_PROF
   if [ "$2" != prof ]; then
     sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/ktrace" /tmp/ktrace
     sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 60 -- /tmp/ktrace -b > "$d/kt" && python3 "$T/ktpack.py" "$d/kt" "$main/log/trace-$n.kt.xz"; ls -l "$d/kt"
@@ -73,6 +79,7 @@ as() {
       late) env+="UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
       here) env+="UVM_VMM_READ_NOW=128"$'\n' ;;
       lazy) env+="UVM_VMM_LAZY_TIMER=1"$'\n' ;;
+      copynow) set+=",vm_object_copy_delayed_paging_wait_disable=0:1" ;;
       nopin) env+="UVM_VMM_VIRTIO_PIN=0"$'\n' ;;
       *) echo "no change $part"; return 1 ;;
     esac

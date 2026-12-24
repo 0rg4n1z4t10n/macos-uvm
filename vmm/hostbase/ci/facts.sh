@@ -22,19 +22,18 @@ echo "== kmutil can make a collection from the host's files"
 work=$(mktemp -d); make=(kmutil create -n boot --allow-missing-kdk --repository /System/Library/Extensions)
 if [ "$(uname -m)" = arm64 ]; then
   k=/System/Library/Kernels/kernel.release.vmapple
-  for t in AppleVirtIO AppleVirtIOStorage AppleVirtualPlatform HFS apfs IONetworkingFamily AppleImage4 AppleMobileFileIntegrity; do
-    f=$(find /System/Library/Extensions/$t.kext -type f \( -path '*/MacOS/*' -o -maxdepth 1 -name $t \) | head -1); echo "$t: ${f:-no program} $([ -n "$f" ] && { stat -f %z "$f"; lipo -archs "$f"; } | tr '\n' ' ')"
-  done
   # The drivers of this Mac's own collection. GitHub's Macs with Apple silicon are VMs, so theirs is the one for VMs.
   own=$(sudo find $P/*/boot -name kernelcache | head -1)
   [ -n "$own" ] && sudo python3 -c 'import sys; d = open(sys.argv[1], "rb").read(); at = d.index(b"bvx"); open(sys.argv[2], "wb").write(d[at:d.index(b"bvx$", at) + 4])' "$own" "$work/own.lzfse" &&
     compression_tool -decode -a lzfse -i "$work/own.lzfse" -o "$work/own.kc" && python3 "$here/kcinfo.py" "$work/own.kc" . | tee "$work/own.txt" | cut -c1-9000
   tail -1 "$work/own.txt" | tr ' ' '\n' | grep -v '^$\|^com.apple.kernel$' > "$work/names.txt"
+  python3 "$here/kexts.py" "$work/names.txt"
   try() { local n=$1; shift; echo "-- $n"; ( time to 300 "${make[@]}" -a arm64e -k "$k" -B "$work/$n.kc" "$@" ) 2>&1 | cut -c1-1500 | tail -25
     [ -f "$work/$n.kc" ] && { stat -f '%z bytes' "$work/$n.kc"; file -b "$work/$n.kc" | cut -c1-120; python3 "$here/kcinfo.py" "$work/$n.kc" virtio filesystems VirtualPlatform; }; }
   try all -V release.vmapple; try all-release -V release
   [ -s "$work/names.txt" ] && try same -V release --explicit-only $(sed 's/^/-b /' "$work/names.txt")
 else
+  python3 "$here/kexts.py"
   ( time to 300 "${make[@]}" -a x86_64 -k /System/Library/Kernels/kernel -B "$work/boot.kc" -V release ) 2>&1 | cut -c1-1500 | tail -15; ls -l "$work"
 fi
 sudo rm -rf "$work"

@@ -1,11 +1,5 @@
-# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
-# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-short() {
-  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
-  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
-  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
-  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
-  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
-}
-for i in $(seq 12); do short "$i" traced; short "$i" plain; done
+# Without the kexts that recovery never loads (UVM_VMM_KEXTS): their entries, their fixups and their part of the list. Alone, then with everything
+# else (most; all: without this and the fewer disk buffers): how close does that come to 2.5 s?
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+TURN=k; try kexts k0; grep "kcboot:" "$main/log/vmm-kexts-k0.txt"; [ -s vm-hfs-kexts-k0/ready.json ] || exit 1
+turns 3 full kexts; TURN=x turns 3 full most all; cat log/rows.txt

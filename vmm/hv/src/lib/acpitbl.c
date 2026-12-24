@@ -1133,7 +1133,7 @@ acpitbl_build_ssdt(void)
 	/* UVM_VMM_SMC=1: OpenCore's VirtualSMC would clash with a second SMC */
 	const char *e = getenv("UVM_VMM_SMC");
 	size_t smc_len = (e && strcmp(e, "1") == 0) ? sizeof smc_dev : 0;
-	if (smc_len != 0)
+	if (smc_len != 0 && getenv("UVM_VMM_SMC_LATE") == NULL)
 		applesmc_load();
 	body = 5 + (size_t)acpi_ncpu * 13 + smc_len;
 	scope[0] = 0x10;	/* ScopeOp */

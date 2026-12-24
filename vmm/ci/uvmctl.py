@@ -19,13 +19,14 @@ Commands:
                                       terminal. Exits with the command's exit code
   put [-m MODE] LOCAL REMOTE          copy a file into the guest (LOCAL - is stdin)
   get REMOTE LOCAL                    copy a file out of the guest (LOCAL - is stdout)
-  wait-ready [--ready-port PORT] [--t0 FILE] [--timeout SECONDS] [--count N]
+  wait-ready [--ready-port PORT] [--t0 FILE] [--timeout SECONDS] [--count N] [-- COMMAND]
                                       listen for the guest's connection to that host
                                       vsock port (7071; the agent's --ready PORT) and
                                       print each JSON line it sends with the host's
                                       time, and seconds since the time in FILE. Start it
                                       before the VM. With --stream: the line the agent
-                                      sends when it opens its end of the stream
+                                      sends when it opens its end of the stream. COMMAND then
+                                      runs at once, and a second line says how that went
   proxy [PORT]                        connect stdin and stdout to a guest vsock port, as
                                       ssh -o ProxyCommand='uvmctl.py --vsock DIR proxy 22'
 
@@ -931,8 +932,19 @@ def stream_events(path, timeout):
             ep.close()
 
 
+def first_command(a, t0):
+    """The command after --, from this program, so that no other has to be started for it."""
+    asked = time.time()
+    status = run(endpoint(a), a.argv, stderr=lambda b: write_all(2, b), timeout=60)
+    out = {"command_ms": round(1000 * (time.time() - asked), 1), "status": status}
+    if t0:
+        out["t"] = round(time.time() - t0, 4)
+    print(json.dumps(out), flush=True)
+    return status
+
+
 def cmd_wait_ready(a):
-    started = time.time()
+    started, t0 = time.time(), None
     listener = None if a.stream else ReadyListener(a.vsock, a.ready_port)
     events = listener.events(a.timeout) if listener else stream_events(a.stream, a.timeout)
     try:
@@ -953,7 +965,7 @@ def cmd_wait_ready(a):
                 out["guest"] = line
             print(json.dumps(out), flush=True)
             if n >= a.count:
-                return 0
+                return first_command(a, t0) if a.argv else 0
     finally:
         if listener:
             listener.close()
@@ -1010,12 +1022,13 @@ def main(args):
     p.add_argument("--t0", metavar="FILE")
     p.add_argument("--timeout", type=float, default=600)
     p.add_argument("--count", type=int, default=1)
+    p.add_argument("argv", nargs="*", help="a command to run as soon as the guest is ready")
     p = sub.add_parser("proxy")
     p.add_argument("port_number", type=int, nargs="?", default=22, metavar="PORT")
     a = ap.parse_args(args)
     if argv is not None:
-        if a.command != "exec" or a.argv:
-            ap.error("-- goes before the command of exec")
+        if a.command not in ("exec", "wait-ready") or a.argv:
+            ap.error("-- goes before the command of exec or wait-ready")
         a.argv = argv
     try:
         if a.command == "wait-ready":

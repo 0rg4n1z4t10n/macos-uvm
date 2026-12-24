@@ -30,8 +30,8 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 
 `kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
 has. Open connections and running commands go on. Our agent goes on too, until launchd has
-started its job for a new one, which takes the port over (`agent --take-over PIDFILE`). It has to,
-because only programs started by the new one find launchd's services. `net` and `dns` go on when the
+started its job for a new one, which gets the listening socket from it (`agent --take-over SOCKET`), so no
+connection is refused. A new one is needed because only programs it starts find launchd's services. `net` and `dns` go on when the
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 
@@ -45,14 +45,17 @@ nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 
 ## Libraries at the start of a program
 
-Every program that started looked for a file behind each of the 1000 libraries in dyld's cache, to
-notice one that somebody has replaced. macOS does this unless its root volume is a snapshot, as a
-sealed system's is. Process 1's dyld finds that out and tells the others in `kern.dyld_flags`, after a
-search of its own, which took about 1 s of waiting for the disk at boot (kernel trace, live script 148).
+dyld can use a library file on disk in place of the one in its cache. To know whether it has to, it looks for
+a file behind each of the 1000 cached libraries. Two places did that, seen in the kernel's trace (live
+scripts 148, 159):
 
-`uvm-pid1` has no dyld, so there is no such search in process 1. It sets the flags itself, for a volume
-that is just as read-only. After a hand-over to launchd, our agent takes the "root is writable" flag out
-again. If someone mounts the root volume writable and puts a library where a cached one belongs, it is ignored.
+- **Every program**, about 1070 lookups each, because our VMM told the kernel that a "special booter" had
+  started it, which makes the guest count as Apple-internal. With the boot flags corrected (`kcboot.c`)
+  a program makes about 27.
+- **Process 1**, always: its dyld looks once per boot and tells the others in `kern.dyld_flags`, which only
+  process 1 may set. `uvm-pid1` has no dyld, so it sets the flags without a search.
+
+A library put on disk in place of a cached one is therefore ignored, as on a normal Mac.
 
 `build/ktrace` prints what the kernel recorded since boot, with paths, for a boot with
 `trace=300000 trace_typefilter=C3,C4,C1f,S0130`; Apple's `fs_usage` and `dtrace` don't run here.

@@ -1108,7 +1108,7 @@ handle_identify(struct ahci_port *p, int slot, uint8_t *cfis)
 		buf[119] = (ATA_SUPPORT_RWLOGDMAEXT | 1 << 14);
 		buf[120] = (ATA_SUPPORT_RWLOGDMAEXT | 1 << 14);
 		/* An SSD: for a disk that turns, XNU reads up to 1 MB around each page it needs. */
-		buf[217] = 1;
+		buf[217] = getenv("UVM_VMM_AHCI_ROTATING") == NULL;
 		buf[222] = 0x1020;
 		buf[255] = 0x00a5;
 		ahci_checksum((uint8_t *)buf, sizeof(buf));

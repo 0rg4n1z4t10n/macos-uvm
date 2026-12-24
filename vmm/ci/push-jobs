@@ -1,1 +1,2 @@
-# Intel jobs a push runs (see vmm.yml plan job); none on this branch, see kernel.yml
+# Intel jobs a push runs (see vmm.yml plan job)
+uvm-vmm
