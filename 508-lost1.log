@@ -1,0 +1,21 @@
+== 508
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-full-p     10.93 11.44 11.28 | guest: start 9.347341 process-1 3.875415 init 4.318894 mounted 9.352736 services 9.481856 data 9.566512 net 10.031 agent start 9.579190 listen 9.604841 now 9.623222
+kcboot: kext list 636383 bytes, was 4326396 (61 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.328 pmap_initialized | 2.777 kernproc | 3.025 gIOCatalogue | 3.167 kernelcache_uuid_valid | 3.548 real_ncpus | 3.555 real_ncpus | 4.439 nbuf_headers | 5.069 rootdev | 5.076 rootvp | 5.162 rootvnode | 
+PAGES full-p    31638 first uses of a page up to the first command
+AFTER full-p 14.54 mlock 1 MB 13.107 ok, wired 1839 MB | 14.76 started | 14.86 lookup (101 ms) | 14.92 connected | 14.95 answer HTTP/1.1 301
+AFTER full-p 14.54 mlock 1 MB 13.107 ok, wired 1839 MB | 14.76 started | 14.86 lookup (101 ms) | 14.92 connected | 14.95 answer HTTP/1.1 301
+ROW hfs-apple-p    9.96 10.52 10.40 | guest: start 8.563279 process-1 5.951932 init 6.456831 mounted 8.572071 services 8.814442 data 8.938075 net 9.272 agent start 8.944646 listen 8.967425 now 8.980847
+kcboot: kext list 636383 bytes, was 4326396 (66 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+2.214 pmap_initialized | 2.777 kernproc | 2.974 gIOCatalogue | 3.106 kernelcache_uuid_valid | 3.442 real_ncpus | 3.444 real_ncpus | 3.445 real_ncpus | 5.869 nbuf_headers | 6.762 rootdev | 6.765 rootvp | 6.903 rootvnode | 
+PAGES apple-p    33962 first uses of a page up to the first command
+AFTER apple-p 12.54 mlock 1 MB 11.490 ok, wired 1522 MB | 12.62 started | 12.72 lookup (98 ms) | 12.76 connected | 12.79 answer HTTP/1.1 301
+AFTER apple-p 12.54 mlock 1 MB 11.490 ok, wired 1522 MB | 12.62 started | 12.72 lookup (98 ms) | 12.76 connected | 12.79 answer HTTP/1.1 301

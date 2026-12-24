@@ -1,0 +1,88 @@
+== 506
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 89 s:  "disk": {"volume": "4747EC15-70DA-8B69-ABB8-5D9C4544800E", "disk": 2193485824, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992009177, "ownBytes": 26990462, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2193485824 Dec 24 18:25 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 24 18:24 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 24 18:24 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 24 18:24 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 24 18:24 system-id
+-rw-r--r--  1 runner  staff         5 Dec 24 18:24 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 24 18:24 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 24 18:24 vsock
+ROW hfs-most+link-w 3.90 4.04 3.84 | guest: start 3.364556 process-1 2.416113 init 2.709084 mounted 3.369120 services 3.403182 data 3.443806 net 3.582 agent start 3.446736 listen 3.455835 now 3.464485
+kcboot: kext list 208133 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.795 pmap_initialized | 1.038 kernproc | 1.121 gIOCatalogue | 1.177 kernelcache_uuid_valid | 1.656 real_ncpus | 1.661 real_ncpus | 1.692 real_ncpus | 2.381 nbuf_headers | 2.383 nbuf_headers | 2.744 rootdev | 2.744 rootvp | 2.818 rootvnode | 
+AFTER most+link-w 5.02 mlock 1 MB 4.582 ok, wired 3757 MB | 5.04 started | 5.06 lookup (24 ms) | 5.09 connected | 5.12 answer HTTP/1.1 301
+AFTER most+link-w 5.02 mlock 1 MB 4.582 ok, wired 3757 MB | 5.04 started | 5.06 lookup (24 ms) | 5.09 connected | 5.12 answer HTTP/1.1 301
+NEAR most+link mlock 2600 MB 4.943 ok, wired 3757 MB
+NEAR most+link mlock 2900 MB 108.959 Resource temporarily unavailable, wired 229 MB
+sysctl: unknown oid 'vm.page_wire_count'
+vm.global_user_wire_limit: 3006477107
+ROW hfs-most+link+apple-w 3.86 4.01 3.78 | guest: start 3.247006 process-1 2.021651 init 2.305889 mounted 3.249541 services 3.297375 data 3.331014 net 3.494 agent start 3.334018 listen 3.341045 now 3.345608
+kcboot: kext list 208133 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.926 pmap_initialized | 1.274 kernproc | 1.395 gIOCatalogue | 1.470 kernelcache_uuid_valid | 1.727 real_ncpus | 1.730 real_ncpus | 1.732 real_ncpus | 2.043 nbuf_headers | 2.044 nbuf_headers | 2.490 rootdev | 2.491 rootvp | 2.524 rootvnode | 
+AFTER most+link+apple-w 5.89 mlock 1 MB 5.311 ok, wired 881 MB | 5.95 started | 6.00 lookup (44 ms) | 6.04 connected | 6.07 answer HTTP/1.1 301
+AFTER most+link+apple-w 5.89 mlock 1 MB 5.311 ok, wired 881 MB | 5.95 started | 6.00 lookup (44 ms) | 6.04 connected | 6.07 answer HTTP/1.1 301
+NEAR most+link+apple mlock 2600 MB 6.061 ok, wired 229 MB
+NEAR most+link+apple mlock 2900 MB 95.835 Resource temporarily unavailable, wired 228 MB
+sysctl: unknown oid 'vm.page_wire_count'
+vm.global_user_wire_limit: 3006477107
+ROW hfs-most+link-all 3.50 3.62 3.44 | guest: start 2.819969 process-1 1.936930 init 2.218088 mounted 2.822326 services 2.871035 data 2.906245 net 3.034 agent start 2.913841 listen 2.923775 now 2.930286
+kcboot: kext list 208133 bytes, was 4326396 (57 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.034 pmap_initialized | 1.312 kernproc | 1.409 gIOCatalogue | 1.467 kernelcache_uuid_valid | 1.788 real_ncpus | 1.792 real_ncpus | 2.075 nbuf_headers | 2.077 nbuf_headers | 2.447 rootdev | 2.449 rootvp | 2.489 rootvnode | 
+AFTER most+link-all 4.69 mlock 1 MB 4.120 ok, wired 3757 MB | 161.63 use 4.121 3600 MB in 156.861 s, 0 pages wrong | 161.89 started | 161.93 lookup (31 ms) | 161.96 connected | 161.99 answer HTTP/1.1 301
+AFTER most+link-all 4.69 mlock 1 MB 4.120 ok, wired 3757 MB | 161.63 use 4.121 3600 MB in 156.861 s, 0 pages wrong | 161.89 started | 161.93 lookup (31 ms) | 161.96 connected | 161.99 answer HTTP/1.1 301
+ROW hfs-most+link-many 4.60 4.72 4.37 | guest: start 3.648873 process-1 2.775122 init 3.005501 mounted 3.651190 services 3.701312 data 3.737667 net 3.855 agent start 3.740871 listen 3.753198 now 3.762060
+kcboot: kext list 208133 bytes, was 4326396 (114 ms)
+kcboot: no __LINKEDIT in memory (8 ms)
+kcboot: 132 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.377 pmap_initialized | 1.820 kernproc | 1.939 gIOCatalogue | 2.012 kernelcache_uuid_valid | 2.319 real_ncpus | 2.322 real_ncpus | 3.150 nbuf_headers | 3.561 rootdev | 3.561 rootvp | 3.604 rootvnode | 
+AFTER most+link-many 86.89 mlock 500 MB 5.127 ok, wired 3758 MB | 87.89 mlock 500 MB 5.255 ok, wired 3762 MB | 87.89 mlock 500 MB 5.245 ok, wired 3762 MB | 94.13 mlock 500 MB 8.050 ok, wired 3790 MB | 94.28 mlock 500 MB 5.188 ok, wired 3760 MB | 94.47 started | 94.52 lookup (50 ms) | 94.56 connected | 94.58 answer HTTP/1.1 301
+AFTER most+link-many 86.89 mlock 500 MB 5.127 ok, wired 3758 MB | 87.89 mlock 500 MB 5.255 ok, wired 3762 MB | 87.89 mlock 500 MB 5.245 ok, wired 3762 MB | 94.13 mlock 500 MB 8.050 ok, wired 3790 MB | 94.28 mlock 500 MB 5.188 ok, wired 3760 MB | 94.47 started | 94.52 lookup (50 ms) | 94.56 connected | 94.58 answer HTTP/1.1 301
+ROW hfs-most+link+apple-all 4.53 4.76 4.55 | guest: start 3.706232 process-1 2.328812 init 2.639307 mounted 3.712346 services 3.785514 data 3.824916 net 4.058 agent start 3.826159 listen 3.835672 now 3.843165
+kcboot: kext list 208133 bytes, was 4326396 (68 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.044 pmap_initialized | 1.323 kernproc | 1.479 gIOCatalogue | 1.544 kernelcache_uuid_valid | 1.805 real_ncpus | 1.808 real_ncpus | 2.614 nbuf_headers | 2.959 rootdev | 2.961 rootvp | 3.003 rootvnode | 
+AFTER most+link+apple-all 6.73 mlock 1 MB 5.973 ok, wired 1381 MB | 166.64 use 6.048 3600 MB in 159.902 s, 0 pages wrong | 166.99 started | 167.03 lookup (38 ms) | 167.07 connected | 167.10 answer HTTP/1.1 301
+AFTER most+link+apple-all 6.73 mlock 1 MB 5.973 ok, wired 1381 MB | 166.64 use 6.048 3600 MB in 159.902 s, 0 pages wrong | 166.99 started | 167.03 lookup (38 ms) | 167.07 connected | 167.10 answer HTTP/1.1 301
+ROW hfs-most+link+apple-many 4.63 4.86 4.68 | guest: start 3.788212 process-1 2.050244 init 2.421103 mounted 3.795122 services 3.894055 data 3.951109 net 4.155 agent start 3.959296 listen 3.966860 now 3.974255
+kcboot: kext list 208133 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 132 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.088 pmap_initialized | 1.373 kernproc | 1.491 gIOCatalogue | 1.567 kernelcache_uuid_valid | 1.845 real_ncpus | 1.848 real_ncpus | 1.851 real_ncpus | 2.212 nbuf_headers | 2.637 rootdev | 2.638 rootvp | 2.689 rootvnode | 
+AFTER most+link+apple-many 
+AFTER most+link+apple-many 
+ROW hfs-most+link-w 3.90 4.04 3.84 | guest: start 3.364556 process-1 2.416113 init 2.709084 mounted 3.369120 services 3.403182 data 3.443806 net 3.582 agent start 3.446736 listen 3.455835 now 3.464485
+AFTER most+link-w 5.02 mlock 1 MB 4.582 ok, wired 3757 MB | 5.04 started | 5.06 lookup (24 ms) | 5.09 connected | 5.12 answer HTTP/1.1 301
+ROW hfs-most+link+apple-w 3.86 4.01 3.78 | guest: start 3.247006 process-1 2.021651 init 2.305889 mounted 3.249541 services 3.297375 data 3.331014 net 3.494 agent start 3.334018 listen 3.341045 now 3.345608
+AFTER most+link+apple-w 5.89 mlock 1 MB 5.311 ok, wired 881 MB | 5.95 started | 6.00 lookup (44 ms) | 6.04 connected | 6.07 answer HTTP/1.1 301
+ROW hfs-most+link-all 3.50 3.62 3.44 | guest: start 2.819969 process-1 1.936930 init 2.218088 mounted 2.822326 services 2.871035 data 2.906245 net 3.034 agent start 2.913841 listen 2.923775 now 2.930286
+AFTER most+link-all 4.69 mlock 1 MB 4.120 ok, wired 3757 MB | 161.63 use 4.121 3600 MB in 156.861 s, 0 pages wrong | 161.89 started | 161.93 lookup (31 ms) | 161.96 connected | 161.99 answer HTTP/1.1 301
+ROW hfs-most+link-many 4.60 4.72 4.37 | guest: start 3.648873 process-1 2.775122 init 3.005501 mounted 3.651190 services 3.701312 data 3.737667 net 3.855 agent start 3.740871 listen 3.753198 now 3.762060
+AFTER most+link-many 86.89 mlock 500 MB 5.127 ok, wired 3758 MB | 87.89 mlock 500 MB 5.255 ok, wired 3762 MB | 87.89 mlock 500 MB 5.245 ok, wired 3762 MB | 94.13 mlock 500 MB 8.050 ok, wired 3790 MB | 94.28 mlock 500 MB 5.188 ok, wired 3760 MB | 94.47 started | 94.52 lookup (50 ms) | 94.56 connected | 94.58 answer HTTP/1.1 301
+ROW hfs-most+link+apple-all 4.53 4.76 4.55 | guest: start 3.706232 process-1 2.328812 init 2.639307 mounted 3.712346 services 3.785514 data 3.824916 net 4.058 agent start 3.826159 listen 3.835672 now 3.843165
+AFTER most+link+apple-all 6.73 mlock 1 MB 5.973 ok, wired 1381 MB | 166.64 use 6.048 3600 MB in 159.902 s, 0 pages wrong | 166.99 started | 167.03 lookup (38 ms) | 167.07 connected | 167.10 answer HTTP/1.1 301
+ROW hfs-most+link+apple-many 4.63 4.86 4.68 | guest: start 3.788212 process-1 2.050244 init 2.421103 mounted 3.795122 services 3.894055 data 3.951109 net 4.155 agent start 3.959296 listen 3.966860 now 3.974255
+AFTER most+link+apple-many 
+[exit 0 after 864 s]

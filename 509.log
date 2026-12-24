@@ -1,0 +1,113 @@
+== 509
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 43 s:  "disk": {"volume": "472752F6-CF41-86CD-BD9D-60072E3735E2", "disk": 2193485824, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992009177, "ownBytes": 26990462, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  2193485824 Dec 24 19:18 hfs/disk.img
+
+kit:
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 24 19:17 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 24 19:17 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 24 19:17 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 24 19:17 system-id
+-rw-r--r--  1 runner  staff         5 Dec 24 19:17 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 24 19:17 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 24 19:17 vsock
+ROW hfs-full-d1    3.40 3.46 3.32 | guest: start 2.708974 process-1 2.244760 init 2.380852 mounted 2.710983 services 2.734381 data 2.755871 net 2.839 agent start 2.756962 listen 2.761360 now 2.764767
+kcboot: kext list 636383 bytes, was 4326396 (33 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.121 pmap_initialized | 1.326 kernproc | 1.405 gIOCatalogue | 1.485 kernelcache_uuid_valid | 1.643 real_ncpus | 1.645 real_ncpus | 2.652 nbuf_headers | 2.845 rootdev | 2.846 rootvp | 2.869 rootvnode | 
+AFTER full-d1 4.23 mlock 1 MB 3.584 ok, wired 3244 MB | 4.24 started | 4.26 lookup (18 ms) | 4.33 connected | 4.40 answer HTTP/1.1 301
+AFTER full-d1 4.23 mlock 1 MB 3.584 ok, wired 3244 MB | 4.24 started | 4.26 lookup (18 ms) | 4.33 connected | 4.40 answer HTTP/1.1 301
+DISKS full /dev/disk0
+DISKS full /dev/disk0s1
+DISKS full /dev/disk1
+DISKS full /dev/disk1s1
+DISKS full disk1s1 /Volumes/layer1 2.798
+DISKS full tmpfs on /System/Volumes/Data (tmpfs, local)
+DISKS full tmpfs on /Volumes (tmpfs, local)
+DISKS full /dev/disk1s1 on /Volumes/layer1 (hfs, local)
+DISKS full /dev/disk0s1 apfs: mount_apfs: volume could not be mounted: Resource busy
+DISKS full /dev/disk0s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS full /dev/disk1s1 apfs: mount_apfs: Volume type is not APFS: Operation not permitted
+DISKS full /dev/disk1s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS full     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS full     | |   |         |   "BSD Name" = "disk0"
+DISKS full     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS full     | |   |             |   "BSD Name" = "disk0s1"
+DISKS full     | |   |       |   "BSD Name" = "en0"
+DISKS full     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS full     | |   |         |   "BSD Name" = "disk1"
+DISKS full     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS full     | |   |             |   "BSD Name" = "disk1s1"
+ROW hfs-most+link+prod-d1 2.01 2.06 1.92 | guest: start 1.582276 process-1 1.176483 init 1.318150 mounted 1.584459 services 1.604499 data 1.623893 net 1.687 agent start 1.624627 listen 1.631058 now 1.633638
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.604 pmap_initialized | 0.801 kernproc | 0.861 gIOCatalogue | 0.899 kernelcache_uuid_valid | 1.039 real_ncpus | 1.041 real_ncpus | 1.043 real_ncpus | 1.307 nbuf_headers | 1.521 rootdev | 1.525 rootvp | 1.543 rootvnode | 
+AFTER most+link+prod-d1 2.79 mlock 1 MB 2.420 ok, wired 3758 MB | 2.80 started | 2.82 lookup (16 ms) | 2.88 connected | 2.95 answer HTTP/1.1 301
+AFTER most+link+prod-d1 2.79 mlock 1 MB 2.420 ok, wired 3758 MB | 2.80 started | 2.82 lookup (16 ms) | 2.88 connected | 2.95 answer HTTP/1.1 301
+DISKS most+link+prod /dev/disk0
+DISKS most+link+prod /dev/disk0s1
+DISKS most+link+prod /dev/disk1
+DISKS most+link+prod /dev/disk1s1
+DISKS most+link+prod disk1s1 /Volumes/layer1 1.656
+DISKS most+link+prod tmpfs on /System/Volumes/Data (tmpfs, local)
+DISKS most+link+prod tmpfs on /Volumes (tmpfs, local)
+DISKS most+link+prod /dev/disk1s1 on /Volumes/layer1 (hfs, local)
+DISKS most+link+prod /dev/disk0s1 apfs: mount_apfs: volume could not be mounted: Resource busy
+DISKS most+link+prod /dev/disk0s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS most+link+prod /dev/disk1s1 apfs: mount_apfs: Volume type is not APFS: Operation not permitted
+DISKS most+link+prod /dev/disk1s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS most+link+prod     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS most+link+prod     | |   |         |   "BSD Name" = "disk0"
+DISKS most+link+prod     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS most+link+prod     | |   |             |   "BSD Name" = "disk0s1"
+DISKS most+link+prod     | |   |       |   "BSD Name" = "en0"
+DISKS most+link+prod     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS most+link+prod     | |   |         |   "BSD Name" = "disk1"
+DISKS most+link+prod     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS most+link+prod     | |   |             |   "BSD Name" = "disk1s1"
+ROW hfs-most+link+prod-d2 2.06 2.12 1.99 | guest: start 1.598850 process-1 1.155670 init 1.305946 mounted 1.601430 services 1.621330 data 1.636679 net 1.697 agent start 1.637345 listen 1.644225 now 1.648048
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.643 pmap_initialized | 0.814 kernproc | 0.866 gIOCatalogue | 0.903 kernelcache_uuid_valid | 1.054 real_ncpus | 1.057 real_ncpus | 1.278 nbuf_headers | 1.535 rootdev | 1.539 rootvp | 1.559 rootvnode | 
+AFTER most+link+prod-d2 2.87 mlock 1 MB 2.448 ok, wired 3758 MB | 2.90 started | 2.91 lookup (16 ms) | 2.98 connected | 3.04 answer HTTP/1.1 301
+AFTER most+link+prod-d2 2.87 mlock 1 MB 2.448 ok, wired 3758 MB | 2.90 started | 2.91 lookup (16 ms) | 2.98 connected | 3.04 answer HTTP/1.1 301
+DISKS most+link+prod /dev/disk0
+DISKS most+link+prod /dev/disk0s1
+DISKS most+link+prod /dev/disk1
+DISKS most+link+prod /dev/disk1s1
+DISKS most+link+prod disk0s1 /Volumes/layer1 1.666
+DISKS most+link+prod tmpfs on /System/Volumes/Data (tmpfs, local)
+DISKS most+link+prod tmpfs on /Volumes (tmpfs, local)
+DISKS most+link+prod /dev/disk0s1 on /Volumes/layer1 (hfs, local)
+DISKS most+link+prod /dev/disk0s1 apfs: mount_apfs: Volume type is not APFS: Operation not permitted
+DISKS most+link+prod /dev/disk0s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS most+link+prod /dev/disk1s1 apfs: mount_apfs: volume could not be mounted: Resource busy
+DISKS most+link+prod /dev/disk1s1 hfs: mount_hfs: error on mount(): error = -1.
+DISKS most+link+prod     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS most+link+prod     | |   |         |   "BSD Name" = "disk1"
+DISKS most+link+prod     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS most+link+prod     | |   |             |   "BSD Name" = "disk1s1"
+DISKS most+link+prod     | |   |       |   "BSD Name" = "en0"
+DISKS most+link+prod     | |   |         |   "Content" = "GUID_partition_scheme"
+DISKS most+link+prod     | |   |         |   "BSD Name" = "disk0"
+DISKS most+link+prod     | |   |             |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+DISKS most+link+prod     | |   |             |   "BSD Name" = "disk0s1"
+ROW hfs-full-d1    3.40 3.46 3.32 | guest: start 2.708974 process-1 2.244760 init 2.380852 mounted 2.710983 services 2.734381 data 2.755871 net 2.839 agent start 2.756962 listen 2.761360 now 2.764767
+AFTER full-d1 4.23 mlock 1 MB 3.584 ok, wired 3244 MB | 4.24 started | 4.26 lookup (18 ms) | 4.33 connected | 4.40 answer HTTP/1.1 301
+ROW hfs-most+link+prod-d1 2.01 2.06 1.92 | guest: start 1.582276 process-1 1.176483 init 1.318150 mounted 1.584459 services 1.604499 data 1.623893 net 1.687 agent start 1.624627 listen 1.631058 now 1.633638
+AFTER most+link+prod-d1 2.79 mlock 1 MB 2.420 ok, wired 3758 MB | 2.80 started | 2.82 lookup (16 ms) | 2.88 connected | 2.95 answer HTTP/1.1 301
+ROW hfs-most+link+prod-d2 2.06 2.12 1.99 | guest: start 1.598850 process-1 1.155670 init 1.305946 mounted 1.601430 services 1.621330 data 1.636679 net 1.697 agent start 1.637345 listen 1.644225 now 1.648048
+AFTER most+link+prod-d2 2.87 mlock 1 MB 2.448 ok, wired 3758 MB | 2.90 started | 2.91 lookup (16 ms) | 2.98 connected | 3.04 answer HTTP/1.1 301
+[exit 0 after 119 s]

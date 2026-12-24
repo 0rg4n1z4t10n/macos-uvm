@@ -1,0 +1,33 @@
+== 510
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-most+link-t 3.15 3.23 3.11 | guest: start 2.773667 process-1 2.368062 init 2.506027 mounted 2.775792 services 2.799949 data 2.823029 net 2.896 agent start 2.824969 listen 2.829508 now 2.832904
+kcboot: kext list 208133 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.600 pmap_initialized | 1.770 kernproc | 1.828 gIOCatalogue | 1.886 kernelcache_uuid_valid | 2.058 real_ncpus | 2.060 real_ncpus | 2.062 real_ncpus | 2.348 nbuf_headers | 2.651 rootdev | 2.652 rootvp | 2.678 rootvnode | 
+-rw-r--r--  1 runner  staff  6305968 Dec 24 19:20 vm-hfs-most+link-t/kt
+ROW hfs-most+link-t 3.15 3.23 3.11 | guest: start 2.773667 process-1 2.368062 init 2.506027 mounted 2.775792 services 2.799949 data 2.823029 net 2.896 agent start 2.824969 listen 2.829508 now 2.832904
+-rw-r--r--  1 runner  staff  382716 Dec 24 19:20 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-most+link-t.kt.xz
+-rw-r--r--  1 runner  staff     952 Dec 24 19:20 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-most+link-t.txt
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  9200 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- /bin/sh -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW hfs-most+link-p - - - | guest: agent 
+kcboot: kext list 208133 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-most+link-p:
+
+ROW hfs-most+link-p - - - | guest: agent 
+-rw-r--r--  1 runner  staff  1245 Dec 24 19:20 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-most+link-p.prof.json.gz
+-rw-r--r--  1 runner  staff   797 Dec 24 19:20 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-most+link-p.txt
+ROW hfs-full-d1    3.40 3.46 3.32 | guest: start 2.708974 process-1 2.244760 init 2.380852 mounted 2.710983 services 2.734381 data 2.755871 net 2.839 agent start 2.756962 listen 2.761360 now 2.764767
+AFTER full-d1 4.23 mlock 1 MB 3.584 ok, wired 3244 MB | 4.24 started | 4.26 lookup (18 ms) | 4.33 connected | 4.40 answer HTTP/1.1 301
+ROW hfs-most+link+prod-d1 2.01 2.06 1.92 | guest: start 1.582276 process-1 1.176483 init 1.318150 mounted 1.584459 services 1.604499 data 1.623893 net 1.687 agent start 1.624627 listen 1.631058 now 1.633638
+AFTER most+link+prod-d1 2.79 mlock 1 MB 2.420 ok, wired 3758 MB | 2.80 started | 2.82 lookup (16 ms) | 2.88 connected | 2.95 answer HTTP/1.1 301
+ROW hfs-most+link+prod-d2 2.06 2.12 1.99 | guest: start 1.598850 process-1 1.155670 init 1.305946 mounted 1.601430 services 1.621330 data 1.636679 net 1.697 agent start 1.637345 listen 1.644225 now 1.648048
+AFTER most+link+prod-d2 2.87 mlock 1 MB 2.448 ok, wired 3758 MB | 2.90 started | 2.91 lookup (16 ms) | 2.98 connected | 3.04 answer HTTP/1.1 301
+ROW hfs-most+link-t 3.15 3.23 3.11 | guest: start 2.773667 process-1 2.368062 init 2.506027 mounted 2.775792 services 2.799949 data 2.823029 net 2.896 agent start 2.824969 listen 2.829508 now 2.832904
+ROW hfs-most+link-p - - - | guest: agent 
+[exit 0 after 108 s]

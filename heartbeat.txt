@@ -1,0 +1,13 @@
+19:55:52
+System-wide memory free percentage: 90%
+Pages free:                                5590.
+Pages wired down:                        353998.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 6811   8132  85.5   00:01 /usr/local/opt/perl/bin/perl /usr/local/bin/shasum -a 256 /Users/runner/work/macos-uvm/macos-uvm/out/trace/mnt/System/Libra
+  167  29844  14.9   04:28 /usr/libexec/mobileassetd
+  372  13180  12.3   04:14 /usr/libexec/trustd --agent
+  416  19784   8.9   04:11 /System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd
+  479  12560   7.2   04:08 /usr/libexec/nsurlsessiond

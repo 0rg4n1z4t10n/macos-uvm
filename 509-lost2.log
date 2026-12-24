@@ -1,0 +1,81 @@
+== 509
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-most+link+prod-l1 2.26 15.35 15.22 | guest: start 1.820543 process-1 1.220221 init 1.370574 mounted 1.823224 services 1.853001 data 1.879000 net 1.973 agent start 1.879967 listen 1.887566 now 1.894086
+kcboot: kext list 222462 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.598 pmap_initialized | 0.782 kernproc | 0.843 gIOCatalogue | 0.881 kernelcache_uuid_valid | 1.040 real_ncpus | 1.042 real_ncpus | 1.239 nbuf_headers | 1.558 rootdev | 1.558 rootvp | 1.583 rootvnode | 
+AFTER most+link+prod-l1 42.87 mlock 1 MB 42.482 ok, wired 229 MB | 42.89 started | 42.91 lookup (27 ms) | 42.98 connected | 43.05 answer HTTP/1.1 301
+AFTER most+link+prod-l1 42.87 mlock 1 MB 42.482 ok, wired 229 MB | 42.89 started | 42.91 lookup (27 ms) | 42.98 connected | 43.05 answer HTTP/1.1 301
+LAYER tool of the layer
+LAYER disk0s1 /Volumes/layer1 1.946
+LAYER root_device on / (hfs, local, read-only)
+LAYER devfs on /dev (devfs, local, nobrowse)
+LAYER tmpfs on /System/Volumes/Data (tmpfs, local)
+LAYER tmpfs on /Volumes (tmpfs, local)
+LAYER /dev/disk0s1 on /Volumes/layer1 (hfs, local)
+LAYER 5242880 bytes transferred in 0.124116 secs (42241774 bytes/sec)
+LAYER dd: /Volumes/data/f: No such file or directory
+LAYER -rw-r--r--  1 root  staff  5242880 Dec 24 18:55 /Volumes/layer1/f
+LAYER 200 in 0.863263 s
+ROW hfs-most+link+prod-l2 2.19 15.26 15.09 | guest: start 1.682204 process-1 1.245465 init 1.381288 mounted 1.683823 services 1.708053 data 1.725825 net 1.793 agent start 1.726821 listen 1.732249 now 1.737092
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (3 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.700 pmap_initialized | 0.894 kernproc | 0.962 gIOCatalogue | 1.001 kernelcache_uuid_valid | 1.164 real_ncpus | 1.384 nbuf_headers | 1.661 rootdev | 1.662 rootvp | 1.686 rootvnode | 
+AFTER most+link+prod-l2 42.00 mlock 1 MB 41.533 ok, wired 229 MB | 42.01 started | 42.03 lookup (15 ms) | 42.10 connected | 42.16 answer HTTP/1.1 301
+AFTER most+link+prod-l2 42.00 mlock 1 MB 41.533 ok, wired 229 MB | 42.01 started | 42.03 lookup (15 ms) | 42.10 connected | 42.16 answer HTTP/1.1 301
+/bin/sh: uvmtool: command not found
+cat: /var/run/uvm-disks.txt: No such file or directory
+ls: /Volumes/*/f: No such file or directory
+LAYER root_device on / (hfs, local, read-only)
+LAYER devfs on /dev (devfs, local, nobrowse)
+LAYER tmpfs on /System/Volumes/Data (tmpfs, local)
+LAYER tmpfs on /Volumes (tmpfs, local)
+LAYER dd: /Volumes/layer1/f: No such file or directory
+LAYER dd: /Volumes/data/f: No such file or directory
+LAYER 200 in 0.908315 s
+ROW hfs-most+link+apple-m1 4.16 4.50 4.34 | guest: start 3.272727 process-1 1.834867 init 2.103618 mounted 3.279455 services 3.502300 data 3.661229 net 4.087 agent start 3.662599 listen 3.667292 now 3.709815
+kcboot: kext list 208133 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.741 pmap_initialized | 0.974 kernproc | 1.053 gIOCatalogue | 1.095 kernelcache_uuid_valid | 1.335 real_ncpus | 1.337 real_ncpus | 1.341 real_ncpus | 1.722 nbuf_headers | 2.231 rootdev | 2.233 rootvp | 2.269 rootvnode | 
+AFTER most+link+apple-m1 
+AFTER most+link+apple-m1 
+uvmctl: the guest stopped answering: timed out
+ROW hfs-most+link-m1 2.25 2.34 2.22 | guest: start 1.808194 process-1 1.343083 init 1.501311 mounted 1.810009 services 1.839915 data 1.867982 net 1.951 agent start 1.871004 listen 1.877359 now 1.882402
+kcboot: kext list 208133 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.620 pmap_initialized | 0.819 kernproc | 0.885 gIOCatalogue | 0.920 kernelcache_uuid_valid | 1.085 real_ncpus | 1.088 real_ncpus | 1.368 nbuf_headers | 1.680 rootdev | 1.683 rootvp | 1.707 rootvnode | 
+AFTER most+link-m1 63.65 mlock 500 MB 2.858 ok, wired 3758 MB | 63.65 mlock 500 MB 2.958 ok, wired 3763 MB | 63.83 mlock 500 MB 2.912 ok, wired 3761 MB | 67.46 mlock 500 MB 2.904 ok, wired 3760 MB | 67.58 mlock 500 MB 2.918 ok, wired 3761 MB | 67.66 started | 67.69 lookup (30 ms) | 67.75 connected | 67.82 answer HTTP/1.1 301
+AFTER most+link-m1 63.65 mlock 500 MB 2.858 ok, wired 3758 MB | 63.65 mlock 500 MB 2.958 ok, wired 3763 MB | 63.83 mlock 500 MB 2.912 ok, wired 3761 MB | 67.46 mlock 500 MB 2.904 ok, wired 3760 MB | 67.58 mlock 500 MB 2.918 ok, wired 3761 MB | 67.66 started | 67.69 lookup (30 ms) | 67.75 connected | 67.82 answer HTTP/1.1 301
+ROW hfs-most+link+apple-m2 2.55 2.66 2.53 | guest: start 2.084045 process-1 1.350030 init 1.576937 mounted 2.086088 services 2.113735 data 2.138024 net 2.259 agent start 2.138877 listen 2.146805 now 2.152271
+kcboot: kext list 208133 bytes, was 4326396 (23 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.656 pmap_initialized | 0.848 kernproc | 0.912 gIOCatalogue | 0.948 kernelcache_uuid_valid | 1.120 real_ncpus | 1.361 nbuf_headers | 1.711 rootdev | 1.714 rootvp | 1.742 rootvnode | 
+AFTER most+link+apple-m2 
+AFTER most+link+apple-m2 
+uvmctl: the guest stopped answering: nobody is listening in the guest (connection closed without an answer)
+ROW hfs-most+link-m2 2.92 3.03 2.90 | guest: start 2.342555 process-1 1.523091 init 1.751516 mounted 2.344747 services 2.379546 data 2.468493 net 2.596 agent start 2.482728 listen 2.490716 now 2.497362
+kcboot: kext list 208133 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.721 pmap_initialized | 0.895 kernproc | 0.958 gIOCatalogue | 0.995 kernelcache_uuid_valid | 1.165 real_ncpus | 1.169 real_ncpus | 1.469 nbuf_headers | 1.907 rootdev | 1.909 rootvp | 1.935 rootvnode | 
+AFTER most+link-m2 
+AFTER most+link-m2 
+uvmctl: the guest stopped answering: timed out
+ROW hfs-full-n1    4.53 4.66 4.28 | guest: start 3.107676 process-1 2.194203 init 2.482695 mounted 3.110627 services 3.178200 data 3.227896 net 3.354 agent start 3.231298 listen 3.248949 now 3.259655
+kcboot: kext list 636383 bytes, was 4326396 (75 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.955 pmap_initialized | 2.231 kernproc | 2.321 gIOCatalogue | 2.445 kernelcache_uuid_valid | 2.622 real_ncpus | 2.626 real_ncpus | 3.155 nbuf_headers | 3.406 rootdev | 3.410 rootvp | 3.449 rootvnode | 

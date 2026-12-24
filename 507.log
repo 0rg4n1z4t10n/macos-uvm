@@ -1,0 +1,96 @@
+== 507
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-full-g1    6.63 6.80 6.64 | guest: start 5.264189 process-1 3.922500 init 4.195164 mounted 5.269896 services 5.341129 data 5.396217 net 5.592 agent start 5.399335 listen 5.425033 now 5.437640
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.460 pmap_initialized | 2.910 kernproc | 3.079 gIOCatalogue | 3.240 kernelcache_uuid_valid | 3.590 real_ncpus | 3.596 real_ncpus | 4.593 nbuf_headers | 5.045 rootdev | 5.050 rootvp | 5.103 rootvnode | 
+AFTER full-g1 7.93 mlock 1 MB 6.728 ok, wired 3244 MB | 18.99 use 6.738 200 MB in 11.055 s, 0 pages wrong | 19.06 started | 19.10 lookup (42 ms) | 19.14 connected | 19.18 answer HTTP/1.1 301 | 19.20 mlock 1 MB 17.999 ok, wired 233 MB | 19.22 mlock 100 MB 18.001 ok, wired 233 MB | 19.23 limit 2867 MB | 19.39 use 18.037 200 MB in 0.162 s, 0 pages wrong
+AFTER full-g1 7.93 mlock 1 MB 6.728 ok, wired 3244 MB | 18.99 use 6.738 200 MB in 11.055 s, 0 pages wrong | 19.06 started | 19.10 lookup (42 ms) | 19.14 connected | 19.18 answer HTTP/1.1 301 | 19.20 mlock 1 MB 17.999 ok, wired 233 MB | 19.22 mlock 100 MB 18.001 ok, wired 233 MB | 19.23 limit 2867 MB | 19.39 use 18.037 200 MB in 0.162 s, 0 pages wrong
+ROW hfs-reuse-g1   5.21 5.35 5.21 | guest: start 4.193498 process-1 2.714229 init 3.011424 mounted 4.195947 services 4.274927 data 4.328147 net 4.487 agent start 4.332098 listen 4.350121 now 4.363308
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.558 pmap_initialized | 1.909 kernproc | 1.991 gIOCatalogue | 2.100 kernelcache_uuid_valid | 2.326 real_ncpus | 2.329 real_ncpus | 3.053 nbuf_headers | 3.454 rootdev | 3.456 rootvp | 3.538 rootvnode | 
+AFTER reuse-g1 6.65 mlock 1 MB 5.753 ok, wired 3244 MB | 21.24 use 5.787 200 MB in 14.601 s, 0 pages wrong | 21.26 started | 21.29 lookup (26 ms) | 21.33 connected | 21.35 answer HTTP/1.1 301 | 21.36 mlock 1 MB 20.512 ok, wired 233 MB | 21.39 mlock 100 MB 20.512 ok, wired 233 MB | 21.41 limit 2867 MB | 21.53 use 20.558 200 MB in 0.118 s, 0 pages wrong
+AFTER reuse-g1 6.65 mlock 1 MB 5.753 ok, wired 3244 MB | 21.24 use 5.787 200 MB in 14.601 s, 0 pages wrong | 21.26 started | 21.29 lookup (26 ms) | 21.33 connected | 21.35 answer HTTP/1.1 301 | 21.36 mlock 1 MB 20.512 ok, wired 233 MB | 21.39 mlock 100 MB 20.512 ok, wired 233 MB | 21.41 limit 2867 MB | 21.53 use 20.558 200 MB in 0.118 s, 0 pages wrong
+ROW hfs-full-c1    9.29 9.53 9.33 | guest: start 7.833965 process-1 5.435025 init 5.737305 mounted 7.837738 services 7.959468 data 8.019053 net 8.228 agent start 8.029054 listen 8.045834 now 8.071431
+kcboot: kext list 636383 bytes, was 4326396 (55 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.243 pmap_initialized | 2.676 kernproc | 2.783 gIOCatalogue | 3.121 kernelcache_uuid_valid | 3.680 real_ncpus | 3.704 real_ncpus | 6.006 nbuf_headers | 6.550 rootdev | 6.557 rootvp | 6.631 rootvnode | 
+AFTER full-c1 11.26 mlock 1 MB 10.038 ok, wired 3244 MB | 11.27 started | 11.32 lookup (51 ms) | 11.37 connected | 11.40 answer HTTP/1.1 301
+AFTER full-c1 11.26 mlock 1 MB 10.038 ok, wired 3244 MB | 11.27 started | 11.32 lookup (51 ms) | 11.37 connected | 11.40 answer HTTP/1.1 301
+ROW hfs-colors1-c1 7.98 8.19 8.04 | guest: start 6.263957 process-1 4.409906 init 4.708426 mounted 6.266853 services 6.342548 data 6.415047 net 6.754 agent start 6.427421 listen 6.460777 now 6.478627
+kcboot: kext list 636383 bytes, was 4326396 (65 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.898 pmap_initialized | 3.589 kernproc | 3.723 gIOCatalogue | 3.979 kernelcache_uuid_valid | 4.380 real_ncpus | 4.383 real_ncpus | 4.385 real_ncpus | 5.287 nbuf_headers | 5.846 rootdev | 5.850 rootvp | 5.897 rootvnode | 
+AFTER colors1-c1 9.63 mlock 1 MB 8.100 ok, wired 3244 MB | 9.64 started | 9.70 lookup (63 ms) | 9.74 connected | 9.77 answer HTTP/1.1 301
+AFTER colors1-c1 9.63 mlock 1 MB 8.100 ok, wired 3244 MB | 9.64 started | 9.70 lookup (63 ms) | 9.74 connected | 9.77 answer HTTP/1.1 301
+ROW hfs-reuse-c1   8.23 8.34 8.20 | guest: start 6.645261 process-1 4.793115 init 5.233872 mounted 6.649340 services 6.703052 data 6.758934 net 6.933 agent start 6.761596 listen 6.778799 now 6.787737
+kcboot: kext list 636383 bytes, was 4326396 (59 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.558 pmap_initialized | 3.419 kernproc | 3.625 gIOCatalogue | 3.924 kernelcache_uuid_valid | 4.303 real_ncpus | 4.312 real_ncpus | 5.445 nbuf_headers | 6.153 rootdev | 6.158 rootvp | 6.215 rootvnode | 
+AFTER reuse-c1 9.67 mlock 1 MB 8.195 ok, wired 3244 MB | 9.69 started | 9.75 lookup (64 ms) | 9.80 connected | 9.83 answer HTTP/1.1 301
+AFTER reuse-c1 9.67 mlock 1 MB 8.195 ok, wired 3244 MB | 9.69 started | 9.75 lookup (64 ms) | 9.80 connected | 9.83 answer HTTP/1.1 301
+ROW hfs-colors1-c2 8.36 8.58 8.42 | guest: start 6.852595 process-1 5.535517 init 5.879594 mounted 6.859211 services 6.939685 data 6.986090 net 7.187 agent start 6.989249 listen 7.006369 now 7.017236
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.548 pmap_initialized | 2.933 kernproc | 3.075 gIOCatalogue | 3.219 kernelcache_uuid_valid | 3.669 real_ncpus | 3.676 real_ncpus | 3.697 real_ncpus | 6.175 nbuf_headers | 6.812 rootdev | 6.814 rootvp | 6.860 rootvnode | 
+AFTER colors1-c2 9.75 mlock 1 MB 8.382 ok, wired 3244 MB | 9.76 started | 9.80 lookup (48 ms) | 9.85 connected | 9.88 answer HTTP/1.1 301
+AFTER colors1-c2 9.75 mlock 1 MB 8.382 ok, wired 3244 MB | 9.76 started | 9.80 lookup (48 ms) | 9.85 connected | 9.88 answer HTTP/1.1 301
+ROW hfs-reuse-c2   10.34 10.89 10.74 | guest: start 8.927422 process-1 6.158588 init 6.566530 mounted 8.930654 services 9.027755 data 9.122277 net 9.734 agent start 9.135663 listen 9.174766 now 9.196047
+kcboot: kext list 636383 bytes, was 4326396 (55 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.176 pmap_initialized | 2.638 kernproc | 2.789 gIOCatalogue | 2.913 kernelcache_uuid_valid | 3.257 real_ncpus | 3.260 real_ncpus | 5.538 nbuf_headers | 5.545 nbuf_headers | 7.207 rootdev | 7.214 rootvp | 7.284 rootvnode | 
+AFTER reuse-c2 13.00 mlock 1 MB 11.725 ok, wired 3017 MB | 13.20 started | 13.36 lookup (165 ms) | 13.45 connected | 13.49 answer HTTP/1.1 301
+AFTER reuse-c2 13.00 mlock 1 MB 11.725 ok, wired 3017 MB | 13.20 started | 13.36 lookup (165 ms) | 13.45 connected | 13.49 answer HTTP/1.1 301
+ROW hfs-full-c2    9.74 9.97 9.84 | guest: start 8.160370 process-1 5.835181 init 6.294735 mounted 8.166280 services 8.244362 data 8.296431 net 8.489 agent start 8.303017 listen 8.323032 now 8.334077
+kcboot: kext list 636383 bytes, was 4326396 (60 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+3.065 pmap_initialized | 3.745 kernproc | 3.910 gIOCatalogue | 4.097 kernelcache_uuid_valid | 4.496 real_ncpus | 4.501 real_ncpus | 6.013 nbuf_headers | 7.080 rootdev | 7.092 rootvp | 7.208 rootvnode | 
+AFTER full-c2 11.56 mlock 1 MB 10.145 ok, wired 3244 MB | 11.66 started | 11.75 lookup (89 ms) | 11.80 connected | 11.84 answer HTTP/1.1 301
+AFTER full-c2 11.56 mlock 1 MB 10.145 ok, wired 3244 MB | 11.66 started | 11.75 lookup (89 ms) | 11.80 connected | 11.84 answer HTTP/1.1 301
+ROW hfs-most+link-w 3.90 4.04 3.84 | guest: start 3.364556 process-1 2.416113 init 2.709084 mounted 3.369120 services 3.403182 data 3.443806 net 3.582 agent start 3.446736 listen 3.455835 now 3.464485
+AFTER most+link-w 5.02 mlock 1 MB 4.582 ok, wired 3757 MB | 5.04 started | 5.06 lookup (24 ms) | 5.09 connected | 5.12 answer HTTP/1.1 301
+ROW hfs-most+link+apple-w 3.86 4.01 3.78 | guest: start 3.247006 process-1 2.021651 init 2.305889 mounted 3.249541 services 3.297375 data 3.331014 net 3.494 agent start 3.334018 listen 3.341045 now 3.345608
+AFTER most+link+apple-w 5.89 mlock 1 MB 5.311 ok, wired 881 MB | 5.95 started | 6.00 lookup (44 ms) | 6.04 connected | 6.07 answer HTTP/1.1 301
+ROW hfs-most+link-all 3.50 3.62 3.44 | guest: start 2.819969 process-1 1.936930 init 2.218088 mounted 2.822326 services 2.871035 data 2.906245 net 3.034 agent start 2.913841 listen 2.923775 now 2.930286
+AFTER most+link-all 4.69 mlock 1 MB 4.120 ok, wired 3757 MB | 161.63 use 4.121 3600 MB in 156.861 s, 0 pages wrong | 161.89 started | 161.93 lookup (31 ms) | 161.96 connected | 161.99 answer HTTP/1.1 301
+ROW hfs-most+link-many 4.60 4.72 4.37 | guest: start 3.648873 process-1 2.775122 init 3.005501 mounted 3.651190 services 3.701312 data 3.737667 net 3.855 agent start 3.740871 listen 3.753198 now 3.762060
+AFTER most+link-many 86.89 mlock 500 MB 5.127 ok, wired 3758 MB | 87.89 mlock 500 MB 5.255 ok, wired 3762 MB | 87.89 mlock 500 MB 5.245 ok, wired 3762 MB | 94.13 mlock 500 MB 8.050 ok, wired 3790 MB | 94.28 mlock 500 MB 5.188 ok, wired 3760 MB | 94.47 started | 94.52 lookup (50 ms) | 94.56 connected | 94.58 answer HTTP/1.1 301
+ROW hfs-most+link+apple-all 4.53 4.76 4.55 | guest: start 3.706232 process-1 2.328812 init 2.639307 mounted 3.712346 services 3.785514 data 3.824916 net 4.058 agent start 3.826159 listen 3.835672 now 3.843165
+AFTER most+link+apple-all 6.73 mlock 1 MB 5.973 ok, wired 1381 MB | 166.64 use 6.048 3600 MB in 159.902 s, 0 pages wrong | 166.99 started | 167.03 lookup (38 ms) | 167.07 connected | 167.10 answer HTTP/1.1 301
+ROW hfs-most+link+apple-many 4.63 4.86 4.68 | guest: start 3.788212 process-1 2.050244 init 2.421103 mounted 3.795122 services 3.894055 data 3.951109 net 4.155 agent start 3.959296 listen 3.966860 now 3.974255
+AFTER most+link+apple-many 
+ROW hfs-full-g1    6.63 6.80 6.64 | guest: start 5.264189 process-1 3.922500 init 4.195164 mounted 5.269896 services 5.341129 data 5.396217 net 5.592 agent start 5.399335 listen 5.425033 now 5.437640
+AFTER full-g1 7.93 mlock 1 MB 6.728 ok, wired 3244 MB | 18.99 use 6.738 200 MB in 11.055 s, 0 pages wrong | 19.06 started | 19.10 lookup (42 ms) | 19.14 connected | 19.18 answer HTTP/1.1 301 | 19.20 mlock 1 MB 17.999 ok, wired 233 MB | 19.22 mlock 100 MB 18.001 ok, wired 233 MB | 19.23 limit 2867 MB | 19.39 use 18.037 200 MB in 0.162 s, 0 pages wrong
+ROW hfs-reuse-g1   5.21 5.35 5.21 | guest: start 4.193498 process-1 2.714229 init 3.011424 mounted 4.195947 services 4.274927 data 4.328147 net 4.487 agent start 4.332098 listen 4.350121 now 4.363308
+AFTER reuse-g1 6.65 mlock 1 MB 5.753 ok, wired 3244 MB | 21.24 use 5.787 200 MB in 14.601 s, 0 pages wrong | 21.26 started | 21.29 lookup (26 ms) | 21.33 connected | 21.35 answer HTTP/1.1 301 | 21.36 mlock 1 MB 20.512 ok, wired 233 MB | 21.39 mlock 100 MB 20.512 ok, wired 233 MB | 21.41 limit 2867 MB | 21.53 use 20.558 200 MB in 0.118 s, 0 pages wrong
+ROW hfs-full-c1    9.29 9.53 9.33 | guest: start 7.833965 process-1 5.435025 init 5.737305 mounted 7.837738 services 7.959468 data 8.019053 net 8.228 agent start 8.029054 listen 8.045834 now 8.071431
+AFTER full-c1 11.26 mlock 1 MB 10.038 ok, wired 3244 MB | 11.27 started | 11.32 lookup (51 ms) | 11.37 connected | 11.40 answer HTTP/1.1 301
+ROW hfs-colors1-c1 7.98 8.19 8.04 | guest: start 6.263957 process-1 4.409906 init 4.708426 mounted 6.266853 services 6.342548 data 6.415047 net 6.754 agent start 6.427421 listen 6.460777 now 6.478627
+AFTER colors1-c1 9.63 mlock 1 MB 8.100 ok, wired 3244 MB | 9.64 started | 9.70 lookup (63 ms) | 9.74 connected | 9.77 answer HTTP/1.1 301
+ROW hfs-reuse-c1   8.23 8.34 8.20 | guest: start 6.645261 process-1 4.793115 init 5.233872 mounted 6.649340 services 6.703052 data 6.758934 net 6.933 agent start 6.761596 listen 6.778799 now 6.787737
+AFTER reuse-c1 9.67 mlock 1 MB 8.195 ok, wired 3244 MB | 9.69 started | 9.75 lookup (64 ms) | 9.80 connected | 9.83 answer HTTP/1.1 301
+ROW hfs-colors1-c2 8.36 8.58 8.42 | guest: start 6.852595 process-1 5.535517 init 5.879594 mounted 6.859211 services 6.939685 data 6.986090 net 7.187 agent start 6.989249 listen 7.006369 now 7.017236
+AFTER colors1-c2 9.75 mlock 1 MB 8.382 ok, wired 3244 MB | 9.76 started | 9.80 lookup (48 ms) | 9.85 connected | 9.88 answer HTTP/1.1 301
+ROW hfs-reuse-c2   10.34 10.89 10.74 | guest: start 8.927422 process-1 6.158588 init 6.566530 mounted 8.930654 services 9.027755 data 9.122277 net 9.734 agent start 9.135663 listen 9.174766 now 9.196047
+AFTER reuse-c2 13.00 mlock 1 MB 11.725 ok, wired 3017 MB | 13.20 started | 13.36 lookup (165 ms) | 13.45 connected | 13.49 answer HTTP/1.1 301
+ROW hfs-full-c2    9.74 9.97 9.84 | guest: start 8.160370 process-1 5.835181 init 6.294735 mounted 8.166280 services 8.244362 data 8.296431 net 8.489 agent start 8.303017 listen 8.323032 now 8.334077
+AFTER full-c2 11.56 mlock 1 MB 10.145 ok, wired 3244 MB | 11.66 started | 11.75 lookup (89 ms) | 11.80 connected | 11.84 answer HTTP/1.1 301
+[exit 0 after 134 s]
