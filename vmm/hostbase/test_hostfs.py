@@ -178,6 +178,7 @@ def main(hostfs):
         f.write(looks)
     if os.environ.get("LIBNETWORK") != "1":
         looks[CHECK] = 0xC3
+        expect.update({"/usr/local": None, "/usr/local/uvm": None, "/usr/local/uvm/changed": b"libnetwork\n"})
     with open(work + "/looks", "wb") as f:
         f.write(looks)
     subprocess.check_call([sys.executable, resign, work + "/looks"], stdout=subprocess.DEVNULL)
@@ -197,6 +198,7 @@ def main(hostfs):
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/" + kind])) for kind in ("map", "image")]
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
+    assert said[0]["changed"] == ([] if os.environ.get("LIBNETWORK") == "1" else ["libnetwork"])
     subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy"])
     disk = open(work + "/image", "rb").read()
     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()

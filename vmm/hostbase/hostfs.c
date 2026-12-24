@@ -63,6 +63,7 @@ struct item {
 
 static char volume[256] = "uvm";
 static struct item *root;
+static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
 static uint64_t skipped_private, skipped_names, nfiles, nfolders, nlinks;
 
 static void die(const char *fmt, ...)
@@ -486,6 +487,7 @@ static bool sign_cache(struct item *i)
 	if (quiet_lookup(fd, head, &i->page, &i->page_at) && i->page_at / PAGE < slots) {
 		sha256(i->page, PAGE, hash);
 		memcpy(p + i->page_at / PAGE * KEEP, hash, KEEP);
+		changed_cache = true;
 	}
 	p += slots * KEEP;
 	memcpy(p, none, sizeof none);
@@ -560,6 +562,14 @@ static void read_spec(const char *path)
 	}
 	free(line);
 	fclose(f);
+	if (changed_cache) {
+		static uint8_t names[] = "libnetwork\n";
+		struct item *i = at_path("/usr/local/uvm/changed", S_IFREG | 0444);
+		i->host = NULL;
+		i->tail = names;
+		i->tail_at = 0;
+		i->size = sizeof names - 1;
+	}
 }
 
 /* Where the disk goes: a map (contents of host files by reference) or an image. */
@@ -660,10 +670,10 @@ static void put_theirs(uint64_t disk, const struct item *i, uint64_t from, uint6
 static void put_file(uint64_t disk, const struct item *i)
 {
 	uint64_t from = i->head ? PAGE : 0, end = i->tail ? i->tail_at : i->size;
-	if (i->head) {
+	if (i->head)
 		put(disk, i->head, PAGE);
+	if (i->tail)
 		put(disk + i->tail_at, i->tail, i->size - i->tail_at);
-	}
 	if (i->page) {
 		put_theirs(disk, i, from, i->page_at);
 		put(disk + i->page_at, i->page, PAGE);
@@ -1188,10 +1198,11 @@ static void make_disk(void)
 
 	const uint8_t *p = part_id;
 	printf("{\"volume\": \"%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X\", \"disk\": %llu, \"files\": %llu, "
-	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
+	    "\"folders\": %llu, \"links\": %llu, \"hostBytes\": %llu, \"ownBytes\": %llu, \"changed\": [%s], \"leftOut\": {\"private\": %llu, \"names\": %llu}}\n",
 	    p[3], p[2], p[1], p[0], p[5], p[4], p[7], p[6], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15],
 	    (unsigned long long)disk_size, (unsigned long long)nfiles, (unsigned long long)nfolders, (unsigned long long)nlinks,
-	    (unsigned long long)out.theirs, (unsigned long long)out.own, (unsigned long long)skipped_private,
+	    (unsigned long long)out.theirs, (unsigned long long)out.own, changed_cache ? "\"libnetwork\"" : "",
+	    (unsigned long long)skipped_private,
 	    (unsigned long long)skipped_names);
 }
 

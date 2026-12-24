@@ -17,3 +17,9 @@ for r in 51 52 53 54 55; do
   done
 done > log/170-boots.txt; grep -c ROW log/170-boots.txt; grep -m2 "copy_delayed" log/170-boots.txt
 python3 "$H/ci/marks.py" log/rows.txt quiet map sign later; grep "NET.*-5[0-9] " log/170-boots.txt
+hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg 2> /dev/null; export DISKS=layer.dmg
+for v in waits doesnt; do
+  unset UVM_VMM_SET; [ $v = waits ] || export UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1
+  t=hfs-write-$v; BOOT_ARGS="$KCARGS" one $t | cut -c1-60; sudo python3 "$B/uvmctl.py" --vsock vm-$t put "$W/vmm/guest/build/mapwrite" /tmp/mapwrite
+  guest $t 'chmod 755 /tmp/mapwrite; sysctl vm.vm_object_copy_delayed_paging_wait_disable; mount | grep layer; /tmp/mapwrite /Volumes/layer1/f 30; cat /usr/local/uvm/changed'; down $t
+done
