@@ -5,9 +5,10 @@ hotraw.py FILE HOTLIST. Needs root.
 macOS compresses a file (decmpfs) in chunks of 64 KB, and a chunk may also be stored as it is.
 HOTLIST has one "OFFSET LENGTH" in KB per line (vmm/guest/resident.c -l). The file keeps its
 content, size, owner and mode."""
-import ctypes, os, stat, struct, sys
+import ctypes, hashlib, os, stat, struct, sys
 
 CHUNK = 65536
+READ = 16 << 20
 SHOW = 0x20  # XATTR_SHOWCOMPRESSION
 RAW = {8: 0x06, 12: 0xff}  # lzvn, lzfse
 libc = ctypes.CDLL(None, use_errno=True)
@@ -34,6 +35,16 @@ def setx(path, name, data):
     check(libc.setxattr(path.encode(), name.encode(), data, ctypes.c_size_t(len(data)), 0, SHOW), name)
 
 
+def digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            b = f.read(READ)
+            if not b:
+                return h.digest()
+            h.update(b)
+
+
 def main(path, hotlist):
     head = getx(path, "com.apple.decmpfs")
     magic, kind, size = struct.unpack_from("<IIQ", head)
@@ -53,52 +64,36 @@ def main(path, hotlist):
                 a, b = (int(x) * 1024 for x in line.split())
                 hot.update(range(a // CHUNK, min(chunks, -(-(a + b) // CHUNK))))
 
-    st = os.stat(path)
-    new = path + ".uvm"
-    with open(new, "wb"):
-        pass
-    fork = open(new + "/..namedfork/rsrc", "wb")
-    table, at, already = [], 4 * (n + 1), 0
-    fork.seek(at)
+    # All of it goes through memory, because Apple's image has no room for a second copy.
+    before = digest(path)
+    fork = b"".join(getx(path, "com.apple.ResourceFork", at, min(READ, rsrc_size - at)) for at in range(0, rsrc_size, READ))
+    out, table, already = [], [4 * (n + 1)], 0
     with open(path, "rb") as plain:
-        i = 0
-        while i < n:
+        for i, (at, length) in enumerate(places):
+            block = fork[at:at + length]
             if i in hot:
                 plain.seek(i * CHUNK)
                 block = bytes([RAW[kind]]) + plain.read(CHUNK)
-                already += places[i][1] == len(block)
-                fork.write(block)
-                table.append((at, len(block)))
-                at += len(block)
-                i += 1
-                continue
-            j = i
-            while j < n and j not in hot and places[j][0] + places[j][1] - places[i][0] <= 16 << 20:
-                j += 1
-            j = max(j, i + 1)
-            data = getx(path, "com.apple.ResourceFork", places[i][0], places[j - 1][0] + places[j - 1][1] - places[i][0])
-            fork.write(data)
-            table += [(at + places[k][0] - places[i][0], places[k][1]) for k in range(i, j)]
-            at += len(data)
-            i = j
-    fork.seek(0)
-    fork.write(struct.pack("<%dI" % (n + 1), *([a for a, _ in table] + [at])))
-    fork.close()
-    setx(new, "com.apple.decmpfs", head)
-    os.chflags(new, stat.UF_COMPRESSED)
-    os.chown(new, st.st_uid, st.st_gid)
-    os.chmod(new, stat.S_IMODE(st.st_mode))
-    with open(path, "rb") as a, open(new, "rb") as b:
-        while True:
-            x, y = a.read(1 << 22), b.read(1 << 22)
-            if x != y:
-                sys.exit("%s: the new file reads differently" % path)
-            if not x:
-                break
-    os.utime(new, ns=(st.st_atime_ns, st.st_mtime_ns))
-    os.rename(new, path)
+                already += len(block) == length
+            out.append(block)
+            table.append(table[-1] + len(block))
+    st = os.stat(path)
+    os.unlink(path)
+    with open(path, "wb"):
+        pass
+    with open(path + "/..namedfork/rsrc", "wb") as f:
+        f.write(struct.pack("<%dI" % (n + 1), *table))
+        for block in out:
+            f.write(block)
+    setx(path, "com.apple.decmpfs", head)
+    os.chflags(path, stat.UF_COMPRESSED)
+    os.chown(path, st.st_uid, st.st_gid)
+    os.chmod(path, stat.S_IMODE(st.st_mode))
+    if digest(path) != before:
+        sys.exit("%s: the new file reads differently" % path)
+    os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
     print("%s: type %d, %d of %d chunks as they are (%d were), %.1f MB in place of %.1f MB"
-          % (os.path.basename(path), kind, len(hot), n, already, at / 1e6, rsrc_size / 1e6))
+          % (os.path.basename(path), kind, len(hot), n, already, table[-1] / 1e6, rsrc_size / 1e6))
 
 
 main(*sys.argv[1:])

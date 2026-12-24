@@ -282,6 +282,9 @@ static void ended(struct service *s, int status)
 	uint64_t wait = s->fast_ends ? 10000000ull << (s->fast_ends < 9 ? s->fast_ends : 9) : 0;
 	s->pid = 0;
 	s->wait_until = now + wait;
+	/* A kernel that doesn't accept its entitlement kills it; the program without one works through configd. */
+	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL && !strcmp(s->argv[0], NET_SELF))
+		s->argv[0] = SELF;
 	say("UVM-PID1 %s ended (%s %d)\n", s->argv[1],
 	    WIFSIGNALED(status) ? "signal" : "exit",
 	    WIFSIGNALED(status) ? WTERMSIG(status) : WEXITSTATUS(status));
