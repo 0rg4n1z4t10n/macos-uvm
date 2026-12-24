@@ -24,7 +24,8 @@ row() {
 }
 # When the kernel's start reached a point: variables that are set at one place each.
 steps=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode
-steps() { grep "^kcboot: " vm/vmm.err | grep -v "collection at" | cut -c9-90 | tr '\n' ';'; echo; grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
+steps() { grep "^kcboot: " vm/vmm.err | grep -v "collection at" | cut -c9-90 | tr '\n' ';'; echo; grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900
+  grep -a "mark " vm/vmm.err | tr -d '\r' > "$LOGDIR/marks-$1.txt"; awk '{gsub("[(+)]", " "); if ($5 > 8000) {n = $0; sub(/.* us */, "", n); printf "%s %d, ", n, $5 / 1000}; t = $3} END {printf "%d ms in the VMM before the kernel\n", t / 1000}' "$LOGDIR/marks-$1.txt"; }
 # What the kernel of a boot that hung last said, from the VMM's copy of its memory.
 hang() {
   [ -s mdump/mem ] || return
@@ -34,7 +35,7 @@ hang() {
 }
 direct() {
   local kc=$1 tag=$2; shift 2
-  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" UVM_VMM_WATCH=$steps "$@"; steps "$tag"
+  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 OCDEV=virtio-blk BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" UVM_VMM_WATCH=$steps UVM_VMM_MARKS=1 "$@"; steps "$tag"
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 # round R NAME...: one such round, for scripts that share the rounds; averages NAME... at the end.
