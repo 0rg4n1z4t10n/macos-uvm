@@ -1,7 +1,7 @@
 # Sourced by live scripts, in $OUT: starts of the fastest set (HFS+ root, static process 1, vmm/hostbase/ci/hfs.sh), untraced and traced.
 # plain N: as the product. traced N prof|kt|both: with the VMM's samples, the kernel's own trace, or both. What comes out is in log/trace-N.*, for tools/budget.py.
 main=$OUT; mkdir -p "$OUT/trace/log"; cd "$OUT/trace" || exit 1
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$main/kdkroot.txt"
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"
 T=$W/vmm/tools
 hfs_disk() {
   [ -f hfs/disk.img ] && return
@@ -30,6 +30,8 @@ print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip
 }
 keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; cat "$d/ctl.txt" "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; [ -n "${HELD:-}" ] || down "hfs-$1"; rm -f "$d/boot.kc"; }
 traced() {
+  [ -f "$main/kdkroot.txt" ] || "$W/vmm/kernel/kdk.sh" > "$main/kdkroot.txt" 2> "$main/log/kdk.txt" || return
+  . "$main/kdkroot.txt"
   local n=$1 d=vm-hfs-$1 args=$bootargs; fresh "$n"
   [ "$2" != prof ] && args="$bootargs $kdebug"
   [ "$2" != kt ] && export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10
