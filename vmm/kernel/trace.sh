@@ -14,7 +14,7 @@ hfs_disk() {
 }
 export NET=1; SYM=''
 bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
-kdebug="trace=500000 trace_typefilter=S0105,S0106,S010c,S0130,S0140,C3,C4,C5,C7,C1f"
+kdebug="trace=600000 trace_typefilter=C1,C3,C4,C5,C7,C0x1f"
 plain() { mkdir -p "vm-hfs-$1"; UVMCTL_TIMES=$PWD/vm-hfs-$1/ctl.txt one "hfs-$1"; keep "$1"; }
 keep() { local d=vm-hfs-$1; { cat "$d/t0"; grep "mark " "$d/vmm.err"; cat "$d/ctl.txt" "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; down "hfs-$1"; rm -f "$d/boot.kc"; }
 traced() {
