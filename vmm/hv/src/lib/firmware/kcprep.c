@@ -12,8 +12,10 @@
  *  - the slide of every symbol (kernel_collection_adjust_fileset_entry_addrs),
  *    which adds 0. The LC_SYMTAB commands are hidden the same way.
  *
- * The segment then gets the size 0, so there's nothing to free. That's only
- * right without the boot argument keepsyms=1.
+ * The segment then gets the size 0, so there's nothing to free, also in the
+ * headers of the kernel and the kexts: the kernel makes the range it finds
+ * there read-only (OSKext::setVMAttributes), and it's ordinary memory now.
+ * That's only right without the boot argument keepsyms=1.
  */
 
 #include <stdint.h>
@@ -123,11 +125,13 @@ survey(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
 }
 
 static int
-hide_symtab(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
+drop_inside(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
 {
 	(void)im, (void)size;
 	if (cmd == SYMTAB)
 		memcpy(lc, &(uint32_t){HIDDEN}, 4);
+	if (cmd == SEGMENT_64 && named(lc, "__LINKEDIT"))
+		memset(lc + 32, 0, 8);
 	return 0;
 }
 
@@ -136,7 +140,7 @@ drop(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
 {
 	(void)size;
 	if (cmd == FILESET_ENTRY)
-		return each_command(im, GET(uint64_t, lc + 8) - KERNEL_BASE, 0, hide_symtab);
+		return each_command(im, GET(uint64_t, lc + 8) - KERNEL_BASE, 0, drop_inside);
 	if (cmd == CHAINED_FIXUPS)
 		memcpy(lc, &(uint32_t){HIDDEN}, 4);
 	if (cmd == SEGMENT_64 && named(lc, "__LINKEDIT"))

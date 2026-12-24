@@ -39,6 +39,24 @@ place(const uint8_t *kc, size_t memory, int with_linkedit)
 	return mem;
 }
 
+static int
+empty_linkedit(uint8_t *mem, uint64_t header)
+{
+	const struct mach_header_64 *mh = (const void *)(mem + header);
+	struct load_command *lc = (void *)(mem + header + sizeof(*mh));
+	int found = 0;
+	for (uint32_t i = 0; i < mh->ncmds; i++, lc = (void *)((uint8_t *)lc + lc->cmdsize)) {
+		struct segment_command_64 *s = (void *)lc;
+		if (lc->cmd == LC_FILESET_ENTRY)
+			found += empty_linkedit(mem, ((const struct fileset_entry_command *)lc)->vmaddr - BASE);
+		if (lc->cmd == LC_SEGMENT_64 && strcmp(s->segname, "__LINKEDIT") == 0) {
+			s->vmsize = 0;
+			found++;
+		}
+	}
+	return found;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -81,14 +99,7 @@ main(int argc, char **argv)
 		return 1;
 	}
 
-	lc = (const void *)(theirs + header + sizeof(*mh));
-	for (uint32_t i = 0; i < mh->ncmds; i++, lc = (const void *)((const uint8_t *)lc + lc->cmdsize)) {
-		struct segment_command_64 *s = (void *)(uintptr_t)lc;
-		if (lc->cmd == LC_SEGMENT_64 && strcmp(s->segname, "__LINKEDIT") == 0) {
-			printf("%#llx bytes of __LINKEDIT left out\n", (unsigned long long)s->vmsize);
-			s->vmsize = 0;
-		}
-	}
+	printf("%d headers with a __LINKEDIT\n", empty_linkedit(theirs, header));
 
 	uint64_t changed = 0, differ = 0;
 	for (uint64_t at = 0; at + 4 <= link; at += 4) {
