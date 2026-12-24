@@ -1,0 +1,17 @@
+#!/bin/bash
+# In the VM: app.sh device|sim|test|uitest: build /uvm/app with xcodebuild, or
+# run its tests in the booted Simulator.
+export HOME=/var/root DEVELOPER_DIR=/uvm/Xcode.app/Contents/Developer TMPDIR=/uvm/tmp/
+cd /uvm/app || exit 1
+id=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
+x=(xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO)
+case $1 in
+  device) x+=(-configuration Release -destination generic/platform=iOS build) ;;
+  sim) x+=(-destination "platform=iOS Simulator,id=$id" build-for-testing) ;;
+  test) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeTests test-without-building) ;;
+  uitest) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeUITests test-without-building) ;;
+esac
+t=$SECONDS; "${x[@]}" > "/uvm/work/$1.log" 2>&1; rc=$?
+echo "$1: rc $rc after $((SECONDS - t)) s"
+grep -E "error:|fatal|\*\*|Test [Cc]ase|Test run|Executed|✔|✘" "/uvm/work/$1.log" | cut -c1-250 | tail -25
+[ $rc = 0 ] || tail -15 "/uvm/work/$1.log" | cut -c1-250
