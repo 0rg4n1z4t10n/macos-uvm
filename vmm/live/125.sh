@@ -22,5 +22,4 @@ uc exec -- /usr/local/uvm/resident -l /System/Library/dyld/dyld_shared_cache_x86
 wc warm.txt; awk 'NF == 2 {n += $2} END {print n / 1024 " MB"}' warm.txt; cp warm.txt log/
 image warm WARM=$OUT/warm.txt OC_FLAGS="--own-net-entitlement $good"
 uc exec -- /bin/sh -c "ls -la /sbin/launchd* /usr/local/uvm; cat /var/run/uvm-init.txt"
-for k in warm own own warm warm own; do i=$((i + 1)); t $k $i; done
-for k in own warm own warm; do i=$((i + 1)); t $k $i serial=3; done
+for k in warm own own warm; do i=$((i + 1)); t $k $i; done
