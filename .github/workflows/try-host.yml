@@ -4,7 +4,7 @@ name: Try a Mac runner
 on:
   push:
     branches: ['claude/**']
-    paths: [vmm/hosts/**]
+    paths: [vmm/hosts/label, vmm/hosts/try.sh]
 
 permissions:
   contents: read
