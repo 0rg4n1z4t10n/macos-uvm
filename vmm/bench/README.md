@@ -7,7 +7,7 @@ Two measurements of the finished set, because the pieces' savings overlap:
 
 Why each piece is there is in [`docs/boot-decisions.md`](../../docs/boot-decisions.md); the entry numbers are the same. `bench.py pieces` lists the pieces and their settings.
 
-It hasn't run on a Mac. It's meant for the end of the boot work, as it takes 45 Macs in turn, roughly 10 to 20 minutes each.
+It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 45 Macs in turn, roughly 10 to 20 minutes each.
 
 ## Run it
 
