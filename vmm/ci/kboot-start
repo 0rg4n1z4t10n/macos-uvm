@@ -1,1 +1,1 @@
-first=073  setup=""  # 1525 HFS+ base from mkbase.sh (hostfs with eight threads): PAGES_LATER off against 5000, lookups and web timed
+first=075  setup=""  # 1540 073 again, collection patched once
