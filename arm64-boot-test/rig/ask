@@ -1,4 +1,1 @@
-mount; cat /var/run/uvm-disks.log; ls /Volumes /var/run/uvm-layers; echo $PATH
-script-1; script-2
-program-1; echo status $?
-curl -sS -m 60 -o /dev/null -w '%{http_code} %{time_namelookup} %{time_total}\n' https://www.apple.com/
+ioreg -l -w0 -r -c AppleVirtIONetwork | head -60; ioreg -l -w0 | grep -i macaddr

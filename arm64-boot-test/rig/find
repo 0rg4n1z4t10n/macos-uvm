@@ -1,1 +1,1 @@
-VirtIONet.*(MAC|Mac|Hardware|start|init|Config|Feature)|VirtIO.*(readDevice|readConfig|DeviceConfig)|SkywalkEthernetInterface.*(MAC|Mac|Hardware|Initial)
+VirtIO(Network|PCITransport|Transport).*[0-9](get|read|config|device|has|copy)
