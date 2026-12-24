@@ -1,0 +1,8 @@
+NET def-1    started 16.38 | lookup (3740 ms) 20.08 | connected 20.15 | answer HTTP/1.1 301 20.22
+NET lat-1    started 7.94 | lookup (1495 ms) 9.43 | connected 9.51 | answer HTTP/1.1 301 9.58
+NET lat-2    started 8.77 | lookup (1799 ms) 10.57 | connected 10.64 | answer HTTP/1.1 301 10.71
+NET def-2    started 7.81 | lookup (3107 ms) 10.92 | connected 11.00 | answer HTTP/1.1 301 11.06
+NET def-3    started 9.23 | lookup (6363 ms) 15.57 | connected 15.65 | answer HTTP/1.1 301 15.72
+NET lat-3    started 19.97 | lookup (6754 ms) 26.73 | connected 26.81 | answer HTTP/1.1 301 26.87
+NET lat-4    started 19.63 | lookup (1651 ms) 21.29 | connected 21.36 | answer HTTP/1.1 301 21.43
+NET def-4    started 9.11 | lookup (2196 ms) 11.31 | connected 11.38 | answer HTTP/1.1 301 11.44

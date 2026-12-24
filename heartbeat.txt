@@ -1,0 +1,14 @@
+15:34:27
+System-wide memory free percentage: 91%
+Pages free:                              437226.
+Pages wired down:                        322985.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+22706   5968  42.3   00:01 /usr/libexec/mdmclient agent
+22500 157144  34.8   00:06 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /
+   88   9440  32.6   15:39 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+22704   1116  23.4   00:01 ps -axo pid,rss,%cpu,etime,command -r
+  981  33784  20.2   14:14 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3366746467
+ps: stdout: Broken pipe

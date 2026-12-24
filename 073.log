@@ -1,0 +1,72 @@
+== 73
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostbench: first touch 1 GiB 2512 ms, memset 1 GiB 120 ms, 300M multiply-adds 662 ms, read 512 MB uncached 415 ms
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 587 s:  "disk": {"volume": "DA91DC89-3D96-87C4-A034-A2717F0D6F9B", "disk": 2193465344, "files": 47445, "folders": 12729, "links": 6245, "hos
+/Users/runner/work/macos-uvm/macos-uvm/out/base/disk.img: media=DA91DC89-3D96-87C4-A034-A2717F0D6F9B
+      612.72 real        25.74 user        89.13 sys
+            75628544  maximum resident set size
+              309201  page reclaims
+                1167  page faults
+                   0  block input operations
+                   0  block output operations
+               82747  involuntary context switches
+total 7052720
+2621512 -rw-r--r--  1 runner  staff  1342211584 Dec 24 15:22 BaseSystem.cdr
+      8 -rw-r--r--  1 runner  staff          43 Dec 24 15:32 boot-uuid
+ 129152 -rwxr-xr-x  1 runner  staff    66125824 Dec 24 15:32 boot.kc
+4280056 -rw-------  1 runner  staff  2193465344 Dec 24 15:32 disk.img
+      8 -rw-r--r--  1 runner  staff         599 Dec 24 15:32 image.json
+  21984 -rw-r--r--  1 runner  staff    11253301 Dec 24 15:32 sources.sha256
+ROW def-1          15.22 16.78 | guest: start 7.636863 mounted 7.650086 services 7.716683 data 7.968923 net 8.145 
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET def-1    started 16.38 | lookup (3740 ms) 20.08 | connected 20.15 | answer HTTP/1.1 301 20.22
+ROW lat-1          7.59 8.09 | guest: start 3.416141 mounted 3.422233 services 3.447762 data 3.633621 net 3.721 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+NET lat-1    started 7.94 | lookup (1495 ms) 9.43 | connected 9.51 | answer HTTP/1.1 301 9.58
+ROW lat-2          8.25 9.00 | guest: start 4.285880 mounted 4.294832 services 4.341541 data 4.574995 net 4.896 
+kcboot: kext list 636383 bytes, was 4326396 (48 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+NET lat-2    started 8.77 | lookup (1799 ms) 10.57 | connected 10.64 | answer HTTP/1.1 301 10.71
+ROW def-2          7.43 8.15 | guest: start 3.634362 mounted 3.644785 services 3.684980 data 3.929333 net 4.136 
+kcboot: kext list 636383 bytes, was 4326396 (54 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET def-2    started 7.81 | lookup (3107 ms) 10.92 | connected 11.00 | answer HTTP/1.1 301 11.06
+ROW def-3          8.42 9.76 | guest: start 4.279854 mounted 4.291153 services 4.363994 data 4.606309 net 4.902 
+kcboot: kext list 636383 bytes, was 4326396 (47 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET def-3    started 9.23 | lookup (6363 ms) 15.57 | connected 15.65 | answer HTTP/1.1 301 15.72
+ROW lat-3          18.24 20.54 | guest: start 12.759048 mounted 12.777222 services 12.875488 data 13.731072 net 14.357 
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+NET lat-3    started 19.97 | lookup (6754 ms) 26.73 | connected 26.81 | answer HTTP/1.1 301 26.87
+ROW lat-4          19.28 19.89 | guest: start 6.923376 mounted 6.933471 services 6.966701 data 7.305652 net 7.615 
+kcboot: kext list 636383 bytes, was 4326396 (152 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+NET lat-4    started 19.63 | lookup (1651 ms) 21.29 | connected 21.36 | answer HTTP/1.1 301 21.43
+ROW def-4          8.65 9.31 | guest: start 3.684790 mounted 3.695808 services 3.747349 data 4.089583 net 4.392 
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET def-4    started 9.11 | lookup (2196 ms) 11.31 | connected 11.38 | answer HTTP/1.1 301 11.44
+hostbench: first touch 1 GiB 596 ms, memset 1 GiB 90 ms, 300M multiply-adds 856 ms, read 512 MB uncached 9069 ms
+def: first command 16.78 8.15 9.76 9.31, average 11.00 s over 4 of 4
+lat: first command 8.09 9.00 20.54 19.89, average 14.38 s over 4 of 4
+[exit 0 after 844 s]

@@ -1,0 +1,8 @@
+ROW def-1          15.22 16.78 | guest: start 7.636863 mounted 7.650086 services 7.716683 data 7.968923 net 8.145 
+ROW lat-1          7.59 8.09 | guest: start 3.416141 mounted 3.422233 services 3.447762 data 3.633621 net 3.721 
+ROW lat-2          8.25 9.00 | guest: start 4.285880 mounted 4.294832 services 4.341541 data 4.574995 net 4.896 
+ROW def-2          7.43 8.15 | guest: start 3.634362 mounted 3.644785 services 3.684980 data 3.929333 net 4.136 
+ROW def-3          8.42 9.76 | guest: start 4.279854 mounted 4.291153 services 4.363994 data 4.606309 net 4.902 
+ROW lat-3          18.24 20.54 | guest: start 12.759048 mounted 12.777222 services 12.875488 data 13.731072 net 14.357 
+ROW lat-4          19.28 19.89 | guest: start 6.923376 mounted 6.933471 services 6.966701 data 7.305652 net 7.615 
+ROW def-4          8.65 9.31 | guest: start 3.684790 mounted 3.695808 services 3.747349 data 4.089583 net 4.392 
