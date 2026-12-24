@@ -352,6 +352,33 @@ test_changed_in_flight(void)
 	works();
 }
 
+/* The next operating system resets the controller with commands in flight. */
+static void
+test_controller_reset(void)
+{
+	for (int round = 0; round < 200 / scale; round++) {
+		port_start(&hd);
+		for (int s = 0; s < SLOTS; s++)
+			rw(s, READ_NCQ, (uint32_t)s * 256, 256, 100);
+		port_put(&hd, AHCI_P_SACT, ~0u);
+		port_put(&hd, AHCI_P_CI, ~0u);
+		if (round & 1)
+			usleep((useconds_t)(rand() % 200));
+		hba_put(&hd, AHCI_GHC, AHCI_GHC_AE | AHCI_GHC_HR);
+		CHECK((hba_get(&hd, AHCI_GHC) & AHCI_GHC_HR) == 0);
+		CHECK((port_get(&hd, AHCI_P_CMD) & AHCI_P_CMD_CR) == 0);
+		CHECK(port_get(&hd, AHCI_P_CI) == 0 && port_get(&hd, AHCI_P_SACT) == 0);
+		memset(data(0), 0xa5, SLOTS * DMA);
+		memset(vm_ram + hd.fb, 0xa5, 256);
+		usleep(100);
+		for (uint32_t i = 0; i < SLOTS * DMA; i += 512)
+			CHECK(data(0)[i] == 0xa5);
+		for (int i = 0; i < 256; i++)
+			CHECK(vm_ram[hd.fb + (uint32_t)i] == 0xa5);
+	}
+	works();
+}
+
 int
 main(void)
 {
@@ -374,6 +401,7 @@ main(void)
 #ifndef __SANITIZE_THREAD__	/* It is a race. */
 	RUN(test_changed_in_flight());
 #endif
+	RUN(test_controller_reset());
 	unlink(image);
 	_exit(0);
 }

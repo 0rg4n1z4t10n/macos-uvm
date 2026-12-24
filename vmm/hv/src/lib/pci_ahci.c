@@ -199,6 +199,7 @@ struct ahci_prdt_entry {
 struct pci_ahci_softc {
 	struct pci_devinst *asc_pi;
 	pthread_mutex_t	mtx;
+	pthread_cond_t	stopped;	/* a port has nothing in flight */
 	int ports;
 	uint32_t cap;
 	uint32_t ghc;
@@ -479,6 +480,7 @@ ahci_check_stopped(struct ahci_port *p)
 			p->ci = 0;
 			p->sact = 0;
 			p->waitforclear = 0;
+			pthread_cond_signal(&p->pr_sc->stopped);
 		}
 	}
 }
@@ -492,8 +494,6 @@ ahci_port_stop(struct ahci_port *p)
 	int ncq;
 	int error;
 
-	ncq = 0;
-
 	TAILQ_FOREACH(aior, &p->iobhd, io_blist) {
 		/*
 		 * Try to cancel the outstanding blockif request.
@@ -504,6 +504,7 @@ ahci_port_stop(struct ahci_port *p)
 
 		slot = aior->slot;
 		cfis = aior->cfis;
+		ncq = 0;
 		if (cfis[2] == ATA_WRITE_FPDMA_QUEUED ||
 		    cfis[2] == ATA_READ_FPDMA_QUEUED ||
 		    cfis[2] == ATA_SEND_FPDMA_QUEUED)
@@ -569,21 +570,27 @@ ahci_reset(struct pci_ahci_softc *sc)
 	int i;
 
 	sc->ghc = AHCI_GHC_AE;
-	sc->is = 0;
-
-	if (sc->lintr) {
-		pci_lintr_deassert(sc->asc_pi);
-		sc->lintr = 0;
-	}
 
 	for (i = 0; i < sc->ports; i++) {
 		sc->port[i].ie = 0;
 		sc->port[i].is = 0;
 		sc->port[i].cmd = (AHCI_P_CMD_SUD | AHCI_P_CMD_POD);
-		if (sc->port[i].bctx)
+		if (sc->port[i].bctx) {
 			sc->port[i].cmd |= AHCI_P_CMD_CPS;
+			/* The commands end here, and so does their DMA. */
+			ahci_port_stop(&sc->port[i]);
+			while (sc->port[i].pending != 0)
+				pthread_cond_wait(&sc->stopped, &sc->mtx);
+			sc->port[i].is = 0;
+		}
 		sc->port[i].sctl = 0;
 		ahci_port_reset(&sc->port[i]);
+	}
+
+	sc->is = 0;
+	if (sc->lintr) {
+		pci_lintr_deassert(sc->asc_pi);
+		sc->lintr = 0;
 	}
 }
 
@@ -2453,6 +2460,7 @@ pci_ahci_init(struct pci_devinst *pi, char *opts, int atapi)
 	pci_ahci_ioreq_init(&sc->port[0]);
 
 	pthread_mutex_init(&sc->mtx, NULL);
+	pthread_cond_init(&sc->stopped, NULL);
 
 	/* Intel ICH8 AHCI */
 	slots = sc->port[0].ioqsz;
