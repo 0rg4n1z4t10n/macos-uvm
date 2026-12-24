@@ -62,6 +62,8 @@ echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
 # Recovery enforces library validation (a process loads only libraries with its own Team ID), and
 # Developer ID signatures need Apple's amfid, which the base doesn't run. Ad hoc signatures on
 # every program and library of the layer satisfy both.
+# One Developer ID signed Node stays as GitHub ships it, to measure what such programs need.
+mkdir -p "$dir/devid"; cp "$(ls "$dir"/actions-runner/externals/node*/bin/node | head -1)" "$dir/devid/node"
 n=0
 while IFS= read -r -d '' f; do
   file -b "$f" | grep -q Mach-O || continue

@@ -51,7 +51,7 @@ The runner, its home, temporary files and `_work` are on the layer disk, which i
 | opendirectoryd | getpwuid for the runner's user name; .NET may fall back to $USER | to measure |
 | configd | CFNetwork's system proxy lookup; a missing configd should mean "no proxy" at once | to measure |
 | cfprefsd, logd | CFPreferences, os_log; both should degrade quietly | to measure |
-| amfid | none, as long as everything on the layer is ad hoc signed | certain |
+| amfid | not the runner itself (everything on the layer is ad hoc). Real jobs run programs we don't sign: Node, Go or Python that setup actions download, Developer ID signed tools, binaries a job builds. Those need amfid, and amfid needs services of its own | measured in 019: start time and its needs |
 | mDNSResponder, diskarbitrationd | none: the base's dns and disks services do their jobs | certain |
 
 Not needed by the runner: Node (bundles OpenSSL and its own CA list), git and curl (LibreSSL with
@@ -73,7 +73,11 @@ Live 019: base image with `KEEP='trustd|notifyd'`, the layer as a second disk, t
    furthest a runner gets without registering, and shows .NET's TLS, DNS and the trust store work.
 5. Add securityd, opendirectoryd, configd, cfprefsd one at a time only if step 4 fails or stalls,
    and record which one unblocked it.
-6. `uvm-run.sh` with a config file that isn't a real one: it must find it, delete it, and stop at
+6. A Developer ID signed Node (GitHub's own, kept unsigned by us on the layer) at each stage:
+   without launchd, with trustd and notifyd, then with amfid added, timed, then adding logd,
+   configd, securityd, opendirectoryd one at a time until it runs. The runner flavour's job list
+   follows from what was needed.
+7. `uvm-run.sh` with a config file that isn't a real one: it must find it, delete it, and stop at
    the runner's own check of the config.
 
 A real job needs the registration credential (the repository secret), which is asked for only when
