@@ -20,6 +20,7 @@ Environment:
   WORK           work directory; must not contain spaces
   KERNEL_CONFIG  RELEASE (default) or DEVELOPMENT
   PATCHES        extra patches to apply on top, separated by spaces
+  APPLE_CORECRYPTO  1 keeps Apple's corecrypto headers instead of linux/open/corecrypto
   VARIANT        name of the source and object tree (default: stock, or
                  patched when PATCHES is set); keep the name between runs
                  for an incremental build
@@ -91,6 +92,7 @@ DEVELOPER_DIR=${DEVELOPER_DIR:-$(xcode-select -p)}
 [ -d "$DEVELOPER_DIR/Platforms/MacOSX.platform" ] || die "needs a full Xcode, not the command line tools: $DEVELOPER_DIR"
 export DEVELOPER_DIR
 
+OPEN=$HERE/linux/open
 SRC=$WORK/src
 ROOT=$WORK/root
 TOOLS=$WORK/tools
@@ -261,10 +263,14 @@ stage_headers() {
 	logged "$LOGS/libfirehose_kernel.log" build_libfirehose
 }
 
+crypto_key() {
+	[ -n "${APPLE_CORECRYPTO:-}" ] || cat "$OPEN"/corecrypto/*.h "$OPEN"/corecrypto-internal/*.h | shasum -a 256
+}
+
 prepare_tree() {
 	local want stamp=$STAMPS/tree.$VARIANT p
 	# shellcheck disable=SC2086
-	want=$XNU_COMMIT$(for p in $PATCHES; do shasum -a 256 <"$p"; done)
+	want=$XNU_COMMIT$(crypto_key)$(for p in $PATCHES; do shasum -a 256 <"$p"; done)
 	if [ -d "$TREE" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then
 		return
 	fi
@@ -282,6 +288,11 @@ prepare_tree() {
 		git -C "$TREE" apply --check "$p" || die "does not apply to $XNU_TAG with the patches before it: $p"
 		git -C "$TREE" apply "$p"
 	done
+	if [ -z "${APPLE_CORECRYPTO:-}" ]; then
+		rm -f "$TREE"/EXTERNAL_HEADERS/corecrypto/*
+		cp "$OPEN"/corecrypto/*.h "$TREE/EXTERNAL_HEADERS/corecrypto/"
+		cp "$OPEN"/corecrypto-internal/*.h "$TREE/osfmk/corecrypto/"
+	fi
 	printf '%s\n' "$want" >"$stamp"
 }
 
@@ -308,6 +319,7 @@ stage_key() {
 	headers) stage_key deps; shasum -a 256 <"$HERE/include/CodeSignature/Entitlements.h"; echo tombstoned ;;
 	kernel)
 		stage_key headers
+		crypto_key
 		# shellcheck disable=SC2086
 		for p in $PATCHES; do shasum -a 256 <"$p"; done
 		;;

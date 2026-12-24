@@ -11,8 +11,6 @@ on:
 permissions:
   contents: read
 
-env:
-  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
   check:
@@ -40,31 +38,15 @@ jobs:
           retention-days: 30
 
   kernel:
-    name: Live session (vmm/kernel/live scripts)
+    name: Kernel session
     needs: [check, firmware]
-    runs-on: macos-15-intel
-    timeout-minutes: 330
     concurrency:
       group: vmm-kernel
       cancel-in-progress: false
     permissions:
       contents: write  # logs go to vmm-logs/<run>-kernel
-    env:
-      FW: ${{ github.workspace }}/fw
-      OSXKVM: ${{ github.workspace }}/osx-kvm
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: firmware
-          path: fw
-      - name: OpenCore files
-        run: |
-          git init -q osx-kvm
-          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
-      - name: Scripts from vmm/kernel/live
-        env:
-          LIVE_DIR: vmm/kernel/live
-          LIVE_NAME: kernel
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: vmm/ci/live.sh
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: kernel
+      dir: vmm/kernel/live
+      firmware: firmware
