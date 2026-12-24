@@ -59,6 +59,8 @@ port_start(struct ahci_drv *a)
 	hba_put(a, AHCI_IS, ~0u);
 	hba_put(a, AHCI_GHC, AHCI_GHC_AE | AHCI_GHC_IE);
 	port_put(a, AHCI_P_IE, 0x7dc000ff);
+	/* A command given up on leaves the drive busy. */
+	port_put(a, AHCI_P_CMD, AHCI_P_CMD_SUD | AHCI_P_CMD_POD | AHCI_P_CMD_FRE | AHCI_P_CMD_CLO);
 	port_put(a, AHCI_P_CMD, AHCI_P_CMD_SUD | AHCI_P_CMD_POD | AHCI_P_CMD_FRE | AHCI_P_CMD_ST);
 }
 
@@ -316,6 +318,40 @@ test_cd(void)
 	CHECK(run(&cd, 0) && memcmp(data(0), disc, sizeof(disc)) == 0);
 }
 
+/* What the guest can change while the disk is busy with it. */
+__attribute__((unused)) static void
+test_changed_in_flight(void)
+{
+	/* More than one trip to the disk: 33 buffers each. */
+	for (int round = 0; round < 200 / scale; round++) {
+		port_start(&hd);
+		rw(0, READ_DMA, 0, 256, 200);
+		port_put(&hd, AHCI_P_CI, 1);
+		if (round & 1)
+			usleep((useconds_t)(rand() % 100));
+		slot_header(&hd, 0, 0xffff, 0);
+		port_put(&hd, AHCI_P_CMD, AHCI_P_CMD_FRE);
+		port_put(&hd, AHCI_P_CLB, RAM_SIZE);
+		port_put(&hd, AHCI_P_CMD, AHCI_P_CMD_FRE | AHCI_P_CMD_ST);
+		port_stop(&hd);
+	}
+	/* TRIM of one block, which grows. */
+	for (int round = 0; round < 200 / scale; round++) {
+		uint64_t range = 1ull << 48 | 8;
+
+		port_start(&hd);
+		slot_cmd(&hd, 0, 0x06, 0, 1, 1);
+		slot_fis(&hd, 0)[3] = 1;
+		slot_prd(&hd, 0, 0, dma, 512);
+		for (int i = 0; i < 64; i++)
+			memcpy(data(0) + i * 8, &range, 8);
+		port_put(&hd, AHCI_P_CI, 1);
+		slot_fis(&hd, 0)[12] = 0xff;
+		usleep(50);
+	}
+	works();
+}
+
 int
 main(void)
 {
@@ -335,6 +371,9 @@ main(void)
 	RUN(test_bad_memory());
 	RUN(test_tiny_prds());
 	RUN(test_cd());
+#ifndef __SANITIZE_THREAD__	/* It is a race. */
+	RUN(test_changed_in_flight());
+#endif
 	unlink(image);
 	_exit(0);
 }

@@ -147,6 +147,12 @@ struct ahci_port {
 	uint8_t asc;
 	u_int ccs;
 	uint32_t pending;
+	/*
+	 * Of the commands being worked on: the guest may change the lengths,
+	 * and point the port to another list, while the disk is busy.
+	 */
+	struct ahci_cmd_hdr *hdr[AHCI_MAX_SLOTS];
+	uint16_t prdtl[AHCI_MAX_SLOTS];
 
 	uint32_t clb;
 	uint32_t clbu;
@@ -686,13 +692,11 @@ ahci_handle_rw(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	struct ahci_ioreq *aior;
 	struct blockif_req *breq;
 	struct ahci_prdt_entry *prdt;
-	struct ahci_cmd_hdr *hdr;
 	uint64_t lba;
 	uint32_t len;
 	int err, first, ncq, readop;
 
 	prdt = (struct ahci_prdt_entry *)((void *) (cfis + 0x80));
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
 	ncq = 0;
 	readop = 1;
 	first = (done == 0);
@@ -752,7 +756,7 @@ ahci_handle_rw(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	if (ncq && first)
 		ahci_write_fis_d2h_ncq(p, slot);
 
-	if (!ahci_build_iov(p, aior, prdt, hdr->prdtl)) {
+	if (!ahci_build_iov(p, aior, prdt, p->prdtl[slot])) {
 		ahci_reject(p, aior, ncq);
 		return;
 	}
@@ -808,16 +812,14 @@ static inline void
 read_prdt(struct ahci_port *p, int slot, uint8_t *cfis,
 		void *buf, int size)
 {
-	struct ahci_cmd_hdr *hdr;
 	struct ahci_prdt_entry *prdt;
 	void *to;
 	int i, len;
 
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
 	len = size;
 	to = buf;
 	prdt = (struct ahci_prdt_entry *)((void *) (cfis + 0x80));
-	for (i = 0; i < hdr->prdtl && len; i++) {
+	for (i = 0; i < p->prdtl[slot] && len; i++) {
 		uint8_t *ptr;
 		uint32_t dbcsz;
 		int sublen;
@@ -855,6 +857,9 @@ ahci_handle_dsm_trim(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done
 		len *= 512;
 		ncq = 1;
 	}
+	if (len > sizeof(buf))
+		len = sizeof(buf);
+	memset(buf, 0, sizeof(buf));
 	read_prdt(p, slot, cfis, buf, sizeof(buf));
 
 next:
@@ -929,11 +934,11 @@ write_prdt(struct ahci_port *p, int slot, uint8_t *cfis,
 	void *from;
 	int i, len;
 
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
+	hdr = p->hdr[slot];
 	len = size;
 	from = buf;
 	prdt = (struct ahci_prdt_entry *)((void *) (cfis + 0x80));
-	for (i = 0; i < hdr->prdtl && len; i++) {
+	for (i = 0; i < p->prdtl[slot] && len; i++) {
 		uint8_t *ptr;
 		uint32_t dbcsz;
 		int sublen;
@@ -965,13 +970,11 @@ ahci_checksum(uint8_t *buf, int size)
 static void
 ahci_handle_read_log(struct ahci_port *p, int slot, uint8_t *cfis)
 {
-	struct ahci_cmd_hdr *hdr;
 	uint32_t buf[128];
 	uint8_t *buf8 = (uint8_t *)buf;
 	uint16_t *buf16 = (uint16_t *)buf;
 
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
-	if (p->atapi || hdr->prdtl == 0 || cfis[5] != 0 ||
+	if (p->atapi || p->prdtl[slot] == 0 || cfis[5] != 0 ||
 	    cfis[9] != 0 || cfis[12] != 1 || cfis[13] != 0) {
 		ahci_write_fis_d2h(p, slot, cfis,
 		    (ATA_E_ABORT << 8) | ATA_S_READY | ATA_S_ERROR);
@@ -1006,10 +1009,7 @@ ahci_handle_read_log(struct ahci_port *p, int slot, uint8_t *cfis)
 static void
 handle_identify(struct ahci_port *p, int slot, uint8_t *cfis)
 {
-	struct ahci_cmd_hdr *hdr;
-
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
-	if (p->atapi || hdr->prdtl == 0) {
+	if (p->atapi || p->prdtl[slot] == 0) {
 		ahci_write_fis_d2h(p, slot, cfis,
 		    (ATA_E_ABORT << 8) | ATA_S_READY | ATA_S_ERROR);
 	} else {
@@ -1456,7 +1456,6 @@ static void
 atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 {
 	struct ahci_ioreq *aior;
-	struct ahci_cmd_hdr *hdr;
 	struct ahci_prdt_entry *prdt;
 	struct blockif_req *breq;
 	struct pci_ahci_softc *sc;
@@ -1466,7 +1465,6 @@ atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 
 	sc = p->pr_sc;
 	acmd = cfis + 0x40;
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
 	prdt = (struct ahci_prdt_entry *)((void *) (cfis + 0x80));
 
 	lba = be32dec(acmd + 2);
@@ -1497,7 +1495,7 @@ atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	aior->done = done;
 	breq = &aior->io_req;
 	breq->br_offset = (off_t) (lba + ((uint64_t) done));
-	if (!ahci_build_iov(p, aior, prdt, hdr->prdtl)) {
+	if (!ahci_build_iov(p, aior, prdt, p->prdtl[slot])) {
 		ahci_reject(p, aior, false);
 		return;
 	}
@@ -1888,8 +1886,10 @@ ahci_handle_slot(struct ahci_port *p, int slot)
 	sc = p->pr_sc;
 	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
 	cfl = (hdr->flags & 0x1f) * 4;
+	p->hdr[slot] = hdr;
+	p->prdtl[slot] = hdr->prdtl;
 	cfis = paddr_guest2host(hdr->ctba,
-		0x80 + hdr->prdtl * sizeof(struct ahci_prdt_entry));
+		0x80 + p->prdtl[slot] * sizeof(struct ahci_prdt_entry));
 	if (cfis == NULL) {
 		ahci_host_bus_fatal(p);
 		return;
@@ -1905,7 +1905,7 @@ ahci_handle_slot(struct ahci_port *p, int slot)
 	}
 	DPRINTF("\n");
 
-	for (i = 0; i < hdr->prdtl; i++) {
+	for (i = 0; i < p->prdtl[slot]; i++) {
 		DPRINTF("%d@%08"PRIx64"\n", prdt->dbc & 0x3fffff, prdt->dba);
 		prdt++;
 	}
@@ -1977,7 +1977,7 @@ ata_ioreq_cb(struct blockif_req *br, int err)
 	cfis = aior->cfis;
 	slot = aior->slot;
 	sc = p->pr_sc;
-	hdr = (struct ahci_cmd_hdr *)((void *) (p->cmd_lst + slot * AHCI_CL_SIZE));
+	hdr = p->hdr[slot];
 
 	if (cfis[2] == ATA_WRITE_FPDMA_QUEUED ||
 	    cfis[2] == ATA_READ_FPDMA_QUEUED ||
@@ -2003,7 +2003,7 @@ ata_ioreq_cb(struct blockif_req *br, int err)
 	if (!err)
 		hdr->prdbc = aior->done;
 
-	if (!err && aior->more) {
+	if (!err && aior->more && (p->cmd & AHCI_P_CMD_ST)) {
 		if (dsm)
 			ahci_handle_dsm_trim(p, slot, cfis, aior->done);
 		else
@@ -2050,8 +2050,7 @@ atapi_ioreq_cb(struct blockif_req *br, int err)
 	cfis = aior->cfis;
 	slot = aior->slot;
 	sc = p->pr_sc;
-	hdr = (struct ahci_cmd_hdr *)
-		((void *) (p->cmd_lst + aior->slot * AHCI_CL_SIZE));
+	hdr = p->hdr[slot];
 
 	pthread_mutex_lock(&sc->mtx);
 
@@ -2068,7 +2067,7 @@ atapi_ioreq_cb(struct blockif_req *br, int err)
 	if (!err)
 		hdr->prdbc = aior->done;
 
-	if (!err && aior->more) {
+	if (!err && aior->more && (p->cmd & AHCI_P_CMD_ST)) {
 		atapi_read(p, slot, cfis, aior->done);
 		goto out;
 	}
