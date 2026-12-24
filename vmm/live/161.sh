@@ -1,5 +1,6 @@
 # The new firmware and the smaller OpenCore, then BHYVE-min for comparison; plain guest memory throughout.
 sudo mdutil -a -i off > /dev/null 2>&1
+nohup "$GITHUB_WORKSPACE/vmm/ci/memlog.sh" "$PWD/log/mem.txt" > /dev/null 2>&1 &
 "$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
 make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
 own=$OUT/bins/oc
