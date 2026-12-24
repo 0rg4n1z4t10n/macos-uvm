@@ -2,7 +2,7 @@
 # direct KC TAG [VAR=VALUE]...: our own start of collection kc/KC.kc, serial=0. firmware TAG ...: BHYVE-min, OpenCore, boot.efi.
 # turns N NAME...: N rounds of the function try NAME ROUND, every round starting one name further, then the averages.
 main=$OUT K=$GITHUB_WORKSPACE/vmm/kernel
-export LOGDIR=$main/log OUT=$main/best; mkdir -p "$OUT/vm" "$OUT/log"; cd "$OUT" || exit 1
+export LOGDIR=$main/log OUT=$main/best; mkdir -p "$OUT/vm"; ln -sfn "$LOGDIR" "$OUT/log"; cd "$OUT" || exit 1
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 rows=$main/log/rows.txt
 row() { "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"; [ -s vm/ready.json ] || { echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; }; }
