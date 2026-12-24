@@ -30,7 +30,8 @@ if [ "${image##*.}" = dmg ]; then
   fi
 fi
 
-if [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; then
+# hostbase/hostbase.sh puts boot.kc and boot-uuid (media=UUID) here itself.
+if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; }; then
   dev=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$disk" | awk 'NR==1 {print $1}')
   trap 'hdiutil detach "$dev" > /dev/null 2>&1 || true' EXIT
   pre=$(python3 "$here/../recovery/volumes.py" "$dev" | awk -F'\t' '$2 == "Preboot" {print $1}')
@@ -53,7 +54,7 @@ export UVM_VMM_DROP_CLASSES=${UVM_VMM_DROP_CLASSES-IOUSB*,IOHIDInterface,IOBluet
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
 onevm
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SYSTEM_ID,UVM_VMM_SMC,UVM_VMM_FRESH_MEMORY,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
 mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
