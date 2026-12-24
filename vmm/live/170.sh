@@ -7,7 +7,7 @@ export WARM=$W/vmm/guest/warm/24H241.txt; plutil -extract ProductBuildVersion ra
 rm -rf hfs hfsnet; [ -f hfsall/disk.img ] || mounted hfsimage hfsall; cat hfsall/disk.img > /dev/null
 eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
 k=(quiet map sign later)
-for r in 51 52 53 54 55; do
+for r in 71 72 73 74 75; do
   for i in 0 1 2 3; do
     v=${k[$(((i * (r % 2 ? 1 : 3) + r) % 4))]}; HFS=hfsall a=""; unset UVM_VMM_SET
     [ $v = quiet ] || export UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1
@@ -16,7 +16,7 @@ for r in 51 52 53 54 55; do
     down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
   done
 done > log/170-boots.txt; grep -c ROW log/170-boots.txt; grep -m2 "copy_delayed" log/170-boots.txt
-python3 "$H/ci/marks.py" log/rows.txt quiet map sign later; grep "NET.*-5[0-9] " log/170-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-7[0-9] " log/rows.txt) quiet map sign later; grep "NET.*-7[0-9] " log/170-boots.txt
 hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg 2> /dev/null; export DISKS=layer.dmg
 for v in waits doesnt; do
   unset UVM_VMM_SET; [ $v = waits ] || export UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1
