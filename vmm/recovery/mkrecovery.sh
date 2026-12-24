@@ -13,8 +13,6 @@
 # dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
 # the packed file, saves nothing (live script 122). A path that doesn't exist only makes the image larger.
 # The library cache then also gets a smaller signature (resign.py), unless RESIGN is empty.
-# SNAPROOT=1 makes the guest start from a snapshot of the finished volume, as macOS does from its sealed one:
-# without one, dyld looks for replaced libraries at the start of every program after a hand-over to launchd.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -105,10 +103,6 @@ if [ -n "${SSHKEY:-}" ]; then
   sudo install -m 600 -o root -g wheel "$k/ssh_host_ed25519_key" "$here/sshd_config" "$sys/usr/local/uvm/"
   sudo install -m 644 -o root -g wheel "$SSHKEY" "$sys/usr/local/uvm/authorized_keys"
   rm -rf "$k"
-fi
-if [ -n "${SNAPROOT:-}" ]; then
-  sudo bless --folder "$sys/System/Library/CoreServices" --bootefi --create-snapshot
-  diskutil apfs listSnapshots "$sysvol"
 fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
