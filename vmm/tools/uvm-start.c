@@ -11,6 +11,7 @@
  * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
+ *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -325,10 +326,11 @@ main(int argc, char **argv)
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
 	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=2048%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
 	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
-	const char *bootargs = getenv("BOOT_ARGS");
+	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s", vmdir, uuid, bootargs);
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 
