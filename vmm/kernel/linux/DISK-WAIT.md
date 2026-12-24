@@ -7,7 +7,7 @@ source; what stands here about them comes from the logs. PCI and ACPI in detail:
 ## 1. In short
 
 1. **APFS starts only once BSD's start has published `IOBSD`**, although its disk has long been ready. This is the largest wait in a row that needn't be one: up to about
-   0.3 s. `UVM_VMM_EARLY_CLASSES=AppleAPFSContainerScheme` (`proposals/kcboot.diff`) takes the condition out of the kext list in memory. Not tried yet.
+   0.3 s. `UVM_VMM_EARLY_CLASSES=AppleAPFSContainerScheme` takes the condition out of the kext list in memory. Not tried yet.
 2. **virtio-blk shortens the 1 GB step but doesn't avoid it.** `UVM_VMM_PAGE_CHUNK=1` does, and saves about 0.35 s.
 3. Until `IOBSD`, BSD's start does work that depends only on table sizes. Three of them can be set without changing the kernel (section 5).
 4. In the VMM, the clock chip comes first, then the interrupt controller (PCI.md, section 6).
@@ -97,7 +97,7 @@ From the buffer headers to `IOBSD` took 0.2 to 0.6 s in the profiles [M]. The pa
 | DTrace (after `IOBSD`) | 18 to 40 | - | `dtrace_kernel_symbol_mode=0` | no kernel function probes |
 
 `/defaults` is a node of the device tree that XNU asks for some sizes (`PE_get_default`). kcboot writes it from
-`UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512"` with `proposals/kcboot.diff`. Our kernel took all of them
+`UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512"`. Our kernel took all of them
 and passed the memory test with them. In uvm-vmm with KVM they save nothing that can be measured: 335 to 336 ms instead of 338 with one processor, 276 to 280 instead of 277 with
 four, 11 to 14 and 7 to 9 of 20 rounds faster (run 51588061407). There the first use of memory is nearly free. On GitHub's Macs it isn't, so only a Mac can say what they're worth.
 

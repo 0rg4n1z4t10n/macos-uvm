@@ -33,7 +33,7 @@ the published ones, say which with `TAG=test-kernel-...`.
 | `variant.sh`, `boot/bench.py` | A changed kernel, and its timing against others |
 | `boot/try.sh`, `boot/vmm-try.sh` | One start in QEMU (with names for a panic's addresses) or in our VMM |
 | `boot/touched.py` | Which memory each step of the start writes to first |
-| `proposals/kcboot.diff` | For our VMM: drivers that needn't wait for BSD's start, sizes for BSD's tables ([DISK-WAIT.md](DISK-WAIT.md)) |
+| `proposals/ahead.diff` | For our VMM: the processors that the guest hasn't started yet use memory ahead of the first one ([MEMORY-SETUP.md](MEMORY-SETUP.md)) |
 | `PCI.md`, `count-pci.py` | What PCI and ACPI cost before the disk's driver starts |
 | `collection/` | Tests of that against XNU's own code, made-up kext lists, `kclist.py` for a real one |
 
