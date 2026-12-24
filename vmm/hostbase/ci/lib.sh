@@ -39,4 +39,14 @@ P
   cp "$dir/serial.log" "log/serial-$tag.log" 2> /dev/null; cp "$dir/vmm.err" "log/vmm-$tag.err" 2> /dev/null
   [ -s "$dir/ready.json" ] || { echo "last lines of $tag:"; tail -c 3000 "$dir/serial.log"; }
 }
+# guard: the first call measures how long this Mac takes to touch 256 MB for the first time; a later call ends the session's
+# script when that has become ten times slower (such Macs were lost, or gave figures far off), and marks the next rows.
+guard() {
+  local ms; ms=$("${HOSTBENCH:-./hostbench}" -t 256 2> /dev/null) || return 0
+  if [ -z "${GUARD_BASE:-}" ]; then GUARD_BASE=$ms; echo "guard: 256 MB first touched in $ms ms"; return 0; fi
+  if [ "$ms" -gt $((GUARD_BASE * 10)) ]; then
+    echo "guard: 256 MB now take $ms ms against $GUARD_BASE at the start: this Mac is failing, the session stops here"
+    exit 3
+  fi
+}
 down() { "$B/direct-boot.sh" --stop "vm-$1" > /dev/null 2>&1; }
