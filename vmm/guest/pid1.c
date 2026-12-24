@@ -69,7 +69,7 @@ static void run(const char *path, const char *arg)
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
 }
 
-/* The digit after NAME= in the boot arguments, or OTHERWISE. */
+/* The number after NAME= in the boot arguments, or OTHERWISE. */
 static int choice(const char *name, int otherwise)
 {
 	static char args[1024];
@@ -80,8 +80,12 @@ static int choice(const char *name, int otherwise)
 		const char *a = name, *q = p;
 		while (*a && *a == *q)
 			a++, q++;
-		if (!*a && *q >= '0' && *q <= '9')
-			return *q - '0';
+		int n = 0;
+		if (*a || *q < '0' || *q > '9')
+			continue;
+		while (*q >= '0' && *q <= '9')
+			n = n * 10 + *q++ - '0';
+		return n;
 	}
 	return otherwise;
 }
@@ -89,9 +93,10 @@ static int choice(const char *name, int otherwise)
 /* Reads what the next programs need into memory, one of HELPERS processes beside them: under a virtual
  * machine the first access to each page is slow, and other processors are idle. WARM has lines with a
  * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it.
- * With NAMES the lines "?PATH" are looked up, for the file system's own blocks. */
+ * With NAMES the lines "?PATH" are looked up, for the file system's own blocks.
+ * What comes after the line "!" is for later, such as the libraries of the first name lookup, and read with MORE. */
 enum { ADVISE = -1 };
-static void warm(int which, int names)
+static void warm(int which, int names, int more)
 {
 	static char text[65536], data[65536];
 	long fd = SYS(SYS_open, WARM, O_RDONLY, 0, 0, 0, 0), file = -1;
@@ -102,6 +107,11 @@ static void warm(int which, int names)
 		while (p < end && *p != '\n')
 			p++;
 		*p = 0;
+		if (*line == '!') {
+			if (!more)
+				break;
+			continue;
+		}
 		if (*line == '?') {
 			if (names && part++ % HELPERS == which)
 				SYS(SYS_access, line + 1, 0, 0, 0, 0, 0);
@@ -148,10 +158,11 @@ __attribute__((used, noreturn)) void start(void)
 		struct kevent e = {.ident = (uintptr_t)wanted[i], .filter = EVFILT_SIGNAL, .flags = EV_ADD};
 		SYS(SYS_kevent, kq, &e, 1, 0, 0, 0);
 	}
-	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well. */
+	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
+	 * 8: they go on with what is needed later. */
 	int ahead = choice("uvm.warm=", 1);
 	if (ahead & 2)
-		warm(ADVISE, 0);
+		warm(ADVISE, 0, 0);
 	for (int first = 1;; first = 0, sleep_s(1)) {
 		int status = 0;
 		long pid = fork_(), ended;
@@ -161,7 +172,7 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
 			if (fork_() == 0) {
-				warm(i, ahead & 4);
+				warm(i, ahead & 4, ahead & 8);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
 		do {
