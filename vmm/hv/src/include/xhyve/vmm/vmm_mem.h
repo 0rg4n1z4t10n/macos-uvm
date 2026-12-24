@@ -30,11 +30,13 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <sys/types.h>
 
 struct vmspace;
 
 int	vmm_mem_init(void);
 void *vmm_mem_alloc(uint64_t gpa, size_t size);
+int	vmm_mem_file(uint64_t gpa, void *object, size_t size, int fd, off_t offset);
 void vmm_mem_free(uint64_t gpa, size_t size, void *object);
 void vmm_mem_protect(uint64_t gpa, size_t size);
 void vmm_mem_unprotect(uint64_t gpa, size_t size);
