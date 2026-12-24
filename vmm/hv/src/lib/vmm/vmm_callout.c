@@ -87,13 +87,12 @@ void binuptime(struct bintime *bt) {
 }
 
 void getmicrotime(struct timeval *tv) {
-  uint64_t ns, sns;
+  uint64_t ns;
 
   ns = abs_to_nanos(mach_absolute_time());
 
-  sns = (ns / 1000000000);
-  tv->tv_sec = (long) sns;
-  tv->tv_usec = (int) ((ns - sns) / 1000);
+  tv->tv_sec = (long) (ns / 1000000000);
+  tv->tv_usec = (int) ((ns % 1000000000) / 1000);
 }
 
 static void callout_insert(struct callout *c) {

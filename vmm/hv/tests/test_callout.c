@@ -141,6 +141,17 @@ test_drain(void)
 	callout_drain(&t.c);
 }
 
+static void
+test_getmicrotime(void)
+{
+	struct timeval tv;
+	double diff;
+
+	getmicrotime(&tv);
+	diff = now_s() - (double)tv.tv_sec - tv.tv_usec / 1e6;
+	CHECK(tv.tv_usec >= 0 && tv.tv_usec < 1000000 && diff >= -1e-3 && diff < 1);
+}
+
 int
 main(void)
 {
@@ -153,5 +164,6 @@ main(void)
 	RUN(test_moved_as_it_expires(1000 / scale));
 	RUN(test_stop());
 	RUN(test_drain());
+	RUN(test_getmicrotime());
 	return (0);
 }
