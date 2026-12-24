@@ -4,6 +4,7 @@
 #include <mach/mach.h>
 #include <mach/mig_errors.h>
 #include <mach/ndr.h>
+#include <dlfcn.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -59,6 +60,14 @@ _Static_assert(offsetof(union match_msg, out.trailer) == 40, "MIG layout");
 _Static_assert(offsetof(union set_msg, in.count) == 52, "MIG layout");
 _Static_assert(offsetof(union set_msg, out.result) == 36, "MIG layout");
 
+/* macOS 13 and later kill a process that has entitlements for sending to a kernel object
+   with plain mach_msg(); generated MIG code uses this libsystem call instead. */
+typedef mach_msg_return_t msg2_fn(void *data, uint64_t options, uint64_t bits_size, uint64_t remote_local,
+                                  uint64_t voucher_id, uint64_t descriptors_rcvname,
+                                  uint64_t rcvsize_priority, uint64_t timeout);
+#define SEND_KOBJECT_CALL 0x0000000200000000ull
+#define PAIR(lo, hi) ((uint64_t)(hi) << 32 | (uint32_t)(lo))
+
 static kern_return_t call(mach_msg_header_t *h, mach_port_t to, int id, mach_msg_bits_t complex,
                           size_t send, size_t cap)
 {
@@ -67,9 +76,17 @@ static kern_return_t call(mach_msg_header_t *h, mach_port_t to, int id, mach_msg
     h->msgh_local_port = mig_get_reply_port();
     h->msgh_voucher_port = MACH_PORT_NULL;
     h->msgh_id = id;
-    kern_return_t kr = mach_msg(h, MACH_SEND_MSG | MACH_RCV_MSG, (mach_msg_size_t)send,
-                                (mach_msg_size_t)cap, h->msgh_local_port, MACH_MSG_TIMEOUT_NONE,
-                                MACH_PORT_NULL);
+    msg2_fn *msg2 = (msg2_fn *)dlsym(RTLD_DEFAULT, "mach_msg2_internal");
+    kern_return_t kr;
+    if (msg2) {
+        uint32_t descriptors = complex ? ((mach_msg_base_t *)h)->body.msgh_descriptor_count : 0;
+        kr = msg2(h, SEND_KOBJECT_CALL | MACH_SEND_MSG | MACH_RCV_MSG, PAIR(h->msgh_bits, send),
+                  PAIR(to, h->msgh_local_port), PAIR(MACH_PORT_NULL, id),
+                  PAIR(descriptors, h->msgh_local_port), PAIR(cap, 0), 0);
+    } else {
+        kr = mach_msg(h, MACH_SEND_MSG | MACH_RCV_MSG, (mach_msg_size_t)send, (mach_msg_size_t)cap,
+                      h->msgh_local_port, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
+    }
     if (kr == KERN_SUCCESS && h->msgh_id != id + 100)
         kr = MIG_REPLY_MISMATCH;
     return kr;
