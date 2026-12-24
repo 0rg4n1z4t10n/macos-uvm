@@ -1,0 +1,2 @@
+ROW marks-image      1.68   1.70  17.51  21.54  22.10 | guest: exec 16.158920 start 19.348918 mounted 19.357741 services 19.441798 data 19.759428 net 20.287 disk 20.025  start 19.85 listen 19.86 now 19.89 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump BOOT_ARGS=serial=3
+NET marks-image    address 22.50 lookup 25.25 answer 25.31

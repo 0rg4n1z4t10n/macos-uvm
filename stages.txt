@@ -1,0 +1,14 @@
+09:51:04 vm-down: done
+09:51:07 vm-down: done
+09:51:07 vm-down: done
+09:51:08 vm-down: done
+09:51:08 vm-up: preparing
+09:51:22 vm-up: starting the VMM, vmnet
+09:51:44 vm-up: wait over
+09:51:47 vm-down: stopping the VMM
+09:51:49 vm-down: done
+09:51:50 vm-down: done
+09:51:51 vm-down: done
+09:51:51 vm-down: done
+09:51:51 vm-up: preparing
+09:51:54 vm-up: starting the VMM, vmnet
