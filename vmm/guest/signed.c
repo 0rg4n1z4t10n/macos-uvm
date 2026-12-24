@@ -12,7 +12,7 @@ static void add(const char *path)
 {
 	static char head[16384];
 	uint64_t at, size;
-	unsigned rest[3];
+	uint64_t rest[2];
 	int fd = open(path, O_RDONLY);
 	if (fd < 0 || pread(fd, head, sizeof head, 0) != sizeof head) {
 		printf("%s: %s\n", path, strerror(errno));
@@ -25,8 +25,8 @@ static void add(const char *path)
 	printf("  %llu bytes at %llu: %s, up to %lld\n", size, at, bad ? strerror(errno) : "taken", (long long)part.fs_file_start);
 	char *page = mmap(NULL, sizeof head, PROT_READ | PROT_EXEC, MAP_PRIVATE, fd, 0);
 	printf("  first page: %s\n", page == MAP_FAILED ? strerror(errno) : memcmp(page, head, sizeof head) ? "different" : "maps");
-	if (size == 4096 && pread(fd, rest, sizeof rest, (off_t)at + 8192) == sizeof rest) {
-		part = (fsignatures_t){.fs_blob_start = (void *)(at + 8192), .fs_blob_size = __builtin_bswap32(rest[1])};
+	if (size == 4096 && pread(fd, rest, sizeof rest, (off_t)(at + size - sizeof rest)) == sizeof rest) {
+		part = (fsignatures_t){.fs_blob_start = (void *)rest[0], .fs_blob_size = rest[1]};
 		bad = fcntl(fd, F_ADDFILESIGS_RETURN, &part);
 		printf("  second part, %zu bytes: %s, up to %lld\n", part.fs_blob_size, bad ? strerror(errno) : "taken", (long long)part.fs_file_start);
 	}

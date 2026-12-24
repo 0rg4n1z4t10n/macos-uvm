@@ -154,21 +154,21 @@ static void sign(const char *path)
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
 }
 
-/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of the signature. The rest is behind it.
+/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
  * At once, or after the first command. */
 static bool sign_rest(const char *path, bool at_once)
 {
 	bool done = false;
 	uint64_t head[8];
-	unsigned rest[3];
+	uint64_t rest[2];
 	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
 	if (fd < 0)
 		return false;
 	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
-	    SYS(SYS_pread, fd, rest, sizeof rest, head[5] + 8192, 0, 0) == sizeof rest && rest[0] == 0xc00cdefa) {
+	    SYS(SYS_pread, fd, rest, sizeof rest, head[5] + 4096 - sizeof rest, 0, 0) == sizeof rest && rest[1]) {
 		for (int i = 0; !at_once && i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
 			sleep_us(25000);
-		fsignatures_t all = {.fs_blob_start = (void *)(head[5] + 8192), .fs_blob_size = __builtin_bswap32(rest[1])};
+		fsignatures_t all = {.fs_blob_start = (void *)rest[0], .fs_blob_size = rest[1]};
 		done = SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0) >= 0;
 	}
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);

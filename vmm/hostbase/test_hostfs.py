@@ -138,21 +138,29 @@ def cache(rnd, pages=700, lookup=False):
 def later(data):
     """The same signed cache with CACHE_HASHES=later, see hostfs.c."""
     at, = struct.unpack_from("<Q", data, 0x28)
-    head, full = bytearray(data[:4096]), bytearray(data[at:])
-    struct.pack_into("<Q", head, 0x30, 4096)
-    first = 36 + struct.unpack_from(">I", full, 36 + 16)[0]
-    full[first:first + 20] = hashlib.sha256(head).digest()[:20]
+    head, old = bytearray(data[:4096]), data[at:]
     requirements = struct.pack(">3I", 0xFADE0C01, 12, 0)
-    page = lambda b: hashlib.sha256(b).digest()[:20]
-    directory = struct.pack(">9I4B4IQ3Q", 0xFADE0C02, 88 + 56 + 60, 0x20400, 2, 88 + 56 + 40, 88, 2, 1, at + 8192, 20, 3, 0, 12,
-                            0, 96, 0, 0, 0, 0, 0, 0)
-    directory += b"cache\0\0\0" + struct.pack(">2I", 1, at // 4096 + 1).ljust(48, b"\0") + page(requirements) + bytes(20) + page(bytes(4096))
-    parts, table, body = [(0, directory), (2, requirements), (0x10000, struct.pack(">2I", 0xFADE0B01, 8))], b"", b""
-    for slot, blob in parts:
-        table += struct.pack(">2I", slot, 36 + len(body))
-        body += blob
-    small = struct.pack(">3I", 0xFADE0CC0, 36 + len(body), 3) + table + body
-    return bytes(head) + data[4096:at] + small.ljust(8192, b"\0") + bytes(full)
+
+    def signature(cd):
+        parts, table, body = [(0, cd), (2, requirements), (0x10000, struct.pack(">2I", 0xFADE0B01, 8))], b"", b""
+        for slot, blob in parts:
+            table += struct.pack(">2I", slot, 36 + len(body))
+            body += blob
+        return struct.pack(">3I", 0xFADE0CC0, 36 + len(body), 3) + table + body
+
+    def directory(name, count, base, limit, hashes):
+        first = 88 + len(name) + 48 + 40
+        return (struct.pack(">9I4B4IQ3Q", 0xFADE0C02, first + len(hashes), 0x20400, 2, first, 88, 2, len(hashes) // 20, limit, 20, 3, 0, 12,
+                            0, 88 + len(name), 0, 0, 0, 0, 0, 0) + name + struct.pack(">2I", count, base).ljust(48, b"\0")
+                + hashlib.sha256(requirements).digest()[:20] + bytes(20) + hashes)
+
+    first, name = 36 + struct.unpack_from(">I", old, 52)[0], old[36 + 88:old.index(b"\0", 36 + 88) + 1]
+    hashes, pages = old[first:first + at // 4096 * 20], at // 4096
+    end = at + (len(signature(directory(name, pages, 0, 0, hashes))) + 4095) // 4096 * 4096
+    struct.pack_into("<2Q", head, 0x28, end, 4096)
+    full = signature(directory(name, pages, 0, end, hashlib.sha256(head).digest()[:20] + hashes[20:]))
+    own = signature(directory(b"cache\0\0\0", 1, end // 4096, end + 4096, bytes(20)))
+    return bytes(head) + data[4096:at] + full.ljust(end - at, b"\0") + own.ljust(4080, b"\0") + struct.pack("<2Q", at, len(full))
 
 
 def main(hostfs):
