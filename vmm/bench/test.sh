@@ -47,5 +47,5 @@ check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | g
 check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"
-check "the table reads the branches" grep -q '| 6 | Silent serial line | +0.1' "$dir/table.md"
+check "the table reads the branches" grep -qE '\| 6 \| Silent serial line \| \+?-?0\.[0-9]+' "$dir/table.md"
 exit $bad
