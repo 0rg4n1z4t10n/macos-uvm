@@ -23,7 +23,9 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
@@ -291,6 +293,61 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
+/*
+ * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
+ * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
+ */
+static struct { char name[64]; volatile uint32_t *at; uint32_t was; } watched[24];
+static int watching;
+
+static double
+seconds(void)
+{
+	struct timeval now;
+	gettimeofday(&now, NULL);
+	return (double)now.tv_sec + now.tv_usec / 1e6;
+}
+
+static void *
+watch_thread(void *arg)
+{
+	double t0 = getenv("UVM_T0") != NULL ? atof(getenv("UVM_T0")) : seconds();
+	(void)arg;
+	while (seconds() < t0 + 60) {
+		for (int i = 0; i < watching; i++) {
+			uint32_t v = *watched[i].at;
+			if (v != watched[i].was)
+				fprintf(stderr, "watch %8.3f %s %#x\n", seconds() - t0, watched[i].name, v);
+			watched[i].was = v;
+		}
+		usleep(500);
+	}
+	return NULL;
+}
+
+static void
+watch(const uint8_t *kc, size_t kc_size, const char *names)
+{
+	char symbol[66];
+	uint64_t start, end;
+	pthread_t thread;
+
+	while (*names && watching < 24) {
+		int n = (int)strcspn(names, ",");
+		snprintf(symbol, sizeof(symbol), "_%.*s", n, names);
+		if (symbol_range(kc, kc_size, symbol, &start, &end) && start >= KERNEL_BASE && start - KERNEL_BASE + 4 <= lowmem) {
+			snprintf(watched[watching].name, sizeof(watched[0].name), "%.*s", n, names);
+			watched[watching].at = gpa(start - KERNEL_BASE);
+			watched[watching].was = *watched[watching].at;
+			watching++;
+		} else
+			fprintf(stderr, "watch: no symbol %s\n", symbol);
+		names += n + (names[n] == ',');
+	}
+	if (watching && pthread_create(&thread, NULL, watch_thread, NULL) == 0)
+		pthread_detach(thread);
+}
+
 uint64_t
 kcboot(void)
 {
@@ -340,6 +397,9 @@ kcboot(void)
 	bool fresh_memory = fresh != NULL && *fresh == '1';
 	if (fresh_memory)
 		skip_zeroing(kc, (size_t)st.st_size);
+
+	if (getenv("UVM_VMM_WATCH") != NULL)
+		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
 
 	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
 	if (entry == 0)

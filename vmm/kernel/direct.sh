@@ -23,6 +23,10 @@ row() {
   if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; hang "$3"; fi
 }
 # What the kernel of a boot that hung last said, from the VMM's copy of its memory.
+# When the kernel's start reached a point: startup_phase counts osfmk/kern/startup.h's stages (hexadecimal, 0xe0000000 is the kernel's
+# first thread, 0xffffffff the end of the kext bootstrap), then variables that are set at one place each.
+steps=startup_phase,pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,_ZL12gIOResources,real_ncpus,max_cpus_initialized,kernproc,nbuf_headers,rootvp,rootvnode,initproc
+steps() { grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
 hang() {
   [ -s mdump/mem ] || return
   sudo chown -R "$USER" mdump; LC_ALL=C grep -aoE 'panic\(cpu[ -~]{0,300}|Debugger message:[ -~]{0,100}|[ -~]*(Kernel trap|page fault|spinlock timeout|busy timeout)[ -~]*' mdump/mem | sort | uniq -c | sort -rn | head -12 | cut -c1-400
@@ -30,7 +34,7 @@ hang() {
 }
 direct() {
   local kc=$1 tag=$2; shift 2
-  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" "$@"
+  "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" UVM_VMM_WATCH=$steps "$@"; steps "$tag"
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 # round R NAME...: one such round, for scripts that share the rounds; averages NAME... at the end.

@@ -1,8 +1,9 @@
 # Where the time to process 1 goes with Apple's kernel: a profile of the shipped collection and of the one with 79 drivers on the
-# direct boot, serial=0, and a boot of each with messages for the marks. PROFILE says which; script 472 does ours.
+# direct boot, serial=0, and a boot of each with messages for the marks. First two plain boots of each with their steps. PROFILE says which; script 472 does ours.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$main/kdkroot.txt"; mkdir -p prof
 [ -f "$main/kernel-serial.txt" ] && kernel=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt") && nm -n "$kernel" > prof/ours.nm
 prof() { python3 "$GITHUB_WORKSPACE/vmm/tools/kprof.py" "$PWD/prof/$1.prof" --kdk "$KDKROOT" $([ "$1" = serial ] && echo "--sym kernel=$PWD/prof/ours.nm,$kernel") --t0 "@prof/$1.t0" "${@:2}" 2>&1; }
+[ -n "${PROFILE:-}" ] || for i in 1 2; do direct image "split-$i"; direct apple-loaded "split79-$i"; done
 for k in ${PROFILE:-image apple}; do
   kc=$k-loaded; [ $k = image ] && kc=image
   direct "$kc" "marks-$k" BOOT_ARGS=serial=3
