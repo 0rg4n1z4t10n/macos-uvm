@@ -1,0 +1,9 @@
+NET hfs-used-81 address 4.46 started 4.49 lookup_(46_ms) 4.54 connected 4.57 answer_HTTP/1.1_301 4.60
+NET hfs-none-81 address 4.54 started 4.56 lookup_(40_ms) 4.60 connected 4.63 answer_HTTP/1.1_301 4.66
+NET hfs-bash-81 address 3.83 started 3.85 lookup_(31_ms) 3.89 connected 3.92 answer_HTTP/1.1_301 3.95
+NET hfs-aside-81 address 3.93 started 3.94 lookup_(30_ms) 3.97 connected 4.00 answer_HTTP/1.1_301 4.02
+NET hfs-all-81 address 3.97 started 3.99 lookup_(23_ms) 4.02 connected 4.05 answer_HTTP/1.1_301 4.08
+NET hfs-none-82 address 5.27 started 5.29 lookup_(37_ms) 5.33 connected 5.36 answer_HTTP/1.1_301 5.39
+NET hfs-used-82 address 4.58 started 4.60 lookup_(32_ms) 4.63 connected 4.66 answer_HTTP/1.1_301 4.69
+NET hfs-all-82 address 4.09 started 4.11 lookup_(26_ms) 4.14 connected 4.17 answer_HTTP/1.1_301 4.22
+NET hfs-aside-82 address 4.56 started 4.57 lookup_(31_ms) 4.60 connected 4.64 answer_HTTP/1.1_301 4.66

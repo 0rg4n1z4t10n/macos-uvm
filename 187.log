@@ -1,0 +1,74 @@
+== 187
+make: `build/hostfs' is up to date.
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 152 s:  "disk": {"volume": "A301CAFC-A97F-8248-B343-CFC4254CBB91", "disk": 2191753216, "files": 47451
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 20:41 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 20:41 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 20:41 com.github.uvm.test.plist
+"disk4" ejected.
+ROW hfs-soak1      5.60 5.79 5.44 | guest: start 4.071188 pr
+SOAK 1: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak2      5.13 18.44 18.28 | guest: start 4.103686 
+SOAK 2: 15 answers, 1 failed, layer 0, its service 0
+1 20:42:41 status 124 uvmctl: timed out
+uvmctl: timed out
+cat: /var/run/uvm-disks.txt: No such file or directory
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   00:57 /sbin/launchd.apple
+    7     1   00:56 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:56 /usr/local/uvm/uvm-init dns 
+   17     7   00:15 /bin/sh -c cat /var/run/uvm-disks.txt; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep -E "[u]vm-init|launchd"
+   43     1   00:13 /usr/local/uvm/uvm-init follow dns
+   47     1   00:13 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   76    17   00:01 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    9     1   01:04 /usr/local/uvm/uvm-net net en0
+   10     1   01:04 /usr/local/uvm/uvm-init dns 
+   37     1   00:21 /usr/local/uvm/uvm-net follow net en0
+   43     1   00:21 /usr/local/uvm/uvm-init follow dns
+   47     1   00:21 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   97    47   00:00 /bin/sh -c cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm"
+ROW hfs-soak3      4.98 18.38 18.20 | guest: start 3.928053 
+SOAK 3: 15 answers, 1 failed, layer 0, its service 0
+1 20:43:52 status 124 uvmctl: timed out
+uvmctl: timed out
+cat: /var/run/uvm-disks.txt: No such file or directory
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   00:56 /sbin/launchd.apple
+    7     1   00:55 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:55 /usr/local/uvm/uvm-init dns 
+   17     7   00:14 /bin/sh -c cat /var/run/uvm-disks.txt; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep -E "[u]vm-init|launchd"
+   43     1   00:13 /usr/local/uvm/uvm-init follow dns
+   47     1   00:13 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   79    17   00:00 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    9     1   01:03 /usr/local/uvm/uvm-net net en0
+   10     1   01:03 /usr/local/uvm/uvm-init dns 
+   37     1   00:21 /usr/local/uvm/uvm-net follow net en0
+   43     1   00:21 /usr/local/uvm/uvm-init follow dns
+   47     1   00:21 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   97    47   00:00 /bin/sh -c cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm"
+ROW hfs-soak4      5.07 18.58 18.38 | guest: start 3.973057 
+[exit 143 after 364 s]

@@ -1,0 +1,75 @@
+== 185
+make: `build/hostfs' is up to date.
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 20:36 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 20:36 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 20:36 com.github.uvm.test.plist
+"disk4" ejected.
+ROW hfs-soak1      4.99 5.17 4.94 | guest: start 3.881428 pr
+SOAK 1: 7 answers, 9 failed, layer 2, its service 0
+8 20:36:48 
+9 20:36:49 
+10 20:36:50 
+11 20:36:51 
+12 20:36:52 
+13 20:36:53 
+14 20:36:54 
+15 20:36:55 
+16 20:36:57 
+disk0s1 /Volumes/layer1 4.051
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+layers: /Volumes/layer1/jobs/com.github.uvm.test.plist: loaded
+    1     0   00:17 /sbin/launchd.apple
+    7     1   00:16 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:16 /usr/local/uvm/uvm-init dns 
+   16     7   00:15 /bin/sh -c cat /var/run/uvm-disks.txt; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etim
+   47     1   00:10 /usr/local/uvm/uvm-init follow dns
+   51     1   00:10 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   75    16   00:01 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+ROW hfs-soak2      5.71 18.91 18.69 | guest: start 4.457798 
+SOAK 2: 0 answers, 16 failed, layer 0, its service 0
+1 20:37:45 uvmctl: timed out
+2 20:37:56 uvmctl: timed out
+3 20:37:57 
+4 20:37:58 
+5 20:37:59 
+6 20:38:00 
+7 20:38:00 
+8 20:38:01 uvmctl: nobody is listening in the guest (connection closed without an answer)
+9 20:38:02 uvmctl: nobody is listening in the guest (connection closed without an answer)
+10 20:38:03 
+11 20:38:04 
+12 20:38:05 
+13 20:38:06 
+14 20:38:06 
+15 20:38:07 
+16 20:38:08 
+cat: /var/run/uvm-disks.txt: No such file or directory
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   00:56 /sbin/launchd.apple
+    7     1   00:55 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:55 /usr/local/uvm/uvm-init dns 
+   17     7   00:15 /bin/sh -c cat /var/run/uvm-disks.txt; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etim
+   43     1   00:13 /usr/local/uvm/uvm-init follow dns
+   47     1   00:13 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   80    17   00:00 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+ROW hfs-soak3      4.16 17.41 17.25 | guest: start 3.189004 
+[exit 143 after 146 s]

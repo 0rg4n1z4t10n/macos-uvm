@@ -1,0 +1,114 @@
+== 182
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 180 s:  "disk": {"volume": "0050334E-4F25-8587-AB3B-C8C1A80EA593", "disk": 2191753216, "files": 47451
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 20:30 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 20:30 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 20:30 com.github.uvm.test.plist
+"disk2" ejected.
+ROW hfs-switch1    11.08 11.28 10.89 | guest: start 8.973142
+kcboot: kext list 636383 bytes, was 4326396 (51 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+3.310 pmap_initialized | 3.821 kernproc | 3.950 gIOCatalogue
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+== inside, after 12 s
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    7     1   00:16 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock       
+   50     1   00:08 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  14 answer 1
+last
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+ROW hfs-switch2    6.72 7.10 6.74 | guest: start 5.335099 pr
+kcboot: kext list 636383 bytes, was 4326396 (81 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.894 pmap_initialized | 2.213 kernproc | 2.331 gIOCatalogue
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+== inside, after 12 s
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+layers: /Volumes/layer1/jobs/com.github.uvm.test.plist: loaded
+    7     1   00:15 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   51     1   00:05 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  14 answer 1
+last
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+layers: /Volumes/layer1/jobs/com.github.uvm.test.plist: loaded
+ROW hfs-switch3    4.80 5.06 4.84 | guest: start 3.583094 pr
+kcboot: kext list 636383 bytes, was 4326396 (70 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.918 pmap_initialized | 2.252 kernproc | 2.341 gIOCatalogue
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+== inside, after 12 s
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65538            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    7     1   00:15 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock       
+   49     1   00:10 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  14 answer 1
+last
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+ROW hfs-switch4    4.81 18.28 18.00 | guest: start 3.529804 
+kcboot: kext list 636383 bytes, was 4326396 (76 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.908 pmap_initialized | 2.306 kernproc | 2.413 gIOCatalogue
+uvmctl: timed out
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+vsock stream      0      0 3:7070             2:65543            ESTABLISHED
+== inside, after 12 s
+Active VSock sockets
+Proto Type   Recv-Q Send-Q Local Address      Foreign Address    State      
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+vsock stream      0      0 3:7070             2:65544            ESTABLISHED
+cat: /private/var/log/uvm-agent.log: No such file or directory
+    7     2   00:53 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+  14 uvmctl: timed out
+uvmctl: timed out
+[exit 127 after 599 s]

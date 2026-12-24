@@ -1,0 +1,22 @@
+== 182
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 102 s:  "disk": {"volume": "E152E251-E005-84FF-BB15-A26B0E7CB946", "disk": 2193485824, "files": 47447,
+mntw/System/Library/dyld/dyld_shared_cache_x86_64: now 2641920 bytes
+mntw/System/Library/dyld/dyld_shared_cache_x86_64.01: now 294912 bytes
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 90 s:  "disk": {"volume": "BDC5A46A-D6A3-8565-9F79-071AC31EF2D4", "disk": 2193494016, "files": 47447
+SIGNED hfs-held-141 3406295
+SIGNED hfs-less-141 3593063
+SIGNED hfs-later-141 3513845
+SIGNED hfs-held-142 3103427
+SIGNED hfs-later-142 3497542
+SIGNED hfs-less-142 4089186
+SIGNED hfs-less-143 4369499
+SIGNED hfs-later-143 5802407
+SIGNED hfs-held-143 3547976
+SIGNED hfs-later-144 4799803
+SIGNED hfs-less-144 3009935
+SIGNED hfs-held-144 3994543

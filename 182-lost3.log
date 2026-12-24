@@ -1,0 +1,11 @@
+== 182
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 87 s:  "disk": {"volume": "752CCE5E-EEE3-8247-9801-B96762236D9B", "disk": 2193485824, "files": 47447, 
+/Users/runner/work/macos-uvm/macos-uvm/out/used.txt: 7.2 MB in 178 parts
+mntw/System/Library/dyld/dyld_shared_cache_x86_64: now 2641920 bytes
+mntw/System/Library/dyld/dyld_shared_cache_x86_64.01: now 294912 bytes
+hfsused has the shorter list
+hfsboth has the shorter list

@@ -1,0 +1,32 @@
+ready at Thu Dec 24 20:26:09 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J8941G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Thu Dec 24 20:23:31 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC fe:00:30:2f:a3:17, gateway MAC 16:9d:99:28:26:64, public address 13.105.49.149
+hfs-switch1 {"host_time": 1798144256.629432, "t": 11.0807, "t_connected": 11.0752, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 9070803782, "listenNs": 9076802123, "nowNs": 9085220597}}
+hfs-switch1 {"command_ms": 195.5, "status": 0, "t": 11.2777}
+hfs-switch2 {"host_time": 1798144295.145171, "t": 6.7237, "t_connected": 6.7102, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 5488788212, "listenNs": 5558407846, "nowNs": 5581598034}}
+hfs-switch2 {"command_ms": 366.7, "status": 0, "t": 7.1035}
+hfs-switch3 {"host_time": 1798144325.925943, "t": 4.7966, "t_connected": 4.792, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3713937754, "listenNs": 3723642997, "nowNs": 3730538996}}
+hfs-switch3 {"command_ms": 266.6, "status": 0, "t": 5.0641}
+hfs-switch4 {"host_time": 1798144359.682892, "t": 4.8132, "t_connected": 4.7981, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3712479985, "listenNs": 3718656966, "nowNs": 3735554041}}
+hfs-switch4 {"command_ms": 13466.0, "status": 0, "t": 18.2798}
+hfs-soak1 {"host_time": 1798144598.616854, "t": 4.9865, "t_connected": 4.9812, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3975669690, "listenNs": 3982154091, "nowNs": 3993760799}}
+hfs-soak1 {"command_ms": 178.5, "status": 0, "t": 5.1659}
+hfs-soak2 {"host_time": 1798144627.455526, "t": 5.7074, "t_connected": 5.7026, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4545369095, "listenNs": 4556666319, "nowNs": 4564189876}}
+hfs-soak2 {"command_ms": 13203.4, "status": 0, "t": 18.9119}
+hfs-soak3 {"host_time": 1798144695.289203, "t": 4.1617, "t_connected": 4.1554, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3328638724, "listenNs": 3352643314, "nowNs": 3362789493}}
+hfs-soak3 {"command_ms": 13251.2, "status": 0, "t": 17.4133}
+hfs-soak1 {"host_time": 1798144899.981822, "t": 5.6048, "t_connected": 5.6006, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4142781835, "listenNs": 4150107439, "nowNs": 4161873400}}
+hfs-soak1 {"command_ms": 182.6, "status": 0, "t": 5.788}
+hfs-soak2 {"host_time": 1798144923.482751, "t": 5.1289, "t_connected": 5.1097, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4248515221, "listenNs": 4255305413, "nowNs": 4267557874}}
+hfs-soak2 {"command_ms": 13314.4, "status": 0, "t": 18.4442}
+hfs-soak3 {"host_time": 1798144994.35845, "t": 4.9766, "t_connected": 4.9598, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4032851817, "listenNs": 4044045824, "nowNs": 4062075340}}
+hfs-soak3 {"command_ms": 13398.8, "status": 0, "t": 18.3785}
+hfs-soak4 {"host_time": 1798145065.094662, "t": 5.0697, "t_connected": 5.062, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4073657748, "listenNs": 4081761260, "nowNs": 4089972136}}
+hfs-soak4 {"command_ms": 13514.3, "status": 0, "t": 18.5849}
+hfs-soak1 {"host_time": 1798145188.283368, "t": 4.7389, "t_connected": 4.7338, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3717084295, "listenNs": 3725253779, "nowNs": 3730920985}}
+hfs-soak1 {"command_ms": 202.1, "status": 0, "t": 4.9418}
+hfs-soak2 {"host_time": 1798145214.006356, "t": 4.7908, "t_connected": 4.7827, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3858859612, "listenNs": 3867611187, "nowNs": 3880045534}}
+hfs-soak2 {"command_ms": 13339.7, "status": 0, "t": 18.1312}
+hfs-soak3 {"host_time": 1798145284.808289, "t": 4.7227, "t_connected": 4.7137, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3770289836, "listenNs": 3778283174, "nowNs": 3791923813}}
+hfs-soak3 {"command_ms": 13997.5, "status": 0, "t": 18.7211}
+hfs-soak4 {"host_time": 1798145365.974971, "t": 8.9207, "t_connected": 8.89, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 7800324958, "listenNs": 7816505669, "nowNs": 7844496939}}
+hfs-soak4 {"command_ms": 14083.6, "status": 0, "t": 23.0365}

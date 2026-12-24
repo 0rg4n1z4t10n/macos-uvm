@@ -1,0 +1,18 @@
+== 181
+15.8.3
+x86_64
+CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded
+TeamIdentifier=HX7739G8FX
+  3996: 0x22010005 valid
+  PID COMMAND
+ 3996 /Users/runner/actions-runner/cached/externals/node24/bin/node -e setTimeout(() => {}, 8000)
+/Applications/Google Chrome.app/Contents/MacOS/Google Chrome flags=0x12a00(kill,restrict,library-validation,runtime)
+/Applications/Xcode.app/Contents/MacOS/Xcode flags=0x2000(library-validation)
+/usr/local/bin/pwsh flags=0x10000(runtime)
+/usr/local/bin/dotnet flags=0x10000(runtime)
+all with enforcement:
+  85 UserEventAgent 0x26017a01
+of      420 processes
+vm.cs_process_enforcement: 0
+vm.cs_system_enforcement: 1
+[exit 0 after 16 s]

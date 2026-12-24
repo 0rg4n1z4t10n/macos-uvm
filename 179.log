@@ -1,0 +1,107 @@
+== 179
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 50 s:  "disk": {"volume": "45ACF56B-9A4C-8945-906C-F0F02C71DAB1", "disk": 2193158144, "files": 47451,
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 18:57 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 18:57 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 18:57 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 18:57 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 18:57 com.github.uvm.test.plist
+"disk2" ejected.
+ROW hfs-svc1       3.79 3.92 3.77 | guest: start 2.961849 pr
+kcboot: kext list 636383 bytes, was 4326396 (30 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.300 pmap_initialized | 1.522 kernproc | 1.584 gIOCatalogue
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.github.uvm.test</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>id &gt; /private/var/tmp/job; date &gt;&gt; /private/var/tmp/job</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>
+== 3 s more
+    1     0   00:05 /sbin/launchd.apple
+    7     1   00:04 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+    8     1   00:04 /usr/local/uvm/uvm-net net en0
+   10     1   00:04 /usr/local/uvm/uvm-init dns 
+   16     7   00:04 /bin/sh -c cat /Volumes/layer1/jobs/*.plist; (sleep 1; kill -USR1 1) & for i in 3 4 8; do sleep $i; echo "== $i s more"; ps axo pid,ppid,etime,command | grep -E "uvm|launchctl|sbin/launchd"; done\012  launchctl print sys
+   21     1   00:02 /usr/local/uvm/uvm-init init                                                                 
+   36    16   00:00 grep -E uvm|launchctl|sbin/launchd
+== 4 s more
+    1     0   00:09 /sbin/launchd.apple
+    7     1   00:08 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+    8     1   00:08 /usr/local/uvm/uvm-net net en0
+   10     1   00:08 /usr/local/uvm/uvm-init dns 
+   16     7   00:08 /bin/sh -c cat /Volumes/layer1/jobs/*.plist; (sleep 1; kill -USR1 1) & for i in 3 4 8; do sleep $i; echo "== $i s more"; ps axo pid,ppid,etime,command | grep -E "uvm|launchctl|sbin/launchd"; done\012  launchctl print sys
+   39     1   00:04 /usr/local/uvm/uvm-net follow net en0
+   45     1   00:04 /usr/local/uvm/uvm-init follow dns
+   49     1   00:04 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   59    16   00:00 grep -E uvm|launchctl|sbin/launchd
+== 8 s more
+    1     0   00:17 /sbin/launchd.apple
+    7     1   00:16 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+    8     1   00:16 /usr/local/uvm/uvm-net net en0
+   10     1   00:16 /usr/local/uvm/uvm-init dns 
+   16     7   00:16 /bin/sh -c cat /Volumes/layer1/jobs/*.plist; (sleep 1; kill -USR1 1) & for i in 3 4 8; do sleep $i; echo "== $i s more"; ps axo pid,ppid,etime,command | grep -E "uvm|launchctl|sbin/launchd"; done\012  launchctl print sys
+   39     1   00:12 /usr/local/uvm/uvm-net follow net en0
+   45     1   00:12 /usr/local/uvm/uvm-init follow dns
+   49     1   00:12 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   75    16   00:00 grep -E uvm|launchctl|sbin/launchd
+Could not print domain: 141: Reentrancy avoided
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+Thu Dec 24 18:58:07 UTC 2026
+/var/run/uvm-layers:
+total 32
+drwxr-xr-x  3 root  wheel   176 Dec 24 18:58 .
+drwxrwxr-x  3 root  wheel  1144 Dec 24 18:58 ..
+-rw-r--r--  1 root  wheel    80 Dec 24 18:57 100-000
+drwxr-xr-x  2 root  wheel    88 Dec 24 18:58 services
+
+/var/run/uvm-layers/services:
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 18:58 .
+drwxr-xr-x  3 root  wheel  176 Dec 24 18:58 ..
+-rw-r--r--  1 root  wheel  456 Dec 24 18:58 com.github.uvm.test.plist
+ls: /private/var/root/Library/Logs/DiagnosticReports: No such file or directory
+/Library/Logs/DiagnosticReports:
+[   18.018452]: IOAVBNub::Not using interface IOEthernetInterface en0 for identifier as it is locally administered. MAC is c2:6b:a8:4f:34:5a
+[   18.018457]: IOAVBNub::Not using interface IOEthernetInterface en0 for identifier as it is locally administered. MAC is c2:6b:a8:4f:34:5a
+[   18.018460]: IOAVBNub::failed delayed entity ID lookup.
+[   18.161642]: Forcing CS_RUNTIME for hardened entitlement
+[   18.421583]: en0: DAD complete for fe80:4::c41:62fa:b90f:4f78 - no duplicates found .
+[   18.484578]: bpf0 attached to en0bpf0 closed and detached from en0 fcount 0 dcount 0bpf0 attached to en0en0: starting optimistic DAD immediately for fd15:505a:760d:1c85:100d:7de4:7e1c:5701
+[   19.383891]: ifnet_ioctl_event_callback:3930 en0 ifnet_ioctl returned 102 for ioctl 2149607729vfs_xattr: doubleagentd port not valid
+[   19.506884]: vfs_xattr: doubleagentd port not valid
+[   19.506941]: vfs_xattr: doubleagentd port not valid
+[   19.506981]: vfs_xattr: doubleagentd port not valid
+[   19.507015]: vfs_xattr: doubleagentd port not valid
+[   19.507365]: vfs_xattr: doubleagentd port not valid
+[   19.507431]: vfs_xattr: doubleagentd port not valid
+[   19.507463]: vfs_xattr: doubleagentd port not valid
+[   19.507494]: vfs_xattr: doubleagentd port not valid
+== by hand
+sh: -c: line 0: syntax error near unexpected token `0x7ff2ed028ef0'
+sh: -c: line 0: `ARRAY(0x7ff2ed028ef0)'
+status 2
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+Thu Dec 24 18:58:07 UTC 2026
+Could not print domain: 141: Reentrancy avoided
+[exit 127 after 85 s]

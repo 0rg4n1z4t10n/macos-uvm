@@ -1,0 +1,17 @@
+hw.memsize: 4294967296
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 246115 5957813043
+sysctl: unknown oid 'kern.monotonicclock' 420035 5724238643
+sysctl: unknown oid 'kern.monotonicclock' 683056 4851299123
+sysctl: unknown oid 'kern.monotonicclock' 912067 3237864243
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107
+sysctl: unknown oid 'kern.monotonicclock' 1017177 3006477107

@@ -1,0 +1,47 @@
+== 180
+make: `build/hostfs' is up to date.
+hard: replacing existing signature
+kill: replacing existing signature
+ROW hfs-hard-never 3.40 3.51 3.34 | guest: start 2.565218 pr
+kcboot: kext list 636383 bytes, was 4326396 (53 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.312 pmap_initialized | 1.538 kernproc | 1.597 gIOCatalogue
+== never, signed
+  before: 0x22000001 valid
+  26 of 40 loaded
+  after: 0x22000001 valid
+status 0
+== never, hard
+  before: 0x22010001 valid
+  26 of 40 loaded
+  after: 0x22010001 valid
+status 0
+== never, kill
+  before: 0x22010301 valid hard kill
+  26 of 40 loaded
+  after: 0x22010301 valid hard kill
+status 0
+ROW hfs-hard-whole 3.31 3.47 3.34 | guest: start 2.622946 pr
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.146 pmap_initialized | 1.369 kernproc | 1.427 gIOCatalogue
+== whole, signed
+  before: 0x22000001 valid
+  26 of 40 loaded
+  after: 0x22000001 valid
+status 0
+== whole, hard
+  before: 0x22010001 valid
+  26 of 40 loaded
+  after: 0x22010001 valid
+status 0
+== whole, kill
+  before: 0x22010301 valid hard kill
+  26 of 40 loaded
+  after: 0x22010301 valid hard kill
+status 0
+[exit 127 after 24 s]

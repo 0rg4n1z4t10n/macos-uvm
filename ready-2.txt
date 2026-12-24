@@ -1,0 +1,44 @@
+ready at Thu Dec 24 19:39:07 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J90D5G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Thu Dec 24 19:36:25 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 12:11:68:a4:6f:c5, gateway MAC 16:9d:99:f7:ec:64, public address 13.105.49.246
+hfs-code-141 {"host_time": 1798141453.060041, "t": 5.693, "t_connected": 5.6885, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4685102842, "listenNs": 4692646811, "nowNs": 4698157384}}
+hfs-code-141 {"command_ms": 106.2, "status": 0, "t": 5.8009}
+hfs-held-141 {"host_time": 1798141460.590006, "t": 4.4104, "t_connected": 4.4058, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3463258186, "listenNs": 3471599588, "nowNs": 3477465533}}
+hfs-held-141 {"command_ms": 168.1, "status": 0, "t": 4.5792}
+hfs-less-141 {"host_time": 1798141468.478662, "t": 4.5165, "t_connected": 4.5112, "guest": {"event": "ready", "version": 1, "pid": 6, "startNs": 3624788476, "listenNs": 3634973759, "nowNs": 3641527506}}
+hfs-less-141 {"command_ms": 129.9, "status": 0, "t": 4.6473}
+hfs-later-141 {"host_time": 1798141475.090695, "t": 4.0031, "t_connected": 3.9945, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3193823222, "listenNs": 3201005386, "nowNs": 3209961588}}
+hfs-later-141 {"command_ms": 168.2, "status": 0, "t": 4.1723}
+hfs-all-141 {"host_time": 1798141481.971372, "t": 4.0879, "t_connected": 4.0776, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3281121424, "listenNs": 3287885634, "nowNs": 3294298415}}
+hfs-all-141 {"command_ms": 163.5, "status": 0, "t": 4.252}
+hfs-held-142 {"host_time": 1798141488.50142, "t": 4.0351, "t_connected": 4.027, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3214389076, "listenNs": 3218840557, "nowNs": 3230943565}}
+hfs-held-142 {"command_ms": 119.7, "status": 0, "t": 4.1556}
+hfs-code-142 {"host_time": 1798141497.699596, "t": 6.4588, "t_connected": 6.4534, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 5486150461, "listenNs": 5493540938, "nowNs": 5499421527}}
+hfs-code-142 {"command_ms": 105.0, "status": 0, "t": 6.5664}
+hfs-all-142 {"host_time": 1798141504.715264, "t": 4.3075, "t_connected": 4.3031, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3416548191, "listenNs": 3438777095, "nowNs": 3469556059}}
+hfs-all-142 {"command_ms": 85.9, "status": 0, "t": 4.3941}
+hfs-later-142 {"host_time": 1798141511.297658, "t": 4.1388, "t_connected": 4.1347, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3186266544, "listenNs": 3192806397, "nowNs": 3199234847}}
+hfs-later-142 {"command_ms": 157.5, "status": 0, "t": 4.2971}
+hfs-less-142 {"host_time": 1798141519.171355, "t": 5.0784, "t_connected": 5.0386, "guest": {"event": "ready", "version": 1, "pid": 6, "startNs": 4178996960, "listenNs": 4188154603, "nowNs": 4209388963}}
+hfs-less-142 {"command_ms": 526.3, "status": 0, "t": 5.6053}
+hfs-less-143 {"host_time": 1798141528.34467, "t": 5.5842, "t_connected": 5.5799, "guest": {"event": "ready", "version": 1, "pid": 6, "startNs": 4637652207, "listenNs": 4644361992, "nowNs": 4650096199}}
+hfs-less-143 {"command_ms": 196.9, "status": 0, "t": 5.7863}
+hfs-later-143 {"host_time": 1798141537.7625, "t": 6.3944, "t_connected": 6.3903, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4802539069, "listenNs": 4806938563, "nowNs": 4811688024}}
+hfs-later-143 {"command_ms": 645.9, "status": 0, "t": 7.0409}
+hfs-all-143 {"host_time": 1798141548.800115, "t": 6.9943, "t_connected": 6.9811, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 5887964443, "listenNs": 5954292490, "nowNs": 5975178871}}
+hfs-all-143 {"command_ms": 175.9, "status": 0, "t": 7.1977}
+hfs-code-143 {"host_time": 1798141557.225715, "t": 5.5775, "t_connected": 5.5718, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4665496472, "listenNs": 4743197686, "nowNs": 4752078653}}
+hfs-code-143 {"command_ms": 476.2, "status": 0, "t": 6.0592}
+hfs-held-143 {"host_time": 1798141565.713163, "t": 4.6675, "t_connected": 4.663, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3657198819, "listenNs": 3666494384, "nowNs": 3675713362}}
+hfs-held-143 {"command_ms": 124.8, "status": 0, "t": 4.7932}
+hfs-later-144 {"host_time": 1798141574.147382, "t": 5.3915, "t_connected": 5.3875, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4467984329, "listenNs": 4472882279, "nowNs": 4477206759}}
+hfs-later-144 {"command_ms": 168.6, "status": 0, "t": 5.5611}
+hfs-less-144 {"host_time": 1798141580.634311, "t": 3.7842, "t_connected": 3.7791, "guest": {"event": "ready", "version": 1, "pid": 6, "startNs": 2913643970, "listenNs": 2920599506, "nowNs": 2927913167}}
+hfs-less-144 {"command_ms": 253.6, "status": 0, "t": 4.0387}
+hfs-held-144 {"host_time": 1798141588.578417, "t": 5.0087, "t_connected": 4.9899, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4085679975, "listenNs": 4092623682, "nowNs": 4112678799}}
+hfs-held-144 {"command_ms": 114.9, "status": 0, "t": 5.1244}
+hfs-code-144 {"host_time": 1798141595.806401, "t": 4.324, "t_connected": 4.3184, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3077378322, "listenNs": 3082582912, "nowNs": 3086802305}}
+hfs-code-144 {"command_ms": 105.7, "status": 0, "t": 4.4306}
+hfs-all-144 {"host_time": 1798141603.140315, "t": 4.1157, "t_connected": 4.106, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3122821377, "listenNs": 3127536291, "nowNs": 3138373345}}
+hfs-all-144 {"command_ms": 135.9, "status": 0, "t": 4.2523}
+hfs-all-145 {"host_time": 1798141611.620008, "t": 5.9374, "t_connected": 5.929, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4981255820, "listenNs": 5009540533, "nowNs": 5021278420}}
+hfs-all-145 {"command_ms": 117.6, "status": 0, "t": 6.056}

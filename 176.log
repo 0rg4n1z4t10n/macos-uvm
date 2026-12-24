@@ -1,0 +1,29 @@
+== 176
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 78 s:  "disk": {"volume": "A2D904AB-7284-8072-9A9A-8208328D8233", "disk": 2193485824, "files": 47447, 
+mntw/System/Library/dyld/dyld_shared_cache_x86_64: now 2641920 bytes
+mntw/System/Library/dyld/dyld_shared_cache_x86_64.01: now 294912 bytes
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 98, in main
+    f.truncate()
+    ~~~~~~~~~~^^
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 104, in <module>
+    main(p, look)
+    ~~~~^^^^^^^^^
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 66, in main
+    with open(path, "rb" if look else "r+b") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+mntw/System/Library/dyld/dyld_shared_cache_x86_64: now 2641920 bytes
+mntw/System/Library/dyld/dyld_shared_cache_x86_64.01: now 294912 bytes
+SIGNED hfs-held-121 uvmctl: nobody is listening in the guest (connection closed without an answer)
+SIGNED hfs-both-121 2288944
+[exit 143 after 292 s]

@@ -1,0 +1,184 @@
+== 189
+make: `build/hostfs' is up to date.
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 70 s:  "disk": {"volume": "B6E22666-DB14-8E90-A6B4-D74CF409A204", "disk": 2191753216, "files": 47451,
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 20:30 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 20:46 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 20:46 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 20:46 com.github.uvm.test.plist
+"disk4" ejected.
+ROW hfs-soak1      4.74 4.94 4.74 | guest: start 3.635433 pr
+SOAK 1: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak2      4.79 18.13 17.94 | guest: start 3.762846 
+SOAK 2: 15 answers, 1 failed, layer 20, its service 0
+1 20:47:32 status 124 uvmctl: timed out
+uvmctl: timed out
+cat: /var/run/uvm-disks.txt: No such file or directory
+6.418 can't mount disk0s1 on /Volumes/layer1
+6.532 can't mount disk0s1 on /Volumes/layer1
+6.636 can't mount disk0s1 on /Volumes/layer1
+6.733 can't mount disk0s1 on /Volumes/layer1
+6.801 can't mount disk0s1 on /Volumes/layer1
+6.884 can't mount disk0s1 on /Volumes/layer1
+7.019 can't mount disk0s1 on /Volumes/layer1
+7.198 can't mount disk0s1 on /Volumes/layer1
+7.395 can't mount disk0s1 on /Volumes/layer1
+7.542 can't mount disk0s1 on /Volumes/layer1
+7.680 can't mount disk0s1 on /Volumes/layer1
+7.814 can't mount disk0s1 on /Volumes/layer1
+7.998 can't mount disk0s1 on /Volumes/layer1
+8.218 can't mount disk0s1 on /Volumes/layer1
+8.451 can't mount disk0s1 on /Volumes/layer1
+8.721 can't mount disk0s1 on /Volumes/layer1
+8.962 can't mount disk0s1 on /Volumes/layer1
+9.218 can't mount disk0s1 on /Volumes/layer1
+9.463 can't mount disk0s1 on /Volumes/layer1
+9.705 can't mount disk0s1 on /Volumes/layer1
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+vsock stream      0      0 3:7070             2:65550            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   00:56 /sbin/launchd.apple
+    7     1   00:55 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:55 /usr/local/uvm/uvm-init dns 
+   36     7   00:14 /bin/sh -c cat /var/run/uvm-disks.txt /var/run/uvm-disks.log; ls /dev/disk*; mount; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid
+   64     1   00:12 /usr/local/uvm/uvm-init follow dns
+   68     1   00:12 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   97    36   00:00 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    9     1   01:04 /usr/local/uvm/uvm-net net en0
+   10     1   01:04 /usr/local/uvm/uvm-init dns 
+   58     1   00:21 /usr/local/uvm/uvm-net follow net en0
+   64     1   00:21 /usr/local/uvm/uvm-init follow dns
+   68     1   00:21 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  118    68   00:00 /bin/sh -c cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm"
+ROW hfs-soak3      4.72 18.72 18.54 | guest: start 3.692665 
+SOAK 3: 15 answers, 1 failed, layer 20, its service 0
+1 20:48:44 status 124 uvmctl: timed out
+uvmctl: timed out
+cat: /var/run/uvm-disks.txt: No such file or directory
+5.467 can't mount disk0s1 on /Volumes/layer1
+5.590 can't mount disk0s1 on /Volumes/layer1
+5.683 can't mount disk0s1 on /Volumes/layer1
+5.776 can't mount disk0s1 on /Volumes/layer1
+5.894 can't mount disk0s1 on /Volumes/layer1
+6.037 can't mount disk0s1 on /Volumes/layer1
+6.137 can't mount disk0s1 on /Volumes/layer1
+6.318 can't mount disk0s1 on /Volumes/layer1
+6.448 can't mount disk0s1 on /Volumes/layer1
+6.617 can't mount disk0s1 on /Volumes/layer1
+6.759 can't mount disk0s1 on /Volumes/layer1
+6.886 can't mount disk0s1 on /Volumes/layer1
+7.049 can't mount disk0s1 on /Volumes/layer1
+7.180 can't mount disk0s1 on /Volumes/layer1
+7.400 can't mount disk0s1 on /Volumes/layer1
+7.532 can't mount disk0s1 on /Volumes/layer1
+7.912 can't mount disk0s1 on /Volumes/layer1
+8.195 can't mount disk0s1 on /Volumes/layer1
+8.404 can't mount disk0s1 on /Volumes/layer1
+8.615 can't mount disk0s1 on /Volumes/layer1
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   00:58 /sbin/launchd.apple
+    7     1   00:57 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:57 /usr/local/uvm/uvm-init dns 
+   36     7   00:15 /bin/sh -c cat /var/run/uvm-disks.txt /var/run/uvm-disks.log; ls /dev/disk*; mount; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid
+   64     1   00:12 /usr/local/uvm/uvm-init follow dns
+   68     1   00:12 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   95    36   00:00 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    9     1   01:08 /usr/local/uvm/uvm-net net en0
+   10     1   01:08 /usr/local/uvm/uvm-init dns 
+   58     1   00:23 /usr/local/uvm/uvm-net follow net en0
+   64     1   00:23 /usr/local/uvm/uvm-init follow dns
+   68     1   00:23 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  118    68   00:00 /bin/sh -c cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm"
+ROW hfs-soak4      8.92 23.04 22.76 | guest: start 7.563797 
+SOAK 4: 15 answers, 1 failed, layer 20, its service 0
+1 20:50:05 status 124 uvmctl: timed out
+uvmctl: timed out
+cat: /var/run/uvm-disks.txt: No such file or directory
+14.268 can't mount disk0s1 on /Volumes/layer1
+14.478 can't mount disk0s1 on /Volumes/layer1
+14.654 can't mount disk0s1 on /Volumes/layer1
+14.821 can't mount disk0s1 on /Volumes/layer1
+15.054 can't mount disk0s1 on /Volumes/layer1
+15.266 can't mount disk0s1 on /Volumes/layer1
+15.487 can't mount disk0s1 on /Volumes/layer1
+15.787 can't mount disk0s1 on /Volumes/layer1
+16.005 can't mount disk0s1 on /Volumes/layer1
+16.575 can't mount disk0s1 on /Volumes/layer1
+16.761 can't mount disk0s1 on /Volumes/layer1
+16.930 can't mount disk0s1 on /Volumes/layer1
+17.121 can't mount disk0s1 on /Volumes/layer1
+17.336 can't mount disk0s1 on /Volumes/layer1
+17.495 can't mount disk0s1 on /Volumes/layer1
+17.773 can't mount disk0s1 on /Volumes/layer1
+17.937 can't mount disk0s1 on /Volumes/layer1
+18.402 can't mount disk0s1 on /Volumes/layer1
+18.585 can't mount disk0s1 on /Volumes/layer1
+18.765 can't mount disk0s1 on /Volumes/layer1
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+inside
+vsock stream      0      0 *:7070             *:*                LISTEN     
+vsock stream      0      0 3:7070             2:65540            ESTABLISHED
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    1     0   01:00 /sbin/launchd.apple
+    7     1   00:58 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+   10     1   00:57 /usr/local/uvm/uvm-init dns 
+   36     7   00:16 /bin/sh -c cat /var/run/uvm-disks.txt /var/run/uvm-disks.log; ls /dev/disk*; mount; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid
+   64     1   00:13 /usr/local/uvm/uvm-init follow dns
+   68     1   00:13 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   96    36   00:00 grep -E [u]vm-init|launchd
+Could not print domain: 141: Reentrancy avoided
+uvm-agent: listening in place of the agent before
+uvm-agent: ready: 7071: Resource temporarily unavailable
+    9     1   01:06 /usr/local/uvm/uvm-net net en0
+   10     1   01:06 /usr/local/uvm/uvm-init dns 
+   58     1   00:22 /usr/local/uvm/uvm-net follow net en0
+   64     1   00:22 /usr/local/uvm/uvm-init follow dns
+   68     1   00:22 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+  116    68   00:00 /bin/sh -c cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep "[u]vm"
+[exit 143 after 350 s]
