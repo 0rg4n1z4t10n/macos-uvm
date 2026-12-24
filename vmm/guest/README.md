@@ -39,9 +39,31 @@ The boot argument `amfi_allow_any_signature=1` lets developers' programs run wit
 loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
-`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`. Marks in
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`. Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
+
+## Layers
+
+A layer is an extra disk (HFS+ or APFS). The `disks` service mounts it as `/Volumes/NAME`, NAME being its volume name. A file
+`uvm-layer.json` at its top says what it adds to the system; without one it adds nothing:
+
+```json
+{"order": 100, "path": ["bin", "tools/bin"], "services": ["jobs/com.example.db.plist"]}
+```
+
+- `path`: folders of the layer, put before the default PATH of the agent's commands. A command that brings its own PATH
+  keeps it.
+- `services`: launchd job files of the layer, loaded when launchd runs (`kill -USR1 1`), also when it already does. Programs in them
+  are named by their full path, `/Volumes/NAME/...`. launchd wants its files to be root's, so it gets a copy.
+- `order`: 0 to 999, 100 if absent. Lower comes first in PATH and is loaded first; then the order of mounting decides.
+
+Paths are inside the layer: no `/` at the start, no `..`, no `:`. A wrong file is reported in the log and ignored, and the
+layer is still mounted. Unknown names are ignored.
+
+Commands and mounts begin at about the same time. With the boot argument `uvm.layers=N` a command waits until N
+extra disks are mounted, 10 s at most; whoever starts the VM knows N. `layers.c` has the code; its notes are in
+`/var/run/uvm-layers`, one file for each layer.
 
 ## Libraries at the start of a program
 
@@ -59,6 +81,42 @@ A library put on disk in place of a cached one is therefore ignored, as on a nor
 
 `build/ktrace` prints what the kernel recorded since boot, with paths, for a boot with
 `trace=300000 trace_typefilter=C3,C4,C1f,S0130`; Apple's `fs_usage` and `dtrace` don't run here.
+
+The first program with libraries also has the kernel read the library cache's signature and map the cache. After
+that a new program such as `true` takes about 25 ms.
+
+Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
+only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
+`CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
+hands to the kernel beside `uvm-init`'s start. Such an image
+needs the boot argument `cs_enforcement_disable=1`: the kernel otherwise wants one signature to cover the whole cache.
+Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash, so the agent holds
+commands, and `uvm-init` launchd, until `/var/run/uvm-signed` says so; if it never does, commands fail. `build/signed`
+shows how far the kernel has hashes for a file.
+
+## Reading ahead
+
+Between process 1 and the first command, most of the time goes into waiting for the disk and into the first use of each
+page of memory. `uvm-pid1` therefore asks the disk for everything the start is known to read, and three helpers of it read
+the same on idle processors. `/usr/local/uvm/warm` says what: files, with the ranges in KB, and with `?` the names that are
+only looked up. The part after `!` is for the first name lookup, on systems where that loads libnetwork; it's read
+after the first command has ended (`/var/run/uvm-first-command`), so that it never competes with it.
+
+The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` makes it with one start of the image, and
+`ci/mkbase.sh` does so for a build without one. `uvm.warm=N` is a sum of 1 (helpers), 2 (the disk is asked first), 4 (helpers look
+up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel) and
+64 (2 is done by another process), 128 (the full signature is never handed over) and 256 (only after the first command), both for tests with `uvm.hold=0`, and 512 (two helpers in place of three); 31 is the default.
+
+`uvm-init` starts the agent first, then the network's program and the disks in a thread while it sets up the folders
+(`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
+(`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
+
+## Name lookups
+
+`getaddrinfo` loads libnetwork before it asks anything, for VPNs that start by name and for networks without IPv4: 212 more
+libraries, 1.2 to 1.7 s for the first program that does it after a start. `hostbase/hostfs.c` changes one byte of the library
+cache so that it doesn't, and a first lookup takes 25 to 39 ms (live 169, six starts each). `LIBNETWORK=1` keeps
+Apple's way. `/usr/local/uvm/changed` and `image.json` say when an image has the change.
 
 ## Which channel
 

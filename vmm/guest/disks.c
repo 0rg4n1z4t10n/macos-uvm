@@ -172,9 +172,10 @@ static void mount_disk(const char *disk)
 	snprintf(path, sizeof path, "/Volumes/%s", name);
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
-	if ((hfs && mount_hfs(dev, path)) || run(program, dev, path))
+	if ((hfs && mount_hfs(dev, path)) || run(program, dev, path)) {
+		layer_found(path);
 		record(disk, path);
-	else {
+	} else {
 		rmdir(path);
 		fprintf(stderr, "disks: can't mount %s on %s\n", disk, path);
 	}

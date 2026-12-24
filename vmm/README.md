@@ -264,6 +264,14 @@ One command, from an HFS+ base (`disk.img`), Apple's recovery image as downloade
     vmm/ci/direct-boot.sh IMAGE VMDIR      # starts the VM in the background
     vmm/ci/direct-boot.sh --stop VMDIR     # powers it off
 
+`vmm/ci/uvm-start IMAGE VMDIR` (built from vmm/tools/uvm-start.c) does the same in one process for a prepared VM
+(30 ms against 127 ms for the script on a slow runner, session 079) and hands everything else to direct-boot.sh. It is
+the interface for the uvm tool: it finds uvm-vmm-core beside itself, takes `DISKS=PATH[:ro],...` (attached in order
+after the base), `SERIAL=PATH`, and with `EVENTS_FD=N` stays the VMM's parent, writes `started` and `exited` JSON
+lines to that descriptor and exits 0 (powered off), 2 (bad arguments or files), 10 (reset), 11 (triple fault),
+12 (VMM error), 13 (VMM not run), 14 (forced power off) or 128+N (signal N). SIGTERM presses the ACPI power button,
+which macOS recovery ignores (session 082), so a graceful stop goes through the agent; SIGQUIT powers off. The full list is at the top of uvm-start.c.
+
 It converts a `.dmg` to a raw disk once, takes the kernel collection and boot UUID from the image's
 Preboot volume, makes the VM's own `system-id` once (kept in VMDIR, so a VM keeps its platform UUID and
 no two VMs share one), refuses to start while another VM runs on the Mac, and runs

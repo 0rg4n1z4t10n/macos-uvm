@@ -2,7 +2,8 @@
  * Sampling profiler of the guest, seen from the VMM; the guest is unchanged.
  *
  * UVM_VMM_PROF=FILE turns it on, UVM_VMM_PROF_US=N sets the sampling interval
- * (default 1000). ../../../tools/kprof.py reads FILE and describes its format.
+ * (default 1000), UVM_VMM_PROF_SLICE_MS=N the length of a slice (default 100).
+ * ../../../tools/kprof.py reads FILE and describes its format.
  *
  * A sampler thread advances a global tick and interrupts the vCPUs that are
  * inside hv_vcpu_run. Each vCPU thread compares the tick with the last one it
@@ -11,7 +12,7 @@
  * found before an entry hit our handling of the previous exit (or the sleep
  * after HLT) and counts for the guest instruction that caused it.
  *
- * A writer thread wakes up every SLICE_NS: it writes the samples, what each
+ * A writer thread wakes up every slice: it writes the samples, what each
  * vCPU spent on which exits since the last time, and the Mach-O headers of the
  * kernel collections it finds in guest memory below a sampled RIP.
  *
@@ -39,7 +40,6 @@
 #include <xhyve/vmm/intel/vmcs.h>
 #include <xhyve/uvm_prof.h>
 
-#define SLICE_NS 100000000ull
 #define RING_SIZE (4u << 20)
 #define MAX_FRAMES 24
 #define MAX_STACK 16
@@ -47,6 +47,8 @@
 #define NSLOTS 1024
 #define NHASH 2048
 #define MAX_IMAGES 64
+
+static uint64_t slice_ns = 100000000;
 
 #define PG 4096ull
 #define PTE_PRESENT 0x01
@@ -871,7 +873,7 @@ writer(UNUSED void *arg)
 {
 	pthread_setname_np("uvm-prof:write");
 	while (uvm_prof_on) {
-		struct timespec ts = { 0, (long)(SLICE_NS - now_ns() % SLICE_NS) };
+		struct timespec ts = { 0, (long)(slice_ns - now_ns() % slice_ns) };
 		nanosleep(&ts, NULL);
 		pthread_mutex_lock(&file_mtx);
 		if (file != NULL)
@@ -906,6 +908,10 @@ void
 uvm_prof_init(void)
 {
 	const char *path = getenv("UVM_VMM_PROF"), *us = getenv("UVM_VMM_PROF_US");
+	const char *slice = getenv("UVM_VMM_PROF_SLICE_MS");
+
+	if (slice != NULL && atoi(slice) > 0 && atoi(slice) < 1000)
+		slice_ns = (uint64_t) atoi(slice) * 1000000;
 	struct file_header h = { .magic = "UVMPROF1", .size = sizeof(h), .version = 1 };
 	size_t len = sizeof(h.tsc_hz);
 	struct timespec wall;
@@ -916,7 +922,7 @@ uvm_prof_init(void)
 	h.interval_us = us ? (uint32_t)strtoul(us, NULL, 10) : 1000;
 	if (h.interval_us < 50)
 		h.interval_us = h.interval_us ? 50 : 1000;
-	h.slice_ms = SLICE_NS / 1000000;
+	h.slice_ms = slice_ns / 1000000;
 	interval_ns = h.interval_us * 1000ull;
 	if ((file = fopen(path, "wb")) == NULL) {
 		fprintf(stderr, "uvm-prof: %s: %s\r\n", path, strerror(errno));

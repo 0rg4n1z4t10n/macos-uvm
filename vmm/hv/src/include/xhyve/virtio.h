@@ -483,7 +483,8 @@ vq_interrupt_locked(struct virtio_softc *vs, struct vqueue_info *vq)
 		/* The guest may have reset the device in the meantime. */
 		vs->vs_isr |= VTCFG_ISR_QUEUES;
 		pci_generate_msi(vs->vs_pi, 0);
-		pci_lintr_assert(vs->vs_pi);
+		if (vs->vs_pi->pi_lintr.pin > 0)
+			pci_lintr_assert(vs->vs_pi);
 	}
 }
 

@@ -14,12 +14,19 @@ import glob, json, os, random, re, shlex, statistics, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LATER = "delay_above_gb=1 max_valid_dma_addr=512"
 OLD_ARGS = " uvm.fork=0 uvm.warm=0"
+BEFORE_PRODUCT = "serial=0 %s keepsyms=1" % LATER
+# The kernel thread's product setup (42). An empty value turns one off: direct-boot.sh sets them when they are missing.
+PRODUCT = {
+    "UVM_VMM_KEXTS": os.path.join(HERE, "..", "kernel", "sets", "product.txt"), "UVM_VMM_LINKEDIT": "0", "UVM_VMM_LOWMEM": "512",
+    "UVM_VMM_SET": "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144", "UVM_VMM_FAST_IPI": "1", "UVM_VMM_READ_NOW": "128",
+    "UVM_VMM_PAGES_LATER": "5000", "UVM_VMM_PAGES_PRIORITY": "20",
+}
 
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
-    "BOOT_ARGS": "serial=0 %s keepsyms=1" % LATER, "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1",
+    "BOOT_ARGS": "serial=0 delay_above_gb=1", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
+    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
@@ -50,8 +57,8 @@ FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min"
 # Turned off one at a time in the finished set. The first number is the entry in docs/boot-decisions.md.
 OFF_SETTINGS = {
     "serial": (6, "Silent serial line", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("serial=0", "serial=3")}),
-    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 keepsyms=1"}),
-    "keepsyms": (21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": "serial=0 " + LATER}),
+    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0"}),
+    "keepsyms": (21, "Symbol table left out, fixups by the VMM", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " keepsyms=1", "UVM_VMM_LINKEDIT": ""}),
     "fresh": (22, "No zeroing of zeros", {"FRESH_MEMORY": "0"}),
     "trim": (23, "Shorter driver list", {"TRIM": "0"}),
     "virtio": (19, "Disks on virtio", {"DISKDEV": "ahci-hd"}),
@@ -71,6 +78,12 @@ OFF_SETTINGS = {
     "lookups": (38, "Name lookups without libnetwork", {"IMAGE": "hfs-libnetwork"}),
     "mem-2g": (32, "4 GB of memory, not 2", {"MEM": "2G"}),
     "cpus-2": (32, "4 processors, not 2", {"CPUS": "2"}),
+    "kexts": (42, "132 kexts left out", {"UVM_VMM_KEXTS": ""}),
+    "lowmem": (42, "Page records for 512 MB at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " max_valid_dma_addr=512", "UVM_VMM_LOWMEM": ""}),
+    "set": (42, "Fewer page buckets, reads of 256 KB", {"UVM_VMM_SET": ""}),
+    "fast-ipi": (42, "Quicker calls between processors", {"UVM_VMM_FAST_IPI": ""}),
+    "read-now": (42, "Disk reads of 128 KB at once", {"UVM_VMM_READ_NOW": ""}),
+    "pages-later": (42, "The rest of the page records 5 s on, by a thread that gives way", {"UVM_VMM_PAGES_LATER": "", "UVM_VMM_PAGES_PRIORITY": ""}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -100,7 +113,7 @@ ADD = [
     ("resign", 11, "Smaller cache signature", {"IMAGE": "init"}),
     ("virtio", 19, "Disks on virtio", {"DISKDEV": "virtio-blk"}),
     ("pages", 20, "Page records set up later", {"BOOT_ARGS": "serial=0 " + LATER + OLD_ARGS}),
-    ("keepsyms", 21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + OLD_ARGS}),
+    ("keepsyms", 21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": BEFORE_PRODUCT + OLD_ARGS}),
     ("fresh", 22, "No zeroing of zeros", {"FRESH_MEMORY": "1"}),
     ("static", 27, "Process 1 without libraries", {"IMAGE": "now"}),
     ("flags", 26, "Boot flags 0x49", {"UVM_VMM_BOOT_FLAGS": "0x49"}),
@@ -110,9 +123,10 @@ ADD = [
     ("trim", 23, "Shorter driver list", {"TRIM": "1"}),
     ("chunk", 28, "Page records in 16 MB steps", {"UVM_VMM_PAGE_CHUNK": "1"}),
     ("hfs", 30, "HFS+ root disk", {"IMAGE": "hfs-libnetwork"}),
-    ("fork", 37, "Services as copies of process 1", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.warm=0"}),
-    ("warm", 37, "Files asked for ahead", {"BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
+    ("fork", 37, "Services as copies of process 1", {"BOOT_ARGS": BEFORE_PRODUCT + " uvm.warm=0"}),
+    ("warm", 37, "Files asked for ahead", {"BOOT_ARGS": BEFORE_PRODUCT}),
     ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs"}),
+    ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": FINISHED["BOOT_ARGS"], **PRODUCT}),
 ]
 
 LEFT_OUT = [
@@ -168,7 +182,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[r % len(pieces):] + pieces[:r % len(pieces)]
+                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):

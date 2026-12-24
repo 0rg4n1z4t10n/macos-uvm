@@ -19,6 +19,7 @@
  */
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include <xhyve/firmware/kcprep.h>
 
@@ -30,6 +31,7 @@
 #define CHAINED_FIXUPS 0x80000034u
 #define FILESET_ENTRY 0x80000035u
 #define HIDDEN 0
+#define PAGE 4096
 #define X86_64_KERNEL_CACHE 11
 #define START_NONE 0xffff
 #define START_MULTI 0x8000
@@ -45,6 +47,10 @@ struct image {
 	uint64_t fixups;
 	uint32_t fixups_size;
 	const char *why;
+	uint8_t *unused;
+	int (*gone)(void *, const char *, size_t);
+	void *ctx;
+	int left_out;
 };
 
 static int
@@ -148,9 +154,11 @@ drop(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
 	return 0;
 }
 
+enum pass { CHECK, APPLY, SKIP };
+
 /* One page's chain, as walk_chain and fixup_value in XNU's dyld_kernel_fixups.h. */
 static int
-chain(struct image *im, uint64_t page, uint32_t offset, uint32_t page_size, int apply)
+chain(struct image *im, uint64_t page, uint32_t offset, uint32_t page_size, enum pass pass)
 {
 	for (;;) {
 		uint64_t at = page + offset;
@@ -160,7 +168,7 @@ chain(struct image *im, uint64_t page, uint32_t offset, uint32_t page_size, int 
 		uint32_t next = (v >> 51) & 0xfff;
 		if (v >> 63 || ((v >> 30) & 3) != 0)
 			return fail(im, "a chained fixup of an unknown kind");
-		if (apply) {
+		if (pass == APPLY) {
 			uint64_t to = im->base + (v & 0x3fffffff);
 			memcpy(im->mem + at, &to, 8);
 		}
@@ -171,7 +179,7 @@ chain(struct image *im, uint64_t page, uint32_t offset, uint32_t page_size, int 
 }
 
 static int
-fixups(struct image *im, int apply)
+fixups(struct image *im, enum pass pass)
 {
 	if (im->fixups == 0)
 		return 0;
@@ -203,8 +211,11 @@ fixups(struct image *im, int apply)
 				continue;
 			if (start & START_MULTI)
 				return fail(im, "a page with several chains of fixups");
-			if (chain(im, im->header + segment + (uint64_t)p * page_size, start, page_size, apply) != 0)
+			uint64_t page = im->header + segment + (uint64_t)p * page_size;
+			if (pass != SKIP && chain(im, page, start, page_size, pass) != 0)
 				return 1;
+			if (pass == SKIP && page_size == PAGE && page < im->size && im->unused[page / PAGE])
+				memcpy((uint8_t *)(uintptr_t)im->link + info + 22 + 2ull * p, &(uint16_t){START_NONE}, 2);
 		}
 	}
 	return 0;
@@ -226,12 +237,96 @@ kc_drop_linkedit(uint8_t *guest, size_t guest_size, const uint8_t *kc, size_t kc
 			if (inside(im.link_at, im.link_size, kc_size))
 				im.link = kc + im.link_at;
 		}
-		failed = im.link == NULL ? fail(&im, "no __LINKEDIT in the file") : fixups(&im, 0);
+		failed = im.link == NULL ? fail(&im, "no __LINKEDIT in the file") : fixups(&im, CHECK);
 	}
 	if (failed) {
 		*why = im.why;
 		return 1;
 	}
-	fixups(&im, 1);
+	fixups(&im, APPLY);
 	return each_command(&im, header, FILESET, drop);
+}
+
+static int
+leaves(struct image *im, const uint8_t *lc, uint32_t size)
+{
+	uint32_t name = GET(uint32_t, lc + 24);
+	return name < size && im->gone(im->ctx, (const char *)lc + name, strnlen((const char *)lc + name, size - name));
+}
+
+static int
+mark(struct image *im, uint8_t *lc, uint32_t cmd, uint8_t value)
+{
+	if (cmd != SEGMENT_64 || named(lc, "__LINKEDIT"))
+		return 0;
+	uint64_t at = GET(uint64_t, lc + 24) - KERNEL_BASE, size = GET(uint64_t, lc + 32);
+	if (!inside(at, size, im->size))
+		return fail(im, "a kext's segment lies outside guest memory");
+	if (size != 0)
+		memset(im->unused + at / PAGE, value, (at + size - 1) / PAGE - at / PAGE + 1);
+	return 0;
+}
+
+static int
+mark_gone(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
+{
+	(void)size;
+	return mark(im, lc, cmd, 1);
+}
+
+static int
+mark_kept(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
+{
+	(void)size;
+	return mark(im, lc, cmd, 0);
+}
+
+static int
+count_gone(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
+{
+	if (cmd != FILESET_ENTRY || !leaves(im, lc, size))
+		return 0;
+	im->left_out++;
+	return each_command(im, GET(uint64_t, lc + 8) - KERNEL_BASE, 0, mark_gone);
+}
+
+static int
+keep_rest(struct image *im, uint8_t *lc, uint32_t cmd, uint32_t size)
+{
+	if (cmd != FILESET_ENTRY || leaves(im, lc, size))
+		return 0;
+	return each_command(im, GET(uint64_t, lc + 8) - KERNEL_BASE, 0, mark_kept);
+}
+
+int
+kc_leave_out(uint8_t *guest, size_t guest_size, uint64_t header, uint64_t link, uint64_t link_at, uint64_t link_size,
+    int (*gone)(void *ctx, const char *bundle, size_t len), void *ctx, const char **why)
+{
+	struct image im = {.mem = guest, .size = guest_size, .header = header, .base = ~0ull, .link = guest + link, .link_at = link_at,
+	    .link_size = link_size, .gone = gone, .ctx = ctx, .unused = calloc(guest_size / PAGE + 1, 1)};
+	int failed = im.unused == NULL || !inside(link, link_size, guest_size) ? fail(&im, "no room") : each_command(&im, header, FILESET, survey) ||
+	    each_command(&im, header, FILESET, count_gone) || each_command(&im, header, FILESET, keep_rest) || fixups(&im, CHECK);
+
+	if (failed) {
+		free(im.unused);
+		*why = im.why;
+		return -1;
+	}
+	fixups(&im, SKIP);
+	free(im.unused);
+	uint32_t count = GET(uint32_t, guest + header + 16), bytes = GET(uint32_t, guest + header + 20), kept = 0;
+	uint8_t *from = guest + header + 32, *to = from, *end = from + bytes;
+	for (uint32_t i = 0; i < count; i++) {
+		uint32_t size = GET(uint32_t, from + 4);
+		if (GET(uint32_t, from) != FILESET_ENTRY || !leaves(&im, from, size)) {
+			memmove(to, from, size);
+			to += size;
+			kept++;
+		}
+		from += size;
+	}
+	memset(to, 0, (size_t)(end - to));
+	memcpy(guest + header + 16, &kept, 4);
+	memcpy(guest + header + 20, &(uint32_t){(uint32_t)(to - guest - header - 32)}, 4);
+	return im.left_out;
 }

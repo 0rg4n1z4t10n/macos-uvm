@@ -7,11 +7,15 @@
 # VMDIR keeps this VM's files: the raw disk (for a .dmg), the kernel collection and boot UUID taken
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
 # UUID and no two VMs share one), serial.log, vsock/ and uvm-vmm.pid.
-# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, only
-# serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
+# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1, only serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
 # list without USB, Bluetooth and Thunderbolt drivers; 0 for USB passthrough), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
-# UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), UVM_VMM_PAGES_LATER (off; 5000 is being timed), DISKS (more raw images, such as layers and a data disk), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
+# UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), the product's kernel setup, each one empty to turn it off (docs/boot-decisions.md §42):
+# UVM_VMM_KEXTS (kexts.txt beside this script or vmm/kernel/sets/product.txt: only those bundles and what they need), UVM_VMM_LINKEDIT (0: no
+# __LINKEDIT, the VMM does the fixups; off adds keepsyms=1), UVM_VMM_LOWMEM (512: page structs for 512 MB at the start; off adds max_valid_dma_addr=512),
+# UVM_VMM_SET (an eighth of the page buckets, reads of 256 KB at a page fault), UVM_VMM_FAST_IPI (1), UVM_VMM_READ_NOW (128 KB),
+# UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
+# DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -63,7 +67,15 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
 fi
 
 [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
-fast="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
+kexts=$here/kexts.txt; [ -f "$kexts" ] || kexts=$here/../kernel/sets/product.txt
+export UVM_VMM_KEXTS=${UVM_VMM_KEXTS-$kexts} UVM_VMM_LINKEDIT=${UVM_VMM_LINKEDIT-0} UVM_VMM_LOWMEM=${UVM_VMM_LOWMEM-512}
+export UVM_VMM_SET=${UVM_VMM_SET-vm_page_bucket_count=131072,preheat_min_bytes=32768:262144} UVM_VMM_FAST_IPI=${UVM_VMM_FAST_IPI-1}
+export UVM_VMM_READ_NOW=${UVM_VMM_READ_NOW-128} UVM_VMM_PAGES_LATER=${UVM_VMM_PAGES_LATER-5000} UVM_VMM_PAGES_PRIORITY=${UVM_VMM_PAGES_PRIORITY-20}
+for v in UVM_VMM_KEXTS UVM_VMM_LINKEDIT UVM_VMM_LOWMEM UVM_VMM_SET UVM_VMM_FAST_IPI UVM_VMM_READ_NOW UVM_VMM_PAGES_LATER UVM_VMM_PAGES_PRIORITY; do
+  [ -n "${!v}" ] || unset "$v"; done
+fast="serial=0 delay_above_gb=1"; [ -n "${UVM_VMM_LOWMEM:-}" ] || fast+=" max_valid_dma_addr=512"
+[ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
+[ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}
 export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1} UVM_VMM_TRIM=${TRIM:-1}
 export UVM_VMM_PAGE_CHUNK=${UVM_VMM_PAGE_CHUNK-1}
@@ -73,11 +85,12 @@ UVM_VMM_SYSTEM_ID=$(cat system-id)
 onevm
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
 mkdir -p vsock
-args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
+args=(-A -H ${PAUSE_EXIT:+-P} -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
 [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")
 [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
-slot=8; for d in ${DISKS:-}; do args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")"); slot=$((slot + 1)); done
+disks=${DISKS:-}; slot=8; for d in ${disks//,/ }; do ro=; case $d in *:ro) d=${d%:ro} ro=,ro ;; esac
+  args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")$ro"); slot=$((slot + 1)); done
 args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 if [ -n "${FOREGROUND:-}" ]; then
   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"

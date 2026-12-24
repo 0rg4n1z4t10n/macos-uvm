@@ -1,26 +1,16 @@
-# The byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers. Then a kernel trace of a start with today's settings.
+# Why an image with the library cache's signature in two parts doesn't start: from a normal image, the steps that dyld takes, on the other image as a second disk; what the boot argument does; and a start of it with the kernel's messages.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 export WARM=$W/vmm/guest/warm/24H241.txt
-rm -rf hfs hfsall hfsnet hfsjobs; LIBNETWORK=1 mounted hfsimage hfsnet; mounted hfsimage hfsall; cat hfsall/disk.img hfsnet/disk.img > /dev/null
-eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
-k=(apple quiet)
-for r in 61 62 63 64 65; do
-  for i in 0 1; do
-    v=${k[$(((i + r) % 2))]}; HFS=hfsall; [ $v = quiet ] || HFS=hfsnet
-    BOOT_ARGS="$KCARGS" one hfs-$v-$r; net hfs-$v-$r
-    [ $r != 61 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/173-$v.txt 2>&1
-    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
-  done
-done > log/173-boots.txt; grep -c ROW log/173-boots.txt
-python3 "$H/ci/marks.py" log/rows.txt apple quiet; grep "NET.*-6[0-9] " log/173-boots.txt
-sed 's/[0-9.]* ms/N ms/' log/173-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/173-quiet.txt > q.txt; diff a.txt q.txt && echo same answers; cut -c1-160 log/173-quiet.txt
+cp "$W/vmm/guest/build/signed" signed; cp "$W/vmm/guest/build/lookup" lookup1; C=System/Library/dyld/dyld_shared_cache_x86_64
+[ -f hfsall/disk.img ] || mounted hfsimage hfsall; [ -f hfslater/disk.img ] || CACHE_HASHES=later mounted hfsimage hfslater
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
-for v in now sign; do
-  a=""; [ $v = now ] || a="uvm.warm=39"; t=hfs-trace-$v
-  UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1 BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
-  vm $t put "$W/vmm/guest/build/ktrace" /tmp/ktrace; guest $t 'chmod 755 /tmp/ktrace; /tmp/ktrace' > trace.txt; wc -l trace.txt; gzip -c trace.txt > log/trace-$v.txt.gz; down $t
+export LIMIT=30
+for a in "" cs_enforcement_disable=1; do
+  t=hfs-ask-$((${#a} ? 2 : 1)); HFS=hfsall DISKS=hfslater/disk.img BOOT_ARGS="$KCARGS $a" one $t | cut -c1-60; for f in signed lookup1; do vm $t put $f /tmp/$f; done
+  guest $t "chmod 755 /tmp/signed /tmp/lookup1; sysctl kern.bootargs vm.cs_system_enforcement vm.cs_process_enforcement; mount; ls /Volumes; V=\$(ls -d /Volumes/*/System/Library/dyld | head -1); V=\${V%/System*}; ls -l \$V/$C*; /tmp/signed /$C; /tmp/signed -a \$V/$C \$V/$C.01
+    for d in \$V /; do echo \"== private, from \$d\"; DYLD_SHARED_REGION=private DYLD_SHARED_CACHE_DIR=\$d/System/Library/dyld /tmp/lookup1 localhost 2>&1 | head -5; done" 2>&1 | cut -c1-300; down $t
 done
-"$B/warmlist.sh" hfsall warm-quiet.txt; "$B/warmlist.sh" hfsnet warm-apple.txt; cp warm-*.txt log/; grep -c . warm-*.txt; tail -3 warm-apple.txt
+HFS=hfslater BOOT_ARGS="${KCARGS/serial=0/serial=3} cs_enforcement_disable=1 uvm.warm=159 uvm.hold=0 -v" one hfs-loud > /dev/null; grep -a -iE "dyld|amfi|sign|pid1|uvm|cache" vm-hfs-loud/serial.log | cut -c1-240 | tail -40; down hfs-loud

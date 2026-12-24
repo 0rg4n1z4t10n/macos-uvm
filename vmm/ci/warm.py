@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The list for pid1.c's warm(), from what resident -l says of each file: warm.py FILE=LIST... [! FILE=LIST...] > warm
+"""The list for pid1.c's warm(), from what resident -u says of each file: warm.py FILE=LIST... [! FILE=LIST...] > warm
 What follows ! is as it was after a name was looked up; what's new there goes to the list's second part.
-Ranges with less than 32 KB between them become one. A library cache's last range, its signature, is needed first.
+Ranges with up to 16 KB between them become one. A library cache's last range, its signature, is needed first.
 Our own programs are taken whole, so the list still fits after a change of them."""
 import sys
 
@@ -23,7 +23,7 @@ def parts(name):
 def merged(them):
     ranges = []
     for start, size in them:
-        if ranges and start - ranges[-1][1] < 32:
+        if ranges and start - ranges[-1][1] <= 16:
             ranges[-1][1] = start + size
         else:
             ranges.append([start, start + size])

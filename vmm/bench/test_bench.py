@@ -109,6 +109,8 @@ class Settings(unittest.TestCase):
     def test_defaults_are_in_the_finished_set(self):
         script = read("vmm", "ci", "direct-boot.sh") + read("vmm", "ci", "mkbase.sh")
         self.assertIn('fast="%s"' % bench.FINISHED["BOOT_ARGS"], script)
+        for key, value in bench.PRODUCT.items():
+            self.assertIn("%s-%s}" % (key, "$kexts" if key == "UVM_VMM_KEXTS" else value), script)
         for text in ("DISKDEV:-" + bench.FINISHED["DISKDEV"], "FRESH_MEMORY:-1", "TRIM:-1", "CPUS:-4", "MEM:-4G", "UVM_VMM_PAGE_CHUNK-1", "ROOTFS:-hfs"):
             self.assertIn(text, script)
         self.assertIn("strtoul(bf, NULL, 0) : 0x49;", read("vmm", "hv", "src", "lib", "firmware", "kcboot.c"))
@@ -183,14 +185,14 @@ class Table(unittest.TestCase):
 
     def test_nothing_yet(self):
         os.makedirs(self.logs)
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 63)
-        self.assertIn("0 of 63", run("table", self.logs))
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 72)
+        self.assertIn("0 of 72", run("table", self.logs))
 
     def test_another_set_starts_anew(self):
         made_up(self.logs, bench.blocks(6, 3))
         with open(os.environ["BENCH_START"], "w") as f:
             f.write("set=later\n")
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 63)
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 72)
 
 
 if __name__ == "__main__":

@@ -4,13 +4,14 @@
  * restarts any that end, and reaps orphans. Boot arguments:
  *   uvm.net=0        no network and no name lookups
  *   uvm.disks=0      don't mount extra disks (disks.c)
+ *   uvm.layers=N     commands wait until N extra disks are mounted (layers.c)
  *   uvm.shell=1      also run the serial console shell (shell.sh)
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
  *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
- *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 to 7 are for tests
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -22,6 +23,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdarg.h>
@@ -329,13 +331,13 @@ static void fill_data(void)
 		{"usr/local", 0755}, {"opt", 0755},
 	};
 	char v[16];
-	umask(0);
 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
 		char p[256];
 		snprintf(p, sizeof p, DATA "/%s", dirs[i].path);
 		mkdir(p, dirs[i].mode);
+		if (dirs[i].mode & 01022)
+			chmod(p, dirs[i].mode);
 	}
-	umask(022);
 	if (bootarg("uvm.etc", v, sizeof v) && !strcmp(v, "copy"))
 		copy_tree(TEMPLATE "/private/etc", DATA "/private/etc");
 	else
@@ -346,7 +348,7 @@ static void fill_data(void)
 
 static struct service {
 	int (*run)(int, char **);
-	char *argv[8];
+	char *argv[10];
 	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
@@ -374,6 +376,14 @@ static void start_all(void)
 	for (int i = 0; i < SERVICES; i++)
 		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until <= now)
 			start(&services[i]);
+}
+
+static void *start_rest(void *unused)
+{
+	for (int i = NET; i <= DISKS; i++)
+		if (services[i].enabled)
+			start(&services[i]);
+	return unused;
 }
 
 static void ended(struct service *s, int status)
@@ -423,11 +433,75 @@ static void hold_low_fds(void)
 		close(fd);
 }
 
+/* With the kernel's setup of most memory put off (UVM_VMM_PAGES_LATER), the memory that isn't set up yet counts as wired,
+ * and nobody may wire any more. Until it is there, the limit is higher by as much. The kernel itself takes less
+ * than KERNEL_OWN at its start, which never counts as set up. */
+#define KERNEL_OWN (320ull << 20)
+#define LIMIT_EVERY_NS 500000000ull
+static uint64_t limit_at;
+
+static bool raise_limit(void)
+{
+	static uint64_t memory, first;
+	uint64_t limit = 0;
+	unsigned pages = 0;
+	size_t a = sizeof memory, b = sizeof limit, c = sizeof pages;
+	if ((!memory && sysctlbyname("hw.memsize", &memory, &a, NULL, 0) < 0) || sysctlbyname("vm.pages", &pages, &c, NULL, 0) < 0)
+		return false;
+	uint64_t there = (uint64_t)pages * (uint64_t)getpagesize() + KERNEL_OWN, missing = memory > there ? memory - there : 0;
+	if (!first && (!missing || sysctlbyname("vm.global_user_wire_limit", &first, &b, NULL, 0) < 0))
+		return false;
+	limit = first + missing;
+	if (sysctlbyname("vm.global_user_wire_limit", NULL, NULL, &limit, sizeof limit) < 0) {
+		say("UVM-PID1 the limit for wired memory stays: %s\n", strerror(errno));
+		return false;
+	}
+	return missing != 0;
+}
+
+/* The VMM starts the kernel with few disk buffers (nbuf), whose headers it would all write at once. The kernel makes more
+ * when it needs them, up to this limit; here it gets the number that it would have chosen itself. */
+static void raise_buffers(void)
+{
+	uint64_t memory = 0;
+	int now = 0, all = 16384;
+	size_t a = sizeof memory, b = sizeof now;
+	if (sysctlbyname("hw.memsize", &memory, &a, NULL, 0) < 0 || sysctlbyname("kern.maxnbuf", &now, &b, NULL, 0) < 0)
+		return;
+	if (memory / 50 / 4096 < (uint64_t)all)
+		all = (int)(memory / 50 / 4096);
+	if (now < all && sysctlbyname("kern.maxnbuf", NULL, NULL, &all, sizeof all) < 0)
+		say("UVM-PID1 the limit for disk buffers stays: %s\n", strerror(errno));
+}
+
+static void keep_limit(void)
+{
+	uint64_t now = now_ns();
+	if (limit_at && now >= limit_at)
+		limit_at = raise_limit() ? now + LIMIT_EVERY_NS : 0;
+}
+
+/* CACHE_HASHES=later in hostbase/hostfs.c. */
+static bool hold;
+
+static bool signature_in_parts(void)
+{
+	uint64_t head[8] = {0};
+	int fd = open(CACHE, O_RDONLY);
+	if (fd < 0)
+		return false;
+	bool parts = pread(fd, head, sizeof head, 0) == sizeof head && head[6] == 4096;
+	close(fd);
+	return parts;
+}
+
 /* launchd takes over the services. Those it has a job for run on until that job's
  * program relieves them (agent --take-over, follow), the others have to stop for
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
+	if (hold && !signature_wait())
+		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
 		char p[128], pid[16];
@@ -445,6 +519,12 @@ static void to_launchd(void)
 	}
 	usleep(20000);
 	reap();
+	if (limit_at && fork() == 0) {
+		setsid();
+		while (raise_limit())
+			usleep(LIMIT_EVERY_NS / 1000);
+		_exit(0);
+	}
 	if (getpid() != 1)
 		exit(EXIT_FOR_LAUNCHD);
 	sigset_t none;
@@ -492,7 +572,7 @@ static void halt(void)
 
 static void wait_for_events(void)
 {
-	uint64_t next = UINT64_MAX, now = now_ns();
+	uint64_t next = limit_at ? limit_at : UINT64_MAX, now = now_ns();
 	for (int i = 0; i < SERVICES; i++)
 		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until < next)
 			next = services[i].wait_until;
@@ -529,11 +609,22 @@ int init_main(int argc, char **argv)
 	if (!bootarg("uvm.hostname", name, sizeof name))
 		strcpy(name, "uvm");
 	sethostname(name, (int)strlen(name));
+	limit_at = 1;
+	keep_limit();
+	raise_buffers();
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (on("uvm.look", false))
 		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);
+	static char layers[8];
+	if (services[DISKS].enabled && bootarg("uvm.layers", layers, sizeof layers)) {
+		services[AGENT].argv[6] = "--layers";
+		services[AGENT].argv[7] = layers;
+	}
+	hold = on("uvm.hold", true) && signature_in_parts();
+	if (hold)
+		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 	services[SHELL].enabled = on("uvm.shell", false);
 	char later[16];
 	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
@@ -544,20 +635,32 @@ int init_main(int argc, char **argv)
 		gate_end = ends[1];
 		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
 		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
-		start_all();
+		/* The agent first: the network's program and the disks start beside the folders' setup, and the name service after it,
+		 * whose socket is there before any command. */
+		start(&services[AGENT]);
 		mark("services");
 	}
+	pthread_t rest;
+	bool beside = gate >= 0 && !wait && on("uvm.beside", true) && pthread_create(&rest, NULL, start_rest, NULL) == 0;
+	if (gate >= 0 && !beside)
+		start_all();
 	fill_data();
 	if (services[DNS].enabled && services[DNS].pid <= 0 && on("uvm.fork", true))
 		dns_listen();
+	if (beside) {
+		close(ends[1]);
+		pthread_join(rest, NULL);
+	}
 	if (gate >= 0) {
 		close(ends[0]);
-		close(ends[1]);
+		if (!beside)
+			close(ends[1]);
 		gate = -1;
 	}
 	bool written = false;
 	while (1) {
 		reap();
+		keep_limit();
 		if (want_halt) {
 			want_halt = 0;
 			halt();

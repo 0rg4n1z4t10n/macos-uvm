@@ -426,6 +426,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | 2 MB pages for guest memory (`UVM_VMM_MEM=superpage`) | the first touch of each 4 KB page is dear | the Mac went silent at both starts with it, and again on 24 Dec (`192-lost-1017.log` on 51555284666-live). Removed with 381223b |
 | `hv_vcpu_run_until` (`UVM_VMM_RUN_UNTIL=1`) | the older call comes back for every first touch | 400 MB of first touches in 33.1 s against 40.5, one run each (commit 5770cbf, not checked); several Macs went silent during VMs with it, cause unknown. Removed with 381223b |
 | Touching memory ahead from threads (`prefault`) or extra processors (`warm`) | the work would happen beside the boot | `prefault`: no gain. `warm`: the hypervisor refused the extra processors on the Mac that ran it; 15.4 against 14.6 to 15.7 s (`193.log` to `196.log` on 51555284666-live) |
+| A hidden processor of the VMM that uses each guest page once from a low-priority thread (`UVM_VMM_FILL`) | first touches cost 0.12 ms each, one after the other; the work could happen while the guest doesn't ask | the host gives out first touches about one at a time, so it only takes turns with the guest: first command 6.62 s against 6.21 over six starts each, 512 MB used after the start 25.5 against 22.7 s (`082-lost1.log` and `082.log` on 51635485941-kboot); after 60 s of an idle guest it had made 1.5 GB real, and 512 MB then took 18.0 against 18.9 s (`084.log` on 51643710407-kboot). Removed on 24 Dec; hvbench, which would have measured it alone, loses GitHub's Macs |
+| The RTC's "update in progress" bit on every other read of register A (`UVM_VMM_RTC_UIP`) | macOS reads register A exactly 993 times a boot, as if waiting for the bit, which our RTC never sets: some 2,000 exits | the guest never came up in three starts out of three; without it 6.56, 3.86 and 3.74 s, 993 reads each time (`090.log` on 51651958564-kboot). A fixed number of reads, so it costs only those exits. Removed |
 | x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone: one good boot, 7.3 s, then the Mac was lost at the next start, which was without them (`496-lost2.log` on 51597840138-kernel). Stopped |
 | `nbuf=1024` and `nbuf=4096`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 was slower too: 9.9 and 13.8 s against 5.9 and 7.7, two boots each (`494.log` on 51597840138-kernel, `nbuf` and `best`) |
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
@@ -484,9 +486,41 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 - **What and where:** `uvm-start` (`vmm/tools/uvm-start.c`) does what `direct-boot.sh` does for a VM whose files are ready, without a shell. 245a208, 24 Dec 16:21. The `uvm` tool can do the same later.
 - **Problem:** the script and `sudo` take time before the VMM starts: 0.41 and 0.88 s for `direct-boot.sh` with nothing to start, with and without network, on a slow Mac (`077.log` on 51619891087-kboot), about 0.15 s in the kernel
   thread's budget on a quick one.
-- **Measured:** no result yet; script 079 compares the two.
+- **Measured:** from the command to the VMM's start 30 against 127 ms on a slow Mac; first command 6.12 against 5.95 s over three starts each, which is noise (`079.log` on 51623811408-kboot).
 - **Turn it off:** use `direct-boot.sh`.
-- **State:** open. A VM that isn't prepared is handed to `direct-boot.sh`.
+- **State:** kept as the uvm tool's way to start a VM (events on a descriptor, exit codes, `DISKS`). A VM that isn't prepared is handed to `direct-boot.sh`.
+
+## 40. No exit at each PAUSE
+
+- **What and where:** `direct-boot.sh`, `uvm-start` and `vm-up.sh` no longer pass `-P`. 24 Dec. `PAUSE_EXIT=1` brings it back.
+- **Problem:** with `-P` every PAUSE in the guest's spin loops left the guest, and the VMM only counted it and went back: 5,500 to 23,500 such exits before the first command, of some 70,000 in all (084, 088).
+- **Measured:** first command 4.74, 4.49 and 4.59 s without against 5.71, 4.57 and 9.63 s with, in turns on one Mac (`088.log` on 51649490277-kboot). The slowest start had the most PAUSE exits.
+- **Turn it off:** `PAUSE_EXIT=1`.
+- **State:** default.
+
+## 41. Interrupt routes for slots 9 to 30
+
+- **What and where:** the SSDT gets `APR2`/`PPR2` with slot N's INTA on GSI 16 + (N - 1) % 8, and the DSDT's `_PRT` returns them (`acpitbl_routes()` in `acpitbl.c`, `pci_lintr_route()` in `pci_emul.c`). 559a070, 24 Dec.
+- **Problem:** the DSDT routed slots 1 to 8 only, so a third disk (slot 9 and on) got no interrupt and macOS left it unregistered (Xcode thread, `506.log` to `509.log` on 51629418427-xcode).
+- **Measured:** the base and eight more disks, one read-only: /dev/disk0 to disk8, all registered (`088.log` on 51649490277-kboot). Not a speed change.
+- **State:** default.
+
+## 42. The kernel thread's product setup by default
+
+- **What and where:** `direct-boot.sh` and `uvm-start` set these unless the caller does, each one empty to turn it off. 24 Dec.
+  - `UVM_VMM_KEXTS`: only the 86 bundles of `vmm/kernel/sets/product.txt` and what they need, so 132 kexts stay out (`kexts.txt` beside the program wins, for a package that has no source tree).
+  - `UVM_VMM_LINKEDIT=0`: the collection goes in without `__LINKEDIT` and the VMM does its fixups; `keepsyms=1` leaves the boot arguments.
+  - `UVM_VMM_LOWMEM=512`: page structs for 512 MB at the start, the rest later; `max_valid_dma_addr=512` leaves the boot arguments.
+  - `UVM_VMM_SET`: an eighth of the page buckets (`vm_page_bucket_count=131072`) and reads of 256 KB at a page fault (`preheat_min_bytes`).
+  - `UVM_VMM_FAST_IPI=1`, `UVM_VMM_READ_NOW=128`.
+  - `UVM_VMM_PAGES_LATER=5000` with `UVM_VMM_PAGES_PRIORITY=20`: the rest of the page structs 5 s on, by a thread that gives way.
+  - Disk buffers stay as many as before (no `nbuf=2048`).
+  - The VMM goes on after a page fault of the guest's that hits one of its own threads (the kernel thread's b6507f7), which ended some starts of this set with a SIGSEGV.
+- **Problem:** the guest touches some 26,700 pages before the first command and the host hands them out one at a time at 0.11 to 0.13 ms; the setup saves about 6,900 of them, and the start of BSD and the memory setup take half as long.
+- **Measured:** by the kernel thread, median 3.62 against 5.31 s over seven starts on two Macs (`505.log` on 51620132560-kernel); 1.92 to 2.80 s with the product's list on a quick Mac (`512.log` on 51641235054-kernel). Through plain `uvm-start`: `092.log`.
+  Each piece's own count of pages is in `vmm/kernel/BUDGET.md`.
+- **Turn it off:** set the variable to nothing, for instance `UVM_VMM_KEXTS=` for every bundle of the collection.
+- **State:** default.
 
 ## The benchmark
 
