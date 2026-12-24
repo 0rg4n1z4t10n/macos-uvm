@@ -71,15 +71,15 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51537969821 | 15 | | 08:26 | | | VM idle, about to be stopped | 1300 | no |
 | 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | yes |
 | 51540482054 live | 15 | 08:34 | 08:51 | 16 | 17 | macOS VM running, 45 s after its start; Spotlight off | 3658 | no |
-| 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | waiting for GitHub |
-| 51547750477 hosts | **26** | 09:00 | 09:01 | 1 | none of ours | `hvstress` with a second VM kept open; no line of it was logged | | waiting for GitHub |
+| 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | yes |
+| 51547750477 hosts | **26** | 09:00 | 09:01 | 1 | none of ours | `hvstress` with a second VM kept open; no line of it was logged | | no |
 
 What it shows so far:
 
 - **Others see it too, without any of our code.** The Lima project measured it on GitHub's Intel Macs with QEMU ([lima-vm/lima#5707](https://github.com/lima-vm/lima/pull/5707), read in a copy from November 2026): two VMs at once lost the runner in 15 of 24 jobs, one VM in none of 7; VM size and networking made no difference. The runners are virtual machines themselves, and GitHub gives no guarantee for VMs inside them.
 - **Our VMM isn't needed.** `vmm/tools/hvstress.c` repeats one step of a VM's life at a time. Creating VMs and mapping memory, 200 times each, did no harm. The Mac went silent at the next step, creating vCPUs, or at the one after, running guest code. One run so far.
 - **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
-- **It isn't only our logging.** GitHub confirmed all five cases that nobody cancelled early.
+- **It isn't only our logging.** GitHub confirmed all six cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
 - **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
 - **Two cases don't fit yet.** 51527909426 and 51531191016 were last seen copying a file, before any VM. Their logs only have one sign of life a minute, so a VM may have started unseen.
