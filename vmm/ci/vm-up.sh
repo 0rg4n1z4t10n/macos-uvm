@@ -25,6 +25,7 @@ stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 onevm || exit 1
 [ "$FWNAME" = BHYVE-min ] && [ -z "${KCBOOT:-}" ] && [ "${MEM%G}" -le 1 ] && { echo "BHYVE-min keeps its own memory at 1 GB: give the VM more than MEM=$MEM"; exit 1; }
+[ "${UVM_VMM_FRESH_MEMORY:-0}" = 1 ] && [ -z "${KCBOOT:-}" ] && { echo "UVM_VMM_FRESH_MEMORY=1 is for KCBOOT only: after firmware, memory isn't zero any more and the kernel panics"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
 [ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-1} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
@@ -52,7 +53,7 @@ rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_AHCI_SLOTS,UVM_VMM_WATCH,UVM_VMM_MARKS)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_AHCI_SLOTS,UVM_VMM_LOWMEM,UVM_VMM_WATCH,UVM_VMM_MARKS)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
