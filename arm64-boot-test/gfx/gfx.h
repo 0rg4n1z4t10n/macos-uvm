@@ -1,0 +1,21 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    struct { uint64_t pa, len; uint32_t irq; } card, mapper;
+    void *ram; /* the guest's memory */
+    uint64_t ram_pa, ram_len;
+    int width, height; /* of the one display; 0: none is attached */
+    void (*interrupt)(void *ctx, uint32_t irq);
+    void *ctx;
+    const char *picture; /* where the newest frame is kept as a PNG, at most once a second; may be NULL */
+} gfx_config;
+
+/* The graphics card of Apple's own virtual machines: the guest's driver talks to Apple's ParavirtualizedGraphics framework, which draws on
+ * this Mac's GPU. Once per process; 0 or -1. */
+int gfx_start(const gfx_config *c);
+/* False when the address isn't one of the card's. */
+bool gfx_access(uint64_t pa, unsigned size, bool write, uint64_t *value);
+/* Frames that the guest has shown so far. */
+unsigned long gfx_frames(void);

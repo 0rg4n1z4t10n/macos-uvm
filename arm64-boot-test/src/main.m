@@ -1,6 +1,8 @@
 #import "base.h"
 #import "image.h"
 #import "start.h"
+#include "ask.h"
+#include "devices.h"
 #include "dt.h"
 #include "own.h"
 #ifdef __arm64__
@@ -11,6 +13,7 @@
 #include <getopt.h>
 #include <mach-o/dyld.h>
 #include <spawn.h>
+#include <sys/clonefile.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
@@ -23,7 +26,6 @@
 
 static const char *BASE_ARGS = "-restore -noprogress -nobsdmgroot";
 #define OWN_ARGS "uvm.net=0 uvm.disks=0"
-#define FIRST_COMMAND "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}"
 
 
 #ifdef __arm64__
@@ -57,12 +59,18 @@ typedef struct {
     int cpus, mem, check_us;
     bool log, own_keys, full_tree, map_disk, map_kernel, command;
     const char *words;
+    enum { RESTORE_DISK, BASE_ON_DISK, BASE_IN_MEMORY } root;
+    bool cold, net;
+    int layers;
 } variant;
 
+static const char *root_names[] = {"restore", "disk", "memory"};
+
 static NSString *describe(const variant *v) {
-    return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, extra \"%s\"",
+    return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, root %s%s, network %s, %d layers, extra \"%s\"",
             v->cpus, v->mem, v->log ? "log" : "quiet", v->own_keys ? "per process" : "shared", v->full_tree ? "every device" : "needed devices",
-            v->map_disk ? "mapped" : "copied", v->map_kernel ? "mapped" : "copied", v->command ? "ours" : "Apple's", v->check_us, v->words ?: ""];
+            v->map_disk ? "mapped" : "copied", v->map_kernel ? "mapped" : "copied", v->command ? "ours" : "Apple's", v->check_us, root_names[v->root], v->cold ? " read anew" : "",
+            v->net ? "yes" : "no", v->layers, v->words ?: ""];
 }
 
 static NSArray<NSString *> *options_of(const variant *v) {
@@ -73,8 +81,37 @@ static NSArray<NSString *> *options_of(const variant *v) {
     if (v->map_disk) [a addObject:@"--map-disk"];
     if (v->map_kernel) [a addObject:@"--map-kernel"];
     if (v->command) [a addObject:@"--command"];
+    if (v->root) [a addObjectsFromArray:@[@"--root", @(root_names[v->root])]];
+    if (v->cold) [a addObject:@"--cold"];
+    if (v->net) [a addObject:@"--network"];
+    if (v->layers) [a addObjectsFromArray:@[@"--layers", @(v->layers).stringValue]];
     if (v->words) [a addObjectsFromArray:@[@"--args", @(v->words)]];
     return a;
+}
+
+#define SHELL(line) "{\"op\":\"exec\",\"argv\":[\"/bin/sh\",\"-c\",\"" line "\"]}"
+#define FETCH(url) SHELL("curl -sS -m 20 -o /dev/null -w 'http %{http_code}, name after %{time_namelookup} s, all after %{time_total} s' " url)
+static const vm_command steps[] = {
+    {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 5000},
+    {"first_web_answer", FETCH("http://captive.apple.com/"), 25000},
+    {"https_answer", FETCH("https://www.apple.com/"), 25000},
+    {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
+};
+#define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
+
+static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
+
+/* A small disk with one script on the agent's PATH. */
+static int make_layer(int i) {
+    NSString *from = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"uvm-layer-%d", i]], *bin = [from stringByAppendingPathComponent:@"bin"];
+    NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
+    if (!access(disk.fileSystemRepresentation, R_OK)) return 0;
+    [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
+    [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [[NSString stringWithFormat:@"#!/bin/sh\necho layer %d\n", i] writeToFile:tool atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    chmod(tool.fileSystemRepresentation, 0755);
+    return run_tool(@[@"/usr/bin/hdiutil", @"create", @"-quiet", @"-srcfolder", from, @"-volname", [NSString stringWithFormat:@"layer-%d", i], @"-fs", @"HFS+",
+                      @"-format", @"UDTO", @"-ov", @"-o", disk.stringByDeletingPathExtension], NULL);
 }
 
 static int boot(int argc, char **argv) {
@@ -84,7 +121,7 @@ static int boot(int argc, char **argv) {
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"check-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'}, {"process-keys", 0, 0, 'p'},
                                    {"full-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {"map-kernel", 0, 0, 'k'}, {"command", 0, 0, 'x'},
-                                   {"show", 0, 0, 'h'}, {0, 0, 0, 0}};
+                                   {"show", 0, 0, 'h'}, {"root", 1, 0, 'r'}, {"cold", 0, 0, 'z'}, {"network", 0, 0, 'n'}, {"layers", 1, 0, 'y'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': v.log = true; break;
@@ -100,6 +137,10 @@ static int boot(int argc, char **argv) {
         case 'k': v.map_kernel = true; break;
         case 'x': v.command = true; break;
         case 'h': show = true; break;
+        case 'r': v.root = !strcmp(optarg, "disk") ? BASE_ON_DISK : !strcmp(optarg, "memory") ? BASE_IN_MEMORY : RESTORE_DISK; break;
+        case 'z': v.cold = true; break;
+        case 'n': v.net = true; break;
+        case 'y': v.layers = atoi(optarg); break;
         default: return usage();
         }
     }
@@ -115,14 +156,28 @@ static int boot(int argc, char **argv) {
     vm_defaults(&m, (uint64_t)v.mem, v.cpus);
     m.minimal_tree = !v.full_tree;
     char dir[] = "/tmp/uvm-XXXXXX";
+    NSString *words = v.log ? @"serial=3 -v wdt=-1 keepsyms=1" : @"serial=0", *fresh = nil;
     if (v.command) {
         if (!mkdtemp(dir)) return 1;
         o.vsock_dir = dir;
-        o.command = FIRST_COMMAND;
+        o.commands = steps;
+        o.ncommands = v.net ? COUNT(steps) : 1;
+        o.add_devices = devices_add;
         vm_pci(&m);
+        words = [words stringByAppendingString:v.root == BASE_ON_DISK ? @" +base-disk" : v.root == BASE_IN_MEMORY ? @" +base" : @" +own"];
+        words = [words stringByAppendingString:v.net ? @"" : @" uvm.net=0"];
+        words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
-    NSString *args = [NSString stringWithFormat:@"%s %s %s %s", BASE_ARGS, v.log ? "serial=3 -v wdt=-1 keepsyms=1" : "serial=0",
-                      v.command ? "+own " OWN_ARGS : "", v.words ?: ""];
+    if (v.root && v.cold) {
+        fresh = in_cache([NSString stringWithFormat:@"fresh-%d.img", getpid()]);
+        if (clonefile(in_cache(@"base.img").fileSystemRepresentation, fresh.fileSystemRepresentation, 0)) return fprintf(stderr, "error: no copy of the base: %s\n", strerror(errno)), 1;
+        use_base(fresh);
+    }
+    if (v.root == BASE_ON_DISK) device_disk(base_image().fileSystemRepresentation, true);
+    for (int i = 1; i <= v.layers; i++)
+        if (device_disk(layer_path(i).fileSystemRepresentation, true)) return fprintf(stderr, "error: layer %d is missing\n", i), 1;
+    if (v.net && device_network(dir, arc4random())) return fprintf(stderr, "error: the network can't start\n"), 1;
+    NSString *args = [NSString stringWithFormat:@"%s %@ %s", BASE_ARGS, words, v.words ?: ""];
     uint8_t *ram;
     boot_layout l;
     make_room(&m, args.UTF8String);
@@ -131,6 +186,7 @@ static int boot(int argc, char **argv) {
     vm_create(&m, ram);
     printf("stage vm_created %.2f\n", now_ms() - process_start_ms);
     int r = vm_boot(&m, ram, &l, &o);
+    if (fresh) unlink(fresh.fileSystemRepresentation);
     if (v.command) [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
     return r;
 }
@@ -312,25 +368,22 @@ static NSString *trouble(NSString *out) {
 }
 
 static const variant logs[] = {
-    {"with its log, Apple's first process", 1, 4096, 500, .log = true},
-    {"with its log, our first process and command", 1, 4096, 500, .log = true, .command = true},
-    {"with its log, a set of keys for each process", 1, 4096, 500, .log = true, .own_keys = true},
-    {"with its log and every device of Apple's tree", 1, 4096, 500, .log = true, .full_tree = true},
+    {"with its log and every device of Apple's tree", 1, 4096, 500, .log = true, .full_tree = true, .command = true},
+    {"with its log, from the base on a disk, with network", 1, 4096, 500, .log = true, .command = true, .root = BASE_ON_DISK, .net = true},
 };
 
+#define QUICK 4, 4096, 0, .map_disk = true, .map_kernel = true, .command = true
 static const variant quiet[] = {
-    {"as in 0.0.5", 4, 4096, 500, .words = "+sleep"},
-    {"settings without waits", 4, 4096, 500},
-    {"disk mapped", 4, 4096, 500, .map_disk = true},
-    {"disk and kernel mapped", 4, 4096, 500, .map_disk = true, .map_kernel = true},
-    {"our first process", 4, 4096, 500, .map_disk = true, .map_kernel = true, .command = true},
-    {"the same, never interrupted", 4, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
-    {"keys for each process", 4, 4096, 0, .map_disk = true, .map_kernel = true, .command = true, .own_keys = true},
-    {"1 processor", 1, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
-    {"2 processors", 2, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
-    {"2 GB", 4, 2048, 0, .map_disk = true, .map_kernel = true, .command = true},
+    {"as 0.0.6's best", QUICK},
+    {"base on a disk", QUICK, .root = BASE_ON_DISK},
+    {"base in memory", QUICK, .root = BASE_IN_MEMORY},
+    {"base on a disk, read anew", QUICK, .root = BASE_ON_DISK, .cold = true},
+    {"base in memory, read anew", QUICK, .root = BASE_IN_MEMORY, .cold = true},
+    {"disk, one layer", QUICK, .root = BASE_ON_DISK, .layers = 1},
+    {"disk, two layers", QUICK, .root = BASE_ON_DISK, .layers = 2},
+    {"disk and network", QUICK, .root = BASE_ON_DISK, .net = true},
+    {"memory and network", QUICK, .root = BASE_IN_MEMORY, .net = true},
 };
-#define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
 static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int limit, bool show) {
     NSString *out = run_self([options_of(v) arrayByAddingObjectsFromArray:more], limit, show);
@@ -353,6 +406,39 @@ static int plan(void) {
     return bad != 0;
 }
 
+/* One start through uvm-start as the uvm tool does it: the events, a command, then its end by the guest and by force. */
+static void try_uvm_start(void) {
+    char dir[] = "/tmp/uvm-start-XXXXXX", socket[64], out[4096];
+    if (!mkdtemp(dir)) return;
+    snprintf(socket, sizeof socket, "%s/vsock", dir);
+    for (int force = 0; force < 2; force++) {
+        mkdir(socket, 0700);
+        double t = now_ms();
+        int listener = ask_listen(socket, 7071);
+        NSTask *vm = [NSTask new];
+        vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
+        vm.arguments = @[base_image(), @(dir)];
+        NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
+        [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"DISKS": [layer_path(1) stringByAppendingString:@":ro"], @"MORE_BOOT_ARGS": @"uvm.layers=1"}];
+        vm.environment = env;
+        if (listener < 0 || ![vm launchAndReturnError:nil]) { printf("error: uvm-start didn't start\n"); break; }
+        child = vm.processIdentifier;
+        int status = ask_ready(listener, 60000) ? -1 : ask_run(socket, 3, 7070, steps[0].json, out, sizeof out, 10000);
+        printf("first command after %.1f ms, status %d: %s", now_ms() - t, status, out);
+        status = ask_run(socket, 3, 7070, "{\"op\":\"exec\",\"argv\":[\"layer-1\"]}", out, sizeof out, 10000);
+        printf("the layer's command, status %d: %s", status, out);
+        kill(vm.processIdentifier, force ? SIGQUIT : SIGTERM);
+        for (int i = 0; i < 100 && vm.running; i++) usleep(100000);
+        if (vm.running) printf("note it didn't end within 10 s\n"), kill(vm.processIdentifier, SIGKILL);
+        [vm waitUntilExit];
+        child = 0;
+        close(listener);
+        printf("ended %s with status %d\n", force ? "by force" : "by the guest", vm.terminationStatus);
+    }
+    printf("%s", [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil].UTF8String ?: "");
+    [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
+}
+
 static int report(void) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
@@ -369,8 +455,8 @@ static int report(void) {
         return 1;
     }
     NSString *ours = [[self_path() stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"uvm-init"];
-    if (prepare_kernel() || prepare(ours)) {
-        printf("stopped: the disk with our first process couldn't be made\nend of report\n");
+    if (prepare_kernel() || prepare(ours) || base_prepare(beside(@"")) || make_layer(1) || make_layer(2)) {
+        printf("stopped: the disks couldn't be made\nend of report\n");
         return 1;
     }
     double limit = now_ms() + 10 * 60 * 1000;
@@ -379,24 +465,26 @@ static int report(void) {
         run_variant(&logs[i], @[@"--seconds", @"60", @"--after-ms", @"1000"], 85, true);
     }
     printf("\n== 4. Quiet starts. All times in ms from the start of our tool\n");
-    printf("%-29s %9s %9s %9s %9s %9s\n", "", "placed", "kernel", "program", "agent", "command");
-    NSMutableString *last = [NSMutableString string];
+    printf("%-29s %9s %9s %9s %9s %9s %9s\n", "", "placed", "kernel", "agent", "command", "web", "https");
     for (int i = 0; i < COUNT(quiet) && now_ms() < limit; i++) {
+        NSString *out = @"";
         for (int k = 0; k < 5 && now_ms() < limit; k++) {
-            NSString *out = run_variant(&quiet[i], @[], 40, false);
+            out = run_variant(&quiet[i], @[], 90, false);
             printf("%-26s #%d", quiet[i].label, k + 1);
-            for (NSString *s in @[@"placed_in_memory", @"kernel_entered", @"first_program", @"agent_ready", @"first_command"]) {
+            for (NSString *s in @[@"placed_in_memory", @"kernel_entered", @"agent_ready", @"first_command", @"first_web_answer", @"https_answer"]) {
                 double t = stage(out, s);
                 if (t < 0) printf(" %9s", "-"); else printf(" %9.1f", t);
             }
-            printf("\n%s", [out containsString:@"error:"] ? trouble(out).UTF8String : "");
-            if (k == 4) [last setString:out];
-            if (stage(out, quiet[i].command ? @"first_command" : @"first_program") >= 0) continue;
+            printf("\n%s", trouble(out).UTF8String);
+            if (stage(out, quiet[i].net ? @"first_web_answer" : @"first_command") >= 0) continue;
             printf("%s", out.UTF8String);
             break;
         }
-        if (i == 3 || i == 4) printf("-- detail of the last one\n%s--\n", last.UTF8String);
+        if (i == 1 || quiet[i].net) printf("-- detail of the last one\n%s--\n", out.UTF8String);
     }
+    printf("\n== 5. The command that uvm will call\n");
+    fflush(stdout);
+    try_uvm_start();
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
     printf("\nend of report\n");
     return 0;

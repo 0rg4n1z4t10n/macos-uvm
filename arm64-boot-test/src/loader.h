@@ -30,6 +30,7 @@ typedef struct {
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
+    bool graphics; /* keep the graphics card and its surface mapper in the tree */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 
@@ -41,6 +42,7 @@ typedef struct {
     uint64_t load_start;
     uint64_t aes_pa[2];
     uint32_t aes_irq;
+    struct { uint64_t pa, len; uint32_t irq; } graphics[2]; /* the card, the surface mapper */
     int nsites;
     uint64_t site_va[MAX_SITES];
     uint64_t sleep_va; /* the instruction that sets how long Image4 sleeps after each write, 0 if it wasn't found */

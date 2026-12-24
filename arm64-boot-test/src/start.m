@@ -1,12 +1,11 @@
 #import "base.h"
 #import "image.h"
 #import "start.h"
-#include "../pci/pci.h"
 #include "ask.h"
+#include "devices.h"
 #include "hv.h"
 #include <errno.h>
 #include <fcntl.h>
-#include <mach-o/dyld.h>
 #include <signal.h>
 #include <spawn.h>
 #include <sys/stat.h>
@@ -14,12 +13,9 @@
 #include <unistd.h>
 
 #define KERNEL_NEEDS "-restore -noprogress -nobsdmgroot"
-#define MAX_DISKS 12
 
-static struct { char path[PATH_MAX]; bool read_only; } disks[MAX_DISKS];
-static int ndisks, events = -1;
-static char vsock[PATH_MAX], net[2][PATH_MAX];
-static uint8_t mac[6];
+static int events = -1;
+static char vsock[PATH_MAX];
 
 static int usage(void) {
     fprintf(stderr,
@@ -37,13 +33,6 @@ static int usage(void) {
 static const char *setting(const char *name, const char *other) {
     const char *v = getenv(name);
     return v && *v ? v : other;
-}
-
-static NSString *beside(NSString *name) {
-    char path[PATH_MAX], real[PATH_MAX];
-    uint32_t n = sizeof path;
-    _NSGetExecutablePath(path, &n);
-    return [@(realpath(path, real) ?: path).stringByDeletingLastPathComponent stringByAppendingPathComponent:name];
 }
 
 static double wall_clock(void) { return NSDate.date.timeIntervalSince1970; }
@@ -66,8 +55,7 @@ static int take_disks(const char *list) {
         size_t n = strlen(one);
         bool ro = n > 3 && !strcmp(one + n - 3, ":ro");
         if (ro) one[n - 3] = 0;
-        if (ndisks == MAX_DISKS || !realpath(one, disks[ndisks].path)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
-        disks[ndisks++].read_only = ro;
+        if (device_disk(one, ro)) return fprintf(stderr, "uvm-start: no disk %s\n", one), -1;
     }
     free(all);
     return 0;
@@ -86,35 +74,6 @@ static uint64_t system_id(void) {
     close(fd);
     text[16] = 0;
     return strtoull(text, NULL, 16) | 1;
-}
-
-static int add_devices(void) {
-    for (int i = 0; i < ndisks; i++)
-        if (pci_add_disk(disks[i].path, disks[i].read_only)) return -1;
-    return net[0][0] ? pci_add_net_at(net[0], net[1], mac) : 0;
-}
-
-/* The shell ends the switch when this process is gone, however it ended. */
-static int start_switch(void) {
-    int alive[2];
-    if (pipe(alive)) return -1;
-    fcntl(alive[1], F_SETFD, FD_CLOEXEC);
-    posix_spawn_file_actions_t fa;
-    posix_spawn_file_actions_init(&fa);
-    posix_spawn_file_actions_adddup2(&fa, alive[0], 0);
-    posix_spawn_file_actions_addopen(&fa, 1, "net.log", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    posix_spawn_file_actions_adddup2(&fa, 1, 2);
-    if (alive[0]) posix_spawn_file_actions_addclose(&fa, alive[0]);
-    if (events > 2) posix_spawn_file_actions_addclose(&fa, events);
-    char at[PATH_MAX + 16];
-    snprintf(at, sizeof at, "unixgram://%s", net[0]);
-    char *argv[] = {"sh", "-c", "\"$0\" -listen-vfkit \"$1\" -ssh-port -1 < /dev/null & read gone; kill $!", (char *)beside(@"gvproxy").fileSystemRepresentation, at, NULL};
-    extern char **environ;
-    pid_t pid;
-    unlink(net[0]);
-    int bad = posix_spawn(&pid, "/bin/sh", &fa, NULL, argv, environ);
-    close(alive[0]);
-    return bad;
 }
 
 static int stop_vm(const char *dir) {
@@ -192,9 +151,10 @@ int start_vm(int argc, char **argv) {
     if (!realpath(argv[1], image)) return fprintf(stderr, "uvm-start: no image %s\n", argv[1]), VM_BAD_ARGUMENTS;
     if (!realpath(argv[2], dir)) return fprintf(stderr, "uvm-start: no folder %s\n", argv[2]), VM_BAD_ARGUMENTS;
     if (cpus < 1 || cpus > 16 || mb < 1024 || mb > 1 << 20) return fprintf(stderr, "uvm-start: CPUS or MEM is out of range\n"), VM_BAD_ARGUMENTS;
-    if (!memory_root) strcpy(disks[ndisks].path, image), disks[ndisks++].read_only = true;
+    if (!memory_root) device_disk(image, true);
     if (take_disks(setting("DISKS", ""))) return VM_BAD_ARGUMENTS;
     use_folder(@(image).stringByDeletingLastPathComponent);
+    use_base(@(image));
     if (chdir(dir)) return VM_BAD_ARGUMENTS;
     FILE *serial = fopen(setting("SERIAL", "serial.log"), "w");
     if (!serial) return fprintf(stderr, "uvm-start: the console's file can't be written\n"), VM_BAD_ARGUMENTS;
@@ -204,16 +164,10 @@ int start_vm(int argc, char **argv) {
     uint64_t id = system_id();
     int notes = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644), told = dup(2);
     dup2(notes, 1);
-    if (with_net) {
-        snprintf(net[0], sizeof net[0], "%s/net.sock", vsock);
-        snprintf(net[1], sizeof net[1], "%s/card.sock", vsock);
-        mac[0] = 0x52;
-        for (int i = 1; i < 6; i++) mac[i] = (uint8_t)(id >> 8 * i);
-        if (start_switch()) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
-    }
+    if (with_net && device_network(vsock, id)) return fprintf(stderr, "uvm-start: the network can't start\n"), VM_NOT_RUN;
 
     NSString *args = [NSString stringWithFormat:@"%s %s %s %s %s %s", KERNEL_NEEDS, memory_root ? "+base" : "+base-disk", setting("BOOT_ARGS", "serial=0"),
-                      with_net ? "" : "uvm.net=0", ndisks > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
+                      with_net ? "" : "uvm.net=0", device_count() > !memory_root ? "" : "uvm.disks=0", setting("MORE_BOOT_ARGS", "")];
     machine m;
     boot_layout l;
     uint8_t *ram;
@@ -230,7 +184,7 @@ int start_vm(int argc, char **argv) {
     dprintf(pid_file, "%d\n", getpid());
     close(pid_file);
     dup2(notes, 2);
-    vm_options o = {.quiet = true, .shared_keys = true, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = add_devices};
+    vm_options o = {.quiet = true, .shared_keys = true, .kernel_mapped = mapped, .vsock_dir = vsock, .serial = serial, .add_devices = devices_add};
     snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());
     tell(text);
     int how = vm_boot(&m, ram, &l, &o);

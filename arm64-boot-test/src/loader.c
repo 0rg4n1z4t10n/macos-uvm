@@ -341,9 +341,9 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
         memcpy(window->data + 4, map, sizeof map);
     }
-    static const char *never[] = {"gfx", "iosurface-mapper", "avp-ctrr"};
+    static const char *never[] = {"avp-ctrr", "gfx", "iosurface-mapper"};
     static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
-    for (size_t i = 0; i < sizeof never / sizeof *never; i++) dt_remove_child(io, never[i]);
+    for (size_t i = 0; i < (in->graphics ? 1 : 3); i++) dt_remove_child(io, never[i]);
     if (m->minimal_tree) {
         if (!m->ecam) dt_remove_child(io, "pcie");
         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
@@ -357,6 +357,14 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (areg && areg->len >= 32 && airq && airq->len >= 4) {
         for (int i = 0; i < 2; i++) l->aes_pa[i] = soc + rd64(areg->data + i * 16);
         l->aes_irq = rd32(airq->data);
+    }
+    for (int i = 0; i < 2 && in->graphics; i++) {
+        dt_node *n = dt_child(io, never[1 + i]);
+        dt_prop *reg = n ? dt_get(n, "reg") : NULL, *irq = n ? dt_get(n, "interrupts") : NULL;
+        if (!reg || reg->len < 16 || !irq || irq->len < 4) return -1;
+        l->graphics[i].pa = soc + rd64(reg->data);
+        l->graphics[i].len = rd64(reg->data + 8);
+        l->graphics[i].irq = rd32(irq->data);
     }
     if (!dt_path(root, "options")) return -1;
     set_values(root, in->tree_values);

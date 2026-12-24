@@ -1,6 +1,14 @@
 #import "base.h"
 #include "own.h"
+#include <mach-o/dyld.h>
 #include <unistd.h>
+
+NSString *beside(NSString *name) {
+    char path[4096], real[4096];
+    uint32_t n = sizeof path;
+    _NSGetExecutablePath(path, &n);
+    return [@(realpath(path, real) ?: path).stringByDeletingLastPathComponent stringByAppendingPathComponent:name];
+}
 
 int run_tool(NSArray<NSString *> *args, NSString **output) {
     NSTask *t = [NSTask new];

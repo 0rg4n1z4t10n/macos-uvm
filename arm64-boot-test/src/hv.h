@@ -16,6 +16,8 @@
 /* How a VM ended, as the uvm tool knows it. */
 enum { VM_POWERED_OFF = 0, VM_BAD_ARGUMENTS = 2, VM_RESTARTED = 10, VM_CRASHED = 11, VM_FAILED = 12, VM_NOT_RUN = 13, VM_FORCED_OFF = 14 };
 
+typedef struct { const char *stage, *json; int wait_ms; } vm_command;
+
 typedef struct {
     bool quiet;
     bool shared_keys;
@@ -23,8 +25,9 @@ typedef struct {
     int seconds;
     int after_user_ms;
     bool kernel_mapped;
-    const char *vsock_dir; /* wait for the agent in the guest and run COMMAND */
-    const char *command;
+    const char *vsock_dir; 
+    const vm_command *commands; /* run through the agent in the guest, then the VM ends */
+    int ncommands;
     FILE *serial; /* run until the guest ends and write its console here, in place of measuring a start */
     int (*add_devices)(void);
 } vm_options;

@@ -64,7 +64,7 @@ int prepare_kernel(void) {
     return !ok;
 }
 
-typedef struct { bool own, sleep, base, base_disk; } words_given;
+typedef struct { bool own, sleep, base, base_disk, graphics; } words_given;
 
 static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -73,23 +73,30 @@ static NSString *take_words(NSString *args, NSMutableString *tree, words_given *
         else if ([w isEqual:@"+sleep"]) g->sleep = true;
         else if ([w isEqual:@"+base"]) g->base = true;
         else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
+        else if ([w isEqual:@"+gfx"]) g->graphics = true;
         else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else if (![w hasPrefix:@"+"]) [rest addObject:w];
     }
     return [rest componentsJoinedByString:@" "];
 }
 
-static int map_over(uint8_t *at, size_t len, NSString *name, off_t from) {
-    int fd = open(in_cache(name).fileSystemRepresentation, O_RDONLY);
+static int map_over(uint8_t *at, size_t len, NSString *path, off_t from) {
+    int fd = open(path.fileSystemRepresentation, O_RDONLY);
     void *got = fd < 0 ? MAP_FAILED : mmap(at, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, from);
-    if (got == MAP_FAILED) fprintf(stderr, "error: %s can't be mapped: %s\n", name.UTF8String, strerror(errno));
+    if (got == MAP_FAILED) fprintf(stderr, "error: %s can't be mapped: %s\n", path.lastPathComponent.UTF8String, strerror(errno));
     close(fd);
     return got == MAP_FAILED ? -1 : 0;
 }
 
+static NSString *base_path;
+
+NSString *base_image(void) { return base_path ?: in_cache(@"base.img"); }
+
+void use_base(NSString *path) { base_path = path; }
+
 uint64_t base_size(void) {
     struct stat st;
-    return stat(in_cache(@"base.img").fileSystemRepresentation, &st) || st.st_size <= 2 * VOLUME_AT ? 0 : (uint64_t)st.st_size - 2 * VOLUME_AT;
+    return stat(base_image().fileSystemRepresentation, &st) || st.st_size <= 2 * VOLUME_AT ? 0 : (uint64_t)st.st_size - 2 * VOLUME_AT;
 }
 
 bool make_room(machine *m, const char *args) {
@@ -106,7 +113,7 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
                       .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
-                      .tree_values = tree.UTF8String};
+                      .graphics = g.graphics, .tree_values = tree.UTF8String};
     NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
     if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;
     if (g.base_disk) in.root_volume = volume.UTF8String;
@@ -127,12 +134,12 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }
-    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw", 0)) return -1;
+    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, in_cache(@"kernel-placed.raw"), 0)) return -1;
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
     else if (!g.sleep) *wait &= ~(0xffffu << 5);
     if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
     else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
-    if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, @"base.img", VOLUME_AT);
-    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk, 0) : 0;
+    if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, base_image(), VOLUME_AT);
+    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, in_cache(disk), 0) : 0;
 }

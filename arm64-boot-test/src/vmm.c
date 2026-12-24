@@ -534,28 +534,32 @@ enum { AGENT_PORT = 7070, READY_PORT = 7071, GUEST = 3 };
 
 static void *ask(void *arg) {
     int listener = *(int *)arg;
-    char out[2048];
+    static char out[1 << 16];
     if (ask_ready(listener, O->seconds * 1000)) return NULL;
     printf("stage agent_ready %.2f\n", now_ms() - process_start_ms);
-    for (int i = 0; i < 3 && !atomic_load(&stopping); i++) {
-        double t = now_ms();
-        int status = ask_run(O->vsock_dir, GUEST, AGENT_PORT, O->command, out, sizeof out, 5000);
-        if (!i && status >= 0) answered_ms = now_ms(), printf("stage first_command %.2f\n", answered_ms - process_start_ms);
-        printf("command %d took %.2f ms, status %d: %s\n", i + 1, now_ms() - t, status, out);
+    for (int i = 0; i < O->ncommands && !atomic_load(&stopping); i++) {
+        const vm_command *c = &O->commands[i];
+        double t = now_ms(), end;
+        int status = ask_run(O->vsock_dir, GUEST, AGENT_PORT, c->json, out, sizeof out, c->wait_ms);
+        end = now_ms();
+        if (!i && status >= 0) answered_ms = end;
+        if (!status) printf("stage %s %.2f\n", c->stage, end - process_start_ms);
+        printf("%s took %.2f ms, status %d: %s\n", c->stage, end - t, status, out);
     }
-    stop(answered_ms ? "the first command was answered" : "the guest's agent didn't answer the command");
+    stop(answered_ms ? "the commands were answered" : "the guest's agent didn't answer the command");
     return NULL;
 }
 
-static void print_panic(void) {
+static bool print_panic(void) {
     const char *at = ram_at(M->ram_base + M->ram_size - 0x1000000, 0x1fc000), *end = at + 0x1fc000 - 6;
     for (const char *p = at; p < end; p++) {
         if (memcmp(p, "panic(", 6)) continue;
         int n = 0;
         while (n < 1200 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
         printf("guest's panic text: %.*s\n", n, p);
-        return;
+        return true;
     }
+    return false;
 }
 
 static int by_page_count(const void *a, const void *b) {
@@ -599,12 +603,12 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     if (o->vsock_dir) {
         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
                           .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
-        if (o->command) listener = ask_listen(o->vsock_dir, READY_PORT);
-        if ((o->command && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
+        if (o->commands) listener = ask_listen(o->vsock_dir, READY_PORT);
+        if ((o->commands && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
             printf("error: the devices can't be made in %s\n", o->vsock_dir);
             return VM_NOT_RUN;
         }
-        if (o->command && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
+        if (o->commands && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
     }
     clock_offset = mach_absolute_time();
     pthread_attr_t a;
@@ -640,7 +644,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     }
     double stopped = now_ms();
     if (line_len) uart_char('\n');
-    if (o->serial) return stop_how;
+    if (o->serial) return stop_how == VM_RESTARTED && print_panic() ? VM_CRASHED : stop_how;
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
            l->virt_base, l->entry_pa);

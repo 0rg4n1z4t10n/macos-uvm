@@ -4,6 +4,9 @@
 /* Where the base's one volume starts in base.img, after the partition table. */
 #define VOLUME_AT (1 << 20)
 
+/* base.img, or the file given to use_base. */
+NSString *base_image(void);
+void use_base(NSString *path);
 uint64_t base_size(void);
 /* QEMU's virt machine. */
 machine plain_machine(int cpus);
@@ -14,6 +17,7 @@ int prepare_kernel(void);
 /* Makes the machine's memory larger when the words ask for the base as a RAM disk. The guest counts the disk as its own memory. */
 bool make_room(machine *m, const char *args);
 /* Maps memory for the machine and puts all that the kernel needs in it. Words in ARGS that start with + are not for the kernel: +own starts the
- * prepared RAM disk, +base the base, mapped as a RAM disk, +base-disk the base on a disk device, +node/property=number sets a value in the
+ * prepared RAM disk, +base the base, mapped as a RAM disk, +base-disk the base on a disk device, +gfx keeps the
+ * graphics card in the device tree, +node/property=number sets a value in the
  * device tree, +sleep keeps Image4's waits. */
 int load(const machine *m, const char *args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l);
