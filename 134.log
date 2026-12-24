@@ -1,0 +1,136 @@
+== 134
+ROW tag                fw kernel  load1  ready    cmd
+-post-upgrade
+<key>basesystem-shutdown</key>
+<key>commit-boot-mode</key>
+<key>finish-demo-restore</key>
+<key>PerformInBaseSystem</key>
+<key>PerformInRestore</key>
+<key>restore-datapartition</key>
+<key>select-boot-mode</key>
+<string>/Library/Apple/usr/libexec/finish_demo_restore</string>
+<string>/usr/libexec/rc.basesystem_shutdown</string>
+<string>commit-boot-mode</string>
+<string>select-boot-mode</string>
+after the userspace pivot & reboot, os_variant_is_basesystem() should not be true
+BaseSystem environment starting.
+basesystem-shutdown
+boot mode = %s
+Boot mode forced.
+boot-mode committed: %s
+boot-mode forced to (%s) skipping set: %s
+boot-mode set by sysctl: %s
+can't ask for the string for 'none' boot mode!
+Cannot set boot-mode after it has been committed: (%s, %s)
+com.apple.private.xpc.launchd.persist-to-boot-mode
+commit-boot-mode
+entering ondemand mode
+exiting ondemand mode
+finish-demo-restore
+hw.%s
+hw.osenvironment
+in initial on-demand
+kern.apfsprebootuuid
+kern.bootargs
+kern.bootobjectspath
+kern.bootuuid
+kern.hostname
+kern.initproc_spawned
+kern.iossupportversion
+kern.maxfiles
+kern.maxfilesperproc
+kern.maxproc
+kern.maxprocperuid
+kern.minimalboot
+kern.netboot
+kern.osproductversion
+kern.osproductversioncompat
+kern.osrelease
+kern.osreleasetype
+kern.osversion
+kern.proc.all
+kern.roots_installed
+kern.serverperfmode
+kern.syscall_rejection_masks
+kern.willshutdown
+kern.willuserspacereboot
+kern.workload_config
+no recovery mode
+on-demand count = %d
+OnDemand
+Operating in pure on-demand mode. Ignoring events
+pended nondemand spawn = %s
+pended nondemand spawn failed: %d
+pending spawn, domain in on-demand-only mode: %s
+PerformInBaseSystem
+PerformInRestore
+Please switch away from OnDemand to KeepAlive.
+post-upgrade
+PureOnDemand
+recoveryos
+Restore
+Restore environment starting.
+restore-datapartition
+restored upon exiting single-user mode.
+select-boot-mode
+sysctl hw.targettype was not set
+System/Volumes/BaseSystem
+This key does not do anything: OnDemand
+Unable to reload kern.osversion: %d
+underflow of on-demand count
+Unknown boot-mode: %d
+ROW restore-log      0.82   0.83   9.08  15.88  16.26 | guest: net disk  start 15.08 listen 15.08 now 15.08 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 -restore
+  11.270 com.apple.xpc.launchd|2026-12-24 10:26:46.366601 <Notice>: boot-mode set by sysctl: recovery
+  11.382 com.apple.xpc.launchd|2026-12-24 10:26:46.426235 (system) <Notice>: entering ondemand mode
+  11.426 com.apple.xpc.launchd|2026-12-24 10:26:46.465616 (fsck) <Notice>: Skipping boot-task
+  13.363 [System Event] [12535988413] [INFO] [Subsystem: launchd] [Event: fsck] Skipping boot-task
+  13.502 com.apple.xpc.launchd|2026-12-24 10:26:48.462825 (select-boot-mode) <Notice>: Doing boot task
+  13.522 com.apple.xpc.launchd|2026-12-24 10:26:48.462869 (commit-boot-mode) <Notice>: Doing boot task
+  13.531 com.apple.xpc.launchd|2026-12-24 10:26:48.462885 <Notice>: boot-mode committed: recovery
+  13.584 [System Event] [12774594677] [INFO] [Subsystem: launchd] [Event: select-boot-mode] Doing boot task
+  13.594 [System Event] [12785190441] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+  13.648 com.apple.xpc.launchd|2026-12-24 10:26:48.761503 (restore-datapartition) <Notice>: Doing boot task
+  15.197 com.apple.xpc.launchd|2026-12-24 10:26:50.312721 (mount-phase-2) <Notice>: Skipping boot-task
+  15.210 com.apple.xpc.launchd|2026-12-24 10:26:50.313112 (enable-swap) <Notice>: Skipping boot-task
+  15.331 com.apple.xpc.launchd|2026-12-24 10:26:50.443974 (deferred_install) <Notice>: Skipping boot-task
+  15.379 com.apple.xpc.launchd|2026-12-24 10:26:50.489536 (keystore-init) <Notice>: Skipping boot-task
+  15.436 com.apple.xpc.launchd|2026-12-24 10:26:50.522182 (dirs_cleaner) <Notice>: Skippi[System Event] [14596386619] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot ta
+  15.461 [System Event] [14596528734] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Skipping boot-task
+  15.487 [System Event] [14596569519] [INFO] [Subsystem: launchd] [Event: enable-swap] Skipping boot-task
+  15.584 [System Event] [14596715059] [INFO] [Subsystem: launchd] [Event: deferred_install] Skipping boot-task
+  15.612 [System Event] [14596988902] [INFO] [Subsystem: launchd] [Event: keystore-init] Skipping boot-task
+  15.637 [System Event] [14597162392] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Skipping boot-task
+  15.639 ng boot-task
+  15.670 com.apple.xpc.launchd|2026-12-24 10:26:50.522672 (xpcroleaccountd) <Notice>: Skipping boot-task
+  15.682 [System Event] [14870439615] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+  15.696 com.apple.xpc.launchd|2026-12-24 10:26:50.522680 (init_featureflags) <Notice>: Skipping boot-task
+  15.709 [System Event] [14895594360] [INFO] [Subsystem: launchd] [Event: init_featureflags] Skipping boot-task
+  15.723 com.apple.xpc.launchd|2026-12-24 10:26:50.523392 (EndpointSecurity) <Notice>: Skipping boot-task
+  15.738 [System Event] [14922959273] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+  15.781 boot-task
+  15.800 [System Event] [14981796115] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+  15.813 com.apple.xpc.launchd|2026-12-24 10:26:50.523401 (tzinit) <Notice>: Skipping boot-task
+  15.829 [System Event] [15013650245] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+  15.844 com.apple.xpc.launchd|2026-12-24 10:26:50.523406 (dirhelper) <Notice>: Skipping boot-task
+  15.861 [System Event] [15043732240] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+  15.879 com.apple.xpc.launchd|2026-12-24 10:26:50.523409 (rootless-init) <Notice>: Skipping boot-task
+  15.898 [System Event] [15079209403] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+  15.912 com.apple.xpc.launchd|2026-12-24 10:26:50.523413 (finish-demo-restore) <Notice>: Skipping boot-task
+  15.932 [System Event] [15112290480] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+  15.946 com.apple.xpc.launchd|2026-12-24 10:26:50.523508 (systemstats) <Notice>: Skipping boot-task
+  15.967 [System Event] [15146507534] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+  15.984 com.apple.xpc.launchd|2026-12-24 10:26:50.523512 (prng_seedctl) <Notice>: Skipping boot-task
+  15.998 [System Event] [15183839961] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+  16.014 com.apple.xpc.launchd|2026-12-24 10:26:50.523626 (workload-properties-init) <Notice>: Skipping boot-task
+  16.030 [System Event] [15214010041] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+  16.045 com.apple.xpc.launchd|2026-12-24 10:26:50.523631 (init-exclavekit) <Notice>: Skipping boot-task
+  16.058 [System Event] [15245007171] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+  16.228 com.apple.xpc.launchd|2026-12-24 10:26:50.568264 (boot) <Notice>: Early boot complete. Continuing system boot.
+  16.246 [System Event] [15428305614] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+  16.309 com.apple.xpc.launchd|2026-12-24 10:26:50.624624 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.agent
+  16.466 com.apple.xpc.launchd|2026-12-24 10:26:50.641661 (cache-tag) <Notice>: Skipping boot-task
+  16.479 [System Event] [15665844974] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+  16.490 com.apple.xpc.launchd|2026-12-24 10:26:50.641662 (system) <Notice>: exiting ondemand mode
+hw.osenvironment: recovery
+ROW restore-1           -      -      -  13.21  13.57 | guest: net disk  start 11.83 listen 11.83 now 11.83 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 -restore
+no image launchd

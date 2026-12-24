@@ -1,0 +1,62 @@
+== 133
+ROW tag                fw kernel  load1  ready    cmd
+BaseSystem, gzip -6:  858353672 bytes of 1310756 KB on disk
+rec-base, gzip -6:  1162372384 bytes of 2048508 KB on disk
+BaseSystem, zstd -3 -T0:  782357197 bytes of 1310756 KB on disk
+rec-base, zstd -3 -T0:  1078316922 bytes of 2048508 KB on disk
+ROW trim-a           1.21   1.23   9.64  17.33  17.69 | guest: net disk  start 16.12 listen 16.12 now 16.13 | REBUILD=1 BOOT_TIMEOUT=100 PID1= TRIM=1 JOB=agent DISABLE=. BOOT_ARGS=serial=3
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 81 s
+  17.032 com.apple.xpc.launchd|2026-12-24 10:23:11.579345 (dirs_cleaner) <Notice>: Skippi[System Event] [15807983330] [INFO] [Subsystem: launchd] [Event: restore-datapart
+  17.052 [System Event] [15808028659] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Skipping boot-task
+  17.053 [System Event] [15808068677] [INFO] [Subsystem: launchd] [Event: enable-swap] Skipping boot-task
+  17.066 [System Event] [15808177572] [INFO] [Subsystem: launchd] [Event: sandbox-enable-root-translation] Doing boot task
+  17.076 [System Event] [15808218047] [INFO] [Subsystem: launchd] [Event: rc.cdrom] Doing boot task
+  17.088 [System Event] [15808253887] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+  17.098 [System Event] [15808302377] [INFO] [Subsystem: launchd] [Event: deferred_install] Skipping boot-task
+  17.106 [System Event] [15808353081] [INFO] [Subsystem: launchd] [Event: fips] Doing boot task
+  17.116 [System Event] [15808390025] [INFO] [Subsystem: launchd] [Event: keystore-init] Skipping boot-task
+  17.126 [System Event] [15808425947] [INFO] [Subsystem: launchd] [Event: cache-start] Doing boot task
+  17.136 [System Event] [15808635938] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Skipping boot-task
+  17.137 ng boot-task
+  17.165 com.apple.xpc.launchd|2026-12-24 10:23:11.580164 (xpcroleaccountd) <Notice>: Skipping boot-task
+  17.179 [System Event] [15969479829] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+  17.194 com.apple.xpc.launchd|2026-12-24 10:23:11.580169 (init_featureflags) <Notice>: Skipping boot-task
+  17.208 [System Event] [15998532027] [INFO] [Subsystem: launchd] [Event: init_featureflags] Skipping boot-task
+  17.222 com.apple.xpc.launchd|2026-12-24 10:23:11.580725 (EndpointSecurity) <Notice>: Skipping boot-task
+  17.237 [System Event] [16026206505] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+  17.277 com.apple.xpc.launchd|2026-12-24 10:23:11.580735 (rc.server) <Notice>: Skipping boot-task
+  17.290 [System Event] [16081287126] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+  17.303 com.apple.xpc.launchd|2026-12-24 10:23:11.580741 (tzinit) <Notice>: Skipping boot-task
+  17.315 [System Event] [16107504102] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+  17.333 com.apple.xpc.launchd|2026-12-24 10:23:11.580746 (dirhelper) <Notice>: Skipping boot-task
+  17.352 [System Event] [16137555316] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+  17.354 com.apple.xpc.launchd|2026-12-24 10:23:11.580749 (rootless-init) <Notice>: Skipping boot-task
+  17.365 [System Event] [16158166878] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+  17.377 com.apple.xpc.launchd|2026-12-24 10:23:11.580753 (finish-demo-restore) <Notice>: Skipping boot-task
+  17.389 [System Event] [16181357749] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+  17.400 com.apple.xpc.launchd|2026-12-24 10:23:11.580834 (systemstats) <Notice>: Skipping boot-task
+  17.410 [System Event] [16204351991] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+  17.422 com.apple.xpc.launchd|2026-12-24 10:23:11.580839 (prng_seedctl) <Notice>: Skipping boot-task
+  17.436 [System Event] [16227373623] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+  17.450 com.apple.xpc.launchd|2026-12-24 10:23:11.580992 (workload-properties-init) <Notice>: Skipping boot-task
+  17.462 [System Event] [16254675391] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+  17.479 com.apple.xpc.launchd|2026-12-24 10:23:11.580997 (init-exclavekit) <Notice>: Skipping boot-task
+  17.490 [System Event] [16281261393] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+  17.638 com.apple.xpc.launchd|2026-12-24 10:23:11.595492 (boot) <Notice>: Early boot complete. Continuing system boot.
+  17.652 [System Event] [16441851277] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+  17.834 com.apple.xpc.launchd|2026-12-24 10:23:11.614156 (cache-tag) <Notice>: Skipping boot-task
+  17.844 [System Event] [16636639597] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+launchd-a: not ready
+/dev/disk7s1      2871 1921       864    69%   59310 8849120    1%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 72 s
+mkrecovery: recovery inspected at 72 s
+mkrecovery: image changed at 102 s
+hdiutil: couldn't eject "disk6" - Resource busy
+ROW launchd-a           -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 PID1= EARLY= JOB=agent DISABLE=. BOOT_ARGS=serial=3
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 72 s
+ROW base-1              -      -      -   8.78   9.09 | guest: exec 5.972551 start 7.529726 mounted 7.536151 services 7.576376 data 7.840923 net 8.112 disk 8.124  start 7.89 listen 7.90 now 7.90 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW trim-1              -      -      -  13.80  14.10 | guest: net disk  start 12.96 listen 12.96 now 12.97 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+no image launchd
+[exit 0 after 583 s]

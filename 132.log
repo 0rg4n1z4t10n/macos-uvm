@@ -1,0 +1,27 @@
+== 132
+ROW tag                fw kernel  load1  ready    cmd
+ROW base-a              -      -      -   9.03   9.38 | guest: exec 6.248457 start 7.741786 mounted 7.751803 services 7.794986 data 8.191054 net 8.392 disk 8.340  start 8.20 listen 8.21 now 8.22 | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/empty.txt BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 59 s
+ROW base-1              -      -      -   8.35   8.63 | guest: exec 5.570867 start 7.206938 mounted 7.214967 services 7.248364 data 7.489337 net 7.773 disk 7.661  start 7.58 listen 7.58 now 7.60 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET base-1         started 8.63 | lookup (1537 ms) 10.17 | connected 10.20 | answer HTTP/1.1 301 10.23
+/System/Library/dyld/dyld_shared_cache_x86_64: 38.2 of 736.9 MB in memory, 350 ranges, in 895 parts of 64 KB (55.9 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 4.8 of 116.0 MB in memory, 57 ranges, in 125 parts of 64 KB (7.8 MB)
+/usr/lib/dyld: 0.6 of 1.0 MB in memory, 5 ranges, in 12 parts of 64 KB (0.8 MB)
+/usr/local/uvm/uvm-init: 0.1 of 0.3 MB in memory, 2 ranges, in 3 parts of 64 KB (0.2 MB)
+/usr/local/uvm/uvm-net: 0.1 of 0.3 MB in memory, 4 ranges, in 3 parts of 64 KB (0.2 MB)
+/usr/local/uvm/lookup: 0.0 of 0.1 MB in memory, 2 ranges, in 1 parts of 64 KB (0.1 MB)
+/usr/bin/true: 0.0 of 0.0 MB in memory, 1 ranges, in 1 parts of 64 KB (0.1 MB)
+/bin/sh: 0.0 of 0.0 MB in memory, 1 ranges, in 1 parts of 64 KB (0.1 MB)
+/bin/bash: 0.4 of 0.6 MB in memory, 10 ranges, in 9 parts of 64 KB (0.6 MB)
+51.6016 MB to read ahead
+ROW small-3             -      -      -   8.07   8.41 | guest: exec 5.835016 start 7.099436 mounted 7.105805 services 7.131683 data 7.294720 net 7.635 disk 7.611  start 7.39 listen 7.40 now 7.41 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET small-3        started 8.37 | lookup (1481 ms) 9.85 | connected 9.88 | answer HTTP/1.1 301 9.90
+ROW base-2              -      -      -   9.60   9.90 | guest: exec 7.229790 start 8.577907 mounted 8.584612 services 8.610545 data 8.868501 net 9.187 disk 8.999  start 8.90 listen 8.90 now 8.91 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET base-2         started 9.86 | lookup (2701 ms) 12.56 | connected 12.59 | answer HTTP/1.1 301 12.62
+ROW near-a              -      -      -  10.10  10.38 | guest: exec 6.463599 start 8.546747 mounted 8.552171 services 8.570554 data 8.924319 net 8.991 disk 9.035  start 8.93 listen 8.93 now 8.94 | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/warm-ssd.txt BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 56 s
+NET near-3         started 9.36 | lookup (453 ms) 9.81 | connected 9.85 | answer HTTP/1.1 301 9.88
+ROW near-3              -      -      -   9.09   9.56 | guest: exec 5.988689 start 8.110556 mounted 8.115006 services 8.166775 data 8.356568 net 8.474 disk 8.469  start 8.36 listen 8.36 now 8.37 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+[exit 0 after 227 s]

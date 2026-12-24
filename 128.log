@@ -1,0 +1,8 @@
+== 128
+note: vmm/live/128.sh:3: macOS's sed wants a suffix: sed -i ''
+1f84b946ece429a57311aaee19ca2581
+1f84b946ece429a57311aaee19ca2581
+ROW tag                fw kernel  load1  ready    cmd
+[exit 143 after 54 s]
+base-a: not ready
+ROW base-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/empty.txt BOOT_ARGS=serial=0

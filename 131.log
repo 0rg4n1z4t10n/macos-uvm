@@ -1,0 +1,31 @@
+== 131
+ROW tag                fw kernel  load1  ready    cmd
+ROW small-a          0.75   0.76  10.80  13.01  13.37 | guest: exec 10.250775 start 11.872992 mounted 11.879237 services 11.943219 data 12.224812 net 14.238 disk 12.370  start 12.26 listen 12.26 now 12.28 | REBUILD=1 BOOT_TIMEOUT=100 RESIGN=1 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/empty.txt BOOT_ARGS=serial=3
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 87 s
+PermissionError: [Errno 13] Permission denied: 'boot.kc'
+/tmp/uvm-rsys/System/Library/dyld/dyld_shared_cache_x86_64: signature of 5996544 bytes at 766738432 of 772734976, [{'length': 5990336, 'version': '0x20400', 'flags': '0x2', 'identifier': 'com.apple.dyld.cache.x86_64.development', 'special': 2, 'pages': 187192, 'limit': 766738432, 'hash size': 32, 'hash type': 2, 'platform': 0, 'page shift': 12}]
+/tmp/uvm-rsys/System/Library/dyld/dyld_shared_cache_x86_64: now 3747840 bytes
+/tmp/uvm-rsys/System/Library/dyld/dyld_shared_cache_x86_64.01: signature of 950272 bytes at 120668160 of 121618432, [{'length': 942912, 'version': '0x20400', 'flags': '0x2', 'identifier': 'com.apple.dyld.cache.x86_64.development', 'special': 2, 'pages': 29460, 'limit': 120668160, 'hash size': 32, 'hash type': 2, 'platform': 0, 'page shift': 12}]
+/tmp/uvm-rsys/System/Library/dyld/dyld_shared_cache_x86_64.01: now 589824 bytes
+  10.893 AMFI: code signature validation failed.
+  11.015 AMFI: code signature validation failed.
+  11.526 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  11.572 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  12.655 AMFI: code signature validation failed.
+  13.156 AMFI: code signature validation failed.
+NET small-1        started 7.95 | lookup (1729 ms) 9.68 | connected 9.71 | answer HTTP/1.1 301 9.74
+ROW small-1             -      -      -   7.60   7.86 | guest: exec 5.322746 start 6.516835 mounted 6.523450 services 6.548239 data 6.795803 net 8.450 disk 6.911  start 6.84 listen 6.85 now 6.85 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+no image base
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 5: 24677 Terminated: 15          outside "$t"
+NET small-2        started 7.98 | lookup (2518 ms) 10.49 | connected 10.52 | answer HTTP/1.1 301 10.55
+ROW small-2             -      -      -   7.56   7.99 | guest: exec 5.440942 start 6.644805 mounted 6.650025 services 6.672883 data 6.861054 net 9.498 disk 6.990  start 6.94 listen 6.94 now 6.95 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+ROW near-a              -      -      -   9.51   9.87 | guest: exec 6.911188 start 8.349844 mounted 8.354776 services 8.378960 data 8.581820 net 10.582 disk 8.732  start 8.65 listen 8.66 now 8.66 | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/warm-ssd.txt BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 97 s
+PermissionError: [Errno 13] Permission denied: 'boot.kc'
+ROW near-1              -      -      -   8.83   9.19 | guest: exec 6.225265 start 7.599331 mounted 7.606759 services 7.633773 data 8.011649 net 9.834 disk 8.133  start 8.06 listen 8.07 now 8.08 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+NET near-1         started 9.16 | lookup (1999 ms) 11.16 | connected 11.19 | answer HTTP/1.1 301 11.22
+NET near-2         started 7.90 | lookup (1686 ms) 9.59 | connected 9.62 | answer HTTP/1.1 301 9.65
+ROW near-2              -      -      -   7.66   7.94 | guest: exec 5.433216 start 6.773305 mounted 6.778010 services 6.805384 data 6.965371 net 8.657 disk 7.135  start 7.03 listen 7.04 now 7.05 | BOOT_TIMEOUT=100 NETKEY=com.apple.security.uvm-names-network-interfaces BOOT_ARGS=serial=0
+[exit 0 after 303 s]

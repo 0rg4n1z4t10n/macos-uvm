@@ -1,0 +1,26 @@
+== 130
+note: vmm/live/130.sh:3: macOS's sed wants a suffix: sed -i ''
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/turning/build/uvm-vmm-core: No such file or directory
+aeba806a0f5c34891651632716176708
+1f84b946ece429a57311aaee19ca2581
+ROW tag                fw kernel  load1  ready    cmd
+base-a: not ready
+/dev/disk9s1      2871 1062      1723    39%   59310 17649720    0%   /private/tmp/uvm-pack-to/sys
+repack: Preboot copied at 148 s
+mv: /Users/runner/work/macos-uvm/macos-uvm/out/vm/BaseSystem-3072m.cdr.new: No such file or directory
+acOS Base System
+disk3s2	Preboot
+ROW base-a              -      -      -      -      - | guest:   | REBUILD=1 BOOT_TIMEOUT=100 WARM=/Users/runner/work/macos-uvm/macos-uvm/out/empty.txt BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 332 s
+no image base
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 4: 18969 Terminated: 15          outside "$t"
+0 MB to read ahead
+no image base
+uvmctl: cannot connect to vm/vsock/connect: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-130.sh: line 10: 19132 Terminated: 15          outside "$t"
+no image base
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/image.sh: line 5: 19224 Terminated: 15          outside "$t"
+no image base
+[exit 0 after 329 s]
