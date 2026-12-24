@@ -97,6 +97,7 @@ for var in ${@:-$(field "try.$hv")}; do
   python3 "$VMM/ci/mkopencore.py" "$osxkvm/OpenCore" "oc-$tag" --product "$product" --scan-policy 0x301 --kexts "$kexts" \
     $([ "$hv" = uvm ] && echo --memory-mb "$mem") \
     --log "$oclog" --boot-args "$args $(field boot_args) $(variant "$var" boot_args)" > /dev/null
+  python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "{\"PlatformInfo\": {\"Generic\": {\"SystemUUID\": \"$(uuidgen)\"}}}"
   oc=$(field opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   oc=$(variant "$var" opencore); [ -n "$oc" ] && python3 "$here/tweak.py" "oc-$tag/EFI/OC/config.plist" "$oc"
   if [ -n "${OCDEBUG:-}" ]; then
