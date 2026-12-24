@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <net/if.h>
+#include <netdb.h>
 #include <netinet/in.h>
 #include <poll.h>
 #include <signal.h>
@@ -1347,13 +1348,34 @@ static int serve(int listener)
     }
 }
 
+/* The first lookup on a system takes long, for the libraries that getaddrinfo loads. One that nobody waits
+ * for has them in memory for the first that somebody does. */
+static void first_lookup(void)
+{
+    signal(SIGCHLD, SIG_IGN);
+    if (fork())
+        return;
+    nice(10);
+    usleep(200000);
+    struct addrinfo hints = { .ai_family = AF_INET, .ai_socktype = SOCK_STREAM }, *list;
+    int failed = getaddrinfo("localhost", "80", &hints, &list);
+    if (verbose)
+        say("first lookup: %d", failed);
+    _exit(0);
+}
+
 int dns_main(int argc, char **argv)
 {
+    int look = 0;
     const char *path = "/var/run/mDNSResponder";
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
         if (!strcmp(a, "-v")) {
             verbose = 1;
+            continue;
+        }
+        if (!strcmp(a, "--look")) {
+            look = 1;
             continue;
         }
         if (v && !strcmp(a, "--socket")) {
@@ -1366,7 +1388,7 @@ int dns_main(int argc, char **argv)
             nservers++;
             fixed_servers = 1;
         } else {
-            fprintf(stderr, "usage: dns [--upstream IP[:PORT]]... [--socket PATH] [--resolv FILE] [--hosts FILE] [-v]\n");
+            fprintf(stderr, "usage: dns [--upstream IP[:PORT]]... [--socket PATH] [--resolv FILE] [--hosts FILE] [--look] [-v]\n");
             return 64;
         }
         i++;
@@ -1382,5 +1404,7 @@ int dns_main(int argc, char **argv)
         return 1;
     refresh_servers();
     say("listening on %s, %d server%s", path, nservers, nservers == 1 ? "" : "s");
+    if (look)
+        first_lookup();
     return serve(listener);
 }

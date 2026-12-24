@@ -7,6 +7,7 @@
  *   uvm.shell=1      also run the serial console shell (shell.sh)
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
+ *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
@@ -506,6 +507,8 @@ int init_main(int argc, char **argv)
 	sethostname(name, (int)strlen(name));
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
+	if (on("uvm.look", false))
+		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);
 	services[SHELL].enabled = on("uvm.shell", false);
 	int ends[2];

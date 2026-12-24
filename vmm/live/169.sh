@@ -1,20 +1,31 @@
-# On the HFS+ base: extra disks (an HFS+ layer, an APFS data disk), the Data volume, and the hand-over to launchd with a command running across it. Two starts.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; declare -F mounted > /dev/null || eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+# Where the first name lookup waits, on the HFS+ base with the fast settings: the memory that the kernel takes into use 5 s after its start (base), 60 s after it (late), late with a lookup by our own service beforehand (look). Six starts each, in turns.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
+export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
-withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; wc -l jobs.spec; EXTRA=$PWD/jobs.spec hfsimage hfsjobs; }
-mounted withjobs; ls -l hfsjobs/disk.img; export HFS=hfsjobs
-[ -f layer.dmg ] || hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg
-[ -f data.dmg ] || hdiutil create -quiet -size 256m -fs APFS -volname data -layout GPTSPUD data.dmg
-export DISKS="layer.dmg data.dmg"
-for r in 1 2; do
-  t=hfs-jobs$r; BOOT_ARGS="$KCARGS" one $t
-  guest $t 'cat /var/run/uvm-disks.txt; mount; echo a > /Volumes/layer1/f$$ && echo layer1 written; echo b > /Volumes/data/f$$ && echo data written; echo c > /private/var/tmp/x && echo Data volume written; ls -ld /Users /private/var/tmp; ls /Volumes/layer1 /Volumes/data; ps axo pid,ppid,command | tail -12'
-  (sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 60 -- /bin/sh -c 'for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo $i; sleep 1; done; echo went on across it' | tail -1) & l=$!
-  (n=0; for i in $(seq 60); do sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 10 -- /usr/bin/true || n=$((n + 1)); done; echo "60 short commands across it, $n failed") & m=$!
-  sleep 1; guest $t 'kill -USR1 1'; wait $l $m
-  guest $t 'ps axo pid,ppid,etime,command | head -40; launchctl list | head -40; cat /var/run/uvm-net.txt; mount; ls /Volumes; curl -s -o /dev/null -w "%{http_code} in %{time_total} s\n" https://github.com; cat /private/var/tmp/x; dmesg | tail -8'
-  tail -c 1500 vm-$t/serial.log; down $t
-done
+cp log/warm.txt "$W/vmm/guest/build/warm"; rm -rf hfscode; mounted hfsimage hfsall; export HFS=hfsall; cat hfsall/disk.img > /dev/null
+net() { # as soon as a command runs: address, name found, web answer, on the host's clock and by the kernel's
+  guest "$1" '/usr/local/uvm/lookup -t github.com & until [ -s /var/run/uvm-net.txt ]; do sleep 0.02; done; echo address; wait' 2> /dev/null | python3 -c '
+import sys, time
+t0, tag = float(open("vm-%s/t0" % sys.argv[1]).read()), sys.argv[1]
+print("NET", tag, " ".join("%s %.2f" % (l.strip().replace(" ", "_"), time.time() - t0) for l in iter(sys.stdin.readline, "")))' "$1" | tee -a log/net.txt
+}
+k=(base late look)
+for r in 1 2 3 4 5 6; do
+  for i in 0 1 2; do
+    v=${k[$(((i * (r % 2 ? 1 : 2) + r) % 3))]} later=60000 a=""
+    case $v in base) later=5000 ;; look) a=uvm.look=1 ;; esac
+    UVM_VMM_PAGES_LATER=$later BOOT_ARGS="$KCARGS $a" one hfs-$v-$r | grep -v kcboot; net hfs-$v-$r
+    [ $r = 6 ] && guest hfs-$v-6 'sleep 1; /usr/local/uvm/lookup github.com | grep "ms"; sysctl vm.page_free_count'
+    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+  done
+done > log/169-boots.txt
+grep NET log/169-boots.txt; python3 "$H/ci/marks.py" log/rows.txt base late look; tail -12 log/169-boots.txt | cut -c1-300
+python3 - <<'P'
+import re, statistics
+got = {}
+for l in open("log/net.txt"):
+    m = re.match(r"NET hfs-(\w+)-\d+ .*address ([\d.]+)", l); t = dict(re.findall(r"(started|address|lookup|answer)\S* ([\d.]+)", l))
+    if m and "answer" in t: got.setdefault(m[1], []).append([float(t[k]) for k in ("started", "address", "lookup", "answer")])
+for k, v in got.items(): print("%-5s started %.2f address %.2f lookup %.2f answer %.2f  (%d)" % ((k,) + tuple(statistics.median(c) for c in zip(*v)) + (len(v),)))
+P
