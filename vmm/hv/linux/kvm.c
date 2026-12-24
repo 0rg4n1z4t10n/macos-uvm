@@ -68,7 +68,7 @@ struct vcpu_kvm {
 	struct kvm_regs regs;	/* what KVM has */
 	struct kvm_sregs sregs;
 	uint64_t nextrip;
-	bool events_changed, started;
+	bool events_changed, refused_msr, started;
 	struct access acc;
 	uint64_t exits[64], vectors[256], last_rip;
 	uint32_t last_exit, last_port;
@@ -730,7 +730,7 @@ take_access(int vcpuid)
 
 	if (a->kind == KVM_EXIT_X86_RDMSR || a->kind == KVM_EXIT_X86_WRMSR) {
 		if (vm_entry_intinfo(the_vm, vcpuid, &info))
-			v->run->msr.error = 1;
+			v->run->msr.error = 1, v->refused_msr = true;
 		else if (a->in)
 			v->run->msr.data = (uint32_t)r->rax | r->rdx << 32;
 		a->left = 0;
@@ -765,7 +765,8 @@ inject(int vcpuid, struct vlapic *vlapic)
 	struct kvm_vcpu_events *ev = &run->s.regs.events;
 	struct kvm_interrupt irq;
 	uint64_t info;
-	bool exception = false;
+	/* KVM drops an interrupt that comes with the #GP of a refused MSR access. */
+	bool exception = v->refused_msr;
 	int extint, vector;
 
 	run->request_interrupt_window = 0;
@@ -1019,7 +1020,7 @@ kvm_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *susp
 		if (error != 0)
 			run->exit_reason = KVM_EXIT_INTR;
 		v->acc.state = NO_ACCESS;
-		v->events_changed = false;
+		v->events_changed = v->refused_msr = false;
 		v->regs = run->s.regs.regs;
 		v->sregs = run->s.regs.sregs;
 		v->last_rip = v->regs.rip;

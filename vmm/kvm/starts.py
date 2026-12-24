@@ -7,7 +7,8 @@ FILE is a firmware (.fd) or a kernel collection of our own XNU (.kc, vmm/kernel/
 starts without firmware; -r gives it a disk in memory with process 1, -a its boot arguments. A start is good when the
 regular expression TEXT comes out of the serial port (default: the shell, the message for a machine without disks, or
 the last line of our process 1). The output of bad starts, with the VMM's own at the end, is kept in FOLDER; -v prints
-it for every start. UVM_VMM names the VMM's program. Apple's kernels don't belong here: they stay on Macs.
+it for every start. UVM_VMM names the VMM's program. XNU sees an Intel processor on
+any host. Apple's kernels don't belong here: they stay on Macs.
 """
 import argparse
 import concurrent.futures
@@ -35,7 +36,11 @@ def start(number, o, more):
         boot = f"kcboot,{o.firmware},{uuid.uuid4()},{o.arguments}{' rd=md0' if o.ramdisk else ''}"
     command = [VMM, "-A", "-H", "-P", "-u", "-w", "-c", str(o.cpus), "-m", f"{o.megabytes}M", "-s", "0:0,hostbridge",
                *more, "-s", "31,lpc", "-l", "com1,stdio", "-f", boot]
-    environment = dict(os.environ, **({"UVM_VMM_RAMDISK": o.ramdisk} if o.ramdisk else {}))
+    environment = dict(os.environ)
+    if o.firmware.endswith(".kc"):
+        environment["UVM_KVM_INTEL"] = "1"
+    if o.ramdisk:
+        environment["UVM_VMM_RAMDISK"] = o.ramdisk
     out, first, done = b"", None, None
     began = time.monotonic()
     with tempfile.TemporaryFile() as errors:

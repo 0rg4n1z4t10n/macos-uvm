@@ -338,6 +338,27 @@ static enum result pit_over_pic(unsigned mode)
 	return r;
 }
 
+/* KVM forgets an interrupt that user space hands it together with a #GP. */
+CHECK(224, msr_fault_interrupts, "interrupts-with-msr-faults")
+{
+	uint32_t before = irqs[0][VEC_TIMER], faults = 0, last = before;
+	uint64_t end = now_ns() + 300 * NS_PER_MS, seen = now_ns();
+	timer_start(VEC_TIMER, true, 20000);
+	while (now_ns() < end) {
+		uint32_t lo = 0, hi = 0;
+		faults += TRAP("rdmsr", : "+a"(lo), "+d"(hi) : "c"(0x1234567) : "r11");
+		if (irqs[0][VEC_TIMER] != last)
+			last = irqs[0][VEC_TIMER], seen = now_ns();
+		else if (now_ns() - seen > 100 * NS_PER_MS)
+			break;
+	}
+	timer_stop();
+	uint32_t isr = lapic_read(0x100 + VEC_TIMER / 32 * 16);
+	note("%u interrupts, %u faults", last - before, faults);
+	REQUIRE(!(isr >> VEC_TIMER % 32 & 1), "the timer's interrupt was lost");
+	return last - before > 10;
+}
+
 CHECK(230, pic_mode2, "pic-pit-mode2") { return pit_over_pic(2); }
 CHECK(231, pic_mode3, "pic-pit-mode3") { return pit_over_pic(3); }
 CHECK(232, ioapic_mode2, "ioapic-pit-mode2") { return pit_over_ioapic(2); }
