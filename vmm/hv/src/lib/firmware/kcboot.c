@@ -7,6 +7,8 @@
  * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address,
  * so the kernel's own relocations have nothing to do; the kernel applies the
  * kexts' chained fixups itself from KC_hdrs_vaddr (i386_slide_and_rebase_image).
+ * Up to macOS 10.15 it is one MH_EXECUTE with the kexts in __PRELINK_TEXT instead,
+ * unpacked by vmm/tools/unpack-kernel.py; there the kernel moves the kexts itself.
  * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
  * name of the collection's folder in the Preboot volume), or media= and the UUID of
  * the root's partition. The kernel is entered at _pstart in 32-bit protected
@@ -44,6 +46,8 @@
 #include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
+#define MH_EXECUTE 2
+#define MH_FILESET 12
 #define PAGE 0x1000ull
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
@@ -327,6 +331,8 @@ static const uint8_t *
 kernel_header(const uint8_t *kc)
 {
 	const uint8_t *lc = kc + 32;
+	if (((const uint32_t *)kc)[3] == MH_EXECUTE)
+		return kc;
 	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
 		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
 		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
@@ -1134,10 +1140,13 @@ kcboot(void)
 	}
 
 	const uint32_t *mh = (const uint32_t *)kc;
-	if (mh[0] != 0xfeedfacf || mh[3] != 12) {
-		fprintf(stderr, "kcboot: %s is not a kernel collection\n", config.kc);
+	if (st.st_size < 32 || mh[0] != 0xfeedfacf || (mh[3] != MH_FILESET && mh[3] != MH_EXECUTE)) {
+		bool packed = st.st_size >= 32 && (memcmp(kc, "comp", 4) == 0 || memcmp(kc, "\xca\xfe\xba\xbe", 4) == 0);
+		fprintf(stderr, "kcboot: %s is not a kernel collection%s\n", config.kc,
+		    packed ? ", but a packed kernel: vmm/tools/unpack-kernel.py unpacks it" : "");
 		exit(1);
 	}
+	bool fileset = mh[3] == MH_FILESET;
 	const uint8_t *lc = kc + 32, *kext_list = NULL;
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
@@ -1166,7 +1175,7 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				if (drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+				if (fileset && drop_linkedit && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
 					link_vm = vmaddr, link_size = vmsize, link_off = fileoff, link_file = filesize;
 					lc += size;
 					continue;
@@ -1430,7 +1439,7 @@ prepared:
 #undef RANGE
 
 	struct boot_args *ba = gpa(ba_pa);
-	ba->Revision = 1;
+	ba->Revision = fileset;
 	ba->Version = 2;
 	ba->efiMode = 64;
 	const char *bf = getenv("UVM_VMM_BOOT_FLAGS");
@@ -1456,7 +1465,7 @@ prepared:
 	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
 	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
 	ba->Video.v_display = 2;
-	ba->KC_hdrs_vaddr = mh_vm;
+	ba->KC_hdrs_vaddr = fileset ? mh_vm : 0;
 
 	uint64_t *gdt = gpa(gdt_pa);
 	gdt[1] = 0x00cf9a000000ffffull;
