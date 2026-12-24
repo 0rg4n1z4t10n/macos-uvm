@@ -1,0 +1,33 @@
+0.0.4
+making the recovery base (macOS ? , direct boot, needs sudo)
+base apple-recovery@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+booting the recovery VM (vmm)
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start refused its arguments or files); logs in /Users/runner/Library/Application Support/macos-uvm/tmp/build-deb7af63/logs
+FAIL: build (183.4 s)
+IMAGE  MACOS  DISK  ON DISK  CREATED
+base apple-recovery@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+data disk from cache
+booting the recovery VM (vmm)
+uvm: error: VM backend exited with status 1: uvm: error: boot-failed: the VM did not start (try 1: uvm-start refused its arguments or files); logs in /Users/runner/Library/Application Support/macos-uvm/tmp/build-6ec1ec2b/logs
+FAIL: cached rebuild (23.4 s)
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: push --dry-run lists the layer's files, no Apple files
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: run COMMAND: exit code 7 comes back (0.2 s)
+FAIL: run COMMAND: output comes back
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: the build step's file is in the pulled image
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: stdin reaches the command
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: the layer's bin folder is on PATH (uvm-layer.json)
+uvm: error: not-found: image local/recovery-test:latest not found
+FAIL: run -d
+uvm: error: not-found: instance rt not found
+FAIL: cp into the instance
+uvm: error: not-found: instance rt not found
+FAIL: cp out of the instance
+uvm: error: not-found: instance rt not found
+FAIL: stop through the agent (0.2 s)
+uvm: error: not-found: instance rt not found
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
