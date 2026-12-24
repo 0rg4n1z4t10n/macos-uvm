@@ -2,8 +2,8 @@
 """Is a package at an address Apple's own and whole? pkgcheck.py URL [all]
 
 Reads the package's table of contents and signature, not the package: the signature covers the table, the table
-holds a checksum of every file in it. Checks the signature up to Apple's root certificate, the size against the
-table, and the checksum of the small files. With "all" it reads the whole package once and checks every file.
+holds a checksum of every file in it. Checks the signature up to Apple's root certificate and the size against the
+table. With "all" it reads the whole package once and checks every file.
 Nothing is kept.
 """
 import base64, hashlib, os, struct, subprocess, sys, tempfile, time, urllib.request, zlib
@@ -13,32 +13,57 @@ ROOT = "b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024"  # App
 url, everything = sys.argv[1], "all" in sys.argv[2:]
 
 
-def read(at, size):
-    for n in range(5):
-        try:
-            q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (installer source check)", "Range": "bytes=%d-%d" % (at, at + size - 1)})
-            r = urllib.request.urlopen(q, timeout=180)
-            if r.status != 206 and at:
-                sys.exit("PKG no ranges at this address (status %d)" % r.status)
-            return r
-        except Exception as e:
-            print("  again:", e, flush=True)
-            time.sleep(20 * (n + 1))
-    sys.exit("PKG no answer")
+class Stream:
+    """The package from its first byte on, in one read; goes on from where it was when the connection ends."""
+
+    def __init__(self):
+        self.at, self.r, self.total, self.tries = 0, None, 0, 0
+
+    def open(self):
+        q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (installer source check)", **({"Range": "bytes=%d-" % self.at} if self.at else {})})
+        self.r = urllib.request.urlopen(q, timeout=300)
+        if self.r.status == 200:
+            self.total = int(self.r.headers.get("Content-Length") or 0)
+            left = self.at
+            while left:
+                b = self.r.read(min(1 << 20, left))
+                if not b:
+                    raise OSError("ended while skipping")
+                left -= len(b)
+
+    def read(self, size):
+        out = b""
+        while len(out) < size:
+            try:
+                if self.r is None:
+                    self.open()
+                b = self.r.read(min(1 << 20, size - len(out)))
+                if not b:
+                    raise OSError("ended at %d" % self.at)
+                out += b
+                self.at += len(b)
+                self.tries = 0
+            except Exception as e:
+                self.r = None
+                self.tries += 1
+                print("  again at %d: %s" % (self.at, e), flush=True)
+                if self.tries > 5:
+                    sys.exit("PKG ends at %d of %d bytes" % (self.at, self.total))
+                time.sleep(20 * self.tries)
+        return out
 
 
-r = read(0, 28)
-total = int((r.headers.get("Content-Range") or "/0").split("/")[1] or 0)
-magic, head, _, packed, size, kind = struct.unpack(">4sHHQQI", r.read(28))
+start = time.time()
+stream = Stream()
+magic, head, _, packed, size, kind = struct.unpack(">4sHHQQI", stream.read(28))
 if magic != b"xar!":
     sys.exit("PKG not a package")
-table = read(head, packed).read(packed)
+stream.read(head - 28)
+table = stream.read(packed)
 toc = ET.fromstring(zlib.decompress(table)).find("toc")
 heap = head + packed
 style = toc.find("checksum").get("style").replace("-", "")
 digest = hashlib.new(style, table).digest()
-at, n = int(toc.find("checksum/offset").text), int(toc.find("checksum/size").text)
-same = read(heap + at, n).read(n) == digest
 entries = []
 
 
@@ -54,6 +79,9 @@ def walk(node, path):
 
 walk(toc, "")
 end = heap + max(o + l for o, l, *_ in entries)
+first = stream.read(min(o for o, l, *_ in entries))  # the table's checksum and the signatures
+at, n = int(toc.find("checksum/offset").text), int(toc.find("checksum/size").text)
+same = first[at:at + n] == digest
 s = toc.find("signature")
 chain = [base64.b64decode(c.text) for c in s.iter() if c.tag.endswith("X509Certificate")]
 at, n = int(s.findtext("offset")), int(s.findtext("size"))
@@ -61,7 +89,7 @@ with tempfile.TemporaryDirectory() as d:
     f = lambda x: os.path.join(d, x)
     for i, c in enumerate(chain):
         subprocess.run(["openssl", "x509", "-inform", "DER", "-out", f("%d.pem" % i)], input=c, check=True)
-    open(f("sig"), "wb").write(read(heap + at, n).read(n))
+    open(f("sig"), "wb").write(first[at:at + n])
     open(f("digest"), "wb").write(digest)
     open(f("key"), "wb").write(subprocess.run(["openssl", "x509", "-in", f("0.pem"), "-pubkey", "-noout"], stdout=subprocess.PIPE, check=True).stdout)
     signed = subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", f("key"), "-sigfile", f("sig"), "-in", f("digest"), "-pkeyopt", "digest:" + style], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode == 0
@@ -72,26 +100,22 @@ with tempfile.TemporaryDirectory() as d:
 apple = up.returncode == 0 and hashlib.sha256(chain[-1]).hexdigest() == ROOT
 print("PKG %s" % url)
 print("PKG table's checksum %s, signature %s, chain to Apple's root %s, %s" % ("good" if same else "WRONG", "good" if signed else "WRONG", "good" if apple else "WRONG " + up.stdout.strip()[-200:], who))
-print("PKG %d bytes there, %d by the table: %s" % (total, end, "whole" if total == end else "DIFFERENT"))
+total = stream.total
+print("PKG %d bytes there, %d by the table: %s" % (total, end, "whole" if total == end else "DIFFERENT"), flush=True)
 good = same and signed and apple and total == end
-for o, l, how, want, p in sorted(entries):
-    if l > 64 << 20 and not everything:
-        print("PKG   %s, %d bytes, %s %s: not read" % (p, l, how, want))
+for o, l, how, want, p in sorted(set(entries)) if everything else ():
+    if heap + o < stream.at:
+        print("PKG   %s: shares its bytes with the file before" % p)
         continue
-    h, done, stream = hashlib.new(how.replace("-", "")), 0, None
-    while done < l:
-        stream = stream or read(heap + o + done, l - done)
-        try:
-            b = stream.read(min(1 << 20, l - done))
-        except Exception:
-            b = b""
-        if not b:
-            stream = None
-            continue
+    stream.read(heap + o - stream.at)
+    h, left = hashlib.new(how.replace("-", "")), l
+    while left:
+        b = stream.read(min(1 << 20, left))
         h.update(b)
-        done += len(b)
+        left -= len(b)
     ok = h.hexdigest() == want
     good &= ok
     print("PKG   %s, %d bytes: %s" % (p, l, "good" if ok else "WRONG"), flush=True)
+print("PKG %s after %d s" % ("every byte read" if everything else "contents not read", time.time() - start))
 print("PKG result: %s" % ("good" if good else "NOT GOOD"))
 sys.exit(not good)

@@ -91,10 +91,10 @@ None has started a version of macOS yet.
 | 0004 | No zeroing of zeros on 10.7 to 26, not only from 15.4 | Later 12 to 15.3 have other numbers for the same flag; older ones call a function, and that call goes | found exactly once in all 15; 1 byte changes, or the 5 of the call |
 | 0005 | `uvm-init` names the network card on 11 and 12 | `host_get_io_master` is in every version, `host_get_io_main` only from 13 | builds; that name is in the public source of 10.7 to 26 |
 | 0006 | The smaller step for page records on 11 to 13 | The same number stands near the same variable in a second function there, so the loader left both alone | now one place in each |
-| 0007 | `netkey.py` on 26 | There is room behind the driver's code when there is none before it | a made-up collection of that form; 26's own isn't tried yet |
+| 0007 | `netkey.py` on 26 | There is room behind the driver's code when there is none before it | 26.6.2's own collection: both checks accept our key |
 
 `compat/ci/loader-check.sh VERSION` does the check: it builds the VMM's own loader as a Linux program, gives it Apple's kernel from the recovery system, and compares
-guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510)).
+guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([all 15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510); [10.9, 10.15, 11, 15 and 26 on today's branches](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51673865404)).
 `vmm/hv/tests/test_kcboot.py` does the same with made-up kernels in a few seconds and needs no download.
 
 #### Which changes find their place by themselves
