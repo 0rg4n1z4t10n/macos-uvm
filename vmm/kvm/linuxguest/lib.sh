@@ -1,5 +1,6 @@
 cpus() {
 	echo "$(nproc) of $cpus online; $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+	echo " tsc flags: $(grep -m1 ^flags /proc/cpuinfo | tr " " "\n" | grep tsc | tr "\n" " ")"
 	[ "$(nproc)" = "$cpus" ]
 }
 

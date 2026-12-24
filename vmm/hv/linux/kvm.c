@@ -326,6 +326,53 @@ supported(const struct kvm_cpuid2 *s, uint32_t leaf, uint32_t sub, int reg)
 }
 
 /*
+ * UVM_KVM_INTEL=1: an AMD host shows the guest an Intel Penryn with the host's
+ * instructions, since XNU starts on Intel's processors only.
+ */
+static void
+pose_as_intel(struct kvm_cpuid2 *t)
+{
+	for (uint32_t i = 0; i < t->nent; i++) {
+		struct kvm_cpuid_entry2 *e = &t->entries[i];
+		uint32_t caches[3][4] = {	/* 32 kB of data, 32 kB of code, 4 MB for both */
+			{ 0x121, 7 << 22 | 63, 63 }, { 0x122, 7 << 22 | 63, 63 }, { 0x143, 15 << 22 | 63, 4095 },
+		};
+
+		switch (e->function) {
+		case 0:
+			if (e->ebx == 0x756e6547)
+				return;
+			e->ebx = 0x756e6547, e->edx = 0x49656e69, e->ecx = 0x6c65746e;
+			break;
+		case 1:
+			e->eax = 0x10677;
+			break;
+		case 2:
+			e->eax = 1, e->ebx = e->ecx = 0, e->edx = 0x2c307d;
+			break;
+		case 4:
+			if (e->index < 3)
+				e->eax = caches[e->index][0], e->ebx = caches[e->index][1], e->ecx = caches[e->index][2], e->edx = 1;
+			break;
+		case 0x80000000:
+			e->eax = 0x80000008, e->ebx = e->ecx = e->edx = 0;
+			break;
+		case 0x80000001:
+			e->eax = e->ebx = 0;
+			e->ecx &= 1;
+			e->edx &= AMDID_SYSCALL | AMDID_NX | AMDID_PAGE1GB | AMDID_LM;
+			break;
+		case 0x80000005:
+			e->eax = e->ebx = e->ecx = e->edx = 0;
+			break;
+		case 0x80000006:
+			e->eax = e->ebx = e->edx = 0, e->ecx = 0x10008040;
+			break;
+		}
+	}
+}
+
+/*
  * What x86_emulate_cpuid() answers on macOS, less what KVM can't do. KVM keeps
  * the bits that depend on the guest's state (OSXSAVE, XSAVE size) up to date.
  */
@@ -372,6 +419,8 @@ set_cpuid(int vcpuid)
 			}
 		}
 	}
+	if (getenv("UVM_KVM_INTEL") != NULL)
+		pose_as_intel(t);
 	if (ioctl(vcpus[vcpuid].fd, KVM_SET_CPUID2, t) != 0)
 		xhyve_abort("kvm: KVM_SET_CPUID2 with %u entries: %s\n", t->nent, strerror(errno));
 	free(s);
