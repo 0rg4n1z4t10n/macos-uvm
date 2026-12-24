@@ -373,7 +373,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 96, &dt_va, 8);
     memcpy(ba + 104, &dt_len, 4);
     snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
-    memcpy(ba + 1144, &m->ram_size, 8);
+    memcpy(ba + 1144, m->shown_ram ? &m->shown_ram : &m->ram_size, 8);
     return 0;
 }
 

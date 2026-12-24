@@ -104,48 +104,64 @@ static int prepare_kernel(void) {
     return !ok;
 }
 
-/* Words that start with + are for the loader: +own starts the prepared RAM disk, +base the base disk, +node/property=number sets a value in the device tree. */
-static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep, bool *base) {
+typedef struct { bool own, sleep, base, base_disk; } words_given;
+
+/* Words that start with + are for the loader: +own starts the prepared RAM disk, +base the base, mapped as a RAM disk, +base-disk the base on a disk device, +node/property=number sets a value in the device tree. */
+static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
-        if ([w isEqual:@"+own"]) *own = true;
-        else if ([w isEqual:@"+sleep"]) *sleep = true;
-        else if ([w isEqual:@"+base"]) *base = true;
+        if ([w isEqual:@"+own"]) g->own = true;
+        else if ([w isEqual:@"+sleep"]) g->sleep = true;
+        else if ([w isEqual:@"+base"]) g->base = true;
+        else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
         else if ([w hasPrefix:@"+"]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else [rest addObject:w];
     }
     return [rest componentsJoinedByString:@" "];
 }
 
-static int map_over(uint8_t *at, size_t len, NSString *name) {
+static int map_over(uint8_t *at, size_t len, NSString *name, off_t from) {
     int fd = open(in_cache(name).fileSystemRepresentation, O_RDONLY);
-    void *got = fd < 0 ? MAP_FAILED : mmap(at, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0);
+    void *got = fd < 0 ? MAP_FAILED : mmap(at, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, from);
     if (got == MAP_FAILED) fprintf(stderr, "error: %s can't be mapped: %s\n", name.UTF8String, strerror(errno));
     close(fd);
     return got == MAP_FAILED ? -1 : 0;
 }
 
+/* The base's one volume without the partition table around it. */
+#define VOLUME_AT (1 << 20)
+
+static uint64_t base_size(void) {
+    struct stat st;
+    return stat(in_cache(@"base.img").fileSystemRepresentation, &st) || st.st_size <= 2 * VOLUME_AT ? 0 : (uint64_t)st.st_size - 2 * VOLUME_AT;
+}
+
+/* Memory for the machine that also holds what the words ask for. */
+static void make_room(machine *m, const char *args) {
+    if (![[@(args) componentsSeparatedByString:@" "] containsObject:@"+base"]) return;
+    m->shown_ram = m->ram_size;
+    m->ram_size += (base_size() + 0x1ffffff) & ~0x1ffffffull;
+}
+
 static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     NSMutableString *tree = [NSMutableString string];
-    bool own = false, sleep = false, base = false;
-    const char *args = take_words(@(all_args), tree, &own, &sleep, &base).UTF8String;
-    NSString *disk = own ? @"own-ramdisk.raw" : @"ramdisk.raw";
+    words_given g = {0};
+    const char *args = take_words(@(all_args), tree, &g).UTF8String;
+    NSString *disk = g.own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
-                      .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
-                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk,
+                      .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
+                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk || g.base,
                       .tree_values = tree.UTF8String};
-    if (base) {
-        NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
-        in.trustcache = map_file(@"base-trust.raw");
-        in.ramdisk.len = 0;
-        in.root_volume = volume.UTF8String;
-        if (!volume) return fprintf(stderr, "error: the base disk is missing\n"), -1;
-    }
+    NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
+    if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;
+    if (g.base_disk) in.root_volume = volume.UTF8String;
+    else if (g.base) in.ramdisk.len = base_size();
+    else in.ramdisk = map_file(disk);
     blob sites = map_kernel ? map_file(@"kernel-sites.raw") : (blob){NULL, 0};
     if (map_kernel && !sites.data) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
     in.sites = (const uint32_t *)sites.data;
     in.nsites = (int)(sites.len / 4);
-    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) {
+    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || (!in.ramdisk.len && !g.base_disk)) {
         fprintf(stderr, "run \"fetch\" first\n");
         return -1;
     }
@@ -156,11 +172,12 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }
-    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw")) return -1;
+    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw", 0)) return -1;
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
-    else if (!sleep) *wait &= ~(0xffffu << 5);
-    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk) : 0;
+    else if (!g.sleep) *wait &= ~(0xffffu << 5);
+    if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, @"base.img", VOLUME_AT);
+    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk, 0) : 0;
 }
 
 #ifdef __arm64__
@@ -238,6 +255,7 @@ static int boot(int argc, char **argv) {
                       v.command ? "+own " OWN_ARGS : "", v.words ?: ""];
     uint8_t *ram;
     boot_layout l;
+    make_room(&m, args.UTF8String);
     if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), v.map_disk, v.map_kernel, &ram, &l)) return 1;
     printf("stage placed_in_memory %.2f\n", now_ms() - process_start_ms);
     vm_create(&m, ram);
@@ -289,7 +307,9 @@ static int place(const char *dir, int cpus, const char *extra) {
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
+    make_room(&m, args.UTF8String);
     if (load(&m, args.UTF8String, 3, false, false, &ram, &l)) return 1;
+    bool base = m.shown_ram != 0;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
@@ -298,7 +318,7 @@ static int place(const char *dir, int cpus, const char *extra) {
     memcpy(at, stub, sizeof stub);
     memcpy(at + sizeof stub, stub_data, sizeof stub_data);
     NSString *d = @(dir);
-    uint64_t len = l.top_pa - l.load_start;
+    uint64_t len = (base ? l.ramdisk_pa : l.top_pa) - l.load_start;
     NSData *img = [NSData dataWithBytesNoCopy:ram + (l.load_start - m.ram_base) length:len freeWhenDone:NO];
     if (![img writeToFile:[d stringByAppendingPathComponent:@"ram.bin"] atomically:NO]) return 1;
     NSMutableString *j = [NSMutableString stringWithFormat:@"load %#llx\nentry %#llx\nbootargs %#llx\nkc_pa %#llx\nkc_va %#llx\ngicd %#llx\n",
@@ -310,7 +330,9 @@ static int place(const char *dir, int cpus, const char *extra) {
         if ((w[i] & 0xffd80000) == 0xd5180000 && (crn == 11 || crn == 15) && boot_symbol(&l, l.kc_va + i * 4))
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
-    if (strstr(extra, "+base")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
+    if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
+    if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
+    [j appendFormat:@"ram_size %#llx\n", m.ram_size];
     [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\necam %#llx\necam_size %#llx\npci_mem %#llx\npci_mem_size %#llx\nmsi_frame %#llx\n", cpus, l.aes_pa[0], l.aes_irq,
      m.ecam, m.ecam_size, m.pci_mem, m.pci_mem_size, m.msi_frame];
     int found[2] = {0, 0};

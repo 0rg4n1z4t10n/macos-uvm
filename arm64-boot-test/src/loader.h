@@ -12,6 +12,7 @@ typedef struct {
     uint64_t ram_base, ram_size;
     uint64_t gicd, gicd_size, gicr, gicr_size;
     uint64_t uart, rtc;
+    uint64_t shown_ram; /* what the guest reports as its memory, if not all; the rest holds the RAM disk */
     int cpus;
     uint64_t timebase;
     int minimal_tree;

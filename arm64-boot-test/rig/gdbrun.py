@@ -18,11 +18,12 @@ LOOKUPS = {"SecureDTGetProperty": (1, 0xffffffff), "DTGetProperty": (1, 0xffffff
            "_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej": (1, 0),
            "_ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej": (1, 0),
            "_ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_": (0, 0)}
-lay, impdef, kexts, disks = {}, {}, [], []
+lay, impdef, kexts, disks, memdisk = {}, {}, [], [], None
 for line in open(f"{work}/layout.txt"):
     k, *v = line.split()
     if k == "impdef": impdef[int(v[0], 16)] = int(v[1], 16)
     elif k == "kext": kexts.append((int(v[0], 16), int(v[1], 16), v[2]))
+    elif k == "memdisk": memdisk = (int(v[0], 16), int(v[1], 16), " ".join(v[2:]))
     elif k == "disk": disks.append(line.split(None, 1)[1].strip())
     elif k != "site": lay[k] = int(v[0], 16)
 C = ctypes
@@ -49,16 +50,20 @@ def where(pc):
 serial, notes, sock, mon = (f"{work}/{n}" for n in ("serial.txt", "qemu.txt", "gdb.sock", "mon.sock"))
 for f in (serial, notes, sock, mon):
     if os.path.exists(f): os.remove(f)
-RAM, RAM_SIZE = 0x40000000, 4 << 30
+RAM, RAM_SIZE = 0x40000000, lay["ram_size"]
 with open(f"{work}/ram.img", "w+b") as f:
     f.truncate(RAM_SIZE)
     memory = mmap.mmap(f.fileno(), RAM_SIZE)
 with open(f"{work}/ram.bin", "rb") as f:
     f.readinto(memoryview(memory)[lay["load"] - RAM:])
 os.remove(f"{work}/ram.bin")
+if memdisk:
+    with open(memdisk[2], "rb") as f:
+        f.seek(memdisk[1])
+        f.readinto(memoryview(memory)[memdisk[0] - RAM:memdisk[0] - RAM + os.path.getsize(memdisk[2]) - 2 * memdisk[1]])
 q = subprocess.Popen([
     "qemu-system-aarch64", "-M", "virt,gic-version=3,memory-backend=ram",
-    "-object", f"memory-backend-file,id=ram,size=4G,share=on,mem-path={work}/ram.img", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", str(lay["cpus"]),
+    "-object", f"memory-backend-file,id=ram,size={RAM_SIZE},share=on,mem-path={work}/ram.img", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", f"{RAM_SIZE >> 20}M", "-smp", str(lay["cpus"]),
     "-display", "none", "-monitor", f"unix:{mon},server=on,wait=off", "-serial", f"file:{serial}", "-S",
     "-gdb", f"unix:{sock},server=on,wait=off", "-d", "unimp,guest_errors", "-D", notes,
     "-global", "gpex-pcihost.allow-unmapped-accesses=off",
