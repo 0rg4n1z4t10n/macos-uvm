@@ -1,0 +1,249 @@
+/*
+ * vmm/ci/uvm-start IMAGE VMDIR (built from this file next to direct-boot.sh): direct-boot.sh's start of a prepared VM in one process, without a shell.
+ * Prepared means: IMAGE is an HFS+ base whose boot.kc and boot-uuid lie beside it (and, with NETKEY, whose
+ * boot-net.kc direct-boot.sh has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not
+ * older than IMAGE. Anything else, and --stop, is handed to direct-boot.sh. The environment is direct-boot.sh's.
+ * With NET=1 the VMM runs through sudo unless this program already runs as root.
+ */
+#include <errno.h>
+#include <stdint.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/sysctl.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+extern char **environ;
+
+static char here[1024], script[1100];
+
+static void
+fallback(char **argv)
+{
+	argv[0] = script;
+	execv(script, argv);
+	perror(script);
+	exit(1);
+}
+
+static char *
+slurp(const char *path, char *buf, size_t size)
+{
+	int fd = open(path, O_RDONLY);
+	ssize_t n;
+
+	if (fd < 0)
+		return (NULL);
+	n = read(fd, buf, size - 1);
+	close(fd);
+	if (n <= 0)
+		return (NULL);
+	buf[n] = '\0';
+	while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r'))
+		buf[--n] = '\0';
+	return (buf);
+}
+
+static int
+spit(const char *path, const char *s)
+{
+	int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+	if (fd < 0)
+		return (-1);
+	if (write(fd, s, strlen(s)) != (ssize_t)strlen(s)) {
+		close(fd);
+		return (-1);
+	}
+	return (close(fd));
+}
+
+static int
+newer_or_same(const char *a, const char *b)
+{
+	struct stat sa, sb;
+
+	if (stat(a, &sa) != 0 || stat(b, &sb) != 0)
+		return (0);
+	return (sa.st_mtimespec.tv_sec > sb.st_mtimespec.tv_sec ||
+	    (sa.st_mtimespec.tv_sec == sb.st_mtimespec.tv_sec && sa.st_mtimespec.tv_nsec >= sb.st_mtimespec.tv_nsec));
+}
+
+static int
+vm_running(void)
+{
+	int mib[3] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL};
+	static const char *names[] = {"uvm-vmm-core", "qemu-system", "VBoxHeadless", "hvbench", "hvstress"};
+	struct kinfo_proc *procs;
+	size_t size = 0;
+
+	if (sysctl(mib, 3, NULL, &size, NULL, 0) != 0 || (procs = malloc(size += 64 * sizeof(*procs))) == NULL)
+		return (0);
+	if (sysctl(mib, 3, procs, &size, NULL, 0) != 0) {
+		free(procs);
+		return (0);
+	}
+	for (size_t i = 0; i < size / sizeof(*procs); i++)
+		for (size_t j = 0; j < sizeof(names) / sizeof(names[0]); j++)
+			if (strncmp(procs[i].kp_proc.p_comm, names[j], strlen(names[j]) < MAXCOMLEN ? strlen(names[j]) : MAXCOMLEN) == 0) {
+				free(procs);
+				return (1);
+			}
+	free(procs);
+	return (0);
+}
+
+static const char *
+env_or(const char *name, const char *dflt)
+{
+	const char *v = getenv(name);
+
+	return (v != NULL ? v : dflt);
+}
+
+int
+main(int argc, char **argv)
+{
+	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
+	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], preserve[4096] = "--preserve-env=";
+	const char *netkey = getenv("NETKEY"), *net = getenv("NET");
+	char *args[64];
+	int n = 0, fd;
+	char *p;
+
+	snprintf(here, sizeof(here), "%s", argv[0]);
+	if ((p = strrchr(here, '/')) != NULL)
+		*p = '\0';
+	else
+		snprintf(here, sizeof(here), ".");
+	snprintf(script, sizeof(script), "%s/direct-boot.sh", here);
+	if (argc != 3 || strcmp(argv[1], "--stop") == 0)
+		fallback(argv);
+	if (realpath(argv[1], image) == NULL)
+		fallback(argv);
+	mkdir(argv[2], 0755);
+	if (realpath(argv[2], vmdir) == NULL || chdir(vmdir) != 0)
+		fallback(argv);
+	snprintf(src, sizeof(src), "%s", image);
+	*strrchr(src, '/') = '\0';
+
+	snprintf(path, sizeof(path), "%s/boot-uuid", src);
+	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {
+		snprintf(kc, sizeof(kc), "%s/boot.kc", src);
+		if (netkey != NULL && *netkey != '\0') {
+			snprintf(path, sizeof(path), "%s/boot-net.key", src);
+			snprintf(kc, sizeof(kc), "%s/boot-net.kc", src);
+			snprintf(disk, sizeof(disk), "%s/boot.kc", src);
+			if (slurp(path, buf, sizeof(buf)) == NULL || strcmp(buf, netkey) != 0 || !newer_or_same(kc, disk))
+				fallback(argv);
+		}
+		ssize_t len = readlink("boot.kc", path, sizeof(path) - 1);
+		if (len < 0 || (path[len] = '\0', strcmp(path, kc) != 0)) {
+			unlink("boot.kc");
+			if (symlink(kc, "boot.kc") != 0)
+				fallback(argv);
+		}
+		strcat(uuid, "\n");
+		if (spit("boot-uuid", uuid) != 0)
+			fallback(argv);
+		uuid[strlen(uuid) - 1] = '\0';
+	} else {
+		const char *dot = strrchr(image, '.');
+
+		if ((dot != NULL && strcmp(dot, ".dmg") == 0) || slurp("boot-uuid", uuid, sizeof(uuid)) == NULL ||
+		    !newer_or_same("boot.kc", image))
+			fallback(argv);
+	}
+	snprintf(disk, sizeof(disk), "%s", image);
+
+	if (slurp("system-id", sysid, sizeof(sysid)) == NULL || strlen(sysid) != 32) {
+		uint8_t b[16];
+
+		arc4random_buf(b, sizeof(b));
+		for (int i = 0; i < 16; i++)
+			snprintf(sysid + 2 * i, 3, "%02x", b[i]);
+		if (spit("system-id", sysid) != 0)
+			fallback(argv);
+	}
+	setenv("UVM_VMM_SYSTEM_ID", sysid, 1);
+	setenv("UVM_VMM_SMC", "1", 1);
+	setenv("UVM_VMM_FRESH_MEMORY", env_or("FRESH_MEMORY", "1"), 1);
+	setenv("UVM_VMM_TRIM", env_or("TRIM", "1"), 1);
+	setenv("UVM_VMM_DROP_CLASSES", env_or("UVM_VMM_DROP_CLASSES", "IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"), 1);
+	setenv("UVM_VMM_PAGE_CHUNK", env_or("UVM_VMM_PAGE_CHUNK", "1"), 1);
+
+	if (vm_running()) {
+		fprintf(stderr, "another VM is still running, not starting a second one\n");
+		return (1);
+	}
+
+	snprintf(cpus, sizeof(cpus), "%s", env_or("CPUS", "4"));
+	snprintf(core, sizeof(core), "%s", env_or("VMM_CORE", ""));
+	if (*core == '\0')
+		snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
+	if (net != NULL && *net != '\0' && geteuid() != 0) {
+		args[n++] = "sudo";
+		for (char **e = environ; *e != NULL; e++)
+			if (strncmp(*e, "UVM_", 4) == 0 && (p = strchr(*e, '=')) != NULL &&
+			    strlen(preserve) + (size_t)(p - *e) + 2 < sizeof(preserve)) {
+				if (preserve[strlen(preserve) - 1] != '=')
+					strcat(preserve, ",");
+				strncat(preserve, *e, (size_t)(p - *e));
+			}
+		args[n++] = preserve;
+	}
+	args[n++] = core;
+	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-P"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	args[n++] = "-c"; args[n++] = cpus;
+	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
+	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
+	static char diskarg[1400];
+	snprintf(diskarg, sizeof(diskarg), "3,%s,%s", env_or("DISKDEV", "virtio-blk"), disk);
+	args[n++] = "-s"; args[n++] = diskarg;
+	if (net != NULL && *net != '\0') {
+		args[n++] = "-s"; args[n++] = "6,virtio-net";
+	}
+	if (strcmp(env_or("VSOCK", "1"), "1") == 0) {
+		mkdir("vsock", 0755);
+		snprintf(vsock, sizeof(vsock), "7,virtio-sock,guest_cid=3,path=%s/vsock", vmdir);
+		args[n++] = "-s"; args[n++] = vsock;
+	}
+	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
+	const char *bootargs = getenv("BOOT_ARGS");
+	if (bootargs == NULL)
+		bootargs = atoi(cpus) <= 1 ? "serial=0" : "serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1";
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s", vmdir, uuid, bootargs);
+	args[n++] = "-f"; args[n++] = kcarg;
+	args[n] = NULL;
+
+	if (getenv("FOREGROUND") == NULL) {
+		pid_t pid = fork();
+
+		if (pid < 0)
+			fallback(argv);
+		if (pid > 0) {
+			snprintf(buf, sizeof(buf), "%d\n", (int)pid);
+			spit("uvm-vmm.pid", buf);
+			printf("uvm-vmm %d: %s, system-id %s, serial in %s/serial.log\n", (int)pid, strrchr(image, '/') + 1, sysid, vmdir);
+			return (0);
+		}
+		setsid();
+		signal(SIGHUP, SIG_IGN);
+		if ((fd = open("/dev/null", O_RDONLY)) >= 0)
+			dup2(fd, 0);
+		if ((fd = open("serial.log", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
+			dup2(fd, 1);
+		if ((fd = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
+			dup2(fd, 2);
+	}
+	if (strcmp(args[0], "sudo") == 0)
+		execvp("sudo", args);
+	else
+		execv(args[0], args);
+	perror(args[0]);
+	return (1);
+}

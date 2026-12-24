@@ -85,6 +85,7 @@ if [ -n "${EARLY:-}" ]; then
 fi
 guest=$here/../guest/build
 for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
+[ -n "${WARM:-}" ] && sudo install -m 644 -o root -g wheel "$WARM" "$sys/usr/local/uvm/warm"
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
   case $PID1 in uvm) p=$guest/uvm-pid1 ;; uvm-init) p=$guest/uvm-init ;; *) p=$here/pid1.sh ;; esac
@@ -108,5 +109,6 @@ fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"
-hdiutil detach "$disk" >/dev/null 2>&1 || { sync; sleep 1; hdiutil detach -force "$disk" >/dev/null; }; disk=""
+for i in 1 2 3 4 5 6 7 8 9 10; do hdiutil detach "$disk" >/dev/null 2>&1 && break; sleep 1; done
+[ "$i" -lt 10 ] || hdiutil detach -force "$disk" >/dev/null; disk=""
 lap "image written"

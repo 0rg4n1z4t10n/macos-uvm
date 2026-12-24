@@ -29,7 +29,7 @@ def made_up(folder, blocks, spread=0.15, lose=(), cut=()):
         for pos, name in enumerate(starts):
             t = seconds(bench.configuration(name)) * mac * (1 + drift * pos) + rnd.expovariate(1 / spread) + (5 if pos == 0 else 0)
             config = bench.configuration(name)
-            found = t + model.web(config["NETKEY"], {k[8:]: v for k, v in config.items() if k.startswith("UVM_VMM_")}) + rnd.expovariate(1 / spread)
+            found = t + model.web(config["NETKEY"], config["IMAGE"]) + rnd.expovariate(1 / spread)
             failed = name == "add:first" and rnd.random() < 0.3
             lines.append("START %d %s %s" % (pos, name, "- - - -" if failed else "%.2f %.2f %.2f %.2f" % (t - 0.3, t, found, found + 0.1)))
         os.makedirs(os.path.join(folder, block))
@@ -59,7 +59,7 @@ class Plan(unittest.TestCase):
         count = collections.Counter(c for block in self.blocks.values() for c in block[1:])
         for piece in bench.OFF:
             self.assertEqual(count["off:" + piece], 6, piece)
-        self.assertEqual(count["try:later"], 6)
+        self.assertEqual(count["try:program"], 6)
         for step, _ in bench.steps():
             self.assertGreaterEqual(count["add:" + step], 3, step)
 
@@ -99,7 +99,7 @@ class Settings(unittest.TestCase):
         script, vmm = read("vmm", "ci", "direct-boot.sh"), ""
         for folder, _, files in os.walk(os.path.join(root, "vmm", "hv", "src")):
             vmm += "".join(read(os.path.relpath(os.path.join(folder, f), root)) for f in files if f.endswith(".c"))
-        configs = [c for c in [bench.configuration("try:" + p) for p in bench.TRY] + [bench.off(p) for p in bench.OFF] + [c for _, c in bench.steps()] if c["START"] == "direct"]
+        configs = [c for c in [bench.configuration("try:" + p) for p in bench.TRY] + [bench.off(p) for p in bench.OFF] + [c for _, c in bench.steps()] if c["START"] != "firmware"]
         for key in set().union(*configs) - {"START", "IMAGE", "NETKEY"}:
             if key.startswith("UVM_"):
                 self.assertIn('getenv("%s")' % key, vmm)
@@ -113,6 +113,11 @@ class Settings(unittest.TestCase):
             self.assertIn(text, script)
         self.assertIn("strtoul(bf, NULL, 0) : 0x49;", read("vmm", "hv", "src", "lib", "firmware", "kcboot.c"))
 
+    def test_process_1_reads_its_arguments(self):
+        sources = read("vmm", "guest", "init.c") + read("vmm", "guest", "pid1.c")
+        for arg in bench.OLD_ARGS.split():
+            self.assertIn('"%s' % arg.partition("=")[0], sources)
+
     def test_firmware_start(self):
         script = read("vmm", "ci", "vm-up.sh")
         for key in set(bench.FIRST) - {"START", "IMAGE"} - set(bench.OLD_WAYS):
@@ -124,7 +129,9 @@ class Settings(unittest.TestCase):
         for key in set().union(*bench.IMAGES.values()):
             self.assertRegex(script, r"\$\{?%s\b" % key)
         used = {c["IMAGE"] for c in [bench.off(p) for p in bench.OFF] + [c for _, c in bench.steps()]}
-        self.assertEqual(used - {"hfs"}, set(bench.IMAGES))
+        self.assertEqual(used, set(bench.IMAGES) | set(bench.HFS_IMAGES))
+        for key in set().union(*bench.HFS_IMAGES.values()):
+            self.assertIn("${%s:+%s=$%s}" % (key, key, key), read("vmm", "ci", "mkbase.sh"))
         for block in bench.blocks(6, 3).values():
             self.assertLessEqual(len({bench.configuration(c)["IMAGE"] for c in block}), 5)
 
@@ -159,14 +166,13 @@ class Table(unittest.TestCase):
         self.assertEqual(off["Boot flags 0x49"][9], "not clear")
         self.assertEqual(off["Network card named by our program"][9], "not clear; web yes")
         self.assertGreater(float(off["Network card named by our program"][6]), 4)
-        later = tried["Last page records after 5 s"]
-        self.assertGreater(float(later[2]), 0.2)
-        self.assertLess(float(later[6]), -0.5)
-        self.assertEqual(later[9], "yes; web makes it slower")
-        for title, planted in (("Direct kernel boot", 8), ("HFS+ root disk", 0.6), ("Trimmed firmware", 6)):
+        self.assertEqual(tried["uvm-start in place of direct-boot.sh"][9], "not clear")
+        self.assertEqual(off["Name lookups without libnetwork"][9], "not clear; web yes")
+        self.assertAlmostEqual(float(off["Name lookups without libnetwork"][6]), 1.3, delta=0.4)
+        for title, planted in (("Direct kernel boot", 8), ("Files asked for ahead", 0.6), ("Trimmed firmware", 6)):
             self.assertAlmostEqual(float(add[title][2]) / 1.25, planted, delta=0.45 * planted + 0.2, msg=title)
         self.assertGreater(float(add["Network card named by our program"][6]), 4)
-        self.assertAlmostEqual(float(add["HFS+ root disk"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
+        self.assertAlmostEqual(float(add["Name lookups without libnetwork"][5]) / 1.25, seconds(bench.FINISHED), delta=1)
         first = float(re.search(r"\| Recovery as it was .*?\| - \| \| +\| ([\d.]+) \|", text)[1])
         self.assertAlmostEqual(first / 1.25 / seconds(bench.FIRST), 1, delta=0.35)
 
@@ -177,14 +183,14 @@ class Table(unittest.TestCase):
 
     def test_nothing_yet(self):
         os.makedirs(self.logs)
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 54)
-        self.assertIn("0 of 54", run("table", self.logs))
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 63)
+        self.assertIn("0 of 63", run("table", self.logs))
 
     def test_another_set_starts_anew(self):
         made_up(self.logs, bench.blocks(6, 3))
         with open(os.environ["BENCH_START"], "w") as f:
             f.write("set=later\n")
-        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 54)
+        self.assertEqual(len(json.loads(run("plan", self.logs))["blocks"]), 63)
 
 
 if __name__ == "__main__":

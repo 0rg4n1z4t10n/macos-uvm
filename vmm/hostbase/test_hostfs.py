@@ -95,11 +95,37 @@ class Volume:
                 yield here, mode, self.fork(88, value)
 
 
-def cache(rnd, pages=700):
-    """A file with the parts of a dyld cache that resign.py looks at."""
+TEXT, CHECK, NETWORK = 0x5000, 0x5a10, b"/usr/lib/libnetwork.dylib\0"
+
+
+def library():
+    """libsystem_info as far as hostfs.c looks at it: a function that loads libnetwork at CHECK, from address 1 << 32 on."""
+    base, strings = 1 << 32, 0x6800
+    section = lambda name, at, size: struct.pack("<16s16s2Q8I", name, b"__TEXT", base + at, size, 0, 0, 0, 0, 0, 0, 0, 0)
+    parts = section(b"__text", TEXT, 0x1000) + section(b"__cstring", strings, 0x100)
+    head = struct.pack("<8I", 0xFEEDFACF, 0x1000007, 8, 6, 2, 0, 0, 0) + struct.pack("<2I", 0x1B, 24) + bytes(16)
+    head += struct.pack("<2I16s4Q4I", 0x19, 72 + len(parts), b"__TEXT", base, 0x3000, 0, 0x3000, 5, 5, 2, 0) + parts
+    text = bytearray(b"\xcc" * 0x1000)
+    code = b"\x55\x48\x89\xe5\x41\x57" + b"\x90" * 90 + b"\x48\x8d\x3d"
+    text[CHECK - TEXT - 16:CHECK - TEXT - 12] = code[:4]
+    text[CHECK - TEXT:CHECK - TEXT + len(code)] = code
+    struct.pack_into("<i", text, CHECK - TEXT + len(code), strings + 16 - (CHECK + len(code) + 4))
+    return head, bytes(text), (b"Opening".ljust(16, b"\0") + NETWORK).ljust(0x100, b"\0")
+
+
+def cache(rnd, pages=700, lookup=False):
+    """A file with the parts of a dyld cache that resign.py looks at, and with LOOKUP also library()."""
     at = pages * 4096
     data = bytearray(b"dyld_v1 x86_64h\0".ljust(at, b"\0"))
+    struct.pack_into("<2I", data, 0x10, 0x200, 2)
+    struct.pack_into("<3Q2I3Q2I", data, 0x200, 1 << 32, 8 * 4096, 0, 5, 5, 2 << 32, at - 8 * 4096, 8 * 4096, 1, 1)
     data[4096:] = rnd.randbytes(at - 4096)
+    if lookup:
+        head, text, strings = library()
+        struct.pack_into("<2I", data, 0x1C0, 0x4000, 2)
+        struct.pack_into("<3Q2I3Q2I", data, 0x4000, 5 << 32, 0, 0, 0x4100, 0, (1 << 32) + 0x1000, 0, 0, 0x4200, 0)
+        data[0x4100:0x4110], data[0x4200:0x4230] = b"/usr/lib/other\0\0", b"/usr/lib/system/libsystem_info.dylib".ljust(48, b"\0")
+        data[0x1000:0x1000 + len(head)], data[TEXT:TEXT + len(text)], data[0x6800:0x6900] = head, text, strings
     name = b"com.apple.dyld.cache.x86_64h\0"
     hashes = b"".join(hashlib.sha256(bytes(data[i * 4096:(i + 1) * 4096])).digest() for i in range(pages))
     first = 44 + len(name)
@@ -147,10 +173,20 @@ def main(hostfs):
     with open(work + "/cache/dyld_shared_cache_x86_64h.map", "w") as f:
         f.write("text")
     subprocess.check_call([sys.executable, resign, work + "/signed"], stdout=subprocess.DEVNULL)
+    looks = bytearray(cache(rnd, lookup=True))
+    with open(work + "/cache/dyld_shared_cache_x86_64h", "wb") as f:
+        f.write(looks)
+    if os.environ.get("LIBNETWORK") != "1":
+        looks[CHECK] = 0xC3
+        expect.update({"/usr/local": None, "/usr/local/uvm": None, "/usr/local/uvm/changed": b"libnetwork\n"})
+    with open(work + "/looks", "wb") as f:
+        f.write(looks)
+    subprocess.check_call([sys.executable, resign, work + "/looks"], stdout=subprocess.DEVNULL)
     with open(work + "/spec", "a") as f:
         f.write("cache\t%s\t/System/Library/dyld\n" % (work + "/cache"))
     expect.update({"/System": None, "/System/Library": None, "/System/Library/dyld": None,
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.map": b"text",
+                   "/System/Library/dyld/dyld_shared_cache_x86_64h": open(work + "/looks", "rb").read(),
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.01": open(work + "/signed", "rb").read()})
     os.mkdir(work + "/own")
     with open(work + "/own/secret", "w") as f:
@@ -162,12 +198,14 @@ def main(hostfs):
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/" + kind])) for kind in ("map", "image")]
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
+    assert said[0]["changed"] == ([] if os.environ.get("LIBNETWORK") == "1" else ["libnetwork"])
     subprocess.check_call([hostfs, "copy", work + "/map", work + "/copy"])
     disk = open(work + "/image", "rb").read()
     assert disk == flat(work + "/map") == open(work + "/copy", "rb").read()
     volume = Volume(disk)
     got = {path: (mode, data) for path, mode, data in volume.tree()}
-    assert {k: v[1] for k, v in got.items()} == expect, set(got) ^ set(expect)
+    wrong = [k for k in set(got) | set(expect) if k not in got or k not in expect or got[k][1] != expect[k]]
+    assert not wrong, wrong
     assert got["/usr/bin/tool"][0] == stat.S_IFREG | 0o4755 and got["/sbin/launchd"][0] == stat.S_IFREG | 0o755
     assert got["/dev"][0] == stat.S_IFDIR | 0o555 and stat.S_ISLNK(got["/usr/link"][0])
     make("/usr/bin/tool", b"changed")

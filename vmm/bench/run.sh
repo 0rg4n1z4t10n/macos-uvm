@@ -5,8 +5,8 @@
 set -uo pipefail
 block=$1
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
-here=$W/vmm/bench images=$W/vmm/bench/images.sh trial=$B/agenttrial.sh
-[ "$(uname)" = Linux ] && images=$here/standin/images.sh trial=$here/standin/trial.py && export VMM_CORE=$here/standin/uvm-vmm-core
+here=$W/vmm/bench images=$W/vmm/bench/images.sh trial=$B/agenttrial.sh program=$B/uvm-start
+[ "$(uname)" = Linux ] && images=$here/standin/images.sh trial=$here/standin/trial.py program=$B/direct-boot.sh && export VMM_CORE=$here/standin/uvm-vmm-core
 mkdir -p "$OUT/log"; cd "$OUT" || exit 1
 export OUT NET=1 LIMIT=100 LOGDIR=$OUT/log
 token=${GITHUB_TOKEN:-}; unset GITHUB_TOKEN
@@ -27,8 +27,8 @@ clone() { cp -c "$1" "$2" 2> /dev/null || cp "$1" "$2"; cat "$2" > /dev/null; }
 
 # outside DIR: once the VM in DIR has answered its first command, when it first finds a name and gets an answer from a web server (web.t).
 outside() {
-  until [ -s "$1/cmd.t" ] || [ -e "$1/over" ]; do sleep 0.02; done
-  [ -s "$1/cmd.t" ] || return
+  until grep -qs command_ms "$1/ready.json" || [ -e "$1/over" ]; do sleep 0.02; done
+  grep -qs command_ms "$1/ready.json" || return
   sudo python3 "$B/uvmctl.py" --vsock "$1" exec --timeout 45 -- /usr/local/uvm/lookup -t github.com 2> /dev/null | python3 -c '
 import sys, time
 t0 = float(open(sys.argv[1] + "/t0").read())
@@ -37,21 +37,22 @@ for line in iter(sys.stdin.readline, ""):
         print(line.split()[0], "%.2f" % (time.time() - t0))' "$1" > "$1/web.t"
 }
 
-# start TAG direct|firmware IMAGE VAR=VALUE...: a fresh copy of the image, in memory as far as the Mac keeps it there, and one start.
+# start TAG direct|program|firmware IMAGE VAR=VALUE...: a fresh copy of the image, in memory as far as the Mac keeps it there, and one start.
 start() {
   local tag=$1 way=$2 image=$3 key="" dir w; shift 3
   [[ " $* " = *" NETKEY=1 "* ]] && key=$KEY
-  if [ "$way" = direct ]; then
+  if [ "$way" != firmware ]; then
+    local with=$B/direct-boot.sh; [ "$way" = program ] && with=$program
     dir=$OUT/vm-$tag; mkdir -p "$dir"; clone "image-$image/disk.img" "$dir/disk.img"
     cp "image-$image/boot-uuid" "$dir/"; cp "kernel${key:+-net}.kc" "$dir/boot.kc"; touch "$dir/boot.kc"
     outside "$dir" & w=$!
-    boot "$tag" env "$@" NETKEY= "$B/direct-boot.sh" "$dir/disk.img" "$dir"
+    boot "$tag" env "$@" NETKEY= "$with" "$dir/disk.img" "$dir"
     touch "$dir/over"; wait $w; cp "$dir/web.t" "log/web-$tag.txt" 2> /dev/null
     down "$tag"; sudo rm -rf "$OUT/vm-$tag"
   else
     VMDIR=$OUT/vm "$B/vm-down.sh" > /dev/null 2>&1; mkdir -p vm
     [ -e vm/BaseSystem.cdr ] || ln BaseSystem.cdr vm/
-    dir=$OUT/vm; rm -f vm/uvmrec.cdr vm/cmd.t vm/t0 vm/over vm/web.t; clone "image-$image/disk.img" vm/uvmrec.cdr
+    dir=$OUT/vm; rm -f vm/uvmrec.cdr vm/ready.json vm/t0 vm/over vm/web.t; clone "image-$image/disk.img" vm/uvmrec.cdr
     outside "$dir" & w=$!
     "$trial" "$tag" BOOT_TIMEOUT=200 "$@" NETKEY="$key"
     touch vm/over; wait $w; cp vm/web.t "log/web-$tag.txt" 2> /dev/null
@@ -68,15 +69,18 @@ push
 if grep -q ' firmware ' plan.txt; then "$B/get-bins.sh" || exit 1; export FW=$OUT/bins OSXKVM=$OUT/bins/oc; fi
 some=$(echo image-*/disk.img | cut -d' ' -f1)
 host "$some"
+trap push EXIT
+guard
 while read -r line <&3; do
   eval "set -- $line"
   pos=$1 config=$2; shift 2
   tag=$pos-${config//:/-}
   echo "== $(date -u +%T) $tag: $*"
+  guard
   start "$tag" "$@" 2>&1 < /dev/null | tee "log/start-$tag.txt"
   "$here/bench.py" row "$pos" "$config" "log/web-$tag.txt" < "log/start-$tag.txt" >> log/bench.txt
   tail -1 log/bench.txt; push
   if pgrep -f uvm-vmm-core > /dev/null; then echo "the VM of $tag doesn't stop: this block needs another Mac"; exit 1; fi
 done 3< plan.txt
 host "$some"
-echo DONE >> log/bench.txt; push
+echo DONE >> log/bench.txt

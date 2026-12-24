@@ -2,7 +2,7 @@
 
 From 60 seconds to about 4, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
 The target since 24 December, 15:52 UTC: 2.5 s inside a VM, as on GitHub's Macs, and 1 s on a Mac itself.
-State of 2026-12-24, 16:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, b8755f9) unless an entry says otherwise.
+State of 2026-12-24, 16:50 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, 98c6a6c) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -15,6 +15,9 @@ How to read it:
 - **Macs differ.** All are GitHub's Intel Macs, which are virtual machines themselves. The same build took 6 s on one and 10 s on another, and a Mac slows down
   during a session. Only boots of the same session that took turns can be compared. Savings overlap, so they don't add up:
   the benchmark at the end of the project (`vmm/bench/`) measures each piece inside the finished set.
+- **The test tool's own time:** until 24 December, 16:30 UTC, the first command was sent by a program that was started for it, after the VM had said that it was ready. That took about 0.2 s of every "first command" in
+  this record (0.27 s in the kernel thread's budget). Since a76bb88 the program that waits for the VM sends the command itself. Figures from sessions with that commit are lower by that much. That is a corrected
+  measurement, not a faster boot, so don't compare them with older ones. No figure in this record is timed the new way yet. "Agent ready" was never affected.
 - **Precision:** the sessions that timed starts with `vmm/hostbase/ci/lib.sh` (`007.log`, `071.log`) looked for the VM's answer every 0.1 s, so their times can be up to 0.1 s too long, on both sides alike.
 - **State:** *default* (in `vmm/ci/direct-boot.sh`, `vmm/ci/mkbase.sh` or the code), *image* (part of the documented image build, `vmm/recovery/README.md`),
   *fallback*, *open* (written, not settled) or *dropped*.
@@ -73,7 +76,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 26 | [Boot flags 0x49](#26-boot-flags-0x49) | default | nothing in the total | `UVM_VMM_BOOT_FLAGS=0x79` |
 | 27 | [Process 1 without libraries](#27-process-1-without-libraries) | default | 0.4 to 1.1 s | `PID1=uvm-init` |
 | 28 | [Page records in 16 MB steps](#28-page-records-in-16-mb-steps) | default | 0.4 s in its stage | `UVM_VMM_PAGE_CHUNK=0` |
-| 29 | [The last page records after 5 s](#29-the-last-page-records-5-s-later) | dropped, a replacement is being tested | 0.2 to 4.4 s on one Mac, unclear on another | off unless set |
+| 29 | [The last page records after 5 s](#29-the-last-page-records-5-s-later) | dropped | 0.5 s or more, but programs can't lock memory meanwhile | off unless set |
 | 30 | [HFS+ root disk](#30-hfs-root-disk) | default | 0.37 s | `ROOTFS=apfs` |
 | 31 | [launchd on demand](#31-launchd-on-demand) | image | makes 4 possible | only on a signal |
 | 32 | [Memory and processors](#32-memory-size-and-number-of-processors) | default: 4 GB, 4 processors | about 0.3 s per halving | `MEM`, `CPUS` |
@@ -81,6 +84,9 @@ Where the time of one start goes today, stretch by stretch, is in
 | 34 | [Our own kernel](#34-our-own-kernel) | dropped as the product's | nothing | not used |
 | 35 | [Tried and dropped](#35-tried-and-dropped) | dropped | | |
 | 36 | [Written, not settled](#36-written-not-settled) | open | | off unless set |
+| 37 | [Files asked for ahead](#37-process-1-asks-for-files-ahead-and-copies-itself) | default on the guest branch | 0.4 s from process 1 on | `uvm.fork=0`, `uvm.warm=0` |
+| 38 | [Name lookups without libnetwork](#38-name-lookups-without-libnetwork) | default on the guest branch | 2.2 s to the first web answer | `LIBNETWORK=1` |
+| 39 | [One program to start a VM](#39-one-program-to-start-a-prepared-vm) | open | not measured yet | `direct-boot.sh` |
 
 ## 1. Apple's recovery system as the base
 
@@ -359,9 +365,10 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it. The kernel thread that does this work then becomes the one that frees memory (pageout), so the sleep also puts off
   pageout, the memory compressor and memory warnings (kernel thread's reading of the source, 24 Dec).
 - **Turn it off:** leave it unset, or 0.
-- **State:** dropped as a setting for use. A program that locks memory (`mlock`) right after the first command is refused ("Resource temporarily unavailable") in all starts that tried it (`499.log` to `502.log` on
-  51597840138-kernel). They all had this setting; a start without it hasn't been compared yet. It was in the 3.55 s and 4.0 s sets, so those are a little better than today's defaults. The replacement,
-  `UVM_VMM_PAGES_PRIORITY`, gives the work a thread of its own at a low priority and is being tested.
+- **State:** dropped. A program that locks memory (`mlock`) in those first seconds is refused ("Resource temporarily unavailable"): in all four starts with it that locked 1 MB, and in none of the seven without it
+  (`503.log` on 51620132560-kernel). It was in the 3.55 s and 4.0 s sets, so those are better than today's defaults.
+- **The replacement:** `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own at a low priority, and locking works. In the same session it didn't bring the time back: first command 6.3 to 6.7 s in four starts, against 5.9 to 7.0 in
+  three with neither, and 4.7 to 5.7 in four with the 5 s. Open.
 
 ## 30. HFS+ root disk
 
@@ -394,7 +401,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **What and where:** our agent in the guest answers on a virtio socket (f15aef5, 24 Dec 02:27).
 - **Problem:** the serial shell takes one command at a time and keeps the line busy, so entry 6 wasn't possible with it. SSH needs keys and the network first.
 - **Measured:** `/usr/bin/true` takes 10 ms, against 46 to 172 over SSH and 300 to 520 on the serial shell (`vmm/guest/README.md`, not checked).
-- **More:** the choices of the control channel that don't touch boot time are in [`vmm/guest/DECISIONS.md`](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/guest-init-zojnqy/vmm/guest/DECISIONS.md).
+- **More:** the choices of the control channel that don't touch boot time are in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 
 ## 34. Our own kernel
 
@@ -424,7 +431,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
 | Fewer calls into the hypervisor for each exit | each costs time | 12.5 s against 12.6, five boots each (`051.log` on 51563823844-kboot): nothing |
 | Unpacking only the often read parts of the library cache | less disk space than entry 10 | from process 1 to the first command 5.3 s against 4.5 packed and 3.3 unpacked (`122.log` on 51537969821-live) |
-| Reading files ahead from process 1 | the disk would be busy earlier | it moved the work: 27.7 s with and without (`125.log` and `126.log` on 51545914872-live). Taken out with 6e7c7ca |
+| Hashes only for the code in the library cache (`CACHE_HASHES=code`) | less for the kernel to read | no gain shown in four rounds, and a damaged image could give wrong data unnoticed (`vmm/guest/DECISIONS.md`) |
+| Reading files ahead from process 1, one after the other | the disk would be busy earlier | it moved the work: 27.7 s with and without (`125.log` and `126.log` on 51545914872-live). Taken out with 6e7c7ca |
 | launchd's restore mode; launchd with its boot tasks cut | launchd without its long start | slower than our process 1, entry 4 |
 | Quieter OpenCore, OpenCore built for one VM (`--minimal`) | the boot loader's share | its log made no difference (`029.log` on 51470727310-live). The direct boot made the rest unnecessary |
 
@@ -446,8 +454,38 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 | `UVM_VMM_CFG_MEM=1` | the guest reads the PCI bus's settings from memory, without a stop | tested on Linux only |
 | `UVM_VMM_SET=vm_page_bucket_count=131072` | a table of 0.5 MB in place of 4 to find an object's pages | alone 8.1 and 7.3 s against 5.9 and 7.7, two boots each: not clear (`494.log` on 51597840138-kernel, `hash` and `best`) |
 | The last with `UVM_VMM_LOWMEM=512`, `UVM_VMM_PAGE_CHUNK=1` and `UVM_VMM_LINKEDIT=0`, without `max_valid_dma_addr` and `keepsyms` (`more`) | everything that saved time in its own stage | 6.3 s against 7.3 for today's shorter driver list (`trim`), four rounds in turns, faster in 3 of 4. The answer from the web came no sooner, 9.3 s in both (`495.log` on 51597840138-kernel) |
-| `uvm.fork`, `uvm.warm` | services as copies of process 1; helpers that read ahead on idle processors (guest branch) | being measured |
-| `CACHE_HASHES=code` | hashes only for the code in the library cache (guest branch) | being measured |
+| `UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1` (guest branch) | the kernel maps a file while it's still being read; the library loader waited 168 ms for that | being measured (script 170) |
+| `uvm.warm=32`, `uvm.later=MS` (guest branch) | helpers hand the library cache's signature to the kernel; network, disks and names start after the agent | being measured (script 170) |
+
+## 37. Process 1 asks for files ahead and copies itself
+
+- **What and where:** process 1 asks the disk at once for everything that a start will read (`F_RDADVISE`, a list for each macOS build in `vmm/guest/warm`), and three helpers read it on processors that are idle. The
+  services are copies of process 1, not programs of their own. On the branch `claude/guest-init-zojnqy`: 470f394, 24 Dec 15:14, and 2b54aa3, 16:08.
+- **Problem:** each page that a program meets first is a wait of about 2 ms for the disk, one after the other, and each new program costs the library loader's start.
+- **Why this way, risks:** in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
+- **Measured:** from process 1's making to the first command 1.09 s against 1.46, middle of four rounds in turns, faster in all four (`rows.txt` on 51617151300-live, `mix` and `old`, rounds 21 to 24). The time of the whole start didn't
+  show it: 5.0 s against 4.1, as this Mac's starts differ by seconds.
+- **Turn it off:** boot arguments `uvm.fork=0` and `uvm.warm=0`.
+- **State:** default on that branch.
+
+## 38. Name lookups without libnetwork
+
+- **What and where:** one byte in the library cache of the HFS+ disk, changed when the disk is made (`quiet_lookup()` in `vmm/hostbase/hostfs.c`). On `claude/guest-init-zojnqy`: 2b54aa3, 24 Dec 16:08.
+- **Problem:** the first name lookup loads 212 libraries, 20 MB, to wake a VPN and for networks without IPv4, before it asks anything.
+- **Why this way, risks:** in `vmm/guest/DECISIONS.md`. A VPN that starts by name won't work, and an image with the change isn't meant for a registry; it says so in its `image.json`.
+- **Measured:** the first answer from the web after 5.13 s against 7.34, middle of six rounds in turns, sooner in five of six. The lookup itself takes 0.03 s against 1.2 to 1.7 (`169.log` on 51617151300-live, `quiet` and `apple`).
+  From process 1's making to the first command that side was slower, 1.17 s against 0.99, in five of six rounds. The order in which the two images were made may be why; script 173 repeats it the other way round.
+- **Turn it off:** `LIBNETWORK=1` when the disk is made.
+- **State:** default on that branch.
+
+## 39. One program to start a prepared VM
+
+- **What and where:** `uvm-start` (`vmm/tools/uvm-start.c`) does what `direct-boot.sh` does for a VM whose files are ready, without a shell. 245a208, 24 Dec 16:21. The `uvm` tool can do the same later.
+- **Problem:** the script and `sudo` take time before the VMM starts: 0.41 and 0.88 s for `direct-boot.sh` with nothing to start, with and without network, on a slow Mac (`077.log` on 51619891087-kboot), about 0.15 s in the kernel
+  thread's budget on a quick one.
+- **Measured:** no result yet; script 079 compares the two.
+- **Turn it off:** use `direct-boot.sh`.
+- **State:** open. A VM that isn't prepared is handed to `direct-boot.sh`.
 
 ## The benchmark
 

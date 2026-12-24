@@ -13,6 +13,7 @@ import glob, json, os, random, re, shlex, statistics, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LATER = "delay_above_gb=1 max_valid_dma_addr=512"
+OLD_ARGS = " uvm.fork=0 uvm.warm=0"
 
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
@@ -41,6 +42,8 @@ IMAGES = {
     "launchd": {**OURS, "PID1": "", "JOB": "agent"},
 }
 
+HFS_IMAGES = {"hfs": {}, "hfs-libnetwork": {"LIBNETWORK": "1"}}  # mkbase.sh's settings
+
 FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min", "SMC": "1", "FB": "0",
             "BOOT_ARGS": "serial=0", "NETKEY": "1"}
 
@@ -63,6 +66,9 @@ OFF_SETTINGS = {
     "screen": (5, "No screen", {"FB": "1"}),
     "cpus-first": (24, "Processors made first", {"UVM_VMM_LATE_CPUS": "1"}),
     "hfs": (30, "HFS+ root disk", {"IMAGE": "now"}),
+    "fork": (37, "Services as copies of process 1", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.fork=0"}),
+    "warm": (37, "Files asked for ahead", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.warm=0"}),
+    "lookups": (38, "Name lookups without libnetwork", {"IMAGE": "hfs-libnetwork"}),
     "mem-2g": (32, "4 GB of memory, not 2", {"MEM": "2G"}),
     "cpus-2": (32, "4 processors, not 2", {"CPUS": "2"}),
 }
@@ -75,16 +81,16 @@ OFF_IMAGES = {
 }
 OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 # Not in the finished set: each is added to it in the same rounds.
-TRY = {"later": (29, "Last page records after 5 s", {"UVM_VMM_PAGES_LATER": "5000"})}
+TRY = {"program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"})}
 
 # Added one by one, in the order they came. FIRST is recovery on 23 December, before any of them.
-FIRST = {**FIRMWARE, "IMAGE": "launchd", "FWNAME": "BHYVE", "SMC": "", "FB": "1", "BOOT_ARGS": "serial=3", "NETKEY": "", **OLD_WAYS}
+FIRST = {**FIRMWARE, "IMAGE": "launchd", "FWNAME": "BHYVE", "SMC": "", "FB": "1", "BOOT_ARGS": "serial=3" + OLD_ARGS, "NETKEY": "", **OLD_WAYS}
 ADD = [
     ("firmware", 7, "Trimmed firmware", {"FWNAME": "BHYVE-min"}),
     ("smc", 9, "The VMM's own SMC", {"SMC": "1"}),
     ("screen", 5, "No screen", {"FB": "0"}),
     ("pid1", 4, "Our own process 1", {"IMAGE": "init-packed"}),
-    ("serial", 6, "Silent serial line", {"BOOT_ARGS": "serial=0"}),
+    ("serial", 6, "Silent serial line", {"BOOT_ARGS": "serial=0" + OLD_ARGS}),
     ("unpack", 10, "Library cache unpacked", {"IMAGE": "init-bigsig"}),
     ("direct", 12, "Direct kernel boot", None),
     ("netkey", 14, "Network card named by our program", {"NETKEY": "1"}),
@@ -93,8 +99,8 @@ ADD = [
     ("timers", 17, "Timers on time", {"UVM_VMM_TIMER_THREAD": None, "UVM_VMM_TIMER_SIGNAL": None}),
     ("resign", 11, "Smaller cache signature", {"IMAGE": "init"}),
     ("virtio", 19, "Disks on virtio", {"DISKDEV": "virtio-blk"}),
-    ("pages", 20, "Page records set up later", {"BOOT_ARGS": "serial=0 " + LATER}),
-    ("keepsyms", 21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
+    ("pages", 20, "Page records set up later", {"BOOT_ARGS": "serial=0 " + LATER + OLD_ARGS}),
+    ("keepsyms", 21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + OLD_ARGS}),
     ("fresh", 22, "No zeroing of zeros", {"FRESH_MEMORY": "1"}),
     ("static", 27, "Process 1 without libraries", {"IMAGE": "now"}),
     ("flags", 26, "Boot flags 0x49", {"UVM_VMM_BOOT_FLAGS": "0x49"}),
@@ -103,7 +109,10 @@ ADD = [
     ("cpus-first", 24, "Processors made first", {"UVM_VMM_LATE_CPUS": None}),
     ("trim", 23, "Shorter driver list", {"TRIM": "1"}),
     ("chunk", 28, "Page records in 16 MB steps", {"UVM_VMM_PAGE_CHUNK": "1"}),
-    ("hfs", 30, "HFS+ root disk", {"IMAGE": "hfs"}),
+    ("hfs", 30, "HFS+ root disk", {"IMAGE": "hfs-libnetwork"}),
+    ("fork", 37, "Services as copies of process 1", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " uvm.warm=0"}),
+    ("warm", 37, "Files asked for ahead", {"BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
+    ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs"}),
 ]
 
 LEFT_OUT = [
@@ -124,7 +133,7 @@ def steps():
     for name, _, _, change in ADD:
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
-                      "BOOT_ARGS": "serial=0", "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
+                      "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
                       "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS}
         else:
             config = apply(config, change)
@@ -425,11 +434,12 @@ def show_block(name):
 
 
 def row(pos, config, web):
-    """lib.sh's line has the ready and the command time, agenttrial.sh's three more before them."""
+    """lib.sh's line has the ready and the command time and one from the VMM's own start, agenttrial.sh's has three times before the two."""
     ready = command = "-"
     for line in sys.stdin:
         if line.startswith("ROW ") and "|" in line:
-            ready, command = line.split("|")[0].split()[-2:]
+            times = line.split("|")[0].split()[2:]
+            ready, command = times[:2] if len(times) == 3 else times[-2:]
     marks = {}
     if os.path.exists(web):
         with open(web) as f:
@@ -446,7 +456,7 @@ def main():
     elif command == "block" and len(rest) == 1:
         show_block(*rest)
     elif command == "image" and len(rest) == 1:
-        print(" ".join(shlex.quote("%s=%s" % kv) for kv in IMAGES[rest[0]].items()))
+        print(" ".join(shlex.quote("%s=%s" % kv) for kv in {**IMAGES, **HFS_IMAGES}[rest[0]].items()))
     elif command == "row" and len(rest) == 3:
         row(*rest)
     elif command == "table" and len(rest) == 1:

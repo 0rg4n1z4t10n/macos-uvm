@@ -11,7 +11,7 @@
 # serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
 # list without USB, Bluetooth and Thunderbolt drivers; 0 for USB passthrough), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
-# UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), UVM_VMM_PAGES_LATER (off; 5000 is being timed), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
+# UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), UVM_VMM_PAGES_LATER (off; 5000 is being timed), DISKS (more raw images, such as layers and a data disk), DISKDEV (virtio-blk, or ahci-hd), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
@@ -21,7 +21,7 @@ if [ "$1" = --stop ]; then
   cd "$2"; sudo -n pkill -QUIT -f "$VMM_CORE" 2>/dev/null; stopvmm "$VMM_CORE" "$(cat uvm-vmm.pid 2>/dev/null)"; exit
 fi
 image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
-mkdir -p "$2"; cd "$2"
+here_was=$PWD; mkdir -p "$2"; cd "$2"
 
 disk=$image
 if [ "${image##*.}" = dmg ]; then
@@ -35,10 +35,16 @@ fi
 src=$(dirname "$image")
 if grep -qs '^media=' "$src/boot-uuid" && [ -f "$src/boot.kc" ] && [ "$src" != "$PWD" ]; then
   cp "$src/boot-uuid" boot-uuid
-  if [ ! -f boot.kc ] || [ "$src/boot.kc" -nt boot.kc ]; then
-    cp "$src/boot.kc" boot.kc; chmod u+w boot.kc
-    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
+  kc=$src/boot.kc
+  if [ -n "${NETKEY:-}" ]; then
+    # Patched once for each key, beside the base: patching a 66 MB collection takes seconds.
+    kc=$src/boot-net.kc
+    if [ ! -f "$kc" ] || [ "$src/boot.kc" -nt "$kc" ] || [ "$(cat "$src/boot-net.key" 2> /dev/null)" != "$NETKEY" ]; then
+      cp "$src/boot.kc" "$kc.new" && chmod u+w "$kc.new"
+      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null && mv "$kc.new" "$kc" && printf %s "$NETKEY" > "$src/boot-net.key"
+    fi
   fi
+  [ "$(readlink boot.kc 2> /dev/null)" = "$kc" ] || ln -sf "$kc" boot.kc
 fi
 # hostbase/hostbase.sh puts boot.kc and boot-uuid (media=UUID) here itself.
 if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc ]; }; then
@@ -71,6 +77,7 @@ args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
 [ -n "${FB:-}" ] && mkdir -p fb && args+=(-s 4,fbuf,w=1280,h=800,dump="$PWD/fb")
 [ "${VSOCK-1}" = 1 ] && args+=(-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock")
+slot=8; for d in ${DISKS:-}; do args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")"); slot=$((slot + 1)); done
 args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
 if [ -n "${FOREGROUND:-}" ]; then
   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"

@@ -7,7 +7,7 @@ Two measurements of the finished set, because the pieces' savings overlap:
 
 Why each piece is there is in [`docs/boot-decisions.md`](../../docs/boot-decisions.md); the entry numbers are the same. `bench.py pieces` lists the pieces and their settings.
 
-It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 54 Macs in turn, roughly 10 to 20 minutes each.
+It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 63 Macs in turn, roughly 10 to 20 minutes each.
 
 ## Run it
 
@@ -30,11 +30,14 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 
 - One block is one Mac with at most eight starts, one VM at a time. The first start is a warm-up and doesn't count.
 - Turned off: the finished set runs before and after the five pieces, and each piece is compared with the line between the two. The pieces change places from round to round.
+  The APFS disk loads libnetwork at the first lookup, so the web answer without HFS+ (30) holds entry 38 as well.
   Pieces that need another image are compared on APFS, as the HFS+ disk always has the unpacked cache, the smaller signature and the process 1 without libraries.
 - Added: four neighbouring steps there and back (A B C D C B A), so that a Mac that slows down counts for neither. The next block begins with the last step of this one.
-- Two times, from the VMM's start: to the answer to `/usr/bin/true` over vsock, and to the first answer from github.com, looked up by name right after that command. The time of the
+- Two times: to the answer to `/usr/bin/true` over vsock, sent by the program that waits for the VM, and to the first answer from github.com, looked up by name right after that command. The time of the
   first name found is noted as well. Each start gets a fresh copy of its image, read once so that it's in the Mac's memory.
-  On the firmware path the time starts after OpenCore's disk has been made.
+  The time starts with the command that starts the VM (`direct-boot.sh`), and on the firmware path with the VMM, after OpenCore's disk has been made. So the direct boot carries 0.1 to 0.2 s of script that the
+  firmware path doesn't.
+- Before each start the Mac touches 256 MB. If that takes ten times as long as at first, the block stops and runs again on another Mac.
 - `hostbench` measures the Mac before and after the starts.
 - The time after each step is worked out from the finished set's time back, by how many times faster each step made the same Mac. Adding up seconds from Macs of different speed would be off by seconds.
 - The table gives the middle value and its range (90 of 100 re-drawn samples). "Not clear" means that the range includes 0.
@@ -45,7 +48,7 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - The machine ID with the settings store (13): without them the kernel doesn't start.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
-The last page records after 5 s (29) aren't in the finished set. They're added to it in the same rounds and have a table of their own.
+`uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.
 
 ## When the finished set changes
 

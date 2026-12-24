@@ -32,18 +32,18 @@ check "nothing of a VM is left" [ -z "$(ls -d "$dir"/off1s1/vm-* 2> /dev/null)" 
 check "the token isn't in the output" bash -c "! grep -rq secret-token '$dir/off1s1' '$dir/off1s1.txt'"
 check "the block isn't asked for again" bash -c "! grep -qw off1s1 <<< '$(left)'"
 
-setsid bash -c "OUT=$dir/off1s4 GITHUB_REPOSITORY=none/none '$here/run.sh' off1s4" > "$dir/lost.txt" 2>&1 &
-mkdir -p "$dir/off1s4"
-for _ in $(seq 100); do [ "$(grep -c '^START' "$dir/off1s4/log/bench.txt" 2> /dev/null)" -ge 3 ] 2> /dev/null && break; sleep 0.3; done
+setsid bash -c "OUT=$dir/off1s5 GITHUB_REPOSITORY=none/none '$here/run.sh' off1s5" > "$dir/lost.txt" 2>&1 &
+mkdir -p "$dir/off1s5"
+for _ in $(seq 100); do [ "$(grep -c '^START' "$dir/off1s5/log/bench.txt" 2> /dev/null)" -ge 3 ] 2> /dev/null && break; sleep 0.3; done
 sleep 0.5; kill -9 -- -$!;  pkill -QUIT -f standin/uvm-vmm-core || sudo -n pkill -QUIT -f standin/uvm-vmm-core; wait 2> /dev/null
 fetch
-check "a lost Mac's starts are kept" [ "$(git -C "$dir/got" show refs/bench/7-test-off1s4:bench.txt | grep -c '^START')" -ge 2 ]
-check "and its block is asked for again" grep -qw off1s4 <<< "$(left)"
-rm -rf "$dir/off1s4"; block off1s4
-check "the second try finishes it" bash -c "! grep -qw off1s4 <<< '$(left)'"
+check "a lost Mac's starts are kept" [ "$(git -C "$dir/got" show refs/bench/7-test-off1s5:bench.txt | grep -c '^START')" -ge 2 ]
+check "and its block is asked for again" grep -qw off1s5 <<< "$(left)"
+rm -rf "$dir/off1s5"; block off1s5
+check "the second try finishes it" bash -c "! grep -qw off1s5 <<< '$(left)'"
 block off1s3
 check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | grep -cE 'TIMER_SIGNAL=always|MEM_UNALIGNED=1|VMNET_WAIT=1|IOAPIC_ALWAYS=1.*SMC_LATE=1|standin: screen')" = 5 ]
-check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s4/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
+check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"
 check "the table reads the branches" grep -q '| 6 | Silent serial line | +0.1' "$dir/table.md"

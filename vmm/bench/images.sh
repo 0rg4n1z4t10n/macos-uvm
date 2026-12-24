@@ -6,19 +6,22 @@ set -euo pipefail
 here=$W/vmm/bench
 build
 cc -O2 -o hostbench "$W/vmm/tools/hostbench.c"
+cc -O2 -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c"
 "$B/get-basesystem.sh"
+warm=$W/vmm/guest/warm/$(sw_vers -buildVersion).txt; [ -f "$warm" ] || warm=""
 kit() { VMM_CORE=/usr/bin/true NETKEY='' "$B/direct-boot.sh" "$1" "$2" > /dev/null; }
 kit BaseSystem.cdr kit
 cp kit/boot.kc kernel.kc
 cp kernel.kc kernel-net.kc; python3 "$W/vmm/guest/netkey.py" kernel-net.kc "$KEY"
-for name; do
+names=("$@")
+for name in "${names[@]}"; do
   t=$(now); mkdir -p "image-$name"
-  if [ "$name" = hfs ]; then
-    ln -f BaseSystem.cdr "image-$name/"; "$B/mkbase.sh" "image-$name"
+  eval "set -- $("$here/bench.py" image "$name")"
+  if [[ "$name" = hfs* ]]; then
+    ln -f BaseSystem.cdr "image-$name/"; env "$@" "$B/mkbase.sh" "image-$name"
     cmp "image-$name/boot.kc" kernel.kc
   else
-    eval "set -- $("$here/bench.py" image "$name")"
-    env "$@" "$W/vmm/recovery/mkrecovery.sh" BaseSystem.cdr "image-$name/disk.img" "facts-$name.txt" | grep mkrecovery
+    env ${warm:+WARM="$warm"} "$@" "$W/vmm/recovery/mkrecovery.sh" BaseSystem.cdr "image-$name/disk.img" "facts-$name.txt" | grep mkrecovery
     kit "image-$name/disk.img" "kit-$name"
     cmp "kit-$name/boot.kc" kernel.kc
     cp "kit-$name/boot-uuid" "image-$name/"; rm "kit-$name/boot.kc"

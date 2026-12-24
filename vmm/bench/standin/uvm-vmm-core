@@ -32,12 +32,15 @@ class Guest(test_uvmctl.FakeAgent):
                 return got[0], json.dumps(r).encode()
             if got and got[0] == 1 and b"uvm/lookup" in got[1]:
                 r = json.loads(got[1])
-                r["argv"] = ["/bin/sh", "-c", "echo started; sleep %.2f; echo lookup; echo connected; echo answer HTTP/1.1 301" % (model.web(named, switches) / 10)]
+                r["argv"] = ["/bin/sh", "-c", "echo started; sleep %.2f; echo lookup; echo connected; echo answer HTTP/1.1 301" % (model.web(named, image) / 10)]
                 return got[0], json.dumps(r).encode()
             return got
         super().serve(ask, send)
 
 
+if "UVM_VMM_STARTED" in os.environ:
+    with open(os.environ["UVM_VMM_STARTED"], "w") as f:
+        f.write("%f\n" % time.time())
 path = os.path.join(folder, "connect")
 if os.path.exists(path):
     os.unlink(path)
