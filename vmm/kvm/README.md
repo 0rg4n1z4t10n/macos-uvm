@@ -6,6 +6,7 @@ CI: `.github/workflows/vmm-linux.yml`, on GitHub's free Linux runners.
 | --- | --- |
 | `probe/kvmprobe.c` | prints KVM's capabilities, runs a real-mode VM without an in-kernel irqchip |
 | `local-kvm.sh` | runs a command where `/dev/kvm` exists, on a machine without it |
+| `starts.py` | starts a firmware or our own XNU many times and counts the good ones |
 | `fetch-kernel.sh` | downloads and unpacks Ubuntu's kernel into `~/.cache/uvm-kvm` |
 
 ## GitHub's Linux runners (ubuntu-latest, 2026-12-24)
@@ -95,3 +96,15 @@ lines; `problem:` lines at the end say what the host side found.
 Under QEMU vsock runs over the guest's own loopback only. `-a cpus,ahci` runs
 those checks alone. `-n tap0` gives uvm-vmm a network card (needs root or sudo
 once). Needs `busybox-static`, `cpio`, `kmod`, `zstd` and a static libc.
+
+## Firmware and our own XNU
+
+    vmm/kvm/starts.py [-n starts] [-j at once] [-c cpus] [-v] FILE.fd
+    vmm/kvm/starts.py [-n starts] [-c cpus] [-m megabytes] [-v] -r INIT FILE.kc
+
+The second form starts a kernel without firmware (`-f kcboot`). `vmm/kernel/linux` builds one from Apple's public
+source, with a small process 1 of ours that becomes a disk in memory (`UVM_VMM_RAMDISK`), and
+`boot/mkcollection.py` makes the `.kc`. The kernel stays on the machine that built it, and Apple's own kernels stay on
+Macs. XNU refuses an AMD processor, so the script sets `UVM_KVM_INTEL=1`, which shows the guest an Intel one.
+
+`QUIT` makes uvm-vmm print each CPU's state, the interrupts it was given and its last 48 accesses before it stops.
