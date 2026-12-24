@@ -3,7 +3,7 @@
 Usage: test_agent.py AGENT [-k WORD] [--bench]
 AGENT is a command line that ends where agent_main's arguments start, such as
 "./uvm-init agent". Runs on Linux and macOS; run as root to cover user=."""
-import argparse, hashlib, json, os, pty, random, select, shlex, signal, socket, struct, subprocess, sys
+import argparse, hashlib, json, os, pty, random, select, shlex, shutil, signal, socket, struct, subprocess, sys
 import tempfile, threading, time, tty
 
 REQUEST, STDIN, STDIN_CLOSE, STDOUT, STDERR, EXIT, RESIZE, ERROR, SIGNAL, RESPONSE, ACK, CLOSE = range(1, 13)
@@ -417,6 +417,35 @@ def t_take_over(A):
         eq(bad, []); assert n[0] > 50, n; print("   %d commands across 10 changes" % n[0])
         old.kill(); old.wait(); p = new()
         assert wait_for(lambda: p.poll() is None and try_ping(connect) == p.pid); p.kill(); p.wait()
+
+
+def t_layers(A):
+    """Only for build/agent-linux, whose "layer FOLDER..." does what the disks service does after a mount."""
+    if not LINUX or A.cmd[-1] != "agent":
+        return
+    notes = "/tmp/uvm-layers"
+    shutil.rmtree(notes, ignore_errors=True)
+    with tempfile.TemporaryDirectory() as d:
+        def layer(name, text):
+            os.makedirs(d + "/" + name + "/bin"); tool = d + "/" + name + "/bin/uvmtool"
+            with open(tool, "w") as f: f.write("#!/bin/sh\necho %s\n" % name)
+            os.chmod(tool, 0o755)
+            if text is not None:
+                with open(d + "/" + name + "/uvm-layer.json", "w") as f: f.write(text)
+            return d + "/" + name
+        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"]}'),
+                  layer("broken", '{"path": ["bin"]'), layer("list", "[]"), layer("odd", '{"order": "x", "path": "bin"}')]
+        p = subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/a", "--layers", "6"])
+        assert wait_for(lambda: os.path.exists(d + "/a")); connect = lambda: Conn(d + "/a")
+        got, t = [], time.time()
+        w = threading.Thread(target=lambda: got.append(run(connect, ["uvmtool"]))); w.start(); time.sleep(0.2); eq(got, [])
+        q = subprocess.run(A.cmd[:-1] + ["layer"] + layers, capture_output=True, text=True); eq((q.returncode, q.stderr.count("\n")), (2, 5))
+        w.join(5); eq((got[0].out, got[0].status), (b"early\n", 0))
+        eq(sh(connect, "echo $PATH").out.decode().split(":")[:3], [d + "/early/bin", d + "/late/bin", "/opt/homebrew/bin"])
+        eq(run(connect, ["/bin/sh", "-c", "echo $PATH"], env={"PATH": "/bin"}).out, b"/bin\n")
+        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\n" % (d, d))
+        p.kill(); p.wait()
+    shutil.rmtree(notes)
 
 
 def run_ping(connect):

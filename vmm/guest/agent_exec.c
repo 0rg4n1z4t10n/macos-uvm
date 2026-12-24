@@ -526,10 +526,12 @@ static char **build_env(const struct json *e, const struct account *acct, int tt
 	char **env = calloc(max, sizeof(*env));
 	if (!env)
 		return NULL;
-	int bad = env_set(env, &n, "HOME", acct->home) | env_set(env, &n, "USER", acct->name) |
+	char *path = layers_path("/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin");
+	int bad = !path || env_set(env, &n, "HOME", acct->home) | env_set(env, &n, "USER", acct->name) |
 		  env_set(env, &n, "LOGNAME", acct->name) | env_set(env, &n, "SHELL", acct->shell) |
-		  env_set(env, &n, "PATH", "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin") |
+		  env_set(env, &n, "PATH", path) |
 		  env_set(env, &n, "LANG", "en_US.UTF-8");
+	free(path);
 	if (tty)
 		bad |= env_set(env, &n, "TERM", "xterm-256color");
 	for (struct json *v = e ? e->child : NULL; v && !bad; v = v->next) {
@@ -594,6 +596,12 @@ void exec_serve(struct conn *c, struct json *req)
 	}
 	if (account_find(user, &acct)) {
 		conn_sendf(c, F_ERROR, "no such user in guest: %.128s", user);
+		return;
+	}
+	if (agent_layers > 0)
+		layers_wait(agent_layers);
+	if (agent_signature && !signature_wait()) {
+		conn_sendf(c, F_ERROR, "the signature of macOS's libraries didn't get to the kernel");
 		return;
 	}
 	x.tty = json_true(json_get(req, "tty"));

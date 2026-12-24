@@ -11,8 +11,8 @@
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
- * Stopping: SIGTERM is the guest's power button (a graceful stop), SIGQUIT powers the VM off; uvm-start passes
- * SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
+ * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
+ * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
  * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
@@ -268,7 +268,9 @@ main(int argc, char **argv)
 		args[n++] = preserve;
 	}
 	args[n++] = core;
-	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-P"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	if (getenv("PAUSE_EXIT") != NULL && *getenv("PAUSE_EXIT") != '\0')
+		args[n++] = "-P";
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";

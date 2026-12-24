@@ -6,12 +6,14 @@ copies it before the first program starts. SHA-256 cut to 20 bytes is a hash typ
 makes that 4 MB. The file must be stored uncompressed (unpack.py).
 
 resign.py [-n] FILE...     -n: only say what the signature is
-Env: CACHE_HASHES=code hashes only the part up to the end of the code, see hostbase/hostfs.c.
+Env: CACHE_HASHES=code hashes only the part up to the end of the code, CACHE_HASHES=later makes a signature in two
+parts, code,later both; see hostbase/hostfs.c.
 """
 import hashlib, os, struct, sys
 
 SUPER, CODEDIR, REQS, CMS = 0xFADE0CC0, 0xFADE0C02, 0xFADE0C01, 0xFADE0B01
 PAGE, KEEP, SHA256_TRUNCATED, ADHOC = 4096, 20, 3, 2
+REQUIREMENTS = struct.pack(">3I", REQS, 12, 0)
 
 
 def blobs(data):
@@ -33,26 +35,31 @@ def describe(cd):
 
 def code_pages(header, pages):
     at, count = struct.unpack_from("<2I", header, 0x10)
-    if os.environ.get("CACHE_HASHES") != "code" or count > (PAGE - 0x100) // 32 or at > PAGE - 32 * count:
+    if "code" not in os.environ.get("CACHE_HASHES", "") or count > (PAGE - 0x100) // 32 or at > PAGE - 32 * count:
         return pages
     maps = [struct.unpack_from("<3Q2I", header, at + 32 * i) for i in range(count)]
     end = max([size + offset for _, size, offset, _, prot in maps if prot & 4], default=0)
     return pages if end == 0 or end // PAGE + 1 >= pages else end // PAGE
 
 
-def codedir(identifier, hashes, limit, covered):
-    name = identifier.encode() + b"\0"
-    specials = 2
-    reqs = struct.pack(">3I", REQS, 12, 0)
-    slots = hashlib.sha256(reqs).digest()[:KEEP] + bytes(KEEP)
-    names = 88
-    scatter = struct.pack(">2I", covered, 0).ljust(48, b"\0") if covered else b""
-    first = names + len(name) + len(scatter) + len(slots)
-    head = struct.pack(">9I4B", CODEDIR, first + len(hashes), 0x20400, ADHOC, first, names, specials, len(hashes) // KEEP, limit,
+def codedir(name, hashes, limit, scatter):
+    names, ranges = 88, struct.pack(">2I", *scatter).ljust(48, b"\0") if scatter else b""
+    slots = hashlib.sha256(REQUIREMENTS).digest()[:KEEP] + bytes(KEEP)
+    first = names + len(name) + len(ranges) + len(slots)
+    head = struct.pack(">9I4B", CODEDIR, first + len(hashes), 0x20400, ADHOC, first, names, 2, len(hashes) // KEEP, limit,
                        KEEP, SHA256_TRUNCATED, 0, PAGE.bit_length() - 1)
-    head += struct.pack(">4IQ3Q", 0, names + len(name) if scatter else 0, 0, 0, 0, 0, 0, 0)
+    head += struct.pack(">4IQ3Q", 0, names + len(name) if ranges else 0, 0, 0, 0, 0, 0, 0)
     assert len(head) == names
-    return head + name + scatter + slots + hashes, reqs
+    return head + name + ranges + slots + hashes
+
+
+def signature(cd):
+    parts = [(0, cd), (2, REQUIREMENTS), (0x10000, struct.pack(">2I", CMS, 8))]
+    where, table, body = 12 + 8 * len(parts), b"", b""
+    for slot, blob in parts:
+        table += struct.pack(">2I", slot, where + len(body))
+        body += blob
+    return struct.pack(">3I", SUPER, where + len(body), len(parts)) + table + body
 
 
 def main(path, look):
@@ -68,26 +75,28 @@ def main(path, look):
             return
         assert at % PAGE == 0 and at < 1 << 32
 
-        def build(page0):
-            cd, reqs = codedir(old[0]["identifier"], hashlib.sha256(page0).digest()[:KEEP] + rest, at, covered if covered < at // PAGE else 0)
-            parts = [(0, cd), (2, reqs), (0x10000, struct.pack(">2I", CMS, 8))]
-            where, table, body = 12 + 8 * len(parts), b"", b""
-            for slot, blob in parts:
-                table += struct.pack(">2I", slot, where + len(body))
-                body += blob
-            return struct.pack(">3I", SUPER, where + len(body), len(parts)) + table + body
-
-        covered = code_pages(header, at // PAGE)
+        pages, later = at // PAGE, "later" in os.environ.get("CACHE_HASHES", "")
+        covered = code_pages(header, pages)
         f.seek(PAGE)
-        rest = b"".join(hashlib.sha256(f.read(PAGE)).digest()[:KEEP] for _ in range(min(covered + 1, at // PAGE) - 1))
-        new = -(-len(build(header)) // PAGE) * PAGE
-        header = header[:0x30] + struct.pack("<Q", new) + header[0x38:]
+        rest = b"".join(hashlib.sha256(f.read(PAGE)).digest()[:KEEP] for _ in range(min(covered + 1, pages) - 1))
+
+        def build(limit):
+            return signature(codedir(old[0]["identifier"].encode() + b"\0", hashlib.sha256(header).digest()[:KEEP] + rest, limit,
+                                     (covered, 0) if later or covered < pages else None))
+
+        room = -(-len(build(0)) // PAGE) * PAGE
+        end = at + room if later else at
+        header = header[:0x28] + struct.pack("<2Q", end, PAGE if later else room) + header[0x38:]
+        full, own = build(end), b""
+        if later:
+            own = signature(codedir(b"cache\0\0\0", bytes(KEEP), end + PAGE, (1, end // PAGE)))
+            own = own.ljust(PAGE - 16, b"\0") + struct.pack("<2Q", at, len(full))
         f.seek(0)
         f.write(header)
         f.seek(at)
-        f.write(build(header).ljust(new, b"\0"))
+        f.write(full.ljust(room, b"\0") + own)
         f.truncate()
-        print("%s: now %d bytes" % (path, new))
+        print("%s: now %d bytes" % (path, room))
 
 
 look = sys.argv[1:2] == ["-n"]
