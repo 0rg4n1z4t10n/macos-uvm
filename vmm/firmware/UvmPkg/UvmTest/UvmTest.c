@@ -276,6 +276,8 @@ TestPci (
   if (!EFI_ERROR (Status)) {
     Rb->Pci.Read (Rb, EfiPciWidthUint32, 0, 1, &Id);
     Check (Id != MAX_UINT32, L"  host bridge %08x", Id);
+    Rb->Pci.Read (Rb, EfiPciWidthUint32, EFI_PCI_ADDRESS (1, 0, 0, 0), 1, &Id);
+    Check (Id == MAX_UINT32, L"  nothing on bus 1: %08x", Id);
   }
 
   Count = 0;

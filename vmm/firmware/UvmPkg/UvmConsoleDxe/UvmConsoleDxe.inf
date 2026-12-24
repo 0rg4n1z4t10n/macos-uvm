@@ -23,7 +23,7 @@
   BaseLib
   BaseMemoryLib
   IoLib
-  MemoryAllocationLib
+  TimerLib
   UefiBootServicesTableLib
   UefiDriverEntryPoint
 

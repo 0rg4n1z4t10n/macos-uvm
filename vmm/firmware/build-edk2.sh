@@ -98,6 +98,8 @@ PY
     -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
     --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 >/dev/null
   cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-min.fd"
+  git checkout -q -- OvmfPkg/Bhyve/BhyveX64.fdf
+  build_uvm
 fi
 clang -target x86_64-unknown-windows -O2 -ffreestanding -fshort-wchar -mno-red-zone -nostdlib \
   -fuse-ld=lld -Wl,-entry:efi_main -Wl,-subsystem:efi_application \

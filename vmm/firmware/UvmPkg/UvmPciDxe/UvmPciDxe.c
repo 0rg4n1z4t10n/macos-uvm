@@ -345,25 +345,58 @@ RbPollIo (
   return Poll (SpaceIo, Width, Address, Mask, Value, Delay, Result);
 }
 
-#define RB_ACCESS(Name, Space, Write, AddressExpression) \
+#define RB_ACCESS(Name, Space, Write) \
 STATIC EFI_STATUS EFIAPI \
 Name ( \
   IN EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL *This, IN EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL_WIDTH Width, \
   IN UINT64 Address, IN UINTN Count, IN OUT VOID *Buffer \
   ) \
 { \
-  return Access (Space, Write, Width, AddressExpression, Count, Buffer); \
+  return Access (Space, Write, Width, Address, Count, Buffer); \
 }
 
-/* EFI_PCI_ADDRESS has the register in bits 0-7 (or 32-63), the function in
-   8-15, the device in 16-23 and the bus in 24-31. */
-#define RB_CONFIG_ADDRESS  ((Address >> 32) != 0 ? (Address & 0xFFFFFF00) | ((Address >> 32) & 0xFF) : Address)
+RB_ACCESS (RbMemRead, SpaceMemory, FALSE)
+RB_ACCESS (RbMemWrite, SpaceMemory, TRUE)
+RB_ACCESS (RbIoRead, SpaceIo, FALSE)
+RB_ACCESS (RbIoWrite, SpaceIo, TRUE)
 
-RB_ACCESS (RbMemRead, SpaceMemory, FALSE, Address)
-RB_ACCESS (RbMemWrite, SpaceMemory, TRUE, Address)
-RB_ACCESS (RbIoRead, SpaceIo, FALSE, Address)
-RB_ACCESS (RbIoWrite, SpaceIo, TRUE, Address)
-RB_ACCESS (RbPciWrite, SpaceConfig, TRUE, RB_CONFIG_ADDRESS)
+/**
+  Configuration space by EFI_PCI_ADDRESS: register in bits 0-7, function in
+  8-15, device in 16-23, bus in 24-31, and in 32-63 the register again if it
+  doesn't fit in 0-7. There is only bus 0, with 256 registers per function;
+  anything else reads as ones and ignores writes.
+**/
+STATIC
+EFI_STATUS
+RootConfigAccess (
+  IN     BOOLEAN  Write,
+  IN     UINTN    Width,
+  IN     UINT64   Address,
+  IN     UINTN    Count,
+  IN OUT VOID     *Buffer
+  )
+{
+  UINT64  Register;
+
+  if ((Buffer == NULL) || (Width >= EfiPciWidthMaximum)) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  Register = RShiftU64 (Address, 32);
+  if (Register == 0) {
+    Register = Address & 0xFF;
+  }
+
+  if (((Address & 0xFF000000) != 0) || (Register + (Count << (Width & 3)) > 0x100)) {
+    if (!Write) {
+      SetMem (Buffer, (((Width >> 2) == 2) ? 1 : Count) << (Width & 3), 0xFF);
+    }
+
+    return EFI_SUCCESS;
+  }
+
+  return Access (SpaceConfig, Write, Width, (Address & 0x00FFFF00) | Register, Count, Buffer);
+}
 
 STATIC EFI_STATUS EFIAPI
 RbPciRead (
@@ -371,16 +404,16 @@ RbPciRead (
   IN UINT64 Address, IN UINTN Count, IN OUT VOID *Buffer
   )
 {
-  if (((Address >> 24) & 0xFF) != 0) {
-    if (Width >= EfiPciWidthMaximum) {
-      return EFI_INVALID_PARAMETER;
-    }
+  return RootConfigAccess (FALSE, Width, Address, Count, Buffer);
+}
 
-    SetMem (Buffer, Count << (Width & 3), 0xFF);
-    return EFI_SUCCESS;
-  }
-
-  return Access (SpaceConfig, FALSE, Width, RB_CONFIG_ADDRESS, Count, Buffer);
+STATIC EFI_STATUS EFIAPI
+RbPciWrite (
+  IN EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL *This, IN EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL_WIDTH Width,
+  IN UINT64 Address, IN UINTN Count, IN OUT VOID *Buffer
+  )
+{
+  return RootConfigAccess (TRUE, Width, Address, Count, Buffer);
 }
 
 STATIC EFI_STATUS EFIAPI

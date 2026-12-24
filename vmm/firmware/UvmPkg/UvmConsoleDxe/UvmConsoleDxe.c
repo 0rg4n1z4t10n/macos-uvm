@@ -9,7 +9,7 @@
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/IoLib.h>
-#include <Library/MemoryAllocationLib.h>
+#include <Library/TimerLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Protocol/SimpleTextIn.h>
 #include <Protocol/SimpleTextInEx.h>
@@ -18,6 +18,9 @@
 #define COM1_DATA         0x3F8
 #define COM1_LINE_STATUS  0x3FD
 #define DATA_READY        BIT0
+
+#define ESCAPE_POLLS     50
+#define ESCAPE_POLL_US   100
 
 #define COLUMNS  80
 #define ROWS     25
@@ -271,8 +274,31 @@ GetByte (
 }
 
 /**
-  Turn what the terminal sent into a key. An escape sequence arrives at once,
-  so ESC with nothing behind it is the Escape key.
+  Wait up to 5 ms for the next byte of an escape sequence: the VMM hands over
+  one byte at a time when the UART's FIFO is off.
+**/
+STATIC
+BOOLEAN
+GetSequenceByte (
+  OUT UINT8  *Byte
+  )
+{
+  UINTN  Polls;
+
+  for (Polls = 0; Polls < ESCAPE_POLLS; Polls++) {
+    if (GetByte (Byte)) {
+      return TRUE;
+    }
+
+    MicroSecondDelay (ESCAPE_POLL_US);
+  }
+
+  return FALSE;
+}
+
+/**
+  Turn what the terminal sent into a key. ESC with nothing right behind it is
+  the Escape key.
 **/
 STATIC
 BOOLEAN
@@ -298,7 +324,7 @@ PollKey (
   } else if (Byte == 0x1B) {
     Key->UnicodeChar = CHAR_NULL;
     Key->ScanCode    = SCAN_ESC;
-    if (GetByte (&Byte) && ((Byte == '[') || (Byte == 'O')) && GetByte (&Byte)) {
+    if (GetSequenceByte (&Byte) && ((Byte == '[') || (Byte == 'O')) && GetSequenceByte (&Byte)) {
       Key->ScanCode = SCAN_NULL;
       for (Index = 0; Index < sizeof (Scans); Index++) {
         if (Byte == Letters[Index]) {
@@ -311,7 +337,7 @@ PollKey (
           Key->ScanCode = SCAN_DELETE;
         }
 
-        while (GetByte (&Byte) && (Byte != '~')) {
+        while (GetSequenceByte (&Byte) && (Byte != '~')) {
         }
       }
     }
