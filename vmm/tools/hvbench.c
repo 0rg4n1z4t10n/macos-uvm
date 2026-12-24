@@ -2,7 +2,7 @@
 // host, for each way uvm-vmm could back guest RAM and run a vCPU.
 // Build: clang -O2 -o hvbench hvbench.c -framework Hypervisor
 //        codesign -f -s - --entitlements hv.entitlements hvbench
-// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [mem|exit|vmcs|kick]...
+// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick]...
 // Every row runs in its own process, and each gives up after SECONDS.
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
@@ -461,17 +461,20 @@ int main(int argc, char **argv) {
     static const char *const runs[] = {"run", "until"};
     unsigned long mb = 512, n = 100000;
     int secs = 30, c, all;
+    const char *only_backing = NULL, *only_run = NULL;
     uint32_t len = sizeof g_self;
     if (argc >= 4 && !strcmp(argv[1], "--child")) {
         g_argc = argc;
         g_argv = argv;
         return child_main();
     }
-    while ((c = getopt(argc, argv, "m:n:t:")) != -1) {
+    while ((c = getopt(argc, argv, "m:n:t:b:r:")) != -1) {
         if (c == 'm') mb = strtoul(optarg, NULL, 10);
         else if (c == 'n') n = strtoul(optarg, NULL, 10);
         else if (c == 't') secs = atoi(optarg);
-        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [mem|exit|vmcs|kick]...\n"); return 2; }
+        else if (c == 'b') only_backing = optarg;
+        else if (c == 'r') only_run = optarg;
+        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick]...\n"); return 2; }
     }
     mb = (mb + 1) & ~1ul;
     if (mb < 2 || mb > 2048 || n < 1 || n > 100000000 || secs < 1) { fprintf(stderr, "hvbench: MB is 2 to 2048, EXITS 1 to 1e8\n"); return 2; }
@@ -492,7 +495,9 @@ int main(int argc, char **argv) {
                "guest ms", "exits", "ept", "irq", "us/page", "again ms", "exits");
         snprintf(num, sizeof num, "%lu", mb);
         for (size_t i = 0; i < sizeof backings / sizeof backings[0]; i++)
-            for (int r = 0; r < 2; r++) spawn("mem", backings[i], runs[r], num, NULL);
+            for (int r = 0; r < 2; r++)
+                if ((!only_backing || !strcmp(only_backing, backings[i])) && (!only_run || !strcmp(only_run, runs[r])))
+                    spawn("mem", backings[i], runs[r], num, NULL);
     }
     if (ex) {
         static const char *const insns[] = {"out", "cpuid"};

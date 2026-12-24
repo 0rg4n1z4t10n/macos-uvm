@@ -1,6 +1,8 @@
 #!/bin/bash
 # trial.sh plus the VMM's boot timeline: fwtrial.sh TAG [VAR=VALUE]...
 # Prints trial.sh's row and one with the firmware's marks (ms from VM start).
+# With TOUCH=MB in its environment, also how long the booted guest takes to write that
+# much fresh memory, twice, and what the VMM holds on the host.
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
 "$here/trial.sh" "$@" UVM_VMM_TIMELINE=1 2>&1 | grep -v Terminated
@@ -26,3 +28,11 @@ for l in open(ser, errors="replace"):
             names.add(n); out.append("%s=%.0f" % (n, float(l.split()[0]) * 1000))
 print("MARKS %-14s %s" % (tag, " ".join(out)))
 P
+[ -n "${TOUCH:-}" ] && {
+  core=$(pgrep -f uvm-vmm-core | head -1)
+  for n in first again; do
+    "$here/vmsh.py" -t 150 "TIMEFORMAT='TOUCH $1 $n $TOUCH MB %R s'; time perl -e '\$s = q(x) x ($TOUCH << 20)'" || echo "TOUCH $1 $n failed"
+  done
+  echo "HOST $1 rss $(ps -o rss= -p "$core" | awk '{printf "%d MB", $1 / 1024}'), wired $(vm_stat | awk '/wired/ {printf "%d MB", $4 * 4096 / 1048576}'), free $(vm_stat | awk '/Pages free/ {printf "%d MB", $3 * 4096 / 1048576}')"
+}
+true

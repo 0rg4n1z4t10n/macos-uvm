@@ -7,7 +7,7 @@
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
-# PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w), FB=0 (no framebuffer), VSOCK=1,
+# PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w: unknown MSRs fault), PAUSE_EXIT=0 (no -P), FB=0 (no framebuffer), VSOCK=1,
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS. The core also sees the
 # UVM_VMM_* switches listed in vmm/README.md ("Speed switches"); its timeline goes to vmm.err.
 set -uo pipefail
@@ -33,10 +33,10 @@ nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_TIMELINE,UVM_VMM_RUN_UNTIL,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_MEM_THREADS,UVM_VMM_FASTBLK,UVM_VMM_VMCS_FULL)
 mkdir -p fb vsock
-WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
+WIRE=${WIRE-1} FB=${FB-1} PAUSE_EXIT=${PAUSE_EXIT-1}; [ "$PAUSE_EXIT" = 0 ] && PAUSE_EXIT=; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
-nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
+nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H ${PAUSE_EXIT:+-P} -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
