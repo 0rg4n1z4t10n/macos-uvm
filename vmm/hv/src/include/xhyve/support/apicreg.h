@@ -398,6 +398,7 @@ typedef struct IOAPIC ioapic_t;
 #define APIC_LVTT_TM		0x00020000
 # define APIC_LVTT_TM_ONE_SHOT	0x00000000
 # define APIC_LVTT_TM_PERIODIC	0x00020000
+# define APIC_LVTT_TM_DEADLINE	0x00040000
 
 
 /* APIC timer current count */

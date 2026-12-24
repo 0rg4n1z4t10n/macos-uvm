@@ -26,6 +26,7 @@
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
+#include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
 #define PAGE 0x1000ull
@@ -258,6 +259,7 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	uvm_mark("kernel collection copied");
 	uint64_t kaddr = lo - KERNEL_BASE;
 	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);

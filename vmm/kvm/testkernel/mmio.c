@@ -200,6 +200,7 @@ static enum result run_forms(const struct target *t)
 
 CHECK(900, mmio_lapic, "mmio-lapic")
 {
+	SKIP_IF(x2apic(), "the local APIC is reached over MSRs");
 	struct target t = { "lapic", platform.lapic + 0x380, 0, 1, { 0xffffffff }, 4, 4 };
 	lapic_write(0x320, 0x10000 | VEC_TIMER);
 	enum result r = run_forms(&t);

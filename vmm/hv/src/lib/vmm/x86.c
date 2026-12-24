@@ -36,13 +36,14 @@
 #include <xhyve/vmm/vmm_host.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/x86.h>
+#include <stdlib.h>
 
 #define	CPUID_VM_HIGH		0x40000010
 
 static const char bhyve_id[12] = "bhyve bhyve ";
 
 #include <sys/sysctl.h>
-static uint64_t
+uint64_t
 uvm_host_tsc_hz(void)
 {
 	static uint64_t hz;
@@ -51,6 +52,18 @@ uvm_host_tsc_hz(void)
 	if (hz == 0 && sysctlbyname("machdep.tsc.frequency", &hz, &len, NULL, 0) != 0)
 		hz = 0;
 	return (hz);
+}
+
+/* UVM_VMM_TSC_DEADLINE=1: the local APIC timer takes a TSC deadline, one exit per setting instead of four. */
+bool
+uvm_tsc_deadline(void)
+{
+	static int on = -1;
+	const char *e;
+
+	if (on < 0)
+		on = (e = getenv("UVM_VMM_TSC_DEADLINE")) != NULL && *e == '1';
+	return (on != 0);
 }
 
 static volatile u_long bhyve_xcpuids;
@@ -265,9 +278,11 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 			regs[2] &= ~((unsigned) CPUID2_PDCM);
 
 			/*
-			 * No TSC deadline support in the APIC yet
+			 * The APIC does TSC deadlines with UVM_VMM_TSC_DEADLINE=1
 			 */
 			regs[2] &= ~((unsigned) CPUID2_TSCDLT);
+			if (uvm_tsc_deadline())
+				regs[2] |= CPUID2_TSCDLT;
 
 			/*
 			 * Hide thermal monitoring

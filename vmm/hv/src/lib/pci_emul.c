@@ -40,6 +40,7 @@
 #include <xhyve/inout.h>
 #include <xhyve/ioapic.h>
 #include <xhyve/mem.h>
+#include <xhyve/marks.h>
 #include <xhyve/pci_emul.h>
 #include <xhyve/pci_irq.h>
 #include <xhyve/pci_lpc.h>
@@ -1230,6 +1231,7 @@ init_pci(void)
 				error = pci_emul_init(pde, bus, slot, func, fi);
 				if (error)
 					return (error);
+				uvm_mark(fi->fi_name);
 			}
 		}
 

@@ -61,8 +61,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - &open-kvm
-        name: Open /dev/kvm to the runner user
+      - name: Open /dev/kvm to the runner user
         run: sudo chmod 0666 /dev/kvm
       - name: QEMU
         run: |
@@ -89,8 +88,7 @@ jobs:
         env:
           UVM_QEMU_ACCEL: kvm
         run: vmm/kvm/linuxguest.sh -c 2 -t 120 -o "$RUNNER_TEMP/tk/linux"
-      - &keep-output
-        name: Keep the output
+      - name: Keep the output
         if: failure()
         uses: actions/upload-artifact@v4
         with:

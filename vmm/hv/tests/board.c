@@ -9,6 +9,9 @@
 #include <xhyve/pci_irq.h>
 #include <xhyve/uart_emul.h>
 #include <xhyve/xhyve.h>
+#include <xhyve/marks.h>
+
+void uvm_mark(const char *done) { (void)done; }
 
 struct board board;
 int guest_ncpus = 4;

@@ -125,6 +125,7 @@ extern uint32_t mem_upper_kb;
 extern uint64_t high_memory_start, high_memory_size;
 uint32_t pm_timer_read(void);
 
+bool x2apic(void);
 uint32_t lapic_read(uint32_t reg);
 void lapic_write(uint32_t reg, uint32_t value);
 void lapic_enable(void);

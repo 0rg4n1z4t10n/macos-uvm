@@ -22,6 +22,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <time.h>
 #include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <xhyve/support/misc.h>
@@ -74,6 +75,7 @@ struct vcpu_kvm {
 	bool events_changed, refused_msr, started;
 	struct access acc;
 	uint64_t exits[64], vectors[256], last_rip;
+	uint64_t left_at, cost_key;
 	uint32_t last_exit, last_port;
 	uint64_t last_gpa;
 };
@@ -109,6 +111,94 @@ note(int vcpuid, uint32_t what, bool in, uint32_t n, uint64_t where, uint64_t va
 	recent[i].rip = vcpus[vcpuid].regs.rip;
 	recent[i].where = where;
 	recent[i].val = val;
+}
+
+/* UVM_KVM_COSTS=1: at the end, how often the guest left for what, and the time until it went on. */
+#define COSTS 4096
+static struct cost { uint64_t key, count, ns; } costs[COSTS];
+static bool costs_on;
+static uint64_t guest_ns;
+
+static uint64_t
+now_ns(void)
+{
+	struct timespec t;
+
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return ((uint64_t)t.tv_sec * 1000000000 + (uint64_t)t.tv_nsec);
+}
+
+static void
+cost(const struct kvm_run *run, uint64_t *key)
+{
+	uint64_t where = 0;
+	bool in = false;
+
+	switch (run->exit_reason) {
+	case KVM_EXIT_IO:
+		where = run->io.port, in = run->io.direction == KVM_EXIT_IO_IN;
+		break;
+	case KVM_EXIT_MMIO:
+		where = run->mmio.phys_addr, in = !run->mmio.is_write;
+		break;
+	case KVM_EXIT_X86_RDMSR:
+	case KVM_EXIT_X86_WRMSR:
+		where = run->msr.index;
+		break;
+	}
+	*key = 1ull << 63 | (uint64_t)run->exit_reason << 56 | (uint64_t)in << 55 | (where & ((1ull << 48) - 1));
+}
+
+static void
+add_cost(uint64_t key, uint64_t ns)
+{
+	uint64_t none;
+
+	for (uint64_t i = key * 0x9e3779b97f4a7c15ull >> 52, n = 0; n < COSTS; i = (i + 1) % COSTS, n++) {
+		none = 0;
+		if (costs[i].key == key || __atomic_compare_exchange_n(&costs[i].key, &none, key, false,
+		    __ATOMIC_RELAXED, __ATOMIC_RELAXED) || none == key) {
+			__atomic_fetch_add(&costs[i].count, 1, __ATOMIC_RELAXED);
+			__atomic_fetch_add(&costs[i].ns, ns, __ATOMIC_RELAXED);
+			return;
+		}
+	}
+}
+
+static int
+more_first(const void *a, const void *b)
+{
+	const struct cost *x = a, *y = b;
+
+	return (x->count < y->count) - (x->count > y->count);
+}
+
+static void
+print_costs(void)
+{
+	static struct cost c[COSTS];
+	static const char *names[128] = {
+		[KVM_EXIT_IO] = "io", [KVM_EXIT_HLT] = "hlt", [KVM_EXIT_MMIO] = "mmio",
+		[KVM_EXIT_IRQ_WINDOW_OPEN] = "window", [KVM_EXIT_INTR] = "kick", [KVM_EXIT_SET_TPR] = "tpr",
+		[KVM_EXIT_X86_RDMSR] = "rdmsr", [KVM_EXIT_X86_WRMSR] = "wrmsr",
+	};
+	uint64_t count = 0, ns = 0;
+
+	memcpy(c, costs, sizeof(c));
+	qsort(c, COSTS, sizeof(c[0]), more_first);
+	for (size_t i = 0; i < COSTS && c[i].count != 0; i++) {
+		uint32_t reason = c[i].key >> 56 & 127;
+
+		count += c[i].count;
+		if (reason != KVM_EXIT_HLT)
+			ns += c[i].ns;
+		fprintf(stderr, "uvm-vmm: cost %7llu times %9llu us %s%s %#llx\n", (unsigned long long)c[i].count,
+		    (unsigned long long)c[i].ns / 1000, names[reason] != NULL ? names[reason] : "other",
+		    reason == KVM_EXIT_IO || reason == KVM_EXIT_MMIO ? c[i].key >> 55 & 1 ? " read" : " write" : "",
+		    (unsigned long long)c[i].key & ((1ull << 48) - 1));
+	}
+	fprintf(stderr, "uvm-vmm: cost %7llu exits, %llu us outside KVM without hlt, %llu us in KVM\n",
+	    (unsigned long long)count, (unsigned long long)ns / 1000, (unsigned long long)guest_ns / 1000);
 }
 
 uint64_t
@@ -244,6 +334,8 @@ kvm_init(void)
 {
 	struct sigaction sa = { .sa_handler = on_kick };
 
+	if ((costs_on = getenv("UVM_KVM_COSTS") != NULL))
+		atexit(print_costs);
 	if ((kvm_fd = open("/dev/kvm", O_RDWR | O_CLOEXEC)) < 0) {
 		perror("/dev/kvm");
 		return (ENXIO);
@@ -404,7 +496,7 @@ set_cpuid(int vcpuid)
 				r[0] = leaf, r[1] = 0, r[2] = sub, r[3] = 0;
 				x86_emulate_cpuid(the_vm, vcpuid, &r[0], &r[1], &r[2], &r[3]);
 				if (leaf == 1) {
-					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV;
+					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV | CPUID2_X2APIC | CPUID2_TSCDLT;
 					r[3] &= supported(s, 1, 0, 3) | CPUID_HTT;
 				} else if (leaf == 7) {
 					r[1] &= supported(s, 7, sub, 1);
@@ -620,6 +712,10 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 {
 	uint64_t ratio = tsc_hz / 100000000 & 0xff;
 
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		*val = vlapic_get_tsc_deadline(vm_lapic(the_vm, vcpuid));
+		return (0);
+	}
 	if (lapic_msr(num))
 		return (lapic_rdmsr(the_vm, vcpuid, num, val, retu));
 	switch (num) {
@@ -653,9 +749,23 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 	}
 }
 
+static uint64_t
+guest_tsc(int vcpuid)
+{
+	struct { struct kvm_msrs h; struct kvm_msr_entry e; } m = { .h.nmsrs = 1, .e.index = MSR_TSC };
+
+	if (ioctl(vcpus[vcpuid].fd, KVM_GET_MSRS, &m) != 1)
+		xhyve_abort("kvm: no TSC: %s\n", strerror(errno));
+	return (m.e.data);
+}
+
 static int
 wrmsr(int vcpuid, uint32_t num, uint64_t val, bool *retu)
 {
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		vlapic_set_tsc_deadline(vm_lapic(the_vm, vcpuid), val, guest_tsc(vcpuid));
+		return (0);
+	}
 	if (lapic_msr(num))
 		return (lapic_wrmsr(the_vm, vcpuid, num, val, retu));
 	switch (num) {
@@ -953,6 +1063,9 @@ handle_exit(int vcpuid, struct vm_exit *vme)
 		}
 		return (!retu);
 	case KVM_EXIT_SHUTDOWN:
+		fprintf(stderr, "kvm: triple fault on vCPU %d, exception %d, error %#x\n", vcpuid,
+		    run->s.regs.events.exception.nr, run->s.regs.events.exception.error_code);
+		kvm_vcpu_dump(NULL, vcpuid);
 		vm_suspend(the_vm, VM_SUSPEND_TRIPLEFAULT);
 		return (true);
 	case KVM_EXIT_INTERNAL_ERROR:
@@ -983,6 +1096,7 @@ kvm_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *susp
 	struct kvm_run *run = v->run;
 	struct vlapic *vlapic = vm_lapic(the_vm, vcpuid);
 	struct vm_exit *vme = vm_exitinfo(the_vm, vcpuid);
+	uint64_t at = 0;
 	uint8_t cr8;
 	int error;
 
@@ -1020,6 +1134,11 @@ kvm_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *susp
 		if (v->events_changed)
 			run->kvm_dirty_regs |= KVM_SYNC_X86_EVENTS;
 
+		if (costs_on) {
+			at = now_ns();
+			if (v->cost_key != 0)
+				add_cost(v->cost_key, at - v->left_at);
+		}
 		error = ioctl(v->fd, KVM_RUN, 0) < 0 ? errno : 0;
 		if (error != 0 && error != EINTR && error != EAGAIN) {
 			fprintf(stderr, "kvm: KVM_RUN on vCPU %d: %s\n", vcpuid, strerror(error));
@@ -1028,6 +1147,11 @@ kvm_run_vcpu(void *arg, int vcpuid, register_t rip, void *rendezvous, void *susp
 		}
 		if (error != 0)
 			run->exit_reason = KVM_EXIT_INTR;
+		if (costs_on) {
+			v->left_at = now_ns();
+			__atomic_fetch_add(&guest_ns, v->left_at - at, __ATOMIC_RELAXED);
+			cost(run, &v->cost_key);
+		}
 		v->acc.state = NO_ACCESS;
 		v->events_changed = v->refused_msr = false;
 		v->regs = run->s.regs.regs;
