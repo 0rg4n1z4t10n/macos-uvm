@@ -3,13 +3,14 @@
 
   kprof.py FILE [--kdk KDK_DIR] [--sym NAME=NMLIST[,MACHO]]... [--t0 EPOCH]
            [--slice 0.25] [--from S] [--to S] [--vcpu N] [--top N]
-           [--folded OUT] [--images]
+           [--folded OUT] [--images] [--spans MS]
 
 Prints a timeline (vCPU 0 and all vCPUs: idle / in guest / in the VMM, and the
 top functions of each slice), then for --from..--to the top functions by self
 and by total time, self time per kernel image, and the exits by cause with the
 time the VMM took to handle them. --folded writes stacks for flame graphs, in
-microseconds. Percentages are of one vCPU's time, so "all" can exceed 100 %.
+microseconds. --spans MS lists every function that ran for at least MS, callees included, by when it was first
+seen, with when it was last seen: the rest of the time in between it waited or wasn't running. Percentages are of one vCPU's time, so "all" can exceed 100 %.
 
 Times are seconds since the VMM started, or since --t0 (an epoch, or @FILE
 holding one) to line up with logs stamped by ci/ts.py from UVM_T0.
@@ -473,6 +474,7 @@ def main():
     ap.add_argument("--hide", type=re.compile, metavar="REGEX", help="functions to leave out of the inclusive lists")
     ap.add_argument("--folded", metavar="OUT")
     ap.add_argument("--no-timeline", action="store_true")
+    ap.add_argument("--spans", type=float, metavar="MS")
     ap.add_argument("--images", action="store_true", help="list the images found in the guest and exit")
     args = ap.parse_args()
 
@@ -528,6 +530,7 @@ def main():
     incl_by = collections.defaultdict(collections.Counter)
     self_t, self_vmm, incl_t, image_t = (collections.Counter() for _ in range(4))
     folded = collections.Counter()
+    seen = {}
     total = 0.0
     for s in p.samples:
         t, tick, rip, weight, reason, vcpu, kind = s[0], s[1], s[3], s[6], s[7], s[8], s[9]
@@ -552,6 +555,8 @@ def main():
         image_t[stack[0] if stack[0][0] == "[" else sym.resolve(rip)[1]] += ns
         for n in names:
             incl_t[n] += ns
+            a, b = seen.get(n, (tick, end))
+            seen[n] = (min(a, tick), max(b, end))
         if args.folded:
             leaf = ("[VMM: %s]" % REASONS.get(reason, reason),) if kind == VMM else ()
             folded[";".join(x.replace(";", ":") for x in tuple(reversed(stack)) + leaf)] += ns
@@ -568,6 +573,12 @@ def main():
                     " prof %.0f" % prof if prof >= 1 else "", count[i, who],
                     top(self_by[i, who], args.line_top, width), top(incl_by[i, who], args.line_top, width, args.hide),
                     top(cause[i, who], 3, width)))
+
+    if args.spans is not None:
+        print("\n-- first seen, last seen, seconds between, ms running")
+        for name, (a, b) in sorted(seen.items(), key=lambda x: (x[1][0], -x[1][1])):
+            if incl_t[name] >= args.spans * 1e6 and name[0] != "[":
+                print("%8.3f %8.3f %7.3f %8.1f  %s" % ((a + shift) / 1e9, (b + shift) / 1e9, (b - a) / 1e9, incl_t[name] / 1e6, name))
 
     who = "vCPU %d" % args.vcpu if args.vcpu is not None else "all vCPUs"
     print("\n== %.2f to %.2f s, %s: %.0f ms not idle" % ((lo + shift) / 1e9, (hi + shift) / 1e9, who, total / 1e6))
