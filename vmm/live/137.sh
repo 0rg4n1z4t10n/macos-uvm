@@ -1,5 +1,8 @@
-# What is left between the kernel and the first command with kernel messages off serial: dyld without libignition, 2 GB of memory; three boots each, interleaved.
+# Direct boot: launchd with hw.osenvironment "restore", and one more boot each of our process 1 and the trimmed launchd.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-image quiet UNCOMPRESS=System/Library/dyld BOOT_ARGS="serial=0"
-t() { case $1 in quiet) boot quiet quiet-$2 BOOT_ARGS="serial=0" ;; noign) boot quiet noign-$2 BOOT_ARGS="serial=0 dyld_flags=0x8" ;; 2g) boot quiet 2g-$2 MEM=2G BOOT_ARGS="serial=0" ;; both) boot quiet both-$2 MEM=2G BOOT_ARGS="serial=0 dyld_flags=0x8" ;; esac; }
-for k in noign 2g both; do t $k a; done; for k in both quiet noign 2g; do t $k b; done; for k in 2g noign both quiet; do t $k c; done
+export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1
+[ -f rec-base.cdr ] || image base BOOT_ARGS=serial=0; [ -f rec-trim.cdr ] || image trim PID1= TRIM=1 JOB=agent DISABLE=. BOOT_ARGS=serial=0
+UVM_VMM_OSENV=restore boot trim restoreenv-log BOOT_ARGS="serial=3 -restore"; grep -a -E "boot-mode|environment starting|Early boot|ondemand|Doing boot" vm/serial.log | cut -c1-190 | head -40
+UVM_VMM_OSENV=restore boot trim restoreenv-1 BOOT_ARGS="serial=0 -restore"
+UVM_VMM_OSENV=recovery boot trim restore-2 BOOT_ARGS="serial=0 -restore"
+for k in trim base; do boot $k $k-3 BOOT_ARGS=serial=0; done
