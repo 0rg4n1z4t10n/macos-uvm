@@ -24,6 +24,7 @@ jobs:
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c
           ASAN_OPTIONS=detect_leaks=0 /tmp/test_loader
           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
       - id: c
         env:
           GH_TOKEN: ${{ github.token }}

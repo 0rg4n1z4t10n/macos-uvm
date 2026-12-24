@@ -4,7 +4,7 @@ QEMU's debugger stops the guest at registers that only Apple's processors have, 
 notes where the kernel starts to wait.
 usage: gdbrun.py DIR SECONDS [QEMU options]
 """
-import bisect, collections, os, re, socket, subprocess, sys, time
+import bisect, collections, ctypes, os, re, socket, subprocess, sys, time
 
 work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
 WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
@@ -24,6 +24,7 @@ for line in open(f"{work}/layout.txt"):
     if k == "impdef": impdef[int(v[0], 16)] = int(v[1], 16)
     elif k == "kext": kexts.append((int(v[0], 16), int(v[1], 16), v[2]))
     elif k != "site": lay[k] = int(v[0], 16)
+C = ctypes
 syms = sorted((int(a, 16), n[1:]) for a, n in (l.split(None, 1) for l in open(f"{work}/symbols.txt", errors="replace").read().splitlines() if " " in l))
 addrs = [a for a, _ in syms]
 to_pa = lay["kc_pa"] - lay["kc_va"]
@@ -46,6 +47,7 @@ q = subprocess.Popen([
     "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", "1",
     "-display", "none", "-monitor", f"unix:{mon},server=on,wait=off", "-serial", f"file:{serial}", "-S",
     "-gdb", f"unix:{sock},server=on,wait=off", "-d", "unimp,guest_errors", "-D", notes,
+    "-global", "gpex-pcihost.allow-unmapped-accesses=off",
     "-device", f"loader,file={work}/ram.bin,addr={lay['load']:#x},force-raw=on",
     "-device", f"loader,addr={lay['load']:#x},cpu-num=0", *extra])
 for _ in range(200):
@@ -75,6 +77,7 @@ def recv(timeout=None):
 
 def send(c): s.sendall(f"${c}#{sum(c.encode()) & 255:02x}".encode())
 def cmd(c): send(c); return recv()
+def sysreg(n): return reg(sysregs[n])
 def reg(n): return int.from_bytes(bytes.fromhex(cmd(f"p{n:x}")), "little")
 def setreg(n, v): cmd(f"P{n:x}={v.to_bytes(8, 'little').hex()}")
 
@@ -103,6 +106,100 @@ def formatted():
         if c in "di": return str(v - (1 << 64) if v >> 63 and "l" in m.group(0) else (v & 0xffffffff) - ((v & 0x80000000) << 1) if "l" not in m.group(0) else v)
         return f"{v:#x}"
     return re.sub(r"%[-+ #0-9.*]*(?:hh|h|ll|l|z|j|q)?[a-zA-Z%]", one, fmt).strip()
+
+
+m = None
+
+
+def hmp(c):
+    """QEMU's monitor, up to its next prompt."""
+    global m
+    def until():
+        out = b""
+        while not out.endswith(b"(qemu) "): out += m.recv(65536)
+        return out.decode(errors="replace")
+    if not m:
+        m = socket.socket(socket.AF_UNIX); m.connect(mon); m.settimeout(10); until()
+    m.sendall(c.encode() + b"\n")
+    return until()
+
+
+class Access(C.Structure):
+    _fields_ = [(n, C.c_bool) for n in ("load", "simd", "writeback", "sign", "wide")] + [
+        ("size", C.c_uint), ("count", C.c_uint), ("rt", C.c_uint * 2), ("rn", C.c_uint), ("offset", C.c_int64)]
+
+
+class Key(C.Structure): _fields_ = [("key", C.c_uint8 * 32), ("len", C.c_uint), ("encrypt", C.c_bool), ("cbc", C.c_bool)]
+
+
+MEM = C.CFUNCTYPE(C.c_bool, C.c_void_p, C.c_uint64, C.POINTER(C.c_uint8), C.c_uint32, C.c_bool)
+
+
+class Aes(C.Structure):
+    _fields_ = [("irq_status", C.c_uint32), ("irq_enable", C.c_uint32), ("flag_info", C.c_uint32), ("queue", C.c_uint32 * 9),
+                ("queued", C.c_uint), ("keys", Key * 2), ("iv", C.c_uint8 * 64), ("commands", C.c_uint64), ("failures", C.c_uint64),
+                ("ctx", C.c_void_p), ("mem", MEM)]
+
+
+def physical(pa, n=0, data=None):
+    cmd("Qqemu.PhyMemMode:1")
+    out = b""
+    for i in range(0, n or len(data), 1024):
+        if data is None: out += bytes.fromhex(cmd(f"m{pa + i:x},{min(1024, n - i):x}"))
+        else: cmd(f"M{pa + i:x},{len(data[i:i + 1024]):x}:{data[i:i + 1024].hex()}")
+    cmd("Qqemu.PhyMemMode:0")
+    return out
+
+
+@MEM
+def aes_mem(_, pa, buf, n, write):
+    print(f"        aes {'writes' if write else 'reads'} {n} bytes at {pa:#x}")
+    if write: physical(pa, data=C.string_at(buf, n))
+    else: C.memmove(buf, physical(pa, n), n)
+    return True
+
+
+lib = C.CDLL(os.path.join(os.path.dirname(os.path.abspath(work)), "devices.dylib"))
+lib.aes_interrupt.restype = lib.decode_access.restype = C.c_bool
+lib.aes_read.restype = C.c_uint32
+engine, pages, line = Aes(mem=aes_mem), {}, False
+intid = lay["aes_irq"] + (32 if lay["aes_irq"] < 32 else 0)
+
+
+def aes_access():
+    """Answers the access that has just faulted, if it was to the encryption device, and returns from the fault."""
+    global line
+    if sysreg("ESR_EL1") >> 26 != 0x25: return False
+    va, elr = sysreg("FAR_EL1"), sysreg("ELR_EL1")
+    if va >> 14 not in pages:
+        r = re.search(r"gpa: (0x[0-9a-f]+)", hmp(f"gva2gpa {va & ~0x3fff:#x}"))
+        pages[va >> 14] = int(r.group(1), 16) if r else -1
+        if pages[va >> 14] >= 0: print(f"        fault at {pages[va >> 14] + (va & 0x3fff):#x} from {where(elr)}", flush=True)
+    pa = pages[va >> 14] + (va & 0x3fff)
+    block = next((i for i in (0, 1) if lay[("aes", "aes2")[i]] <= pa < lay[("aes", "aes2")[i]] + 0x4000), None)
+    if block is None: return False
+    a, word = Access(), int.from_bytes(bytes.fromhex(cmd(f"m{elr:x},4")), "little")
+    if not lib.decode_access(word, C.byref(a)) or a.simd: sys.exit(f"undecoded access {word:#x} at {where(elr)}")
+    values = {}
+    for i in range(a.count):
+        for o in range(0, a.size, 4):
+            off = pa - lay[("aes", "aes2")[block]] + i * a.size + o
+            if a.load:
+                got = lib.aes_read(C.byref(engine), off) if block == 0 else 0
+                values[a.rt[i]] = values.get(a.rt[i], 0) | got << 8 * o
+            elif block == 0: lib.aes_write(C.byref(engine), off, (reg(a.rt[i]) if a.rt[i] < 31 else 0) >> 8 * o & 0xffffffff)
+    if a.writeback: values[a.rn] = reg(a.rn) + a.offset
+    now = lib.aes_interrupt(C.byref(engine))
+    if now != line:
+        line = now
+        physical(lay["gicd"] + (0x200 if now else 0x280) + intid // 32 * 4, data=(1 << intid % 32).to_bytes(4, "little"))
+    x = lay["set_elr_reg"]
+    values.setdefault(x, reg(x))
+    setreg(x, elr + 4); setreg(32, lay["set_elr"]); cmd("s")
+    for r, v in values.items():
+        if r < 31: setreg(r, v & (1 << 64) - 1)
+    setreg(32, lay["eret"])
+    return True
 
 
 def trace(depth=9):
@@ -143,7 +240,7 @@ for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
 deadline, state, seen = start + seconds, "time limit", collections.Counter()
-pending = {}
+pending, vectors = {}, []
 
 
 def look():
@@ -163,7 +260,14 @@ while time.time() < deadline:
         if r is None: look()
     if r is None: s.sendall(b"\x03"); recv(5); break
     pc = reg(32)
+    if pc in vectors:
+        if not aes_access(): cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
+        continue
     kind = actions.get(pc)
+    if kind and kind[0] != "reg" and pc >> 40 and (base := sysreg("VBAR_EL1")) not in vectors:
+        for v in vectors: cmd(f"z0,{v:x},4")
+        vectors = [base, base + 0x200]
+        for v in vectors: cmd(f"Z0,{v:x},4")
     if pc in pending:
         sp = reg(31)
         for w in [w for w in pending[pc] if w[0] == sp]:
@@ -207,15 +311,7 @@ while time.time() < deadline:
 pc = reg(32)
 print(f"{seen['lookup']} lookups by name")
 print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
-m = socket.socket(socket.AF_UNIX); m.connect(mon); m.settimeout(2)
-
-
-def hmp(c):
-    m.sendall(c.encode() + b"\n"); time.sleep(0.3)
-    try: return m.recv(1 << 20).decode(errors="replace")
-    except TimeoutError: return ""
-
-
+print(f"encryption device: {engine.commands} commands, {engine.failures} failed")
 hmp("log int,unimp"); send("c"); time.sleep(2); s.sendall(b"\x03"); recv(5); hmp("log none")
 log = open(notes, errors="replace").read()
 print("exceptions in 2 s:", dict(collections.Counter(re.findall(r"Taking exception (.*?) on", log))))

@@ -1,4 +1,5 @@
 #include "hv.h"
+#include "aes.h"
 #include "decode.h"
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
@@ -145,6 +146,31 @@ static void uart_char(char ch) {
 typedef struct { uint64_t page, reads, writes; } mmio_count;
 static mmio_count seen[64];
 
+static bool aes_mem(void *ctx, uint64_t pa, void *buf, uint32_t len, bool write) {
+    void *at = ram_at(pa, len);
+    if (!at) return false;
+    if (write) memcpy(at, buf, len); else memcpy(buf, at, len);
+    return true;
+}
+
+static aes_device aes = {.mem = aes_mem};
+static pthread_mutex_t aes_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static uint64_t aes_access(uint32_t off, unsigned size, bool write, uint64_t v) {
+    static bool line;
+    uint64_t r = 0;
+    pthread_mutex_lock(&aes_lock);
+    for (unsigned o = 0; o < size; o += 4) {
+        if (write) aes_write(&aes, off + o, (uint32_t)(v >> 8 * o));
+        else r |= (uint64_t)aes_read(&aes, off + o) << 8 * o;
+    }
+    bool now = aes_interrupt(&aes);
+    if (now != line) HV_OK(hv_gic_set_spi(L->aes_irq < 32 ? L->aes_irq + 32 : L->aes_irq, now));
+    line = now;
+    pthread_mutex_unlock(&aes_lock);
+    return r;
+}
+
 static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
     if (pa >= M->gicd && pa < M->gicr + M->gicr_size) {
@@ -164,6 +190,7 @@ static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
         if (write && off == 0) uart_char((char)v);
         return off == 0x18 ? 0x90 : 0;
     }
+    if (L->aes_pa[0] && pa >> 14 == L->aes_pa[0] >> 14) return aes_access(pa & 0x3fff, size, write, v);
     if (pa >> 12 == M->rtc >> 12) {
         off &= 0xfff;
         if (off == 0) return (uint64_t)time(NULL);
@@ -507,6 +534,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     printf("stopped after %.0f ms: %s\n", stopped - enter_ms, stop_reason);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
+    printf("encryption device commands=%llu failed=%llu\n", aes.commands, aes.failures);
     printf("keys sites=%d mode=%s calls", l->nsites, o->shared_keys ? "shared" : "answered");
     for (int i = 0; i < 8; i++) printf(" %llu", n_keys[i]);
     printf("\n");

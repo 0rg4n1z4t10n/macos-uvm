@@ -11,6 +11,7 @@ rm -rf "$WORK"; mkdir -p "$WORK"
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
+clang -dynamiclib -O1 -o "$WORK/devices.dylib" src/aes.c src/decode.c || exit 1
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 names=()

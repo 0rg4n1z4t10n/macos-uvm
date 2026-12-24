@@ -156,8 +156,8 @@ static int place(const char *dir, const char *extra) {
     uint64_t len = l.top_pa - l.load_start;
     NSData *img = [NSData dataWithBytesNoCopy:ram + (l.load_start - m.ram_base) length:len freeWhenDone:NO];
     if (![img writeToFile:[d stringByAppendingPathComponent:@"ram.bin"] atomically:NO]) return 1;
-    NSMutableString *j = [NSMutableString stringWithFormat:@"load %#llx\nentry %#llx\nbootargs %#llx\nkc_pa %#llx\nkc_va %#llx\n",
-                          l.load_start, l.entry_pa, l.bootargs_pa, l.kc_pa, l.kc_va];
+    NSMutableString *j = [NSMutableString stringWithFormat:@"load %#llx\nentry %#llx\nbootargs %#llx\nkc_pa %#llx\nkc_va %#llx\ngicd %#llx\n",
+                          l.load_start, l.entry_pa, l.bootargs_pa, l.kc_pa, l.kc_va, m.gicd];
     for (int i = 0; i < l.nsites; i++) [j appendFormat:@"site %#llx\n", l.site_va[i]];
     const uint32_t *w = (const uint32_t *)(ram + (l.kc_pa - m.ram_base));
     for (uint64_t i = 0; i < l.kc_size / 4; i++) {
