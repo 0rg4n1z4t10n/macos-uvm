@@ -59,17 +59,16 @@ for h in github.com api.github.com codeload.github.com objects.githubusercontent
   [ -n "$a" ] && echo "$a $h" >> "$dir/hosts"
 done
 echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
-# Recovery enforces library validation (a process loads only libraries with its own Team ID), and
-# Developer ID signatures need Apple's amfid, which the base doesn't run. Ad hoc signatures on
-# every program and library of the layer satisfy both.
-# One Developer ID signed Node stays as GitHub ships it, to measure what such programs need.
-mkdir -p "$dir/devid"; cp "$(ls "$dir"/actions-runner/externals/node*/bin/node | head -1)" "$dir/devid/node"
+# The runner stays as GitHub ships it: with amfid, trustd and dirhelper under launchd, Developer ID
+# programs run. An ad hoc signed copy is the fallback, for Recovery's library validation. git and the
+# tools come from Apple's own disks and are signed ad hoc.
+ditto "$dir/actions-runner" "$dir/actions-runner.adhoc"
 n=0
 while IFS= read -r -d '' f; do
   file -b "$f" | grep -q Mach-O || continue
   codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
-done < <(find "$dir/actions-runner" "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
+done < <(find "$dir/actions-runner.adhoc" "$dir/git" "$dir/tools" -type f -print0 2> /dev/null)
 echo "layer: $n programs and libraries signed ad hoc"
-printf '%s\n' trustd notifyd > "$dir/jobs"
+printf '%s\n' MobileFileIntegrity trustd bsd.dirhelper > "$dir/jobs"
 install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/services.sh" "$here/guest/net-dns.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'

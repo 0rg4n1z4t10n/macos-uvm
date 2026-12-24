@@ -30,8 +30,8 @@ from stdin; uvm-run.sh looks there too.
 | What | Why | Source, and whether we can publish it |
 | --- | --- | --- |
 | actions/runner, osx-x64, checksum checked | the runner | GitHub's release, MIT: yes |
-| its programs and libraries signed again ad hoc | Recovery enforces library validation; ad hoc everywhere also means no amfid | done at layer build with `codesign -f -s -` |
-| Node 24 from the runner's externals, ad hoc | JavaScript actions; Developer ID signed Node is killed without amfid | same |
+| an ad hoc signed copy (actions-runner.adhoc) | fallback only, if Recovery's library validation refuses GitHub's own signatures even with amfid | done at layer build with `codesign -f -s -`; dropped if 019 shows the shipped copy runs |
+| Node 24 from the runner's externals, as shipped | JavaScript actions; GitHub's Developer ID signed Node runs with amfid, trustd and dirhelper (control channel, live 199) | same |
 | git | checkout, most workflows | today the CI Mac's Command Line Tools (experiments only); to publish: our own build from git's source, ad hoc signed, relocatable |
 | gzip, zstd | workflow scripts; actions/cache uses zstd when present | own builds from source to publish; today the CI Mac's gzip |
 | shasum, sha256sum | Recovery's Perl lacks the modules /usr/bin/shasum needs | ours, on Node |
@@ -46,12 +46,12 @@ The runner, its home, temporary files and `_work` are on the layer disk, which i
 | Service | Needed by | Confidence |
 | --- | --- | --- |
 | trustd (and trustdFileHelper) | the runner is .NET, and .NET on macOS checks TLS certificates only through Security.framework, which asks trustd. Without it the runner can't reach GitHub at all | certain |
-| notifyd | Security.framework and CoreFoundation post and wait for notifications; amfid asked for it in live 165 | likely |
+| notifyd | not needed: live 199 ran GitHub's Node without it | no |
 | securityd | SecTrust may read the system keychain through it | to measure |
 | opendirectoryd | getpwuid for the runner's user name; .NET may fall back to $USER | to measure |
 | configd | CFNetwork's system proxy lookup; a missing configd should mean "no proxy" at once | to measure |
 | cfprefsd, logd | CFPreferences, os_log; both should degrade quietly | to measure |
-| amfid | not the runner itself (everything on the layer is ad hoc). Real jobs run programs we don't sign: Node, Go or Python that setup actions download, Developer ID signed tools, binaries a job builds. Those need amfid, and amfid needs services of its own | measured in 019: start time and its needs |
+| amfid, trustd, dirhelper | the base's launchd with exactly these runs GitHub's signed Node unchanged (live 199): first start 3.7 s after they start, then 0.06 s, ~30 MB; without dirhelper trustd ends itself every 10 s. Also covers what setup actions download | `KEEP='MobileFileIntegrity\|trustd\|dirhelper'` |
 | mDNSResponder, diskarbitrationd | none: the base's dns and disks services do their jobs | certain |
 
 Not needed by the runner: Node (bundles OpenSSL and its own CA list), git and curl (LibreSSL with
@@ -63,22 +63,20 @@ Mac boot measures each "to measure" row by adding one job at a time, and the cos
 
 ## The test (one boot, after the Linux checks)
 
-Live 019: base image with `KEEP='trustd|notifyd'`, the layer as a second disk, then over vsock:
+Live 019: base image with `KEEP='MobileFileIntegrity|trustd|dirhelper'`, the layer as a second disk,
+then over vsock (runner/recovery/ci/vmtest3.sh):
 
-1. Without launchd: the layer is mounted; Node, git, a clone over HTTPS, `Runner.Listener --version`
-   (shows the ad hoc signatures pass library validation with AMFI on).
-2. `config.sh` with a made-up token, still without launchd: expected to fail at TLS (shows trustd is needed).
-3. Hand over to launchd; time until trustd answers.
-4. `config.sh` with the made-up token again: GitHub's answer that the token is invalid is the
-   furthest a runner gets without registering, and shows .NET's TLS, DNS and the trust store work.
-5. Add securityd, opendirectoryd, configd, cfprefsd one at a time only if step 4 fails or stalls,
-   and record which one unblocked it.
-6. A Developer ID signed Node (GitHub's own, kept unsigned by us on the layer) at each stage:
-   without launchd, with trustd and notifyd, then with amfid added, timed, then adding logd,
-   configd, securityd, opendirectoryd one at a time until it runs. The runner flavour's job list
-   follows from what was needed.
-7. `uvm-run.sh` with a config file that isn't a real one: it must find it, delete it, and stop at
+1. Hand over to launchd with the three jobs; time it.
+2. The runner as GitHub ships it: `Runner.Listener --version` and its Node, twice. If library
+   validation refuses it, the same with the ad hoc copy, which then stays.
+3. A job's steps without a registration: the repository tarball over the REST API (what
+   actions/checkout does without git), a git clone, a Node action run as the runner runs one
+   (inputs and GITHUB_OUTPUT), bash steps with sha256sum and gzip.
+4. `config.sh` with a made-up token: GitHub's answer that the token is invalid is the furthest a
+   runner gets without registering, and shows .NET's TLS, DNS and the trust store work.
+5. `uvm-run.sh` with a config file that isn't a real one: it must find it, delete it, and stop at
    the runner's own check of the config.
+6. Shut down from inside the VM and time until the VMM process is gone: the VM ends with the job.
 
 A real job needs the registration credential (the repository secret), which is asked for only when
 it is the last thing left to prove.

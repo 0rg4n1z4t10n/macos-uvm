@@ -8,4 +8,4 @@ cfg=${1:-$L/jitconfig}
 [ -s "$cfg" ] || { echo "run-job: no runner config at $cfg" >&2; exit 2; }
 jit=$(cat "$cfg"); rm -f "$cfg"
 case "$jit" in *[!A-Za-z0-9+/=]*) echo "run-job: runner config is not base64" >&2; exit 2 ;; esac
-cd "$L/actions-runner" && exec ./run.sh --jitconfig "$jit"
+cd "$L/${RUNNER_DIR:-actions-runner}" && exec ./run.sh --jitconfig "$jit"
