@@ -1,0 +1,16 @@
+14:50:28 vm-down: done
+14:50:29 vm-down: done
+14:50:30 vm-down: done
+14:50:30 vm-down: done
+14:50:31 vm-down: done
+14:50:32 vm-down: done
+14:50:33 vm-down: done
+14:50:33 vm-down: done
+14:50:35 vm-down: done
+14:50:35 vm-down: done
+14:50:36 vm-down: done
+14:50:36 vm-down: done
+14:50:38 vm-down: done
+14:50:38 vm-down: done
+14:50:39 vm-down: done
+14:50:40 vm-down: done

@@ -1,0 +1,2 @@
+ROW tag                fw kernel  load1  ready    cmd
+ROW 7-add-screen     1.00   2.00      -   3.30   3.31 | guest: services 1.1 net 1.5 | BOOT_TIMEOUT=200 CPUS=4 MEM=4G FWNAME=BHYVE-min SMC=1 FB=0 BOOT_ARGS=serial=3 NETKEY= NETKEY=

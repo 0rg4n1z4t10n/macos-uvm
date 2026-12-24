@@ -1,0 +1,12 @@
+BLOCK standin2 add1-2  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:screen 3.30 3.31 0.40
+START 1 add:screen 3.30 3.31 0.40
+START 2 add:pid1 2.16 2.17 0.40
+START 3 add:serial 2.01 2.02 0.40
+START 4 add:unpack 1.93 1.94 0.40
+START 5 add:serial 2.01 2.02 0.40
+START 6 add:pid1 2.16 2.17 0.40
+START 7 add:screen 3.30 3.31 0.40
+HOST 500 40 570 700
+DONE
