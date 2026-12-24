@@ -30,11 +30,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
           ref: ${{ env.VMM_REF }}
-          path: vmm-src
-      - run: vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile
+      - run: vmm/ci/check.sh --strict vmm/hv/Makefile
 
   turn:
     name: Wait for our turn
