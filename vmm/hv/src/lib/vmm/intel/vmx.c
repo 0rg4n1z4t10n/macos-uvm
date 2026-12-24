@@ -35,6 +35,9 @@
 #include <stdio.h>
 #include <errno.h>
 #include <assert.h>
+#include <pthread.h>
+#include <string.h>
+#include <unistd.h>
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
 #include <xhyve/support/misc.h>
@@ -467,6 +470,69 @@ vmx_fix_cr4(u_long cr4)
 	return ((cr4 | cr4_ones_mask) & ~cr4_zeros_mask);
 }
 
+/*
+ * UVM_VMM_RUN_UNTIL=1: run vCPUs with hv_vcpu_run_until(), which handles EPT
+ * violations in guest RAM and host interrupts itself instead of returning for
+ * each. It then only returns for a pending event when hv_vcpu_interrupt()
+ * makes it, also when that comes just before the run starts. In case such an
+ * early one gets lost, uvm_rekick_thread() repeats the ones that no run
+ * answered.
+ */
+static int uvm_run_until;
+static volatile int uvm_in_run[VM_MAXCPU];
+static volatile uint32_t uvm_kicks[VM_MAXCPU], uvm_kicks_seen[VM_MAXCPU];
+
+#define UVM_REKICK_US 5000
+
+static void *
+uvm_rekick_thread(UNUSED void *arg)
+{
+	uint32_t late[VM_MAXCPU], kicks, total = 0;
+	int waiting[VM_MAXCPU];
+	hv_vcpuid_t hvid;
+	int i;
+
+	pthread_setname_np("rekick");
+	bzero(waiting, sizeof(waiting));
+	for (;;) {
+		usleep(UVM_REKICK_US);
+		for (i = 0; i < VM_MAXCPU; i++) {
+			kicks = uvm_kicks[i];
+			if (!uvm_in_run[i] || kicks == uvm_kicks_seen[i]) {
+				waiting[i] = 0;
+				continue;
+			}
+			if (waiting[i] && late[i] == kicks) {
+				hvid = (hv_vcpuid_t) i;
+				hv_vcpu_interrupt(&hvid, 1);
+				total++;
+				if (powerof2(total))
+					fprintf(stderr, "uvm-vmm: vcpu%d did not answer a kick "
+					    "within %d ms, kicked again (%u so far)\n",
+					    i, UVM_REKICK_US / 1000, total);
+			}
+			waiting[i] = 1;
+			late[i] = kicks;
+		}
+	}
+	return (NULL);
+}
+
+static void
+uvm_run_init(void)
+{
+	const char *s = getenv("UVM_VMM_RUN_UNTIL");
+	pthread_t t;
+
+	if (s == NULL || strcmp(s, "1") != 0)
+		return;
+	if (pthread_create(&t, NULL, uvm_rekick_thread, NULL) != 0)
+		return;
+	pthread_detach(t);
+	uvm_run_until = 1;
+	fprintf(stderr, "uvm-vmm: running vCPUs with hv_vcpu_run_until\n");
+}
+
 static int
 vmx_cleanup(void)
 {
@@ -523,6 +589,7 @@ vmx_init(void)
 	cr4_ones_mask = 0x2000;
 
 	vmx_msr_init();
+	uvm_run_init();
 
 	return (0);
 }
@@ -2350,6 +2417,9 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 
 		handled = UNHANDLED;
 
+		uvm_in_run[vcpu] = 1;
+		uvm_kicks_seen[vcpu] = uvm_kicks[vcpu];
+
 		vmx_inject_interrupts(vmx, vcpu, vlapic, ((uint64_t) rip));
 
 		/*
@@ -2359,18 +2429,23 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		 */
 		if (vcpu_suspended(suspend_cookie)) {
 			vm_exit_suspended(vmx->vm, vcpu, ((uint64_t) rip));
+			uvm_in_run[vcpu] = 0;
 			break;
 		}
 
 		if (vcpu_rendezvous_pending(rendezvous_cookie)) {
 			vm_exit_rendezvous(vmx->vm, vcpu, ((uint64_t) rip));
+			uvm_in_run[vcpu] = 0;
 			break;
 		}
 
 		vmx_run_trace(vmx, vcpu);
 		if (uvm_timeline && vcpu == 0)
 			uvm_time_segment(UVM_SEG_GUEST);
-		hvr = hv_vcpu_run((hv_vcpuid_t) vcpu);
+		hvr = uvm_run_until ?
+		    hv_vcpu_run_until((hv_vcpuid_t) vcpu, HV_DEADLINE_FOREVER) :
+		    hv_vcpu_run((hv_vcpuid_t) vcpu);
+		uvm_in_run[vcpu] = 0;
 		if (uvm_timeline && vcpu == 0)
 			uvm_time_segment(UVM_SEG_HOST);
 		/* Collect some information for VM exit processing */
@@ -2940,6 +3015,7 @@ vmx_vcpu_interrupt(int vcpu) {
 
 	hvvcpu = (hv_vcpuid_t) vcpu;
 
+	atomic_add_int(&uvm_kicks[vcpu], 1);
 	hv_vcpu_interrupt(&hvvcpu, 1);
 }
 

@@ -373,6 +373,13 @@ vm_signal_pause(struct vm *vm, bool pause) {
 		}
 	}
 	pthread_mutex_unlock(&vm->hv_pause_mtx);
+
+	if (pause) {
+		for (int i = 0; i < VM_MAXCPU; i++) {
+			if (CPU_ISSET(((unsigned) i), &vm->active_cpus))
+				vcpu_notify_event(vm, i, false);
+		}
+	}
 }
 
 
