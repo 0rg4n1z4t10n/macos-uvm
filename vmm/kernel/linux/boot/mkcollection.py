@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Wrap our own XNU in a kernel collection (MH_FILESET) without drivers: mkcollection.py KERNEL OUT
+"""Wrap our own XNU in a kernel collection (MH_FILESET) without drivers: mkcollection.py KERNEL OUT [PAGES [LIST]]
 
-The kernel keeps its link addresses. After it come the collection's header and a property list without drivers.
+The kernel keeps its link addresses. After it come the collection's header, a property list without drivers (or the
+file LIST), PAGES pages of pointers in Apple's chained form, as kexts have them, and __LINKEDIT.
 """
 import pathlib
+import random
 import struct
 import sys
 import uuid
 
 PAGE = 0x1000
 MH_EXECUTE, MH_FILESET, MH_DYLIB_IN_CACHE = 2, 12, 0x80000000
-LC_SEGMENT_64, LC_UNIXTHREAD, LC_UUID, LC_FILESET_ENTRY = 0x19, 5, 0x1B, 0x80000035
+LC_SEGMENT_64, LC_UNIXTHREAD, LC_UUID = 0x19, 5, 0x1B
+LC_DYLD_CHAINED_FIXUPS, LC_FILESET_ENTRY = 0x80000034, 0x80000035
+X86_64_KERNEL_CACHE, START_NONE = 11, 0xFFFF
 R, W, X = 1, 2, 4
 
 
@@ -26,6 +30,17 @@ def segment(name, addr, size, offset, filesize, prot, sections=()):
     return out
 
 
+def pointers(pages, limit):
+    """Chained pointers to offsets below LIMIT, and for each page the start of its chain."""
+    rnd, out, starts = random.Random(1), bytearray(pages * PAGE), []
+    for page in range(pages):
+        at = sorted(rnd.sample(range(0, PAGE - 8, 9), rnd.randrange(1, 60))) if page % 5 else []
+        starts.append(at[0] if at else START_NONE)
+        for here, after in zip(at, at[1:] + at[-1:]):
+            struct.pack_into("<Q", out, page * PAGE + here, rnd.randrange(limit) | (after - here) << 51)
+    return bytes(out), starts
+
+
 def main():
     data = bytearray(pathlib.Path(sys.argv[1]).read_bytes())
     magic, cpu, sub, filetype, ncmds, _, flags, _ = struct.unpack_from("<8I", data)
@@ -34,6 +49,8 @@ def main():
     pos, segs, thread, kernel_uuid = 32, [], b"", b""
     for _ in range(ncmds):
         cmd, size = struct.unpack_from("<II", data, pos)
+        if data[pos + 8 : pos + 18] == b"__LINKEDIT":
+            linkedit_at = pos + 24
         if cmd == LC_SEGMENT_64:
             segs.append((data[pos + 8 : pos + 24].rstrip(b"\0").decode(), *struct.unpack_from("<4Q", data, pos + 24)))
         elif cmd == LC_UNIXTHREAD:
@@ -48,6 +65,8 @@ def main():
 
     kcid = uuid.uuid5(uuid.NAMESPACE_OID, kernel_uuid.hex())
     info = f"<dict><key>_PrelinkInfoDictionary</key><array/><key>_PrelinkKCID</key><data>{b64(kcid.bytes)}</data></dict>".encode() + b"\0"
+    if len(sys.argv) > 4:
+        info = pathlib.Path(sys.argv[4]).read_bytes()
     low = min(s[1] for s in segs)
     image = bytearray(linkedit[1] - low)
     for name, addr, _, offset, filesize in segs:
@@ -55,27 +74,39 @@ def main():
             image[addr - low : addr - low + filesize] = data[offset : offset + filesize]
     links = bytes(data[linkedit[3] : linkedit[3] + linkedit[4]])
 
-    header_at = linkedit[1] + page_up(linkedit[2])
+    pages = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    header_at = linkedit[1]
     info_at = header_at + PAGE
+    chained_at = info_at + page_up(len(info))
+    links_at = chained_at + pages * PAGE
+    struct.pack_into("<Q", image, linkedit_at + text[1] - low, links_at)
+    chained, starts = pointers(pages, len(image))
+    fixups = struct.pack("<7I", 0, 28, 0, 0, 0, 1, 0) + struct.pack("<II", 1, 8)
+    fixups += struct.pack("<IHHQIH", 22 + 2 * pages, PAGE, X86_64_KERNEL_CACHE, chained_at - header_at, 0, pages)
+    fixups += struct.pack(f"<{pages}H", *starts)
+    fixups_in_links = (len(links) + 7) & ~7
+    links = links.ljust(fixups_in_links, b"\0") + fixups if pages else links
     offsets = [PAGE, PAGE + len(image)]
-    info_offset = page_up(offsets[1] + len(links))
+    chained_offset = offsets[1] + page_up(len(info))
+    links_offset = chained_offset + len(chained)
     entry = b"com.apple.kernel\0"
     entry += bytes(-len(entry) % 8)
     commands = [
         segment("__TEXT", header_at, PAGE, 0, PAGE, R),
         segment("__PRELINK_TEXT", low, len(image), offsets[0], len(image), R | W | X, [("__text", len(image))]),
-        segment("__PRELINK_INFO", info_at, page_up(len(info)), info_offset, len(info), R | W, [("__info", len(info))]),
-        segment("__LINKEDIT", linkedit[1], linkedit[2], offsets[1], len(links), R),
+        segment("__PRELINK_INFO", info_at, page_up(len(info)), offsets[1], len(info), R | W, [("__info", len(info))]),
+        segment("__LINKEDIT", links_at, page_up(len(links)), links_offset, len(links), R),
         struct.pack("<II", LC_UUID, 24) + kcid.bytes,
         struct.pack("<IIQQII", LC_FILESET_ENTRY, 32 + len(entry), text[1], text[1] - low + offsets[0], 32, 0) + entry,
         thread,
     ]
+    if pages:
+        commands.insert(3, segment("__REGION0", chained_at, len(chained), chained_offset, len(chained), R | W))
+        commands.append(struct.pack("<4I", LC_DYLD_CHAINED_FIXUPS, 16, links_offset + fixups_in_links, len(fixups)))
     body = b"".join(commands)
-    out = bytearray(info_offset + page_up(len(info)))
-    out[: 32 + len(body)] = struct.pack("<8I", magic, cpu, sub, MH_FILESET, len(commands), len(body), 0, 0) + body
-    out[offsets[0] : offsets[0] + len(image)] = image
-    out[offsets[1] : offsets[1] + len(links)] = links
-    out[info_offset : info_offset + len(info)] = info
+    head = struct.pack("<8I", magic, cpu, sub, MH_FILESET, len(commands), len(body), 0, 0) + body
+    assert len(head) <= PAGE
+    out = head.ljust(PAGE, b"\0") + image + info.ljust(page_up(len(info)), b"\0") + chained + links
     pathlib.Path(sys.argv[2]).write_bytes(out)
 
 

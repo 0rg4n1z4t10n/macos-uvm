@@ -7,7 +7,8 @@
 
 WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. With VMM=uvm-vmm-core compare starts them in our
 own VMM instead of QEMU; that one says by itself whether its memory is fresh, so --fresh-memory has no place there. NAME=WORKDIR,ARG,ARG adds boot arguments for
-that name, or mkboot.py's options where ARG starts with --. Compare differences between names, from one run: the times themselves say nothing about a Mac.
+that name, mkboot.py's options where ARG starts with --, or variables for our VMM where it starts with UVM_.
+COLLECTION="PAGES LIST" goes to mkcollection.py. Compare differences between names, from one run: the times themselves say nothing about a Mac.
 """
 import argparse
 import collections
@@ -27,6 +28,7 @@ import uuid
 HERE = pathlib.Path(__file__).resolve().parent
 KVM = pathlib.Path("/sys/kernel/debug/kvm")
 VMM = os.environ.get("VMM")
+COLLECTION = os.environ.get("COLLECTION", "").split()
 MARKS = [("entry", "UVM-STUB|mark .* (kernel or firmware|hand-over)$"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
          ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
          ("BSD starts", "Copyright \\(c\\) 1982"), ("network", "dlil_init: Waiting"), ("root", "BSD root:"),
@@ -35,10 +37,10 @@ MARKS = [("entry", "UVM-STUB|mark .* (kernel or firmware|hand-over)$"), ("first 
 
 
 def build(work, out, args, init, options=()):
-    subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc"], check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init, *options], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc", *COLLECTION], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init, *(e for e in options if e[:2] == "--")], check=True, stdout=subprocess.DEVNULL)
     if VMM:
-        pathlib.Path(out, "kc.json").write_text(json.dumps([args, str(pathlib.Path(init).resolve())]))
+        pathlib.Path(out, "kc.json").write_text(json.dumps([args, str(pathlib.Path(init).resolve()), dict(e.split("=", 1) for e in options if e[:2] != "--")]))
         return out / "kc"
     return out / "elf"
 
@@ -63,10 +65,10 @@ def boot(elf, options=(), started=None, ram=None, limit=60):
     before = exits()
     command, environment = [HERE / "qemu.sh", elf, "-serial", "stdio", *options], dict(os.environ)
     if VMM:
-        args, init = json.loads(elf.with_name("kc.json").read_text())
+        args, init, extra = json.loads(elf.with_name("kc.json").read_text())
         command = [VMM, "-A", "-H", "-P", "-u", "-w", "-c", os.environ.get("SMP", "1"), "-m", os.environ.get("MEM", "2048") + "M",
                    "-s", "0:0,hostbridge", "-s", "31,lpc", "-l", "com1,stdio", "-f", f"kcboot,{elf},{uuid.uuid4()},{args}"]
-        environment |= {"UVM_KVM_INTEL": "1", "UVM_VMM_MARKS": "1", "UVM_VMM_RAMDISK": init}
+        environment |= {"UVM_KVM_INTEL": "1", "UVM_VMM_MARKS": "1", "UVM_VMM_RAMDISK": init, **extra}
     qemu = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment)
     end = time.monotonic() + limit
     os.set_blocking(qemu.stdout.fileno(), False)
@@ -112,8 +114,8 @@ def compare(a):
             work, *extra = rest.split(",")
             out = pathlib.Path(t, name)
             out.mkdir()
-            names[name] = build(pathlib.Path(work), out, " ".join([a.args, *(e for e in extra if e[:2] != "--")]), a.init,
-                                [e for e in extra if e[:2] == "--"]), []
+            options = [e for e in extra if e[:2] == "--" or e[:4] == "UVM_"]
+            names[name] = build(pathlib.Path(work), out, " ".join([a.args, *(e for e in extra if e not in options)]), a.init, options), []
         order = list(names)
         for elf, _ in names.values():
             boot(elf)

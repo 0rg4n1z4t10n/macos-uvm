@@ -37,7 +37,7 @@ has run them.
 
 ## In our own VMM
 
-The same in uvm-vmm (its commit 708a0bb with `proposals/0202-kcboot.diff`), AMD EPYC 9V45, 4 GB, run 51549997075, median of 20
+The same in uvm-vmm (its commit 708a0bb with the device tree property for 0202), AMD EPYC 9V45, 4 GB, run 51549997075, median of 20
 rounds in rotating order. Each column was faster than the unchanged kernel in 20 of 20 rounds. Proposals 0201 and 0202 are their second
 versions here, and "byte" is 0202's effect without rebuilding (`skip-zeroing.py`).
 

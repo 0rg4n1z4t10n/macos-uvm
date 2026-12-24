@@ -15,7 +15,7 @@ have never been written to, so the zeroing only costs time and makes the host pr
 
 What the property promises: every range of the memory map that the hand-over calls free (type 7) reads as zero. In
 uvm-vmm that holds: `kcboot()` writes only between `kaddr` and the end of its own tables, none of that is type 7,
-and a restart of the guest ends the VMM. `0202-kcboot.diff` adds the property. It has to go again if guest memory is ever reused.
+and a restart of the guest ends the VMM. kcboot in vmm/hv sets the property. It has to go again if guest memory is ever reused.
 boot.efi never sets it, so a start through firmware always zeroes.
 
 ## A kernel that isn't rebuilt
