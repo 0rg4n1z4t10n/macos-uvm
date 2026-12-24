@@ -271,7 +271,7 @@ vcpu_thread(void *param)
 	if (vcpu == BSP) {
 		uvm_mark("first processor");
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
-		uvm_mark("kernel or firmware");
+		uvm_mark("hand-over");
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);

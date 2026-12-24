@@ -215,20 +215,17 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           start() { vmm/kvm/starts.py -m 4096 -r "$RUNNER_TEMP/init" -a serial=0 -e 2 "$@"; }
-          sudo mount -o remount,mode=755 /sys/kernel/debug
-          cat /sys/kernel/mm/transparent_hugepage/enabled
           for cpus in 1 4; do
             echo "::group::steps and exits, $cpus CPUs"
             UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 start -v -c $cpus "$RUNNER_TEMP/open.kc"
             echo '::endgroup::'
-            for round in 1 2 3; do
-              for memory in "" small touched; do
-                before=$(sudo cat /sys/kernel/debug/kvm/pf_taken)
-                UVM_KVM_MEMORY=$memory start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" | sed "s/^/${memory:-2 MB pages}: /"
-                echo "  page faults per start: $((($(sudo cat /sys/kernel/debug/kvm/pf_taken) - before) / 10))"
-              done
-              start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x | sed "s/^/x2APIC: /"
+            for memory in "" small touched; do
+              echo "== $cpus CPUs, memory: ${memory:-2 MB pages}"
+              UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 UVM_KVM_MEMORY=$memory start -v -c $cpus "$RUNNER_TEMP/open.kc" | grep -E 'memory$|hand-over|exits,'
+              UVM_KVM_MEMORY=$memory start -n 10 -c $cpus "$RUNNER_TEMP/open.kc"
             done
+            echo "== $cpus CPUs, x2APIC"
+            start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x
           done
 
   gate:
