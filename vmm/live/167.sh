@@ -4,7 +4,7 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 [ -f log/warm.txt ] && cp log/warm.txt "$W/vmm/guest/build/warm"
-both() { hfsimage hfsall; CACHE_HASHES=code hfsimage hfscode; }
+both() { sudo python3 "$B/cachemap.py" mnt/System/Library/dyld/dyld_shared_cache_x86_64{,.01}; hfsimage hfsall; CACHE_HASHES=code hfsimage hfscode; }
 mounted both; ls -ls hfsall/disk.img hfscode/disk.img; cat hfsall/disk.img hfscode/disk.img > /dev/null
 for r in 1 2 3 4 5; do
   if ((r % 2)); then o="code all"; else o="all code"; fi
