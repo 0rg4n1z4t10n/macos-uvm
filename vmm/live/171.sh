@@ -34,7 +34,7 @@ turns() { # ROUNDS VARIANTS: starts in turns
   done; done >> log/171-boots.txt
 }
 storm() { # NAME: many programs right after the first command
-  echo "STORM $1 $(guest "$1" 'T="/usr/bin/time -p"; $T /bin/sh -c "i=0; while [ \$i -lt 300 ]; do /usr/bin/true; i=\$((i + 1)); done" 2>&1 | head -1; $T /bin/sh -c "cd /; ls -l /usr/bin | sort | tail -1; date; echo a | sed s/a/b/; echo a | awk 1; echo a | grep a; perl -e 1; curl --version; tar --version; find /etc; ps -A; openssl version; id" 2>&1 > /dev/null | head -1' 2>&1 | tr '\n' ' ')"
+  echo "STORM $1 $(guest "$1" '{ time -p /bin/sh -c "exec > /dev/null 2>&1; i=0; while [ \$i -lt 300 ]; do /usr/bin/true; i=\$((i + 1)); done"; } 2>&1 | grep real; { time -p /bin/sh -c "exec > /dev/null 2>&1; cd /; ls -l /usr/bin | sort | tail -1; date; echo a | sed s/a/b/; echo a | awk 1; echo a | grep a; perl -e 1; curl --version; tar --version; find /etc; ps -A; id"; } 2>&1 | grep real' 2>&1 | tr '\n' ' ')"
 }
 rm -f vm-hfs-*-90/boot.kc; : > log/171-boots.txt; turns "91 92 93 94 95" "all arg later beside"
 python3 "$H/ci/marks.py" <(grep -- "-9[1-5] " log/rows.txt) all arg later beside; python3 "$H/ci/hostspeed.py" <(grep -- "-9[1-5] " log/rows.txt) log all arg later beside; grep -E "(NET|SIGNED).*-9[1-5] " log/171-boots.txt
