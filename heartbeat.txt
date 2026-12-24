@@ -1,0 +1,14 @@
+07:07:28
+System-wide memory free percentage: 91%
+Pages free:                              465318.
+Pages wired down:                        326573.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    98Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 5213   1560  77.7   00:05 cp /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg BaseSystem.dmg
+ 5421   5684  32.2   00:01 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ 5416   4348  24.4   00:01 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ 5415   4964  23.3   00:01 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ 5414   5892  23.1   00:01 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdwor
+ps: stdout: Broken pipe
