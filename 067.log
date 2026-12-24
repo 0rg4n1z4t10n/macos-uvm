@@ -1,0 +1,21 @@
+== 67
+ROW tag                fw kernel  load1  ready    cmd
+ROW dyn-a               -      -      -   6.87   7.14 | guest: start 5.542589 mounted 5.549694 services 5.582648 data 5.751664 net 5.942 disk 5.891  start 5.80 listen 5.80 now 5.81 | REBUILD=1 BOOT_TIMEOUT=100 PID1=uvm-init BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 284 s
+ROW stat-a              -      -      -   5.74   6.20 | guest: start 4.601383 mounted 4.612428 services 4.641794 data 4.862408 net 5.015 disk 4.972  start 4.87 listen 4.88 now 4.89 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1
+unpacked 4 files, 895 MB
+unpacked 1 files, 1 MB
+mkrecovery: unpacked System/Library/dyld usr/lib/dyld at 22 s
+-rw-r--r--  1 runner  staff  3221225472 Dec 24 13:21 rec-dyn.cdr
+-rw-r--r--  2 runner  staff  3221225472 Dec 24 13:21 rec-stat.cdr
+hostbench: first touch 1 GiB 602 ms, memset 1 GiB 55 ms, 300M multiply-adds 666 ms, read 512 MB uncached 574 ms
+ROW f79-a               -      -      -   6.35   6.74 | guest: start 5.144673 mounted 5.156043 services 5.197829 data 5.452767 net 5.767 disk 5.710  start 5.66 listen 5.66 now 5.67 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 PID1=uvm-init UVM_VMM_BOOT_FLAGS=0x79
+ROW f49-a               -      -      -   7.08   7.44 | guest: start 5.819672 mounted 5.832474 services 5.880731 data 6.262768 net 6.412 disk 6.379  start 6.28 listen 6.28 now 6.29 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 PID1=uvm-init
+ROW f79-b               -      -      -   7.05   7.39 | guest: start 5.372248 mounted 5.408546 services 5.488789 data 6.001904 net 6.389 disk 6.318  start 6.26 listen 6.27 now 6.28 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 PID1=uvm-init UVM_VMM_BOOT_FLAGS=0x79
+ROW f49-b               -      -      -   6.25   6.65 | guest: start 4.997610 mounted 5.031015 services 5.139008 data 5.439548 net 5.775 disk 5.681  start 5.46 listen 5.47 now 5.48 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1 PID1=uvm-init
+ROW st-a                -      -      -   8.78   9.23 | guest: start 7.135823 mounted 7.151566 services 7.208964 data 7.724509 net 7.975 disk 7.857  start 7.74 listen 7.75 now 7.77 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1
+ROW st-b                -      -      -   7.95   8.45 | guest: start 6.388115 mounted 6.399591 services 6.440833 data 6.792136 net 6.956 disk 6.935  start 6.80 listen 6.81 now 6.82 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 UVM_VMM_FRESH_MEMORY=1
+hostbench: first touch 1 GiB 10502 ms, memset 1 GiB 120 ms, 300M multiply-adds 639 ms, read 512 MB uncached 530 ms
+[exit 0 after 499 s]
