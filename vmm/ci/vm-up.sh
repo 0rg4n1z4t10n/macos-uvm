@@ -45,7 +45,7 @@ mkdir -p fb vsock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
 WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
-export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
+export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
