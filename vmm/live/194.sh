@@ -1,6 +1,6 @@
 # On top of the new defaults (new: hashes for the code only, the shorter list): the signature in two parts, the second after the first command and nothing held (later); the disk's reads asked for by a process beside uvm-init (aside); the first command by bash itself, which Apple's sh only starts (bash). Up to eight starts each in turns, and the web answer for new. Then the limit for wired memory while the kernel still sets memory up.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 rm -rf hfs*; mounted hfsimage hfsall

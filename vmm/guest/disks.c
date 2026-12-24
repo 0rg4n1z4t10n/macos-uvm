@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/attr.h>
+#include <sys/ioctl.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/time.h>
@@ -27,6 +28,7 @@
 #define TRIES 20
 #define MAX_DISKS 128
 #define QUIET_MS 5000
+#define DKIOCISWRITABLE _IOR('d', 29, uint32_t)
 
 extern char **environ;
 
@@ -177,6 +179,7 @@ static bool mount_disk(const char *disk)
 	uint8_t head[4096];
 	snprintf(raw, sizeof raw, "/dev/r%s", disk);
 	snprintf(dev, sizeof dev, "/dev/%s", disk);
+	uint32_t writable = 1;
 	int fd = open(raw, O_RDONLY | O_CLOEXEC);
 	bool readable = fd >= 0 && pread(fd, head, sizeof head, 0) == sizeof head;
 	bool hfs = readable && (!memcmp(head + 1024, "H+", 2) || !memcmp(head + 1024, "HX", 2));
@@ -189,6 +192,7 @@ static bool mount_disk(const char *disk)
 			close(fd);
 		return false;
 	}
+	ioctl(fd, DKIOCISWRITABLE, &writable);
 	close(fd);
 	if (container || fat)
 		return true;
@@ -207,7 +211,7 @@ static bool mount_disk(const char *disk)
 	snprintf(path, sizeof path, "/Volumes/%s", name);
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
-	if ((hfs && mount_hfs(dev, path, 0)) || run(program, dev, path) || (hfs && mount_unclean(raw, dev, path))) {
+	if ((hfs && (mount_hfs(dev, path, writable ? 0 : MNT_RDONLY) || mount_unclean(raw, dev, path))) || run(program, dev, path)) {
 		layer_found(path);
 		record(disk, path);
 		return true;

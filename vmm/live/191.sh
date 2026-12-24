@@ -1,6 +1,6 @@
-# Ten switches to launchd with a layer that brings a service, a command running across each: does the agent always answer again, is the layer always mounted? The second start has the first one's layer, whose VM was killed. Only what went wrong is shown in full.
+# Ten switches to launchd with a layer that brings a service, a command running across each: does the agent always answer again, is the layer always mounted? The second start has the first one's layer, whose VM was killed, and every third one has it read-only. Only what went wrong is shown in full.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; declare -F mounted > /dev/null || eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; declare -F mounted > /dev/null || eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
@@ -14,7 +14,7 @@ plutil -create xml1 /Volumes/layer1/jobs/com.github.uvm.test.plist && plutil -in
 cp -c layer.dmg clean.dmg; export HFS=hfsjobs LIMIT=40 DISKS=layer.dmg; vm() { perl -e 'alarm shift; exec @ARGV' 15 sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 10 -- "$@" 2>&1; }
 bad=0
 for r in 1 2 3 4 5 6 7 8 9 10; do
-  t=hfs-soak$r; [ $r = 2 ] || { rm layer.dmg; cp -c clean.dmg layer.dmg; }; BOOT_ARGS="$KCARGS uvm.layers=1" one $t | grep ROW | cut -c1-60
+  t=hfs-soak$r; [ $r = 2 ] || { rm layer.dmg; cp -c clean.dmg layer.dmg; }; DISKS=layer.dmg; [ $((r % 3)) != 0 ] || DISKS=layer.dmg:ro; BOOT_ARGS="$KCARGS uvm.layers=1" one $t | grep ROW | cut -c1-60
   sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 60 -- /bin/sh -c 'cat /var/run/uvm-disks.txt /var/run/uvm-disks.log; ls /dev/disk*; mount; (sleep 0.5; kill -USR1 1) & sleep 14; echo inside; netstat -an -f vsock | grep 7070; cat /private/var/log/uvm-agent.log; ps axo pid,ppid,etime,command | grep -E "[u]vm-init|launchd"; launchctl print system/com.github.uvm.agent | grep -E "state|runs|last|pid"' > inside.txt 2>&1 & l=$!
   sleep 1; ok=0 no=0; : > outside.txt; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do if vm /bin/echo "answer $i" > one.txt; then ok=$((ok + 1)); else s=$?; no=$((no + 1)); echo "$i $(date +%T) status $s $(tail -1 one.txt)" >> outside.txt; [ $no != 1 ] || vm /bin/sh -c 'echo by sh; /bin/echo by echo; echo $?; /usr/bin/true; echo $?; ls -l /bin/echo; codesign -v /bin/echo 2>&1; dmesg | tail -12' >> outside.txt; fi; sleep 0.5; done; wait $l
   mounted=$(grep -c "on /Volumes/layer1" inside.txt); job=$(vm /bin/cat /private/var/tmp/job | grep -c uid); echo "SOAK $r: $ok answers, $no failed, layer $mounted, its service $job"

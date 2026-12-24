@@ -62,7 +62,7 @@ Paths are inside the layer: no `/` at the start, no `..`, no `:`. A wrong file i
 layer is still mounted. Unknown names are ignored.
 
 Commands and mounts begin at about the same time. With the boot argument `uvm.layers=N` a command waits until N
-extra disks are mounted, 10 s at most; whoever starts the VM knows N. `layers.c` has the code; its notes are in
+extra disks are mounted, but not for longer than the agent's first 20 s; whoever starts the VM knows N. `layers.c` has the code; its notes are in
 `/var/run/uvm-layers`, one file for each layer.
 
 A disk that can't be read or mounted at once is tried again for about 2 s. An HFS+ volume whose VM was stopped hard is checked first, and

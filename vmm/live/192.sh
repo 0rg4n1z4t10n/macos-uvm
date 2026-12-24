@@ -1,6 +1,6 @@
 # The byte that keeps libnetwork out of name lookups (quiet) against Apple's way (apple), with the new defaults: first command and web answer, six starts each in turns; what lookups answer on both sides: IPv4, IPv6 only, no such name, no server that answers. Then 300 short programs and a dozen different ones right after the first command, with the new signature and with hashes for the whole file (whole), four starts each.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
 rm -rf hfs*; LIBNETWORK=1 mounted hfsimage hfsnet; mounted hfsimage hfsall; cat hfsnet/disk.img hfsall/disk.img > /dev/null

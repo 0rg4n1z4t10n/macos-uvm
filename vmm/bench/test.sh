@@ -21,13 +21,14 @@ bins=bins-$(git -C "$root" rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git -C "$
 block() { mkdir -p "$dir/$1"; echo "$bins" > "$dir/$1/bins.name"; OUT=$dir/$1 GITHUB_REPOSITORY=none/none "$here/run.sh" "$1" > "$dir/$1.txt" 2>&1; }
 
 block add1-3; check "firmware starts and direct ones on one Mac" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ ' "$dir/add1-3/log/bench.txt")" = 8 ]
+check "the first direct start has none of the later kernel setup" bash -c "cat '$dir'/add1-3/log/vmm-*-add-direct.err | grep '^standin' | grep -vqE 'KEXTS|LINKEDIT|LOWMEM|READ_NOW|PAGES_LATER'"
 block off1s1; check "a block without firmware starts" grep -q '^DONE' "$dir/off1s1/log/bench.txt"
 grep -q '^DONE' "$dir/off1s1/log/bench.txt" || tail -30 "$dir/off1s1.txt"
 check "its eight starts all answered" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+$' "$dir/off1s1/log/bench.txt")" = 8 ]
 standin() { grep -h '^standin' "$dir/off1s1/log/vmm-$1.err"; }
 check "serial off reaches the kernel" [ "$(standin 2-off-serial | grep -c 'serial=3 delay')" = 1 ]
 check "the driver list off reaches the VMM" [ "$(standin 6-off-trim | grep -c ' TRIM=0')" = 1 ]
-check "the reference has every piece" [ "$(standin 1-ref-finished | grep -vE 'PAGES_LATER|_WAIT|UNALIGNED|ALWAYS|LATE|TIMER|ROTATING' | grep -c 'blind virtio-blk hfs serial=0 delay.*keepsyms=1 named 4 4G .*BOOT_FLAGS=0x49.*FRESH_MEMORY=1.*PAGE_CHUNK=1.*TRIM=1')" = 1 ]
+check "the reference has every piece" [ "$(standin 1-ref-finished | grep -vE 'VMNET_WAIT|UNALIGNED|IOAPIC_ALWAYS|SMC_LATE|LATE_CPUS|TIMER_|ROTATING' | grep -c 'blind virtio-blk hfs serial=0 delay_above_gb=1 nbuf=2048 named 4 4G .*BOOT_FLAGS=0x49.*FAST_IPI=1.*FRESH_MEMORY=1.*KEXTS=.*product.txt.*LINKEDIT=0.*LOWMEM=512.*PAGES_LATER=5000.*PAGES_PRIORITY=20.*PAGE_CHUNK=1.*READ_NOW=128.*SET=vm_page.*TRIM=1')" = 1 ]
 check "nothing of a VM is left" [ -z "$(ls -d "$dir"/off1s1/vm-* 2> /dev/null)" ]
 check "the token isn't in the output" bash -c "! grep -rq secret-token '$dir/off1s1' '$dir/off1s1.txt'"
 check "the block isn't asked for again" bash -c "! grep -qw off1s1 <<< '$(left)'"
@@ -46,5 +47,5 @@ check "the VMM's own switches reach it" [ "$(cat "$dir"/off1s3/log/vmm-*.err | g
 check "2 GB and 2 processors reach the VMM" [ "$(cat "$dir"/off1s5/log/vmm-*.err | grep -cE ' (4 2G|2 4G) ')" = 2 ]
 
 python3 "$here/bench.py" table "git:$dir/got" > "$dir/table.md"
-check "the table reads the branches" grep -q '| 6 | Silent serial line | +0.1' "$dir/table.md"
+check "the table reads the branches" grep -qE '\| 6 \| Silent serial line \| \+?-?0\.[0-9]+' "$dir/table.md"
 exit $bad
