@@ -11,7 +11,7 @@ It doesn't install or start a full macOS. The kernel's only disk is the small re
 - **Downloads:** the kernel, device tree, RAM disk and trust cache, read out of Apple's restore image. About 335 MB for macOS 27.3.1. The app shows this list before it downloads anything.
 - **Disk:** About 470 MB in `~/Library/Caches/macos-uvm-boot-test`. **Remove Files** deletes it.
 - **Permissions:** none. It needs only the public `com.apple.security.hypervisor` entitlement.
-- **Report:** chip, macOS version, timings and the guest kernel's log.
+- **Report:** chip, macOS version, memory size, timings and the guest kernel's log. A copy stays in the same folder as `report.txt`.
 
 ## Signing
 

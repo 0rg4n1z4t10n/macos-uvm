@@ -1,4 +1,5 @@
 #include "hv.h"
+#include <libkern/OSCacheControl.h>
 #include <mach/vm_map.h>
 #include <mach/mach.h>
 #include <pthread.h>
@@ -8,7 +9,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-extern const uint8_t pg_start[], pg_end[], pg_calls[], pg_pac[], pg_timer[], pg_exits[];
+extern const uint8_t pg_start[], pg_end[], pg_calls[], pg_pac[], pg_timer[], pg_exits[], pg_clock[];
 
 static hv_vcpu_t V;
 static hv_vcpu_exit_t *X;
@@ -19,30 +20,56 @@ static uint64_t *results;
 static void setx(int r, uint64_t v) { HV_OK(hv_vcpu_set_reg(V, HV_REG_X0 + (hv_reg_t)r, v)); }
 static uint64_t pa(const void *p) { return m.ram_base + (uint64_t)((const uint8_t *)p - pg_start); }
 
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t done = PTHREAD_COND_INITIALIZER;
+static bool over;
+static unsigned limit_ms;
+
 static void *watchdog(void *arg) {
-    usleep(*(unsigned *)arg);
-    hv_vcpus_exit(&V, 1);
+    struct timespec t = {limit_ms / 1000, (long)(limit_ms % 1000) * 1000000};
+    pthread_mutex_lock(&lock);
+    while (!over && pthread_cond_timedwait_relative_np(&done, &lock, &t) == 0) {}
+    if (!over) hv_vcpus_exit(&V, 1);
+    pthread_mutex_unlock(&lock);
     return NULL;
 }
 
-/* Runs until `hvc #7` or 200 ms. Returns the exception class, or -1 on the time limit. */
+/* Runs until `hvc #7` or the time limit. Returns the exception class, or -1 on the time limit. */
 static int run(const void *code, uint64_t *count) {
     HV_OK(hv_vcpu_set_reg(V, HV_REG_PC, pa(code)));
     HV_OK(hv_vcpu_set_reg(V, HV_REG_CPSR, 0x3c5));
     HV_OK(hv_vcpu_set_sys_reg(V, HV_SYS_REG_SCTLR_EL1, 0x30d00800));
     pthread_t t;
-    unsigned us = count ? 5000000 : 200000;
-    pthread_create(&t, NULL, watchdog, &us);
+    over = false;
+    limit_ms = count ? 5000 : 300;
+    pthread_create(&t, NULL, watchdog, NULL);
     int ec;
     for (;;) {
         HV_OK(hv_vcpu_run(V));
         if (X->reason != HV_EXIT_REASON_EXCEPTION) { ec = -1; break; }
         ec = (int)(X->exception.syndrome >> 26 & 63);
         if (ec == 0x16 && (X->exception.syndrome & 0xffff) == 1) { if (count) ++*count; continue; }
+        if (ec == 0x01) {
+            uint64_t at;
+            HV_OK(hv_vcpu_get_reg(V, HV_REG_PC, &at));
+            HV_OK(hv_vcpu_set_reg(V, HV_REG_PC, at + 4));
+            continue;
+        }
         break;
     }
-    pthread_detach(t);
+    pthread_mutex_lock(&lock);
+    over = true;
+    pthread_cond_signal(&done);
+    pthread_mutex_unlock(&lock);
+    pthread_join(t, NULL);
     return ec;
+}
+
+static uint64_t guest_counter(void) {
+    uint64_t v = 0;
+    run(pg_clock, NULL);
+    HV_OK(hv_vcpu_get_reg(V, HV_REG_X0, &v));
+    return v;
 }
 
 int probe_run(void) {
@@ -53,6 +80,8 @@ int probe_run(void) {
     HV_OK(hv_gic_get_redistributor_region_size(&region));
     ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
     memcpy(ram, pg_start, (size_t)(pg_end - pg_start));
+    sys_icache_invalidate(ram, (size_t)(pg_end - pg_start));
+    sys_dcache_flush(ram, 0x110000);
     double t = now_ms();
     vm_create(&m, ram);
     printf("probe vm_create_ms %.3f\n", now_ms() - t);
@@ -61,12 +90,17 @@ int probe_run(void) {
     HV_OK(hv_vcpu_create(&V, &X, cfg));
     HV_OK(hv_vcpu_set_sys_reg(V, HV_SYS_REG_MPIDR_EL1, 0x80000000));
     printf("probe vcpu_create_ms %.3f\n", now_ms() - t);
+    size_t da = 0, ra = 0;
+    HV_OK(hv_gic_get_distributor_base_alignment(&da));
+    HV_OK(hv_gic_get_redistributor_base_alignment(&ra));
+    printf("probe gic_alignment %#zx %#zx\n", da, ra);
     printf("probe ipa_bits %u gicd_size %#llx gicr_region %#zx\n", ipa, m.gicd_size, region);
 
     static const uint64_t ids[] = {0xc1000000, 0xc1000001, 0xc1000002, 0xc1000003, 0xc1000004, 0xc1000005, 0xc1000006, 0xc10000f0, 0};
     uint8_t *data = ram + 0x100000;
     results = (uint64_t *)data;
     memcpy(data + 0x8000, ids, sizeof ids);
+    sys_dcache_flush(data, 0x10000);
     setx(20, m.ram_base + 0x100000);
     setx(21, m.ram_base + 0x108000);
     int ec = run(pg_calls, NULL);
@@ -94,6 +128,16 @@ int probe_run(void) {
     results[0] = results[1] = 0;
     ec = run(pg_timer, NULL);
     printf("probe timer end=%#x intid=%llu fiq=%s\n", ec, results[0], results[1] == 2 ? "yes" : "no");
+
+    uint64_t c0 = guest_counter(), host_hz;
+    double h0 = now_ms();
+    usleep(50000);
+    uint64_t c1 = guest_counter();
+    double rate = (double)(c1 - c0) / (now_ms() - h0) * 1000;
+    __asm__("mrs %0, cntfrq_el0" : "=r"(host_hz));
+    uint64_t hz = rate > 900e6 ? 1000000000 : 24000000;
+    printf("probe clock guest_counts_at %.0f taken_as %llu host_says %llu\n", rate, hz, host_hz);
+    save_guest_clock_rate(hz);
 
     uint64_t n = 0;
     setx(19, 200000);

@@ -17,14 +17,25 @@ final class Runner: ObservableObject {
         p.standardError = pipe
         text = ""
         running = true
+        let copy = arguments == ["report"] ? reportFile() : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
+            try? copy?.write(contentsOf: d)
             let s = String(decoding: d, as: UTF8.self)
             DispatchQueue.main.async { self.text += s }
         }
         p.terminationHandler = { _ in DispatchQueue.main.async { self.running = false; self.process = nil } }
         do { try p.run(); process = p } catch { text = error.localizedDescription; running = false }
+    }
+
+    private func reportFile() -> FileHandle? {
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let dir = caches.appendingPathComponent("macos-uvm-boot-test")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("report.txt")
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        return try? FileHandle(forWritingTo: file)
     }
 
     func stop() { process?.terminate() }

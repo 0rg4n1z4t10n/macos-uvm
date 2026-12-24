@@ -15,10 +15,22 @@
 
 static const char *BASE_ARGS = "rd=md0 -noprogress wdt=-1 keepsyms=1";
 
+static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
+
+uint64_t guest_clock_rate(void) {
+    uint64_t hz = (uint64_t)[NSString stringWithContentsOfFile:clock_file() encoding:NSUTF8StringEncoding error:nil].longLongValue;
+    if (!hz) __asm__("mrs %0, cntfrq_el0" : "=r"(hz));
+    return hz;
+}
+
+void save_guest_clock_rate(uint64_t hz) {
+    [[NSString stringWithFormat:@"%llu", hz] writeToFile:clock_file() atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
-                    "                          [--args \"BOOT ARGS\"] [--shared-keys]\n"
+                    "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree]\n"
                     "       uvm-boot-test place DIR [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
@@ -43,11 +55,11 @@ static int load(const machine *m, const char *args, unsigned slide, uint8_t **ra
 
 static int boot(int argc, char **argv) {
     vm_options o = {.quiet = true, .sample_us = 500, .seconds = 20, .after_user_ms = 300};
-    int cpus = 4, mem = 4096;
+    int cpus = 4, mem = 4096, minimal = 0;
     const char *extra = "";
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"sample-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'},
-                                   {"shared-keys", 0, 0, 'p'}, {0, 0, 0, 0}};
+                                   {"shared-keys", 0, 0, 'p'}, {"minimal-tree", 0, 0, 't'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': o.quiet = false; break;
@@ -58,12 +70,15 @@ static int boot(int argc, char **argv) {
         case 'w': o.after_user_ms = atoi(optarg); break;
         case 'a': extra = optarg; break;
         case 'p': o.shared_keys = true; break;
+        case 't': minimal = 1; break;
         default: return usage();
         }
     }
     if (cpus < 1 || cpus > 16 || mem < 1024 || mem > 65536) return usage();
     machine m;
+    alarm((unsigned)o.seconds + 15);
     vm_defaults(&m, (uint64_t)mem, cpus);
+    m.minimal_tree = minimal;
     NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v", extra];
     uint8_t *ram;
     boot_layout l;
@@ -106,7 +121,7 @@ static void write_symbols(const boot_layout *l, NSString *path) {
 
 static int place(const char *dir, const char *extra) {
     machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
-                 .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .qemu_virt = 1};
+                 .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .minimal_tree = 1};
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:@"%s serial=3 -v %s", BASE_ARGS, extra];
@@ -195,8 +210,15 @@ static double stage(NSString *out, NSString *name) {
     return -1;
 }
 
+static NSString *trouble(NSString *out) {
+    NSMutableString *t = [NSMutableString string];
+    for (NSString *l in [out componentsSeparatedByString:@"\n"])
+        if ([l hasPrefix:@"stopped after"] || [l hasPrefix:@"error:"] || [l hasPrefix:@"note"] || [l hasPrefix:@"ended by"])
+            [t appendFormat:@"    %@\n", l];
+    return t;
+}
+
 static int report(void) {
-    setvbuf(stdout, NULL, _IOLBF, 0);
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     printf("uvm-boot-test %s\n", VERSION);
@@ -210,10 +232,21 @@ static int report(void) {
         printf("stopped: the parts couldn't be downloaded\n");
         return 1;
     }
-    printf("\n== 3. Kernel boot with its log\n");
-    NSString *log = run_self(@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"40", @"--after-ms", @"8000"], 60, &st);
-    printf("%s", log.UTF8String);
-    printf("\n== 4. Quiet boots, times in ms\n");
+    bool reached[2];
+    for (int full = 0; full < 2; full++) {
+        printf("\n== 3%c. Kernel boot with its log, %s\n", 'a' + full, full ? "every device listed" : "only the devices it needs");
+        NSMutableArray *a = [@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"30", @"--after-ms", @"5000"] mutableCopy];
+        if (!full) [a addObject:@"--minimal-tree"];
+        NSString *log = run_self(a, 60, &st);
+        printf("%s", log.UTF8String);
+        reached[full] = stage(log, @"first_program") >= 0;
+    }
+    if (!reached[0] && !reached[1]) {
+        printf("\nThe kernel didn't reach its first program, so there are no timings to take.\nend of report\n");
+        return 1;
+    }
+    bool minimal = reached[0];
+    printf("\n== 4. Quiet boots, times in ms, %s\n", minimal ? "only the devices it needs" : "every device listed");
     printf("%-27s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
     struct { int cpus, mem; const char *keys; } sets[] = {{1, 2048, ""}, {4, 2048, ""}, {4, 4096, ""}, {4, 4096, "--shared-keys"}, {4, 8192, ""}};
     NSString *last = @"";
@@ -221,9 +254,15 @@ static int report(void) {
         for (int k = 0; k < 3; k++) {
             NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
             if (*sets[i].keys) [a addObject:@(sets[i].keys)];
+            if (minimal) [a addObject:@"--minimal-tree"];
             NSString *out = run_self(a, 40, &st);
+            double first = stage(out, @"first_program");
             printf("%d cpu, %d MB%s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, *sets[i].keys ? " shared keys" : "            ",
-                   k + 1, stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), stage(out, @"first_program"));
+                   k + 1, stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), first);
+            if (first < 0) {
+                printf("%s", trouble(out).UTF8String);
+                break;
+            }
             last = out;
         }
     }
@@ -234,11 +273,12 @@ static int report(void) {
 
 int main(int argc, char **argv) {
     process_start_ms = now_ms();
+    setvbuf(stdout, NULL, _IOLBF, 0);
     @autoreleasepool {
         if (argc < 2) return usage();
         NSString *cmd = @(argv[1]);
         if ([cmd isEqual:@"report"]) return report();
-        if ([cmd isEqual:@"probe"]) return probe_run();
+        if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
         if ([cmd isEqual:@"place"] && argc > 2) return place(argv[2], argc > 3 ? argv[3] : "");

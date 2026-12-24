@@ -102,6 +102,7 @@ int main(void) {
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
+    assert(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->len == 0x10000 && !memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
     dt_node *map = dt_path(t, "chosen/memory-map");
     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);

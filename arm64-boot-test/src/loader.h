@@ -13,7 +13,7 @@ typedef struct {
     uint64_t uart, rtc;
     int cpus;
     uint64_t timebase;
-    int qemu_virt;
+    int minimal_tree;
 } machine;
 
 typedef struct {

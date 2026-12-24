@@ -139,6 +139,22 @@ static void absent(dt_node *n, const char *name) {
     if (dt_get(n, name)) dt_set(n, name, r, sizeof r);
 }
 
+#define NVRAM_BANK 0x10000u
+
+/* An empty store in the V3 format; the kernel panics without one. */
+static void set_nvram(dt_node *chosen) {
+    uint8_t *b = malloc(NVRAM_BANK);
+    memset(b, 0xff, NVRAM_BANK);
+    uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x000100fe, 0x4000, 0xc000};
+    memcpy(b, head, sizeof head);
+    dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
+    dt_set32(chosen, "nvram-bank-count", 2);
+    dt_set32(chosen, "nvram-current-bank", 0);
+    dt_set32(chosen, "nvram-total-size", 2 * NVRAM_BANK);
+    free(b);
+}
+
 static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
     dt_resolve_placeholders(root);
     dt_node *chosen = dt_ensure(root, "chosen");
@@ -158,6 +174,8 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setstr(chosen, "boot-type", "remote");
     dt_setstr(chosen, "osenvironment", "upgrade");
     dt_set64(chosen, "unique-chip-id", 0x7576u);
+
+    set_nvram(chosen);
 
     dt_node *asmb = dt_ensure(root, "chosen/asmb");
     dt_set64(asmb, "lp-sip0", in->sip_flags);
@@ -203,7 +221,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_set(gic, "reg", greg, sizeof greg);
     static const char *drop[] = {"gfx", "iosurface-mapper", "avp-ctrr", NULL};
     for (int i = 0; drop[i]; i++) dt_remove_child(io, drop[i]);
-    if (m->qemu_virt) {
+    if (m->minimal_tree) {
         for (uint32_t i = 0; i < io->nkids; i++) {
             dt_node *n = io->kids[i];
             dt_prop *c = dt_get(n, "compatible"), *reg = dt_get(n, "reg");

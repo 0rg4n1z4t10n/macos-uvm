@@ -1,6 +1,6 @@
 #ifdef __arm64__
 .section __TEXT,__const
-.globl _pg_start, _pg_end, _pg_calls, _pg_pac, _pg_timer, _pg_exits
+.globl _pg_start, _pg_end, _pg_calls, _pg_pac, _pg_timer, _pg_exits, _pg_clock
 .p2align 14
 _pg_start:
 .space 0x200
@@ -83,6 +83,11 @@ _pg_timer:
     msr daifclr, #3
 1:  wfi
     b 1b
+
+_pg_clock:
+    isb
+    mrs x0, cntvct_el0
+    hvc #7
 
 _pg_exits:
 1:  hvc #1

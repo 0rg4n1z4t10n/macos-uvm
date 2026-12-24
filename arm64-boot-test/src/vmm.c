@@ -1,5 +1,6 @@
 #include "hv.h"
 #include "decode.h"
+#include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -16,7 +17,8 @@ typedef struct {
     hv_vcpu_t vcpu;
     hv_vcpu_exit_t *exit;
     pthread_t thread;
-    _Atomic int ready;
+    _Atomic int ready, finished;
+    bool started;
     uint64_t entry, context;
 } cpu_t;
 
@@ -30,7 +32,7 @@ static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static _Atomic int stopping;
 static const char *stop_reason = "time limit";
 static double enter_ms, user_ms, first_text_ms, panic_ms;
-static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8];
+static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8], clock_offset;
 
 double process_start_ms;
 
@@ -50,7 +52,7 @@ void vm_defaults(machine *m, uint64_t mem_mb, int ncpus) {
     m->gicd_size = s;
     HV_OK(hv_gic_get_redistributor_size(&s));
     m->gicr_size = s * (size_t)ncpus;
-    __asm__("mrs %0, cntfrq_el0" : "=r"(m->timebase));
+    m->timebase = guest_clock_rate();
 }
 
 void vm_create(const machine *m, void *ram) {
@@ -69,11 +71,6 @@ void vm_create(const machine *m, void *ram) {
 static void stop(const char *why) {
     if (atomic_exchange(&stopping, 1)) return;
     stop_reason = why;
-    pthread_mutex_lock(&lock);
-    pthread_cond_broadcast(&wake);
-    for (int i = 0; i < M->cpus; i++)
-        if (atomic_load(&cpus[i].ready)) hv_vcpus_exit(&cpus[i].vcpu, 1);
-    pthread_mutex_unlock(&lock);
 }
 
 static uint64_t reg(cpu_t *c, unsigned r) {
@@ -140,7 +137,6 @@ static void uart_char(char ch) {
     }
     line[n] = 0;
     printf("log %9.2f %s\n", at - enter_ms, line);
-    fflush(stdout);
     n = 0;
     if (strstr(line, "panic(cpu") && !panic_ms) panic_ms = now_ms();
 }
@@ -150,6 +146,10 @@ static mmio_count seen[64];
 
 static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
+    if (pa >= M->gicd && pa < M->gicr + M->gicr_size) {
+        static int told;
+        if (!told++) printf("note the framework passed on an interrupt controller access at %#llx\n", pa);
+    }
     for (int i = 0; i < 64; i++) {
         if (seen[i].page && seen[i].page != pa >> 16 << 16) continue;
         seen[i].page = pa >> 16 << 16;
@@ -266,29 +266,44 @@ static void key_call(cpu_t *c) {
     uint64_t f = reg(c, 0);
     n_keys[f & 7]++;
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
-    set_reg(c, 0, f == 0xc1000000 || f == 0xc1000003 || f == 0xc1000004 ? 0 : (uint64_t)-1);
+    if (f != 0xc1000000 && f != 0xc1000003 && f != 0xc1000004) {
+        printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
+        stop("unknown key call");
+    }
+    set_reg(c, 0, 0);
 }
 
-static void *cpu_main(void *arg);
-
 static uint64_t psci_on(uint64_t mpidr, uint64_t entry, uint64_t context) {
-    uint64_t id = mpidr & 0xff;
+    uint64_t id = mpidr & 0xff, r = (uint64_t)-4;
     if (id >= (uint64_t)M->cpus) return (uint64_t)-2;
     pthread_mutex_lock(&lock);
     cpu_t *c = &cpus[id];
-    uint64_t r = (uint64_t)-4;
-    if (!c->thread) {
-        c->id = (int)id;
+    if (!c->started) {
         c->entry = entry;
         c->context = context;
-        pthread_attr_t a;
-        pthread_attr_init(&a);
-        pthread_attr_set_qos_class_np(&a, QOS_CLASS_USER_INTERACTIVE, 0);
-        pthread_create(&c->thread, &a, cpu_main, c);
+        c->started = true;
+        pthread_cond_broadcast(&wake);
         r = 0;
     }
     pthread_mutex_unlock(&lock);
     return r;
+}
+
+/* Parks the CPU until the guest starts it. Returns false when the run is over. */
+static bool wait_for_start(cpu_t *c) {
+    pthread_mutex_lock(&lock);
+    while (!c->started && !atomic_load(&stopping)) pthread_cond_wait(&wake, &lock);
+    pthread_mutex_unlock(&lock);
+    if (atomic_load(&stopping)) return false;
+    HV_OK(hv_vcpu_set_reg(c->vcpu, HV_REG_CPSR, 0x3c5));
+    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_SCTLR_EL1, 0x30d00800));
+    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_CPACR_EL1, 3 << 20));
+    set_all_keys(c);
+    set_pc(c, c->entry);
+    set_reg(c, 0, c->context);
+    set_reg(c, 30, c->entry);
+    if (c->id == 0) enter_ms = now_ms();
+    return true;
 }
 
 static void hypercall(cpu_t *c) {
@@ -296,11 +311,17 @@ static void hypercall(cpu_t *c) {
     uint64_t f = reg(c, 0), r = (uint64_t)-1;
     switch (f) {
     case 0x84000000: r = 0x10001; break;
+    case 0x84000002:
+        pthread_mutex_lock(&lock);
+        c->started = false;
+        pthread_mutex_unlock(&lock);
+        wait_for_start(c);
+        return;
     case 0xc4000003: case 0x84000003: r = psci_on(reg(c, 1), reg(c, 2), reg(c, 3)); break;
     case 0x84000008: stop("the guest powered off"); r = 0; break;
     case 0x84000009: stop("the guest restarted"); r = 0; break;
     case 0x8400000a: r = 0; break;
-    case 0xc4000004: r = reg(c, 1) < (uint64_t)M->cpus && cpus[reg(c, 1)].thread ? 0 : 1; break;
+    case 0xc4000004: r = reg(c, 1) < (uint64_t)M->cpus && cpus[reg(c, 1)].started ? 0 : 1; break;
     default: {
         static int told;
         if (told++ < 8) printf("note hypercall %#llx from %#llx refused\n", f, pc_of(c));
@@ -309,34 +330,48 @@ static void hypercall(cpu_t *c) {
     set_reg(c, 0, r);
 }
 
+typedef struct { uint32_t key; uint64_t pc, n; } reg_count;
+static reg_count regs_seen[64];
+
 static void system_register(cpu_t *c, uint64_t esr) {
-    unsigned op0 = esr >> 20 & 3, op2 = esr >> 17 & 7, op1 = esr >> 14 & 7, crn = esr >> 10 & 15, rt = esr >> 5 & 31,
-             crm = esr >> 1 & 15;
+    unsigned rt = esr >> 5 & 31;
+    uint32_t key = (uint32_t)esr & 0x3ffc1f;
     bool read = esr & 1;
     n_sysreg++;
-    static int told;
-    if (told++ < 40)
-        printf("note %s s%u_%u_c%u_c%u_%u from %#llx\n", read ? "read of" : "write to", op0, op1, crn, crm, op2, pc_of(c));
-    if (read) set_reg(c, rt, 0);
+    for (int i = 0; i < 64; i++) {
+        if (regs_seen[i].n && regs_seen[i].key != key) continue;
+        if (!regs_seen[i].n++) regs_seen[i].pc = pc_of(c), regs_seen[i].key = key;
+        break;
+    }
+    unsigned op0 = esr >> 20 & 3, op2 = esr >> 17 & 7, op1 = esr >> 14 & 7, crn = esr >> 10 & 15, crm = esr >> 1 & 15;
+    bool counter = op0 == 3 && op1 == 3 && crn == 14 && crm == 0 && (op2 == 1 || op2 == 5);
+    if (read) set_reg(c, rt, counter ? mach_absolute_time() - clock_offset : 0);
     set_pc(c, pc_of(c) + 4);
 }
 
 typedef struct { const char *name; uint64_t n; } hot;
 static hot hist[MAX_KEXTS + 4];
 
+static bool waiting(cpu_t *c, uint64_t pc) {
+    for (uint64_t a = pc - 4; a <= pc; a += 4) {
+        uint32_t *in = ram_at(translate(c, a), 4);
+        if (in && (*in == 0xd503207f || *in == 0xd503205f)) return true;
+    }
+    return false;
+}
+
 static void sample(cpu_t *c) {
     uint64_t pc = pc_of(c), cpsr = cpsr_of(c);
     if ((cpsr & 0xf) == 0 && !user_ms) {
         user_ms = now_ms();
         printf("stage first_program %.2f\n", user_ms - enter_ms);
-        fflush(stdout);
     }
-    if (user_ms) return;
+    if (user_ms || c->id) return;
     n_samples++;
-    const char *name = boot_symbol(L, pc);
+    const char *name = waiting(c, pc) ? "waiting" : boot_symbol(L, pc);
     if (!name) name = pc < L->virt_base ? "early start (identity map)" : "other";
     for (int i = 0; i < MAX_KEXTS + 4; i++) {
-        if (hist[i].name && hist[i].name != name && strcmp(hist[i].name, name)) continue;
+        if (hist[i].name && strcmp(hist[i].name, name)) continue;
         hist[i].name = name;
         hist[i].n++;
         break;
@@ -348,15 +383,13 @@ static void *cpu_main(void *arg) {
     hv_vcpu_config_t cfg = hv_vcpu_config_create();
     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
-    HV_OK(hv_vcpu_set_reg(c->vcpu, HV_REG_CPSR, 0x3c5));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_SCTLR_EL1, 0x30d00800));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_CPACR_EL1, 3 << 20));
-    set_all_keys(c);
-    set_pc(c, c->entry);
-    set_reg(c, 0, c->context);
-    set_reg(c, 30, c->entry);
+    HV_OK(hv_vcpu_set_vtimer_offset(c->vcpu, clock_offset));
+    hv_ipa_t frame = 0;
+    HV_OK(hv_gic_get_redistributor_base(c->vcpu, &frame));
+    if (frame != M->gicr + (uint64_t)c->id * (M->gicr_size / (uint64_t)M->cpus))
+        printf("note cpu %d has its redistributor at %#llx\n", c->id, frame);
     atomic_store(&c->ready, 1);
-    if (c->id == 0) enter_ms = now_ms();
+    wait_for_start(c);
 
     while (!atomic_load(&stopping)) {
         HV_OK(hv_vcpu_run(c->vcpu));
@@ -390,10 +423,13 @@ static void *cpu_main(void *arg) {
             stop("unexpected exception");
         }
     }
+    if (!c->started) goto out;
     printf("cpu %d stopped at %#llx (%s) cpsr %#llx\n", c->id, pc_of(c), boot_symbol(L, pc_of(c)) ?: "?", cpsr_of(c));
     if (sys(c, HV_SYS_REG_ESR_EL1))
         printf("cpu %d last exception esr %#llx elr %#llx far %#llx\n", c->id, sys(c, HV_SYS_REG_ESR_EL1),
                sys(c, HV_SYS_REG_ELR_EL1), sys(c, HV_SYS_REG_FAR_EL1));
+out:
+    atomic_store(&c->finished, 1);
     hv_vcpu_destroy(c->vcpu);
     return NULL;
 }
@@ -415,6 +451,23 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         if (o->shared_keys) memcpy(site + 4, &nop, 4);
         else memcpy(site, &hvc1, 4);
     }
+    double t0 = now_ms();
+    uint8_t *code = ram + (l->load_start - m->ram_base);
+    size_t code_len = l->ramdisk_pa - l->load_start;
+    sys_icache_invalidate(code, code_len);
+    sys_dcache_flush(code, code_len);
+    printf("stage caches_cleaned_in %.2f\n", now_ms() - t0);
+
+    clock_offset = mach_absolute_time();
+    pthread_attr_t a;
+    pthread_attr_init(&a);
+    pthread_attr_set_qos_class_np(&a, QOS_CLASS_USER_INTERACTIVE, 0);
+    for (int i = 0; i < m->cpus; i++) {
+        cpus[i].id = i;
+        pthread_create(&cpus[i].thread, &a, cpu_main, &cpus[i]);
+    }
+    for (int i = 0; i < m->cpus; i++)
+        while (!atomic_load(&cpus[i].ready)) usleep(20);
     psci_on(0, l->entry_pa, l->bootargs_pa);
     double end = now_ms() + o->seconds * 1000.0;
     while (!atomic_load(&stopping)) {
@@ -425,10 +478,18 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         if (user_ms && t > user_ms + o->after_user_ms) stop("reached the first program");
         if (o->sample_us)
             for (int i = 0; i < m->cpus; i++)
-                if (atomic_load(&cpus[i].ready)) hv_vcpus_exit(&cpus[i].vcpu, 1);
+                if (cpus[i].started) hv_vcpus_exit(&cpus[i].vcpu, 1);
     }
-    for (int i = 0; i < m->cpus; i++)
-        if (cpus[i].thread) pthread_join(cpus[i].thread, NULL);
+    for (int i = 0; i < m->cpus; i++) {
+        while (!atomic_load(&cpus[i].finished)) {
+            pthread_mutex_lock(&lock);
+            pthread_cond_broadcast(&wake);
+            pthread_mutex_unlock(&lock);
+            hv_vcpus_exit(&cpus[i].vcpu, 1);
+            usleep(2000);
+        }
+        pthread_join(cpus[i].thread, NULL);
+    }
     double stopped = now_ms();
 
     printf("stage enter_kernel_after_start %.2f\n", enter_ms - process_start_ms);
@@ -436,8 +497,14 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     printf("stopped after %.0f ms: %s\n", stopped - enter_ms, stop_reason);
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
-    printf("keys sites=%d mode=%s first=%llu b_keys=%llu diversifier=%llu\n", l->nsites, o->shared_keys ? "shared" : "calls", n_keys[0],
-           n_keys[3], n_keys[4]);
+    printf("keys sites=%d mode=%s calls", l->nsites, o->shared_keys ? "shared" : "answered");
+    for (int i = 0; i < 8; i++) printf(" %llu", n_keys[i]);
+    printf("\n");
+    for (int i = 0; i < 64 && regs_seen[i].n; i++) {
+        uint32_t k = regs_seen[i].key;
+        printf("register s%u_%u_c%u_c%u_%u %s %llu times, first from %#llx\n", k >> 20 & 3, k >> 14 & 7, k >> 10 & 15, k >> 1 & 15,
+               k >> 17 & 7, k & 1 ? "read" : "written", regs_seen[i].n, regs_seen[i].pc);
+    }
     for (int i = 0; i < 64 && seen[i].page; i++)
         printf("device %#llx reads=%llu writes=%llu\n", seen[i].page, seen[i].reads, seen[i].writes);
     qsort(hist, sizeof hist / sizeof *hist, sizeof *hist, by_count);

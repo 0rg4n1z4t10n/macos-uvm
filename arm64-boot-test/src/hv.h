@@ -20,6 +20,8 @@ typedef struct {
 } vm_options;
 
 double now_ms(void);
+uint64_t guest_clock_rate(void);
+void save_guest_clock_rate(uint64_t hz);
 extern double process_start_ms;
 
 void vm_defaults(machine *m, uint64_t mem_mb, int cpus);
