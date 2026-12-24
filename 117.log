@@ -1,0 +1,90 @@
+== 117
+ROW tag                fw kernel  load1  ready    cmd
+ROW room-a           8.57  17.30  25.03  28.94  29.39 | guest: start 11.045058 mounted 11.059138 data 11.202979 services 11.267303  start 11.67 listen 11.67 now 11.68 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=nothing
+mkrecovery: unpacked nothing at 74 s
+repack: system copied at 69 s
+volume 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F is now E0A09F17-AA83-4F24-81A1-596D51E81DA6
+/dev/disk5s1      2871 1062      1723    39%   59310 17649720    0%   /private/tmp/uvm-pack-to/sys
+repack: Preboot copied at 72 s
+mkrecovery: unpacked nothing at 74 s
+/dev/disk3s1      2871 1062      1723    39%   59310 17649560    0%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 74 s
+mkrecovery: recovery inspected at 74 s
+mkrecovery: image changed at 75 s
+mkrecovery: image written at 75 s
+  29.030 disks: disk2s1 on /Volumes/uvmdata at 11.761 s
+  29.095 AMFI: '/usr/local/uvm/uvm-ifname.dylib' is adhoc signed.
+  29.103 StaticPlatformPolicy<1>: no registered daemon port
+  29.110 AMFI: code signature validation failed.
+  29.116 ASP: port is not ready for callouts
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+repack: system copied at 69 s
+    +-> Volume disk5s1 E0A09F17-AA83-4F24-81A1-596D51E81DA6
+-rw-r--r--  1 runner  staff  713944 Dec 24 04:37 vm/apfs.efi
+
+vm/ocdir/EFI/OC/Drivers:
+total 2008
+drwxr-xr-x  9 runner  staff     288 Dec 24 04:37 .
+drwxr-xr-x  9 runner  staff     288 Dec 24 04:37 ..
+-rw-r--r--  1 runner  staff  713944 Dec 24 04:37 apfs.efi
+-rw-r--r--  1 runner  staff  114688 Dec 24 04:34 OpenCanopy.efi
+-rw-r--r--  1 runner  staff   40960 Dec 24 04:34 OpenHfsPlus.efi
+-rw-r--r--  1 runner  staff   40960 Dec 24 04:34 OpenPartitionDxe.efi
+-rw-r--r--  1 runner  staff   24576 Dec 24 04:34 OpenRuntime.efi
+-rw-r--r--  1 runner  staff   45056 Dec 24 04:34 ResetNvramEntry.efi
+-rw-r--r--  1 runner  staff   45056 Dec 24 04:34 ToggleSipEntry.efi
+/System/Library/dyld/dyld_shared_cache_x86_64: 27.7 of 736.9 MB in memory, 97 ranges, in 520 parts of 64 KB (32.5 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 5.7 of 116.0 MB in memory, 25 ranges, in 117 parts of 64 KB (7.3 MB)
+/usr/lib/dyld: 0.6 of 1.0 MB in memory, 4 ranges, in 12 parts of 64 KB (0.8 MB)
+/bin/sh: 0.0 of 0.0 MB in memory, 0 ranges, in 0 parts of 64 KB (0.0 MB)
+/bin/bash: 0.0 of 0.6 MB in memory, 0 ranges, in 0 parts of 64 KB (0.0 MB)
+/usr/libexec/configd: 0.1 of 0.6 MB in memory, 2 ranges, in 4 parts of 64 KB (0.2 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64: 33.2 of 736.9 MB in memory, 134 ranges, in 644 parts of 64 KB (40.2 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 6.7 of 116.0 MB in memory, 33 ranges, in 140 parts of 64 KB (8.8 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64: 84.3 of 736.9 MB in memory, 339 ranges, in 1624 parts of 64 KB (101.5 MB)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: 11.9 of 116.0 MB in memory, 55 ranges, in 238 parts of 64 KB (14.9 MB)
+ROW dyld-a           8.92  19.76  33.56  42.56  43.24 | guest: start 22.167393 mounted 22.174444 data 22.344866 services 22.427493  start 22.80 listen 22.82 now 22.84 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 9 s
+mkrecovery: unpacked System/Library/dyld at 9 s
+/dev/disk3s1      2871 1918       867    69%   59310 8880080    1%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 9 s
+mkrecovery: recovery inspected at 9 s
+mkrecovery: image changed at 11 s
+mkrecovery: image written at 14 s
+total 1747616
+drwxr-xr-x   6 root  admin  restricted       192 Dec 24 04:39 .
+drwxr-xr-x  73 root  admin  restricted      2336 Dec 24 04:39 ..
+-rwxr-xr-x   1 root  admin  restricted 772734976 Nov  5 08:23 dyld_shared_cache_x86_64
+-rwxr-xr-x   1 root  admin  restricted 121618432 Nov  5 08:23 dyld_shared_cache_x86_64.01
+-rwxr-xr-x   1 root  admin  restricted    231709 Nov  5 08:23 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x   1 root  admin  restricted    188960 Nov  5 08:23 dyld_shared_cache_x86_64.map
+ROW all-a            9.53  17.60  26.18  29.03  29.94 | guest: start 10.987974 mounted 10.994144 data 11.146848 services 11.205380  start 11.45 listen 11.45 now 11.46 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec
+unpacked 4 files, 895 MB
+unpacked 26 files, 9 MB
+unpacked 33 files, 2 MB
+unpacked 52 files, 3 MB
+unpacked 170 files, 23 MB
+unpacked 69 files, 24 MB
+unpacked 149 files, 46 MB
+mkrecovery: unpacked System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec at 22 s
+mkrecovery: unpacked System/Library/dyld usr/lib bin sbin usr/bin usr/sbin usr/libexec at 22 s
+/dev/disk5s1      2871 2041       744    74%   59340 7619560    1%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 22 s
+mkrecovery: recovery inspected at 22 s
+mkrecovery: image changed at 23 s
+mkrecovery: image written at 23 s
+ROW plain-a          9.45  18.09  27.05  31.70  32.20 | guest: start 12.932259 mounted 12.960282 data 13.217389 services 13.274269  start 13.63 listen 13.64 now 13.65 | REBUILD=1 BOOT_TIMEOUT=100
+ROW dyld-b           8.74  17.40  25.39  28.51  29.38 | guest: start 10.189503 mounted 10.197754 data 10.448222 services 10.582456  start 11.12 listen 11.12 now 11.13 | BOOT_TIMEOUT=100
+ROW all-b           10.26  19.29  27.75  31.08  31.53 | guest: start 11.214699 mounted 11.223213 data 11.465682 services 11.527932  start 11.81 listen 11.81 now 11.82 | BOOT_TIMEOUT=100
+ROW plain-b         16.05  29.91  39.88  45.34  46.92 | guest: start 14.365715 mounted 14.386297 data 14.643929 services 14.750898  start 15.44 listen 15.46 now 15.46 | BOOT_TIMEOUT=100
+ROW room-b           9.39  22.13  31.66  36.57  37.17 | guest: start 13.698854 mounted 13.722576 data 14.028273 services 14.090553  start 14.44 listen 14.44 now 14.46 | BOOT_TIMEOUT=100
+ROW quiet-b          9.16      -      -  28.02  28.46 | guest: start 9.259392 mounted 9.267030 data 9.442161 services 9.482911  start 9.81 listen 9.81 now 9.82 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-c           8.42  17.96  26.51  29.38  29.91 | guest: start 10.888070 mounted 10.892932 data 11.087978 services 11.156091  start 11.44 listen 11.44 now 11.45 | BOOT_TIMEOUT=100
+ROW all-c            9.08  17.80  26.56  29.59  29.94 | guest: start 11.136321 mounted 11.143500 data 11.294694 services 11.342195  start 11.81 listen 11.81 now 11.82 | BOOT_TIMEOUT=100
+  31.272 net: en0 192.168.65.3/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 1572.1, up 0.1, dhcp 45.6, setup 14.6, all 1677.5
+ROW plain-c          7.74  15.03  22.88  26.82  27.38 | guest: start 11.275758 mounted 11.305673 data 11.471016 services 11.523367  start 11.80 listen 11.81 now 11.81 | BOOT_TIMEOUT=100
+ROW room-c           8.96  16.69  24.12  28.10  28.50 | guest: start 10.751028 mounted 10.770683 data 10.971367 services 11.074254  start 11.42 listen 11.42 now 11.43 | BOOT_TIMEOUT=100
+ROW quiet-c          7.52      -      -  23.50  23.94 | guest: start 7.009547 mounted 7.025726 data 7.354363 services 7.400585  start 8.15 listen 8.15 now 8.16 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW quiet-a          7.65      -      -  22.45  22.81 | guest: start 7.275627 mounted 7.280220 data 7.423160 services 7.455729  start 7.80 listen 7.81 now 7.81 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+[exit 0 after 1228 s]

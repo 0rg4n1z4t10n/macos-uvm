@@ -1,0 +1,14 @@
+04:59:00
+System-wide memory free percentage: 90%
+Pages free:                              378094.
+Pages wired down:                        334286.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    98Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+66065   7836  24.5   00:10 /System/Library/ExtensionKit/Extensions/com.apple.fskit.msdos.appex/Contents/MacOS/com.apple.fskit.msdos
+65148   9032  17.9   00:27 /usr/libexec/fskitd
+66090   3004   4.0   00:09 /System/Library/PrivateFrameworks/DiskImages.framework/Resources/copy-helper -source /Users/runner/work/macos-uvm/macos-uvm
+  111  42980   3.0   28:56 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+  156   6280   2.7   28:55 /System/Library/CoreServices/coreservicesd
+ps: stdout: Broken pipe
