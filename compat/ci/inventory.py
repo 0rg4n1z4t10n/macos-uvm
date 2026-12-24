@@ -66,6 +66,15 @@ for c in cats:
                 title = "dist ERR %s" % e
         print(pid, p.get("PostDate"), "%.2f GB" % (size / 1e9), title, "|", ", ".join(full[:3]),
               "|", next(k["URL"] for k in p["Packages"] if os.path.basename(k["URL"]) == full[0]))
+        for k in p["Packages"]:
+            if os.path.basename(k["URL"]) == "BaseSystem.dmg":
+                print("BASE", title, k["URL"], head(k["URL"]))
+    for pid, p in cat["Products"].items():
+        for k in p.get("Packages", []):
+            n = os.path.basename(k["URL"])
+            if re.match(r"(SecUpd|macOS.*Update|macOSUpd).*(HighSierra|Mojave|Catalina|Sierra|ElCapitan|10\.1[0-5])", n) and n not in seen:
+                seen.add(n)
+                print("UPDATE", n, p.get("PostDate"), k["URL"], head(k["URL"]))
 
 print("== support pages")
 for u in ["https://support.apple.com/en-us/102662", "https://support.apple.com/en-us/106396",
