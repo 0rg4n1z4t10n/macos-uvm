@@ -54,9 +54,10 @@
  *              first (uvm_warm.c), up to UVM_VMM_MEM_MB (1024)
  *   superpage  2 MB pages, as far as the host hands them out
  * Both go for the ranges the firmware and the kernel use first: the first and
- * the last HOT bytes of low memory, then high memory, then the rest, and stop
- * after UVM_VMM_MEM_MB (0: all; default 0 for prefault, 1024 for superpage,
- * which is allocated and zeroed before the VM starts).
+ * the last HOT bytes of low memory, then high memory from its last HOT bytes on,
+ * then the rest, and stop after UVM_VMM_MEM_MB (0: all; default 0 for prefault,
+ * 1024 for superpage, which is allocated and zeroed before the VM starts and
+ * keeps half of that for high memory when there is some).
  */
 #define	MEM_MB		(1024ULL * 1024)
 #define	HOT		(512 * MEM_MB)
@@ -112,6 +113,13 @@ static int
 plan_ranges(uint64_t gpa, uint64_t size, struct mem_range_plan r[3])
 {
 	r[0].off = 0;
+	if (gpa != 0 && size > HOT) {
+		r[0].off = size - HOT;
+		r[0].len = HOT;
+		r[1].off = 0;
+		r[1].len = size - HOT;
+		return (2);
+	}
 	if (gpa != 0 || size <= 2 * HOT) {
 		r[0].len = size;
 		return (1);
@@ -165,6 +173,7 @@ super_alloc(uint64_t gpa, uint64_t size)
 {
 	struct mem_range_plan plan[3];
 	uint64_t off, start, end, done = 0, t0 = mach_absolute_time();
+	uint64_t most = gpa == 0 && size >= 3072 * MEM_MB ? mem_budget / 2 : mem_budget;
 	size_t nchunks = size / SUPER_CHUNK, i, run;
 	const char *why = NULL;
 	uint8_t *raw, *hva, *super;
@@ -182,14 +191,14 @@ super_alloc(uint64_t gpa, uint64_t size)
 		start = roundup2(plan[p].off, SUPER_CHUNK);
 		end = plan[p].off + plan[p].len;
 		for (off = start; off + SUPER_CHUNK <= end && why == NULL &&
-		    mem_budget >= SUPER_CHUNK; off += SUPER_CHUNK) {
+		    done + SUPER_CHUNK <= most; off += SUPER_CHUNK) {
 			if (!super_chunk(hva + off, gpa + off, &why))
 				break;
 			super[off / SUPER_CHUNK] = 1;
-			mem_budget -= SUPER_CHUNK;
 			done += SUPER_CHUNK;
 		}
 	}
+	mem_budget -= done;
 	for (i = run = 0; i <= nchunks; i++) {
 		if (i < nchunks && !super[i])
 			continue;

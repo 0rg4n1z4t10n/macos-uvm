@@ -25,6 +25,7 @@ stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.
 stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 onevm || exit 1
+[ "$FWNAME" = BHYVE-min ] && [ -z "${KCBOOT:-}" ] && [ "${MEM%G}" -le 1 ] && { echo "BHYVE-min keeps its own memory at 1 GB: give the VM more than MEM=$MEM"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 [ -f BaseSystem.cdr ] || stage "vm-up: copying BaseSystem"
 "$here/get-basesystem.sh"

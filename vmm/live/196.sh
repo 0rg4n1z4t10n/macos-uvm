@@ -1,14 +1,11 @@
-# 2 MB pages in small steps (two Macs went silent around a VM start with them): the host alone, a tiny guest, then the direct boot. The pauses let each line leave the Mac.
+# What one exit costs and how several vCPUs map memory together, then the 400 MB test with all memory mapped by the extra vCPUs, and one pair on the firmware path.
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-say() { echo "== $(date -u +%T) $*"; sleep 9; }
-say "host alone, 128 MB"; ./superalloc 128 32
-say "host alone, 1 GB"; ./superalloc 1024 64
-say "tiny guest, plain"; ./hvbench -t 40 -m 64 -b valloc -r run mem | tail -1
-say "tiny guest, 64 MB in 2 MB pages"; ./hvbench -t 40 -m 64 -b superpage -r run mem | tail -1
-say "tiny guest, 512 MB"; ./hvbench -t 40 -m 512 -b superpage -r run mem | tail -1
-export TOUCH=400
-for mb in 256 1024; do
-  say "uvm-vmm, UVM_VMM_MEM_MB=$mb"
-  "$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh" sp-$mb PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=$mb
-  grep -h "2 MB pages" log/vmm-sp-$mb.err
-done
+./hvbench -t 40 -n 20000 -r run exit; ./hvbench -t 40 -m 128 -r run par
+T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
+base=(PID1=1 FB=0 BOOT_TIMEOUT=45)
+TOUCH=400 "$T" kc-touch-plain "${base[@]}" KCBOOT=1
+TOUCH=400 "$T" kc-touch-warm "${base[@]}" KCBOOT=1 UVM_VMM_MEM=warm UVM_VMM_MEM_MB=0
+grep -h "warm-up" log/vmm-kc-touch-warm.err
+"$T" min-warm "${base[@]}" FWNAME=BHYVE-min UVM_VMM_MEM=warm
+grep -h "warm-up" log/vmm-min-warm.err
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
