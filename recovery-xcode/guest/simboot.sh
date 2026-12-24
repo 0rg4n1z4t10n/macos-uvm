@@ -7,7 +7,7 @@ echo "runtime: $rt"
 id=$($S list devices | grep uvm-iphone | grep -oE '[0-9A-F-]{36}' | head -1)
 [ -n "$id" ] || id=$($S create uvm-iphone com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$rt")
 echo "device: $id"
-t=$SECONDS; $S boot "$id"; echo "boot rc $? after $((SECONDS - t)) s"
+t=$SECONDS; $S boot "$id"; rc=$?; echo "boot rc $rc after $((SECONDS - t)) s"; [ $rc = 0 ] || exit 1
 $S list devices | grep "$id"
 $S bootstatus "$id" > /tmp/bs.txt 2>&1 & p=$!
 for _ in $(seq "${WAIT:-60}"); do kill -0 $p 2> /dev/null || break; sleep 1; done

@@ -19,7 +19,7 @@ each() { # HOST_FOLDER GUEST_FOLDER SKIP_REGEX: the folder's entries but those t
 xcode() {
   local x c p; x=$(readlink -f "${XCODE:-/Applications/Xcode.app}")
   line volume uvmxcode
-  line file "$T/../added.txt" /.uvm-xcode
+  line file "$T/../uvm-layer.json" /uvm-layer.json 644
   each "$x/Contents" /Xcode.app/Contents 'Applications|Developer'
   each "$x/Contents/Developer" /Xcode.app/Contents/Developer 'Documentation|Platforms'
   for p in iPhoneOS iPhoneSimulator MacOSX; do line tree "$x/Contents/Developer/Platforms/$p.platform" "/Xcode.app/Contents/Developer/Platforms/$p.platform" all; done
@@ -28,11 +28,12 @@ xcode() {
   c=/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)
   for p in "$c"/*iOS-18-5.22F77; do line tree "$p" "/caches/dyld/${c##*/}/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77" all; done
   for p in /Library/Apple/System/Library/Receipts/com.apple.pkg.{MobileDevice,CoreTypes,XcodeSystemResources}*; do line file "$p" "/add/Receipts/${p##*/}"; done
+  for p in /var/db/receipts/com.apple.pkg.*; do [[ $p =~ MobileDevice|CoreTypes|Xcode ]] && line file "$p" "/add/receipts-db/${p##*/}"; done
   line file /Library/Preferences/com.apple.dt.Xcode.plist /add/com.apple.dt.Xcode.plist 644
 }
 extra() {
   local what p d
-  line dir /uvm
+  line link /uvm Volumes/uvmdev
   for what in "$@"; do case $what in
     cache)
       d=/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld; [ -d "$d" ] || d=/System/Library/dyld
@@ -50,6 +51,7 @@ extra() {
         if [ -d "$p" ]; then line tree "$p" "$d" all; else line file "$p" "$d"; fi
       done < "$T/../added.txt"
       grep '^/Library/Apple/' "$T/../added.txt" > "$name.links"; line file "$PWD/$name.links" /usr/local/uvm/xcode-links 644
+      line link /Applications/Xcode.app /uvm/Xcode.app
       for p in "$T"/../guest/*; do line file "$p" "/usr/local/uvm/${p##*/}" 755; done ;;
     *) echo "mkmap.sh: $what?" >&2; exit 64 ;;
   esac; done
@@ -61,7 +63,7 @@ else
   extra "$@" > "$name.new/extra"
   ROOT=$PWD/mnt EXTRA=$PWD/$name.new/extra "$VMM/hostbase/base-spec.sh" recovery > "$name.new/spec"
 fi
-sudo "$VMM/hostbase/build/hostfs" map "$name.new/spec" "$name.new/disk.map" > "$name.new/disk.json"
+sudo env CACHE_HASHES="${CACHE_HASHES:-all}" "$VMM/hostbase/build/hostfs" map "$name.new/spec" "$name.new/disk.map" > "$name.new/disk.json"
 sudo chown "$(id -u)" "$name.new/disk.map"
 sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' "$name.new/disk.json" > "$name.new/boot-uuid"
 ln boot.kc "$name.new/boot.kc" 2> /dev/null || cp boot.kc "$name.new/boot.kc"
