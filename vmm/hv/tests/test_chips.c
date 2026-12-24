@@ -140,6 +140,26 @@ test_lapic_nonsense(void)
 	chips_free(vm);
 }
 
+/* The timer goes on counting the ticks it has left, at the new rate. */
+static void
+test_lapic_divisor(void)
+{
+	struct vm *vm = chips_new();
+	double start = now_s();
+
+	lapic_put(vm, 0, APIC_OFFSET_SVR, 0x1ff);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_LVT, 0x50);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_DCR, 0xa);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_ICR, 128 * 1024 * 1024 / 10);
+	lapic_put(vm, 0, APIC_OFFSET_TIMER_DCR, 0xb);
+	uint32_t left = lapic_get(vm, 0, APIC_OFFSET_TIMER_CCR);
+	CHECK(left > 0 && left <= 128 * 1024 * 1024 / 10);
+	CHECK(cpu_wait_intr(vm, 0, 5000) == 0x50);
+	CHECK(now_s() - start >= 0.099 && now_s() - start < 1);
+	CHECK(lapic_get(vm, 0, APIC_OFFSET_TIMER_CCR) == 0);
+	chips_free(vm);
+}
+
 int
 main(void)
 {
@@ -149,5 +169,6 @@ main(void)
 	RUN(test_ports());
 	RUN(test_pic_init_again());
 	RUN(test_lapic_nonsense());
+	RUN(test_lapic_divisor());
 	return (0);
 }

@@ -181,17 +181,15 @@ vlapic_dump_lvt(uint32_t offset, uint32_t *lvt)
 }
 #endif
 
+static void vlapic_callout_handler(void *arg);
+
 static uint32_t
-vlapic_get_ccr(struct vlapic *vlapic)
+vlapic_ticks_left(struct vlapic *vlapic)
 {
 	struct bintime bt_now, bt_rem;
-	struct LAPIC *lapic;
-	uint32_t ccr;
+	uint64_t ccr;
 
 	ccr = 0;
-	lapic = vlapic->apic_page;
-
-	VLAPIC_TIMER_LOCK(vlapic);
 	if (callout_active(&vlapic->callout)) {
 		/*
 		 * If the timer is scheduled to expire in the future then
@@ -205,10 +203,20 @@ vlapic_get_ccr(struct vlapic *vlapic)
 			ccr += bt_rem.frac / vlapic->timer_freq_bt.frac;
 		}
 	}
-	KASSERT(ccr <= lapic->icr_timer, ("vlapic_get_ccr: invalid ccr %#x, "
-	    "icr_timer is %#x", ccr, lapic->icr_timer));
+	if (ccr > vlapic->apic_page->icr_timer)
+		ccr = vlapic->apic_page->icr_timer;
+	return ((uint32_t) ccr);
+}
+
+static uint32_t
+vlapic_get_ccr(struct vlapic *vlapic)
+{
+	uint32_t ccr;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	ccr = vlapic_ticks_left(vlapic);
 	VLAPIC_CTR2(vlapic, "vlapic ccr_timer = %#x, icr_timer = %#x",
-	    ccr, lapic->icr_timer);
+	    ccr, vlapic->apic_page->icr_timer);
 	VLAPIC_TIMER_UNLOCK(vlapic);
 	return (ccr);
 }
@@ -217,24 +225,34 @@ void
 vlapic_dcr_write_handler(struct vlapic *vlapic)
 {
 	struct LAPIC *lapic;
+	struct bintime left;
+	uint32_t ticks;
 	int divisor;
 
 	lapic = vlapic->apic_page;
 	VLAPIC_TIMER_LOCK(vlapic);
 
+	ticks = vlapic_ticks_left(vlapic);
 	divisor = vlapic_timer_divisor(lapic->dcr_timer);
 	VLAPIC_CTR2(vlapic, "vlapic dcr_timer=%#x, divisor=%d",
 	    lapic->dcr_timer, divisor);
 
 	/*
-	 * Update the timer frequency and the timer period.
-	 *
-	 * XXX changes to the frequency divider will not take effect until
-	 * the timer is reloaded.
+	 * Update the timer frequency and the timer period. A running timer
+	 * counts what is left at the new frequency.
 	 */
 	FREQ2BT(((unsigned) (VLAPIC_BUS_FREQ / divisor)), &vlapic->timer_freq_bt);
 	vlapic->timer_period_bt = vlapic->timer_freq_bt;
 	bintime_mul(&vlapic->timer_period_bt, lapic->icr_timer);
+
+	if (ticks != 0) {
+		left = vlapic->timer_freq_bt;
+		bintime_mul(&left, ticks);
+		binuptime(&vlapic->timer_fire_bt);
+		bintime_add(&vlapic->timer_fire_bt, &left);
+		callout_reset_sbt(&vlapic->callout, bttosbt(left), 0,
+		    vlapic_callout_handler, vlapic, 0);
+	}
 
 	VLAPIC_TIMER_UNLOCK(vlapic);
 }
