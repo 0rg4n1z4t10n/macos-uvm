@@ -37,8 +37,12 @@ static NSString *write_file(NSString *name, NSData *data) {
     return [data writeToFile:at atomically:YES] ? at : nil;
 }
 
-/* Recovery's own programs that would take the screen, and what looks for the parts of a real Mac. */
-static NSString *not_started = @"/System/Installation/|LCA\\.app|Recovery\\.app|loginwindow|Setup.Assistant|Installer.Progress|Language.Chooser|recoveryosd|RecoveryOS";
+/* The jobs of recovery that a program with windows needs: signatures, settings, accounts, notes between programs, the window server and input,
+ * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
+static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|opendirectoryd|notifyd|distnoted\\..*|coreservicesd|lsd|"
+                             "coreservices\\.launchservicesd|logd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
+                             "containermanagerd|containermanagerd\\.system|displaypolicyd|securityd|securityd\\.system|secd|iconservices\\..*|cvmsServ|audio\\..*|"
+                             "powerd|UserEventAgent-System|systemstatusd|configd|sandboxd|security\\.authhost|bsd\\.dirhelper|xpc\\.smd|pluginkit\\.pkd)$";
 
 static NSDictionary *our_job(NSString *name, NSArray *args) {
     NSString *label = [@"com.github.uvm." stringByAppendingString:name];
@@ -53,16 +57,17 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
     NSString *list = @"/System/Library/xpc/launchd.plist", *daemons = @"/System/Library/LaunchDaemons";
     NSMutableDictionary *all = [NSPropertyListSerialization propertyListWithData:[NSData dataWithContentsOfFile:[root stringByAppendingString:list]] ?: [NSData data]
                                                                          options:NSPropertyListMutableContainers format:NULL error:nil];
-    NSRegularExpression *off = [NSRegularExpression regularExpressionWithPattern:not_started options:0 error:nil];
+    NSRegularExpression *keep = [NSRegularExpression regularExpressionWithPattern:kept_jobs options:0 error:nil];
     NSMutableString *facts = [NSMutableString string];
     for (NSString *section in all) {
         NSMutableDictionary *jobs = all[section];
         if (![jobs isKindOfClass:NSDictionary.class]) continue;
         for (NSString *path in jobs.allKeys) {
             NSDictionary *j = jobs[path];
-            if (![j isKindOfClass:NSDictionary.class] || !j[@"Label"]) { [facts appendFormat:@"%@ %@\n", section, path]; continue; }
+            if (![j isKindOfClass:NSDictionary.class] || !j[@"Label"]) continue;
             NSString *what = [NSString stringWithFormat:@"%@ %@", j[@"Label"], j[@"Program"] ?: [j[@"ProgramArguments"] componentsJoinedByString:@" "]];
-            bool drop = [off firstMatchInString:what options:0 range:NSMakeRange(0, what.length)] != nil;
+            NSString *label = j[@"Label"];
+            bool drop = ![keep firstMatchInString:label options:0 range:NSMakeRange(0, label.length)];
             [facts appendFormat:@"%@ %@%@\n", section, drop ? @"(off) " : @"", what];
             if (!drop) continue;
             [spec appendFormat:@"drop\t%@\n", path];
@@ -118,7 +123,7 @@ static int open_image(NSString *helpers) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"3 " stringByAppendingString:not_started] mutableCopy];
+    NSMutableString *recipe = [[@"3 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

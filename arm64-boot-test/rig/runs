@@ -1,1 +1,1 @@
-nodisplay 2 +base-disk +pci +net +gfx uvm.disks=0 uvm.launchd=1
+nodisplay 3 +base-disk +pci +net +gfx uvm.disks=0 uvm.launchd=1
