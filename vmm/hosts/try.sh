@@ -11,8 +11,9 @@ export FW=$OUT/bins OSXKVM=$OUT/bins/oc BOOT_TIMEOUT=150
 git init -q osx-kvm
 git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
 if ! [ -f vm/BaseSystem.cdr ]; then
-  python3 osx-kvm/fetch-macOS-v2.py -s sequoia -o "$PWD/rec" > /dev/null &&
-    hdiutil convert -quiet rec/BaseSystem.dmg -format UDTO -o vm/BaseSystem || exit 1
+  python3 osx-kvm/fetch-macOS-v2.py -s sequoia -o "$PWD/rec" > fetch.txt || echo "fetch exit $?"
+  ls -l rec; dmg=$(ls rec/*.dmg | head -1)
+  hdiutil convert "$dmg" -format UDTO -o vm/BaseSystem || { tail -5 fetch.txt; hdiutil imageinfo "$dmg" | head -20; exit 1; }
 fi
 echo "HOST setup done after $SECONDS s"
 for tag in a b; do
