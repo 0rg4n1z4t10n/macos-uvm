@@ -28,6 +28,7 @@
  */
 
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -503,6 +504,20 @@ vmx_init(void)
 		default:
 			/* Should never happen, report to Apple */
 			xhyve_abort("hv_vm_create unknown error %#010x\n", error);
+	}
+
+	if (getenv("UVM_VMM_CAPS") != NULL) {
+		static const hv_vmx_capability_t caps[] = {HV_VMX_CAP_PINBASED, HV_VMX_CAP_PROCBASED, HV_VMX_CAP_PROCBASED2,
+		    HV_VMX_CAP_ENTRY, HV_VMX_CAP_EXIT};
+		static const char *const names[] = {"pin", "proc", "proc2", "entry", "exit"};
+
+		for (size_t i = 0; i < nitems(caps); i++) {
+			uint64_t c = 0;
+
+			hv_vmx_read_capability(caps[i], &c);
+			fprintf(stderr, "uvm-vmm: vmx %s controls: must be 1 %#010llx, may be 1 %#010llx\n", names[i],
+			    (unsigned long long)(c & 0xffffffff), (unsigned long long)(c >> 32));
+		}
 	}
 
 	/*
@@ -2148,6 +2163,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->u.paging.gpa = gpa;
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
+			uvm_ahead_saw(gpa);
 		} else if (ept_emulation_fault(qual)) {
 			/* The address only serves to check the decoded instruction against. */
 			vmexit_inst_emul(vmexit, gpa, (gpa & ~0xfffull) == DEFAULT_APIC_BASE ?
@@ -2245,6 +2261,7 @@ static volatile uint8_t uvm_code[VM_MAXCPU][8];
 static volatile uint32_t uvm_vec[VM_MAXCPU][256];
 #define UVM_NSLOT 16
 static volatile uint64_t uvm_mmio_key[VM_MAXCPU][UVM_NSLOT], uvm_mmio_cnt[VM_MAXCPU][UVM_NSLOT];
+static volatile uint32_t uvm_lapic_cnt[VM_MAXCPU][256], uvm_cmos_cnt[VM_MAXCPU][2][128];
 static volatile uint64_t uvm_io_key[VM_MAXCPU][UVM_NSLOT], uvm_io_cnt[VM_MAXCPU][UVM_NSLOT];
 
 static void
@@ -2279,10 +2296,22 @@ uvm_note_vmexit(int vcpu, struct vm_exit *vmexit, uint32_t reason, uint64_t qual
 {
 	if (vcpu < 0 || vcpu >= VM_MAXCPU)
 		return;
-	if (vmexit->exitcode == VM_EXITCODE_INST_EMUL)
+	if (vmexit->exitcode == VM_EXITCODE_INST_EMUL) {
 		uvm_hist(uvm_mmio_key[vcpu], uvm_mmio_cnt[vcpu], vmexit->u.inst_emul.gpa & ~0xfffULL);
-	else if ((reason & 0xffff) == EXIT_REASON_INOUT)
-		uvm_hist(uvm_io_key[vcpu], uvm_io_cnt[vcpu], (qual >> 16) & 0xffff);
+		if ((vmexit->u.inst_emul.gpa & ~0xfffULL) == DEFAULT_APIC_BASE)
+			uvm_lapic_cnt[vcpu][(vmexit->u.inst_emul.gpa & 0xfff) >> 4]++;
+	} else if ((reason & 0xffff) == EXIT_REASON_INOUT) {
+		uint32_t port = (uint32_t)(qual >> 16) & 0xffff;
+
+		uvm_hist(uvm_io_key[vcpu], uvm_io_cnt[vcpu], port);
+		/* Which CMOS bytes the guest selects, for the 3,300 such exits of a boot (084). */
+		if ((port == 0x70 || port == 0x72) && (qual & 8) == 0) {
+			uint64_t rax = 0;
+
+			hv_vcpu_read_register((hv_vcpuid_t)vcpu, HV_X86_RAX, &rax);
+			uvm_cmos_cnt[vcpu][port == 0x72][rax & 0x7f]++;
+		}
+	}
 }
 
 static void
@@ -2386,6 +2415,19 @@ uvm_dump_vcpus(void)
 					m += (size_t) snprintf(buf + m, sizeof(buf) - m, " %#llx=%llu",
 					    (unsigned long long) uvm_io_key[v][k], (unsigned long long) uvm_io_cnt[v][k]);
 			fprintf(stderr, "uvm-vmm: vcpu%d io ports:%s\n", v, m ? buf : " none");
+			m = 0;
+			for (k = 0; k < 256 && m < sizeof(buf) - 24; k++)
+				if (uvm_lapic_cnt[v][k])
+					m += (size_t) snprintf(buf + m, sizeof(buf) - m, " %#x=%u", k << 4, uvm_lapic_cnt[v][k]);
+			fprintf(stderr, "uvm-vmm: vcpu%d local apic registers:%s\n", v, m ? buf : " none");
+			for (int bank = 0; bank < 2; bank++) {
+				m = 0;
+				for (k = 0; k < 128 && m < sizeof(buf) - 24; k++)
+					if (uvm_cmos_cnt[v][bank][k])
+						m += (size_t) snprintf(buf + m, sizeof(buf) - m, " %#x=%u", k, uvm_cmos_cnt[v][bank][k]);
+				if (m)
+					fprintf(stderr, "uvm-vmm: vcpu%d cmos bank %d bytes selected:%s\n", v, bank, buf);
+			}
 		}
 	}
 }

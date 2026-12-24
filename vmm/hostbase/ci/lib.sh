@@ -3,12 +3,12 @@ W=$GITHUB_WORKSPACE B=$W/vmm/ci H=$W/vmm/hostbase
 KEY=com.apple.security.uvm-names-network-interfaces
 HOSTKC=/System/Library/KernelCollections/BootKernelExtensions.kc
 build() {
-  make -C "$W/vmm/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -B2 -A3 error make.log | head -40; return 1; }
+  make -C "$W/vmm/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -B2 -A3 error make.log | head -40 | grep . || tail -20 make.log; return 1; }
   make -C "$W/vmm/guest" > make-guest.log 2>&1 || { tail -20 make-guest.log; return 1; }
   make -C "$H"
 }
 now() { python3 -c 'import time; print(time.time())'; }
-guest() { local t=$1; shift; ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
+guest() { local t=$1; shift; ${NET:+sudo ${UVMCTL_TIMES:+--preserve-env=UVMCTL_TIMES}} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
 # When the kernel's start reached a point (UVM_VMM_WATCH), for vmm/kernel/steps.py.
 steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
 # boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.

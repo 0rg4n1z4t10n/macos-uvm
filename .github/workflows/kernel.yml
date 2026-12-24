@@ -1,0 +1,52 @@
+name: Own macOS kernel
+
+# Kernel start-up work (vmm/kernel): stage timings, boot arguments, kext sets and a
+# self-built XNU. One Intel runner runs vmm/kernel/live/NNN.sh as they are pushed; a push
+# that changes vmm/ci/kernel-start begins a session. Logs: vmm-logs/<run>-kernel.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [vmm/ci/kernel-start]
+
+permissions:
+  contents: read
+
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  firmware:
+    name: Build edk2 drivers and bhyve UEFI
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: fw/
+          key: firmware-${{ hashFiles('vmm/firmware/build-edk2.sh', 'vmm/firmware/patches/**') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nasm acpica-tools uuid-dev clang lld >/dev/null
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: OUT=$PWD/fw vmm/firmware/build-edk2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: fw/
+          retention-days: 30
+
+  kernel:
+    name: Kernel session
+    needs: [check, firmware]
+    concurrency:
+      group: vmm-kernel-16  # a lost Mac holds its group for many minutes: count up with each session
+      cancel-in-progress: false
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-kernel
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: kernel
+      dir: vmm/kernel/live
+      firmware: firmware

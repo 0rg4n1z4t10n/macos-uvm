@@ -12,7 +12,7 @@
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd; virtio-blk and -W with KCBOOT), VMM_FLAGS,
 # UVM_VMM_TRIM (default 1 with KCBOOT: the shorter driver list, no USB, Bluetooth or Thunderbolt drivers; 0 keeps them),
 # VCON=1 (virtio console, socket vcon.sock), WAIT=agent (wait for the guest agent's ready line on vsock, in
-# ready.json, instead of the serial shell),
+# ready.json, instead of the serial shell), FIRST=COMMAND (with that: run by the waiting program at once, its time in ready.json's second line),
 # KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi),
 # NETKEY=KEY (the network driver's entitlement our uvm-net carries: in OpenCore, or in boot.kc for KCBOOT).
 set -uo pipefail
@@ -64,8 +64,8 @@ IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1}; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=;
 export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
 if [ "${WAIT:-}" = agent ]; then
-  pkill -9 -f "uvmctl.py --vsock $PWD wait-ready"; sudo rm -f vsock/00000002.*
-  nohup python3 "$here/uvmctl.py" --vsock "$PWD" wait-ready --t0 t0 --timeout "${BOOT_TIMEOUT:-300}" > ready.json 2> ready.err &
+  sudo pkill -9 -f "uvmctl.py --vsock $PWD wait-ready"; sudo rm -f vsock/00000002.*
+  nohup ${NET:+sudo} python3 "$here/uvmctl.py" --vsock "$PWD" wait-ready --t0 t0 --timeout "${BOOT_TIMEOUT:-300}" ${FIRST:+-- $FIRST} > ready.json 2> ready.err &
   for i in $(seq 100); do [ -S vsock/00000002.00001b9f ] && break; sleep 0.05; done
 fi
 rm -f vmm-silent.*
@@ -76,7 +76,7 @@ start() {
   nohup sleep 100000 > stdin 2>/dev/null &
   echo $! > stdin-holder.pid
   stage "vm-up: starting the VMM${NET:+, vmnet}"
-  nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
+  nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H ${PAUSE_EXIT:+-P} -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
     -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
     ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} ${VCON:+-s 8,virtio-console,uvm="$PWD/vcon.sock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
     < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &

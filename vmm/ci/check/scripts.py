@@ -49,7 +49,7 @@ NOT_ON_MACOS = [
     (re.compile(COMMAND + r"(sed\s+(?:-E\s+)?-i(?=\s+(?!''|\"\"|\.)))"), "macOS's sed wants a suffix: sed -i ''"),
     (re.compile(COMMAND + r"(stat\s+-c|grep\s+-[A-Za-z]*P[A-Za-z]*\b|date\s+(?:-d\b|--date)|head\s+-n?\s*-\d|base64\s+-w|find\s+[^|;]*\s-printf|xargs\s+-d)"), "GNU-only: {}"),
 ]
-LINUX_ONLY = ("vmm/ci/check", "vmm/kvm/", "vmm/firmware/", "vmm/opencore/", "vmm/hv/", "runner/test/", "compat/")
+LINUX_ONLY = ("vmm/ci/check", "vmm/firmware/", "vmm/opencore/", "vmm/hv/", "vmm/kvm/", "vmm/kernel/linux/", "runner/test/", "compat/")
 
 
 class Checks:
@@ -119,6 +119,8 @@ class Checks:
             return []
         found = []
         for job, body in (doc.get("jobs") or {}).items():
+            elsewhere = any("ref" in w and "path" not in w for w in (step.get("with") or {} for step in body.get("steps") or []
+                            if str(step.get("uses", "")).startswith("actions/checkout@")))
             for step in body.get("steps") or []:
                 script = step.get("run")
                 if not isinstance(script, str):
@@ -126,7 +128,7 @@ class Checks:
                 first = next((i for i, l in enumerate(text.split("\n"), 1) if script.split("\n")[0].strip() in l), 1)
                 flat = re.sub(r"\$\{\{.*?\}\}", "x", script)
                 found += [(line, f"{job}: {what}") for line, what in syntax(flat, first)]
-                if "working-directory" in step or re.search(r"\bcd\s", flat):
+                if elsewhere or "working-directory" in step or re.search(r"\bcd\s", flat):
                     continue
                 for m in re.finditer(r"(?<![\w/.$}~-])((?:\./)?([A-Za-z][\w-]*)/[\w./-]*\.(?:sh|py|pl|swift))\b(\s*=)?", flat):
                     path = os.path.normpath(m[1])

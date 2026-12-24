@@ -459,6 +459,21 @@ static bool raise_limit(void)
 	return missing != 0;
 }
 
+/* The VMM starts the kernel with few disk buffers (nbuf), whose headers it would all write at once. The kernel makes more
+ * when it needs them, up to this limit; here it gets the number that it would have chosen itself. */
+static void raise_buffers(void)
+{
+	uint64_t memory = 0;
+	int now = 0, all = 16384;
+	size_t a = sizeof memory, b = sizeof now;
+	if (sysctlbyname("hw.memsize", &memory, &a, NULL, 0) < 0 || sysctlbyname("kern.maxnbuf", &now, &b, NULL, 0) < 0)
+		return;
+	if (memory / 50 / 4096 < (uint64_t)all)
+		all = (int)(memory / 50 / 4096);
+	if (now < all && sysctlbyname("kern.maxnbuf", NULL, NULL, &all, sizeof all) < 0)
+		say("UVM-PID1 the limit for disk buffers stays: %s\n", strerror(errno));
+}
+
 static void keep_limit(void)
 {
 	uint64_t now = now_ns();
@@ -596,6 +611,7 @@ int init_main(int argc, char **argv)
 	sethostname(name, (int)strlen(name));
 	limit_at = 1;
 	keep_limit();
+	raise_buffers();
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (on("uvm.look", false))
