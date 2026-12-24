@@ -57,6 +57,8 @@ test_pit(void)
 	pit(vm, 0, 2386);
 	(void)pit_ticks(vm, 0);
 	CHECK(pit_ticks(vm, 20) == 1);
+	pit(vm, 3, 1193);
+	CHECK(pit_ticks(vm, 50) >= 40);
 	/* 0 stands for 65536: 55 ms. */
 	pit(vm, 2, 0);
 	(void)pit_ticks(vm, 0);
