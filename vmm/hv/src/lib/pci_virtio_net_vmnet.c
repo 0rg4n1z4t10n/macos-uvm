@@ -435,7 +435,7 @@ pci_vtnet_reset(void *vsc)
  */
 static void
 pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
-		 int len)
+		 size_t len)
 {
 	static char pad[60]; /* all zero bytes */
 
@@ -449,7 +449,7 @@ pci_vtnet_tap_tx(struct pci_vtnet_softc *sc, struct iovec *iov, int iovcnt,
 	 */
 	if (len < 60) {
 		iov[iovcnt].iov_base = pad;
-		iov[iovcnt].iov_len = (size_t)(60 - len);
+		iov[iovcnt].iov_len = 60 - len;
 		iovcnt++;
 	}
 	vmn_write(sc->vms, iov, iovcnt);
@@ -469,12 +469,14 @@ rx_iov_trim(struct iovec *iov, int *niov, int tlen)
 {
 	struct iovec *riov;
 
-	/* XXX short-cut: assume first segment is >= tlen */
-	assert(iov[0].iov_len >= (size_t)tlen);
+	/* XXX short-cut: the header has to be in the first segment */
+	if (iov[0].iov_len < (size_t)tlen)
+		return (NULL);
 
 	iov[0].iov_len -= (size_t)tlen;
 	if (iov[0].iov_len == 0) {
-		assert(*niov > 1);
+		if (*niov < 2)
+			return (NULL);
 		*niov -= 1;
 		riov = &iov[1];
 	} else {
@@ -546,6 +548,10 @@ pci_vtnet_tap_rx(struct pci_vtnet_softc *sc)
 		 */
 		vrx = iov[0].iov_base;
 		riov = rx_iov_trim(iov, &n, sc->rx_vhdrlen);
+		if (riov == NULL) {
+			vq_disable(vq);
+			return;
+		}
 
 		len = (int) vmn_read(sc->vms, riov, n);
 
@@ -613,7 +619,7 @@ pci_vtnet_ping_rxq(void *vsc, struct vqueue_info *vq)
 	/*
 	 * A qnotify means that the rx process can now begin
 	 */
-	if (sc->vsc_rx_ready == 0) {
+	if (sc->vsc_rx_ready == 0 && vq_ring_ready(vq)) {
 		sc->vsc_rx_ready = 1;
 		vq->vq_used->vu_flags |= VRING_USED_F_NO_NOTIFY;
 	}
@@ -624,7 +630,7 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 {
 	struct iovec iov[VTNET_MAXSEGS + 1];
 	int i, n;
-	int plen, tlen;
+	size_t plen, tlen;
 	uint16_t idx;
 
 	/*
@@ -638,13 +644,13 @@ pci_vtnet_proctx(struct pci_vtnet_softc *sc, struct vqueue_info *vq)
 		return;
 	}
 	plen = 0;
-	tlen = (int)iov[0].iov_len;
+	tlen = iov[0].iov_len;
 	for (i = 1; i < n; i++) {
 		plen += iov[i].iov_len;
 		tlen += iov[i].iov_len;
 	}
 
-	DPRINTF(("virtio: packet send, %d bytes, %d segs\n\r", plen, n));
+	DPRINTF(("virtio: packet send, %zu bytes, %d segs\n\r", plen, n));
 	pci_vtnet_tap_tx(sc, &iov[1], n - 1, plen);
 
 	/* chain is processed, release it and set tlen */
@@ -856,8 +862,7 @@ pci_vtnet_cfgwrite(void *vsc, int offset, int size, uint32_t value)
 	struct pci_vtnet_softc *sc = vsc;
 	void *ptr;
 
-	if (offset < 6) {
-		assert(offset + size <= 6);
+	if (offset + size <= 6) {
 		/*
 		 * The driver is allowed to change the MAC address
 		 */
@@ -889,11 +894,11 @@ pci_vtnet_neg_features(void *vsc, uint64_t negotiated_features)
 
 	sc->vsc_features = negotiated_features;
 
-	if (!(sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF)) {
-		sc->rx_merge = 0;
-		/* non-merge rx header is 2 bytes shorter */
+	sc->rx_merge = (sc->vsc_features & VIRTIO_NET_F_MRG_RXBUF) != 0;
+	sc->rx_vhdrlen = sizeof(struct virtio_net_rxhdr);
+	/* non-merge rx header is 2 bytes shorter */
+	if (!sc->rx_merge)
 		sc->rx_vhdrlen -= 2;
-	}
 }
 
 static struct pci_devemu pci_de_vnet_vmnet = {

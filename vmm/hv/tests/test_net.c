@@ -239,6 +239,39 @@ test_reset_under_load(void)
 	start(IRQ_MSI);
 }
 
+static void
+test_nonsense(void)
+{
+	uint8_t f[BUF_SIZE] = { 0 };
+	struct gseg s[3] = { { rx_mem, 4, true }, { rx_mem + 64, 1984, true } };
+
+	/* The header's descriptor too short, and nothing after the header. */
+	for (int i = 0; i < 2; i++) {
+		driver_start(IRQ_MSI, 0);
+		s[0].len = i == 0 ? 4 : hdr_len;
+		CHECK(gvq_add(&rx, s, 2 - i, f));
+		gvq_kick(&rx);
+		net_send(f, 100);
+		usleep(2000);
+		start(IRQ_MSI);
+	}
+	/* 4 GB and 100 bytes. */
+	for (int i = 0; i < 3; i++) {
+		s[i] = (struct gseg){ 0, RAM_SIZE - 4096, false };
+	}
+	CHECK(gvq_add(&tx, s, 3, f));
+	tx.desc[tx.desc[tx.desc[0].vd_next].vd_next].vd_next = 0;
+	gvq_kick(&tx);
+	usleep(2000);
+	/* The driver changes its mind about the features, and the address. */
+	start(IRQ_MSI);
+	for (int i = 0; i < 20; i++)
+		vio_write(dev, VTCFG_R_GUESTCAP, 4, 0);
+	works();
+	vio_write(dev, VTCFG_R_CFG0 + 4, 4, 0);
+	works();
+}
+
 int
 main(void)
 {
@@ -248,11 +281,15 @@ main(void)
 	CHECK(dev != NULL);
 	rx_mem = vm_alloc(BUFS * BUF_SIZE);
 	tx_mem = vm_alloc(BUFS * BUF_SIZE);
+	/* Before there are queues. */
+	vio_write(dev, VTCFG_R_QNOTIFY, 2, 0);
+	vio_write(dev, VTCFG_R_QNOTIFY, 2, 1);
 	RUN(test_frames());
 #ifdef NET_VMNET
 	RUN(test_host_refuses());
 #endif
 	RUN(test_frame_too_long());
+	RUN(test_nonsense());
 	RUN(test_reset_under_load());
 	_exit(0);
 }
