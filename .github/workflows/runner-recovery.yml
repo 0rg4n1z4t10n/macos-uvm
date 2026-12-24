@@ -38,7 +38,7 @@ jobs:
           path: vmm-src
       - run: |
           git -C vmm-src apply "$PWD/runner/recovery/ci/vmm.patch"
-          vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile vmm/guest/Makefile
+          cd vmm-src && vmm/ci/check.sh --strict vmm/hv/Makefile vmm/guest/Makefile
 
   firmware:
     runs-on: ubuntu-latest
