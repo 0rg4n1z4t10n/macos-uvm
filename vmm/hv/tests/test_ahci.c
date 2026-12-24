@@ -183,6 +183,34 @@ test_past_the_end(void)
 	CHECK(fstat(image_fd, &st) == 0 && st.st_size == SIZE);
 }
 
+/* Ports without a disk, and accesses of odd sizes. */
+static void
+test_registers(void)
+{
+	struct pci_devinst *pi = &hd.dev->pi;
+
+	for (uint32_t port = 1; port < 6; port++) {
+		uint32_t r = AHCI_OFFSET + port * AHCI_STEP;
+
+		slot_cmd(&hd, 0, IDENTIFY, 0, 0, 1);
+		slot_prd(&hd, 0, 0, dma, 512);
+		hba_put(&hd, r + AHCI_P_CLB, (uint32_t)hd.clb);
+		hba_put(&hd, r + AHCI_P_FB, (uint32_t)hd.fb);
+		hba_put(&hd, r + AHCI_P_IE, ~0u);
+		hba_put(&hd, r + AHCI_P_CMD, AHCI_P_CMD_ST | AHCI_P_CMD_FRE);
+		hba_put(&hd, r + AHCI_P_CI, 1);
+		CHECK((hba_get(&hd, r + AHCI_P_SSTS) & 0xf) == 0);
+	}
+	for (uint32_t r = 0; r < AHCI_OFFSET + 6 * AHCI_STEP; r++)
+		for (int size = 1; size <= 8; size *= 2)
+			(void)pi->pi_d->pe_barread(0, pi, 5, r, size);
+	for (int size = 1; size <= 8; size *= 2)
+		pi->pi_d->pe_barwrite(0, pi, 5, AHCI_OFFSET + AHCI_P_SCTL + 1, size, 0);
+	pi->pi_d->pe_barwrite(0, pi, 5, AHCI_OFFSET + AHCI_P_CI, 1, 1);
+	CHECK(port_get(&hd, AHCI_P_CI) == 0);
+	works();
+}
+
 int
 main(void)
 {
@@ -198,6 +226,7 @@ main(void)
 	RUN(test_queue());
 	RUN(test_stop());
 	RUN(test_past_the_end());
+	RUN(test_registers());
 	unlink(image);
 	_exit(0);
 }

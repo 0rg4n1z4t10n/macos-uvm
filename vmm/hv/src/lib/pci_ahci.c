@@ -2077,6 +2077,10 @@ pci_ahci_port_write(struct pci_ahci_softc *sc, uint64_t offset, uint64_t value)
 	DPRINTF("pci_ahci_port %d: write offset 0x%"PRIx64" value 0x%"PRIx64"\n",
 		port, offset, value);
 
+	/* AHCI_PI says that this port isn't there. */
+	if (p->bctx == NULL)
+		return;
+
 	switch (offset) {
 	case AHCI_P_CLB:
 		p->clb = (uint32_t) value;
@@ -2212,7 +2216,9 @@ pci_ahci_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	struct pci_ahci_softc *sc = pi->pi_arg;
 
 	assert(baridx == 5);
-	assert((offset % 4) == 0 && size == 4);
+	/* The registers take nothing else. */
+	if ((offset % 4) != 0 || size != 4)
+		return;
 
 	pthread_mutex_lock(&sc->mtx);
 
@@ -2308,9 +2314,6 @@ pci_ahci_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	uint32_t value;
 
 	assert(baridx == 5);
-	assert(size == 1 || size == 2 || size == 4);
-	assert((regoff & ((uint64_t) (size - 1))) == 0);
-
 	pthread_mutex_lock(&sc->mtx);
 
 	/* round down to a multiple of 4 bytes */
