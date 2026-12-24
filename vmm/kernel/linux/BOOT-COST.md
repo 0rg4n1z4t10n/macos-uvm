@@ -16,6 +16,9 @@ Mac. The bytes and the exits hold for any hypervisor.
 0001 was faster in 20 of 20 rounds, on an AMD runner in 17 and 18 of 20. 0003 does nothing here: without Apple's kexts little is given back in small pages. Its
 place is a Mac.
 
+A second runner (AMD EPYC 7763, run 51542685285) was noisier and said the same: 0201 and 0202 together were faster in 16 of
+20 rounds with one processor (median 41 ms) and in 19 of 20 with four (median 55 ms).
+
 There are no fixed waits: in the profile all processors are never idle at once.
 
 ## The largest items
