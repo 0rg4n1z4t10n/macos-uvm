@@ -423,6 +423,7 @@ static void *par_vcpu(void *arg) {
     struct counts c = drive(run_old, READ_BARE);
     g_par[i].us = now_us() - t0;
     g_par[i].ept = c.ept;
+    hv_vcpu_destroy(g_vcpu);
     return NULL;
 }
 

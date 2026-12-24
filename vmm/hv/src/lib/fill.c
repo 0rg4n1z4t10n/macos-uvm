@@ -190,8 +190,8 @@ fill_thread(void *arg)
 	state = error ? -1 : 1;
 	pthread_cond_broadcast(&made);
 	pthread_mutex_unlock(&lock);
-	if (error)
-		return (NULL);
+	while (error)
+		pause();
 	if (after > 0)
 		usleep((useconds_t)(after * 1e6));
 	t_start = now_ns();

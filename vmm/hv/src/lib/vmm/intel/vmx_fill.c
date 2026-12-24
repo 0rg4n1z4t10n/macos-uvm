@@ -6,8 +6,21 @@
 #include <xhyve/fill.h>
 #include <xhyve/vmm/intel/vmcs.h>
 
+static int
+run(int vcpu);
+
+/* A thread that ends while its processor still exists took GitHub's Macs down (hvbench par, sessions 081 and 082). */
 int
 uvm_fill_run(int vcpu)
+{
+	int error = run(vcpu);
+
+	hv_vcpu_destroy((hv_vcpuid_t)vcpu);
+	return (error);
+}
+
+static int
+run(int vcpu)
 {
 	hv_vcpuid_t id = (hv_vcpuid_t)vcpu;
 	uint64_t reason, rip, gpa, last = ~0ull, n, at;
