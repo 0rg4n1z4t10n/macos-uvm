@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, 'claude/**']
+    branches: [master, claude/project-thread-nnsngh]
   pull_request:
 
 concurrency:

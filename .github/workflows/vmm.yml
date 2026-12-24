@@ -16,8 +16,8 @@ on:
         description: Which Intel jobs to run (vz-boot, uvm-vmm, vz-serial)
         default: "vz-boot uvm-vmm"
   push:
-    branches: ['claude/**']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
+    branches: ['claude/**', '!claude/project-thread-jbhtcc']
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', '!vmm/ci/check.sh', '!vmm/ci/check/**', '!vmm/hv/linux-check/**', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
@@ -55,6 +55,10 @@ jobs:
             [ -n "$j" ] || j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' ')
           fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
+
+  # A Mac job starts only when vmm/ci/check.sh finds nothing wrong (about a minute, on Linux).
+  check:
+    uses: ./.github/workflows/linux-checks.yml
 
   probe:
     name: Probe Intel runner
@@ -132,7 +136,7 @@ jobs:
 
   vz-boot:
     name: Boot macOS recovery in Virtualization.framework (EFI + OpenCore)
-    needs: plan
+    needs: [plan, check]
     if: contains(needs.plan.outputs.jobs, 'vz-boot')
     runs-on: macos-15-intel
     timeout-minutes: 45
@@ -203,7 +207,7 @@ jobs:
 
   vz-serial:
     name: edk2 VirtioSerialDxe on Virtualization.framework (issue 10576)
-    needs: [plan, variants]
+    needs: [plan, variants, check]
     if: contains(needs.plan.outputs.jobs, 'vz-serial')
     runs-on: macos-15-intel
     timeout-minutes: 20
@@ -237,7 +241,7 @@ jobs:
   # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
   live:
     name: Live session (vmm/live scripts)
-    needs: [plan, firmware]
+    needs: [plan, check, firmware]
     if: contains(needs.plan.outputs.jobs, 'live')
     runs-on: macos-15-intel
     timeout-minutes: 300
@@ -269,7 +273,7 @@ jobs:
   # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
   kboot:
     name: Live session (vmm/kboot scripts, direct kernel boot)
-    needs: [plan, firmware]
+    needs: [plan, firmware, check]
     if: contains(needs.plan.outputs.jobs, 'kboot')
     runs-on: macos-15-intel
     timeout-minutes: 300
@@ -301,7 +305,7 @@ jobs:
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI
-    needs: [plan, firmware]
+    needs: [plan, firmware, check]
     if: contains(needs.plan.outputs.jobs, 'uvm-vmm')
     runs-on: macos-15-intel
     timeout-minutes: 55

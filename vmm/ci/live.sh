@@ -29,6 +29,15 @@ push() {
   rm -rf "$t"
 }
 
+# Syntax errors in script FILE and the Python in it; fails if there are any.
+sound() {
+  bash -n "$root/$1" 2>&1 || return
+  local found rc
+  found=$(python3 "$root/vmm/ci/check/scripts.py" --live "$root" "$1" 2> /dev/null); rc=$?
+  [ -n "$found" ] && echo "$found"
+  [ -z "$found" ] || [ "$rc" != 1 ]
+}
+
 echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
@@ -38,8 +47,13 @@ while :; do
   f=$root/$LIVE_DIR/$(printf %03d $n).sh
   if [ -f "$f" ] && { [ -z "$pid" ] || [ "$(head -1 "$f")" = "#now" ]; }; then
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
-    log=$OUT/log/$(printf %03d $n).log began=$SECONDS
-    echo "== $n" > "$log"
+    new=$OUT/log/$(printf %03d $n).log
+    echo "== $n" > "$new"
+    if ! sound "${f#"$root/"}" >> "$new"; then
+      printf 'not run: fix it and push it as script %d\n[exit 2 after 0 s]\n' $((n + 1)) >> "$new"
+      cat "$new"; n=$((n + 1)) idle=$SECONDS; push; continue
+    fi
+    log=$new began=$SECONDS
     cp "$f" "$OUT/cmd-$n.sh"
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
     pid=$!; n=$((n + 1))
