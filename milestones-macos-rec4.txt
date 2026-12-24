@@ -1,0 +1,12 @@
+first serial output     11.636 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-5A8C-8F17-6A67" from PciRoot(0x0
+OpenCore               -
+kernel banner           27.809 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        32.579 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                37.732 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            37.732 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 38.254 s  load_init_program: attempting to load /sbin/launchd
+uvm init                85.550 s  UVM-INIT pid 72 up (parent 1)
+uvm init done          170.543 s  UVM-INIT done
+agent hello            -
+panic                  -
+serial lines           2766
