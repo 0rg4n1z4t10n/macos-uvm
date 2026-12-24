@@ -38,6 +38,7 @@
 #include <sys/uio.h>
 
 #include <assert.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -196,10 +197,11 @@ fget_start(size_t len)
 }
 
 static void
-fget_data(uint32_t data, UNUSED size_t len)
+fget_data(uint32_t data, size_t len)
 {
-	memcpy(&fget_str[fget_cnt], &data, sizeof(data));
-	fget_cnt += sizeof(uint32_t);
+	/* fget_start() has seen to it that they all fit. */
+	memcpy(&fget_str[fget_cnt], &data, len);
+	fget_cnt += len;
 }
 
 static int
@@ -342,15 +344,15 @@ fwctl_request_start(void)
 static int
 fwctl_request_data(uint32_t value)
 {
-	size_t remlen;
+	size_t len;
 
-	/* Make sure remaining size is >= 0 */
-	rinfo.req_size -= sizeof(uint32_t);
-	remlen = MAX(rinfo.req_size, 0);
+	/* The last word may be only partly in the message. */
+	len = MIN(rinfo.req_size, sizeof(uint32_t));
+	rinfo.req_size -= len;
 
-	(*rinfo.req_op->op_data)(value, remlen);
+	(*rinfo.req_op->op_data)(value, len);
 
-	if (rinfo.req_size < sizeof(uint32_t)) {
+	if (rinfo.req_size == 0) {
 		fwctl_request_done();
 		return (1);
 	}
@@ -368,11 +370,9 @@ fwctl_request(uint32_t value)
 
 	switch (rinfo.req_count) {
 	case 0:
-		/* Verify size */
-		if (value < 12) {
-			printf("msg size error");
-			exit(1);
-		}
+		/* Not even a header: wait for one. */
+		if (value < 12)
+			break;
 		rinfo.req_size = value;
 		rinfo.req_count = 1;
 		break;
@@ -529,7 +529,9 @@ static int
 fwctl_handler(UNUSED int vcpu, int in, UNUSED int port, int bytes,
     uint32_t *eax, UNUSED void *arg)
 {
+	static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
+	pthread_mutex_lock(&lock);
 	if (in) {
 		if (bytes == 1)
 			*eax = fwctl_inb();
@@ -543,6 +545,7 @@ fwctl_handler(UNUSED int vcpu, int in, UNUSED int port, int bytes,
 		else if (bytes == 4)
 			fwctl_outl(*eax);
 	}
+	pthread_mutex_unlock(&lock);
 
 	return (0);
 }

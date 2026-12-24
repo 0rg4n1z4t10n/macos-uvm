@@ -4,7 +4,9 @@
  */
 #include "board.h"
 #include "check.h"
+#include <string.h>
 #include <unistd.h>
+#include <xhyve/fwctl.h>
 
 #define DUMMY 5		/* pci_emul.c's test device: BAR 0 ports, 1 and 2 memory */
 #define BAR(n) (0x10 + 4 * (n))
@@ -98,6 +100,47 @@ test_msi(void)
 	CHECK(board.msis == 2);
 }
 
+/* bhyve's channel for firmware: get a value by name, then ask nonsense. */
+static uint32_t
+fwctl_get(uint32_t size, const char *name)
+{
+	uint32_t w, len, v = 0;
+
+	out(0x510, 4, size);
+	out(0x510, 4, 3);
+	out(0x510, 4, 1234);
+	for (uint32_t i = 12; i < size; i += 4) {
+		memcpy(&w, name + i - 12, 4);
+		out(0x510, 4, w);
+	}
+	len = in(0x511, 4);
+	CHECK(in(0x511, 4) == 3 && in(0x511, 4) == 1234);
+	w = in(0x511, 4);
+	CHECK((w == 0) == (len > 16));
+	/* The value's length, in 8 bytes, and the value. */
+	for (uint32_t i = 16; i < len; i += 4) {
+		w = in(0x511, 4);
+		if (i == 24)
+			v = w;
+	}
+	return (v);
+}
+
+static void
+test_fwctl(void)
+{
+	static const char name[128] = "hw.ncpu", other[128] = "nothing";
+
+	fwctl_init();
+	out(0x510, 2, 0);
+	CHECK(in(0x511, 1) == 'B' && in(0x511, 1) == 'H' && in(0x511, 1) == 'Y' && in(0x511, 1) == 'V');
+	CHECK(fwctl_get(12 + 8, name) == 4);
+	out(0x510, 4, 3);
+	for (uint32_t size = 12; size < 120; size++)
+		(void)fwctl_get(size, other);
+	CHECK(fwctl_get(12 + 7, name) == 4);
+}
+
 static void *
 move_bars(void *arg)
 {
@@ -134,6 +177,7 @@ main(void)
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	board_init(slots);
+	RUN(test_fwctl());
 	RUN(test_msi());
 	RUN(test_bars());
 	RUN(test_every_port());
