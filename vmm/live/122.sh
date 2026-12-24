@@ -1,5 +1,6 @@
 # Why several commands at once take 0.3 s over vsock, with the device's packet trace; and what sshd waits for.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
+(strings -a /System/Library/KernelCollections/BootKernelExtensions.kc | grep -a -B400 -A200 "bailing out because of restricted" > log/amfi-strings.txt; wc -l log/amfi-strings.txt; codesign -d --entitlements - "$GITHUB_WORKSPACE/vmm/guest/build/uvm-net" 2>&1 | head)
 export UVM_VMM_VSOCK_DEBUG=1
 [ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
 image vstrace SSHKEY=$OUT/sshkey.pub
