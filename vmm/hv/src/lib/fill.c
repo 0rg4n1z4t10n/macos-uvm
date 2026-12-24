@@ -11,6 +11,7 @@
  *                           0 never waits). KVM doesn't tell when the guest takes a page, so it never waits there
  *   UVM_VMM_FILL_AFTER=S    start S seconds after the VMM (0)
  *   UVM_VMM_FILL_BATCH=N    pages between two looks (64)
+ *   UVM_VMM_FILL_MB=N       stop after N MB (all of memory): every page it uses stays in the host's memory
  *
  * Its code and page tables lie at FILL_GPA, above any guest memory and outside the guest's memory map. It runs in long
  * mode with 2 MB pages that map guest memory where it lies, and asks the VMM for each batch with an "out", after which
@@ -58,7 +59,7 @@ __asm__(
 
 static bool on, down;
 static _Atomic uint64_t last_use;
-static uint64_t quiet_ns, batch = 64, done, skipped, waited_ns, t_start;
+static uint64_t quiet_ns, batch = 64, done, skipped, waited_ns, t_start, most = ~0ull;
 static struct { uint64_t gpa, end; bool down; } *ranges;
 static int nranges, current, room;
 static uint64_t cursor;
@@ -98,7 +99,7 @@ uvm_fill_next(uint64_t *gpa, uint64_t *pages)
 		waited_ns += now_ns() - t;
 	}
 	for (;;) {
-		if (current >= nranges)
+		if (current >= nranges || done >= most)
 			return (false);
 		if ((left = ranges[current].down ? cursor - ranges[current].gpa : ranges[current].end - cursor) != 0)
 			break;
@@ -106,6 +107,8 @@ uvm_fill_next(uint64_t *gpa, uint64_t *pages)
 			cursor = ranges[current].down ? ranges[current].end : ranges[current].gpa;
 	}
 	n = left / PAGE < batch ? left / PAGE : batch;
+	if (n > most - done)
+		n = most - done;
 	if (ranges[current].down)
 		cursor -= n * PAGE;
 	*gpa = cursor;
@@ -229,6 +232,8 @@ uvm_fill_start(int vcpu)
 	quiet_ns = (uint64_t)((q != NULL ? atof(q) : 1) * 1e6);
 	if (b != NULL && atoi(b) > 0)
 		batch = (uint64_t)atoi(b);
+	if (getenv("UVM_VMM_FILL_MB") != NULL && atoi(getenv("UVM_VMM_FILL_MB")) > 0)
+		most = (uint64_t)atoi(getenv("UVM_VMM_FILL_MB")) * (1ull << 20) / PAGE;
 	if (strcmp(how, "up") != 0 && !down && strcmp(how, "1") != 0) {
 		FILE *f = fopen(how, "r");
 		unsigned long long at, pages;
