@@ -65,7 +65,7 @@ Added up:
 
 `498.log`, the same Mac and disk, collections with only the 79 drivers that recovery loads, 36 MB instead of 66. Two starts each without tracing, one traced.
 
-| | Kernel's entry to the root disk mounted | Agent's answer | First command |
+| Seconds from the command to | The root disk mounted | Agent's answer | First command |
 |---|---|---|---|
 | Shipped collection, Apple's kernel (above) | 2.82 | 4.03 | 4.52 |
 | 79 drivers, Apple's kernel | 2.50 | 3.69 | 4.11 |
