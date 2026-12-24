@@ -3,6 +3,7 @@ import Foundation
 /// What may leave this Mac in an image whose base is Apple's: only our layers, never Apple's files or a base
 /// that changes them.
 public enum PushPolicy {
+    static let emptySHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     public static let localOnlyKinds: Set<String> = ["host-image", "host-live"]
 
     /// Refuses an image whose base another Mac can't make from Apple's file. The base itself is never pushed, so a
@@ -46,7 +47,7 @@ public enum PushPolicy {
     public static func checkLayer(name: String, files: [(path: String, sha256: String)], baseFiles: [String: String]) throws {
         let basePaths = Set(baseFiles.values.map(relativeBasePath))
         for f in files {
-            if let apple = baseFiles[f.sha256.lowercased()] {
+            if f.sha256.lowercased() != emptySHA256, let apple = baseFiles[f.sha256.lowercased()] {
                 throw UVMError("layer \(name) holds a copy of the base's \(apple) (\(f.path)); Apple's files can't be pushed",
                                tag: "apple-file")
             }

@@ -9,12 +9,6 @@ import Glibc
 /// `uvm backend-vmm run` for an image whose base starts by direct kernel boot (bundle/boot/): uvm-start runs the VM,
 /// the guest's agent answers over vsock, and the control socket speaks for the instance.
 final class DirectBootSession: @unchecked Sendable {
-    /// uvm-start's own default (vmm/tools/uvm-start.c), which BOOT_ARGS replaces; uvm adds uvm.layers=N to it.
-    static var defaultBootArguments: String {
-        let env = ProcessInfo.processInfo.environment
-        return "serial=0 delay_above_gb=1 nbuf=2048" + (env["UVM_VMM_LOWMEM"] == nil ? " max_valid_dma_addr=512" : "")
-            + (env["UVM_VMM_LINKEDIT"] == nil ? " keepsyms=1" : "")
-    }
     /// Each VM's own writable disk, fresh at every start, at /Volumes/uvmwork in the guest. The image's layers are read-only.
     static let workDiskName = "uvmwork"
     static let workDiskSize = "8g"
@@ -117,11 +111,10 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
             return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
         }
-        var boot = ProcessInfo.processInfo.environment["BOOT_ARGS"] ?? (config.cpuCount <= 1 ? "serial=0" : Self.defaultBootArguments)
-        if !disks.isEmpty { boot += " uvm.layers=\(disks.count)" }
+        let more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
-                               bootArguments: boot)
+                               bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
     }
 
     /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.

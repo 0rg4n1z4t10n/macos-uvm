@@ -205,6 +205,9 @@ final class PushPolicyTests: XCTestCase {
         XCTAssertThrowsError(try PushPolicy.checkLayer(name: "l", files: [("/opt/System/Library/Foo", String(repeating: "5", count: 64))], baseFiles: files))
         XCTAssertThrowsError(try PushPolicy.checkLayer(name: "l", files: [("/x/dyld_shared_cache_x86_64h", String(repeating: "6", count: 64))], baseFiles: files))
         XCTAssertNoThrow(try PushPolicy.checkLayer(name: "l", files: [("/bin/hello.sh", String(repeating: "7", count: 64)), ("/Library/x", String(repeating: "8", count: 64))], baseFiles: files))
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let withEmpty = files.merging([empty: "./var/empty-file"]) { a, _ in a }
+        XCTAssertNoThrow(try PushPolicy.checkLayer(name: "l", files: [("/uvm-session", empty)], baseFiles: withEmpty))
         XCTAssertEqual(PushPolicy.relativeBasePath("/tmp/tmp.AbC123/usr/bin/true"), "/usr/bin/true")
         XCTAssertEqual(PushPolicy.relativeBasePath("/var/folders/ab/cd/T/tmp.Q/usr/lib/x"), "/usr/lib/x")
         let decoded = try JSONDecoder().decode(BaseImage.self, from: Data(#"{"kind":"apple-recovery","sha256":"ab","size":1,"recipe":"r"}"#.utf8))
