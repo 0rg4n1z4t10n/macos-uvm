@@ -388,36 +388,82 @@ index 6d1e6fe..827310b 100644
   * from flash (SEC, PEI) can be fetched for MMIO emulation. */
  void *
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index 4fe015a..de226bc 100644
+index 4fe015a..359c820 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
-@@ -475,6 +475,25 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
+@@ -327,18 +327,28 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
+ 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
+ }
+ 
+-/* UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy. */
++/*
++ * UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy.
++ * NAME=OLD:VALUE for one that isn't 0 there.
++ */
+ static void
+ set_variables(const uint8_t *kc, size_t kc_size, const char *list)
+ {
+ 	char name[64] = "_";
+-	unsigned value;
++	unsigned value, old;
+ 	uint64_t start, end;
+-	int used;
++	int used, more;
+ 
+ 	for (; sscanf(list, "%60[^=,]=%u%n", name + 1, &value, &used) == 2; list += used, list += *list == ',') {
++		old = 0;
++		if (list[used] == ':') {
++			old = value;
++			if (sscanf(list + used, ":%u%n", &value, &more) != 1)
++				break;
++			used += more;
++		}
+ 		if (symbol_range(kc, kc_size, name, &start, &end) && start >= KERNEL_BASE && start % 4 == 0 &&
+-		    end - start >= 4 && start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == 0) {
++		    end - start >= 4 && start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == old) {
+ 			*(uint32_t *)gpa(start - KERNEL_BASE) = value;
+ 			fprintf(stderr, "kcboot: %s = %u\n", name + 1, value);
+ 		} else
+@@ -475,6 +485,38 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
  	fprintf(stderr, "kcboot: page chunk found %d times, %s\n", found, one ? "now 16 MB" : "left as it is");
  }
  
 +/*
 + * UVM_VMM_FAST_IPI=1: before each interrupt to another processor the kernel reads the APIC's command register, two exits,
-+ * to wait until the last one is out (lapic_send_ipi). Ours is always out, so the function just returns 0.
++ * to wait until the last one is out, unless it has an x2APIC (lapic_send_ipi). Ours is always out, so it never waits.
 + */
 +static void
 +no_pending_ipi(const uint8_t *kc, size_t kc_size)
 +{
-+	static const uint8_t begins[] = {0x55, 0x48, 0x89, 0xe5}, now[] = {0x31, 0xc0, 0xc3};	/* xor %eax, %eax; ret */
-+	uint64_t at, end;
++	uint64_t start, end, x2apic, x2apic_end;
++	uint8_t *p, *place = NULL;
++	int32_t offset;
++	int found = 0;
 +
-+	if (!symbol_range(kc, kc_size, "_legacy_read_icr", &at, &end) || at < KERNEL_BASE || end - KERNEL_BASE > lowmem ||
-+	    memcmp(gpa(at - KERNEL_BASE), begins, sizeof(begins)) != 0) {
-+		fprintf(stderr, "kcboot: interrupts between processors as usual, no _legacy_read_icr\n");
-+		return;
++	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end) &&
++	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
++		p = gpa(start - KERNEL_BASE);
++		/* cmpl $0, _is_x2apic(%rip), then jne past the wait or je to it */
++		for (uint64_t i = 0; i + 9 <= end - start; i++) {
++			memcpy(&offset, p + i + 2, 4);
++			if (p[i] == 0x83 && p[i + 1] == 0x3d && p[i + 6] == 0 && start + i + 7 + (uint64_t)(int64_t)offset == x2apic &&
++			    (p[i + 7] == 0x75 || p[i + 7] == 0x74)) {
++				place = p + i + 7;
++				found++;
++			}
++		}
 +	}
-+	memcpy(gpa(at - KERNEL_BASE), now, sizeof(now));
-+	fprintf(stderr, "kcboot: no wait before interrupts between processors\n");
++	if (found == 1 && place[0] == 0x75)
++		place[0] = 0xeb;
++	else if (found == 1)
++		place[0] = place[1] = 0x90;
++	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 +}
 +
  /*
   * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
   * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
-@@ -713,6 +732,8 @@ kcboot(void)
+@@ -713,6 +755,8 @@ kcboot(void)
  	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
  		small_page_chunks(kc, (size_t)st.st_size);
  
