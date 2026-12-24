@@ -23,3 +23,4 @@ for v in now sign; do
   UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1 BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
   vm $t put "$W/vmm/guest/build/ktrace" /tmp/ktrace; guest $t 'chmod 755 /tmp/ktrace; /tmp/ktrace' > trace.txt; wc -l trace.txt; gzip -c trace.txt > log/trace-$v.txt.gz; down $t
 done
+"$B/warmlist.sh" hfsall warm-quiet.txt; "$B/warmlist.sh" hfsnet warm-apple.txt; cp warm-*.txt log/; grep -c . warm-*.txt; tail -3 warm-apple.txt

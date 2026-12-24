@@ -95,8 +95,8 @@ static int choice(const char *name, int otherwise)
  * machine the first access to each page is slow, and other processors are idle. WARM has lines with a
  * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it.
  * With NAMES the lines "?PATH" are looked up, for the file system's own blocks.
- * What comes after the line "!" is for later, such as the libraries of the first name lookup, and read with MORE,
- * at a low priority and with LATER only once a command has ended, or after 2 s. */
+ * What comes after the line "!" is for later, the libraries of the first name lookup, and read with MORE where lookups
+ * load them (hostfs.c), at a low priority and with LATER only once a command has ended, or after 2 s. */
 enum { ADVISE = -1, LATER = 2 };
 static void warm(int which, int names, int more)
 {
@@ -110,7 +110,7 @@ static void warm(int which, int names, int more)
 			p++;
 		*p = 0;
 		if (*line == '!') {
-			if (!more)
+			if (!more || SYS(SYS_access, "/usr/local/uvm/changed", 0, 0, 0, 0, 0) >= 0)
 				break;
 			SYS(SYS_setpriority, 0, 0, 20, 0, 0, 0);
 			for (int i = 0; more == LATER && i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
@@ -179,7 +179,7 @@ __attribute__((used, noreturn)) void start(void)
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache. */
-	int ahead = choice("uvm.warm=", 7);
+	int ahead = choice("uvm.warm=", 31);
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
 	for (int first = 1;; first = 0, sleep_us(1000000)) {
