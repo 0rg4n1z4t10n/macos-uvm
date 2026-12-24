@@ -20,14 +20,12 @@ PRODUCT = {
     "UVM_VMM_KEXTS": os.path.join(HERE, "..", "kernel", "sets", "product.txt"), "UVM_VMM_LINKEDIT": "0", "UVM_VMM_LOWMEM": "512",
     "UVM_VMM_SET": "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144", "UVM_VMM_FAST_IPI": "1", "UVM_VMM_READ_NOW": "128",
     "UVM_VMM_PAGES_LATER": "5000", "UVM_VMM_PAGES_PRIORITY": "20",
-    "UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1",
 }
-READY = {"UVM_VMM_READY": "1"}
 
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
-    "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
+    "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
     "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
@@ -67,7 +65,7 @@ FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min"
 # Turned off one at a time in the finished set. The first number is the entry in docs/boot-decisions.md.
 OFF_SETTINGS = {
     "serial": (6, "Silent serial line", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("serial=0", "serial=3")}),
-    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 nbuf=1024 lq_nslots=2"}),
+    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 nbuf=2048"}),
     "keepsyms": (21, "Symbol table left out, fixups by the VMM", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " keepsyms=1", "UVM_VMM_LINKEDIT": ""}),
     "fresh": (22, "No zeroing of zeros", {"FRESH_MEMORY": "0"}),
     "trim": (23, "Shorter driver list", {"TRIM": "0"}),
@@ -97,12 +95,7 @@ OFF_SETTINGS = {
     "pause": (40, "No exit at each PAUSE", {"PAUSE_EXIT": "1"}),
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
-    "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=1024", "")}),
-    "logs": (42, "Two log slots", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" lq_nslots=2", "")}),
-    "clock": (42, "The clock read by process 1, not waited for", {"UVM_VMM_CLOCK_LATER": ""}),
-    "kld": (42, "The kernel linker kept", {"UVM_VMM_KEEP_KLD": ""}),
-    "panic": (42, "No zeroing of the panic area", {"UVM_VMM_FRESH_PANIC": ""}),
-    "nest": (42, "No page tables for the library cache's unused end", {"UVM_VMM_WHOLE_NEST": ""}),
+    "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=2048", "")}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -113,7 +106,14 @@ OFF_IMAGES = {
 }
 OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 # Not in the finished set: each is added to it in the same rounds.
-TRY = {"ready": (44, "The prepared kernel kept for the next start", READY), "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"})}
+TRY = {
+    "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"}),
+    "ready": (45, "The kernel kept ready for the next start", {"UVM_VMM_READY": "1"}),
+    "cuts": (46, "Six smaller cuts in the kernel's start, together", {
+        "UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1",
+        "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2",
+    }),
+}
 
 # Added one by one, in the order they came. FIRST is recovery on 23 December, before any of them.
 FIRST = {**FIRMWARE, "IMAGE": "launchd", "FWNAME": "BHYVE", "SMC": "", "FB": "1", "BOOT_ARGS": "serial=3" + OLD_ARGS, "NETKEY": "", **OLD_WAYS}
@@ -156,6 +156,7 @@ LEFT_OUT = [
     (13, "Machine ID and settings store", "no boot without them"),
     (16, "Disk says it is an SSD", "only among the steps: the finished set's disk is on virtio, which it doesn't touch"),
     (41, "Interrupt routes for slots 9 to 30", "not for speed: a VM with more than two disks needs them"),
+    (44, "The agent starts bash itself", "only for shell commands, and the first command here is none; it has no switch"),
 ]
 
 
@@ -205,7 +206,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[9 * r % len(pieces):] + pieces[:9 * r % len(pieces)]
+                turned = pieces[1 * r % len(pieces):] + pieces[:1 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):

@@ -1,7 +1,7 @@
-# The default with the kernel thread's new cuts (2d809f7), and UVM_VMM_READY again (098 lost its Mac at the first start that mapped the file; the kernel thread's ready starts all came back in 524):
-# first 2 GB, 8 GB, one and two processors without it, then the kept kernel at 4 GB against without in turns, then at those sizes
-# (a first start that writes its file and a second that maps it). Each start shows the boot session and machine ID the guest sees;
-# the files and their sizes at the end.
+# The kernel thread's six cuts without READY and mbuf_pool=64 (CLOCK_LATER, KEEP_KLD, FRESH_PANIC, WHOLE_NEST, lq_nslots=2, nbuf=1024)
+# against today's default, five rounds in turns through plain uvm-start. Then UVM_VMM_READY on top of the cuts, at the end of the
+# session (098 lost its Mac at the first start that mapped the file): at 4 GB, then 2 GB, 8 GB, one and two processors (a first start
+# that writes its file and a second that maps it). Each start shows the boot session, machine ID and time the guest sees.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
 cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || exit 1
@@ -24,16 +24,21 @@ one() {
   [ -s "vm-$k/ready.json" ] && guest "$k" 'sysctl -n kern.bootsessionuuid; ioreg -rd1 -c IOPlatformExpertDevice | grep IOPlatformUUID; sysctl -n hw.ncpu hw.memsize; date -u' 2>&1 | tr '\n' ' ' | sed "s/^/ID $k host $(date -u +%H:%M:%S) guest /" | tee -a log/rows.txt; echo
   down "$k"
 }
-one 2g-off MEM=2G; one 8g-off MEM=8G; one cpu1-off CPUS=1; one cpu2-off CPUS=2
-one first UVM_VMM_READY=1
-one ready-1 UVM_VMM_READY=1; one off-1 UVM_VMM_READY=; one ready-2 UVM_VMM_READY=1; one off-2 UVM_VMM_READY=; one ready-3 UVM_VMM_READY=1
-one 2g-a MEM=2G UVM_VMM_READY=1; one 2g-b MEM=2G UVM_VMM_READY=1; one 8g-a MEM=8G UVM_VMM_READY=1; one 8g-b MEM=8G UVM_VMM_READY=1
-one cpu1-a CPUS=1 UVM_VMM_READY=1; one cpu1-b CPUS=1 UVM_VMM_READY=1; one cpu2-a CPUS=2 UVM_VMM_READY=1; one cpu2-b CPUS=2 UVM_VMM_READY=1
+cut="UVM_VMM_CLOCK_LATER=1 UVM_VMM_KEEP_KLD=1 UVM_VMM_FRESH_PANIC=1 UVM_VMM_WHOLE_NEST=1"; args="BOOT_ARGS=serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2"
+for r in 1 2 3 4 5; do
+  if [ $((r % 2)) = 1 ]; then one base-$r; one cut-$r $cut "$args"; else one cut-$r $cut "$args"; one base-$r; fi
+done
+one first $cut "$args" UVM_VMM_READY=1
+one ready-1 $cut "$args" UVM_VMM_READY=1; one ready-2 $cut "$args" UVM_VMM_READY=1
+one 2g-a MEM=2G $cut "$args" UVM_VMM_READY=1; one 2g-b MEM=2G $cut "$args" UVM_VMM_READY=1
+one 8g-a MEM=8G $cut "$args" UVM_VMM_READY=1; one 8g-b MEM=8G $cut "$args" UVM_VMM_READY=1
+one cpu1-a CPUS=1 $cut BOOT_ARGS=serial=0 UVM_VMM_READY=1; one cpu1-b CPUS=1 $cut BOOT_ARGS=serial=0 UVM_VMM_READY=1
+one cpu2-a CPUS=2 $cut "$args" UVM_VMM_READY=1; one cpu2-b CPUS=2 $cut "$args" UVM_VMM_READY=1
 ls -lsk base/ready-*.mem 2> /dev/null | awk '{print "FILE", $NF, $6 / 1024 " MB long,", $1 / 1024 " MB on disk"}'
 python3 - <<'P'
 rows = [l.split() for l in open("log/rows.txt")]
 v = {r[1]: float(r[4]) for r in rows if r and r[0] == "ROW" and r[4] != "-"}
-for name in ("ready", "off"):
+for name in ("base", "cut", "ready"):
     x = sorted(t for k, t in v.items() if k.startswith(name + "-"))
     print("%s: %s" % (name, " ".join("%.2f" % t for t in x)))
 print("in order:", " ".join("%s %.2f" % kv for kv in v.items()))

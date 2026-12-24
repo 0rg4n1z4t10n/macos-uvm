@@ -7,7 +7,7 @@ Two measurements of the finished set, because the pieces' savings overlap:
 
 Why each piece is there is in [`docs/boot-decisions.md`](../../docs/boot-decisions.md); the entry numbers are the same. `bench.py pieces` lists the pieces and their settings.
 
-It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 87 Macs in turn, roughly 10 to 20 minutes each.
+It hasn't run on a Mac; the whole workflow ran on Linux with stand-ins (run 51608015294). It's meant for the end of the boot work, as it takes 81 Macs in turn, roughly 10 to 20 minutes each.
 
 ## Run it
 
@@ -48,13 +48,18 @@ then, run the workflow again or change `parallel` and push: finished blocks aren
 - The early start of the serial shell (entry 3): it starts nothing that answers over vsock.
 - The machine ID with the settings store (13): without them the kernel doesn't start.
 - The interrupt routes for more disks (41): they aren't for speed.
+- Bash started by the agent itself (44): only shell commands gain, and the benchmark's first command is none.
 - The disk that says it is an SSD (16) is only among the steps, as the finished set's disk is on virtio.
 
-`uvm-start` (39) isn't in the finished set. It's put in `direct-boot.sh`'s place in the same rounds and has a table of its own.
+Three things aren't in the finished set. Each is added to it in the same rounds, and they have a table of their own:
+
+- `uvm-start` (39), in `direct-boot.sh`'s place.
+- The kernel kept ready for the next start (45). A start that doesn't count makes the file first, so what's measured is every start but the first. A Mac was lost at such a start once: settle that before the benchmark runs, or take the piece out.
+- Six smaller cuts in the kernel's start (46), those that the kernel thread chose, together. Once `direct-boot.sh` sets them, each goes into `OFF_SETTINGS` by itself. They need a disk with process 1 of this branch, which sets the clock.
 
 ## When the finished set changes
 
-Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", such as `nbuf=2048` and `UVM_VMM_AHEAD`. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
+Open, and not in the set: what entry 36 of `docs/boot-decisions.md` doesn't mark as "now 42", such as `UVM_VMM_AHEAD`, and `mbuf_pool=64` of entry 46, which waits for a load test. They would go into `TRY`, or into `FINISHED` and `ADD` once chosen.
 
 Change `FINISHED`, `ADD` and `OFF_SETTINGS`, `OFF_IMAGES` or `TRY` in `bench.py`. `test.sh` checks on Linux, in under a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
 scripts or the VMM read each setting, and that the entries exist in the record. It then runs `run.sh` with the real `direct-boot.sh` around a stand-in for the VMM (`standin/`), including a Mac lost
