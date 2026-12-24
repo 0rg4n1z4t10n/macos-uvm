@@ -1,12 +1,11 @@
 # 1) The disk fix: the base and eight more disks in one start, counted in the guest (slots 9 and higher had no interrupt route).
 # 2) The fill while the guest is idle, as a runner waiting for its job: 60 s after the first command, how far it got, the VMM's
-#    resident memory, and 512 MB used then, against the same without the fill.
-# 3) hvbench par last: its vCPU threads now end their processors first (082 lost its Mac there twice).
+#    resident memory, and 512 MB used then, against the same without the fill. At each first command, every processor's exits
+#    so far by reason, MMIO page and I/O port (SIGINFO). No hvbench: it lost Macs five times.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
 cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || exit 1
 cc -O2 -mmacosx-version-min=11.0 -o memnow "$W/vmm/guest/memnow.c" || exit 1
-cc -O2 -o hvbench "$W/vmm/tools/hvbench.c" -framework Hypervisor && codesign -f -s - --entitlements "$W/vmm/tools/hv.entitlements" hvbench
 guard
 "$B/get-basesystem.sh"
 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80
@@ -23,6 +22,7 @@ idle() {
   UVM_VMM_FILL=$2 boot "$k" "$B/uvm-start" base/disk.img "vm-$k"
   [ -s "vm-$k/ready.json" ] || return
   echo "RSS $k after the first command: $(rss)" | tee -a log/rows.txt
+  sudo pkill -INFO -x uvm-vmm-core; sleep 1; grep -a "^uvm-vmm: vcpu" "vm-$k/vmm.err" > "log/exits-$k.txt"; grep -a "exits=" "log/exits-$k.txt"
   sleep 60
   echo "RSS $k 60 s later: $(rss); $(grep -a 'uvm-vmm: fill' "vm-$k/vmm.err" | tail -1)" | tee -a log/rows.txt
   "${uc[@]}" put -m 755 memnow /tmp/memnow
@@ -32,5 +32,3 @@ idle() {
 }
 idle idle-fill up
 idle idle-off ""
-guard
-./hvbench -m 256 -t 60 par | tee log/par.txt
