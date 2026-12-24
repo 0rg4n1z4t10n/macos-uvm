@@ -1,0 +1,14 @@
+16:36:55
+System-wide memory free percentage: 90%
+Pages free:                              562278.
+Pages wired down:                        331959.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+19561 163948 197.3   00:04 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,
+13564  13280  44.2   03:26 /System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/XPCServices/STExtractionService.privileged.xpc/Co
+  735   3284  18.5   13:17 /usr/libexec/sysmond
+   88   8276   3.2   14:07 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  409  40708   1.9   13:53 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+ps: stdout: Broken pipe

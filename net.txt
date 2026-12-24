@@ -1,0 +1,6 @@
+NET prog-1   started 5.77 | lookup (2536 ms) 8.30 | connected 8.33 | answer HTTP/1.1 301 8.35
+NET sh-1     started 5.85 | lookup (3050 ms) 8.90 | connected 8.93 | answer HTTP/1.1 301 8.95
+NET sh-2     started 5.96 | lookup (2692 ms) 8.64 | connected 8.67 | answer HTTP/1.1 301 8.70
+NET prog-2   started 5.64 | lookup (3022 ms) 8.67 | connected 8.70 | answer HTTP/1.1 301 8.72
+NET prog-3   started 5.69 | lookup (3214 ms) 8.91 | connected 8.93 | answer HTTP/1.1 301 8.95
+NET sh-3     started 5.02 | lookup (2023 ms) 7.05 | connected 7.07 | answer HTTP/1.1 301 7.10

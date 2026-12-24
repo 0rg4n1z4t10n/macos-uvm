@@ -1,0 +1,65 @@
+== 79
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostbench: first touch 1 GiB 704 ms, memset 1 GiB 66 ms, 300M multiply-adds 1352 ms, read 512 MB uncached 321 ms
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 654 s:  "disk": {"vo
+total 7181880
+-rw-r--r--  1 runner  staff  1342211584 Dec 24 16:25 BaseSystem.cdr
+-rwxr-xr-x  1 runner  staff    66125824 Dec 24 16:36 boot-net.kc
+-rw-r--r--  1 runner  staff          47 Dec 24 16:36 boot-net.key
+-rw-r--r--  1 runner  staff          43 Dec 24 16:36 boot-uuid
+-rwxr-xr-x  1 runner  staff    66125824 Dec 24 16:36 boot.kc
+-rw-------  1 runner  staff  2193465344 Dec 24 16:36 disk.img
+-rw-r--r--  1 runner  staff         599 Dec 24 16:36 image.json
+-rw-r--r--  1 runner  staff    11253301 Dec 24 16:36 sources.sha256
+launch bash -c true                    5.5 ms
+launch direct-boot.sh, VMM=true      126.8 ms
+launch uvm-start, VMM=true            30.2 ms
+sudo: /usr/bin/echo: command not found
+total 16
+-rw-r--r--  1 runner  staff  43 Dec 24 16:36 boot-uuid
+lrwxr-xr-x  1 runner  staff  59 Dec 24 16:36 boot.kc -> /Users/runner/work/macos-uvm/macos-uvm/out/base/boot-net.kc
+-rw-r--r--  1 runner  staff  32 Dec 24 16:36 system-id
+drwxr-xr-x  2 runner  staff  64 Dec 24 16:36 vsock
+ROW prog-1         5.36 6.07 6.02 | guest: start 4.199269 mounted 4.215935 services 4.316999 data 4.719283 net 5.030 
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET prog-1   started 5.77 | lookup (2536 ms) 8.30 | connected 8.33 | answer HTTP/1.1 301 8.35
+ROW sh-1           5.45 6.16 5.99 | guest: start 4.401868 mounted 4.414404 services 4.449139 data 4.681059 net 5.028 
+kcboot: kext list 636383 bytes, was 4326396 (53 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET sh-1     started 5.85 | lookup (3050 ms) 8.90 | connected 8.93 | answer HTTP/1.1 301 8.95
+ROW sh-2           5.63 6.35 6.14 | guest: start 4.340857 mounted 4.350092 services 4.387939 data 4.717835 net 4.989 
+kcboot: kext list 636383 bytes, was 4326396 (50 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET sh-2     started 5.96 | lookup (2692 ms) 8.64 | connected 8.67 | answer HTTP/1.1 301 8.70
+ROW prog-2         5.06 6.21 6.17 | guest: start 3.905372 mounted 3.916421 services 3.996237 data 4.457918 net 4.977 
+kcboot: kext list 636383 bytes, was 4326396 (53 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET prog-2   started 5.64 | lookup (3022 ms) 8.67 | connected 8.70 | answer HTTP/1.1 301 8.72
+ROW prog-3         5.38 6.08 6.04 | guest: start 4.406463 mounted 4.417240 services 4.459817 data 4.708303 net 4.970 
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET prog-3   started 5.69 | lookup (3214 ms) 8.91 | connected 8.93 | answer HTTP/1.1 301 8.95
+ROW sh-3           4.68 5.34 5.13 | guest: start 3.610138 mounted 3.617551 services 3.650622 data 3.860748 net 4.070 
+kcboot: kext list 636383 bytes, was 4326396 (47 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+NET sh-3     started 5.02 | lookup (2023 ms) 7.05 | connected 7.07 | answer HTTP/1.1 301 7.10
+hostbench: first touch 1 GiB 505 ms, memset 1 GiB 51 ms, 300M multiply-adds 674 ms, read 512 MB uncached 59 ms
+prog, first command from the command: 6.07 6.21 6.08, average 6.12 s over 3
+prog, first command from the VMM's start: 6.02 6.17 6.04, average 6.08 s over 3
+sh, first command from the command: 6.16 6.35 5.34, average 5.95 s over 3
+sh, first command from the VMM's start: 5.99 6.14 5.13, average 5.75 s over 3
+[exit 0 after 759 s]
