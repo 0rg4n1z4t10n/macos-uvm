@@ -1,0 +1,78 @@
+0.0.4
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+booting the recovery VM (vmm)
+guest shell ready after 202.5 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+built local/recovery-test:latest in 276.4 s
+local/recovery-test:latest
+PASS: build (276.6 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   2.1 GiB  2026-12-24T22:08:43Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "boardID" : "Mac-0CFF9C7C2B63DF8D",
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "b04dd4a1bd24814581b91f1e24d1a0347b1867c7042df2ccb37523174c960557",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "dc4531794b4e016643c933c6700ff4d89b15b513e7cd212cc840b12ace06ab91",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903
+steps 1-2 from cache
+built local/recovery-test:latest in 98.8 s
+local/recovery-test:latest
+PASS: cached rebuild (99.3 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: hdiutil failed (status 1): 
+FAIL: push --dry-run lists the layer's files, no Apple files
+uvm: error: VM backend exited with status 1: uvm: error: hdiutil failed (status 1): 
+FAIL: run COMMAND: exit code 7 comes back (0.8 s)
+FAIL: run COMMAND: output comes back
+uvm: error: VM backend exited with status 1: uvm: error: hdiutil failed (status 1): 
+FAIL: the build step's file is in the pulled image
+uvm: error: VM backend exited with status 1: uvm: error: hdiutil failed (status 1): 
+FAIL: stdin reaches the command
+uvm: error: VM backend exited with status 1: uvm: error: hdiutil failed (status 1): 
+FAIL: the layer's bin folder is on PATH (uvm-layer.json)
+uvm: error: VM backend exited with status 1: uvm: error: hdiutil failed (status 1): 
+FAIL: run -d
+uvm: error: not-running: instance rt is not running
+FAIL: cp into the instance (its own writable disk)
+uvm: error: not-running: instance rt is not running
+FAIL: cp out of the instance
+PASS: stop through the agent (0.1 s)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
