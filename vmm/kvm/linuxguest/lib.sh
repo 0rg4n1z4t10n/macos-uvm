@@ -63,6 +63,27 @@ disk_parallel() { # disk
 	echo "4 readers and 4 writers"
 }
 
+# How a start reads its disk: big and small pieces, one after the other.
+disk_speed() { # disk
+	tool speed /dev/$1 1048576 96 && tool speed /dev/$1 131072 96 && tool speed /dev/$1 4096 8 && tool speed /dev/$1 4096 8 random
+}
+
+# Both directions at once, with the disks busy and connections that come and go.
+vsock_load() { # port
+	pids=
+	for d in vda sda; do
+		[ -b /dev/$d ] || continue
+		(while :; do dd if=/dev/$d of=/dev/null bs=128k iflag=direct 2> /dev/null; done) &
+		pids="$pids $!"
+	done
+	tool calls vsock:2:$1 300 > /tmp/calls 2>&1 &
+	calls=$!
+	tool echo vsock:2:$1 8000000 16 || { kill $pids; return 1; }
+	wait $calls || { cat /tmp/calls; kill $pids; return 1; }
+	kill $pids
+	cat /tmp/calls
+}
+
 net_ping() {
 	ping -c 5 -i 0.2 -w 10 "$gateway" | tail -2
 	ping -c 3 -i 0.2 -s 1400 -w 10 "$gateway" > /dev/null

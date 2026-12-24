@@ -79,6 +79,11 @@ MMIO instruction form), `kvm` (the host's KVM emulates MMIO, which knows no
 `movd`, `movss` and `movq`; found by itself under QEMU), `robust` (also do odd things
 a VMM has to survive: narrow register writes, unusual 8254 and 8259 modes).
 
+`-d` starts it as uvm-vmm starts macOS without firmware (`-f kcboot`): `mkkc.py` wraps it as a kernel collection, and
+the `handover-*` checks read what is there the way XNU does: boot_args, the EFI memory map, the device tree with the
+machine's ID, the ACPI and SMBIOS tables, a disk in memory, the empty settings store, and that all memory marked free
+is zero, which `uvm-fresh-memory` promises.
+
 If the VMM stops the guest, the last `run` or `form` line names what it was at.
 CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
 
@@ -87,12 +92,11 @@ CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
     vmm/kvm/linuxguest.sh [-b qemu|uvm] [-c cpus] [-m megabytes] [-n tap] [-a checks] [-k 'kernel arguments']
 
 Boots Ubuntu's kernel (downloaded by `fetch-kernel.sh`, never part of this
-repository) with an initramfs of busybox and `linuxguest/`: virtio-blk and AHCI
-read, written and compared on both sides, TCP over the network card, vsock in
-both directions, virtio-console, virtio-rng, serial output and input, every
-clocksource against the TSC, timers on each CPU, `/proc/interrupts` and the
-kernel's log. Then a second start that ends in a reboot. Same `ok`/`FAIL`/`DONE`
-lines; `problem:` lines at the end say what the host side found.
+repository) with an initramfs of busybox and `linuxguest/`: virtio-blk and AHCI read, written and compared on
+both sides, TCP over the network card, vsock in both directions and under load, disk speed (printed, not
+judged), virtio-console, virtio-rng, serial output and input, every clocksource against the TSC, timers on
+each CPU, `/proc/interrupts` and the kernel's log. Then a second start that ends in a reboot. Same
+`ok`/`FAIL`/`DONE` lines; `problem:` lines at the end say what the host side found.
 
 Under QEMU vsock runs over the guest's own loopback only. `-a cpus,ahci` runs
 those checks alone. `-n tap0` gives uvm-vmm a network card (needs root or sudo

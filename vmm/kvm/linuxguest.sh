@@ -129,15 +129,22 @@ pids+=($!)
 	exec "$tool" reflect "unix:$sockets/hvc"
 ) &
 pids+=($!)
-(
-	wait_for "ready vsock-from-host"
-	if note=$("$tool" echo "unix:$sockets/connect!00000003.00000401" 8000000 4 2>&1 &&
-		"$tool" echo "unix:$sockets/connect!00000003.00000401" 1000 40 2>&1); then
-		echo "ok $(echo "$note" | paste -sd ' ')" >&3
-	else
-		echo "failed: $(echo "$note" | paste -sd ' ')" >&3
-	fi
-) &
+from_host() { # check command...: runs once the guest is ready for it, and tells the guest how it went
+	local note name=$1
+	shift
+	wait_for "ready $name"
+	if note=$("$@" 2>&1); then echo "ok $(echo "$note" | paste -sd ' ')" >&3; else echo "failed: $(echo "$note" | paste -sd ' ')" >&3; fi
+}
+into_guest="unix:$sockets/connect!00000003.00000401"
+in_turn() { "$tool" echo "$into_guest" 8000000 4 && "$tool" echo "$into_guest" 1000 40 && "$tool" trips "$into_guest" 1000 && "$tool" calls "$into_guest" 300; }
+at_once() {
+	"$tool" calls "$into_guest" 300 &
+	local calls=$!
+	"$tool" echo "$into_guest" 8000000 16 && wait $calls
+}
+from_host vsock-from-host in_turn &
+pids+=($!)
+from_host vsock-load at_once &
 pids+=($!)
 (
 	wait_for "ready serial-input"

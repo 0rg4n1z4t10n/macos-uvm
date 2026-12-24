@@ -55,10 +55,12 @@ check ticks 20 tool ticks 2
 if [ -n "$blk" ]; then
 	check virtio-blk 60 disk vda "$blk"
 	check virtio-blk-parallel 60 disk_parallel vda
+	check virtio-blk-speed 60 disk_speed vda
 else result skip virtio-blk; fi
 if [ -n "$ahci" ]; then
 	check ahci 60 disk sda "$ahci"
 	check ahci-parallel 60 disk_parallel sda
+	check ahci-speed 60 disk_speed sda
 else result skip ahci; fi
 if [ -n "$net" ]; then
 	ip link set eth0 up
@@ -72,11 +74,17 @@ if [ -n "$vsock" ]; then
 	tool serve vsock:4294967295:1025 &
 	check vsock-to-host 40 tool echo vsock:2:$vsock 8000000 4
 	check vsock-small 40 tool echo vsock:2:$vsock 1000 40
-	if wanted vsock-from-host; then
-		echo "ready vsock-from-host"
+	from_host() { # name: the host's side of a check, whose result comes over the serial port
+		wanted "$1" || return 0
+		echo "ready $1"
+		[ "$1" != vsock-load ] || check vsock-load 60 vsock_load $vsock
 		read -t 60 -r line
-		case $line in ok*) result ok vsock-from-host "${line#ok}" ;; *) result FAIL vsock-from-host "$line" ;; esac
-	fi
+		case $line in ok*) result ok "$1" "${line#ok}" ;; *) result FAIL "$1" "$line" ;; esac
+	}
+	check vsock-trips 40 tool trips vsock:2:$vsock 1000
+	check vsock-calls 40 tool calls vsock:2:$vsock 300
+	from_host vsock-from-host
+	from_host vsock-load
 else result skip vsock; fi
 if [ -n "$hvc" ]; then check virtio-console 60 tool echo file:/dev/hvc0 300000
 else result skip virtio-console; fi

@@ -3,7 +3,7 @@
 CHECK(100, entry, "entry-32bit")
 {
 	note("eax %x cr0 %x eflags %x", boot_magic, boot_cr0, boot_eflags);
-	return boot_magic == 0x2badb002 && (boot_cr0 & 0x80000001) == 1 && !(boot_eflags & 0x20200);
+	return (direct_boot || boot_magic == 0x2badb002) && (boot_cr0 & 0x80000001) == 1 && !(boot_eflags & 0x20200);
 }
 
 CHECK(101, long_mode, "long-mode")

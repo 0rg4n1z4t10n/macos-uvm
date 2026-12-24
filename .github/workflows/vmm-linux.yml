@@ -127,6 +127,15 @@ jobs:
             echo '::endgroup::'
           done
           exit $status
+      - name: Test kernel started the way macOS is, without firmware
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for set in "1 2048" "4 5120"; do
+            read -r cpus megabytes <<< "$set"
+            vmm/kvm/testkernel.sh -d -c "$cpus" -m "$megabytes" -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/direct$cpus" || status=1
+          done
+          exit $status
       - name: Test kernel, 2 CPUs
         if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 2 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c2"

@@ -123,6 +123,28 @@ extern struct platform platform;
 void platform_init(void);
 extern uint32_t mem_upper_kb;
 extern uint64_t high_memory_start, high_memory_size;
+
+/* XNU's boot_args, up to the last field uvm-vmm's direct boot fills in. */
+struct direct_boot_args {
+	uint16_t revision, version;
+	uint8_t efi_mode, debug_mode;
+	uint16_t flags;
+	char command_line[1024];
+	uint32_t memory_map, memory_map_size, memory_map_descriptor_size, memory_map_descriptor_version;
+	uint32_t video[6], device_tree, device_tree_length, kaddr, ksize, runtime_page, runtime_pages;
+	uint64_t runtime_virtual_page;
+	uint32_t system_table, kslide, performance[2], key_store[2];
+	uint64_t boot_mem_start, boot_mem_size, physical_memory_size, fsb_frequency, pci_config_base;
+	uint32_t pci_config_first_bus, pci_config_last_bus, csr[2], smc_limit;
+	uint16_t progress_meter[2];
+	uint32_t display[12];
+	uint64_t frame_buffer;
+	uint32_t apfs[2];
+	uint64_t kc_headers;
+};
+_Static_assert(offsetof(struct direct_boot_args, kslide) == 1108, "boot_args layout");
+_Static_assert(offsetof(struct direct_boot_args, kc_headers) == 1256, "boot_args layout");
+extern bool direct_boot;
 uint32_t pm_timer_read(void);
 
 bool x2apic(void);
