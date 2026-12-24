@@ -1,10 +1,14 @@
-/* Test tool: memnow [MB]. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime. */
+/* Test tool: memnow [-w] [MB]. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime.
+ * -w: tries to lock 1 MB and 100 MB until it works. */
 #include <errno.h>
+#include <mach/mach.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/sysctl.h>
 #include <time.h>
+#include <unistd.h>
 
 static double uptime(void)
 {
@@ -19,14 +23,50 @@ static unsigned char *map(size_t size)
 	return p == MAP_FAILED ? NULL : p;
 }
 
+static unsigned wired(void)
+{
+	vm_statistics64_data_t s;
+	mach_msg_type_number_t n = HOST_VM_INFO64_COUNT;
+	if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&s, &n) != KERN_SUCCESS)
+		return 0;
+	return (unsigned)(((uint64_t)s.wire_count << 12) >> 20);
+}
+
+static int lock(size_t mb, double until)
+{
+	unsigned char *p = map(mb << 20);
+	unsigned tries = 0, before;
+	int error;
+
+	do {
+		double now = uptime();
+		before = wired();
+		error = p == NULL ? ENOMEM : mlock(p, mb << 20) != 0 ? errno : 0;
+		if (tries++ == 0 || error == 0)
+			printf("mlock %zu MB %.3f %s, wired %u MB\n", mb, now, error ? strerror(error) : "ok", before);
+		if (error != 0 && now < until)
+			usleep(20000);
+	} while (error != 0 && uptime() < until);
+	if (p != NULL)
+		munmap(p, mb << 20);
+	return error;
+}
+
 int main(int argc, char **argv)
 {
-	size_t size = (size_t)(argc > 1 ? atoi(argv[1]) : 0) << 20, bad = 0;
-	double began = uptime();
-	unsigned char *p = map(1 << 20);
-	int error = p == NULL ? ENOMEM : mlock(p, 1 << 20) != 0 ? errno : 0;
+	int wait = argc > 1 && strcmp(argv[1], "-w") == 0, error;
+	size_t size = (size_t)(argc > 1 + wait ? atoi(argv[1 + wait]) : 0) << 20, bad = 0, length = sizeof(uint64_t);
+	uint64_t limit = 0;
+	double began;
+	unsigned char *p;
 
-	printf("mlock %.3f %s\n", began, error ? strerror(error) : "ok");
+	setvbuf(stdout, NULL, _IOLBF, 0);
+	error = lock(1, wait ? uptime() + 60 : 0);
+	if (wait) {
+		error |= lock(100, uptime() + 60);
+		sysctlbyname("vm.global_user_wire_limit", &limit, &length, NULL, 0);
+		printf("limit %llu MB\n", (unsigned long long)(limit >> 20));
+	}
 	if (size == 0)
 		return error != 0;
 	began = uptime();

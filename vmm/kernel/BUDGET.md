@@ -14,33 +14,33 @@ request. "First uses" are 4 KB pages that the guest uses for the first time: eac
 
 ## The budget
 
-| From | To | s | What | First uses | On a physical Mac |
+| From | To | s | What | First uses | Physical Mac, s, **estimate** |
 |---|---|---|---|---|---|
-| 0 | 0.17 | 0.17 | `direct-boot.sh`, `sudo`, start of our VMM | - | the same |
-| 0.17 | 0.32 | 0.15 | The VMM: 0.01 for the devices, 0.09 for copying the collection and shortening the kext list, 0.05 for the rest of the hand-over | - | less |
-| 0.32 | 0.67 | 0.35 | `vstart`: the kernel applies the collection's fixups, 0.15; the headers of each kext, 0.15; page tables, 0.05 | 2,930 | next to nothing |
-| 0.67 | 0.70 | 0.02 | `cpuid`, some 230 times | - | next to nothing |
-| 0.70 | 0.83 | 0.14 | Hash table of the memory pages | 1,280 | next to nothing |
-| 0.83 | 1.22 | 0.38 | `pmap_startup`: one struct per page of the first GB | 3,700 | next to nothing |
-| 1.22 | 1.27 | 0.05 | `pmap_init` | 420 | next to nothing |
-| 1.27 | 1.32 | 0.05 | Rest up to there | 120 | |
-| 1.32 | 1.46 | 0.14 | `kalloc_init`: sorts the allocation types by name | 950 | a little |
-| 1.46 | 1.50 | 0.04 | Log queues | 330 | next to nothing |
-| 1.50 | 1.58 | 0.08 | Other zones and stacks | 700 | next to nothing |
-| 1.58 | 1.61 | 0.03 | The kernel debugger's memory (`kdp_init`) | 270 | next to nothing |
-| 1.61 | 1.66 | 0.04 | I/O Kit's classes | 350 | a little |
-| 1.66 | 1.76 | 0.10 | Drivers' lists: the XML of the collection, 0.07; the kexts, 0.03 | 560 | about a third |
-| 1.76 | 1.95 | 0.19 | Crypto self tests 0.04, compression 0.01, the first drivers start 0.10, waits between them 0.04 | 1,160 | about a third |
-| 1.95 | 2.18 | 0.23 | Processors 2 to 4, platform drivers. `removeKextBootstrap` 0.09: a message to every processor for each page range, 80 of 87 ms in `pmap_flush_tlbs` | 200 | small |
-| 2.18 | 2.51 | 0.33 | `bsd_bufferinit`: zeroes the headers of all disk buffers, 0.29 | 2,350 | next to nothing |
-| 2.51 | 2.78 | 0.28 | Rest of BSD: network buffers 0.09, tables of vnodes and names 0.04, others under 0.02 each | 2,000 | small |
-| 2.78 | 2.82 | 0.03 | Mounting the root | 200 | small |
-| 2.82 | 2.93 | 0.11 | Process 1: loading it, and 0.06 for the page tables of the shared region (`pmap_nest`) | 500 | small |
-| 2.93 | 3.76 | 0.83 | From process 1 to the agent's `main`: **190 disk requests, one after the other, 0.42**; **the library cache's signature, copied twice, 0.28**; hashes of the pages it uses 0.07; the rest 0.06 | 3,000 | requests about a tenth, signature 0.03 |
-| 3.76 | 4.03 | 0.27 | The agent: starts five processes at once, network card, data disk. 0.06 waiting for a processor, 0.05 for the disk, 0.03 messages between processors | 260 | half |
-| | **4.03** | | **The host has the agent's answer** | | |
+| 0 | 0.17 | 0.17 | `direct-boot.sh`, `sudo`, start of our VMM | - | 0.17, not counted |
+| 0.17 | 0.32 | 0.15 | The VMM: 0.01 for the devices, 0.09 for copying the collection and shortening the kext list, 0.05 for the rest of the hand-over | - | 0.08 |
+| 0.32 | 0.67 | 0.35 | `vstart`: the kernel applies the collection's fixups, 0.15; the headers of each kext, 0.15; page tables, 0.05 | 2,930 | 0.05 |
+| 0.67 | 0.70 | 0.02 | `cpuid`, some 230 times | - | 0.00 |
+| 0.70 | 0.83 | 0.14 | Hash table of the memory pages | 1,280 | 0.01 |
+| 0.83 | 1.22 | 0.38 | `pmap_startup`: one struct per page of the first GB | 3,700 | 0.03 |
+| 1.22 | 1.27 | 0.05 | `pmap_init` | 420 | 0.01 |
+| 1.27 | 1.32 | 0.05 | Rest up to there | 120 | 0.02 |
+| 1.32 | 1.46 | 0.14 | `kalloc_init`: sorts the allocation types by name | 950 | 0.03 |
+| 1.46 | 1.50 | 0.04 | Log queues | 330 | 0.00 |
+| 1.50 | 1.58 | 0.08 | Other zones and stacks | 700 | 0.01 |
+| 1.58 | 1.61 | 0.03 | The kernel debugger's memory (`kdp_init`) | 270 | 0.00 |
+| 1.61 | 1.66 | 0.04 | I/O Kit's classes | 350 | 0.01 |
+| 1.66 | 1.76 | 0.10 | Drivers' lists: the XML of the collection, 0.07; the kexts, 0.03 | 560 | 0.04 |
+| 1.76 | 1.95 | 0.19 | Crypto self tests 0.04, compression 0.01, the first drivers start 0.10, waits between them 0.04 | 1,160 | 0.07 |
+| 1.95 | 2.18 | 0.23 | Processors 2 to 4, platform drivers. `removeKextBootstrap` 0.09: a message to every processor for each page range, 80 of 87 ms in `pmap_flush_tlbs` | 200 | 0.07 |
+| 2.18 | 2.51 | 0.33 | `bsd_bufferinit`: zeroes the headers of all disk buffers, 0.29 | 2,350 | 0.05 |
+| 2.51 | 2.78 | 0.28 | Rest of BSD: network buffers 0.09, tables of vnodes and names 0.04, others under 0.02 each | 2,000 | 0.05 |
+| 2.78 | 2.82 | 0.03 | Mounting the root | 200 | 0.01 |
+| 2.82 | 2.93 | 0.11 | Process 1: loading it, and 0.06 for the page tables of the shared region (`pmap_nest`) | 500 | 0.05 |
+| 2.93 | 3.76 | 0.83 | From process 1 to the agent's `main`: **190 disk requests, one after the other, 0.42**; **the library cache's signature, copied twice, 0.28**; hashes of the pages it uses 0.07; the rest 0.06 | 3,000 | 0.17 |
+| 3.76 | 4.03 | 0.27 | The agent: starts five processes at once, network card, data disk. 0.06 waiting for a processor, 0.05 for the disk, 0.03 messages between processors | 260 | 0.12 |
+| | **4.03** | | **The host has the agent's answer** | | **0.88** |
 | 4.03 | 4.25 | 0.22 | The test itself: `sudo` and a new Python on the host | - | not part of the product |
-| 4.25 | 4.47 | 0.21 | The command: Python's connection 0.03, `/bin/sh -c true` 0.18, of it **60 disk requests, 0.11**, first uses 0.03, hashes 0.01 | 300 | a third |
+| 4.25 | 4.47 | 0.21 | The command: Python's connection 0.03, `/bin/sh -c true` 0.18, of it **60 disk requests, 0.11**, first uses 0.03, hashes 0.01 | 300 | 0.07 |
 | 4.47 | 4.52 | 0.05 | The test itself: a third Python for the time | - | not part of the product |
 
 Unexplained: 0.04 s, the gaps between the samples and the kernel's clock.
@@ -60,6 +60,54 @@ Added up:
 | 0.5 | Everything else |
 
 **On a physical Mac the first line and most of the second should nearly vanish**, since leaving the VM costs a few microseconds there. Nobody has measured it.
+
+## The target: 2.5 s in GitHub's Macs, 1 s on a physical Mac
+
+Set on 24 December. It counts from the start of our VMM to the answer to the first command, without the test's own Python and `sudo`: 0.17 to 4.03 s above, plus
+0.21 for the command, so **4.07 s** for the start in the table. The next figures are for that kind of Mac, a quick one; others take up to half as long again.
+
+### In GitHub's Macs
+
+| Step | Saves | Leaves | |
+|---|---|---|---|
+| Today's fastest set | | 4.05 | measured, `497.log` |
+| Waiting processors use the pages first (`UVM_VMM_AHEAD`) | 0.7 | 3.35 | measured, 3 of 3 rounds, `500.log` |
+| Small disk reads answered in the processor's exit (`UVM_VMM_READ_NOW`) | 0.2 | 3.15 | measured alone, 3 of 3 rounds, `501.log`; whether it adds up with the first is still open |
+| 512 MB of page structs at the start and a smaller hash table: 2,800 pages fewer | 0.2 | 2.95 | estimate |
+| 2,048 disk buffers instead of 21,000: 2,000 pages fewer | 0.15 | 2.8 | estimate |
+| Kexts that a VM never uses left out: 1,500 pages and their headers | 0.2 | 2.6 | estimate, 0.3 to 0.4 measured without the first step |
+| What process 1 and the agent read, asked for in advance | 0.2 | 2.4 | estimate |
+| A smaller signature for the library cache | 0.15 | 2.25 | estimate |
+| Fewer exits for timers and messages between processors | 0.1 | 2.15 | estimate |
+
+**2.5 s is within reach, but only if about two thirds of the 1.0 s that is still an estimate comes true.** Nothing else on the path is as large as these. If they fall
+short, what's left is a smaller collection built for the VM, and fewer programs between process 1 and the agent's answer (0.27 s).
+
+Why fewer pages still count with the first step: the Mac's hypervisor hands out first uses at nearly the same pace whoever asks. One processor alone gets 7,000 to 8,700 pages a second, three together
+7,200 to 9,600, all four 9,600 to 13,800 (`trace-prof-1`, `trace-ahead-prof`), so most of it runs one after the other. While the others work, each first use of the kernel's own
+processor takes 0.35 ms instead of 0.12. The kernel needs some 12,800 pages before it starts the other processors, about a second at the best pace, and every page fewer saves some 0.08 ms.
+Using the pages on the host's side first doesn't help (`prefault` in `docs/boot-decisions.md`), so the time goes into the guest's mapping, not into finding
+the memory. Mappings of 2 MB would, but each of the three starts with them lost its Mac.
+
+### On a physical Mac
+
+**0.95 s by the table's last column, an estimate with a wide margin, 0.7 to 1.5: nobody has measured one.** How it's made: each first use taken out at the 0.12 ms it costs here
+and put back at 0.005, each other exit at 0.003 instead of 0.02 to 0.04, each disk request at 0.15 ms instead of 2.2, and the computing as it is.
+
+No fixed wait is in the way. The trace has no timer that the path waits for, and the source has none on this route either: 0.1 ms after the reset of each of three processors
+(`i386_start_cpu`), a look every 0.1 ms whether they run (`mp_wait_for_cpu_up`), and long time limits (30 and 60 s for the platform's drivers and the root disk) that end as soon as the thing is there. What stands in the way of 1 s, largest first:
+
+| Piece | s | How to cut it |
+|---|---|---|
+| Process 1 to the agent: signature of the library cache, hashes, some 190 requests, loading programs | 0.17 | smaller signature, requests in advance, an agent that needs no library cache |
+| The agent's five processes, network card, data disk | 0.12 | answer first, the rest beside it |
+| The VMM: copying 66 MB, shortening the lists, tables | 0.08 | a prepared collection on the disk, mapped instead of copied |
+| Self tests and the first drivers | 0.07 | no FIPS tests if a boot argument allows it |
+| Processors and platform drivers | 0.07 | fewer drivers |
+| The first command | 0.07 | the agent starts it without a shell |
+| Everything else in the kernel, 12 pieces | 0.37 | none above 0.05 |
+
+`UVM_VMM_READ_NOW` helps there too, but little: 270 requests, each without waking a second thread, some 0.01 s. `UVM_VMM_AHEAD` should bring next to nothing there.
 
 ## Our own kernel, and a smaller collection
 
@@ -81,13 +129,13 @@ Added up:
 
 `PAGES_LATER=5000` puts off setting up 3 GB of page structs, and with them the pageout daemon, which the same thread becomes afterwards. The traced start shows it: 1.7 s of one processor, from 9.7 to 11.4 s after the command,
 10,350 first uses, 786,000 pages each put on the free list under the lock that every allocation needs. The other processors stay free, but the thread has the kernel's
-priority (95, and it never gives way), so a program on that processor waits. `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own that does give way; not timed yet.
+priority (95, and it never gives way), so a program on that processor waits. Worse, pages that are put off count as wired: **`mlock` fails right after the first command** (`EAGAIN`, `499.log` to `501.log`), so this must not become a default. `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own that does give way; not timed yet.
 
 ## What to cut, largest first
 
 | | What | Gain here | On a physical Mac | Effort | Apple's kernel |
 |---|---|---|---|---|---|
-| 1 | The processors that wait use the pages first (`UVM_VMM_AHEAD`) | up to 1.5 s, if exits of several processors run side by side | next to nothing | written, being tried | yes, nothing changes in it |
+| 1 | The processors that wait use the pages first (`UVM_VMM_AHEAD`) | **0.7, measured** (3.11 against 3.81 s to the agent's answer) | next to nothing | done, off by default | yes, nothing changes in it |
 | 2 | Process 1 asks for everything the start will read, in a few large requests before the programs need it (`F_RDADVISE` with a list from an earlier start) | 0.4 to 0.5 | 0.03 to 0.05 | a day's work at most: static process 1 and a list on the disk | yes |
 | 3 | More read around each page fault (`preheat_min_bytes`): the simple form of 2 | 0.1 to 0.3 | a little | written, being tried | yes, one variable |
 | 4 | A smaller signature for the library cache, or a smaller cache | 0.15 to 0.25 | 0.02 | first process's branch has parts of it | yes |
@@ -102,7 +150,7 @@ priority (95, and it never gives way), so a program on that processor waits. `UV
 | What | Gain here |
 |---|---|
 | Measure the first command through the connection that is already open: the test's own 0.27 s aren't boot time | 0.27 of the figure, nothing of the boot |
-| The VMM answers small disk reads in the processor's own exit instead of another thread | some 0.05 |
+| The VMM answers small disk reads in the processor's own exit instead of another thread (`UVM_VMM_READ_NOW`) | 0.2, measured (3.45 against 3.68 s, `501.log`) |
 | No memory for the kernel debugger (`kdp_init`) | 0.03 |
 | No crypto self tests (`fips_mode`), if a boot argument allows it | 0.03 |
 | Sorted allocation types, done once in the loaded copy | 0.05 to 0.1 |
