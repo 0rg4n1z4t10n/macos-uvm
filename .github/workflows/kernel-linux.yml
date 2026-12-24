@@ -1,0 +1,56 @@
+name: Kernel on Linux
+
+# Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
+# The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
+# run 1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [.github/workflows/kernel-linux.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh qemu-system-x86 bc
+          "$CONDA/bin/conda" create -y -q -p "$RUNNER_TEMP/cctools" --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3
+          git init -q "$RUNNER_TEMP/puredarwin"
+          git -C "$RUNNER_TEMP/puredarwin" fetch -q --depth 1 https://github.com/PureDarwin/PureDarwin "$PUREDARWIN_COMMIT"
+          git -C "$RUNNER_TEMP/puredarwin" checkout -q FETCH_HEAD
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+
+      - name: Build
+        run: CCTOOLS="$RUNNER_TEMP/cctools" PUREDARWIN="$RUNNER_TEMP/puredarwin" vmm/kernel/linux/build.sh "$RUNNER_TEMP/kernel"
+
+      - name: Start with KVM
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          sudo chmod 666 /dev/kvm
+          echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
+          status=0
+          for smp in 1 4; do
+            SMP=$smp vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel" || status=1
+          done
+          for n in 1 2 3 4 5 6 7 8 9 10; do
+            SMP=4 LINES_SHOWN=0 ARGS="serial=3" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel" 2>/dev/null || status=1
+          done
+          exit $status
