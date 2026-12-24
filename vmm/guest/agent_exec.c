@@ -599,7 +599,7 @@ void exec_serve(struct conn *c, struct json *req)
 		return;
 	}
 	if (agent_layers > 0)
-		layers_wait(agent_layers);
+		layers_wait(agent_layers, agent_times.start_ns);
 	if (agent_signature && !signature_wait()) {
 		conn_sendf(c, F_ERROR, "the signature of macOS's libraries didn't get to the kernel");
 		return;

@@ -25,7 +25,7 @@ PRODUCT = {
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
-    "BOOT_ARGS": "serial=0 delay_above_gb=1", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
+    "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
     "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
@@ -65,7 +65,7 @@ FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min"
 # Turned off one at a time in the finished set. The first number is the entry in docs/boot-decisions.md.
 OFF_SETTINGS = {
     "serial": (6, "Silent serial line", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("serial=0", "serial=3")}),
-    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0"}),
+    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 nbuf=2048"}),
     "keepsyms": (21, "Symbol table left out, fixups by the VMM", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " keepsyms=1", "UVM_VMM_LINKEDIT": ""}),
     "fresh": (22, "No zeroing of zeros", {"FRESH_MEMORY": "0"}),
     "trim": (23, "Shorter driver list", {"TRIM": "0"}),
@@ -95,6 +95,7 @@ OFF_SETTINGS = {
     "pause": (40, "No exit at each PAUSE", {"PAUSE_EXIT": "1"}),
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
+    "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=2048", "")}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -197,7 +198,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[7 * r % len(pieces):] + pieces[:7 * r % len(pieces)]
+                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):
