@@ -1,0 +1,1 @@
+standin: virtio-blk now-packed serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 named 4 4G BOOT_FLAGS=0x49 DROP_CLASSES=IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt* FRESH_MEMORY=1 PAGES_LATER=5000 PAGE_CHUNK=1 SMC=1 SYSTEM_ID=6ee51b909daa1949f81a29384a6f32dc TRIM=1

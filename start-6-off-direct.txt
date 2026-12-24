@@ -1,0 +1,2 @@
+ROW tag                fw kernel  load1  ready    cmd
+ROW 6-off-direct     1.00   2.00      -   1.81   1.82 | guest: services 1.1 net 1.5 | BOOT_TIMEOUT=200 CPUS=4 MEM=4G FWNAME=BHYVE-min SMC=1 FB=0 BOOT_ARGS=serial=0 NETKEY=1 NETKEY=com.apple.security.uvm-names-network-interfaces
