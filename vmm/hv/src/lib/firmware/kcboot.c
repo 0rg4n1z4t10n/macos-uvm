@@ -325,6 +325,17 @@ kcboot(void)
 	dt_prop(&t, plat, "REV", "\x02\x46\x0f\x00\x00\x12", 6);
 	dt_str(&t, plat, "RBr", "j138_9");
 	dt_str(&t, plat, "RPlt", "j138");
+	/*
+	 * The kernel derives IOPlatformUUID from system-id, and Apple's build
+	 * waits for that resource before it frees the boot-only segments.
+	 * UVM_VMM_SYSTEM_ID=32 hex digits keeps it stable; it is random otherwise.
+	 */
+	uint8_t sysid[16];
+	const char *sid = getenv("UVM_VMM_SYSTEM_ID");
+	arc4random_buf(sysid, sizeof(sysid));
+	for (int i = 0; sid && strlen(sid) == 32 && i < 16; i++)
+		sscanf(sid + 2 * i, "%2hhx", &sysid[i]);
+	dt_prop(&t, plat, "system-id", sysid, sizeof(sysid));
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);
