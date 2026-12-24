@@ -573,8 +573,10 @@ int main(int argc, char **argv) {
         snprintf(num, sizeof num, "%lu", n);
         for (int i = 0; i < 2; i++)
             for (int r = 0; r < 2; r++)
-                for (int k = 0; k < 3; k++) spawn("exit", insns[i], runs[r], reads[k], num);
-        for (int r = 0; r < 2; r++) spawn("exit", "rdtsc", runs[r], "bare", "5000000");
+                for (int k = 0; k < 3; k++)
+                    if (!only_run || !strcmp(only_run, runs[r])) spawn("exit", insns[i], runs[r], reads[k], num);
+        for (int r = 0; r < 2; r++)
+            if (!only_run || !strcmp(only_run, runs[r])) spawn("exit", "rdtsc", runs[r], "bare", "5000000");
     }
     if (vmcs) {
         printf("\none VMCS or register access\n");

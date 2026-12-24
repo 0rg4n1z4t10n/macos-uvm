@@ -169,7 +169,7 @@ helper_run(hv_vcpuid_t v, uint64_t code)
 		    hv_vcpu_write_register(v, HV_X86_RCX, len / PAGE)))
 			return;
 		do {
-			if (!need("hv_vcpu_run_until", hv_vcpu_run_until(v, HV_DEADLINE_FOREVER)) ||
+			if (!need("hv_vcpu_run", hv_vcpu_run(v)) ||
 			    !need("the exit reason", hv_vmx_vcpu_read_vmcs(v, VMCS_RO_EXIT_REASON, &reason)))
 				return;
 			reason &= 0xffff;
