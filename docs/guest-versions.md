@@ -10,7 +10,8 @@ linked. **Read** means that a source says so and nobody here tried it. **Inferre
 All tested on `macos-15-intel` (Core i7-8700B, macOS 15.8.3 host), guests with 4 CPUs and 4 GB, `uvm-vmm` at 96323d9
 and QEMU 11.2.0 with `-accel hvf`. **Menu** means that Apple's recovery system came up to its first screen; the seconds count
 from power on to when the check saw it, and Apple's own boot loader takes a good part of them. "Net" means that the guest
-got an address by DHCP.
+got an address by DHCP. A **test disk** is made only from Apple's last combo update for that version. It has the kernel,
+most drivers and launchd but no complete system, so it answers whether the version can run here, not whether it can be used.
 
 | Version | Build | uvm-vmm | QEMU |
 |---|---|---|---|
@@ -28,13 +29,17 @@ got an address by DHCP.
 | 10.10 | 14F27 | menu, 202 s, net | menu, 161 s, net |
 | 10.9 | 13F34 | menu, 231 s, net | menu, 180 s, net, with a Penryn CPU; stays black with the host's CPU |
 | 10.8 | 12F45 | menu, 131 s, net | menu, 112 s, net, with a Penryn CPU; stops at the desktop with the host's CPU |
-| 10.7 | 11G63 | not run yet | Apple's boot loader can't read the kernel |
-| 10.6, 10.5, 10.4 | test disks | not run yet | not run yet |
+| 10.7 | 11G63 | kernel, launchd and the system's daemons run; no menu yet | menu, 180 s, net, with a Penryn CPU |
+| 10.6 | 10.6.8 test disk | kernel (32 and 64-bit), 4 CPUs and drivers | the same |
+| 10.5 | 10.5.8 test disk | not run to the end yet | kernel, 4 CPUs and drivers |
+| 10.4 | 10.4.11 test disk | kernel; no ACPI driver on the test disk | the same |
 
 Runs: [first pass](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51405523719), [26 and 11 to 14 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51418169752),
 [10.7 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51431183734),
 [10.12, 10.13 and 10.15 with the e1000 card, 10.9 with a Penryn CPU](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51443533983),
-[10.8 to 10.10 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51449536372). Pictures and serial logs are in the job logs.
+[10.8 to 10.10 in uvm-vmm](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51449536372),
+[10.7 in QEMU](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51467526777),
+[10.4 to 10.6](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51471776918). Pictures and serial logs are in the job logs.
 
 
 ## What the versions needed
@@ -49,6 +54,8 @@ Found while making them boot; the settings are in `compat/versions.json` and the
 | 10.8 and 10.9 on QEMU | They hang with the host's processor model | `-cpu Penryn`. `uvm-vmm` needs nothing here |
 | 10.7 | OpenCore's HFS+ driver can't read a file that lies on the disk in more than eight pieces, and the kernel cache on Apple's recovery image does | `compat/ci/rewrite.sh` writes that one file again in one piece |
 | 10.7 and older | No kernel address randomization, so the kernel has one fixed place, which the firmware occupies | OpenCore `AllowRelocationBlock` |
+| 10.6 | The kernel stops at once, before it can print anything, on a processor it doesn't know; the newest it knows is Sandy Bridge | OpenCore presents a Nehalem (`nehalem` in `variants.json`) |
+| 10.6 and older | The kernel keeps one page for the firmware's memory map and later frees memory by it; UEFI firmware of today makes a longer one | OpenCore `RebuildAppleMemoryMap` and `SyncRuntimePermissions` |
 | 10.6 and older, 32-bit kernels | With PAE paging the processor loads four page directory pointers when paging starts, and the VMM has to do that when it emulates the register write | Patch 0002 |
 
 ## Running the check again
