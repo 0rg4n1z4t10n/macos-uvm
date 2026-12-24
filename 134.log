@@ -1,0 +1,247 @@
+== 134
+ROW tag                fw kernel  load1  ready    cmd
+ROW handover-trim-a   0.81   0.82  11.55  15.06  15.49 | guest: start 13.749977 mounted 13.770790 services 13.900916 data 14.222204 net 14.471 disk 14.386  start 14.26 listen 14.27 now 14.28 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 DISABLE=.
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 278 s
+{"host_time": 1798109648.500655, "guest": {"event": "ready", "version": 1, "pid": 29, "startNs": 22257517755, "listenNs": 22257753226, "nowNs": 22259950930}}
+== handover-trim: agent back under launchd 4.04 s after the signal
+/sbin/launchd
+       2
+       6
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk2s1 on /Volumes/uvmdata (hfs, local, journaled)
+/dev/disk3s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+  22.992 [System Event] [22197213191] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+  23.003 com.apple.xpc.launchd|2026-12-24 10:54:07.514401 (init_featureflags) <Notice>: Skipping boot-task
+  23.016 [System Event] [22219603578] [INFO] [Subsystem: launchd] [Event: init_featureflags] Skipping boot-task
+  23.027 com.apple.xpc.launchd|2026-12-24 10:54:07.514670 (EndpointSecurity) <Notice>: Skipping boot-task
+  23.039 [System Event] [22243967801] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+  23.049 com.apple.xpc.launchd|2026-12-24 10:54:07.514673 (rc.server) <Notice>: Skipping boot-task
+  23.060 [System Event] [22265513372] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+  23.069 com.apple.xpc.launchd|2026-12-24 10:54:07.514675 (tzinit) <Notice>: Skipping boot-task
+  23.078 [System Event] [22285581644] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+  23.088 com.apple.xpc.launchd|2026-12-24 10:54:07.514678 (dirhelper) <Notice>: Skipping boot-task
+  23.099 [System Event] [22305175654] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+  23.109 com.apple.xpc.launchd|2026-12-24 10:54:07.514680 (rootless-init) <Notice>: Skipping boot-task
+  23.120 [System Event] [22325638530] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+  23.131 com.apple.xpc.launchd|2026-12-24 10:54:07.514683 (finish-demo-restore) <Notice>: Skipping boot-task
+  23.141 [System Event] [22347235784] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+  23.151 com.apple.xpc.launchd|2026-12-24 10:54:07.514736 (systemstats) <Notice>: Skipping boot-task
+  23.162 [System Event] [22367933074] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+  23.175 com.apple.xpc.launchd|2026-12-24 10:54:07.514741 (prng_seedctl) <Notice>: Skipping boot-task
+  23.181 [System Event] [22387957555] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+  23.194 com.apple.xpc.launchd|2026-12-24 10:54:07.514792 (workload-properties-init) <Notice>: Skipping boot-task
+  23.209 [System Event] [22411014422] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+  23.224 com.apple.xpc.launchd|2026-12-24 10:54:07.514795 (init-exclavekit) <Notice>: Skipping boot-task
+  23.236 [System Event] [22440373616] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+  23.390 com.apple.xpc.launchd|2026-12-24 10:54:07.528405 (boot) <Notice>: Early boot complete. Continuing system boot.
+  23.407 [System Event] [22606819436] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+ROW handover-env-a   0.81   0.82   8.18  10.79  11.14 | guest: start 9.427969 mounted 9.440137 services 9.534043 data 9.874818 net 10.155 disk 10.126  start 9.99 listen 9.99 now 10.00 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 DISABLE=. BOOT_ARGS=serial=3 uvm.reboot-env=1
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 20 s
+uvmctl: no message from the guest in 60 s
+ @filesystems.lifs	1
+  15.693 @filesystems.hfs.kext	683.120.3
+  15.694 @BootCache	40
+  15.720 @!AFSCompression.!AFSCompressionTypeZlib	1.0.0
+  15.720 @!AFSCompression.!AFSCompressionTypeDataless	1.0.0d1
+  15.720 @filesystems.apfs	2332.140.13
+  15.720 >!AAHCIPort	384
+  15.720 @private.KextAudit	1.0
+  15.720 >!AHPET	1.8
+  15.720 >!AACPIButtons	6.1
+  15.720 >!ARTC	2.0.1
+  15.720 >!ASMBIOS	2.1
+  15.720 >!AAPIC	1.7
+  15.720 @!ASystemPolicy	2.0.0
+  15.728 @nke.applicationfirewall	406
+  15.734 |IOKitRegistryCompatibility	1
+  15.736 |EndpointSecurity	1
+  15.742 @Dont_Steal_Mac_OS_X	7.0.0
+  15.748 >!ADiskImages2	385.140.4
+  15.751 @kec.!AEncryptedArchive	1
+  15.755 >!ABSDKextStarter	3
+  15.773 |IOSurface	372.5.4
+  15.773 @filesystems.hfs.encodings.kext	1
+  15.773 >!ASyntheticGame!C	12.6.1
+  15.773 >!AXsanScheme	3
+  15.773 |IOAHCIBlock!S	362.100.1
+  15.773 >!AVirtIO	230.100.3
+  15.773 |IOSerial!F	11
+  15.776 |IOAHCI!F	308
+  15.778 >usb.!UHostPacketFilter	1.0
+  15.779 |IOUSB!F	900.4.2
+  15.784 >!AEFINVRAM	2.1
+  15.784 >!AEFIRuntime	2.1
+  15.784 |IOHID!F	2.0.0
+  15.786 |IOTimeSync!F	1340.15
+  15.807 |IOSkywalk!F	1.0
+  15.807 >mDNSOffloadUserClient	1.0.1b8
+  15.807 |IONetworking!F	3.4
+  15.807 >DiskImages	493.0.0
+  15.807 |IO!B!F	9.0.0
+  15.807 |IOReport!F	47
+  15.807 $quarantine	4
+  15.807 $sandbox	300.0
+  15.807 @kext.!AMatch	1.0.0d1
+  15.807 >!ASSE	1.0
+  15.812 >!ALockdownMode	1
+  15.812 >!AKeyStore	2
+  15.813 >!UTDM	556
+  15.819 |IOUSBMass!SDriver	259.100.1
+  15.819 |IOUSBHost!F	1.2
+  15.821 >!UHostMergeProperties	1.2
+  15.824 >usb.!UCommon	1.0
+  15.826 >!ABusPower!C	1.0
+  15.844 |IOSCSIBlockCommandsDevice	500.120.2
+  15.844 |IOSCSIArchitectureModel!F	500.120.2
+  15.844 >!AFDEKeyStore	28.30
+  15.844 >!AEffaceable!S	1.0
+  15.844 |IO!S!F	2.1
+  15.844 >!ACyrus	1
+  15.852 >!AMobileFileIntegrity	1.0.5
+  15.855 $!AImage4	7.0.0
+  15.859 @kext.CoreTrust	1
+  15.861 >!ACredentialManager	1.0
+  15.868 |CoreAnalytics!F	1
+  15.881 >!ASEPManager	1.0.1
+  15.884 >IOSlaveProcessor	1
+  15.913 >!AACPIPlatform	6.1
+  15.913 >!ASMC	3.1.9
+  15.913 |IOPCI!F	2.9
+  15.913 |IOACPI!F	1.4
+  15.913 >watchdog	1
+  15.913 @kec.pthread	1
+  15.913 @kec.XrtHostedXnu	1
+  15.913 @kec.Libm	1
+  15.913 @kec.Compression	1.0
+  15.913 @kec.corecrypto	14.0
+  15.913 
+  15.932 ** In Memory Panic Stackshot Succeeded ** Bytes Traced 12155 (Uncompressed 33808) **
+  15.944 SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+  15.961 SMCWDT::setWatchdogTimer ERROR: smcWriteKey failed (kSMCBadCommand)
+uvmctl: cannot connect to vm/vsock/connect: Connection refused
+  15.110 com.apple.xpaunchd|2026-12-24 10:55:02.689827 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.
+  15.136 com.apple.xpc.launchd|2026-12-24 10:55:02.733045 (system) <Notice>: entering ondemand mode
+ROW handover-services-a   0.95   0.96   8.88  11.31  11.60 | guest: start 9.925119 mounted 9.934704 services 10.027219 data 10.292038 net 10.544 disk 10.476  start 10.36 listen 10.38 now 10.38 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 153 s
+{"host_time": 1798109968.224084, "guest": {"event": "ready", "version": 1, "pid": 56, "startNs": 24221100469, "listenNs": 24221463637, "nowNs": 24239463745}}
+== handover-services: agent back under launchd 11.55 s after the signal
+/sbin/launchd
+     156
+      39
+/dev/disk3s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmdata (hfs, local, journaled)
+/dev/disk3s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+  17.445 com.apple.xpc.launchd|2026-12-24 10:59:19.618506 (EndpointSecurity) <Notice>: Skipping boot-task
+  17.461 [System Event] [16518629129] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+  17.471 com.apple.xpc.launchd|2026-12-24 10:59:19.618509 (rc.server) <Notice>: Skipping boot-task
+  17.482 [System Event] [16545733819] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+  17.492 com.apple.xpc.launchd|2026-12-24 10:59:19.618511 (tzinit) <Notice>: Skipping boot-task
+  17.501 [System Event] [16566006463] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+  17.511 com.apple.xpc.launchd|2026-12-24 10:59:19.618514 (dirhelper) <Notice>: Skipping boot-task
+  17.520 [System Event] [16584608277] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+  17.530 com.apple.xpc.launchd|2026-12-24 10:59:19.618516 (rootless-init) <Notice>: Skipping boot-task
+  17.541 [System Event] [16604154246] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+  17.553 com.apple.xpc.launchd|2026-12-24 10:59:19.618519 (finish-demo-restore) <Notice>: Skipping boot-task
+  17.565 [System Event] [16627212054] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+  17.576 com.apple.xpc.launchd|2026-12-24 10:59:19.618570 (systemstats) <Notice>: Skipping boot-task
+  17.590 [System Event] [16650821572] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+  17.603 com.apple.xpc.launchd|2026-12-24 10:59:19.618573 (prng_seedctl) <Notice>: Skipping boot-task
+  17.615 [System Event] [16676853927] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+  17.628 com.apple.xpc.launchd|2026-12-24 10:59:19.618622 (workload-properties-init) <Notice>: Skipping boot-task
+  17.641 [System Event] [16701823115] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+  17.655 com.apple.xpc.launchd|2026-12-24 10:59:19.618625 (init-exclavekit) <Notice>: Skipping boot-task
+  17.665 [System Event] [16728447899] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+  17.792 com.apple.xpc.launchd|2026-12-24 10:59:19.637619 (boot) <Notice>: Early boot complete. Continuing system boot.
+  17.807 [System Event] [16866136571] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+  23.099 com.apple.xpc.launchd|2026-12-24 10:59:20.299061 (cache-tag) <Notice>: Skipping boot-task
+  23.135 [System Event] [22173323621] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+  23.135 com.apple.xpc.launchd|2026-12-24 10:59:20.299063 (system) <Notice>: exiting ondemand mode
+     158
+PID	Status	Label
+-	0	com.apple.mobile.obliteration
+-	0	com.apple.security.cryptexd
+-	0	com.apple.CoreAuthentication.daemon
+75	0	com.apple.coreservicesd
+-	0	com.apple.cvmsServ
+-	0	com.apple.hdiejectd
+-	0	com.apple.storagekitd
+-	0	com.apple.storereceiptinstaller
+87	0	com.apple.mobileactivationd
+-	0	com.apple.iconservices.iconservicesagent
+-	0	com.apple.asr
+-	0	com.apple.audiomxd
+46	0	com.apple.syslogd
+-	0	com.apple.afpfs_checkafp
+-	0	com.apple.AppSSOAgent.login
+-	0	com.apple.diagnosticservicesd
+51	0	com.apple.securityd
+-	0	com.apple.ocspd
+30	0	com.apple.UserEventAgent-System
+-	0	com.apple.bosreporter
+-	0	com.apple.diskimagesiod
+-	0	com.apple.installd
+-	0	com.apple.system_installd
+-	0	com.apple.automation.trampoline
+-	0	com.apple.lightsoutmanagementRecoveryOSd
+71	0	com.apple.tccd.system
+-	0	com.apple.applekeystored
+44	0	com.apple.kernelmanagerd
+-	0	com.apple.ctkd
+-	0	com.apple.xpc.roleaccountd
+92	0	com.apple.mDNSResponderHelper.reloaded
+-	0	com.apple.findmymacmessenger
+-	0	com.apple.secinitd
+-	0	com.apple.fskit.fskit_helper
+-	0	com.apple.kuncd
+-	0	com.apple.corecaptured
+-	0	com.apple.diskimagesiod.spb
+-	0	com.apple.filesystems.userfs_helper
+58	0	com.apple.KernelEventAgent
+-	0	com.apple.hidd
+-	78	com.apple.cmio.registerassistantservice
+94	0	com.apple.kernelmanager_helper
+82	0	com.apple.runningboardd
+-	0	com.apple.tzlinkd
+-	0	com.apple.tmp_cleaner
+97	0	com.apple.filesystems.fskitd
+-	0	com.apple.diagnosticd
+34	0	com.apple.powerd
+-	0	com.apple.authd
+-	0	com.apple.mobile.NRDUpdated
+112	0	com.apple.airportd
+-	0	com.apple.audio.coreaudiod
+-	0	com.apple.akd
+43	0	com.apple.iconservices.iconservicesd
+79	0	com.apple.containermanagerd.system
+86	0	com.apple.systemkeychain
+-	0	com.apple.filesystems.userfsd
+-	0	com.apple.storeaccountd
+-	0	com.apple.appleh16camerad
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: #
+/etc/resolv.conf: # macOS Notice
+/etc/resolv.conf: #
+curl: (6) Could not resolve host: github.com
+000 dns 0.000000
+DNS configuration
+
+resolver #1
+  flags    : 
+  reach    : 0x00000000 (Not Reachable)
+
+resolver #2
+  domain   : local
+  options  : mdns
+  timeout  : 5
+  flags    : 
+  reach    : 0x00000000 (Not Reachable)
+[exit 0 after 693 s]

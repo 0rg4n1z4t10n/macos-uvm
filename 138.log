@@ -1,0 +1,45 @@
+== 138
+ROW tag                fw kernel  load1  ready    cmd
+ROW trim-a              -      -      -  12.42  12.65 | guest: net disk  start 11.52 listen 11.52 now 11.52 | REBUILD=1 BOOT_TIMEOUT=100 PID1= TRIM=1 JOB=agent DISABLE=. BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 28 s
+ROW restoreenv-log   1.39   1.41  10.53  17.28  17.72 | guest: net disk  start 15.91 listen 15.91 now 15.91 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 -restore
+  13.232 com.apple.xpc.launchd|2026-12-24 11:04:55.954247 <Notice>: boot-mode set by sysctl: restore
+  13.306 com.apple.xpc.launchd|2026-12-24 11:04:55.973991 <Notice>: BaseSystem environment starting.
+  13.318 com.apple.xpc.launchd|2026-12-24 11:04:56.039487 (system) <Notice>: entering ondemand mode
+  13.347 com.apple.xpc.launchd|2026-12-24 11:04:56.075010 (exclaves-boot) <Notice>: Doing boot task
+  13.371 com.apple.xpc.launchd|2026-12-24 11:04:56.075407 (mount-phase-1) <Notice>: Doing boot task
+  15.128 com.apple.xpc.launchd|2026-12-24 11:04:57.864877 (data-protection) <Notice>: Doing boot task
+  15.160 com.apple.xpc.launchd|2026-12-24 11:04:57.881723 (data-protection) <Notice>: opt[System Event] [13770142935] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+  15.181 [System Event] [13770173450] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Doing boot task
+  15.191 [System Event] [13770181655] [INFO] [Subsystem: launchd] [Event: data-protection] Doing boot task
+  15.213 [System Event] [13770199350] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Doing boot task
+  15.226 com.apple.xpc.launchd|2026-12-24 11:04:57.881970 (detect-installed-roots) <Notice>: Doing boot task
+  15.287 com.apple.xpc.launchd|2026-12-24 11:04:57.882628 (select-boot-mode) <Notice>: Doing boot task
+  15.308 com.apple.xpc.launchd|2026-12-24 11:04:57.882647 (commit-boot-mode) <Notice>: Doing boot task
+  15.317 com.apple.xpc.launchd|2026-12-24 11:04:57.882652 <Notice>: boot-mode committed: restore
+  15.328 com.apple.xpc.launchd|2026-12-24 11:04:57.882660 (auto-pivot-root) <Notice>: Doing boot task
+  15.340 com.apple.xpc.launchd|2026-12-24 11:04:57.882673 (allow-non-platform-code) <Notice>: Doing boot task
+  15.371 [System Event] [13994620736] [INFO] [Subsystem: launchd] [Event: select-boot-mode] Doing boot task
+  15.382 [System Event] [14005465516] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+  15.393 [System Event] [14016233074] [INFO] [Subsystem: launchd] [Event: auto-pivot-root] Doing boot task
+  15.405 [System Event] [14027207029] [INFO] [Subsystem: launchd] [Event: allow-non-platform-code] Doing boot task
+  15.442 >: Doing boot task
+  16.784 com.apple.xpc.launchd|2026-12-24 11:04:59.496261 (sandbox-enable-root-translation) <Notice>: Doing boot task
+  16.795 com.apple.xpc.launchd|2026-12-24 11:04:59.496663 (rc.cdrom) <Notice>: Doing boot task
+  16.839 com.apple.xpc.launchd|2026-12-24 11:04:59.568607 (init-with-data-volume) <Notice>: Doing boot task
+  16.858 com.apple.xpc.launchd|2026-12-24 11:04:59.586231 (fips) <Notice>: Doing boot task
+  16.924 com.apple.xpc.launchd|2026-12-24 11:04:59.628249 (cache-start) <Notice>: Doing b[System Event] [15540692647] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot ta
+  16.963 [System Event] [15540926953] [INFO] [Subsystem: launchd] [Event: sandbox-enable-root-translation] Doing boot task
+  16.979 [System Event] [15540974326] [INFO] [Subsystem: launchd] [Event: rc.cdrom] Doing boot task
+  17.014 [System Event] [15541207938] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+  17.047 [System Event] [15541303558] [INFO] [Subsystem: launchd] [Event: fips] Doing boot task
+  17.080 [System Event] [15541386770] [INFO] [Subsystem: launchd] [Event: cache-start] Doing boot task
+  17.572 com.apple.xpc.launchd|2026-12-24 11:04:59.672213 (boot) <Notice>: Early boot complete. Continuing system boot.
+  17.588 [System Event] [16206487318] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+  17.804 com.apple.xpc.launchd|2026-12-24 11:04:59.692058 (system) <Notice>: exiting ondemand mode
+ROW restoreenv-1        -      -      -  10.81  11.06 | guest: net disk  start 10.13 listen 10.13 now 10.14 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 -restore
+ROW restore-2           -      -      -  11.76  12.10 | guest: net disk  start 11.08 listen 11.08 now 11.08 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 -restore
+ROW trim-3              -      -      -  12.90  13.15 | guest: net disk  start 12.23 listen 12.23 now 12.23 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW base-3              -      -      -   9.63   9.98 | guest: start 8.442883 mounted 8.455353 services 8.501386 data 8.759105 net 8.963 disk 8.978  start 8.85 listen 8.85 now 8.86 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+[exit 0 after 199 s]

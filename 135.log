@@ -1,0 +1,84 @@
+== 135
+ROW tag                fw kernel  load1  ready    cmd
+Identifier=node
+CodeDirectory v=20500 size=979248 flags=0x10000(runtime) hashes=30591+7 location=embedded
+Signature size=8987
+TeamIdentifier=HX7739G8FX
+node-adhoc: replacing existing signature
+ROW signed-a         0.90   0.91  12.97  15.87  16.28 | guest: start 14.450618 mounted 14.461661 services 14.576694 data 14.949872 net 15.164 disk 15.098  start 14.98 listen 14.99 now 14.99 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 11 s
+== process 1 alone
+ok     0.29 s  id                                                           | uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+ok     3.03 s  sw_vers -productVersion                                      | 15.8.3
+ok     0.35 s  ls -la /Users /tmp /var/folders | head -5                    | lrwxr-xr-x@ 1 root  wheel  11 Nov  5 08:23 /tmp -> private/tmp / lrwxr-xr-x  1 root  admin  25 Nov  5 08:23 /Users -> System/Volumes/Data/Users /  / /
+ok     0.24 s  mktemp -d                                                    | /var/tmp/tmp.QHV9eT3t3L
+ok     0.21 s  /usr/bin/true                                                | 
+x 137   0.35 s  /Volumes/x/node-dev --version                                | 
+ok     1.14 s  /Volumes/x/node-adhoc -e 'require("dns").lookup("github.com" | 172.182.252.133
+ok     0.53 s  /Volumes/x/node-adhoc -e 'require("https").get("https://gith | 200
+ok     0.87 s  curl -sS -m 15 -o /dev/null -w '%{http_code}' https://github | 200
+x 1    0.72 s  security find-certificate -a /System/Library/Keychains/Syste | 0
+ok     0.30 s  security verify-cert -u https://github.com 2>&1 | tail -1    |         Verify certificate(s).
+x 1    0.47 s  codesign -v /bin/ls                                          | /bin/ls: CSSMERR_TP_NOT_TRUSTED / In architecture: x86_64
+x 1    0.27 s  codesign -v /Volumes/x/node-dev                              | /Volumes/x/node-dev: invalid signature (code or signature have been modified) / In architecture: x86_64
+x 1    0.37 s  defaults read /System/Library/CoreServices/SystemVersion Pro | 2026-12-24 11:01:17.516 defaults[36:474]  / The domain/default pair of (/System/Library/CoreServices/SystemVersion, ProductVersion) does not exist
+x 1    0.28 s  defaults write com.github.uvm.test a 1; defaults read com.gi | 2026-12-24 11:01:17.828 defaults[38:482] Could not write domain com.github.uvm.test; exiting / 2026-12-24 11:01:17.844 defaults[39:485]  / The domain/
+x 1    3.55 s  hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.d | 
+ok     1.25 s  diskutil list | head -3                                      | Unable to run because unable to use the DiskManagement framework. / Common reasons include, but are not limited to, the DiskArbitration / framework be
+ok     0.24 s  sw=$(sysctl -n hw.ncpu); echo $sw cpus                       | 4 cpus
+ok     0.42 s  perl -e 'print "perl $]\n"'                                  | perl 5.034001
+ok     0.24 s  tar --version                                                | bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 
+ok     0.40 s  logger hello; log show --last 1m 2>&1 | tail -1              | log: Could not open local log store: Connection to logd failed
+ok     0.23 s  launchctl print system 2>&1 | head -2                        | Could not print domain: 141: Reentrancy avoided
+ok     0.27 s  scutil --dns | head -3                                       | No DNS configuration available
+ok     0.44 s  pkgutil --pkgs 2>&1 | head -2                                | 
+x 70   0.35 s  pwd_mkdb -h 2>&1 | head -1; dscl . -read /Users/root UserShe | /bin/sh: pwd_mkdb: command not found / Operation failed with error: eServerError
+x 1    0.49 s  su root -c 'echo su works'                                   | su: Sorry
+x 127   0.21 s  sudo -n true                                                 | /bin/sh: sudo: command not found
+ok     0.29 s  date; ls -la /etc/localtime                                  | Thu Dec 24 11:01:26 UTC 2026 / lrwxr-xr-x  1 root  wheel  36 Dec 24 11:00 /etc/localtime -> /var/db/timezone/zoneinfo/US/Pacific
+ok     0.23 s  softwareupdate --history 2>&1 | head -2                      | /bin/sh: softwareupdate: command not found
+  15.356 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  15.372 AMFI: code signature validation failed.
+  15.409 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  15.424 AMFI: code signature validation failed.
+  15.439 AMFI: [non-fatal] unable to accelerate context: uvm-net-555549443d69d6017823339084da540c377130ef | 245
+  31.008 AMFI: code signature validation failed.
+  31.030 bool _checkBrokenSignatureWithTeamIDFatal(LazyPath *, struct cs_blob *): no registered daemon port for check_broken_signature_with_teamid_fatal
+  31.035 AMFI: When validating /Volumes/x/node-dev:
+  31.340 AMFI: '/Volumes/x/node-adhoc' is adhoc signed.
+  31.351 AMFI: code signature validation failed.
+  36.141 AMFI: [non-fatal] unable to accelerate context: com.apple.defaults | 245
+  36.774 AMFI: [non-fatal] unable to accelerate context: com.apple.hdiutil | 245
+tmpfs on /Volumes/x (tmpfs, local)
+== launchd, 15 s after the hand-over
+ok     0.65 s  id                                                           | uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+ok     1.58 s  sw_vers -productVersion                                      | 15.8.3
+ok     0.69 s  ls -la /Users /tmp /var/folders | head -5                    | lrwxr-xr-x@ 1 root  wheel  11 Nov  5 08:23 /tmp -> private/tmp / lrwxr-xr-x  1 root  admin  25 Nov  5 08:23 /Users -> System/Volumes/Data/Users /  / /
+ok     0.36 s  mktemp -d                                                    | /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/tmp.hJqBFeWcxD
+ok     0.32 s  /usr/bin/true                                                | 
+ok     1.71 s  /Volumes/x/node-dev --version                                | v24.24.0
+ok     2.64 s  /Volumes/x/node-adhoc -e 'require("dns").lookup("github.com" | Error: getaddrinfo ENOTFOUND github.com /     at GetAddrInfoReqWrap.onlookup [as oncomplete] (node:dns:112:26) { /   errno: -3008, /   code: 'ENOTFOUN
+x 1    2.18 s  /Volumes/x/node-adhoc -e 'require("https").get("https://gith | node:events:505 /     throw er; // Unhandled 'error' event /     ^ /  / Error: getaddrinfo ENOTFOUND github.com /     at GetAddrInfoReqWrap.onlookupal
+x 6    5.44 s  curl -sS -m 15 -o /dev/null -w '%{http_code}' https://github | curl: (6) Could not resolve host: github.com / 000
+ok     0.92 s  security find-certificate -a /System/Library/Keychains/Syste | 154
+ok     0.55 s  security verify-cert -u https://github.com 2>&1 | tail -1    |         Verify certificate(s).
+ok     0.81 s  codesign -v /bin/ls                                          | 
+ok     2.17 s  codesign -v /Volumes/x/node-dev                              | 
+ok     0.45 s  defaults read /System/Library/CoreServices/SystemVersion Pro | 15.8.3
+ok     0.83 s  defaults write com.github.uvm.test a 1; defaults read com.gi | 1
+ok     4.99 s  hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.d | /dev/disk4s1        	Apple_HFS                      	/Volumes/t
+ok     3.25 s  diskutil list | head -3                                      | /dev/disk0 (internal, physical): /    #:                       TYPE NAME                    SIZE       IDENTIFIER /    0:      GUID_partition_scheme  
+ok     0.27 s  sw=$(sysctl -n hw.ncpu); echo $sw cpus                       | 4 cpus
+ok     0.25 s  perl -e 'print "perl $]\n"'                                  | perl 5.034001
+ok     0.22 s  tar --version                                                | bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 
+ok     0.23 s  logger hello; log show --last 1m 2>&1 | tail -1              | log: Could not open local log store: Connection to logd failed
+ok     0.24 s  launchctl print system 2>&1 | head -2                        | system = { / 	type = system
+ok     0.25 s  scutil --dns | head -3                                       | DNS configuration /  / resolver #1
+ok     0.25 s  pkgutil --pkgs 2>&1 | head -2                                | 
+x 56   0.34 s  pwd_mkdb -h 2>&1 | head -1; dscl . -read /Users/root UserShe | /bin/sh: pwd_mkdb: command not found / <dscl_cmd> DS Error: -14136 (eDSRecordNotFound)
+x 1    0.24 s  su root -c 'echo su works'                                   | su: Sorry
+x 127   0.19 s  sudo -n true                                                 | /bin/sh: sudo: command not found
+ok     0.24 s  date; ls -la /etc/localtime                                  | Thu Dec 24 11:02:29 UTC 2026 / lrwxr-xr-x  1 root  wheel  36 Dec 24 11:00 /etc/localtime -> /var/db/timezone/zoneinfo/US/Pacific
+ok     0.21 s  softwareupdate --history 2>&1 | head -2                      | /bin/sh: softwareupdate: command not found
+[exit 0 after 151 s]

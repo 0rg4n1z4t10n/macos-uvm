@@ -1,0 +1,19 @@
+== 137
+ROW tag                fw kernel  load1  ready    cmd
+ROW base-a              -      -      -   8.80   9.34 | guest: start 7.650105 mounted 7.661602 services 7.710376 data 7.949809 net 8.284 disk 8.301  start 8.02 listen 8.03 now 8.04 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 9 s
+/dev/disk3s1      2871 1914       871    69%   59325 8921560    1%   /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.G1C6dGJliZ
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.G1C6dGJliZ/System/Library/dyld/dyld_shared_cache_x86_64: 3 extents, 770.5 MB; first [(0, 419430400), (419430400, 16777216), (436207616, 334278656)]
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.G1C6dGJliZ/System/Library/dyld/dyld_shared_cache_x86_64.01: 1 extents, 121.3 MB; first [(0, 121257984)]
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/extents.py", line 10, in <module>
+    _, length, start = struct.unpack("=Iqq", fcntl.fcntl(f, F_LOG2PHYS_EXT, struct.pack("=Iqq", 0, size - at, at)))
+                                             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 45] Operation not supported
+
+real	0m3.044s
+user	0m0.018s
+sys	0m0.907s
+cleared, zstd -3 -T0:  1078170808 bytes of 2919180 KB on disk
+[exit 0 after 55 s]

@@ -1,0 +1,50 @@
+{"channel": "vsock", "test": "connect", "result": {"n": 100, "min": 0.018769999996948172, "median": 0.04740599990782357, "p95": 0.10305299997526163}}
+{"channel": "vsock", "test": "ping", "result": {"n": 100, "min": 2.047080000011192, "median": 2.7735555000845125, "p95": 3.4583080000629707}}
+{"channel": "vsock", "test": "echo", "result": {"n": 100, "min": 1.8910400001459493, "median": 2.275767000014639, "p95": 8.777713999961634}}
+{"channel": "vsock", "test": "true", "result": {"n": 100, "min": 7.100020000052609, "median": 10.09434549996513, "p95": 20.256128000028184}}
+{"channel": "vsock", "test": "sh", "result": {"n": 87, "min": 12.51949299989974, "median": 18.00961300000381, "p95": 50.13138999993316}}
+{"channel": "vsock", "test": "1x true", "result": {"n": 5, "min": 9.95051599988983, "median": 13.333969000086654, "p95": 15.744537000045966}}
+{"channel": "vsock", "test": "4x true", "result": {"n": 5, "min": 27.951716999950804, "median": 37.83698100005495, "p95": 60.01851800010627}}
+{"channel": "vsock", "test": "16x true", "result": {"n": 5, "min": 190.01560599986078, "median": 313.16147500001534, "p95": 510.0238290001471}}
+{"channel": "vsock", "test": "to guest", "result": {"MB/s": 51.80505223664747, "bytes": 67108864, "seconds": 1.2954115689999526}}
+{"channel": "vsock", "test": "from guest", "result": {"MB/s": 60.49082500359634, "bytes": 67108864, "seconds": 1.1094056659999296}}
+{"channel": "vsock", "test": "while to", "result": {"echo": {"n": 100, "min": 2.4499919998106634, "median": 3.129549000050247, "p95": 4.187322000007043}, "ping": {"n": 100, "min": 2.5144779999664024, "median": 4.501531000073555, "p95": 10.107202999961373}, "bulk MB/s": 35.16075626343864}}
+{"channel": "vsock", "test": "while from", "result": {"echo": {"n": 100, "min": 1.7479480000019976, "median": 4.019686500100761, "p95": 7.0065769998564065}, "ping": {"n": 100, "min": 2.7195329998903617, "median": 5.221061999918675, "p95": 8.152523000035217}, "bulk MB/s": 37.71397680505399}}
+{"channel": "vsock", "test": "data", "result": "ok"}
+{"channel": "vsock", "test": "stderr, exit code", "result": "ok"}
+{"channel": "vsock", "test": "signal", "result": "ok"}
+{"channel": "vsock", "test": "terminal, resize", "result": "ok"}
+{"channel": "ssh", "test": "connect", "result": {"n": 97, "min": 15.002555999899414, "median": 18.88580800005002, "p95": 30.78532999984418}}
+{"channel": "ssh", "test": "ping", "result": null}
+{"channel": "ssh", "test": "echo", "result": {"n": 100, "min": 3.1189530000119703, "median": 3.5650784999461393, "p95": 4.075578999845675}}
+{"channel": "ssh", "test": "true", "result": {"n": 11, "min": 120.36647700006142, "median": 171.75628900008633, "p95": 369.07272100006594}}
+{"channel": "ssh", "test": "sh", "result": {"n": 6, "min": 256.2821599999552, "median": 281.7334104998963, "p95": 548.1456889999663}}
+{"channel": "ssh", "test": "1x true", "result": {"n": 5, "min": 174.9633150000136, "median": 206.105129999969, "p95": 237.01510099999723}}
+{"channel": "ssh", "test": "4x true", "result": {"n": 5, "min": 296.8724079998992, "median": 403.5637660001612, "p95": 576.1536490001617}}
+{"channel": "ssh", "test": "16x true", "result": {"n": 4, "min": 1309.355106999874, "median": 1757.3436454999865, "p95": 2103.948882000168}}
+{"channel": "ssh", "test": "to guest", "result": {"MB/s": 17.48670664780751, "bytes": 22532096, "seconds": 1.2885271340001054}}
+{"channel": "ssh", "test": "from guest", "result": {"MB/s": 42.20129212143317, "bytes": 76042240, "seconds": 1.801893643000085}}
+{"channel": "ssh", "test": "while to", "result": {"echo": {"n": 100, "min": 2.694731000019601, "median": 4.840090000016062, "p95": 6.448620000128358}, "ping": {"n": 11, "min": 171.7363079999359, "median": 199.60973000002014, "p95": 262.4231669999517}, "bulk MB/s": 20.610066589301795}}
+{"channel": "ssh", "test": "while from", "result": {"echo": {"n": 100, "min": 2.756030999989889, "median": 4.693506499961586, "p95": 22.163077999948655}, "ping": {"n": 7, "min": 224.7228730000188, "median": 287.53368100001353, "p95": 416.24148500000047}, "bulk MB/s": 22.5523403982795}}
+{"channel": "ssh", "test": "data", "result": "ok"}
+{"channel": "ssh", "test": "stderr, exit code", "result": "ok"}
+{"channel": "ssh", "test": "signal", "result": {"error": "timed out"}}
+{"channel": "ssh", "test": "terminal, resize", "result": "ok"}
+{"channel": "ssh+cm", "test": "connect", "result": null}
+{"channel": "ssh+cm", "test": "ping", "result": null}
+{"channel": "ssh+cm", "test": "echo", "result": {"n": 100, "min": 3.767415000083929, "median": 4.501749500036567, "p95": 5.781705999879705}}
+{"channel": "ssh+cm", "test": "true", "result": {"n": 42, "min": 37.859105000052296, "median": 46.11652400001276, "p95": 55.26429800011101}}
+{"channel": "ssh+cm", "test": "sh", "result": {"n": 36, "min": 43.73465799994847, "median": 50.104643999929976, "p95": 76.2045550000039}}
+{"channel": "ssh+cm", "test": "1x true", "result": {"n": 5, "min": 40.11504300001434, "median": 42.14027100010753, "p95": 46.924570999863136}}
+{"channel": "ssh+cm", "test": "4x true", "result": {"n": 5, "min": 74.84836699995867, "median": 85.9459450000486, "p95": 99.40295900014462}}
+{"channel": "ssh+cm", "test": "16x true", "result": {"n": 5, "min": 293.1990399999904, "median": 373.4828289998404, "p95": 439.84220499987714}}
+{"channel": "ssh+cm", "test": "to guest", "result": {"MB/s": 27.06665870727196, "bytes": 31584256, "seconds": 1.1669063530000585}}
+{"channel": "ssh+cm", "test": "from guest", "result": {"MB/s": 35.65110556884492, "bytes": 67108864, "seconds": 1.8823782020001545}}
+{"channel": "ssh+cm", "test": "while to", "result": {"echo": {"n": 100, "min": 4.055628999822147, "median": 7.619010999974307, "p95": 12.265636999927665}, "ping": {"n": 19, "min": 68.90148399997997, "median": 89.1702249998616, "p95": 226.2002830000256}, "bulk MB/s": 21.576185657748134}}
+{"channel": "ssh+cm", "test": "while from", "result": {"echo": {"n": 100, "min": 4.51730800000405, "median": 9.634587499931513, "p95": 20.45361800014689}, "ping": {"n": 19, "min": 69.01063999998769, "median": 101.01736199999323, "p95": 190.17982999980632}, "bulk MB/s": 23.52794218673642}}
+{"channel": "ssh+cm", "test": "data", "result": "ok"}
+{"channel": "ssh+cm", "test": "stderr, exit code", "result": "ok"}
+{"channel": "ssh+cm", "test": "signal", "result": {"error": "timed out"}}
+{"channel": "ssh+cm", "test": "terminal, resize", "result": "ok"}
+{"channel": "ssh/vsock", "test": "open", "result": {"error": "/bin/sh: exit code 255 uvmctl: nobody is listening on guest port 22"}}
+{"channel": "ssh/vsock+cm", "test": "open", "result": {"error": "no ssh master connection"}}

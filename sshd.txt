@@ -1,0 +1,820 @@
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Accepted publickey for root from 192.168.65.1 port 49493 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49493:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49493
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49494
+Connection closed by 192.168.65.1 port 49495
+Connection closed by 192.168.65.1 port 49496
+Connection closed by 192.168.65.1 port 49497
+Connection closed by 192.168.65.1 port 49498
+Connection closed by 192.168.65.1 port 49499
+Connection closed by 192.168.65.1 port 49500
+Connection closed by 192.168.65.1 port 49501
+Connection closed by 192.168.65.1 port 49502
+Connection closed by 192.168.65.1 port 49503
+Connection closed by 192.168.65.1 port 49504
+Connection closed by 192.168.65.1 port 49505
+Connection closed by 192.168.65.1 port 49506
+Connection closed by 192.168.65.1 port 49507
+Connection closed by 192.168.65.1 port 49508
+Connection closed by 192.168.65.1 port 49509
+Connection closed by 192.168.65.1 port 49510
+Connection closed by 192.168.65.1 port 49511
+Connection closed by 192.168.65.1 port 49512
+Connection closed by 192.168.65.1 port 49513
+Connection closed by 192.168.65.1 port 49514
+Connection closed by 192.168.65.1 port 49515
+Connection closed by 192.168.65.1 port 49516
+Connection closed by 192.168.65.1 port 49517
+Connection closed by 192.168.65.1 port 49518
+Connection closed by 192.168.65.1 port 49519
+Connection closed by 192.168.65.1 port 49520
+Connection closed by 192.168.65.1 port 49521
+Connection closed by 192.168.65.1 port 49522
+Connection closed by 192.168.65.1 port 49523
+Connection closed by 192.168.65.1 port 49524
+Connection closed by 192.168.65.1 port 49525
+Connection closed by 192.168.65.1 port 49526
+Connection closed by 192.168.65.1 port 49527
+Connection closed by 192.168.65.1 port 49528
+Connection closed by 192.168.65.1 port 49529
+Connection closed by 192.168.65.1 port 49530
+Connection closed by 192.168.65.1 port 49531
+Connection closed by 192.168.65.1 port 49532
+Connection closed by 192.168.65.1 port 49533
+Connection closed by 192.168.65.1 port 49534
+Connection closed by 192.168.65.1 port 49535
+Connection closed by 192.168.65.1 port 49536
+Connection closed by 192.168.65.1 port 49537
+Connection closed by 192.168.65.1 port 49538
+Connection closed by 192.168.65.1 port 49539
+Connection closed by 192.168.65.1 port 49540
+Connection closed by 192.168.65.1 port 49541
+Connection closed by 192.168.65.1 port 49542
+Connection closed by 192.168.65.1 port 49543
+Connection closed by 192.168.65.1 port 49544
+Connection closed by 192.168.65.1 port 49545
+Connection closed by 192.168.65.1 port 49546
+Connection closed by 192.168.65.1 port 49547
+Connection closed by 192.168.65.1 port 49548
+Connection closed by 192.168.65.1 port 49549
+Connection closed by 192.168.65.1 port 49550
+Connection closed by 192.168.65.1 port 49551
+Connection closed by 192.168.65.1 port 49552
+Connection closed by 192.168.65.1 port 49553
+Connection closed by 192.168.65.1 port 49554
+Connection closed by 192.168.65.1 port 49555
+Connection closed by 192.168.65.1 port 49556
+Connection closed by 192.168.65.1 port 49557
+Connection closed by 192.168.65.1 port 49558
+Connection closed by 192.168.65.1 port 49559
+Connection closed by 192.168.65.1 port 49560
+Connection closed by 192.168.65.1 port 49561
+Connection closed by 192.168.65.1 port 49562
+Connection closed by 192.168.65.1 port 49563
+Connection closed by 192.168.65.1 port 49564
+Connection closed by 192.168.65.1 port 49565
+Connection closed by 192.168.65.1 port 49566
+Connection closed by 192.168.65.1 port 49567
+Connection closed by 192.168.65.1 port 49568
+Connection closed by 192.168.65.1 port 49569
+Connection closed by 192.168.65.1 port 49570
+Connection closed by 192.168.65.1 port 49571
+Connection closed by 192.168.65.1 port 49572
+Connection closed by 192.168.65.1 port 49573
+Connection closed by 192.168.65.1 port 49574
+Connection closed by 192.168.65.1 port 49575
+Connection closed by 192.168.65.1 port 49576
+Connection closed by 192.168.65.1 port 49577
+Connection closed by 192.168.65.1 port 49578
+Connection closed by 192.168.65.1 port 49579
+Connection closed by 192.168.65.1 port 49580
+Connection closed by 192.168.65.1 port 49581
+Connection closed by 192.168.65.1 port 49582
+Connection closed by 192.168.65.1 port 49583
+Connection closed by 192.168.65.1 port 49584
+Connection closed by 192.168.65.1 port 49585
+Connection closed by 192.168.65.1 port 49586
+Connection closed by 192.168.65.1 port 49587
+Connection closed by 192.168.65.1 port 49588
+Connection closed by 192.168.65.1 port 49589
+Connection closed by 192.168.65.1 port 49590
+Connection closed by 192.168.65.1 port 49591
+Accepted publickey for root from 192.168.65.1 port 49592 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49592
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49593 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49593:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49593
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49594 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49594:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49594
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49595 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49595:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49595
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49596 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49596:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49596
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49597 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49597:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49597
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49598 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49598:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49598
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49599 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49599:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49599
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49600 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49600:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49600
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49601 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49601:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49601
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49603 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49603:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49603
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49604 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49604:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49604
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49605 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49605:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49605
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49606 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49606:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49606
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49608 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49608:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49608
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49609 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49609:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49609
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49610 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49610:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49610
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49611 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49611:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49611
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49612 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49612:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49612
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49613 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49613:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49613
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49614 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49614:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49614
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49615 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49615:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49615
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49616 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49616:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49616
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49617 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49618 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49619 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49620 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49618:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49618
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49617:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49617
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49620:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49620
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49619:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49619
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49623 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49622 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49624 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49621 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49621:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49621
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49622:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49622
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49624:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49624
+Received disconnect from 192.168.65.1 port 49623:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49623
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49627 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49625 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49628 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49626 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49627:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49627
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49628:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49628
+Received disconnect from 192.168.65.1 port 49626:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49626
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49625:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49625
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49630 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49629 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49632 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49631 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49629:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49629
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49630:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49630
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49632:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49632
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49631:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49631
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49636 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49634 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49635 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49633 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49636:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49636
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49635:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49635
+Received disconnect from 192.168.65.1 port 49633:11: disconnected by user
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Disconnected from user root 192.168.65.1 port 49633
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49634:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49634
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49637 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49638 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49642 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49640 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49643 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49639 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49645 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49647 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49644 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49641 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49646 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49649 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49643:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49643
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49638:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49638
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49637:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49637
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49640:11: disconnected by user
+Received disconnect from 192.168.65.1 port 49644:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49644
+Received disconnect from 192.168.65.1 port 49645:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49645
+Disconnected from user root 192.168.65.1 port 49640
+Received disconnect from 192.168.65.1 port 49642:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49642
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49649:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49649
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49647:11: disconnected by user
+Received disconnect from 192.168.65.1 port 49639:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49639
+Disconnected from user root 192.168.65.1 port 49647
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49650 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49648 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Received disconnect from 192.168.65.1 port 49646:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49646
+Accepted publickey for root from 192.168.65.1 port 49652 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Received disconnect from 192.168.65.1 port 49641:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49641
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49651 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49650:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49650
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49648:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49648
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49651:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49651
+Received disconnect from 192.168.65.1 port 49652:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49652
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49656 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49655 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49657 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49660 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49663 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49664 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49661 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Received disconnect from 192.168.65.1 port 49656:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49656
+Accepted publickey for root from 192.168.65.1 port 49658 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49659 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49667 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49662 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49657:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49657
+Accepted publickey for root from 192.168.65.1 port 49666 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49660:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49660
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49665 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49669 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49668 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Received disconnect from 192.168.65.1 port 49661:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49661
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49659:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49659
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49658:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49658
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49667:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49667
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49663:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49663
+Received disconnect from 192.168.65.1 port 49655:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49655
+Received disconnect from 192.168.65.1 port 49662:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49662
+Received disconnect from 192.168.65.1 port 49664:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49664
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49670 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49666:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49666
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49668:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49668
+Received disconnect from 192.168.65.1 port 49665:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49665
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49669:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49669
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49670:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49670
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49671 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49673 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49677 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49681 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49676 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49682 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49678 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49674 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49680 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49683 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49672 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49686 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49684 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49679 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49685 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49675 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49681:11: disconnected by user
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Disconnected from user root 192.168.65.1 port 49681
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49676:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49676
+Received disconnect from 192.168.65.1 port 49680:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49680
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49682:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49682
+Received disconnect from 192.168.65.1 port 49673:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49673
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49678:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49678
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49671:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49671
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49672:11: disconnected by user
+Received disconnect from 192.168.65.1 port 49686:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49686
+Disconnected from user root 192.168.65.1 port 49672
+Received disconnect from 192.168.65.1 port 49677:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49677
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49679:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49679
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49684:11: disconnected by user
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Disconnected from user root 192.168.65.1 port 49684
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49675:11: disconnected by user
+Received disconnect from 192.168.65.1 port 49683:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49683
+Disconnected from user root 192.168.65.1 port 49675
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49674:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49674
+Received disconnect from 192.168.65.1 port 49685:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49685
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49691 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49692 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49689 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49690 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49696 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49687 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49694 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49691:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49691
+Accepted publickey for root from 192.168.65.1 port 49693 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49695 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49697 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49698 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49692:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49692
+Accepted publickey for root from 192.168.65.1 port 49699 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49689:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49689
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49688 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+Accepted publickey for root from 192.168.65.1 port 49701 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49696:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49696
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49694:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49694
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49700 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49690:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49690
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49687:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49687
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49695:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49695
+Accepted publickey for root from 192.168.65.1 port 49702 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49693:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49693
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49697:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49697
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49688:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49688
+Received disconnect from 192.168.65.1 port 49699:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49699
+Received disconnect from 192.168.65.1 port 49698:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49698
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49700:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49700
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49701:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49701
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49702:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49702
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49704 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49704:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49704
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49705 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49705:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49705
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49706 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49706:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49706
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49708 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49708:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49708
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49710 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49710:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49710
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49711 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49711:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49711
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49712 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49712:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49712
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49713 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49713:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49713
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49714 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49714:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49714
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49715 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49716 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49718 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49718:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49718
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49719 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49719:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49719
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49720 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49720:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49720
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49721 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49721:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49721
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49723 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49723:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49723
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49724 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49724:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49724
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49725 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49725:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49725
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49726 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49726:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49726
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49727 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49727:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49727
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49728 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49728:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49728
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49729 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49729:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49729
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49715
+process_output: ssh_packet_write_poll: Connection from user root 192.168.65.1 port 49716: Broken pipe
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49730 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49731 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49732 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49732:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49732
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49733 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49733:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49733
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49734 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49734:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49734
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49735 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49735:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49735
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49736 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49736:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49736
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49737 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49737:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49737
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49738 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49738:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49738
+Connection closed by 192.168.65.1 port 49731
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49730
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49739 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49739:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49739
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49741 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49741:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49741
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49743 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49743:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49743
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49744 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49744
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49753 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49753:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49753
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Accepted publickey for root from 192.168.65.1 port 49755 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49755:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49755
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+uvmctl: agent connection closed before the command finished

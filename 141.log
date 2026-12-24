@@ -1,0 +1,48 @@
+== 141
+ROW tag                fw kernel  load1  ready    cmd
+    Capacity Not Allocated:       913575936 B (913.6 MB) (30.3% free)
+    +-> Volume disk3s1 29CF9C98-1913-4066-B130-761344F78371
+    |   APFS Volume Disk (Role):   disk3s1 (System)
+    |   Name:                      macOS Base System (Case-insensitive)
+    |   Capacity Consumed:         2007752704 B (2.0 GB)
+    +-> Volume disk3s2 62D67CE4-F5C5-47E9-9DEA-7E08B8CB50E4
+        APFS Volume Disk (Role):   disk3s2 (Preboot)
+        Name:                      Preboot (Case-insensitive)
+        Capacity Consumed:         77942784 B (77.9 MB)
+Snapshot for disk3s1 (1 found)
+|
++-- 9A2F525F-0B6C-4F01-95FE-8538C3076FE4
+    Name:        live_9A2F525F-0B6C-4F01-95FE-8538C3076FE4
+    XID:         30
+    Purgeable:   Yes
+    NOTE:        This snapshot limits the minimum size of APFS Container disk3
+1545	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5
+1545	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5
+1394	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System
+1322	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library
+851	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/dyld
+135	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr
+123	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/PrivateFrameworks
+84	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/Fonts
+76	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/KernelCollections
+69	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/Frameworks
+63	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/share
+41	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Library/CoreServices
+39	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/share/firmware
+33	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Cryptexes
+28	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/standalone/i386
+28	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/standalone
+20	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/libexec
+20	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Cryptexes/OS
+19	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Applications/Utilities
+19	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Applications
+16	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/usr/share/icu
+15	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Installation/CDIS
+15	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Installation
+14	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/System/Cryptexes/App
+13	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/Install macOS Sequoia.app/Contents
+13	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.dots2iw9z5/Install macOS Sequoia.app
+dyld_shared_cache_x86_64 770486272 zstd -3 267213781
+dyld_shared_cache_x86_64.01 121257984 zstd -3 35095103
+MB packed for each 64 MB of the disk: 0 0 0 26 33 49 38 37 37 21 34 38 51 60 61 61 56 57 54 45 22 30 11 32 32 31 31 29 28 30 29 10 14 7 9 0 0 0 0 0 0 0 0 0 0 0 0 0 sum 1103
+[exit 0 after 104 s]

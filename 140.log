@@ -1,0 +1,131 @@
+== 140
+ROW tag                fw kernel  load1  ready    cmd
+ROW any-a               -      -      -  10.45  10.97 | guest: start 9.034603 mounted 9.045352 services 9.089499 data 9.426577 net 12.122 disk 9.647  start 9.54 listen 9.55 now 9.56 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 16 s
+boot.kc: no room after the driver's code
+== process 1 alone
+   ^ /Volumes/x/node --version
+200 name 0.384313 s, all 0.825727 s
+   ^ curl -sS -m 10 -o /dev/null -w %{http_code} name %{time_namelookup} s, all %{time_total} s
+ https://github.com
+2026-12-24 11:10:38.037 defaults[43:413] 
+The domain/default pair of (/System/Library/CoreServices/SystemVersion, ProductVersion) does not exist
+   ^ defaults read /System/Library/CoreServices/SystemVersion ProductVersion
+   ^ hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.dmg
+security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.
+   ^ security find-certificate -c Apple Root CA /System/Library/Keychains/SystemRootCertificates.keychain
+Operation failed with error: eServerError
+   ^ dscl . -read /Users/root UserShell
+       0
+       8
+	inet 192.168.65.9 netmask 0xffffff00 broadcast 192.168.65.255
+nameserver 192.168.65.1
+  File "<string>", line 1
+    import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== recovery's
+                                                                                                       ^
+SyntaxError: unterminated string literal (detected at line 1)
+uvmctl: timed out
+uvmctl: timed out
+names found 37.8 s after the signal
+== recovery's services
+v24.24.0
+   ^ /Volumes/x/node --version
+200 name 0.095018 s, all 0.396486 s
+   ^ curl -sS -m 10 -o /dev/null -w %{http_code} name %{time_namelookup} s, all %{time_total} s
+ https://github.com
+15.8.3
+   ^ defaults read /System/Library/CoreServices/SystemVersion ProductVersion
+   ^ hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.dmg
+keychain: "/System/Library/Keychains/SystemRootCertificates.keychain"
+version: 256
+   ^ security find-certificate -c Apple Root CA /System/Library/Keychains/SystemRootCertificates.keychain
+<dscl_cmd> DS Error: -14988 (eNotYetImplemented)
+read: DS error: eNotYetImplemented
+   ^ dscl . -read /Users/root UserShell
+     158
+      71
+	inet 192.168.65.9 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fe80::8fd:f468:42ee:5f63%en0 prefixlen 64 secured scopeid 0x4 
+	inet6 fd15:505a:760d:1c85:cb0:a2c2:b6f:e079 prefixlen 64 autoconf secured 
+nameserver 192.168.65.1
+ROW anysig              -      -      -   9.34   9.89 | guest: start 7.983761 mounted 7.992057 services 8.043291 data 8.335680 net 10.888 disk 8.591  start 8.43 listen 8.44 now 8.44 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 amfi_allow_any_signature=1
+== process 1 alone, amfi_allow_any_signature=1
+v24.24.0
+   ^ /Volumes/x/node --version
+200 name 0.281166 s, all 0.733778 s
+   ^ curl -sS -m 10 -o /dev/null -w %{http_code} name %{time_namelookup} s, all %{time_total} s
+ https://github.com
+2026-12-24 11:11:52.351 defaults[42:411] 
+The domain/default pair of (/System/Library/CoreServices/SystemVersion, ProductVersion) does not exist
+   ^ defaults read /System/Library/CoreServices/SystemVersion ProductVersion
+   ^ hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.dmg
+security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.
+   ^ security find-certificate -c Apple Root CA /System/Library/Keychains/SystemRootCertificates.keychain
+Operation failed with error: eServerError
+   ^ dscl . -read /Users/root UserShell
+       0
+       8
+	inet 192.168.65.10 netmask 0xffffff00 broadcast 192.168.65.255
+nameserver 192.168.65.1
+ROW few-a               -      -      -  10.82  11.29 | guest: start 9.462877 mounted 9.476931 services 9.524589 data 9.736754 net 12.472 disk 10.061  start 9.92 listen 9.94 now 9.95 | REBUILD=1 BOOT_TIMEOUT=100 JOB=agent TRIM=1 BOOT_ARGS=serial=0 DISABLE=^(?!.*(amfid|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd))
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 17 s
+  File "<string>", line 1
+    import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== a
+                                                                                                       ^
+SyntaxError: unterminated string literal (detected at line 1)
+uvmctl: timed out
+names found 16.3 s after the signal
+== a small set
+   ^ /Volumes/x/node --version
+200 name 0.032648 s, all 0.386565 s
+   ^ curl -sS -m 10 -o /dev/null -w %{http_code} name %{time_namelookup} s, all %{time_total} s
+ https://github.com
+15.8.3
+   ^ defaults read /System/Library/CoreServices/SystemVersion ProductVersion
+   ^ hdiutil create -quiet -size 10m -fs HFS+ -volname t /tmp/t.dmg
+keychain: "/System/Library/Keychains/SystemRootCertificates.keychain"
+version: 256
+   ^ security find-certificate -c Apple Root CA /System/Library/Keychains/SystemRootCertificates.keychain
+<dscl_cmd> DS Error: -14988 (eNotYetImplemented)
+read: DS error: eNotYetImplemented
+   ^ dscl . -read /Users/root UserShell
+      31
+      29
+	inet 192.168.65.11 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fe80::65:7f0e:794e:cacd%en0 prefixlen 64 secured scopeid 0x4 
+	inet6 fd15:505a:760d:1c85:2c:e5ca:95a9:dd62 prefixlen 64 autoconf secured 
+nameserver 192.168.65.1
+PID	Status	Label
+60	0	com.apple.coreservicesd
+107	0	com.apple.hdiejectd
+72	0	com.apple.storagekitd
+43	0	com.apple.syslogd
+45	0	com.apple.securityd
+38	0	com.apple.UserEventAgent-System
+-	0	com.apple.diskimagesiod
+51	0	com.apple.tccd.system
+41	0	com.apple.kernelmanagerd
+61	0	com.apple.mDNSResponderHelper.reloaded
+-	0	com.apple.secinitd
+-	0	com.apple.diskimagesiod.spb
+69	0	com.apple.authd
+40	0	com.apple.installer.instlogd
+-	0	com.apple.containermanagerd.system
+-	0	com.apple.logd_helper
+39	0	com.apple.configd
+64	0	com.apple.trustdFileHelper
+-	0	com.apple.diskimagesiod.ram
+47	0	com.github.uvm.agent
+49	0	com.apple.notifyd
+63	0	com.apple.trustd
+-	0	com.apple.logd_reporter
+46	0	com.apple.distnoted.xpc.daemon
+52	0	com.apple.mDNSResponder.reloaded
+48	0	com.apple.bsd.dirhelper
+53	0	com.apple.cfprefsd.xpc.daemon
+42	0	com.apple.diskarbitrationd
+44	0	com.apple.opendirectoryd
+-	0	com.apple.CodeSigningHelper
+[exit 0 after 218 s]

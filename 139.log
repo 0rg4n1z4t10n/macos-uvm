@@ -1,0 +1,60 @@
+== 139
+ROW tag                fw kernel  load1  ready    cmd
+ROW ssh-a               -      -      -  10.26  10.77 | guest: start 9.023078 mounted 9.035087 services 9.095541 data 9.458150 net 12.284 disk 9.642  start 9.53 listen 9.53 now 9.55 | REBUILD=1 BOOT_TIMEOUT=100 SSHKEY=/Users/runner/work/macos-uvm/macos-uvm/out/sshkey.pub BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 10 s
+/etc/passwd:_sshd:*:75:75:sshd Privilege separation:/var/empty:/usr/bin/false
+/etc/master.passwd:_sshd:*:75:75::0:0:sshd Privilege separation:/var/empty:/usr/bin/false
+id: failed to retrieve group list: Undefined error: 0
+uid=75(sshd) gid=75(_sshd)
+guest address: 192.168.65.8
+ssh: signal: timed out
+ssh+cm: signal: timed out
+ssh/vsock: open: /bin/sh: exit code 255 uvmctl: nobody is listening on guest port 22
+uvmctl: nobody is listening on guest port 22
+ssh/vsock+cm: open: no ssh master connection
+times in ms: min median p95
+                                      vsock                      ssh                ssh+cm  ssh/vsock  ssh/vsock+cm
+connect                      0.02 0.05 0.10        15.00 18.89 30.79                     -                         
+ping                         2.05 2.77 3.46                        -                     -                         
+echo                         1.89 2.28 8.78           3.12 3.57 4.08        3.77 4.50 5.78                         
+true                       7.10 10.09 20.26     120.37 171.76 369.07     37.86 46.12 55.26                         
+sh                        12.52 18.01 50.13     256.28 281.73 548.15     43.73 50.10 76.20                         
+1x true                    9.95 13.33 15.74     174.96 206.11 237.02     40.12 42.14 46.92                         
+4x true                   27.95 37.84 60.02     296.87 403.56 576.15     74.85 85.95 99.40                         
+16x true               190.02 313.16 510.02  1309.36 1757.34 2103.95  293.20 373.48 439.84                         
+to guest, MB/s                         51.8                     17.5                  27.1                         
+from guest, MB/s                       60.5                     42.2                  35.7                         
+echo while to                2.45 3.13 4.19           2.69 4.84 6.45       4.06 7.62 12.27                         
+ping while to               2.51 4.50 10.11     171.74 199.61 262.42    68.90 89.17 226.20                         
+bulk while to, MB/s                    35.2                     20.6                  21.6                         
+echo while from              1.75 4.02 7.01          2.76 4.69 22.16       4.52 9.63 20.45                         
+ping while from              2.72 5.22 8.15     224.72 287.53 416.24   69.01 101.02 190.18                         
+bulk while from, MB/s                  37.7                     22.6                  23.5                         
+data                                     ok                       ok                    ok                         
+stderr, exit code                        ok                       ok                    ok                         
+signal                                   ok                   FAILED                FAILED                         
+terminal, resize                         ok                       ok                    ok                         
+open                                                                                           FAILED        FAILED
+ssh numbers include starting an ssh process on the host for each command
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Accepted publickey for root from 192.168.65.1 port 49493 ssh2: ED25519 SHA256:g9KHlOR6nQZTM2xoUJwGs8lTFGLwXjwSsJTEwANYSEU
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49493:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49493
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49494
+Connection closed by 192.168.65.1 port 49495
+Connection closed by 192.168.65.1 port 49496
+Connection closed by 192.168.65.1 port 49497
+Connection closed by 192.168.65.1 port 49498
+Connection closed by 192.168.65.1 port 49499
+Connection closed by 192.168.65.1 port 49500
+Connection closed by 192.168.65.1 port 49501
+Connection closed by 192.168.65.1 port 49502
+Connection closed by 192.168.65.1 port 49503
+Connection closed by 192.168.65.1 port 49504
+Connection closed by 192.168.65.1 port 49505
+Connection closed by 192.168.65.1 port 49506
+[exit 0 after 172 s]

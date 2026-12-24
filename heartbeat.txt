@@ -1,0 +1,14 @@
+11:34:23
+System-wide memory free percentage: 91%
+Pages free:                              450248.
+Pages wired down:                        307159.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    93Gi    11%    426k  971M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  133  14388  19.5   47:34 /usr/libexec/dasd
+  174  10968   1.2   47:32 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  582   2736   0.8   47:03 /usr/libexec/taskgated
+ 3675   1456   0.3   45:57 /bin/bash vmm/ci/live.sh
+  941  33212   0.2   46:30 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2562270505
+ps: stdout: Broken pipe
