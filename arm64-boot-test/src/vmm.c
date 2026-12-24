@@ -63,7 +63,7 @@ void vm_pci(machine *m) {
     m->ecam = 0x40000000;
     m->ecam_size = 0x10000000;
     m->pci_mem = 0x50000000;
-    m->pci_mem_size = 0x1fff0000;
+    m->pci_mem_size = 0x2fff0000;
     m->msi_frame = 0x1fff0000;
 }
 

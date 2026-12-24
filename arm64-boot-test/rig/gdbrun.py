@@ -26,7 +26,8 @@ for line in open(f"{work}/layout.txt"):
     elif k != "site": lay[k] = int(v[0], 16)
 C = ctypes
 AFTER = 100 if lay.get("ecam") else 25
-# rig/calls: a function's symbol and what to show of its arguments, one letter each: s text, o an OSString, x a number, - nothing.
+# rig/calls: a function's symbol and what to show of its arguments, one letter each: s text, o an OSString, x a number, h the 160 bytes
+# it points at, - nothing.
 try: CALLS = dict(l.split() for l in open("rig/calls") if l.strip())
 except FileNotFoundError: CALLS = {}
 syms = sorted((int(a, 16), n[1:]) for a, n in (l.split(None, 1) for l in open(f"{work}/symbols.txt", errors="replace").read().splitlines() if " " in l))
@@ -387,6 +388,7 @@ while time.time() < deadline:
             v = reg(i)
             if c == "s": shown.append(repr(text(v)) if v else "NULL")
             elif c == "o": shown.append(repr(text((read64((v | 0xffff800000000000) + 16) or [0])[0])) if v else "NULL")
+            elif c == "h" and v: shown.append("".join(f"{q:016x}" for a in range(v, v + 160, 16) for q in [int.from_bytes(w.to_bytes(8, "little"), "big") for w in (read64(a) or [0, 0])]))
             elif c == "x": shown.append(f"{v:#x}")
         if seen[kind[1]] < 40: print(f"{time.time() - start:7.2f} CALL {kind[1]} {' '.join(shown)} < " + " < ".join(trace(4)), flush=True)
         seen[kind[1]] += 1

@@ -289,10 +289,21 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     if (!gic) return -1;
     uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
     dt_set(gic, "reg", greg, sizeof greg);
+    dt_node *pcie = dt_child(io, "pcie");
+    dt_prop *window = pcie ? dt_get(pcie, "ranges") : NULL;
+    if (m->ecam) {
+        if (!window || window->len != 28) return -1;
+        uint64_t frames[6] = {greg[0], greg[1], greg[2], greg[3], m->msi_frame - soc, 0x10000};
+        uint64_t map[3] = {m->pci_mem, m->pci_mem - soc, m->pci_mem_size};
+        dt_set(gic, "reg", frames, sizeof frames);
+        dt_setrange(pcie, "reg", m->ecam - soc, m->ecam_size);
+        memcpy(window->data + 4, map, sizeof map);
+    }
     static const char *never[] = {"gfx", "iosurface-mapper", "avp-ctrr"};
-    static const char *extra[] = {"avp-rtc", "pvpanic", "pcie", "pl061-buttons"};
+    static const char *extra[] = {"avp-rtc", "pvpanic", "pl061-buttons"};
     for (size_t i = 0; i < sizeof never / sizeof *never; i++) dt_remove_child(io, never[i]);
     if (m->minimal_tree) {
+        if (!m->ecam) dt_remove_child(io, "pcie");
         for (size_t i = 0; i < sizeof extra / sizeof *extra; i++) dt_remove_child(io, extra[i]);
         dt_setrange(dt_child(io, "pl031-rtc"), "reg", m->rtc - soc, 0x1000);
     } else {

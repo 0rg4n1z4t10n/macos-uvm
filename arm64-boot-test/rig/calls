@@ -1,1 +1,2 @@
-storageWrite xxxxx
+storageWrite sh
+storageRead sx

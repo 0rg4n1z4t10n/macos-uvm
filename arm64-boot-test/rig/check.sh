@@ -14,8 +14,8 @@ tail -1 "$WORK/fetch.txt"
 clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c || exit 1
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
-"$T" tree arm-io/pcie; echo; "$T" tree arm-io/gic
-rig/disk.sh ~/Library/Caches/macos-uvm-boot-test/ramdisk.raw 2>&1
+
+
 if grep -q "+own" rig/runs; then
   guest/get.sh && make -s -C build/guest/vmm/guest build/uvm-init-arm64 && "$T" prepare "$PWD/build/guest/vmm/guest/build/uvm-init-arm64"
   codesign -dvvv build/guest/vmm/guest/build/uvm-init-arm64 2>&1 | grep -i cdhash=
@@ -29,4 +29,3 @@ done < rig/runs
 wait
 for n in "${names[@]}"; do echo "== $n"; cat "$WORK/$n/out.txt"; done
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
-grep -iE "nvram.*(setprop|getprop|copyprop|handle)|storage(write|read|init)|magazine|slotinit|slotwrite" "$WORK/$first/symbols.txt" | cut -d' ' -f2 | sort -u | head -80

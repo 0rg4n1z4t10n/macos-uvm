@@ -79,6 +79,8 @@ static int prepare(NSString *program) {
     [fm createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
     if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-imagekey", @"diskimage-class=CRawDiskImage", @"-mountpoint", at, disk]))
         return fprintf(stderr, "error: the disk can't be opened\n"), 1;
+    for (NSString *d in @[@"System/Volumes/Data", @"Volumes", @"usr/local/uvm"])
+        [fm createDirectoryAtPath:[at stringByAppendingPathComponent:d] withIntermediateDirectories:YES attributes:nil error:nil];
     NSString *first = [at stringByAppendingPathComponent:@"sbin/launchd"], *kept = [first stringByAppendingString:@".apple"];
     int bad = rename(first.fileSystemRepresentation, kept.fileSystemRepresentation) ||
               copyfile(program.fileSystemRepresentation, first.fileSystemRepresentation, NULL, COPYFILE_DATA) ||

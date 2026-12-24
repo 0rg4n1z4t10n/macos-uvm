@@ -1,4 +1,2 @@
-sleep 1 +sleep
-own 1 +own
-nosleep 1
-full 1 +full
+command 1 +own +pci uvm.net=0 uvm.disks=0
+store 1 +sleep
