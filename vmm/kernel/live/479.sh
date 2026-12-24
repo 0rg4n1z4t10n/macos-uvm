@@ -1,7 +1,12 @@
-# Drivers left out of Apple's shipped collection by its property lists alone, on top of everything else: the 79 that recovery loads
-# (loaded), what sets/minimal.txt and sets/lean.txt name. A boot of each with messages, then round 1; rounds 2 and 3 are script 480.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-for s in loaded minimal lean; do
-  drop $s; best "drop-$s" "$s-log" BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512"; grep -aiE "panic|can.t|fail" vm/serial.log | grep -v ACM | head -5 | cut -c1-160
-done
-round 1 all loaded minimal lean; "$B/vm-down.sh"
+# Rounds 3 and 4 of script 477's comparison.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+late="serial=0 delay_above_mb=256 delayed_low=1"
+try() {
+  case $1 in
+    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
+    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
+    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
+    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
+  esac
+}
+round 3 ref skip late both; round 4 ref skip late both; "$B/vm-down.sh"

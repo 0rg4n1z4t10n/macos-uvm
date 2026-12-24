@@ -1,12 +1,3 @@
-# Rounds 3 and 4 of script 473's comparison.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-late="serial=0 delay_above_mb=256 delayed_low=1"
-try() {
-  case $1 in
-    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
-    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
-    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
-    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
-  esac
-}
-round 3 ref skip late both; round 4 ref skip late both; "$B/vm-down.sh"
+# Does everything together start every time? Five more boots of it, one after the other.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
+for r in 10 11 12 13 14; do try best $r; done; averages best; "$B/vm-down.sh"

@@ -10,6 +10,7 @@
 # small: best with smaller tables for vnodes and file events, and without the Xsan partition driver (linux/DISK-WAIT.md).
 # rtc: best with 128 bytes of clock memory instead of 256 (linux/PCI.md).
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
+# apple, ours: new with 79 drivers and Apple's kernel from the debug kit, or our own (ours.sh).
 # The other names are collections that kcdrop.py makes from the shipped one by leaving drivers out of its property lists.
 export UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"
 ahci="OCDEV=ahci-hd RECDEV=ahci-hd DATADEV=ahci-hd"
@@ -34,6 +35,8 @@ try() {
     small) best image "small-$2" UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" UVM_VMM_DROP_DRIVERS=com.apple.driver.AppleXsanScheme ;;
     rtc) best image "rtc-$2" UVM_VMM_SMALL_RTC=1 ;;
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
+    apple) quick apple-loaded "apple-$2" ;;
+    ours) quick serial-loaded "ours-$2" ;;
     all) best image "alldrivers-$2" ;;
     *) drop "$1"; best "drop-$1" "$1-$2" ;;
   esac

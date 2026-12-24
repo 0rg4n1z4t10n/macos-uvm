@@ -1,3 +1,4 @@
-# Does everything together start every time? Boots 10 to 14 of it, one after the other.
+# Rounds 5 and 6 of script 469's comparison.
+"$GITHUB_WORKSPACE/vmm/kernel/ours.sh" serial || exit 1
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-for r in 10 11 12 13 14; do try best $r; done; averages best; "$B/vm-down.sh"
+round 5 apple ours; round 6 apple ours; averages apple ours; "$B/vm-down.sh"

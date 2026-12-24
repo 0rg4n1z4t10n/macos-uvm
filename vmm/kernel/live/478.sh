@@ -1,9 +1,12 @@
-# The same kernel with the open replacements for Apple's corecrypto headers: compare the objects, then boot it in turns with the first.
-. ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work; K="$GITHUB_WORKSPACE/vmm/kernel"
-CC=$(xcrun -f clang) JOBS=4 "$K/linux/open/corecrypto/check.sh" "$WORK/variants/serial/xnu" "$WORK/variants/serial/obj-lto0" 2>&1 | tail -30 | cut -c1-300
-VARIANT=open PATCHES=$(echo "$K"/patches/0001-*.patch "$K"/patches/0002-*.patch) "$K/build-xnu.sh" kernel check > kernel-open.txt 2> log/xnu-build-open.txt || { tail -30 log/xnu-build-open.txt | cut -c1-300; exit 1; }
-"$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-open.txt)" "$K/sets/loaded.txt" kc/open-loaded.kc > log/mkkc-open.txt 2>&1; ls -la kc/*.kc
-. "$K/direct.sh"
-try() { case $1 in ref) direct serial-loaded "refo-$2" ;; open) direct open-loaded "open-$2" ;; esac; }
-turns 2 ref open
-"$B/vm-down.sh"
+# Round 2 of script 477's comparison.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+late="serial=0 delay_above_mb=256 delayed_low=1"
+try() {
+  case $1 in
+    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
+    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
+    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
+    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
+  esac
+}
+round 2 ref skip late both; "$B/vm-down.sh"

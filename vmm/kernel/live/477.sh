@@ -1,29 +1,15 @@
-# What our kernel doesn't publish: Apple's kernel has bootstrapPublishPlatformData, which the public source lacks. The registry's
-# entries and property names under Apple's kernel and under ours, same drivers, same firmware path, serial=0.
-. ./kdkroot.txt; export KDKROOT; K="$GITHUB_WORKSPACE/vmm/kernel"
-VMDIR=$OUT/best/vm "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-. "$K/direct.sh"
-for k in apple serial; do
-  down; cp -c rec-dyld.cdr "rec-$k.cdr" && "$K/kc.sh" put "rec-$k.cdr" "$main/kc/$k-loaded.kc" > /dev/null || exit 1
-  boot $k "reg-$k-1" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min 2>&1 | grep ROW; sleep 10
-  for p in IOService IODeviceTree; do uc exec --timeout 60 -- /usr/sbin/ioreg -lw0 -p $p > "$k-$p.txt"; wc -l "$k-$p.txt"; done
-  uc exec -- /usr/sbin/sysctl -a 2> /dev/null | cut -d: -f1 | sort > "$k-sysctl.txt"
-done
-for p in IOService IODeviceTree; do
-  python3 - "apple-$p.txt" "serial-$p.txt" <<'P'
-import collections, re, sys
-def keys(f):
-    c, node = collections.Counter(), "?"
-    for l in open(f, errors="replace"):
-        m = re.search(r"\+-o (.*?)(@\S+)?  <class (\w+)", l)
-        if m: node = "%s <%s>" % (m.group(1), m.group(3)); c[node] += 1; continue
-        m = re.match(r'[ |]*"([^"]+)" = ', l)
-        if m: c[node + " . " + m.group(1)] += 1
-    return c
-a, b = keys(sys.argv[1]), keys(sys.argv[2])
-for t, x, y in (("only under Apple's kernel", a, b), ("only under ours", b, a)):
-    d = sorted(k for k in x if k not in y); print("== %s, %s: %d" % (sys.argv[1], t, len(d))); print("\n".join("  " + k[:150] for k in d[:80]))
-P
-done
-echo "== sysctl names, Apple's (<) and ours (>)"; diff apple-sysctl.txt serial-sysctl.txt | grep '^[<>]' | head -40
-"$B/vm-down.sh"
+# Our kernel with the second versions of 0202 (skip: memory that is zero already isn't zeroed) and 0201 (late: page structs above 256 MB
+# in the background). First the count of pages that weren't zero, then round 1 of 5, over scripts 477 to 480.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+direct mem-loaded count-1 BOOT_ARGS="serial=3 fresh_memory=2" UVM_VMM_FRESH_MEMORY=1; grep -a "fresh_memory: " vm/serial.log | tee fresh.txt; grep -a "kcboot: " vm/vmm.err
+grep -q "fresh_memory: 0 of" fresh.txt || exit 1
+late="serial=0 delay_above_mb=256 delayed_low=1"
+try() {
+  case $1 in
+    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
+    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
+    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
+    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
+  esac
+}
+round 1 ref skip late both; "$B/vm-down.sh"

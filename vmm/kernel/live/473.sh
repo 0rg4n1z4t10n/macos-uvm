@@ -1,15 +1,13 @@
-# Our kernel with the second versions of 0202 (skip: memory that is zero already isn't zeroed) and 0201 (late: page structs above 256 MB
-# in the background). First the count of pages that weren't zero, then round 1 of 5, over scripts 473 to 476.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-direct mem-loaded count-1 BOOT_ARGS="serial=3 fresh_memory=2" UVM_VMM_FRESH_MEMORY=1; grep -a "fresh_memory: " vm/serial.log | tee fresh.txt; grep -a "kcboot: " vm/vmm.err
-grep -q "fresh_memory: 0 of" fresh.txt || exit 1
-late="serial=0 delay_above_mb=256 delayed_low=1"
-try() {
-  case $1 in
-    ref) direct mem-loaded "ref-$2" UVM_VMM_FRESH_MEMORY=0 ;;
-    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
-    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=0 ;;
-    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
-  esac
-}
-round 1 ref skip late both; "$B/vm-down.sh"
+# Where our kernel is quicker than Apple's: a profile of each, same 79 drivers, the VMM's default settings.
+"$GITHUB_WORKSPACE/vmm/kernel/ours.sh" serial || exit 1
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"; . "$main/kdkroot.txt"; mkdir -p prof
+kernel=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$kernel" > prof/ours.nm
+prof() { python3 "$GITHUB_WORKSPACE/vmm/tools/kprof.py" "$PWD/prof/$1.prof" --kdk "$KDKROOT" $([ "$1" = serial ] && echo "--sym kernel=$PWD/prof/ours.nm,$kernel") --t0 "@prof/$1.t0" "${@:2}" 2>&1; }
+for k in apple serial; do
+  quick "$k-loaded" "prof-$k" UVM_VMM_PROF="$PWD/prof/$k.prof"; cp vm/t0 "prof/$k.t0"; "$B/vm-down.sh" > /dev/null 2>&1; sudo chown "$USER" prof/*
+  prof "$k" --no-timeline --to 10 --top 5 --spans 8 | cut -c1-150 > "$main/log/order-$k.txt"
+  prof "$k" --slice 0.1 --to 10 --top 60 > "$main/log/prof-$k.txt"
+  for s in "0.4 1.4" "1.4 2.4" "2.4 3.4" "3.4 4.4" "4.4 5.4" "5.4 6.4" "6.4 7.4"; do
+    set -- $s; echo "#### $1 to $2 s"; prof "$k" --from "$1" --to "$2" --top 40 --no-timeline
+  done > "$main/log/spans-$k.txt"
+done
