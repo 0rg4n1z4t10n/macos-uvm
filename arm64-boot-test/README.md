@@ -27,6 +27,9 @@ bash "/Volumes/macOS Boot Test/sign.sh" "Developer ID Application: …"
 
 It signs the helper, then the app, and checks the result. macOS may still ask once, because the app isn't notarized.
 
+Tested on a GitHub Mac with macOS 15.8.3: with a browser's download mark, macOS shows "Not Opened" with **Done** and **Move to
+Trash**. After `xattr -cr "/Applications/macOS Boot Test.app"`, the ad hoc signed app and its helper start without a prompt.
+
 ## Kernel changes, in memory only
 
 From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and the kernel

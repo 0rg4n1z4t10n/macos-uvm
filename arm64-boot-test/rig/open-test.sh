@@ -28,10 +28,10 @@ check "the mark carries over to the helper" 'xattr -p com.apple.quarantine "$app
 step "Open with the mark"
 spctl --assess --type execute -vv "$app" 2>&1
 codesign -dv "$app" 2>&1 | grep -i "signature\|flags\|identifier"
-(open "$app" 2>&1 | head -3) & sleep 15
-if pgrep -x $main > /dev/null; then echo "the app started with the mark on"; else echo "the app did not start with the mark on"; fi
+open "$app" > /dev/null 2>&1 & opener=$!
+sleep 15
 shot marked; policy_log 1m
-pkill -x $main; pkill -x CoreServicesUIAgent; sleep 2
+kill $opener; pkill -x $main; pkill -x CoreServicesUIAgent; sleep 2
 
 step "Open after xattr -cr"
 xattr -cr "$app"
