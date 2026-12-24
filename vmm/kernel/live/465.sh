@@ -1,3 +1,3 @@
-# Round 3 of 4: the plain start, everything so far with nbuf=1024 and without, single changes on top of that, and all of them (settings.sh).
+# Rounds 3 and 4: the VMM's default settings (new) against two single changes and everything together (settings.sh).
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-round 3 plain refa new chunk ahci link trim best; averages plain refa new chunk ahci link trim best; "$B/vm-down.sh"
+round 3 new chunk trim best; round 4 new chunk trim best; averages new chunk trim best; "$B/vm-down.sh"

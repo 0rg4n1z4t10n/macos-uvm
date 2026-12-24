@@ -1,5 +1,3 @@
-# Rounds 1 and 2 of 4: single changes on top of everything together (settings.sh).
+# Rounds 3 and 4 of script 467's comparison.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-"$B/vm-down.sh" > /dev/null 2>&1
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j"$(sysctl -n hw.ncpu)" > "$main/make.log" 2>&1 || { grep -A3 error "$main/make.log" | head -40; exit 1; }
-round 21 best low early small; round 22 best low early small; averages best low early small; "$B/vm-down.sh"
+round 23 best early small low; round 24 best early small low; averages best early small low; "$B/vm-down.sh"
