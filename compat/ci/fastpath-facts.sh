@@ -18,3 +18,8 @@ echo "root: ${root:-not found}"; [ -n "$root" ] || { find out -maxdepth 3 | head
 sudo chmod -R u+rwX "$root"
 rm -f recovery.raw
 python3 -I "$here/fastpath_facts.py" "$root" "$d/work"
+kc=$(find "$root" -name BootKernelExtensions.kc -size +1M | head -1)
+if [ -n "$kc" ]; then
+  curl -fsS -o "$d/netkey.py" https://raw.githubusercontent.com/0rg4n1z4t10n/macos-uvm/claude/project-thread-zzi2w0/vmm/guest/netkey.py
+  echo "FACT netkey.py: $(python3 -I "$d/netkey.py" "$kc" com.apple.security.uvm-names-network-interfaces 2>&1 | tail -1 | sed 's|.*: ||')"
+fi
