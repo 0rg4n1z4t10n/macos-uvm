@@ -29,10 +29,14 @@
 #include <fcntl.h>
 #include <pthread.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
 #include <xhyve/firmware/kctrim.h>
+#include <xhyve/firmware/ready.h>
 #include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
@@ -539,7 +543,7 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
  * chip about 1,500 times first, two exits each, while the start waits. Both waits become 0 s, and process 1 sets the time from uvm.clock.
  * The 30 s are one mach_timespec_t on the stack, or nanoseconds in a register; Apple's build may hold the function inside bsd_init().
  */
-static void
+static bool
 clock_later(const uint8_t *kc, size_t kc_size)
 {
 	static const char *names[] = {"_IOKitInitializeTime", "_bsd_init"};
@@ -569,16 +573,55 @@ clock_later(const uint8_t *kc, size_t kc_size)
 		fprintf(stderr, "kcboot: 30 s in %s: %d on the stack, %d in registers\n", names[n] + 1, timespecs, registers);
 		found = timespecs == 1 && registers == 0 ? 1 : timespecs == 0 && registers <= 2 ? registers : -1;
 	}
-	if (found > 0) {
-		struct timeval now;
-		char *line;
-		for (int i = 0; i < found; i++)
-			memset(places[i], 0, places[i][0] == 0x1e ? 4 : sizeof(ns));
-		gettimeofday(&now, NULL);
-		if (asprintf(&line, "%s uvm.clock=%lld", config.cmdline, now.tv_sec * 1000LL + now.tv_usec / 1000) > 0)
-			config.cmdline = line;
-	}
+	for (int i = 0; i < found; i++)
+		memset(places[i], 0, places[i][0] == 0x1e ? 4 : sizeof(ns));
 	fprintf(stderr, "kcboot: the wait for the clock's driver %s\n", found > 0 ? "taken out" : "left as it is");
+	return found > 0;
+}
+
+static void
+tell_the_time(void)
+{
+	struct timeval now;
+	char *line;
+
+	gettimeofday(&now, NULL);
+	if (asprintf(&line, "%s uvm.clock=%lld", config.cmdline, now.tv_sec * 1000LL + now.tv_usec / 1000) > 0)
+		config.cmdline = line;
+}
+
+/* Everything that the kernel's memory depends on, for ready.c: the files, the VM's memory, this program and the settings. */
+static char *
+ready_key(const struct stat *kc, bool drop_linkedit)
+{
+	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "SET"};
+	struct stat self = {0}, kexts = {0};
+	char program[4096] = "", *key = NULL;
+	size_t size = 0;
+	FILE *f = open_memstream(&key, &size);
+
+#ifdef __APPLE__
+	uint32_t length = sizeof(program);
+	(void)_NSGetExecutablePath(program, &length);
+#else
+	strcpy(program, "/proc/self/exe");
+#endif
+	(void)stat(program, &self);
+	if (getenv("UVM_VMM_KEXTS") != NULL)
+		(void)stat(getenv("UVM_VMM_KEXTS"), &kexts);
+	fprintf(f, "%zu %zu %d", xh_vm_get_lowmem_size(), xh_vm_get_highmem_size(), drop_linkedit);
+	const struct stat *files[] = {kc, &self, &kexts};
+	for (int i = 0; i < 3; i++)
+		fprintf(f, " %llu:%llu:%lld:%lld", (unsigned long long)files[i]->st_dev, (unsigned long long)files[i]->st_ino, (long long)files[i]->st_size,
+		    (long long)files[i]->st_mtime);
+	for (size_t i = 0; i < sizeof(settings) / sizeof(settings[0]); i++) {
+		char name[64];
+		snprintf(name, sizeof(name), "UVM_VMM_%s", settings[i]);
+		fprintf(f, " %s=%s", settings[i], getenv(name) != NULL ? getenv(name) : "-");
+	}
+	fclose(f);
+	return key;
 }
 
 /*
@@ -978,6 +1021,16 @@ kcboot(void)
 	pthread_t copier[COPY_THREADS];
 	const char *trim = getenv("UVM_VMM_TRIM"), *linkedit = getenv("UVM_VMM_LINKEDIT");
 	bool drop_linkedit = linkedit != NULL && *linkedit == '0' && strstr(config.cmdline, "keepsyms=1") == NULL;
+	const char *ready = getenv("UVM_VMM_READY");
+	char *key = ready != NULL ? ready_key(&st, drop_linkedit) : NULL;
+	struct ready kept = {0};
+	if (ready != NULL && ready_map(ready, key, guest, lowmem, &kept)) {
+		fprintf(stderr, "kcboot: the kernel is ready from an earlier start\n");
+		lo = KERNEL_BASE + kept.gpa;
+		hi = lo + kept.size;
+		mh_vm = kept.header;
+		goto prepared;
+	}
 	for (uint32_t i = 0; i < mh[4]; i++) {
 		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
 		if (cmd == LC_SEGMENT_64) {
@@ -1064,7 +1117,7 @@ kcboot(void)
 	if (getenv("UVM_VMM_FRESH_PANIC") != NULL && *getenv("UVM_VMM_FRESH_PANIC") == '1')
 		skip_zeroing_panic(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
-		clock_later(kc, (size_t)st.st_size);
+		kept.clock_later = clock_later(kc, (size_t)st.st_size);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
 	if (later > 0 || priority > 0)
@@ -1080,6 +1133,17 @@ kcboot(void)
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
+	if (ready != NULL) {
+		kept.gpa = (lo - KERNEL_BASE) & ~(PAGE - 1);
+		kept.size = ((hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1)) - kept.gpa;
+		kept.header = mh_vm;
+		ready_save(ready, key, guest, &kept);
+	}
+prepared:
+	free(key);
+	if (kept.clock_later)
+		tell_the_time();
+	uvm_mark("kernel prepared");
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
 

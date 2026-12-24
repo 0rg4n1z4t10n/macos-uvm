@@ -990,6 +990,7 @@ main(int argc, char *argv[])
 			fclose(f);
 		}
 	}
+	uvm_mark("started");
 	uvm_prof_init();
 
 	bvmcons = 0;
@@ -1087,6 +1088,7 @@ main(int argc, char *argv[])
 
 	if (fw != 1)
 		usage(1);
+	uvm_mark("arguments");
 
 	/*
 	 * We don't want SIGPIPEs ever, be sure to do this before any threads

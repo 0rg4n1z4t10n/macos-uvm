@@ -71,6 +71,7 @@ as() {
       full) ;;
       ahead*) rest=+$1+; rest=${rest/+$part+/+}; rest=${rest#+}; env+="UVM_VMM_AHEAD=$PWD/touched-${rest%+}.txt"$'\n'
         [ "$part" = ahead ] || env+="UVM_VMM_AHEAD_CPUS=${part#ahead}"$'\n' ;;
+      ready) rest=+$1+; rest=${rest/+ready+/+}; rest=${rest#+}; env+="UVM_VMM_READY=$PWD/ready-${rest%+}.kc"$'\n' ;;
       touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;
       read*) set+=",preheat_min_bytes=32768:$((${part#read} * 1024))"; env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
