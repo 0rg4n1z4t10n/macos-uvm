@@ -34,6 +34,7 @@ asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VM
 mkdir -p fb vsock
 WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
+echo "$UVM_T0" > t0
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \

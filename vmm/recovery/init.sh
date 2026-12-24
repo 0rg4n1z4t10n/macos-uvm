@@ -4,6 +4,7 @@
 # serial console at once (shell.sh); otherwise it reports what this environment
 # offers, runs uvm-run.sh from each data volume, and powers off.
 mkdir /tmp/uvm-init.lock 2>/dev/null || { echo "UVM-INIT pid $$: already running"; exit 0; }
+[ -x /usr/local/uvm/vsockd.pl ] && /usr/bin/perl /usr/local/uvm/vsockd.pl > /dev/console 2>&1 < /dev/null &
 # Without serial=N in the boot-args the kernel and launchd log to the screen,
 # and we use the first serial port (COM1) ourselves.
 case " $(sysctl -n kern.bootargs) " in

@@ -48,7 +48,7 @@ args=(); for p in $DISABLE; do args+=(--disable "$p"); done
 sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" --add com.github.uvm.init=/usr/local/uvm/init.sh
 { echo "== launchd jobs"; cat /tmp/uvm-jobs.txt; } >> "$facts"
 sudo mkdir -p "$sys/usr/local/uvm"
-sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$sys/usr/local/uvm/"
+sudo install -m 755 -o root -g wheel "$here/init.sh" "$here/shell.sh" "$here/vsockd.pl" "$sys/usr/local/uvm/"
 echo "${MODE:-report}" | sudo tee "$sys/usr/local/uvm/mode" >/dev/null
 # EARLY=1: also start init from rc.cdrom.sh, the last of recovery's boot scripts,
 # which runs about 16 s before launchd starts its jobs (the launchd job stays as
