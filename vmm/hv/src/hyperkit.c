@@ -75,6 +75,7 @@
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_prof.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -885,6 +886,7 @@ uvm_power_off(void)
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC),
 		dispatch_get_global_queue(0, 0), ^{
 			fprintf(stderr, "uvm-vmm: vCPUs did not stop, exiting\n");
+			uvm_prof_stop();
 			_exit(124);
 		});
 }
@@ -898,6 +900,8 @@ main(int argc, char *argv[])
 	uint64_t rip;
 	size_t memsize;
 	struct sigaction sa_ign;
+
+	uvm_prof_init();
 
 	bvmcons = 0;
 	dump_guest_memory = 0;
