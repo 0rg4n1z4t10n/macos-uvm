@@ -1,0 +1,52 @@
+#!/bin/bash
+# Run the numbered scripts runner/recovery/live/NNN.sh of this branch as they
+# are pushed, starting at the number in ci/start, and push their output to
+# branch vmm-logs/<run>-runner. One runner then serves many experiments
+# instead of one queue wait each. Stops after IDLE_MIN minutes without a new
+# script, or on a script that contains only "stop". A script whose first line
+# is "#now" starts while the previous one is still running.
+set -uo pipefail
+IDLE_MIN=${IDLE_MIN:-15}
+root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
+token=$GITHUB_TOKEN; unset GITHUB_TOKEN
+export OUT=$root/out; mkdir -p "$OUT/log"
+logurl="https://x-access-token:$token@github.com/$GITHUB_REPOSITORY"
+. "$root/runner/recovery/ci/start"
+n=$((10#$first)) pid="" idle=$SECONDS sum=""
+
+# starting a VM's network can cut a git connection, which would then hang
+tgit() { perl -e 'alarm 30; exec @ARGV' git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 "$@"; }
+
+push() {
+  local s; s=$(cd "$OUT/log" && find . -type f -exec stat -f '%N %z %m' {} + | md5)
+  [ "$s" = "$sum" ] && return
+  sum=$s
+  local t; t=$(mktemp -d); cp -R "$OUT/log/." "$t/"
+  ( cd "$t" && git init -q && git add -A &&
+    git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "logs at $(date -u +%T)" &&
+    tgit push -qf "$logurl" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-runner" ) > /dev/null 2>&1 || sum=""
+  rm -rf "$t"
+}
+
+echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
+while :; do
+  if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+    wait "$pid"; echo "[exit $? after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
+  fi
+  tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
+  f=$root/runner/recovery/live/$(printf %03d $n).sh
+  if [ -f "$f" ] && { [ -z "$pid" ] || [ "$(head -1 "$f")" = "#now" ]; }; then
+    [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
+    log=$OUT/log/$(printf %03d $n).log began=$SECONDS
+    echo "== $n" > "$log"
+    cp "$f" "$OUT/cmd-$n.sh"
+    ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
+    pid=$!; n=$((n + 1))
+  fi
+  push
+  [ -z "$pid" ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
+  sleep 4
+done
+push
+"$VMM/ci/vm-down.sh" >> "$OUT/log/vm-down.log" 2>&1
+push
