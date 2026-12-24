@@ -1,5 +1,3 @@
-# The last script of a session: does it help that one waiting processor uses the pages first (ahead1), on a slow Mac too? A Mac was lost at a start
-# with two of them, so nothing comes after this, and everything else is saved before.
-ls "$OUT"/log/525-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+# What holds the start up once the clock's wait and the start's own code are gone (cut)? The VMM's samples, then the kernel's own trace.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=o; lists best; turns 6 best ahead1+best; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
+KIND=prof try cut p; KIND=kt try cut t

@@ -31,6 +31,9 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#define NANOSECONDS(st) ((st)->st_mtimespec.tv_nsec)
+#else
+#define NANOSECONDS(st) ((st)->st_mtim.tv_nsec)
 #endif
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
@@ -590,7 +593,8 @@ tell_the_time(void)
 		config.cmdline = line;
 }
 
-/* Everything that the kernel's memory depends on, for ready.c: the files, the VM's memory, this program and the settings. */
+/* Everything that the kernel's memory depends on, for ready.c: the VM's memory, the files (with their times, which cp -p keeps), this
+ * program and the settings. */
 static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
@@ -613,8 +617,7 @@ ready_key(const struct stat *kc, bool drop_linkedit)
 	fprintf(f, "%zu %zu %d", xh_vm_get_lowmem_size(), xh_vm_get_highmem_size(), drop_linkedit);
 	const struct stat *files[] = {kc, &self, &kexts};
 	for (int i = 0; i < 3; i++)
-		fprintf(f, " %llu:%llu:%lld:%lld", (unsigned long long)files[i]->st_dev, (unsigned long long)files[i]->st_ino, (long long)files[i]->st_size,
-		    (long long)files[i]->st_mtime);
+		fprintf(f, " %lld:%lld.%09ld", (long long)files[i]->st_size, (long long)files[i]->st_mtime, NANOSECONDS(files[i]));
 	for (size_t i = 0; i < sizeof(settings) / sizeof(settings[0]); i++) {
 		char name[64];
 		snprintf(name, sizeof(name), "UVM_VMM_%s", settings[i]);

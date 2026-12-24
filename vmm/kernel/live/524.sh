@@ -1,11 +1,6 @@
-# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
-# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-short() {
-  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
-  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
-  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
-  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
-  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
-}
-for i in $(seq 12); do short "$i" traced; short "$i" plain; done
+# UVM_VMM_READY: our VMM takes 0.17 to 0.19 s before the kernel runs, 0.13 of it copying and changing the same kernel again. ready keeps what comes out in a file, and the
+# next start maps it. In 522 every start made the file again, since each has its own copy of the collection; the copies keep their time now.
+. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+try best+ready q0; ls -ls ready-*.kc; TURN=q turns 5 best best+ready
+for i in 1 2 3 4 5; do for n in best best+ready; do echo "MARKS $n $i $(sed -n 's/^uvm-vmm: mark *\([0-9]*\) us (+ *\([0-9]*\)) \(started\|arguments\|options\|kernel.*\|hand-over\)$/\3 \2 at \1,/p' "$main/log/vmm-$n-q$i.txt" | tr '\n' ' ')"; done; done
+grep -h "ready from\|is kept\|isn't kept" "$main"/log/vmm-best+ready-q*.txt | sort | uniq -c; pages best+ready; cat log/rows.txt
