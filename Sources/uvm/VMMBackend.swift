@@ -126,6 +126,8 @@ final class VMMSession: @unchecked Sendable {
     private var haltSent = false
     private var kernelSeenAt: Date?
     private var shellReadyAt: Date?
+    private var dataReady = false
+    private var dataWaitStarted = false
     private var vsockDirectory: String?
     private var signalSources: [DispatchSourceSignal] = []
 
@@ -279,10 +281,30 @@ final class VMMSession: @unchecked Sendable {
         if line.contains("Darwin Kernel") || line.contains("UVM-INIT") {
             locked { if kernelSeenAt == nil { kernelSeenAt = Date() } }
         }
-        if line.contains("UVM-SHELL ready") {
-            locked { if shellReadyAt == nil { shellReadyAt = Date() } }
-        }
         shell?.feed(line)
+        if line.contains("UVM-SHELL ready") {
+            let start: Bool = locked {
+                if shellReadyAt == nil { shellReadyAt = Date() }
+                defer { dataWaitStarted = true }
+                return !dataWaitStarted
+            }
+            if start { Thread.detachNewThread { [self] in waitForDataDisks() } }
+        }
+    }
+
+    /// The guest mounts the data disks a little after its shell starts; commands
+    /// wait for them so nothing is written to the throwaway root by mistake.
+    private func waitForDataDisks() {
+        guard let shell else { return }
+        if !config.disks.isEmpty {
+            let script = "for i in $(seq 480); do for v in /Volumes/*; do [ -e \"$v/uvm-session\" ] && exit 0; done; sleep 0.25; done; exit 1\n"
+            let status = (try? shell.run(Data(script.utf8), timeout: 150) { _ in }) ?? 1
+            if status != 0 { FileHandle.standardError.write(Data("uvm-vmm: the guest did not mount its data disk\n".utf8)) }
+        }
+        locked {
+            dataReady = true
+            shellReadyAt = Date()
+        }
     }
 
     private func requestStop() {
@@ -342,7 +364,7 @@ final class VMMSession: @unchecked Sendable {
             reply(client, signalCore(SIGUSR2)); close(client)
         case "AGENT":
             if let shell {
-                guard shell.isReady else { reply(client, "ERR guest shell not ready yet"); close(client); return }
+                guard shell.isReady, locked({ dataReady }) else { reply(client, "ERR guest shell not ready yet"); close(client); return }
                 reply(client, "OK")
                 AgentBridge.serve(FrameChannel(fd: client), shell: shell, info: agentInfo())
             } else {
