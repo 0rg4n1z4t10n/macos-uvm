@@ -68,8 +68,8 @@ emulate_rdmsr(UNUSED int vcpu, uint32_t num, uint64_t *val)
 	case MSR_DRAM_ENERGY_STATUS:
 		*val = 0;
 		break;
-	case 0x35: /* MSR_CORE_THREAD_COUNT: XNU takes 0 as one core */
-		*val = ((uint64_t) guest_ncpus << 16) | (uint64_t) guest_ncpus;
+	case 0x35: /* MSR_CORE_THREAD_COUNT: one core per package, as CPUID leaf 4 says */
+		*val = (1ULL << 16) | 1;
 		break;
 	case MSR_RAPL_POWER_UNIT:
 		/*
