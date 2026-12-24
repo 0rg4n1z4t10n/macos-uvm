@@ -83,7 +83,7 @@ int main(void) {
     memset(tc, 0xaa, sizeof tc);
     memset(rd_image, 0xbb, sizeof rd_image);
     boot_inputs in = {.kernel = make_kernel(), .devicetree = make_tree(), .trustcache = {tc, sizeof tc},
-                      .ramdisk = {rd_image, sizeof rd_image}, .bootargs = "rd=md0", .sip_flags = 0xfff, .slide_blocks = 5};
+                      .ramdisk = {rd_image, sizeof rd_image}, .bootargs = "-v", .sip_flags = 0xfff, .slide_blocks = 5};
     machine m = {.ram_base = 0x100000000, .ram_size = 512ull << 20, .gicd = 0x10000000, .gicd_size = 0x10000,
                  .gicr = 0x10010000, .gicr_size = 0x20000, .cpus = 1, .timebase = 24000000};
     uint8_t *ram = calloc(1, m.ram_size);
@@ -101,7 +101,7 @@ int main(void) {
     assert(*P(l.ramdisk_pa + sizeof rd_image - 1) == 0xbb && l.top_pa >= l.ramdisk_pa + sizeof rd_image);
     uint8_t *ba = P(l.bootargs_pa);
     assert(rd(ba + 8) == l.virt_base && rd(ba + 16) == m.ram_base && rd(ba + 32) == l.top_pa);
-    assert(rd(ba + 96) - l.virt_base == l.dt_pa - m.ram_base && !strcmp((char *)ba + 108, "rd=md0"));
+    assert(rd(ba + 96) - l.virt_base == l.dt_pa - m.ram_base && !strcmp((char *)ba + 108, "rd=md0 -v"));
 
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
@@ -111,6 +111,14 @@ int main(void) {
     dt_node *map = dt_path(t, "chosen/memory-map");
     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
     assert(rd(dt_get(dt_path(t, "arm-io/gic"), "reg")->data + 16) == m.gicr);
+    in.root_volume = "0A66D747-9AB5-488D-9686-F763DBC23041";
+    in.ramdisk.len = 0;
+    memset(ram, 0, 64 << 20);
+    assert(!boot_place(&m, &in, ram, &l));
+    t = dt_parse(P(l.dt_pa), l.dt_size);
+    assert(strstr((char *)dt_get(dt_path(t, "chosen"), "root-matching")->data, "<string>0A66D747-") && !strcmp((char *)P(l.bootargs_pa) + 108, "-v"));
+    dt_prop *disk = dt_get(dt_path(t, "chosen/memory-map"), "RAMDisk");
+    assert(!disk || rd(disk->data) == ~0ull);
     for (size_t n = 0; n < in.devicetree.len; n += 7) dt_free(dt_parse(in.devicetree.data, n));
     puts("loader tests passed");
     return 0;

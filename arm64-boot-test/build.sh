@@ -6,7 +6,7 @@ VERSION=${VERSION:-0.0.1}
 out=build; rm -rf $out; mkdir -p $out
 arch=arm64; [ "${1:-}" = tool ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -Ipci -O2 -Wall -Wextra -Wno-unused-parameter -DVERSION="\"$VERSION\"")
-src=(src/main.m src/fetch.m src/loader.c src/dt.c src/own.c)
+src=(src/main.m src/base.m src/fetch.m src/loader.c src/dt.c src/own.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(src/vmm.c src/ask.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S -framework Hypervisor -framework Virtualization)
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
@@ -18,9 +18,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 560 MB}/" app/App.swift > $out/App.swift
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
 cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
-guest/get.sh && make -s -C $out/guest/vmm/guest build/uvm-init-arm64
-cp $out/guest/vmm/guest/build/uvm-init-arm64 "$app/Contents/Helpers/uvm-init"
-strip "$app/Contents/Helpers/uvm-init"; codesign -s - --force "$app/Contents/Helpers/uvm-init"
+guest/build.sh "$app/Contents/Helpers" arm64
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -256,7 +256,13 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setrange(map, "TrustCache", l->tc_pa, in->trustcache.len + 8);
     dt_setrange(map, "DeviceTree", l->dt_pa, l->dt_size);
     dt_setrange(map, "BootArgs", l->bootargs_pa, PAGE);
-    dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
+    if (in->root_volume) {
+        char matching[256];
+        snprintf(matching, sizeof matching, "<dict><key>IOProviderClass</key><string>IOMedia</string><key>UUID</key><string>%s</string></dict>", in->root_volume);
+        dt_setstr(chosen, "root-matching", matching);
+    } else {
+        dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
+    }
 
     dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
     dt_remove_child(root, "osenvironments");
@@ -366,7 +372,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     memcpy(ba + 32, &out->top_pa, 8);
     memcpy(ba + 96, &dt_va, 8);
     memcpy(ba + 104, &dt_len, 4);
-    snprintf((char *)ba + 108, 1024, "%s", in->bootargs);
+    snprintf((char *)ba + 108, 1024, "%s%s", in->root_volume ? "" : "rd=md0 ", in->bootargs);
     memcpy(ba + 1144, &m->ram_size, 8);
     return 0;
 }

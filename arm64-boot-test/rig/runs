@@ -1,1 +1,2 @@
-facts
+base 1 +base +pci uvm.net=0 uvm.disks=0
+quiet 1 serial=0 +base +pci uvm.net=0 uvm.disks=0

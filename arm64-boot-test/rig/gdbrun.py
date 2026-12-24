@@ -18,11 +18,12 @@ LOOKUPS = {"SecureDTGetProperty": (1, 0xffffffff), "DTGetProperty": (1, 0xffffff
            "_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej": (1, 0),
            "_ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej": (1, 0),
            "_ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_": (0, 0)}
-lay, impdef, kexts = {}, {}, []
+lay, impdef, kexts, disks = {}, {}, [], []
 for line in open(f"{work}/layout.txt"):
     k, *v = line.split()
     if k == "impdef": impdef[int(v[0], 16)] = int(v[1], 16)
     elif k == "kext": kexts.append((int(v[0], 16), int(v[1], 16), v[2]))
+    elif k == "disk": disks.append(line.split(None, 1)[1].strip())
     elif k != "site": lay[k] = int(v[0], 16)
 C = ctypes
 AFTER = 100 if lay.get("ecam") else 25
@@ -245,6 +246,8 @@ if lay.get("ecam"):
     lib.pci_access.restype = C.c_bool
     lib.pci_access.argtypes = [C.c_uint64, C.c_uint, C.c_bool, C.POINTER(C.c_uint64)]
     if listener < 0 or lib.pci_start(C.byref(pci), 3, folder.encode()): sys.exit("the PCI device couldn't start")
+    for d in disks:
+        if lib.pci_add_disk(d.encode(), True): sys.exit("the disk couldn't be added")
 
 
 def device_access():

@@ -28,6 +28,7 @@ typedef struct {
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
     int nsites;
+    const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 

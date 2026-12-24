@@ -11,16 +11,14 @@ rm -rf "$WORK"; mkdir -p "$WORK"
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
-[ "$(head -1 rig/runs)" = facts ] && exec rig/facts.sh "$T"
 clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c || exit 1
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 
-if grep -q "+own" rig/runs; then
-  guest/get.sh && make -s -C build/guest/vmm/guest build/uvm-init-arm64 && "$T" prepare "$PWD/build/guest/vmm/guest/build/uvm-init-arm64"
-  codesign -dvvv build/guest/vmm/guest/build/uvm-init-arm64 2>&1 | grep -i cdhash=
-fi
+grep -q "+own\|+base" rig/runs && { guest/build.sh build/helpers && cp build/uvm-base-key build/helpers/ || exit; }
+grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
+grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 names=()
 while read -r name cpus args; do
   [ -z "$name" ] && continue

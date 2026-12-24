@@ -1,4 +1,4 @@
-#import "fetch.h"
+#import "base.h"
 #include "dt.h"
 #include "own.h"
 #ifdef __arm64__
@@ -20,7 +20,7 @@
 #define VERSION "dev"
 #endif
 
-static const char *BASE_ARGS = "rd=md0 -restore -noprogress -nobsdmgroot";
+static const char *BASE_ARGS = "-restore -noprogress -nobsdmgroot";
 #define OWN_ARGS "uvm.net=0 uvm.disks=0"
 #define FIRST_COMMAND "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}"
 
@@ -49,17 +49,6 @@ static int usage(void) {
     return 64;
 }
 
-static int run_tool(NSArray<NSString *> *args) {
-    NSTask *t = [NSTask new];
-    t.executableURL = [NSURL fileURLWithPath:args[0]];
-    t.arguments = [args subarrayWithRange:NSMakeRange(1, args.count - 1)];
-    t.standardOutput = NSFileHandle.fileHandleWithStandardError;
-    NSError *e = nil;
-    if (![t launchAndReturnError:&e]) return -1;
-    [t waitUntilExit];
-    return t.terminationStatus;
-}
-
 /* A copy of the recovery disk with PROGRAM as its first process, and a trust cache that lists it. */
 static int prepare(NSString *program) {
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -76,7 +65,7 @@ static int prepare(NSString *program) {
         return fprintf(stderr, "error: the disk can't be copied: %s\n", strerror(errno)), 1;
     chmod(disk.fileSystemRepresentation, 0644);
     [fm createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
-    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-imagekey", @"diskimage-class=CRawDiskImage", @"-mountpoint", at, disk]))
+    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-imagekey", @"diskimage-class=CRawDiskImage", @"-mountpoint", at, disk], NULL))
         return fprintf(stderr, "error: the disk can't be opened\n"), 1;
     for (NSString *d in @[@"System/Volumes/Data", @"Volumes", @"usr/local/uvm"])
         [fm createDirectoryAtPath:[at stringByAppendingPathComponent:d] withIntermediateDirectories:YES attributes:nil error:nil];
@@ -85,7 +74,7 @@ static int prepare(NSString *program) {
               copyfile(program.fileSystemRepresentation, first.fileSystemRepresentation, NULL, COPYFILE_DATA) ||
               chmod(first.fileSystemRepresentation, 0755);
     if (bad) fprintf(stderr, "error: the disk can't be changed: %s\n", strerror(errno));
-    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at]) && run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at]))
+    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL) && run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL))
         return fprintf(stderr, "error: the disk can't be closed\n"), 1;
     if (!bad) {
         printf("first process");
@@ -115,12 +104,13 @@ static int prepare_kernel(void) {
     return !ok;
 }
 
-/* Words that start with + are for the loader: +own starts the prepared disk, +node/property=number sets a value in the device tree. */
-static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep) {
+/* Words that start with + are for the loader: +own starts the prepared RAM disk, +base the base disk, +node/property=number sets a value in the device tree. */
+static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep, bool *base) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
         if ([w isEqual:@"+own"]) *own = true;
         else if ([w isEqual:@"+sleep"]) *sleep = true;
+        else if ([w isEqual:@"+base"]) *base = true;
         else if ([w hasPrefix:@"+"]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else [rest addObject:w];
     }
@@ -137,13 +127,20 @@ static int map_over(uint8_t *at, size_t len, NSString *name) {
 
 static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     NSMutableString *tree = [NSMutableString string];
-    bool own = false, sleep = false;
-    const char *args = take_words(@(all_args), tree, &own, &sleep).UTF8String;
+    bool own = false, sleep = false, base = false;
+    const char *args = take_words(@(all_args), tree, &own, &sleep, &base).UTF8String;
     NSString *disk = own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
                       .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk,
                       .tree_values = tree.UTF8String};
+    if (base) {
+        NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
+        in.trustcache = map_file(@"base-trust.raw");
+        in.ramdisk.len = 0;
+        in.root_volume = volume.UTF8String;
+        if (!volume) return fprintf(stderr, "error: the base disk is missing\n"), -1;
+    }
     blob sites = map_kernel ? map_file(@"kernel-sites.raw") : (blob){NULL, 0};
     if (map_kernel && !sites.data) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
     in.sites = (const uint32_t *)sites.data;
@@ -163,7 +160,7 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
     else if (!sleep) *wait &= ~(0xffffu << 5);
-    return map_disk ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk) : 0;
+    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk) : 0;
 }
 
 #ifdef __arm64__
@@ -313,6 +310,7 @@ static int place(const char *dir, int cpus, const char *extra) {
         if ((w[i] & 0xffd80000) == 0xd5180000 && (crn == 11 || crn == 15) && boot_symbol(&l, l.kc_va + i * 4))
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
+    if (strstr(extra, "+base")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
     [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\necam %#llx\necam_size %#llx\npci_mem %#llx\npci_mem_size %#llx\nmsi_frame %#llx\n", cpus, l.aes_pa[0], l.aes_irq,
      m.ecam, m.ecam_size, m.pci_mem, m.pci_mem_size, m.msi_frame];
     int found[2] = {0, 0};
@@ -545,6 +543,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
+        if ([cmd isEqual:@"prepare-base"] && argc > 2) return base_prepare(@(argv[2])) ? 1 : 0;
         if ([cmd isEqual:@"fetch-base"]) return fetch_base() ? 1 : 0;
         if ([cmd isEqual:@"fetch-part"] && argc > 3) return fetch_part(@(argv[2]), @(argv[3])) ? 1 : 0;
         if ([cmd isEqual:@"list"]) return fetch_list() ? 1 : 0;
