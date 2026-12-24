@@ -2,7 +2,10 @@
 // the step after which GitHub's Macs go silent. No firmware, disk or guest OS.
 // Build: clang -O2 -o hvstress hvstress.c -framework Hypervisor
 //        codesign -f -s - --entitlements hv.entitlements hvstress
-// Run:   ./hvstress COUNT STAGE...   (each stage does what the ones before it do, and more)
+// Run:   ./hvstress [-H] [-w SECONDS] COUNT STAGE...
+// Each stage does what the ones before it do, and more. -H keeps another VM with
+// one vCPU open in a process of its own meanwhile. -w: pause after a stage, so
+// that a log that stops names the right one.
 #define main hvbench_main
 #include "hvbench.c"
 #undef main
@@ -78,10 +81,31 @@ static void once(int stage) {
     CHECK(hv_vm_destroy());
 }
 
+static pid_t hold(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        vm_setup();
+        vcpu_setup();
+        drive(run_old, READ_BARE);
+        printf("holding a VM with one vCPU, pid %d\n", getpid());
+        for (;;) pause();
+    }
+    sleep(1);
+    return pid;
+}
+
 int main(int argc, char **argv) {
-    int count = argc > 1 ? atoi(argv[1]) : 0;
+    int opt, hold_vm = 0, wait_s = 12;
+    pid_t holder = 0;
+    while ((opt = getopt(argc, argv, "Hw:")) != -1) {
+        if (opt == 'H') hold_vm = 1;
+        else if (opt == 'w') wait_s = atoi(optarg);
+        else return 2;
+    }
+    int count = optind < argc ? atoi(argv[optind]) : 0;
     setvbuf(stdout, NULL, _IOLBF, 0);
-    for (int a = 2; a < argc; a++) {
+    if (hold_vm) holder = hold();
+    for (int a = optind + 1; a < argc; a++) {
         int stage = 0;
         while (stage < NSTAGES && strcmp(stages[stage], argv[a])) stage++;
         if (stage == NSTAGES) { fprintf(stderr, "no stage %s\n", argv[a]); return 2; }
@@ -93,7 +117,7 @@ int main(int argc, char **argv) {
             if (pid == 0) { alarm(20); once(stage); _exit(0); }
             waitpid(pid, &status, 0);
             if (status) failed++;
-            if (i % 20 == 0 || i == 1) {
+            if (i == 1 || i == count || i % (count / 10 ? count / 10 : 1) == 0) {
                 char now[16];
                 time_t t = time(NULL);
                 strftime(now, sizeof now, "%H:%M:%S", gmtime(&t));
@@ -101,7 +125,8 @@ int main(int argc, char **argv) {
                        failed, (unsigned)status, (now_us() - t0) / 1000 / i);
             }
         }
-        sleep(5);
+        sleep((unsigned)wait_s);
     }
+    if (holder > 0) kill(holder, SIGTERM);
     return 0;
 }
