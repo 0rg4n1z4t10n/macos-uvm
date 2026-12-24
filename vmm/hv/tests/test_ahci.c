@@ -211,6 +211,47 @@ test_registers(void)
 	works();
 }
 
+/* Pointers to nowhere and no command where one should be. */
+static void
+test_bad_memory(void)
+{
+	static const uint64_t nowhere[] = { RAM_SIZE, RAM_SIZE - 128, 1ull << 40, ~0ull << 10 };
+
+	for (size_t i = 0; i < sizeof(nowhere) / sizeof(nowhere[0]); i++) {
+		port_start(&hd);
+		port_stop(&hd);
+		port_put(&hd, AHCI_P_CLB, (uint32_t)nowhere[i]);
+		port_put(&hd, AHCI_P_CLBU, (uint32_t)(nowhere[i] >> 32));
+		port_put(&hd, AHCI_P_CMD, AHCI_P_CMD_ST | AHCI_P_CMD_FRE);
+		CHECK((port_get(&hd, AHCI_P_IS) & AHCI_P_IX_HBF) != 0);
+		port_put(&hd, AHCI_P_CI, 1);
+		port_start(&hd);
+		slot_cmd(&hd, 0, IDENTIFY, 0, 0, 1);
+		slot_header(&hd, 0, 1, nowhere[i]);
+		CHECK(!run(&hd, 0));
+		CHECK((port_get(&hd, AHCI_P_IS) & AHCI_P_IX_HBF) != 0);
+		works();
+		slot_cmd(&hd, 0, IDENTIFY, 0, 0, 1);
+		slot_prd(&hd, 0, 0, nowhere[i], 512);
+		(void)run(&hd, 0);
+		works();
+		rw(0, READ_DMA, 0, 8, 2);
+		slot_prd(&hd, 0, 1, nowhere[i], 2048);
+		CHECK(!run(&hd, 0));
+		works();
+	}
+	slot_cmd(&hd, 0, IDENTIFY, 0, 0, 1);
+	slot_fis(&hd, 0)[0] = 0x55;
+	CHECK(!run(&hd, 0));
+	/* An error while the port may not write its FIS. */
+	port_start(&hd);
+	port_put(&hd, AHCI_P_CMD, AHCI_P_CMD_ST);
+	slot_cmd(&hd, 0, 0xff, 0, 0, 0);
+	port_put(&hd, AHCI_P_CI, 1);
+	CHECK((port_get(&hd, AHCI_P_TFD) & 1) != 0);
+	works();
+}
+
 int
 main(void)
 {
@@ -227,6 +268,7 @@ main(void)
 	RUN(test_stop());
 	RUN(test_past_the_end());
 	RUN(test_registers());
+	RUN(test_bad_memory());
 	unlink(image);
 	_exit(0);
 }

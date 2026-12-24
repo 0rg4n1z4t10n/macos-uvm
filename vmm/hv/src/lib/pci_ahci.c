@@ -303,6 +303,10 @@ ahci_write_fis(struct ahci_port *p, enum sata_fis_type ft, uint8_t *fis)
 {
 	int offset, len, irq;
 
+	/* The port also stops on an error that nobody can be told of. */
+	if (fis[2] & ATA_S_ERROR)
+		p->waitforclear = 1;
+
 	if (p->rfis == NULL || !(p->cmd & AHCI_P_CMD_FRE))
 		return;
 
@@ -330,15 +334,25 @@ ahci_write_fis(struct ahci_port *p, enum sata_fis_type ft, uint8_t *fis)
 		WPRINTF("unsupported fis type %d\n", ft);
 		return;
 	}
-	if (fis[2] & ATA_S_ERROR) {
-		p->waitforclear = 1;
+	if (fis[2] & ATA_S_ERROR)
 		irq |= AHCI_P_IX_TFE;
-	}
 	memcpy(p->rfis + offset, fis, len);
 	if (irq) {
 		p->is |= ((unsigned) irq);
 		ahci_generate_intr(p->pr_sc);
 	}
+}
+
+/*
+ * The driver points the port to memory that isn't there, or to a table without
+ * a command: a fatal error, which ends when the driver stops the port.
+ */
+static void
+ahci_host_bus_fatal(struct ahci_port *p)
+{
+	p->waitforclear = 1;
+	p->is |= AHCI_P_IX_HBF;
+	ahci_generate_intr(p->pr_sc);
 }
 
 static void
@@ -789,6 +803,8 @@ read_prdt(struct ahci_port *p, int slot, uint8_t *cfis,
 
 		dbcsz = (prdt->dbc & DBCMASK) + 1;
 		ptr = paddr_guest2host(prdt->dba, dbcsz);
+		if (ptr == NULL)
+			break;
 		sublen = ((len < ((int) dbcsz)) ? len : ((int) dbcsz));
 		memcpy(to, ptr, sublen);
 		len -= sublen;
@@ -903,6 +919,8 @@ write_prdt(struct ahci_port *p, int slot, uint8_t *cfis,
 
 		dbcsz = (prdt->dbc & DBCMASK) + 1;
 		ptr = paddr_guest2host(prdt->dba, dbcsz);
+		if (ptr == NULL)
+			break;
 		sublen = (len < ((int) dbcsz)) ? len : ((int) dbcsz);
 		memcpy(ptr, from, sublen);
 		len -= sublen;
@@ -1840,6 +1858,10 @@ ahci_handle_slot(struct ahci_port *p, int slot)
 	cfl = (hdr->flags & 0x1f) * 4;
 	cfis = paddr_guest2host(hdr->ctba,
 		0x80 + hdr->prdtl * sizeof(struct ahci_prdt_entry));
+	if (cfis == NULL) {
+		ahci_host_bus_fatal(p);
+		return;
+	}
 	prdt = (struct ahci_prdt_entry *)((void *) (cfis + 0x80));
 
 #ifdef AHCI_DEBUG
@@ -1859,6 +1881,7 @@ ahci_handle_slot(struct ahci_port *p, int slot)
 
 	if (cfis[0] != FIS_TYPE_REGH2D) {
 		WPRINTF("Not a H2D FIS:%02x\n", cfis[0]);
+		ahci_host_bus_fatal(p);
 		return;
 	}
 
@@ -2124,6 +2147,8 @@ pci_ahci_port_write(struct pci_ahci_softc *sc, uint64_t offset, uint64_t value)
 			p->cmd |= AHCI_P_CMD_CR;
 			clb = (uint64_t)p->clbu << 32 | p->clb;
 			p->cmd_lst = paddr_guest2host(clb, AHCI_CL_SIZE * AHCI_MAX_SLOTS);
+			if (p->cmd_lst == NULL)
+				ahci_host_bus_fatal(p);
 		}
 
 		if (value & AHCI_P_CMD_FRE) {
