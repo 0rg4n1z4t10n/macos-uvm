@@ -309,6 +309,61 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
+/* The one call in the function from START to END that goes to TARGET. */
+static uint8_t *
+call_to(uint64_t start, uint64_t end, uint64_t target)
+{
+	uint8_t *place = NULL, *p = gpa(start - KERNEL_BASE);
+	int32_t offset;
+	int found = 0;
+
+	for (uint64_t i = 0; i + 5 <= end - start; i++) {
+		memcpy(&offset, p + i + 1, 4);
+		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target) {
+			place = p + i;
+			found++;
+		}
+	}
+	return found == 1 ? place : NULL;
+}
+
+/*
+ * With delay_above_gb the kernel sets up the remaining page structs right after it starts process 1, and the two
+ * compete. vm_page_grab() takes pages that aren't set up yet when it runs low, so that work can wait: the call in
+ * kernel_bootstrap_thread() first sleeps MS milliseconds. The few instructions for that replace serial_keyboard_init(),
+ * which does nothing without a serial console and is called only from there.
+ */
+static void
+free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
+{
+	/* push %rbp; mov %rsp, %rbp; mov $ms, %edi; call _IOSleep; pop %rbp; jmp _vm_free_delayed_pages */
+	uint8_t code[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0}, *call, *keyboard;
+	static const uint8_t nop[] = {0x0f, 0x1f, 0x44, 0x00, 0x00};
+	uint64_t boot, boot_end, pages, room, room_end, sleep, end;
+	int32_t to_room, to_sleep, to_pages;
+
+	if (!symbol_range(kc, kc_size, "_kernel_bootstrap_thread", &boot, &boot_end) ||
+	    !symbol_range(kc, kc_size, "_vm_free_delayed_pages", &pages, &end) ||
+	    !symbol_range(kc, kc_size, "_serial_keyboard_init", &room, &room_end) ||
+	    !symbol_range(kc, kc_size, "_IOSleep", &sleep, &end) ||
+	    boot < KERNEL_BASE || boot_end - KERNEL_BASE > lowmem || boot_end - boot > 0x10000 ||
+	    room < KERNEL_BASE || room_end - KERNEL_BASE > lowmem || room_end - room < sizeof(code) ||
+	    (call = call_to(boot, boot_end, pages)) == NULL || (keyboard = call_to(boot, boot_end, room)) == NULL) {
+		fprintf(stderr, "kcboot: no place to free pages later, kernel left as it is\n");
+		return;
+	}
+	to_room = (int32_t)(room - (boot + (uint64_t)(call - (uint8_t *)gpa(boot - KERNEL_BASE)) + 5));
+	to_sleep = (int32_t)(sleep - (room + 14));
+	to_pages = (int32_t)(pages - (room + sizeof(code)));
+	memcpy(code + 5, &ms, 4);
+	memcpy(code + 10, &to_sleep, 4);
+	memcpy(code + 16, &to_pages, 4);
+	memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
+	memcpy(call + 1, &to_room, 4);
+	memcpy(keyboard, nop, sizeof(nop));
+	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
+}
+
 /*
  * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
  * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
@@ -417,6 +472,8 @@ kcboot(void)
 	bool fresh_memory = fresh != NULL && *fresh == '1';
 	if (fresh_memory)
 		skip_zeroing(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
+		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
 
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));

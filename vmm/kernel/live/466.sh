@@ -8,8 +8,9 @@ try() {
     byte) direct image "byte-$2" UVM_VMM_FRESH_MEMORY=1 ;;
     keep) direct image "keep-$2" BOOT_ARGS="serial=0 keepsyms=1" ;;
     all) direct image "all-$2" BOOT_ARGS="$late keepsyms=1" UVM_VMM_FRESH_MEMORY=1 ;;
+    later) direct image "later-$2" BOOT_ARGS="$late keepsyms=1" UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 ;;
   esac
 }
-round 5 plain args byte keep all; averages plain args byte keep all
-direct image all-test BOOT_ARGS="$late keepsyms=1" UVM_VMM_FRESH_MEMORY=1 && "$K/memtest.sh"
+round 5 plain args byte keep all later; averages plain args byte keep all later
+direct image later-test BOOT_ARGS="$late keepsyms=1" UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 && "$K/memtest.sh"
 "$B/vm-down.sh"
