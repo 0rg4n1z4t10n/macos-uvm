@@ -10,7 +10,8 @@
  *
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
- *   tree HOST_FOLDER GUEST_FOLDER     everything below, on the same volume, that everyone may read
+ *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
+ *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
  *   cache HOST_FOLDER GUEST_FOLDER    macOS's library cache, with a smaller signature (see sign_cache)
  *   dir GUEST_FOLDER [MODE]
@@ -151,7 +152,7 @@ static void take_stat(struct item *i, const struct stat *st)
 }
 
 /* In a folder that was empty before, no name has to be looked up, which makes a large one fast. */
-static void take_tree(struct item *dir, const char *host, dev_t dev)
+static void take_tree(struct item *dir, const char *host, dev_t dev, bool all)
 {
 	DIR *d = opendir(host);
 	bool fresh = dir->child == NULL;
@@ -169,7 +170,8 @@ static void take_tree(struct item *dir, const char *host, dev_t dev)
 		}
 		if (st.st_dev != dev || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode) || S_ISLNK(st.st_mode)))
 			continue;
-		if (!S_ISLNK(st.st_mode) && !(st.st_mode & (S_ISDIR(st.st_mode) ? 0005 : 0004))) {
+		if (!S_ISLNK(st.st_mode) && (all ? faccessat(dirfd(d), e->d_name, R_OK, 0) < 0
+		    : (~st.st_mode & (S_ISDIR(st.st_mode) ? 0005 : 0004)) != 0)) {
 			skipped_private++;
 			continue;
 		}
@@ -193,7 +195,7 @@ static void take_tree(struct item *dir, const char *host, dev_t dev)
 		char *path = need(malloc(len));
 		snprintf(path, len, "%s/%s", !strcmp(host, "/") ? "" : host, e->d_name);
 		if (S_ISDIR(st.st_mode)) {
-			take_tree(i, path, dev);
+			take_tree(i, path, dev, all);
 			free(path);
 		} else
 			i->host = path;
@@ -388,7 +390,7 @@ static void read_spec(const char *path)
 				die("%s:%d: no folder %s", path, number, a);
 			struct item *i = at_path(b, S_IFDIR | 0755);
 			take_stat(i, &st);
-			take_tree(i, a, st.st_dev);
+			take_tree(i, a, st.st_dev, field[3] && !strcmp(field[3], "all"));
 			for (i = i->child; i && *what == 'c'; i = i->next)
 				if (i->host && !strncmp(i->name, "dyld_shared_cache_", 18) && !sign_cache(i) &&
 				    !strstr(i->name, ".map") && !strstr(i->name, ".atlas"))

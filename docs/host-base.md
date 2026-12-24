@@ -1,0 +1,164 @@
+# A microVM from the Mac's own system
+
+Pedro's two modes, beside today's recovery image from Apple:
+
+1. **Live:** the VM uses the host's kernel and reads the host's files as it runs. Nothing is downloaded or copied, and the VM's
+   macOS is always the host's.
+2. **Image:** an image made from the host's files, with its own kernel. It runs on another Mac with the same kind of processor,
+   whatever macOS that Mac has.
+
+**State, 2026-12-24:** both are written and pass their tests on Linux. **No Mac has started a VM from either yet.** Boot time work has
+the Macs first. What is measured, read or only expected is marked below: **[M]** measured on a Mac, with the log, **[L]** tested on
+Linux, **[S]** read in Apple's published source, **[E]** expected.
+
+## What a Mac has on its disk
+
+| File | Intel, macOS 15.8.3 | Use |
+|---|---|---|
+| Recovery's disk image, on the Recovery volume | 1.2 GB **[M]** (59 of our runs took it from there) | today's base, no download needed |
+| The same on macOS 26.7.3 | 1.46 GB **[M]** (51532098847-hosts, 006.log) | the same; `get-basesystem.sh` once missed it there and downloaded |
+| Kernel collection for starting up, `BootKernelExtensions.kc` | 66 MB in recovery **[M]** (51445212982-uvm-vmm); the host's own not looked at yet | the kernel |
+| Library cache, `dyld_shared_cache_x86_64h*` | **4.98 GB** in 7 files **[M]** (51430721232-xcode, 001.log); recovery's is 0.89 GB **[M]** | every program needs it |
+
+- The library cache decides an image's size. The host's holds the libraries of all of macOS, recovery's a fifth of that. All parts have
+  to be there: the first one names the others and macOS maps them together **[E]**.
+- All of these can be read by any user **[E]**, so neither mode needs administrator rights. The network card still does (vmnet).
+
+## How the guest gets at the host's files
+
+The hard part of the live mode is that the host's files have to be the guest's root, before the guest runs any program. Four ways:
+
+| Way | Verdict |
+|---|---|
+| **A disk that is a list of host files** | **Chosen.** The VMM shows the guest a normal disk. Its folders and names are made once, and each block of a file's contents is read from the host's file when the guest asks for it |
+| Hand the guest the host's own disk, read-only | No. The guest could read everything on it, the user's files too; the host changes it meanwhile; and it needs administrator rights |
+| A shared folder (virtio-fs) as root | macOS can't start from one: only file systems that say so can be the root, and the kernel looks for a disk or a network card **[S]** |
+| Start from the network (NFS) | The kernel still has the code **[S]**, but we would have to write a file server, and its driver isn't in the start-up set of kernel and drivers **[M]** (51430721232-xcode, 001.log) |
+
+### The disk
+
+`vmm/hostbase/hostfs.c` lists the chosen files and writes a small HFS+ volume around them, in one pass, without mounting anything.
+
+- **Why HFS+ and not APFS:** it is simple enough to write ourselves, and macOS still starts from it. The kernel tries HFS+ as the root
+  before APFS **[M]** ("hfs_mountroot" ahead of "apfs_vfsop_mountroot", as in 51348963643-uvm-vmm), HFS+'s source still allows it for
+  macOS 26 **[S]**, and
+  what Apple's recovery service sent us for macOS 15 is itself an HFS+ volume **[M]** (51532098847-hosts, 003.log).
+- **Live:** `hostfs map` stores the folders, names and sizes, and for each file its path, size and time. The VMM reads that as a disk
+  (`vmm/hv/src/lib/block_map.c`). A file that has changed since gives an error, never other contents **[L]**.
+- **Image:** `hostfs copy` fills in the contents. Both modes give the same disk, byte for byte **[L]**.
+- **Checked with** Apple's `fsck_hfs`, a reader of our own that looks every name up from the top as the kernel does, and memory
+  checkers **[L]** (`test_hostfs.py`, `hv/tests/test_map.c`).
+- **Isolation:** the guest sees only the files on the list. The list takes files of the sealed system volume that every user may read,
+  and nothing from the Data volume. The guest can't write to the disk; its changes go to its own memory or to layers.
+- **Memory:** VMs on one Mac share the host's copy of what they read, so a second VM finds it in memory already **[E]**.
+
+The kernel finds the volume by its partition's ID, given in the device tree as `root-matching` **[S]** (`kcboot.c`, `media=UUID`).
+That also skips the search for a volume group that APFS needs.
+
+### The library cache's signature
+
+Before the first program starts, the kernel reads the cache's signature, 32 bytes for each 4 KB. For the host's cache that is 39 MB,
+against 7 MB for recovery's, where cutting it to 4.3 MB saved 0.25 s. `hostfs` gives the guest a signature with 20-byte hashes, made from
+the old one without reading the cache: 25 MB. It is the same as what `recovery/resign.py` makes **[L]**. The larger cache will still
+cost start-up time, perhaps 1 to 2 s **[E]**. That is the first thing to measure.
+
+## Commands
+
+    vmm/hostbase/hostbase.sh live VMDIR                 # mode 1
+    vmm/hostbase/hostbase.sh image DIR [small|full]     # mode 2: disk.img, boot.kc, image.json, sources.sha256
+    vmm/hostbase/hostbase.sh boot DIR VMDIR             # start from such an image
+    vmm/hostbase/hostbase.sh stop VMDIR
+
+- `base-spec.sh small`: command line tools, their libraries and what those read. For images.
+- `base-spec.sh full`: all of the system volume. Costs nothing in live mode but the list, and gives the VM what recovery lacks (zsh, git's
+  stub, the Simulator's services). None of it is started: process 1 is ours, as with the recovery base.
+- **Nothing on the Mac changes.** Maps go to `~/Library/Caches/macos-uvm/host`, one for each version of macOS.
+- Names outside ASCII are left out for now, and counted. They need Unicode's decomposed form.
+
+## Mode 2 and registries
+
+- **The image refers to nothing on the Mac it came from.** It has its own kernel collection, so kernel and files always match, and a Mac
+  with an older or newer macOS can run it. What limits it is the processor: Intel images need an Intel Mac.
+- **Reproducible:** the same build of macOS and the same list give the same bytes **[L]**, up to our own guest programs. `image.json` records
+  the version, the build, the kernel's hash and the hash of `sources.sha256`, which lists every file taken. `BUILD=24H241` refuses any
+  other Mac, instead of making something else.
+- **Push and pull** need no new kind of registry. The disk goes up in the chunks of `docs/spec/oci-image.md`, which skip empty
+  space. One layer has to be added: the kernel collection, `application/vnd.uvm.kernelcollection.v1`, beside the disk.
+- **The image holds Apple's files.** We push none to our repository, its releases or GHCR. Users choose their registry; Apple's licence
+  doesn't allow passing macOS on, so a private one is the sane default, and `uvm push` should say so once for such an image.
+- **Option, not built:** a layer could hold only the list with each file's hash. Pulling it would need a Mac with exactly that build, so it
+  can't replace mode 2. It would suit a team whose Macs are all on one version.
+
+## Choosing the source in `uvm.yaml` (proposal for the uvm tool)
+
+```yaml
+from: host                  # an image from this Mac's files (mode 2)
+from: { host: { files: small, build: 24H241 } }   # refuses another build
+from: recovery              # this Mac's recovery image; downloaded from Apple only if it isn't there
+from: { recovery: { version: "15.8" } }           # always from Apple
+```
+
+Mode 1 is a way to run, not something to build or push: `uvm run --host`, with `provision` steps as layers on top. Such a layer notes the
+host's build it was made on, and `uvm` refuses it after an update of macOS.
+
+## Comparison
+
+Rows with **[E]** wait for a Mac. Recovery's figures are the other threads' and mostly from one or two boots.
+
+| | Recovery image from Apple | Recovery image on this Mac | Live | Image, small | Image, full |
+|---|---|---|---|---|---|
+| Download | 0.9 GB for 15 **[M]** (51532098847-hosts, 002.log) | none | none | none | none |
+| Extra disk | 3 GB, 0.75 GB packed **[M]** | the same | tens of MB **[E]** | about 5.5 GB, 1.5 to 2 packed **[E]** | about 15 GB **[E]** |
+| Time to make | download + 80 to 90 s **[M]** | 80 to 90 s, once **[M]** | seconds, once for each macOS version **[E]** | under a minute **[E]** | minutes **[E]** |
+| First command | 6.0 and 6.4 s on a fast Mac **[M]** (51582079753-kboot, 061.log), 8.9 to 10.5 s on a slow one **[M]** (51585467719-kboot, 063.log, 5 boots) | the same | to be measured | to be measured | to be measured |
+| macOS version | any Apple offers | the host's | the host's, always | the host's when it was made | the same |
+| Runs on another Mac | yes | yes | no | yes | yes |
+| What's in it | few tools, a fifth of the libraries | the same | all of macOS | tools and all libraries | all of macOS |
+
+**Recommendation so far:** live mode for a user's own Mac. For images, start from the recovery image that the Mac already has: it is
+a sixth of the size of the host's own files and downloads nothing either. The host's files are worth it for an image that needs
+libraries recovery doesn't have.
+
+## Intel: still open
+
+1. Does the host's own kernel collection start a VM? It is made to start any Mac of its processor type, and the KDK for 15.8.3 and recovery
+   on that Mac are the same build, so probably **[E]**. Which drivers for VMs it holds shows in the first test. Apple's virtio driver is
+   in the start-up set of recovery's.
+2. Does the kernel take an HFS+ volume of ours as its root, and does macOS 26 still?
+3. What the 5 GB library cache costs at start.
+4. Must kernel and files match? Mode 1 and 2 always take both from one system. The host's kernel with recovery's files is only a test.
+
+## Apple silicon
+
+- **The host's own kernel won't do.** An Apple silicon Mac starts a kernel made for its own chip. A VM needs the one Apple calls
+  VMAPPLE **[S]**.
+- **Whether that one is on every Mac isn't known.** Apple's debug kit for developers has it as `kernel.release.vmapple` **[M]**
+  (51491198646-kernel, 001.log). `/System/Library/Kernels` on an installed Mac may hold it too, as the system volume is the same on
+  every Mac **[E]**; no page we found says so. `vmm/hostbase/ci/facts.sh` looks, and tries whether `kmutil` can join it with the host's
+  drivers into a kernel collection. It takes a few minutes on a GitHub Mac with Apple silicon, without a VM.
+- **If it is there,** live mode needs our own monitor (`docs/apple-silicon-boot.md`), because Virtualization.framework starts only signed
+  systems. The disk is the same one.
+- **If not,** the kernel for VMs has to come from Apple's restore image once, about 335 MB with the parts around it. The files can still be
+  the host's.
+
+## Something for boot time
+
+The same tool can write recovery's own files into an HFS+ disk (`base-spec.sh recovery`), with the library cache unpacked and signed again.
+Two things might come of it, both **[E]**:
+
+- **Faster start:** no APFS container to open and check. In a boot with messages that took 0.75 s, from `dev_init` to `mount-complete`
+  (51348963643-uvm-vmm); with messages off it is less.
+- **Faster build:** one pass in place of `repack.sh`'s 70 s and `mkrecovery.sh`'s 10 to 15 s.
+
+Script 004 compares the two with the same files, in turns.
+
+## The first Mac session
+
+Written and waiting: `vmm/hostbase/live/001.sh` to `004.sh`, started by a push to `vmm/ci/hostbase-start`.
+
+| Script | Settles | Time |
+|---|---|---|
+| 001 | What the host has, and how long the map takes. No VM | about 8 min |
+| 002 | Host's kernel with recovery's files, then live mode with a serial console. 3 starts | about 6 min |
+| 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
+| 004 | HFS+ against APFS with the same recovery files. 4 starts. Can run on its own after 002's first part | about 6 min |

@@ -152,6 +152,13 @@ def main(hostfs):
     expect.update({"/System": None, "/System/Library": None, "/System/Library/dyld": None,
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.map": b"text",
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.01": open(work + "/signed", "rb").read()})
+    os.mkdir(work + "/own")
+    with open(work + "/own/secret", "w") as f:
+        f.write("mine")
+    os.chmod(work + "/own/secret", 0o600)
+    with open(work + "/spec", "a") as f:
+        f.write("tree\t%s\t/own\tall\n" % (work + "/own"))
+    expect.update({"/own": None, "/own/secret": b"mine"})
     said = [json.loads(subprocess.check_output([hostfs, kind, work + "/spec", work + "/" + kind])) for kind in ("map", "image")]
     assert said[0] == said[1], said
     assert said[0]["leftOut"]["private"] == 1
