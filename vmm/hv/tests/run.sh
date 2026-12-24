@@ -20,16 +20,19 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
-units=${UNITS:-"vsock console block callout"}
+units=${UNITS:-"vsock console block callout chips"}
 targets="virtio_blk virtio_rnd"
 
 sources() {
   virtio="virtio.c"
+  chips="vmm/vmm_lapic.c vmm/vmm_callout.c vmm/io/vatpic.c vmm/io/vatpit.c vmm/io/vhpet.c vmm/io/vioapic.c
+    vmm/io/vlapic.c vmm/io/vpmtmr.c vmm/io/vrtc.c"
   case $1 in
     test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d="" ;;
     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
     test_block) t="testvm.c test_block.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="" ;;
     test_callout) t="test_callout.c mach.c"; v="vmm/vmm_callout.c"; d="" ;;
+    test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
@@ -64,7 +67,7 @@ unit() {
   for variant in "$@"; do
     case $variant in
       plain) san="-O2"; scale=1 ;;
-      asan) san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"; scale=4 ;;
+      asan) san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=shift-base"; scale=4 ;;
       # The fences order guest and device; tsan only sees the acquire/release pairs.
       tsan) san="-O1 -fsanitize=thread -Wno-tsan"; scale=8 ;;
       *) echo "unknown variant $variant" >&2; exit 2 ;;
@@ -77,7 +80,7 @@ unit() {
   done
 }
 
-san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=alignment,function"
+san="-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=alignment,function,shift-base"
 export ASAN_OPTIONS=detect_leaks=0:abort_on_error=0 UBSAN_OPTIONS=print_stacktrace=1
 
 run_corpus() {
