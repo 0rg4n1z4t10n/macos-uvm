@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 12
+# run 13
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 
 env:
   PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
-  VMM_COMMIT: 36df591
+  VMM_COMMIT: c0192f671a
 
 jobs:
   boot:
@@ -90,26 +90,30 @@ jobs:
 
       - name: Our VMM
         run: |
-          git fetch -q origin claude/project-thread-41damb
+          git fetch -q origin claude/project-thread-zzi2w0
           mkdir "$RUNNER_TEMP/vmm"
           git archive "$VMM_COMMIT" vmm/hv vmm/kvm | tar -x -C "$RUNNER_TEMP/vmm"
-          patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/0202-kcboot.diff
+          patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/kcboot.diff
           sudo apt-get install -y -q --no-install-recommends libblocksruntime-dev > /dev/null
           make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
 
-      - name: Time the kernels in our VMM
+      - name: Changes to the loaded collection
         run: |
+          linux=vmm/kernel/linux hv=$RUNNER_TEMP/vmm/vmm/hv k=$RUNNER_TEMP/kernel
+          $linux/collection/test.sh "$hv" "$k/lx/work/variants/open/xnu" "$k/kernel"
           sudo mount -o remount,mode=755 /sys/kernel/debug
-          k=$RUNNER_TEMP/kernel late=delay_above_mb=256,delayed_low=1 settings=delay_above_gb=1,max_valid_dma_addr=512,nbuf=1024
-          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
+          $linux/collection/lists.py "$RUNNER_TEMP/lists"
+          export VMM="$hv/build/uvm-vmm-core" MEM=4096
+          whole=UVM_VMM_WHOLE_KEXT_LIST=1
           for smp in 1 4; do
-            echo "== $smp processors, 4 GB"
-            SMP=$smp vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              unchanged="$k" settings="$k,$settings" byte="$k/byte" setbyte="$k/byte,$settings" both="$k/both" all="$k/ours,$late,nbuf=1024"
+            echo "== $smp processors, 4 GB, 3000 made-up personalities"
+            COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
+              before="$k,UVM_VMM_LINKEDIT=1,$whole" keepsyms="$k,keepsyms=1,$whole" linkedit="$k,$whole" ids="$k" \
+              usb="$k,UVM_VMM_DROP_CLASSES=IOUSB*" all="$k/ours,delay_above_mb=256,delayed_low=1,nbuf=1024,UVM_VMM_DROP_CLASSES=IOUSB*"
           done
 
       - name: Where the rest goes
-        if: ${{ !cancelled() }}
+        if: false
         run: |
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
           for smp in 1 4; do
