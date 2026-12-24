@@ -1,0 +1,49 @@
+13:36:47 vm-down: done
+13:36:47 vm-down: done
+13:36:47 vm-up: preparing
+13:39:47 vm-up: starting the VMM, vmnet
+13:39:56 vm-up: wait over
+13:39:57 vm-down: stopping the VMM
+13:39:59 vm-down: done
+13:39:59 vm-down: done
+13:39:59 vm-up: preparing
+13:40:46 vm-up: starting the VMM, vmnet
+13:40:54 vm-up: wait over
+13:41:04 vm-down: stopping the VMM
+13:41:05 vm-down: done
+13:41:06 vm-down: done
+13:41:06 vm-up: preparing
+13:41:07 vm-up: starting the VMM, vmnet
+13:41:13 vm-up: wait over
+13:41:13 vm-down: stopping the VMM
+13:41:15 vm-down: done
+13:41:15 vm-down: done
+13:41:15 vm-up: preparing
+13:41:17 vm-up: starting the VMM, vmnet
+13:41:23 vm-up: wait over
+13:41:23 vm-down: stopping the VMM
+13:41:25 vm-down: done
+13:41:25 vm-down: done
+13:41:25 vm-up: preparing
+13:41:27 vm-up: starting the VMM, vmnet
+13:41:32 vm-up: wait over
+13:41:33 vm-down: stopping the VMM
+13:41:35 vm-down: done
+13:41:35 vm-down: done
+13:41:35 vm-up: preparing
+13:41:36 vm-up: starting the VMM, vmnet
+13:41:43 vm-up: wait over
+13:41:44 vm-down: stopping the VMM
+13:41:46 vm-down: done
+13:41:46 vm-down: done
+13:41:46 vm-up: preparing
+13:41:48 vm-up: starting the VMM, vmnet
+13:41:53 vm-up: wait over
+13:41:55 vm-down: stopping the VMM
+13:41:56 vm-down: done
+13:41:56 vm-down: done
+13:41:56 vm-up: preparing
+13:41:58 vm-up: starting the VMM, vmnet
+13:42:05 vm-up: wait over
+13:42:15 vm-down: stopping the VMM
+13:42:17 vm-down: done

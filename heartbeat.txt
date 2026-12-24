@@ -1,0 +1,14 @@
+13:41:56
+System-wide memory free percentage: 91%
+Pages free:                              911995.
+Pages wired down:                        323367.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  765   3172  14.5   06:30 /usr/libexec/sysmond
+  974  65384  12.8   06:05 /Users/runner/actions-runner/cached/bin/Runner.Listener run
+  133  14536   5.4   07:18 /usr/libexec/dasd
+   94  11348   5.4   07:18 /usr/libexec/configd
+  111  40580   4.5   07:18 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds
+ps: stdout: Broken pipe
