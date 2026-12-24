@@ -35,6 +35,11 @@ connection is refused. A new one is needed because only programs it starts find 
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 
+A developer's program, such as GitHub's own `node`, needs launchd with three jobs: `amfid` (its plist is
+`com.apple.MobileFileIntegrity`), `trustd` and `dirhelper` (`KEEP='MobileFileIntegrity|trustd|dirhelper'` for `recovery/jobs.sh`). Without `dirhelper`,
+`trustd` finds no folder for its files, ends itself after 0.1 s and is started again every 10 s, and the program waits (live 198). With the three, the first
+start of `node --version` took 3.7 s on a GitHub Mac and later ones 0.06 s; the three and trustd's helper use 30 MB (live 199).
+
 The boot argument `amfi_allow_any_signature=1` lets developers' programs run without `amfid`. It
 loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
