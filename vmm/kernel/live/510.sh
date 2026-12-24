@@ -1,7 +1,10 @@
-# Two boot arguments that let
-# the kernel take freed pages again before never used ones: by default each processor keeps up to colors * 64 pages of its own (here colors is
-# 32, so 8 MB) and fetches the next ones by colour, and a freed page counts as good as new only once all 4 of its 16 KB are free.
-# colors1: one colour; clump2: 2 pages. A program with 200 MB runs twice: is the second faster?
+# UVM_VMM_LAZY_TIMER: timers that are set early enough stay as they are. First whether all of them still go off on time (guest/naps.c), without
+# it and with it; then its time.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export FIRST=200 MEMNOW=200 AFTER=120; TURN=g turns 1 full colors1+clump2; unset FIRST MEMNOW AFTER
-TURN=c turns 2 full colors1 colors1+clump2; cat log/rows.txt
+naps() {
+  local d=vm-hfs-$1-n; HELD=1 try "$1" n; [ -s "$d/ready.json" ] || return 1
+  sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
+}
+naps full; naps lazy && grep -q "50.0 s" "$main/log/naps-lazy.txt" && turns 2 full lazy
+grep -h "kcboot: the timer" "$main/log/vmm-lazy-n.txt"; cat log/rows.txt

@@ -1,4 +1,5 @@
-# The two smaller tables (page structs for 512 or 256 MB) one by one on top of the full set, and 2048 disk buffers instead of 21,000. Few starts for each script,
-# since a lost Mac takes the running script with it.
+# How many pages the guest uses for the first time up to the first command, for each change alone and together: on GitHub's Macs only fewer pages save time (the host hands
+# them out one at a time, whoever asks). Then the time of the ones that weren't timed alone yet.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=b turns 2 full hash low low256 buf; cat log/rows.txt
+pages full apple kexts kexts+link hash low low256 buf reuse most+link most+link+reuse; grep -h ^PAGES log/rows.txt
+TURN=b turns 1 full hash low low256 buf; cat log/rows.txt

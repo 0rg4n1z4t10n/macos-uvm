@@ -16,7 +16,7 @@ export NET=1; SYM=''
 echo "client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start"
 bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
 kdebug="trace=600000 trace_typefilter=C1,C3,C4,C5,C7,C0x1f"
-plain() { fresh "$1"; one "hfs-$1"; after "$1"; keep "$1"; }
+plain() { fresh "$1"; one "hfs-$1"; [ -z "${UVM_VMM_TOUCHED:-}" ] || echo "PAGES $1 $(wc -l < "$UVM_VMM_TOUCHED") first uses of a page up to the first command" | tee -a log/rows.txt; after "$1"; keep "$1"; }
 # The VMM's messages go straight to the logs, which are saved while the VM runs: a lost Mac takes the rest along.
 fresh() { mkdir -p "vm-hfs-$1"; ln -sf "$main/log/vmm-$1.txt" "vm-hfs-$1/vmm.err"; }
 # The first real work after the first command: a name lookup with an HTTP answer, and memory that is locked.
@@ -77,6 +77,7 @@ as() {
       buf) args+=" nbuf=2048" ;;
       colors1) args+=" colors=1" ;;
       clump2) args+=" clump_size=2" ;;
+      reuse) args+=" colors=1 clump_size=2" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
       apple) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=0"$'\n' ;;
@@ -96,6 +97,8 @@ try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$
 # KIND=prof, kt or both: traced starts instead.
 # lists NAME...: one start for each that writes the list for ahead; it stays up until the put-off page structs are set up too.
 lists() { local n; for n in "$@"; do HOLD=8 try "touched+$n" "${TURN:-}0"; sudo chmod a+r "touched-$n.txt"; wc -l "touched-$n.txt"; done; }
+# pages NAME...: one start for each that counts how many pages the guest uses up to the first command's answer.
+pages() { local n; for n in "$@"; do UVM_VMM_TOUCHED=$main/log/pages-$n.txt try "$n" p; done; }
 turns() {
   local rounds=$1 r i; shift; local names=("$@")
   for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done

@@ -200,6 +200,10 @@ uvm_ahead_init(int processors)
 	if (to != NULL && *to != '\0') {
 		if ((touched = fopen(to, "w")) == NULL)
 			perror(to);
+#ifndef __linux__
+		else
+			setvbuf(touched, NULL, _IOLBF, 0);
+#endif
 #ifdef __linux__
 		pthread_t t;
 		if (touched != NULL && pthread_create(&t, NULL, watch, NULL) == 0)
