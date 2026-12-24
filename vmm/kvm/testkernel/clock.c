@@ -3,19 +3,19 @@
 CHECK(200, pm_timer, "pm-timer")
 {
 	SKIP_IF(!platform.pm_timer, "no PM timer");
-	uint32_t a = pm_timer_read(), top = 0, previous = a;
-	uint64_t t0 = now_ns();
-	while (now_ns() - t0 < 50 * NS_PER_MS) {
+	uint64_t t0, t1, start = now_ns();
+	uint32_t a = sample(pm_timer_read, &t0), top = 0, previous = a;
+	while (now_ns() - start < 50 * NS_PER_MS) {
 		uint32_t v = pm_timer_read(), step = (v - previous) & 0xffffff;
 		REQUIRE(step < 0x800000, "went from %x to %x", previous, v);
 		if (step > top)
 			top = step;
 		previous = v;
 	}
-	uint32_t ticks = (previous - a) & 0xffffff;
-	uint64_t us = ticks * 1000000ull / 3579545;
-	note("50 ms of TSC are %lu us, largest step %u ticks", us, top);
-	return us > 45000 && us < 60000;
+	uint32_t ticks = (sample(pm_timer_read, &t1) - a) & 0xffffff;
+	uint64_t us = ticks * 1000000ull / 3579545, tsc_us = tsc_to_ns(t1 - t0) / 1000;
+	note("%lu us by PM timer, %lu us by TSC, largest step %u ticks", us, tsc_us, top);
+	return us > tsc_us * 98 / 100 && us < tsc_us * 102 / 100;
 }
 
 static uint32_t hpet_count(void) { return read32(platform.hpet_base + 0xf0); }

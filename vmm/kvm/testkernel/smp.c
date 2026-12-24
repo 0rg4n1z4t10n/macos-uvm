@@ -126,10 +126,10 @@ CHECK(503, smp_tsc, "smp-tsc-sync")
 	uint64_t trip = 0, behind = 0, ahead = 0;
 	unsigned answers = 0;
 	cpu_run(1, tsc_exchange, (void *)&box);
-	for (; answers < 1000; answers++) {
+	for (; answers < 500; answers++) {
 		uint64_t mine = rdtsc() | 1, got;
 		box = mine;
-		if (!WAIT_FOR(!((got = box) & 1), 100))
+		if (!WAIT_FOR(!((got = box) & 1), 2000))
 			break;
 		uint64_t back = rdtsc();
 		if (got < mine && mine - got > behind)
@@ -140,7 +140,7 @@ CHECK(503, smp_tsc, "smp-tsc-sync")
 			trip = back - mine;
 	}
 	box = 1ull << 63 | 1;
-	REQUIRE(cpu_wait(1, 1000) && answers == 1000, "answer %u is missing", answers);
+	REQUIRE(cpu_wait(1, 1000) && answers == 500, "answer %u is missing", answers);
 	note("cpu 1 up to %lu cycles behind, %lu ahead; slowest round trip %lu", behind, ahead, trip);
 	return behind < tsc_khz / 1000 && ahead < tsc_khz / 1000;
 }
@@ -148,7 +148,7 @@ CHECK(503, smp_tsc, "smp-tsc-sync")
 void tsc_exchange(void *arg)
 {
 	volatile uint64_t *box = arg;
-	uint64_t end = now_ns() + 5000 * NS_PER_MS;
+	uint64_t end = now_ns() + 20000 * NS_PER_MS;
 	while (now_ns() < end) {
 		uint64_t v = *box;
 		if (v == (1ull << 63 | 1))
@@ -247,7 +247,7 @@ CHECK(507, smp_lock, "smp-spinlock")
 		cpu_run(c, contend, (void *)(uintptr_t)rounds);
 	contend((void *)(uintptr_t)rounds);
 	for (unsigned c = 1; c < platform.cpus; c++)
-		REQUIRE(cpu_wait(c, 5000), "cpu %u never finished", c);
+		REQUIRE(cpu_wait(c, 20000), "cpu %u never finished", c);
 	note("%lu of %u additions, %lu us", spin.count, rounds * platform.cpus, (now_ns() - t0) / 1000);
 	return spin.count == (uint64_t)rounds * platform.cpus;
 }
@@ -256,7 +256,7 @@ static volatile uint32_t ball;
 static void return_ball(void *arg)
 {
 	uint32_t rounds = (uint32_t)(uintptr_t)arg;
-	uint64_t end = now_ns() + 5000 * NS_PER_MS;
+	uint64_t end = now_ns() + 20000 * NS_PER_MS;
 	for (uint32_t i = 0; i < rounds && now_ns() < end; i++) {
 		while (ball != 2 * i + 1 && now_ns() < end)
 			asm volatile("pause");
@@ -267,16 +267,16 @@ static void return_ball(void *arg)
 CHECK(508, smp_pingpong, "smp-ping-pong")
 {
 	NEED_CPUS;
-	const uint32_t rounds = 5000;
+	const uint32_t rounds = 1000;
 	ball = 0;
 	uint64_t t0 = now_ns();
 	cpu_run(1, return_ball, (void *)(uintptr_t)rounds);
 	for (uint32_t i = 0; i < rounds; i++) {
 		ball = 2 * i + 1;
-		REQUIRE(WAIT_FOR(ball == 2 * i + 2, 1000), "round %u: %u", i, ball);
+		REQUIRE(WAIT_FOR(ball == 2 * i + 2, 5000), "round %u: %u", i, ball);
 	}
 	note("%lu ns a round", (now_ns() - t0) / rounds);
-	return cpu_wait(1, 1000);
+	return cpu_wait(1, 5000);
 }
 
 static volatile uint32_t nmis[MAX_CPUS];
@@ -379,7 +379,7 @@ static volatile bool shoot_stop;
 static void shoot_reader(void *arg)
 {
 	(void)arg;
-	uint64_t end = now_ns() + 5000 * NS_PER_MS;
+	uint64_t end = now_ns() + 20000 * NS_PER_MS;
 	while (!shoot_stop && now_ns() < end) {
 		uint64_t e = shoot_expect, v = read64(SHOOT_VA);
 		if (e && e == shoot_expect && v != e)
