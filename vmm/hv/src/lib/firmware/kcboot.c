@@ -296,6 +296,11 @@ kcboot(void)
 	uint8_t seed[64];
 	arc4random_buf(seed, sizeof(seed));
 	dt_prop(&t, chosen, "random-seed", seed, sizeof(seed));
+	dt_str(&t, chosen, "boot-file", "boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc");
+	dt_prop(&t, chosen, "bootroot-active", "", 0);
+	dt_u32(&t, chosen, "wake-failure", 0xffffffff);
+	dt_str(&t, chosen, "booter-name", "uvm-vmm");
+	dt_str(&t, chosen, "booter-version", "1");
 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
 	dt_u32(&t, chosen, "machine-signature", 0);
 	dt_child(&t, chosen, "memory-map");
@@ -317,6 +322,9 @@ kcboot(void)
 	dt_u64(&t, plat, "InitialTSC", 0);
 	dt_u64(&t, plat, "FSBFrequency", FSB_FREQUENCY);
 	dt_u32(&t, plat, "DevicePathsSupported", 1);
+	dt_prop(&t, plat, "REV", "\x02\x46\x0f\x00\x00\x12", 6);
+	dt_str(&t, plat, "RBr", "j138_9");
+	dt_str(&t, plat, "RPlt", "j138");
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);
