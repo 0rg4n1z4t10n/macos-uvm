@@ -1,6 +1,5 @@
 # 2 MB pages in small steps (two Macs went silent around a VM start with them): the host alone, a tiny guest, then the direct boot. The pauses let each line leave the Mac.
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-clang -O2 -o superalloc "$GITHUB_WORKSPACE/vmm/tools/superalloc.c" || exit 1
 say() { echo "== $(date -u +%T) $*"; sleep 9; }
 say "host alone, 128 MB"; ./superalloc 128 32
 say "host alone, 1 GB"; ./superalloc 1024 64

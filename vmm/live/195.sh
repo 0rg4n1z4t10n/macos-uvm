@@ -8,3 +8,4 @@ TOUCH=400 "$T" kc-touch-warm "${base[@]}" KCBOOT=1 UVM_VMM_MEM=warm UVM_VMM_MEM_
 grep -h "warm-up" log/vmm-kc-touch-warm.err
 "$T" min-warm "${base[@]}" FWNAME=BHYVE-min UVM_VMM_MEM=warm
 grep -h "warm-up" log/vmm-min-warm.err
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
