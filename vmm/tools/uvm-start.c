@@ -268,7 +268,9 @@ main(int argc, char **argv)
 		args[n++] = preserve;
 	}
 	args[n++] = core;
-	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-P"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	if (getenv("PAUSE_EXIT") != NULL && *getenv("PAUSE_EXIT") != '\0')
+		args[n++] = "-P";
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";

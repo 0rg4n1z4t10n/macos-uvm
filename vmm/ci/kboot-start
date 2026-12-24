@@ -1,1 +1,1 @@
-first=084  setup=""  # 1845 disk fix with eight more disks; fill while idle; exits by reason at the first command
+first=085  setup=""  # 1900 disk fix again (direct-boot.sh ":ro"); -P off against on with exits by reason
