@@ -1,0 +1,27 @@
+== 151
+bins-0e4031d39ef1-49c0777b81f8
+START t-plain at 07:02:27
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW t-plain             3.0   17.0   26.9   35.5   35.9 vsock      -  | REBUILD=1 PID1=1 FB=0 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+MARKS t-plain        VCPU=72 EBVER=4248 LKC=5134 LKFS=16608 XNU=17002
+TOUCH t-plain first 400 MB 40.456 s
+TOUCH t-plain again 400 MB 0.929 s
+HOST t-plain rss 1281 MB, wired 1260 MB, free 1231 MB
+START t-until at 07:05:06
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW t-until             3.6   14.7   25.5   32.9   33.5 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE-min UVM_VMM_RUN_UNTIL=1 UVM_VMM_TIMELINE=1
+MARKS t-until        VCPU=56 EBVER=4598 LKC=5424 LKFS=14449 XNU=14745
+TOUCH t-until first 400 MB 33.053 s
+TOUCH t-until again 400 MB 0.697 s
+HOST t-until rss 1276 MB, wired 1245 MB, free 1064 MB
+START t-prefault at 07:06:56
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW t-prefault          3.5   14.1   25.7   33.4   33.8 vsock      -  | PID1=1 FB=0 FWNAME=BHYVE-min UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=prefault UVM_VMM_TIMELINE=1
+MARKS t-prefault     VCPU=47 EBVER=5072 LKC=5927 LKFS=13812 XNU=14074
+TOUCH t-prefault first 400 MB 34.416 s
+TOUCH t-prefault again 400 MB 0.823 s
+HOST t-prefault rss 5291 MB, wired 1251 MB, free 31 MB
+START t-until-sp1g at 07:08:47
