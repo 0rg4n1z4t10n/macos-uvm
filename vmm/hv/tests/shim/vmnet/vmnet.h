@@ -29,3 +29,4 @@ interface_ref vmnet_start_interface(xpc_object_t desc, const char *q, void (^don
 vmnet_return_t vmnet_interface_set_event_callback(interface_ref i, interface_event_t e, const char *q, void (^cb)(interface_event_t, xpc_object_t));
 vmnet_return_t vmnet_read(interface_ref i, struct vmpktdesc *p, int *count);
 vmnet_return_t vmnet_write(interface_ref i, struct vmpktdesc *p, int *count);
+vmnet_return_t vmnet_stop_interface(interface_ref i, const char *q, void (^done)(vmnet_return_t));
