@@ -34,7 +34,6 @@ VMM's start to the macOS kernel's first line:
 |---|---|---|---|
 | run 51498685485, `hv_vcpu_run` | 21.9, 21.8, 20.9 s | 14.1, 11.6 s and one start that printed nothing | |
 | run 51533892240, `hv_vcpu_run_until` | | 11.5 s | 8.9 s |
-| run 51540482054, `hv_vcpu_run`, taking turns: median (range) | 17.4 s (16.4 to 22.4), 5 boots | 10.9 s (10.0 to 17.8), 6 boots | 7.2 s (5.8 to 12.4), 6 boots |
 
 boot.efi puts the kernel at one of 256 addresses, picked at random, and gives up
 if the firmware uses any of that memory; OpenCore then stops at its menu.

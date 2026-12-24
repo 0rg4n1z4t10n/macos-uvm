@@ -260,6 +260,19 @@ Environment variables of `uvm-vmm-core`, for comparing on one build. The
 
 `-w` only makes unknown MSRs harmless; it wires no memory.
 
+### Which firmware
+
+Seconds from the VMM's start on one hosted Mac, the three taking turns, `hv_vcpu_run`, 4 GB,
+OpenCore path: median (range), run 51540482054.
+
+| Firmware | Boots | Kernel's first line | Serial shell |
+|---|---|---|---|
+| BHYVE | 5 | 17.4 (16.4 to 22.4) | 32.6 (30.5 on; one had no shell when its wait ended) |
+| BHYVE-min | 6 | 10.9 (10.0 to 17.8) | 28.0 (25.1 to 37.4) |
+| BHYVE-uvm | 6 | 7.2 (5.8 to 12.4) | 22.4 (20.4 to 33.3) |
+
+BHYVE-min is the fallback for the direct kernel boot. It needs more than 1 GB of RAM.
+
 ### Direct kernel boot: `-f kcboot` (2026-12-24 04:10Z)
 
 uvm-vmm can start macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
