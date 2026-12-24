@@ -1,9 +1,12 @@
 /* Test tool: how far the kernel has hashes for a file, from its start: signed FILE...
  * signed -a CACHE...: hand over the signature of a library cache first, step by step as dyld does.
+ * signed -p PID...: other processes' code signing flags; without PID, all that have enforcement of their own.
  * signed -l LIBRARY...: this process's code signing flags, then each library loaded. */
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <libproc.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -12,10 +15,10 @@
 
 int csops(pid_t pid, unsigned ops, void *data, size_t size);
 
-static void flags(const char *when)
+static void flags(const char *when, pid_t pid)
 {
 	uint32_t f = 0;
-	csops(0, 0, &f, sizeof f);
+	csops(pid, 0, &f, sizeof f);
 	printf("  %s: %#x%s%s%s%s\n", when, f, f & 1 ? " valid" : "", f & 0x100 ? " hard" : "", f & 0x200 ? " kill" : "", f & 0x1000 ? " enforcement" : "");
 	fflush(stdout);
 }
@@ -49,11 +52,21 @@ int main(int argc, char **argv)
 {
 	if (argc > 1 && !strcmp(argv[1], "-l")) {
 		int loaded = 0;
-		flags("before");
+		flags("before", 0);
 		for (int i = 2; i < argc; i++)
 			loaded += dlopen(argv[i], RTLD_NOW) != NULL;
 		printf("  %d of %d loaded\n", loaded, argc - 2);
-		flags("after");
+		flags("after", 0);
+		return 0;
+	}
+	if (argc > 1 && !strcmp(argv[1], "-p")) {
+		uint32_t f;
+		char name[64];
+		for (int i = 2; i < argc; i++)
+			flags(argv[i], atoi(argv[i]));
+		for (pid_t pid = 1; argc == 2 && pid < 100000; pid++)
+			if (!csops(pid, 0, &f, sizeof f) && f & 0x1000)
+				printf("  %d %s %#x\n", pid, proc_name(pid, name, sizeof name) > 0 ? name : "?", f);
 		return 0;
 	}
 	int all = argc > 1 && !strcmp(argv[1], "-a");
