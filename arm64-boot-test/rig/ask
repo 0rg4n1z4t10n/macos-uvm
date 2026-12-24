@@ -1,3 +1,3 @@
-cat /var/run/uvm-init.txt; ls /; df -k; sysctl hw.memsize
-ifconfig -a; cat /var/run/uvm-net.txt; cat /etc/resolv.conf
+cat /var/run/uvm-init.txt; ifconfig -a; cat /var/run/uvm-net.txt; cat /etc/resolv.conf; df -k
 curl -sS -m 100 -o /dev/null -w '%{http_code} %{time_namelookup} %{time_total}\n' http://captive.apple.com/
+netstat -rn; arp -an; ls -la /var/run
