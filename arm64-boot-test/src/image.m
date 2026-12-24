@@ -1,0 +1,138 @@
+#import "base.h"
+#import "image.h"
+#include "own.h"
+#include <copyfile.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+machine plain_machine(int cpus) {
+    return (machine){.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
+                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
+}
+
+int prepare(NSString *program) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *disk = in_cache(@"own-ramdisk.raw"), *at = [NSTemporaryDirectory() stringByAppendingPathComponent:@"uvm-own"];
+    NSData *code = [NSData dataWithContentsOfFile:program];
+    uint8_t hash[20];
+    blob b = {(uint8_t *)code.bytes, code.length}, cache = map_file(@"trustcache.raw");
+    if (!code || code_hash(b, hash)) return fprintf(stderr, "error: %s isn't a signed program\n", program.UTF8String), 1;
+    blob list = trust_add(cache, hash);
+    if (!list.data) return fprintf(stderr, "error: the trust cache can't be read\n"), 1;
+    [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"own-trustcache.raw") atomically:YES];
+    unlink(disk.fileSystemRepresentation);
+    if (copyfile(in_cache(@"ramdisk.raw").fileSystemRepresentation, disk.fileSystemRepresentation, NULL, COPYFILE_CLONE | COPYFILE_ALL))
+        return fprintf(stderr, "error: the disk can't be copied: %s\n", strerror(errno)), 1;
+    chmod(disk.fileSystemRepresentation, 0644);
+    [fm createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
+    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-imagekey", @"diskimage-class=CRawDiskImage", @"-mountpoint", at, disk], NULL))
+        return fprintf(stderr, "error: the disk can't be opened\n"), 1;
+    for (NSString *d in @[@"System/Volumes/Data", @"Volumes", @"usr/local/uvm"])
+        [fm createDirectoryAtPath:[at stringByAppendingPathComponent:d] withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *first = [at stringByAppendingPathComponent:@"sbin/launchd"], *kept = [first stringByAppendingString:@".apple"];
+    int bad = rename(first.fileSystemRepresentation, kept.fileSystemRepresentation) ||
+              copyfile(program.fileSystemRepresentation, first.fileSystemRepresentation, NULL, COPYFILE_DATA) ||
+              chmod(first.fileSystemRepresentation, 0755);
+    if (bad) fprintf(stderr, "error: the disk can't be changed: %s\n", strerror(errno));
+    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at], NULL) && run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at], NULL))
+        return fprintf(stderr, "error: the disk can't be closed\n"), 1;
+    if (!bad) {
+        printf("first process");
+        for (int i = 0; i < 20; i++) printf("%s%02x", i ? "" : " ", hash[i]);
+        printf(", %u trusted programs\n", *(uint32_t *)(map_file(@"own-trustcache.raw").data + 20));
+    }
+    return bad;
+}
+
+int prepare_kernel(void) {
+    machine m = plain_machine(1);
+    boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
+                      .ramdisk = map_file(@"ramdisk.raw"), .bootargs = "", .ramdisk_elsewhere = true};
+    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) return 1;
+    boot_layout l;
+    uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+    if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
+    uint32_t sites[MAX_SITES];
+    for (int i = 0; i < l.nsites; i++) sites[i] = (uint32_t)(l.site_va[i] - l.kc_va);
+    NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
+    BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
+              [[NSData dataWithBytes:sites length:(NSUInteger)l.nsites * 4] writeToFile:in_cache(@"kernel-sites.raw") atomically:YES];
+    munmap(ram, m.ram_size);
+    return !ok;
+}
+
+typedef struct { bool own, sleep, base, base_disk; } words_given;
+
+static NSString *take_words(NSString *args, NSMutableString *tree, words_given *g) {
+    NSMutableArray *rest = [NSMutableArray array];
+    for (NSString *w in [args componentsSeparatedByString:@" "]) {
+        if ([w isEqual:@"+own"]) g->own = true;
+        else if ([w isEqual:@"+sleep"]) g->sleep = true;
+        else if ([w isEqual:@"+base"]) g->base = true;
+        else if ([w isEqual:@"+base-disk"]) g->base_disk = true;
+        else if ([w hasPrefix:@"+"] && [w containsString:@"="]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
+        else if (![w hasPrefix:@"+"]) [rest addObject:w];
+    }
+    return [rest componentsJoinedByString:@" "];
+}
+
+static int map_over(uint8_t *at, size_t len, NSString *name, off_t from) {
+    int fd = open(in_cache(name).fileSystemRepresentation, O_RDONLY);
+    void *got = fd < 0 ? MAP_FAILED : mmap(at, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, from);
+    if (got == MAP_FAILED) fprintf(stderr, "error: %s can't be mapped: %s\n", name.UTF8String, strerror(errno));
+    close(fd);
+    return got == MAP_FAILED ? -1 : 0;
+}
+
+uint64_t base_size(void) {
+    struct stat st;
+    return stat(in_cache(@"base.img").fileSystemRepresentation, &st) || st.st_size <= 2 * VOLUME_AT ? 0 : (uint64_t)st.st_size - 2 * VOLUME_AT;
+}
+
+bool make_room(machine *m, const char *args) {
+    bool base = [[@(args) componentsSeparatedByString:@" "] containsObject:@"+base"];
+    if (base) m->ram_size += (base_size() + 0x1ffffff) & ~0x1ffffffull;
+    return base;
+}
+
+int load(const machine *m, const char *all_args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
+    NSMutableString *tree = [NSMutableString string];
+    words_given g = {0};
+    const char *args = take_words(@(all_args), tree, &g).UTF8String;
+    NSString *disk = g.own ? @"own-ramdisk.raw" : @"ramdisk.raw";
+    boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
+                      .trustcache = map_file(g.base || g.base_disk ? @"base-trust.raw" : g.own ? @"own-trustcache.raw" : @"trustcache.raw"),
+                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .machine_id = machine_id, .ramdisk_elsewhere = map_disk || g.base,
+                      .tree_values = tree.UTF8String};
+    NSString *volume = [NSString stringWithContentsOfFile:in_cache(@"base-volume.txt") encoding:NSUTF8StringEncoding error:nil];
+    if ((g.base || g.base_disk) && (!volume || !base_size())) return fprintf(stderr, "error: the base is missing\n"), -1;
+    if (g.base_disk) in.root_volume = volume.UTF8String;
+    else if (g.base) in.ramdisk.len = base_size();
+    else in.ramdisk = map_file(disk);
+    blob sites = map_kernel ? map_file(@"kernel-sites.raw") : (blob){NULL, 0};
+    if (map_kernel && !sites.data) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
+    in.sites = (const uint32_t *)sites.data;
+    in.nsites = (int)(sites.len / 4);
+    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || (!in.ramdisk.len && !g.base_disk)) {
+        fprintf(stderr, "run \"fetch\" first\n");
+        return -1;
+    }
+    arc4random_buf(in.seed, sizeof in.seed);
+    *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+    if (*ram == MAP_FAILED) return -1;
+    if (boot_place(m, &in, *ram, l)) {
+        fprintf(stderr, "error: %s\n", l->error);
+        return -1;
+    }
+    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw", 0)) return -1;
+    uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
+    if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
+    else if (!g.sleep) *wait &= ~(0xffffu << 5);
+    if (g.base_disk && !l->root_check_va) printf("note the check of the root disk wasn't found in this kernel\n");
+    else if (g.base_disk) *(uint32_t *)(*ram + (l->root_check_va - l->virt_base)) = 0xd503201f;
+    if (g.base) return map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, @"base.img", VOLUME_AT);
+    return map_disk && in.ramdisk.len ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk, 0) : 0;
+}

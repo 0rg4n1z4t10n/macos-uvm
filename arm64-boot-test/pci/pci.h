@@ -29,6 +29,8 @@ int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir);
 int pci_add_disk(const char *path, bool read_only);
 /* fd carries one Ethernet frame per datagram. */
 int pci_add_net(int fd, const uint8_t mac[6]);
+/* The same through net_connect, which is repeated until the switch is there. */
+int pci_add_net_at(const char *peer, const char *own, const uint8_t mac[6]);
 /* A socket at `own`, connected to a switch at `peer` that speaks vfkit's protocol, such as gvproxy's; -1 on failure. */
 int net_connect(const char *peer, const char *own);
 

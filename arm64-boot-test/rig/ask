@@ -1,1 +1,1 @@
-ioreg -l -w0 -r -c AppleVirtIONetwork | head -60; ioreg -l -w0 | grep -i macaddr
+ifconfig en0; ioreg -d2 -w0 -c IOPlatformExpertDevice | grep -i uuid; cat /etc/resolv.conf

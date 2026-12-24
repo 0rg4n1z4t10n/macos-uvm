@@ -3,8 +3,10 @@
 #include "ask.h"
 #include "decode.h"
 #include "../pci/pci.h"
+#include <dispatch/dispatch.h>
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdio.h>
@@ -35,6 +37,8 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static _Atomic int stopping;
 static const char *stop_reason = "time limit";
+static int stop_how = VM_FAILED;
+static dispatch_semaphore_t ended;
 static double enter_ms, user_ms, first_text_ms, panic_ms, answered_ms;
 static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8], clock_offset;
 
@@ -80,10 +84,14 @@ void vm_create(const machine *m, void *ram) {
     HV_OK(hv_vm_map(ram, m->ram_base, m->ram_size, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC));
 }
 
-static void stop(const char *why) {
+void vm_stop(int how, const char *why) {
     if (atomic_exchange(&stopping, 1)) return;
     stop_reason = why;
+    stop_how = how;
+    dispatch_semaphore_signal(ended);
 }
+
+static void stop(const char *why) { vm_stop(VM_FAILED, why); }
 
 static uint64_t reg(cpu_t *c, unsigned r) {
     uint64_t v = 0;
@@ -140,6 +148,7 @@ static char line[1024];
 static size_t line_len;
 
 static void uart_char(char ch) {
+    if (O->serial && ch != '\r') fputc(ch, O->serial);
 #define n line_len
     static double at;
     if (n == 0) at = now_ms();
@@ -150,7 +159,8 @@ static void uart_char(char ch) {
         return;
     }
     line[n] = 0;
-    printf("log %9.2f %s\n", at - process_start_ms, line);
+    if (O->serial) fflush(O->serial);
+    else printf("log %9.2f %s\n", at - process_start_ms, line);
     n = 0;
     if (strstr(line, "panic(cpu") && !panic_ms) panic_ms = now_ms();
 #undef n
@@ -363,8 +373,8 @@ static void hypercall(cpu_t *c) {
         wait_for_start(c);
         return;
     case 0xc4000003: case 0x84000003: r = psci_on(reg(c, 1), reg(c, 2), reg(c, 3)); break;
-    case 0x84000008: stop("the guest powered off"); r = 0; break;
-    case 0x84000009: stop("the guest restarted"); r = 0; break;
+    case 0x84000008: vm_stop(VM_POWERED_OFF, "the guest powered off"); r = 0; break;
+    case 0x84000009: vm_stop(VM_RESTARTED, "the guest restarted"); r = 0; break;
     case 0x8400000a: {
         uint64_t q = reg(c, 1);
         if (q == 0x84000000 || q == 0x84000002 || q == PSCI_ON || q == 0x84000003 || q == 0xc4000004 || q == 0x84000008 || q == 0x84000009) r = 0;
@@ -585,16 +595,16 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
 
     int listener = -1;
     pthread_t asker;
+    ended = dispatch_semaphore_create(0);
     if (o->vsock_dir) {
         pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
                           .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
-        listener = ask_listen(o->vsock_dir, READY_PORT);
-        if (listener < 0 || pci_start(&pci, GUEST, o->vsock_dir)) {
-            printf("error: the answer channel can't be opened in %s\n", o->vsock_dir);
-            return 1;
+        if (o->command) listener = ask_listen(o->vsock_dir, READY_PORT);
+        if ((o->command && listener < 0) || pci_start(&pci, GUEST, o->vsock_dir) || (o->add_devices && o->add_devices())) {
+            printf("error: the devices can't be made in %s\n", o->vsock_dir);
+            return VM_NOT_RUN;
         }
-        pthread_create(&asker, NULL, ask, &listener);
-        pthread_detach(asker);
+        if (o->command && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
     }
     clock_offset = mach_absolute_time();
     pthread_attr_t a;
@@ -607,13 +617,13 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     for (int i = 0; i < m->cpus; i++)
         while (!atomic_load(&cpus[i].ready)) usleep(20);
     psci_on(0, l->entry_pa, l->bootargs_pa);
-    double end = now_ms() + o->seconds * 1000.0;
+    double end = o->serial ? INFINITY : now_ms() + o->seconds * 1000.0;
     while (!atomic_load(&stopping)) {
-        usleep((useconds_t)(o->sample_us ? o->sample_us : 5000));
+        dispatch_semaphore_wait(ended, dispatch_time(DISPATCH_TIME_NOW, (o->serial ? 1000000 : o->sample_us ? o->sample_us : 5000) * 1000ll));
         double t = now_ms();
         if (t > end) stop("time limit");
-        if (panic_ms && t > panic_ms + 3000) stop("the guest kernel panicked");
-        if (user_ms && !o->vsock_dir && t > user_ms + o->after_user_ms) stop("reached the first program");
+        if (panic_ms && t > panic_ms + 3000) vm_stop(VM_CRASHED, "the guest's kernel panicked");
+        if (user_ms && !o->serial && !o->vsock_dir && t > user_ms + o->after_user_ms) stop("reached the first program");
         if (o->sample_us)
             for (int i = 0; i < m->cpus; i++)
                 if (cpus[i].started) hv_vcpus_exit(&cpus[i].vcpu, 1);
@@ -630,6 +640,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     }
     double stopped = now_ms();
     if (line_len) uart_char('\n');
+    if (o->serial) return stop_how;
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
            l->virt_base, l->entry_pa);

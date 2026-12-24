@@ -20,7 +20,8 @@
 
 enum { TO_GUEST, FROM_GUEST };
 
-struct config { uint8_t mac[6]; uint16_t status; } __packed;
+/* Apple's driver reads more than the two fields it uses, and gets nothing at all from a shorter area. */
+struct config { uint8_t mac[6]; uint16_t status; uint8_t unused[56]; } __packed;
 
 struct net {
     struct virtio_softc vs;
@@ -29,14 +30,27 @@ struct net {
     pthread_cond_t room; /* the guest gave buffers, or the queue went away */
     struct vqueue_info vq[2];
     struct config cfg;
-    int fd;
+    char peer[108], own[108];
+    int fd; /* -1 until the switch answers; what the guest sends waits in its queue */
 };
+
+static void to_send(void *arg, struct vqueue_info *vq);
+
+static void wait_for_switch(struct net *d) {
+    int fd;
+    for (int i = 0; (fd = net_connect(d->peer, d->own)) < 0; i++) usleep(i < 5000 ? 1000 : 100000);
+    pthread_mutex_lock(&d->lock);
+    d->fd = fd;
+    if (vq_ring_ready(&d->vq[FROM_GUEST])) to_send(d, &d->vq[FROM_GUEST]);
+    pthread_mutex_unlock(&d->lock);
+}
 
 /* A frame waits in the socket until the guest has room for it. Before the guest's driver is there it is dropped. */
 static void *receive(void *arg) {
     struct net *d = arg;
     struct vqueue_info *vq = &d->vq[TO_GUEST];
     uint8_t unwanted[FRAME_MAX];
+    if (d->fd < 0) wait_for_switch(d);
     for (;;) {
         struct pollfd p = {.fd = d->fd, .events = POLLIN};
         if (poll(&p, 1, -1) < 0 && errno != EINTR) break;
@@ -91,6 +105,7 @@ static void send_frame(struct net *d, struct iovec *iov, int n) {
 
 static void to_send(void *arg, struct vqueue_info *vq) {
     struct net *d = arg;
+    if (d->fd < 0) return;
     while (vq_has_descs(vq)) {
         struct iovec all[SEGMENTS], *iov = all;
         uint16_t id;
@@ -121,11 +136,15 @@ static int config_read(void *arg, int at, int size, uint32_t *v) {
 
 static void status_changed(UNUSED void *arg, UNUSED uint8_t status) {}
 
+struct options { int fd; uint8_t mac[6]; const char *peer, *own; };
+
 static int start(struct pci_devinst *pi, char *options) {
+    const struct options *o = (void *)options;
     struct net *d = calloc(1, sizeof *d);
     if (!d) return -1;
-    memcpy(&d->fd, options, sizeof d->fd);
-    memcpy(d->cfg.mac, options + sizeof d->fd, 6);
+    d->fd = o->fd;
+    if (o->peer) snprintf(d->peer, sizeof d->peer, "%s", o->peer), snprintf(d->own, sizeof d->own, "%s", o->own);
+    memcpy(d->cfg.mac, o->mac, 6);
     d->cfg.status = 1;
     d->consts = (struct virtio_consts){.vc_name = "net", .vc_nvq = 2, .vc_cfgsize = sizeof d->cfg, .vc_reset = reset,
         .vc_cfgread = config_read, .vc_set_status = status_changed, .vc_hv_caps = F_MAC | F_STATUS};
@@ -141,12 +160,18 @@ static int start(struct pci_devinst *pi, char *options) {
     return pthread_create(&t, NULL, receive, d) || pthread_detach(t) ? -1 : 0;
 }
 
-int pci_add_net(int fd, const uint8_t mac[6]) {
+static int add(struct options o, const uint8_t mac[6]) {
     static const struct pci_devemu kind = {.pe_emu = "net", .pe_init = start};
-    char options[sizeof fd + 6];
-    memcpy(options, &fd, sizeof fd);
-    memcpy(options + sizeof fd, mac, 6);
-    return pci_add(&kind, options, TYPE_NET, 0x020000);
+    memcpy(o.mac, mac, 6);
+    return pci_add(&kind, (char *)&o, TYPE_NET, 0x020000);
+}
+
+int pci_add_net(int fd, const uint8_t mac[6]) { return add((struct options){.fd = fd}, mac); }
+
+int pci_add_net_at(const char *peer, const char *own, const uint8_t mac[6]) {
+    struct sockaddr_un a;
+    if (strlen(peer) >= sizeof a.sun_path || strlen(own) >= sizeof a.sun_path) return -1;
+    return add((struct options){.fd = -1, .peer = peer, .own = own}, mac);
 }
 
 int net_connect(const char *peer, const char *own) {

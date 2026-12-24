@@ -9,7 +9,12 @@
 #include <stdatomic.h>
 #include <unistd.h>
 
+static NSString *folder;
+
+void use_folder(NSString *path) { folder = path; }
+
 NSString *cache_dir(void) {
+    if (folder) return folder;
     NSString *base = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
     NSString *d = [base stringByAppendingPathComponent:@"macos-uvm-boot-test"];
     [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];

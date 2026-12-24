@@ -274,12 +274,12 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
     dt_setstr(chosen, "boot-type", "remote");
     dt_setstr(chosen, "osenvironment", "upgrade");
-    dt_set64(chosen, "unique-chip-id", 0x7576u);
+    dt_set64(chosen, "unique-chip-id", in->machine_id ? in->machine_id : 0x7576u);
 
     set_nvram(chosen);
 
     dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
-    dt_set64(manifest, "ECID", 0x7576u);
+    dt_set64(manifest, "ECID", in->machine_id ? in->machine_id : 0x7576u);
     dt_set(manifest, "BNCH", in->seed + 8, 48);
 
     dt_node *asmb = dt_ensure(root, "chosen/asmb");

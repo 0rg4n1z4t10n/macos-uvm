@@ -24,6 +24,7 @@ typedef struct {
     const char *bootargs;
     uint64_t sip_flags;
     uint8_t seed[256];
+    uint64_t machine_id; /* the platform's UUID comes from it */
     unsigned slide_blocks;
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */

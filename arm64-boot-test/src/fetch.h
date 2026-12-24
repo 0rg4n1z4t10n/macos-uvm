@@ -3,6 +3,8 @@
 #import <Foundation/Foundation.h>
 
 NSString *cache_dir(void);
+/* Takes the parts from another folder. */
+void use_folder(NSString *path);
 NSString *in_cache(NSString *name);
 /* Leaves kernel.raw, devicetree.raw, ramdisk.raw and trustcache.raw in the cache folder; url_text may be nil. */
 int fetch_all(NSString *url_text);

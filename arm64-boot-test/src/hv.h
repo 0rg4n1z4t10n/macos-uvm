@@ -2,14 +2,19 @@
 #include "loader.h"
 #include <Hypervisor/Hypervisor.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #define HV_OK(expr) do { \
     hv_return_t r_ = (expr); \
     if (r_ != HV_SUCCESS) { \
         fprintf(stderr, "error: %s returned %#x (%s:%d)\n", #expr, (unsigned)r_, __FILE__, __LINE__); \
-        exit(3); \
+        exit(VM_FAILED); \
     } \
 } while (0)
+
+/* How a VM ended, as the uvm tool knows it. */
+enum { VM_POWERED_OFF = 0, VM_BAD_ARGUMENTS = 2, VM_RESTARTED = 10, VM_CRASHED = 11, VM_FAILED = 12, VM_NOT_RUN = 13, VM_FORCED_OFF = 14 };
 
 typedef struct {
     bool quiet;
@@ -20,6 +25,8 @@ typedef struct {
     bool kernel_mapped;
     const char *vsock_dir; /* wait for the agent in the guest and run COMMAND */
     const char *command;
+    FILE *serial; /* run until the guest ends and write its console here, in place of measuring a start */
+    int (*add_devices)(void);
 } vm_options;
 
 double now_ms(void);
@@ -30,5 +37,8 @@ extern double process_start_ms;
 void vm_defaults(machine *m, uint64_t mem_mb, int cpus);
 void vm_pci(machine *m);
 void vm_create(const machine *m, void *ram);
+/* Ends a VM from another thread. */
+void vm_stop(int how, const char *why);
+/* With `serial` it returns how the VM ended, else 0 when the start got as far as it should. */
 int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_options *o);
 int probe_run(void);
