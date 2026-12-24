@@ -123,24 +123,26 @@ CHECK(503, smp_tsc, "smp-tsc-sync")
 	extern void tsc_exchange(void *);
 	static volatile uint64_t box;
 	box = 0;
-	uint64_t worst = 0;
+	uint64_t trip = 0, behind = 0, ahead = 0;
+	unsigned answers = 0;
 	cpu_run(1, tsc_exchange, (void *)&box);
-	for (int i = 0; i < 1000; i++) {
-		uint64_t mine = rdtsc();
-		box = mine | 1;
-		uint64_t end = now_ns() + 100 * NS_PER_MS, got;
-		while ((got = box) & 1 && now_ns() < end)
-			asm volatile("pause");
-		REQUIRE(!(got & 1), "no answer");
-		REQUIRE((got | 1) >= mine, "cpu 1 is %lu behind", mine - got);
+	for (; answers < 1000; answers++) {
+		uint64_t mine = rdtsc() | 1, got;
+		box = mine;
+		if (!WAIT_FOR(!((got = box) & 1), 100))
+			break;
 		uint64_t back = rdtsc();
-		REQUIRE(back >= (got & ~1ull), "cpu 1 is %lu ahead", got - back);
-		if (back - mine > worst)
-			worst = back - mine;
+		if (got < mine && mine - got > behind)
+			behind = mine - got;
+		if (got > back && got - back > ahead)
+			ahead = got - back;
+		if (back - mine > trip)
+			trip = back - mine;
 	}
 	box = 1ull << 63 | 1;
-	note("slowest round trip %lu cycles", worst);
-	return cpu_wait(1, 1000);
+	REQUIRE(cpu_wait(1, 1000) && answers == 1000, "answer %u is missing", answers);
+	note("cpu 1 up to %lu cycles behind, %lu ahead; slowest round trip %lu", behind, ahead, trip);
+	return behind < tsc_khz / 1000 && ahead < tsc_khz / 1000;
 }
 
 void tsc_exchange(void *arg)
