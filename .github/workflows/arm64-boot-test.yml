@@ -36,7 +36,7 @@ jobs:
     name: Build the app
     needs: parts
     if: needs.parts.outputs.app != '0'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
     name: Check the loader under emulation
     needs: parts
     if: needs.parts.outputs.rig != '0'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 55
     concurrency:
       group: arm64-boot-rig
