@@ -120,6 +120,15 @@ for dirpath, _, files in os.walk(root):
 say("kernel files", "; ".join("%s (%d)" % x for x in found))
 order = ["BootKernelExtensions.kc", "prelinkedkernel", "immutablekernel", "kernelcache"]
 pick = [f for o in order for f in found if os.path.basename(f[0]) == o and f[1]]
+if not pick:  # hard links: 7z has the contents under the volume's private folder
+    for dirpath, _, files in os.walk(root):
+        for f in files if "HFS+ Private Data" in dirpath else ():
+            p = os.path.join(dirpath, f)
+            if os.path.getsize(p) > 5 << 20:
+                with open(p, "rb") as fh:
+                    b = fh.read(16)
+                if b[:4] == b"comp" or (b[:4] == b"\xcf\xfa\xed\xfe" and b[12] in (2, 12)):
+                    pick.append((os.path.relpath(p, root), os.path.getsize(p)))
 info = None
 if pick:
     m, how = unpack(open(P(pick[0][0]), "rb").read())

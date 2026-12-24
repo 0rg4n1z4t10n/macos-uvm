@@ -16,16 +16,5 @@ done
 root=$(find out -type d -name sbin -not -path '*/usr/*' | head -1); root=${root%/sbin}
 echo "root: ${root:-not found}"; [ -n "$root" ] || { find out -maxdepth 3 | head -30; exit 1; }
 sudo chmod -R u+rwX "$root"
-# 7z leaves some of the files empty that HFS+ stores compressed
-if [ -z "$(find "$root" \( -name 'kernelcache' -o -name prelinkedkernel -o -name immutablekernel -o -name BootKernelExtensions.kc \) -size +1M)" ]; then
-  python3 -I "$here/todisk.py" recovery.raw disk.raw || mv recovery.raw disk.raw
-  o=$(mmls disk.raw | awk '$2 ~ /^[0-9]+$/ && $5+0 > n {n = $5+0; s = $3+0} END {print s}'); fls -r -p -o "$o" -f hfs disk.raw > list.txt
-  grep -E 'Kernels/|kernelcache' list.txt | head
-  for f in $(grep -oE '[^\t]*(prelinkedkernel|immutablekernel|BootKernelExtensions.kc|/kernelcache)$' list.txt | sort -u); do
-    n=$(awk -F'\t' -v f="$f" '$2 == f {print $1}' list.txt | head -1 | sed 's/.* //; s/:$//')
-    istat -o "$o" -f hfs disk.raw "$n" | grep -iE 'compress|Type:|size' | head -8
-    icat -o "$o" -f hfs disk.raw "$n" > k.bin; ls -l k.bin; head -c 16 k.bin | xxd; [ -s k.bin ] && cp k.bin "$root/$f"
-  done
-fi
-rm -f recovery.raw disk.raw
+rm -f recovery.raw
 python3 -I "$here/fastpath_facts.py" "$root" "$d/work"
