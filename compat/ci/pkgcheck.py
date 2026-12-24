@@ -47,9 +47,9 @@ class Stream:
                 self.r = None
                 self.tries += 1
                 print("  again at %d: %s" % (self.at, e), flush=True)
-                if self.tries > 5:
+                if self.tries > 25:
                     sys.exit("PKG ends at %d of %d bytes" % (self.at, self.total))
-                time.sleep(20 * self.tries)
+                time.sleep(min(20 * self.tries, 90))
         return out
 
 
@@ -101,8 +101,9 @@ apple = up.returncode == 0 and hashlib.sha256(chain[-1]).hexdigest() == ROOT
 print("PKG %s" % url)
 print("PKG table's checksum %s, signature %s, chain to Apple's root %s, %s" % ("good" if same else "WRONG", "good" if signed else "WRONG", "good" if apple else "WRONG " + up.stdout.strip()[-200:], who))
 total = stream.total
-print("PKG %d bytes there, %d by the table: %s" % (total, end, "whole" if total == end else "DIFFERENT"), flush=True)
-good = same and signed and apple and total == end
+whole = 0 <= total - end <= 1 << 16  # a notarization ticket may follow
+print("PKG %d bytes there, %d by the table: %s" % (total, end, "whole" if whole else "DIFFERENT"), flush=True)
+good = same and signed and apple and whole
 for o, l, how, want, p in sorted(set(entries)) if everything else ():
     if heap + o < stream.at:
         print("PKG   %s: shares its bytes with the file before" % p)
