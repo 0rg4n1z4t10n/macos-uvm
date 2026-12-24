@@ -3,6 +3,8 @@
 #ifdef __arm64__
 #include "hv.h"
 #endif
+#include <errno.h>
+#include <fcntl.h>
 #include <getopt.h>
 #include <mach-o/dyld.h>
 #include <spawn.h>
@@ -35,15 +37,15 @@ void save_guest_clock_rate(uint64_t hz) {
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
-                    "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree]\n"
+                    "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree] [--map-disk]\n"
                     "       uvm-boot-test place DIR [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
 
-static int load(const machine *m, const char *args, unsigned slide, uint8_t **ram, boot_layout *l) {
+static int load(const machine *m, const char *args, unsigned slide, bool map_disk, uint8_t **ram, boot_layout *l) {
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(@"trustcache.raw"), .ramdisk = map_file(@"ramdisk.raw"),
-                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide};
+                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk};
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) {
         fprintf(stderr, "run \"fetch\" first\n");
         return -1;
@@ -55,17 +57,26 @@ static int load(const machine *m, const char *args, unsigned slide, uint8_t **ra
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }
+    if (map_disk) {
+        int fd = open([cache_dir() stringByAppendingPathComponent:@"ramdisk.raw"].fileSystemRepresentation, O_RDONLY);
+        void *at = mmap(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0);
+        close(fd);
+        if (at == MAP_FAILED) {
+            fprintf(stderr, "error: the disk image can't be mapped: %s\n", strerror(errno));
+            return -1;
+        }
+    }
     return 0;
 }
 
 #ifdef __arm64__
 static int boot(int argc, char **argv) {
     vm_options o = {.quiet = true, .sample_us = 500, .seconds = 20, .after_user_ms = 300};
-    int cpus = 4, mem = 4096, minimal = 0;
+    int cpus = 4, mem = 4096, minimal = 0, map_disk = 0;
     const char *extra = "";
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"sample-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'},
-                                   {"shared-keys", 0, 0, 'p'}, {"minimal-tree", 0, 0, 't'}, {0, 0, 0, 0}};
+                                   {"shared-keys", 0, 0, 'p'}, {"minimal-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': o.quiet = false; break;
@@ -77,6 +88,7 @@ static int boot(int argc, char **argv) {
         case 'a': extra = optarg; break;
         case 'p': o.shared_keys = true; break;
         case 't': minimal = 1; break;
+        case 'd': map_disk = 1; break;
         default: return usage();
         }
     }
@@ -88,7 +100,7 @@ static int boot(int argc, char **argv) {
     NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v wdt=-1 keepsyms=1", extra];
     uint8_t *ram;
     boot_layout l;
-    if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), &ram, &l)) return 1;
+    if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), map_disk, &ram, &l)) return 1;
     printf("stage placed_in_memory %.2f\n", now_ms() - process_start_ms);
     double t = now_ms();
     vm_create(&m, ram);
@@ -132,7 +144,7 @@ static int place(const char *dir, const char *extra) {
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:@"%s serial=3 -v wdt=-1 keepsyms=1 %s", BASE_ARGS, extra];
-    if (load(&m, args.UTF8String, 3, &ram, &l)) return 1;
+    if (load(&m, args.UTF8String, 3, false, &ram, &l)) return 1;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
@@ -256,16 +268,17 @@ static int report(void) {
     bool minimal = reached[0];
     printf("\n== 4. Quiet boots, times in ms, %s\n", minimal ? "only the devices it needs" : "every device listed");
     printf("%-27s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
-    struct { int cpus, mem; const char *keys; } sets[] = {{1, 2048, ""}, {4, 2048, ""}, {4, 4096, ""}, {4, 4096, "--shared-keys"}, {4, 8192, ""}};
+    struct { int cpus, mem; const char *option, *label; } sets[] = {{1, 2048, "", ""}, {4, 2048, "", ""}, {4, 4096, "", ""},
+        {4, 4096, "--shared-keys", " shared keys"}, {4, 4096, "--map-disk", " mapped disk"}, {4, 8192, "", ""}};
     NSString *last = @"";
     for (size_t i = 0; i < sizeof sets / sizeof *sets; i++) {
         for (int k = 0; k < 3; k++) {
             NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
-            if (*sets[i].keys) [a addObject:@(sets[i].keys)];
+            if (*sets[i].option) [a addObject:@(sets[i].option)];
             if (minimal) [a addObject:@"--minimal-tree"];
             NSString *out = run_self(a, 40, &st);
             double first = stage(out, @"first_program");
-            printf("%d cpu, %d MB%s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, *sets[i].keys ? " shared keys" : "            ",
+            printf("%d cpu, %d MB%-12s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, sets[i].label,
                    k + 1, stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), first);
             if (first < 0) {
                 printf("%s", trouble(out).UTF8String);

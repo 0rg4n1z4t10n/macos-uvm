@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -22,6 +23,7 @@ typedef struct {
     uint64_t sip_flags;
     uint8_t seed[256];
     unsigned slide_blocks;
+    bool ramdisk_elsewhere;
 } boot_inputs;
 
 #define MAX_SITES 64

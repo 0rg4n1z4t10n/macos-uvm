@@ -273,7 +273,7 @@ int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layou
     fill_tree(m, in, root, out, panic_pa);
     dt_write(root, AT(out->dt_pa));
     dt_free(root);
-    memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+    if (!in->ramdisk_elsewhere) memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
 
     uint8_t *ba = AT(out->bootargs_pa);
     memset(ba, 0, PAGE);
