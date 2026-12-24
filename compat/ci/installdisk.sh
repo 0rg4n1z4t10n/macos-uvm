@@ -60,8 +60,18 @@ for k in boot.efi SystemVersion.plist PlatformSupport.plist; do
   k=System/Library/CoreServices/$k
   [ -e "$d/vol/$k" ] || [ ! -f "$d/rec/$k" ] || { sudo cp -p "$d/rec/$k" "$d/vol/$k"; echo "from recovery: $k"; }
 done
+sudo find "$d/vol/private/etc" -name '*~orig' | while read -r f; do [ -e "${f%~orig}" ] || { sudo cp -p "$f" "${f%~orig}"; echo "from its original: ${f#"$d/vol/"}"; }; done
 for k in mach_kernel bin/bash sbin/launchd usr/lib/dyld System/Library/CoreServices/loginwindow.app private/etc/passwd; do [ -e "$d/vol/$k" ] || echo "missing: $k"; done
 sudo "$here/prepare-guest.sh" "$d/vol" "$WORK/uvm-agent-10.6"
+# the booter only takes a kernel cache dated one second after the newer of the kernel and the driver folder
+sudo python3 - "$d/vol" <<'P'
+import os, sys
+v = sys.argv[1]
+new = max(int(os.stat(os.path.join(v, p)).st_mtime) for p in ("mach_kernel", "System/Library/Extensions", "System/Library/Kernels/kernel") if os.path.exists(os.path.join(v, p)))
+for c in ("System/Library/Caches/com.apple.kext.caches/Startup/kernelcache", "System/Library/PrelinkedKernels/prelinkedkernel"):
+    if os.path.exists(os.path.join(v, c)):
+        os.utime(os.path.join(v, c), (new + 1, new + 1))
+P
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" || true
 grep -A1 -E "ProductVersion|ProductBuild" "$d/vol/System/Library/CoreServices/SystemVersion.plist" | grep string
 df -h "$d/vol" | tail -1
