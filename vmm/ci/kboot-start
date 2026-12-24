@@ -1,1 +1,1 @@
-first=094  setup=""  # the default with nbuf=2048, and read-only layers
+first=096  setup=""  # why the Mac slows, nbuf and CFG_MEM in turns
