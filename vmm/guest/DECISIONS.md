@@ -40,4 +40,14 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured: the disk's reads asked for by another process beside `uvm-init`'s start (`uvm.warm=64`).
+Being measured (live 171, 172):
+
+- The disk's reads asked for by another process beside `uvm-init`'s start (`uvm.warm=64`).
+- A list of what to read ahead with only the pages that a start used, in place of all that was in memory after it.
+- The network's program and the disks started beside the folders' setup (on; `uvm.beside=0` for one after the other).
+- The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md). Reading it takes 0.33 s of a start on a slow
+  Mac, nearly all for the first use of memory, 17 ms for hashing (kernel thread, 497.log). Hashes for 16 KB pages would be a
+  quarter of it, but an Intel kernel takes only 4 KB. The boot argument it needs, `cs_enforcement_disable=1`, turns off what the
+  kernel calls system enforcement: that one signature covers each part of the library cache that is mapped, for all
+  programs or for one that maps parts of it itself (`vm_unix.c`). Enforcement for programs is off by default on a Mac, and what a hardened program asks
+  for itself is a flag of its own. Whether Apple's AMFI reads the argument too has to be seen.
