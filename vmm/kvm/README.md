@@ -1,6 +1,7 @@
 # Testing uvm-vmm on Linux/KVM
 
-CI: `.github/workflows/vmm-linux.yml`, on GitHub's free Linux runners.
+CI: `.github/workflows/vmm-linux.yml` runs on every push that changes `vmm/hv` or `vmm/kvm`, on GitHub's free Linux
+runners, for each branch that has the file. `vmm-linux-reference.yml` runs the same guests on QEMU when the guests change.
 
 | Path | What |
 | --- | --- |
