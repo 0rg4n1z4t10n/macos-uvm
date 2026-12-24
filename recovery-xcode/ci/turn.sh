@@ -39,6 +39,7 @@ if [ -n "$mine" ]; then
 fi
 quiet=0
 while :; do
+  get "$api/runs?per_page=1" .total_count > /dev/null || { quiet=0; sleep 20; continue; }
   w=$(booting; sharing)
   if [ -z "$w" ]; then quiet=$((quiet + 1)); [ $quiet = 2 ] && { echo "nobody waits"; exit 0; }; else quiet=0; echo "$(date -u +%T) $(head -1 <<< "$w")"; fi
   sleep 20
