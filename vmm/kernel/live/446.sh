@@ -1,13 +1,13 @@
-# On the direct boot with Apple's kernel: how much memory and how many processors. Three boots each, in turns.
+# Round 2 of script 445's comparison.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
 try() {
   case $1 in
-    4g) direct apple-loaded "4g-$2" ;;
-    3g) direct apple-loaded "3g-$2" MEM=3G ;;
-    2g) direct apple-loaded "2g-$2" MEM=2G ;;
-    cpu2) direct apple-loaded "cpu2-$2" CPUS=2 ;;
-    cpu1) direct apple-loaded "cpu1-$2" CPUS=1 ;;
+    plain) direct image "plain-$2" ;;
+    args) direct image "args-$2" BOOT_ARGS="$late" ;;
+    byte) direct image "byte-$2" UVM_VMM_FRESH_MEMORY=1 ;;
+    all) direct image "all-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
   esac
 }
-turns 3 4g 3g 2g cpu2 cpu1
+round 2 plain args byte all
 "$B/vm-down.sh"

@@ -264,13 +264,13 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
 
 /*
  * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
- * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx; call). Here they are zero already, so KMA_ZERO goes.
+ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx, then a call). Here they are zero already, so KMA_ZERO goes.
  * Only the loaded copy changes, and only if the place is there exactly once.
  */
 static void
 skip_zeroing(const uint8_t *kc, size_t kc_size)
 {
-	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00, 0xe8};
+	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00};
 	uint64_t start, end;
 	uint8_t *place = NULL;
 	int found = 0;
@@ -281,8 +281,8 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	uint8_t *p = gpa(start - KERNEL_BASE);
-	for (uint64_t i = 0; i + sizeof(code) <= end - start; i++)
-		if (memcmp(p + i, code, sizeof(code)) == 0) {
+	for (uint64_t i = 0; i + sizeof(code) + 8 <= end - start; i++)
+		if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 8) != NULL) {
 			place = p + i;
 			found++;
 		}

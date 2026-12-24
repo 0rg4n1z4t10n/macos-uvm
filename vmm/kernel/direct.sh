@@ -33,6 +33,9 @@ direct() {
   "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP="45,$PWD/mdump" "$@"
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
+# round R NAME...: one such round, for scripts that share the rounds; averages NAME... at the end.
+round() { local r=$1 i; shift; local names=("$@"); for ((i = 0; i < $#; i++)); do try "${names[(i + r) % $#]}" "$r"; done; }
+averages() { python3 "$K/rows.py" "$rows" "$@"; }
 turns() {
   local n=$1 r i; shift; local names=("$@")
   for ((r = 0; r < n; r++)); do for ((i = 0; i < $#; i++)); do try "${names[$# == 2 ? i : (i + r) % $#]}" $((r + 1)); done; done
