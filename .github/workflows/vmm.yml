@@ -246,7 +246,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 300
     concurrency:
-      group: vmm-live-${{ github.ref_name }}
+      group: vmm-live-${{ github.ref_name }}-9  # a lost Mac holds its group for many minutes: count up with each session
       cancel-in-progress: false
     permissions:
       contents: write  # logs go to vmm-logs/<run>-live
