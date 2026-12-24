@@ -1,0 +1,14 @@
+== 194
+START kc-plain-c at 10:21:01
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-plain-c          1.2    1.3   22.7   28.8   29.2 vsock      -  | PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_TIMELINE=1
+MARKS kc-plain-c     VCPU=284 XNU=1272 AMFI=9672 AHCI=20164 ROOT=22273
+START kc-warm-c at 10:22:12
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-warm-c           0.5    0.5   10.6   16.4   16.8 vsock      -  | PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_MEM=warm UVM_VMM_TIMELINE=1
+MARKS kc-warm-c      VCPU=138 XNU=527 AMFI=5409 AHCI=8668 ROOT=10150
+uvm-vmm: memory warm-up: hv_vcpu_run failed, 0xfae94001
+uvm-vmm: memory warm-up: 0 MB with 3 vCPUs in 2 ms, failed
+[exit 0 after 131 s]

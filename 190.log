@@ -1,0 +1,3 @@
+== 190
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-190.sh: line 8:  3792 Terminated: 15          "$GITHUB_WORKSPACE/vmm/ci/get-bins.sh"
+[exit 1 after 174 s]

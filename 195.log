@@ -1,0 +1,15 @@
+== 195
+START kc-plain-d at 10:23:14
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-plain-d          0.6    0.7    9.9   15.0   15.4 vsock      -  | PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_TIMELINE=1
+MARKS kc-plain-d     VCPU=171 XNU=660 AMFI=5946 AHCI=8236 ROOT=9531
+START kc-warm-d at 10:24:08
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-warm-d           0.6    0.6    9.3   14.1   14.6 vsock      -  | PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_MEM=warm UVM_VMM_TIMELINE=1
+MARKS kc-warm-d      VCPU=175 XNU=595 AMFI=5582 AHCI=7487 ROOT=8867
+uvm-vmm: memory warm-up: hv_vcpu_run failed, 0xfae94001
+uvm-vmm: memory warm-up: physical addresses 39 bits, instruction error 0xc, exit reason 0, qualification 0, entry 0x93ff, exit 0x236fff, cpu 0x950069fa, cpu2 0xa2, efer 0x500, cr0 0x80000031, cr3 0xc00000000, cr4 0x2020
+uvm-vmm: memory warm-up: 0 MB with 3 vCPUs in 3 ms, failed
+[exit 0 after 114 s]

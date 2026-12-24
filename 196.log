@@ -1,0 +1,21 @@
+== 196
+START kc-touch-plain at 10:25:07
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-touch-plain      0.5    0.5    8.8   16.0   16.6 vsock      -  | PID1=1 FB=0 BOOT_TIMEOUT=45 KCBOOT=1 UVM_VMM_TIMELINE=1
+MARKS kc-touch-plain VCPU=120 XNU=538 AMFI=4817 AHCI=7009 ROOT=8226
+TOUCH kc-touch-plain first 400 MB 61.171 s
+TOUCH kc-touch-plain again 400 MB 0.715 s
+HOST kc-touch-plain rss 1146 MB, wired 1308 MB, free 1693 MB
+START kc-touch-warm at 10:27:02
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kc-touch-warm       0.6    0.6    9.3   15.0   15.5 vsock      -  | PID1=1 FB=0 BOOT_TIMEOUT=45 KCBOOT=1 UVM_VMM_MEM=warm UVM_VMM_MEM_MB=0 UVM_VMM_TIMELINE=1
+MARKS kc-touch-warm  VCPU=139 XNU=614 AMFI=5250 AHCI=7715 ROOT=8966
+TOUCH kc-touch-warm first 400 MB 27.638 s
+TOUCH kc-touch-warm again 400 MB 0.596 s
+HOST kc-touch-warm rss 1146 MB, wired 1307 MB, free 1606 MB
+uvm-vmm: memory warm-up: hv_vcpu_run failed, 0xfae94001
+uvm-vmm: memory warm-up: physical addresses 39 bits, instruction error 0xc, exit reason 0, qualification 0, entry 0x93ff, exit 0x236fff, cpu 0x950069fa, cpu2 0xa2, efer 0x500, cr0 0x80000031, cr3 0xc00000000, cr4 0x2020
+uvm-vmm: memory warm-up: 0 MB with 3 vCPUs in 2 ms, failed
+START min-warm at 10:28:26
