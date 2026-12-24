@@ -37,6 +37,9 @@ Middle values up to the firmware rows, averages after that. Different Macs, so t
 On a second, slower Mac everything together took 4.9 s (4.2 to 6.2) against 7.0 (6.1 to 7.8), four boots each (`071.log` on 51601790695-kboot).
 The best series so far is 3.55 s (3.50 to 4.01, six boots, `007.log` on 51597726132-hostbase), on another Mac.
 
+Where the time of one start goes today, stretch by stretch, is in
+[`vmm/kernel/BUDGET.md`](https://github.com/0rg4n1z4t10n/macos-uvm/blob/claude/own-kernel-e8u16e/vmm/kernel/BUDGET.md) on the kernel branch.
+
 ## All pieces at a glance
 
 | # | Piece | State | What it saved | Turn it off |
@@ -228,7 +231,7 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 - **What and where:** the VM runs while macOS still makes its network interface. b2149c3, 24 Dec 12:51.
 - **Problem:** the VMM waited for the interface before it started the guest.
-- **Why this way:** the wait was 104 to 341 ms before the kernel could start (kernel thread's figure, 24 Dec, not checked), and nothing in the guest needs the network that early.
+- **Why this way:** the wait was 104 to 341 ms before the kernel could start, in five starts. With the change it's 0.06 to 0.4 ms, in 35 starts (`marks-*.txt` on 51581846145-kernel, "virtio-net"). Nothing in the guest needs the network that early.
 - **Measured:** no comparison found.
 - **Turn it off:** `UVM_VMM_VMNET_WAIT=1`.
 
@@ -352,9 +355,10 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **Why this way:** 5 seconds were picked, not tuned: process 1 starts 2 to 4 s before the first command. Being late is safe, as the kernel sets up pages itself when it runs low (kernel thread's answer, 24 Dec).
 - **Measured:** its gain alone is unmeasured. In four early rounds the set with it wasn't faster than the set without (`rows.txt` on 51563408947-kernel, `later` and `all`), but the change
   hadn't applied yet. The kernel thread's sets had it on from then on; its set `now` turns it off again and hasn't run yet.
-- **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it.
+- **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it. The kernel thread that does this work then becomes the one that frees memory (pageout), so the sleep also puts off
+  pageout, the memory compressor and memory warnings (kernel thread's reading of the source, 24 Dec).
 - **Turn it off:** leave it unset, or 0.
-- **State:** open. It was in the 3.55 s and 4.0 s sets, but isn't a default: at 5 s this work may slow the first name lookup, which is being measured.
+- **State:** open. It was in the 3.55 s and 4.0 s sets, but isn't a default: at 5 s this work may slow the first name lookup, which is being measured. `UVM_VMM_PAGES_PRIORITY` on the kernel branch is meant to replace it and hasn't run.
 
 ## 30. HFS+ root disk
 
