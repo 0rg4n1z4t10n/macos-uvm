@@ -87,6 +87,8 @@ struct vrtc {
 	sbintime_t base_uptime;
 	time_t base_rtctime;
 	struct rtcdev rtcdev;
+	uint8_t bank2_addr;
+	uint8_t bank2[128];
 };
 
 struct clocktime {
@@ -1053,6 +1055,35 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 	}
 	VRTC_UNLOCK(vrtc);
 	return (error);
+}
+
+/*
+ * Bytes 128 to 255, at ports 0x72 and 0x73. Without them macOS keeps a
+ * 128-byte copy of the clock's memory, and OpenCore's VirtualSMC makes it read
+ * past the end of that copy, which panics now and then.
+ */
+int
+vrtc_bank2_handler(struct vm *vm, UNUSED int vcpuid, bool in, int port,
+	int bytes, uint32_t *val)
+{
+	struct vrtc *vrtc = vm_rtc(vm);
+
+	if (bytes != 1)
+		return (-1);
+
+	VRTC_LOCK(vrtc);
+	if (port == IO_RTC + 2) {
+		if (in)
+			*val = vrtc->bank2_addr;
+		else
+			vrtc->bank2_addr = *val & 0x7f;
+	} else if (in)
+		*val = vrtc->bank2[vrtc->bank2_addr];
+	else
+		vrtc->bank2[vrtc->bank2_addr] = (uint8_t)*val;
+	VRTC_UNLOCK(vrtc);
+
+	return (0);
 }
 
 void
