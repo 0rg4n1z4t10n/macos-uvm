@@ -13,6 +13,7 @@ static const struct {
 	{"agent", agent_main},
 	{"net", net_main},
 	{"dns", dns_main},
+	{"disks", disks_main},
 };
 
 int main(int argc, char **argv)
@@ -22,6 +23,6 @@ int main(int argc, char **argv)
 	for (size_t i = 0; argc > 1 && i < sizeof commands / sizeof *commands; i++)
 		if (!strcmp(argv[1], commands[i].name))
 			return commands[i].run(argc - 1, argv + 1);
-	fputs("usage: uvm-init agent|net|dns [OPTION]...\n", stderr);
+	fputs("usage: uvm-init agent|net|dns|disks [OPTION]...\n", stderr);
 	return 64;
 }

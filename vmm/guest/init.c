@@ -3,6 +3,7 @@
  * It makes the writable Data volume (RAM), starts the base's services and
  * restarts any that end, and reaps orphans. Boot arguments:
  *   uvm.net=0        no network and no name lookups
+ *   uvm.disks=0      don't mount extra disks (disks.c)
  *   uvm.shell=1      also run the serial console shell (shell.sh)
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
@@ -248,7 +249,7 @@ static void make_data(void)
 
 static struct service {
 	char *argv[6];
-	bool enabled;
+	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
 	unsigned fast_ends;
@@ -256,9 +257,10 @@ static struct service {
 	{.argv = {SELF, "agent", "--ready", READY_PORT}, .enabled = true},
 	{.argv = {SELF, "dns"}},
 	{.argv = {NET_SELF, "net", "en0"}},
+	{.argv = {SELF, "disks"}, .once = true},
 	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
 };
-enum { AGENT, DNS, NET, SHELL, SERVICES };
+enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
 
 static void start(struct service *s)
 {
@@ -271,6 +273,11 @@ static void start(struct service *s)
 static void ended(struct service *s, int status)
 {
 	uint64_t now = now_ns();
+	if (s->once && status == 0) {
+		s->pid = 0;
+		s->enabled = false;
+		return;
+	}
 	s->fast_ends = now - s->started < 5000000000ull ? s->fast_ends + 1 : 0;
 	uint64_t wait = s->fast_ends ? 10000000ull << (s->fast_ends < 9 ? s->fast_ends : 9) : 0;
 	s->pid = 0;
@@ -401,6 +408,7 @@ int init_main(int argc, char **argv)
 	sethostname(name, (int)strlen(name));
 	make_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
+	services[DISKS].enabled = on("uvm.disks", true);
 	services[SHELL].enabled = on("uvm.shell", false);
 	bool written = false;
 	while (1) {
