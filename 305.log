@@ -1,0 +1,42 @@
+== 305
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW own-0              10.0   16.6   25.2   32.0   32.5 vsock   32.8  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW serial-0            9.7   16.3   22.0   27.5   27.9 vsock   28.4  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW mfree-0             9.9   16.0   22.6   27.7   28.1 vsock   28.6  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW serial-1           10.6   16.4   23.4   28.9   29.2 vsock   29.6  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW mfree-1             9.8   16.5   23.4   28.5   29.1 vsock   29.6  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW own-1               9.5   58.3   66.7   73.7   74.3 vsock   74.5  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW mfree-2            10.2   16.6   22.0   26.9   27.6 vsock   28.3  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW own-2              10.0   17.1   25.3   31.5   32.3 vsock   32.6  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+ROW serial-2           10.3   16.3   22.4   27.6   28.1 vsock   28.6  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+== own | serial
+page structs               2.08   2.33   1.90  avg   2.10  |   1.84   1.76   2.22  avg   1.94  diff  -0.16
+pmap tables                1.62   1.57   1.67  avg   1.62  |   1.41   1.66   1.72  avg   1.59  diff  -0.02
+IPC tables                 0.18   0.18   0.18  avg   0.18  |   0.10   0.13   0.11  avg   0.11  diff  -0.07
+BSD starts                 2.39   2.15   2.45  avg   2.33  |   0.89   1.29   0.42  avg   0.87  diff  -1.46
+buffer headers             0.81   0.74   0.97  avg   0.84  |   0.69   1.20   0.77  avg   0.89  diff  +0.05
+network stack              0.06   0.08   0.05  avg   0.06  |   0.17   0.23   0.19  avg   0.20  diff  +0.14
+root device                0.91   0.89   0.53  avg   0.78  |   0.41   0.47   0.41  avg   0.43  diff  -0.35
+hand-over to process 1     0.55   0.52   0.45  avg   0.51  |   0.20   0.25   0.26  avg   0.24  diff  -0.27
+libignition                0.83   0.80   0.71  avg   0.78  |   0.42   0.54   0.44  avg   0.47  diff  -0.32
+dyld                       1.02   0.94   0.63  avg   0.86  |   0.88   0.97   0.93  avg   0.93  diff  +0.06
+our first line             2.98   2.74   2.72  avg   2.81  |   2.90   2.78   2.66  avg   2.78  diff  -0.03
+shell                      2.48   3.07   2.96  avg   2.84  |   1.68   1.51   1.62  avg   1.60  diff  -1.23
+total to process 1         8.59   8.45   8.20  avg   8.41  |   5.70   6.99   6.09  avg   6.26  diff  -2.15
+total to the shell        15.90  16.01  15.21  avg  15.71  |  11.59  12.79  11.74  avg  12.04  diff  -3.67
+== own | mfree
+page structs               2.08   2.33   1.90  avg   2.10  |   2.48   2.15   1.95  avg   2.19  diff  +0.09
+pmap tables                1.62   1.57   1.67  avg   1.62  |   1.71   1.89   1.41  avg   1.67  diff  +0.05
+IPC tables                 0.18   0.18   0.18  avg   0.18  |   0.11   0.13   0.09  avg   0.11  diff  -0.07
+BSD starts                 2.39   2.15   2.45  avg   2.33  |   0.78   0.44   0.47  avg   0.56  diff  -1.77
+buffer headers             0.81   0.74   0.97  avg   0.84  |   0.63   1.22   0.66  avg   0.84  diff  +0.00
+network stack              0.06   0.08   0.05  avg   0.06  |   0.16   0.24   0.14  avg   0.18  diff  +0.12
+root device                0.91   0.89   0.53  avg   0.78  |   0.49   0.49   0.41  avg   0.46  diff  -0.32
+hand-over to process 1     0.55   0.52   0.45  avg   0.51  |   0.24   0.29   0.25  avg   0.26  diff  -0.25
+libignition                0.83   0.80   0.71  avg   0.78  |   0.36   0.41   0.32  avg   0.36  diff  -0.42
+dyld                       1.02   0.94   0.63  avg   0.86  |   0.93   0.93   0.93  avg   0.93  diff  +0.07
+our first line             2.98   2.74   2.72  avg   2.81  |   2.71   2.82   2.74  avg   2.75  diff  -0.06
+shell                      2.48   3.07   2.96  avg   2.84  |   1.47   1.54   1.66  avg   1.56  diff  -1.28
+total to process 1         8.59   8.45   8.20  avg   8.41  |   6.60   6.85   5.37  avg   6.27  diff  -2.14
+total to the shell        15.90  16.01  15.21  avg  15.71  |  12.06  12.56  11.01  avg  11.88  diff  -3.83
+[exit 0 after 362 s]

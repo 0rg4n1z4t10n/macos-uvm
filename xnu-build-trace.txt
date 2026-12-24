@@ -1,0 +1,6 @@
+==> fetch: already done
+==> deps: already done
+==> headers: already done
+==> kernel
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0100-trace-the-removal-of-the-kext-bootstrap.patch
+2026-12-24T07:09:19Z kernel.trace.RELEASE.lto0 267s

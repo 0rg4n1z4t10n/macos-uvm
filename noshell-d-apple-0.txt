@@ -1,0 +1,94 @@
+first serial output      0.801 s  PMAP: PCID enabled
+OpenCore               -
+kernel banner            0.819 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up         5.887 s  ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           194
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/vm/vsock, guest_cid = 00000003
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: kernel collection at 0x100000-0x4010000, entry 0x100000, boot_args at 0x4010000, 7 memory ranges, device tree 2324 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+uvm-vmm: vcpu0 exits=66889 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x3f8 | r1=397 r7=29 r10=314 r12=69 r28=4 r30=26644 r31=24 r32=7 r40=617 r48=38783 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v81=15 v82=15 v84=15 v221=72 v222=76
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=1930 0xfec00000=18 0xe00f8000=48 0xfed00000=1 0xe0010000=44 0xe0018000=44 0xe0028000=31 0xe0030000=31 0xe0038000=31 0xc0000000=300
+uvm-vmm: vcpu0 io ports: 0x3ff=4 0x3fc=2 0x3f9=2 0x3fa=1 0x3fb=4 0x3f8=13305 0x3fd=13303 0x21=1 0xa1=1 0x404=3 0xb2=1 0x402=16 0x400=1
+uvm-vmm: vcpu1 exits=5279 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x3f8 | r1=72 r7=70 r10=1 r12=83 r28=5 r30=2392 r31=11 r32=4 r40=703 r48=1937 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=18 v222=108
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=1073 0xc0000000=208
+uvm-vmm: vcpu1 io ports: 0x70=929 0x71=929 0x72=156 0x73=156 0x3fd=111 0x3f8=111
+uvm-vmm: vcpu2 exits=3557 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2012 | r1=30 r7=53 r10=1 r12=108 r28=5 r30=324 r31=11 r32=4 r40=622 r48=2398 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=13 v222=135
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=1554 0xfec00000=20 0xe0028000=13 0xc0000000=273 0xe0038000=19 0xe0030000=9
+uvm-vmm: vcpu2 io ports: 0x304=200 0x300=96 0x31e=16 0x3fd=1 0x3f8=1 0x2052=5 0x2012=5
+uvm-vmm: vcpu3 exits=4591 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x71 | r1=72 r7=53 r10=1 r12=49 r28=5 r30=1584 r31=11 r32=4 r40=620 r48=2191 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=20 v222=118
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=1268 0xfec00000=106 0xe0000000=100 0xe00f8000=50 0xe0010000=83 0xe0018000=83 0xc0000000=56 0xe0028000=83 0xe0030000=100 0xe0038000=90 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1
+uvm-vmm: vcpu3 io ports: 0x3fd=375 0x3f8=375 0x70=309 0x71=309 0x72=108 0x73=108
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=15
+uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=0
+uvm-vmm: ahci slot2 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot2 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot2 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot2 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot3 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot3 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot3 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 msi=0 ghc=0x80000002 is=0 lintr=0 gen=65 msi_sent=0 assert=15 deassert=15 writes(is,pis,pie,other)=17,16,32,0
+uvm-vmm: ahci slot5 port0 is=0 ie=0x7c80004b cmd=0x1cc17 ci=0 sact=0 tfd=0x50 ssts=0x133 serr=0
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0

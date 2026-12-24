@@ -1,0 +1,911 @@
+   1.057 kprintf initialized
+   1.062 Serial mode specified: 00000003
+   1.064 version_variant = 0
+   1.083 version         = Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-trace/RELEASE_X86_64
+   1.093 KASLR slide: 0x0000000000000000 static and ignored
+   1.097 Hiding local relocations
+   1.104 WARNING: ignoring first page in [0x0:0x9f]
+   1.107 Physical memory 4096 MB
+   1.111 avail_remaining = 0xffd91
+   1.115 PMAP: PCID enabled
+   1.126 Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
+   1.134 Available physical space from 0x3f4b000 to 0x13ffff000
+   1.146 initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
+   1.154 initialize_screen: No video - forcing serial mode
+   1.168 Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-trace/RELEASE_X86_64
+   1.351 pmap_startup() delaying init/free of page nums > 0x200000
+   3.178 pmap_startup() init/release time: 1829041 microsec
+   3.185 pmap_startup() delayed init/release of 0 pages
+   3.198 vm_page_bootstrap: 1008782 free pages, 31602 wired pages, (up to 0 of which are delayed free)
+   3.210 VM boostrap: 89 maps, 153 entries and 128 holes available
+   3.217 Maximum number of VM swap files: 100
+   3.228 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+   4.648 "vm_compressor_mode" is 4
+   4.661 VM bootstrap done: 73 maps, 113 entries and 118 holes left
+   4.804 IOKit IOMD setownership ENABLED
+   4.808 ATM subsystem is initialized
+   4.888 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+   4.898 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+   4.906 Long logs support configured: size: 16384
+   4.915 Firehose configured: 16 chunks, 8 io pages
+   4.920 [trap_telemetry] trap_telemetry_init
+   4.925 Scheduler: Default of dualq
+   4.932 Setting scheduler priority decay band limit 18
+   4.938 standard timeslicing quantum is 10000 us
+   4.944 standard background quantum is 2500 us
+   4.953 mig_table_max_displ = 54 mach_kobj_count = 379
+   4.961 BANK subsystem is initialized
+   4.968 IPC_PTHREAD_PRIORITY subsystem is initialized
+   5.009 Reallocated master cpu data: 0xffffff8000e6a100, interrupt stack: 0xffffffb02a5f2000, fault stack: 0xffffff8000155800
+   5.044 CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+   5.089 CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM6
+   5.097   HTT: 1 core per package; 1 logical cpu per package
+   5.109 CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
+   5.115 Initializing EFI runtime services
+   5.124 MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
+   5.128 ID: 0x0 LDR: 0x0
+   5.132 Boot cpu local APIC id 0x0
+   5.138 TSC sync margin disabled
+   5.146 fpu_state: AVX, state_size: 832
+   5.158 UVM ml_static_mfree ffffff8000003000 + 9d000, first page size 1000
+   5.167 UVM pmap_remove page 0 ppn 3 size 1000
+   5.169 UVM vm_page_create_canonical page 0 ppn 3
+   5.177 UVM pmap_remove page 156 ppn 9f size 1000
+   5.183 UVM vm_page_create_canonical page 156 ppn 9f
+   5.190 UVM ml_static_mfree loop done, 157 pages
+   5.200 UVM ml_static_mfree ffffff8003d65000 + 1d4000, first page size 1000
+   5.205 UVM pmap_remove page 0 ppn 3d65 size 1000
+   5.212 UVM vm_page_create_canonical page 0 ppn 3d65
+   5.218 UVM pmap_remove page 256 ppn 3e65 size 1000
+   5.225 UVM vm_page_create_canonical page 256 ppn 3e65
+   5.233 UVM pmap_remove page 467 ppn 3f38 size 1000
+   5.240 UVM vm_page_create_canonical page 467 ppn 3f38
+   5.246 UVM ml_static_mfree loop done, 468 pages
+   5.256 Kernel text 0xffffff80002e0000-0xffffff8000ce0000 to be write-protected
+   5.264 Marking (0xffffff8000210000, 0xffffff80002df000) as rwx
+   5.273 Marking (0xffffff80010d3000, 0xffffff800110b000) as rwx
+   5.281 Marking (0xffffff800110b000, 0xffffff800110c000) as rwx
+   5.289 Marking (0xffffff8000ce0000, 0xffffff8000ce2000) as rwx
+   5.297 Marking (0xffffff80002df000, 0xffffff80002e0000) as rwx
+   5.306 Marking (0xffffff800110c000, 0xffffff800110c000) as rwx
+   5.315 Marking (0xffffff8000ce2000, 0xffffff8000ce2000) as rwx
+   5.323 Marking (0xffffff800110c000, 0xffffff800110c000) as rwx
+   5.332 Marking (0xffffff8002fe4000, 0xffffff800302f000) as rwx
+   5.341 Marking (0xffffff8003078000, 0xffffff8003cb5000) as rwx
+   5.348 [RTCLOCK] frequency 3190000000 (3192000000)
+   5.351 maxDec: 16000086777
+   5.390 suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+   5.427 kdp_core zlib memory 0x7000
+   5.434 Registered coredump handler for kernel
+   5.445 Kernel boot args: 'serial=3 debug=0x8 -show_pointers'
+   5.646 corecrypto_kext_start (tracing disabled)
+   5.666 FIPSPOST_KEXT [4619274249] fipspost_post:154: [FIPSPOST][Module-ID] Apple corecrypto Module v18.3 [Intel, Kernel, Software, SL1]
+   5.682 FIPSPOST_KEXT [4643027999] fipspost_post:162: PASSED: (4 ms) - fipspost_post_hmac
+   5.705 FIPSPOST_KEXT [4664853232] fipspost_post:166: PASSED: (9 ms) - fipspost_post_integrity
+   5.717 FIPSPOST_KEXT [4677430086] fipspost_post:170: PASSED: (0 ms) - fipspost_post_indicator
+   5.728 FIPSPOST_KEXT [4689425518] fipspost_post:171: PASSED: (0 ms) - fipspost_post_aes_ecb
+   5.742 FIPSPOST_KEXT [4700919899] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
+   5.758 FIPSPOST_KEXT [4718372871] fipspost_post:173: PASSED: (4 ms) - fipspost_post_rsa_sig
+   5.781 FIPSPOST_KEXT [4740937304] fipspost_post:174: PASSED: (10 ms) - fipspost_post_ecdsa
+   5.795 FIPSPOST_KEXT [4754582943] fipspost_post:175: PASSED: (0 ms) - fipspost_post_ecdh
+   5.807 FIPSPOST_KEXT [4767347253] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
+   5.818 FIPSPOST_KEXT [4779472473] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
+   5.830 FIPSPOST_KEXT [4791006101] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
+   5.851 FIPSPOST_KEXT [4811491995] fipspost_post:179: PASSED: (8 ms) - fipspost_post_pbkdf
+   5.864 FIPSPOST_KEXT [4824021883] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
+   5.878 FIPSPOST_KEXT [4836751123] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
+   5.891 FIPSPOST_KEXT [4850253788] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+   5.903 FIPSPOST_KEXT [4863593900] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
+   5.916 FIPSPOST_KEXT [4876342306] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
+   5.928 FIPSPOST_KEXT [4888747423] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
+   5.941 FIPSPOST_KEXT [4900920444] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
+   5.953 FIPSPOST_KEXT [4913905841] fipspost_post:211: all tests PASSED (294 ms)
+   5.961 corecrypto_kext_start completed successfully
+   5.997 Matching service count = 0
+   6.009 ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+   6.096 ACPI: ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+   6.103 calling mpo_policy_init for AppleImage4
+   6.111 Security policy loaded: AppleImage4 hooks (AppleImage4)
+   6.129 RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+   6.129 
+   6.195 ACPI: ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 2014082AppleKeyStoreTest[0x100000118]::probe(IOResources)
+   6.213 IOGetBootKeyStoreData: data at address 0 size 0
+   6.234 8)initUDIDEnforcement: /product node not found
+   6.234 AMFI: queried model name from device tree: ACPI
+   6.237 calling mpo_policy_init for AMFI
+   6.246 Security policy loaded: Apple Mobile File Integrity (AMFI)
+   6.249 AMFI: Booted in a VM
+   6.262 calling mpo_policy_iAppleKeyStoreTest[0x100000118]::start(IOResources) <1>
+   6.273 nit for Sandbox
+   6.282 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+   6.289 calling mpo_policy_init for Quarantine
+   6.298 Security policy loaded: Quarantine policy (Quarantine)
+   6.308 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+   6.319 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+   6.326 ACMTRM: isFastSimTarget: isFastSim = NO.
+   6.348 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+   6.355 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+   6.370 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+   6.388 AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+   6.397 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+   6.406 AppleCredentialManager: initImpl: called, KE[1].
+   6.416 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+   6.425 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+   6.434 ACM: InitCredentialEngine: Global credential set created, CS[20].
+   6.442 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+   6.452 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+   6.468 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+   6.478 ACM: Env_SetDataProvider: data provider *set* for var[25].
+   6.488 ACM: Env_SetDataProvider: data provider *set* for var[27].
+   6.497 ACM: Env_SetDataProvider: data provider *set* for var[36].
+   6.508 ACM: Env_SetDataProvider: data provider *set* for var[22].
+   6.518 ACM: Env_SetDataProvider: data provider *set* for var[29].
+   6.526 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+   6.535 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+   6.544 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+   6.551 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+   6.559 ACM: Env_SetDataProvider: data provider *set* for var[47].
+   6.566 ACMFirstResponderKernelService: init: called, .
+   6.574 ACMTRM-S: init: called, starting PersistentStore service.
+   6.582 ACMTRM-A: init: called, starting TRM Analytics service.
+   6.589 ACMTRM-C: init: called, starting AccessoryCache service.
+   6.601 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+   6.613 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+   6.623 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+   6.629 ACMTRM: init: called, starting TRM service.
+   6.639 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+   6.650 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+   6.661 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+   6.671 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+   6.682 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+   6.692 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+   6.703 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+   6.715 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+   6.732 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+   6.747 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+   6.764 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+   6.778 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+   6.788 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+   6.801 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+   6.813 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+   6.827 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+   6.841 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+   6.856 ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+   6.884 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.913 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.937 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   6.988 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/App
+   7.015 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.026 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+   7.032 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+   7.059 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.090 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.116 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.163 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCrede
+   7.182 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+   7.190 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+   7.201 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+   7.211 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+   7.222 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+   7.233 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+   7.269 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/25
+   7.277 ACMLockdownModeKernelService: init: called, .
+   7.286 ACMLockdownModeKernelService: init: returning, result = true.
+   7.294 AppleCredentialManager: initImpl: KE[1] INITED.
+   7.303 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+   7.310 AppleCredentialManager: startImpl: called, KE[1].
+   7.320 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+   7.326 ACMLockdownModeKernelService: start: called, .
+   7.336 ACMLockdownModeKernelService: start: returning, result = true.
+   7.345 AppleCredentialManager: startImpl: registering notifications.
+   7.352 AppleCredentialManager: startImpl: KE[1] STARTED.
+   7.360 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+   7.369 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+   7.384 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+   7.389 "AppleKeyStore":471:0: _sep_enabled = 0
+   7.394 [AppleLockdownMode - start] started
+   7.397 AppleSSE::start called
+   7.424 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+   7.429 AppleSSE::start returning, result = 1
+   7.441 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+   7.453 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+   7.475 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+   7.475 
+   7.475 
+   7.501 ACPI: ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+   7.502 
+   7.527 ACPI: ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+   7.528 
+   7.553 ACPI: ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+   7.553 
+   7.564 ACPI: ACPI: FACS 0x00000000000F2BC0 000040FACS 0x00000000000F2BC0 000040
+   7.564 
+   7.575 ACPI: ACPI: FACS 0x00000000000F2BC0 000040FACS 0x00000000000F2BC0 000040
+   7.576 
+   7.599 ACPI: ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+   7.600 
+   7.624 ACPI: ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+   7.624 
+   7.651 ACPI: ACPI: SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)SSDT 0x00000000000F3800 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+   7.651 
+   7.676 ACPI: ACPI: 2 ACPI AML tables successfully acquired and loaded2 ACPI AML tables successfully acquired and loaded
+   7.677 
+   7.687 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+   7.695 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+   7.706 AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+   7.713 AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+   7.733 cpu_data_alloc(1) 0xffffff8000e6b300 desc_table: 0xffffff8000175320 ldt: 0xffffffb02c24d000 int_stack: 0xffffffbd1fa26000-0xffffffbd1fa2a000
+   7.740 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+   7.764 cpu_data_alloc(2) 0xffffff8000e6c500 desc_table: 0xffffff8000175640 ldt: 0xffffffb02c25d000 int_stack: 0xffffffbd1fa36000-0xffffffbd1fa3a000
+   7.773 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+   7.795 cpu_data_alloc(3) 0xffffff8000e6d700 desc_table: 0xffffff8000175960 ldt: 0xffffffb02c26d000 int_stack: 0xffffffbd1fa56000-0xffffffbd1fa5a000
+   7.807 ASP: initializing bastion sandbox callback
+   7.816 no external trust caches found (segment length is zero)
+   7.825 UVM removeKextBootstrap:1187 before PE_get_primary_kc_format
+   7.836 UVM removeKextBootstrap:1195 kc_format 3; before IODTGetLoaderInfo header
+   7.845 UVM removeKextBootstrap:1202 header: result -1, 0 + 0
+   7.855 UVM removeKextBootstrap:1207 before IODTGetLoaderInfo symtab
+   7.868 UVM removeKextBootstrap:1210 symtab: result -1, 0 + 0
+   7.882 UVM removeKextBootstrap:1224 before OSRuntimeUnloadCPPForSegment
+   7.894 UVM removeKextBootstrap:1226 after OSRuntimeUnloadCPPForSegment
+   7.909 UVM removeKextBootstrap:1270 before bzero KLD ffffff8000ce0000 + 2000
+   7.918 UVM removeKextBootstrap:1272 before ml_static_mfree KLD
+   7.927 UVM ml_static_mfree ffffff8000ce0000 + 2000, first page size 1000
+   7.933 UVM pmap_remove page 0 ppn ce0 size 1000
+   7.939 UVM vm_page_create_canonical page 0 ppn ce0
+   7.944 UVM pmap_remove page 1 ppn ce1 size 1000
+   7.950 UVM vm_page_create_canonical page 1 ppn ce1
+   7.956 UVM ml_static_mfree loop done, 2 pages
+   7.966 UVM removeKextBootstrap:1276 before bzero KLDDATA ffffff80010d3000 + 38000
+   7.976 UVM removeKextBootstrap:1278 before ml_static_mfree KLDDATA
+   7.986 UVM ml_static_mfree ffffff80010d3000 + 38000, first page size 1000
+   7.992 UVM pmap_remove page 0 ppn 10d3 size 1000
+   8.000 UVM vm_page_create_canonical page 0 ppn 10d3
+   8.007 UVM pmap_remove page 55 ppn 110a size 1000
+   8.014 UVM vm_page_create_canonical page 55 ppn 110a
+   8.020 UVM ml_static_mfree loop done, 56 pages
+   8.028 UVM removeKextBootstrap:1296 before LINKEDIT, keepsyms 0
+   8.041 UVM jettisonFileSetLinkeditSegment:7608 before ml_static_mfree LINKEDIT ffffff8002fe4000 + d58000
+   8.051 UVM ml_static_mfree ffffff8002fe4000 + d58000, first page size 1000
+   8.057 UVM pmap_remove page 0 ppn 2fe4 size 1000
+   8.064 UVM vm_page_create_canonical page 0 ppn 2fe4
+   8.071 UVM pmap_remove page 256 ppn 30e4 size 1000
+   8.078 UVM vm_page_create_canonical page 256 ppn 30e4
+   8.086 UVM pmap_remove page 512 ppn 31e4 size 1000
+   8.092 UVM vm_page_create_canonical page 512 ppn 31e4
+   8.099 UVM pmap_remove page 768 ppn 32e4 size 1000
+   8.107 UVM vm_page_create_canonical page 768 ppn 32e4
+   8.115 UVM pmap_remove page 1024 ppn 33e4 size 1000
+   8.123 UVM vm_page_create_canonical page 1024 ppn 33e4
+   8.130 UVM pmap_remove page 1280 ppn 34e4 size 1000
+   8.137 UVM vm_page_create_canonical page 1280 ppn 34e4
+   8.144 UVM pmap_remove page 1536 ppn 35e4 size 1000
+   8.151 UVM vm_page_create_canonical page 1536 ppn 35e4
+   8.158 UVM pmap_remove page 1792 ppn 36e4 size 1000
+   8.164 UVM vm_page_create_canonical page 1792 ppn 36e4
+   8.171 UVM pmap_remove page 2048 ppn 37e4 size 1000
+   8.178 UVM vm_page_create_canonical page 2048 ppn 37e4
+   8.185 UVM pmap_remove page 2304 ppn 38e4 size 1000
+   8.191 UVM vm_page_create_canonical page 2304 ppn 38e4
+   8.198 UVM pmap_remove page 2560 ppn 39e4 size 1000
+   8.205 UVM vm_page_create_canonical page 2560 ppn 39e4
+   8.212 UVM pmap_remove page 2816 ppn 3ae4 size 1000
+   8.220 UVM vm_page_create_canonical page 2816 ppn 3ae4
+   8.227 UVM pmap_remove page 3072 ppn 3be4 size 1000
+   8.233 UVM vm_page_create_canonical page 3072 ppn 3be4
+   8.240 UVM pmap_remove page 3328 ppn 3ce4 size 1000
+   8.247 UVM vm_page_create_canonical page 3328 ppn 3ce4
+   8.254 UVM pmap_remove page 3415 ppn 3d3b size 1000
+   8.261 UVM vm_page_create_canonical page 3415 ppn 3d3b
+   8.267 UVM ml_static_mfree loop done, 3416 pages
+   8.277 UVM jettisonFileSetLinkeditSegment:7610 after ml_static_mfree LINKEDIT
+   8.282 UVM removeKextBootstrap:1406 done
+   8.287 UVM OSKextRemoveKextBootstrap returned
+   8.293 Marking const DATA read-only
+   8.300 Copyright (c) 1982, 1986, 1989, 1991, 1993
+   8.310 	The Regents of the University of California. All rights reserved.
+   8.310 
+   8.316 MAC Framework successfully initialized
+   8.334 Started cpu 1 (lapic id 00000001)
+   8.347 Started cpu 2 (lapic id 00000002)
+   8.363 Started cpu 3 (lapic id 00000003)
+   8.386 resume_cluster_powerdown_locked>calling sched_update_powered_cores tIoO ArPeIsCu:m eV peorwseirodno w0nx
+   8.389 11 Vectors 64:87
+   8.398 ACPI: sleep states S5
+   8.420 [addMemoryRange()] AppleVTD is not yet installed as gSystemHP
+   8.430 ET[:a prdodbeMHePEmTo(r)y fRaainlegde
+   8.454 ()] AppleVTD iwsat cnhodtog  dyiesatb liedn sbtya lpllaetdfo rams  cognSfyigsuterationm
+   8.454 HPET: probeHPET() failed
+   8.454 [ PCI configuration begin ]
+   8.454 [IOPCIConfigurator::configure()] PCI configuration PC00
+   8.458 Previous shutdown cause: 3
+   8.507 kPEDisableScreen -1
+   8.540 AMFILoadTrustedKeysFromNVRam: no nvram variable
+   8.540 DSMOS has arrived
+   8.540 Matched against SMC (started)
+   8.540 [ NPo CGIe nceroanftiigounr afrtoimo nS MeCn.d
+   8.540 , bridges 1, devices 7 ]
+   8.540 lockdown_mode: lockdown mode in nvram is off
+   8.545 "AppleKeyStore":1151:0: oy vey
+   8.558 AMFI: unable to obtain local signing public key from AKS: e00002bc
+   8.568 AMFI: developer mode is force enabled on this platform
+   8.571 AMFI: finished: 1 1
+   8.619 [AHCI][PML][00000000]+IOAHCIPortMultiplierGlobals::IOAHCIPortMultiplierGlobals
+   8.632 [AHCI][PML][00000000]-IOAHCIPortMultiplierGlobals::IOAHCIPortMultiplierGlobals
+   8.657 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   8.662 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   8.684 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+   8.690 [AHCI][PRT][00030000] InitializePort::689:Port 0
+   8.700 [AHCI][PRT][00020000] InitializePort::689:Port 0
+   8.732 [AHCI][PRT][00030000] EnablePortOperation::3281:Enabling port 0
+   8.740 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+   8.751 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+   8.765 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   8.786 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+   8.800 [AHCI][00020000] start::226:provider: 0xffffffa4d5713c00
+   8.814 [AHCI][00020000] start::291:Successfully initialized AHCI device
+   8.833 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+   8.839 [AHCI][DISK][00020000] start::420:
+   8.850 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+   8.864 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+   8.880 [AHCI][PRT][00050000] InitializePort::689:Port 0
+   8.894 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+   8.905 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+   8.917 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Po rtf o0u nPxdTF DR:T C0 serxv1i7ce0
+   8.917 
+   8.924 [AHCI][PRT][0R0T0C:50 0g0e0t] GMETnTaibmleeOfPDoaryt 1O7p9e8r0a9t7i0o3n8:
+   8.931 :3507:Successfully enabled port 0
+   8.941 [AHCI][00050000] start::226:provider: 0xffffffa4d5713800
+   8.954 [AHCI][00050000] start::291:Successfully initialized AHCI device
+   8.968 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+   8.974 [AHCI][DISK][00050000] start::420:
+   8.986 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+   8.998 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+   9.008 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+   9.022 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+   9.044 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+   9.058 ktriage_register_subsystem_strings: set subsystem 7 strings
+   9.066 [AHSCK:I ]ne[tDaIgeSnKt] [is0 0e0n5a0bl0e0d0 ]by s tdaerfat:u:l5t3 1f:oSru cctehsisfs uplllaytfor m
+   9.072 initialized AHCI drive
+   9.086 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+   9.109 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+   9.123 using 16384 buffer headers and 10240 cluster IO buffer headers
+   9.137 ktriage_register_subsystem_strings: set subsystem 8 strings
+   9.146 mcache: 4 CPU(s), 64 bytes CPU cache line size
+   9.153 mbinit: dobnse d[_9a6u tMoBc otnoft:a lc aploloiln gs ikzmien,i t(
+   9.156 64/32) split]
+   9.172 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+   9.189 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+   9.200 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+   9.209 com.apple.AppleFSCompressionTypeDataless kmod start
+   9.222 com.apple.AppleFSCompressionTypeZlib kmod start
+   9.244 ifnet_attach: All kernel threads created for interface lo0 have been schIOedSuulrefda caetR oolte:a:sti nsotnaclel.M ePmroorcyReeegdiionnsg(.)
+   9.244 
+   9.251 cIoOmS.uarpfpalcee all.oAwpipnlegF SgCloombparle slsoiooknuTpysp e(Dwaittahl eswsa rlonaindg ss)
+   9.254 ucceeded
+   9.270 com.apple.AppleFSCompressionTypeZlib load succeeded
+   9.282 ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+   9.292 Setting up notifier for CoreAnalyticsHub
+   9.310 ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+   9.316 calling mpo_policy_init for ASP
+   9.322 calling mpo_policy_initbsd for ASP
+   9.326 ASP: NVRAM pointer initialized
+   9.330 ASP: No recovery key set
+   9.337 Security policy loaded: Apple System Policy (ASP)
+   9.343 skip attaching fsw to lo0 using legacy TX model
+   9.357 ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+   9.371 ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+   9.381 is_arv_enabled:3549: ================ ARV enabled ================
+   9.388 apfs_sysctl_register:1423: done registering sysctls.
+   9.398 rooting via boot-uuid from /chosen: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+   9.426 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+   9.432 AppleFileSystemDriver: using apfs-preboot-uuid
+   9.437 IOKernelDebugger: registering debugger
+   9.447 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+   9.458 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+   9.468 [AHCI][00030000] start::226:provider: 0xffffffa4d5713400
+   9.477 [AHCI][00030000] start::291:Successfully initialized AHCI device
+   9.492 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+   9.499 [AHCI][DISK][00030000] start::420:
+   9.545 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+   9.555 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+   9.571 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+   9.589 cryptoAlloc:653: Using 64 buffers with size 16384, 512 buffers size 65536
+   9.679 swcrypto_threadpool_init:1532: Starting ThreadPool
+   9.689 swcrypto_threadpool_init:1554: 4 threads would be used for the ThreadPool
+   9.703 specread_work_queue_init:155: number of threads used for specread work queue 3
+   9.721 dev_init:310: disk2s1 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+   9.735 dev_init:313: disk2s1 device_handle block size 4096 block count 327680 features 0 internal 
+   9.749 fletcher64_init:88: Selecting AVX2 implementation of fletcher64
+   9.762 nx_mount:1308: disk2s1 initializing cache w/hash_size 8192 and cache size 32768
+   9.947 nx_mount:1630: disk2s1 checkpoint search: largest xid 112, best xid 112 @ 29
+   9.958 nx_mount:1657: disk2s1 stable checkpoint indices: desc 28 data 69
+   9.974 authenticate_efi_forwarded_roothash:3648: evaluating authenticity of root hash
+   9.981 IOGetARVRootHashData: data at address 0 size 0
+   9.995 populate_value_from_memory_descriptor:13599: populate_value_from_memory_descriptor md is NULL
+  10.012 apfs_extract_root_hash_and_manifest_x86:13655: populate_value_from_memory_descriptor for root hash failed: 22
+  10.031 authenticate_efi_forwarded_roothash:3653: apfs_extract_root_hash_and_manifest failed with error: Invalid argument (22)
+  10.047 AppleFileSystemDriver: publishing boot-uuid-media=disk3s1 (macOS Base System)
+  10.097 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartiti
+  10.113 spec_open : si_devbsdunit initialized to (2), throttle_mask is (0xc), isssd is (0)
+  10.120 bufattr_get_apfs:8991: Volume not mounted
+  10.125 disk3s1: device is not readable.
+  10.132 hfs_mountfs: buf_meta_bread failed with 13
+  10.142 hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+  10.145 hfs_mountroot failed: 13
+  10.153 apfs_vfsop_mountroot:2984: apfs: mountroot called!
+  10.168 spec_open : si_devbsdunit initialized to (2), throttle_mask is (0xc), isssd is (0)
+  10.177 dev_init:310: disk3 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+  10.191 dev_init:313: disk3 device_handle block size 4096 block count 327680 features 0 internal 
+  10.205 nx_mount:1308: disk3 initializing cache w/hash_size 16384 and cache size 40960
+  10.405 nx_mount:1630: disk3 checkpoint search: largest xid 112, best xid 112 @ 29
+  10.415 nx_mount:1657: disk3 stable checkpoint indices: desc 28 data 69
+  10.455 er_state_obj_get_for_recovery:8429: disk3s1 No ER state object for volume macOS Base System - rolling is not happening, nothing to recover.
+  10.464 apfs_vfsop_mount:2694: disk3 Promoter has been locked 
+  10.478 fs_lookup_root_snapshot_name:375: disk3s1 failed to get root-snapshot-name from DT
+  10.496 apfs_find_named_root_snapshot_xid:2049: disk3s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+  10.511 apfs_find_named_root_snapshot_xid:2087: disk3s1 The global payload bytes pointer is NULL
+  10.524 apfs_vfsop_mount:2733: disk3s1 failed to find named root snapshot: Need authenticator (81)
+  10.545 apfs_log_op_with_proc:3233: disk3s1 mounting volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  10.572 handle_mount:829: disk3s1 vol-uuid: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F block size: 4096 block count: 327680 (unencrypted; flags: 0x1; features: 1.0.12)
+  10.595 handle_mount:842: disk3s1 setting dev block size to 4096 from 512
+  10.608 nx_volume_group_update:710: disk3s1 Volume macOS Base System is not in a volume group
+  10.632 apfs_log_op_with_proc:3233: disk3s1 mount-complete volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  10.678 UVM ml_static_mfree ffffff80010c2000 + 4000, first page size 1000
+  10.691 load_init_program: attempting to load /sbin/launchd
+  10.699 UVM pmap_remove page 0 ppn 10c2 size 1000
+  10.709 UVM vm_page_create_canonical page 0 ppn 10c2
+  10.720 UVM pmap_remove page 3 ppn 10c5 size 1000
+  10.728 UVM vm_page_create_canonical page 3 ppn 10c5
+  10.736 UVM ml_static_mfree loop done, 4 pages
+  10.741 Serial keyboard started
+  10.756 resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+  10.772 UVM ml_static_mfree ffffff8007c50000 + d4000, first page size 1000
+  10.782 UVM pmap_remove page 0 ppn 13faad size 1000
+  10.792 UVM vm_page_create_canonical page 0 ppn 13faad
+  10.807 ReadFileWrapper::open failed (errno 2) /System/Library/Security/OSLaunchPolicyData
+  10.816 ReadFileWrapper::fileSize error, no file
+  10.826 fetchPseudoTrustcacheData_locked: file not found
+  10.949 UVM pmap_remove page 211 ppn 13c3da size 1000
+  10.958 UVM vm_page_create_canonical page 211 ppn 13c3da
+  10.966 UVM ml_static_mfree loop done, 212 pages
+  10.977 VM Swap Subsystem is ON
+  11.131 shared_region: 0x2f08be7f7bdee88d [1(bash)] check_np(0x7ff7b3e00d18) vm_shared_region_start_address() failed
+  11.173 Darwin Ignition Sequence Version 1.0.0: Sun Oct 11 23:13:40 PDT 2026; root:libignition-56~62713/libignition_core/RELEASE_X86_64
+  11.179 libignition: 1: arguments           :
+  11.185 libignition: 1:   ignition level    : 0x5
+  11.191 libignition: 1:   force dylib root  : 0x0
+  11.197 libignition: 1:   halt after stage  : n/a
+  11.204 libignition: 1: configuration         :
+  11.210 libignition: 1:   program             : bash
+  11.219 libignition: 1:   os environment      : n/a
+  11.226 libignition: 1:   rd                  : n/a
+  11.233 libignition: 1:   arp0                : n/a
+  11.240 libignition: 1:   rp                  : n/a
+  11.248 libignition: 1:   pivot src           : n/a
+  11.255 libignition: 1:   root ramdisk        : 0x0
+  11.263 libignition: 1:   restore             : 0x0
+  11.271 libignition: 1:   root device info    : 0x0
+  11.278 libignition: 1:   can haz debugger    : 0x0
+  11.286 libignition: 1:   rootfs mount flags  : 0x480d001
+  11.293 libignition: 1:   ecid                : 0x0
+  11.305 libignition: 1:   volume group uuid   : 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  11.313 libignition: 1:   hardware target     : x86legacyap
+  11.320 libignition: 1:   initproc            : 0x1
+  11.328 libignition: 1:   single user         : 0x0
+  11.335 libignition: 1:   userspace reboot    : 0x0
+  11.342 libignition: 1:   x86 translated      : 0x0
+  11.349 libignition: 1:   secure boot level   : 0x3
+  11.356 libignition: 1:   os version          : n/a
+  11.361 libignition: 1: parameters          :
+  11.367 libignition: 1:   version           : 0x1
+  11.374 libignition: 1:   argc              : 0x2
+  11.383 libignition: 1:   log fd            : 0xffffffffffffffff
+  11.389 libignition: 1:   platform          : 0x1
+  11.395 libignition: 1: boot spec           :
+  11.402 libignition: 1:   name              : local
+  11.408 libignition: 1:   stage count       : 0x8
+  11.417 libignition: 1:        hello: commence primary ignition
+  11.425 libignition: 1:        hello: hello from bash.1
+  11.432 libignition: 1:      preboot: mounting preboot
+  11.443 handle_get_dev_by_role:16066: disk3s1 This operation needs entitlement
+  11.450 libignition: 1: failed to lookup preboot: 1
+  11.460 libignition: 1:      preboot: failed to get preboot device: 1
+  11.469 libignition: 1:      preboot: ignition failed: 1
+  11.475 libignition: 1: ignition boot failed: 1
+  11.480 ignite() returned 1
+  11.500 shared_region: 0x2f08be7f7bdee88d [1(bash)] check_np(0x7ff7b3dffcc8) vm_shared_region_start_address() failed
+  12.175 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  12.182 ASP: AMFI pointer initialized
+  12.316 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  12.449 dyld: simulator status (/ rw: true; kernel: false, platform: false; pthread: false
+  12.842 UVM round 0, 90 threads
+  12.874 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  12.908 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  12.937 UVM thread 102 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  12.974 UVM thread 103 state 9 hint 0 event _sched_timeshare_maintenance_continue+0x0 cont _sched_timeshare_maintenance_continue+0x0 wait_queue yes
+  12.991 UVM thread 104 state 9 hint 0 event _osversion+0x5aa8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.018 UVM thread 105 state 9 hint 0 event _osversion+0x61f8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.053 UVM thread 106 state 9 hint 0 event _osversion+0x6150 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.090 UVM thread 107 state 9 hint 0 event _osversion+0x6180 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.111 UVM thread 108 state 9 hint 0 event __ca_event_format_thread_set_state+0x1690 cont _adjust_cont_time_thread_calls+0x630 wait_queue yes
+  13.130 UVM thread 109 state 9 hint 0 event _percpu_slot_sched_stats+0x80 cont _smr_shash_init+0x6a0 wait_queue yes
+  13.145 UVM thread 110 state 9 hint 0 event _mapping_replenish_event+0x0 cont 0 wait_queue yes
+  13.150 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.155 UVM   _thread_block_reason+0xdf
+  13.161 UVM   _mapping_replenish+0x1bc
+  13.168 UVM   _call_continuation+0x2e
+  13.180 UVM thread 111 state 9 hint 0 event _osversion+0x4e540 cont 0 wait_queue yes
+  13.186 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.190 UVM   _thread_block_reason+0xdf
+  13.198 UVM   _lck_mtx_sleep+0x6f
+  13.200 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  13.205 UVM   _call_continuation+0x2e
+  13.226 UVM thread 112 state 9 hint 0 event 2f08be7aaf2920ad cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.245 UVM thread 114 state 9 hint 0 event _vm_pageout_gc_cond+0x0 cont _vm_pageout_garbage_collect+0x0 wait_queue yes
+  13.268 UVM thread 115 state 9 hint 0 event _osversion+0x244ec cont _vm_deferred_reclamation_gc+0x800 wait_queue yes
+  13.302 UVM thread 116 state 9 hint 0 event _osversion+0x3560 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.329 UVM thread 118 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  13.360 UVM thread 120 state 9 hint 0 event 2f08be7aaf2915bd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.392 UVM thread 123 state 9 hint 0 event 2f08be7aaf291b5d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.424 UVM thread 127 state 9 hint 0 event 2f08be7aaf291bad cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.445 UVM thread 128 state 9 hint 0 event 2f08bedf732f44ad cont 0 wait_queue yes
+  13.452 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.460 UVM   _thread_block_reason+0xdf
+  13.470 UVM   _lck_mtx_sleep+0x6f
+  13.476 UVM   __ZN13AppleKeyStore13handle_eventsEv+0x52
+  13.482 UVM   _call_continuation+0x2e
+  13.499 UVM thread 130 state 9 hint 0 event 2f08beaa961ee205 cont 0 wait_queue yes
+  13.503 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.509 UVM   _thread_block_reason+0xdf
+  13.516 UVM   _lck_mtx_sleep+0x6f
+  13.523 UVM   _IORecursiveLockSleep+0x2f
+  13.529 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  13.534 UVM   __Z22LDMShouldEnforceParityv+0x7a
+  13.540 UVM   __Z14LDMCheckParityPv+0x10
+  13.543 UVM   _call_continuation+0x2e
+  13.563 UVM thread 131 state 9 hint 0 event 2f08be7aaf291f1d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.580 UVM thread 133 state 9 hint 0 event 2f08be7aaf291fbd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.592 UVM thread 135 state 9 hint 0 event ff9b3bf73fd8 cont 0 wait_queue yes
+  13.596 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.600 UVM   _thread_block_reason+0xdf
+  13.613 UVM   _lck_mtx_sleep+0x6f
+  13.617 UVM   ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+  13.623 UVM   __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+  13.629 UVM   _call_continuation+0x2e
+  13.658 UVM thread 137 state 9 hint 0 event 2f08be7aaf29200d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.687 UVM thread 147 state 9 hint 0 event 2f08be7aaf2920fd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.708 UVM thread 150 state 9 hint 0 event 2f08be7aaf29214d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.724 UVM thread 156 state 4 hint 0 event 0 cont 0 wait_queue no
+  13.745 UVM thread 157 state 9 hint 0 event _io_reprioritize_q+0x0 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  13.765 UVM thread 159 state 9 hint 0 event 2f08be8f9d89d03d cont _smr_shash_init+0x6a0 wait_queue yes
+  13.785 UVM thread 160 state 9 hint 0 event 2f08be8f9d8a103d cont _smr_shash_init+0x6a0 wait_queue yes
+  13.802 UVM thread 161 state 9 hint 0 event 2f08be8f9d8a503d cont _smr_shash_init+0x6a0 wait_queue yes
+  13.814 UVM thread 163 state 84 hint 0 event 0 cont 0 wait_queue no
+  13.828 UVM thread 165 state 84 hint 0 event 0 cont 0 wait_queue no
+  13.848 UVM thread 167 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  13.892 UVM thread 169 state 9 hint 0 event _sched_update_powered_cores_wakeup+0x0 cont _sched_cpu_init_completed+0x250 wait_queue yes
+  13.892 UVM thread 185 state 9 hint 0 event 2f08be7aaf291c9d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.908 UVM thread 190 state 9 hint 0 event 2f08be7aaf291ecd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  13.930 UVM thread 194 state 49 hint 0 event 2f08beaa962c6135 cont 0 wait_queue yes
+  13.939 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.946 UVM   _thread_block_reason+0xdf
+  13.957 UVM   _lck_mtx_sleep+0x6f
+  13.964 UVM   _IORecursiveLockSleep+0x2f
+  13.971 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  13.980 UVM   __Z28AMFIUpdateDeviceState_ThreadPvi+0x2c
+  13.984 UVM   __ZL20_init_thread_wrapperPvS_+0x17
+  13.988 UVM   _thread_call_delayed_timer+0x3a8
+  13.994 UVM   _adjust_cont_time_thread_calls+0xbe2
+  13.998 UVM   _call_continuation+0x2e
+  14.017 UVM thread 196 state 1 hint 0 event __ca_event_format_thread_set_state+0x510 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  14.039 UVM thread 205 state 9 hint 0 event 2f08be7aaf2918dd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.058 UVM thread 206 state 9 hint 0 event 2f08be7aaf28b88d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.074 UVM thread 209 state 4 hint 0 event 0 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue no
+  14.094 UVM thread 212 state 9 hint 0 event 2f08be7aaf28babd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.116 UVM thread 217 state 9 hint 0 event 2f08be7aaf28b83d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.136 UVM thread 220 state 9 hint 0 event 2f08be7aaf28c00d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.166 UVM thread 223 state 9 hint 0 event 2f08be7aaf28c1ed cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.193 UVM thread 233 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  14.214 UVM thread 234 state 9 hint 0 event _osversion+0x2eff0 cont _compute_averunnable+0x60 wait_queue yes
+  14.278 UVM thread 235 state 9 hint 0 event _vnode_async_work_list+0x0 cont _dqflush+0x390 wait_queue yes
+  14.302 UVM thread 236 state 9 hint 0 event _vnode_free_list+0x0 cont _dqflush+0x410 wait_queue yes
+  14.331 UVM thread 238 state 9 hint 0 event _osversion+0x4b490 cont _m_add_hdr_crumb_chain+0x5230 wait_queue yes
+  14.354 UVM thread 239 state 9 hint 0 event _audit_worker_cv+0x0 cont _audit_worker_init+0x40 wait_queue yes
+  14.377 UVM thread 240 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  14.400 UVM thread 241 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  14.420 UVM thread 242 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  14.439 UVM thread 243 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  14.458 UVM thread 244 state 9 hint 0 event _osversion+0x32fd0 cont _compute_averunnable+0x60 wait_queue yes
+  14.483 UVM thread 245 state 9 hint 0 event _pf_purge_thread_fn+0x0 cont _compute_averunnable+0x60 wait_queue yes
+  14.508 UVM thread 246 state 9 hint 0 event _net_flowhash+0x8 cont _compute_averunnable+0x60 wait_queue yes
+  14.531 UVM thread 247 state 9 hint 0 event _osversion+0x312c0 cont _dlil_input_handler+0x1550 wait_queue yes
+  14.559 UVM thread 248 state 9 hint 0 event _osversion+0x31388 cont _dlil_dump_top_if_qlen+0xef0 wait_queue yes
+  14.583 UVM thread 249 state 9 hint 0 event _osversion+0x4ce88 cont _compute_averunnable+0x60 wait_queue yes
+  14.606 UVM thread 250 state 9 hint 0 event 2f08be6f7c2e9991 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  14.628 UVM thread 251 state 9 hint 0 event 2f08be6f7c2e99c1 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  14.649 UVM thread 252 state 9 hint 0 event 2f08be6f7c2e99f1 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  14.668 UVM thread 255 state 9 hint 0 event 2f08be891547a8ed cont _dlil_input_handler+0x1360 wait_queue yes
+  14.688 UVM thread 257 state 9 hint 0 event 2f08be7aaf290e2d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.706 UVM thread 259 state 1 hint 0 event _cfil_sock_attached_stats_count+0x0 cont _cfil_dgram_peek_socket_state+0x52c0 wait_queue yes
+  14.726 UVM thread 261 state 9 hint 0 event 2f08be7aaf290d3d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.747 UVM thread 263 state 9 hint 0 event 2f08be7aaf290d8d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.792 UVM thread 266 state 9 hint 0 event 2f08be891547b56d cont _dlil_input_handler+0x1360 wait_queue yes
+  14.825 UVM thread 267 state 9 hint 0 event 2f08be7aaf290ced cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.847 UVM thread 271 state 9 hint 0 event 2f08be7aaf290abd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  14.867 UVM thread 294 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  14.888 UVM thread 295 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  14.909 UVM thread 296 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  14.928 UVM thread 297 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  14.948 UVM thread 298 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  14.969 UVM thread 299 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  14.987 UVM thread 300 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  15.005 UVM thread 310 state 9 hint 0 event _serial_keyboard_poll+0x0 cont _serial_keyboard_poll+0x0 wait_queue yes
+  15.022 UVM thread 311 state 9 hint 0 event _pgo_iothread_external_state+0x38 cont _upl_has_wired_pages+0x10 wait_queue yes
+  15.041 UVM thread 312 state 9 hint 0 event _vm_pressure_thread+0x0 cont _vm_pressure_thread+0x0 wait_queue yes
+  15.065 UVM thread 313 state 9 hint 0 event _osversion+0x24350 cont _vm_object_reaper_init+0x70 wait_queue yes
+  15.091 UVM thread 314 state 9 hint 0 event _c_compressor_swap_trigger+0x0 cont _vm_compressor_init+0x470 wait_queue yes
+  15.115 UVM thread 315 state 9 hint 0 event _pgo_iothread_internal_state+0x38 cont _upl_has_wired_pages+0x430 wait_queue yes
+  15.138 UVM thread 316 state 9 hint 0 event _vm_swapout_thread+0x0 cont _vm_swapout_thread+0x0 wait_queue yes
+  15.157 UVM thread 317 state 9 hint 0 event _vm_swapfile_create_needed+0x0 cont _vm_swapout_thread+0x8c0 wait_queue yes
+  15.177 UVM thread 318 state 9 hint 0 event _vm_swapfile_gc_needed+0x0 cont _vm_swapout_thread+0xb30 wait_queue yes
+  15.197 UVM thread 319 state 9 hint 0 event __ca_event_format_thread_set_state+0xc90 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  15.898 UVM-PID1 up { sec = 1798097038, usec = 0 } Thu Dec 24 07:23:58 2026
+  16.141 AMFI: [non-fatal] unable to accelerate context: com.apple.kextload | 245
+  20.209 UVM round 1, 91 threads
+  20.228 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  20.247 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  20.263 UVM thread 102 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  20.283 UVM thread 103 state 9 hint 0 event _sched_timeshare_maintenance_continue+0x0 cont _sched_timeshare_maintenance_continue+0x0 wait_queue yes
+  20.303 UVM thread 104 state 9 hint 0 event _osversion+0x5aa8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  20.324 UVM thread 105 state 9 hint 0 event _osversion+0x61f8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  20.341 UVM thread 106 state 9 hint 0 event _osversion+0x6150 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  20.360 UVM thread 107 state 9 hint 0 event _osversion+0x6180 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  20.378 UVM thread 108 state 9 hint 0 event __ca_event_format_thread_set_state+0x1690 cont _adjust_cont_time_thread_calls+0x630 wait_queue yes
+  20.393 UVM thread 109 state 9 hint 0 event _percpu_slot_sched_stats+0x80 cont _smr_shash_init+0x6a0 wait_queue yes
+  20.410 UVM thread 110 state 9 hint 0 event _mapping_replenish_event+0x0 cont 0 wait_queue yes
+  20.413 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.418 UVM   _thread_block_reason+0xdf
+  20.428 UVM   _mapping_replenish+0x1bc
+  20.429 UVM   _call_continuation+0x2e
+  20.444 UVM thread 111 state 9 hint 0 event _osversion+0x4e540 cont 0 wait_queue yes
+  20.449 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.454 UVM   _thread_block_reason+0xdf
+  20.459 UVM   _lck_mtx_sleep+0x6f
+  20.466 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  20.467 UVM   _call_continuation+0x2e
+  20.490 UVM thread 112 state 9 hint 0 event 2f08be7aaf2920ad cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.516 UVM thread 114 state 9 hint 0 event _vm_pageout_gc_cond+0x0 cont _vm_pageout_garbage_collect+0x0 wait_queue yes
+  20.543 UVM thread 115 state 9 hint 0 event _osversion+0x244ec cont _vm_deferred_reclamation_gc+0x800 wait_queue yes
+  20.558 UVM thread 116 state 9 hint 0 event _osversion+0x3560 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  20.593 UVM thread 118 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  20.602 UVM thread 120 state 9 hint 0 event 2f08be7aaf2915bd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.624 UVM thread 123 state 9 hint 0 event 2f08be7aaf291b5d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.687 UVM thread 127 state 9 hint 0 event 2f08be7aaf291bad cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.715 UVM thread 128 state 9 hint 0 event 2f08bedf732f44ad cont 0 wait_queue yes
+  20.723 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.728 UVM   _thread_block_reason+0xdf
+  20.740 UVM   _lck_mtx_sleep+0x6f
+  20.746 UVM   __ZN13AppleKeyStore13handle_eventsEv+0x52
+  20.754 UVM   _call_continuation+0x2e
+  20.771 UVM thread 130 state 9 hint 0 event 2f08beaa961ee205 cont 0 wait_queue yes
+  20.775 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.780 UVM   _thread_block_reason+0xdf
+  20.785 UVM   _lck_mtx_sleep+0x6f
+  20.789 UVM   _IORecursiveLockSleep+0x2f
+  20.795 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  20.801 UVM   __Z22LDMShouldEnforceParityv+0x7a
+  20.803 UVM   __Z14LDMCheckParityPv+0x10
+  20.808 UVM   _call_continuation+0x2e
+  20.826 UVM thread 131 state 9 hint 0 event 2f08be7aaf291f1d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.848 UVM thread 133 state 9 hint 0 event 2f08be7aaf291fbd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.863 UVM thread 135 state 9 hint 0 event ff9b3bf73fd8 cont 0 wait_queue yes
+  20.867 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.872 UVM   _thread_block_reason+0xdf
+  20.877 UVM   _lck_mtx_sleep+0x6f
+  20.883 UVM   ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+  20.889 UVM   __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+  20.894 UVM   _call_continuation+0x2e
+  20.912 UVM thread 137 state 9 hint 0 event 2f08be7aaf29200d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.934 UVM thread 147 state 9 hint 0 event 2f08be7aaf2920fd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.954 UVM thread 150 state 9 hint 0 event 2f08be7aaf29214d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  20.965 UVM thread 156 state 4 hint 0 event 0 cont 0 wait_queue no
+  20.987 UVM thread 157 state 9 hint 0 event _io_reprioritize_q+0x0 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  21.005 UVM thread 159 state 9 hint 0 event 2f08be8f9d89d03d cont _smr_shash_init+0x6a0 wait_queue yes
+  21.026 UVM thread 160 state 9 hint 0 event 2f08be8f9d8a103d cont _smr_shash_init+0x6a0 wait_queue yes
+  21.046 UVM thread 161 state 9 hint 0 event 2f08be8f9d8a503d cont _smr_shash_init+0x6a0 wait_queue yes
+  21.061 UVM thread 163 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  21.090 UVM thread 165 state 84 hint 0 event 0 cont 0 wait_queue no
+  21.109 UVM thread 167 state 84 hint 0 event 0 cont 0 wait_queue no
+  21.141 UVM thread 169 state 9 hint 0 event _sched_update_powered_cores_wakeup+0x0 cont _sched_cpu_init_completed+0x250 wait_queue yes
+  21.180 UVM thread 185 state 9 hint 0 event 2f08be7aaf291c9d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.202 UVM thread 190 state 9 hint 0 event 2f08be7aaf291ecd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.215 UVM thread 194 state 49 hint 0 event 2f08beaa962c6135 cont 0 wait_queue yes
+  21.221 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  21.226 UVM   _thread_block_reason+0xdf
+  21.231 UVM   _lck_mtx_sleep+0x6f
+  21.238 UVM   _IORecursiveLockSleep+0x2f
+  21.243 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  21.249 UVM   __Z28AMFIUpdateDeviceState_ThreadPvi+0x2c
+  21.252 UVM   __ZL20_init_thread_wrapperPvS_+0x17
+  21.261 UVM   _thread_call_delayed_timer+0x3a8
+  21.266 UVM   _adjust_cont_time_thread_calls+0xbe2
+  21.270 UVM   _call_continuation+0x2e
+  21.292 UVM thread 196 state 1 hint 0 event __ca_event_format_thread_set_state+0x510 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  21.311 UVM thread 205 state 9 hint 0 event 2f08be7aaf2918dd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.331 UVM thread 206 state 9 hint 0 event 2f08be7aaf28b88d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.349 UVM thread 209 state d hint 0 event 2f08be7aaf28c23d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.367 UVM thread 212 state 9 hint 0 event 2f08be7aaf28babd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.387 UVM thread 217 state 9 hint 0 event 2f08be7aaf28b83d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.406 UVM thread 220 state 9 hint 0 event 2f08be7aaf28c00d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.423 UVM thread 223 state 9 hint 0 event 2f08be7aaf28c1ed cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.440 UVM thread 233 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  21.456 UVM thread 234 state 9 hint 0 event _osversion+0x2eff0 cont _compute_averunnable+0x60 wait_queue yes
+  21.475 UVM thread 235 state 9 hint 0 event _vnode_async_work_list+0x0 cont _dqflush+0x390 wait_queue yes
+  21.495 UVM thread 236 state 9 hint 0 event _vnode_free_list+0x0 cont _dqflush+0x410 wait_queue yes
+  21.514 UVM thread 238 state 9 hint 0 event _osversion+0x4b490 cont _m_add_hdr_crumb_chain+0x5230 wait_queue yes
+  21.534 UVM thread 239 state 9 hint 0 event _audit_worker_cv+0x0 cont _audit_worker_init+0x40 wait_queue yes
+  21.552 UVM thread 240 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  21.571 UVM thread 241 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  21.591 UVM thread 242 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  21.609 UVM thread 243 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  21.627 UVM thread 244 state 9 hint 0 event _osversion+0x32fd0 cont _compute_averunnable+0x60 wait_queue yes
+  21.645 UVM thread 245 state 9 hint 0 event _pf_purge_thread_fn+0x0 cont _compute_averunnable+0x60 wait_queue yes
+  21.665 UVM thread 246 state 9 hint 0 event _net_flowhash+0x8 cont _compute_averunnable+0x60 wait_queue yes
+  21.681 UVM thread 247 state 9 hint 0 event _osversion+0x312c0 cont _dlil_input_handler+0x1550 wait_queue yes
+  21.701 UVM thread 248 state 9 hint 0 event _osversion+0x31388 cont _dlil_dump_top_if_qlen+0xef0 wait_queue yes
+  21.717 UVM thread 249 state 9 hint 0 event _osversion+0x4ce88 cont _compute_averunnable+0x60 wait_queue yes
+  21.736 UVM thread 250 state 9 hint 0 event 2f08be6f7c2e9991 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  21.756 UVM thread 251 state 9 hint 0 event 2f08be6f7c2e99c1 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  21.778 UVM thread 252 state 9 hint 0 event 2f08be6f7c2e99f1 cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  21.798 UVM thread 255 state 9 hint 0 event 2f08be891547a8ed cont _dlil_input_handler+0x1360 wait_queue yes
+  21.817 UVM thread 257 state 9 hint 0 event 2f08be7aaf290e2d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.836 UVM thread 259 state 1 hint 0 event _cfil_sock_attached_stats_count+0x0 cont _cfil_dgram_peek_socket_state+0x52c0 wait_queue yes
+  21.854 UVM thread 261 state 9 hint 0 event 2f08be7aaf290d3d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.875 UVM thread 263 state 9 hint 0 event 2f08be7aaf290d8d cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.895 UVM thread 266 state 9 hint 0 event 2f08be891547b56d cont _dlil_input_handler+0x1360 wait_queue yes
+  21.914 UVM thread 267 state 9 hint 0 event 2f08be7aaf290ced cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.931 UVM thread 271 state 9 hint 0 event 2f08be7aaf290abd cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  21.948 UVM thread 294 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  21.965 UVM thread 295 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  21.982 UVM thread 296 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  21.999 UVM thread 297 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  22.018 UVM thread 298 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  22.036 UVM thread 299 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  22.056 UVM thread 300 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  22.076 UVM thread 310 state 9 hint 0 event _serial_keyboard_poll+0x0 cont _serial_keyboard_poll+0x0 wait_queue yes
+  22.095 UVM thread 311 state 9 hint 0 event _pgo_iothread_external_state+0x38 cont _upl_has_wired_pages+0x10 wait_queue yes
+  22.113 UVM thread 312 state 9 hint 0 event _vm_pressure_thread+0x0 cont _vm_pressure_thread+0x0 wait_queue yes
+  22.131 UVM thread 313 state 9 hint 0 event _osversion+0x24350 cont _vm_object_reaper_init+0x70 wait_queue yes
+  22.151 UVM thread 314 state 9 hint 0 event _c_compressor_swap_trigger+0x0 cont _vm_compressor_init+0x470 wait_queue yes
+  22.171 UVM thread 315 state 9 hint 0 event _pgo_iothread_internal_state+0x38 cont _upl_has_wired_pages+0x430 wait_queue yes
+  22.188 UVM thread 316 state 9 hint 0 event _vm_swapout_thread+0x0 cont _vm_swapout_thread+0x0 wait_queue yes
+  22.207 UVM thread 317 state 9 hint 0 event _vm_swapfile_create_needed+0x0 cont _vm_swapout_thread+0x8c0 wait_queue yes
+  22.222 UVM thread 318 state 9 hint 0 event _vm_swapfile_gc_needed+0x0 cont _vm_swapout_thread+0xb30 wait_queue yes
+  22.239 UVM thread 319 state 9 hint 0 event __ca_event_format_thread_set_state+0xc90 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  22.476 Executing: /usr/bin/kmutil load -p /System/Library/Extensions/tmpfs.kext
+  24.859 Daemon is not reachable - operating in standalone mode. Only kexts contained in the boot kernel collection will be loadable.
+  25.261 vfs_xattr: doubleagentd port not valid
+  25.302 vfs_xattr: doubleagentd port not valid
+  25.317 cp: chflags: /System/Volumes/Data/private/etc/rc.common: Operation not supported
+  25.330 vfs_xattr: doubleagentd port not valid
+  25.340 vfs_xattr: doubleagentd port not valid
+  25.355 cp: chflags: /System/Volumes/Data/private/etc/syslog.conf: Operation not supported
+  25.363 vfs_xattr: doubleagentd port not valid
+  25.425 vfs_xattr: doubleagentd port not valid
+  25.439 cp: chflags: /System/Volumes/Data/private/etc/ssl/cert.pem: Operation not supported
+  25.453 vfs_xattr: doubleagentd port not valid
+  25.469 cp: chflags: /System/Volumes/Data/private/etc/ssl/x509v3.cnf: Operation not supported
+  25.480 vfs_xattr: doubleagentd port not valid
+  25.495 cp: chflags: /System/Volumes/Data/private/etc/ssl/openssl.cnf: Operation not supported
+  25.503 vfs_xattr: doubleagentd port not valid
+  25.520 vfs_xattr: doubleagentd port not valid
+  25.538 cp: chflags: /System/Volumes/Data/private/etc/bashrc_Apple_Terminal: Operation not supported
+  25.553 vfs_xattr: doubleagentd port not valid
+  25.567 cp: chflags: /System/Volumes/Data/private/etc/zshrc_Apple_Terminal: Operation not supported
+  25.578 vfs_xattr: doubleagentd port not valid
+  25.592 cp: chflags: /System/Volumes/Data/private/etc/gettytab: Operation not supported
+  25.600 vfs_xattr: doubleagentd port not valid
+  25.606 vfs_xattr: doubleagentd port not valid
+  25.616 vfs_xattr: doubleagentd port not valid
+  25.631 cp: chflags: /System/Volumes/Data/private/etc/paths.d/10-cryptex: Operation not supported
+  25.638 vfs_xattr: doubleagentd port not valid
+  25.648 vfs_xattr: doubleagentd port not valid
+  25.659 vfs_xattr: doubleagentd port not valid
+  25.667 vfs_xattr: doubleagentd port not valid
+  25.683 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.iokit.power: Operation not supported
+  25.696 vfs_xattr: doubleagentd port not valid
+  25.714 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.networking.boringssl: Operation not supported
+  25.721 vfs_xattr: doubleagentd port not valid
+  25.735 vfs_xattr: doubleagentd port not valid
+  25.753 cp: chflags: /System/Volumes/Data/private/etc/security/audit_control.example: Operation not supported
+  25.769 vfs_xattr: doubleagentd port not valid
+  25.785 cp: chflags: /System/Volumes/Data/private/etc/security/audit_event: Operation not supported
+  25.795 vfs_xattr: doubleagentd port not valid
+  25.811 cp: chflags: /System/Volumes/Data/private/etc/security/audit_class: Operation not supported
+  25.819 vfs_xattr: doubleagentd port not valid
+  25.834 cp: chflags: /System/Volumes/Data/private/etc/security/audit_user: Operation not supported
+  25.844 vfs_xattr: doubleagentd port not valid
+  25.859 cp: chflags: /System/Volumes/Data/private/etc/security/audit_warn: Operation not supported
+  25.871 vfs_xattr: doubleagentd port not valid
+  25.887 cp: chflags: /System/Volumes/Data/private/etc/group: Operation not supported
+  25.902 vfs_xattr: doubleagentd port not valid
+  25.909 vfs_xattr: doubleagentd port not valid
+  25.922 vfs_xattr: doubleagentd port not valid
+  25.942 vfs_xattr: doubleagentd port not valid
+  25.955 cp: chflags: /System/Volumes/Data/private/etc/ttys: Operation not supported
+  25.964 vfs_xattr: doubleagentd port not valid
+  25.994 vfs_xattr: doubleagentd port not valid
+  26.002 vfs_xattr: doubleagentd port not valid
+  26.013 vfs_xattr: doubleagentd port not valid
+  26.020 vfs_xattr: doubleagentd port not valid
+  26.030 vfs_xattr: doubleagentd port not valid
+  26.045 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new_la: Operation not supported
+  26.056 vfs_xattr: doubleagentd port not valid
+  26.071 cp: chflags: /System/Volumes/Data/private/etc/pam.d/sshd: Operation not supported
+  26.082 vfs_xattr: doubleagentd port not valid
+  26.095 cp: chflags: /System/Volumes/Data/private/etc/pam.d/other: Operation not supported
+  26.105 vfs_xattr: doubleagentd port not valid
+  26.115 vfs_xattr: doubleagentd port not valid
+  26.127 vfs_xattr: doubleagentd port not valid
+  26.145 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new: Operation not supported
+  26.156 vfs_xattr: doubleagentd port not valid
+  26.171 cp: chflags: /System/Volumes/Data/private/etc/pam.d/su: Operation not supported
+  26.183 vfs_xattr: doubleagentd port not valid
+  26.200 cp: chflags: /System/Volumes/Data/private/etc/pam.d/authorization: Operation not supported
+  26.210 vfs_xattr: doubleagentd port not valid
+  26.222 vfs_xattr: doubleagentd port not valid
+  26.239 cp: chflags: /System/Volumes/Data/private/etc/autofs.conf: Operation not supported
+  26.249 vfs_xattr: doubleagentd port not valid
+  26.272 vfs_xattr: doubleagentd port not valid
+  26.287 vfs_xattr: doubleagentd port not valid
+  26.300 vfs_xattr: doubleagentd port not valid
+  26.319 cp: chflags: /System/Volumes/Data/private/etc/ssh/crypto/fips.conf: Operation not supported
+  26.327 vfs_xattr: doubleagentd port not valid
+  26.336 vfs_xattr: doubleagentd port not valid
+  26.342 vfs_xattr: doubleagentd port not valid
+  26.355 vfs_xattr: doubleagentd port not valid
+  26.367 cp: chflags: /System/Volumes/Data/private/etc/ssh/sshd_config: Operation not supported
+  26.378 vfs_xattr: doubleagentd port not valid
+  26.392 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config: Operation not supported
+  26.400 vfs_xattr: doubleagentd port not valid
+  26.407 vfs_xattr: doubleagentd port not valid
+  26.415 vfs_xattr: doubleagentd port not valid
+  26.434 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config.d/100-macos.conf: Operation not supported
+  26.484 vfs_xattr: doubleagentd port not valid
+  26.499 cp: chflags: /System/Volumes/Data/private/etc/ssh/moduli: Operation not supported
+  26.507 vfs_xattr: doubleagentd port not valid
+  26.515 vfs_xattr: doubleagentd port not valid
+  26.526 vfs_xattr: doubleagentd port not valid
+  26.533 vfs_xattr: doubleagentd port not valid
+  26.545 vfs_xattr: doubleagentd port not valid
+  26.559 cp: chflags: /System/Volumes/Data/private/etc/locate.rc: Operation not supported
+  26.566 vfs_xattr: doubleagentd port not valid
+  26.577 vfs_xattr: doubleagentd port not valid
+  26.593 cp: chflags: /System/Volumes/Data/private/etc/asl.conf: Operation not supported
+  26.603 vfs_xattr: doubleagentd port not valid
+  26.622 vfs_xattr: doubleagentd port not valid
+  26.636 cp: chflags: /System/Volumes/Data/private/etc/pf.os: Operation not supported
+  26.648 vfs_xattr: doubleagentd port not valid
+  26.662 cp: chflags: /System/Volumes/Data/private/etc/rpc: Operation not supported
+  26.678 vfs_xattr: doubleagentd port not valid
+  26.698 cp: chflags: /System/Volumes/Data/private/etc/master.passwd: Operation not supported
+  26.718 vfs_xattr: doubleagentd port not valid
+  26.734 cp: chflags: /System/Volumes/Data/private/etc/protocols: Operation not supported
+  26.845 vfs_xattr: doubleagentd port not valid
+  26.859 cp: chflags: /System/Volumes/Data/private/etc/services: Operation not supported
+  26.871 vfs_xattr: doubleagentd port not valid
+  26.885 cp: chflags: /System/Volumes/Data/private/etc/passwd: Operation not supported
+  26.895 vfs_xattr: doubleagentd port not valid
+  26.907 vfs_xattr: doubleagentd port not valid
+  26.921 cp: chflags: /System/Volumes/Data/private/etc/newsyslog.conf: Operation not supported
+  26.935 vfs_xattr: doubleagentd port not valid
+  26.949 cp: chflags: /System/Volumes/Data/private/etc/notify.conf: Operation not supported
+  26.987 vfs_xattr: doubleagentd port not valid
+  26.993 UVM-PID1 data ready
+  27.076 UVM-INIT pid 10 up (parent 1)
+  27.273 UVM round 2, 91 threads
+  27.290 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  27.298 UVM-INIT up 18 s after kernel start
+  27.500 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  27.701 UVM-VSOCK listening on port 1024

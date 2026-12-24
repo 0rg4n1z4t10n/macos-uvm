@@ -1,0 +1,154 @@
+== 304
+trace.kc: 63.2 MB, uuid 3e181915d08d61531a0b8f058d9d067c
+ROW kcboot-trace        1.1    1.1   10.7   27.1   27.5 vsock   28.2  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=75 KCBOOT=1 BOOT_ARGS=serial=3 debug=0x8 -show_pointers
+50:   5.158 UVM ml_static_mfree ffffff8000003000 + 9d000, first page size 1000
+55:   5.190 UVM ml_static_mfree loop done, 157 pages
+56:   5.200 UVM ml_static_mfree ffffff8003d65000 + 1d4000, first page size 1000
+63:   5.246 UVM ml_static_mfree loop done, 468 pages
+244:   7.825 UVM removeKextBootstrap:1187 before PE_get_primary_kc_format
+245:   7.836 UVM removeKextBootstrap:1195 kc_format 3; before IODTGetLoaderInfo header
+246:   7.845 UVM removeKextBootstrap:1202 header: result -1, 0 + 0
+247:   7.855 UVM removeKextBootstrap:1207 before IODTGetLoaderInfo symtab
+248:   7.868 UVM removeKextBootstrap:1210 symtab: result -1, 0 + 0
+249:   7.882 UVM removeKextBootstrap:1224 before OSRuntimeUnloadCPPForSegment
+250:   7.894 UVM removeKextBootstrap:1226 after OSRuntimeUnloadCPPForSegment
+251:   7.909 UVM removeKextBootstrap:1270 before bzero KLD ffffff8000ce0000 + 2000
+252:   7.918 UVM removeKextBootstrap:1272 before ml_static_mfree KLD
+253:   7.927 UVM ml_static_mfree ffffff8000ce0000 + 2000, first page size 1000
+258:   7.956 UVM ml_static_mfree loop done, 2 pages
+259:   7.966 UVM removeKextBootstrap:1276 before bzero KLDDATA ffffff80010d3000 + 38000
+260:   7.976 UVM removeKextBootstrap:1278 before ml_static_mfree KLDDATA
+261:   7.986 UVM ml_static_mfree ffffff80010d3000 + 38000, first page size 1000
+266:   8.020 UVM ml_static_mfree loop done, 56 pages
+267:   8.028 UVM removeKextBootstrap:1296 before LINKEDIT, keepsyms 0
+268:   8.041 UVM jettisonFileSetLinkeditSegment:7608 before ml_static_mfree LINKEDIT ffffff8002fe4000 + d58000
+269:   8.051 UVM ml_static_mfree ffffff8002fe4000 + d58000, first page size 1000
+300:   8.267 UVM ml_static_mfree loop done, 3416 pages
+301:   8.277 UVM jettisonFileSetLinkeditSegment:7610 after ml_static_mfree LINKEDIT
+302:   8.282 UVM removeKextBootstrap:1406 done
+303:   8.287 UVM OSKextRemoveKextBootstrap returned
+305:   8.300 Copyright (c) 1982, 1986, 1989, 1991, 1993
+454:  10.678 UVM ml_static_mfree ffffff80010c2000 + 4000, first page size 1000
+455:  10.691 load_init_program: attempting to load /sbin/launchd
+460:  10.736 UVM ml_static_mfree loop done, 4 pages
+463:  10.772 UVM ml_static_mfree ffffff8007c50000 + d4000, first page size 1000
+471:  10.966 UVM ml_static_mfree loop done, 212 pages
+522:  12.842 UVM round 0, 90 threads
+523:  12.874 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+524:  12.908 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+655:  20.209 UVM round 1, 91 threads
+656:  20.228 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+657:  20.247 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+907:  27.273 UVM round 2, 91 threads
+908:  27.290 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+-- the boot thread, each round
+  12.874 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  12.908 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  13.150 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.155 UVM   _thread_block_reason+0xdf
+  13.161 UVM   _mapping_replenish+0x1bc
+  13.168 UVM   _call_continuation+0x2e
+  13.186 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  13.190 UVM   _thread_block_reason+0xdf
+  13.198 UVM   _lck_mtx_sleep+0x6f
+  13.200 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  13.205 UVM   _call_continuation+0x2e
+  20.228 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  20.247 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  20.413 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.418 UVM   _thread_block_reason+0xdf
+  20.428 UVM   _mapping_replenish+0x1bc
+  20.429 UVM   _call_continuation+0x2e
+  20.449 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  20.454 UVM   _thread_block_reason+0xdf
+  20.459 UVM   _lck_mtx_sleep+0x6f
+  20.466 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  20.467 UVM   _call_continuation+0x2e
+  27.290 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+-- last lines
+  27.273 UVM round 2, 91 threads
+  27.290 UVM thread 101 (boot) state 9 hint 0 event ffffff8000f11440 cont ffffff800053eb60 wait_queue yes
+  27.298 UVM-INIT up 18 s after kernel start
+  27.500 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  27.701 UVM-VSOCK listening on port 1024
+ROW bootefi-trace       9.6   19.9   39.6   57.0   57.4 vsock   57.9  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 debug=0x8 -show_pointers
+156:  23.881 UVM ml_static_mfree ffffff8000003000 + 9d000, first page size 1000
+161:  23.915 UVM ml_static_mfree loop done, 157 pages
+162:  23.925 UVM ml_static_mfree ffffff8000100000 + 706000, first page size 1000
+181:  24.055 UVM ml_static_mfree loop done, 1798 pages
+182:  24.064 UVM ml_static_mfree ffffff8000806000 + 1000, first page size 1000
+185:  24.083 UVM ml_static_mfree loop done, 1 pages
+186:  24.094 UVM ml_static_mfree ffffff8000807000 + 19000, first page size 1000
+191:  24.128 UVM ml_static_mfree loop done, 25 pages
+192:  24.138 UVM ml_static_mfree ffffff8000820000 + be0000, first page size 1000
+219:  24.441 UVM ml_static_mfree loop done, 3040 pages
+220:  24.458 UVM ml_static_mfree ffffff8001400000 + 23900000, first page size 1000
+1361:  33.737 UVM ml_static_mfree loop done, 145664 pages
+1362:  33.748 UVM ml_static_mfree ffffff8028d29000 + ad000, first page size 1000
+1367:  33.783 UVM ml_static_mfree loop done, 173 pages
+1472:  35.351 UVM removeKextBootstrap:S1t1a9r5t ekdc _cpu f3o r(mlaapti c3 ;i db 0e0f0o0r00e0 3I)O
+1479:  35.449 UVM removeKextBootstrap:k1P22E4D isbaefborlee OSScRruenetnim -e1U
+1481:  35.449 UVM removeKextBootstrap:1226 afteHrP EOT: probeHPET() failed
+1483:  35.475 UVM removeKextBootstrap:12w7a0t cbhedfoogr ed ibszaebrloe dK LbDy  fpflfafftf802form 5c8oen0f0i00g ur+a tio2n000
+1484:  35.475 UVM removeKextBootstrap:1272 before ml_static_mfree KLD
+1485:  35.475 UVM ml_static_mfree ffffff80258e0000 + 2000, first page Masticzhee d1 0a0g0ai
+1492:  35.516 UVM ml_static_mfree loop done, 2 pages
+1493:  35.531 UVM removeKextBootstrap:1276 before bzero KLDDATA ffffff8025cd3000 + 38000
+1494:  35.553 UVM remo[AHCI][PML][00000000]+IOAHCIPovretKeMuxlttBiopolitesrtGrlobaalps::1:2I7O8A HbCeIfPoroer tmMlu_lsttaitpilci_emrfGlobraeles
+1502:  35.618 UVM ml_static_mfree loop done, 56 pages
+1503:  35.640 UVM removeKextBootstrap:1296 before LINKEDIT, keepsyms 0
+1504:  35.664 UVM jettisonFileSetLinkeditSegment:7608 before ml_static_mfree LINKEDIT ffffff8027be4000 + d59000
+1505:  35.697 UVM jettisonFileSetLinkeditSegment:7610 after ml_static_mfree LINKEDIT
+1506:  35.697 UVM removeKextBootstrap:1406 done
+1507:  35.697 UVM OSKextRemoveKextBootstrap returned
+1508:  35.711 Copyright (c) 1982, 1986, 1989, 1991, 1993
+1734:  39.597 UVM ml_static_mfree ffffff8025cc2000 + 4000, first page size 1000
+1735:  39.606 load_init_program: attempting to load /sbin/launchd
+1740:  39.653 UVM ml_static_mfree loop done, 4 pages
+1743:  39.690 UVM ml_static_mfree ffffff802c400000 + 71d000, first page size 200000
+1762:  40.098 UVM ml_static_mfree loop done, 1821 pages
+1778:  40.284 UVM round 0, 90 threads
+1779:  40.298 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+1780:  40.314 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+1943:  45.287 UVM round 1, 91 threads
+1944:  45.317 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+1945:  45.339 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+2077:  52.397 UVM round 2, 91 threads
+2078:  52.415 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+2201:  57.421 UVM round 3, 91 threads
+2203:  57.452 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+-- the boot thread, each round
+  40.298 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  40.314 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  40.450 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.455 UVM   _thread_block_reason+0xdf
+  40.459 UVM   _mapping_replenish+0x1bc
+  40.463 UVM   _call_continuation+0x2e
+  40.478 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.482 UVM   _thread_block_reason+0xdf
+  40.486 UVM   _lck_mtx_sleep+0x6f
+  40.490 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  40.494 UVM   _call_continuation+0x2e
+  45.317 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  45.339 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  45.425 UVM   0
+  45.541 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  45.549 UVM   _thread_block_reason+0xdf
+  45.554 UVM   _mapping_replenish+0x1bc
+  45.559 UVM   _call_continuation+0x2e
+  45.585 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  45.592 UVM   _thread_block_reason+0xdf
+  45.598 UVM   _lck_mtx_sleep+0x6f
+  45.603 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  45.608 UVM   _call_continuation+0x2e
+  52.415 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  57.452 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+-- last lines
+  57.206 UVM-INIT up 19 s after kernel start
+  57.421 UVM round 3, 91 threads
+  57.432 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  57.452 UVM thread 101 (boot) state 9 hint 0 event ffffff8000f11440 cont ffffff800053eb60 wait_queue yes
+  57.550 UVM-VSOCK listening on port 1024
+kcboot: kernel collection at 0x100000-0x3d3c000, boot_args at 0x3d3c000, 7 memory ranges, device tree 2348 bytes
+kcboot: kernel collection at 0x100000-0x3d3c000, boot_args at 0x3d3c000, 7 memory ranges, device tree 2348 bytes
+[exit 0 after 106 s]

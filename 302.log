@@ -1,0 +1,181 @@
+== 302
+2026-12-24T07:09:19Z kernel.trace.RELEASE.lto0 267s
+210 kexts listed, 231 in all, 155127 KB of binaries (all architectures)
+MISSING in the kit: com.apple.driver.AppleCyrus (close: none)
+left out: com.apple.EXBrightPILKext
+trace.kc: 63.2 MB, uuid 3e181915d08d61531a0b8f058d9d067c
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/../ci/trial.sh: line 18: 55019 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kcboot-trace        0.6      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=75 KCBOOT=1 BOOT_ARGS=serial=3 debug=0x8 startup_debug=1
+-- the boot thread, each round
+-- last lines
+   0.553 rip: 0x0000000000100000 rfl: 0x0000000000010002 cr2: 0x0000000000000000
+   0.553 rax: 0x0000000003d3c000 rbx: 0x0000000000000000 rcx: 0x0000000000000000 rdx: 0x0000000000000f00
+   0.553 rsi: 0x0000000000000000 rdi: 0x0000000000000000 rbp: 0x0000000000000000 rsp: 0x0000000000000000
+   0.553 r8:  0x0000000000000000 r9:  0x0000000000000000 r10: 0x0000000000000000 r11: 0x0000000000000000
+   0.553 r12: 0x0000000000000000 r13: 0x0000000000000000 r14: 0x0000000000000000 r15: 0x0000000000000000
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/../ci/trial.sh: line 18: 55972 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW kcboot-trace-keepsyms    0.3      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W BOOT_TIMEOUT=75 KCBOOT=1 BOOT_ARGS=serial=3 debug=0x8 startup_debug=1 keepsyms=1
+-- the boot thread, each round
+-- last lines
+   0.339 rip: 0x0000000000100000 rfl: 0x0000000000010002 cr2: 0x0000000000000000
+   0.339 rax: 0x0000000003d3c000 rbx: 0x0000000000000000 rcx: 0x0000000000000000 rdx: 0x0000000000000f00
+   0.339 rsi: 0x0000000000000000 rdi: 0x0000000000000000 rbp: 0x0000000000000000 rsp: 0x0000000000000000
+   0.339 r8:  0x0000000000000000 r9:  0x0000000000000000 r10: 0x0000000000000000 r11: 0x0000000000000000
+   0.339 r12: 0x0000000000000000 r13: 0x0000000000000000 r14: 0x0000000000000000 r15: 0x0000000000000000
+ROW bootefi-trace      12.2   24.0   70.8   88.7   89.2 vsock   89.7  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_TIMEOUT=100 BOOT_ARGS=serial=3 debug=0x8 startup_debug=1
+427:  32.984 UVM ml_static_mfree <ptr> + 9d000, first page size 1000
+428:  32.991 UVM pmap_remove page 0 ppn 3 size 1000
+429:  32.998 UVM vm_page_create_canonical page 0 ppn 3
+430:  33.005 UVM pmap_remove page 156 ppn 9f size 1000
+431:  33.013 UVM vm_page_create_canonical page 156 ppn 9f
+432:  33.020 UVM ml_static_mfree loop done, 157 pages
+433:  33.029 UVM ml_static_mfree <ptr> + 706000, first page size 1000
+434:  33.035 UVM pmap_remove page 0 ppn 100 size 1000
+435:  33.041 UVM vm_page_create_canonical page 0 ppn 100
+436:  33.047 UVM pmap_remove page 256 ppn 200 size 1000
+437:  33.054 UVM vm_page_create_canonical page 256 ppn 200
+438:  33.061 UVM pmap_remove page 512 ppn 300 size 1000
+439:  33.068 UVM vm_page_create_canonical page 512 ppn 300
+440:  33.075 UVM pmap_remove page 768 ppn 400 size 1000
+441:  33.082 UVM vm_page_create_canonical page 768 ppn 400
+442:  33.089 UVM pmap_remove page 1024 ppn 500 size 1000
+443:  33.097 UVM vm_page_create_canonical page 1024 ppn 500
+444:  33.105 UVM pmap_remove page 1280 ppn 600 size 1000
+445:  33.113 UVM vm_page_create_canonical page 1280 ppn 600
+446:  33.121 UVM pmap_remove page 1536 ppn 700 size 1000
+447:  33.129 UVM vm_page_create_canonical page 1536 ppn 700
+448:  33.137 UVM pmap_remove page 1792 ppn 800 size 1000
+449:  33.143 UVM vm_page_create_canonical page 1792 ppn 800
+450:  33.150 UVM pmap_remove page 1797 ppn 805 size 1000
+451:  33.162 UVM vm_page_create_canonical page 1797 ppn 805
+452:  33.162 UVM ml_static_mfree loop done, 1798 pages
+453:  33.179 UVM ml_static_mfree <ptr> + 1000, first page size 1000
+454:  33.179 UVM pmap_remove page 0 ppn 806 size 1000
+455:  33.181 UVM vm_page_create_canonical page 0 ppn 806
+456:  33.187 UVM ml_static_mfree loop done, 1 pages
+457:  33.195 UVM ml_static_mfree <ptr> + 19000, first page size 1000
+458:  33.201 UVM pmap_remove page 0 ppn 807 size 1000
+459:  33.208 UVM vm_page_create_canonical page 0 ppn 807
+460:  33.214 UVM pmap_remove page 24 ppn 81f size 1000
+461:  33.220 UVM vm_page_create_canonical page 24 ppn 81f
+462:  33.230 UVM ml_static_mfree loop done, 25 pages
+463:  33.235 UVM ml_static_mfree <ptr> + be0000, first page size 1000
+464:  33.242 UVM pmap_remove page 0 ppn 820 size 1000
+465:  33.249 UVM vm_page_create_canonical page 0 ppn 820
+466:  33.257 UVM pmap_remove page 256 ppn 920 size 1000
+467:  33.265 UVM vm_page_create_canonical page 256 ppn 920
+468:  33.272 UVM pmap_remove page 512 ppn a20 size 1000
+469:  33.279 UVM vm_page_create_canonical page 512 ppn a20
+470:  33.287 UVM pmap_remove page 768 ppn b20 size 1000
+471:  33.294 UVM vm_page_create_canonical page 768 ppn b20
+472:  33.303 UVM pmap_remove page 1024 ppn c20 size 1000
+473:  33.310 UVM vm_page_create_canonical page 1024 ppn c20
+474:  33.319 UVM pmap_remove page 1280 ppn d20 size 1000
+475:  33.327 UVM vm_page_create_canonical page 1280 ppn d20
+476:  33.336 UVM pmap_remove page 1536 ppn e20 size 1000
+477:  33.343 UVM vm_page_create_canonical page 1536 ppn e20
+478:  33.352 UVM pmap_remove page 1792 ppn f20 size 1000
+479:  33.359 UVM vm_page_create_canonical page 1792 ppn f20
+480:  33.367 UVM pmap_remove page 2048 ppn 1020 size 1000
+481:  33.374 UVM vm_page_create_canonical page 2048 ppn 1020
+482:  33.382 UVM pmap_remove page 2304 ppn 1120 size 1000
+483:  33.389 UVM vm_page_create_canonical page 2304 ppn 1120
+484:  33.396 UVM pmap_remove page 2560 ppn 1220 size 1000
+485:  33.404 UVM vm_page_create_canonical page 2560 ppn 1220
+486:  33.412 UVM pmap_remove page 2816 ppn 1320 size 1000
+487:  33.419 UVM vm_page_create_canonical page 2816 ppn 1320
+488:  33.428 UVM pmap_remove page 3039 ppn 13ff size 1000
+489:  33.436 UVM vm_page_create_canonical page 3039 ppn 13ff
+490:  33.443 UVM ml_static_mfree loop done, 3040 pages
+491:  33.452 UVM ml_static_mfree <ptr> + 1f900000, first page size 1000
+492:  33.458 UVM pmap_remove page 0 ppn 1400 size 1000
+493:  33.465 UVM vm_page_create_canonical page 0 ppn 1400
+494:  33.472 UVM pmap_remove page 256 ppn 1500 size 1000
+495:  33.479 UVM vm_page_create_canonical page 256 ppn 1500
+496:  33.487 UVM pmap_remove page 512 ppn 1600 size 1000
+497:  33.494 UVM vm_page_create_canonical page 512 ppn 1600
+498:  33.502 UVM pmap_remove page 768 ppn 1700 size 1000
+499:  33.509 UVM vm_page_create_canonical page 768 ppn 1700
+500:  33.517 UVM pmap_remove page 1024 ppn 1800 size 1000
+501:  33.525 UVM vm_page_create_canonical page 1024 ppn 1800
+502:  33.534 UVM pmap_remove page 1280 ppn 1900 size 1000
+503:  33.541 UVM vm_page_create_canonical page 1280 ppn 1900
+504:  33.555 UVM pmap_remove page 1536 ppn 1a00 size 1000
+505:  33.555 UVM vm_page_create_canonical page 1536 ppn 1a00
+506:  33.562 UVM pmap_remove page 1792 ppn 1b00 size 1000
+507:  33.569 UVM vm_page_create_canonical page 1792 ppn 1b00
+508:  33.577 UVM pmap_remove page 2048 ppn 1c00 size 1000
+509:  33.584 UVM vm_page_create_canonical page 2048 ppn 1c00
+510:  33.592 UVM pmap_remove page 2304 ppn 1d00 size 1000
+511:  33.598 UVM vm_page_create_canonical page 2304 ppn 1d00
+512:  33.606 UVM pmap_remove page 2560 ppn 1e00 size 1000
+513:  33.613 UVM vm_page_create_canonical page 2560 ppn 1e00
+514:  33.621 UVM pmap_remove page 2816 ppn 1f00 size 1000
+515:  33.629 UVM vm_page_create_canonical page 2816 ppn 1f00
+516:  33.637 UVM pmap_remove page 3072 ppn 2000 size 1000
+517:  33.644 UVM vm_page_create_canonical page 3072 ppn 2000
+518:  33.652 UVM pmap_remove page 3328 ppn 2100 size 1000
+519:  33.661 UVM vm_page_create_canonical page 3328 ppn 2100
+520:  33.674 UVM pmap_remove page 3584 ppn 2200 size 1000
+521:  33.684 UVM vm_page_create_canonical page 3584 ppn 2200
+522:  33.695 UVM pmap_remove page 3840 ppn 2300 size 1000
+523:  33.707 UVM vm_page_create_canonical page 3840 ppn 2300
+524:  33.720 UVM pmap_remove page 4096 ppn 2400 size 1000
+525:  33.732 UVM vm_page_create_canonical page 4096 ppn 2400
+526:  33.740 UVM pmap_remove page 4352 ppn 2500 size 1000
+527:  33.748 UVM vm_page_create_canonical page 4352 ppn 2500
+528:  33.756 UVM pmap_remove page 4608 ppn 2600 size 1000
+529:  33.763 UVM vm_page_create_canonical page 4608 ppn 2600
+530:  33.772 UVM pmap_remove page 4864 ppn 2700 size 1000
+531:  33.779 UVM vm_page_create_canonical page 4864 ppn 2700
+532:  33.788 UVM pmap_remove page 5120 ppn 2800 size 1000
+533:  33.796 UVM vm_page_create_canonical page 5120 ppn 2800
+534:  33.804 UVM pmap_remove page 5376 ppn 2900 size 1000
+535:  33.813 UVM vm_page_create_canonical page 5376 ppn 2900
+536:  33.821 UVM pmap_remove page 5632 ppn 2a00 size 1000
+537:  33.829 UVM vm_page_create_canonical page 5632 ppn 2a00
+538:  33.837 UVM pmap_remove page 5888 ppn 2b00 size 1000
+539:  33.845 UVM vm_page_create_canonical page 5888 ppn 2b00
+540:  33.853 UVM pmap_remove page 6144 ppn 2c00 size 1000
+541:  33.861 UVM vm_page_create_canonical page 6144 ppn 2c00
+542:  33.870 UVM pmap_remove page 6400 ppn 2d00 size 1000
+543:  33.879 UVM vm_page_create_canonical page 6400 ppn 2d00
+544:  33.887 UVM pmap_remove page 6656 ppn 2e00 size 1000
+545:  33.896 UVM vm_page_create_canonical page 6656 ppn 2e00
+546:  33.906 UVM pmap_remove page 6912 ppn 2f00 size 1000
+grep: stdout: Broken pipe
+-- the boot thread, each round
+  73.625 UVM thread 101 (boot) state 9 hint 0 event <ptr> cont <ptr> wait_queue yes
+  73.638 UVM thread 101 (boot) state 9 hint 0 event <ptr> cont <ptr> wait_queue yes
+  73.800 UVM   <ptr>
+  73.803 UVM   <ptr>
+  73.806 UVM   <ptr>
+  73.808 UVM   <ptr>
+  73.825 UVM   <ptr>
+  73.828 UVM   <ptr>
+  73.830 UVM   <ptr>
+  73.833 UVM   <ptr>
+  73.835 UVM   <ptr>
+  80.041 UVM thread 101 (boot) state 9 hint 0 event <ptr> cont <ptr> wait_queue yes
+  80.054 UVM thread 101 (boot) state 9 hint 0 event <ptr> cont <ptr> wait_queue yes
+  80.169 UVM   <ptr>
+  80.171 UVM   <ptr>
+  80.173 UVM   <ptr>
+  80.175 UVM   <ptr>
+  80.191 UVM   <ptr>
+  80.193 UVM   <ptr>
+  80.196 UVM   <ptr>
+  80.198 UVM   <ptr>
+  80.201 UVM   <ptr>
+  86.530 UVM thread 101 (boot) state 9 hint 0 event <ptr> cont <ptr> wait_queue yes
+-- last lines
+  88.638 UVM-PID1 data ready
+  88.708 UVM-INIT pid 10 up (parent 1)
+  88.885 UVM-INIT up 19 s after kernel start
+  89.153 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  89.265 UVM-VSOCK listening on port 1024
+[exit 0 after 481 s]

@@ -1,0 +1,20 @@
+Merged LINKEDIT:
+  weak bindings size:          0KB
+  exports info size:           0KB
+  bindings size:               0KB
+  lazy bindings size:          0KB
+  function starts size:       38KB
+  data in code size:           0KB
+  symbol table size:        4016KB (94435 exports, 91040 imports)
+  symbol string pool size:  8469KB
+LINKEDITS optimized from 40MB to 12MB
+time to layout cache: 105ms
+time to copy cached dylibs into buffer: 130ms
+time to adjust segments for new split locations: 249ms
+time to bind all images: 854ms
+time to optimize Objective-C: 0ms
+time to do stub elimination: 1ms
+time to optimize LINKEDITs: 416ms
+time to compute slide info: 322ms
+time to compute UUID and codesign cache file: 306ms
+-rwxr--r--  1 runner  staff  63389696 Dec 24 07:31 kc/afull.kc

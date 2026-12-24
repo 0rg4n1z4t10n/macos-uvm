@@ -1,0 +1,21 @@
+== 303
+2026-12-24T07:17:23Z kernel.stock.RELEASE.lto0 270s
+own-loaded.kc: 35.8 MB, uuid e9b6cccce8985511973dcd2d2e0a8939
+2026-12-24T07:21:43Z kernel.patched.RELEASE.lto0 245s
+serial-loaded.kc: 35.8 MB, uuid 5b5a9afa643179cf63b331a71f2b0dd0
+2026-12-24T07:23:20Z kernel.patched.RELEASE.lto0 85s
+mfree-loaded.kc: 35.8 MB, uuid 23270e0b3f12ebe61873da2fe2f3bd72
+total 532560
+drwxr-xr-x  12 runner  staff       384 Dec 24 07:23 .
+drwxr-xr-x  16 runner  staff       512 Dec 24 07:21 ..
+-rw-r--r--   1 runner  staff      7479 Dec 24 07:09 apple-names.txt
+-rwxrwxrwx   1 root    staff  66125824 Dec 24 07:02 apple.kc
+-rw-r--r--   1 runner  staff        37 Dec 24 07:02 boot-uuid
+-rw-r--r--   1 runner  staff      8185 Dec 24 07:09 full.txt
+-rwxr--r--   1 runner  staff  36012032 Dec 24 07:23 loaded.kc
+-rw-r--r--   1 runner  staff      2598 Dec 24 07:02 loaded.txt
+-rwxr--r--   1 runner  staff  35782656 Dec 24 07:23 mfree-loaded.kc
+-rwxr--r--   1 runner  staff  35782656 Dec 24 07:17 own-loaded.kc
+-rwxr--r--   1 runner  staff  35782656 Dec 24 07:21 serial-loaded.kc
+-rwxr--r--   1 runner  staff  63160320 Dec 24 07:09 trace.kc
+[exit 0 after 652 s]

@@ -1,0 +1,14 @@
+07:34:25
+System-wide memory free percentage: 90%
+Pages free:                              102073.
+Pages wired down:                        336868.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    99Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  709   3340   5.3   37:51 /usr/libexec/sysmond
+20126    536   0.6   00:00 sleep 1
+18540   1292   0.5   00:54 /bin/bash /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/vm-up.sh
+  988  34172   0.3   37:16 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3096212092
+  598   2748   0.1   38:02 /usr/libexec/taskgated
+ps: stdout: Broken pipe

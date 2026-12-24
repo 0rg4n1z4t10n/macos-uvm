@@ -1,0 +1,2204 @@
+   9.574 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+   9.596 BdsDxe: starting Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0)/Pci(0x2,0x0)/Sata(0x0,0xFFFF,0x0)
+  11.134 00:000 00:000 OCC: Missing compatible GOP - Not Found
+  11.268 00:125 00:125 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.277 00:139 00:013 AAPL: #[EB.H.IS|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.280 00:147 00:008 AAPL: #[EB|H:IS] 0
+  11.289 00:154 00:006 AAPL: #[EB|LOG:INIT] 2026-12-24T07:24:36
+  11.305 00:159 00:005 AAPL: #[EB|VERSION] <"bootbase.efi 583~6006 (Official), built 2026-10-12T01:50:00-0700">
+  11.361 00:175 00:015 AAPL: #[EB|BUILD] <"BUILD-INFO[402]:{"DisplayName":"bootbase.efi","DisplayVersion":"583~6006","RecordUuid":"F2C83351-1230-4B2A-85F6-10E69FE85167","BuildTime":"2026-10-12T01:50:00-0700","ProjectName":"efiboot
+  11.374 00:231 00:055 AAPL: #[EB.CFG.DEV|!] Err(0xE) <- RT.GV booter-strict-xmlparser 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.376 00:243 00:012 AAPL: #[EB|CFG:DEV] r5 0x0 0x0
+  11.379 00:247 00:003 AAPL: #[EB|H:IS] 0
+  11.382 00:249 00:002 AAPL: #[EB|WL:MODE] 0
+  11.394 00:253 00:003 AAPL: #[EB|CFG:ARG] boot-save-log 0x0000000000000002 (0x0000000000000002 < 0xFFFFFFFFFFFFFFFF) default
+  11.404 00:264 00:011 AAPL: #[EB|CFG:ARG] wake-save-log 0x0000000000000002 (0x0000000000000002 < 0x0000000000000002) default
+  11.413 00:275 00:010 AAPL: #[EB|CFG:ARG] console       0x0000000000000001 (0x0000000000000001 < 0x0000000000000001) default
+  11.422 00:284 00:008 AAPL: #[EB|CFG:ARG] serial        0x0000000000000001 (0x0000000000000001 < 0x0000000000000000) default
+  11.431 00:292 00:008 AAPL: #[EB|CFG:ARG] preoslog      0x0000000000000001 (0x0000000000000001 < 0xFFFFFFFFFFFFFFFF) default
+  11.442 00:301 00:008 AAPL: #[EB|CFG:ARG] timestamps    0x0000000000000000 (0x0000000000000000 < 0xFFFFFFFFFFFFFFFF) default
+  11.454 00:313 00:011 AAPL: #[EB|CFG:ARG] log-level     0x0000000000000001 (0x0000000000000001 & 0x0000000000000021) default
+  11.466 00:325 00:012 AAPL: #[EB|CFG:ARG] breakpoint    0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+  11.478 00:336 00:011 AAPL: #[EB|CFG:ARG] kc-read-size  0x0000000000100000 (0x0000000000100000 < 0xFFFFFFFFFFFFFFFF) default
+  11.491 00:348 00:012 AAPL: #[EB|CFG:ARG] force-error   0x0000000000000000 (0x0000000000000000 & 0x0000000000000000) default
+  11.495 00:362 00:013 AAPL: #[EB|H:IS] 0
+  11.499 00:365 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   0 0x00
+  11.504 00:370 00:004 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+  11.507 00:375 00:004 AAPL: #[EB|B:VAw]
+  11.510 00:378 00:003 AAPL: #[EB|B:IAw]
+  11.517 00:381 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   2 0x00
+  11.520 00:387 00:006 AAPL: #[EB.BST.IDT|+]
+  11.523 00:391 00:003 AAPL: #[EB.BST.IDT|-]
+  11.527 00:394 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   3 0x00
+  11.531 00:398 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   4 0x00
+  11.535 00:401 00:003 AAPL: #[EB|BRD:NV] Mac-AA95B1DDAB278B95
+  11.541 00:405 00:003 AAPL: #[EB|WL] 0 0 0x01 0x01   5 0x00
+  11.545 00:411 00:005 AAPL: #[EB.H.CHK|BM] 0x0000000000000000
+  11.553 00:415 00:004 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.557 00:423 00:007 AAPL: #[EB|WL] 0 0 0x01 0x01  23 0x0E
+  11.564 00:427 00:004 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.568 00:435 00:007 AAPL: #[EB|WL] 0 0 0x01 0x01  24 0x0E
+  11.577 00:439 00:003 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.GV boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.585 00:448 00:008 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-signature 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.593 00:455 00:007 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image-key 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.600 00:463 00:007 AAPL: #[EB.H.LV|!] Err(0xE) <- RT.SV- boot-image 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.603 00:471 00:007 AAPL: #[EB|H:NOT]
+  11.608 00:473 00:002 AAPL: #[EB|SB:P] 0x0
+  11.622 00:478 00:005 AAPL: #[EB|LIMG:DP] Acpi(PNP0A03,0)/Pci(3|0)/SATA(0,FFFF)/HD(Part1,Sig2406DBDF-DEC0-458A-897D-ED15D4760AC7)/VenMedia(BE74FCF7-0B7C-49F3-9147-01F4042E6842)
+  11.631 00:493 00:014 AAPL: #[EB|LIMG:FP] \6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\System\Library\CoreServices\boot.efi
+  11.635 00:502 00:009 AAPL: #[EB|LIMG:OPT] 
+  11.649 00:507 00:004 AAPL: #[EB.OPT.LXF|F] <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  11.660 00:520 00:012 AAPL: #[EB.LD.LF|IN] 0 1 <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist"> <"0">
+  11.673 00:531 00:011 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"\\6AD8D0E2-EF2D-48D7-944B-470389D3FF1F\\System\\Library\\CoreServices\\com.apple.Boot.plist">
+  11.676 00:543 00:012 AAPL: #[EB.OPT.LXF|LF!] Err(0xE)
+  11.686 00:547 00:003 AAPL: #[EB.OPT.LXF|F] <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist">
+  11.698 00:557 00:010 AAPL: #[EB.LD.LF|IN] 0 1 <"Library\\Preferences\\SystemConfiguration\\com.apple.Boot.plist"> <"0">
+  11.706 00:570 00:013 AAPL: #[EB|KF] <"">
+  11.711 00:576 00:005 AAPL: #[EB|MBA:CL] <"">
+  11.718 00:581 00:005 AAPL: #[EB|MBA:NV] <"serial=3 debug=0x8 -show_pointers">
+  11.722 00:588 00:007 AAPL: #[EB|MBA:KF] <"">
+  11.729 00:593 00:004 AAPL: #[EB|MBA:OUT] <"serial=3 debug=0x8 -show_pointers">
+  11.733 00:600 00:006 AAPL: #[EB|OPT:BM] 0x80180
+  11.738 00:604 00:003 AAPL: #[EB|P:CPR] N
+  11.741 00:608 00:004 AAPL: #[EB|P:MPI] N
+  11.744 00:612 00:003 AAPL: #[EB|P:BPI] N
+  11.751 00:614 00:002 AAPL: #[EB.OPT.RKS|!] Err(0xE) <- BS.LocP EDB4A040-6D8A-11EC-8FAD-3E22FB93ADCF
+  11.754 00:622 00:007 AAPL: #[EB|KMR] 203943936
+  11.757 00:625 00:003 AAPL: #[EB.CS.CSKSD|+]
+  11.766 00:628 00:003 AAPL: #[EB.CS.CSKSD|!] Err(0xE) <- RT.GV boot-info-payload 8D63D4FE-BD3C-4AAD-881D-86FD974BC1DF
+  11.772 00:636 00:008 AAPL: #[EB|WL] 0 0 0x01 0x01   6 0x0E
+  11.775 00:642 00:005 AAPL: #[EB.CS.LFC|+]
+  11.785 00:645 00:002 AAPL: #[EB.LD.LF|IN] 0 1 <"System\\Library\\Caches\\com.apple.corestorage\\EncryptedRoot.plist.wipekey"> <"0">
+  11.796 00:659 00:014 AAPL: #[EB.FS.AGSVH|PU] 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  11.805 00:666 00:006 AAPL: #[EB.FS.AGSVH|!] Err(0xE) <- BS.LocHB 59D76AE4-37E3-55A7-B460-EF13D46E6020
+  11.809 00:676 00:009 AAPL: #[EB.G.CS|-?] Ok(0)
+  11.815 00:679 00:003 AAPL: #[EB.LD.LF|IN] 0 1 <"<null string>"> <"1">
+  11.836 00:701 00:021 AAPL: #[EB.B.SBS|SZ] 723512
+  11.848 00:713 00:012 AAPL: #[EB|B:SHA] <2e134fd92791031046646a032d94555b80f9006b>
+  11.864 00:719 00:005 AAPL: #[EB.WL.PWLFNV|!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82
+  11.864 00:726 00:007 AAPL: #[EB.WL.DT|!] Err(0xE) <- EB.WL.PWLFNV
+  11.865 00:732 00:005 AAPL: #[EB.WL.PWLFRTC|NONE]
+  11.872 00:735 00:003 AAPL: #[EB.WL.DT|!] Err(0xE) <- EB.WL.PWLFRTC
+  11.881 00:742 00:006 AAPL: #[EB.LD.LKC|D] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc.development">
+  11.896 00:754 00:012 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc.development">
+  11.951 00:766 00:011 AAPL: #[EB.LD.LKC|R.2] <"boot\System\Library\KernelCollections\BootKernelExtensions.kc">
+  19.609 08:476 07:709 AAPL: #[EB.LD.LKFS|-?] Ok(0)
+  19.624 08:487 00:011 AAPL: #[EB.LD.LKC|-?] Ok(0)
+  19.631 08:494 00:006 AAPL: #[EB|BST:REV1]
+  19.638 08:501 00:007 AAPL: #[EB|CSR:IN] 0x00000FEF
+  19.647 08:511 00:009 AAPL: #[EB|CSR:OUT] 0x00000FEF
+  19.653 08:518 00:006 AAPL: #[EB.BST.FBS|+]
+  19.675 08:540 00:022 AAPL: #[EB.BST.FBS|ADSZ] 0
+  19.680 08:545 00:004 AAPL: #[EB.BST.FBS|KSSZ] 0
+  19.688 08:551 00:005 AAPL: #[EB|SB:SBGMFNS] x86legacyap.im4m
+  19.693 08:558 00:007 AAPL: #[EB|RH:PF] usr\standalone\OS.dmg.root_hash
+  19.706 08:563 00:004 AAPL: #[EB|RH:MF] <"usr\\standalone\\OS.dmg.root_hash.x86legacyap.im4m">
+  19.715 08:576 00:012 AAPL: #[EB.LD.LF|IN] 0 1 <"usr\\standalone\\OS.dmg.root_hash"> <"0">
+  19.723 08:585 00:008 AAPL: #[EB.LD.OFS|OPEN!] Err(0xE) <"usr\\standalone\\OS.dmg.root_hash">
+  19.731 08:593 00:008 AAPL: #[EB.RH.LRH|P!] Err(0xE) <- EB.LD.LF
+  19.745 08:602 00:008 AAPL: #[EB.BST.FBS|!] Err(0xE) <- EB.RH.LRH
+  19.745 08:610 00:007 AAPL: #[EB|LOG:DT] 2026-12-24T07:24:44
+  19.753 08:617 00:007 AAPL: #[EB|LOG:EXITBS:START] 2026-12-24T07:24:44
+  19.774 #[EB|LOG:EXITBS:END] _
+  19.778 #[EB.BST.FBS|-]
+  19.780 #[EB|B:BOOT]
+  19.786 #[EB|LOG:HANDOFF TO XNU] _
+  19.793 ======== End of efiboot serial output. ========
+  19.919 kprintf initialized
+  19.925 Serial mode specified: 00000003
+  19.928 version_variant = 0
+  19.949 version         = Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-trace/RELEASE_X86_64
+  19.957 KASLR slide: 0x0000000024c00000 dynamic
+  19.962 Hiding local relocations
+  19.970 WARNING: ignoring first page in [0x0:0x9f]
+  19.975 Physical memory 4096 MB
+  19.980 avail_remaining = 0xffb69
+  19.984 PMAP: PCID enabled
+  19.999 Kernel virtual space from 0xffffff8000000000 to 0xffffffffffffefff.
+  20.011 Available physical space from 0x28de8000 to 0x13ffff000
+  20.025 initialize_screen: b=00000000, w=00000000, h=00000000, r=00000000, d=00000001
+  20.034 initialize_screen: No video - forcing serial mode
+  20.053 Darwin Kernel Version 24.6.0: Wed Aug 20 17:53:03 UTC 2025; runner:xnu-11417.140.69-trace/RELEASE_X86_64
+  20.242 pmap_startup() delaying init/free of page nums > 0x200000
+  21.986 pmap_startup() init/release time: 1744550 microsec
+  21.993 pmap_startup() delayed init/release of 0 pages
+  22.009 vm_page_bootstrap: 857219 free pages, 183165 wired pages, (up to 0 of which are delayed free)
+  22.020 VM boostrap: 89 maps, 153 entries and 128 holes available
+  22.026 Maximum number of VM swap files: 100
+  22.037 kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+  23.498 "vm_compressor_mode" is 4
+  23.510 VM bootstrap done: 73 maps, 113 entries and 116 holes left
+  23.544 IOKit IOMD setownership ENABLED
+  23.548 ATM subsystem is initialized
+  23.627 Log queues configured: slot count: 36, per-slot size: 32768, total size: 1179648
+  23.627 OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+  23.633 Long logs support configured: size: 16384
+  23.641 Firehose configured: 16 chunks, 8 io pages
+  23.647 [trap_telemetry] trap_telemetry_init
+  23.651 Scheduler: Default of dualq
+  23.658 Setting scheduler priority decay band limit 18
+  23.664 standard timeslicing quantum is 10000 us
+  23.670 standard background quantum is 2500 us
+  23.677 mig_table_max_displ = 54 mach_kobj_count = 379
+  23.685 BANK subsystem is initialized
+  23.694 IPC_PTHREAD_PRIORITY subsystem is initialized
+  23.739 Reallocated master cpu data: 0xffffff8025a6a100, interrupt stack: 0xffffff802cd6e000, fault stack: 0xffffff8024d55800
+  23.781 CPU identification: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+  23.819 CPU features: FPU VME DE PSE TSC MSR PAE MCE CX8 APIC SEP MTRR PGE MCA CMOV PAT PSE36 CLFSH MMX FXSR SSE SSE2 SS HTT PBE SSE3 PCLMULQDQ DTES64 DSCPL SSSE3 FMA CX16 TPR SSE4.1 SSE4.2 MOVBE POPCNT AES VMM PCID XSAVE SEGLIM6
+  23.827   HTT: 1 core per package; 1 logical cpu per package
+  23.838 CPU extended features: SYSCALL XD 1GBPAGE EM64T LAHF LZCNT PREFETCHW TSCI
+  23.843 Initializing EFI runtime services
+  23.850 MSR_IA32_APIC_BASE 0xfee00000 enabled legacy mode BSP
+  23.853 ID: 0x0 LDR: 0x0
+  23.857 Boot cpu local APIC id 0x0
+  23.862 TSC sync margin disabled
+  23.870 fpu_state: AVX, state_size: 832
+  23.881 UVM ml_static_mfree ffffff8000003000 + 9d000, first page size 1000
+  23.887 UVM pmap_remove page 0 ppn 3 size 1000
+  23.895 UVM vm_page_create_canonical page 0 ppn 3
+  23.902 UVM pmap_remove page 156 ppn 9f size 1000
+  23.909 UVM vm_page_create_canonical page 156 ppn 9f
+  23.915 UVM ml_static_mfree loop done, 157 pages
+  23.925 UVM ml_static_mfree ffffff8000100000 + 706000, first page size 1000
+  23.931 UVM pmap_remove page 0 ppn 100 size 1000
+  23.938 UVM vm_page_create_canonical page 0 ppn 100
+  23.945 UVM pmap_remove page 256 ppn 200 size 1000
+  23.952 UVM vm_page_create_canonical page 256 ppn 200
+  23.959 UVM pmap_remove page 512 ppn 300 size 1000
+  23.966 UVM vm_page_create_canonical page 512 ppn 300
+  23.973 UVM pmap_remove page 768 ppn 400 size 1000
+  23.979 UVM vm_page_create_canonical page 768 ppn 400
+  23.986 UVM pmap_remove page 1024 ppn 500 size 1000
+  23.993 UVM vm_page_create_canonical page 1024 ppn 500
+  24.000 UVM pmap_remove page 1280 ppn 600 size 1000
+  24.006 UVM vm_page_create_canonical page 1280 ppn 600
+  24.014 UVM pmap_remove page 1536 ppn 700 size 1000
+  24.021 UVM vm_page_create_canonical page 1536 ppn 700
+  24.029 UVM pmap_remove page 1792 ppn 800 size 1000
+  24.036 UVM vm_page_create_canonical page 1792 ppn 800
+  24.042 UVM pmap_remove page 1797 ppn 805 size 1000
+  24.049 UVM vm_page_create_canonical page 1797 ppn 805
+  24.055 UVM ml_static_mfree loop done, 1798 pages
+  24.064 UVM ml_static_mfree ffffff8000806000 + 1000, first page size 1000
+  24.070 UVM pmap_remove page 0 ppn 806 size 1000
+  24.076 UVM vm_page_create_canonical page 0 ppn 806
+  24.083 UVM ml_static_mfree loop done, 1 pages
+  24.094 UVM ml_static_mfree ffffff8000807000 + 19000, first page size 1000
+  24.100 UVM pmap_remove page 0 ppn 807 size 1000
+  24.107 UVM vm_page_create_canonical page 0 ppn 807
+  24.114 UVM pmap_remove page 24 ppn 81f size 1000
+  24.121 UVM vm_page_create_canonical page 24 ppn 81f
+  24.128 UVM ml_static_mfree loop done, 25 pages
+  24.138 UVM ml_static_mfree ffffff8000820000 + be0000, first page size 1000
+  24.144 UVM pmap_remove page 0 ppn 820 size 1000
+  24.151 UVM vm_page_create_canonical page 0 ppn 820
+  24.158 UVM pmap_remove page 256 ppn 920 size 1000
+  24.165 UVM vm_page_create_canonical page 256 ppn 920
+  24.172 UVM pmap_remove page 512 ppn a20 size 1000
+  24.178 UVM vm_page_create_canonical page 512 ppn a20
+  24.185 UVM pmap_remove page 768 ppn b20 size 1000
+  24.192 UVM vm_page_create_canonical page 768 ppn b20
+  24.200 UVM pmap_remove page 1024 ppn c20 size 1000
+  24.208 UVM vm_page_create_canonical page 1024 ppn c20
+  24.218 UVM pmap_remove page 1280 ppn d20 size 1000
+  24.225 UVM vm_page_create_canonical page 1280 ppn d20
+  24.237 UVM pmap_remove page 1536 ppn e20 size 1000
+  24.241 UVM vm_page_create_canonical page 1536 ppn e20
+  24.252 UVM pmap_remove page 1792 ppn f20 size 1000
+  24.257 UVM vm_page_create_canonical page 1792 ppn f20
+  24.278 UVM pmap_remove page 2048 ppn 1020 size 1000
+  24.278 UVM vm_page_create_canonical page 2048 ppn 1020
+  24.282 UVM pmap_remove page 2304 ppn 1120 size 1000
+  24.291 UVM vm_page_create_canonical page 2304 ppn 1120
+  24.300 UVM pmap_remove page 2560 ppn 1220 size 1000
+  24.303 UVM vm_page_create_canonical page 2560 ppn 1220
+  24.320 UVM pmap_remove page 2816 ppn 1320 size 1000
+  24.397 UVM vm_page_create_canonical page 2816 ppn 1320
+  24.413 UVM pmap_remove page 3039 ppn 13ff size 1000
+  24.432 UVM vm_page_create_canonical page 3039 ppn 13ff
+  24.441 UVM ml_static_mfree loop done, 3040 pages
+  24.458 UVM ml_static_mfree ffffff8001400000 + 23900000, first page size 1000
+  24.466 UVM pmap_remove page 0 ppn 1400 size 1000
+  24.475 UVM vm_page_create_canonical page 0 ppn 1400
+  24.486 UVM pmap_remove page 256 ppn 1500 size 1000
+  24.499 UVM vm_page_create_canonical page 256 ppn 1500
+  24.508 UVM pmap_remove page 512 ppn 1600 size 1000
+  24.517 UVM vm_page_create_canonical page 512 ppn 1600
+  24.526 UVM pmap_remove page 768 ppn 1700 size 1000
+  24.548 UVM vm_page_create_canonical page 768 ppn 1700
+  24.554 UVM pmap_remove page 1024 ppn 1800 size 1000
+  24.562 UVM vm_page_create_canonical page 1024 ppn 1800
+  24.572 UVM pmap_remove page 1280 ppn 1900 size 1000
+  24.579 UVM vm_page_create_canonical page 1280 ppn 1900
+  24.586 UVM pmap_remove page 1536 ppn 1a00 size 1000
+  24.593 UVM vm_page_create_canonical page 1536 ppn 1a00
+  24.601 UVM pmap_remove page 1792 ppn 1b00 size 1000
+  24.607 UVM vm_page_create_canonical page 1792 ppn 1b00
+  24.617 UVM pmap_remove page 2048 ppn 1c00 size 1000
+  24.625 UVM vm_page_create_canonical page 2048 ppn 1c00
+  24.633 UVM pmap_remove page 2304 ppn 1d00 size 1000
+  24.640 UVM vm_page_create_canonical page 2304 ppn 1d00
+  24.647 UVM pmap_remove page 2560 ppn 1e00 size 1000
+  24.654 UVM vm_page_create_canonical page 2560 ppn 1e00
+  24.661 UVM pmap_remove page 2816 ppn 1f00 size 1000
+  24.668 UVM vm_page_create_canonical page 2816 ppn 1f00
+  24.675 UVM pmap_remove page 3072 ppn 2000 size 1000
+  24.681 UVM vm_page_create_canonical page 3072 ppn 2000
+  24.688 UVM pmap_remove page 3328 ppn 2100 size 1000
+  24.695 UVM vm_page_create_canonical page 3328 ppn 2100
+  24.704 UVM pmap_remove page 3584 ppn 2200 size 1000
+  24.712 UVM vm_page_create_canonical page 3584 ppn 2200
+  24.721 UVM pmap_remove page 3840 ppn 2300 size 1000
+  24.729 UVM vm_page_create_canonical page 3840 ppn 2300
+  24.739 UVM pmap_remove page 4096 ppn 2400 size 1000
+  24.748 UVM vm_page_create_canonical page 4096 ppn 2400
+  24.758 UVM pmap_remove page 4352 ppn 2500 size 1000
+  24.767 UVM vm_page_create_canonical page 4352 ppn 2500
+  24.774 UVM pmap_remove page 4608 ppn 2600 size 1000
+  24.781 UVM vm_page_create_canonical page 4608 ppn 2600
+  24.788 UVM pmap_remove page 4864 ppn 2700 size 1000
+  24.794 UVM vm_page_create_canonical page 4864 ppn 2700
+  24.801 UVM pmap_remove page 5120 ppn 2800 size 1000
+  24.808 UVM vm_page_create_canonical page 5120 ppn 2800
+  24.815 UVM pmap_remove page 5376 ppn 2900 size 1000
+  24.822 UVM vm_page_create_canonical page 5376 ppn 2900
+  24.829 UVM pmap_remove page 5632 ppn 2a00 size 1000
+  24.836 UVM vm_page_create_canonical page 5632 ppn 2a00
+  24.843 UVM pmap_remove page 5888 ppn 2b00 size 1000
+  24.850 UVM vm_page_create_canonical page 5888 ppn 2b00
+  24.857 UVM pmap_remove page 6144 ppn 2c00 size 1000
+  24.864 UVM vm_page_create_canonical page 6144 ppn 2c00
+  24.871 UVM pmap_remove page 6400 ppn 2d00 size 1000
+  24.878 UVM vm_page_create_canonical page 6400 ppn 2d00
+  24.886 UVM pmap_remove page 6656 ppn 2e00 size 1000
+  24.893 UVM vm_page_create_canonical page 6656 ppn 2e00
+  24.901 UVM pmap_remove page 6912 ppn 2f00 size 1000
+  24.909 UVM vm_page_create_canonical page 6912 ppn 2f00
+  24.918 UVM pmap_remove page 7168 ppn 3000 size 1000
+  24.925 UVM vm_page_create_canonical page 7168 ppn 3000
+  24.935 UVM pmap_remove page 7424 ppn 3100 size 1000
+  24.943 UVM vm_page_create_canonical page 7424 ppn 3100
+  24.952 UVM pmap_remove page 7680 ppn 3200 size 1000
+  24.959 UVM vm_page_create_canonical page 7680 ppn 3200
+  24.967 UVM pmap_remove page 7936 ppn 3300 size 1000
+  24.974 UVM vm_page_create_canonical page 7936 ppn 3300
+  24.981 UVM pmap_remove page 8192 ppn 3400 size 1000
+  24.988 UVM vm_page_create_canonical page 8192 ppn 3400
+  24.995 UVM pmap_remove page 8448 ppn 3500 size 1000
+  25.002 UVM vm_page_create_canonical page 8448 ppn 3500
+  25.009 UVM pmap_remove page 8704 ppn 3600 size 1000
+  25.016 UVM vm_page_create_canonical page 8704 ppn 3600
+  25.023 UVM pmap_remove page 8960 ppn 3700 size 1000
+  25.030 UVM vm_page_create_canonical page 8960 ppn 3700
+  25.037 UVM pmap_remove page 9216 ppn 3800 size 1000
+  25.044 UVM vm_page_create_canonical page 9216 ppn 3800
+  25.051 UVM pmap_remove page 9472 ppn 3900 size 1000
+  25.058 UVM vm_page_create_canonical page 9472 ppn 3900
+  25.066 UVM pmap_remove page 9728 ppn 3a00 size 1000
+  25.073 UVM vm_page_create_canonical page 9728 ppn 3a00
+  25.081 UVM pmap_remove page 9984 ppn 3b00 size 1000
+  25.089 UVM vm_page_create_canonical page 9984 ppn 3b00
+  25.098 UVM pmap_remove page 10240 ppn 3c00 size 1000
+  25.106 UVM vm_page_create_canonical page 10240 ppn 3c00
+  25.115 UVM pmap_remove page 10496 ppn 3d00 size 1000
+  25.123 UVM vm_page_create_canonical page 10496 ppn 3d00
+  25.133 UVM pmap_remove page 10752 ppn 3e00 size 1000
+  25.141 UVM vm_page_create_canonical page 10752 ppn 3e00
+  25.150 UVM pmap_remove page 11008 ppn 3f00 size 1000
+  25.157 UVM vm_page_create_canonical page 11008 ppn 3f00
+  25.165 UVM pmap_remove page 11264 ppn 4000 size 1000
+  25.173 UVM vm_page_create_canonical page 11264 ppn 4000
+  25.180 UVM pmap_remove page 11520 ppn 4100 size 1000
+  25.188 UVM vm_page_create_canonical page 11520 ppn 4100
+  25.197 UVM pmap_remove page 11776 ppn 4200 size 1000
+  25.205 UVM vm_page_create_canonical page 11776 ppn 4200
+  25.214 UVM pmap_remove page 12032 ppn 4300 size 1000
+  25.222 UVM vm_page_create_canonical page 12032 ppn 4300
+  25.229 UVM pmap_remove page 12288 ppn 4400 size 1000
+  25.236 UVM vm_page_create_canonical page 12288 ppn 4400
+  25.245 UVM pmap_remove page 12544 ppn 4500 size 1000
+  25.253 UVM vm_page_create_canonical page 12544 ppn 4500
+  25.261 UVM pmap_remove page 12800 ppn 4600 size 1000
+  25.270 UVM vm_page_create_canonical page 12800 ppn 4600
+  25.279 UVM pmap_remove page 13056 ppn 4700 size 1000
+  25.289 UVM vm_page_create_canonical page 13056 ppn 4700
+  25.298 UVM pmap_remove page 13312 ppn 4800 size 1000
+  25.306 UVM vm_page_create_canonical page 13312 ppn 4800
+  25.315 UVM pmap_remove page 13568 ppn 4900 size 1000
+  25.323 UVM vm_page_create_canonical page 13568 ppn 4900
+  25.331 UVM pmap_remove page 13824 ppn 4a00 size 1000
+  25.340 UVM vm_page_create_canonical page 13824 ppn 4a00
+  25.348 UVM pmap_remove page 14080 ppn 4b00 size 1000
+  25.355 UVM vm_page_create_canonical page 14080 ppn 4b00
+  25.363 UVM pmap_remove page 14336 ppn 4c00 size 1000
+  25.370 UVM vm_page_create_canonical page 14336 ppn 4c00
+  25.377 UVM pmap_remove page 14592 ppn 4d00 size 1000
+  25.384 UVM vm_page_create_canonical page 14592 ppn 4d00
+  25.392 UVM pmap_remove page 14848 ppn 4e00 size 1000
+  25.399 UVM vm_page_create_canonical page 14848 ppn 4e00
+  25.407 UVM pmap_remove page 15104 ppn 4f00 size 1000
+  25.415 UVM vm_page_create_canonical page 15104 ppn 4f00
+  25.423 UVM pmap_remove page 15360 ppn 5000 size 1000
+  25.432 UVM vm_page_create_canonical page 15360 ppn 5000
+  25.443 UVM pmap_remove page 15616 ppn 5100 size 1000
+  25.450 UVM vm_page_create_canonical page 15616 ppn 5100
+  25.464 UVM pmap_remove page 15872 ppn 5200 size 1000
+  25.475 UVM vm_page_create_canonical page 15872 ppn 5200
+  25.488 UVM pmap_remove page 16128 ppn 5300 size 1000
+  25.498 UVM vm_page_create_canonical page 16128 ppn 5300
+  25.510 UVM pmap_remove page 16384 ppn 5400 size 1000
+  25.520 UVM vm_page_create_canonical page 16384 ppn 5400
+  25.529 UVM pmap_remove page 16640 ppn 5500 size 1000
+  25.536 UVM vm_page_create_canonical page 16640 ppn 5500
+  25.545 UVM pmap_remove page 16896 ppn 5600 size 1000
+  25.553 UVM vm_page_create_canonical page 16896 ppn 5600
+  25.561 UVM pmap_remove page 17152 ppn 5700 size 1000
+  25.569 UVM vm_page_create_canonical page 17152 ppn 5700
+  25.577 UVM pmap_remove page 17408 ppn 5800 size 1000
+  25.586 UVM vm_page_create_canonical page 17408 ppn 5800
+  25.595 UVM pmap_remove page 17664 ppn 5900 size 1000
+  25.604 UVM vm_page_create_canonical page 17664 ppn 5900
+  25.613 UVM pmap_remove page 17920 ppn 5a00 size 1000
+  25.622 UVM vm_page_create_canonical page 17920 ppn 5a00
+  25.630 UVM pmap_remove page 18176 ppn 5b00 size 1000
+  25.638 UVM vm_page_create_canonical page 18176 ppn 5b00
+  25.646 UVM pmap_remove page 18432 ppn 5c00 size 1000
+  25.653 UVM vm_page_create_canonical page 18432 ppn 5c00
+  25.661 UVM pmap_remove page 18688 ppn 5d00 size 1000
+  25.670 UVM vm_page_create_canonical page 18688 ppn 5d00
+  25.678 UVM pmap_remove page 18944 ppn 5e00 size 1000
+  25.685 UVM vm_page_create_canonical page 18944 ppn 5e00
+  25.693 UVM pmap_remove page 19200 ppn 5f00 size 1000
+  25.701 UVM vm_page_create_canonical page 19200 ppn 5f00
+  25.710 UVM pmap_remove page 19456 ppn 6000 size 1000
+  25.718 UVM vm_page_create_canonical page 19456 ppn 6000
+  25.727 UVM pmap_remove page 19712 ppn 6100 size 1000
+  25.735 UVM vm_page_create_canonical page 19712 ppn 6100
+  25.743 UVM pmap_remove page 19968 ppn 6200 size 1000
+  25.750 UVM vm_page_create_canonical page 19968 ppn 6200
+  25.758 UVM pmap_remove page 20224 ppn 6300 size 1000
+  25.765 UVM vm_page_create_canonical page 20224 ppn 6300
+  25.772 UVM pmap_remove page 20480 ppn 6400 size 1000
+  25.779 UVM vm_page_create_canonical page 20480 ppn 6400
+  25.787 UVM pmap_remove page 20736 ppn 6500 size 1000
+  25.794 UVM vm_page_create_canonical page 20736 ppn 6500
+  25.801 UVM pmap_remove page 20992 ppn 6600 size 1000
+  25.808 UVM vm_page_create_canonical page 20992 ppn 6600
+  25.815 UVM pmap_remove page 21248 ppn 6700 size 1000
+  25.822 UVM vm_page_create_canonical page 21248 ppn 6700
+  25.831 UVM pmap_remove page 21504 ppn 6800 size 1000
+  25.839 UVM vm_page_create_canonical page 21504 ppn 6800
+  25.846 UVM pmap_remove page 21760 ppn 6900 size 1000
+  25.853 UVM vm_page_create_canonical page 21760 ppn 6900
+  25.861 UVM pmap_remove page 22016 ppn 6a00 size 1000
+  25.870 UVM vm_page_create_canonical page 22016 ppn 6a00
+  25.879 UVM pmap_remove page 22272 ppn 6b00 size 1000
+  25.887 UVM vm_page_create_canonical page 22272 ppn 6b00
+  25.896 UVM pmap_remove page 22528 ppn 6c00 size 1000
+  25.905 UVM vm_page_create_canonical page 22528 ppn 6c00
+  25.913 UVM pmap_remove page 22784 ppn 6d00 size 1000
+  25.922 UVM vm_page_create_canonical page 22784 ppn 6d00
+  25.930 UVM pmap_remove page 23040 ppn 6e00 size 1000
+  25.939 UVM vm_page_create_canonical page 23040 ppn 6e00
+  25.948 UVM pmap_remove page 23296 ppn 6f00 size 1000
+  25.956 UVM vm_page_create_canonical page 23296 ppn 6f00
+  25.965 UVM pmap_remove page 23552 ppn 7000 size 1000
+  25.973 UVM vm_page_create_canonical page 23552 ppn 7000
+  25.982 UVM pmap_remove page 23808 ppn 7100 size 1000
+  25.990 UVM vm_page_create_canonical page 23808 ppn 7100
+  25.999 UVM pmap_remove page 24064 ppn 7200 size 1000
+  26.007 UVM vm_page_create_canonical page 24064 ppn 7200
+  26.016 UVM pmap_remove page 24320 ppn 7300 size 1000
+  26.023 UVM vm_page_create_canonical page 24320 ppn 7300
+  26.032 UVM pmap_remove page 24576 ppn 7400 size 1000
+  26.040 UVM vm_page_create_canonical page 24576 ppn 7400
+  26.049 UVM pmap_remove page 24832 ppn 7500 size 1000
+  26.057 UVM vm_page_create_canonical page 24832 ppn 7500
+  26.065 UVM pmap_remove page 25088 ppn 7600 size 1000
+  26.073 UVM vm_page_create_canonical page 25088 ppn 7600
+  26.082 UVM pmap_remove page 25344 ppn 7700 size 1000
+  26.091 UVM vm_page_create_canonical page 25344 ppn 7700
+  26.099 UVM pmap_remove page 25600 ppn 7800 size 1000
+  26.107 UVM vm_page_create_canonical page 25600 ppn 7800
+  26.116 UVM pmap_remove page 25856 ppn 7900 size 1000
+  26.124 UVM vm_page_create_canonical page 25856 ppn 7900
+  26.133 UVM pmap_remove page 26112 ppn 7a00 size 1000
+  26.141 UVM vm_page_create_canonical page 26112 ppn 7a00
+  26.149 UVM pmap_remove page 26368 ppn 7b00 size 1000
+  26.157 UVM vm_page_create_canonical page 26368 ppn 7b00
+  26.165 UVM pmap_remove page 26624 ppn 7c00 size 1000
+  26.174 UVM vm_page_create_canonical page 26624 ppn 7c00
+  26.183 UVM pmap_remove page 26880 ppn 7d00 size 1000
+  26.191 UVM vm_page_create_canonical page 26880 ppn 7d00
+  26.200 UVM pmap_remove page 27136 ppn 7e00 size 1000
+  26.208 UVM vm_page_create_canonical page 27136 ppn 7e00
+  26.217 UVM pmap_remove page 27392 ppn 7f00 size 1000
+  26.225 UVM vm_page_create_canonical page 27392 ppn 7f00
+  26.233 UVM pmap_remove page 27648 ppn 8000 size 1000
+  26.242 UVM vm_page_create_canonical page 27648 ppn 8000
+  26.251 UVM pmap_remove page 27904 ppn 8100 size 1000
+  26.260 UVM vm_page_create_canonical page 27904 ppn 8100
+  26.269 UVM pmap_remove page 28160 ppn 8200 size 1000
+  26.277 UVM vm_page_create_canonical page 28160 ppn 8200
+  26.286 UVM pmap_remove page 28416 ppn 8300 size 1000
+  26.294 UVM vm_page_create_canonical page 28416 ppn 8300
+  26.303 UVM pmap_remove page 28672 ppn 8400 size 1000
+  26.311 UVM vm_page_create_canonical page 28672 ppn 8400
+  26.320 UVM pmap_remove page 28928 ppn 8500 size 1000
+  26.328 UVM vm_page_create_canonical page 28928 ppn 8500
+  26.337 UVM pmap_remove page 29184 ppn 8600 size 1000
+  26.345 UVM vm_page_create_canonical page 29184 ppn 8600
+  26.354 UVM pmap_remove page 29440 ppn 8700 size 1000
+  26.362 UVM vm_page_create_canonical page 29440 ppn 8700
+  26.371 UVM pmap_remove page 29696 ppn 8800 size 1000
+  26.379 UVM vm_page_create_canonical page 29696 ppn 8800
+  26.387 UVM pmap_remove page 29952 ppn 8900 size 1000
+  26.394 UVM vm_page_create_canonical page 29952 ppn 8900
+  26.402 UVM pmap_remove page 30208 ppn 8a00 size 1000
+  26.410 UVM vm_page_create_canonical page 30208 ppn 8a00
+  26.417 UVM pmap_remove page 30464 ppn 8b00 size 1000
+  26.424 UVM vm_page_create_canonical page 30464 ppn 8b00
+  26.431 UVM pmap_remove page 30720 ppn 8c00 size 1000
+  26.440 UVM vm_page_create_canonical page 30720 ppn 8c00
+  26.447 UVM pmap_remove page 30976 ppn 8d00 size 1000
+  26.454 UVM vm_page_create_canonical page 30976 ppn 8d00
+  26.461 UVM pmap_remove page 31232 ppn 8e00 size 1000
+  26.468 UVM vm_page_create_canonical page 31232 ppn 8e00
+  26.475 UVM pmap_remove page 31488 ppn 8f00 size 1000
+  26.482 UVM vm_page_create_canonical page 31488 ppn 8f00
+  26.490 UVM pmap_remove page 31744 ppn 9000 size 1000
+  26.497 UVM vm_page_create_canonical page 31744 ppn 9000
+  26.505 UVM pmap_remove page 32000 ppn 9100 size 1000
+  26.512 UVM vm_page_create_canonical page 32000 ppn 9100
+  26.521 UVM pmap_remove page 32256 ppn 9200 size 1000
+  26.529 UVM vm_page_create_canonical page 32256 ppn 9200
+  26.538 UVM pmap_remove page 32512 ppn 9300 size 1000
+  26.547 UVM vm_page_create_canonical page 32512 ppn 9300
+  26.555 UVM pmap_remove page 32768 ppn 9400 size 1000
+  26.564 UVM vm_page_create_canonical page 32768 ppn 9400
+  26.572 UVM pmap_remove page 33024 ppn 9500 size 1000
+  26.580 UVM vm_page_create_canonical page 33024 ppn 9500
+  26.589 UVM pmap_remove page 33280 ppn 9600 size 1000
+  26.597 UVM vm_page_create_canonical page 33280 ppn 9600
+  26.605 UVM pmap_remove page 33536 ppn 9700 size 1000
+  26.613 UVM vm_page_create_canonical page 33536 ppn 9700
+  26.621 UVM pmap_remove page 33792 ppn 9800 size 1000
+  26.629 UVM vm_page_create_canonical page 33792 ppn 9800
+  26.638 UVM pmap_remove page 34048 ppn 9900 size 1000
+  26.648 UVM vm_page_create_canonical page 34048 ppn 9900
+  26.655 UVM pmap_remove page 34304 ppn 9a00 size 1000
+  26.663 UVM vm_page_create_canonical page 34304 ppn 9a00
+  26.672 UVM pmap_remove page 34560 ppn 9b00 size 1000
+  26.682 UVM vm_page_create_canonical page 34560 ppn 9b00
+  26.693 UVM pmap_remove page 34816 ppn 9c00 size 1000
+  26.704 UVM vm_page_create_canonical page 34816 ppn 9c00
+  26.717 UVM pmap_remove page 35072 ppn 9d00 size 1000
+  26.728 UVM vm_page_create_canonical page 35072 ppn 9d00
+  26.741 UVM pmap_remove page 35328 ppn 9e00 size 1000
+  26.750 UVM vm_page_create_canonical page 35328 ppn 9e00
+  26.759 UVM pmap_remove page 35584 ppn 9f00 size 1000
+  26.768 UVM vm_page_create_canonical page 35584 ppn 9f00
+  26.776 UVM pmap_remove page 35840 ppn a000 size 1000
+  26.785 UVM vm_page_create_canonical page 35840 ppn a000
+  26.793 UVM pmap_remove page 36096 ppn a100 size 1000
+  26.801 UVM vm_page_create_canonical page 36096 ppn a100
+  26.810 UVM pmap_remove page 36352 ppn a200 size 1000
+  26.818 UVM vm_page_create_canonical page 36352 ppn a200
+  26.826 UVM pmap_remove page 36608 ppn a300 size 1000
+  26.835 UVM vm_page_create_canonical page 36608 ppn a300
+  26.844 UVM pmap_remove page 36864 ppn a400 size 1000
+  26.852 UVM vm_page_create_canonical page 36864 ppn a400
+  26.861 UVM pmap_remove page 37120 ppn a500 size 1000
+  26.869 UVM vm_page_create_canonical page 37120 ppn a500
+  26.878 UVM pmap_remove page 37376 ppn a600 size 1000
+  26.887 UVM vm_page_create_canonical page 37376 ppn a600
+  26.896 UVM pmap_remove page 37632 ppn a700 size 1000
+  26.905 UVM vm_page_create_canonical page 37632 ppn a700
+  26.913 UVM pmap_remove page 37888 ppn a800 size 1000
+  26.922 UVM vm_page_create_canonical page 37888 ppn a800
+  26.931 UVM pmap_remove page 38144 ppn a900 size 1000
+  26.939 UVM vm_page_create_canonical page 38144 ppn a900
+  26.949 UVM pmap_remove page 38400 ppn aa00 size 1000
+  26.957 UVM vm_page_create_canonical page 38400 ppn aa00
+  26.965 UVM pmap_remove page 38656 ppn ab00 size 1000
+  26.972 UVM vm_page_create_canonical page 38656 ppn ab00
+  26.980 UVM pmap_remove page 38912 ppn ac00 size 1000
+  26.987 UVM vm_page_create_canonical page 38912 ppn ac00
+  26.994 UVM pmap_remove page 39168 ppn ad00 size 1000
+  27.001 UVM vm_page_create_canonical page 39168 ppn ad00
+  27.008 UVM pmap_remove page 39424 ppn ae00 size 1000
+  27.015 UVM vm_page_create_canonical page 39424 ppn ae00
+  27.023 UVM pmap_remove page 39680 ppn af00 size 1000
+  27.030 UVM vm_page_create_canonical page 39680 ppn af00
+  27.038 UVM pmap_remove page 39936 ppn b000 size 1000
+  27.047 UVM vm_page_create_canonical page 39936 ppn b000
+  27.056 UVM pmap_remove page 40192 ppn b100 size 1000
+  27.064 UVM vm_page_create_canonical page 40192 ppn b100
+  27.073 UVM pmap_remove page 40448 ppn b200 size 1000
+  27.082 UVM vm_page_create_canonical page 40448 ppn b200
+  27.091 UVM pmap_remove page 40704 ppn b300 size 1000
+  27.098 UVM vm_page_create_canonical page 40704 ppn b300
+  27.108 UVM pmap_remove page 40960 ppn b400 size 1000
+  27.116 UVM vm_page_create_canonical page 40960 ppn b400
+  27.125 UVM pmap_remove page 41216 ppn b500 size 1000
+  27.134 UVM vm_page_create_canonical page 41216 ppn b500
+  27.142 UVM pmap_remove page 41472 ppn b600 size 1000
+  27.151 UVM vm_page_create_canonical page 41472 ppn b600
+  27.159 UVM pmap_remove page 41728 ppn b700 size 1000
+  27.167 UVM vm_page_create_canonical page 41728 ppn b700
+  27.177 UVM pmap_remove page 41984 ppn b800 size 1000
+  27.186 UVM vm_page_create_canonical page 41984 ppn b800
+  27.195 UVM pmap_remove page 42240 ppn b900 size 1000
+  27.204 UVM vm_page_create_canonical page 42240 ppn b900
+  27.212 UVM pmap_remove page 42496 ppn ba00 size 1000
+  27.220 UVM vm_page_create_canonical page 42496 ppn ba00
+  27.229 UVM pmap_remove page 42752 ppn bb00 size 1000
+  27.237 UVM vm_page_create_canonical page 42752 ppn bb00
+  27.245 UVM pmap_remove page 43008 ppn bc00 size 1000
+  27.252 UVM vm_page_create_canonical page 43008 ppn bc00
+  27.261 UVM pmap_remove page 43264 ppn bd00 size 1000
+  27.270 UVM vm_page_create_canonical page 43264 ppn bd00
+  27.279 UVM pmap_remove page 43520 ppn be00 size 1000
+  27.287 UVM vm_page_create_canonical page 43520 ppn be00
+  27.296 UVM pmap_remove page 43776 ppn bf00 size 1000
+  27.305 UVM vm_page_create_canonical page 43776 ppn bf00
+  27.313 UVM pmap_remove page 44032 ppn c000 size 1000
+  27.321 UVM vm_page_create_canonical page 44032 ppn c000
+  27.330 UVM pmap_remove page 44288 ppn c100 size 1000
+  27.338 UVM vm_page_create_canonical page 44288 ppn c100
+  27.347 UVM pmap_remove page 44544 ppn c200 size 1000
+  27.355 UVM vm_page_create_canonical page 44544 ppn c200
+  27.364 UVM pmap_remove page 44800 ppn c300 size 1000
+  27.372 UVM vm_page_create_canonical page 44800 ppn c300
+  27.382 UVM pmap_remove page 45056 ppn c400 size 1000
+  27.388 UVM vm_page_create_canonical page 45056 ppn c400
+  27.396 UVM pmap_remove page 45312 ppn c500 size 1000
+  27.403 UVM vm_page_create_canonical page 45312 ppn c500
+  27.411 UVM pmap_remove page 45568 ppn c600 size 1000
+  27.419 UVM vm_page_create_canonical page 45568 ppn c600
+  27.427 UVM pmap_remove page 45824 ppn c700 size 1000
+  27.434 UVM vm_page_create_canonical page 45824 ppn c700
+  27.442 UVM pmap_remove page 46080 ppn c800 size 1000
+  27.464 UVM vm_page_create_canonical page 46080 ppn c800
+  27.464 UVM pmap_remove page 46336 ppn c900 size 1000
+  27.464 UVM vm_page_create_canonical page 46336 ppn c900
+  27.471 UVM pmap_remove page 46592 ppn ca00 size 1000
+  27.479 UVM vm_page_create_canonical page 46592 ppn ca00
+  27.487 UVM pmap_remove page 46848 ppn cb00 size 1000
+  27.500 UVM vm_page_create_canonical page 46848 ppn cb00
+  27.502 UVM pmap_remove page 47104 ppn cc00 size 1000
+  27.510 UVM vm_page_create_canonical page 47104 ppn cc00
+  27.518 UVM pmap_remove page 47360 ppn cd00 size 1000
+  27.525 UVM vm_page_create_canonical page 47360 ppn cd00
+  27.533 UVM pmap_remove page 47616 ppn ce00 size 1000
+  27.540 UVM vm_page_create_canonical page 47616 ppn ce00
+  27.548 UVM pmap_remove page 47872 ppn cf00 size 1000
+  27.554 UVM vm_page_create_canonical page 47872 ppn cf00
+  27.562 UVM pmap_remove page 48128 ppn d000 size 1000
+  27.569 UVM vm_page_create_canonical page 48128 ppn d000
+  27.576 UVM pmap_remove page 48384 ppn d100 size 1000
+  27.583 UVM vm_page_create_canonical page 48384 ppn d100
+  27.590 UVM pmap_remove page 48640 ppn d200 size 1000
+  27.597 UVM vm_page_create_canonical page 48640 ppn d200
+  27.604 UVM pmap_remove page 48896 ppn d300 size 1000
+  27.611 UVM vm_page_create_canonical page 48896 ppn d300
+  27.618 UVM pmap_remove page 49152 ppn d400 size 1000
+  27.625 UVM vm_page_create_canonical page 49152 ppn d400
+  27.632 UVM pmap_remove page 49408 ppn d500 size 1000
+  27.639 UVM vm_page_create_canonical page 49408 ppn d500
+  27.646 UVM pmap_remove page 49664 ppn d600 size 1000
+  27.665 UVM vm_page_create_canonical page 49664 ppn d600
+  27.665 UVM pmap_remove page 49920 ppn d700 size 1000
+  27.666 UVM vm_page_create_canonical page 49920 ppn d700
+  27.674 UVM pmap_remove page 50176 ppn d800 size 1000
+  27.681 UVM vm_page_create_canonical page 50176 ppn d800
+  27.689 UVM pmap_remove page 50432 ppn d900 size 1000
+  27.696 UVM vm_page_create_canonical page 50432 ppn d900
+  27.703 UVM pmap_remove page 50688 ppn da00 size 1000
+  27.710 UVM vm_page_create_canonical page 50688 ppn da00
+  27.718 UVM pmap_remove page 50944 ppn db00 size 1000
+  27.725 UVM vm_page_create_canonical page 50944 ppn db00
+  27.733 UVM pmap_remove page 51200 ppn dc00 size 1000
+  27.740 UVM vm_page_create_canonical page 51200 ppn dc00
+  27.748 UVM pmap_remove page 51456 ppn dd00 size 1000
+  27.755 UVM vm_page_create_canonical page 51456 ppn dd00
+  27.762 UVM pmap_remove page 51712 ppn de00 size 1000
+  27.769 UVM vm_page_create_canonical page 51712 ppn de00
+  27.776 UVM pmap_remove page 51968 ppn df00 size 1000
+  27.784 UVM vm_page_create_canonical page 51968 ppn df00
+  27.791 UVM pmap_remove page 52224 ppn e000 size 1000
+  27.798 UVM vm_page_create_canonical page 52224 ppn e000
+  27.805 UVM pmap_remove page 52480 ppn e100 size 1000
+  27.812 UVM vm_page_create_canonical page 52480 ppn e100
+  27.819 UVM pmap_remove page 52736 ppn e200 size 1000
+  27.825 UVM vm_page_create_canonical page 52736 ppn e200
+  27.832 UVM pmap_remove page 52992 ppn e300 size 1000
+  27.840 UVM vm_page_create_canonical page 52992 ppn e300
+  27.847 UVM pmap_remove page 53248 ppn e400 size 1000
+  27.853 UVM vm_page_create_canonical page 53248 ppn e400
+  27.861 UVM pmap_remove page 53504 ppn e500 size 1000
+  27.867 UVM vm_page_create_canonical page 53504 ppn e500
+  27.875 UVM pmap_remove page 53760 ppn e600 size 1000
+  27.881 UVM vm_page_create_canonical page 53760 ppn e600
+  27.889 UVM pmap_remove page 54016 ppn e700 size 1000
+  27.896 UVM vm_page_create_canonical page 54016 ppn e700
+  27.904 UVM pmap_remove page 54272 ppn e800 size 1000
+  27.913 UVM vm_page_create_canonical page 54272 ppn e800
+  27.920 UVM pmap_remove page 54528 ppn e900 size 1000
+  27.927 UVM vm_page_create_canonical page 54528 ppn e900
+  27.936 UVM pmap_remove page 54784 ppn ea00 size 1000
+  27.978 UVM vm_page_create_canonical page 54784 ppn ea00
+  27.978 UVM pmap_remove page 55040 ppn eb00 size 1000
+  27.978 UVM vm_page_create_canonical page 55040 ppn eb00
+  27.978 UVM pmap_remove page 55296 ppn ec00 size 1000
+  27.983 UVM vm_page_create_canonical page 55296 ppn ec00
+  27.990 UVM pmap_remove page 55552 ppn ed00 size 1000
+  27.997 UVM vm_page_create_canonical page 55552 ppn ed00
+  28.004 UVM pmap_remove page 55808 ppn ee00 size 1000
+  28.011 UVM vm_page_create_canonical page 55808 ppn ee00
+  28.018 UVM pmap_remove page 56064 ppn ef00 size 1000
+  28.025 UVM vm_page_create_canonical page 56064 ppn ef00
+  28.032 UVM pmap_remove page 56320 ppn f000 size 1000
+  28.039 UVM vm_page_create_canonical page 56320 ppn f000
+  28.046 UVM pmap_remove page 56576 ppn f100 size 1000
+  28.053 UVM vm_page_create_canonical page 56576 ppn f100
+  28.060 UVM pmap_remove page 56832 ppn f200 size 1000
+  28.067 UVM vm_page_create_canonical page 56832 ppn f200
+  28.074 UVM pmap_remove page 57088 ppn f300 size 1000
+  28.081 UVM vm_page_create_canonical page 57088 ppn f300
+  28.088 UVM pmap_remove page 57344 ppn f400 size 1000
+  28.095 UVM vm_page_create_canonical page 57344 ppn f400
+  28.102 UVM pmap_remove page 57600 ppn f500 size 1000
+  28.109 UVM vm_page_create_canonical page 57600 ppn f500
+  28.130 UVM pmap_remove page 57856 ppn f600 size 1000
+  28.130 UVM vm_page_create_canonical page 57856 ppn f600
+  28.130 UVM pmap_remove page 58112 ppn f700 size 1000
+  28.137 UVM vm_page_create_canonical page 58112 ppn f700
+  28.144 UVM pmap_remove page 58368 ppn f800 size 1000
+  28.150 UVM vm_page_create_canonical page 58368 ppn f800
+  28.158 UVM pmap_remove page 58624 ppn f900 size 1000
+  28.164 UVM vm_page_create_canonical page 58624 ppn f900
+  28.172 UVM pmap_remove page 58880 ppn fa00 size 1000
+  28.179 UVM vm_page_create_canonical page 58880 ppn fa00
+  28.186 UVM pmap_remove page 59136 ppn fb00 size 1000
+  28.193 UVM vm_page_create_canonical page 59136 ppn fb00
+  28.200 UVM pmap_remove page 59392 ppn fc00 size 1000
+  28.207 UVM vm_page_create_canonical page 59392 ppn fc00
+  28.215 UVM pmap_remove page 59648 ppn fd00 size 1000
+  28.221 UVM vm_page_create_canonical page 59648 ppn fd00
+  28.229 UVM pmap_remove page 59904 ppn fe00 size 1000
+  28.236 UVM vm_page_create_canonical page 59904 ppn fe00
+  28.243 UVM pmap_remove page 60160 ppn ff00 size 1000
+  28.250 UVM vm_page_create_canonical page 60160 ppn ff00
+  28.258 UVM pmap_remove page 60416 ppn 10000 size 1000
+  28.265 UVM vm_page_create_canonical page 60416 ppn 10000
+  28.273 UVM pmap_remove page 60672 ppn 10100 size 1000
+  28.280 UVM vm_page_create_canonical page 60672 ppn 10100
+  28.295 UVM pmap_remove page 60928 ppn 10200 size 1000
+  28.304 UVM vm_page_create_canonical page 60928 ppn 10200
+  28.323 UVM pmap_remove page 61184 ppn 10300 size 1000
+  28.323 UVM vm_page_create_canonical page 61184 ppn 10300
+  28.325 UVM pmap_remove page 61440 ppn 10400 size 1000
+  28.332 UVM vm_page_create_canonical page 61440 ppn 10400
+  28.339 UVM pmap_remove page 61696 ppn 10500 size 1000
+  28.346 UVM vm_page_create_canonical page 61696 ppn 10500
+  28.353 UVM pmap_remove page 61952 ppn 10600 size 1000
+  28.360 UVM vm_page_create_canonical page 61952 ppn 10600
+  28.368 UVM pmap_remove page 62208 ppn 10700 size 1000
+  28.374 UVM vm_page_create_canonical page 62208 ppn 10700
+  28.382 UVM pmap_remove page 62464 ppn 10800 size 1000
+  28.389 UVM vm_page_create_canonical page 62464 ppn 10800
+  28.398 UVM pmap_remove page 62720 ppn 10900 size 1000
+  28.405 UVM vm_page_create_canonical page 62720 ppn 10900
+  28.411 UVM pmap_remove page 62976 ppn 10a00 size 1000
+  28.416 UVM vm_page_create_canonical page 62976 ppn 10a00
+  28.430 UVM pmap_remove page 63232 ppn 10b00 size 1000
+  28.430 UVM vm_page_create_canonical page 63232 ppn 10b00
+  28.439 UVM pmap_remove page 63488 ppn 10c00 size 1000
+  28.454 UVM vm_page_create_canonical page 63488 ppn 10c00
+  28.454 UVM pmap_remove page 63744 ppn 10d00 size 1000
+  28.456 UVM vm_page_create_canonical page 63744 ppn 10d00
+  28.463 UVM pmap_remove page 64000 ppn 10e00 size 1000
+  28.470 UVM vm_page_create_canonical page 64000 ppn 10e00
+  28.477 UVM pmap_remove page 64256 ppn 10f00 size 1000
+  28.485 UVM vm_page_create_canonical page 64256 ppn 10f00
+  28.496 UVM pmap_remove page 64512 ppn 11000 size 1000
+  28.505 UVM vm_page_create_canonical page 64512 ppn 11000
+  28.513 UVM pmap_remove page 64768 ppn 11100 size 1000
+  28.521 UVM vm_page_create_canonical page 64768 ppn 11100
+  28.529 UVM pmap_remove page 65024 ppn 11200 size 1000
+  28.536 UVM vm_page_create_canonical page 65024 ppn 11200
+  28.543 UVM pmap_remove page 65280 ppn 11300 size 1000
+  28.550 UVM vm_page_create_canonical page 65280 ppn 11300
+  28.557 UVM pmap_remove page 65536 ppn 11400 size 1000
+  28.565 UVM vm_page_create_canonical page 65536 ppn 11400
+  28.572 UVM pmap_remove page 65792 ppn 11500 size 1000
+  28.579 UVM vm_page_create_canonical page 65792 ppn 11500
+  28.586 UVM pmap_remove page 66048 ppn 11600 size 1000
+  28.593 UVM vm_page_create_canonical page 66048 ppn 11600
+  28.601 UVM pmap_remove page 66304 ppn 11700 size 1000
+  28.607 UVM vm_page_create_canonical page 66304 ppn 11700
+  28.615 UVM pmap_remove page 66560 ppn 11800 size 1000
+  28.621 UVM vm_page_create_canonical page 66560 ppn 11800
+  28.629 UVM pmap_remove page 66816 ppn 11900 size 1000
+  28.636 UVM vm_page_create_canonical page 66816 ppn 11900
+  28.643 UVM pmap_remove page 67072 ppn 11a00 size 1000
+  28.650 UVM vm_page_create_canonical page 67072 ppn 11a00
+  28.658 UVM pmap_remove page 67328 ppn 11b00 size 1000
+  28.664 UVM vm_page_create_canonical page 67328 ppn 11b00
+  28.672 UVM pmap_remove page 67584 ppn 11c00 size 1000
+  28.679 UVM vm_page_create_canonical page 67584 ppn 11c00
+  28.687 UVM pmap_remove page 67840 ppn 11d00 size 1000
+  28.695 UVM vm_page_create_canonical page 67840 ppn 11d00
+  28.702 UVM pmap_remove page 68096 ppn 11e00 size 1000
+  28.710 UVM vm_page_create_canonical page 68096 ppn 11e00
+  28.718 UVM pmap_remove page 68352 ppn 11f00 size 1000
+  28.726 UVM vm_page_create_canonical page 68352 ppn 11f00
+  28.734 UVM pmap_remove page 68608 ppn 12000 size 1000
+  28.741 UVM vm_page_create_canonical page 68608 ppn 12000
+  28.748 UVM pmap_remove page 68864 ppn 12100 size 1000
+  28.755 UVM vm_page_create_canonical page 68864 ppn 12100
+  28.763 UVM pmap_remove page 69120 ppn 12200 size 1000
+  28.770 UVM vm_page_create_canonical page 69120 ppn 12200
+  28.778 UVM pmap_remove page 69376 ppn 12300 size 1000
+  28.785 UVM vm_page_create_canonical page 69376 ppn 12300
+  28.793 UVM pmap_remove page 69632 ppn 12400 size 1000
+  28.800 UVM vm_page_create_canonical page 69632 ppn 12400
+  28.809 UVM pmap_remove page 69888 ppn 12500 size 1000
+  28.816 UVM vm_page_create_canonical page 69888 ppn 12500
+  28.824 UVM pmap_remove page 70144 ppn 12600 size 1000
+  28.831 UVM vm_page_create_canonical page 70144 ppn 12600
+  28.838 UVM pmap_remove page 70400 ppn 12700 size 1000
+  28.845 UVM vm_page_create_canonical page 70400 ppn 12700
+  28.853 UVM pmap_remove page 70656 ppn 12800 size 1000
+  28.859 UVM vm_page_create_canonical page 70656 ppn 12800
+  28.867 UVM pmap_remove page 70912 ppn 12900 size 1000
+  28.876 UVM vm_page_create_canonical page 70912 ppn 12900
+  28.882 UVM pmap_remove page 71168 ppn 12a00 size 1000
+  28.890 UVM vm_page_create_canonical page 71168 ppn 12a00
+  28.898 UVM pmap_remove page 71424 ppn 12b00 size 1000
+  28.906 UVM vm_page_create_canonical page 71424 ppn 12b00
+  28.914 UVM pmap_remove page 71680 ppn 12c00 size 1000
+  28.921 UVM vm_page_create_canonical page 71680 ppn 12c00
+  28.930 UVM pmap_remove page 71936 ppn 12d00 size 1000
+  28.938 UVM vm_page_create_canonical page 71936 ppn 12d00
+  28.965 UVM pmap_remove page 72192 ppn 12e00 size 1000
+  28.965 UVM vm_page_create_canonical page 72192 ppn 12e00
+  28.965 UVM pmap_remove page 72448 ppn 12f00 size 1000
+  28.968 UVM vm_page_create_canonical page 72448 ppn 12f00
+  28.975 UVM pmap_remove page 72704 ppn 13000 size 1000
+  28.983 UVM vm_page_create_canonical page 72704 ppn 13000
+  28.990 UVM pmap_remove page 72960 ppn 13100 size 1000
+  28.997 UVM vm_page_create_canonical page 72960 ppn 13100
+  29.005 UVM pmap_remove page 73216 ppn 13200 size 1000
+  29.014 UVM vm_page_create_canonical page 73216 ppn 13200
+  29.022 UVM pmap_remove page 73472 ppn 13300 size 1000
+  29.030 UVM vm_page_create_canonical page 73472 ppn 13300
+  29.041 UVM pmap_remove page 73728 ppn 13400 size 1000
+  29.053 UVM vm_page_create_canonical page 73728 ppn 13400
+  29.065 UVM pmap_remove page 73984 ppn 13500 size 1000
+  29.078 UVM vm_page_create_canonical page 73984 ppn 13500
+  29.092 UVM pmap_remove page 74240 ppn 13600 size 1000
+  29.101 UVM vm_page_create_canonical page 74240 ppn 13600
+  29.110 UVM pmap_remove page 74496 ppn 13700 size 1000
+  29.119 UVM vm_page_create_canonical page 74496 ppn 13700
+  29.128 UVM pmap_remove page 74752 ppn 13800 size 1000
+  29.136 UVM vm_page_create_canonical page 74752 ppn 13800
+  29.144 UVM pmap_remove page 75008 ppn 13900 size 1000
+  29.152 UVM vm_page_create_canonical page 75008 ppn 13900
+  29.161 UVM pmap_remove page 75264 ppn 13a00 size 1000
+  29.169 UVM vm_page_create_canonical page 75264 ppn 13a00
+  29.177 UVM pmap_remove page 75520 ppn 13b00 size 1000
+  29.185 UVM vm_page_create_canonical page 75520 ppn 13b00
+  29.195 UVM pmap_remove page 75776 ppn 13c00 size 1000
+  29.202 UVM vm_page_create_canonical page 75776 ppn 13c00
+  29.210 UVM pmap_remove page 76032 ppn 13d00 size 1000
+  29.218 UVM vm_page_create_canonical page 76032 ppn 13d00
+  29.226 UVM pmap_remove page 76288 ppn 13e00 size 1000
+  29.234 UVM vm_page_create_canonical page 76288 ppn 13e00
+  29.242 UVM pmap_remove page 76544 ppn 13f00 size 1000
+  29.249 UVM vm_page_create_canonical page 76544 ppn 13f00
+  29.257 UVM pmap_remove page 76800 ppn 14000 size 1000
+  29.264 UVM vm_page_create_canonical page 76800 ppn 14000
+  29.272 UVM pmap_remove page 77056 ppn 14100 size 1000
+  29.280 UVM vm_page_create_canonical page 77056 ppn 14100
+  29.288 UVM pmap_remove page 77312 ppn 14200 size 1000
+  29.296 UVM vm_page_create_canonical page 77312 ppn 14200
+  29.305 UVM pmap_remove page 77568 ppn 14300 size 1000
+  29.313 UVM vm_page_create_canonical page 77568 ppn 14300
+  29.322 UVM pmap_remove page 77824 ppn 14400 size 1000
+  29.330 UVM vm_page_create_canonical page 77824 ppn 14400
+  29.339 UVM pmap_remove page 78080 ppn 14500 size 1000
+  29.347 UVM vm_page_create_canonical page 78080 ppn 14500
+  29.354 UVM pmap_remove page 78336 ppn 14600 size 1000
+  29.361 UVM vm_page_create_canonical page 78336 ppn 14600
+  29.369 UVM pmap_remove page 78592 ppn 14700 size 1000
+  29.376 UVM vm_page_create_canonical page 78592 ppn 14700
+  29.383 UVM pmap_remove page 78848 ppn 14800 size 1000
+  29.390 UVM vm_page_create_canonical page 78848 ppn 14800
+  29.398 UVM pmap_remove page 79104 ppn 14900 size 1000
+  29.415 UVM vm_page_create_canonical page 79104 ppn 14900
+  29.415 UVM pmap_remove page 79360 ppn 14a00 size 1000
+  29.417 UVM vm_page_create_canonical page 79360 ppn 14a00
+  29.425 UVM pmap_remove page 79616 ppn 14b00 size 1000
+  29.432 UVM vm_page_create_canonical page 79616 ppn 14b00
+  29.439 UVM pmap_remove page 79872 ppn 14c00 size 1000
+  29.447 UVM vm_page_create_canonical page 79872 ppn 14c00
+  29.456 UVM pmap_remove page 80128 ppn 14d00 size 1000
+  29.464 UVM vm_page_create_canonical page 80128 ppn 14d00
+  29.472 UVM pmap_remove page 80384 ppn 14e00 size 1000
+  29.479 UVM vm_page_create_canonical page 80384 ppn 14e00
+  29.488 UVM pmap_remove page 80640 ppn 14f00 size 1000
+  29.496 UVM vm_page_create_canonical page 80640 ppn 14f00
+  29.504 UVM pmap_remove page 80896 ppn 15000 size 1000
+  29.512 UVM vm_page_create_canonical page 80896 ppn 15000
+  29.521 UVM pmap_remove page 81152 ppn 15100 size 1000
+  29.528 UVM vm_page_create_canonical page 81152 ppn 15100
+  29.537 UVM pmap_remove page 81408 ppn 15200 size 1000
+  29.545 UVM vm_page_create_canonical page 81408 ppn 15200
+  29.553 UVM pmap_remove page 81664 ppn 15300 size 1000
+  29.560 UVM vm_page_create_canonical page 81664 ppn 15300
+  29.568 UVM pmap_remove page 81920 ppn 15400 size 1000
+  29.575 UVM vm_page_create_canonical page 81920 ppn 15400
+  29.583 UVM pmap_remove page 82176 ppn 15500 size 1000
+  29.590 UVM vm_page_create_canonical page 82176 ppn 15500
+  29.598 UVM pmap_remove page 82432 ppn 15600 size 1000
+  29.605 UVM vm_page_create_canonical page 82432 ppn 15600
+  29.612 UVM pmap_remove page 82688 ppn 15700 size 1000
+  29.619 UVM vm_page_create_canonical page 82688 ppn 15700
+  29.626 UVM pmap_remove page 82944 ppn 15800 size 1000
+  29.633 UVM vm_page_create_canonical page 82944 ppn 15800
+  29.640 UVM pmap_remove page 83200 ppn 15900 size 1000
+  29.648 UVM vm_page_create_canonical page 83200 ppn 15900
+  29.655 UVM pmap_remove page 83456 ppn 15a00 size 1000
+  29.663 UVM vm_page_create_canonical page 83456 ppn 15a00
+  29.670 UVM pmap_remove page 83712 ppn 15b00 size 1000
+  29.678 UVM vm_page_create_canonical page 83712 ppn 15b00
+  29.687 UVM pmap_remove page 83968 ppn 15c00 size 1000
+  29.695 UVM vm_page_create_canonical page 83968 ppn 15c00
+  29.703 UVM pmap_remove page 84224 ppn 15d00 size 1000
+  29.711 UVM vm_page_create_canonical page 84224 ppn 15d00
+  29.719 UVM pmap_remove page 84480 ppn 15e00 size 1000
+  29.726 UVM vm_page_create_canonical page 84480 ppn 15e00
+  29.735 UVM pmap_remove page 84736 ppn 15f00 size 1000
+  29.742 UVM vm_page_create_canonical page 84736 ppn 15f00
+  29.750 UVM pmap_remove page 84992 ppn 16000 size 1000
+  29.758 UVM vm_page_create_canonical page 84992 ppn 16000
+  29.765 UVM pmap_remove page 85248 ppn 16100 size 1000
+  29.772 UVM vm_page_create_canonical page 85248 ppn 16100
+  29.780 UVM pmap_remove page 85504 ppn 16200 size 1000
+  29.787 UVM vm_page_create_canonical page 85504 ppn 16200
+  29.794 UVM pmap_remove page 85760 ppn 16300 size 1000
+  29.801 UVM vm_page_create_canonical page 85760 ppn 16300
+  29.809 UVM pmap_remove page 86016 ppn 16400 size 1000
+  29.816 UVM vm_page_create_canonical page 86016 ppn 16400
+  29.824 UVM pmap_remove page 86272 ppn 16500 size 1000
+  29.832 UVM vm_page_create_canonical page 86272 ppn 16500
+  29.840 UVM pmap_remove page 86528 ppn 16600 size 1000
+  29.848 UVM vm_page_create_canonical page 86528 ppn 16600
+  29.856 UVM pmap_remove page 86784 ppn 16700 size 1000
+  29.864 UVM vm_page_create_canonical page 86784 ppn 16700
+  29.873 UVM pmap_remove page 87040 ppn 16800 size 1000
+  29.881 UVM vm_page_create_canonical page 87040 ppn 16800
+  29.890 UVM pmap_remove page 87296 ppn 16900 size 1000
+  29.897 UVM vm_page_create_canonical page 87296 ppn 16900
+  29.906 UVM pmap_remove page 87552 ppn 16a00 size 1000
+  29.914 UVM vm_page_create_canonical page 87552 ppn 16a00
+  29.922 UVM pmap_remove page 87808 ppn 16b00 size 1000
+  29.930 UVM vm_page_create_canonical page 87808 ppn 16b00
+  29.938 UVM pmap_remove page 88064 ppn 16c00 size 1000
+  29.946 UVM vm_page_create_canonical page 88064 ppn 16c00
+  29.955 UVM pmap_remove page 88320 ppn 16d00 size 1000
+  29.962 UVM vm_page_create_canonical page 88320 ppn 16d00
+  29.970 UVM pmap_remove page 88576 ppn 16e00 size 1000
+  29.978 UVM vm_page_create_canonical page 88576 ppn 16e00
+  29.985 UVM pmap_remove page 88832 ppn 16f00 size 1000
+  30.002 UVM vm_page_create_canonical page 88832 ppn 16f00
+  30.002 UVM pmap_remove page 89088 ppn 17000 size 1000
+  30.008 UVM vm_page_create_canonical page 89088 ppn 17000
+  30.016 UVM pmap_remove page 89344 ppn 17100 size 1000
+  30.029 UVM vm_page_create_canonical page 89344 ppn 17100
+  30.031 UVM pmap_remove page 89600 ppn 17200 size 1000
+  30.040 UVM vm_page_create_canonical page 89600 ppn 17200
+  30.047 UVM pmap_remove page 89856 ppn 17300 size 1000
+  30.055 UVM vm_page_create_canonical page 89856 ppn 17300
+  30.062 UVM pmap_remove page 90112 ppn 17400 size 1000
+  30.070 UVM vm_page_create_canonical page 90112 ppn 17400
+  30.077 UVM pmap_remove page 90368 ppn 17500 size 1000
+  30.085 UVM vm_page_create_canonical page 90368 ppn 17500
+  30.093 UVM pmap_remove page 90624 ppn 17600 size 1000
+  30.100 UVM vm_page_create_canonical page 90624 ppn 17600
+  30.109 UVM pmap_remove page 90880 ppn 17700 size 1000
+  30.116 UVM vm_page_create_canonical page 90880 ppn 17700
+  30.125 UVM pmap_remove page 91136 ppn 17800 size 1000
+  30.132 UVM vm_page_create_canonical page 91136 ppn 17800
+  30.141 UVM pmap_remove page 91392 ppn 17900 size 1000
+  30.150 UVM vm_page_create_canonical page 91392 ppn 17900
+  30.159 UVM pmap_remove page 91648 ppn 17a00 size 1000
+  30.166 UVM vm_page_create_canonical page 91648 ppn 17a00
+  30.173 UVM pmap_remove page 91904 ppn 17b00 size 1000
+  30.180 UVM vm_page_create_canonical page 91904 ppn 17b00
+  30.188 UVM pmap_remove page 92160 ppn 17c00 size 1000
+  30.197 UVM vm_page_create_canonical page 92160 ppn 17c00
+  30.202 UVM pmap_remove page 92416 ppn 17d00 size 1000
+  30.209 UVM vm_page_create_canonical page 92416 ppn 17d00
+  30.217 UVM pmap_remove page 92672 ppn 17e00 size 1000
+  30.225 UVM vm_page_create_canonical page 92672 ppn 17e00
+  30.233 UVM pmap_remove page 92928 ppn 17f00 size 1000
+  30.241 UVM vm_page_create_canonical page 92928 ppn 17f00
+  30.250 UVM pmap_remove page 93184 ppn 18000 size 1000
+  30.258 UVM vm_page_create_canonical page 93184 ppn 18000
+  30.268 UVM pmap_remove page 93440 ppn 18100 size 1000
+  30.277 UVM vm_page_create_canonical page 93440 ppn 18100
+  30.288 UVM pmap_remove page 93696 ppn 18200 size 1000
+  30.298 UVM vm_page_create_canonical page 93696 ppn 18200
+  30.310 UVM pmap_remove page 93952 ppn 18300 size 1000
+  30.322 UVM vm_page_create_canonical page 93952 ppn 18300
+  30.333 UVM pmap_remove page 94208 ppn 18400 size 1000
+  30.341 UVM vm_page_create_canonical page 94208 ppn 18400
+  30.350 UVM pmap_remove page 94464 ppn 18500 size 1000
+  30.358 UVM vm_page_create_canonical page 94464 ppn 18500
+  30.366 UVM pmap_remove page 94720 ppn 18600 size 1000
+  30.374 UVM vm_page_create_canonical page 94720 ppn 18600
+  30.382 UVM pmap_remove page 94976 ppn 18700 size 1000
+  30.389 UVM vm_page_create_canonical page 94976 ppn 18700
+  30.397 UVM pmap_remove page 95232 ppn 18800 size 1000
+  30.404 UVM vm_page_create_canonical page 95232 ppn 18800
+  30.412 UVM pmap_remove page 95488 ppn 18900 size 1000
+  30.420 UVM vm_page_create_canonical page 95488 ppn 18900
+  30.428 UVM pmap_remove page 95744 ppn 18a00 size 1000
+  30.435 UVM vm_page_create_canonical page 95744 ppn 18a00
+  30.444 UVM pmap_remove page 96000 ppn 18b00 size 1000
+  30.452 UVM vm_page_create_canonical page 96000 ppn 18b00
+  30.460 UVM pmap_remove page 96256 ppn 18c00 size 1000
+  30.467 UVM vm_page_create_canonical page 96256 ppn 18c00
+  30.476 UVM pmap_remove page 96512 ppn 18d00 size 1000
+  30.484 UVM vm_page_create_canonical page 96512 ppn 18d00
+  30.494 UVM pmap_remove page 96768 ppn 18e00 size 1000
+  30.503 UVM vm_page_create_canonical page 96768 ppn 18e00
+  30.512 UVM pmap_remove page 97024 ppn 18f00 size 1000
+  30.520 UVM vm_page_create_canonical page 97024 ppn 18f00
+  30.529 UVM pmap_remove page 97280 ppn 19000 size 1000
+  30.538 UVM vm_page_create_canonical page 97280 ppn 19000
+  30.546 UVM pmap_remove page 97536 ppn 19100 size 1000
+  30.554 UVM vm_page_create_canonical page 97536 ppn 19100
+  30.561 UVM pmap_remove page 97792 ppn 19200 size 1000
+  30.569 UVM vm_page_create_canonical page 97792 ppn 19200
+  30.576 UVM pmap_remove page 98048 ppn 19300 size 1000
+  30.583 UVM vm_page_create_canonical page 98048 ppn 19300
+  30.591 UVM pmap_remove page 98304 ppn 19400 size 1000
+  30.598 UVM vm_page_create_canonical page 98304 ppn 19400
+  30.606 UVM pmap_remove page 98560 ppn 19500 size 1000
+  30.613 UVM vm_page_create_canonical page 98560 ppn 19500
+  30.621 UVM pmap_remove page 98816 ppn 19600 size 1000
+  30.633 UVM vm_page_create_canonical page 98816 ppn 19600
+  30.635 UVM pmap_remove page 99072 ppn 19700 size 1000
+  30.643 UVM vm_page_create_canonical page 99072 ppn 19700
+  30.650 UVM pmap_remove page 99328 ppn 19800 size 1000
+  30.657 UVM vm_page_create_canonical page 99328 ppn 19800
+  30.665 UVM pmap_remove page 99584 ppn 19900 size 1000
+  30.672 UVM vm_page_create_canonical page 99584 ppn 19900
+  30.680 UVM pmap_remove page 99840 ppn 19a00 size 1000
+  30.687 UVM vm_page_create_canonical page 99840 ppn 19a00
+  30.695 UVM pmap_remove page 100096 ppn 19b00 size 1000
+  30.704 UVM vm_page_create_canonical page 100096 ppn 19b00
+  30.713 UVM pmap_remove page 100352 ppn 19c00 size 1000
+  30.721 UVM vm_page_create_canonical page 100352 ppn 19c00
+  30.730 UVM pmap_remove page 100608 ppn 19d00 size 1000
+  30.739 UVM vm_page_create_canonical page 100608 ppn 19d00
+  30.748 UVM pmap_remove page 100864 ppn 19e00 size 1000
+  30.756 UVM vm_page_create_canonical page 100864 ppn 19e00
+  30.764 UVM pmap_remove page 101120 ppn 19f00 size 1000
+  30.772 UVM vm_page_create_canonical page 101120 ppn 19f00
+  30.781 UVM pmap_remove page 101376 ppn 1a000 size 1000
+  30.789 UVM vm_page_create_canonical page 101376 ppn 1a000
+  30.798 UVM pmap_remove page 101632 ppn 1a100 size 1000
+  30.806 UVM vm_page_create_canonical page 101632 ppn 1a100
+  30.815 UVM pmap_remove page 101888 ppn 1a200 size 1000
+  30.823 UVM vm_page_create_canonical page 101888 ppn 1a200
+  30.832 UVM pmap_remove page 102144 ppn 1a300 size 1000
+  30.839 UVM vm_page_create_canonical page 102144 ppn 1a300
+  30.847 UVM pmap_remove page 102400 ppn 1a400 size 1000
+  30.854 UVM vm_page_create_canonical page 102400 ppn 1a400
+  30.862 UVM pmap_remove page 102656 ppn 1a500 size 1000
+  30.870 UVM vm_page_create_canonical page 102656 ppn 1a500
+  30.878 UVM pmap_remove page 102912 ppn 1a600 size 1000
+  30.886 UVM vm_page_create_canonical page 102912 ppn 1a600
+  30.895 UVM pmap_remove page 103168 ppn 1a700 size 1000
+  30.903 UVM vm_page_create_canonical page 103168 ppn 1a700
+  30.912 UVM pmap_remove page 103424 ppn 1a800 size 1000
+  30.921 UVM vm_page_create_canonical page 103424 ppn 1a800
+  30.930 UVM pmap_remove page 103680 ppn 1a900 size 1000
+  30.938 UVM vm_page_create_canonical page 103680 ppn 1a900
+  30.947 UVM pmap_remove page 103936 ppn 1aa00 size 1000
+  30.956 UVM vm_page_create_canonical page 103936 ppn 1aa00
+  30.966 UVM pmap_remove page 104192 ppn 1ab00 size 1000
+  30.974 UVM vm_page_create_canonical page 104192 ppn 1ab00
+  30.982 UVM pmap_remove page 104448 ppn 1ac00 size 1000
+  30.990 UVM vm_page_create_canonical page 104448 ppn 1ac00
+  30.998 UVM pmap_remove page 104704 ppn 1ad00 size 1000
+  31.008 UVM vm_page_create_canonical page 104704 ppn 1ad00
+  31.017 UVM pmap_remove page 104960 ppn 1ae00 size 1000
+  31.025 UVM vm_page_create_canonical page 104960 ppn 1ae00
+  31.033 UVM pmap_remove page 105216 ppn 1af00 size 1000
+  31.041 UVM vm_page_create_canonical page 105216 ppn 1af00
+  31.053 UVM pmap_remove page 105472 ppn 1b000 size 1000
+  31.061 UVM vm_page_create_canonical page 105472 ppn 1b000
+  31.069 UVM pmap_remove page 105728 ppn 1b100 size 1000
+  31.077 UVM vm_page_create_canonical page 105728 ppn 1b100
+  31.086 UVM pmap_remove page 105984 ppn 1b200 size 1000
+  31.094 UVM vm_page_create_canonical page 105984 ppn 1b200
+  31.103 UVM pmap_remove page 106240 ppn 1b300 size 1000
+  31.111 UVM vm_page_create_canonical page 106240 ppn 1b300
+  31.120 UVM pmap_remove page 106496 ppn 1b400 size 1000
+  31.128 UVM vm_page_create_canonical page 106496 ppn 1b400
+  31.136 UVM pmap_remove page 106752 ppn 1b500 size 1000
+  31.143 UVM vm_page_create_canonical page 106752 ppn 1b500
+  31.152 UVM pmap_remove page 107008 ppn 1b600 size 1000
+  31.159 UVM vm_page_create_canonical page 107008 ppn 1b600
+  31.167 UVM pmap_remove page 107264 ppn 1b700 size 1000
+  31.174 UVM vm_page_create_canonical page 107264 ppn 1b700
+  31.181 UVM pmap_remove page 107520 ppn 1b800 size 1000
+  31.189 UVM vm_page_create_canonical page 107520 ppn 1b800
+  31.197 UVM pmap_remove page 107776 ppn 1b900 size 1000
+  31.204 UVM vm_page_create_canonical page 107776 ppn 1b900
+  31.212 UVM pmap_remove page 108032 ppn 1ba00 size 1000
+  31.219 UVM vm_page_create_canonical page 108032 ppn 1ba00
+  31.227 UVM pmap_remove page 108288 ppn 1bb00 size 1000
+  31.234 UVM vm_page_create_canonical page 108288 ppn 1bb00
+  31.242 UVM pmap_remove page 108544 ppn 1bc00 size 1000
+  31.249 UVM vm_page_create_canonical page 108544 ppn 1bc00
+  31.257 UVM pmap_remove page 108800 ppn 1bd00 size 1000
+  31.266 UVM vm_page_create_canonical page 108800 ppn 1bd00
+  31.275 UVM pmap_remove page 109056 ppn 1be00 size 1000
+  31.282 UVM vm_page_create_canonical page 109056 ppn 1be00
+  31.290 UVM pmap_remove page 109312 ppn 1bf00 size 1000
+  31.299 UVM vm_page_create_canonical page 109312 ppn 1bf00
+  31.309 UVM pmap_remove page 109568 ppn 1c000 size 1000
+  31.319 UVM vm_page_create_canonical page 109568 ppn 1c000
+  31.328 UVM pmap_remove page 109824 ppn 1c100 size 1000
+  31.337 UVM vm_page_create_canonical page 109824 ppn 1c100
+  31.346 UVM pmap_remove page 110080 ppn 1c200 size 1000
+  31.355 UVM vm_page_create_canonical page 110080 ppn 1c200
+  31.365 UVM pmap_remove page 110336 ppn 1c300 size 1000
+  31.373 UVM vm_page_create_canonical page 110336 ppn 1c300
+  31.383 UVM pmap_remove page 110592 ppn 1c400 size 1000
+  31.393 UVM vm_page_create_canonical page 110592 ppn 1c400
+  31.406 UVM pmap_remove page 110848 ppn 1c500 size 1000
+  31.417 UVM vm_page_create_canonical page 110848 ppn 1c500
+  31.427 UVM pmap_remove page 111104 ppn 1c600 size 1000
+  31.434 UVM vm_page_create_canonical page 111104 ppn 1c600
+  31.441 UVM pmap_remove page 111360 ppn 1c700 size 1000
+  31.449 UVM vm_page_create_canonical page 111360 ppn 1c700
+  31.456 UVM pmap_remove page 111616 ppn 1c800 size 1000
+  31.464 UVM vm_page_create_canonical page 111616 ppn 1c800
+  31.472 UVM pmap_remove page 111872 ppn 1c900 size 1000
+  31.479 UVM vm_page_create_canonical page 111872 ppn 1c900
+  31.487 UVM pmap_remove page 112128 ppn 1ca00 size 1000
+  31.495 UVM vm_page_create_canonical page 112128 ppn 1ca00
+  31.504 UVM pmap_remove page 112384 ppn 1cb00 size 1000
+  31.513 UVM vm_page_create_canonical page 112384 ppn 1cb00
+  31.526 UVM pmap_remove page 112640 ppn 1cc00 size 1000
+  31.537 UVM vm_page_create_canonical page 112640 ppn 1cc00
+  31.550 UVM pmap_remove page 112896 ppn 1cd00 size 1000
+  31.562 UVM vm_page_create_canonical page 112896 ppn 1cd00
+  31.576 UVM pmap_remove page 113152 ppn 1ce00 size 1000
+  31.587 UVM vm_page_create_canonical page 113152 ppn 1ce00
+  31.596 UVM pmap_remove page 113408 ppn 1cf00 size 1000
+  31.604 UVM vm_page_create_canonical page 113408 ppn 1cf00
+  31.612 UVM pmap_remove page 113664 ppn 1d000 size 1000
+  31.627 UVM vm_page_create_canonical page 113664 ppn 1d000
+  31.628 UVM pmap_remove page 113920 ppn 1d100 size 1000
+  31.633 UVM vm_page_create_canonical page 113920 ppn 1d100
+  31.641 UVM pmap_remove page 114176 ppn 1d200 size 1000
+  31.649 UVM vm_page_create_canonical page 114176 ppn 1d200
+  31.657 UVM pmap_remove page 114432 ppn 1d300 size 1000
+  31.665 UVM vm_page_create_canonical page 114432 ppn 1d300
+  31.673 UVM pmap_remove page 114688 ppn 1d400 size 1000
+  31.681 UVM vm_page_create_canonical page 114688 ppn 1d400
+  31.689 UVM pmap_remove page 114944 ppn 1d500 size 1000
+  31.697 UVM vm_page_create_canonical page 114944 ppn 1d500
+  31.706 UVM pmap_remove page 115200 ppn 1d600 size 1000
+  31.714 UVM vm_page_create_canonical page 115200 ppn 1d600
+  31.723 UVM pmap_remove page 115456 ppn 1d700 size 1000
+  31.731 UVM vm_page_create_canonical page 115456 ppn 1d700
+  31.740 UVM pmap_remove page 115712 ppn 1d800 size 1000
+  31.749 UVM vm_page_create_canonical page 115712 ppn 1d800
+  31.757 UVM pmap_remove page 115968 ppn 1d900 size 1000
+  31.765 UVM vm_page_create_canonical page 115968 ppn 1d900
+  31.774 UVM pmap_remove page 116224 ppn 1da00 size 1000
+  31.783 UVM vm_page_create_canonical page 116224 ppn 1da00
+  31.791 UVM pmap_remove page 116480 ppn 1db00 size 1000
+  31.799 UVM vm_page_create_canonical page 116480 ppn 1db00
+  31.809 UVM pmap_remove page 116736 ppn 1dc00 size 1000
+  31.818 UVM vm_page_create_canonical page 116736 ppn 1dc00
+  31.825 UVM pmap_remove page 116992 ppn 1dd00 size 1000
+  31.833 UVM vm_page_create_canonical page 116992 ppn 1dd00
+  31.841 UVM pmap_remove page 117248 ppn 1de00 size 1000
+  31.848 UVM vm_page_create_canonical page 117248 ppn 1de00
+  31.855 UVM pmap_remove page 117504 ppn 1df00 size 1000
+  31.863 UVM vm_page_create_canonical page 117504 ppn 1df00
+  31.871 UVM pmap_remove page 117760 ppn 1e000 size 1000
+  31.878 UVM vm_page_create_canonical page 117760 ppn 1e000
+  31.886 UVM pmap_remove page 118016 ppn 1e100 size 1000
+  31.894 UVM vm_page_create_canonical page 118016 ppn 1e100
+  31.902 UVM pmap_remove page 118272 ppn 1e200 size 1000
+  31.909 UVM vm_page_create_canonical page 118272 ppn 1e200
+  31.917 UVM pmap_remove page 118528 ppn 1e300 size 1000
+  31.924 UVM vm_page_create_canonical page 118528 ppn 1e300
+  31.932 UVM pmap_remove page 118784 ppn 1e400 size 1000
+  31.940 UVM vm_page_create_canonical page 118784 ppn 1e400
+  31.948 UVM pmap_remove page 119040 ppn 1e500 size 1000
+  31.956 UVM vm_page_create_canonical page 119040 ppn 1e500
+  31.965 UVM pmap_remove page 119296 ppn 1e600 size 1000
+  31.973 UVM vm_page_create_canonical page 119296 ppn 1e600
+  31.981 UVM pmap_remove page 119552 ppn 1e700 size 1000
+  31.989 UVM vm_page_create_canonical page 119552 ppn 1e700
+  31.998 UVM pmap_remove page 119808 ppn 1e800 size 1000
+  32.007 UVM vm_page_create_canonical page 119808 ppn 1e800
+  32.015 UVM pmap_remove page 120064 ppn 1e900 size 1000
+  32.023 UVM vm_page_create_canonical page 120064 ppn 1e900
+  32.032 UVM pmap_remove page 120320 ppn 1ea00 size 1000
+  32.040 UVM vm_page_create_canonical page 120320 ppn 1ea00
+  32.048 UVM pmap_remove page 120576 ppn 1eb00 size 1000
+  32.067 UVM vm_page_create_canonical page 120576 ppn 1eb00
+  32.067 UVM pmap_remove page 120832 ppn 1ec00 size 1000
+  32.071 UVM vm_page_create_canonical page 120832 ppn 1ec00
+  32.080 UVM pmap_remove page 121088 ppn 1ed00 size 1000
+  32.088 UVM vm_page_create_canonical page 121088 ppn 1ed00
+  32.098 UVM pmap_remove page 121344 ppn 1ee00 size 1000
+  32.106 UVM vm_page_create_canonical page 121344 ppn 1ee00
+  32.115 UVM pmap_remove page 121600 ppn 1ef00 size 1000
+  32.123 UVM vm_page_create_canonical page 121600 ppn 1ef00
+  32.132 UVM pmap_remove page 121856 ppn 1f000 size 1000
+  32.140 UVM vm_page_create_canonical page 121856 ppn 1f000
+  32.149 UVM pmap_remove page 122112 ppn 1f100 size 1000
+  32.157 UVM vm_page_create_canonical page 122112 ppn 1f100
+  32.166 UVM pmap_remove page 122368 ppn 1f200 size 1000
+  32.174 UVM vm_page_create_canonical page 122368 ppn 1f200
+  32.182 UVM pmap_remove page 122624 ppn 1f300 size 1000
+  32.190 UVM vm_page_create_canonical page 122624 ppn 1f300
+  32.198 UVM pmap_remove page 122880 ppn 1f400 size 1000
+  32.206 UVM vm_page_create_canonical page 122880 ppn 1f400
+  32.215 UVM pmap_remove page 123136 ppn 1f500 size 1000
+  32.223 UVM vm_page_create_canonical page 123136 ppn 1f500
+  32.232 UVM pmap_remove page 123392 ppn 1f600 size 1000
+  32.240 UVM vm_page_create_canonical page 123392 ppn 1f600
+  32.249 UVM pmap_remove page 123648 ppn 1f700 size 1000
+  32.257 UVM vm_page_create_canonical page 123648 ppn 1f700
+  32.266 UVM pmap_remove page 123904 ppn 1f800 size 1000
+  32.274 UVM vm_page_create_canonical page 123904 ppn 1f800
+  32.283 UVM pmap_remove page 124160 ppn 1f900 size 1000
+  32.291 UVM vm_page_create_canonical page 124160 ppn 1f900
+  32.300 UVM pmap_remove page 124416 ppn 1fa00 size 1000
+  32.309 UVM vm_page_create_canonical page 124416 ppn 1fa00
+  32.319 UVM pmap_remove page 124672 ppn 1fb00 size 1000
+  32.327 UVM vm_page_create_canonical page 124672 ppn 1fb00
+  32.336 UVM pmap_remove page 124928 ppn 1fc00 size 1000
+  32.344 UVM vm_page_create_canonical page 124928 ppn 1fc00
+  32.353 UVM pmap_remove page 125184 ppn 1fd00 size 1000
+  32.367 UVM vm_page_create_canonical page 125184 ppn 1fd00
+  32.368 UVM pmap_remove page 125440 ppn 1fe00 size 1000
+  32.375 UVM vm_page_create_canonical page 125440 ppn 1fe00
+  32.389 UVM pmap_remove page 125696 ppn 1ff00 size 1000
+  32.389 UVM vm_page_create_canonical page 125696 ppn 1ff00
+  32.398 UVM pmap_remove page 125952 ppn 20000 size 1000
+  32.406 UVM vm_page_create_canonical page 125952 ppn 20000
+  32.415 UVM pmap_remove page 126208 ppn 20100 size 1000
+  32.423 UVM vm_page_create_canonical page 126208 ppn 20100
+  32.432 UVM pmap_remove page 126464 ppn 20200 size 1000
+  32.440 UVM vm_page_create_canonical page 126464 ppn 20200
+  32.448 UVM pmap_remove page 126720 ppn 20300 size 1000
+  32.456 UVM vm_page_create_canonical page 126720 ppn 20300
+  32.464 UVM pmap_remove page 126976 ppn 20400 size 1000
+  32.472 UVM vm_page_create_canonical page 126976 ppn 20400
+  32.480 UVM pmap_remove page 127232 ppn 20500 size 1000
+  32.489 UVM vm_page_create_canonical page 127232 ppn 20500
+  32.498 UVM pmap_remove page 127488 ppn 20600 size 1000
+  32.506 UVM vm_page_create_canonical page 127488 ppn 20600
+  32.515 UVM pmap_remove page 127744 ppn 20700 size 1000
+  32.524 UVM vm_page_create_canonical page 127744 ppn 20700
+  32.533 UVM pmap_remove page 128000 ppn 20800 size 1000
+  32.541 UVM vm_page_create_canonical page 128000 ppn 20800
+  32.550 UVM pmap_remove page 128256 ppn 20900 size 1000
+  32.558 UVM vm_page_create_canonical page 128256 ppn 20900
+  32.567 UVM pmap_remove page 128512 ppn 20a00 size 1000
+  32.576 UVM vm_page_create_canonical page 128512 ppn 20a00
+  32.584 UVM pmap_remove page 128768 ppn 20b00 size 1000
+  32.593 UVM vm_page_create_canonical page 128768 ppn 20b00
+  32.602 UVM pmap_remove page 129024 ppn 20c00 size 1000
+  32.610 UVM vm_page_create_canonical page 129024 ppn 20c00
+  32.618 UVM pmap_remove page 129280 ppn 20d00 size 1000
+  32.626 UVM vm_page_create_canonical page 129280 ppn 20d00
+  32.633 UVM pmap_remove page 129536 ppn 20e00 size 1000
+  32.640 UVM vm_page_create_canonical page 129536 ppn 20e00
+  32.649 UVM pmap_remove page 129792 ppn 20f00 size 1000
+  32.658 UVM vm_page_create_canonical page 129792 ppn 20f00
+  32.666 UVM pmap_remove page 130048 ppn 21000 size 1000
+  32.675 UVM vm_page_create_canonical page 130048 ppn 21000
+  32.684 UVM pmap_remove page 130304 ppn 21100 size 1000
+  32.693 UVM vm_page_create_canonical page 130304 ppn 21100
+  32.702 UVM pmap_remove page 130560 ppn 21200 size 1000
+  32.710 UVM vm_page_create_canonical page 130560 ppn 21200
+  32.719 UVM pmap_remove page 130816 ppn 21300 size 1000
+  32.728 UVM vm_page_create_canonical page 130816 ppn 21300
+  32.737 UVM pmap_remove page 131072 ppn 21400 size 1000
+  32.746 UVM vm_page_create_canonical page 131072 ppn 21400
+  32.756 UVM pmap_remove page 131328 ppn 21500 size 1000
+  32.765 UVM vm_page_create_canonical page 131328 ppn 21500
+  32.774 UVM pmap_remove page 131584 ppn 21600 size 1000
+  32.786 UVM vm_page_create_canonical page 131584 ppn 21600
+  32.800 UVM pmap_remove page 131840 ppn 21700 size 1000
+  32.813 UVM vm_page_create_canonical page 131840 ppn 21700
+  32.825 UVM pmap_remove page 132096 ppn 21800 size 1000
+  32.835 UVM vm_page_create_canonical page 132096 ppn 21800
+  32.842 UVM pmap_remove page 132352 ppn 21900 size 1000
+  32.850 UVM vm_page_create_canonical page 132352 ppn 21900
+  32.858 UVM pmap_remove page 132608 ppn 21a00 size 1000
+  32.865 UVM vm_page_create_canonical page 132608 ppn 21a00
+  32.873 UVM pmap_remove page 132864 ppn 21b00 size 1000
+  32.880 UVM vm_page_create_canonical page 132864 ppn 21b00
+  32.889 UVM pmap_remove page 133120 ppn 21c00 size 1000
+  32.897 UVM vm_page_create_canonical page 133120 ppn 21c00
+  32.906 UVM pmap_remove page 133376 ppn 21d00 size 1000
+  32.915 UVM vm_page_create_canonical page 133376 ppn 21d00
+  32.924 UVM pmap_remove page 133632 ppn 21e00 size 1000
+  32.932 UVM vm_page_create_canonical page 133632 ppn 21e00
+  32.940 UVM pmap_remove page 133888 ppn 21f00 size 1000
+  32.948 UVM vm_page_create_canonical page 133888 ppn 21f00
+  32.957 UVM pmap_remove page 134144 ppn 22000 size 1000
+  32.964 UVM vm_page_create_canonical page 134144 ppn 22000
+  32.973 UVM pmap_remove page 134400 ppn 22100 size 1000
+  32.981 UVM vm_page_create_canonical page 134400 ppn 22100
+  32.990 UVM pmap_remove page 134656 ppn 22200 size 1000
+  32.998 UVM vm_page_create_canonical page 134656 ppn 22200
+  33.007 UVM pmap_remove page 134912 ppn 22300 size 1000
+  33.016 UVM vm_page_create_canonical page 134912 ppn 22300
+  33.024 UVM pmap_remove page 135168 ppn 22400 size 1000
+  33.032 UVM vm_page_create_canonical page 135168 ppn 22400
+  33.041 UVM pmap_remove page 135424 ppn 22500 size 1000
+  33.048 UVM vm_page_create_canonical page 135424 ppn 22500
+  33.057 UVM pmap_remove page 135680 ppn 22600 size 1000
+  33.065 UVM vm_page_create_canonical page 135680 ppn 22600
+  33.074 UVM pmap_remove page 135936 ppn 22700 size 1000
+  33.083 UVM vm_page_create_canonical page 135936 ppn 22700
+  33.092 UVM pmap_remove page 136192 ppn 22800 size 1000
+  33.101 UVM vm_page_create_canonical page 136192 ppn 22800
+  33.110 UVM pmap_remove page 136448 ppn 22900 size 1000
+  33.118 UVM vm_page_create_canonical page 136448 ppn 22900
+  33.128 UVM pmap_remove page 136704 ppn 22a00 size 1000
+  33.136 UVM vm_page_create_canonical page 136704 ppn 22a00
+  33.145 UVM pmap_remove page 136960 ppn 22b00 size 1000
+  33.154 UVM vm_page_create_canonical page 136960 ppn 22b00
+  33.163 UVM pmap_remove page 137216 ppn 22c00 size 1000
+  33.172 UVM vm_page_create_canonical page 137216 ppn 22c00
+  33.180 UVM pmap_remove page 137472 ppn 22d00 size 1000
+  33.188 UVM vm_page_create_canonical page 137472 ppn 22d00
+  33.197 UVM pmap_remove page 137728 ppn 22e00 size 1000
+  33.205 UVM vm_page_create_canonical page 137728 ppn 22e00
+  33.213 UVM pmap_remove page 137984 ppn 22f00 size 1000
+  33.220 UVM vm_page_create_canonical page 137984 ppn 22f00
+  33.227 UVM pmap_remove page 138240 ppn 23000 size 1000
+  33.235 UVM vm_page_create_canonical page 138240 ppn 23000
+  33.242 UVM pmap_remove page 138496 ppn 23100 size 1000
+  33.249 UVM vm_page_create_canonical page 138496 ppn 23100
+  33.258 UVM pmap_remove page 138752 ppn 23200 size 1000
+  33.267 UVM vm_page_create_canonical page 138752 ppn 23200
+  33.277 UVM pmap_remove page 139008 ppn 23300 size 1000
+  33.286 UVM vm_page_create_canonical page 139008 ppn 23300
+  33.295 UVM pmap_remove page 139264 ppn 23400 size 1000
+  33.304 UVM vm_page_create_canonical page 139264 ppn 23400
+  33.314 UVM pmap_remove page 139520 ppn 23500 size 1000
+  33.323 UVM vm_page_create_canonical page 139520 ppn 23500
+  33.332 UVM pmap_remove page 139776 ppn 23600 size 1000
+  33.341 UVM vm_page_create_canonical page 139776 ppn 23600
+  33.350 UVM pmap_remove page 140032 ppn 23700 size 1000
+  33.359 UVM vm_page_create_canonical page 140032 ppn 23700
+  33.367 UVM pmap_remove page 140288 ppn 23800 size 1000
+  33.375 UVM vm_page_create_canonical page 140288 ppn 23800
+  33.383 UVM pmap_remove page 140544 ppn 23900 size 1000
+  33.390 UVM vm_page_create_canonical page 140544 ppn 23900
+  33.398 UVM pmap_remove page 140800 ppn 23a00 size 1000
+  33.405 UVM vm_page_create_canonical page 140800 ppn 23a00
+  33.413 UVM pmap_remove page 141056 ppn 23b00 size 1000
+  33.420 UVM vm_page_create_canonical page 141056 ppn 23b00
+  33.428 UVM pmap_remove page 141312 ppn 23c00 size 1000
+  33.436 UVM vm_page_create_canonical page 141312 ppn 23c00
+  33.444 UVM pmap_remove page 141568 ppn 23d00 size 1000
+  33.452 UVM vm_page_create_canonical page 141568 ppn 23d00
+  33.461 UVM pmap_remove page 141824 ppn 23e00 size 1000
+  33.469 UVM vm_page_create_canonical page 141824 ppn 23e00
+  33.478 UVM pmap_remove page 142080 ppn 23f00 size 1000
+  33.486 UVM vm_page_create_canonical page 142080 ppn 23f00
+  33.495 UVM pmap_remove page 142336 ppn 24000 size 1000
+  33.504 UVM vm_page_create_canonical page 142336 ppn 24000
+  33.513 UVM pmap_remove page 142592 ppn 24100 size 1000
+  33.523 UVM vm_page_create_canonical page 142592 ppn 24100
+  33.532 UVM pmap_remove page 142848 ppn 24200 size 1000
+  33.541 UVM vm_page_create_canonical page 142848 ppn 24200
+  33.549 UVM pmap_remove page 143104 ppn 24300 size 1000
+  33.557 UVM vm_page_create_canonical page 143104 ppn 24300
+  33.565 UVM pmap_remove page 143360 ppn 24400 size 1000
+  33.574 UVM vm_page_create_canonical page 143360 ppn 24400
+  33.581 UVM pmap_remove page 143616 ppn 24500 size 1000
+  33.588 UVM vm_page_create_canonical page 143616 ppn 24500
+  33.596 UVM pmap_remove page 143872 ppn 24600 size 1000
+  33.604 UVM vm_page_create_canonical page 143872 ppn 24600
+  33.614 UVM pmap_remove page 144128 ppn 24700 size 1000
+  33.623 UVM vm_page_create_canonical page 144128 ppn 24700
+  33.633 UVM pmap_remove page 144384 ppn 24800 size 1000
+  33.643 UVM vm_page_create_canonical page 144384 ppn 24800
+  33.652 UVM pmap_remove page 144640 ppn 24900 size 1000
+  33.660 UVM vm_page_create_canonical page 144640 ppn 24900
+  33.668 UVM pmap_remove page 144896 ppn 24a00 size 1000
+  33.677 UVM vm_page_create_canonical page 144896 ppn 24a00
+  33.686 UVM pmap_remove page 145152 ppn 24b00 size 1000
+  33.695 UVM vm_page_create_canonical page 145152 ppn 24b00
+  33.704 UVM pmap_remove page 145408 ppn 24c00 size 1000
+  33.712 UVM vm_page_create_canonical page 145408 ppn 24c00
+  33.722 UVM pmap_remove page 145663 ppn 24cff size 1000
+  33.730 UVM vm_page_create_canonical page 145663 ppn 24cff
+  33.737 UVM ml_static_mfree loop done, 145664 pages
+  33.748 UVM ml_static_mfree ffffff8028d29000 + ad000, first page size 1000
+  33.754 UVM pmap_remove page 0 ppn 28d29 size 1000
+  33.762 UVM vm_page_create_canonical page 0 ppn 28d29
+  33.770 UVM pmap_remove page 172 ppn 28dd5 size 1000
+  33.777 UVM vm_page_create_canonical page 172 ppn 28dd5
+  33.783 UVM ml_static_mfree loop done, 173 pages
+  33.793 Kernel text 0xffffff8024ee0000-0xffffff80258e0000 to be write-protected
+  33.802 Marking (0xffffff8024e10000, 0xffffff8024edf000) as rwx
+  33.811 Marking (0xffffff8025cd3000, 0xffffff8025d0b000) as rwx
+  33.821 Marking (0xffffff8025d0b000, 0xffffff8025d0c000) as rwx
+  33.830 Marking (0xffffff80258e0000, 0xffffff80258e2000) as rwx
+  33.841 Marking (0xffffff8024edf000, 0xffffff8024ee0000) as rwx
+  33.851 Marking (0xffffff8025d0c000, 0xffffff8025d0c000) as rwx
+  33.861 Marking (0xffffff80258e2000, 0xffffff80258e2000) as rwx
+  33.872 Marking (0xffffff802893d000, 0xffffff8028a67000) as rwx
+  33.884 Marking (0xffffff8027be4000, 0xffffff8027c2f000) as rwx
+  33.894 Marking (0xffffff8027c78000, 0xffffff80288b5000) as rwx
+  33.901 [RTCLOCK] frequency 3190000000 (3192000000)
+  33.905 maxDec: 16000086777
+  33.943 suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+  34.011 kdp_core zlib memory 0x7000
+  34.022 Registered coredump handler for kernel
+  34.035 Kernel boot args: 'serial=3 debug=0x8 -show_pointers'
+  34.181 corecrypto_kext_start (tracing disabled)
+  34.201 FIPSPOST_KEXT [14295098210] fipspost_post:154: [FIPSPOST][Module-ID] Apple corecrypto Module v18.3 [Intel, Kernel, Software, SL1]
+  34.216 FIPSPOST_KEXT [14316652446] fipspost_post:162: PASSED: (1 ms) - fipspost_post_hmac
+  34.232 FIPSPOST_KEXT [14331859252] fipspost_post:166: PASSED: (1 ms) - fipspost_post_integrity
+  34.247 FIPSPOST_KEXT [14346198597] fipspost_post:170: PASSED: (0 ms) - fipspost_post_indicator
+  34.261 FIPSPOST_KEXT [14360737441] fipspost_post:171: PASSED: (0 ms) - fipspost_post_aes_ecb
+  34.275 FIPSPOST_KEXT [14375564069] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
+  34.295 FIPSPOST_KEXT [14393665152] fipspost_post:173: PASSED: (4 ms) - fipspost_post_rsa_sig
+  34.318 FIPSPOST_KEXT [14417979600] fipspost_post:174: PASSED: (8 ms) - fipspost_post_ecdsa
+  34.331 FIPSPOST_KEXT [14432137642] fipspost_post:175: PASSED: (0 ms) - fipspost_post_ecdh
+  34.345 FIPSPOST_KEXT [14445611215] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
+  34.359 FIPSPOST_KEXT [14459291634] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
+  34.371 FIPSPOST_KEXT [14473204715] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
+  34.392 FIPSPOST_KEXT [14492584481] fipspost_post:179: PASSED: (7 ms) - fipspost_post_pbkdf
+  34.405 FIPSPOST_KEXT [14505745874] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
+  34.418 FIPSPOST_KEXT [14519083290] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
+  34.432 FIPSPOST_KEXT [14532227856] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+  34.444 FIPSPOST_KEXT [14545880175] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
+  34.457 FIPSPOST_KEXT [14558320407] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
+  34.470 FIPSPOST_KEXT [14571010739] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
+  34.484 FIPSPOST_KEXT [14584100632] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
+  34.496 FIPSPOST_KEXT [14597604903] fipspost_post:211: all tests PASSED (302 ms)
+  34.503 corecrypto_kext_start completed successfully
+  34.539 Matching service count = 0
+  34.550 ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  34.602 ACPI: ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+  34.602 
+  34.626 ACPI: ACPI: XSDT 0x00000000BFBFC000 000054 (v01 BHYVE  BVFACP   00000001      01000013)XSDT 0x00000000BFBFC000 000054 (v01 BHYVE  BVFACP   00000001      01000013)
+  34.627 
+  34.650 ACPI: ACPI: FACP 0x00000000BFBF7000 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)FACP 0x00000000BFBF7000 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+  34.650 
+  34.682 ACPI: ACPI: DSDT 0x00000000BFBF3000 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)Darwin Image4 Extension Version 7.0.0: Su
+  34.690 ACPI: FACS 0x00000000BFBFE000 000040
+  34.718 ACPI: APIC 0x00000000BFBF8000 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)n Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+  34.730 DSDT 0x00000000BFBF3000 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+  34.736 ACPI: FACS 0x00000000BFBFE000 000040
+  34.749 ACPI: HPET 0x00000000BFBF6000 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+  34.763 ACPI: MCFG 0x00000000BFBF5000 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+  34.776 ACPI: SSDT 0x00000000BFBF4000 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+  34.789 ACPI: APIC 0x00000000BFBF8000 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+  34.800 ACPI: HPET 0x00000000BFBF6000 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+  34.802 ACPI: 
+  34.814 ACPI: SSDT 0x00000000BFBFD000 00010B (v02 ACDT   SsdtEC   00001000 INTL 20190509)
+  34.829 ACPI Error: [\_SB_.PCI0] Namespace lookup failure, AE_NOT_FOUND (20160930/dswload-292)
+  34.841 ACPI Exception: AE_NOT_FOUND, During name lookup/catalog (20160930/psobject-310)
+  34.855 ACPI Exception: AE_NOT_FOUND, (SSDT:  SsdtEC) while loading table (20160930/tbxfload-319)
+  34.866 ACPI Error: 1 table load failures, 2 successful (20160930/tbxfload-342)
+  34.881 MCFG 0x00000000BFBF5000 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+  34.894 ACPI: SSDT 0x00000000BFBF4000 00009D (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+  34.909 ACPI: SSDT 0x00000000BFBFD000 00010B (v02 ACDT   SsdtEC   00001000 INTL 20190509)
+  34.923 ACPI Error: [\_SB_.PCI0] Namespace lookup failure, AE_NOT_FOUND (20160930/dswload-292)
+  34.937 ACPI Exception: AE_NOT_FOUND, During name lookup/catalog (20160930/psobject-310)
+  34.951 ACPI Exception: AE_NOT_FOUND, (SSDT:  SsdtEC) while loading table (20160930/tbxfload-319)
+  34.963 ACPI Error: 1 table load failures, 2 successful (20160930/tbxfload-342)
+  34.969 calling mpo_policy_init for AppleImage4
+  34.978 Security policy loaded: AppleImage4 hooks (AppleImage4)
+  34.989 initUDIDEnforcement: /product node not found
+  34.996 AMFI: queried model name from device tree: iMac19,1
+  35.001 calling mpo_policy_init for AMFI
+  35.010 Security policy loaded: Apple Mobile File Integrity (AMFI)
+  35.013 AMFI: Booted in a VM
+  35.020 calling mpo_policy_init for Sandbox
+  35.029 Security policy loaded: Seatbelt sandbox policy (Sandbox)
+  35.035 calling mpo_policy_init for Quarantine
+  35.043 Security policy loaded: Quarantine policy (Quarantine)
+  35.057 ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+  35.075 ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <-pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+  35.103 cpu_data_alloc(1) 0xffffff8025a6b300 desc_table: 0xffffff8024d75320 ldt: 0xffffffbd25afe000 int_stack: 0xffffffbd252df000-0xffffffbd252e3000
+  35.108 -- not found.
+  35.115 pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+  35.139 Acpu_data_alloc(2) 0xffffff8025a6c500 desc_table: 0xffffff8024d75640 ldt: 0xffffffbd25b0e000 int_stack: 0xffffffbd252d7000-0xffffffbd252db000
+  35.148 ppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+  35.179 AppleACPICPU: Procecpu_data_alloc(3) 0xffffff8025a6d700 desc_table: 0xffffff8024d75960 ldt: 0xffffffbd25b1e000 int_stack: 0xffffffbd252c7000-0xffffffbd252cb000
+  35.186 ssorId=1 LocalApicId=1 Enabled
+  35.197 AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+  35.209 AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+  35.219 ACMTRM: isFastSimTarget: isFastSim = NO.
+  35.237 ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+  35.245 ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+  35.259 AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+  35.276 AppleCredentialManager: probe: pMarking const DATA read-only
+  35.285 robed KE[1] (ready=NO) -> true (score=0).
+  35.297 ASP: initializing bastion sandbox callback
+  35.318 no external trust caches found Star(tseedg mcepntu  l1e n(gltah piisc  ziedr o0)00
+  35.319 0U0V0M0 1r)e
+  35.334 moveKextBootstrap:1187St abretefdo rcpeu  P2E _(gleatp_ipc riid m0a0r0y0_00k0c2_)f
+  35.336 ormat
+  35.351 UVM removeKextBootstrap:S1t1a9r5t ekdc _cpu f3o r(mlaapti c3 ;i db 0e0f0o0r00e0 3I)O
+  35.356 DTGetLoaderInrfeso uheamdeer_c
+  35.374 lUVusM ter_rpeomowevredKeoxwnt_Bloockoedts>ctarlalpin:g1 2s0c2h edh_eupaddeart:e _repsuoltwe r-ed1_,c 0o r+ e0s 
+  35.378 tUoV Mr reesmuomvee KpeoxtwBeorodtoswnt
+  35.385 raApC:PI1:20 E7x beecfuotreed  I1O DbTlGoectkLso aodfe rmIondfuol es-ylmetvaebl 
+  35.388 UeVxeMc urteambolve eAMKLex tcBodoe
+  35.395 otstrap:1210 symtab: result -1, 0 + 0
+  35.449 UVM removeKextBootstrap:k1P22E4D isbaefborlee OSScRruenetnim -e1U
+  35.449 nloadCPPForSegment
+  35.449 UVM removeKextBootstrap:1226 afteHrP EOT: probeHPET() failed
+  35.449 SRuntimeUnloadCPPForSegment
+  35.475 UVM removeKextBootstrap:12w7a0t cbhedfoogr ed ibszaebrloe dK LbDy  fpflfafftf802form 5c8oen0f0i00g ur+a tio2n000
+  35.475 UVM removeKextBootstrap:1272 before ml_static_mfree KLD
+  35.475 UVM ml_static_mfree ffffff80258e0000 + 2000, first page Masticzhee d1 0a0g0ai
+  35.476 nUsVtM  SpMmCa (ps_traertmeod)v
+  35.480 e Nop Gaegnee r0at ipopnn  f2r5o8me 0S MsCi.z
+  35.481 e 1000
+  35.490 UVM vm_page_create_canonical page 0 ppn 258e0
+  35.499 UVM pmap_remove page 1 ppn 258e1 size 1000
+  35.508 UVM vm_page_create_canonical page 1 ppn 258e1
+  35.516 UVM ml_static_mfree loop done, 2 pages
+  35.531 UVM removeKextBootstrap:1276 before bzero KLDDATA ffffff8025cd3000 + 38000
+  35.553 UVM remo[AHCI][PML][00000000]+IOAHCIPovretKeMuxlttBiopolitesrtGrlobaalps::1:2I7O8A HbCeIfPoroer tmMlu_lsttaitpilci_emrfGlobraeles
+  35.555  KL[DADHACTAI]
+  35.569 [UPVMML ]m[l0_0s0t0a0t0ic0_m0f]r-eIeO AfHfCfIfPforft8M0u2l5tcidpl3i0e0r0G l+o b3a8l0s0::0I,O fAiHrCsItP opragteMult siizpel 1ie0r0G0lob
+  35.569 alUsVM
+  35.577  pmap_remove page 0 ppn 25cd3 size 1000
+  35.594 UVM vm_page_create_canonical page 0 ppn 25cd3
+  35.597 UVM pmap_remove page 55 ppn 25d0a size 1000
+  35.606 UVM vm_page_create_canonical page 55 ppn 25d0a
+  35.618 UVM ml_static_mfree loop done, 56 pages
+  35.640 UVM removeKextBootstrap:1296 before LINKEDIT, keepsyms 0
+  35.664 UVM jettisonFileSetLinkeditSegment:7608 before ml_static_mfree LINKEDIT ffffff8027be4000 + d59000
+  35.697 UVM jettisonFileSetLinkeditSegment:7610 after ml_static_mfree LINKEDIT
+  35.697 UVM removeKextBootstrap:1406 done
+  35.697 UVM OSKextRemoveKextBootstrap returned
+  35.711 Copyright (c) 1982, 1986, 1989, 1991, 1993
+  35.742 	The Regents of the University of California. All rights reserved.
+  35.743 
+  35.746 MAC Framework successfully initialized
+  35.757 IOAPIC: Version 0x11 Vectors 64:87
+  35.768 ACPI: Executed 1 blocks of module-level executable AML code
+  35.775 ACPI: sleep states S5
+  35.785 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  35.800 [addMemoryRange()] AppleVTD is not yet installed as gSystem
+  35.806 [ PCI configuration begin ]
+  35.820 [IOPCIConfigurator::configure()] PCI configuration PC00
+  35.825 HPET: probeHPET() failed
+  35.836 Previous shutdown cause: 3
+  35.845 [ PCI configuration end, bridges 1, devices 7 ]
+  35.857 AMFILoadTrustedKeysFromNVRam: no nvram variable
+  35.866 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  35.879 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  35.892 [AHCI][HBA][00000000] start::268:AppleAHCI::start
+  35.896 [AHCI][PRT][00020000] InitializePort::689:Port 0
+  35.904 [AHCI][PRT][00050000] InitializePort::689:Port 0
+  35.915 AMFI: developer mode is force enabled on this platform
+  35.924 [AHCI][PRT][00030000] InitializePort::689:Port 0
+  35.937 [AHCI][PRT][00030000] EnablePortOperation::3281:Enabling port 0
+  35.952 [AHCI][PRT][00030000] EnablePortOperation::3330:Port 0 - link present
+  35.965 [AHCI][PRT][00030000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  35.978 [AHCI][PRT][00030000] EnablePortOperation::3507:Successfully enabled port 0
+  35.990 [AHCI][00030000] start::226:provider: 0xffffffa1e963f000
+  36.000 [AHCI][00030000] start::291:Successfully initialized AHCI device
+  36.011 [AHCI][HBA][00030000] start::514:Successfully initialized AHCI controller
+  36.016 [AHCI][DISK][00030000] start::420:
+  36.025 [AHCI][PRT][00020000] EnablePortOperation::3281:Enabling port 0
+  36.037 [AHCI][PRT][00020000] EnablePortOperation::3330:Port 0 - link present
+  36.049 [AHCI][PRT][00020000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  36.060 [AHCI][PRT][00020000] EnablePortOperation::3507:Successfully enabled port 0
+  36.068 [AHCI][00020000] start::226:provider: 0xffffffa1e9643400
+  36.077 [AHCI][00020000] start::291:Successfully initialized AHCI device
+  36.087 [AHCI][HBA][00020000] start::514:Successfully initialized AHCI controller
+  36.092 [AHCI][DISK][00020000] start::420:
+  36.102 [AHCI][PRT][00030000] setPowerState::2937:inNewPowerState: 2
+  36.112 [AHCI][PRT][00020000] setPowerState::2937:inNewPowerState: 2
+  36.122 [AHCI][PRT][00050000] EnablePortOperation::3281:Enabling port 0
+  36.132 [AHCI][PRT][00050000] EnablePortOperation::3330:Port 0 - link present
+  36.142 [AHCI][PRT][00050000] WaitSecsForNotBusy::3905:Port 0 PxTFD: 0x170
+  36.155 [AHCI][PRT][00050000] EnablePortOperation::3507:Successfully enabled port 0
+  36.163 [AHCI][00050000] start::226:provider: 0xffffffa1e963f400
+  36.172 [AHCI][00050000] start::291:Successfully initialized AHCI device
+  36.183 [AHCI][HBA][00050000] start::514:Successfully initialized AHCI controller
+  36.188 [AHCI][DISK][00050000] start::420:
+  36.196 [AHCI][PRT][00050000] setPowerState::2937:inNewPowerState: 2
+  36.206 [AHCI][DISK][00020000] start::531:Successfully initialized AHCI drive
+  36.216 [AHCI][DISK][00020000] setPowerState::2282:inNewPowerState = 3
+  36.229 [AHCI][DISK][00020000] setPowerState::2298:Already changed state to new power state, done
+  36.238 [AHCI][DISK][00030000] start::531:Successfully initialized AHCI drive
+  36.247 [AHCI][DISK][00030000] setPowerState::2282:inNewPowerState = 3
+  36.261 [AHCI][DISK][00030000] setPowerState::2298:Already changed state to new power state, done
+  36.278 apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+  36.289 ktriage_register_subsystem_strings: set subsystem 7 strings
+  36.306 [AHCI][DISK][00050000] start::531:Successfully initialized AHCI drive
+  36.321 [AHCI][DISK][00050000] setPowerState::2282:inNewPowerState = 3
+  36.343 [AHCI][DISK][00050000] setPowerState::2298:Already changed state to new power state, done
+  36.357 using 16384 buffer headers and 10240 cluster IO buffer headers
+  36.368 AppleKeyStoreTest[0x10000019c]::probe(IOResources)
+  36.382 AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+  36.389 AppleCredentialManager: initImpl: called, KE[1].
+  36.400 AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+  36.409 ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+  36.419 ACM: InitCredentialEngine: Global credential set created, CS[20].
+  36.427 ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+  36.435 ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+  36.451 ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+  36.460 ACM: Env_SetDataProvider: data provider *set* for var[25].
+  36.468 ACM: Env_SetDataProvider: data provider *set* for var[27].
+  36.477 ACM: Env_SetDataProvider: data provider *set* for var[36].
+  36.487 ACM: Env_SetDataProvider: data provider *set* for var[22].
+  36.495 ACM: Env_SetDataProvider: data provider *set* for var[29].
+  36.504 ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+  36.514 ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+  36.523 ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+  36.533 ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+  36.542 ACM: Env_SetDataProvider: data provider *set* for var[47].
+  36.549 ACMFirstResponderKernelService: init: called, .
+  36.558 ACMTRM-S: init: called, starting PersistentStore service.
+  36.567 ACMTRM-A: init: called, starting TRM Analytics service.
+  36.577 ACMTRM-C: init: called, starting AccessoryCache service.
+  36.591 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+  36.604 ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+  36.614 ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+  36.620 ACMTRM: init: called, starting TRM service.
+  36.630 ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+  36.640 ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+  36.652 ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+  36.664 ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+  36.676 ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+  36.688 ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+  36.700 ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+  36.711 ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+  36.725 ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+  36.736 ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+  36.747 ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+  36.759 ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+  36.771 ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+  36.784 ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+  36.799 ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+  36.815 ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+  36.830 ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+  36.843 ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+  36.869 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  36.893 ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  36.920 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  36.968 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/App
+  36.995 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  37.007 ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+  37.014 ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+  37.037 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  37.061 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  37.087 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  37.134 AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCrede
+  37.164 ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+  37.170 ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+  37.179 ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+  37.189 ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+  37.199 ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+  37.208 ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+  37.244 ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/25
+  37.250 ACMLockdownModeKernelService: init: called, .
+  37.259 ACMLockdownModeKernelService: init: returning, result = true.
+  37.266 AppleCredentialManager: initImpl: KE[1] INITED.
+  37.275 AppleCredentialManager: initImpl: returning, KE[1] -> true.
+  37.283 AppleCredentialManager: startImpl: called, KE[1].
+  37.295 ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+  37.302 ACMLockdownModeKernelService: start: called, .
+  37.313 ACMLockdownModeKernelService: start: returning, result = true.
+  37.323 AppleCredentialManager: startImpl: registering notifications.
+  37.327 AMFI: finished: 1 1
+  37.335 AppleCredentialManager: startImpl: KE[1] STARTED.
+  37.345 AppleCredentialManager: startImpl: returning, KE[1] -> true.
+  37.355 AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+  37.365 IOGetBootKeyStoreData: data at address 0 size 0
+  37.381 "AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+  37.389 "AppleKeyStore":471:0: _sep_enabled = 0
+  37.398 AppleKeyStoreTest[0x10000019c]::start(IOResources) <1>
+  37.406 [AppleLockdownMode - start] started
+  37.408 AppleSSE::start called
+  37.420 [AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+  37.461 AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+  37.472 AppleSSE::start returning, result = 1
+  37.490 virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+  37.512 Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+  37.554 DSMOS has arrived
+  37.709 lockdown_mode: lockdown mod found RTC service
+  37.723 eRTC: getGMTTimeOfDay  in1798097102
+  37.749  nvram is off
+  37.762 "AppleKeyStore":1151:0: oy vey
+  37.790 AMFI: unable to obtain local signing public key from AKS: e00002bc
+  37.843 ktriage_register_subsystem_strings: set subsystem 8 strings
+  37.855 mcache: 4 CPU(s), 64 bytes CPU cache line size
+  37.924 mbinit: done [96 MB total pool size, (64/32) split]
+  37.942 SK: netagent is enabled by default for this platform
+  37.965 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+  37.987 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+  38.031 bsd_autoconf: calling kminit
+  38.080 com.apple.AppleFSCompressionTypeDataless kmod start
+  38.090 com.apple.AppleFSCompressionTypeZlib kmod start
+  38.116 com.apple.AppleFSCompressionTypeDataless load succeeded
+  38.132 ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+  38.151 ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+  38.169 ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+  38.176 skip attaching fsw to lo0 using legacy TX model
+  38.192 ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+  38.208 ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+  38.217 com.apple.AppleFSCompressionTypeZlib load succeeded
+  38.225 Setting up notifier for CoreAnalyticsHub
+  38.235 calling mpo_policy_init for ASP
+  38.241 calling mpo_policy_initbsd for ASP
+  38.246 ASP: NVRAM pointer initialized
+  38.251 ASP: No recovery key set
+  38.260 Security policy loaded: Apple System Policy (ASP)
+  38.277 IOSurface allowing global lookups (with warnings)
+  38.284 IOSurfaceRioso_ta:r:vi_nesntaablllMeedm:o3r5y4R9e:gi o=n=s=(=)=
+  38.289 =========== ARV enabled ================
+  38.298 apfs_sysctl_register:1423: done registering sysctls.
+  38.317 rooting via boot-uuid from /chosen: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  38.330 AppleFileSystemDriver: using apfs-preboot-uuid
+  38.366 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+  38.373 IOKernelDebugger: registering debugger
+  38.390 cryptoAlloc:653: Using 64 buffers with size 16384, 512 buffers size 65536
+  38.495 swcrypto_threadpool_init:1532: Starting ThreadPool
+  38.507 swcrypto_threadpool_init:1554: 4 threads would be used for the ThreadPool
+  38.522 specread_work_queue_init:155: number of threads used for specread work queue 3
+  38.541 dev_init:310: disk1s1 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+  38.558 dev_init:313: disk1s1 device_handle block size 4096 block count 327680 features 0 internal 
+  38.576 fletcher64_init:88: Selecting AVX2 implementation of fletcher64
+  38.601 nx_mount:1308: disk1s1 initializing cache w/hash_size 8192 and cache size 32768
+  38.849 nx_mount:1630: disk1s1 checkpoint search: largest xid 117, best xid 117 @ 3
+  38.859 nx_mount:1657: disk1s1 stable checkpoint indices: desc 2 data 94
+  38.875 authenticate_efi_forwarded_roothash:3648: evaluating authenticity of root hash
+  38.883 IOGetARVRootHashData: data at address 0 size 0
+  38.900 populate_value_from_memory_descriptor:13599: populate_value_from_memory_descriptor md is NULL
+  38.918 apfs_extract_root_hash_and_manifest_x86:13655: populate_value_from_memory_descriptor for root hash failed: 22
+  38.938 authenticate_efi_forwarded_roothash:3653: apfs_extract_root_hash_and_manifest failed with error: Invalid argument (22)
+  38.954 AppleFileSystemDriver: publishing boot-uuid-media=disk3s1 (macOS Base System)
+  39.007 Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/AppleAHCI/PRT0@0/IOAHCIDevice@0/AppleAHCIDiskDriver/IOAHCIBlockStorageDevice/IOBlockStorageDriver/BHYVE SATA DISK Media/IOGUIDPartiti
+  39.023 spec_open : si_devbsdunit initialized to (1), throttle_mask is (0xa), isssd is (0)
+  39.031 bufattr_get_apfs:8991: Volume not mounted
+  39.037 disk3s1: device is not readable.
+  39.044 hfs_mountfs: buf_meta_bread failed with 13
+  39.055 hfs_mount: hfs_mountfs returned error=13 for device unknown-dev
+  39.060 hfs_mountroot failed: 13
+  39.068 apfs_vfsop_mountroot:2984: apfs: mountroot called!
+  39.083 spec_open : si_devbsdunit initialized to (1), throttle_mask is (0xa), isssd is (0)
+  39.098 dev_init:310: disk3 device accelerated crypto: 0 (compiled @ Oct 11 2026 23:14:20)
+  39.113 dev_init:313: disk3 device_handle block size 4096 block count 327680 features 16 internal 
+  39.131 nx_mount:1308: disk3 initializing cache w/hash_size 16384 and cache size 40960
+  39.329 nx_mount:1630: disk3 checkpoint search: largest xid 117, best xid 117 @ 3
+  39.340 nx_mount:1657: disk3 stable checkpoint indices: desc 2 data 94
+  39.379 er_state_obj_get_for_recovery:8429: disk3s1 No ER state object for volume macOS Base System - rolling is not happening, nothing to recover.
+  39.387 apfs_vfsop_mount:2694: disk3 Promoter has been locked 
+  39.403 fs_lookup_root_snapshot_name:375: disk3s1 failed to get root-snapshot-name from DT
+  39.424 apfs_find_named_root_snapshot_xid:2049: disk3s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+  39.440 apfs_find_named_root_snapshot_xid:2087: disk3s1 The global payload bytes pointer is NULL
+  39.457 apfs_vfsop_mount:2733: disk3s1 failed to find named root snapshot: Need authenticator (81)
+  39.480 apfs_log_op_with_proc:3233: disk3s1 mounting volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  39.505 handle_mount:829: disk3s1 vol-uuid: 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F block size: 4096 block count: 327680 (unencrypted; flags: 0x1; features: 1.0.12)
+  39.525 handle_mount:842: disk3s1 setting dev block size to 4096 from 512
+  39.540 nx_volume_group_update:710: disk3s1 Volume macOS Base System is not in a volume group
+  39.563 apfs_log_op_with_proc:3233: disk3s1 mount-complete volume macOS Base System, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+  39.597 UVM ml_static_mfree ffffff8025cc2000 + 4000, first page size 1000
+  39.606 load_init_program: attempting to load /sbin/launchd
+  39.616 UVM pmap_remove page 0 ppn 25cc2 size 1000
+  39.625 UVM vm_page_create_canonical page 0 ppn 25cc2
+  39.635 UVM pmap_remove page 3 ppn 25cc5 size 1000
+  39.645 UVM vm_page_create_canonical page 3 ppn 25cc5
+  39.653 UVM ml_static_mfree loop done, 4 pages
+  39.657 Serial keyboard started
+  39.671 resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+  39.690 UVM ml_static_mfree ffffff802c400000 + 71d000, first page size 200000
+  39.699 UVM pmap_remove page 0 ppn 13c800 size 200000
+  39.717 ReadFileWrapper::open failed (errno 2) /System/Library/Security/OSLaunchPolicyData
+  39.724 ReadFileWrapper::fileSize error, no file
+  39.735 fetchPseudoTrustcacheData_locked: file not found
+  39.743 UVM vm_page_create_canonical page 0 ppn 13c800
+  39.755 UVM vm_page_create_canonical page 256 ppn 13c900
+  39.766 UVM pmap_remove page 512 ppn 13c600 size 200000
+  39.830 UVM vm_page_create_canonical page 512 ppn 13c600
+  39.831 UVM vm_page_create_canonical page 768 ppn 13c700
+  39.831 UVM pmap_remove page 1024 ppn 13c400 size 200000
+  39.831 UVM vm_page_create_canonical page 1024 ppn 13c400
+  39.831 UVM vm_page_create_canonical page 1280 ppn 13c500
+  39.831 UVM pmap_remove page 1536 ppn 13fafe size 1000
+  39.843 UVM vm_page_create_canonical page 1536 ppn 13fafe
+  40.026 UVM pmap_remove page 1792 ppn 13c3fd size 1000
+  40.037 UVM vm_page_create_canonical page 1792 ppn 13c3fd
+  40.069 UVM pmap_remove page 1820 ppn 13c3e1 size 1000
+  40.089 UVM vm_page_create_canonical page 1820 ppn 13c3e1
+  40.098 UVM ml_static_mfree loop done, 1821 pages
+  40.116 VM Swap Subsystem is ON
+  40.168 shared_region: 0x9be32ca45c273f67 [1(bash)] check_np(0x7ff7b89ced18) vm_shared_region_start_address() failed
+  40.203 Darwin Ignition Sequence Version 1.0.0: Sun Oct 11 23:13:40 PDT 2026; root:libignition-56~62713/libignition_core/RELEASE_X86_64
+  40.210 libignition: 1: arguments           :
+  40.216 libignition: 1:   ignition level    : 0x5
+  40.222 libignition: 1:   force dylib root  : 0x0
+  40.228 libignition: 1:   halt after stage  : n/a
+  40.234 libignition: 1: configuration         :
+  40.240 libignition: 1:   program             : bash
+  40.247 libignition: 1:   os environment      : n/a
+  40.253 libignition: 1:   rd                  : n/a
+  40.259 libignition: 1:   arp0                : n/a
+  40.265 libignition: 1:   rp                  : n/a
+  40.273 libignition: 1:   pivot src           : n/a
+  40.281 libignition: 1:   root ramdisk        : 0x0
+  40.284 UVM round 0, 90 threads
+  40.298 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  40.314 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  40.326 UVM thread 102 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  40.340 UVM thread 103 state 9 hint 0 event _sched_timeshare_maintenance_continue+0x0 cont _sched_timeshare_maintenance_continue+0x0 wait_queue yes
+  40.354 UVM thread 104 state 9 hint 0 event _osversion+0x5aa8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.369 UVM thread 105 state 9 hint 0 event _osversion+0x61f8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.384 UVM thread 106 state 9 hint 0 event _osversion+0x6150 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.400 UVM thread 107 state 9 hint 0 event _osversion+0x6180 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.417 UVM thread 108 state 9 hint 0 event __ca_event_format_thread_set_state+0x1690 cont _adjust_cont_time_thread_calls+0x630 wait_queue yes
+  40.432 UVM thread 109 state 9 hint 0 event _percpu_slot_sched_stats+0x80 cont _smr_shash_init+0x6a0 wait_queue yes
+  40.446 UVM thread 110 state 9 hint 0 event _mapping_replenish_event+0x0 cont 0 wait_queue yes
+  40.450 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.455 UVM   _thread_block_reason+0xdf
+  40.459 UVM   _mapping_replenish+0x1bc
+  40.463 UVM   _call_continuation+0x2e
+  40.475 UVM thread 111 state 9 hint 0 event _osversion+0x4e540 cont 0 wait_queue yes
+  40.478 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.482 UVM   _thread_block_reason+0xdf
+  40.486 UVM   _lck_mtx_sleep+0x6f
+  40.490 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  40.494 UVM   _call_continuation+0x2e
+  40.508 UVM thread 112 state 9 hint 0 event 9be32ca45c47d5c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.522 UVM thread 114 state 9 hint 0 event _vm_pageout_gc_cond+0x0 cont _vm_pageout_garbage_collect+0x0 wait_queue yes
+  40.539 UVM thread 115 state 9 hint 0 event _osversion+0x244ec cont _vm_deferred_reclamation_gc+0x800 wait_queue yes
+  40.555 UVM thread 116 state 9 hint 0 event _osversion+0x3560 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.570 UVM thread 118 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  40.585 UVM thread 120 state 9 hint 0 event 9be32ca45c47dac7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.601 UVM thread 124 state 9 hint 0 event 9be32ca45c47da77 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.612 UVM thread 130 state 4 hint 0 event 0 cont 0 wait_queue no
+  40.628 UVM thread 131 state 9 hint 0 event _io_reprioritize_q+0x0 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  40.646 UVM thread 133 state 9 hint 0 event 9be32c7dd2f53be7 cont _smr_shash_init+0x6a0 wait_queue yes
+  40.663 UVM thread 134 state 9 hint 0 event 9be32c7dd2f57be7 cont _smr_shash_init+0x6a0 wait_queue yes
+  40.681 UVM thread 135 state 9 hint 0 event 9be32c7dd2f5bbe7 cont _smr_shash_init+0x6a0 wait_queue yes
+  40.692 UVM thread 137 state 84 hint 0 event 0 cont 0 wait_queue no
+  40.706 UVM thread 139 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  40.716 UVM thread 141 state 84 hint 0 event 0 cont 0 wait_queue no
+  40.733 UVM thread 143 state 9 hint 0 event _sched_update_powered_cores_wakeup+0x0 cont _sched_cpu_init_completed+0x250 wait_queue yes
+  40.751 UVM thread 157 state 9 hint 0 event 9be32ca45c47dd97 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.768 UVM thread 160 state 9 hint 0 event 9be32ca45c47d487 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.785 UVM thread 174 state 49 hint 0 event 9be32cc7c4ab0cdf cont 0 wait_queue yes
+  40.789 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.795 UVM   _thread_block_reason+0xdf
+  40.799 UVM   _lck_mtx_sleep+0x6f
+  40.803 UVM   _IORecursiveLockSleep+0x2f
+  40.807 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  40.810 UVM   __Z28AMFIUpdateDeviceState_ThreadPvi+0x2c
+  40.814 UVM   __ZL20_init_thread_wrapperPvS_+0x17
+  40.817 UVM   _thread_call_delayed_timer+0x3a8
+  40.821 UVM   _adjust_cont_time_thread_calls+0xbe2
+  40.824 UVM   _call_continuation+0x2e
+  40.837 UVM thread 175 state 1 hint 0 event __ca_event_format_thread_set_state+0x510 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  40.852 UVM thread 176 state 9 hint 0 event 9be32ca45c47d2f7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.866 UVM thread 178 state 9 hint 0 event 9be32ca45c47d347 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.880 UVM thread 181 state 9 hint 0 event 9be32ca45c47d397 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.894 UVM thread 183 state 9 hint 0 event 9be32ca45c47d577 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.907 UVM thread 185 state 9 hint 0 event 9be32ca45c47d437 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.920 UVM thread 190 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  40.934 UVM thread 206 state 9 hint 0 event _osversion+0x2eff0 cont _compute_averunnable+0x60 wait_queue yes
+  40.947 UVM thread 207 state 9 hint 0 event 9be32ca45c47db17 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.965 UVM thread 211 state 9 hint 0 event 9be32ca45c47e4d7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  40.970 UVM thread 212 state 9 hint 0 event 9be32cbacd6b7057 cont 0 wait_queue yes
+  40.975 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  40.979 UVM   _thread_block_reason+0xdf
+  40.983 UVM   _lck_mtx_sleep+0x6f
+  40.986 UVM   __ZN13AppleKeyStore13handle_eventsEv+0x52
+  40.990 UVM   _call_continuation+0x2e
+  41.003 UVM thread 214 state 9 hint 0 event 9be32cc7c4b30daf cont 0 wait_queue yes
+  41.007 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  41.011 UVM   _thread_block_reason+0xdf
+  41.015 UVM   _lck_mtx_sleep+0x6f
+  41.019 UVM   _IORecursiveLockSleep+0x2f
+  41.023 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  41.027 UVM   __Z22LDMShouldEnforceParityv+0x7a
+  41.031 UVM   __Z14LDMCheckParityPv+0x10
+  41.035 UVM   _call_continuation+0x2e
+  41.055 UVM thread 215 state 9 hint 0 event 9be32ca45c47e577 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.076 UVM thread 217 state 9 hint 0 event 9be32ca45c47ec07 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.092 UVM thread 219 state 9 hint 0 event ffa6b61fd218 cont 0 wait_queue yes
+  41.097 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  41.100 UVM   _thread_block_reason+0xdf
+  41.106 UVM   _lck_mtx_sleep+0x6f
+  41.109 UVM   ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+  41.113 UVM   __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+  41.116 UVM   _call_continuation+0x2e
+  41.129 UVM thread 221 state 9 hint 0 event 9be32ca45c47e847 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.143 UVM thread 230 state 9 hint 0 event 9be32ca45c47e5c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.156 UVM thread 232 state 9 hint 0 event 9be32ca45c47e347 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.168 UVM thread 234 state 9 hint 0 event _vnode_async_work_list+0x0 cont _dqflush+0x390 wait_queue yes
+  41.181 UVM thread 235 state 9 hint 0 event _vnode_free_list+0x0 cont _dqflush+0x410 wait_queue yes
+  41.193 UVM thread 236 state 9 hint 0 event 9be32ca45c47ea27 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.205 UVM thread 239 state 9 hint 0 event _osversion+0x4b490 cont _m_add_hdr_crumb_chain+0x5230 wait_queue yes
+  41.218 UVM thread 240 state 9 hint 0 event _audit_worker_cv+0x0 cont _audit_worker_init+0x40 wait_queue yes
+  41.230 UVM thread 241 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  41.243 UVM thread 242 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  41.256 UVM thread 243 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  41.268 UVM thread 244 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  41.281 UVM thread 245 state 9 hint 0 event _osversion+0x32fd0 cont _compute_averunnable+0x60 wait_queue yes
+  41.294 UVM thread 246 state 9 hint 0 event _pf_purge_thread_fn+0x0 cont _compute_averunnable+0x60 wait_queue yes
+  41.307 UVM thread 247 state 9 hint 0 event _net_flowhash+0x8 cont _compute_averunnable+0x60 wait_queue yes
+  41.321 UVM thread 248 state 9 hint 0 event _osversion+0x312c0 cont _dlil_input_handler+0x1550 wait_queue yes
+  41.336 UVM thread 249 state 9 hint 0 event _osversion+0x31388 cont _dlil_dump_top_if_qlen+0xef0 wait_queue yes
+  41.350 UVM thread 250 state 9 hint 0 event _osversion+0x4ce88 cont _compute_averunnable+0x60 wait_queue yes
+  41.364 UVM thread 251 state 9 hint 0 event 9be32c8f8f06253b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  41.379 UVM thread 252 state 9 hint 0 event 9be32c8f8f06256b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  41.393 UVM thread 253 state 9 hint 0 event 9be32c8f8f06259b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  41.407 UVM thread 255 state 9 hint 0 event 9be32c912978b817 cont _dlil_input_handler+0x1360 wait_queue yes
+  41.420 UVM thread 256 state 1 hint 0 event _cfil_sock_attached_stats_count+0x0 cont _cfil_dgram_peek_socket_state+0x52c0 wait_queue yes
+  41.433 UVM thread 257 state 9 hint 0 event 9be32c912978ab97 cont _dlil_input_handler+0x1360 wait_queue yes
+  41.448 UVM thread 260 state 9 hint 0 event 9be32ca45c47f0c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.461 UVM thread 263 state 9 hint 0 event 9be32ca45c47f1b7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.474 UVM thread 265 state 9 hint 0 event 9be32ca45c47f757 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.488 UVM thread 268 state 9 hint 0 event 9be32ca45c47f2f7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.502 UVM thread 274 state 9 hint 0 event 9be32ca45c47eee7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  41.518 UVM thread 288 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  41.532 UVM thread 289 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  41.546 UVM thread 290 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  41.560 UVM thread 291 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  41.575 UVM thread 292 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  41.589 UVM thread 293 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  41.601 UVM thread 294 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  41.613 UVM thread 304 state 9 hint 0 event _serial_keyboard_poll+0x0 cont _serial_keyboard_poll+0x0 wait_queue yes
+  41.626 UVM thread 305 state 9 hint 0 event _pgo_iothread_external_state+0x38 cont _upl_has_wired_pages+0x10 wait_queue yes
+  41.638 UVM thread 306 state 9 hint 0 event _vm_pressure_thread+0x0 cont _vm_pressure_thread+0x0 wait_queue yes
+  41.653 UVM thread 307 state 9 hint 0 event _osversion+0x24350 cont _vm_object_reaper_init+0x70 wait_queue yes
+  41.666 UVM thread 308 state 9 hint 0 event _c_compressor_swap_trigger+0x0 cont _vm_compressor_init+0x470 wait_queue yes
+  41.681 UVM thread 309 state 9 hint 0 event _pgo_iothread_internal_state+0x38 cont _upl_has_wired_pages+0x430 wait_queue yes
+  41.695 UVM thread 310 state 9 hint 0 event _vm_swapout_thread+0x0 cont _vm_swapout_thread+0x0 wait_queue yes
+  41.710 UVM thread 311 state 9 hint 0 event _vm_swapfile_create_needed+0x0 cont _vm_swapout_thread+0x8c0 wait_queue yes
+  41.724 UVM thread 312 state 9 hint 0 event _vm_swapfile_gc_needed+0x0 cont _vm_swapout_thread+0xb30 wait_queue yes
+  41.731 libignition: 1:   restore             : 0x0
+  41.739 libignition: 1:   root device info    : 0x0
+  41.746 libignition: 1:   can haz debugger    : 0x0
+  41.764 libignition: 1:   rootfs mount flags  : 0x480d001
+  41.764 libignition: 1:   ecid                : 0x0
+  41.769 libignition: 1:   volume group uuid   : 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F
+  41.777 libignition: 1:   hardware target     : x86legacyap
+  41.784 libignition: 1:   initproc            : 0x1
+  41.791 libignition: 1:   single user         : 0x0
+  41.798 libignition: 1:   userspace reboot    : 0x0
+  41.805 libignition: 1:   x86 translated      : 0x0
+  41.812 libignition: 1:   secure boot level   : 0x3
+  41.819 libignition: 1:   os version          : n/a
+  41.825 libignition: 1: parameters          :
+  41.832 libignition: 1:   version           : 0x1
+  41.839 libignition: 1:   argc              : 0x2
+  41.849 libignition: 1:   log fd            : 0xffffffffffffffff
+  41.856 libignition: 1:   platform          : 0x1
+  41.862 libignition: 1: boot spec           :
+  41.869 libignition: 1:   name              : local
+  41.875 libignition: 1:   stage count       : 0x8
+  41.884 libignition: 1:        hello: commence primary ignition
+  41.891 libignition: 1:        hello: hello from bash.1
+  41.897 libignition: 1:      preboot: mounting preboot
+  41.907 handle_get_dev_by_role:16066: disk3s1 This operation needs entitlement
+  41.913 libignition: 1: failed to lookup preboot: 1
+  41.924 libignition: 1:      preboot: failed to get preboot device: 1
+  41.931 libignition: 1:      preboot: ignition failed: 1
+  41.938 libignition: 1: ignition boot failed: 1
+  41.941 ignite() returned 1
+  41.960 shared_region: 0x9be32ca45c273f67 [1(bash)] check_np(0x7ff7b89cdcc8) vm_shared_region_start_address() failed
+  42.620 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64' is adhoc signed.
+  42.620 ASP: AMFI pointer initialized
+  42.747 AMFI: '/System/Library/dyld/dyld_shared_cache_x86_64.01' is adhoc signed.
+  42.872 dyld: simulator status (/ rw: true; kernel: false, platform: false; pthread: false
+  45.287 UVM round 1, 91 threads
+  45.317 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  45.339 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  45.356 UVM thread 102 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  45.380 UVM thread 103 state 9 hint 0 event _sched_timeshare_maintenance_continue+0x0 cont _sched_timeshare_maintenance_continue+0x0 wait_queue yes
+  45.404 UVM thread 104 state 9 hint 0 event _osversion+0x5aa8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.423 UVM thread 105 state 9 hint 0 event _osversion+0x61f8 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.425 UVM   0
+  45.450 UVM thread 106 state 9 hint 0 event _osversion+0x6150 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.470 UVM thread 107 state 9 hint 0 event _osversion+0x6180 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.495 UVM thread 108 state 9 hint 0 event __ca_event_format_thread_set_state+0x1690 cont _adjust_cont_time_thread_calls+0x630 wait_queue yes
+  45.517 UVM thread 109 state 9 hint 0 event _percpu_slot_sched_stats+0x80 cont _smr_shash_init+0x6a0 wait_queue yes
+  45.536 UVM thread 110 state 9 hint 0 event _mapping_replenish_event+0x0 cont 0 wait_queue yes
+  45.541 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  45.549 UVM   _thread_block_reason+0xdf
+  45.554 UVM   _mapping_replenish+0x1bc
+  45.559 UVM   _call_continuation+0x2e
+  45.579 UVM thread 111 state 9 hint 0 event _osversion+0x4e540 cont 0 wait_queue yes
+  45.585 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  45.592 UVM   _thread_block_reason+0xdf
+  45.598 UVM   _lck_mtx_sleep+0x6f
+  45.603 UVM   __ZN9IOService15terminateThreadEPvi+0xbb
+  45.608 UVM   _call_continuation+0x2e
+  45.627 UVM thread 112 state 9 hint 0 event 9be32ca45c47d5c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  45.649 UVM thread 114 state 9 hint 0 event _vm_pageout_gc_cond+0x0 cont _vm_pageout_garbage_collect+0x0 wait_queue yes
+  45.667 UVM thread 115 state 9 hint 0 event _osversion+0x244ec cont _vm_deferred_reclamation_gc+0x800 wait_queue yes
+  45.688 UVM-PID1 up { sec = 1798097102, usec = 0 } Thu Dec 24 07:25:02 2026
+  45.710 UVM thread 116 state 9 hint 0 event _osversion+0x3560 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.726 UVM thread 118 state 4 hint 0 event 0 cont 0 wait_queue no
+  45.749 UVM thread 120 state 9 hint 0 event 9be32ca45c47dac7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  45.779 UVM thread 124 state 9 hint 0 event 9be32ca45c47da77 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  45.797 UVM thread 130 state 4 hint 0 event 0 cont 0 wait_queue no
+  45.831 UVM thread 131 state 9 hint 0 event _io_reprioritize_q+0x0 cont _thread_deallocate_daemon_register_queue+0x40 wait_queue yes
+  45.863 UVM thread 133 state 9 hint 0 event 9be32c7dd2f53be7 cont _smr_shash_init+0x6a0 wait_queue yes
+  45.901 UVM thread 134 state 9 hint 0 event 9be32c7dd2f57be7 cont _smr_shash_init+0x6a0 wait_queue yes
+  45.918 AMFI: [non-fatal] unable to accelerate context: com.apple.kextload | 245
+  45.940 UVM thread 135 state 9 hint 0 event 9be32c7dd2f5bbe7 cont _smr_shash_init+0x6a0 wait_queue yes
+  45.957 UVM thread 137 state 84 hint 0 event 0 cont 0 wait_queue no
+  45.974 UVM thread 139 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  45.991 UVM thread 141 state 84 hint 0 event 0 cont _idle_thread+0x0 wait_queue no
+  46.008 UVM thread 143 state 9 hint 0 event _sched_update_powered_cores_wakeup+0x0 cont _sched_cpu_init_completed+0x250 wait_queue yes
+  46.028 UVM thread 157 state 9 hint 0 event 9be32ca45c47dd97 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.049 UVM thread 160 state 9 hint 0 event 9be32ca45c47d487 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.065 UVM thread 174 state 49 hint 0 event 9be32cc7c4ab0cdf cont 0 wait_queue yes
+  46.071 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  46.076 UVM   _thread_block_reason+0xdf
+  46.081 UVM   _lck_mtx_sleep+0x6f
+  46.086 UVM   _IORecursiveLockSleep+0x2f
+  46.090 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  46.095 UVM   __Z28AMFIUpdateDeviceState_ThreadPvi+0x2c
+  46.100 UVM   __ZL20_init_thread_wrapperPvS_+0x17
+  46.105 UVM   _thread_call_delayed_timer+0x3a8
+  46.111 UVM   _adjust_cont_time_thread_calls+0xbe2
+  46.116 UVM   _call_continuation+0x2e
+  46.136 UVM thread 175 state 1 hint 0 event __ca_event_format_thread_set_state+0x510 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  46.156 UVM thread 176 state 9 hint 0 event 9be32ca45c47d2f7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.174 UVM thread 178 state 9 hint 0 event 9be32ca45c47d347 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.194 UVM thread 181 state 9 hint 0 event 9be32ca45c47d397 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.215 UVM thread 183 state 9 hint 0 event 9be32ca45c47d577 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.235 UVM thread 185 state 9 hint 0 event 9be32ca45c47d437 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.253 UVM thread 190 state 9 hint 0 event __ca_event_format_thread_set_state+0x290 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  46.271 UVM thread 206 state 9 hint 0 event _osversion+0x2eff0 cont _compute_averunnable+0x60 wait_queue yes
+  46.289 UVM thread 207 state 9 hint 0 event 9be32ca45c47db17 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.309 UVM thread 211 state 9 hint 0 event 9be32ca45c47e4d7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.323 UVM thread 212 state 9 hint 0 event 9be32cbacd6b7057 cont 0 wait_queue yes
+  46.328 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  46.334 UVM   _thread_block_reason+0xdf
+  46.339 UVM   _lck_mtx_sleep+0x6f
+  46.344 UVM   __ZN13AppleKeyStore13handle_eventsEv+0x52
+  46.349 UVM   _call_continuation+0x2e
+  46.366 UVM thread 214 state 9 hint 0 event 9be32cc7c4b30daf cont 0 wait_queue yes
+  46.370 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  46.374 UVM   _thread_block_reason+0xdf
+  46.381 UVM   _lck_mtx_sleep+0x6f
+  46.386 UVM   _IORecursiveLockSleep+0x2f
+  46.390 UVM   __ZN9IOService31waitForMatchingServiceWithTokenEP12OSDictionaryyP24IOUserServerCheckInToken+0x168
+  46.394 UVM   __Z22LDMShouldEnforceParityv+0x7a
+  46.400 UVM   __Z14LDMCheckParityPv+0x10
+  46.404 UVM   _call_continuation+0x2e
+  46.423 UVM thread 215 state 9 hint 0 event 9be32ca45c47e577 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.443 UVM thread 217 state 9 hint 0 event 9be32ca45c47ec07 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.455 UVM thread 219 state 9 hint 0 event ffa6b61fd218 cont 0 wait_queue yes
+  46.461 UVM   _clear_pending_nonurgent_preemption+0x1d0c
+  46.465 UVM   _thread_block_reason+0xdf
+  46.471 UVM   _lck_mtx_sleep+0x6f
+  46.475 UVM   ____ZN4spar9WorkQueueI22EndpointSecurityClientE6createEU13block_pointerFvONS_12SharedPtrIshIS1_LNS_16SharedPtrVariantE0EEEE_block_invoke+0x5f
+  46.481 UVM   __ZN4spar6ThreadIPNS_9WorkQueueI22EndpointSecurityClientEEE11threadEntryEPvi+0x1f
+  46.486 UVM   _call_continuation+0x2e
+  46.504 UVM thread 221 state 9 hint 0 event 9be32ca45c47e847 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.526 UVM thread 230 state 9 hint 0 event 9be32ca45c47e5c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.546 UVM thread 232 state 9 hint 0 event 9be32ca45c47e347 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.564 UVM thread 234 state 9 hint 0 event _vnode_async_work_list+0x0 cont _dqflush+0x390 wait_queue yes
+  46.584 UVM thread 235 state 9 hint 0 event _vnode_free_list+0x0 cont _dqflush+0x410 wait_queue yes
+  46.603 UVM thread 236 state 9 hint 0 event 9be32ca45c47ea27 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.621 UVM thread 239 state 9 hint 0 event _osversion+0x4b490 cont _m_add_hdr_crumb_chain+0x5230 wait_queue yes
+  46.641 UVM thread 240 state 9 hint 0 event _audit_worker_cv+0x0 cont _audit_worker_init+0x40 wait_queue yes
+  46.658 UVM thread 241 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  46.676 UVM thread 242 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  46.696 UVM thread 243 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  46.717 UVM thread 244 state 9 hint 0 event _acctchkfreq+0x10 cont _lio_listio+0xb70 wait_queue yes
+  46.737 UVM thread 245 state 9 hint 0 event _osversion+0x32fd0 cont _compute_averunnable+0x60 wait_queue yes
+  46.757 UVM thread 246 state 9 hint 0 event _pf_purge_thread_fn+0x0 cont _compute_averunnable+0x60 wait_queue yes
+  46.774 UVM thread 247 state 9 hint 0 event _net_flowhash+0x8 cont _compute_averunnable+0x60 wait_queue yes
+  46.795 UVM thread 248 state 9 hint 0 event _osversion+0x312c0 cont _dlil_input_handler+0x1550 wait_queue yes
+  46.809 UVM thread 249 state 9 hint 0 event _osversion+0x31388 cont _dlil_dump_top_if_qlen+0xef0 wait_queue yes
+  46.829 UVM thread 250 state 9 hint 0 event _osversion+0x4ce88 cont _compute_averunnable+0x60 wait_queue yes
+  46.844 UVM thread 251 state 9 hint 0 event 9be32c8f8f06253b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  46.861 UVM thread 252 state 9 hint 0 event 9be32c8f8f06256b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  46.879 UVM thread 253 state 9 hint 0 event 9be32c8f8f06259b cont _memorystatus_get_next_proc_locked+0x370 wait_queue yes
+  46.896 UVM thread 255 state 9 hint 0 event 9be32c912978b817 cont _dlil_input_handler+0x1360 wait_queue yes
+  46.916 UVM thread 256 state 1 hint 0 event _cfil_sock_attached_stats_count+0x0 cont _cfil_dgram_peek_socket_state+0x52c0 wait_queue yes
+  46.937 UVM thread 257 state 9 hint 0 event 9be32c912978ab97 cont _dlil_input_handler+0x1360 wait_queue yes
+  46.956 UVM thread 260 state 9 hint 0 event 9be32ca45c47f0c7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.977 UVM thread 263 state 9 hint 0 event 9be32ca45c47f1b7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  46.995 UVM thread 265 state 9 hint 0 event 9be32ca45c47f757 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  47.014 UVM thread 268 state 9 hint 0 event 9be32ca45c47f2f7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  47.040 UVM thread 274 state 9 hint 0 event 9be32ca45c47eee7 cont __ZN10IOWorkLoop10threadMainEv+0x0 wait_queue yes
+  47.055 UVM thread 288 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  47.072 UVM thread 289 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  47.089 UVM thread 290 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  47.109 UVM thread 291 state 9 hint 0 event __ZL13swc_queueHead+0x0 cont __ZL33swcrypto_threadpool_worker_threadPvi+0x0 wait_queue yes
+  47.130 UVM thread 292 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  47.151 UVM thread 293 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  47.172 UVM thread 294 state 9 hint 0 event _specread_active_queue+0x0 cont _specread_do_work+0x0 wait_queue yes
+  47.189 UVM thread 304 state 9 hint 0 event _serial_keyboard_poll+0x0 cont _serial_keyboard_poll+0x0 wait_queue yes
+  47.205 UVM thread 305 state 9 hint 0 event _pgo_iothread_external_state+0x38 cont _upl_has_wired_pages+0x10 wait_queue yes
+  47.222 UVM thread 306 state 9 hint 0 event _vm_pressure_thread+0x0 cont _vm_pressure_thread+0x0 wait_queue yes
+  47.243 UVM thread 307 state 9 hint 0 event _osversion+0x24350 cont _vm_object_reaper_init+0x70 wait_queue yes
+  47.262 UVM thread 308 state 9 hint 0 event _c_compressor_swap_trigger+0x0 cont _vm_compressor_init+0x470 wait_queue yes
+  47.293 UVM thread 309 state 9 hint 0 event _pgo_iothread_internal_state+0x38 cont _upl_has_wired_pages+0x430 wait_queue yes
+  47.316 UVM thread 310 state 9 hint 0 event _vm_swapout_thread+0x0 cont _vm_swapout_thread+0x0 wait_queue yes
+  47.335 UVM thread 311 state 9 hint 0 event _vm_swapfile_create_needed+0x0 cont _vm_swapout_thread+0x8c0 wait_queue yes
+  47.357 UVM thread 312 state 9 hint 0 event _vm_swapfile_gc_needed+0x0 cont _vm_swapout_thread+0xb30 wait_queue yes
+  47.374 UVM thread 313 state 9 hint 0 event __ca_event_format_thread_set_state+0xc90 cont _adjust_cont_time_thread_calls+0x940 wait_queue yes
+  52.397 UVM round 2, 91 threads
+  52.415 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  52.630 Executing: /usr/bin/kmutil load -p /System/Library/Extensions/tmpfs.kext
+  54.967 Daemon is not reachable - operating in standalone mode. Only kexts contained in the boot kernel collection will be loadable.
+  55.342 vfs_xattr: doubleagentd port not valid
+  55.399 vfs_xattr: doubleagentd port not valid
+  55.415 cp: chflags: /System/Volumes/Data/private/etc/rc.common: Operation not supported
+  55.425 vfs_xattr: doubleagentd port not valid
+  55.431 vfs_xattr: doubleagentd port not valid
+  55.445 cp: chflags: /System/Volumes/Data/private/etc/syslog.conf: Operation not supported
+  55.451 vfs_xattr: doubleagentd port not valid
+  55.471 vfs_xattr: doubleagentd port not valid
+  55.484 cp: chflags: /System/Volumes/Data/private/etc/ssl/cert.pem: Operation not supported
+  55.494 vfs_xattr: doubleagentd port not valid
+  55.507 cp: chflags: /System/Volumes/Data/private/etc/ssl/x509v3.cnf: Operation not supported
+  55.519 vfs_xattr: doubleagentd port not valid
+  55.533 cp: chflags: /System/Volumes/Data/private/etc/ssl/openssl.cnf: Operation not supported
+  55.540 vfs_xattr: doubleagentd port not valid
+  55.553 vfs_xattr: doubleagentd port not valid
+  55.569 cp: chflags: /System/Volumes/Data/private/etc/bashrc_Apple_Terminal: Operation not supported
+  55.582 vfs_xattr: doubleagentd port not valid
+  55.596 cp: chflags: /System/Volumes/Data/private/etc/zshrc_Apple_Terminal: Operation not supported
+  55.606 vfs_xattr: doubleagentd port not valid
+  55.620 cp: chflags: /System/Volumes/Data/private/etc/gettytab: Operation not supported
+  55.628 vfs_xattr: doubleagentd port not valid
+  55.637 vfs_xattr: doubleagentd port not valid
+  55.648 vfs_xattr: doubleagentd port not valid
+  55.665 cp: chflags: /System/Volumes/Data/private/etc/paths.d/10-cryptex: Operation not supported
+  55.673 vfs_xattr: doubleagentd port not valid
+  55.684 vfs_xattr: doubleagentd port not valid
+  55.694 vfs_xattr: doubleagentd port not valid
+  55.702 vfs_xattr: doubleagentd port not valid
+  55.719 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.iokit.power: Operation not supported
+  55.730 vfs_xattr: doubleagentd port not valid
+  55.750 cp: chflags: /System/Volumes/Data/private/etc/asl/com.apple.networking.boringssl: Operation not supported
+  55.757 vfs_xattr: doubleagentd port not valid
+  55.768 vfs_xattr: doubleagentd port not valid
+  55.783 cp: chflags: /System/Volumes/Data/private/etc/security/audit_control.example: Operation not supported
+  55.796 vfs_xattr: doubleagentd port not valid
+  55.809 cp: chflags: /System/Volumes/Data/private/etc/security/audit_event: Operation not supported
+  55.819 vfs_xattr: doubleagentd port not valid
+  55.833 cp: chflags: /System/Volumes/Data/private/etc/security/audit_class: Operation not supported
+  55.840 vfs_xattr: doubleagentd port not valid
+  55.855 cp: chflags: /System/Volumes/Data/private/etc/security/audit_user: Operation not supported
+  55.866 vfs_xattr: doubleagentd port not valid
+  55.880 cp: chflags: /System/Volumes/Data/private/etc/security/audit_warn: Operation not supported
+  55.891 vfs_xattr: doubleagentd port not valid
+  55.904 cp: chflags: /System/Volumes/Data/private/etc/group: Operation not supported
+  55.914 vfs_xattr: doubleagentd port not valid
+  55.921 vfs_xattr: doubleagentd port not valid
+  55.931 vfs_xattr: doubleagentd port not valid
+  55.941 vfs_xattr: doubleagentd port not valid
+  55.953 cp: chflags: /System/Volumes/Data/private/etc/ttys: Operation not supported
+  55.960 vfs_xattr: doubleagentd port not valid
+  55.978 vfs_xattr: doubleagentd port not valid
+  55.983 vfs_xattr: doubleagentd port not valid
+  55.992 vfs_xattr: doubleagentd port not valid
+  55.998 vfs_xattr: doubleagentd port not valid
+  56.009 vfs_xattr: doubleagentd port not valid
+  56.025 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new_la: Operation not supported
+  56.035 vfs_xattr: doubleagentd port not valid
+  56.049 cp: chflags: /System/Volumes/Data/private/etc/pam.d/sshd: Operation not supported
+  56.060 vfs_xattr: doubleagentd port not valid
+  56.074 cp: chflags: /System/Volumes/Data/private/etc/pam.d/other: Operation not supported
+  56.083 vfs_xattr: doubleagentd port not valid
+  56.093 vfs_xattr: doubleagentd port not valid
+  56.104 vfs_xattr: doubleagentd port not valid
+  56.121 cp: chflags: /System/Volumes/Data/private/etc/pam.d/screensaver_new: Operation not supported
+  56.131 vfs_xattr: doubleagentd port not valid
+  56.144 cp: chflags: /System/Volumes/Data/private/etc/pam.d/su: Operation not supported
+  56.154 vfs_xattr: doubleagentd port not valid
+  56.168 cp: chflags: /System/Volumes/Data/private/etc/pam.d/authorization: Operation not supported
+  56.178 vfs_xattr: doubleagentd port not valid
+  56.188 vfs_xattr: doubleagentd port not valid
+  56.202 cp: chflags: /System/Volumes/Data/private/etc/autofs.conf: Operation not supported
+  56.208 vfs_xattr: doubleagentd port not valid
+  56.214 vfs_xattr: doubleagentd port not valid
+  56.223 vfs_xattr: doubleagentd port not valid
+  56.233 vfs_xattr: doubleagentd port not valid
+  56.247 cp: chflags: /System/Volumes/Data/private/etc/ssh/crypto/fips.conf: Operation not supported
+  56.255 vfs_xattr: doubleagentd port not valid
+  56.262 vfs_xattr: doubleagentd port not valid
+  56.269 vfs_xattr: doubleagentd port not valid
+  56.280 vfs_xattr: doubleagentd port not valid
+  56.294 cp: chflags: /System/Volumes/Data/private/etc/ssh/sshd_config: Operation not supported
+  56.304 vfs_xattr: doubleagentd port not valid
+  56.317 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config: Operation not supported
+  56.323 vfs_xattr: doubleagentd port not valid
+  56.329 vfs_xattr: doubleagentd port not valid
+  56.335 vfs_xattr: doubleagentd port not valid
+  56.352 cp: chflags: /System/Volumes/Data/private/etc/ssh/ssh_config.d/100-macos.conf: Operation not supported
+  56.394 vfs_xattr: doubleagentd port not valid
+  56.406 cp: chflags: /System/Volumes/Data/private/etc/ssh/moduli: Operation not supported
+  56.418 vfs_xattr: doubleagentd port not valid
+  56.418 vfs_xattr: doubleagentd port not valid
+  56.426 vfs_xattr: doubleagentd port not valid
+  56.433 vfs_xattr: doubleagentd port not valid
+  56.443 vfs_xattr: doubleagentd port not valid
+  56.455 cp: chflags: /System/Volumes/Data/private/etc/locate.rc: Operation not supported
+  56.461 vfs_xattr: doubleagentd port not valid
+  56.472 vfs_xattr: doubleagentd port not valid
+  56.486 cp: chflags: /System/Volumes/Data/private/etc/asl.conf: Operation not supported
+  56.497 vfs_xattr: doubleagentd port not valid
+  56.512 vfs_xattr: doubleagentd port not valid
+  56.524 cp: chflags: /System/Volumes/Data/private/etc/pf.os: Operation not supported
+  56.535 vfs_xattr: doubleagentd port not valid
+  56.546 cp: chflags: /System/Volumes/Data/private/etc/rpc: Operation not supported
+  56.557 vfs_xattr: doubleagentd port not valid
+  56.570 cp: chflags: /System/Volumes/Data/private/etc/master.passwd: Operation not supported
+  56.583 vfs_xattr: doubleagentd port not valid
+  56.602 cp: chflags: /System/Volumes/Data/private/etc/protocols: Operation not supported
+  56.718 vfs_xattr: doubleagentd port not valid
+  56.732 cp: chflags: /System/Volumes/Data/private/etc/services: Operation not supported
+  56.743 vfs_xattr: doubleagentd port not valid
+  56.754 cp: chflags: /System/Volumes/Data/private/etc/passwd: Operation not supported
+  56.764 vfs_xattr: doubleagentd port not valid
+  56.776 vfs_xattr: doubleagentd port not valid
+  56.788 cp: chflags: /System/Volumes/Data/private/etc/newsyslog.conf: Operation not supported
+  56.800 vfs_xattr: doubleagentd port not valid
+  56.814 cp: chflags: /System/Volumes/Data/private/etc/notify.conf: Operation not supported
+  56.848 vfs_xattr: doubleagentd port not valid
+  56.854 UVM-PID1 data ready
+  57.030 UVM-INIT pid 10 up (parent 1)
+  57.206 UVM-INIT up 19 s after kernel start
+  57.421 UVM round 3, 91 threads
+  57.432 UVM-SHELL ready (bash 3.2.57(1)-release, pid 10)
+  57.452 UVM thread 101 (boot) state 9 hint 0 event _vm_page_free_wanted+0x0 cont _vm_pageout_continue+0x0 wait_queue yes
+  57.550 UVM-VSOCK listening on port 1024

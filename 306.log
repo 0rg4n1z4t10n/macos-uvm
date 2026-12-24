@@ -1,0 +1,4 @@
+== 306
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW d-loaded-0          0.7    0.7      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 KCBOOT=1 VMM_FLAGS=-W
+ROW d-apple-0           0.8    0.8      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 KCBOOT=1 VMM_FLAGS=-W
