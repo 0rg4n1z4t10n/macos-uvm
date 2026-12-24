@@ -37,20 +37,36 @@ jobs:
     name: Build the app
     needs: parts
     if: needs.parts.outputs.app != '0'
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: The download works
+        run: arm64-boot-test/build.sh tool && arm64-boot-test/build/uvm-boot-test fetch | tail -5
       - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
-      - name: The report ends cleanly where the hypervisor is missing
-        run: |
-          "arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
-          grep -q "== 3c" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
-          codesign -d --entitlements - "arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test"
+      - run: |
+          app="arm64-boot-test/build/dmg/macOS Boot Test.app"
+          lipo -archs "$app/Contents/MacOS/BootTest" "$app/Contents/Helpers/uvm-boot-test"
+          codesign -d --entitlements - "$app/Contents/Helpers/uvm-boot-test"
+          shasum -a 256 arm64-boot-test/build/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: macos-boot-test
           path: arm64-boot-test/build/*.dmg
+
+  report:
+    name: The report ends cleanly without a hypervisor
+    needs: app
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-boot-test
+      - run: |
+          hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg macos-boot-test-*.dmg
+          "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
+          grep -q "== 3c" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
 
   rig:
     name: Check the loader under emulation

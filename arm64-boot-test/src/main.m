@@ -336,9 +336,9 @@ int main(int argc, char **argv) {
 #ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
-        if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
+        if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
         if ([cmd isEqual:@"tree"]) {
             blob b = map_file(@"devicetree.raw");
