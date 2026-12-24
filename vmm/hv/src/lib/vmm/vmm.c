@@ -57,6 +57,7 @@
 #include <xhyve/vmm/io/vpmtmr.h>
 #include <xhyve/vmm/io/vrtc.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/uvm_time.h>
 
 struct vlapic;
 
@@ -71,7 +72,6 @@ struct vcpu {
 	pthread_mutex_t lock; /* (o) protects 'state' */
 	pthread_mutex_t state_sleep_mtx;
 	pthread_cond_t state_sleep_cnd;
-	pthread_mutex_t vcpu_sleep_mtx;
 	pthread_cond_t vcpu_sleep_cnd;
 	enum vcpu_state state; /* (o) vcpu state */
 	struct vlapic *vlapic; /* (i) APIC device model */
@@ -207,7 +207,6 @@ vcpu_init(struct vm *vm, int vcpu_id, bool create)
 		vcpu_lock_init(vcpu);
 		pthread_mutex_init(&vcpu->state_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->state_sleep_cnd, NULL);
-		pthread_mutex_init(&vcpu->vcpu_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->vcpu_sleep_cnd, NULL);
 		vcpu->state = VCPU_IDLE;
 		vcpu->stats = vmm_stat_alloc();
@@ -374,6 +373,13 @@ vm_signal_pause(struct vm *vm, bool pause) {
 		}
 	}
 	pthread_mutex_unlock(&vm->hv_pause_mtx);
+
+	if (pause) {
+		for (int i = 0; i < VM_MAXCPU; i++) {
+			if (CPU_ISSET(((unsigned) i), &vm->active_cpus))
+				vcpu_notify_event(vm, i, false);
+		}
+	}
 }
 
 
@@ -421,7 +427,7 @@ static void
 vm_free_mem_seg(struct mem_seg *seg)
 {
 	if (seg->object != NULL) {
-		vmm_mem_free(seg->gpa, seg->len, seg->object);
+		vmm_ram_free(seg->gpa, seg->len, seg->object);
 	}
 
 	bzero(seg, sizeof(*seg));
@@ -547,7 +553,7 @@ vm_malloc(struct vm *vm, uint64_t gpa, size_t len)
 
 	seg = &vm->mem_segs[vm->num_mem_segs];
 
-	if ((object = vmm_mem_alloc(gpa, len)) == NULL)
+	if ((object = vmm_ram_alloc(gpa, len)) == NULL)
 		return (ENOMEM);
 
 	seg->gpa = gpa;
@@ -908,12 +914,8 @@ vm_handle_hlt(struct vm *vm, int vcpuid, bool intr_disabled)
 		 * XXX msleep_spin() cannot be interrupted by signals so
 		 * wake up periodically to check pending signals.
 		 */
-		pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-		vcpu_unlock(vcpu);
 		pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-			&vcpu->vcpu_sleep_mtx, &ts);
-		vcpu_lock(vcpu);
-		pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+			&vcpu->lock, &ts);
 		//msleep_spin(vcpu, &vcpu->mtx, wmesg, hz);
 		vcpu_require_state_locked(vcpu, VCPU_FROZEN);
 		//vmm_stat_incr(vm, vcpuid, VCPU_IDLE_TICKS, ticks - t);
@@ -1041,12 +1043,8 @@ vm_handle_suspend(struct vm *vm, int vcpuid, bool *retu)
 			VCPU_CTR0(vm, vcpuid, "Sleeping during suspend");
 			vcpu_require_state_locked(vcpu, VCPU_SLEEPING);
 
-			pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-			vcpu_unlock(vcpu);
 			pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-				&vcpu->vcpu_sleep_mtx, &ts);
-			vcpu_lock(vcpu);
-			pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+				&vcpu->lock, &ts);
 			//msleep_spin(vcpu, &vcpu->mtx, "vmsusp", hz);
 
 			vcpu_require_state_locked(vcpu, VCPU_FROZEN);
@@ -1188,7 +1186,11 @@ restart:
 			break;
 		case VM_EXITCODE_HLT:
 			intr_disabled = ((vme->u.hlt.rflags & PSL_I) == 0);
+			if (uvm_timeline && vcpuid == 0)
+				uvm_time_segment(UVM_SEG_IDLE);
 			error = vm_handle_hlt(vm, vcpuid, intr_disabled);
+			if (uvm_timeline && vcpuid == 0)
+				uvm_time_segment(UVM_SEG_HOST);
 			break;
 		case VM_EXITCODE_PAGING:
 			error = 0;

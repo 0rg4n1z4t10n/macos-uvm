@@ -928,6 +928,42 @@ blockif_delete(struct blockif_ctxt *bc, struct blockif_req *breq)
 }
 
 int
+blockif_direct(struct blockif_ctxt *bc, int write, void *buf, off_t offset,
+	size_t len)
+{
+	char *p = buf;
+	size_t chunk;
+	ssize_t n;
+
+	assert(bc->bc_magic == (int)BLOCKIF_SIG);
+	if (bc->bc_fd < 0)
+		return (EOPNOTSUPP);
+	if (write && bc->bc_rdonly)
+		return (EROFS);
+	while (len > 0) {
+		chunk = MIN(len, (size_t)16 << 20);
+		n = write ? pwrite(bc->bc_fd, p, chunk, offset) :
+		    pread(bc->bc_fd, p, chunk, offset);
+		if (n < 0 && errno == EINTR)
+			continue;
+		if (n <= 0)
+			return (n < 0 ? errno : EIO);
+		p += n;
+		offset += n;
+		len -= (size_t)n;
+	}
+	return (0);
+}
+
+int
+blockif_direct_flush(struct blockif_ctxt *bc)
+{
+
+	assert(bc->bc_magic == (int)BLOCKIF_SIG);
+	return (block_flush(bc));
+}
+
+int
 blockif_cancel(struct blockif_ctxt *bc, struct blockif_req *breq)
 {
 	struct blockif_elem *be;

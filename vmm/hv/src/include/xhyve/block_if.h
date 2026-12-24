@@ -64,3 +64,8 @@ int blockif_flush(struct blockif_ctxt *bc, struct blockif_req *breq);
 int blockif_delete(struct blockif_ctxt *bc, struct blockif_req *breq);
 int blockif_cancel(struct blockif_ctxt *bc, struct blockif_req *breq);
 int blockif_close(struct blockif_ctxt *bc);
+
+/* On the caller's thread, bypassing the request queue; 0 or an errno. */
+int blockif_direct(struct blockif_ctxt *bc, int write, void *buf, off_t offset,
+	size_t len);
+int blockif_direct_flush(struct blockif_ctxt *bc);

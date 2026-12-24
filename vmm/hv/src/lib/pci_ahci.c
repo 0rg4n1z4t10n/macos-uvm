@@ -53,6 +53,7 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/block_if.h>
 #include <xhyve/ahci.h>
+#include <xhyve/uvm_fastblk.h>
 
 #define	MAX_PORTS	6	/* Intel ICH8 AHCI supports 6 ports */
 
@@ -2376,6 +2377,8 @@ pci_ahci_init(struct pci_devinst *pi, char *opts, int atapi)
 	}
 	sc->port[0].bctx = bctxt;
 	sc->port[0].pr_sc = sc;
+	if (!atapi)
+		uvm_fastblk_register(pi, bctxt, 1);
 
 	/*
 	 * Create an identifier for the backing file. Use parts of the

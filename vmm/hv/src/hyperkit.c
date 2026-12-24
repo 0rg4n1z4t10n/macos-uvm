@@ -73,7 +73,9 @@
 #include <xhyve/firmware/kexec.h>
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/uvm_fastblk.h>
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_time.h>
 #include <xhyve/firmware/multiboot.h>
 
 #ifdef HAVE_OCAML
@@ -268,6 +270,8 @@ vcpu_thread(void *param)
 
 	if (vcpu == BSP) {
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
+		if (uvm_timeline)
+			uvm_time_event("firmware loaded");
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
@@ -615,6 +619,9 @@ vcpu_loop(int vcpu, uint64_t startrip)
 	error = xh_vm_set_register(vcpu, VM_REG_GUEST_RIP, startrip);
 	assert(error == 0);
 
+	if (uvm_timeline && vcpu == BSP)
+		uvm_time_first_run();
+
 	while (1) {
 		error = xh_vm_run(vcpu, &vmexit[vcpu]);
 		if (error != 0)
@@ -893,6 +900,10 @@ main(int argc, char *argv[])
 	size_t memsize;
 	struct sigaction sa_ign;
 
+	uvm_time_init();
+	if (uvm_timeline)
+		uvm_time_event("main");
+
 	bvmcons = 0;
 	dump_guest_memory = 0;
 	progname = basename(argv[0]);
@@ -1010,6 +1021,8 @@ main(int argc, char *argv[])
 		fprintf(stderr, "Unable to create VM (%d)\n", error);
 		exit(1);
 	}
+	if (uvm_timeline)
+		uvm_time_event("VM created");
 
 	if (guest_ncpus < 1) {
 		fprintf(stderr, "Invalid guest vCPUs (%d)\n", guest_ncpus);
@@ -1028,6 +1041,8 @@ main(int argc, char *argv[])
 		fprintf(stderr, "Unable to setup memory (%d)\n", error);
 		exit(1);
 	}
+	if (uvm_timeline)
+		uvm_time_event("memory set up");
 
 	error = init_msr();
 	if (error) {
@@ -1054,6 +1069,10 @@ main(int argc, char *argv[])
 	 */
 	if (init_pci() != 0)
 		exit(1);
+	uvm_fastblk_ports();
+	uvm_time_ports();
+	if (uvm_timeline)
+		uvm_time_event("init_pci done");
 
 	if (gdb_port != 0)
 		init_dbgport(gdb_port);
@@ -1081,6 +1100,8 @@ main(int argc, char *argv[])
 	if (bootrom()) {
 		fwctl_init();
 	}
+	if (uvm_timeline)
+		uvm_time_event("tables done");
 
 	rip = 0;
 

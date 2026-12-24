@@ -36,6 +36,7 @@
 #include <xhyve/support/specialreg.h>
 #include <xhyve/vmm/vmm.h>
 #include <xhyve/vmm/vmm_lapic.h>
+#include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/vmm/vmm_instruction_emul.h>
 #include <xhyve/vmm/vmm_callout.h>
 #include <xhyve/vmm/vmm_stat.h>
@@ -202,6 +203,7 @@ xh_vm_setup_memory(size_t len, enum vm_mmap_style vms)
 		}
 	}
 
+	vmm_ram_ready();
 	return (0);
 }
 
