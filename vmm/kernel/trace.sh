@@ -70,7 +70,7 @@ as() {
       read*) set+=",preheat_min_bytes=32768:$((${part#read} * 1024))"; env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
       hash) set+=",vm_page_bucket_count=131072" ;;
-      low) env+="UVM_VMM_LOWMEM=512"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
+      low*) part=${part#low}; env+="UVM_VMM_LOWMEM=${part:-512}"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
       kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
       buf) args+=" nbuf=2048" ;;
       colors1) args+=" colors=1" ;;
