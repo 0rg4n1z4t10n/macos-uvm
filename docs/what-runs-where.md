@@ -53,7 +53,7 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51491573145 live | 15 | 02:42 | 04:13 | 91 | 42 | between VMs | 4434 | no |
 | 51492636208 live | 15 | 02:43 | 02:43 | 1 | 0 | tiny VM writing 256 MB (hvbench) | | no |
 | 51491198646 kernel | 15 | 02:43 | 03:10 | 27 | 7 | VM starting | 1125 | no |
-| 51494900524 live | 15 | 03:20 | 03:20 | 1 | 0 | fetching and compiling, no VM | | no |
+| 51494900524 live | 15 | 03:20 | 03:20 | 1 | 0 | compiling and starting hvbench, which starts VMs | | no |
 | 51498685485 kernel | 15 | 03:27 | 04:11 | 43 | 23 | VM running | 191 | no |
 | 51500144817 live | 15 | 03:36 | 03:41 | 5 | 0 | first VM starting | 1272 | no |
 | 51503431346 live | 15 | 04:15 | 04:22 | 7 | 1 | two scripts at once | 2174 | yes |
@@ -69,21 +69,25 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51533892240 live | 15 | 07:48 | 07:52 | 4 | 2 | third VM, 9 s in; Spotlight off | 3577 | no |
 | 51538120331 kernel | 15 | | 08:05 | | 7 | between stopping one VM and starting the next; Spotlight off | about 1000 | no |
 | 51537969821 | 15 | | 08:26 | | | VM idle, about to be stopped | 1300 | no |
-| 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | waiting for GitHub |
+| 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | yes |
 | 51540482054 live | 15 | 08:34 | 08:51 | 16 | 17 | macOS VM running, 45 s after its start; Spotlight off | 3658 | no |
 | 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | waiting for GitHub |
+| 51547750477 hosts | **26** | 09:00 | 09:01 | 1 | none of ours | `hvstress` with a second VM kept open; no line of it was logged | | waiting for GitHub |
 
 What it shows so far:
 
+- **Others see it too, without any of our code.** The Lima project measured it on GitHub's Intel Macs with QEMU ([lima-vm/lima#5707](https://github.com/lima-vm/lima/pull/5707), read in a copy from November 2026): two VMs at once lost the runner in 15 of 24 jobs, one VM in none of 7; VM size and networking made no difference. The runners are virtual machines themselves, and GitHub gives no guarantee for VMs inside them.
 - **Our VMM isn't needed.** `vmm/tools/hvstress.c` repeats one step of a VM's life at a time. Creating VMs and mapping memory, 200 times each, did no harm. The Mac went silent at the next step, creating vCPUs, or at the one after, running guest code. One run so far.
 - **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
 
-- **It isn't only our logging.** GitHub confirmed all four cases that nobody cancelled early.
+- **It isn't only our logging.** GitHub confirmed all five cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
 - **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
-- **It can't be only VMs.** Three sessions went silent before their first VM (two of them in the same file copy). Those three weren't confirmed by GitHub.
+- **Two cases don't fit yet.** 51527909426 and 51531191016 were last seen copying a file, before any VM. Their logs only have one sign of life a minute, so a VM may have started unseen.
 - **Pairs look like chance.** Three pairs fell within three minutes of each other, where 24 losses in 1152 session minutes would give about two by chance. `vmm/hosts/whoami.sh` prints what identifies the host, to check for shared machines.
 - **Not free memory:** 29 MB to 4.4 GB at the end.
+
+**Until a cause or a way round is found:** one VM at a time, the next one only after the old process is gone, results saved after every boot, the most important boots first. Keeping a second VM open does not help.
 
 ## To do when the paused streams resume
 
