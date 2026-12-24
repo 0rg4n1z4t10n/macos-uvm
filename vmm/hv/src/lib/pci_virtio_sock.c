@@ -258,6 +258,7 @@ struct pci_vtsock_softc {
 	pthread_mutex_t io_mtx;
 	bool driver_ok;
 	int64_t driver_ok_at;
+	bool guest_heard;	/* a message from it since then */
 	bool guest_reset;	/* the thread hasn't cleaned up after a reset */
 
 	int kick_fd, wake_fd;	/* write to kick, poll on wake */
@@ -877,14 +878,16 @@ conn_send_pending(struct pci_vtsock_softc *sc, struct vtsock_conn *c,
 		/*
 		 * XNU drops a REQUEST without an answer when it comes between
 		 * the driver posting its RX buffers and registering with the
-		 * vsock domain, so repeat it.  A guest that did answer ignores
-		 * the repetition: it matches the connection it has.
+		 * vsock domain, so repeat it until anything has come from the
+		 * guest.  Later a repetition would only do harm: it can reach
+		 * the guest after a short connection is over.
 		 */
 		if (now < c->resend_at || client_gone(c) ||
 		    !conn_send(sc, c, VIRTIO_VSOCK_OP_REQUEST, 0))
 			return (false);
 		c->state = CONN_CONNECTING;
-		c->resend_at = now + c->resend_delay;
+		c->resend_at = sc->guest_heard ? INT64_MAX :
+			now + c->resend_delay;
 		c->resend_delay = min(c->resend_delay * 2, REQUEST_RESEND_MAX);
 		return (true);
 
@@ -993,6 +996,7 @@ tx_message(struct pci_vtsock_softc *sc, const struct virtio_sock_hdr *hdr,
 	struct vtsock_conn *c;
 
 	log_hdr("guest>host", hdr);
+	sc->guest_heard = true;
 
 	if (hdr->src_cid != sc->vssc_cfg.guest_cid && !sc->bad_cid_logged) {
 		sc->bad_cid_logged = true;
@@ -1397,6 +1401,7 @@ check_driver(struct pci_vtsock_softc *sc)
 	pthread_mutex_lock(&sc->io_mtx);
 	sc->driver_ok = true;
 	sc->driver_ok_at = now_ms();
+	sc->guest_heard = false;
 	pthread_mutex_unlock(&sc->io_mtx);
 }
 

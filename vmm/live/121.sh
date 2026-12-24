@@ -5,6 +5,9 @@ export UVM_VMM_VSOCK_DEBUG=1
 image vstrace SSHKEY=$OUT/sshkey.pub
 bench() { sudo perl -e 'alarm 120; exec @ARGV' python3 "$B/chanbench.py" --vsock vm --only "$1" 2>&1 | grep -v "^times\|^ *vsock"; }
 echo "== alone"; bench "true,1x true,4x true,16x true"
+echo "== with the device repeating requests only until the guest is heard"
+sum=$(md5 -q "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core"); make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > make.log 2>&1 || grep -A3 error make.log | head; echo "VMM before $sum, now $(md5 -q "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core")"
+cp vm/vmm.err log/121-vsock-before.txt; boot vstrace vstrace-b; bench "true,1x true,4x true,16x true"
 echo "== with a ping every 5 ms beside it"
 sudo python3 -c '
 import sys, time; sys.path.insert(0, sys.argv[1]); import uvmctl
