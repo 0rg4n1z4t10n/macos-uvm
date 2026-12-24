@@ -1,0 +1,203 @@
+/*
+ * pci_ahci.c and block_if.c on a raw image: data arrives where it belongs,
+ * and commands that make no sense end in an error the driver can clear.
+ */
+#include "ahci.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#define SECTORS 16384u
+#define SIZE (SECTORS * 512u)
+#define DMA 0x20000u	/* per slot */
+
+enum { READ_DMA = 0x25, WRITE_DMA = 0x35, READ_NCQ = 0x60, WRITE_NCQ = 0x61, FLUSH = 0xea, IDENTIFY = 0xec };
+
+extern const void *test_pci_de_ahci_hd, *test_pci_de_ahci_cd;
+static char image[] = "/tmp/test-ahci-XXXXXX";
+static int image_fd, scale = 1;
+static struct ahci_drv hd;
+static uint64_t dma;
+
+static uint8_t *data(int s) { return (vm_ram + dma + (uint32_t)s * DMA); }
+
+static bool
+wait_clear(struct ahci_drv *a, uint32_t reg, uint32_t bits)
+{
+	double end = now_s() + 5;
+
+	while (port_get(a, reg) & bits)
+		if (now_s() > end || (port_get(a, AHCI_P_IS) &
+		    (AHCI_P_IX_TFE | AHCI_P_IX_HBF)) != 0)
+			return (false);
+	return (true);
+}
+
+static void
+port_stop(struct ahci_drv *a)
+{
+	double end = now_s() + 5;
+
+	port_put(a, AHCI_P_CMD, AHCI_P_CMD_SUD | AHCI_P_CMD_POD | AHCI_P_CMD_FRE);
+	while (port_get(a, AHCI_P_CMD) & AHCI_P_CMD_CR)
+		CHECK(now_s() < end);
+	CHECK(port_get(a, AHCI_P_CI) == 0 && port_get(a, AHCI_P_SACT) == 0);
+}
+
+static void
+port_start(struct ahci_drv *a)
+{
+	port_stop(a);
+	port_put(a, AHCI_P_CLB, (uint32_t)a->clb);
+	port_put(a, AHCI_P_CLBU, 0);
+	port_put(a, AHCI_P_FB, (uint32_t)a->fb);
+	port_put(a, AHCI_P_FBU, 0);
+	port_put(a, AHCI_P_SERR, ~0u);
+	port_put(a, AHCI_P_IS, ~0u);
+	hba_put(a, AHCI_IS, ~0u);
+	hba_put(a, AHCI_GHC, AHCI_GHC_AE | AHCI_GHC_IE);
+	port_put(a, AHCI_P_IE, 0x7dc000ff);
+	port_put(a, AHCI_P_CMD, AHCI_P_CMD_SUD | AHCI_P_CMD_POD | AHCI_P_CMD_FRE | AHCI_P_CMD_ST);
+}
+
+static void
+add(struct ahci_drv *a, const void *devemu)
+{
+	a->dev = vm_add_device(devemu, image);
+	CHECK(a->dev != NULL);
+	a->clb = vm_alloc(4096);
+	a->fb = vm_alloc(4096);
+	a->ct = vm_alloc(SLOTS * CT_SIZE);
+	port_start(a);
+}
+
+/* One command on its own: true if it completed without an error. */
+static bool
+run(struct ahci_drv *a, int s)
+{
+	port_put(a, AHCI_P_IS, ~0u);
+	port_put(a, AHCI_P_CI, 1u << s);
+	return (wait_clear(a, AHCI_P_CI, 1u << s));
+}
+
+static bool
+rw(int s, uint8_t cmd, uint64_t lba, uint32_t count, int prds)
+{
+	uint32_t len = count * 512, part = len / (uint32_t)prds & ~1u;
+
+	slot_cmd(&hd, s, cmd, lba, count, prds);
+	for (int i = 0; i < prds; i++)
+		slot_prd(&hd, s, i, dma + (uint32_t)s * DMA + (uint32_t)i * part, i + 1 < prds ? part : len - (uint32_t)i * part);
+	return (true);
+}
+
+/* Reads and writes work, whatever came before. */
+static void
+works(void)
+{
+	port_start(&hd);
+	pattern(7, 0, data(0), 8192);
+	rw(0, WRITE_DMA, 100, 16, 3);
+	CHECK(run(&hd, 0));
+	memset(data(1), 0, 8192);
+	rw(1, READ_DMA, 100, 16, 2);
+	CHECK(run(&hd, 1) && pattern_ok(7, 0, data(1), 8192));
+	CHECK((port_get(&hd, AHCI_P_TFD) & 0x89) == 0);
+}
+
+static void
+test_identify(void)
+{
+	uint16_t id[256];
+
+	slot_cmd(&hd, 0, IDENTIFY, 0, 0, 1);
+	slot_prd(&hd, 0, 0, dma, 512);
+	CHECK(run(&hd, 0));
+	memcpy(id, data(0), 512);
+	CHECK(id[100] == SECTORS && id[101] == 0);
+	works();
+}
+
+/* All slots at once, over and over, with every sector checked. */
+static void
+test_queue(void)
+{
+	uint32_t seed[SLOTS];
+
+	port_start(&hd);
+	for (int round = 0; round < 100 / scale; round++)
+		for (int w = 1; w >= 0; w--) {
+			for (int s = 0; s < SLOTS; s++) {
+				if (w) {
+					seed[s] = (uint32_t)rand();
+					pattern(seed[s], 0, data(s), 65536);
+				} else
+					memset(data(s), 0, 65536);
+				rw(s, w ? WRITE_NCQ : READ_NCQ, (uint32_t)s * 128, 128, 1 + rand() % 60);
+			}
+			port_put(&hd, AHCI_P_SACT, ~0u);
+			port_put(&hd, AHCI_P_CI, ~0u);
+			CHECK(wait_clear(&hd, AHCI_P_SACT, ~0u));
+			for (int s = 0; !w && s < SLOTS; s++)
+				CHECK(pattern_ok(seed[s], 0, data(s), 65536));
+		}
+	slot_cmd(&hd, 3, FLUSH, 0, 0, 0);
+	CHECK(run(&hd, 3));
+}
+
+/* The driver gives up on commands while the disk works on them. */
+static void
+test_stop(void)
+{
+	for (int round = 0; round < 200 / scale; round++) {
+		port_start(&hd);
+		for (int s = 0; s < SLOTS; s++)
+			rw(s, READ_NCQ, (uint32_t)s * 256, 256, 8);
+		port_put(&hd, AHCI_P_SACT, ~0u);
+		port_put(&hd, AHCI_P_CI, ~0u);
+		if (round & 1)
+			usleep((useconds_t)(rand() % 200));
+		port_stop(&hd);
+		memset(data(0), 0xa5, SLOTS * DMA);
+		usleep(100);
+		for (uint32_t i = 0; i < SLOTS * DMA; i += 512)
+			CHECK(data(0)[i] == 0xa5);
+	}
+	works();
+}
+
+static void
+test_past_the_end(void)
+{
+	struct stat st;
+
+	port_start(&hd);
+	rw(0, WRITE_DMA, SECTORS - 1, 2, 1);
+	CHECK(!run(&hd, 0));
+	port_start(&hd);
+	rw(0, READ_DMA, (1ull << 48) - 1, 2, 1);
+	CHECK(!run(&hd, 0));
+	works();
+	CHECK(fstat(image_fd, &st) == 0 && st.st_size == SIZE);
+}
+
+int
+main(void)
+{
+	setvbuf(stdout, NULL, _IOLBF, 0);
+	if (getenv("TEST_SCALE") != NULL)
+		scale = atoi(getenv("TEST_SCALE"));
+	alarm(100);
+	image_fd = mkstemp(image);
+	CHECK(image_fd >= 0 && ftruncate(image_fd, SIZE) == 0);
+	add(&hd, test_pci_de_ahci_hd);
+	dma = vm_alloc(SLOTS * DMA);
+	RUN(test_identify());
+	RUN(test_queue());
+	RUN(test_stop());
+	RUN(test_past_the_end());
+	unlink(image);
+	_exit(0);
+}
