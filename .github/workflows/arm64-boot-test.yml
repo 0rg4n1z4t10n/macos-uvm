@@ -41,7 +41,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: arm64-boot-test/build.sh
+      - run: VERSION=$(cat arm64-boot-test/app/release) arm64-boot-test/build.sh
+      - name: The report ends cleanly where the hypervisor is missing
+        run: |
+          "arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
+          grep -q "== 3c" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
+          codesign -d --entitlements - "arm64-boot-test/build/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-boot-test

@@ -196,7 +196,8 @@ static NSString *sysctl_text(const char *name) {
     return @(b);
 }
 
-static NSString *run_self(NSArray<NSString *> *args, int limit, int *status) {
+static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
+    int ended = 0, *status = &ended;
     char path[4096];
     uint32_t n = sizeof path;
     _NSGetExecutablePath(path, &n);
@@ -220,13 +221,20 @@ static NSString *run_self(NSArray<NSString *> *args, int limit, int *status) {
     dispatch_resume(t);
     NSMutableData *all = [NSMutableData data];
     char buf[4096];
-    for (ssize_t r; (r = read(fd[0], buf, sizeof buf)) > 0;) [all appendBytes:buf length:(NSUInteger)r];
+    for (ssize_t r; (r = read(fd[0], buf, sizeof buf)) > 0;) {
+        [all appendBytes:buf length:(NSUInteger)r];
+        if (show) fwrite(buf, 1, (size_t)r, stdout), fflush(stdout);
+    }
     close(fd[0]);
     waitpid(pid, status, 0);
     child = 0;
     dispatch_source_cancel(t);
     NSString *s = [[NSString alloc] initWithData:all encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:all encoding:NSISOLatin1StringEncoding];
-    if (WIFSIGNALED(*status)) s = [s stringByAppendingFormat:@"ended by signal %d\n", WTERMSIG(*status)];
+    if (WIFSIGNALED(*status)) {
+        NSString *how = [NSString stringWithFormat:@"ended by signal %d\n", WTERMSIG(*status)];
+        if (show) printf("%s", how.UTF8String);
+        s = [s stringByAppendingString:how];
+    }
     return s;
 }
 
@@ -253,47 +261,62 @@ static int report(void) {
     printf("host %s, macOS %s (%s), %.0f GB\n", sysctl_text("machdep.cpu.brand_string").UTF8String,
            sysctl_text("kern.osproductversion").UTF8String, sysctl_text("kern.osversion").UTF8String,
            (double)NSProcessInfo.processInfo.physicalMemory / (1 << 30));
-    int st = 0;
-    printf("\n== 1. What the hypervisor allows\n%s", run_self(@[@"probe"], 30, &st).UTF8String);
+    printf("\n== 1. What the hypervisor allows\n");
+    run_self(@[@"probe"], 30, true);
     printf("\n== 2. Parts from Apple's restore image\n");
     if (fetch_all(nil)) {
         printf("stopped: the parts couldn't be downloaded\n");
         return 1;
     }
-    bool reached[2];
-    for (int full = 0; full < 2; full++) {
-        printf("\n== 3%c. Kernel boot with its log, %s\n", 'a' + full, full ? "every device listed" : "only the devices it needs");
-        NSMutableArray *a = [@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"30", @"--after-ms", @"5000"] mutableCopy];
-        if (!full) [a addObject:@"--minimal-tree"];
-        NSString *log = run_self(a, 60, &st);
-        reached[full] = stage(log, @"first_program") >= 0;
-        if (full && reached[0] && reached[1]) printf("Reached the first program too, after %.1f ms.\n%s", stage(log, @"first_program"), trouble(log).UTF8String);
-        else printf("%s", log.UTF8String);
+    double limit = now_ms() + 10 * 60 * 1000;
+    static const struct { const char *title, *options[2]; } tries[] = {
+        {"only the devices it needs", {"--minimal-tree", NULL}},
+        {"every device listed", {NULL, NULL}},
+        {"only the devices it needs, one set of keys for everything", {"--minimal-tree", "--shared-keys"}},
+    };
+    int works = -1;
+    for (int i = 0; i < 3; i++) {
+        if (i == 2 && works >= 0) break;
+        printf("\n== 3%c. Kernel boot with its log, %s\n", 'a' + i, tries[i].title);
+        NSMutableArray *a = [@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"75", @"--after-ms", @"5000"] mutableCopy];
+        for (int k = 0; k < 2; k++) if (tries[i].options[k]) [a addObject:@(tries[i].options[k])];
+        NSString *log = run_self(a, 100, works < 0);
+        double first = stage(log, @"first_program");
+        if (works >= 0 && first >= 0) printf("Reached the first program too, after %.1f ms.\n%s", first, trouble(log).UTF8String);
+        else if (works >= 0) printf("%s", log.UTF8String);
+        if (works < 0 && first >= 0) works = i;
     }
-    if (!reached[0] && !reached[1]) {
+    if (works < 0) {
         printf("\nThe kernel didn't reach its first program, so there are no timings to take.\nend of report\n");
         return 1;
     }
-    bool minimal = reached[0];
-    printf("\n== 4. Quiet boots, times in ms, %s\n", minimal ? "only the devices it needs" : "every device listed");
-    printf("%-27s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
-    struct { int cpus, mem; const char *option, *label; } sets[] = {{1, 2048, "", ""}, {4, 2048, "", ""}, {4, 4096, "", ""},
-        {4, 4096, "--shared-keys", " shared keys"}, {4, 4096, "--map-disk", " mapped disk"}, {4, 8192, "", ""}};
+    printf("\n== 4. Quiet boots, times in ms, %s\n", tries[works].title);
+    printf("%-29s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
+    static const struct { int cpus, mem; const char *options[2], *label; } sets[] = {
+        {1, 2048, {"", ""}, ""}, {4, 2048, {"", ""}, ""}, {4, 4096, {"", ""}, ""}, {4, 4096, {"--shared-keys", ""}, "shared keys"},
+        {4, 4096, {"--map-disk", ""}, "mapped disk"}, {4, 4096, {"--sample-us", "2000"}, "fewer checks"}, {4, 8192, {"", ""}, ""}};
     NSString *last = @"";
     for (size_t i = 0; i < sizeof sets / sizeof *sets; i++) {
         for (int k = 0; k < 3; k++) {
-            NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
-            if (*sets[i].option) [a addObject:@(sets[i].option)];
-            if (minimal) [a addObject:@"--minimal-tree"];
-            NSString *out = run_self(a, 40, &st);
-            double first = stage(out, @"first_program");
-            printf("%d cpu, %d MB%-12s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, sets[i].label,
-                   k + 1, stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), first);
-            if (first < 0) {
-                printf("%s", trouble(out).UTF8String);
+            if (now_ms() > limit) {
+                printf("stopped: the time for this report is up\n");
+                i = sizeof sets / sizeof *sets;
                 break;
             }
-            last = out;
+            NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
+            for (int o = 0; o < 2; o++) {
+                if (*sets[i].options[o]) [a addObject:@(sets[i].options[o])];
+                if (tries[works].options[o]) [a addObject:@(tries[works].options[o])];
+            }
+            NSString *out = run_self(a, 40, false);
+            double first = stage(out, @"first_program");
+            printf("%d cpu, %d MB %-12s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, sets[i].label, k + 1,
+                   stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), first);
+            if (first < 0) {
+                printf("%s", out.UTF8String);
+                break;
+            }
+            if (!*sets[i].label) last = out;
         }
     }
     printf("\n== 5. Detail of the last quiet boot\n%s", last.UTF8String);

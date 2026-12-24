@@ -132,6 +132,10 @@ static NSData *extract(NSString *name) {
     return e[0].intValue == 8 ? decompress(raw, e[2].unsignedLongLongValue, COMPRESSION_ZLIB) : nil;
 }
 
+/* macOS 27.3.1 (26C91), the version that the loader was checked with. */
+static NSString *tested_image =
+    @"https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw";
+
 static NSURL *ask_apple(void) {
 #ifndef __arm64__
     return nil;
@@ -148,7 +152,7 @@ static NSURL *ask_apple(void) {
         }
         dispatch_semaphore_signal(s);
     }];
-    dispatch_semaphore_wait(s, DISPATCH_TIME_FOREVER);
+    if (dispatch_semaphore_wait(s, dispatch_time(DISPATCH_TIME_NOW, 60 * NSEC_PER_SEC))) return nil;
     return u;
 #endif
 }
@@ -187,7 +191,11 @@ int fetch_all(NSString *url_text) {
         printf("%s", have.UTF8String);
         return 0;
     }
-    image = url_text ? [NSURL URLWithString:url_text] : ask_apple();
+    image = [NSURL URLWithString:url_text ?: tested_image];
+    if (!url_text && !get(0, 4)) {
+        printf("the tested image isn't there any more, asking for the current one\n");
+        image = ask_apple();
+    }
     if (!image) return -1;
     if (![image.scheme isEqual:@"https"] || !([image.host isEqual:@"updates.cdn-apple.com"])) {
         fprintf(stderr, "the restore image isn't on Apple's download server\n");

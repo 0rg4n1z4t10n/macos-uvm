@@ -48,7 +48,7 @@ struct ContentView: View {
         ("Downloads", "@DOWNLOAD@ from Apple's download server, once. Nothing is uploaded."),
         ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test. Remove Files deletes it."),
         ("Permissions", "None. No administrator password and no change to system settings."),
-        ("Load", "Up to 8 GB of memory and four processor cores, for a few minutes."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 

@@ -16,6 +16,7 @@ bool decode_access(uint32_t in, access_t *a) {
         return true;
     }
     if ((in >> 27 & 7) != 7 || (in >> 25 & 1)) return false;
+    if (!(in >> 24 & 1) && (in >> 21 & 1) && !(in >> 10 & 3)) return false;
     a->size = 1u << size;
     if (a->simd) {
         if (opc & 2) {

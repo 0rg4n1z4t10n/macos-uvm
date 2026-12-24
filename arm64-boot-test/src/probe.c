@@ -46,7 +46,11 @@ static int run(const void *code, uint64_t *count) {
     int ec;
     for (;;) {
         HV_OK(hv_vcpu_run(V));
-        if (X->reason != HV_EXIT_REASON_EXCEPTION) { ec = -1; break; }
+        if (X->reason != HV_EXIT_REASON_EXCEPTION) {
+            if (X->reason != HV_EXIT_REASON_CANCELED) printf("probe unexpected exit reason %u\n", (unsigned)X->reason);
+            ec = -1;
+            break;
+        }
         ec = (int)(X->exception.syndrome >> 26 & 63);
         if (ec == 0x16 && (X->exception.syndrome & 0xffff) == 1) { if (count) ++*count; continue; }
         if (ec == 0x01) {
@@ -78,6 +82,13 @@ int probe_run(void) {
     vm_defaults(&m, 64, 1);
     size_t region = 0;
     HV_OK(hv_gic_get_redistributor_region_size(&region));
+    size_t da = 0, ra = 0;
+    uint32_t spi = 0, spis = 0;
+    HV_OK(hv_gic_get_distributor_base_alignment(&da));
+    HV_OK(hv_gic_get_redistributor_base_alignment(&ra));
+    HV_OK(hv_gic_get_spi_interrupt_range(&spi, &spis));
+    printf("probe gic_alignment %#zx %#zx spis from %u, %u of them\n", da, ra, spi, spis);
+    printf("probe ipa_bits %u gicd %#llx size %#llx gicr %#llx size %#llx region %#zx\n", ipa, m.gicd, m.gicd_size, m.gicr, m.gicr_size, region);
     ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
     memcpy(ram, pg_start, (size_t)(pg_end - pg_start));
     sys_icache_invalidate(ram, (size_t)(pg_end - pg_start));
@@ -90,11 +101,6 @@ int probe_run(void) {
     HV_OK(hv_vcpu_create(&V, &X, cfg));
     HV_OK(hv_vcpu_set_sys_reg(V, HV_SYS_REG_MPIDR_EL1, 0x80000000));
     printf("probe vcpu_create_ms %.3f\n", now_ms() - t);
-    size_t da = 0, ra = 0;
-    HV_OK(hv_gic_get_distributor_base_alignment(&da));
-    HV_OK(hv_gic_get_redistributor_base_alignment(&ra));
-    printf("probe gic_alignment %#zx %#zx\n", da, ra);
-    printf("probe ipa_bits %u gicd_size %#llx gicr_region %#zx\n", ipa, m.gicd_size, region);
 
     static const uint64_t ids[] = {0xc1000000, 0xc1000001, 0xc1000002, 0xc1000003, 0xc1000004, 0xc1000005, 0xc1000006, 0xc10000f0, 0};
     uint8_t *data = ram + 0x100000;

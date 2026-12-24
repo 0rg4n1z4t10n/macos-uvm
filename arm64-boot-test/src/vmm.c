@@ -126,9 +126,11 @@ static uint64_t translate(cpu_t *c, uint64_t va) {
     return ~0ull;
 }
 
+static char line[1024];
+static size_t line_len;
+
 static void uart_char(char ch) {
-    static char line[1024];
-    static size_t n;
+#define n line_len
     static double at;
     if (n == 0) at = now_ms();
     if (!first_text_ms) first_text_ms = at;
@@ -141,9 +143,10 @@ static void uart_char(char ch) {
     printf("log %9.2f %s\n", at - enter_ms, line);
     n = 0;
     if (strstr(line, "panic(cpu") && !panic_ms) panic_ms = now_ms();
+#undef n
 }
 
-typedef struct { uint64_t page, reads, writes; } mmio_count;
+typedef struct { uint64_t page, reads, writes, pc, first, value; } mmio_count;
 static mmio_count seen[64];
 
 static bool aes_mem(void *ctx, uint64_t pa, void *buf, uint32_t len, bool write) {
@@ -171,7 +174,7 @@ static uint64_t aes_access(uint32_t off, unsigned size, bool write, uint64_t v) 
     return r;
 }
 
-static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
+static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint64_t v) {
     n_mmio++;
     if (pa >= M->gicd && pa < M->gicr + M->gicr_size) {
         static int told;
@@ -179,7 +182,7 @@ static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
     }
     for (int i = 0; i < 64; i++) {
         if (seen[i].page && seen[i].page != pa >> 16 << 16) continue;
-        seen[i].page = pa >> 16 << 16;
+        if (!seen[i].page) seen[i] = (mmio_count){.page = pa >> 16 << 16, .pc = pc, .first = pa, .value = write ? v : 0};
         if (write) seen[i].writes++; else seen[i].reads++;
         break;
     }
@@ -194,6 +197,7 @@ static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
     if (pa >> 12 == M->rtc >> 12) {
         off &= 0xfff;
         if (off == 0) return (uint64_t)time(NULL);
+        if (off == 0xc) return 1;
         if (off >= 0xfe0) return pl031_id[(off - 0xfe0) / 4];
         return 0;
     }
@@ -223,7 +227,7 @@ static bool mmio_decode(cpu_t *c, uint64_t pa) {
         }
         for (unsigned o = 0; o < a.size; o += 8) {
             unsigned s = a.size < 8 ? a.size : 8;
-            uint64_t got = device(pa + i * a.size + o, s, !a.load, q[o / 8]);
+            uint64_t got = device(pc_of(c), pa + i * a.size + o, s, !a.load, q[o / 8]);
             if (a.load) q[o / 8] = s == 8 ? got : got & ((1ull << s * 8) - 1);
         }
         if (!a.load) continue;
@@ -249,7 +253,8 @@ static bool mmio_decode(cpu_t *c, uint64_t pa) {
 static void data_abort(cpu_t *c, uint64_t esr, uint64_t pa) {
     if (!(esr >> 24 & 1)) {
         if (!mmio_decode(c, pa)) {
-            printf("note a device access at %#llx from %#llx couldn't be decoded\n", pa, pc_of(c));
+            uint32_t *in = ram_at(translate(c, pc_of(c)), 4);
+            printf("note a device access at %#llx from %#llx couldn't be decoded: %#x\n", pa, pc_of(c), in ? *in : 0);
             stop("undecoded device access");
             return;
         }
@@ -257,7 +262,7 @@ static void data_abort(cpu_t *c, uint64_t esr, uint64_t pa) {
         unsigned size = 1u << (esr >> 22 & 3), rt = esr >> 16 & 31;
         bool write = esr >> 6 & 1;
         uint64_t v = write ? reg(c, rt) : 0;
-        v = device(pa, size, write, v);
+        v = device(pc_of(c), pa, size, write, v);
         if (!write) {
             if (size < 8) v &= (1ull << size * 8) - 1;
             if (esr >> 21 & 1) v = (uint64_t)((int64_t)(v << (64 - size * 8)) >> (64 - size * 8));
@@ -292,7 +297,7 @@ static void set_all_keys(cpu_t *c) {
 /* The public framework has no separate A keys for user space, so the per-process diversifier can't be honoured. */
 static void key_call(cpu_t *c) {
     uint64_t f = reg(c, 0);
-    n_keys[f & 7]++;
+    if (!n_keys[f & 7]++) printf("stage first_key_call_%llu %.2f\n", f & 7, now_ms() - enter_ms);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f != 0xc1000000 && f != 0xc1000003 && f != 0xc1000004) {
         printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
@@ -436,7 +441,12 @@ static void *cpu_main(void *arg) {
     wait_for_start(c);
 
     while (!atomic_load(&stopping)) {
-        HV_OK(hv_vcpu_run(c->vcpu));
+        hv_return_t ran = hv_vcpu_run(c->vcpu);
+        if (ran != HV_SUCCESS) {
+            printf("note cpu %d: hv_vcpu_run returned %#x\n", c->id, (unsigned)ran);
+            stop("the hypervisor refused to run a processor");
+            break;
+        }
         if (c->exit->reason == HV_EXIT_REASON_CANCELED) {
             sample(c);
             continue;
@@ -447,6 +457,7 @@ static void *cpu_main(void *arg) {
             continue;
         }
         if (c->exit->reason != HV_EXIT_REASON_EXCEPTION) {
+            printf("note cpu %d: exit reason %u\n", c->id, (unsigned)c->exit->reason);
             stop("unknown exit from Hypervisor.framework");
             break;
         }
@@ -472,6 +483,18 @@ static void *cpu_main(void *arg) {
     if (sys(c, HV_SYS_REG_ESR_EL1))
         printf("cpu %d last exception esr %#llx elr %#llx far %#llx\n", c->id, sys(c, HV_SYS_REG_ESR_EL1),
                sys(c, HV_SYS_REG_ELR_EL1), sys(c, HV_SYS_REG_FAR_EL1));
+    printf("cpu %d state lr %#llx sp0 %#llx sp1 %#llx spsr %#llx vbar %#llx sctlr %#llx ttbr1 %#llx x0 %#llx x1 %#llx\n", c->id, reg(c, 30),
+           sys(c, HV_SYS_REG_SP_EL0), sys(c, HV_SYS_REG_SP_EL1), sys(c, HV_SYS_REG_SPSR_EL1), sys(c, HV_SYS_REG_VBAR_EL1),
+           sys(c, HV_SYS_REG_SCTLR_EL1), sys(c, HV_SYS_REG_TTBR1_EL1), reg(c, 0), reg(c, 1));
+    printf("cpu %d called from", c->id);
+    uint64_t fp = reg(c, 29);
+    for (int i = 0; i < 16; i++) {
+        uint64_t *frame = fp ? ram_at(translate(c, fp), 16) : NULL;
+        if (!frame || !frame[1]) break;
+        printf(" %#llx", frame[1] >> 55 & 1 ? frame[1] | 0xffff800000000000ull : frame[1] & 0x7fffffffffffull);
+        fp = frame[0];
+    }
+    printf("\n");
 out:
     atomic_store(&c->finished, 1);
     hv_vcpu_destroy(c->vcpu);
@@ -540,7 +563,10 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         pthread_join(cpus[i].thread, NULL);
     }
     double stopped = now_ms();
+    if (line_len) uart_char('\n');
 
+    printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
+           l->virt_base, l->entry_pa);
     printf("stage enter_kernel_after_start %.2f\n", enter_ms - process_start_ms);
     if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - enter_ms);
     printf("stopped after %.0f ms: %s\n", stopped - enter_ms, stop_reason);
@@ -556,7 +582,8 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
                k >> 1 & 15, k >> 17 & 7, regs_seen[i].n, regs_seen[i].pc, regs_seen[i].value);
     }
     for (int i = 0; i < 64 && seen[i].page; i++)
-        printf("device %#llx reads=%llu writes=%llu\n", seen[i].page, seen[i].reads, seen[i].writes);
+        printf("device %#llx reads=%llu writes=%llu first=%#llx from %#llx value %#llx\n", seen[i].page, seen[i].reads, seen[i].writes,
+               seen[i].first, seen[i].pc, seen[i].value);
     qsort(hist, sizeof hist / sizeof *hist, sizeof *hist, by_count);
     for (int i = 0; i < 25 && hist[i].n; i++)
         printf("time %5.1f%% %s\n", 100.0 * (double)hist[i].n / (double)n_samples, hist[i].name);
