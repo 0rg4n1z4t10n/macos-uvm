@@ -194,17 +194,25 @@ static bool is_new(const char *disk)
 int disks_main(int argc, char **argv)
 {
 	struct statfs root;
+	struct stat root_folder, node;
 	int boot = -1;
 	(void)argc;
 	(void)argv;
+	if (stat("/", &root_folder) < 0)
+		root_folder.st_dev = 0;
 	if (statfs("/", &root) == 0)
 		sscanf(root.f_mntfromname, "/dev/disk%d", &boot);
 	for (int quiet = 0, nap = 2; quiet < QUIET_MS; quiet += nap) {
 		DIR *d = opendir("/dev");
 		for (struct dirent *e; d && (e = readdir(d));) {
 			int disk, slice, end = 0;
+			char path[32];
 			if (sscanf(e->d_name, "disk%ds%d%n", &disk, &slice, &end) != 2 || e->d_name[end] ||
 			    disk == boot || !is_new(e->d_name))
+				continue;
+			/* An HFS+ root is mounted from "root_device", not from /dev/diskN. */
+			snprintf(path, sizeof path, "/dev/%s", e->d_name);
+			if (stat(path, &node) == 0 && node.st_rdev == root_folder.st_dev)
 				continue;
 			mount_disk(e->d_name);
 			quiet = 0;
