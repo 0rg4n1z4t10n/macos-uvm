@@ -2,7 +2,7 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# Usage: [MODE=session] [EARLY=1] [PID1=1] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -58,6 +58,10 @@ if [ -n "${EARLY:-}" ]; then
   sudo chmod u+w "$rc"
   printf '\n/usr/local/uvm/init.sh > /dev/console 2>&1 < /dev/null &\n' | sudo tee -a "$rc" >/dev/null
   sudo chmod 555 "$rc"
+fi
+if [ -n "${PID1:-}" ]; then
+  [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
+  sudo install -m 755 -o root -g wheel "$here/pid1.sh" "$sys/sbin/launchd"
 fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
