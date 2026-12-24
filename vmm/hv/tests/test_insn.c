@@ -274,21 +274,17 @@ test_forms(void)
 		test_form(&forms[i]);
 }
 
-/* add, or, and, sub, xor and cmp in all their encodings */
+/* add to cmp in all their encodings */
 static void
 test_arithmetic(void)
 {
 	static const struct { const char *name; uint16_t undef, f; } ops[] = {
-		{ "add", 0, LOCK }, { "or", AF, LOCK }, { NULL, 0, 0 }, { NULL, 0, 0 },
+		{ "add", 0, LOCK }, { "or", AF, LOCK }, { "adc", 0, LOCK }, { "sbb", 0, LOCK },
 		{ "and", AF, LOCK }, { "sub", 0, LOCK }, { "xor", AF, LOCK }, { "cmp", 0, 0 }
 	};
 
 	for (int op = 0; op < 8; op++) {
-		if (ops[op].name == NULL)
-			continue;
 		for (int form = 0; form < 7; form++) {
-			if (form >= 4 && op != 7 && (form == 4 || (op != 1 && op != 4)))
-				continue;
 			static const uint8_t group[] = { 0x80, 0x81, 0x83 };
 			struct form f = { ops[op].name, 0, 0, (uint8_t)(op << 3 | form), -1, 0, 0, ops[op].undef };
 
