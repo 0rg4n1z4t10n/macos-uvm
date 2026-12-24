@@ -67,12 +67,16 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51532258574 live | 15 | 07:18 | 07:36 | 18 | 19 | one second after a clean VM stop | 2490 | no |
 | 51532098847 hosts | **26** | 07:07 | 07:44 | 37 | 17 | VM shutting down | 1098 | waiting for GitHub |
 | 51533892240 live | 15 | 07:48 | 07:52 | 4 | 2 | third VM, 9 s in; Spotlight off | 3577 | no |
+| 51538120331 kernel | 15 | | 08:05 | | 7 | between stopping one VM and starting the next; Spotlight off | about 1000 | no |
+| 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | waiting for GitHub |
 
 What it shows so far:
 
+- **A bare VM is enough.** The last row's VMs had 1 GB, ran for about two seconds each, and nothing else ran beside them.
+
 - **It isn't only our logging.** GitHub confirmed all three cases that nobody cancelled early.
-- **macOS 26 doesn't prevent it.** The first session there went silent after 17 VM starts.
-- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (18 losses in 235 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
+- **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
+- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
 - **It can't be only VMs.** Three sessions went silent before their first VM (two of them in the same file copy). Those three weren't confirmed by GitHub.
 - **Not free memory:** 29 MB to 4.4 GB at the end.
 
