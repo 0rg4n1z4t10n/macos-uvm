@@ -15,7 +15,12 @@ publish() {
 }
 try() {
   git log -1 --format='%h %s'
-  command -v qemu-system-aarch64 > /dev/null || { HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet qemu 2>&1 | tail -3; echo "[QEMU ready at $SECONDS s]"; }
+  if [ "$(uname -m)" = arm64 ]; then
+    command -v qemu-system-aarch64 > /dev/null || brew install --quiet qemu 2>&1 | tail -3
+  else
+    scripts/probe/install-qemu.sh 2>&1; export PATH=/opt/local/bin:$PATH
+  fi
+  echo "[QEMU ready at $SECONDS s]"
   arm64-boot-test/build.sh $([ "$(uname -m)" = arm64 ] || echo tool) 2>&1 && echo "[built at $SECONDS s]" && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
 }
 while :; do
