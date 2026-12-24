@@ -29,7 +29,7 @@ jobs:
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
           guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux
           clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
-          ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
+          sudo ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
           for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
       - id: c
         env:
