@@ -1,0 +1,46 @@
+== 196
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 87 s:  "disk": {"volume": "F774E2F6-3D15-8BA1-B26C-23DE08D18A96", "disk": 2192089088, "files": 47447
+ROW hfs-later-191  2.84 2.95 2.67 | guest: start 2.207473 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.908 pmap_initialized | 1.143 kernproc | 1.219 gIOCatalogue
+ROW hfs-new-191    3.00 3.07 2.91 | guest: start 2.441914 pr
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.734 pmap_initialized | 0.978 kernproc | 1.048 gIOCatalogue
+ROW hfs-new-192    2.34 2.40 2.26 | guest: start 1.858046 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.710 pmap_initialized | 0.897 kernproc | 0.960 gIOCatalogue
+ROW hfs-later-192  2.53 2.59 2.45 | guest: start 1.994901 pr
+kcboot: kext list 222462 bytes, was 4326396 (38 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.818 pmap_initialized | 1.106 kernproc | 1.177 gIOCatalogue
+ROW hfs-later-193  2.97 3.13 2.94 | guest: start 2.321097 pr
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.922 pmap_initialized | 1.144 kernproc | 1.213 gIOCatalogue
+ROW hfs-new-193    3.66 3.77 3.54 | guest: start 2.804494 pr
+kcboot: kext list 222462 bytes, was 4326396 (59 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.112 pmap_initialized | 1.331 kernproc | 1.428 gIOCatalogue
+ROW hfs-new-194    3.68 3.76 3.53 | guest: start 3.009469 pr
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.874 pmap_initialized | 1.114 kernproc | 1.185 gIOCatalogue

@@ -1,0 +1,42 @@
+cat: /usr/local/uvm/changed: No such file or directory
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+lo0: ::1
+lo0: fe80::1%lo0
+en0: 192.168.65.4
+route to 1.1.1.1: from 192.168.65.4
+getaddrinfo            github.com: 100.96 ms, 0 (ok) 20.169.109.160
+getaddrinfo again      github.com: 2.62 ms, 0 (ok) 20.169.109.160
+getaddrinfo ADDRCONFIG github.com: 2.53 ms, 0 (ok) 20.169.109.160
+gethostbyname          github.com: 4.07 ms, github.com
+res_query              github.com: 33.88 ms, 44 bytes
+getaddrinfo            ipv6.google.com: 70.71 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      ipv6.google.com: 3.37 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG ipv6.google.com: 3.14 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          ipv6.google.com: 3.88 ms, Unknown host
+res_query              ipv6.google.com: 7.89 ms, 104 bytes
+getaddrinfo            no-such-name.invalid: 56.87 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      no-such-name.invalid: 3.94 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG no-such-name.invalid: 3.39 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          no-such-name.invalid: 4.72 ms, Unknown host
+res_query              no-such-name.invalid: 6.55 ms, -1 bytes
+getnameinfo            192.0.2.7: 23.55 ms, 8 nodename nor servname provided, or not known
+getaddrinfo            localhost: 5.24 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo again      localhost: 2.75 ms, 0 (ok) ::1 127.0.0.1
+getaddrinfo ADDRCONFIG localhost: 3.43 ms, 0 (ok) ::1 127.0.0.1
+gethostbyname          localhost: 2.59 ms, localhost
+res_query              localhost: 10.48 ms, -1 bytes
+== no server answers
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.0.2.1
+lo0: 127.0.0.1
+lo0: ::1
+lo0: fe80::1%lo0
+en0: 192.168.65.4
+route to 1.1.1.1: from 192.168.65.4
+getaddrinfo            example.com: 10010.93 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo again      example.com: 10005.66 ms, 8 (nodename nor servname provided, or not known)
+getaddrinfo ADDRCONFIG example.com: 10004.73 ms, 8 (nodename nor servname provided, or not known)
+gethostbyname          example.com: 10005.65 ms, Unknown host
+res_query              example.com: 15007.92 ms, -1 bytes

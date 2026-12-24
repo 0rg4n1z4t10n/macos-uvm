@@ -1,0 +1,32 @@
+ready at Thu Dec 24 21:03:57 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J1779G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Thu Dec 24 21:01:16 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 4e:ef:bd:b5:c8:44, gateway MAC 16:9d:99:f7:43:64, public address 13.105.117.22
+hfs-soak1 {"host_time": 1798146473.750056, "t": 6.1025, "t_connected": 6.0994, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 4897064072, "listenNs": 4900749074, "nowNs": 4904920168}}
+hfs-soak1 {"command_ms": 157.5, "status": 0, "t": 6.2614}
+hfs-soak2 {"host_time": 1798146504.340865, "t": 3.6071, "t_connected": 3.5761, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3053825997, "listenNs": 3061853791, "nowNs": 3097632473}}
+hfs-soak2 {"command_ms": 3873.0, "status": 0, "t": 7.4812}
+hfs-soak3 {"host_time": 1798146530.513584, "t": 2.9743, "t_connected": 2.9687, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2393533517, "listenNs": 2398072807, "nowNs": 2406424485}}
+hfs-soak3 {"command_ms": 128.1, "status": 0, "t": 3.1033}
+hfs-soak4 {"host_time": 1798146553.605797, "t": 2.9762, "t_connected": 2.973, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2371999295, "listenNs": 2377617961, "nowNs": 2383968549}}
+hfs-soak4 {"command_ms": 142.6, "status": 0, "t": 3.1195}
+hfs-soak5 {"host_time": 1798146576.895133, "t": 2.9986, "t_connected": 2.9939, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2402746534, "listenNs": 2409077749, "nowNs": 2417388564}}
+hfs-soak5 {"command_ms": 136.1, "status": 0, "t": 3.1355}
+hfs-soak6 {"host_time": 1798146599.066767, "t": 3.6757, "t_connected": 3.671, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3127629672, "listenNs": 3134011420, "nowNs": 3140618895}}
+hfs-soak6 {"command_ms": 138.7, "status": 0, "t": 3.8149}
+hfs-soak7 {"host_time": 1798146623.073348, "t": 3.1677, "t_connected": 3.1632, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2621771935, "listenNs": 2636289266, "nowNs": 2641741274}}
+hfs-soak7 {"command_ms": 179.2, "status": 0, "t": 3.3477}
+hfs-soak8 {"host_time": 1798146647.606089, "t": 3.7886, "t_connected": 3.7829, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3125206222, "listenNs": 3138740738, "nowNs": 3147313067}}
+hfs-soak8 {"command_ms": 162.4, "status": 0, "t": 3.9516}
+hfs-soak9 {"host_time": 1798146670.247354, "t": 3.2901, "t_connected": 3.2849, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2715543657, "listenNs": 2724079807, "nowNs": 2735109675}}
+hfs-soak9 {"command_ms": 221.3, "status": 0, "t": 3.5121}
+hfs-soak10 {"host_time": 1798146693.583676, "t": 3.4375, "t_connected": 3.4292, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2881380439, "listenNs": 2893523403, "nowNs": 2904441565}}
+hfs-soak10 {"command_ms": 149.6, "status": 0, "t": 3.5879}
+hfs-quiet-171 {"host_time": 1798146918.736438, "t": 3.5956, "t_connected": 3.5927, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3008900036, "listenNs": 3025219273, "nowNs": 3031486818}}
+hfs-quiet-171 {"command_ms": 257.6, "status": 0, "t": 3.8538}
+hfs-apple-171 {"host_time": 1798146926.200238, "t": 3.676, "t_connected": 3.6728, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3166491437, "listenNs": 3172440961, "nowNs": 3181895853}}
+hfs-apple-171 {"command_ms": 122.5, "status": 0, "t": 3.7992}
+hfs-apple-172 {"host_time": 1798146935.014947, "t": 4.4453, "t_connected": 4.4432, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3757591433, "listenNs": 3765044932, "nowNs": 3768809857}}
+hfs-apple-172 {"command_ms": 139.6, "status": 0, "t": 4.5854}
+hfs-quiet-172 {"host_time": 1798146998.116504, "t": 3.0798, "t_connected": 3.0785, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2587634924, "listenNs": 2593958148, "nowNs": 2599531749}}
+hfs-quiet-172 {"command_ms": 107.4, "status": 0, "t": 3.1885}
+hfs-quiet-173 {"host_time": 1798147060.671654, "t": 4.129, "t_connected": 4.1202, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 3428354082, "listenNs": 3473059354, "nowNs": 3501237985}}
+hfs-quiet-173 {"command_ms": 166.8, "status": 0, "t": 4.2963}

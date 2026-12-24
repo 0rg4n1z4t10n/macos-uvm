@@ -1,0 +1,14 @@
+22:24:56
+System-wide memory free percentage: 90%
+Pages free:                                4610.
+Pages wired down:                        348366.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+12989   6320  64.5   00:03 /usr/local/opt/perl/bin/perl /usr/local/bin/shasum -a 256 /Users/runner/work/macos-uvm/macos-uvm/out/mnt/System/Library/Tem
+  983  35564  51.8   07:21 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2155775440
+12982   3852  12.5   00:04 /System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Support/AMPLibraryAgent --launchd
+  154  10760   8.9   08:45 /usr/libexec/runningboardd
+  996  81824   6.0   07:18 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+ps: stdout: Broken pipe

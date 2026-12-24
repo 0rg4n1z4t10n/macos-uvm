@@ -1,0 +1,120 @@
+== 192
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnet made in 67 s:  "disk": {"volume": "F661A47C-E040-80CB-803B-F9BF5F2D22E1", "disk": 2192076800, "files": 47446, 
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 94 s:  "disk": {"volume": "89940447-7731-8EDF-A521-A0B6C7E9C210", "disk": 2192080896, "files": 47447, 
+ROW hfs-quiet-171  4.71 4.87 4.58 | guest: start 3.990342 pr
+kcboot: kext list 222462 bytes, was 4326396 (48 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.132 pmap_initialized | 1.395 kernproc | 1.489 gIOCatalogue
+NET hfs-quiet-171 address 5.70 started 5.73 lookup_(34_ms) 5.76 connected 5.79 answer_HTTP/1.1_301 5.81
+ROW hfs-apple-171  3.21 3.37 3.15 | guest: start 2.516132 pr
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.929 pmap_initialized | 1.185 kernproc | 1.265 gIOCatalogue
+NET hfs-apple-171 address 4.28 started 4.30 lookup_(1185_ms) 5.49 connected 5.52 answer_HTTP/1.1_301 5.54
+ROW hfs-apple-172  3.47 3.64 3.41 | guest: start 2.704375 pr
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.113 pmap_initialized | 1.395 kernproc | 1.527 gIOCatalogue
+NET hfs-apple-172 address 4.45 started 4.46 lookup_(1079_ms) 5.54 connected 5.57 answer_HTTP/1.1_301 5.60
+ROW hfs-quiet-172  3.31 3.47 3.27 | guest: start 2.689716 pr
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (27 ms)
+kcboot: 125 kexts left out (2 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.010 pmap_initialized | 1.263 kernproc | 1.355 gIOCatalogue
+NET hfs-quiet-172 address 4.30 started 4.34 lookup_(42_ms) 4.38 connected 4.41 answer_HTTP/1.1_301 4.43
+ROW hfs-quiet-173  2.96 3.07 2.88 | guest: start 2.325776 pr
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.891 pmap_initialized | 1.110 kernproc | 1.189 gIOCatalogue
+NET hfs-quiet-173 address 3.99 started 4.02 lookup_(38_ms) 4.06 connected 4.09 answer_HTTP/1.1_301 4.12
+ROW hfs-apple-173  4.25 4.40 4.16 | guest: start 3.505444 pr
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.090 pmap_initialized | 1.429 kernproc | 1.619 gIOCatalogue
+NET hfs-apple-173 address 5.26 started 5.28 lookup_(1208_ms) 6.49 connected 6.53 answer_HTTP/1.1_301 6.55
+ROW hfs-apple-174  3.13 3.24 3.05 | guest: start 2.500520 pr
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (12 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.930 pmap_initialized | 1.203 kernproc | 1.299 gIOCatalogue
+NET hfs-apple-174 address 4.05 started 4.08 lookup_(1285_ms) 5.37 connected 5.40 answer_HTTP/1.1_301 5.42
+ROW hfs-quiet-174  3.23 3.36 3.17 | guest: start 2.581522 pr
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (29 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.973 pmap_initialized | 1.241 kernproc | 1.332 gIOCatalogue
+NET hfs-quiet-174 address 4.32 started 4.36 lookup_(42_ms) 4.40 connected 4.43 answer_HTTP/1.1_301 4.46
+ROW hfs-quiet-175  4.09 4.24 3.96 | guest: start 3.022245 pr
+kcboot: kext list 222462 bytes, was 4326396 (66 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.375 pmap_initialized | 1.725 kernproc | 1.829 gIOCatalogue
+NET hfs-quiet-175 address 5.05 started 5.07 lookup_(38_ms) 5.11 connected 5.14 answer_HTTP/1.1_301 5.16
+ROW hfs-apple-175  3.36 3.48 3.28 | guest: start 2.677371 pr
+kcboot: kext list 222462 bytes, was 4326396 (53 ms)
+kcboot: no __LINKEDIT in memory (10 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.004 pmap_initialized | 1.233 kernproc | 1.319 gIOCatalogue
+NET hfs-apple-175 address 4.59 started 4.62 lookup_(1164_ms) 5.78 connected 5.81 answer_HTTP/1.1_301 5.84
+ROW hfs-apple-176  3.79 3.94 3.70 | guest: start 3.055564 pr
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.986 pmap_initialized | 1.256 kernproc | 1.340 gIOCatalogue
+NET hfs-apple-176 address 4.83 started 4.87 lookup_(1278_ms) 6.15 connected 6.18 answer_HTTP/1.1_301 6.21
+ROW hfs-quiet-176  3.33 3.48 3.29 | guest: start 2.673143 pr
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.908 pmap_initialized | 1.133 kernproc | 1.216 gIOCatalogue
+NET hfs-quiet-176 address 4.44 started 4.49 lookup_(69_ms) 4.56 connected 4.59 answer_HTTP/1.1_301 4.63
+             init    start services   listen      now  command start on
+apple         229      693      713      789      797      937     3560  6 starts, first command faster than apple in 0 of 6
+quiet         252      750      768      822      830      975     3475  6 starts, first command faster than apple in 2 of 6
+          kernproc  root-cmd per speed
+apple         1.24      1.02      0.80  8 starts
+quiet         1.26      0.95      0.73  9 starts
+1c1
+< cat: /usr/local/uvm/changed: No such file or directory
+---
+> libnetwork
+7,11c7,11
+< en0: 192.168.65.4
+< route to 1.1.1.1: from 192.168.65.4
+< getaddrinfo            github.com: N ms, 0 (ok) 20.169.109.160
+< getaddrinfo again      github.com: N ms, 0 (ok) 20.169.109.160
+< getaddrinfo ADDRCONFIG github.com: N ms, 0 (ok) 20.169.109.160
+---
+> en0: 192.168.65.5
+> route to 1.1.1.1: from 192.168.65.5
+> getaddrinfo            github.com: N ms, 0 (ok) 172.182.252.133
+> getaddrinfo again      github.com: N ms, 0 (ok) 172.182.252.133
+> getaddrinfo ADDRCONFIG github.com: N ms, 0 (ok) 172.182.252.133
+36,37c36,37
+< en0: 192.168.65.4
+< route to 1.1.1.1: from 192.168.65.4
+---
+> en0: 192.168.65.5
+> route to 1.1.1.1: from 192.168.65.5
+[exit 1 after 444 s]

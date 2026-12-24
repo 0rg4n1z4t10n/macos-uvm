@@ -1,0 +1,63 @@
+== 193
+make: `build/hostfs' is up to date.
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 98, in main
+    f.truncate()
+    ~~~~~~~~~~^^
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 104, in <module>
+    main(p, look)
+    ~~~~^^^^^^^^^
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/recovery/resign.py", line 66, in main
+    with open(path, "rb" if look else "r+b") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+ROW hfs-later-161  - - - | guest: agent 
+kcboot: kext list 222462 bytes, was 4326396 (106 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+last lines of hfs-later-161:
+2.727 pmap_initialized | 3.672 kernproc | 3.828 gIOCatalogue
+ROW hfs-aside-161  2.56 2.68 2.46 | guest: start 1.900568 pr
+kcboot: kext list 222462 bytes, was 4326396 (65 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.898 pmap_initialized | 1.089 kernproc | 1.159 gIOCatalogue
+ROW hfs-bash-161   2.97 3.05 2.91 | guest: start 2.448003 pr
+kcboot: kext list 222462 bytes, was 4326396 (53 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.783 pmap_initialized | 1.017 kernproc | 1.095 gIOCatalogue
+ROW hfs-shell-161  3.95 4.06 3.73 | guest: start 2.884827 pr
+kcboot: kext list 222462 bytes, was 4326396 (81 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.510 pmap_initialized | 1.865 kernproc | 1.973 gIOCatalogue
+ROW hfs-new-161    2.91 3.02 2.77 | guest: start 2.243638 pr
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (16 ms)
+kcboot: 125 kexts left out (4 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.910 pmap_initialized | 1.117 kernproc | 1.186 gIOCatalogue
+NET hfs-new-161 address 3.73 started 3.74 lookup_(35_ms) 3.78 connected 3.81 answer_HTTP/1.1_301 3.83
+hw.memsize: 4294967296
+118307 6481314611
+118307 6481314611
+118307 6481314611
+118307 6481314611
+118307 6481314611
+217802 6353007411
+477386 5380825907
+765203 4077597491
+1021657 3480806195
+1021657 3006477107
+3830215036 265
+743711295 265

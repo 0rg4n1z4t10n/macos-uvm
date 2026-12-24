@@ -1,0 +1,40 @@
+== 192
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsnet made in 96 s:  "disk": {"volume": "0D2944F7-9F10-8A20-97C1-6733B91B6F15", "disk": 2192076800, "files": 47446, 
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 77 s:  "disk": {"volume": "654EA7E8-7F4B-8ABE-BCA2-66E40C7DAEFD", "disk": 2192080896, "files": 47447, 
+ROW hfs-quiet-171  3.60 3.85 3.58 | guest: start 2.726963 pr
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.003 pmap_initialized | 1.216 kernproc | 1.290 gIOCatalogue
+NET hfs-quiet-171 address 5.26 started 5.31 lookup_(73_ms) 5.38 connected 5.44 answer_HTTP/1.1_301 5.47
+ROW hfs-apple-171  3.68 3.80 3.63 | guest: start 3.079039 pr
+kcboot: kext list 222462 bytes, was 4326396 (51 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.879 pmap_initialized | 1.149 kernproc | 1.367 gIOCatalogue
+NET hfs-apple-171 address 4.57 started 4.62 lookup_(1174_ms) 5.79 connected 5.82 answer_HTTP/1.1_301 5.84
+ROW hfs-apple-172  4.45 4.59 4.34 | guest: start 3.681094 pr
+kcboot: kext list 222462 bytes, was 4326396 (49 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.471 pmap_initialized | 1.865 kernproc | 1.987 gIOCatalogue
+NET hfs-apple-172 address 5.40 started 5.42 lookup_(1243_ms) 6.66 connected 6.69 answer_HTTP/1.1_301 6.71
+ROW hfs-quiet-172  3.08 3.19 3.01 | guest: start 2.520492 pr
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.910 pmap_initialized | 1.171 kernproc | 1.257 gIOCatalogue
+NET hfs-quiet-172 address 3.90 started 3.92 lookup_(34_ms) 3.95 connected 3.98 answer_HTTP/1.1_301 4.00
+ROW hfs-quiet-173  4.13 4.30 4.03 | guest: start 3.319370 pr
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.009 pmap_initialized | 1.325 kernproc | 1.448 gIOCatalogue
+NET hfs-quiet-173 address 5.09 started 5.13 lookup_(41_ms) 5.17 connected 5.20 answer_HTTP/1.1_301 5.22

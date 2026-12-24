@@ -1,0 +1,42 @@
+== 191
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 144 s:  "disk": {"volume": "569AFB34-B29B-89EB-9739-B523176EC809", "disk": 2191753216, "files": 47451
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 21:07 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 21:07 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 21:07 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 21:07 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 21:07 com.github.uvm.test.plist
+"disk2" ejected.
+ROW hfs-soak1      6.10 6.26 5.65 | guest: start 4.774115 pr
+SOAK 1: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak2      3.61 7.48 7.30 | guest: start 2.991673 pr
+SOAK 2: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak3      2.97 3.10 2.87 | guest: start 2.330939 pr
+SOAK 3: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak4      2.98 3.12 2.89 | guest: start 2.311421 pr
+SOAK 4: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak5      3.00 3.14 2.92 | guest: start 2.338822 pr
+SOAK 5: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak6      3.68 3.81 3.65 | guest: start 3.058052 pr
+SOAK 6: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak7      3.17 3.35 3.16 | guest: start 2.546859 pr
+SOAK 7: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak8      3.79 3.95 3.73 | guest: start 3.049861 pr
+SOAK 8: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak9      3.29 3.51 3.29 | guest: start 2.637964 pr
+SOAK 9: 16 answers, 0 failed, layer 2, its service 1
+ROW hfs-soak10     3.44 3.59 3.39 | guest: start 2.801893 pr
+SOAK 10: 16 answers, 0 failed, layer 2, its service 1
+0 of 10 went wrong
+[exit 0 after 487 s]
