@@ -1,0 +1,198 @@
+== 11
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 1 s
+mkrecovery: recovery inspected at 1 s
+mkrecovery: image changed at 1 s
+mkrecovery: image written at 2 s
+first serial output      7.295 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           15.722 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        20.602 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init                22.914 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            22.914 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 23.211 s  load_init_program: attempting to load /sbin/launchd
+uvm init                54.719 s  UVM-INIT pid 72 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1351
+  54.719 UVM-INIT pid 72 up
+  55.327 UVM-INIT up 33 s after kernel start
+  56.328 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+
+real	1m38.121s
+user	0m1.159s
+sys	0m1.189s
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Darwin localhost 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64 x86_64
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+/tmp
+/dev/disk2s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk2s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk2s3 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s1   1.3Gi   1.0Gi   124Mi    90%     59k  1.3M    4%   /
+devfs          179Ki   179Ki     0Bi   100%     618     0  100%   /dev
+/dev/disk2s2   1.3Gi    74Mi   124Mi    38%      62  1.3M    0%   /System/Volumes/Preboot
+/dev/disk2s3   1.3Gi   1.0Mi   124Mi     1%       1  1.3M    0%   /System/Volumes/VM
+tmpfs          2.5Gi   7.1Mi   2.5Gi     1%    1.6k  998k    0%   /System/Volumes/Data
+tmpfs           32Mi   4.0Ki    32Mi     1%       3  1.0M    0%   /Volumes
+.fseventsd
+total 24
+drwxr-xr-x  5 root  admin   160 Dec 23 23:11 .
+drwxr-xr-x  3 root  admin    96 Dec 23 23:11 ..
+-rwxr-xr-x  1 root  wheel  2637 Dec 23 23:11 init.sh
+-rw-r--r--  1 root  admin     8 Dec 23 23:11 mode
+-rwxr-xr-x  1 root  wheel  2074 Dec 23 23:11 shell.sh
+zsh: missing
+python3: missing
+git: missing
+sshd: /usr/sbin/sshd
+ssh-keygen: missing
+scp: /usr/bin/scp
+nc: /usr/bin/nc
+base64: missing
+openssl: missing
+stty: /bin/stty
+dscl: /usr/bin/dscl
+launchctl: /bin/launchctl
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128 
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+	nd6 options=201<PERFORMNUD,DAD>
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+     157
+PID	Status	Label
+-	0	com.apple.mobile.obliteration
+-	0	com.apple.security.cryptexd
+-	0	com.apple.CoreAuthentication.daemon
+148	0	com.apple.coreservicesd
+-	0	com.apple.cvmsServ
+-	0	com.apple.hdiejectd
+-	0	com.apple.storagekitd
+-	0	com.apple.storereceiptinstaller
+-	0	com.apple.mobileactivationd
+-	0	com.apple.iconservices.iconservicesagent
+-	0	com.apple.asr
+-	0	com.apple.audiomxd
+63	0	com.apple.syslogd
+-	0	com.apple.afpfs_checkafp
+-	0	com.apple.AppSSOAgent.login
+-	0	com.apple.diagnosticservicesd
+68	0	com.apple.securityd
+-	0	com.apple.ocspd
+46	0	com.apple.UserEventAgent-System
+-	0	com.apple.bosreporter
+-	0	com.apple.diskimagesiod
+-	0	com.apple.installd
+-	0	com.apple.system_installd
+-	0	com.apple.automation.trampoline
+-	0	com.apple.lightsoutmanagementRecoveryOSd
+55	0	com.apple.logd
+118	0	com.apple.tccd.system
+-	0	com.apple.applekeystored
+61	0	com.apple.kernelmanagerd
+-	0	com.apple.ctkd
+-	0	com.apple.xpc.roleaccountd
+-	0	com.apple.mDNSResponderHelper.reloaded
+-	0	com.apple.findmymacmessenger
+-	0	com.apple.secinitd
+-	0	com.apple.fskit.fskit_helper
+-	0	com.apple.kuncd
+-	0	com.apple.corecaptured
+-	0	com.apple.diskimagesiod.spb
+-	0	com.apple.filesystems.userfs_helper
+75	0	com.apple.KernelEventAgent
+-	0	com.apple.hidd
+-	78	com.apple.cmio.registerassistantservice
+-	0	com.apple.kernelmanager_helper
+-	0	com.apple.runningboardd
+-	0	com.apple.tzlinkd
+-	0	com.apple.tmp_cleaner
+137	0	com.apple.filesystems.fskitd
+-	0	com.apple.diagnosticd
+50	0	com.apple.powerd
+-	0	com.apple.mobile.NRDUpdated
+-	0	com.apple.airportd
+-	0	com.apple.audio.coreaudiod
+-	0	com.apple.akd
+60	0	com.apple.iconservices.iconservicesd
+161	0	com.apple.containermanagerd.system
+-	0	com.apple.systemkeychain
+-	0	com.apple.filesystems.userfsd
+-	0	com.apple.storeaccountd
+-	0	com.apple.appleh16camerad
+-	0	com.apple.SCHelper
+152	0	com.apple.lsd
+67	0	com.apple.timed
+-	0	com.apple.storeuid
+70	0	com.apple.displaypolicyd
+112	0	com.apple.pluginkit.pkd
+-	0	com.apple.alf
+77	0	com.apple.bluetoothd
+93	0	com.apple.logd_helper
+-	0	com.apple.TrustEvaluationAgent.system
+-	0	com.apple.newsyslog
+-	0	com.apple.taskgated
+-	0	com.apple.GSSCred
+-	0	com.apple.audio.systemsoundserverd
+49	0	com.apple.configd
+-	0	com.apple.fontmover
+-	0	com.apple.trustdFileHelper
+56	0	com.apple.icloud.findmydeviced
+-	0	com.apple.BlueTool
+-	0	com.apple.AppleQEMUGuestAgent
+-	0	com.apple.security.authtrampoline
+-	0	com.apple.DesktopServicesHelper
+-	0	com.apple.diskimagesiod.ram
+-	0	com.apple.SecureBackupDaemon
+69	0	com.apple.locationd
+-	0	com.apple.storedownloadd
+-	0	com.apple.Kerberos.kcm
+-	0	com.apple.coreservices.sharedfilelistd
+-	0	com.apple.pboard
+-	0	com.apple.efilogin-helper
+78	0	com.apple.notifyd
+47	0	com.apple.wifiFirmwareLoader
+-	0	com.apple.ReportSystemMemory
+48	0	com.apple.fseventsd
+-	0	com.apple.FileCoordination
+-	0	com.apple.audio.AudioComponentRegistrar
+-	0	com.apple.srp-mdns-proxy
+-	0	com.apple.AssetCacheLocatorService
+53	0	com.apple.remoted
+-	0	com.apple.InstallerDiagnostics.installerdiagd
+-	0	com.apple.diskmanagementstartup
+59	0	com.apple.dfrRecoveryd
+-	0	com.apple.SubmitDiagInfo
+-	0	com.apple.ContainerMigrationService
+-	0	com.apple.AppSSODaemon
+-	0	com.apple.bootinstalld
+-	0	com.apple.corestorage.corestoragehelperd
+-	0	com.apple.ReportCrash.Root
+165	0	com.apple.trustd
+-	0	com.apple.storeassetd
+-	0	com.apple.ioupsd
+-	0	com.apple.logd_reporter
+71	0	com.apple.distnoted.xpc.daemon
+-	0	com.apple.mDNSResponder.reloaded
+-	0	com.apple.bridgeOSUpdateProxy
+74	0	com.apple.bsd.dirhelper
+76	0	com.apple.mobile.usermanagerd
+-	0	com.apple.findmymacd
+108	0	com.apple.cfprefsd.xpc.daemon
+-	0	com.apple.xartstorageremoted
+put /tmp/hello.txt -> 0:       11 bytes
+hello file
+  54.719 UVM-INIT pid 72 up
+  55.327 UVM-INIT up 33 s after kernel start
+[exit 0 after 126 s]

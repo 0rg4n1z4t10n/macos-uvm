@@ -1,0 +1,76 @@
+== 16
+#!/bin/sh
+# Copyright 2000-2019, Apple Inc.
+
+#
+#
+# NOTICE! 
+# Most of rc.cdrom is in rc.install temporarily while portions ar"AppleKeyStore":7832:77: unexpected session uid: -1 requested by: bluetoothd (77)
+#
+#
+
+echo "rc.cdrom -- Arguments:[$@]"
+
+#
+# mount root_device to update vnode information
+#
+mount -u -o ro /
+
+#
+# Sanity check date & time. Pin to 4/1/1976.
+#
+if [ `date +%s` -lt 197193600 ]; then
+  date 040100001976
+fi
+
+#
+# Prepare PreLogin storage for use.
+#
+/usr/libexec/rc.prelogindata
+
+#
+# Run BaseSystem Early Boot Tasks
+#
+/usr/libexec/bs-early-tasks "$1"
+===
+total 24
+drwxr-xr-x   3 root  wheel    88 Nov  5 08:22 .
+drwxr-xr-x  71 root  wheel  6424 Dec 23 23:17 ..
+drwxr-xr-x   2 root  wheel     0 Oct 12 08:37 config
+bs-data-tasks
+rc.basesystem_shutdown
+rc.prelogindata
+rc.temporaryDataVolume
+rc.temporaryDataVolume.sh
+rc_script_wrapper
+##
+# Common setup for startup scripts.
+##
+# Copyright 1998-2002 Apple Computer, Inc.
+##
+/dev/console
+Flushed %lld logs [limit: %d]
+LogFileVerboseMetaLimit
+LogToConsole
+OnDemand
+Operating in pure on-demand mode. Ignoring events
+Please switch away from OnDemand to KeepAlive.
+PureOnDemand
+This key does not do anything: OnDemand
+_fflush
+_xpc_create_from_serialization
+_xpc_make_serialization
+com.apple.xpc.launchd.serialq
+entering ondemand mode
+exiting ondemand mode
+failed to serialized value for key: %s
+in initial on-demand
+launchd_log_serial=
+launchd_log_verbose_meta_limit=
+launchd_verbose_coalition_logs=
+on-demand count = %d
+pended nondemand spawn = %s
+pended nondemand spawn failed: %d
+pending spawn, domain in on-demand-only mode: %s
+underflow of on-demand count
+[exit 0 after 6 s]

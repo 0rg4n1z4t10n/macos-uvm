@@ -1,0 +1,14 @@
+== 24
+== early-noserial: 108 serial lines
+ 107.446 UVM-INIT waited 197 x 0.1 s for /dev/cu.serial1
+ 107.468 UVM-INIT pid 43 up (parent 1)
+ 107.753 UVM-INIT up 79 s after kernel start
+ 107.938 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+shell answers at 84 s after kernel start
+keepsyms=1
+== early-serial: 656 serial lines
+  65.990 UVM-INIT pid 43 up (parent 1)
+  66.228 UVM-INIT up 36 s after kernel start
+  66.500 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+shell answers at 51 s after kernel start
+serial=3

@@ -1,0 +1,6 @@
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 3 s

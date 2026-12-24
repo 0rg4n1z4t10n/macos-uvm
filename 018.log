@@ -1,0 +1,34 @@
+== 18
+== base: 1207 serial lines
+kernel banner           21.252 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+launchd                 30.708 s  load_init_program: attempting to load /sbin/launchd
+uvm init                74.444 s  UVM-INIT pid 72 up (parent 1)
+uvm init done          -
+  74.444 UVM-INIT pid 72 up (parent 1)
+  75.565 UVM-INIT up 46 s after kernel start
+  77.283 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+  37.404 com.apple.xpc.launchd|2026-12-23 23:33:14.463806 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+  66.509 com.apple.xpc.launchd|2026-12-23 23:33:36.267899 (system) <Notice>: exiting ondemand mode
+  76.411 com.apple.xpc.launchd|2026-12-23 23:33:44.176853 (system/com.github.uvm.init [72]) <Notice>: xpcproxy spawned with pid 72
+== quiet: 1464 serial lines
+kernel banner           22.788 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+launchd                 12.596 s  00:637 00:005 AAPL: #[EB|MBA:NV] <"serial=3 launchd_log_serial=0">
+uvm init                87.652 s  UVM-INIT pid 72 up (parent 1)
+uvm init done          -
+  87.652 UVM-INIT pid 72 up (parent 1)
+  88.011 UVM-INIT up 52 s after kernel start
+  88.831 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+  38.824 com.apple.xpc.launchd|2026-12-23 23:35:10.552230 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+  69.075 com.apple.xpc.launchd|2026-12-23 23:35:33.853263 (system) <Notice>: exiting ondemand mode
+  73.988 com.apple.xpc.launchd|2026-12-23 23:35:45.724276 (system/com.github.uvm.init [72]) <Notice>: xpcproxy spawned with pid 72
+  80.518 com.apple.xpc.launchd|2026-12-23 23:35:47.964253 (system/com.github.uvm.init [72]) <Notice>: Successfully spawned init.sh[72] becau
+== early: 649 serial lines
+kernel banner           23.027 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+launchd                 12.428 s  00:454 00:005 AAPL: #[EB|MBA:NV] <"serial=3 launchd_log_serial=0">
+uvm init                60.268 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+  60.268 UVM-INIT pid 43 up (parent 1)
+  60.430 UVM-INIT up 25 s after kernel start
+  60.716 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+  41.284 com.apple.xpc.launchd|2026-12-23 23:37:19.631588 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+[exit 0 after 355 s]

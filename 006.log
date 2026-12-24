@@ -1,0 +1,37 @@
+== 6
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:33 fb-180.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:33 fb-185.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:33 fb-190.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:33 fb-195.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-200.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-205.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-210.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-215.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-220.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-225.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-230.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-235.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:34 fb-240.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:35 fb-245.ppm
+-rw-r--r--   1 runner  staff  3072016 Dec 23 22:35 fb-250.ppm
+fbuf: hv_vm_map at 0xc2000000: 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+fbuf: picture changed at 0.39 s
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc2000000: 0
+fbuf: hv_vm_unmap at 0xc2000000: 0
+fbuf: hv_vm_map at 0xc0000000: 0
+fbuf: picture changed at 3.30 s
+fbuf: picture changed at 7.43 s
+fbuf: picture changed at 8.68 s
+fbuf: picture changed at 9.92 s
+fbuf: picture changed at 19.92 s
+fbuf: picture changed at 23.07 s
+[exit 0 after 6 s]

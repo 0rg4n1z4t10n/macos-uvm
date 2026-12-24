@@ -1,0 +1,26 @@
+== 7
+first serial output     10.188 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           21.361 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        26.243 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                29.427 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            29.427 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 29.925 s  load_init_program: attempting to load /sbin/launchd
+uvm init                75.234 s  UVM-INIT pid 72 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1492
+  75.234 UVM-INIT pid 72 up
+  76.854 UVM-INIT up 48 s after kernel start
+  81.162 UVM-INIT mounted /dev/disk1s1
+  81.200 UVM-INIT up 52 s after kernel start
+  81.209 UVM-INIT data volume: /Volumes/uvmdata (after 1 polls)
+  81.297 UVM-INIT work dir: /Volumes/uvmdata/work
+  81.450 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+
+real	1m54.354s
+user	0m1.415s
+sys	0m3.155s
+  21.207 09:232 00:006 AAPL: #[EB|LOG:EXITBS:START] 2026-12-23T22:46:16
+[exit 0 after 121 s]

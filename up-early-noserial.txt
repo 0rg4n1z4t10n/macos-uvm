@@ -1,0 +1,23 @@
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 1 s
+mkrecovery: recovery inspected at 1 s
+mkrecovery: image changed at 2 s
+mkrecovery: image written at 2 s
+no kernel after 45 s: Enter at OpenCore's menu
+first serial output     10.018 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               107.468 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           108
+ 107.446 UVM-INIT waited 197 x 0.1 s for /dev/cu.serial1
+ 107.468 UVM-INIT pid 43 up (parent 1)
+ 107.753 UVM-INIT up 79 s after kernel start
+ 107.938 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)

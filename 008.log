@@ -1,0 +1,32 @@
+== 8
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 2 s
+mkrecovery: image written at 2 s
+first serial output      8.294 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.046 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        21.720 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                24.850 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            24.850 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 25.228 s  load_init_program: attempting to load /sbin/launchd
+uvm init                61.856 s  UVM-INIT pid 72 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           2523
+  61.856 UVM-INIT pid 72 up
+  62.592 UVM-INIT up 38 s after kernel start
+ 104.984 UVM-INIT mounted /dev/disk3s1
+ 105.021 UVM-INIT up 80 s after kernel start
+ 105.032 UVM-INIT data volume: /Volumes/uvmdata (after 9 polls)
+ 105.082 UVM-INIT work dir: /Volumes/uvmdata/work
+ 105.197 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+
+real	2m10.718s
+user	0m1.631s
+sys	0m1.791s
+put /tmp/hello.txt -> 1:
+[exit 0 after 141 s]

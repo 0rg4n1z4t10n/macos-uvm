@@ -1,0 +1,31 @@
+== 10
+disk5s1	macOS Base System
+disk5s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 2 s
+mkrecovery: image written at 2 s
+first serial output      7.202 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           14.768 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        18.370 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init                21.298 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            21.298 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 21.719 s  load_init_program: attempting to load /sbin/launchd
+uvm init                51.041 s  UVM-INIT pid 72 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           2424
+  51.041 UVM-INIT pid 72 up
+  51.664 UVM-INIT up 31 s after kernel start
+
+real	6m10.120s
+user	0m3.266s
+sys	0m3.164s
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+vmsh: no answer from the VM's shell
+[exit 1 after 527 s]

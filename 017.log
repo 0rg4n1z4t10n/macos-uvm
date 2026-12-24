@@ -1,0 +1,32 @@
+== 17
+== base: 3259 serial lines
+  65.297 UVM-INIT pid 72 up
+  66.541 UVM-INIT up 39 s after kernel start
+  68.700 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+ 114.390 UVM-INIT data volume /Volumes/uvmdata at 87 s after kernel start
+  32.627 com.apple.xpc.launchd|2026-12-23 23:16:24.459935 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+  54.658 com.apple.xpc.launchd|2026-12-23 23:16:37.492130 (system) <Notice>: exiting ondemand mode
+  59.221 com.apple.xpc.launchd|2026-12-23 23:16:50.919900 (system/com.github.uvm.init [72]) <Notice>: xpcproxy spawned with pid 72
+  70.887 com.apple.xpc.launchd|2026-12-23 23:16:52.980510 (system/com.github.uvm.init [72]) <Notice>: Successfully spawned init.sh[72] becau
+ 511.528 UVM-O 16457941 exiting ondemand mode
+== quiet: 3262 serial lines
+  65.297 UVM-INIT pid 72 up
+  66.541 UVM-INIT up 39 s after kernel start
+  68.700 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+ 114.390 UVM-INIT data volume /Volumes/uvmdata at 87 s after kernel start
+  32.627 com.apple.xpc.launchd|2026-12-23 23:16:24.459935 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+  54.658 com.apple.xpc.launchd|2026-12-23 23:16:37.492130 (system) <Notice>: exiting ondemand mode
+  59.221 com.apple.xpc.launchd|2026-12-23 23:16:50.919900 (system/com.github.uvm.init [72]) <Notice>: xpcproxy spawned with pid 72
+  70.887 com.apple.xpc.launchd|2026-12-23 23:16:52.980510 (system/com.github.uvm.init [72]) <Notice>: Successfully spawned init.sh[72] becau
+ 511.528 UVM-O 16457941 exiting ondemand mode
+== early: 3262 serial lines
+  65.297 UVM-INIT pid 72 up
+  66.541 UVM-INIT up 39 s after kernel start
+  68.700 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+ 114.390 UVM-INIT data volume /Volumes/uvmdata at 87 s after kernel start
+  32.627 com.apple.xpc.launchd|2026-12-23 23:16:24.459935 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+  54.658 com.apple.xpc.launchd|2026-12-23 23:16:37.492130 (system) <Notice>: exiting ondemand mode
+  59.221 com.apple.xpc.launchd|2026-12-23 23:16:50.919900 (system/com.github.uvm.init [72]) <Notice>: xpcproxy spawned with pid 72
+  70.887 com.apple.xpc.launchd|2026-12-23 23:16:52.980510 (system/com.github.uvm.init [72]) <Notice>: Successfully spawned init.sh[72] becau
+ 511.528 UVM-O 16457941 exiting ondemand mode
+[exit 0 after 73 s]

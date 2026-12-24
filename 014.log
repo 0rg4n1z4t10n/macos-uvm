@@ -1,0 +1,31 @@
+== 14
+-rwxr-xr-x  1 root  wheel  1072432 Oct 12 08:22 /usr/libexec/opendirectoryd
+system/com.apple.opendirectoryd = {
+	active count = 2
+	path = /System/Library/LaunchDaemons/com.apple.opendirectorydInstaller.plist
+	type = LaunchDaemon
+	state = running
+com.apple.opendirectorydInstaller.plist
+Bootstrap failed: 5: Input/output error
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+id: sshd: no such user
+uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),20(staff),29(certusers),80(admin)
+Privilege separation user sshd does not exist
+cat: /tmp/uvm-ssh/sshd.log: No such file or directory
+ssh: connect to host 192.168.65.2 port 22: Connection refused
+
+real	0m1.019s
+user	0m0.004s
+sys	0m0.005s
+ssh: connect to host 192.168.65.2 port 22: Connection refused
+scp: Connection closed
+
+real	0m1.028s
+user	0m0.008s
+sys	0m0.009s
+ssh: connect to host 192.168.65.2 port 22: Connection refused
+cat: /tmp/uvm-ssh/sshd.log: No such file or directory
+[exit 0 after 19 s]

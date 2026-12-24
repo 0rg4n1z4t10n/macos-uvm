@@ -1,0 +1,8 @@
+== 21
+vm/fb/fb-280.ppm
+  21.486 #[EB|LOG:EXITBS:END] _
+  21.489 #[EB.BST.FBS|-]
+  21.491 #[EB|B:BOOT]
+  21.495 #[EB|LOG:HANDOFF TO XNU] _
+  21.504 ======== End of efiboot serial output. ========
+[exit 0 after 7 s]

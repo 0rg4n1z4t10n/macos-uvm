@@ -1,0 +1,20 @@
+disk6s1	macOS Base System
+disk6s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 4 s
+no kernel after 45 s: Enter at OpenCore's menu
+no kernel after 90 s: Enter at OpenCore's menu
+first serial output      9.336 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           105

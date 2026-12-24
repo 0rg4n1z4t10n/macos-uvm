@@ -1,0 +1,151 @@
+== 15
+lrwxr-xr-x  1 root  wheel    30 Dec 23 23:16 /etc/rc.cdrom -> /usr/libexec/rc_script_wrapper
+-r-xr-xr-x  1 root  wheel   509 Oct 15 07:53 /etc/rc.cdrom.sh
+-rw-r--r--  1 root  wheel  1560 Oct 12 08:39 /etc/rc.common
+
+/System/Library/Templates/Data/private/etc/:
+total 704
+drwxr-xr-x  38 root  wheel    1216 Nov  5 08:22 .
+drwxr-xr-x   6 root  wheel     192 Nov  5 08:22 ..
+drwxr-xr-x   6 root  wheel     192 Nov  5 08:22 asl
+-rw-r--r--   1 root  wheel    1051 Oct 12 06:39 asl.conf
+-rw-r--r--   1 root  wheel     149 Oct 12 09:00 auto_home
+-rw-r--r--   1 root  wheel     195 Oct 12 09:00 auto_master
+-rw-r--r--   1 root  wheel    1932 Oct 12 09:00 autofs.conf
+-r--r--r--   1 root  wheel     265 Oct 12 06:39 bashrc
+-rw-r--r--   1 root  wheel    9309 Oct 12 09:23 bashrc_Apple_Terminal
+-rw-r--r--   1 root  wheel    5678 Oct 12 08:03 gettytab
+-rw-r--r--   1 root  wheel    3904 Oct 12 08:03 group
+-rw-r--r--   1 root  wheel     213 Oct 12 08:03 hosts
+-rw-r--r--   1 root  wheel       0 Oct 12 08:03 kern_loader.conf
+lrwxr-xr-x   1 root  wheel      36 Nov  5 08:22 localtime -> /var/db/timezone/zoneinfo/US/Pacific
+-rw-r--r--   1 root  wheel     832 Oct 12 06:47 locate.rc
+drwxr-xr-x   2 root  wheel      64 Oct 12 09:52 manpaths.d
+-rw-------   1 root  wheel    9846 Oct 12 08:03 master.passwd
+-rw-r--r--   1 root  wheel    1318 Oct 12 06:39 newsyslog.conf
+drwxr-xr-x   3 root  wheel      96 Nov  5 08:22 newsyslog.d
+-rw-r--r--   1 root  wheel     557 Oct 12 06:39 notify.conf
+drwxr-xr-x  11 root  wheel     352 Nov  5 08:22 pam.d
+-rw-r--r--   1 root  wheel    9196 Oct 12 08:03 passwd
+drwxr-xr-x   3 root  wheel      96 Nov  5 08:22 paths.d
+-rw-r--r--   1 root  wheel   28311 Oct 12 08:03 pf.os
+-rw-r--r--   1 root  wheel    6393 Oct 12 08:03 protocols
+lrwxr-xr-x   1 root  wheel      30 Nov  5 08:22 rc.cdrom -> /usr/libexec/rc_script_wrapper
+-r-xr-xr-x   1 root  wheel     509 Oct 15 07:53 rc.cdrom.sh
+-rw-r--r--   1 root  wheel    1560 Oct 12 08:39 rc.common
+lrwxr-xr-x   1 root  wheel      22 Nov  5 08:22 resolv.conf -> ../var/run/resolv.conf
+-rw-r--r--   1 root  wheel    1735 Oct 12 08:03 rpc
+drwxr-xr-x   7 root  wheel     224 Nov  5 08:22 security
+-rw-r--r--   1 root  wheel  678260 Oct 12 08:03 services
+-rw-r--r--   1 root  wheel     189 Oct 12 08:03 shells
+drwxr-xr-x  14 root  wheel     448 Nov  5 08:22 ssh
+=== /etc/rc.cdrom
+Ozm~
+
+
+
+
+pvzvde|%%n(!yR#YKB-v[&cAm)
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.rootless.install.heritable</key>
+	<true/>
+</dict>
+</plist>
+z^qr
+
+Apple Inc.1&0$UApple Certification Authority10UApple Root CA0111024173941Z261024173941Z010	UUS10U
+
+Apple Inc.1&0$UApple Certification Authority1301U*Apple Code Signing Certification Authority0"0	*Hw
+
++0U00Ui&DwBN%VBQZR 	0U#0+PiGv	~tk.@&wGM^06U/0-0+ ) '%http://www.apple.com/appleca/root.crl0	*Hw
+nHD$	;qyACn.Hkg|LlILSSjnx\8H00Zg(8byZ%;Qb;"q~S|CpM\IDrN:[9i27[R'FUX	r7XL3(P?Zj.8?{y1>c9wim
+
+Apple Inc.1&0$UApple Certification Authority1301U*Apple Code Signing Certification Authority0201029183238Z261024173941Z0V10	UUS10U
+
+Apple Inc.10UApple Software10USoftware Signing0"0	*Hw
+
+R:3SlAxAQfx%cs_JAf~5iQ\iQq{QI*KZ@)8/o$;ejW=hmdxB%/x2i~I]\> W^-w<$MA$J[kEP)Ljj'=;<?2R9c7HkTR
++05U.0,0* ( &$http://crl.apple.com/codesigning.crl0UFm>J{.h?U 3]Yg3wh50U0	*Hwcd
+
+Apple Inc.1&0$UApple Certification Authority10UApple Root CA0060425214036Z350209214036Z0b10	UUS10U
+
+Apple Inc.1&0$UApple Certification Authority10UApple Root CA0"0	*Hw
+
+k+|Y'	|@VtS7#;G#Uo$bkQ7p_Ea'Jqmxmg5(\~"5J%UYVkT"$#w!,s`F[	/2xDHp`8u=&g 
+
+Apple Inc.1&0$UApple Certification Authority1301U*Apple Code Signing Certification Authoritydoj~B9h%0	`He
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cdhashes</key>
+	<array>
+		<data>
+		iLRdz3A063bFgySFh33FaIM5YHw=
+		</data>
+	</array>
+</dict>
+</plist>
+0	*Hw
+=== /etc/rc.temporaryDataVolume
+prev-lang:kbd	en-US:0
+platform-uuid	%ce%8c%ee%c2%19#?P%a8%14%efF%8f%f4)M
+SystemAudioVolume	F
+run-efi-updater	No%00
+csr-active-config	%ef%0f%00%00
+boot-args	serial=3
+ForceDisplayRotationInEFI	%00%00%00%00
+kern.bootargs: serial=3
+Accessibility
+AppleIntelligencePlatform
+BootCache.data
+BootCaches
+CVMS
+ConfigurationProfiles
+DarwinDirectory
+DiagnosticsReporter
+DumpPanic
+ExtensibleSSO
+KernelExtensionManagement
+ManagedConfigurationFiles
+MobileIdentityService
+PanicReporter
+Sandbox
+SystemKey
+SystemPolicyConfiguration
+accessoryupdater
+amfid
+analyticsd
+aonsensed
+appinstalld
+applepay
+appstore
+astris
+audiomxd
+biome
+caches
+cmiodalassistants
+com.apple.backgroundtaskmanagement
+com.apple.dt.automationmode
+com.apple.naturallanguaged
+com.apple.xpc.launchd
+com.apple.xpc.roleaccountd.staging
+coreml
+darwindaemon
+datadetectors
+dhcpclient
+diagnostics
+diskimagesiod
+/System/Library/xpc/:
+total 432
+drwxr-xr-x   7 root  wheel     224 Nov  5 08:23 .
+drwxr-xr-x  73 root  admin    2336 Dec 23 23:11 ..
+-rw-r--r--   1 root  admin   13471 Nov  5 08:23 extensions.plist
+-rw-r--r--   1 root  admin     708 Nov  5 08:23 extensions.plist.sig
+-rw-r--r--   1 root  wheel     788 Oct 12 06:19 foreground_user_endpoints.plist
+-rw-r--r--   1 root  admin  193316 Dec 23 23:11 launchd.plist
+-rw-r--r--   1 root  admin    4342 Nov  5 08:23 launchd.plist.sig
+
+/tmp/uvm-shell/14560160.sh: line 1: strings: command not found
+[exit 0 after 6 s]

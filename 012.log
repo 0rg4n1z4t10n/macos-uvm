@@ -1,0 +1,100 @@
+== 12
+first serial output      9.546 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           20.224 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        25.315 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )Darwin Image4 Extension Version 7.0.0: Su
+BSD init                27.992 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.992 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 28.336 s  load_init_program: attempting to load /sbin/launchd
+uvm init                65.297 s  UVM-INIT pid 72 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1276
+  65.297 UVM-INIT pid 72 up
+  66.541 UVM-INIT up 39 s after kernel start
+  68.700 UVM-SHELL ready (bash 3.2.57(1)-release, pid 72)
+
+real	1m44.377s
+user	0m1.125s
+sys	0m1.252s
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128 
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+	nd6 options=201<PERFORMNUD,DAD>
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+127.0.0.1          127.0.0.1          UH                    lo0       
+
+Internet6:
+Destination                             Gateway                                 Flags               Netif Expire
+::1                                     ::1                                     UHL                   lo0       
+fe80::%lo0/64                           fe80::1%lo0                             UcI                   lo0       
+AppleVirtIO.kext
+AppleVirtualGraphics.kext
+   66    0 0xffffff8004040000 0x19000    0x19000    as.vit9696.VirtualSMC (1.3.3) 63161DF9-805A-36B3-BAF4-15AED0C39F07 <65 17 9 7 6 3 1>
+   74    0 0xffffff8001e3c000 0x24ffc    0x24ffc    com.apple.driver.AppleVirtIO (230.100.3) F63CEB9F-5DCF-3246-903C-48459308BDE0 <73 62 53 29 18 8 7 6 3 1>
+ipconfig_set en0 DHCP failed: interface doesn't exist
+en0 address: 192.168.65.2 after 19 s
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 88:9c:01:00:00:00
+	inet6 fe80::1888:2f08:bdc0:69a2%en0 prefixlen 64 secured scopeid 0x4 
+	inet6 fd48:1ae8:c052:f56c:8df:f7e8:3fe4:dc9e prefixlen 64 autoconf secured 
+	inet 192.168.65.2 netmask 0xffffff00 broadcast 192.168.65.255
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+{
+	name=iMac
+	ip_address=192.168.65.2
+	hw_address=1,88:9c:1:0:0:0
+	identifier=1,88:9c:1:0:0:0
+	lease=0x6b2c64ab
+}
+bridge100: flags=8a63<UP,BROADCAST,SMART,RUNNING,ALLMULTI,SIMPLEX,MULTICAST> mtu 1500
+	options=3<RXCSUM,TXCSUM>
+	ether 16:e1:c9:a2:32:64
+	inet 192.168.65.1 netmask 0xffffff00 broadcast 192.168.65.255
+	inet6 fe80::14e1:c9ff:fea2:3264%bridge100 prefixlen 64 scopeid 0xb 
+	inet6 fd48:1ae8:c052:f56c:140c:fd6b:9316:7ab3 prefixlen 64 autoconf secured 
+	Configuration:
+		id 0:0:0:0:0:0 priority 0 hellotime 0 fwddelay 0
+put ssh/host_ed25519 -> 0:      484 bytes
+put ssh/sshd_config -> 0:      231 bytes
+put ssh/authorized_keys -> 0:      156 bytes
+ls: /usr/libexec/sftp-server: No such file or directory
+/tmp/uvm-ssh:
+total 40
+drwxr-xr-x  2 root  wheel  264 Dec 23 23:17 .
+drwxrwxrwt  5 root  wheel  264 Dec 23 23:17 ..
+-rw-r--r--  1 root  wheel  156 Dec 23 23:17 authorized_keys
+-rw-------  1 root  wheel  484 Dec 23 23:17 host_ed25519
+-rw-r--r--  1 root  wheel  231 Dec 23 23:17 sshd_config
+
+/var/empty:
+total 8
+drwxr-xr-x   2 root  sys       0 Oct 12 08:03 .
+drwxr-xr-x  27 root  wheel  2200 Dec 23 23:17 ..
+Privilege separation user sshd does not exist
+cat: /tmp/uvm-ssh/sshd.log: No such file or directory
+guest ip: 192.168.65.2
+ssh: connect to host 192.168.65.2 port 22: Connection refused
+
+real	0m1.070s
+user	0m0.012s
+sys	0m0.029s
+ssh: connect to host 192.168.65.2 port 22: Connection refused
+scp: Connection closed
+
+real	0m1.059s
+user	0m0.014s
+sys	0m0.020s
+cat: /tmp/uvm-ssh/sshd.log: No such file or directory
+[exit 1 after 180 s]

@@ -1,0 +1,9 @@
+== 20
+== early-serial: 692 serial lines
+  57.842 UVM-INIT pid 43 up (parent 1)
+  58.013 UVM-INIT up 26 s after kernel start
+  58.283 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+shell answers at 33 s after kernel start
+serial=3
+== early-noserial: 104 serial lines
+vmsh: no answer from the VM's shell
