@@ -1,10 +1,11 @@
 #!/bin/bash
-# Put macOS 15's recoveryOS image in ./BaseSystem.cdr (raw): from this Mac's own
-# Recovery volume if it runs macOS 15, otherwise from Apple's recovery service.
+# Put this Mac's recoveryOS image in ./BaseSystem.cdr (raw), from its Recovery
+# volume (so the guest is macOS 15 on macos-15-intel and macOS 26 on
+# macos-26-intel), or macOS 15's from Apple's recovery service if there is none.
+# mkrecovery.sh can't use Apple's download yet: it is HFS+, without a Preboot volume.
 set -euo pipefail
 [ -f BaseSystem.cdr ] && exit 0
-dev=""
-case $(sw_vers -productVersion) in 15.*) dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}') ;; esac
+dev=$(diskutil list | awk '/Recovery/ {print $NF; exit}')
 src=""
 if [ -n "$dev" ] && sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount "$dev" >/dev/null 2>&1; then
   mp=$(diskutil info "$dev" | awk -F': *' '/Mount Point/ {print $2}')
