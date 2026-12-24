@@ -408,7 +408,7 @@ kcboot(void)
 	ba->Revision = 1;
 	ba->Version = 2;
 	ba->efiMode = 64;
-	ba->flags = 0x79;
+	ba->flags = 0x49;
 	snprintf(ba->CommandLine, sizeof(ba->CommandLine), "%s", config.cmdline);
 	ba->MemoryMap = (uint32_t)mm_pa;
 	ba->MemoryMapSize = (uint32_t)(n * sizeof(*mm));

@@ -2,8 +2,8 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] [KEEP=REGEX] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
-# PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest). TRIM=1 makes
+# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm|uvm-init] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] [KEEP=REGEX] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest/pid1.c, uvm-init is its child), PID1=uvm-init uvm-init itself. TRIM=1 makes
 # Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
 # makes launchd's job the agent instead of init.sh; JOB="agent net dns" also gives it our network
 # services, which then run on across a hand-over, for a KEEP without configd and mDNSResponder. KEEP leaves only
@@ -87,7 +87,7 @@ guest=$here/../guest/build
 for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
-  p=$here/pid1.sh; [ "$PID1" = uvm ] && p=$guest/uvm-init
+  case $PID1 in uvm) p=$guest/uvm-pid1 ;; uvm-init) p=$guest/uvm-init ;; *) p=$here/pid1.sh ;; esac
   sudo install -m 755 -o root -g wheel "$p" "$sys/sbin/launchd"
 fi
 if [ -n "${TRIM:-}" ]; then

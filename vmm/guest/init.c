@@ -1,4 +1,4 @@
-/* Process 1 in place of launchd.
+/* Process 1 in place of launchd, or on Intel its only child (pid1.c).
  *
  * It makes the writable Data volume (RAM), starts the base's services and
  * restarts any that end, and reaps orphans. Boot arguments:
@@ -8,7 +8,7 @@
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
- * SIGUSR1 hands process 1 over to Apple's launchd (sbin/launchd.apple).
+ * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
  * Times are nanoseconds of kernel uptime, so they don't depend on how fast the
  * console is. They end up in /var/run/uvm-init.txt. */
@@ -359,6 +359,8 @@ static void to_launchd(void)
 	}
 	usleep(20000);
 	reap();
+	if (getpid() != 1)
+		exit(EXIT_FOR_LAUNCHD);
 	sigset_t none;
 	sigemptyset(&none);
 	/* Ignoring a signal drops one that is pending, which would end process 1 now. */
@@ -423,8 +425,8 @@ int init_main(int argc, char **argv)
 	(void)argc;
 	(void)argv;
 	mark("start");
-	if (getpid() != 1) {
-		fputs("init: only as process 1\n", stderr);
+	if (getpid() != 1 && getppid() != 1) {
+		fputs("init: only as process 1 or its child\n", stderr);
 		return 64;
 	}
 	sigset_t block;
