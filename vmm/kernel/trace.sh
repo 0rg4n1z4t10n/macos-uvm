@@ -73,6 +73,7 @@ as() {
       low) env+="UVM_VMM_LOWMEM=512"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
       kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
       buf) args+=" nbuf=2048" ;;
+      clump2) args+=" clump_size=2" ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
       thread) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
