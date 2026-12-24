@@ -537,31 +537,48 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 /*
  * UVM_VMM_CLOCK_LATER=1: IOKitInitializeTime() waits up to 30 s each for the drivers of the clock and of the NVRAM. The clock's driver reads its
  * chip about 1,500 times first, two exits each, while the start waits. Both waits become 0 s, and process 1 sets the time from uvm.clock.
+ * The 30 s are one mach_timespec_t on the stack, or nanoseconds in a register; Apple's build may hold the function inside bsd_init().
  */
 static void
 clock_later(const uint8_t *kc, size_t kc_size)
 {
-	uint64_t start, end;
-	uint8_t *place = NULL;
-	int found = 0;
+	static const char *names[] = {"_IOKitInitializeTime", "_bsd_init"};
+	static const uint8_t ns[] = {0x00, 0xac, 0x23, 0xfc, 0x06, 0, 0, 0};
+	uint8_t *places[4];
+	int found = 0, held = 0;
 
-	if (symbol_range(kc, kc_size, "_IOKitInitializeTime", &start, &end) && start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
+	for (size_t n = 0; n < 2 && found == 0; n++) {
+		uint64_t start, end;
+		int timespecs = 0, registers = 0;
+		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x10000)
+			continue;
 		uint8_t *p = gpa(start - KERNEL_BASE);
-		for (uint64_t i = 0; i + 7 <= end - start; i++)
-			if (p[i] == 0xc7 && p[i + 1] == 0x45 && memcmp(p + i + 3, "\x1e\0\0", 4) == 0) {
-				place = p + i;
-				found++;
+		for (uint64_t i = 0; i + 16 <= end - start; i++) {
+			int to = p[i] != 0xc7 ? 0 : p[i + 1] == 0x45 ? 3 : p[i + 1] == 0x85 ? 6 : p[i + 1] == 0x44 && p[i + 2] == 0x24 ? 4 : 0;
+			uint8_t *place = NULL;
+			if (to > 0 && memcmp(p + i + to, "\x1e\0\0", 4) == 0) {
+				place = p + i + to;
+				timespecs++;
+			} else if ((p[i] & 0xfe) == 0x48 && (p[i + 1] & 0xf8) == 0xb8 && memcmp(p + i + 2, ns, sizeof(ns)) == 0) {
+				place = p + i + 2;
+				registers++;
 			}
+			if (place != NULL && held < 4)
+				places[held++] = place;
+		}
+		fprintf(stderr, "kcboot: 30 s in %s: %d on the stack, %d in registers\n", names[n] + 1, timespecs, registers);
+		found = timespecs == 1 && registers == 0 ? 1 : timespecs == 0 && registers <= 2 ? registers : -1;
 	}
-	if (found == 1) {
+	if (found > 0) {
 		struct timeval now;
 		char *line;
-		place[3] = 0;
+		for (int i = 0; i < found; i++)
+			memset(places[i], 0, places[i][0] == 0x1e ? 4 : sizeof(ns));
 		gettimeofday(&now, NULL);
 		if (asprintf(&line, "%s uvm.clock=%lld", config.cmdline, now.tv_sec * 1000LL + now.tv_usec / 1000) > 0)
 			config.cmdline = line;
 	}
-	fprintf(stderr, "kcboot: the wait for the clock's driver found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+	fprintf(stderr, "kcboot: the wait for the clock's driver %s\n", found > 0 ? "taken out" : "left as it is");
 }
 
 /*
@@ -573,22 +590,23 @@ skip_zeroing_panic(const uint8_t *kc, size_t kc_size)
 {
 	static const char *names[] = {"_kdp_init", "_debug_log_init"};
 	uint64_t start, end;
-	uint8_t *place = NULL;
 	int found = 0;
 
 	for (size_t n = 0; n < 2; n++) {
 		if (!symbol_range(kc, kc_size, names[n], &start, &end) || start < KERNEL_BASE || end - KERNEL_BASE > lowmem || end - start > 0x2000)
 			continue;
-		uint8_t *p = gpa(start - KERNEL_BASE);
+		uint8_t *p = gpa(start - KERNEL_BASE), *place = NULL;
+		int here = 0;
 		for (uint64_t i = 0; i + 5 <= end - start; i++)
 			if (memcmp(p + i, "\xb9\x80\x80\0", 5) == 0) {
 				place = p + i;
-				found++;
+				here++;
 			}
+		if (here == 1)
+			place[1] = 0;
+		found += here == 1;
 	}
-	if (found == 1)
-		place[1] = 0;
-	fprintf(stderr, "kcboot: zeroing of the panic buffer found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+	fprintf(stderr, "kcboot: the panic buffer isn't zeroed any more in %d places\n", found);
 }
 
 /*

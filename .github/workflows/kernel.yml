@@ -41,7 +41,7 @@ jobs:
     name: Kernel session
     needs: [check, firmware]
     concurrency:
-      group: vmm-kernel-16  # a lost Mac holds its group for many minutes: count up with each session
+      group: vmm-kernel-17  # a lost Mac holds its group for many minutes: count up with each session
       cancel-in-progress: false
     permissions:
       contents: write  # logs go to vmm-logs/<run>-kernel
