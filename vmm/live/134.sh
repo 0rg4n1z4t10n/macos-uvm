@@ -1,11 +1,4 @@
-# BHYVE.fd against BHYVE-min.fd as it was and without the memory fill, nothing else changed, three boots each, interleaved; slide=0 on the last ones.
-"$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
-perl -e 'alarm 60; exec @ARGV' git clone -q --depth 1 -b vmm-logs/bins-6aff028ac626-49c0777b81f8 "https://github.com/$GITHUB_REPOSITORY" "$OUT/oldbins"
-T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
-base=(PID1=1 FB=0)
-for v in a b c; do
-  "$T" full-$v "${base[@]}" FWNAME=BHYVE
-  "$T" min-$v "${base[@]}" FWNAME=BHYVE-min FW="$OUT/oldbins"
-  "$T" nofill-$v "${base[@]}" FWNAME=BHYVE-min
-done
-for v in a b; do "$T" slide0-$v "${base[@]}" FWNAME=BHYVE-min BOOT_ARGS="serial=3 slide=0"; done
+#now
+# 130 and 133 ended up running at the same time (a #now script made the session forget the one it interrupted): stop both, then run everything in turn.
+pkill -f 'cmd-13[0-3].sh'; pkill -f 'fwtrial.sh|/trial.sh|vm-up.sh'; sleep 2; "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; ps -axo pid,command | grep -c "[u]vm-vmm-core"
+rm -rf vm; for n in 141 143 144 145 146 147 148; do f=$GITHUB_WORKSPACE/vmm/live/$n.sh; [ -f "$f" ] && { echo "=== $n"; bash "$f" > "log/$n.txt" 2>&1; }; done
