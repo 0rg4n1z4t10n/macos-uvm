@@ -8,7 +8,7 @@ build() {
   make -C "$H"
 }
 now() { python3 -c 'import time; print(time.time())'; }
-guest() { local t=$1; shift; python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
+guest() { local t=$1; shift; ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
 # When the kernel's start reached a point (UVM_VMM_WATCH), for vmm/kernel/steps.py.
 steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
 # boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.
@@ -21,7 +21,7 @@ boot() {
   UVM_T0=$(cat "$dir/t0") VMDIR=$dir "$@" > "$dir/start.log" 2>&1 || { echo "$tag: not started"; tail -5 "$dir/start.log"; }
   while kill -0 $w 2> /dev/null; do sleep 0.1; pgrep -f uvm-vmm-core > /dev/null || { sleep 1; kill $w 2> /dev/null; }; done
   if [ -s "$dir/ready.json" ]; then guest "$tag" true && now > "$dir/cmd.t"; fi
-  [ -s "$dir/ready.json" ] && guest "$tag" 'cat /var/run/uvm-init.txt' 2> /dev/null | tr '\n' ' ' > "$dir/marks.txt"
+  [ -s "$dir/ready.json" ] && guest "$tag" "cd /var/run; cat uvm-init.txt; ${NET:+until [ -s uvm-net.txt ]; do sleep 0.1; done; echo net \$(cat uvm-net.txt)}" 2> /dev/null | tr '\n' ' ' > "$dir/marks.txt"
   python3 - "$tag" "$dir" <<'P' | tee -a log/rows.txt
 import json, sys
 tag, d = sys.argv[1:]

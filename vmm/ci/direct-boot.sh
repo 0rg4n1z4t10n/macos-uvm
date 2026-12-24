@@ -52,7 +52,7 @@ export UVM_VMM_SYSTEM_ID UVM_VMM_SMC=1 UVM_VMM_FRESH_MEMORY=${FRESH_MEMORY:-1}
 UVM_VMM_SYSTEM_ID=$(cat system-id)
 
 onevm
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_SYSTEM_ID,UVM_VMM_SMC,UVM_VMM_FRESH_MEMORY)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
 mkdir -p vsock
 args=(-A -H -P -u -w -W -c "${CPUS:-4}" -m "${MEM:-4G}" -s 0:0,hostbridge -s 3,"${DISKDEV:-virtio-blk}","$disk")
 [ -n "${NET:-}" ] && args+=(-s 6,virtio-net)
