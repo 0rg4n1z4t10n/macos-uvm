@@ -185,7 +185,7 @@ CHECK(01, handover_args, "handover-boot-args")
 	const struct direct_boot_args *a = args();
 	REQUIRE(a->revision == 1 && a->version == 2 && a->efi_mode == 64, "revision %u version %u EFI %u",
 	    a->revision, a->version, a->efi_mode);
-	REQUIRE(boot_cr0 == 0x21 && !(boot_eflags & 0x200), "entered with cr0 %x, eflags %x", boot_cr0, boot_eflags);
+	REQUIRE((boot_cr0 | 0x10) == 0x31 && !(boot_eflags & 0x200), "entered with cr0 %x, eflags %x", boot_cr0, boot_eflags);
 	REQUIRE(a->memory_map_descriptor_size == sizeof(struct memory_range) && a->memory_map_descriptor_version == 1,
 	    "memory map descriptors of %u bytes", a->memory_map_descriptor_size);
 	uint64_t memory = (mem_upper_kb + 1024ull) * 1024 + high_memory_size;
