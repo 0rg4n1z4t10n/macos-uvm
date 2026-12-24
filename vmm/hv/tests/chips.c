@@ -13,7 +13,7 @@ struct vrtc *vm_rtc(struct vm *vm) { return (vm->rtc); }
 struct vm_exit *vm_exitinfo(struct vm *vm, int cpu) { return (&vm->exit[cpu]); }
 int vm_apicid2vcpuid(struct vm *vm, int id) { (void)vm; return (id); }
 void vcpu_notify_event(struct vm *vm, int cpu, bool lapic) { (void)vm, (void)cpu, (void)lapic; }
-int vm_inject_extint(struct vm *vm, int cpu) { (void)cpu; __atomic_store_n(&vm->extint, 1, __ATOMIC_SEQ_CST); return (0); }
+int vm_inject_extint(struct vm *vm, int cpu) { __atomic_store_n(&vm->extint[cpu], 1, __ATOMIC_SEQ_CST); return (0); }
 int vm_inject_nmi(struct vm *vm, int cpu) { (void)cpu; __atomic_store_n(&vm->nmi, 1, __ATOMIC_SEQ_CST); return (0); }
 
 cpuset_t
@@ -172,7 +172,7 @@ cpu_intr(struct vm *vm, int cpu)
 {
 	int vec = -1;
 
-	if (cpu == 0 && __atomic_exchange_n(&vm->extint, 0, __ATOMIC_SEQ_CST)) {
+	if (__atomic_exchange_n(&vm->extint[cpu], 0, __ATOMIC_SEQ_CST)) {
 		vatpic_pending_intr(vm, &vec);
 		vatpic_intr_accepted(vm, vec);
 		return (vec);

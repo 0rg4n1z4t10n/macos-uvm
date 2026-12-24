@@ -28,7 +28,7 @@ struct vm {
 	struct vpmtmr *pmtmr;
 	struct vrtc *rtc;
 	struct vm_exit exit[CHIP_CPUS];
-	int extint, nmi, fault;
+	int extint[CHIP_CPUS], nmi, fault;
 };
 
 struct vm *chips_new(void);
