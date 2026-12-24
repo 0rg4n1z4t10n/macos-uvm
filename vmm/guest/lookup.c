@@ -1,7 +1,7 @@
 /*
  * Test tool, not part of uvm-init: shows what name lookups do on this system, and how long they take.
  *   lookup [-p COUNT] NAME...
- *   lookup -t NAME   says "lookup", "connected" and "answer" as soon as the name is found, a TCP connection
+ *   lookup -t NAME   says "started", "lookup", "connected" and "answer" as soon as the name is found, a TCP connection
  *                    to its port 80 is open and an HTTP request is answered; tries until then.
  * Every check runs in its own process, so that one that hangs or crashes is reported as that.
  */
@@ -184,12 +184,15 @@ static int first_answer(const char *name)
     double end = now() + LIMIT_S * 1e3;
 
     setvbuf(stdout, NULL, _IONBF, 0);
+    puts("started");
+    double t = now();
     while (getaddrinfo(name, "80", &hints, &list)) {
         if (now() > end)
             return 1;
         nanosleep(&pause, NULL);
+        t = now();
     }
-    puts("lookup");
+    printf("lookup (%.0f ms)\n", now() - t);
     int n = snprintf(text, sizeof text, "HEAD / HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", name);
     for (; now() < end; nanosleep(&pause, NULL)) {
         int s = socket(AF_INET, SOCK_STREAM, 0);
