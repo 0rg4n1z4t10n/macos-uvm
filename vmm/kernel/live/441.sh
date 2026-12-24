@@ -1,12 +1,11 @@
-# Where the time to process 1 and through its start goes: a profile of Apple's kernel with chosen drivers on the direct boot, serial=0,
-# and one boot with messages for the marks.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$main/kdkroot.txt"; mkdir -p prof
-prof() { python3 "$GITHUB_WORKSPACE/vmm/tools/kprof.py" "$PWD/prof/$1.prof" --kdk "$KDKROOT" --t0 "@prof/$1.t0" "${@:2}" 2>&1; }
-direct apple-loaded marks-1 BOOT_ARGS=serial=3
-for i in 1 2; do
-  direct apple-loaded "prof-$i" UVM_VMM_PROF="$PWD/prof/$i.prof"; cp vm/t0 "prof/$i.t0"; "$B/vm-down.sh" > /dev/null 2>&1; sudo chown "$USER" prof/*
-  prof "$i" --slice 0.1 --to 10 --top 25 > "$main/log/prof-$i.txt"; head -100 "$main/log/prof-$i.txt" | cut -c1-230
-done
-for s in "0.5 2.5" "2.5 4.2" "4.2 5.5" "5.5 6.5" "6.5 7.5" "7.5 9"; do
-  set -- $s; echo "#### $1 to $2 s"; prof 1 --from "$1" --to "$2" --top 16 --no-timeline --folded f.txt; awk '{print $NF, $0}' f.txt | sort -rn | head -12 | cut -c1-420
-done > "$main/log/prof-spans.txt" 2>&1; wc "$main/log/prof-spans.txt"
+# pmap_init's zeroing taken out of Apple's shipped kernel, in the loaded copy only: is the place there, and what does it save? The
+# image's own collection, five boots each in turns, after one with messages. At the end 1 GB filled and read back.
+make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make-hv.txt 2>&1 || { grep -B2 -A3 "error" log/make-hv.txt | head -30; exit 1; }
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+direct image fresh-log-1 BOOT_ARGS=serial=3 UVM_VMM_FRESH_MEMORY=1; grep -a "kcboot: " vm/vmm.err
+[ -s vm/ready.json ] || { tail -c 1500 vm/serial.log; tail -5 vm/vmm.err; exit 1; }
+grep -aq "taken out" vm/vmm.err || { "$B/vm-down.sh"; python3 "$K/zeroing.py" "$main/kc/image.kc" "$main/kc/apple-loaded.kc"; exit; }
+try() { case $1 in zeroed) direct image "zeroed-$2" ;; fresh) direct image "fresh-$2" UVM_VMM_FRESH_MEMORY=1 ;; esac; }
+turns 5 zeroed fresh
+"$K/memtest.sh"
+"$B/vm-down.sh"

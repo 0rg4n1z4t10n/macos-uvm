@@ -16,6 +16,7 @@
  * own (acpitbl.c, smbiostbl.c).
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,6 +33,7 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
+#define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
 #define FSB_FREQUENCY 134217000ull
@@ -216,6 +218,79 @@ entry_point(const uint8_t *kc, const uint8_t *mh)
 	return 0;
 }
 
+/* The kernel's own Mach-O header inside the collection KC. */
+static const uint8_t *
+kernel_header(const uint8_t *kc)
+{
+	const uint8_t *lc = kc + 32;
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
+		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+			return kc + *(const uint64_t *)(lc + 16);
+	return NULL;
+}
+
+/* The address range from symbol NAME to the next symbol; false unless NAME is there once. */
+static bool
+symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *start, uint64_t *end)
+{
+	struct nlist { uint32_t strx; uint8_t type, sect; uint16_t desc; uint64_t value; };
+	const uint8_t *mh = kernel_header(kc), *lc;
+	const uint32_t *symtab = NULL;
+	int found = 0;
+
+	if (mh == NULL)
+		return false;
+	lc = mh + 32;
+	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_SYMTAB)
+			symtab = (const uint32_t *)lc;
+	if (symtab == NULL || symtab[2] + (uint64_t)symtab[3] * sizeof(struct nlist) > kc_size ||
+	    (uint64_t)symtab[4] + symtab[5] > kc_size || symtab[5] == 0 || kc[symtab[4] + symtab[5] - 1] != 0)
+		return false;
+	const struct nlist *sym = (const struct nlist *)(kc + symtab[2]);
+	const char *strings = (const char *)kc + symtab[4];
+	for (uint32_t i = 0; i < symtab[3]; i++)
+		if ((sym[i].type & 0xee) == 0xe && sym[i].strx < symtab[5] && strcmp(strings + sym[i].strx, name) == 0) {
+			*start = sym[i].value;
+			found++;
+		}
+	*end = ~0ull;
+	for (uint32_t i = 0; i < symtab[3]; i++)
+		if ((sym[i].type & 0xee) == 0xe && sym[i].value > *start && sym[i].value < *end)
+			*end = sym[i].value;
+	return found == 1 && *end != ~0ull;
+}
+
+/*
+ * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
+ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx; call). Here they are zero already, so KMA_ZERO goes.
+ * Only the loaded copy changes, and only if the place is there exactly once.
+ */
+static void
+skip_zeroing(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00, 0xe8};
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
+	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
+		fprintf(stderr, "kcboot: no pmap_init symbol, kernel left as it is\n");
+		return;
+	}
+	uint8_t *p = gpa(start - KERNEL_BASE);
+	for (uint64_t i = 0; i + sizeof(code) <= end - start; i++)
+		if (memcmp(p + i, code, sizeof(code)) == 0) {
+			place = p + i;
+			found++;
+		}
+	if (found == 1)
+		place[1] = 0x01;
+	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
+}
+
 uint64_t
 kcboot(void)
 {
@@ -260,6 +335,12 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
+	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
+	bool fresh_memory = fresh != NULL && *fresh == '1';
+	if (fresh_memory)
+		skip_zeroing(kc, (size_t)st.st_size);
+
 	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
 	if (entry == 0)
 		entry = kaddr;
@@ -341,6 +422,8 @@ kcboot(void)
 	dt_str(&t, chosen, "booter-version", "1");
 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
 	dt_u32(&t, chosen, "machine-signature", 0);
+	if (fresh_memory)
+		dt_u32(&t, chosen, "uvm-fresh-memory", 1);
 	dt_child(&t, chosen, "memory-map");
 	size_t efi = dt_child(&t, root, "efi");
 	dt_utf16(&t, efi, "firmware-vendor", vendor);

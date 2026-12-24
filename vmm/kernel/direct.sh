@@ -22,10 +22,8 @@ row() {
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
   if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; fi
 }
-# 0201's and 0202's switches stay off until their second versions; counting the pages (fresh_memory=2) is fine.
 direct() {
   local kc=$1 tag=$2; shift 2
-  case "$*" in *delay_above_mb*|*delayed_low*|*fresh_memory=1*) echo "held back: $tag"; return ;; esac
   "$B/vm-down.sh" > /dev/null 2>&1; named "$kc"; cp "$main/kc/$kc.kc" vm/boot.kc && cp "$main/kc/boot-uuid" vm/boot-uuid && row boot dyld "$tag" KCBOOT=1 BOOT_ARGS=serial=0 "$@"
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
