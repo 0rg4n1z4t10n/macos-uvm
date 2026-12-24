@@ -24,19 +24,19 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
 | Major | Processors | Oldest build | Can it be had? | Newest build | Can it be had? |
 |---|---|---|---|---|---|
 | 27 | Apple silicon | 27.0, 26A428, 2026-09-14 | installer, restore image | 27.3.1, 26C91, 2026-12-21 | installer, restore image |
-| 26 | both | 26.0, 25A354, 2025-09-15 | restore image, encrypted (1) | 26.7.5, 25G450, 2026-12-21 | installer |
-| 15 | both | 15.0, 24A335, 2024-09-16 | restore image, encrypted (1) | 15.8.5, 24H350, 2026-12-21 | installer |
-| 14 | both | 14.0, 23A344, 2023-09-26 | restore image (2) | 14.8.10, 23J643, 2026-12-21 | installer |
-| 13 | both | 13.0, 22A380, 2022-10-24 | restore image (2) | 13.7.8, 22H730, 2025-08-20 | installer |
-| 12 | both | 12.0.1, 21A559, 2021-10-25 | restore image (2) | 12.7.6, 21H1320, 2024-07-29 | installer |
-| 11 | both | 11.0.1, 20B29, 2020-11-12 | restore image (2) | 11.7.11, 20G1443, 2026-02-02 | installer |
-| 10.15 | Intel | 10.15, 19A583, 2019-10-07 | no; oldest offered 10.15.3 (19D2064) | 10.15.8, 19H2036, 2026-02-02 | 10.15.7 installer (19H15) and the 2022-005 update; no address found for 10.15.8 |
-| 10.14 | Intel | 10.14, 18A391, 2018-09-24 | no; oldest offered 10.14.4 (18E2034) | 10.14.6 with 2021-005, 18G9323, 2021-07-21 | installer (18G103) and the update |
-| 10.13 | Intel | 10.13, 17A365, 2017-09-25 | no; oldest offered 10.13.4 (17E199) | 10.13.6 with 2020-006, 17G14042, 2020-11-12 | installer (17G66) and the update |
-| 10.12 | Intel | 10.12, 16A323, 2016-09-20 | no (3); oldest offered 10.12.6 | 10.12.6 with 2019-005, 16G2136, 2019-09-26 | installer (16G29) and the update |
-| 10.11 | Intel | 10.11, 15A284, 2015-09-30 | no (3); oldest offered 10.11.6 | 10.11.6 with 2018-004, 15G22010, 2018-07-09 | installer (15G31) and the update |
-| 10.10 | Intel | 10.10, 14A389, 2014-10-16 | no; oldest offered 10.10.5 | 10.10.5 with 2017-003, 14F2511, 2017-07-19 | installer (14F27) and the update |
-| 10.9 | Intel | 10.9, 13A603, 2013-10-22 | no; oldest offered 10.9.5 | 10.9.5 with 2016-004, 13F1911, 2016-07-18 | recovery system (13F34) and the update; no installer |
+| 26 | both | 26.0, 25A354, 2025-09-15 | **installer, from the Wayback Machine (4)**; Apple's restore image is encrypted (1) | 26.7.5, 25G450, 2026-12-21 | installer |
+| 15 | both | 15.0, 24A335, 2024-09-16 | **installer, from the Wayback Machine (4)**; Apple's restore image is encrypted (1) | 15.8.5, 24H350, 2026-12-21 | installer |
+| 14 | both | 14.0, 23A344, 2023-09-26 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 14.8.10, 23J643, 2026-12-21 | installer |
+| 13 | both | 13.0, 22A380, 2022-10-24 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 13.7.8, 22H730, 2025-08-20 | installer |
+| 12 | both | 12.0.1, 21A559, 2021-10-25 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 12.7.6, 21H1320, 2024-07-29 | installer |
+| 11 | both | 11.0.1, 20B29, 2020-11-12 | **installer, from the Wayback Machine (4)**, or Apple's restore image (2) | 11.7.11, 20G1443, 2026-02-02 | installer |
+| 10.15 | Intel | 10.15, 19A583, 2019-10-07 | no (5); oldest offered 10.15.3 (19D2064) | 10.15.8, 19H2036, 2026-02-02 | 10.15.7 installer (19H15) and the 2022-005 update; no address found for 10.15.8 |
+| 10.14 | Intel | 10.14, 18A391, 2018-09-24 | no (5); oldest offered 10.14.4 (18E2034) | 10.14.6 with 2021-005, 18G9323, 2021-07-21 | installer (18G103) and the update |
+| 10.13 | Intel | 10.13, 17A365, 2017-09-25 | no (6); oldest offered 10.13.4 (17E199) | 10.13.6 with 2020-006, 17G14042, 2020-11-12 | installer (17G66) and the update |
+| 10.12 | Intel | 10.12, 16A323, 2016-09-20 | no (3, 7); oldest offered 10.12.6 | 10.12.6 with 2019-005, 16G2136, 2019-09-26 | installer (16G29) and the update |
+| 10.11 | Intel | 10.11, 15A284, 2015-09-30 | no (3, 7); oldest offered 10.11.6 | 10.11.6 with 2018-004, 15G22010, 2018-07-09 | installer (15G31) and the update |
+| 10.10 | Intel | 10.10, 14A389, 2014-10-16 | no (7); oldest offered 10.10.5 | 10.10.5 with 2017-003, 14F2511, 2017-07-19 | installer (14F27) and the update |
+| 10.9 | Intel | 10.9, 13A603, 2013-10-22 | no (7); oldest offered 10.9.5 | 10.9.5 with 2016-004, 13F1911, 2016-07-18 | recovery system (13F34) and the update; no installer |
 | 10.8 | Intel | 10.8, 12A269, 2012-07-25 | no; oldest offered 10.8.5 | 10.8.5 with 2015-006, 12F2560, 2015-08-13 | installer (12F45) and the update |
 | 10.7 | Intel | 10.7, 11A511, 2011-07-20 | no; oldest offered 10.7.5 | 10.7.5 with 2014-004, 11G1120, 2014-09-17 | installer (11G63) and the update |
 | 10.6 | Intel | 10.6, 10A432, 2009-08-28 | no | 10.6.8 with 2013-004, 10K1136, 2013-09-12 | updates only |
@@ -49,11 +49,41 @@ come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. T
 2. **The restore images are made for Apple silicon, but the whole Intel system is in them**, because macOS has one system volume for both. Read in
    11.0.1's and 13.0's ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51624594989)): the Intel kernel collection, programs
    for both processors, and in 11.0.1 the Intel library cache. 12.0.1 and 14.0 are built the same way by their list of contents (inferred). It is the only way
-   left to the first Intel builds of 11 to 14, since their installers are gone from Apple's servers.
+   left at Apple to the first Intel builds of 11 to 14, since their installers are gone from its servers.
 3. The App Store's packages of these two still answer, but they are encrypted and of no use.
+4. Apple's own `InstallAssistant.pkg`, taken down by Apple but kept by the Wayback Machine at Apple's address. See "First builds" below.
+5. Apple's address is known and answers 403, and the Wayback Machine hasn't kept the files.
+6. Not even an address is known.
+7. It was only ever in the App Store, encrypted for each buyer.
 
-For Intel, Apple offers something complete for every major release from 10.7 on. For Apple silicon it offers the oldest and
+For Intel, Apple offers something complete of every major release from 10.7 on. For Apple silicon it offers the oldest and
 the newest restore image of 11 to 27, though the last ones made for older releases are 11.6, 12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2.
+
+### First builds: who still has them
+
+Asked on 2026-12-24, starting from the [lists of full installers](https://mrmacintosh.com/how-to-download-macos-catalina-mojave-or-high-sierra-full-installers/) at mrmacintosh.com:
+today's pages, 25 older copies of them in the Wayback Machine, Apple's update catalogs as the Wayback Machine copied them in 2018 to 2020, and its list of files under Apple's download hosts
+(`compat/ci/sources.py`). Only Apple's addresses count, at Apple or as the Wayback Machine's copy of one.
+
+| Build | Apple today | Wayback Machine | How it is checked |
+|---|---|---|---|
+| 26.0, 25A354 | installer gone (403 or 404) | **kept whole by its list**, 16.9 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 15.0, 24A335 | installer gone (403 or 404) | **kept whole by its list**, 14.5 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 14.0, 23A344 | installer gone (403 or 404) | **kept whole by its list**, 12.8 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 13.0, 22A380 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | Apple's signature good up to its root certificate, size right, small files good ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51681758053)); the large file is being read |
+| 12.0.1, 21A559 | installer gone (403 or 404) | **kept whole by its list**, 12.1 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 11.0.1, 20B29 | installer gone (403 or 404) | **kept whole by its list**, 12.2 GB | being read: signature up to Apple's root certificate, then the checksum of every file in it |
+| 10.15, 19A583 | gone (403): product 061-18881 of 2019-10-07 | not kept | |
+| 10.14, 18A391 | gone (403): product 041-08708 | not kept | |
+| 10.13, 17A365 | no address: the oldest catalog copy with installers is of April 2018 (10.13.4) | not kept | |
+| 10.12, 16A323; 10.11, 15A284 | App Store packages, encrypted | nothing readable | |
+| 10.10, 14A389; 10.9, 13A603 | nothing | nothing | |
+
+- **A trap:** Apple still serves an installer that calls itself 10.14 (product 041-88755). It holds 18A384a, a test build from before the release. The same goes for 041-88788, 10.14.4's 18E194e.
+- **For the five releases without a source** the test starts with the oldest build that Apple offers, until somebody brings the first one. What helps is an "Install macOS" or "Install OS X" app from that time, for example in an old backup.
+  Its `InstallESD.dmg` can be checked on a Mac with `pkgutil --check-signature` on the packages in it, and `BaseSystem.dmg` against its chunk list.
+- **Wayback Machine:** it answers most tries for files this large with an error (502 or 504), so `compat/ci/pkgcheck.py` keeps trying. Addresses are in `compat/firsts.txt`. An installer belongs in the folder of the machine that tests it,
+  never in the repo, a release or a registry.
 
 ### What the fast start needs on each release
 
@@ -92,6 +122,7 @@ None has started a version of macOS yet.
 | 0005 | `uvm-init` names the network card on 11 and 12 | `host_get_io_master` is in every version, `host_get_io_main` only from 13 | builds; that name is in the public source of 10.7 to 26 |
 | 0006 | The smaller step for page records on 11 to 13 | The same number stands near the same variable in a second function there, so the loader left both alone | now one place in each |
 | 0007 | `netkey.py` on 26 | There is room behind the driver's code when there is none before it | 26.6.2's own collection: both checks accept our key |
+| 0008 | `UVM_VMM_CPU_MODEL`: the processor model that the guest sees | One value serves every old kernel; the features stay the Mac's own | compiles only |
 
 `compat/ci/loader-check.sh VERSION` does the check: it builds the VMM's own loader as a Linux program, gives it Apple's kernel from the recovery system, and compares
 guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([all 15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510); [10.9, 10.15, 11, 15 and 26 on today's branches](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51673865404)).
@@ -123,7 +154,7 @@ when the place isn't the only one.
 
 `keepsyms=1` is known to all.
 
-**Processor model:** kernels up to 10.12 stop on models they don't know, and the VMM passes on the Mac's own. A switch that shows an Ivy Bridge covers all of them.
+**Processor model:** every kernel stops on a model it doesn't know, and the VMM passes on the Mac's own. Read in the source: the Coffee Lake of GitHub's Macs is known from 10.13 on, Ice Lake from 11 on. All from 10.7.5 on know Ivy Bridge, so patch 0008 can show that one (`UVM_VMM_CPU_MODEL=306a9`): needed up to 10.12 everywhere, and up to 10.15 on Macs of 2020.
 
 **In the guest:**
 

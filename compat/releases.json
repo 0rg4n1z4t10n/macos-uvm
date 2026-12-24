@@ -1057,6 +1057,62 @@
    "build": "19D2064",
    "kind": "installer",
    "url": "http://swcdn.apple.com/content/downloads/01/28/061-86291-A_JPEIWIOZES/enpozvvbmj3mj2dhulhevlt8b429qd5kw0/InstallESDDmg.chunklist"
+  },
+  {
+   "major": "11",
+   "version": "11.0.1",
+   "build": "20B29",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20201113063601id_/https://swcdn.apple.com/content/downloads/50/49/001-79699-A_93OMDU5KFG/dkjnjkq9eax1n2wpf8rik5agns2z43ikqu/InstallAssistant.pkg"
+  },
+  {
+   "major": "12",
+   "version": "12.0.1",
+   "build": "21A559",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20211025175104id_/https://swcdn.apple.com/content/downloads/39/60/002-23774-A_KNETE2LDIN/4ll6ahj3st7jhqfzzjt1bjp1nhwl4p4zx7/InstallAssistant.pkg"
+  },
+  {
+   "major": "13",
+   "version": "13.0",
+   "build": "22A380",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20221119133452id_/https://swcdn.apple.com/content/downloads/25/16/012-92138-A_KGGGN26YQB/d0kr042ixfvkboeft8qt2i3aclr5bx1e6p/InstallAssistant.pkg"
+  },
+  {
+   "major": "14",
+   "version": "14.0",
+   "build": "23A344",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20240106010857id_/https://swcdn.apple.com/content/downloads/26/09/042-58988-A_114Q05ZS90/yudaal746aeavnzu5qdhk26uhlphm3r79u/InstallAssistant.pkg"
+  },
+  {
+   "major": "15",
+   "version": "15.0",
+   "build": "24A335",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20241110095322id_/https://swcdn.apple.com/content/downloads/11/43/062-78429-A_DAI7Y9IP98/qxbabjzemiel7guag7q09xxe0631iie45p/InstallAssistant.pkg"
+  },
+  {
+   "major": "26",
+   "version": "26.0",
+   "build": "25A354",
+   "kind": "installer, Wayback Machine",
+   "url": "https://web.archive.org/web/20250915232726id_/https://swcdn.apple.com/content/downloads/26/38/093-37779-A_Y4733G5GHI/adlxnkoqzyrrzfl1r5krg7ql0cod8vpl5e/InstallAssistant.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15",
+   "build": "19A583",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/28/24/061-18881-A_TWBV6ZANYG/viuhikid1ijrd64vrdi2fhmd0ayiz5fpik/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15",
+   "build": "19A583",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/28/24/061-18881-A_TWBV6ZANYG/viuhikid1ijrd64vrdi2fhmd0ayiz5fpik/BaseSystem.dmg"
   }
  ]
 }
