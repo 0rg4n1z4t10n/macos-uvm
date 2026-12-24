@@ -1,0 +1,157 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+arm64
+assessments enabled
+
+== Download, with a browser's mark
+PASS the DMG is the published one
+com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/dev/disk6s1 on /private/tmp/boot-test (apfs, local, nodev, nosuid, read-only, journaled, noowners, quarantine, nobrowse, mounted by runner)
+/Applications/macOS Boot Test.app/Contents/_CodeSignature/CodeResources: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/_CodeSignature: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/MacOS/BootTest: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/MacOS: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/Helpers/uvm-boot-test: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/Helpers: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents/Info.plist: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app/Contents: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+/Applications/macOS Boot Test.app: com.apple.quarantine: 0083;6b2d32e5;Safari;6874188B-4499-4AD8-BB50-C58153F4B261
+PASS the mark carries over to the app
+PASS the mark carries over to the helper
+
+== Open with the mark
+/Applications/macOS Boot Test.app: rejected
+Identifier=io.github.0rg4n1z4t10n.macos-uvm.boot-test
+CodeDirectory v=20500 size=1483 flags=0x10002(adhoc,runtime) hashes=39+3 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+the app started with the mark on
+2026-12-24 14:57:45.036 I  CoreServicesUIAgent[331:7ca] [com.apple.runningboard:general] Sending launch request: <RBSLaunchRequest| app<application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682(501)>; "LS launch io.github.0rg4n1z4t10n.macos-uvm.boot-test">
+2026-12-24 14:57:45.041 Df runningboardd[151:7d7] [com.apple.runningboard:process] Checking PreventLaunch: global:0 exPath:/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest predicates:(null) al
+2026-12-24 14:57:45.042 Df runningboardd[151:36d] [com.apple.runningboard:job_oversize] 'app<application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682(501)>' Constructed job description:
+	"CFBundleIdentifier" => <string: 0xa2cb045d0> { length = 42, contents = "io.github.0rg4n1z4t10n.macos-uvm.boot-test" }
+	"_ResourceCoalition" => <string: 0xa2cb04420> { length = 80, contents = "app<application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682(501)>" }
+		"HOMEBREW_CASK_OPTS" => <string: 0xa2cb05380> { length = 15, contents = "--no-quarantine" }
+		"GITHUB_WORKFLOW_REF" => <string: 0xa2cb055f0> { length = 103, contents = "0rg4n1z4t10n/macos-uvm/.github/workflows/open-boot-test.yml@refs/heads/claude/apple-silicon-boot-wmwqgu" }
+		"__CFBundleIdentifier" => <string: 0xa2cb04930> { length = 42, contents = "io.github.0rg4n1z4t10n.macos-uvm.boot-test" }
+		"GITHUB_WORKFLOW" => <string: 0xa2cb04660> { length = 28, contents = "Open the published boot test" }
+			"BeforeTranslocationBundlePath" => <string: 0xa2cb05b90> { length = 33, contents = "/Applications/macOS Boot Test.app" }
+				"AJL" => <string: 0xa2cb05bf0> { length = 70, contents = "application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682" }
+				"EAI" => <string: 0xa2cb05c80> { length = 42, contents = "io.github.0rg4n1z4t10n.macos-uvm.boot-test" }
+	"Label" => <string: 0xa2cb05b00> { length = 70, contents = "application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682" }
+		0: <string: 0xa2cb044b0> { length = 156, contents = "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest" }
+	"Program" => <string: 0xa2cb05740> { length = 156, contents = "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest" }
+2026-12-24 14:57:45.053 Df kernel[0:18dc] (AppleMobileFileIntegrity) AMFI: '/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest' is adhoc signed.
+2026-12-24 14:57:45.053 I  amfid[97:db9] Entering OSX path for /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest
+2026-12-24 14:57:45.056 Df amfid[97:db9] /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by
+2026-12-24 14:57:45.057 Df launchd[1:9fb] [gui/501/application.io.github.0rg4n1z4t10n.macos-uvm.boot-test.3575677.3575682 [1237]:] Successfully spawned BootTest[1237] because launch job demand
+2026-12-24 14:57:45.057 I  runningboardd[151:7d7] [com.apple.runningboard:general] _executablePath = /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest
+2026-12-24 14:57:45.059 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] LAUNCH: Successful launched 0x0-0x22022 pid=1237 io.github.0rg4n1z4t10n.macos-uvm.boot-test (quarantined)  '<private>'
+2026-12-24 14:57:45.059 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:cas] notifying server side, pid=1237 appInfo={ "ApplicationType"="Foreground", , "CFBundleExecutablePath"="/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/
+2026-12-24 14:57:45.060 I  launchservicesd[122:7bc] [com.apple.launchservices:cas] NotifyAboutLaunchedApplication: session="LSSession:id=100003 @ 0x104f27360 Apps:28 " client=331 {asn=139298U, command=600, executableFD=FD:, info={ApplicationType="Foreground", CFBundleExecutablePath="/private/var/fol
+2026-12-24 14:57:45.060 I  launchservicesd[122:7bc] [com.apple.launchservices:cas] LSApplication::CreatePendingApplication(), creating [ 0x0-0x22022]  session="LSSession:id=100003 @ 0x104f27360 Apps:28 " with info={ "ApplicationType"="Foreground", , "CFBundleExecutablePath"="/private/var/folders/q5/
+2026-12-24 14:57:45.060 I  launchservicesd[122:7bc] [com.apple.launchservices:cas] -- Creating new LSApplication object for pending application (which we've gotten notified to expect), asn=[ 0x0-0x22022]  pid=1237 info={ "ApplicationType"="Foreground", , "CFBundleExecutablePath"="/private/var/folder
+2026-12-24 14:57:45.061 I  launchservicesd[122:7bc] [com.apple.launchservices:cas] Setting relocated execPath="/Applications/macOS Boot Test.app/Contents/MacOS/BootTest", app=App:"macOS Boot Test" asn:0x0-22022 pid:1237 refs=2 @ 0xb3c1cda00
+2026-12-24 14:57:45.061 I  launchservicesd[122:7bc] [com.apple.launchservices:cas] Getting st_dev/st_ino for execPath /Applications/macOS Boot Test.app/Contents/MacOS/BootTest to set in application info, since it wasn't initially set.
+2026-12-24 14:57:45.063 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:cas] LaunchedApplication: "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/AppTranslocation/E1C8B26C-CDE0-412D-B5BD-987A54246C2F/d/macOS Boot Test.app/Contents/MacOS/BootTest", psn=[ 0x0-0x22022]
+2026-12-24 14:57:45.063 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] LAUNCH: Launched translocated app 0x0-0x22022 io.github.0rg4n1z4t10n.macos-uvm.boot-test/<private>, so checking it in with pid 1237.
+2026-12-24 14:57:45.063 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] LAUNCH: 0x0-0x22022 io.github.0rg4n1z4t10n.macos-uvm.boot-test launched with launchInQuarantine == true, so not starting the application.
+2026-12-24 14:57:45.070 I  CoreServicesUIAgent[331:18db] [com.apple.launchservices:open] LAUNCH: Completed async hint of application io.github.0rg4n1z4t10n.macos-uvm.boot-test to appleeventsd
+2026-12-24 14:57:45.242 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] QUARANTINE: Setting risk category to LSRiskCategoryUnsafeExecutable
+2026-12-24 14:57:45.264 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] QUARANTINE: Adding appPath <private>
+2026-12-24 14:57:45.264 I  CoreServicesUIAgent[331:7ca] [com.apple.launchservices:open] QUARANTINE: Resolving all quarantine items, caller=1229 items=<private> options=LSOpen2Options(preferIdentical skipWaitForCheckin )
+2026-12-24 14:57:45.264 Df CoreServicesUIAgent[331:7ca] [com.apple.xpc:connection] [0x600002ad0780] activating connection: mach=true listener=false peer=false name=com.apple.coreservices.quarantine-resolver
+2026-12-24 14:57:45.264 Df CoreServicesUIAgent[331:18a9] [com.apple.xpc:connection] [0x126613390] activating connection: mach=false listener=false peer=true name=com.apple.coreservices.quarantine-resolver.peer[331].0x126613390
+2026-12-24 14:57:45.264 I  CoreServicesUIAgent[331:18a9] [com.apple.launchservices:uiagent] incoming command 1 to be handled by class CSUIQuarantineMessageHandler, from pid 331
+2026-12-24 14:57:45.272 Df CoreServicesUIAgent[331:18a9] [com.apple.launchservices:uiagent] GKQuarantineResolver initWithProperties: <private>
+2026-12-24 14:57:45.438 Df syspolicyd[188:1893] [com.apple.securityd:gk] rejecting due to lack of matching active rule
+2026-12-24 14:57:45.489 Df syspolicyd[188:1443] [com.apple.securityd:gk] rejecting due to lack of matching active rule
+
+== Open after xattr -cr
+PASS no mark is left
+/Applications/macOS Boot Test.app: valid on disk
+/Applications/macOS Boot Test.app: satisfies its Designated Requirement
+/Applications/macOS Boot Test.app: rejected
+open returned 0
+PASS the app runs
+PASS LaunchServices started it from Applications
+PASS the app starts its helper
+PASS the helper gets past the entitlement, up to the runner's missing hypervisor
+PASS the report ends cleanly
+uvm-boot-test 0.0.5
+host Apple M1 (Virtual), macOS 15.8.3 (24H241), 7 GB
+
+== 1. What the hypervisor allows
+error: hv_vm_config_get_max_ipa_size(&ipa) returned 0xfae9400f (src/probe.c:81)
+
+== 2. Parts from Apple's restore image
+identity Customer Erase Install (IPSW) / Erase
+identity Customer Upgrade Install (IPSW) / Update
+identity macOS Customer / Erase
+part kernel type=krnl stored=23293292 unpacked=82149376
+part devicetree type=dtre stored=6555 unpacked=61216
+part trustcache type=rtsc stored=22495 unpacked=23432
+part ramdisk type=rdsk stored=324473441 unpacked=383778816
+image version 27.3.1 build 26C91, 333 MB downloaded
+
+== 3a. Kernel boot with its log, only the devices it needs
+stage placed_in_memory 1069.28
+error: hv_vm_config_get_max_ipa_size(&bits) returned 0xfae9400f (src/vmm.c:63)
+
+== 3b. Kernel boot with its log, every device listed
+stage placed_in_memory 165.32
+error: hv_vm_config_get_max_ipa_size(&bits) returned 0xfae9400f (src/vmm.c:63)
+
+== 3c. Kernel boot with its log, only the devices it needs, one set of keys for everything
+stage placed_in_memory 119.27
+error: hv_vm_config_get_max_ipa_size(&bits) returned 0xfae9400f (src/vmm.c:63)
+
+The kernel didn't reach its first program, so there are no timings to take.
+end of report
+2026-12-24 14:58:22.376 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 37 sec ago
+2026-12-24 14:58:22.877 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 37 sec ago
+2026-12-24 14:58:22.966 I  symptomsd[167:398] [com.apple.symptomsd:other] [0.000]  1848 uvm-boot-test    (null) SYMPTOM_LIBNETCORE_EXPECTED_TRANSFER     libne 00000007 00000738 -------- -------- [7 <37 bytes>] [3 <14 bytes>] [8 <4 bytes>] [4 <26 bytes>] [11 <4 bytes>] [9 <8 bytes>] [2 <16 bytes>]
+2026-12-24 14:58:23.376 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 38 sec ago
+2026-12-24 14:58:23.876 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 38 sec ago
+2026-12-24 14:58:24.376 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 39 sec ago
+2026-12-24 14:58:24.876 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 39 sec ago
+2026-12-24 14:58:25.379 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 40 sec ago
+2026-12-24 14:58:25.876 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 40 sec ago
+2026-12-24 14:58:26.376 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 41 sec ago
+2026-12-24 14:58:26.876 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 41 sec ago
+2026-12-24 14:58:27.377 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 42 sec ago
+2026-12-24 14:58:27.876 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 42 sec ago
+2026-12-24 14:58:28.376 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 43 sec ago
+2026-12-24 14:58:28.876 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 43 sec ago
+2026-12-24 14:58:29.380 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 44 sec ago
+2026-12-24 14:58:29.878 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 44 sec ago
+2026-12-24 14:58:29.885 I  opendirectoryd[120:1dbf] [com.apple.opendirectoryd:session] UID: 501, EUID: 501, GID: 20, EGID: 20, PID: 2022, PROC: uvm-boot-test RPC: getpwuid, Module: SystemCache, rpc_version: 2, uid: 501
+2026-12-24 14:58:30.377 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 45 sec ago
+2026-12-24 14:58:30.876 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 45 sec ago
+2026-12-24 14:58:30.969 I  opendirectoryd[120:1dc0] [com.apple.opendirectoryd:session] PID: 2022, Client: 'uvm-boot-test', exited with 0 session(s), 0 node(s) and 0 active request(s)
+2026-12-24 14:58:30.985 I  opendirectoryd[120:1dc0] [com.apple.opendirectoryd:session] UID: 501, EUID: 501, GID: 20, EGID: 20, PID: 2026, PROC: uvm-boot-test RPC: getpwuid, Module: SystemCache, rpc_version: 2, uid: 501
+2026-12-24 14:58:31.163 I  opendirectoryd[120:1dbf] [com.apple.opendirectoryd:session] PID: 2026, Client: 'uvm-boot-test', exited with 0 session(s), 0 node(s) and 0 active request(s)
+2026-12-24 14:58:31.174 I  opendirectoryd[120:1dbf] [com.apple.opendirectoryd:session] UID: 501, EUID: 501, GID: 20, EGID: 20, PID: 2027, PROC: uvm-boot-test RPC: getpwuid, Module: SystemCache, rpc_version: 2, uid: 501
+2026-12-24 14:58:31.299 I  opendirectoryd[120:1d01] [com.apple.opendirectoryd:session] PID: 2027, Client: 'uvm-boot-test', exited with 0 session(s), 0 node(s) and 0 active request(s)
+2026-12-24 14:58:31.356 Df runningboardd[151:1d64] [com.apple.runningboard:process] XPC connection invalidated: [anon<uvm-boot-test>(501):1848]
+2026-12-24 14:58:31.367 Df symptomsd[167:18f8] [com.apple.networkstatistics:NetworkStatistics] Source 542 attribution change, was procname uvm-boot-test pid 1848 epid 1848 uuid 162FB2C5-7A06-3552-A6C5-ECB64A430469 euuid CA222ABE-9250-3147-8B60-A22BE969AA27  now uvm-boot-test 1848 1848 162FB2C5-7A06-
+2026-12-24 14:58:31.367 Df runningboardd[151:36e] [com.apple.runningboard:process] [anon<uvm-boot-test>(501):1848] termination reported by proc_exit
+2026-12-24 14:58:31.368 I  opendirectoryd[120:1d01] [com.apple.opendirectoryd:session] PID: 1848, Client: 'uvm-boot-test', exited with 0 session(s), 0 node(s) and 0 active request(s)
+2026-12-24 14:58:31.380 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 46 sec ago
+2026-12-24 14:58:31.472 Df runningboardd[151:1d64] [com.apple.runningboard:process] Removing process: [anon<uvm-boot-test>(501):1848]
+2026-12-24 14:58:31.473 I  runningboardd[151:1d64] [com.apple.runningboard:job] Cleaning out [anon<uvm-boot-test>(501):1848] from job manager
+2026-12-24 14:58:31.473 Df runningboardd[151:1d64] [com.apple.runningboard:general] removeJobWithInstance called for identity without existing job [anon<uvm-boot-test>(501):1848]
+2026-12-24 14:58:31.473 Df runningboardd[151:1d64] [com.apple.runningboard:process] Removing assertions for terminated process: [anon<uvm-boot-test>(501):1848]
+2026-12-24 14:58:31.473 I  runningboardd[151:1d64] [com.apple.runningboard:process] Ended tracking state for process identity anon<uvm-boot-test>(501)
+2026-12-24 14:58:31.473 Df gamepolicyd[1557:1d80] [com.apple.runningboard:monitor] Received state update for 1848 (anon<uvm-boot-test>(501), none-NotVisible
+2026-12-24 14:58:31.474 I  gamepolicyd[1557:236b] [com.apple.runningboard:monitor] Update delivered for [anon<uvm-boot-test>(501):1848] with taskState 1
+2026-12-24 14:58:31.722 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 46 sec ago
+2026-12-24 14:58:32.347 Df CoreServicesUIAgent[331:1d15] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 47 sec ago
+2026-12-24 14:58:32.876 Df CoreServicesUIAgent[331:1d16] [com.apple.xpc.transaction:all] os_transaction: 'CSUIQuarantineMessageHandler', created 47 sec ago
+PASS nothing is left running
+
+== Clear the DMG instead of the app
+PASS an app copied from a cleared DMG has no mark
+
+0 failed
