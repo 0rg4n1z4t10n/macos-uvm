@@ -28,8 +28,8 @@ for l in open(ser, errors="replace"):
             names.add(n); out.append("%s=%.0f" % (n, float(l.split()[0]) * 1000))
 print("MARKS %-14s %s" % (tag, " ".join(out)))
 P
-[ -n "${TOUCH:-}" ] && {
-  core=$(pgrep -f uvm-vmm-core | head -1)
+[ -n "${TOUCH:-}" ] && pgrep -qf build/uvm-vmm-core && {
+  core=$(pgrep -f build/uvm-vmm-core | head -1)
   for n in first again; do
     "$here/vmsh.py" -t 150 "TIMEFORMAT='TOUCH $1 $n $TOUCH MB %R s'; time perl -e '\$s = q(x) x ($TOUCH << 20)'" || echo "TOUCH $1 $n failed"
   done

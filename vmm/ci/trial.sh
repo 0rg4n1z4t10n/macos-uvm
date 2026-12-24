@@ -6,6 +6,7 @@
 here=$(cd "$(dirname "$0")" && pwd)
 tag=$1; shift
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
+mkdir -p "$VMDIR"
 "$here/vm-down.sh" > /dev/null 2>&1
 rm -f "$VMDIR/t0" "$VMDIR/vsock.t"
 ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do sleep 0.05; done
