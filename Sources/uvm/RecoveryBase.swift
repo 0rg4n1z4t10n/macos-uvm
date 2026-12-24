@@ -136,10 +136,10 @@ enum RecoveryBase {
         #if os(macOS)
         let layout = want?.layout ?? (want == nil ? defaultLayout() : BaseImage.apfsOpenCore)
         let direct = layout == BaseImage.hfsKCBoot
-        let recipe = direct ? try directRecipe() : try recipe()
+        let recipeHash = try (direct ? directRecipe() : recipe())
         let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipe) {
+        if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
             let base = try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json"))
             try check(made: base, want: want)
             return (base, ready)
@@ -152,12 +152,12 @@ enum RecoveryBase {
             throw UVMError("this Mac's macOS recovery (sha256 \(sha.prefix(12))…) is not the one the image was built on (\(want.reference)); " +
                            "Apple no longer serves that file here: rebuild the image on `from: recovery`", code: .notFound)
         }
-        if let ready = cached(root: root, sha: sha, recipe: recipe) {
+        if let ready = cached(root: root, sha: sha, recipe: recipeHash) {
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
         var base = BaseImage(sha256: sha, size: size, osVersion: osVersion, osBuild: osBuild,
-                             boardID: want?.boardID, recipe: recipe, layout: layout)
+                             boardID: want?.boardID, recipe: recipeHash, layout: layout)
         if base.boardID == nil, let v = osVersion, let major = v.split(separator: ".").first {
             base.boardID = AppleRecovery.boardIDs(forMajor: String(major)).first
         }
@@ -170,7 +170,7 @@ enum RecoveryBase {
         try HostTool.run(["/usr/bin/hdiutil", "convert", "-quiet", dmg.path, "-format", "UDTO", "-o", raw.path])
         var outputs = ["disk.img"]
         if direct {
-            let tree = try writableTree(store: store, recipe: recipe)
+            let tree = try writableTree(store: store, recipe: recipeHash)
             try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path], environment: directFlags)
             outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"]
             base.files = hex(try sha256(of: work.appendingPathComponent("sources.sha256")))
@@ -182,7 +182,7 @@ enum RecoveryBase {
                              environment: flags)
         }
         if let want { try check(made: base, want: want) }
-        let dest = root.appendingPathComponent("\(sha)-\(recipe.prefix(16))", isDirectory: true)
+        let dest = root.appendingPathComponent("\(sha)-\(recipeHash.prefix(16))", isDirectory: true)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: true)
         for name in outputs {
