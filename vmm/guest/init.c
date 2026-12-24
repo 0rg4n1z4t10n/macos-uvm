@@ -9,7 +9,7 @@
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
- *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 and 3 are for tests
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *

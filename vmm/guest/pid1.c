@@ -69,25 +69,27 @@ static void run(const char *path, const char *arg)
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
 }
 
-static int switched_off(const char *arg)
+/* The digit after NAME= in the boot arguments, or OTHERWISE. */
+static int choice(const char *name, int otherwise)
 {
 	static char args[1024];
 	size_t size = sizeof args - 1;
-	static const char name[] = "kern.bootargs";
-	SYS(SYS_sysctlbyname, name, sizeof name - 1, args, &size, 0, 0);
+	static const char bootargs[] = "kern.bootargs";
+	SYS(SYS_sysctlbyname, bootargs, sizeof bootargs - 1, args, &size, 0, 0);
 	for (const char *p = args; *p; p++) {
-		const char *a = arg, *q = p;
+		const char *a = name, *q = p;
 		while (*a && *a == *q)
 			a++, q++;
-		if (!*a)
-			return 1;
+		if (!*a && *q >= '0' && *q <= '9')
+			return *q - '0';
 	}
-	return 0;
+	return otherwise;
 }
 
 /* Reads what the next programs need into memory, one of HELPERS processes beside them: under a virtual
  * machine the first access to each page is slow, and other processors are idle. WARM has lines with a
- * path, each followed by lines with an offset and a length in KB. */
+ * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it. */
+enum { ADVISE = -1 };
 static void warm(int which)
 {
 	static char text[65536], data[65536];
@@ -109,7 +111,10 @@ static void warm(int which)
 		for (int i = 0; i < 2; i++, line++)
 			for (; *line >= '0' && *line <= '9'; line++)
 				v[i] = v[i] * 10 + *line - '0';
-		for (long at = v[0] << 10, stop = (v[0] + v[1]) << 10; file >= 0 && at < stop; at += (long)sizeof data)
+		struct radvisory all = {v[0] << 10, (int)(v[1] << 10)};
+		if (which == ADVISE && file >= 0 && v[1])
+			SYS(SYS_fcntl, file, F_RDADVISE, &all, 0, 0, 0);
+		for (long at = v[0] << 10, stop = (v[0] + v[1]) << 10; which >= 0 && file >= 0 && at < stop; at += (long)sizeof data)
 			if (part++ % HELPERS == which)
 				SYS(SYS_pread, file, data, stop - at < (long)sizeof data ? stop - at : (long)sizeof data, at, 0, 0);
 	}
@@ -137,6 +142,10 @@ __attribute__((used, noreturn)) void start(void)
 		struct kevent e = {.ident = (uintptr_t)wanted[i], .filter = EVFILT_SIGNAL, .flags = EV_ADD};
 		SYS(SYS_kevent, kq, &e, 1, 0, 0, 0);
 	}
+	/* 0: nothing ahead, 1: helpers, 2: the disk's reads asked for, 3: both. */
+	int ahead = choice("uvm.warm=", 1);
+	if (ahead & 2)
+		warm(ADVISE);
 	for (int first = 1;; first = 0, sleep_s(1)) {
 		int status = 0;
 		long pid = fork_(), ended;
@@ -144,7 +153,7 @@ __attribute__((used, noreturn)) void start(void)
 			run(INIT, "init");
 			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
 		}
-		for (int i = 0; first && !switched_off("uvm.warm=0") && i < HELPERS; i++)
+		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
 			if (fork_() == 0) {
 				warm(i);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
