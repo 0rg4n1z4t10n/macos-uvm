@@ -6,7 +6,7 @@ export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mou
 K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
 withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; EXTRA=$PWD/jobs.spec hfsimage "$1"; }
 rm -rf hfs*; mounted withjobs hfsall; CACHE_HASHES=later mounted withjobs hfslater; cat hfs{later,all}/disk.img > /dev/null
-after() { grep -h "library cache" "vm-$1/vmm.err"; guest "$1" 'sysctl vm.cs_system_enforcement; cat /var/run/uvm-signed 2> /dev/null; kill -USR1 1'; sleep 5; guest "$1" 'echo after the switch; sysctl vm.cs_system_enforcement; ls /private/var/run/uvm-signed; launchctl print system | grep -c "com.apple"' 2>&1 | tr '\n' ' '; echo; }
+after() { grep -h "library cache" "vm-$1/vmm.err"; guest "$1" 'sysctl vm.cs_system_enforcement; cat /var/run/uvm-signed 2> /dev/null; for i in 1 2; do { time -p curl --version > /dev/null; } 2>&1 | grep real; done; kill -USR1 1'; sleep 5; guest "$1" 'echo after the switch; sysctl vm.cs_system_enforcement; ls /private/var/run/uvm-signed; launchctl print system | grep -c "com.apple"' 2>&1 | tr '\n' ' '; echo; }
 eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
 turns() { # ROUNDS VARIANTS WHAT: starts in turns
   local r i v n k; k=($2); n=${#k[@]}
