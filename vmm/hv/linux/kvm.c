@@ -42,6 +42,9 @@
 #define MAX_SLOTS 32
 #define MSR_AMD_NB_CFG 0xc001001f	/* Linux on AMD takes these for granted */
 #define MSR_AMD_DE_CFG 0xc0011029
+#define MSR_AMD_SYSCFG 0xc0010010
+#define MSR_AMD_HWCR 0xc0010015
+#define HWCR_TSC_FREQ_SEL (1u << 24)	/* the TSC runs at the base clock */
 #define SYNCED (KVM_SYNC_X86_REGS | KVM_SYNC_X86_SREGS | KVM_SYNC_X86_EVENTS)
 
 enum access_state {
@@ -629,7 +632,11 @@ rdmsr(int vcpuid, uint32_t num, uint64_t *val, bool *retu)
 	case MSR_MTRR64kBase:
 	case MSR_AMD_NB_CFG:
 	case MSR_AMD_DE_CFG:
+	case MSR_AMD_SYSCFG:
 		*val = 0;
+		return (0);
+	case MSR_AMD_HWCR:
+		*val = HWCR_TSC_FREQ_SEL;
 		return (0);
 	case MSR_IA32_MISC_ENABLE:
 		*val = 1 | 1 << 11 | 1 << 12;
@@ -660,6 +667,8 @@ wrmsr(int vcpuid, uint32_t num, uint64_t val, bool *retu)
 	case MSR_MTRR64kBase:
 	case MSR_AMD_NB_CFG:
 	case MSR_AMD_DE_CFG:
+	case MSR_AMD_SYSCFG:
+	case MSR_AMD_HWCR:
 		return (0);
 	case MSR_MTRRcap:
 		vm_inject_gp(the_vm, vcpuid);
