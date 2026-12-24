@@ -8,7 +8,7 @@ layers() {
     d=$(hdiutil attach -nobrowse "layer$i.dmg" | awk '/layer/ {print $1}'); mkdir "/Volumes/layer$i/bin"; printf '#!/bin/sh\necho tool of layer %s\n' "$i" > "/Volumes/layer$i/bin/uvmtool$i"; chmod 755 "/Volumes/layer$i/bin/uvmtool$i"
     echo '{"path": ["bin"]}' > "/Volumes/layer$i/uvm-layer.json"; hdiutil detach -quiet "$d"; all+="layer$i.dmg "; done
   ( export DISKS=${all% } HELD=1; [ "$2" = 0 ] || bootargs="$bootargs uvm.layers=$2"; try most+link+prod "$t"
-  sudo python3 "$B/uvmctl.py" --vsock "vm-hfs-most+link+prod-$t" exec --timeout 60 -- /bin/sh -c 'for i in 1 2; do uvmtool$i; done; cat /var/run/uvm-disks.txt; mount | grep "/Volumes/"' 2>&1 | sed "s/^/LAYER $t /" )
+  sudo python3 "$B/uvmctl.py" --vsock "vm-hfs-most+link+prod-$t" exec --timeout 60 -- /bin/sh -c 'for i in 1 2; do uvmtool$i; done; cat /var/run/uvm-disks.txt; mount | grep "/Volumes/"; /usr/sbin/sysctl kern.maxnbuf' 2>&1 | sed "s/^/LAYER $t /" )
   down "hfs-most+link+prod-$t"
 }
 layers y0 0; layers y1 1; layers y2 2; layers z2 2; layers z1 1; layers z0 0; cat log/rows.txt
