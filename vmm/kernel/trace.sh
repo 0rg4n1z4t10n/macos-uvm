@@ -38,8 +38,8 @@ keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/
 traced() {
   [ -f "$main/kdkroot.txt" ] || "$W/vmm/kernel/kdk.sh" > "$main/kdkroot.txt" 2> "$main/log/kdk.txt" || return
   . "$main/kdkroot.txt"
-  local n=$1 d=vm-hfs-$1 args=$bootargs; fresh "$n"
-  [ "$2" != prof ] && args="$bootargs $kdebug"
+  local n=$1 d=vm-hfs-$1 args=${BOOT_ARGS:-$bootargs}; fresh "$n"
+  [ "$2" != prof ] && args="$args $kdebug"
   [ "$2" != kt ] && export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10
   BOOT_ARGS=$args one "hfs-$n"; unset UVM_VMM_PROF
   if [ "$2" != prof ]; then
@@ -89,7 +89,8 @@ as() {
   [ "$args" = "$bootargs" ] || env+="BOOT_ARGS=$args"$'\n'
   [ -z "$set" ] || env+="UVM_VMM_SET=${set#,}"
 }
-try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; plain "$1-$2" ); }
+try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; if [ -n "${KIND:-}" ]; then traced "$1-$2" "$KIND"; else plain "$1-$2"; fi ); }
+# KIND=prof, kt or both: traced starts instead.
 # lists NAME...: one start for each that writes the list for ahead; it stays up until the put-off page structs are set up too.
 lists() { local n; for n in "$@"; do HOLD=8 try "touched+$n" "${TURN:-}0"; sudo chmod a+r "touched-$n.txt"; wc -l "touched-$n.txt"; done; }
 turns() {
