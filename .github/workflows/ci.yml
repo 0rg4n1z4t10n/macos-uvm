@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, 'claude/**']
+    branches: [master, 'claude/**', '!claude/project-thread-41damb']
   pull_request:
 
 concurrency:
