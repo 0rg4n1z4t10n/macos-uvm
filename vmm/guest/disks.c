@@ -9,11 +9,13 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <spawn.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/attr.h>
+#include <sys/ioctl.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/time.h>
@@ -22,13 +24,35 @@
 #include <unistd.h>
 
 #define LIST "/private/var/run/uvm-disks.txt"
+#define LOG "/private/var/run/uvm-disks.log"
+#define TRIES 20
 #define MAX_DISKS 128
 #define QUIET_MS 5000
+#define DKIOCISWRITABLE _IOR('d', 29, uint32_t)
 
 extern char **environ;
 
-static char seen[MAX_DISKS][16];
+static struct seen {
+	char name[16];
+	int tries;
+} seen[MAX_DISKS];
 static int nseen;
+
+static void say(const char *fmt, ...)
+{
+	char line[512];
+	va_list ap;
+	int n = snprintf(line, sizeof line, "%.3f ", (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9);
+	va_start(ap, fmt);
+	vsnprintf(line + n, sizeof line - (size_t)n, fmt, ap);
+	va_end(ap);
+	fprintf(stderr, "disks: %s\n", line);
+	int fd = open(LOG, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
+	if (fd >= 0) {
+		dprintf(fd, "%s\n", line);
+		close(fd);
+	}
+}
 
 static uint32_t be32(const uint8_t *p)
 {
@@ -112,9 +136,8 @@ static bool run(const char *program, const char *disk, const char *path)
 	return status == 0;
 }
 
-/* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. A disk that the VMM gives
- * read-only, such as a layer, is mounted read-only. */
-static bool mount_hfs(const char *dev, const char *path)
+/* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. */
+static bool mount_hfs(const char *dev, const char *path, int flags)
 {
 	struct {
 		const char *device;
@@ -125,7 +148,15 @@ static bool mount_hfs(const char *dev, const char *path)
 		struct timezone zone;
 		int flags, journal_buffer, journal_flags, journal_disable;
 	} args = {.device = dev, .mask = 0755};
-	return mount("hfs", path, 0, &args) == 0 || mount("hfs", path, MNT_RDONLY, &args) == 0;
+	return mount("hfs", path, flags, &args) == 0;
+}
+
+/* macOS mounts an HFS+ volume that wasn't unmounted, as when its VM was stopped hard, only after a check, or to read. */
+static bool mount_unclean(const char *raw, const char *dev, const char *path)
+{
+	bool checked = run("/sbin/fsck_hfs", "-p", raw), writable = checked && mount_hfs(dev, path, 0);
+	say("%s wasn't unmounted: %s", dev, writable ? "checked" : checked ? "read-only" : "the check failed, read-only");
+	return writable || mount_hfs(dev, path, MNT_RDONLY);
 }
 
 static void record(const char *disk, const char *path)
@@ -138,25 +169,33 @@ static void record(const char *disk, const char *path)
 		(void)!write(fd, line, (size_t)n);
 		close(fd);
 	}
-	fprintf(stderr, "disks: %s on %s at %.3f s\n", disk, path, at);
+	say("%s on %s", disk, path);
 }
 
-static void mount_disk(const char *disk)
+/* False if DISK should be tried again: a disk that has just come up can't always be read yet. */
+static bool mount_disk(const char *disk)
 {
 	char raw[32], dev[32], name[256], path[320];
 	uint8_t head[4096];
 	snprintf(raw, sizeof raw, "/dev/r%s", disk);
 	snprintf(dev, sizeof dev, "/dev/%s", disk);
+	uint32_t writable = 1;
 	int fd = open(raw, O_RDONLY | O_CLOEXEC);
 	bool readable = fd >= 0 && pread(fd, head, sizeof head, 0) == sizeof head;
 	bool hfs = readable && (!memcmp(head + 1024, "H+", 2) || !memcmp(head + 1024, "HX", 2));
 	bool container = readable && !memcmp(head + 32, "NXSB", 4);
 	bool fat = readable && head[510] == 0x55 && head[511] == 0xaa;
 	bool named = hfs && hfs_name(fd, head + 1024, name, sizeof name);
-	if (fd >= 0)
-		close(fd);
+	if (!readable) {
+		say("can't read %s: %s", raw, strerror(errno));
+		if (fd >= 0)
+			close(fd);
+		return false;
+	}
+	ioctl(fd, DKIOCISWRITABLE, &writable);
+	close(fd);
 	if (container || fat)
-		return;
+		return true;
 	const char *program = hfs ? "/sbin/mount_hfs" : "/sbin/mount_apfs";
 	if (!named) {
 		snprintf(path, sizeof path, "/Volumes/.%s", disk);
@@ -165,32 +204,32 @@ static void mount_disk(const char *disk)
 		unmount(path, MNT_FORCE);
 		rmdir(path);
 		if (!named) {
-			if (hfs)
-				fprintf(stderr, "disks: can't mount %s\n", disk);
-			return;
+			say("can't mount %s", disk);
+			return !hfs;
 		}
 	}
 	snprintf(path, sizeof path, "/Volumes/%s", name);
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
-	if ((hfs && mount_hfs(dev, path)) || run(program, dev, path)) {
+	if ((hfs && (mount_hfs(dev, path, writable ? 0 : MNT_RDONLY) || mount_unclean(raw, dev, path))) || run(program, dev, path)) {
 		layer_found(path);
 		record(disk, path);
-	} else {
-		rmdir(path);
-		fprintf(stderr, "disks: can't mount %s on %s\n", disk, path);
+		return true;
 	}
+	rmdir(path);
+	say("can't mount %s on %s", disk, path);
+	return false;
 }
 
-static bool is_new(const char *disk)
+static struct seen *look_up(const char *disk)
 {
 	for (int i = 0; i < nseen; i++)
-		if (!strcmp(seen[i], disk))
-			return false;
-	if (nseen == MAX_DISKS || strlen(disk) >= sizeof seen[0])
-		return false;
-	strcpy(seen[nseen++], disk);
-	return true;
+		if (!strcmp(seen[i].name, disk))
+			return &seen[i];
+	if (nseen == MAX_DISKS || strlen(disk) >= sizeof seen[0].name)
+		return NULL;
+	strcpy(seen[nseen].name, disk);
+	return &seen[nseen++];
 }
 
 int disks_main(int argc, char **argv)
@@ -209,16 +248,19 @@ int disks_main(int argc, char **argv)
 		for (struct dirent *e; d && (e = readdir(d));) {
 			int disk, slice, end = 0;
 			char path[32];
+			struct seen *new;
 			if (sscanf(e->d_name, "disk%ds%d%n", &disk, &slice, &end) != 2 || e->d_name[end] ||
-			    disk == boot || !is_new(e->d_name))
+			    disk == boot || !(new = look_up(e->d_name)) || new->tries >= TRIES)
 				continue;
 			/* An HFS+ root is mounted from "root_device", not from /dev/diskN. */
 			snprintf(path, sizeof path, "/dev/%s", e->d_name);
-			if (stat(path, &node) == 0 && node.st_rdev == root_folder.st_dev)
-				continue;
-			mount_disk(e->d_name);
+			if ((stat(path, &node) == 0 && node.st_rdev == root_folder.st_dev) || mount_disk(e->d_name))
+				new->tries = TRIES;
+			else
+				new->tries++;
 			quiet = 0;
-			nap = 2;
+			if (new->tries == 1 || new->tries == TRIES)
+				nap = 2;
 		}
 		if (d)
 			closedir(d);

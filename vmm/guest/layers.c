@@ -1,6 +1,7 @@
 /* What a layer adds to the system, as its uvm-layer.json says (README.md). The disks service notes it once the
  * layer is mounted; the agent reads the notes for a command's PATH and, under launchd, for the jobs to load. */
 #include "uvm.h"
+#include "agent_int.h"
 #include "json.h"
 
 #include <dirent.h>
@@ -20,7 +21,7 @@
 #define LAYERS "/private/var/run/uvm-layers"
 #endif
 #define FILE_MAX 65536
-#define WAIT_MS 10000
+#define WAIT_MS 20000
 
 extern char **environ;
 
@@ -121,9 +122,10 @@ static int read_notes(const char *what, void (*each)(const char *, void *), void
 	return n < 0 ? 0 : n;
 }
 
-void layers_wait(int count)
+/* The limit counts from START, the agent's own, so a layer that never comes holds up only the first commands. */
+void layers_wait(int count, uint64_t start)
 {
-	for (int ms = 0, nap = 2; ms < WAIT_MS && read_notes(NULL, NULL, NULL) < count; ms += nap) {
+	for (int nap = 2; now_ns() - start < WAIT_MS * 1000000ULL && read_notes(NULL, NULL, NULL) < count;) {
 		nap = nap < 20 ? nap * 2 : 20;
 		nanosleep(&(struct timespec){0, nap * 1000000L}, NULL);
 	}

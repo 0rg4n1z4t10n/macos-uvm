@@ -378,11 +378,10 @@ static void start_all(void)
 			start(&services[i]);
 }
 
-static void *start_rest(void *unused)
+/* A new program, so a thread may start it. A copy of this process made beside another thread could wait for a lock for good. */
+static void *start_net(void *unused)
 {
-	for (int i = NET; i <= DISKS; i++)
-		if (services[i].enabled)
-			start(&services[i]);
+	start(&services[NET]);
 	return unused;
 }
 
@@ -635,13 +634,15 @@ int init_main(int argc, char **argv)
 		gate_end = ends[1];
 		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
 		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
-		/* The agent first: the network's program and the disks start beside the folders' setup, and the name service after it,
+		/* The network's program starts beside the folders' setup, and the name service after it,
 		 * whose socket is there before any command. */
 		start(&services[AGENT]);
+		if (!wait && services[DISKS].enabled)
+			start(&services[DISKS]);
 		mark("services");
 	}
 	pthread_t rest;
-	bool beside = gate >= 0 && !wait && on("uvm.beside", true) && pthread_create(&rest, NULL, start_rest, NULL) == 0;
+	bool beside = gate >= 0 && !wait && services[NET].enabled && on("uvm.beside", true) && pthread_create(&rest, NULL, start_net, NULL) == 0;
 	if (gate >= 0 && !beside)
 		start_all();
 	fill_data();

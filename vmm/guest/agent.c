@@ -481,7 +481,7 @@ int agent_layers, agent_signature;
 
 static void *layer_services(void *unused)
 {
-	layers_wait(agent_layers);
+	layers_wait(agent_layers, agent_times.start_ns);
 	layers_load_services();
 	return unused;
 }
