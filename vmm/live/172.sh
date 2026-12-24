@@ -1,14 +1,22 @@
-# A Developer ID signed program that hangs with only amfid and trustd: who waits, from outside, before and after more jobs are added.
-. "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-export UNCOMPRESS="System/Library/dyld usr/lib/dyld" NETKEY=$KEY KCBOOT=1
-[ -f node-dev ] || cp "$(ls -d ~/actions-runner/cached/externals/node2*/bin/node | tail -1)" node-dev
-V='JOB=agent net dns'; K='KEEP=MobileFileIntegrity|trustd'
-if [ -f rec-least.cdr ]; then boot least hang BOOT_ARGS=serial=3; else image least "$V" TRIM=1 BOOT_ARGS=serial=3 "$K"; fi
-uc exec -- /bin/sh -c 'mkdir -p /Volumes/x; mount_tmpfs -s 900000000 /Volumes/x'; uc put node-dev /Volumes/x/n; uc exec -- /bin/chmod 755 /Volumes/x/n
-uc exec --timeout 10 -- /bin/kill -USR1 1; sleep 8; lines=$(wc -l < vm/serial.log)
-g() { perl -e 'alarm shift; exec @ARGV' 12 sudo python3 "$B/uvmctl.py" --vsock vm exec --timeout 10 -- /bin/sh -c "$1" 2>&1; }
-(python3 -c 'import time; print("start %.1f" % time.time())'; uc exec --timeout 150 -- /Volumes/x/n --version; python3 -c 'import time; print("end %.1f" % time.time())') > node.txt 2>&1 & w=$!
-look() { echo "== $1"; g 'ps axo pid,ppid,stat,wchan,etime,command'; g 'launchctl print system/com.apple.trustd | grep -E "state|pid|runs|exit|active" | head; launchctl print system/com.apple.MobileFileIntegrity | grep -E "state|pid|runs" | head -4'; tail -n +"$((lines + 1))" vm/serial.log | grep -a -vE "bad offset|com.github" | cut -c1-210 | tail -25; lines=$(wc -l < vm/serial.log); echo "node: $(tr '\n' ' ' < node.txt)"; }
-sleep 8; look "8 s after its start"
-for j in configd notifyd logd securityd; do g "launchctl bootstrap system /System/Library/LaunchDaemons.uvm-disabled/com.apple.$j.plist"; sleep 6; look "+ $j"; done
-kill $w 2> /dev/null; down
+# Reading ahead only what a start uses: a list made from the pages that were used (used) against today's, which also has what the kernel read around them (all), and no reading ahead (none). Six starts each, in turns.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
+export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh"; sed -n '/^refresh()/,/^}/p' "$W/vmm/live/171.sh"; sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
+"$B/get-basesystem.sh"
+[ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
+export WARM=$W/vmm/guest/warm/24H241.txt
+if [ -f hfsall/disk.img ]; then refresh hfsall; else mounted hfsimage hfsall; fi
+rm -rf base; mkdir base; cp -c hfsall/* base/; cp kit/boot.kc base/boot.kc; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' base/image.json | head -1 > base/boot-uuid
+"$B/warmlist.sh" base used.txt || exit 1; cp used.txt log/used.txt
+for f in "$WARM" used.txt; do awk '/^!/ {exit} !/^[\/?]/ {s += $2; n++} END {print FILENAME, s / 1024, "MB in", n, "parts"}' "$f"; done
+rm -rf hfsused; mkdir hfsused; cp -c hfsall/* hfsused/
+d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage hfsused/disk.img | awk '/HFS/ {print $1; exit}'); mkdir -p mntw
+sudo mount -t hfs -o nobrowse "$d" "$PWD/mntw" && sudo cp used.txt mntw/usr/local/uvm/warm && cmp used.txt mntw/usr/local/uvm/warm && echo "list replaced"; sudo umount "$PWD/mntw"; hdiutil detach "$d" > /dev/null
+cat hfsall/disk.img hfsused/disk.img > /dev/null
+k=(all used none)
+for r in 81 82 83 84 85 86; do
+  for i in 0 1 2; do
+    v=${k[$(((i * (r % 2 ? 1 : 2) + r) % 3))]}; HFS=hfsall a=""; [ $v != used ] || HFS=hfsused; [ $v != none ] || a=uvm.warm=0
+    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r; down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+  done
+done > log/172-boots.txt; grep -c ROW log/172-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-8[0-9] " log/rows.txt) all used none; grep "NET.*-8[0-9] " log/172-boots.txt
