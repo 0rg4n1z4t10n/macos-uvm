@@ -135,10 +135,6 @@ static const char *print_vbh_op(int op) {
 	case VBH_OP_FLUSH_OUT:
 		return "FLUSH_OUT";
 	case VBH_OP_IDENT:
-		if (n < 2) {
-			vq_disable(vq);
-			return;
-		}
 		return "IDENT";
 	case VBH_OP_DISCARD:
 		return "DISCARD";

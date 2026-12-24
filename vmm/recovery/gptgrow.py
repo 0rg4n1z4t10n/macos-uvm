@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grow a raw disk image and the last partition of its GPT with it: gptgrow.py IMAGE BYTES"""
+"""Grow a raw disk image and the space its GPT offers, not the partitions: gptgrow.py IMAGE BYTES"""
 import struct, sys, zlib
 
 SECTOR = 512
@@ -15,17 +15,12 @@ def main(path, size):
         if sig != b"EFI PART" or hsize != 92:
             sys.exit("%s: no GPT with %d-byte sectors" % (path, SECTOR))
         f.seek(table * SECTOR)
-        entries = bytearray(f.read(count * esize))
-        used = [i for i in range(count) if any(entries[i * esize:i * esize + 16])]
-        last = max(used, key=lambda i: struct.unpack_from("<Q", entries, i * esize + 40)[0])
+        entries = f.read(count * esize)
         tsectors = -(-count * esize // SECTOR)
         end = size // SECTOR - 1
         usable = end - tsectors - 1
-        start, old = struct.unpack_from("<QQ", entries, last * esize + 32)
-        if usable <= old:
+        if usable <= h[8]:
             sys.exit("%s: already that large" % path)
-        new = start + (usable - start + 1) // 8 * 8 - 1
-        struct.pack_into("<Q", entries, last * esize + 40, new)
         f.truncate(size)
 
         def header(here, other, at):
@@ -34,7 +29,7 @@ def main(path, size):
             v[3] = zlib.crc32(struct.pack(HEADER, *v))
             return struct.pack(HEADER, *v).ljust(SECTOR, b"\0")
 
-        for at, data in ((table, entries), (1, header(1, end, table)),
+        for at, data in ((1, header(1, end, table)),
                          (end - tsectors, entries), (end, header(end, 1, end - tsectors))):
             f.seek(at * SECTOR)
             f.write(data)
@@ -43,7 +38,6 @@ def main(path, size):
         if mbr[4] == 0xee:
             f.seek(446 + 12)
             f.write(struct.pack("<I", min(end, 0xffffffff)))
-    print("partition %d: %d to %d MB" % (last + 1, (old - start + 1) // 2048, (new - start + 1) // 2048))
 
 
 main(sys.argv[1], int(sys.argv[2]))
