@@ -17,10 +17,13 @@ detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
   done
   echo "still mounted: $1"; return 1
 }
-d=$(mktemp -d); trap 'for m in vol dmg; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"' EXIT
+ram=""; d=$(mktemp -d); trap '[ -z "$ram" ] || hdiutil detach -quiet "$ram" -force || true; for m in vol dmg; do hdiutil detach -quiet "$d/$m" -force 2>/dev/null || true; done; sudo rm -rf "$d"' EXIT
 f=$d/$(basename "$url"); curl -fsSL -o "$f" "$url"
-hdiutil create -quiet -size 2g -fs HFS+ -layout GPTSPUD -volname "Legacy$ver" "$d/disk.dmg"
-hdiutil attach -quiet -nobrowse -owners on -mountpoint "$d/vol" "$d/disk.dmg"
+mkdir -p "$d/vol"; ram=$(hdiutil attach -nomount "ram://4194304" | awk '{print $1}' | head -1)
+diskutil quiet partitionDisk "$ram" GPT HFS+ "Legacy$ver" R
+diskutil quiet unmountDisk "$ram"; diskutil list "$ram"
+diskutil quiet mount -mountPoint "$d/vol" "$(diskutil list "$ram" | awk "/Legacy$ver/{print \$NF}")"
+sudo diskutil quiet enableOwnership "$d/vol"
 sudo mkdir -p "$d/vol/.fseventsd" && sudo touch "$d/vol/.metadata_never_index" "$d/vol/.fseventsd/no_log"
 mkdir -p "$d/x"
 # enough to load drivers and run a shell script
@@ -86,6 +89,5 @@ sudo chmod -R go-w "$d/vol/System/Library/Extensions"
 sudo touch "$d/vol/System/Library/Extensions"
 sudo bless --folder "$d/vol/System/Library/CoreServices" --file "$d/vol/System/Library/CoreServices/boot.efi" 2>&1 || true
 ls -la "$d/vol" "$d/vol/System/Library/CoreServices/boot.efi"; file "$d/vol/System/Library/CoreServices/boot.efi" "$d/vol/mach_kernel"
-detach "$d/vol"
-for _ in 1 2 3 4 5; do hdiutil convert "$d/disk.dmg" -format UDTO -o "$d/raw" && break; rm -f "$d/raw.cdr"; sleep 5; done
-mv "$d/raw.cdr" "$out"
+diskutil quiet unmountDisk "$ram" || diskutil unmountDisk force "$ram"
+sudo dd if="${ram/disk/rdisk}" of="$out" bs=4m 2>&1 | tail -1; sudo chown "$(id -u)" "$out"

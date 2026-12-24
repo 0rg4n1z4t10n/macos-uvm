@@ -1,4 +1,5 @@
 {"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
  "boot": [
-  {"hv": "uvm", "image": "installed", "versions": ["10.7"], "verbose": "1", "secs": "500"}
+  {"hv": "qemu", "versions": ["10.6", "10.5", "10.4"], "verbose": "1", "secs": "300"},
+  {"hv": "uvm", "image": "installed", "versions": ["10.8"], "verbose": "1", "secs": "500"}
  ]}
