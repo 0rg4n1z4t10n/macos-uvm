@@ -28,6 +28,7 @@
  */
 
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -608,8 +609,9 @@ atapi_string(uint8_t *dest, const char *src, int len)
 
 /*
  * Build up the iovec based on the PRDT, 'done' and 'len'.
+ * False if that gives less than a sector.
  */
-static void
+static bool
 ahci_build_iov(struct ahci_port *p, struct ahci_ioreq *aior,
     struct ahci_prdt_entry *prdt, uint16_t prdtl)
 {
@@ -646,7 +648,6 @@ ahci_build_iov(struct ahci_port *p, struct ahci_ioreq *aior,
 	if (j == BLOCKIF_IOV_MAX) {
 		extra = todo % blockif_sectsz(p->bctx);
 		todo -= extra;
-		assert(todo > 0);
 		while (extra > 0) {
 			if (breq->br_iov[j - 1].iov_len > ((size_t) extra)) {
 				breq->br_iov[j - 1].iov_len -= ((size_t) extra);
@@ -661,6 +662,22 @@ ahci_build_iov(struct ahci_port *p, struct ahci_ioreq *aior,
 	breq->br_resid = todo;
 	aior->done += ((unsigned) todo);
 	aior->more = (aior->done < aior->len && i < prdtl);
+	return (todo > 0);
+}
+
+/* The command 'aior' was for doesn't get to the disk. */
+static void
+ahci_reject(struct ahci_port *p, struct ahci_ioreq *aior, bool ncq)
+{
+	uint32_t tfd = (ATA_E_ABORT << 8) | ATA_S_READY | ATA_S_ERROR;
+
+	STAILQ_INSERT_HEAD(&p->iofhd, aior, io_flist);
+	p->pending &= ~(1u << aior->slot);
+	if (ncq)
+		ahci_write_fis_sdb(p, aior->slot, aior->cfis, tfd);
+	else
+		ahci_write_fis_d2h(p, aior->slot, aior->cfis, tfd);
+	ahci_check_stopped(p);
 }
 
 static void
@@ -731,16 +748,20 @@ ahci_handle_rw(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	aior->done = done;
 	breq = &aior->io_req;
 	breq->br_offset = (off_t) (lba + done);
-	ahci_build_iov(p, aior, prdt, hdr->prdtl);
+
+	if (ncq && first)
+		ahci_write_fis_d2h_ncq(p, slot);
+
+	if (!ahci_build_iov(p, aior, prdt, hdr->prdtl)) {
+		ahci_reject(p, aior, ncq);
+		return;
+	}
 
 	/* Mark this command in-flight. */
 	p->pending |= 1 << slot;
 
 	/* Stuff request onto busy list. */
 	TAILQ_INSERT_HEAD(&p->iobhd, aior, io_blist);
-
-	if (ncq && first)
-		ahci_write_fis_d2h_ncq(p, slot);
 
 	if (readop)
 		err = blockif_read(p->bctx, breq);
@@ -1440,8 +1461,7 @@ atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	struct blockif_req *breq;
 	struct pci_ahci_softc *sc;
 	uint8_t *acmd;
-	uint64_t lba;
-	uint32_t len;
+	uint64_t lba, len;
 	int err;
 
 	sc = p->pr_sc;
@@ -1457,9 +1477,13 @@ atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	if (len == 0) {
 		cfis[4] = (cfis[4] & ~7) | ATA_I_CMD | ATA_I_IN;
 		ahci_write_fis_d2h(p, slot, cfis, ATA_S_READY | ATA_S_DSC);
+		return;
 	}
 	lba *= 2048;
 	len *= 2048;
+	/* More than its PRDT can take; the rest of the disk would do. */
+	if (len > 1u << 30)
+		len = 1u << 30;
 
 	/*
 	 * Pull request off free list
@@ -1469,11 +1493,14 @@ atapi_read(struct ahci_port *p, int slot, uint8_t *cfis, uint32_t done)
 	STAILQ_REMOVE_HEAD(&p->iofhd, io_flist);
 	aior->cfis = cfis;
 	aior->slot = slot;
-	aior->len = len;
+	aior->len = (uint32_t) len;
 	aior->done = done;
 	breq = &aior->io_req;
 	breq->br_offset = (off_t) (lba + ((uint64_t) done));
-	ahci_build_iov(p, aior, prdt, hdr->prdtl);
+	if (!ahci_build_iov(p, aior, prdt, hdr->prdtl)) {
+		ahci_reject(p, aior, false);
+		return;
+	}
 
 	/* Mark this command in-flight. */
 	p->pending |= 1 << slot;
@@ -1786,6 +1813,11 @@ ahci_handle_cmd(struct ahci_port *p, int slot, uint8_t *cfis)
 	case ATA_WRITE_DMA48:
 	case ATA_READ_FPDMA_QUEUED:
 	case ATA_WRITE_FPDMA_QUEUED:
+		if (p->atapi) {
+			ahci_write_fis_d2h(p, slot, cfis,
+			    (ATA_E_ABORT << 8) | ATA_S_READY | ATA_S_ERROR);
+			break;
+		}
 		ahci_handle_rw(p, slot, cfis, 0);
 		break;
 	case ATA_FLUSHCACHE:

@@ -18,7 +18,7 @@ enum { READ_DMA = 0x25, WRITE_DMA = 0x35, READ_NCQ = 0x60, WRITE_NCQ = 0x61, FLU
 extern const void *test_pci_de_ahci_hd, *test_pci_de_ahci_cd;
 static char image[] = "/tmp/test-ahci-XXXXXX";
 static int image_fd, scale = 1;
-static struct ahci_drv hd;
+static struct ahci_drv hd, cd;
 static uint64_t dma;
 
 static uint8_t *data(int s) { return (vm_ram + dma + (uint32_t)s * DMA); }
@@ -63,9 +63,9 @@ port_start(struct ahci_drv *a)
 }
 
 static void
-add(struct ahci_drv *a, const void *devemu)
+add(struct ahci_drv *a, const void *devemu, const char *path)
 {
-	a->dev = vm_add_device(devemu, image);
+	a->dev = vm_add_device(devemu, path);
 	CHECK(a->dev != NULL);
 	a->clb = vm_alloc(4096);
 	a->fb = vm_alloc(4096);
@@ -252,6 +252,70 @@ test_bad_memory(void)
 	works();
 }
 
+/* PRDTs that describe less than a sector in as much as the disk takes at once. */
+static void
+test_tiny_prds(void)
+{
+	static const uint8_t cmds[] = { READ_DMA, WRITE_DMA, READ_NCQ };
+
+	for (size_t c = 0; c < sizeof(cmds); c++) {
+		port_start(&hd);
+		slot_cmd(&hd, 0, cmds[c], 0, 1, 200);
+		for (int i = 0; i < 200; i++)
+			slot_prd(&hd, 0, i, dma, 1);
+		port_put(&hd, AHCI_P_SACT, cmds[c] == READ_NCQ);
+		(void)run(&hd, 0);
+		CHECK((port_get(&hd, AHCI_P_TFD) & 1) != 0);
+		works();
+	}
+}
+
+/* A packet command of 12 bytes for the CD. */
+static void
+packet(int s, const uint8_t *acmd, int prds)
+{
+	slot_cmd(&cd, s, 0xa0, 0, 0, prds);
+	memcpy(slot_fis(&cd, s) + 0x40, acmd, 12);
+	slot_prd(&cd, s, 0, dma, DMA);
+}
+
+static void
+test_cd(void)
+{
+	char path[] = "/tmp/test-ahci-XXXXXX";
+	uint8_t disc[8192];
+	int fd = mkstemp(path);
+
+	pattern(3, 0, disc, sizeof(disc));
+	CHECK(write(fd, disc, sizeof(disc)) == sizeof(disc));
+	add(&cd, test_pci_de_ahci_cd, path);
+	unlink(path);
+
+	packet(0, (uint8_t[12]){ 0x28, 0, 0, 0, 0, 1, 0, 0, 2 }, 1);
+	CHECK(run(&cd, 0) && memcmp(data(0), disc + 2048, 4096) == 0);
+	packet(0, (uint8_t[12]){ 0xa8, 0, 0, 0, 0, 2, 0, 0, 0, 1 }, 1);
+	CHECK(run(&cd, 0) && memcmp(data(0), disc + 4096, 2048) == 0);
+	/* No sectors, twice in a row: the first must not leave anything behind. */
+	for (int i = 0; i < 2; i++) {
+		packet(0, (uint8_t[12]){ 0x28, 0, 0, 0, 0, 1 }, 1);
+		CHECK(run(&cd, 0));
+	}
+	/* 2^21 sectors and one more, and 2^20 of them. */
+	packet(1, (uint8_t[12]){ 0xa8, 0, 0, 0, 0, 0, 0, 0x20, 0, 1 }, 1);
+	CHECK(!run(&cd, 1));
+	port_start(&cd);
+	packet(1, (uint8_t[12]){ 0xa8, 0, 0, 0, 0, 0, 0, 0x10, 0, 0 }, 1);
+	CHECK(!run(&cd, 1));
+	port_start(&cd);
+	/* A disk's command. */
+	slot_cmd(&cd, 0, READ_DMA, 0, 8, 1);
+	slot_prd(&cd, 0, 0, dma, 4096);
+	CHECK(!run(&cd, 0));
+	port_start(&cd);
+	packet(0, (uint8_t[12]){ 0x28, 0, 0, 0, 0, 0, 0, 0, 4 }, 1);
+	CHECK(run(&cd, 0) && memcmp(data(0), disc, sizeof(disc)) == 0);
+}
+
 int
 main(void)
 {
@@ -261,7 +325,7 @@ main(void)
 	alarm(100);
 	image_fd = mkstemp(image);
 	CHECK(image_fd >= 0 && ftruncate(image_fd, SIZE) == 0);
-	add(&hd, test_pci_de_ahci_hd);
+	add(&hd, test_pci_de_ahci_hd, image);
 	dma = vm_alloc(SLOTS * DMA);
 	RUN(test_identify());
 	RUN(test_queue());
@@ -269,6 +333,8 @@ main(void)
 	RUN(test_past_the_end());
 	RUN(test_registers());
 	RUN(test_bad_memory());
+	RUN(test_tiny_prds());
+	RUN(test_cd());
 	unlink(image);
 	_exit(0);
 }
