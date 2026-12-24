@@ -13,4 +13,4 @@ if [ "$(uname)" != Darwin ]; then
 	sys=("-I$d" -idirafter "$x/EXTERNAL_HEADERS")
 fi
 ${CC:-clang} -g -O1 -Wall -Wextra -Wno-unused-function -Wno-sign-compare -Wno-macro-redefined -Wno-format -fsanitize=address,undefined -fno-sanitize=alignment "-I$hv/src/include" \
-	"${sys[@]}" "-D__unused=__attribute__((unused))" -iquote "$x/osfmk/mach" "$here/kcprep_check.c" "$hv/src/lib/firmware/kcprep.c" -o "$3"
+	${sys[@]+"${sys[@]}"} "-D__unused=__attribute__((unused))" -iquote "$x/osfmk/mach" "$here/kcprep_check.c" "$hv/src/lib/firmware/kcprep.c" -o "$3"

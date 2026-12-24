@@ -27,7 +27,7 @@ index ca5d696..5918c1f 100644
 +void uvm_contiguous_test(void)
 +{
 +	static const struct { uint64_t mb; ppnum_t max, mask; int fl; } c[] = {
-+		{0, 0xfffff, 0, KMA_LOMEM}, {64, 0xfffff, 0x1ff, KMA_LOMEM}, {8, 0xfff, 0, 0}, {512, 0, 0x3ffff, 0},
++		{0, 0xfffff, 0, KMA_LOMEM}, {0, 0, 0, 0}, {64, 0xfffff, 0x1ff, KMA_LOMEM}, {8, 0xfff, 0, 0}, {512, 0, 0x3ffff, 0},
 +		{1300, 0xfffff, 0, KMA_LOMEM}, {1300, 0, 0xffff, 0}, {3000, 0, 0, 0}, {200, 0x3ffff, 0xffff, 0},
 +	};
 +	vm_page_t l, m; uint64_t a, b, ns;

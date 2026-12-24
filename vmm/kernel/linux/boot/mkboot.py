@@ -90,7 +90,7 @@ SMBIOS = "EB9D2D31-2D88-11D3-9A16-0090273FC14D"
 RSDP_MARK, SMBIOS_MARK = 0x5F50534452565555, 0x5F534F49424D5355
 
 
-def device_tree(args, runtime_services, ramdisk, fresh):
+def device_tree(args, runtime_services, ramdisk, fresh, defaults):
     t = Tree()
     root = t.root
     for k in ("name", "compatible", "model"):
@@ -118,6 +118,10 @@ def device_tree(args, runtime_services, ramdisk, fresh):
         t.prop(n, "table", u64(mark))
         if alias:
             t.prop(n, "alias", alias)
+    if defaults:
+        node = t.node(root, "defaults")
+        for name, value in (d.split("=") for d in defaults.split()):
+            t.prop(node, name, u32(int(value, 0)))
     platform = t.node(efi, "platform")
     t.prop(platform, "Model", utf16("uvm"))
     t.prop(platform, "board-id", "uvm")
@@ -178,6 +182,7 @@ def main():
     p.add_argument("--args", default="serial=3 debug=0x8 startup_debug=1 -v")
     p.add_argument("--ramdisk", help="file the kernel gets as md0; boot with rd=md0 to use it as the root")
     p.add_argument("--fresh-memory", action="store_true", help="tell the kernel that all free memory reads as zero (proposals/0202)")
+    p.add_argument("--defaults", help='numbers for the kernel\'s PE_get_default: "kern.maxvnodes=20000 kern.maxkfsevents=512"')
     o = p.parse_args()
     data = pathlib.Path(o.kernel).read_bytes()
     filetype, entry, segs = segments(data)
@@ -187,7 +192,7 @@ def main():
     area = kernel_end + page_up(len(disk))
     at = {"boot_args": area, "device_tree": area + PAGE, "memory_map": area + 5 * PAGE, "runtime": area + 7 * PAGE}
     end = area + 9 * PAGE
-    tree = device_tree(o.args, at["runtime"] + 0x100, (kernel_end, page_up(len(disk))) if disk else None, o.fresh_memory)
+    tree = device_tree(o.args, at["runtime"] + 0x100, (kernel_end, page_up(len(disk))) if disk else None, o.fresh_memory, o.defaults)
     assert len(tree) <= 4 * PAGE
     collection = next(s[1] for s in segs if s[0] == "__TEXT") if filetype == MH_FILESET else 0
     args = boot_args(o.args, kaddr=low, ksize=end - low, device_tree_size=len(tree), collection=collection, **at)

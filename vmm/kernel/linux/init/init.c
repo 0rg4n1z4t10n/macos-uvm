@@ -207,6 +207,11 @@ run(void)
 			say("\n");
 		}
 	}
+	int vnodes = 0, clusters = 0;
+	sysctl("kern.maxvnodes", &vnodes, sizeof(vnodes));
+	sysctl("kern.ipc.nmbclusters", &clusters, sizeof(clusters));
+	report("UVM-INIT vnodes: ", vnodes);
+	report("UVM-INIT network clusters: ", clusters);
 
 	long child = fork();
 	if (child == 0) {
