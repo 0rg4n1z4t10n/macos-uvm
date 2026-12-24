@@ -1,0 +1,18 @@
+== 222
+first serial output     13.437 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+kernel banner           49.636 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        72.781 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init               165.338 s  BSD root: disk5s1, major 1, minor 13
+root mounted           165.338 s  BSD root: disk5s1, major 1, minor 13
+launchd                170.747 s  load_init_program: attempting to load /sbin/launchd
+serial lines           1016
+ 392.235 com.apple.xpc.launchd|2026-12-24 01:18:52.663565 (system/com.apple.iconservices.iconservicesd) <Notice>: launching: speculative
+ 392.283 com.apple.xpc.launchd|2026-12-24 01:18:52.668217 (system/com.apple.iconservices.iconservicesd [54]) <Notice>: xpcproxy spawned with pid 54
+ 392.322 com.apple.xpc.launchd|2026-12-24 01:18:52.668234 (system/com.apple.iconservices.iconservicesd [54]) <Notice>: internal event: SPAWNED, code = 0
+ 392.416 com.apple.xpc.launchd|2026-12-24 01:18:52.668238 (system/com.apple.iconservices.iconservicesd [54]) <Notice>: service state: xpcproxy
+ 392.621 com.apple.xpc.launchd|2026-12-24 01:18:52.668244 (system/com.apple.kernelmanagerd) <Notice>: internal event: WILL_SPAWN, code = 0
+ 392.693 com.apple.xpc.launchd|2026-12-24 01:18:52.668251 (system/com.apple.kernelmanagerd) <Notice>: service state: spawn scheduled
+uvm-vmm: ahci slot7 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot7 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+Thu Dec 24 01:18:56 UTC 2026
+[exit 0 after 6 s]

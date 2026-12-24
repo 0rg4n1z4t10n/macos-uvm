@@ -1,0 +1,36 @@
+== 238
+Thu Dec 24 01:59:12 UTC 2026
+first serial output      8.276 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+kernel banner           17.186 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        24.717 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                27.859 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            27.859 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 10.179 s  00:381 00:002 AAPL: #[EB|MBA:NV] <"serial=3 launchd_log_serial=0">
+serial lines           1369
+ 140.273 com.apple.xpc.launchd|2026-12-24 01:57:27.905414 (pid/73 [backgroundtaskm]) <Notice>: uncorking exec source upfront
+ 140.301 com.apple.xpc.launchd|2026-12-24 01:57:27.905444 (pid/73 [backgroundtaskm]) <Notice>: created
+ 140.340 com.apple.xpc.launchd|2026-12-24 01:57:27.973183 (pid/75 [fskitd]) <Notice>: uncorking exec source upfront
+ 140.355 com.apple.xpc.launchd|2026-12-24 01:57:27.973509 (pid/75 [fskitd]) <Notice>: created
+ 140.555 com.apple.xpc.launchd|2026-12-24 01:57:28.147090 (pid/74 [tccd]) <Notice>: uncorking exec source upfront
+ 140.586 com.apple.xpc.launchd|2026-12-24 01:57:28.147106 (pid/74 [tccd]) <Notice>: created
+ 140.756 ALUC:init(pid: 75 pidversion: 180), fskitd_entitled 1 fsmodule_entitled 0 support_block_resource 0
+ 140.767 methodSetClientDomain entered
+ 140.770 registerNotificationPort entered
+ 157.748 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 157.769 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 157.833 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+fb-195.ppm
+fb-190.ppm
+uvm-vmm: ahci slot7 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot7 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+   04:04   6.9 2496996 /Users/runner/wor
+Mach Virtual Memory Statistics: (page size of 4096 bytes)
+Pages free:                              942966.
+Pages active:                            924523.
+Pages inactive:                         1104283.
+Pages speculative:                        68193.
+Pages throttled:                              0.
+Pages wired down:                        526849.
+Pages purgeable:                           1887.
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+[exit 0 after 6 s]

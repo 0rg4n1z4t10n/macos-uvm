@@ -1,0 +1,20 @@
+== 218
+1481.312 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 4 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1481.422 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1481.441 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 7 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.376 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.393 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 7 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.415 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.427 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 4 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.440 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.664 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 43 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1482.684 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1483.123 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 17 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+1483.346 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 242.195 nfs_kext_start: successfully loaded NFS kext
+ 243.116 com_apple_filesystems_nfs: successfully loaded NFS module
+ 260.053 UVM-O 44739592 192.168.77.1:/Applications/Xcode_16.4.app on /uvm/Xcode.app (nfs, read-only)
+         328            0         4838          832        11153            0 
+         328            0         4838          832        11153            0 
+vmsh: no answer from the VM's shell
+[exit 1 after 38 s]

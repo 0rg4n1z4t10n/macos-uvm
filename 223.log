@@ -1,0 +1,36 @@
+== 223
+9412EC09-44B7-437D-92BA-E85CF74F3DE9
+runtime disk: none
+first serial output      9.678 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           20.171 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        27.122 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                31.682 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            31.682 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 32.110 s  load_init_program: attempting to load /sbin/launchd
+uvm init               120.134 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1134
+/Users/runner/work/macos-uvm/macos-uvm/out/runtime.raw: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+15.8.3
+hw.memsize: 6442450944
+/dev/disk6s1 on /uvm (apfs, local, journaled, noatime)
+/dev/disk5s1 on /uvm/xcode (apfs, local, journaled, noatime)
+/dev/disk7s1 on /uvm/runtime (apfs, sealed, local, read-only, journaled, noatime)
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 01:22 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:21 ..
+lrwxr-xr-x  1 root  wheel   82 Dec 24 01:22 iOS 18.5.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: 9412EC09-44B7-437D-92BA-E85CF74F3DE9
+boot rc 0 after 81 s
+    uvm-iphone (9412EC09-44B7-437D-92BA-E85CF74F3DE9) (Booted) 
+/usr/local/uvm/simboot.sh: line 13:   520 Terminated: 15          $S bootstatus "$id" > /tmp/bs.txt 2>&1
+bootstatus after 205 s
+[exit 124 after 517 s]

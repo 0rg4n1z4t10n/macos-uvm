@@ -1,0 +1,147 @@
+== 209
+
+real	0m26.740s
+user	0m0.126s
+sys	0m8.310s
+/dev/disk35s1   9.8Gi   3.9Gi   5.8Gi    41%    1.0k   61M    0%   /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.X6FWsqiRh4
+20747159040 bytes transferred in 92.093871 secs (225282734 bytes/sec)
+-rw-r--r--  1 runner  staff  20747159040 Dec 24 00:38 runtime.raw
+
+real	1m39.784s
+user	0m0.365s
+sys	0m36.466s
+runtime disk: none
+no kernel after 45 s: Enter at OpenCore's menu
+first serial output      8.609 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore                20.734 s  10:812 00:003 OC: Boot failed - Aborted
+kernel banner           58.341 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        64.770 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage
+BSD init                69.037 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            69.037 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 69.830 s  load_init_program: attempting to load /sbin/launchd
+uvm init               180.807 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1393
+/Users/runner/work/macos-uvm/macos-uvm/out/runtime.raw: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+15.8.3
+hw.memsize: 6442450944
+/dev/disk4s1 on /uvm (apfs, local, journaled, noatime)
+/dev/disk6s1 on /uvm/runtime (apfs, sealed, local, read-only, journaled, noatime)
+192.168.77.1:/Applications/Xcode_16.4.app on /uvm/Xcode.app (nfs, read-only)
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 00:43 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:21 ..
+lrwxr-xr-x  1 root  wheel   82 Dec 24 00:43 iOS 18.5.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: 6CCC0B89-2FCF-41CD-96D6-3D64C495A093
+boot rc 0 after 94 s
+    iPhone 16 Pro (6CCC0B89-2FCF-41CD-96D6-3D64C495A093) (Booted) 
+Monitoring boot status for iPhone 16 Pro (6CCC0B89-2FCF-41CD-96D6-3D64C495A093).
+[2026-12-24 00:45:59 +0000] Status=1, isTerminal=NO, Elapsed=01:13.
+	Waiting on BackBoard
+
+== processes
+  371     1   0.2  13876 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  376     1   0.0   3524 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimL
+  378     1   0.0   8596 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  382     1   0.0   8884 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  408     1   0.0   9532 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimStreamProcessorServices.simdeviceio/Cont
+  412     1   0.0  64256 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/X
+  415     1   0.0  10532 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimAudioProcessorServices.simdeviceio/Conte
+  546     1   3.2  14700 launchd_sim /uvm/root/Library/Developer/CoreSimulator/Devices/6CCC0B89-2FCF-41CD-96D6-3D64C495A093/data/var/run/launchd_bootstrap.plist
+  577   546   0.0  20568 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/UserEventAgent (Sys
+  578   546  10.0  90420 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/Spr
+  579   546   1.0  17764 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  580   546   2.1   2220 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  581   546   0.0  26440 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+  582   546   0.9   2088 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  583   546   0.4  29952 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  584   546   0.1  22556 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Accou
+  585   546   2.3   2400 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  586   546   0.0  57064 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/routined LAUNCHED_B
+  587   546   3.7   6104 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  588   546   1.2   3460 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Healt
+  589   546   0.0  16760 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  590   546   8.4   8804 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  591   546   1.9   3960 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  592   546   1.6   5696 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  593   546   0.1  37024 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  594   546   0.0  40628 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  595   546   0.0   8784 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+  596   546   1.7   5688 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/appprotectiond
+  597   546   2.8   3800 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/wcd
+  598   546   2.7    700 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  599   546   0.0  37888 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  600   546  17.1  87484 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharingd
+  601   546   0.0   2756 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Manag
+  602   546  13.6  51988 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locationd
+  603   546   0.5   5896 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  604   546   0.0  28040 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  605   546   0.0  13828 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/distnoted daemon
+  606   546   0.9   2204 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  607   546   0.0  44228 /usr/libexec/CoreSimulatorBridge
+  608   546   2.7   6504 /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+== CoreSimulator.log
+Dec 24 00:43:29 iMac CoreSimulatorService[371] <Notice>: com.apple.CoreSimulator.CoreSimulatorService 1051.17.8 starting.
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+== crashes
+/Library/Logs/DiagnosticReports:
+ 341.269 com.apple.xpc.launchd|2026-12-24 00:44:33.469935 (pid/511/com.apple.audio.Core-Audio-Driver-Service.F60B3F2A-FB6F-40DB-85FE-CD76538794A3 [517]) <Notice>: service state: exited
+ 341.309 com.apple.xpc.launchd|2026-12-24 00:44:33.469940 (pid/511/com.apple.audio.Core-Audio-Driver-Service.F60B3F2A-FB6F-40DB-85FE-CD76538794A3 [517]) <Notice>: internal event: EXITED, code = 0
+ 341.349 com.apple.xpc.launchd|2026-12-24 00:44:33.469944 (pid/511 [coreaudiod]) <Notice>: service inactive: Process[511] crashed: coreaudiod. Too many corpses being created.
+ 341.361 com.apple.audio.Core-Audio-Driver-Service.F60B3F2A-FB6F-40DB-85FE-CD76538794A3
+ 341.388 com.apple.xpc.launchd|2026-12-24 00:44:33.469963 (pid/511/com.apple.audio.Core-Audio-Driver-Service.F60B3F2A-FB6F-40DB-85FE-CD76538794A3 [517]) <Notice>: internal event: PETRIFIED, code = 0
+ 341.415 com.apple.xpc.launchd|2026-12-24 00:44:33.469966 (pid/511/com.apple.audio.Core-Audio-Driver-Service.F60B3F2A-FB6F-40DB-85FE-CD76538794A3 [517]) <Notice>: service state: not running
+--
+ 350.757 com.apple.xpc.launchd|2026-12-24 00:44:42.661726 (pid/535/com.apple.audio.Core-Audio-Driver-Service.232617AE-24BC-4D8E-A5A7-E0D9133DFC89 [540]) <Notice>: service state: running
+ 350.785 com.apple.xpc.launchd|2026-12-24 00:44:42.661731 (pid/535/com.apple.audio.Core-Audio-Driver-Service.232617AE-24BC-4D8E-A5A7-E0D9133DFC89 [540]) <Notice>: internal event: INIT, code = 0
+ 350.814 com.apple.xpc.launchd|2026-12-24 00:44:42.661737 (pid/535/com.apple.audio.Core-AProcess[535] crashed: coreaudiod. Too many corpses being created.
+ 350.839 udio-Driver-Service.232617AE-24BC-4D8E-A5A7-E0D9133DFC89 [540]) <Notice>: Successfully spawned Core-Audio-Driver-Service[540] because ipc (mach)
+ 350.866 com.apple.xpc.launchd|2026-12-24 00:44:42.699176 (pid/540 [com.apple.audio]) <Notice>: uncorking exec source upfront
+ 350.888 com.apple.xpc.launchd|2026-12-24 00:44:42.699184 (pid/540 [com.apple.audio]) <Notice>: created
+--
+ 363.366 com.apple.xpc.launchd|2026-12-24 00:44:54.618018 <Notice>: Last log repeated 1 times
+ 363.389 com.apple.xpc.launchd|2026-12-24 00:44:54.617490 (pid/556 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[556], error = 3: No such process
+ 363.397 Process[556] crashed: coreaudiod. Too many corpses being created.
+ 363.439 com.apple.xpc.launchd|2026-12-24 00:44:54.749994 (pid/556 [coreaudiod]) <Notice>: shutting down
+ 363.514 com.apple.xpc.launchd|2026-12-24 00:44:54.750005 (pid/556 [coreaudiod]) <Notice>: removing active service: com.apple.audio.DriverHelper
+ 363.552 com.apple.xpc.launchd|2026-12-24 00:44:54.750037 (pid/556/com.apple.audio.DriverHelper [560]) <Notice>: signaled service: Killed: 9
+--
+ 374.675 com.apple.xpc.launchd|2026-12-24 00:45:07.424933 <Notice>: Last log repeated 1 times
+ 374.706 com.apple.xpc.launchd|2026-12-24 00:45:07.424556 (pid/561 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[561], error = 3: No such process
+ 375.187 Process[561] crashed: coreaudiod. Too many corpses being created.
+ 375.290 com.apple.xpc.launchd|2026-12-24 00:45:08.000089 (system/com.apple.audio.coreaudiod [561]) <Notice>: exited due to SIGABRT | sent by coreaudiod[561], ran for 6111ms
+ 375.322 com.apple.xpc.launchd|2026-12-24 00:45:08.000324 (system/com.apple.audio.coreaudiod [561]) <Notice>: process exited in a dirty state
+ 375.349 com.apple.xpc.launchd|2026-12-24 00:45:08.000329 (system/com.apple.audio.coreaudiod [561]) <Notice>: service has crashed 9 times in a row (last was dirty)
+--
+ 382.446 com.apple.xpc.launchd|2026-12-24 00:45:14.429440 (pid/566/com.apple.audio.Core-Audio-Driver-Service.8DEBF0D2-8CF9-49DE-A484-7FB86C9BD25E [568]) <Notice>: service state: not running
+ 382.486 com.apple.xpc.launchd|2026-12-24 00:45:14.429458 (pid/566 [coreaudiod]) <Notice>: service inactive: com.apple.audio.Core-Audio-Driver-Service.8DEBF0D2-8CF9-49DE-A484-7FB86C9BD25E
+ 382.513 com.apple.xpc.launchd|2026-12-24 00:45:14.429469 (pid/566/com.apple.audio.Core-AProcess[566] crashed: coreaudiod. Too many corpses being created.
+ 382.526 udio-Driver-Service.8DEBF0D2-8CF9-49DE-A484-7FB86C9BD25E) <Notice>: internal event: PETRIFIED, code = 0
+ 382.540 com.apple.xpc.launchd|2026-12-24 00:45:14.429475 (system) <Notice>: removing child: pid/568
+ 382.572 com.apple.xpc.launchd|2026-12-24 00:45:14.526098 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[569], error = 3: No such process
+--
+ 400.529 AMFI: [non-fatal] unable to accelerate context: com.apple.sharingd | 245
+ 400.551 com.apple.xpc.launchd|2026-12-24 00:45:27.823036 <Notice>: Last log repeated 1 times
+ 400.580 Process[615] crashed: coreaudiod. Too many corpses being created.
+ 400.713 com.apple.xpc.launchd|2026-12-24 00:45:27.688383 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = coreaudiod[615], error = 3: No such process
+ 400.762 com.apple.xpc.launchd|2026-12-24 00:45:27.918682 <Notice>: Last log repeated 1 times
+ 400.776 com.apple.xpc.launchd|2026-12-24 00:45:27.724140 (pid/615 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[615], error = 3: No such process
+--
+ 407.507 com.apple.xpc.launchd|2026-12-24 00:45:35.799756 (pid/621/com.apple.audio.Core-Audio-Driver-Service.0B672B67-BDFC-43E4-95CF-0E437ED6B02D [623]) <Notice>: internal event: PETRIFIED, code = 0
+ 407.711 com.apple.xpc.launchd|2026-12-24 00:45:35.799759 (pid/621/com.apple.audio.Core-Audio-Driver-Service.0B672B67-BDFC-43E4-95CF-0E437ED6B02D [623]) <Notice>: service state: not running
+ 408.083 Process[621] crashed: coreaudiod. Too many corpses being created.
+ 408.109 com.apple.xpc.launchd|2026-12-24 00:45:35.799791 (pid/623 [com.apple.audio]) <Notice>: shutting down
+ 408.126 com.apple.xpc.launchd|2026-12-24 00:45:35.799802 (pid/623 [com.apple.audio]) <Notice>: cleaning up
+ 408.141 com.apple.xpc.launchd|2026-12-24 00:45:35.799806 (system) <Notice>: removing child: pid/623
+[exit 0 after 582 s]

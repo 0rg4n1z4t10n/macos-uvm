@@ -1,0 +1,13 @@
+== 244
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 26:5f:ca:4a:5b:df
+	inet6 fe80::cfe:d377:1e6:4959%en0 prefixlen 64 secured scopeid 0x4 
+	inet6 fd81:1e6b:56a5:1ba8:c9:c75f:2046:9b7c prefixlen 64 autoconf secured 
+	inet 192.168.77.2 netmask 0xffffff00 broadcast 192.168.77.255
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+  390   ??  S+     0:00.08 grep tcpd
+gsh: no connection: [Errno 65] No route to host
+gsh: no connection: [Errno 65] No route to host

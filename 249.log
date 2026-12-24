@@ -1,0 +1,41 @@
+== 249
+9412EC09-44B7-437D-92BA-E85CF74F3DE9
+boot rc 0 after 103 s
+== 103 s  4.72 2.86 1.96 mem 91 
+ 83.7   3:55.62   6676 /sbin/launchd
+ 62.3   0:12.54  10404 launchd_sim /uvm/root/Library/Developer/CoreSimulator/Devices/9412E
+ 30.8   0:33.98 170072 /uvm/xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xct
+ 20.0   0:00.18   4080 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versio
+ 15.6   0:08.18   2760 /uvm/xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.p
+  6.7   0:00.04    568 cut -c1-90
+  4.8   0:00.10   1020 /bin/bash -c S=/Library/Developer/PrivateFrameworks/CoreSimulator.f
+  3.4   0:05.74  16384 .../com.apple.CoreSimulator.CoreSimulatorService
+== 121 s  11.94 4.58 2.59 mem 91 
+ 53.0   4:18.96   6588 /sbin/launchd
+ 34.4   0:01.29   3276 (com.apple.audio.)
+ 23.4   0:02.87   5632 RT/System/Library/PrivateFrameworks/IDS.framework/identityservicesd
+ 21.5   0:01.49   5960 (coreaudiod)
+ 16.5   0:02.63   4272 RT/usr/libexec/locationd
+ 14.4   0:04.17   5604 RT/System/Library/CoreServices/SpringBoard.app/SpringBoard
+ 11.4   0:02.85   5776 RT/usr/libexec/backboardd
+ 11.1   0:12.68   3480 /uvm/xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.p
+== 162 s  24.21 8.50 4.10 mem 90 
+ 33.5   0:06.45  34120 RT/usr/libexec/backboardd
+ 26.8   0:09.50  10080 RT/System/Library/CoreServices/SpringBoard.app/SpringBoard
+ 24.3   0:05.47  16672 RT/usr/libexec/UserEventAgent (System)
+ 22.6   0:01.40   7056 RT/usr/libexec/runningboardd
+ 21.3   4:28.60   6604 /sbin/launchd
+ 18.4   0:50.76 262616 /uvm/xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xct
+ 17.7   0:00.26    720 ps axo %cpu,time,rss,command
+ 17.2   0:16.54   4692 /uvm/xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.p
+== 184 s  29.28 10.93 5.10 mem 90 Monitoring boot status for uvm-iphone (9412EC09-44B7-437D-92BA-E85CF74F3DE9).[2026-12-24 02:17:00 +0000] Status=1, isTer
+ 67.8   0:09.08   4944 /uvm/xcode/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform
+ 34.8   0:02.00   4472 RT/System/Library/PrivateFrameworks/AskPermission.framework/Support
+ 15.6   0:18.11  91828 RT/System/Library/CoreServices/SpringBoard.app/SpringBoard
+ 15.2   0:03.54   9904 RT/System/Library/PrivateFrameworks/Pasteboard.framework/Support/pa
+  9.7   0:03.95   8652 RT/System/Library/PrivateFrameworks/SessionCore.framework/Support/l
+  9.5   0:07.77  28948 RT/System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+  8.9   0:02.19   5964 /usr/libexec/diagnosticd
+  8.0   0:03.38  20056 RT/System/Library/Frameworks/Accounts.framework/accountsd
+gsh: timed out
+[exit 124 after 297 s]

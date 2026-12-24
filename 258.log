@@ -1,0 +1,47 @@
+== 258
+Thu Dec 24 02:35:01 UTC 2026
+Install Failed: Authorization is required to install the packages.
+    cd /uvm/app
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/I
+Probe.app
+Probe.swiftmodule
+  609     1 S      0.0   0:14.49 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimul
+  610     1 S      0.0   0:00.11 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/Ma
+  611     1 Ss     0.0   0:00.29 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  613     1 S      0.0   0:02.74 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/
+  707     1 Ss     0.0   0:27.70 DEV/usr/bin/ibtoold --sending-client-environment
+  801   707 U     21.7   0:46.62 DEV/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyx
+  626   419 S      0.0   0:26.35 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_AL
+  797   692 S      0.0   0:00.16 DEV/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Release-iphoneos/Probe.b
+
+Thu Dec 24 02:35:17 UTC 2026
+Install Failed: Authorization is required to install the packages.
+    cd /uvm/app
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/I
+Probe.app
+Probe.swiftmodule
+  609     1 S      0.0   0:14.49 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimul
+  610     1 S      0.0   0:00.11 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/Ma
+  611     1 Ss     0.0   0:00.29 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  613     1 S      0.0   0:02.74 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/
+  707     1 Ss     0.0   0:27.70 DEV/usr/bin/ibtoold --sending-client-environment
+  801   707 U     31.8   0:51.01 DEV/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyx
+  626   419 S      0.0   0:26.35 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_AL
+  797   692 S      0.0   0:00.16 DEV/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Release-iphoneos/Probe.b
+
+Thu Dec 24 02:35:33 UTC 2026
+Install Failed: Authorization is required to install the packages.
+    cd /uvm/app
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/I
+Probe.app
+Probe.swiftmodule
+  609     1 S      0.0   0:14.49 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimul
+  610     1 S      0.0   0:00.11 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/Ma
+  611     1 Ss     0.0   0:00.29 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  613     1 S      0.0   0:02.74 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/
+  707     1 Ss     0.0   0:27.70 DEV/usr/bin/ibtoold --sending-client-environment
+  801   707 U     23.5   0:55.80 DEV/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/zz/zyx
+  626   419 S      0.0   0:26.35 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_AL
+  797   692 S      0.0   0:00.16 DEV/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Release-iphoneos/Probe.b
+
+[exit 0 after 50 s]

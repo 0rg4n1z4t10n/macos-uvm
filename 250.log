@@ -1,0 +1,27 @@
+== 250
+Thu Dec 24 02:19:27 UTC 2026
+ 2:19  up 17 mins, 0 users, load averages: 89.62 38.53 16.78
+	Waiting on Data Migration
+		Reason:(null)
+		Migration Elapsed:00:18 seconds
+
+total 120
+drwxr-xr-x  10 root  staff    320 Dec 24 02:14 .
+drwxr-xr-x  14 501   staff    448 Dec 24 02:13 ..
+-rw-r--r--   1 root  staff     56 Dec 24 02:11 a.c
+-rwxr-xr-x   1 root  staff   8440 Dec 24 02:12 a.out
+-rw-r--r--   1 root  staff     26 Dec 24 02:11 a.swift
+drwxr-xr-x@  8 root  staff    256 Dec 24 02:14 dd
+-rw-r--r--   1 root  staff  12289 Dec 24 02:15 device.log
+-rwxr-xr-x   1 root  staff   9280 Dec 24 02:12 s.out
+-rw-r--r--   1 root  staff   6904 Dec 24 02:13 u.o
+-rw-r--r--   1 root  staff     30 Dec 24 02:11 u.swift
+20
+d /uvm/app
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/ibtool --errors --warnings --notices --module Probe --output-partial-info-plist /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Release-iphoneos/Probe.build/LaunchScreen-SBPartialInfo
+
+CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Products/Release-iphoneos/Probe.app /uvm/app/Probe/Assets.xcassets (in target 'Probe' from project 'Probe')
+    cd /uvm/app
+    /uvm/xcode/Xcode.app/Contents/Developer/usr/bin/actool /uvm/app/Probe/Assets.xcassets --compile /uvm/work/dd/Build/Intermediates.noindex/Probe.build/Release-iphoneos/Probe.build/assetcatalog_output/thinned --output-format human-readable
+gsh: timed out
+[exit 124 after 53 s]

@@ -1,0 +1,15 @@
+== 257
+== VM
+100 program starts: 2.00
+100 forks: 1.00
+20 million additions: 3.00
+touch 400 MB of memory: 68.00
+300,000 small reads and writes: 2.00
+
+== host, VM idle
+100 program starts: 1.13
+100 forks: 0.51
+20 million additions: 2.04
+touch 400 MB of memory: 0.89
+300,000 small reads and writes: 1.16
+[exit 0 after 92 s]

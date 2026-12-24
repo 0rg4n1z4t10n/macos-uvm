@@ -1,0 +1,40 @@
+== 247
+ 2:11  up 9 mins, 0 users, load averages: 1.03 2.24 1.57
+
+Probe
+Probe.xcodeproj
+ProbeTests
+ProbeUITests
+
+rc 0, 0 s: xcrun --version
+    xcrun version 70.
+rc 0, 29 s: xcrun --sdk iphonesimulator --show-sdk-path
+    /uvm/xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk
+rc 0, 17 s: xcrun --sdk macosx clang a.c -o a.out
+    
+rc 0, 0 s: ./a.out
+    hello from C
+rc 0, 29 s: xcrun --sdk macosx swiftc a.swift -o s.out
+    
+rc 0, 0 s: ./s.out
+    hello from Swift
+rc 0, 29 s: xcrun --sdk iphonesimulator swiftc -target x86_64-apple-ios18.0-simulator -c u.swift
+    
+rc 0, 23 s: xcrun --sdk iphoneos swiftc -target arm64-apple-ios18.0 -c u.swift
+    
+rc 0, 5 s: xcodebuild -version
+    Xcode 16.4
+    Build version 16F6
+rc 0, 6 s: xcodebuild -showsdks
+    iOS SDKs:
+    	iOS 18.5                      	-sdk iphoneos18.5
+    
+    iOS Simulator SDKs:
+    	Simulator - iOS 18.5          	-sdk iphonesimulator18.5
+    
+    macOS SDKs:
+    	macOS 15.5                    	-sdk macosx15.5
+    	macOS 15.5                    	-sdk macosx15.5
+ 2:13  up 11 mins, 0 users, load averages: 1.40 1.95 1.55
+
+[exit 0 after 143 s]

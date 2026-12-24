@@ -1,0 +1,13 @@
+== 255
+Thu Dec 24 02:28:59 UTC 2026
+  19.113 #[EB|LOG:EXITBS:END] _
+  19.115 #[EB.BST.FBS|-]
+  19.116 #[EB|B:BOOT]
+  19.119 #[EB|LOG:HANDOFF TO XNU] _
+  19.124 ======== End of efiboot serial output. ========
+-rw-r--r--  1 runner  staff     9610 Dec 24 02:29 log/fb.png
+-rw-r--r--  1 root    staff  3072016 Dec 24 02:28 vm/fb/fb-130.ppm
+   02:45 160.0 2937704 /Users/runner/wor
+uvm-vmm: vcpu0 exits=590384 last rip=0xffffff800dd6611c reason=1 qual=0 ioport=0x71 | r1=21668 r7=5924 r10=4679 r12=12976 r28=1349 r30=128972 r31=1098 r32=89032 r48=324684 r55=2
+uvm-vmm: vcpu0 mmio pages: 0xfed00000=4059 0xc2007000=9 0xe00a0000=31 0xc2002000=1770 0xc2003000=97636 0xc2004000=2108 0xc2005000=2165 0xc2006000=2110 0xe0030000=51 0xe0038000=48 0xfec00000=12 0xe00f8000=48 0xe0010000=38 0xe0018000=37 0xe0020000=31 0xe0028000=37
+[exit 0 after 8 s]

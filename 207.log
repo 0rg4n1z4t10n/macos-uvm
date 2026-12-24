@@ -1,0 +1,68 @@
+== 207
+ 398.901 com.apple.xpc.launchd|2026-12-24 00:29:50.309013 <Notice>: Last log repeated 1 times
+--
+ 409.616 com.apple.xpc.launchd|2026-12-24 00:30:01.011914 <Notice>: Last log repeated 1 times
+ 409.640 com.apple.xpc.launchd|2026-12-24 00:30:00.081065 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[581], error = 3: No such process
+ 409.735 Audio-Driver-Service[581] because ipc (mach)
+ 409.781 com.apple.xpc.launchd|2026-12-24 00:30:01.184886 <Notice>: Flushed 28 logs [limit: 20]
+--
+ 412.266 com.apple.xpc.launchd|2026-12-24 00:30:02.771974 (user/0/com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584 [584]) <Notice>: added unmanaged active
+ 412.525 vfs_xattr: doubleagentd port not valid
+ 412.536 vfs_xattr: doubleagentd port not valid
+ 412.557 AMFI: '/uvm/simcaches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77/dyld_sim_shared_cache_x86_64' is adhoc signed.
+ 413.017 AMFI: code signature validation failed.
+ 413.035 vfs_xattr: doubleagentd port not valid
+ 413.051 ASP: port is not ready for callouts
+ 413.725 com.apple.xpc.launchd|2026-12-24 00:30:05.097507 (system/com.apple.newsyslog) <Notice>: internal event: WILL_SPAWN, code = 0
+ 413.749 com.apple.xpc.launchd|2026-12-24 00:30:05.097580 (system/com.apple.newsyslog) <Notice>: service state: spawn scheduled
+--
+ 414.404 com.apple.xpc.launchd|2026-12-24 00:30:05.647025 (system) <Notice>: removing child: pid/585
+ 414.700 vfs_xattr: doubleagentd port not valid
+ 414.706 vfs_xattr: doubleagentd port not valid
+ 414.727 AMFI: '/uvm/simcaches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77/dyld_sim_shared_cache_x86_64.01.dylddata' is adhoc signed.
+ 414.814 AMFI: code signature validation failed.
+ 414.824 vfs_xattr: doubleagentd port not valid
+ 414.830 ASP: port is not ready for callouts
+ 416.722 vfs_xattr: doubleagentd port not valid
+ 416.727 vfs_xattr: doubleagentd port not valid
+ 416.751 AMFI: '/uvm/simcaches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77/dyld_sim_shared_cache_x86_64.02.dylddata' is adhoc signed.
+ 417.226 AMFI: code signature validation failed.
+ 417.241 vfs_xattr: doubleagentd port not valid
+ 417.252 ASP: port is not ready for callouts
+--
+ 424.709 vfs_xattr: doubleagentd port not valid
+ 424.715 ASP: port is not ready for callouts
+ 424.731 FDDA68B3-7CD4-4B13-ADA2-5656A64726B5 [588]) <Notice>: exited due to exit(0), ran for 1101ms
+--
+ 425.494 com.apple.xpc.launchd|2026-12-24 00:30:13.869448 (system) <Notice>: removing child: pid/588
+ 425.584 3: No such process
+ 425.602 com.apple.xpc.launchd|2026-12-24 00:30:16.991181 <Notice>: Last log repeated 1 times
+ 425.659 com.apple.xpc.launchd|2026-12-24 00:30:13.931803 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[589], error = 3: No such process
+--
+ 426.525 vfs_xattr: doubleagentd port not valid
+ 426.550 AMFI: '/uvm/simcaches/dyld/24H241/com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77/dyld_sim_shared_cache_x86_64.04.dylddata' is adhoc signed.
+ 426.572 AMFI: code signature validation failed.
+ 426.577 vfs_xattr: doubleagentd port not valid
+ 426.583 ASP: port is not ready for callouts
+--
+ 430.409 
+ 430.456 com.apple.xpc.launchd|2026-12-24 00:30:20.537187 (system) <Notice>: removing child: pid/592
+--
+ 441.012 Process[583] crashed: launchd_sim. Too many corpses being created.
+--
+ 442.623 com.apple.xpc.launchd|2026-12-24 00:30:33.340628 (user/0/com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 [583]) <Notice>: service only configured to run once, removing
+ 442.745 com.apple.xpc.launchd|2026-12-24 00:30:33.340631 (user/0/com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 [583]) <Notice>: service has crashed 1 times in a row (last was not dirty)
+ 442.779 com.apple.xpc.launchd|2026-12-24 00:30:33.340635 (user/0/com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 [583]) <Notice>: service state: exited
+ 442.825 com.apple.xpc.launchd|2026-12-24 00:30:33.340642 (user/0/com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 [583]) <Notice>: internal event: EXITED, code = 0
+ 442.884 com.apple.xpc.launchd|2026-12-24 00:30:33.340649 (user/0/com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 [583]) <Notice>: service state: not running
+ 442.898 com.apple.xpc.launchd|2026-12-24 00:30:33.340662 (system) <Notice>: removing child: pid/598
+
+ 618.890 com.apple.xpc.launchd|2026-12-24 00:33:30.186546 <Notice>: Flushed 24 logs [limit: 20]
+ 630.037 com.apple.xpc.launchd|2026-12-24 00:33:41.326104 <Notice>: Last log repeated 11 times
+ 630.065 com.apple.xpc.launchd|2026-12-24 00:33:41.325572 (system) <Warning>: failed lookup: name = com.apple.usymptomsd, flags = 0x8, requestor = mDNSResponder[189], error = 3: No such process
+ 275.504 com.apple.xpc.launchd|2026-12-24 00:27:46.229838 (system/com.apple.sysmond [459]) <Notice>: internal event: INIT, code = 0
+ 275.526 com.apple.xpc.launchd|2026-12-24 00:27:46.229846 (system/com.apple.sysmond [459]) <Notice>: Successfully spawned sysmond[459] because ipc (mach)
+ 276.906 com.apple.xpc.launchd|2026-12-24 00:27:47.625990 (pid/459 [sysmond]) <Notice>: uncorking exec source upfront
+ 276.920 com.apple.xpc.launchd|2026-12-24 00:27:47.626008 (pid/459 [sysmond]) <Notice>: created
+vmsh: no answer from the VM's shell
+[exit 1 after 37 s]

@@ -1,0 +1,5 @@
+== 216
+put /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/guest/tools.sh -> 0:      940 bytes
+rc 0, 13 s: xcrun --version
+    xcrun version 70.
+[exit 124 after 317 s]

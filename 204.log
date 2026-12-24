@@ -1,0 +1,47 @@
+== 204
+total 80
+drwxr-xr-x  3 root  wheel    176 Dec 24 00:29 .
+drwxr-xr-x  3 root  wheel     88 Dec 24 00:28 ..
+drwxr-xr-x  3 root  wheel     88 Dec 24 00:29 6CCC0B89-2FCF-41CD-96D6-3D64C495A093
+-rw-r--r--  1 root  wheel  26985 Dec 24 00:32 CoreSimulator.log
+
+/var/root/Library/Logs/CoreSimulator/6CCC0B89-2FCF-41CD-96D6-3D64C495A093:
+total 24
+drwxr-xr-x  3 root  wheel   88 Dec 24 00:29 .
+drwxr-xr-x  3 root  wheel  176 Dec 24 00:29 ..
+drwxr-xr-x  3 root  wheel   88 Dec 24 00:29 CrashReporter
+
+/var/root/Library/Logs/CoreSimulator/6CCC0B89-2FCF-41CD-96D6-3D64C495A093/CrashReporter:
+total 16
+drwxr-xr-x  3 root  wheel  88 Dec 24 00:29 .
+drwxr-xr-x  3 root  wheel  88 Dec 24 00:29 ..
+drwxr-xr-x  2 root  wheel   0 Dec 24 00:29 DiagnosticLogs
+
+/var/root/Library/Logs/CoreSimulator/6CCC0B89-2FCF-41CD-96D6-3D64C495A093/CrashReporter/DiagnosticLogs:
+total 8
+tail: /var/root/Library/Logs/CoreSimulator/6CCC0B89-2FCF-41CD-96D6-3D64C495A093/system.log: No such file or directory
+ 426.572 AMFI: code signature validation failed.
+ 426.945 com.apple.xpc.launchd|2026-12-24 00:30:16.820146 (pid/586 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[586], error = 3: No such process
+ 433.198 com.apple.xpc.launchd|2026-12-24 00:30:21.552974 (pid/591 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[591], error = 3: No such process
+ 441.012 Process[583] crashed: launchd_sim. Too many corpses being created.
+ 443.021 com.apple.xpc.launchd|2026-12-24 00:30:33.342176 (user/0) <Notice>: service inactive: com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584
+ 443.051 com.apple.xpc.launchd|2026-12-24 00:30:33.342179 (user/0) <Notice>: removing inactive unmanaged service: com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584
+ 443.716 com.apple.xpc.launchd|2026-12-24 00:30:33.360758 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 444.316 UVM-O 17617515 Underlying error (domain=com.apple.SimLaunchHostService.RequestError, code=4):
+ 444.340 UVM-O 17617515 	Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding
+ 444.535 com.apple.xpc.launchd|2026-12-24 00:30:33.374568 (user/0) <Warning>: failed lookup: name = com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, flags = 0x1, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 444.795 com.apple.xpc.launchd|2026-12-24 00:30:33.383766 (user/0) <Warning>: failed lookup: name = com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, flags = 0x1, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 444.865 com.apple.xpc.launchd|2026-12-24 00:30:33.399625 (user/0) <Warning>: failed lookup: name = com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, flags = 0x1, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 445.164 com.apple.xpc.launchd|2026-12-24 00:30:33.406030 (user/0) <Warning>: failed lookup: name = com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, flags = 0x1, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 445.278 com.apple.xpc.launchd|2026-12-24 00:30:33.410978 (user/0) <Warning>: failed lookup: name = com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, flags = 0x1, requestor = SimLaunchHost.x[522], error = 3: No such process
+ 447.198 com.apple.xpc.launchd|2026-12-24 00:30:34.067758 (pid/596 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[596], error = 3: No such process
+ 454.855 com.apple.xpc.launchd|2026-12-24 00:30:45.565614 (pid/608 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[608], error = 3: No such process
+ 463.445 com.apple.xpc.launchd|2026-12-24 00:30:53.882786 (pid/613 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[613], error = 3: No such process
+ 485.950 com.apple.xpc.launchd|2026-12-24 00:31:14.488507 (pid/618 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[618], error = 3: No such process
+ 525.964 com.apple.xpc.launchd|2026-12-24 00:31:55.377349 (pid/623 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[623], error = 3: No such process
+ 536.943 UVM-O 17617515   522     1   0.2   3652 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimL
+ 538.928 UVM-O 17617515 Dec 24 00:30:33 iMac CoreSimulatorService[519] <Error>: Unable to boot simulator session com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 (isTimeout = NO): Error Domain=com.apple.SimLaunchHostService.RequestError C
+ 538.995 UVM-O 17617515 Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Un
+ 539.058 UVM-O 17617515 Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Un
+ 539.154 UVM-O 17617515 Dec 24 00:30:35 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDesc
+ 606.020 com.apple.xpc.launchd|2026-12-24 00:33:14.710854 (pid/660 [coreaudiod]) <Warning>: failed lookup: name = com.apple.audio.SandboxHelper, requestor = coreaudiod[660], error = 3: No such process

@@ -1,0 +1,54 @@
+== 254
+gsh: timed out
+not on this Mac: /System/Library/Frameworks/AudioToolbox.framework/Versions/A/XPCServices
+added 0 MB
+total 16
+drwxr-xr-x   6 root  wheel    192 Dec 24 02:25 .
+drwxr-xr-x  95 root  wheel   3040 Dec 24 00:22 ..
+-rwxr-xr-x   1 root  wheel  36816 Oct 12 08:59 AudioComponentRegistrar
+lrwxr-xr-x   1 root  wheel     26 Nov  5 08:22 Resources -> Versions/Current/Resources
+drwxr-xr-x   4 root  wheel    128 Nov  5 08:22 Versions
+drwxr-xr-x  11 root  wheel    352 Nov  5 07:31 XPCServices
+runtime disk: none
+no kernel after 45 s: Enter at OpenCore's menu
+no kernel after 90 s: Enter at OpenCore's menu
+first serial output      9.664 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner          -
+ACPI/platform up       -
+BSD init               -
+root mounted           -
+launchd                -
+uvm init               166.363 s  UVM-INIT pid 64 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           108
+/Users/runner/work/macos-uvm/macos-uvm/out/runtime.raw: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+15.8.3
+hw.memsize: 9663676416
+/dev/disk7s1 on /uvm (apfs, local, journaled, noatime)
+/dev/disk6s1 on /uvm/xcode (apfs, local, journaled, noatime)
+/dev/disk8s1 on /uvm/runtime (apfs, sealed, local, read-only, journaled, noatime)
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 02:29 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:21 ..
+lrwxr-xr-x  1 root  wheel   82 Dec 24 02:29 iOS 18.5.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+ 166.360 UVM-INIT waited 139 x 0.1 s for /dev/cu.serial1
+ 166.363 UVM-INIT pid 64 up (parent 1)
+ 166.932 UVM-INIT up 139 s after kernel start
+ 167.226 UVM-SHELL ready (bash 3.2.57(1)-release, pid 64)
+ 168.739 UVM-K 52705903 0
+ 175.949 UVM-BEGIN 52705903
+ 176.516 UVM-O 52705903 15.8.3
+ 176.692 UVM-O 52705903 hw.memsize: 9663676416
+ 189.324 UVM-O 52705903 /dev/disk7s1 on /uvm (apfs, local, journaled, noatime)
+ 189.337 UVM-O 52705903 /dev/disk6s1 on /uvm/xcode (apfs, local, journaled, noatime)
+ 2:29  up 3 mins, 0 users, load averages: 8.21 2.98 1.18
+machdep.x2apic_enabled: 1
+kern.bootargs: keepsyms=1
+

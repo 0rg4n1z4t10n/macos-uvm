@@ -1,0 +1,7 @@
+== 239
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/gsh.py", line 9, in <module>
+    leases = open("/var/db/dhcpd_leases").read()
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/db/dhcpd_leases'
+[exit 1 after 6 s]

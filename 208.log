@@ -1,0 +1,44 @@
+== 208
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 2.275/2.436/2.597/0.161 ms
+ 766.290 com.apple.xpc.launchd|2026-12-24 00:35:55.444686 (system/com.apple.audio.coreaudiod) <Notice>: service state: spawn scheduled
+ 766.372 com.apple.xpc.launchd|2026-12-24 00:35:55.444688 (system/com.apple.audio.coreaudiod) <Notice>: service spawn deferred by 318 seconds due to throttle
+uvm-vmm: ahci slot5 port1 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port2 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port3 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port4 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+uvm-vmm: ahci slot5 port5 is=0 ie=0 cmd=0x6 ci=0 sact=0 tfd=0x7f ssts=0 serr=0
+ 8281   12:55 268.1  21:22.79 /Users/runner/work/macos-uvm/m
+     Getattr      Setattr       Lookup     Readlink         Read        Write 
+          37            0          928            4         8196            0 
+      Create       Remove       Rename         Link      Symlink        Mkdir 
+tcp4       0      0  192.168.77.1.2049      192.168.77.2.1019      ESTABLISHED
+tcp4       0    992  192.168.77.1.2049      192.168.77.2.1021      ESTABLISHED
+tcp4       0      0  192.168.77.1.2049      192.168.77.2.1023      ESTABLISHED
+tcp6       0      0  *.2049                 *.*                    LISTEN     
+tcp4       0      0  *.2049                 *.*                    LISTEN     
+udp6       0      0  *.2049                 *.*                               
+udp4       0      0  *.2049                 *.*                               
+/dev/disk5s1 on disk4s1
+/dev/disk4 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        +20.7 GB    disk4
+   1:                 Apple_APFS Container disk5         20.7 GB    disk4s1
+   Protocol:                  Disk Image
+   Disk Size:                 20.7 GB (20747159040 Bytes) (exactly 40521795 512-Byte-Units)
+   Device Block Size:         512 Bytes
+314572800 bytes transferred in 2.007592 secs (156691599 bytes/sec)
+314572800 bytes transferred in 3.897876 secs (80703645 bytes/sec)
+total 32
+drwxr-xr-x@ 5 root  admin    160 Dec 24 00:21 .
+drwxr-xr-x  7 root  admin    224 Dec 15 05:36 ..
+-rw-r--r--  1 root  wheel  12788 Dec 24 00:21 images.plist
+drwxr-xr-x  2 root  admin     64 Dec 15 05:36 Inbox
+drwxr-xr-x  2 root  admin     64 Dec 15 06:22 mnt
+/dev/disk1s5s1   325Gi    10Gi    91Gi    11%    426k  949M    0%   /
+Mach Virtual Memory Statistics: (page size of 4096 bytes)
+Pages free:                                5004.
+Pages active:                           1569152.
+Pages inactive:                         1564050.
+Pages speculative:                         4759.
+[exit 0 after 12 s]

@@ -1,0 +1,13 @@
+== 237
+aliases
+computers
+config
+  "Label" => "com.apple.opendirectoryd"
+    "com.apple.opendirectoryd.osWatchdog" => 1
+    "com.apple.private.opendirectoryd.rpc" => {
+    "com.apple.system.opendirectoryd.api" => 1
+    "com.apple.system.opendirectoryd.libinfo" => 1
+    "com.apple.system.opendirectoryd.membership" => 1
+  "Program" => "/usr/libexec/opendirectoryd"
+runtime disk: none
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/boot.sh: line 10: 85996 Terminated: 15          "$T/vm.sh" wait 420

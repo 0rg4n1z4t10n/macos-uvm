@@ -1,0 +1,109 @@
+== 202
+runtime disk: none
+first serial output      8.705 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.385 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        23.748 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                28.220 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            28.220 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 29.014 s  load_init_program: attempting to load /sbin/launchd
+uvm init               127.990 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1083
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+vtnet: read from bad offset/size 36/1
+15.8.3
+hw.memsize: 6442450944
+/dev/disk4s1 on /uvm (apfs, local, journaled, noatime)
+192.168.77.1:/Applications/Xcode_16.4.app on /uvm/Xcode.app (nfs, read-only)
+192.168.77.1:/Library/Developer/CoreSimulator/Volumes/iOS_22F77 on /uvm/runtime (nfs, read-only)
+192.168.77.1:/System/Volumes/Data/Library/Developer/CoreSimulator/Caches on /uvm/simcaches (nfs, read-only)
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 00:27 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:21 ..
+lrwxr-xr-x  1 root  wheel   82 Dec 24 00:27 iOS 18.5.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+	inet 192.168.77.1 netmask 0xffffff00 broadcast 192.168.77.255
+	inet6 fe80::ec5f:25ff:fea4:3a64%bridge100 prefixlen 64 scopeid 0xb 
+	inet6 fd81:1e6b:56a5:1ba8:14e4:d46f:c545:c032 prefixlen 64 autoconf secured 
+	ether 6e:93:69:b5:09:96
+	inet 192.168.77.2 netmask 0xffffff00 broadcast 192.168.77.255
+total 14
+drwxr-xr-x  14 root  admin  448 Dec 15 06:23 .
+drwxr-xr-x   3 root  admin   96 Dec 15 05:39 ..
+drwxr-xr-x  11 root  admin  352 Dec 15 05:42 com.apple.CoreSimulator.SimRuntime.iOS-18-5.22F77
+drwxr-xr-x  11 root  admin  352 Dec 15 05:47 com.apple.CoreSimulator.SimRuntime.iOS-18-6.22G86
+drwxr-xr-x  12 root  admin  384 Dec 15 05:58 com.apple.CoreSimulator.SimRuntime.iOS-26-0.23A8464
+drwxr-xr-x  12 root  admin  384 Dec 15 06:07 com.apple.CoreSimulator.SimRuntime.iOS-26-1.23B86
+drwxr-xr-x  12 root  admin  384 Dec 15 06:19 com.apple.CoreSimulator.SimRuntime.iOS-26-2.23C54
+drwxr-xr-x  10 root  admin  320 Dec 15 05:51 com.apple.CoreSimulator.SimRuntime.tvOS-18-5.22L572
+drwxr-xr-x  10 root  admin  320 Dec 15 06:11 com.apple.CoreSimulator.SimRuntime.tvOS-26-1.23J579
+drwxr-xr-x  10 root  admin  320 Dec 15 06:23 com.apple.CoreSimulator.SimRuntime.tvOS-26-2.23K51
+drwxr-xr-x  10 root  admin  320 Dec 15 05:49 com.apple.CoreSimulator.SimRuntime.watchOS-11-5.22T572
+drwxr-xr-x  10 root  admin  320 Dec 15 06:08 com.apple.CoreSimulator.SimRuntime.watchOS-26-1.23S36
+drwxr-xr-x  10 root  admin  320 Dec 15 06:21 com.apple.CoreSimulator.SimRuntime.watchOS-26-2.23S303
+drwxr-xr-x   2 root  admin   64 Dec 15 06:23 inc
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: 6CCC0B89-2FCF-41CD-96D6-3D64C495A093
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=4):
+Unable to boot the Simulator.
+Interrupted system call
+Underlying error (domain=com.apple.SimLaunchHostService.RequestError, code=4):
+	Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding
+boot rc 4 after 89 s
+    iPhone 16 Pro (6CCC0B89-2FCF-41CD-96D6-3D64C495A093) (Shutdown) 
+== processes
+  519     1   0.1  16440 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  522     1   0.2   3652 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimL
+  524     1   0.1   9896 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  528     1   0.0   8948 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  542     1   0.0   9436 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimStreamProcessorServices.simdeviceio/Cont
+  544     1   0.0  10504 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimAudioProcessorServices.simdeviceio/Conte
+  511   509   2.3   1048 /bin/bash /usr/local/uvm/simboot.sh
+== CoreSimulator.log
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[513] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[513] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[513] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[513] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[513] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[538] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[538] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[538] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:05 iMac com.apple.CoreSimulator.simctl[538] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:06 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:06 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:06 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:06 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:29:16 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:29:16 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:30:02 iMac CoreSimulatorService[519] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 24 00:30:02 iMac CoreSimulatorService[519] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 24 00:30:02 iMac CoreSimulatorService[519] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 24 00:30:02 iMac CoreSimulatorService[519] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 24 00:30:02 iMac CoreSimulatorService[519] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+Dec 24 00:30:33 iMac CoreSimulatorService[519] <Error>: Unable to boot simulator session com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 (isTimeout = NO): Error Domain=com.apple.SimLaunchHostService.RequestError Code=4 "Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding" UserInfo={NSLocalizedDescription=Failed to start lau
+Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Unable to boot the Simulator., NSUnderlyingError=0x6000002fe520 {Error Domain=com.apple.SimLaunchHostService.RequestError Code=4 "Failed to start launchd_sim: could n
+Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Unable to boot the Simulator., NSUnderlyingError=0x6000002fe520 {Error Domain=com.apple.SimLaunchHostService.RequestError Code=4 "Failed to start launchd_sim: could n
+Dec 24 00:30:35 iMac com.apple.CoreSimulator.simctl[541] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Unable to boot the Simulator., NSUnderlyingError=0x60000091c450 {Error Domain=com.apple.SimLaunchHostService.RequestError Code=4 "Failed to start launchd_si
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=405 "Unable to lookup in current state: Shutdown" UserInfo={NSLocalizedDescription=Unable to lookup in current state: Shutdown}
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error looking up host support port: Error Domain=com.apple.CoreSimulator.SimError Code=405 "Unable to lookup in current state: Shutdown" UserInfo={NSLocalizedDescription=Unable to lookup in current state: Shutdown}
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=405 "Unable to lookup in current state: Shutdown" UserInfo={NSLocalizedDescription=Unable to lookup in current state: Shutdown}
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=405 "Unable to lookup in current state: Shutdown" UserInfo={NSLocalizedDescription=Unable to lookup in current state: Shutdown}
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error loo_vnode_dev_unmap_flush_and_unlock:1863: disk2 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+Dec 24 00:30:35 iMac CoreSimulatorService[519] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=405 "Unable to lookup in current state: Shutdown" UserInfo={NSLocalizedDescription=Unable to lookup in current state: Shutdown}
+Dec 24 00:30:36 iMac com.apple.CoreSimulator.simctl[601] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:30:36 iMac com.apple.CoreSimulator.simctl[601] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:30:37 iMac com.apple.CoreSimulator.simctl[601] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:30:37 iMac com.apple.CoreSimulator.simctl[601] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:30:38 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:30:38 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:30:39 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:30:39 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+Dec 24 00:30:48 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported
+Dec 24 00:30:48 iMac com.apple.CoreSimulator.simctl[606] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/profile.plist)" UserInfo={NSLocalizedDescription=Unable to determine supported architectures 
+== crashes
+/Library/Logs/DiagnosticReports:

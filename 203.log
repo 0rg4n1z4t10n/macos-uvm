@@ -1,0 +1,37 @@
+== 203
+  82.072 FIPSPOST_USER [64692991213] fipspost_post:172: PASSED: (0 ms) - fipspost_post_aes_cbc
+  82.088 FIPSPOST_USER [64708926413] fipspost_post:173: PASSED: (4 ms) - fipspost_post_rsa_sig
+  82.108 FIPSPOST_USER [64729577805] fipspost_post:174: PASSED: (10 ms) - fipspost_post_ecdsa
+  82.118 FIPSPOST_USER [64739984675] fipspost_post:175: PASSED: (0 ms) - fipspost_post_ecdh
+  82.126 FIPSPOST_USER [64749402482] fipspost_post:176: PASSED: (0 ms) - fipspost_post_aes_ccm
+  82.138 FIPSPOST_USER [64758413000] fipspost_post:177: PASSED: (0 ms) - fipspost_post_aes_cmac
+  82.148 FIPSPOST_USER [64769495018] fipspost_post:178: PASSED: (0 ms) - fipspost_post_hkdf
+  82.177 FIPSPOST_USER [64797848255] fipspost_post:179: PASSED: (17 ms) - fipspost_post_pbkdf
+  82.189 FIPSPOST_USER [64809037424] fipspost_post:180: PASSED: (0 ms) - fipspost_post_drbg_hmac
+  82.202 FIPSPOST_USER [64821489305] fipspost_post:182: PASSED: (0 ms) - fipspost_post_kdf_ctr
+  82.214 FIPSPOST_USER [64832234374] fipspost_post:183: PASSED: (0 ms) - fipspost_post_kdf_ctr_cmac
+  82.225 FIPSPOST_USER [64846498369] fipspost_post:184: PASSED: (0 ms) - fipspost_post_aes_gcm
+  82.236 FIPSPOST_USER [64857611314] fipspost_post:185: PASSED: (0 ms) - fipspost_post_aes_xts
+  82.248 FIPSPOST_USER [64868270911] fipspost_post:186: PASSED: (0 ms) - fipspost_post_tdes_ecb
+  82.258 FIPSPOST_USER [64879704274] fipspost_post:187: PASSED: (0 ms) - fipspost_post_drbg_ctr
+  82.279 FIPSPOST_USER [64899881839] fipspost_post:189: PASSED: (9 ms) - fipspost_post_ffdh
+  82.299 FIPSPOST_USER [64918288956] fipspost_post:190: PASSED: (7 ms) - fipspost_post_rsa_enc_dec
+  82.311 FIPSPOST_USER [64930941901] fipspost_post:191: PASSED: (0 ms) - fipspost_post_shake
+  82.321 FIPSPOST_USER [64942587708] fipspost_post:211: all tests PASSED (317 ms)
+  82.333 Returned from calling the FIPS_POST function in the corecrypto.dylib: result = true
+  82.349 com.apple.xpc.launchd|2026-12-24 00:24:33.191862 (keystore-init) <Notice>: Skipping boot-task
+  82.359 com.apple.xpc.launchd|2026-12-24 00:24:33.192284 (cache-start) <Notice>: Doing boot task
+  82.389 libBootCache: Unable to open /var/db/BootCache.playlist: 2 No such file or directory
+  82.404 libBootCache: Unable to open /var/db/BootCaches/PreheatedUser/Merged.playlist: 2 No such file or directory
+  82.417 libBootCache: Unable to open /var/db/BootCaches/PreheatedUser/Login.playlist: 2 No such file or directory
+fbuf: picture changed at 92.24 s
+fbuf: picture changed at 94.22 s
+fbuf: picture changed at 104.50 s
+ 8275   01:55   0.0 S<   sudo --preserve-env=UVM_VMM_TRACE UVM_VMM_TIMEOUT /Users/runner/work/macos-uvm/macos-uvm/vmm-sr
+ 8277   01:55   0.0 S<   /bin/bash /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/vm.sh wait 420
+ 8281   01:54 130.1 R<   /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/hv/build/uvm-vmm-core -A -H -P -u -w -c 4 -m
+Thu Dec 24 00:25:05 UTC 2026
+	inet 192.168.77.1 netmask 0xffffff00 broadcast 192.168.77.255
+	inet6 fe80::ec5f:25ff:fea4:3a64%bridge100 prefixlen 64 scopeid 0xb 
+	inet6 fd81:1e6b:56a5:1ba8:14e4:d46f:c545:c032 prefixlen 64 autoconf secured 
+[exit 0 after 5 s]

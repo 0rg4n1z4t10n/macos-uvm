@@ -1,0 +1,4 @@
+== 235
+gsh: no connection to 192.168.77.2: [Errno 65] No route to host
+ls: log/shot3.png: No such file or directory
+gsh: no connection to 192.168.77.2: timed out

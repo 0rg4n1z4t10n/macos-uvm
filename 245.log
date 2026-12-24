@@ -1,0 +1,18 @@
+== 245
+total 64
+drwxr-xr-x  10 root  admin   320 Dec 24 01:54 .
+drwxr-xr-x   3 root  admin    96 Dec 24 00:21 ..
+-rwxr-xr-x   1 root  wheel  1175 Dec 24 01:54 app.sh
+-rwxr-xr-x   1 root  wheel  2637 Dec 24 00:21 init.sh
+-rw-r--r--   1 root  admin     8 Dec 24 00:21 mode
+-rwxr-xr-x   1 root  wheel  2043 Dec 24 01:54 setup.sh
+-rwxr-xr-x   1 root  wheel  2334 Dec 24 01:12 shell.sh
+-rwxr-xr-x   1 root  wheel  1262 Dec 24 01:54 simboot.sh
+-rwxr-xr-x   1 root  wheel  1048 Dec 24 01:54 tcpd.pl
+-rwxr-xr-x   1 root  wheel   940 Dec 24 01:54 tools.sh
+Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34) at /usr/local/uvm/tcpd.pl line 5.
+BEGIN failed--compilation aborted at /usr/local/uvm/tcpd.pl line 5.
+ls: /usr/lib/perl5: No such file or directory
+/System/Library/Perl:
+5.34
+[exit 0 after 24 s]

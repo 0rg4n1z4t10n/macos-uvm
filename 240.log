@@ -1,0 +1,13 @@
+== 240
+Thu Dec 24 01:59:50 UTC 2026
+ 140.767 methodSetClientDomain entered
+ 140.770 registerNotificationPort entered
+ 157.748 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 157.769 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+ 157.833 _vnode_dev_unmap_flush_and_unlock:1863: disk4 trim'ing 1 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+-rw-r--r--  1 runner  staff     9609 Dec 24 01:59 log/fb.png
+-rw-r--r--  1 root    staff  3072016 Dec 24 01:59 vm/fb/fb-225.ppm
+  0.0 sudo --preserve-env=UVM_
+  5.9 /Users/runner/work/macos
+vmsh: no answer from the VM's shell
+[exit 1 after 30 s]

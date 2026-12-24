@@ -1,0 +1,62 @@
+== 241
+  37.653 com.apple.xpc.launchd|2026-12-24 01:55:45.254587 (system) <Notice>: entering ondemand mode
+ 106.713 com.apple.xpc.launchd|2026-12-24 01:56:54.360226 (com.apple.opendirectoryd) <Error>: Unknown key for plist importer (key: BeginTransactionAtShutdown type: bool)
+ 106.782 com.apple.xpc.launchd|2026-12-24 01:56:54.360452 (system/com.apple.opendirectoryd) <Warning>: (lint): _PanicOnCrash key: InternalOnly not enabled in the current environment
+ 106.782 com.apple.xpc.launchd|2026-12-24 01:56:54.360651 (system/com.apple.opendirectoryd) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+ 106.783 com.apple.xpc.launchd|2026-12-24 01:56:54.360658 (com.apple.opendirectoryd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+ 106.783 com.apple.xpc.launchd|2026-12-24 01:56:54.360675 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.opendirectoryd
+ 113.636 com.apple.xpc.launchd|2026-12-24 01:57:01.269065 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.init
+ 115.340 com.apple.xpc.launchd|2026-12-24 01:57:02.659437 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.init.plist, error = 37: Operation already in progress
+ 117.270 com.apple.xpc.launchd|2026-12-24 01:57:02.659826 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.apple.opendirectoryd.plist, error = 37: Operation already in progress
+ 118.576 com.apple.xpc.launchd|2026-12-24 01:57:02.659943 (system) <Notice>: exiting ondemand mode
+ 119.940 com.apple.xpc.launchd|2026-12-24 01:57:07.512217 (system/com.apple.opendirectoryd) <Notice>: internal event: WILL_SPAWN, code = 0
+ 119.956 com.apple.xpc.launchd|2026-12-24 01:57:07.512225 (system/com.apple.opendirectoryd) <Notice>: service state: spawn scheduled
+ 119.972 com.apple.xpc.launchd|2026-12-24 01:57:07.512226 (system/com.apple.opendirectoryd) <Notice>: service state: spawning
+ 119.989 com.apple.xpc.launchd|2026-12-24 01:57:07.514637 (system/com.apple.opendirectoryd) <Notice>: launching: speculative
+ 120.010 com.apple.xpc.launchd|2026-12-24 01:57:07.660571 (system/com.apple.opendirectoryd [58]) <Notice>: xpcproxy spawned with pid 58
+ 120.028 com.apple.xpc.launchd|2026-12-24 01:57:07.660844 (system/com.apple.opendirectoryd [58]) <Notice>: internal event: SPAWNED, code = 0
+ 120.046 com.apple.xpc.launchd|2026-12-24 01:57:07.660847 (system/com.apple.opendirectoryd [58]) <Notice>: service state: xpcproxy
+ 120.681 com.apple.xpc.launchd|2026-12-24 01:57:08.160969 (system/com.github.uvm.init) <Notice>: internal event: WILL_SPAWN, code = 0
+ 120.695 com.apple.xpc.launchd|2026-12-24 01:57:08.160975 (system/com.github.uvm.init) <Notice>: service state: spawn scheduled
+ 120.708 com.apple.xpc.launchd|2026-12-24 01:57:08.160976 (system/com.github.uvm.init) <Notice>: service state: spawning
+ 120.722 com.apple.xpc.launchd|2026-12-24 01:57:08.161002 (system/com.github.uvm.init) <Notice>: launching: speculative
+ 120.744 com.apple.xpc.launchd|2026-12-24 01:57:08.395694 (system/com.github.uvm.init [64]) <Notice>: xpcproxy spawned with pid 64
+ 120.765 com.apple.xpc.launchd|2026-12-24 01:57:08.395974 (system/com.github.uvm.init [64]) <Notice>: internal event: SPAWNED, code = 0
+ 120.782 com.apple.xpc.launchd|2026-12-24 01:57:08.395978 (system/com.github.uvm.init [64]) <Notice>: service state: xpcproxy
+ 123.841 com.apple.xpc.launchd|2026-12-24 01:57:09.635753 (system/com.apple.opendirectoryd [58]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 124.035 com.apple.xpc.launchd|2026-12-24 01:57:09.637250 (system/com.github.uvm.init [64]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 124.459 com.apple.xpc.launchd|2026-12-24 01:57:10.863654 (system/com.github.uvm.init [64]) <Notice>: service state: running
+ 124.596 com.apple.xpc.launchd|2026-12-24 01:57:10.863661 (system/com.github.uvm.init [64]) <Notice>: internal event: INIT, code = 0
+ 124.623 com.apple.xpc.launchd|2026-12-24 01:57:10.863666 (system/com.github.uvm.init [64]) <Notice>: Successfully spawned init.sh[64] because speculative
+ 126.351 com.apple.xpc.launchd|2026-12-24 01:57:11.097405 (system/com.apple.opendirectoryd [58]) <Notice>: service state: running
+ 126.518 com.apple.xpc.launchd|2026-12-24 01:57:11.097410 (system/com.apple.opendirectoryd [58]) <Notice>: internal event: INIT, code = 0
+ 126.573 com.apple.xpc.launchd|2026-12-24 01:57:11.097422 (system/com.apple.opendirectoryd [58]) <Notice>: Successfully spawned opendirectoryd[58] because speculative
+ 128.906 com.apple.xpc.launchd|2026-12-24 01:57:12.359882 (pid/58 [opendirectoryd]) <Notice>: uncorking exec source upfront
+ 128.924 com.apple.xpc.launchd|2026-12-24 01:57:12.359902 (pid/58 [opendirectoryd]) <Notice>: created
+
+ configd[48] because speculative
+ amfid[51] because speculative
+ remoted[52] because speculative
+ automation_trampoline[50] because speculative
+ fseventsd[47] because speculative
+ opendirectoryd[58] because speculative
+ UserEventAgent[46] because system support
+ diskarbitrationd[56] because speculative
+ logd[53] because speculative
+ AppleCredentialManagerDaemon[65] because speculative
+ dirhelper[66] because speculative
+ securityd[62] because speculative
+ kernelmanagerd[55] because speculative
+ powerd[49] because speculative
+ notifyd[69] because event publisher
+ sandboxd[70] because speculative
+ launchservicesd[60] because speculative
+ smd[45] because system support
+ syslogd[57] because speculative
+ usermanagerd[68] because speculative
+ logd_helper[71] because ipc (mach)
+ cfprefsd[72] because ipc (mach)
+ backgroundtaskmanagementd[73] because ipc (mach)
+ tccd[74] because ipc (mach)
+ fskitd[75] because ipc (mach)
+[exit 0 after 6 s]

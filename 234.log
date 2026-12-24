@@ -1,0 +1,26 @@
+== 234
+{
+	name=iMac
+	ip_address=192.168.77.2
+	hw_address=1,e6:be:65:3f:d0:4b
+	identifier=1,e6:be:65:3f:d0:4b
+	lease=0x6b2c820d
+}
+	ether ee:5f:25:a4:3a:64
+	inet 192.168.77.1 netmask 0xffffff00 broadcast 192.168.77.255
+	member: vmenet0 flags=3<LEARNING,DISCOVER>
+? (192.168.64.1) at 16:9d:99:28:c0:64 on en0 ifscope [ethernet]
+? (192.168.77.2) at e6:be:65:3f:d0:4b on bridge100 ifscope [bridge]
+vmsh: no answer from the VM's shell
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 29.397/37.814/46.231/8.417 ms
+   1 vtnet: read from bad offset/size 21/1
+   1 vtnet: read from bad offset/size 23/1
+   1 vtnet: read from bad offset/size 36/1
+   1 vtnet: read from bad offset/size 37/1
+   1 vtnet: read from bad offset/size 38/1
+   1 vtnet: read from bad offset/size 39/1
+   1 vtnet: read from bad offset/size 40/1
+   1 vtnet: read from CFGVEC: bad size 1
+   1 vtnet: read from QVEC: bad size 1
+[exit 0 after 39 s]

@@ -1,0 +1,59 @@
+== 230
+[2026-12-24 01:27:01 +0000] Status=1, isTerminal=NO, Elapsed=01:2_vnode_dev_unmap_flush_and_unlock:1863: disk6 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+	Waiting on BackBoard
+
+ 1:38  up 18 mins, 0 users, load averages: 86.27 39.30 26.47
+  450     1 Ss     0.0   0:08.48  97756 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRende
+  525   506 Rs     2.4   0:53.46 175384 RT/System/Library/CoreServices/SpringBoard.app/SpringBoard
+  548   506 Ss     1.1   0:24.22  90452 RT/usr/libexec/backboardd
+  586   506 Rs    95.7   8:18.65 110780 RT/usr/libexec/diagnosticd
+  616     1 Ss     3.7   2:06.11   6932 /usr/libexec/diagnosticd
+Warning: Please switch to user/foreground/com.apple.SpringBoard service identifier (rdar://78126471)
+user/0/com.apple.SpringBoard = {
+	active count = 21
+	path = /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.SpringBoard.plist
+	type = LaunchDaemon
+	state = running
+	bundle id = com.apple.springboard
+	program = /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SpringBoard.app/SpringBoard
+	arguments = {
+		/uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SpringBoard.app/SpringBoard
+	}
+	global environment = {
+	}
+	inherited environment = {
+	}
+	default environment = {
+	}
+	environment = {
+	}
+	domain = user/0
+	minimum runtime = 5
+	base minimum runtime = 5
+	exit timeout = 3
+	runs = 1
+	pid = 525
+	immediate reason = system support
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	last exit code = (never exited)
+	event triggers = {
+			keepalive = 0
+			service = com.apple.SpringBoard
+			stream = com.apple.xpc.activity
+			monitor = com.apple.UserEventAgent-System
+			descriptor = {
+			}
+		}
+			keepalive = 0
+			service = com.apple.SpringBoard
+			stream = com.apple.appprotection.systemappevents
+			monitor = com.apple.appprotectiond
+			descriptor = {
+       0 /tmp/sb.txt
+/tmp/uvm-shell/52713329.sh: line 5:  1105 Killed: 9              _vnode_dev_unmap_flush_and_unlock:1863: disk6 trim'ing 2 blocks from trim_list failed w/: 45 (entry 0:0 ; 0:0)
+[exit 0 after 54 s]

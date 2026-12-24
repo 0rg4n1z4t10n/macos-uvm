@@ -1,0 +1,8 @@
+== 217
+vmsh: no answer from the VM's shell
+     Getattr      Setattr       Lookup     Readlink         Read        Write 
+         328            0         4838          832        11153            0 
+      Create       Remove       Rename         Link      Symlink        Mkdir 
+      Create       Remove       Rename         Link      Symlink        Mkdir 
+   85.29   65  5.39   8 92  0  9.70 9.20 8.60
+[exit 0 after 38 s]

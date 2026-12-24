@@ -1,0 +1,15 @@
+== 205
+vmsh: no answer from the VM's shell
+ 239.173 UVM-O 12184174 192.168.77.1:/Applications/Xcode_16.4.app on /uvm/Xcode.app (nfs, read-only)
+ 239.201 UVM-O 12184174 192.168.77.1:/Library/Developer/CoreSimulator/Volumes/iOS_22F77 on /uvm/runtime (nfs, read-only)
+ 239.222 UVM-O 12184174 192.168.77.1:/System/Volumes/Data/Library/Developer/CoreSimulator/Caches on /uvm/simcaches (nfs, read-only)
+ 411.333 AMFI: [non-fatal] unable to accelerate context: com.apple.launchd_sim_trampoline | 245
+ 412.266 com.apple.xpc.launchd|2026-12-24 00:30:02.771974 (user/0/com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584 [584]) <Notice>: added unmanaged active
+ 441.012 Process[583] crashed: launchd_sim. Too many corpses being created.
+ 443.021 com.apple.xpc.launchd|2026-12-24 00:30:33.342176 (user/0) <Notice>: service inactive: com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584
+ 443.051 com.apple.xpc.launchd|2026-12-24 00:30:33.342179 (user/0) <Notice>: removing inactive unmanaged service: com.apple.xpc.launchd.unmanaged.launchd_sim_tra.584
+ 444.340 UVM-O 17617515 	Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding
+ 538.928 UVM-O 17617515 Dec 24 00:30:33 iMac CoreSimulatorService[519] <Error>: Unable to boot simulator session com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093 (isTimeout = NO): Error Domain=com.apple.SimLaunchHostService.RequestError C
+ 538.995 UVM-O 17617515 Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Un
+ 539.058 UVM-O 17617515 Dec 24 00:30:34 iMac CoreSimulatorService[519] <Error>: Error Domain=NSPOSIXErrorDomain Code=4 "Interrupted system call" UserInfo={Session=com.apple.CoreSimulator.SimDevice.6CCC0B89-2FCF-41CD-96D6-3D64C495A093, NSLocalizedDescription=Un
+[exit 0 after 59 s]

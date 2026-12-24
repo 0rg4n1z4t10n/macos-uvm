@@ -1,0 +1,100 @@
+== 206
+ 406.977 com.apple.xpc.launchd|2026-12-24 00:29:58.375462 (system/com.apple.audio.coreaudiod) <Notice>: service state: spawning
+ 406.998 com.apple.xpc.launchd|2026-12-24 00:29:58.375542 (system/com.apple.audio.coreaudiod) <Notice>: launching: ipc (mach)
+ 407.044 com.apple.xpc.launchd|2026-12-24 00:29:58.378280 (system/com.apple.audio.coreaudiod [578]) <Notice>: xpcproxy spawned with pid 578
+ 407.118 com.apple.xpc.launchd|2026-12-24 00:29:58.378298 (system/com.apple.audio.coreaudiod [578]) <Notice>: internal event: SPAWNED, code = 0
+ 407.256 com.apple.xpc.launchd|2026-12-24 00:29:58.378303 (system/com.apple.audio.coreaudiod [578]) <Notice>: service state: xpcproxy
+ 407.279 com.apple.xpc.launchd|2026-12-24 00:29:58.378308 (system/com.apple.audio.coreaudiod [578]) <Notice>: deferred event: domain spawn response: 0
+ 407.301 com.apple.xpc.launchd|2026-12-24 00:29:58.378315 (system/com.apple.audio.coreaudiod [578]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 407.330 com.apple.xpc.launchd|2026-12-24 00:29:58.592018 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[578], error = 3: No such process
+ 407.418 com.apple.xpc.launchd|2026-12-24 00:29:58.600443 (system/com.apple.audio.coreaudiod [578]) <Notice>: service state: running
+ 407.429 com.apple.xpc.launchd|2026-12-24 00:29:58.600448 (system/com.apple.audio.coreaudiod [578]) <Notice>: internal event: INIT, code = 0
+ 407.478 com.apple.xpc.launchd|2026-12-24 00:29:58.600538 (system/com.apple.audio.coreaudiod [578]) <Notice>: Successfully spawned coreaudiod[578] because ipc (mach)
+ 407.496 com.apple.xpc.launchd|2026-12-24 00:29:58.649895 (pid/578 [coreaudiod]) <Notice>: uncorking exec source upfront
+ 407.509 com.apple.xpc.launchd|2026-12-24 00:29:58.649907 (pid/578 [coreaudiod]) <Notice>: created
+ 407.618 com.apple.xpc.launchd|2026-12-24 00:29:59.010432 (pid/578 [coreaudiod]) <Notice>: uncorking domain
+ 407.641 com.apple.xpc.launchd|2026-12-24 00:29:59.028222 (pid/578 [coreaudiod]) <Notice>: Service stub initialized for com.apple.audio.Core-Audio-Driver-Service
+ 407.664 com.apple.xpc.launchd|2026-12-24 00:29:59.028231 (pid/578/com.apple.audio.Core-Audio-Driver-Service) <Notice>: initialized endpoint after lookup
+ 407.688 com.apple.xpc.launchd|2026-12-24 00:29:59.032111 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6) <Notice>: internal event: WILL_SPAWN, code = 0
+ 407.712 com.apple.xpc.launchd|2026-12-24 00:29:59.032116 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6) <Notice>: service state: spawn scheduled
+ 407.739 com.apple.xpc.launchd|2026-12-24 00:29:59.032118 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6) <Notice>: service state: spawning
+ 407.771 com.apple.xpc.launchd|2026-12-24 00:29:59.032137 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6) <Notice>: launching: ipc (mach)
+ 407.819 com.apple.xpc.launchd|2026-12-24 00:29:59.192490 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: xpcproxy spawned with pid 579
+ 407.858 com.apple.xpc.launchd|2026-12-24 00:29:59.192529 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: internal event: SPAWNED, code = 0
+ 407.897 com.apple.xpc.launchd|2026-12-24 00:29:59.192535 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: service state: xpcproxy
+ 407.936 com.apple.xpc.launchd|2026-12-24 00:29:59.192560 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 407.983 com.apple.xpc.launchd|2026-12-24 00:29:59.311539 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[579], error = 3: No such process
+ 408.005 com.apple.xpc.launchd|2026-12-24 00:29:59.398743 <Notice>: Last log repeated 1 times
+ 408.047 com.apple.xpc.launchd|2026-12-24 00:29:59.315113 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[579], error = 3: No such process
+ 408.082 com.apple.xpc.launchd|2026-12-24 00:29:59.328170 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: service state: running
+ 408.111 com.apple.xpc.launchd|2026-12-24 00:29:59.328175 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: internal event: INIT, code = 0
+ 408.154 com.apple.xpc.launchd|2026-12-24 00:29:59.328185 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: Successfully spawned Core-Audio-Driver-Service[579] because ipc (mach)
+ 408.172 com.apple.xpc.launchd|2026-12-24 00:29:59.405264 (pid/579 [com.apple.audio]) <Notice>: uncorking exec source upfront
+ 408.187 com.apple.xpc.launchd|2026-12-24 00:29:59.405274 (pid/579 [com.apple.audio]) <Notice>: created
+ 408.205 com.apple.xpc.launchd|2026-12-24 00:29:59.447160 (pid/579 [com.apple.audio]) <Notice>: uncorking domain
+ 408.231 com.apple.xpc.launchd|2026-12-24 00:29:59.494632 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8) <Notice>: internal event: WILL_SPAWN, code = 0
+ 408.258 com.apple.xpc.launchd|2026-12-24 00:29:59.494638 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8) <Notice>: service state: spawn scheduled
+ 408.284 com.apple.xpc.launchd|2026-12-24 00:29:59.494640 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8) <Notice>: service state: spawning
+ 408.309 com.apple.xpc.launchd|2026-12-24 00:29:59.494664 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8) <Notice>: launching: ipc (mach)
+ 408.338 com.apple.xpc.launchd|2026-12-24 00:29:59.727528 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: xpcproxy spawned with pid 580
+ 408.365 com.apple.xpc.launchd|2026-12-24 00:29:59.727883 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: internal event: SPAWNED, code = 0
+ 408.392 com.apple.xpc.launchd|2026-12-24 00:29:59.727888 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: service state: xpcproxy
+ 408.422 com.apple.xpc.launchd|2026-12-24 00:29:59.727943 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+ 408.449 com.apple.xpc.launchd|2026-12-24 00:29:59.758086 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: exited due to exit(0), ran for 721ms
+ 408.477 com.apple.xpc.launchd|2026-12-24 00:29:59.758090 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: process exited in a dirty state
+ 408.503 com.apple.xpc.launchd|2026-12-24 00:29:59.758095 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: service state: exited
+ 408.531 com.apple.xpc.launchd|2026-12-24 00:29:59.758099 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: internal event: EXITED, code = 0
+ 408.558 com.apple.xpc.launchd|2026-12-24 00:29:59.758103 (pid/578 [coreaudiod]) <Notice>: service inactive: com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6
+ 408.586 com.apple.xpc.launchd|2026-12-24 00:29:59.758122 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: internal event: PETRIFIED, code = 0
+ 408.613 com.apple.xpc.launchd|2026-12-24 00:29:59.758125 (pid/578/com.apple.audio.Core-Audio-Driver-Service.5819160F-DC92-4E26-9734-EF5CF2F5F6F6 [579]) <Notice>: service state: not running
+ 408.626 com.apple.xpc.launchd|2026-12-24 00:29:59.759670 (pid/579 [com.apple.audio]) <Notice>: shutting down
+ 408.644 com.apple.xpc.launchd|2026-12-24 00:29:59.759699 (pid/579 [com.apple.audio]) <Notice>: cleaning up
+ 408.659 com.apple.xpc.launchd|2026-12-24 00:29:59.759708 (system) <Notice>: removing child: pid/579
+ 408.710 com.apple.xpc.launchd|2026-12-24 00:29:59.783367 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[580], error = 3: No such process
+ 408.720 com.apple.xpc.launchd|2026-12-24 00:30:00.125189 <Notice>: Last log repeated 1 times
+ 408.743 com.apple.xpc.launchd|2026-12-24 00:29:59.788674 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = xpcproxy[580], error = 3: No such process
+ 408.764 com.apple.xpc.launchd|2026-12-24 00:29:59.794228 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: service state: running
+ 408.786 com.apple.xpc.launchd|2026-12-24 00:29:59.794234 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: internal event: INIT, code = 0
+ 408.811 com.apple.xpc.launchd|2026-12-24 00:29:59.794244 (pid/578/com.apple.audio.Core-Audio-Driver-Service.82FB6798-AD9D-415B-859E-91A2E132BAE8 [580]) <Notice>: Successfully spawned Core-Audio-Driver-Service[580] because ipc (mach)
+ 408.825 com.apple.xpc.launchd|2026-12-24 00:29:59.805783 (pid/580 [com.apple.audio]) <Notice>: uncorking exec source upfront
+ 408.835 com.apple.xpc.launchd|2026-12-24 00:29:59.805802 (pid/580 [com.apple.audio]) <Notice>: created
+ 408.848 com.apple.xpc.launchd|2026-12-24 00:29:59.833125 (pid/580 [com.apple.audio]) <Notice>: uncorking domain
+ 408.871 com.apple.xpc.launchd|2026-12-24 00:29:59.871033 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.membership, flags = 0x8, requestor = com.apple.audio[580], error = 3: No such process
+ 408.905 com.apple.xpc.launchd|2026-12-24 00:29:59.898191 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = com.apple.audio[580], error = 3: No such process
+ 409.053 com.apple.xpc.launchd|2026-12-24 00:29:59.943652 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB) <Notice>: internal event: WILL_SPAWN, code = 0
+ 409.130 com.apple.xpc.launchd|2026-12-24 00:29:59.943656 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB) <Notice>: service state: spawn scheduled
+ 409.159 com.apple.xpc.launchd|2026-12-24 00:29:59.943658 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB) <Notice>: service state: spawning
+ 409.179 com.apple.xpc.launchd|2026-12-24 00:29:59.943676 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB) <Notice>: launching: ipc (mach)
+ 409.220 com.apple.xpc.launchd|2026-12-24 00:29:59.948473 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB [581]) <Notice>: xpcproxy spawned with pid 581
+ 409.252 com.apple.xpc.launchd|2026-12-24 00:29:59.948487 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB [581]) <Notice>: internal event: SPAWNED, code = 0
+ 409.284 com.apple.xpc.launchd|2026-12-24 00:29:59.948490 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB [581]) <Notice>: service state: xpcproxy
+ 409.315 com.apple.xpc.launchd|2026-12-24 00:29:59.948514 (pid/578/com.apple.audio.Core-Audio-Driver-Service.C87B173E-C71B-4A68-8FBE-ED423B3524AB [581]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+cut: stdout: Broken pipe
+5
+
+ 618.849 com.apple.xpc.launchd|2026-12-24 00:33:29.765339 (system) <Warning>: failed lookup: name = com.apple.osanalytics.osanalyticshelper, flags = 0x8, requestor = ReportCrash[553], error = 3: No su
+ 618.877 com.apple.xpc.launchd|2026-12-24 00:33:29.771024 (system) <Warning>: failed lookup: name = com.apple.biome.access.system, flags = 0x8, requestor = ReportCrash[553], error = 3: No such process
+ 618.890 com.apple.xpc.launchd|2026-12-24 00:33:30.186546 <Notice>: Flushed 24 logs [limit: 20]
+ 630.037 com.apple.xpc.launchd|2026-12-24 00:33:41.326104 <Notice>: Last log repeated 11 times
+ 630.065 com.apple.xpc.launchd|2026-12-24 00:33:41.325572 (system) <Warning>: failed lookup: name = com.apple.usymptomsd, flags = 0x8, requestor = mDNSResponder[189], error = 3: No such process
+Executable=/Library/Developer/CoreSimulator/Volumes/iOS_22F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/sbin/launchd_sim
+Identifier=com.apple.xpc.launchd
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=3470 flags=0x0(none) hashes=98+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=72a68a3aef5561221bd030939617b930fce114c0
+CandidateCDHashFull sha256=72a68a3aef5561221bd030939617b930fce114c01d57a8a8b7c0c4f3e6a30253
+Hash choices=sha256
+CMSDigest=72a68a3aef5561221bd030939617b930fce114c01d57a8a8b7c0c4f3e6a30253
+CMSDigestType=2
+CDHash=72a68a3aef5561221bd030939617b930fce114c0
+Signature size=4442
+Authority=Software Signing
+Authority=Apple Code Signing Certification Authority
+Authority=Apple Root CA
+Signed Time=Apr 23, 2025 at 3:53:38 AM
+Info.plist entries=18
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=1 size=72
+[exit 0 after 6 s]

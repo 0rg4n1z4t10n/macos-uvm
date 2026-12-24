@@ -1,0 +1,52 @@
+== 214
+    1272 /tmp/ls.txt
+/tmp/uvm-shell/68937264.sh: line 3:  1010 Killed: 9               $S spawn booted log stream --level debug --style compact > /tmp/ls.txt 2>&1 < /dev/null
+ 295 apsd
+ 246 backboardd
+ 233 CoreSimulatorBridge
+ 134 lsd
+  72 
+  62 containermanagerd
+  55 be
+  55 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreFoundation.framewo
+  35 type:
+  12 com.apple.datamigrator
+   9 0x972ebb5777aa00b4>:
+   6 pairedsyncd
+   4 trustd
+   3 {
+   3 securityd
+00:54:50.648 Db lsd[643:14d7] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.650 Db lsd[643:12ce] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/ta.lproj/InfoPli
+00:54:50.652 Db lsd[643:14d7] [com.apple.launchservices:default] reading InfoPlist.strings for ml
+00:54:50.654 Db lsd[643:12ce] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.661 Db lsd[643:14d7] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/ml.lproj/InfoPli
+00:54:50.663 Db lsd[643:12ce] [com.apple.launchservices:default] reading InfoPlist.strings for sv
+00:54:50.666 Db lsd[643:14d7] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.668 Db lsd[643:12ce] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/sv.lproj/InfoPli
+00:54:50.672 Db lsd[643:14d7] [com.apple.launchservices:default] reading InfoPlist.strings for te
+00:54:50.677 Db lsd[643:12ce] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.679 Db lsd[643:14d7] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/te.lproj/InfoPli
+00:54:50.683 Db lsd[643:12ce] [com.apple.launchservices:default] reading InfoPlist.strings for cs
+00:54:50.687 Db lsd[643:14d7] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.690 Db lsd[643:12ce] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/cs.lproj/InfoPli
+00:54:50.693 Db lsd[643:14d7] [com.apple.launchservices:default] reading InfoPlist.strings for ko
+00:54:50.695 Db lsd[643:12ce] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.699 Db lsd[643:14d7] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/ko.lproj/InfoPli
+00:54:50.701 Db lsd[643:12ce] [com.apple.launchservices:default] reading InfoPlist.strings for no
+00:54:50.710 Db lsd[643:14d7] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.714 Db lsd[643:12ce] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/no.lproj/InfoPli
+00:54:50.718 Db lsd[643:14d7] [com.apple.launchservices:default] reading InfoPlist.strings for hu
+00:54:50.724 Db lsd[643:12ce] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.727 Db lsd[643:14d7] [com.apple.launchservices:default] Loaded plist data at file:///uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2018.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex/hu.lproj/InfoPli
+00:54:50.730 Db lsd[643:12ce] [com.apple.launchservices:default] reading InfoPlist.strings for zh_HK
+00:54:50.735 Db lsd[643:14d7] [com.apple.CFBundle:resources] Resource lookup at CFBundle 0x600003b08a80 </uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/UserActivity.framework/PlugIns/UASharedPasteboardiOSUI.appex> (not 
+00:54:50.702 Db apsd[638:140d] [com.apple.network:connection] nw_endpoint_flow_start_child [C274 Hostname#740db007:5223 in_progress parent-flow (satisfied (Path is satisfied), interface: en0)] creating and starting child handler
+00:54:50.713 Df apsd[638:ac7] Looking up connection on peer: 4d0f7d0   found <APSConnectionServer: 0x104f14cc0; development/com.apple.watchconnectivity.complication.push.development/wcd 0>
+00:54:50.716 Db apsd[638:140d] [com.apple.network:] nw_endpoint_proxy_handler_should_use_proxy Looking up proxy for hostname: 10-courier.sandbox.push.apple.com, ifindex: 0
+00:54:50.721 Df apsd[638:ac7] Looking up connection on peer: 4c07710   found <APSConnectionServer: 0x104d06050; development/com.apple.aps.StatusKit/StatusKitAgent 0>
+00:54:50.723 Db apsd[638:140d] [com.apple.SystemConfiguration:SCPreferences] create <SCPreferences 0x104c116f0 [0x7ff840033d10]> {name = SCDynamicStoreCopyProxiesWithOptions, id = /Library/Managed Preferences/mobile/com.apple.SystemConfiguration.pli
+00:54:50.730 Df apsd[638:ac7] Looking up connection on peer: 4d06190   found <APSConnectionServer: 0x104f0def0; development/(null)/StatusKitAgent 0>
+00:54:50.735 Db apsd[638:140d] [com.apple.SystemConfiguration:SCPreferences] SCPreferences() access: /Library/Managed Preferences/mobile/com.apple.SystemConfiguration.plist, size=0
+00:54:50.739 Df apsd[638:ac7] Looking up connection on peer: 4e080c0   found <APSConnectionServer: 0x104c07a30; development/(null)/homed 0>
+[exit 0 after 22 s]

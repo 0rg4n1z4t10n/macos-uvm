@@ -1,0 +1,7 @@
+== 233
+put /Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/guest/tcpd.pl -> 0:     1048 bytes
+started
+gsh: no connection to 192.168.77.2: [Errno 65] No route to host
+gsh: no connection to 192.168.77.2: [Errno 65] No route to host
+ls: log/shot3.png: No such file or directory
+[exit 1 after 96 s]

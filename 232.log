@@ -1,0 +1,15 @@
+== 232
+Thu Dec 24 01:47:39 UTC 2026
+1648.130 com.apple.xpc.launchd|2026-12-24 01:47:29.949774 (pid/1309/com.apple.audio.Core-Audio-Driver-Service.960F75CB-1983-4A77-A08A-F7944ACE07E5 [13
+1648.315 com.apple.xpc.launchd|2026-12-24 01:47:29.997327 (pid/1313 [com.apple.audio]) <Notice>: uncorking exec source upfront
+1648.557 com.apple.xpc.launchd|2026-12-24 01:47:29.997338 (pid/1313 [com.apple.audio]) <Notice>: created
+67757    01:47 /usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python /Users/runner
+-rw-r--r--   1 runner  staff      570 Dec 24 01:47 232.log
+-rw-r--r--   1 runner  staff       38 Dec 24 00:20 ready.txt
+-rw-r--r--   1 runner  staff  1390641 Dec 24 01:37 serial.txt
+-rw-r--r--   1 runner  staff    68641 Dec 24 01:37 shot2.png
+1424.312 UVM-END 62325211 rc=0
+1424.956 UVM-BEGIN 63546724
+1549.126 UVM-END 63546724 rc=143
+1558.581 UVM-BEGIN 67757224
+[exit 0 after 10 s]

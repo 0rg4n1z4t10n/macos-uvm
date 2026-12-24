@@ -1,0 +1,34 @@
+== 251
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/CarbonComponentScannerXPC.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/com.apple.audio.SandboxHelper.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/com.apple.audio.InfoHelper.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/aupbregistrarservice.internal.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/AUCrashHandlerService.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/com.apple.audio.ComponentTagHelper.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/AUHostingServiceXPC_arrow.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/AudioConverterService.xpc
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices/AUHostingServiceXPC.xpc
+/System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.Core-Audio-Driver-Service.xpc
+/System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.Core-Audio-Driver-Service.helper.xpc
+/System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.DriverHelper.xpc
+/System/Library/PrivateFrameworks/SpatialAudioServices.framework/Versions/A/XPCServices/SpatialAudioXPCService.xpc
+System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.Core-Audio-Driver-Service.xpc
+System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.Core-Audio-Driver-Service.helper.xpc
+System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.DriverHelper.xpc
+463
+System/Library/OpenDirectory:
+com.apple.opendirectoryd-deny-default.sb
+opendirectory.sb
+com.apple.opendirectoryd-deny-default.sb
+opendirectory.sb
+Configurations
+DynamicNodeTemplates
+ManagedClient
+Mappings
+Modules
+permissions.plist
+record-schema.plist
+request-schema.plist
+Templates
+triggers.plist
+[exit 0 after 8 s]

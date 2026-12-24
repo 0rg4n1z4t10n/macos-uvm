@@ -1,0 +1,94 @@
+== 256
+ 2:29  up 3 mins, 0 users, load averages: 7.49 3.00 1.20
+machdep.x2apic_enabled: 1
+-rw-r--r--  1 root  staff  1175 Dec 24 02:13 /uvm/app.sh
+
+started
+
+ 7.21 3.01 1.22 20 CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Produc
+ 58.2   0:07.18  14848 /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler 2
+ 39.7   0:30.67  10976 /usr/libexec/mobileassetd
+ 32.7   0:32.25  18800 /usr/libexec/lsd runAsRoot
+ 31.0   0:00.13    592 cut -c1-120
+ 21.9   0:00.87   1248 xcrun simctl list devices booted
+ 18.7   0:18.61   1848 /usr/sbin/syslogd
+
+ 6.46 3.11 1.29 20 CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Produc
+ 77.3   0:16.92  19888 /System/Library/CoreServices/iconservicesagent runAsRoot
+ 69.4   0:10.19   5928 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /uvm/Xcode.app/Contents/Developer/Platf
+ 29.0   0:21.63   1864 /usr/sbin/syslogd
+ 22.0   0:00.23    588 (sleep)
+  8.2   0:00.05   1040 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+  6.8   0:13.23   4052 /sbin/launchd
+
+ 4.81 2.99 1.30 20 CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Produc
+ 88.6   0:27.69  43560 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /uvm/Xcode.app/Contents/Developer/Platf
+ 33.6   0:00.35    652 sed -E s#RT#RT#; s#DEV#DEV#
+ 32.5   0:00.41    548 cut -c1-120
+ 32.5   0:00.36    660 ps axo %cpu,time,rss,command
+ 16.7   0:00.09    200 sleep 0.5
+ 13.3   0:03.73    820 /bin/sh /usr/local/uvm/init.sh
+
+ 3.95 2.91 1.31 20 CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Produc
+105.0   0:04.34  58736 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /uvm/Xcode.app/Contents/Developer/Platf
+ 11.3   0:00.10   1016 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+ 10.5   0:00.09    540 sleep 0.5
+  5.4   0:04.39    820 /bin/sh /usr/local/uvm/init.sh
+  2.7   0:05.21   7528 /usr/libexec/logd
+  1.0   0:15.15   4032 /sbin/launchd
+
+ 3.13 2.80 1.32 0 
+Install Failed: Authorization is required to install the packages.
+ 90.8   0:18.61   4612 /sbin/launchd
+ 68.1   0:11.58  61888 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -deri
+ 23.9   0:08.28  12928 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCSe
+ 15.4   0:00.24   1040 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+ 14.4   0:00.07    588 sort -nr
+ 12.5   0:00.09    700 ps axo %cpu,time,rss,command
+
+ 2.92 2.78 1.35 0 
+Install Failed: Authorization is required to install the packages.
+ 88.8   0:02.91   3284 DEV/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /uvm/xcode/Xcode.app/Co
+ 52.2   0:01.94  12916 DEV/usr/bin/ibtoold --sending-client-environment
+ 36.9   0:01.86  12900 DEV/usr/bin/ibtoold --sending-client-environment
+ 27.4   0:00.11    728 ps axo %cpu,time,rss,command
+ 21.9   0:00.15   1020 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+ 15.6   0:00.10    556 sort -nr
+
+ 2.81 2.76 1.38 0 
+Install Failed: Authorization is required to install the packages.
+ 56.5   0:17.93  63004 DEV/usr/bin/ibtoold --sending-client-environment
+ 47.4   0:16.53  63004 DEV/usr/bin/ibtoold --sending-client-environment
+ 30.4   0:00.14    640 sort -nr
+ 27.1   0:00.13    676 ps axo %cpu,time,rss,command
+ 24.8   0:00.51   1032 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+ 23.7   0:00.14    492 head -6
+
+ 2.89 2.79 1.42 0 
+Install Failed: Authorization is required to install the packages.
+ 37.6   0:06.06   2408 DEV/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver --driver-mode=swiftc -Xfrontend -new
+ 11.8   0:00.14    980 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+  3.4   0:00.05    744 perl /usr/local/uvm/tcpd.pl
+  2.4   0:12.68  13384 /usr/sbin/mDNSResponder
+  1.1   0:28.21   1872 /usr/sbin/syslogd
+  0.6   0:00.34   2252 perl /usr/local/uvm/tcpd.pl
+
+ 2.87 2.78 1.46 0 
+Install Failed: Authorization is required to install the packages.
+ 41.2   0:05.85  44164 DEV/usr/bin/ibtoold --sending-client-environment
+ 32.3   0:04.15   3896 DEV/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /uvm/xcode/Xcode.app/Contents/De
+ 29.7   0:32.86  94936 DEV/usr/bin/ibtoold --sending-client-environment
+ 29.7   0:02.67    824 DEV/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgen
+ 19.0   0:25.52   4992 /sbin/launchd
+ 10.5   0:00.33   1036 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+
+ 2.68 2.74 1.47 20 CompileAssetCatalogVariant thinned /uvm/work/dd/Build/Produc
+Install Failed: Authorization is required to install the packages.
+ 31.1   0:08.65   3608 DEV/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgen
+ 25.1   0:00.09    620 cut -c1-120
+ 12.7   0:00.05    660 sort -nr
+  7.6   0:10.40  74212 DEV/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /uvm/app/Probe/Counte
+  4.5   0:00.10   1028 /bin/bash -c echo "$(uptime | sed "s/.*averages://") $(grep -cE "^[A-Z][A-Za-z]+ .*\(in target" /
+  2.8   0:00.02    536 head -6
+
+[exit 0 after 229 s]

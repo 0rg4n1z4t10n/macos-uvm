@@ -1,0 +1,35 @@
+== 242
+-rw-r--r--  1 runner  staff  406 Dec 24 02:01 com.apple.opendirectorydInstaller.plist
+runtime disk: none
+first serial output      8.193 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           18.819 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        25.499 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                29.406 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            29.406 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 30.138 s  load_init_program: attempting to load /sbin/launchd
+uvm init               126.431 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1296
+/Users/runner/work/macos-uvm/macos-uvm/out/runtime.raw: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+15.8.3
+hw.memsize: 9663676416
+/dev/disk6s1 on /uvm (apfs, local, journaled, noatime)
+/dev/disk4s1 on /uvm/xcode (apfs, local, journaled, noatime)
+/dev/disk8s1 on /uvm/runtime (apfs, sealed, local, read-only, journaled, noatime)
+total 24
+drwxr-xr-x  2 root  wheel   88 Dec 24 02:05 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:21 ..
+lrwxr-xr-x  1 root  wheel   82 Dec 24 02:05 iOS 18.5.simruntime -> /uvm/runtime/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/gsh.py", line 9, in <module>
+    leases = open("/var/db/dhcpd_leases").read()
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/db/dhcpd_leases'
+[exit 1 after 269 s]

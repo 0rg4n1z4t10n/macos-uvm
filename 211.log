@@ -1,0 +1,44 @@
+== 211
+ 0:48  up 9 mins, 0 users, load averages: 125.54 51.41 21.35
+  622   546  79.7   0:49.27  85760 RT/usr/libexec/diagnosticd
+  599   546  39.7   0:46.39  90612 RT/usr/libexec/backboardd
+  672   546  25.7   0:08.47  86688 RT/System/Library/PrivateFrameworks/EmailDaemon.framework/maild
+  643   546  19.9   0:23.37  43288 RT/usr/libexec/lsd
+  546     1  15.1   0:38.41  20692 launchd_sim /uvm/root/Library/Developer/CoreSimulator/Devices/6CCC0B89-2FCF-41CD-96D6-3D64C495A093/data/v
+  728   546  14.9   0:05.27  48220 RT/System/Library/Frameworks/Contacts.framework/Support/contactsd
+  606   546  14.7   0:05.62  53556 RT/System/Library/PrivateFrameworks/PassKitCore.framework/passd
+  753   546  12.4   0:01.23   2648 RT/usr/libexec/countryd
+  609   546  12.4   0:07.92  89116 RT/usr/libexec/remindd
+  765   761  12.0   0:00.22    836 ps axo pid,ppid,%cpu,time,rss,command
+  412     1  11.8   0:15.45 101716 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Sim
+  769   761  10.5   0:00.10    112 cut -c1-140
+  750   546   9.5   0:02.30  11816 RT/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+  755   546   9.4   0:00.81   6312 RT/System/Library/PrivateFrameworks/FontServices.framework/Support/fontservicesd
+106
+ls: /var/root/Library/Logs/DiagnosticReports: No such file or directory
+6CCC0B89-2FCF-41CD-96D6-3D64C495A093/:
+total 40
+drwxr-xr-x  4 root  wheel  264 Dec 24 00:45 .
+drwxr-xr-x  3 root  wheel  176 Dec 24 00:43 ..
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:48 CrashReporter
+drwxr-xr-x  2 root  wheel  264 Dec 24 00:45 asl
+-rw-r-----  1 root  wheel  282 Dec 24 00:49 system.log
+
+6CCC0B89-2FCF-41CD-96D6-3D64C495A093/CrashReporter/DiagnosticLogs:
+total 8
+drwxr-xr-x  2 root  wheel    0 Dec 24 00:43 .
+drwxr-xr-x  4 root  wheel  176 Dec 24 00:48 ..
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 24 00:44:45 iMac CoreSimulatorService[371] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+/tmp/uvm-shell/57828035.sh: line 1: vm_stat: command not found
+ 613.309 com.apple.xpc.launchd|2026-12-24 00:48:01.742955 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[742], error = 3: No such 
+ 613.335 UVM-O 57828035 /tmp/uvm-shell/57828035.sh: line 1: vm_stat: command not found
+ 613.498 com.apple.xpc.launchd|2026-12-24 00:48:01.754362 (system/com.apple.sysmond [738]) <Notice>: service state: running
+ 613.501 UVM-END 57828035 rc=0
+375.6  23:59.75 /Users/runner/work/macos
+  0.0   0:00.01 grep uvm-vmm-core
+[exit 0 after 30 s]

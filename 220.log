@@ -1,0 +1,55 @@
+== 220
+vmsh: no answer from the VM's shell
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1:
+total 8
+drwxr-xr-x   11 runner  staff   352 Dec 24 00:57 .
+drwx------@ 132 runner  staff  4224 Dec 24 01:11 ..
+drwx------   10 root    staff   320 Dec 24 01:11 .fseventsd
+drwxr-xr-x@   3 runner  staff    96 Dec 24 00:37 Caches
+drwxr-xr-x    3 root    staff    96 Dec 24 00:25 root
+drwxr-xr-x    2 root    staff    64 Dec 24 00:27 runtime
+drwxr-xr-x    2 root    staff    64 Dec 24 00:27 simcaches
+drwxr-xr-x    2 root    staff    64 Dec 24 00:25 tmp
+-rw-r--r--    1 root    staff   940 Dec 24 00:57 tools.sh
+drwxr-xr-x    5 root    staff   160 Dec 24 00:57 work
+drwxr-xr-x    2 root    staff    64 Dec 24 00:27 Xcode.app
+
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/tmp:
+total 0
+drwxr-xr-x   2 root    staff   64 Dec 24 00:25 .
+drwxr-xr-x  11 runner  staff  352 Dec 24 00:57 ..
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/25D85603-4294-441C-A7A9-44422890AFE8
+568M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/6CCC0B89-2FCF-41CD-96D6-3D64C495A093
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/72CDC38D-6D75-4513-A3A5-922DE4FB1C7B
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/7DBF58BE-4328-42F6-BBD6-BFABE725FBD2
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/81B936B8-FDD5-45F1-B662-D8C472BD5E34
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/8C9994B4-9E33-498C-B119-628A677014E8
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/986B443E-089E-42B3-85DC-CA1B8E416615
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/B9E11A71-4EED-4F1D-819B-19A9189937AB
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/DD8BDF15-E300-4454-A67E-4A694C2A04DF
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/DE91D4BE-0AF6-4F43-BA58-5FC055B2B771
+4.0K	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/device_set.plist
+ 17M	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/root/Library/Developer/CoreSimulator/Devices/E48B9D4E-D23A-4CCC-8A13-0739B6F41E1B
+cp: /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.0BnIgIgBz1/tmp/shot.png: No such file or directory
+3
+runtime disk: none
+first serial output     13.437 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           49.636 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        72.781 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init               165.338 s  BSD root: disk5s1, major 1, minor 13
+root mounted           165.338 s  BSD root: disk5s1, major 1, minor 13
+launchd                170.747 s  load_init_program: attempting to load /sbin/launchd
+uvm init               402.861 s  UVM-INIT pid 64 up
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           1218
+/Users/runner/work/macos-uvm/macos-uvm/out/runtime.raw: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+vtnet: read from CFGVEC: bad size 1
+vtnet: read from bad offset/size 21/1
+vtnet: read from QVEC: bad size 1
+vtnet: read from bad offset/size 23/1
+15.8.3
+hw.memsize: 6442450944
+/Users/runner/work/macos-uvm/macos-uvm/recovery-xcode/tools/boot.sh: line 4: 14825 Terminated: 15          "$VMM/ci/vmsh.py" "$@"

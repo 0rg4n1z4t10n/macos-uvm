@@ -1,0 +1,49 @@
+== 225
+Thu Dec 24 01:30:34 UTC 2026
+ 623.074 com.apple.xpc.launchd|2026-12-24 01:30:34.032841 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, reques
+169.9  25:32.71 6856652 /Users/runner/wo
+ 625.761 vfs_xattr: doubleagentd port not valid
+340.4  25:47.66 6876472 /Users/runner/wo
+ 632.098 com.apple.xpc.launchd|2026-12-24 01:30:43.207979 (system) <Warning>: failed lookup: name = com.apple.metadata.mds, flags = 0x8, requestor = ReportCrash
+386.6  26:00.47 6889524 /Users/runner/wo
+ 568.216 UVM-K 32633948 0
+ 578.101 UVM-K 35360080 0
+ 585.534 UVM-BEGIN 35360080
+ 611.343 UVM-O 35360080 rc 0, 13 s: xcrun --version
+ 612.656 UVM-O 35360080     xcrun version 70.
+ 600.075 com.apple.xpc.launchd|2026-12-24 01:30:09.824373 (pid/756 [newsyslog]) <Notice>: cleaning up
+ 600.254 com.apple.xpc.launchd|2026-12-24 01:30:09.824408 (system/com.apple.newsyslog [756]) <Notice>: exited due to exit(0), ran for 6755ms
+ 600.454 com.apple.xpc.launchd|2026-12-24 01:30:09.824411 (system/com.apple.newsyslog [756]) <Notice>: service state: exited
+ 601.785 com.apple.xpc.launchd|2026-12-24 01:30:09.824414 (system/com.apple.newsyslog [75AMFI: [non-fatal] unable to accelerate context: com.apple.dmd | 245
+ 602.018 6]) <Notice>: internal event: EXITED, code = 0
+ 602.586 com.apple.xpc.launchd|2026-12-24 01:30:09.824416 (system) <Notice>: service inactive: com.apple.newsyslog
+ 603.083 com.apple.xpc.launchd|2026-12-24 01:30:09.824426 (system/com.apple.newsyslog [756]) <Notice>: service state: not running
+ 605.416 com.apple.xpc.launchd|2026-12-24 01:30:09.824429 (system) <Notice>: removing child: pid/756
+ 609.159 tx_flush:1362: disk6 xid 1480 tx stats: # 80 owait 12 196403us finish 72 bar2 72 f 17 enter 7 fq 36 687 74318us close 0us prep 137us flush 34089us
+ 611.343 UVM-O 35360080 rc 0, 13 s: xcrun --version
+ 612.656 UVM-O 35360080     xcrun version 70.
+ 614.295 Forcing CS_RUNTIME for hardened entitlement
+ 620.336 AMFI: [non-fatal] unable to accelerate context: com.apple.passd | 245
+ 620.353 AMFI: [non-fatal] unable to accelerate context: com.apple.revisiond | 245
+ 622.107 com.apple.xpc.launchd|2026-12-24 01:30:30.994919 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xcodebuild[769], error = 3: No such process
+ 622.121 AMFI: [non-fatal] unable to accelerate context: com.apple.pluginkit.pkd | 245
+ 623.074 com.apple.xpc.launchd|2026-12-24 01:30:34.032841 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = bash[774], error = 3: No such process
+ 624.757 AMFI: [non-fatal] unable to accelerate context: com.apple.navd | 245
+ 624.793 com.apple.xpc.launchd|2026-12-24 01:30:34.845947 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xcodebuild[774], error = 3: No such process
+ 625.736 AMFI: [non-fatal] unable to accelerate context: com.apple.askpermissiond | 245
+ 625.747 vfs_xattr: doubleagentd port not valid
+ 625.761 vfs_xattr: doubleagentd port not valid
+ 629.285 AMFI: [non-fatal] unable to accelerate context: com.apple.homed | 245
+ 632.098 com.apple.xpc.launchd|2026-12-24 01:30:43.207979 (system) <Warning>: failed lookup: name = com.apple.metadata.mds, flags = 0x8, requestor = ReportCrash[472], error = 3: No such process
+ 633.976 com.apple.xpc.launchd|2026-12-24 01:30:45.092695 (system) <Warning>: failed lookup: name = com.apple.bird, requestor = ReportCrash[472], error = 3: No such process
+PID    COMMAND         %CPU TIME     #TH #WQ #PORTS MEM   PURG CMPRS PGRP  PPID 
+42708  mmaintenanced   0.0  00:00.33 2   1   30     992K  0B   948K  42708 1    
+38042  InternetSharing 0.0  00:01.93 2   1   49     816K  0B   224K  38042 1    
+37517  cut             0.0  00:00.01 1   0   12     476K  0B   0B    928   37094
+37516  tail            0.0  00:00.02 1   0   12     352K  0B   0B    928   37094
+37515  top             0.0  00:00.46 1/1 0   16     2436K 0B   0B    928   37094
+Mach Virtual Memory Statistics: (page size of 4096 bytes)
+Pages free:                                5530.
+Pages active:                           1471790.
+Pages inactive:                         1466942.
+[exit 0 after 20 s]

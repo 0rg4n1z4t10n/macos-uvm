@@ -1,0 +1,142 @@
+== 253
+uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=22022
+uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=17367
+uvm-vmm: vcpu0 exits=4996507 last rip=0xffffff800adea5d8 reason=40 qual=0 ioport=0x3fd | r1=190441 r7=87534 r10=5775 r12=57548 r28=1295 r30=684370 r31=1722 r32=11 r40=838180 r48=3129629 r55=2
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x46 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v64=643 v81=60 v82=16454 v84=10191 v85=23441 v86=17404 v114=269 v221=34245 v222=125650
+uvm-vmm: vcpu0 mmio pages: 0xfee00000=1965263 0xfed00000=3897 0xfec00000=6 0xe0038000=31 0xc2002000=2214 0xc2003000=148650 0xc2004000=81823 0xc2005000=211478 0xc2006000=129730 0xe0028000=31 0xe0030000=31 0xe00a0000=34 0xe00f8000=48 0xe0010000=31 0xe0
+uvm-vmm: vcpu0 io ports: 0x3fb=43 0x2010=1 0x70=770 0x71=397 0x408=63986 0xcf8=12942 0xcfe=417 0x3f8=283813 0xcfc=3084 0x510=21 0xbfc0=20 0x64=30653 0xcfd=411 0xcff=402 0x3ff=26 0x3fd=285010
+uvm-vmm: vcpu1 exits=4142409 last rip=0xffffff800af3fd01 reason=1 qual=0 ioport=0x2010 | r1=176291 r7=56748 r10=540 r12=41113 r28=5 r30=672907 r31=11 r32=4 r40=823784 r48=2371005 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=31245 v222=137656
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=1748330 0xc2003000=57313 0xc2004000=29026 0xc2005000=82000 0xc2006000=56627 0xc2002000=154 0xc0379000=1 0xc037a000=1 0xc037b000=1 0xc037d000=1 0xc037e000=1 0xc037f000=1 0xc0380000=1 0xc0382000=1 0xc0383000=1 0xc0
+uvm-vmm: vcpu1 io ports: 0x3fd=339186 0x3f8=333475 0x2fd=6 0x2f8=7 0x2f9=3 0x2ff=1 0x2fb=5 0x2fa=2 0x2fc=1 0x201e=76 0x201f=76 0x2010=69
+uvm-vmm: vcpu2 exits=4213799 last rip=0xffffff800adea5d8 reason=40 qual=0 ioport=0x3fd | r1=183199 r7=57406 r10=551 r12=45460 r28=5 r30=669257 r31=11 r32=4 r40=856827 r48=2401078 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x2 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=36290 v222=139494
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=1848263 0xfec00000=126 0xe0000000=100 0xe00a0000=91 0xe0010000=83 0xe0018000=83 0xe0020000=85 0xe0028000=96 0xe0030000=96 0xe0038000=90 0xe00f8000=32 0xc2004000=32224 0xc2005000=71597 0xc2006000=57261 0xc2003000=
+uvm-vmm: vcpu2 io ports: 0x3fd=342296 0x3f8=326706 0x70=9 0x71=9 0x2fb=18 0x2f8=10 0x2ff=10 0x2fa=7 0x2fc=3 0x2f9=4 0x2fd=4 0x3f9=3 0x2010=45 0x3fb=5 0x3fa=2 0x201f=1
+uvm-vmm: vcpu3 exits=3965906 last rip=0xffffff800af3fcfe reason=48 qual=0xffffff8026850320 ioport=0x201f | r1=177363 r7=54122 r10=549 r12=43985 r28=5 r30=519611 r31=11 r32=4 r40=869377 r48=2300878 r55=1
+uvm-vmm: vcpu3 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu3 injected: v221=29500 v222=138304
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=1745141 0xe0018000=13 0xc2003000=33743 0xfec00000=12 0xe00a0000=30 0xe00f8000=18 0xe0038000=6 0xc2006000=41770 0xc2000000=5 0xc2004000=31343 0xc2005000=88750 0xe0010000=13 0xc2002000=189
+uvm-vmm: vcpu3 io ports: 0x70=391 0x71=391 0x2012=5 0x3fd=261732 0x3f8=256831 0x2010=167 0x201e=47 0x201f=47
+uvm-vmm: ioapic pin3 vec=67 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin4 vec=68 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin17 vec=81 level unmasked acnt=0 sent=60
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=16457
+uvm-vmm: ioapic pin20 vec=84 level unmasked acnt=0 sent=10191
+uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=23453
+uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=17404
+    393 Thread_488723   DispatchQueue_1: com.apple.main-thread  (serial)
+    393 Thread_488724: callout
+    +       3 vlapic_callout_handler
+    +       1 vlapic_callout_handler
+    393 Thread_488725: blk:2:0
+    393 Thread_488726: blk:3:0
+    393 Thread_488727
+    393 Thread_488728: blk:5:0
+    393 Thread_488729: blk:6:0
+    393 Thread_488730: blk:7:0
+    393 Thread_488758: net:vmnet:tx
+    393 Thread_488759: vcpu:0
+    +       !   : 381 vmx_run
+    +       !   : | 381 hv_vmx_vcpu_run
+    +       !   : 1 vmx_run
+    +       !   : | 1 hv_vmx_vcpu_read_vmcs
+    +       !   : 1 vmx_run
+    +       !   : 7 vmm_emulate_instruction
+    +       !   :   4 vlapic_write
+    +       !   :   | 3 vlapic_icrtmr_write_handler
+    +       !   :   | 1 vlapic_icrtmr_write_handler
+    +       !   :   2 vlapic_icrlo_write_handler
+    +       !   :   |     1 vmx_vcpu_interrupt
+    +           1 emulate_mem
+    +             1 xh_vm_emulate_instruction
+    +               1 vmm_emulate_instruction
+    393 Thread_490774: vcpu:1
+    +       !   : 363 vmx_run
+    +       !   : | 363 hv_vmx_vcpu_run
+    +       !   : 2 vmx_run
+    +       !   : | 2 hv_vmx_vcpu_read_vmcs
+    +       !   : 1 vmx_run
+    +       !   : | 1 vmexit_inst_emul
+    +       !   : 1 vmx_run
+    +       !   : 19 vmm_emulate_instruction
+    +       !   :   19 vlapic_write
+    +       !   :     16 vlapic_icrtmr_write_handler
+    +       !   :     3 vlapic_icrtmr_write_handler
+    +       !         1 vmx_getreg
+    +         3 vmexit_inout
+    +         : 3 emulate_inout
+    +           2 emulate_mem
+    +             2 xh_vm_emulate_instruction
+    +               2 vmm_emulate_instruction
+    393 Thread_490775: vcpu:2
+    +         ! : 383 vmx_run
+    +         ! : | 383 hv_vmx_vcpu_run
+    +         ! : 1 vmx_run
+    +         ! : 7 vmm_emulate_instruction
+    +         ! :   7 vlapic_write
+    +         ! :     5 vlapic_icrtmr_write_handler
+    +         ! :     1 vlapic_icrtmr_write_handler
+    +         ! :     1 vlapic_icrtmr_write_handler
+    393 Thread_490776: vcpu:3
+    +       !   : 348 vmx_run
+    +       !   : | 348 hv_vmx_vcpu_run
+    +       !   : 13 vmx_run
+    +       !   : | 13 vmexit_inst_emul
+    +       !   : |   13 vmx_paging_info
+    +       !   : |     13 hv_vmx_vcpu_read_vmcs
+    +       !   : 2 vmx_run
+    +       !   : | 1 vm_check_for_unpause
+    +       !   : | 1 vm_check_for_unpause
+    +       !   : 1 vmx_run
+    +       !   :     1 vmx_getreg
+    +       !   :       1 hv_vmx_vcpu_read_register
+    +       !   : 8 vmm_emulate_instruction
+    +       !   :   6 vlapic_write
+    +       !   :   | 4 vlapic_icrtmr_write_handler
+    +       !   :   | 2 vlapic_icrtmr_write_handler
+Sort by top of stack, same collapsed (when >= 5):
+        __psynch_cvwait  (in libsystem_kernel.dylib)        2734
+        hv_vmx_vcpu_run  (in Hypervisor)        1475
+        __workq_kernreturn  (in libsystem_kernel.dylib)        393
+        kevent  (in libsystem_kernel.dylib)        393
+        __semwait_signal  (in libsystem_kernel.dylib)        188
+        __write_nocancel  (in libsystem_kernel.dylib)        102
+        __psynch_cvsignal  (in libsystem_kernel.dylib)        29
+        _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib)        20
+        _pthread_mutex_firstfit_unlock_slow  (in libsystem_pthread.dylib)        18
+        hv_vmx_vcpu_read_vmcs  (in Hypervisor)        16
+        vmm_decode_instruction  (in uvm-vmm-core)        16
+        readv  (in libsystem_kernel.dylib)        12
+        __sfvwrite  (in libsystem_c.dylib)        10
+        fbuf_dumper  (in uvm-vmm-core)        9
+        __psynch_mutexdrop  (in libsystem_kernel.dylib)        8
+        flockfile  (in libsystem_c.dylib)        8
+        fwrite  (in libsystem_c.dylib)        8
+        __psynch_mutexwait  (in libsystem_kernel.dylib)        7
+        funlockfile  (in libsystem_c.dylib)        7
+        _pthread_mutex_unlock_init_slow  (in libsystem_pthread.dylib)        6
+
+Binary Images:
+       0x1012ae000 -        0x1012f0327 +uvm-vmm-core (0) <61F5C2E6-8346-3BE8-BE15-891586DE0214> /Users/*/uvm-vmm-core
+    0x7ff816e1a000 -     0x7ff816e5f05b  libobjc.A.dylib (940.4) <88AA23BF-F45D-3A23-960D-8C093783C3DC> /usr/lib/libobjc
+    0x7ff816e60000 -     0x7ff816efa6e7  dyld (1.0.0 - 1286.12) <8B636E0C-5B59-33D2-8753-547C3A7FA74F> /usr/lib/dyld
+    0x7ff816efb000 -     0x7ff816efe6d8  libsystem_blocks.dylib (96) <D01A0A23-0FD7-36DC-AC90-32A6EDF52FDD> /usr/lib/sys
+    0x7ff816eff000 -     0x7ff816f45bd5  libxpc.dylib (2894.140.12.706.1) <591ED204-F496-3057-80CC-C2301160C487> /usr/li
+    0x7ff816f46000 -     0x7ff816f60805  libsystem_trace.dylib (1643.120.5) <222959FA-DC7D-3C77-A634-963AFFA191AF> /usr/
+    0x7ff816f61000 -     0x7ff8170131ef  libcorecrypto.dylib (1736.140.2.700.3) <443D0E20-AD75-3969-BBB3-5CD7064E9F6C> /
+    0x7ff817014000 -     0x7ff81705e89f  libsystem_malloc.dylib (715.140.5) <7359A848-D4D8-3EF1-9DCF-E7EB41A819A0> /usr/
+    0x7ff81705f000 -     0x7ff8170a6339  libdispatch.dylib (1521.140.2) <9BC18302-2A6A-38A7-8A59-F571D6721BDC> /usr/lib/
+    0x7ff8170a7000 -     0x7ff8170a9b0f  libsystem_featureflags.dylib (97) <4634F62C-4B50-3C32-B51E-F13929343C2F> /usr/l
+    0x7ff8170aa000 -     0x7ff817132a07  libsystem_c.dylib (1698.140.3.705.1) <6B1481E5-A9C4-3315-8ADE-BE0EDA06B6EC> /us
+    0x7ff817133000 -     0x7ff8171b1fff  libc++.1.dylib (1900.181) <8B12A903-6375-38A8-88C7-1DB258194767> /usr/lib/libc+
+    0x7ff8171b2000 -     0x7ff8171c8fff  libc++abi.dylib (1900.181) <99BD15AF-6384-3543-853A-C0B9D442805E> /usr/lib/libc
+    0x7ff8171c9000 -     0x7ff817205b1f  libsystem_kernel.dylib (11417.140.69.713.47) <42669B25-D200-3F98-924A-47C1135D8
+    0x7ff817206000 -     0x7ff817211fd7  libsystem_pthread.dylib (536.0.0.702.1) <2410DCD3-4D92-30B2-96EC-4BD6F78139D4> 
+    0x7ff817212000 -     0x7ff817240b47  libdyld.dylib (1286.12) <F8E4A613-3A94-3605-BD79-2D015126379D> /usr/lib/system/
+    0x7ff817241000 -     0x7ff81724a93f  libsystem_platform.dylib (349.140.6) <308F812C-0A9C-39F7-B900-E26DAAD2DEF2> /us
+[exit 0 after 24 s]
