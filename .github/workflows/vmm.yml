@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', '!vmm/hostbase/**', '!vmm/ci/hostbase-start', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
