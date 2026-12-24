@@ -1,0 +1,72 @@
+== 205
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+cp: kc/own-loaded.kc: No such file or directory
+collection own-loaded not installed
+ROW own-0               7.5      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/serial-loaded.kc: No such file or directory
+collection serial-loaded not installed
+ROW serial-0            8.1      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/mfree-loaded.kc: No such file or directory
+collection mfree-loaded not installed
+ROW mfree-0             7.5      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/serial-loaded.kc: No such file or directory
+collection serial-loaded not installed
+ROW serial-1            9.0      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/mfree-loaded.kc: No such file or directory
+collection mfree-loaded not installed
+ROW mfree-1             7.8      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/own-loaded.kc: No such file or directory
+collection own-loaded not installed
+ROW own-1               8.0      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/mfree-loaded.kc: No such file or directory
+collection mfree-loaded not installed
+ROW mfree-2             7.9      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/own-loaded.kc: No such file or directory
+collection own-loaded not installed
+ROW own-2               7.0      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+cp: kc/serial-loaded.kc: No such file or directory
+collection serial-loaded not installed
+ROW serial-2              -      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 -unsafe_kernel_text
+== own | serial
+left out, no shell: log/serial-own-0.log
+left out, no shell: log/serial-own-1.log
+left out, no shell: log/serial-own-2.log
+left out, no shell: log/serial-serial-0.log
+left out, no shell: log/serial-serial-1.log
+left out, no shell: log/serial-serial-2.log
+page structs              avg    nan  |  avg    nan  diff   +nan
+pmap tables               avg    nan  |  avg    nan  diff   +nan
+IPC tables                avg    nan  |  avg    nan  diff   +nan
+BSD starts                avg    nan  |  avg    nan  diff   +nan
+buffer headers            avg    nan  |  avg    nan  diff   +nan
+network stack             avg    nan  |  avg    nan  diff   +nan
+root device               avg    nan  |  avg    nan  diff   +nan
+hand-over to process 1    avg    nan  |  avg    nan  diff   +nan
+libignition               avg    nan  |  avg    nan  diff   +nan
+dyld                      avg    nan  |  avg    nan  diff   +nan
+our first line            avg    nan  |  avg    nan  diff   +nan
+shell                     avg    nan  |  avg    nan  diff   +nan
+total to process 1        avg    nan  |  avg    nan  diff   +nan
+total to the shell        avg    nan  |  avg    nan  diff   +nan
+== own | mfree
+left out, no shell: log/serial-own-0.log
+left out, no shell: log/serial-own-1.log
+left out, no shell: log/serial-own-2.log
+left out, no shell: log/serial-mfree-0.log
+left out, no shell: log/serial-mfree-1.log
+left out, no shell: log/serial-mfree-2.log
+page structs              avg    nan  |  avg    nan  diff   +nan
+pmap tables               avg    nan  |  avg    nan  diff   +nan
+IPC tables                avg    nan  |  avg    nan  diff   +nan
+BSD starts                avg    nan  |  avg    nan  diff   +nan
+buffer headers            avg    nan  |  avg    nan  diff   +nan
+network stack             avg    nan  |  avg    nan  diff   +nan
+root device               avg    nan  |  avg    nan  diff   +nan
+hand-over to process 1    avg    nan  |  avg    nan  diff   +nan
+libignition               avg    nan  |  avg    nan  diff   +nan
+dyld                      avg    nan  |  avg    nan  diff   +nan
+our first line            avg    nan  |  avg    nan  diff   +nan
+shell                     avg    nan  |  avg    nan  diff   +nan
+total to process 1        avg    nan  |  avg    nan  diff   +nan
+total to the shell        avg    nan  |  avg    nan  diff   +nan
+[exit 0 after 1588 s]

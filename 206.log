@@ -1,0 +1,10 @@
+== 206
+chmod: : No such file or directory
+collection apple not installed
+910a280 live 134: stop two scripts that ran at once and run the tests in turn; live.sh keeps following the script a #now one interrupts [skip ci]
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+ROW 4g-0                9.7      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W
+ROW 3g-0                8.3      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W MEM=3G
+ROW 2g-0                7.4      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W MEM=2G
+ROW delay3-0            8.0      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS=serial=3 delay_above_gb=3
+ROW fast-0              7.8      -      -      -      - vsock      -  | PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W UVM_VMM_RUN_UNTIL=1
