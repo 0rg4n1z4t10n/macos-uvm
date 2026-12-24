@@ -139,5 +139,27 @@ for off in range(0, len(img), 4096):
             nb = sum(1 for a, b in zip(got, want) if a != b)
             first.append("  page vm %#x (%s): %d bytes differ" % (base + off, seg, nb))
 print("pages at phys %#x: %d identical, %d differ" % (phys0, same, diff))
+stats = {}
+for off in range(0, len(img), 4096):
+    mem.seek(phys0 + off)
+    got = mem.read(4096)
+    want = bytes(img[off:off + 4096])
+    if got == want:
+        continue
+    seg = next((s[0] for s in segs if s[1] <= base + off < s[1] + s[2]), "?")
+    st = stats.setdefault(seg if not seg.startswith("__REGION") else "__REGION*", [0, 0, 0, 0])
+    st[0] += 1
+    for w in range(0, 4096, 4):
+        a = struct.unpack_from("<I", got, w)[0]; b = struct.unpack_from("<I", want, w)[0]
+        if a == b:
+            continue
+        if (a - b) & 0xffffffff == kslide:
+            st[1] += 1
+        elif a == 0:
+            st[2] += 1
+        else:
+            st[3] += 1
+for k, v in stats.items():
+    print("  %-14s %5d pages differ: %d words off by the slide, %d zero in the capture, %d other" % (k, *v))
 print("\n".join(first))
 print("entry at phys %#x (capture's rip %#x)" % ((entry or 0) - KERNEL_BASE + kslide, regs["rip"]))
