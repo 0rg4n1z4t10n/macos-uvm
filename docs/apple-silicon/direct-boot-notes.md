@@ -11,6 +11,10 @@ Code: [`arm64-boot-test/`](../../arm64-boot-test/README.md).
 | Security policy | Panic "failed to init ignition blob" from AppleImage4 | `/chosen/manifest-properties` with `ECID` (the chip number) and `BNCH` (the nonce's hash) |
 | Interrupt controller driver | Panic "Failed to map GICD registers", only on QEMU's `virt`: its controller lies below the range that Apple's tree gives for devices | The rig changes the range. Our monitor uses Apple's addresses |
 | RAM disk mounted as root | An endless wait for the AES engine: the key store wants a key encrypted at its first start | An AES engine ([`src/aes.c`](../../arm64-boot-test/src/aes.c)). The tree's `aes` node stays |
+| Every device of Apple's tree listed | Panic in `AppleVirtualPlatformPCIEMSIController` | The interrupt controller's third register range, which our loader had dropped |
+| Our own first process | Nothing: `uvm-init` runs as `/sbin/launchd` once its code hash is in the static trust cache | |
+| The vsock device | The driver matches PCI only, and writes to 64-bit registers in halves | Our PCI host, with the bus and window addresses from Apple's tree |
+| **A command answers over vsock**: "hello from macOS", status 0 | nothing | |
 | **launchd runs** and starts `kernelmanagerd`, `syslogd` and `restored_external` | nothing | |
 
 Confirmed on the way:

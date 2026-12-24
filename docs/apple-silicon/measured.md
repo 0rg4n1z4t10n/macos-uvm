@@ -16,8 +16,9 @@ disk. "First program" is the first instruction of macOS's own launchd. No comman
   0.2 ms, one trip out of the guest 0.86 µs.
 - **Quiet starts fall into two groups about 100 ms apart.** One of 18 was fast when plugged in (76 ms), four of 18 on battery. The profile
   has the first processor waiting for 59% of a slow start.
-- **Likely cause (inferred):** the `Image4` driver resets about a dozen nonce slots because our settings store is empty, and sleeps after each
-  write. The start with a log shows gaps of 10.07 ms there, one after the other, and reached the first program without waiting for them.
+- **The cause, confirmed under emulation:** at each start the `Image4` driver writes about ten settings and looks every 10 ms whether the
+  write is done. The start with a log shows gaps of 10.07 ms there. A fast start is one where each write was done at the first look
+  (inferred from the driver's code). With the wait set to 0 in memory, no write needed a second look.
 - **Per-process keys stopped at once** in 0.0.5: the kernel asked for the default keys (call `0xc1000001`), which our monitor didn't answer.
   XNU's document on these calls gives the answer: default A key, B key, user diversifier and G key in `x1` to `x4`.
 - **"Fewer checks" was mislabelled.** Its options were in the wrong order, so it started the variant with every device listed. That one

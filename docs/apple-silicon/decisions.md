@@ -1,7 +1,8 @@
 # Apple silicon boot: what we chose and why
 
 Every setting, change and choice in [`arm64-boot-test/`](../../arm64-boot-test/README.md), with its reason. **Measured** means
-that we ran it, so far only under emulation, where times mean nothing. **Expected** means that it still waits for a real Mac.
+that we ran it under emulation, where times mean nothing. **Measured on a Mac** means that boot test 0.0.5 ran it on an M5 Max
+([measured.md](measured.md)). **Expected** means that it still waits for a real Mac.
 What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-notes.md).
 
 ## The route
@@ -25,12 +26,28 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 | `serial=0` in timed boots | Every console character leaves the guest and costs time | Log text adds to the time | Runs (measured), saving expected |
 | `serial=3 -v wdt=-1 keepsyms=1` in log boots | Shows where a boot stops | A silent failure | Measured. Never in timed boots |
 
+## Our own first process and its command
+
+| Choice | Why | Instead of | State |
+|---|---|---|---|
+| `uvm-init` in place of `/sbin/launchd` on the RAM disk | The kernel starts that path as process 1. Ours starts only what a command needs | launchd in restore mode, which starts no service that could answer | Measured |
+| Its code hash added to the static trust cache | The kernel runs only code that it trusts. With the hash in the cache, no certificate, setting or kernel change is needed | Switching code signing off | Measured |
+| Same source as on Intel, `vmm/guest`, at a pinned commit | One guest agent and one protocol for both | A second agent | Measured |
+| The answer travels over vsock | Apple's kernel has the driver, and exit codes and output arrive separately | Reading the console, which is slow and mixed with the kernel's log | Measured: Apple's driver starts our device and the command answers |
+| The vsock device on PCI, with MSI-X | Apple's driver for it matches PCI only | A device at a fixed address | Measured |
+| Our own small PCI host, addresses from Apple's device tree | The kernel's driver has them built in, message interrupts included | Addresses of our choice | Measured under other addresses. Expected with Apple's |
+
 ## Changes to the kernel, in memory only
 
 | Change | Why | Cost or risk | State |
 |---|---|---|---|
-| 19 calls: `hvc #0` to `hvc #1` | The kernel asks for its pointer-authentication keys. The public framework refuses call 0, and the kernel then waits forever | One exit per process switch | Expected. The report times it |
-| Fallback: remove the wait after each call | Needs no exit at all | All processes share one set of keys | Measured |
+| 19 calls: `hvc #0` to `hvc #1` | The kernel asks for its pointer-authentication keys. The public framework refuses call 0, and the kernel then waits forever | One exit per process switch | Expected. 0.0.5 stopped at the question below. 0.0.6 times it |
+| Answer the kernel's question for default keys (`0xc1000001`) with zeros | The kernel asks for them once and stops without an answer. That stopped this mode in 0.0.5 | None known | Expected |
+| Default in tests: remove the wait after each call | Needs no exit at all | All processes share one set of keys, so it stays out of the product | Measured on a Mac |
+| Image4's 10 ms wait set to 0 | At each start the driver writes about ten settings and looks every 10 ms whether the write is done. Usually it isn't yet at the first look: up to 100 ms | The driver polls without a pause. Under emulation it needed at most one look per write | Measured. The saving is expected, and the report times both |
+
+Tried and dropped: filling the settings store with Image4's slots before the start. The driver reads them, then writes every one of them
+again with new values, so the ten waits stay.
 
 ## Memory and device tree
 
@@ -39,19 +56,20 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 | Random kernel address in steps of 32 MB | The kernel has no argument for it: the loader does it by placement | Measured |
 | Trust cache just below the kernel; tree, arguments and RAM disk above | The kernel stops if the trust cache is higher | Measured |
 | `random-seed`, 256 random bytes per boot | The kernel stops without it | Measured |
-| Empty settings store, `nvram-*` | Panic without it | Measured |
+| Empty settings store, `nvram-*` | Panic without it. Filled slots save nothing | Measured |
 | `manifest-properties`: `ECID`, `BNCH` | Panic in the signature checker without it | Measured with both. Which one it needs wasn't separated |
 | Security properties that Apple's firmware sets | Drivers read them | Not tested one by one |
 | `lp-sip0` = 0xfff | System protection is off in the guest, so that our own first program can run later | Not needed for today's test |
 | `/arm-io/gfx`, `iosurface-mapper`, `avp-ctrr` removed | No screen, and no device behind them | Measured |
-| Minimal tree: also no clock helper, panic device, PCIe or buttons | Fewer drivers to match and start | Measured. The saving is expected, and the report compares both trees |
+| Minimal tree: also no clock helper, panic device, PCIe or buttons | Fewer drivers to match and start | Measured. The saving is expected, still not measured alone |
+| The interrupt controller keeps its third register range | The full tree panicked in 0.0.5, because our loader dropped the range for message interrupts | Measured |
 | `avp-sealed-registers` kept | Others report that remote login needs it on macOS 27 | From others, not tested |
 
 ## Devices in the monitor
 
 | Device | Why it's there | State |
 |---|---|---|
-| Interrupt controller of the framework | Handled inside Apple's hypervisor, without exits to us | Expected |
+| Interrupt controller of the framework | Handled inside Apple's hypervisor, without exits to us | Measured on a Mac |
 | AES engine | The key store encrypts at its first start and waits forever without it | Measured |
 | Clock (PL031) | The kernel waits up to 30 s for a clock | Expected. The wait is known from the kernel's source |
 | Serial port | The log | Measured under QEMU's own |
@@ -61,10 +79,11 @@ What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-note
 
 | Choice | Why | State |
 |---|---|---|
-| All processors created before the first one runs | The framework requires it for its interrupt controller | Expected |
+| All processors created before the first one runs | The framework requires it for its interrupt controller | Measured on a Mac |
 | Memory cleaned from the caches before the start | The guest starts with caches off and could read stale memory | Expected |
-| RAM disk copied by default, mapped with `--map-disk` | Copying is the safe form. Mapping should save the copy of 366 MB | Expected. The report times both |
-| First program found by sampling every 0.5 ms | No change to the guest is needed | Expected. The report compares 2 ms, to show what the sampling costs |
+| RAM disk mapped with `--map-disk` | Copying 366 MB took most of the 80 ms before the kernel's entry | Measured on a Mac: about 40 ms less |
+| Kernel put in place once, then mapped with `--map-kernel` | Unpacking and patching at each start costs the rest of that time. Each start still gets a random kernel address | Expected. The report times both |
+| First program found by sampling every 0.5 ms | No change to the guest is needed | Measured on a Mac. The report compares starts without interruptions, to show what the sampling costs |
 
 ## Still to separate
 
