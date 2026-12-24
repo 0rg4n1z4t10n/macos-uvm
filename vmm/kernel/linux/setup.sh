@@ -9,7 +9,7 @@ grep -rl '@LX@' "$LX"/{tools,shim,shim2,usrbin,hostinc,hostinc2,pytools} | xargs
 for t in strip nm objdump lipo otool; do ln -sf "$LLVM/llvm-$t" "$LX/tools/$t"; done
 ln -sf "$LLVM/llvm-libtool-darwin" "$LX/tools/libtool"; ln -sf "$LLVM/llvm-dwarfdump" "$LX/tools/dwarfdump"
 ln -sf "$LLVM/dsymutil" "$LX/tools/dsymutil"
-for t in bison flex unifdef python3 git; do ln -sf "$(command -v $t)" "$LX/tools/$t"; done
+for t in bison flex unifdef python3 git; do ln -sf "$(type -P $t)" "$LX/tools/$t"; done
 ln -sf "$(command -v m4)" "$LX/tools/gm4"; ln -sf "$(command -v original-awk)" "$LX/shim/awk"
 mkdir -p "$LX/iig"; cp "$PD"/src/Kernel/xnu/iokit/DriverKit/*.iig.cpp "$LX/iig/"
 for f in "$LX"/iig/*.iig.cpp; do cp "$PD/src/Kernel/xnu/iokit/DriverKit/$(basename "$f" .iig.cpp).h" "$LX/iig/"; done
@@ -21,6 +21,6 @@ touch "$LX/hostinc"/{i386/types.h,i386/_types.h,i386/_param.h,libkern/OSByteOrde
 while read -r f; do : > "$LX/hostinc/sys/_types/$f"; done < "$here/files/sys-types.txt"
 cat > "$LX/env.sh" <<EOF
 #!/bin/bash
-exec env PATH="$LX/shim2:$LX/usrbin:$LX/shim:\$PATH" KDKROOT="$LX/kdk" WORK="$LX/work" HOST_PATH="$LX/shim2:$LX/usrbin:$LX/shim" XNU_MAKE_ARGS="SYSCTL_HW_PHYSICALCPU=$(nproc) SYSCTL_HW_LOGICALCPU=$(nproc) MEMORY_SIZE=15000000000 HOST_CC=$LX/tools/hostcc HOST_CODESIGN=/bin/true PAX=/bin/true" "\$@"
+exec env PATH="$LX/shim2:$LX/usrbin:$LX/shim:\$PATH" KDKROOT="$LX/kdk" WORK="$LX/work" HOST_PATH="$LX/shim2:$LX/usrbin:$LX/shim" XNU_MAKE_ARGS="SYSCTL_HW_PHYSICALCPU=$(nproc) SYSCTL_HW_LOGICALCPU=$(nproc) MEMORY_SIZE=15000000000 HOST_CC=$LX/tools/hostcc HOST_CODESIGN=/bin/true PAX=/bin/true XCRUN=$LX/usrbin/xcrun PLUTIL=$LX/usrbin/plutil" "\$@"
 EOF
 chmod +x "$LX/env.sh"; echo "$LX/env.sh"
