@@ -1,0 +1,6 @@
+NET def-1    started 14.95 | lookup (6045 ms) 21.00 | connected 21.08 | answer HTTP/1.1 301 21.15
+NET def-2    started 9.62 | lookup (3566 ms) 13.19 | connected 13.26 | answer HTTP/1.1 301 13.33
+NET def-3    started 7.05 | lookup (3385 ms) 10.43 | connected 10.50 | answer HTTP/1.1 301 10.57
+NET def-4    started 6.51 | lookup (2904 ms) 9.41 | connected 9.48 | answer HTTP/1.1 301 9.55
+NET def-5    started 8.00 | lookup (3629 ms) 11.63 | connected 11.71 | answer HTTP/1.1 301 11.78
+NET def-6    started 8.01 | lookup (3327 ms) 11.34 | connected 11.42 | answer HTTP/1.1 301 11.49

@@ -1,0 +1,14 @@
+16:15:12
+System-wide memory free percentage: 91%
+Pages free:                              377099.
+Pages wired down:                        320128.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+22931 779148 100.0   00:48 ./hostbench base/disk.img
+23318    520  30.9   00:03 head -6
+23317   1088  29.7   00:03 ps -axo pid,rss,%cpu,etime,command -r
+  960  33272  27.7   14:08 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd952878341
+15662  13104  11.5   04:26 /System/Library/PrivateFrameworks/StreamingExtractor.framework/Versions/A/XPCServices/STExtractionService.privileged.xpc/Co
+ps: stdout: Broken pipe

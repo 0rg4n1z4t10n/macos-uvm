@@ -1,0 +1,6 @@
+ROW def-1          14.27 15.78 15.10 | guest: start 10.117576 mounted 10.129327 services 10.169942 data 11.023824 net 11.444 
+ROW def-2          8.50 10.15 9.90 | guest: start 6.247873 mounted 6.259655 services 6.806672 data 7.386665 net 7.942 
+ROW def-3          6.32 7.38 7.07 | guest: start 4.463287 mounted 4.478273 services 4.524964 data 4.971424 net 5.431 
+ROW def-4          6.03 6.94 6.61 | guest: start 4.431926 mounted 4.443665 services 4.496816 data 4.805420 net 5.042 
+ROW def-5          7.39 8.42 8.17 | guest: start 5.736900 mounted 5.751469 services 5.795996 data 6.296545 net 6.511 
+ROW def-6          7.47 8.39 8.13 | guest: start 5.973188 mounted 5.987953 services 6.058845 data 6.398086 net 6.615 
