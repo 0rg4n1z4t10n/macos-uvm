@@ -1,0 +1,14 @@
+18:00:14
+System-wide memory free percentage: 91%
+Pages free:                              593662.
+Pages wired down:                        323411.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 1059  81872  58.9   07:25 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+  998  34920  51.6   07:30 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2417480062
+ 3820   1380   2.0   06:26 /bin/bash vmm/ci/live.sh
+  509  58932   1.2   08:43 /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+   88   7456   1.1   09:17 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+ps: stdout: Broken pipe

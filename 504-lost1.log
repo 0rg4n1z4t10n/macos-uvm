@@ -1,0 +1,35 @@
+== 504
+make: `build/hostfs' is up to date.
+ROW hfs-touched+all-d0 5.24 6.02 | guest: start 3.970236 mounted 3.979011 services 4.016252 data 4.370480 net 4.577 
+kcboot: kext list 636383 bytes, was 4326396 (113 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 0 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+1.143 pmap_initialized | 1.473 kernproc | 1.668 gIOCatalogue | 1.805 kernelcache_uuid_valid | 2.017 real_ncpus | 2.021 real_ncpus | 2.579 nbuf_headers | 2.582 nbuf_headers | 2.837 rootdev | 2.838 rootvp | 2.875 rootvnode | 
+AFTER touched+all-d0 8.32 mlock 1 MB 7.430 ok, wired 398 MB | 8.40 started | 10.73 lookup (2337 ms) | 10.81 connected | 10.88 answer HTTP/1.1 301
+AFTER touched+all-d0 8.32 mlock 1 MB 7.430 ok, wired 398 MB | 8.40 started | 10.73 lookup (2337 ms) | 10.81 connected | 10.88 answer HTTP/1.1 301
+   46423 touched-all.txt
+ROW hfs-full-d1    4.73 5.23 | guest: start 3.602757 mounted 3.609426 services 3.642417 data 3.863185 net 3.982 
+kcboot: kext list 636383 bytes, was 4326396 (44 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.530 pmap_initialized | 1.811 kernproc | 1.894 gIOCatalogue | 1.983 kernelcache_uuid_valid | 2.198 real_ncpus | 2.201 real_ncpus | 2.205 real_ncpus | 2.931 nbuf_headers | 2.933 nbuf_headers | 3.263 rootdev | 3.265 rootvp | 3.340 rootvnode | 
+AFTER full-d1 6.39 mlock 1 MB 5.545 Resource temporarily unavailable, wired 3244 MB | 6.41 started | 8.01 lookup (1596 ms) | 8.09 connected | 8.16 answer HTTP/1.1 301
+AFTER full-d1 6.39 mlock 1 MB 5.545 Resource temporarily unavailable, wired 3244 MB | 6.41 started | 8.01 lookup (1596 ms) | 8.09 connected | 8.16 answer HTTP/1.1 301
+ROW hfs-all-d1     4.63 5.26 | guest: start 3.521488 mounted 3.527878 services 3.566064 data 3.847920 net 3.962 
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 0 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+1.074 pmap_initialized | 1.381 kernproc | 1.462 gIOCatalogue | 1.595 kernelcache_uuid_valid | 1.807 real_ncpus | 1.811 real_ncpus | 1.812 real_ncpus | 2.346 nbuf_headers | 2.348 nbuf_headers | 2.641 rootdev | 2.643 rootvp | 2.676 rootvnode | 
+AFTER all-d1 6.81 mlock 1 MB 6.017 ok, wired 249 MB | 6.85 started | 7.95 lookup (1096 ms) | 8.03 connected | 8.09 answer HTTP/1.1 301
+AFTER all-d1 6.81 mlock 1 MB 6.017 ok, wired 249 MB | 6.85 started | 7.95 lookup (1096 ms) | 8.03 connected | 8.09 answer HTTP/1.1 301
+ROW hfs-ahead+all-d1 6.01 6.65 | guest: start 4.807540 mounted 4.813980 services 4.850923 data 5.102664 net 5.309 
+kcboot: kext list 636383 bytes, was 4326396 (88 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 0 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+1.542 pmap_initialized | 2.014 kernproc | 2.120 gIOCatalogue | 2.233 kernelcache_uuid_valid | 2.903 real_ncpus | 2.907 real_ncpus | 3.810 nbuf_headers | 4.177 rootdev | 4.181 rootvp | 4.216 rootvnode | 
+AFTER ahead+all-d1 8.36 mlock 1 MB 7.455 ok, wired 325 MB | 8.45 started | 9.74 lookup (1292 ms) | 9.81 connected | 9.88 answer HTTP/1.1 301
+AFTER ahead+all-d1 8.36 mlock 1 MB 7.455 ok, wired 325 MB | 8.45 started | 9.74 lookup (1292 ms) | 9.81 connected | 9.88 answer HTTP/1.1 301

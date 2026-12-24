@@ -1,0 +1,103 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark     539 us (+   539) options
+uvm-vmm: mark    1405 us (+   865) VM
+uvm-vmm: mark    3365 us (+  1960) memory
+uvm-vmm: mark    5046 us (+  1681) chips
+uvm-vmm: mark    5121 us (+    74) hostbridge
+uvm-vmm: mark    5583 us (+   462) virtio-blk
+uvm-vmm: mark    5698 us (+   114) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-kexts+link-q2/vsock, guest_cid = 00000003
+uvm-vmm: mark    6021 us (+   323) virtio-sock
+uvm-vmm: mark    6362 us (+   341) lpc
+uvm-vmm: mark    6446 us (+    84) SMBIOS
+uvm-vmm: mark    6523 us (+    76) ACPI
+uvm-vmm: mark    6596 us (+    73) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    7633 us (+  1036) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    9740 us (+  2106) other processors
+kcboot: kext list 208133 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 132 kexts left out (1 ms)
+uvm-vmm: mark  103732 us (+ 93992) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2472 bytes
+uvm-vmm: mark  172003 us (+ 68271) hand-over
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+watch    2.168 pmap_initialized 0x1
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    2.472 kernproc 0xa3fef1a0
+watch    2.579 gIOCatalogue 0xa8dad30
+watch    2.633 kernelcache_uuid_valid 0x1
+watch    2.928 real_ncpus 0x2
+watch    2.932 real_ncpus 0x4
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+watch    3.565 nbuf_headers 0xf92
+watch    3.569 nbuf_headers 0x4000
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    3.951 rootdev 0x1000001
+watch    3.958 rootvp 0x3de6c008
+watch    3.990 rootvnode 0x3de6ca58
+uvm-vmm: power off (SIGQUIT)
+uvm-vmm: vcpu0 exits=26852 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2093 | r1=1520 r7=158 r10=314 r12=177 r28=4 r30=442 r31=24 r32=7 r40=1394 r48=22811 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v82=143 v85=7 v86=16 v221=161 v222=230
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=5325 0xfec00000=362 0xe00f8000=48 0xe0018000=31 0xe0030000=31 0xe0038000=31
+uvm-vmm: vcpu0 io ports: 0x3ff=4 0x2090=2 0x3f9=2 0x71=9 0x3fb=4 0x3f8=2 0x2010=148 0x20d0=10 0x404=3 0x20d3=15 0x402=16 0x2093=7 0x304=40 0x300=31 0x2013=130 0x70=9
+uvm-vmm: vcpu1 exits=8985 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=384 r7=90 r10=1 r12=132 r28=5 r30=1539 r31=11 r32=4 r40=746 r48=6072 r55=1
+uvm-vmm: vcpu1 injected: v221=72 v222=247
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=2778 0xfec00000=194
+uvm-vmm: vcpu1 io ports: 0x70=614 0x71=614 0x72=116 0x73=116 0x20d0=13 0x2008=1 0x2012=3 0x2010=22 0x2092=12 0x2080=1 0x2084=1 0x2094=1 0x2095=1 0x2096=1 0x2097=1 0x2098=1
+uvm-vmm: vcpu2 exits=8122 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2090 | r1=320 r7=140 r10=1 r12=90 r28=5 r30=1643 r31=11 r32=4 r40=871 r48=5036 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: v221=79 v222=233
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=2119 0xe0000000=100 0xe00f8000=50 0xfec00000=18 0xe0018000=83 0xe0020000=1 0xe0028000=1 0xe0030000=86 0xe0038000=109 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1 0xe0068000=1 0xe0070000=1
+uvm-vmm: vcpu2 io ports: 0x2012=9 0x20d2=8 0x2010=7 0x2090=4 0x2016=1 0x2017=1 0x2018=1 0x2019=1 0x201a=1 0x201b=1 0x201c=1 0x201d=1 0x201e=1 0x201f=1 0x2020=1 0x2021=1
+uvm-vmm: vcpu3 exits=8423 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=347 r7=86 r10=1 r12=143 r28=5 r30=310 r31=11 r32=4 r40=1741 r48=5774 r55=1
+uvm-vmm: vcpu3 injected: v221=66 v222=285
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=3004 0xfed00000=1 0xfec00000=196 0xe0018000=23 0xe0030000=23
+uvm-vmm: vcpu3 io ports: 0x304=160 0x300=65 0x31e=16 0x2012=5 0x2092=5 0x2010=22 0x20d2=9 0x2090=2 0x20d0=4 0x20d4=1 0x20d5=1 0x20d6=1 0x20d7=1 0x20d8=1 0x20d9=1 0x20da=1
+uvm-vmm: ioapic pin6 vec=70 edge unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin9 vec=73 level unmasked acnt=0 sent=0
+uvm-vmm: ioapic pin18 vec=82 level unmasked acnt=0 sent=143
+uvm-vmm: ioapic pin21 vec=85 level unmasked acnt=0 sent=7
+uvm-vmm: ioapic pin22 vec=86 level unmasked acnt=0 sent=16
+thaw signal received, but we are not frozen

@@ -1,0 +1,11 @@
+== 506
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-full-b1    4.69 4.82 4.64 | guest: start 3.529509 process-1 2.664200 init 2.922877 mounted 3.531996 services 3.578616 data 3.616690 net 3.747 agent start 3.617999 listen 3.627116 now 3.631975
+kcboot: kext list 636383 bytes, was 4326396 (69 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.814 pmap_initialized | 2.217 kernproc | 2.328 gIOCatalogue | 2.429 kernelcache_uuid_valid | 2.641 real_ncpus | 2.645 real_ncpus | 3.319 nbuf_headers | 3.322 nbuf_headers | 3.667 rootdev | 3.669 rootvp | 3.709 rootvnode | 
+AFTER full-b1 6.22 mlock 1 MB 5.159 ok, wired 3244 MB | 6.23 started | 6.27 lookup (42 ms) | 6.31 connected | 6.33 answer HTTP/1.1 301
+AFTER full-b1 6.22 mlock 1 MB 5.159 ok, wired 3244 MB | 6.23 started | 6.27 lookup (42 ms) | 6.31 connected | 6.33 answer HTTP/1.1 301
