@@ -4,6 +4,7 @@
 # turns N NAME...: N rounds of the function try NAME ROUND, every round starting one name further (two names take turns), then the averages.
 main=$OUT K=$GITHUB_WORKSPACE/vmm/kernel
 export LOGDIR=$main/log OUT=$main/best; mkdir -p "$OUT/vm"; ln -sfn "$LOGDIR" "$OUT/log"; cd "$OUT" || exit 1
+[ -f rec-dyld.cdr ] && ls "$main"/kc/*.kc > /dev/null 2>&1 || { echo "no image or no collection: the setup script has to run first"; exit 1; }
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 rows=$main/log/rows.txt key=com.apple.security.uvm-names-network-interfaces
 named() { grep -aq "$key" "$main/kc/$1.kc" || python3 "$GITHUB_WORKSPACE/vmm/guest/netkey.py" "$main/kc/$1.kc" $key; }

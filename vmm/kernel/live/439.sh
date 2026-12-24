@@ -8,7 +8,9 @@ make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -iE "error|warning"
 sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu
 "$K/kdk.sh" | tee kdkroot.txt | grep -E "Status|KDKROOT" || exit 1
 . ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work
-perl -e 'alarm 90; exec @ARGV' git clone -q --depth 1 -b vmm-logs/bins-0e4031d39ef1-49c0777b81f8 "https://github.com/$GITHUB_REPOSITORY" bins || exit 1
+for i in 1 2 3 4 5; do
+  rm -rf bins; perl -e 'alarm 90; exec @ARGV' git clone -q --depth 1 -b vmm-logs/bins-0e4031d39ef1-49c0777b81f8 "https://github.com/$GITHUB_REPOSITORY" bins && break; sleep 5
+done; [ -d bins/oc ] || exit 1
 (
   APPLE_CORECRYPTO=1 VARIANT=patched PATCHES=$(echo "$K"/patches/0001-*.patch "$K"/patches/0002-*.patch) "$K/build-xnu.sh" > kernel-serial.txt 2> log/xnu-build-serial.txt || exit 1
   ours=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-serial.txt); cp "$K/sets/loaded.txt" kc/loaded.txt
