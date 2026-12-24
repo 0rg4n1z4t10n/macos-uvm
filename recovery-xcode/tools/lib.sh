@@ -1,6 +1,8 @@
 # Sourced by live scripts, in $OUT: a VM on the firmware-free base (vmm/README.md) with Xcode's layer.
 # VMM is the vmm/ folder of the VMM's checkout. Disks are maps of this Mac's files (vmm/hostbase), so nothing is copied.
 X=${X:-$GITHUB_WORKSPACE/recovery-xcode} T=$X/tools B=$VMM/ci
+# direct-boot.sh gives every extra disk to virtio-blk; here EXTRADEV says which device
+[ -f "$B/direct-boot-x.sh" ] || { sed 's/-s $slot,virtio-blk,/-s $slot,"${EXTRADEV:-virtio-blk}",/' "$B/direct-boot.sh" > "$B/direct-boot-x.sh"; chmod +x "$B/direct-boot-x.sh"; }
 ctl() { sudo python3 "$B/uvmctl.py" --vsock "$OUT/${VM:-vm}" "$@"; }
 # g [-t SECONDS] SCRIPT: run it with bash in the VM
 g() {
@@ -28,9 +30,9 @@ once() {
   sudo python3 "$B/uvmctl.py" --vsock "$d" wait-ready --t0 "$d/t0" --timeout "${LIMIT:-60}" -- /bin/sh -c true > "$d/ready.json" 2> "$d/ready.err" & w=$!
   for _ in $(seq 100); do [ -S "$d/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   python3 -c 'import time; print(time.time())' > "$d/t0"
-  sudo env VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-9G}" CPUS="${CPUS:-4}" DISKS="$*" \
+  sudo env VMM_CORE="$VMM/hv/build/uvm-vmm-core" MEM="${MEM:-9G}" CPUS="${CPUS:-4}" DISKS="$*" ${ENVS:-} \
     BOOT_ARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 ${BOOTARGS-uvm.net=0 uvm.disks=0}" \
-    "$B/direct-boot.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
+    "$B/direct-boot-x.sh" "$root/disk.map" "$d" > "$d/start.log" 2>&1 || { sudo kill $w; return 1; }
   wait $w; python3 - "$d/ready.json" <<'P'
 import json, sys
 rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
