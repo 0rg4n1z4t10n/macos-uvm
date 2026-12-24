@@ -38,7 +38,7 @@ sound() {
   [ -z "$found" ] || [ "$rc" != 1 ]
 }
 
-echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
+{ echo "ready at $(date -u)"; perl -e 'alarm 30; exec @ARGV' "$root/vmm/hosts/whoami.sh"; } > "$OUT/log/ready.txt" 2>&1; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
     wait "$pid"; echo "[exit $? after $((SECONDS - began)) s]" >> "$log"; cat "$log"; pid=""; idle=$SECONDS
