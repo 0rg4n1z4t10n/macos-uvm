@@ -5,11 +5,11 @@ cd "$(dirname "$0")"
 VERSION=${VERSION:-0.0.1}
 out=build; rm -rf $out; mkdir -p $out
 flags=(-arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra -Wno-unused-parameter -DVERSION="\"$VERSION\"")
-clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test src/main.m src/fetch.m src/vmm.c src/probe.c src/loader.c src/dt.c \
+clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test src/main.m src/fetch.m src/vmm.c src/probe.c src/loader.c src/dt.c src/decode.c \
   src/probe_guest.S -framework Foundation -framework Hypervisor -framework Virtualization -lcompression
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
-sed -e "s/@DOWNLOAD@/${DOWNLOAD:-Several hundred MB}/" -e "s/@DISK@/${DISK:-Several hundred MB}/" app/App.swift > $out/App.swift
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 470 MB}/" app/App.swift > $out/App.swift
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
 cp $out/uvm-boot-test "$app/Contents/Helpers/"
 cat > "$app/Contents/Info.plist" <<P

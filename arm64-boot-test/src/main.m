@@ -13,7 +13,7 @@
 #define VERSION "dev"
 #endif
 
-static const char *BASE_ARGS = "rd=md0 wdt=-1 keepsyms=1";
+static const char *BASE_ARGS = "rd=md0 -noprogress wdt=-1 keepsyms=1";
 
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"

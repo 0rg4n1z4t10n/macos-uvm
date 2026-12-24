@@ -24,6 +24,7 @@ jobs:
           cd arm64-boot-test
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_loader test/test_loader.c src/loader.c src/dt.c
           /tmp/test_loader
+          clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
       - name: Build
         run: arm64-boot-test/build.sh
       - uses: actions/upload-artifact@v4

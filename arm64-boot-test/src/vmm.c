@@ -1,4 +1,5 @@
 #include "hv.h"
+#include "decode.h"
 #include <mach/mach_time.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -179,66 +180,40 @@ static uint64_t device(uint64_t pa, unsigned size, bool write, uint64_t v) {
 }
 
 static bool mmio_decode(cpu_t *c, uint64_t pa) {
-    uint64_t pc = pc_of(c), ipa = translate(c, pc);
-    uint32_t *ip = ram_at(ipa, 4);
-    if (!ip) return false;
-    uint32_t in = *ip;
-    unsigned rt = in & 31, rn = in >> 5 & 31, rt2 = in >> 10 & 31;
-    bool simd = in >> 26 & 1, load = in >> 22 & 1, pair = (in >> 27 & 7) == 5;
-    unsigned mode, size, count = pair ? 2 : 1;
-    int64_t imm;
-    if (pair) {
-        mode = in >> 23 & 3;
-        unsigned opc = in >> 30;
-        size = simd ? 4u << opc : opc == 2 ? 8 : 4;
-        imm = ((int64_t)(in >> 15 & 0x7f) << 57 >> 57) * size;
-    } else if ((in >> 27 & 7) == 7 && (in >> 24 & 3) == 0 && !(in >> 21 & 1)) {
-        unsigned idx = in >> 10 & 3;
-        mode = idx == 1 ? 1 : idx == 3 ? 3 : 2;
-        size = 1u << (in >> 30);
-        if (simd && (in >> 23 & 1)) size = 16;
-        else if (!simd && (in >> 23 & 1)) load = true;
-        imm = (int64_t)(in >> 12 & 0x1ff) << 55 >> 55;
-    } else if ((in >> 27 & 7) == 7 && (in >> 24 & 3) == 1) {
-        mode = 2;
-        size = 1u << (in >> 30);
-        if (simd && (in >> 23 & 1)) size = 16;
-        imm = 0;
-    } else {
-        return false;
-    }
-    for (unsigned i = 0; i < count; i++) {
-        unsigned r = i ? rt2 : rt;
+    uint32_t *ip = ram_at(translate(c, pc_of(c)), 4);
+    access_t a;
+    if (!ip || !decode_access(*ip, &a)) return false;
+    for (unsigned i = 0; i < a.count; i++) {
+        unsigned r = a.rt[i];
         uint64_t q[2] = {0, 0};
-        if (simd) {
-            hv_simd_fp_uchar16_t f;
+        hv_simd_fp_uchar16_t f;
+        if (a.simd) {
             HV_OK(hv_vcpu_get_simd_fp_reg(c->vcpu, HV_SIMD_FP_REG_Q0 + r, &f));
             memcpy(q, &f, 16);
         } else {
             q[0] = reg(c, r);
         }
-        for (unsigned o = 0; o < size; o += 8) {
-            unsigned s = size < 8 ? size : 8;
-            uint64_t got = device(pa + i * size + o, s, !load, q[o / 8]);
-            if (load) q[o / 8] = s == 8 ? got : got & ((1ull << s * 8) - 1);
+        for (unsigned o = 0; o < a.size; o += 8) {
+            unsigned s = a.size < 8 ? a.size : 8;
+            uint64_t got = device(pa + i * a.size + o, s, !a.load, q[o / 8]);
+            if (a.load) q[o / 8] = s == 8 ? got : got & ((1ull << s * 8) - 1);
         }
-        if (!load) continue;
-        if (simd) {
-            if (size < 16) q[1] = 0;
-            hv_simd_fp_uchar16_t f;
+        if (!a.load) continue;
+        if (a.simd) {
+            if (a.size < 16) q[1] = 0;
             memcpy(&f, q, 16);
             HV_OK(hv_vcpu_set_simd_fp_reg(c->vcpu, HV_SIMD_FP_REG_Q0 + r, f));
         } else {
-            set_reg(c, r, q[0]);
+            if (a.sign) q[0] = (uint64_t)((int64_t)(q[0] << (64 - a.size * 8)) >> (64 - a.size * 8));
+            set_reg(c, r, a.wide ? q[0] : (uint32_t)q[0]);
         }
     }
-    if (mode == 1 || mode == 3) {
-        if (rn == 31) {
-            hv_sys_reg_t sp = cpsr_of(c) & 1 ? HV_SYS_REG_SP_EL1 : HV_SYS_REG_SP_EL0;
-            HV_OK(hv_vcpu_set_sys_reg(c->vcpu, sp, sys(c, sp) + (uint64_t)imm));
-        } else {
-            set_reg(c, rn, reg(c, rn) + (uint64_t)imm);
-        }
+    if (!a.writeback) return true;
+    if (a.rn == 31) {
+        hv_sys_reg_t sp = cpsr_of(c) & 1 ? HV_SYS_REG_SP_EL1 : HV_SYS_REG_SP_EL0;
+        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, sp, sys(c, sp) + (uint64_t)a.offset));
+    } else {
+        set_reg(c, a.rn, reg(c, a.rn) + (uint64_t)a.offset);
     }
     return true;
 }
