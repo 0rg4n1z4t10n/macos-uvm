@@ -8,7 +8,8 @@
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w), FB=0 (no framebuffer), VSOCK=1,
-# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS.
+# OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
+# KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
@@ -16,9 +17,18 @@ CPUS=${CPUS:-4} MEM=${MEM:-4G} FWNAME=${FWNAME:-BHYVE}
 VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 . "$here/stopvmm.sh"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
-[ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr
+[ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
 [ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-1} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
+if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
+  d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage uvmrec.cdr | awk 'NR==1 {print $1}')
+  p=$(python3 "$here/../recovery/volumes.py" "$d" | awk -F'\t' '$2 == "Preboot" {print $1}')
+  sudo mkdir -p /tmp/uvm-kcpre && sudo mount -t apfs -o rdonly "/dev/$p" /tmp/uvm-kcpre
+  k=$(sudo find /tmp/uvm-kcpre -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
+  sudo cp "$k" boot.kc && sudo chmod a+r boot.kc
+  echo "$k" | sed -E 's|^/tmp/uvm-kcpre/([^/]+)/.*|\1|' > boot-uuid
+  sudo umount /tmp/uvm-kcpre; hdiutil detach "$d" > /dev/null
+fi
 if [ ! -f data.cdr ]; then
   rm -rf datadir; mkdir datadir; touch datadir/uvm-session
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
@@ -32,12 +42,14 @@ nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
 asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG)
 mkdir -p fb vsock
+fwarg=(-f bootrom,"$PWD/fw.fd")
+[ -n "${KCBOOT:-}" ] && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
 WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
-  ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
+  ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   sleep 1

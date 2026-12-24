@@ -1,0 +1,446 @@
+/*
+ * Direct boot of an x86_64 macOS kernel collection, without firmware or boot
+ * loader: what boot.efi would do, reduced to what a VM needs.
+ *
+ *   -f kcboot,KC,BOOT_UUID[,BOOT_ARGS]
+ *
+ * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address
+ * (no slide) and with its chained fixups applied. BOOT_UUID is the APFS volume
+ * group UUID boot.efi passes as boot-uuid (the name of the collection's folder
+ * in the Preboot volume). The kernel is entered at _pstart in 32-bit protected
+ * mode with paging off and boot_args in %eax, as osfmk/x86_64/start.s expects.
+ * Its device tree, EFI memory map and EFI system table follow what boot.efi
+ * hands over (vmm/tools/kentry.py shows a captured one); EFI runtime services
+ * are stubs that return EFI_UNSUPPORTED. ACPI and SMBIOS tables are uvm-vmm's
+ * own (acpitbl.c, smbiostbl.c).
+ */
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <xhyve/vmm/vmm_api.h>
+#include <xhyve/firmware/kcboot.h>
+
+#define KERNEL_BASE 0xffffff8000000000ull
+#define PAGE 0x1000ull
+#define ACPI_RSDP 0xf2400ull
+#define SMBIOS_EP 0xf1000ull
+#define LC_SEGMENT_64 0x19
+#define LC_DYLD_CHAINED_FIXUPS 0x80000034
+#define FSB_FREQUENCY 134217000ull
+
+static struct {
+	char *kc;
+	char *uuid;
+	char *cmdline;
+} config;
+
+struct efi_memory_range {
+	uint32_t type, pad;
+	uint64_t phys, virt, pages, attr;
+};
+
+struct boot_args {
+	uint16_t Revision, Version;
+	uint8_t efiMode, debugMode;
+	uint16_t flags;
+	char CommandLine[1024];
+	uint32_t MemoryMap, MemoryMapSize, MemoryMapDescriptorSize, MemoryMapDescriptorVersion;
+	uint32_t VideoV1[6];
+	uint32_t deviceTreeP, deviceTreeLength;
+	uint32_t kaddr, ksize;
+	uint32_t efiRuntimeServicesPageStart, efiRuntimeServicesPageCount;
+	uint64_t efiRuntimeServicesVirtualPageStart;
+	uint32_t efiSystemTable, kslide;
+	uint32_t performanceDataStart, performanceDataSize;
+	uint32_t keyStoreDataStart, keyStoreDataSize;
+	uint64_t bootMemStart, bootMemSize, PhysicalMemorySize, FSBFrequency, pciConfigSpaceBaseAddress;
+	uint32_t pciConfigSpaceStartBusNumber, pciConfigSpaceEndBusNumber;
+	uint32_t csrActiveConfig, csrCapabilities, boot_SMC_plimit;
+	uint16_t bootProgressMeterStart, bootProgressMeterEnd;
+	struct {
+		uint32_t v_display, v_rowBytes, v_width, v_height, v_depth;
+		uint8_t v_rotate, v_resv_byte[3];
+		uint32_t v_resv[6];
+		uint64_t v_baseAddr;
+	} Video;
+	uint32_t apfsDataStart, apfsDataSize;
+	uint64_t KC_hdrs_vaddr;
+	uint64_t arv[8];
+	uint32_t reserved[692];
+};
+
+_Static_assert(__builtin_offsetof(struct boot_args, kslide) == 1108, "boot_args layout");
+_Static_assert(__builtin_offsetof(struct boot_args, KC_hdrs_vaddr) == 1256, "boot_args layout");
+
+static uint8_t *guest;
+static size_t lowmem;
+
+static void *
+gpa(uint64_t addr)
+{
+	return guest + addr;
+}
+
+static uint32_t
+crc32(const void *buf, size_t len)
+{
+	const uint8_t *p = buf;
+	uint32_t c = 0xffffffffu;
+	while (len--) {
+		c ^= *p++;
+		for (int k = 0; k < 8; k++)
+			c = (c >> 1) ^ (0xedb88320u & (0u - (c & 1)));
+	}
+	return ~c;
+}
+
+/* The flattened device tree XNU reads (pexpert/gen/device_tree.c). */
+struct dt {
+	uint8_t *buf;
+	size_t len, cap;
+};
+
+static size_t
+dt_node(struct dt *t)
+{
+	size_t at = t->len;
+	memset(t->buf + at, 0, 8);
+	t->len += 8;
+	return at;
+}
+
+static void
+dt_prop(struct dt *t, size_t node, const char *name, const void *val, uint32_t len)
+{
+	uint8_t *p = t->buf + t->len;
+	memset(p, 0, 36);
+	strncpy((char *)p, name, 31);
+	memcpy(p + 32, &len, 4);
+	memcpy(p + 36, val, len);
+	memset(p + 36 + len, 0, ((len + 3) & ~3u) - len);
+	t->len += 36 + ((len + 3) & ~3u);
+	(*(uint32_t *)(t->buf + node))++;
+}
+
+static void
+dt_str(struct dt *t, size_t node, const char *name, const char *s)
+{
+	dt_prop(t, node, name, s, (uint32_t)strlen(s) + 1);
+}
+
+static void
+dt_u32(struct dt *t, size_t node, const char *name, uint32_t v)
+{
+	dt_prop(t, node, name, &v, 4);
+}
+
+static void
+dt_u64(struct dt *t, size_t node, const char *name, uint64_t v)
+{
+	dt_prop(t, node, name, &v, 8);
+}
+
+static void
+dt_utf16(struct dt *t, size_t node, const char *name, const char *s)
+{
+	uint16_t w[64];
+	size_t n = strlen(s);
+	for (size_t i = 0; i <= n && i < 63; i++)
+		w[i] = (uint8_t)s[i];
+	dt_prop(t, node, name, w, (uint32_t)(2 * (n + 1)));
+}
+
+static size_t
+dt_child(struct dt *t, size_t parent, const char *name)
+{
+	(*(uint32_t *)(t->buf + parent + 4))++;
+	size_t n = dt_node(t);
+	dt_str(t, n, "name", name);
+	return n;
+}
+
+static void
+guid(uint8_t out[16], uint32_t d1, uint16_t d2, uint16_t d3, uint64_t d4)
+{
+	memcpy(out, &d1, 4);
+	memcpy(out + 4, &d2, 2);
+	memcpy(out + 6, &d3, 2);
+	for (int i = 0; i < 8; i++)
+		out[8 + i] = (uint8_t)(d4 >> (56 - 8 * i));
+}
+
+static void
+dt_config_table(struct dt *t, size_t parent, const char *name, const uint8_t g[16], uint64_t table, const char *alias)
+{
+	size_t n = dt_child(t, parent, name);
+	dt_prop(t, n, "guid", g, 16);
+	dt_u64(t, n, "table", table);
+	if (alias)
+		dt_str(t, n, "alias", alias);
+}
+
+static int
+apply_fixups(const uint8_t *kc, uint32_t dataoff, uint64_t mh_vm)
+{
+	const uint32_t *hdr = (const uint32_t *)(kc + dataoff);
+	const uint8_t *starts = kc + dataoff + hdr[1];
+	uint32_t nseg = *(const uint32_t *)starts;
+	uint64_t n = 0;
+
+	for (uint32_t i = 0; i < nseg; i++) {
+		uint32_t o = ((const uint32_t *)(starts + 4))[i];
+		if (!o)
+			continue;
+		const uint8_t *si = starts + o;
+		uint16_t page_size = *(const uint16_t *)(si + 4);
+		uint16_t fmt = *(const uint16_t *)(si + 6);
+		uint64_t seg_off = *(const uint64_t *)(si + 8);
+		uint16_t page_count = *(const uint16_t *)(si + 20);
+		const uint16_t *page_start = (const uint16_t *)(si + 22);
+		if (fmt != 11 && fmt != 8) {
+			fprintf(stderr, "kcboot: pointer format %u not supported\n", fmt);
+			return -1;
+		}
+		for (uint32_t pi = 0; pi < page_count; pi++) {
+			if (page_start[pi] == 0xffff)
+				continue;
+			if (page_start[pi] & 0x8000) {
+				fprintf(stderr, "kcboot: several chains in one page\n");
+				return -1;
+			}
+			uint64_t va = mh_vm + seg_off + pi * page_size + page_start[pi];
+			for (;;) {
+				uint64_t *loc = gpa(va - KERNEL_BASE);
+				uint64_t raw = *loc;
+				if (((raw >> 30) & 3) || (raw >> 63)) {
+					fprintf(stderr, "kcboot: fixup %#llx at %#llx not supported\n",
+					    (unsigned long long)raw, (unsigned long long)va);
+					return -1;
+				}
+				*loc = mh_vm + (raw & 0x3fffffff);
+				n++;
+				uint64_t next = (raw >> 51) & 0xfff;
+				if (!next)
+					break;
+				va += next * (fmt == 11 ? 1 : 4);
+			}
+		}
+	}
+	fprintf(stderr, "kcboot: %llu fixups\n", (unsigned long long)n);
+	return 0;
+}
+
+int
+kcboot_init(char *kc, char *uuid, char *cmdline)
+{
+	if (kc == NULL || uuid == NULL)
+		return 1;
+	config.kc = kc;
+	config.uuid = uuid;
+	config.cmdline = cmdline ? cmdline : "";
+	return 0;
+}
+
+uint64_t
+kcboot(void)
+{
+	struct stat st;
+	const uint8_t *kc;
+	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
+	uint32_t fixups = 0;
+	int fd;
+
+	lowmem = xh_vm_get_lowmem_size();
+	guest = xh_vm_map_gpa(0, lowmem);
+	if ((fd = open(config.kc, O_RDONLY)) < 0 || fstat(fd, &st) < 0 ||
+	    (kc = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0)) == MAP_FAILED) {
+		perror(config.kc);
+		exit(1);
+	}
+
+	const uint32_t *mh = (const uint32_t *)kc;
+	if (mh[0] != 0xfeedfacf || mh[3] != 12) {
+		fprintf(stderr, "kcboot: %s is not a kernel collection\n", config.kc);
+		exit(1);
+	}
+	const uint8_t *lc = kc + 32;
+	for (uint32_t i = 0; i < mh[4]; i++) {
+		uint32_t cmd = ((const uint32_t *)lc)[0], size = ((const uint32_t *)lc)[1];
+		if (cmd == LC_SEGMENT_64) {
+			uint64_t vmaddr = *(const uint64_t *)(lc + 24), vmsize = *(const uint64_t *)(lc + 32);
+			uint64_t fileoff = *(const uint64_t *)(lc + 40), filesize = *(const uint64_t *)(lc + 48);
+			if (vmsize) {
+				if (vmaddr < KERNEL_BASE || vmaddr + vmsize - KERNEL_BASE > lowmem) {
+					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
+					exit(1);
+				}
+				memcpy(gpa(vmaddr - KERNEL_BASE), kc + fileoff, filesize);
+				memset(gpa(vmaddr - KERNEL_BASE + filesize), 0, vmsize - filesize);
+				if (vmaddr < lo)
+					lo = vmaddr;
+				if (vmaddr + vmsize > hi)
+					hi = vmaddr + vmsize;
+			}
+			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
+				mh_vm = vmaddr;
+		} else if (cmd == LC_DYLD_CHAINED_FIXUPS) {
+			fixups = ((const uint32_t *)lc)[2];
+		}
+		lc += size;
+	}
+	if (fixups && apply_fixups(kc, fixups, mh_vm) < 0)
+		exit(1);
+
+	uint64_t kaddr = lo - KERNEL_BASE;
+	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
+	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
+	uint64_t rtdata_pa = area + 7 * PAGE, rtcode_pa = area + 8 * PAGE, end = area + 9 * PAGE;
+	memset(gpa(area), 0, end - area);
+
+	/* EFI runtime services: every call returns EFI_UNSUPPORTED. */
+	static const uint8_t stub[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
+	memcpy(gpa(rtcode_pa), stub, sizeof(stub));
+	uint64_t stub_va = KERNEL_BASE | rtcode_pa;
+
+	uint8_t *rt = gpa(rtdata_pa);
+	uint64_t st_pa = rtdata_pa, rts_pa = rtdata_pa + 0x100, cfg_pa = rtdata_pa + 0x200, vendor_pa = rtdata_pa + 0x300;
+	uint8_t acpi20[16], smbios[16];
+	guid(acpi20, 0x8868e871, 0xe4f1, 0x11d3, 0xbc220080c73c8881ull);
+	guid(smbios, 0xeb9d2d31, 0x2d88, 0x11d3, 0x9a160090273fc14dull);
+	memcpy(rt + 0x200, acpi20, 16);
+	*(uint64_t *)(rt + 0x210) = ACPI_RSDP;
+	memcpy(rt + 0x218, smbios, 16);
+	*(uint64_t *)(rt + 0x228) = SMBIOS_EP;
+	static const char vendor[] = "uvm";
+	for (size_t i = 0; i < sizeof(vendor); i++)
+		((uint16_t *)(rt + 0x300))[i] = (uint8_t)vendor[i];
+
+	uint64_t *rts = (uint64_t *)(rt + 0x100);
+	rts[0] = 0x56524553544e5552ull;
+	((uint32_t *)rts)[2] = 0x00020046;
+	((uint32_t *)rts)[3] = 24 + 14 * 8;
+	for (int i = 0; i < 14; i++)
+		rts[3 + i] = stub_va;
+	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
+
+	uint64_t *sys = (uint64_t *)rt;
+	sys[0] = 0x5453595320494249ull;
+	((uint32_t *)sys)[2] = 0x00020046;
+	((uint32_t *)sys)[3] = 120;
+	sys[3] = KERNEL_BASE | vendor_pa;
+	((uint32_t *)sys)[8] = 0x10000;
+	sys[11] = KERNEL_BASE | rts_pa;
+	sys[13] = 2;
+	sys[14] = KERNEL_BASE | cfg_pa;
+	((uint32_t *)sys)[4] = crc32(sys, 120);
+
+	/* Device tree. */
+	struct dt t = {gpa(dt_pa), 0, 4 * PAGE};
+	size_t root = dt_node(&t);
+	dt_str(&t, root, "name", "/");
+	dt_str(&t, root, "compatible", "ACPI");
+	dt_str(&t, root, "model", "ACPI");
+	size_t chosen = dt_child(&t, root, "chosen");
+	dt_str(&t, chosen, "boot-uuid", config.uuid);
+	dt_str(&t, chosen, "apfs-preboot-uuid", config.uuid);
+	dt_str(&t, chosen, "boot-args", config.cmdline);
+	uint8_t seed[64];
+	arc4random_buf(seed, sizeof(seed));
+	dt_prop(&t, chosen, "random-seed", seed, sizeof(seed));
+	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
+	dt_u32(&t, chosen, "machine-signature", 0);
+	dt_child(&t, chosen, "memory-map");
+	size_t efi = dt_child(&t, root, "efi");
+	dt_utf16(&t, efi, "firmware-vendor", vendor);
+	dt_u32(&t, efi, "firmware-revision", 0x10000);
+	dt_str(&t, efi, "firmware-abi", "EFI64");
+	dt_u32(&t, dt_child(&t, efi, "kernel-compatibility"), "x86_64", 1);
+	dt_u64(&t, dt_child(&t, efi, "runtime-services"), "table", rts_pa);
+	size_t cfg = dt_child(&t, efi, "configuration-table");
+	dt_config_table(&t, cfg, "8868E871-E4F1-11D3-BC22-0080C73C8881", acpi20, ACPI_RSDP, "ACPI_20");
+	dt_config_table(&t, cfg, "EB9D2D31-2D88-11D3-9A16-0090273FC14D", smbios, SMBIOS_EP, NULL);
+	size_t plat = dt_child(&t, efi, "platform");
+	dt_utf16(&t, plat, "Model", "iMac19,1");
+	dt_utf16(&t, plat, "SystemSerialNumber", "W00000000001");
+	dt_str(&t, plat, "board-id", "Mac-AA95B1DDAB278B95");
+	dt_prop(&t, plat, "board-rev", "\x07", 1);
+	dt_u64(&t, plat, "StartupPowerEvents", 0);
+	dt_u64(&t, plat, "InitialTSC", 0);
+	dt_u64(&t, plat, "FSBFrequency", FSB_FREQUENCY);
+	dt_u32(&t, plat, "DevicePathsSupported", 1);
+
+	/* EFI memory map. */
+	struct efi_memory_range *mm = gpa(mm_pa);
+	int n = 0;
+#define RANGE(t_, a_, b_, attr_, virt_) do { mm[n].type = (t_); mm[n].phys = (a_); \
+	mm[n].pages = ((b_) - (a_)) / PAGE; mm[n].attr = (attr_); mm[n].virt = (virt_); n++; } while (0)
+	RANGE(7, 0, 0xa0000, 0xf, 0);
+	RANGE(0, 0xa0000, kaddr, 0xf, 0);
+	RANGE(2, kaddr, rtdata_pa, 0xf, 0);
+	RANGE(6, rtdata_pa, rtcode_pa, 0x800000000000000full, KERNEL_BASE | rtdata_pa);
+	RANGE(5, rtcode_pa, end, 0x800000000000000full, KERNEL_BASE | rtcode_pa);
+	RANGE(7, end, lowmem, 0xf, 0);
+	if (xh_vm_get_highmem_size())
+		RANGE(7, 0x100000000ull, 0x100000000ull + xh_vm_get_highmem_size(), 0xf, 0);
+#undef RANGE
+
+	struct boot_args *ba = gpa(ba_pa);
+	ba->Revision = 1;
+	ba->Version = 2;
+	ba->efiMode = 64;
+	ba->flags = 0x79;
+	snprintf(ba->CommandLine, sizeof(ba->CommandLine), "%s", config.cmdline);
+	ba->MemoryMap = (uint32_t)mm_pa;
+	ba->MemoryMapSize = (uint32_t)(n * sizeof(*mm));
+	ba->MemoryMapDescriptorSize = sizeof(*mm);
+	ba->MemoryMapDescriptorVersion = 1;
+	ba->deviceTreeP = (uint32_t)dt_pa;
+	ba->deviceTreeLength = (uint32_t)t.len;
+	ba->kaddr = (uint32_t)kaddr;
+	ba->ksize = (uint32_t)(end - kaddr);
+	ba->efiRuntimeServicesPageStart = (uint32_t)(rtdata_pa / PAGE);
+	ba->efiRuntimeServicesPageCount = 2;
+	ba->efiRuntimeServicesVirtualPageStart = (KERNEL_BASE | rtdata_pa) / PAGE;
+	ba->efiSystemTable = (uint32_t)st_pa;
+	ba->PhysicalMemorySize = lowmem + xh_vm_get_highmem_size();
+	ba->FSBFrequency = FSB_FREQUENCY;
+	ba->pciConfigSpaceBaseAddress = 0xe0000000;
+	ba->pciConfigSpaceEndBusNumber = 255;
+	ba->csrActiveConfig = 0xfef;
+	ba->Video.v_display = 2;
+
+	uint64_t *gdt = gpa(gdt_pa);
+	gdt[1] = 0x00cf9a000000ffffull;
+	gdt[2] = 0x00cf92000000ffffull;
+
+	xh_vcpu_reset(0);
+	xh_vm_set_desc(0, VM_REG_GUEST_GDTR, gdt_pa, 0x17, 0);
+	xh_vm_set_desc(0, VM_REG_GUEST_CS, 0, 0xffffffff, 0xc09b);
+	xh_vm_set_desc(0, VM_REG_GUEST_DS, 0, 0xffffffff, 0xc093);
+	xh_vm_set_desc(0, VM_REG_GUEST_ES, 0, 0xffffffff, 0xc093);
+	xh_vm_set_desc(0, VM_REG_GUEST_FS, 0, 0xffffffff, 0xc093);
+	xh_vm_set_desc(0, VM_REG_GUEST_GS, 0, 0xffffffff, 0xc093);
+	xh_vm_set_desc(0, VM_REG_GUEST_SS, 0, 0xffffffff, 0xc093);
+	xh_vm_set_register(0, VM_REG_GUEST_CS, 0x8);
+	xh_vm_set_register(0, VM_REG_GUEST_DS, 0x10);
+	xh_vm_set_register(0, VM_REG_GUEST_ES, 0x10);
+	xh_vm_set_register(0, VM_REG_GUEST_FS, 0x10);
+	xh_vm_set_register(0, VM_REG_GUEST_GS, 0x10);
+	xh_vm_set_register(0, VM_REG_GUEST_SS, 0x10);
+	xh_vm_set_register(0, VM_REG_GUEST_CR0, 0x21);
+	xh_vm_set_register(0, VM_REG_GUEST_RFLAGS, 0x2);
+	xh_vm_set_register(0, VM_REG_GUEST_RAX, ba_pa);
+	xh_vm_set_register(0, VM_REG_GUEST_RIP, kaddr);
+
+	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
+	close(fd);
+	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
+	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
+	return kaddr;
+}
