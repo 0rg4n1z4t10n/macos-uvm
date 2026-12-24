@@ -19,6 +19,7 @@ ours() {
   file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'
   line file "$guest/uvm-pid1" /sbin/launchd 755
   for f in uvm-init uvm-net uvm-ifname.dylib lookup; do [ ! -f "$guest/$f" ] || line file "$guest/$f" /usr/local/uvm/$f 755; done
+  [ ! -f "$guest/warm" ] || line file "$guest/warm" /usr/local/uvm/warm 644
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 

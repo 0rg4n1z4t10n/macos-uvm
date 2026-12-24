@@ -7,6 +7,8 @@
  *   uvm.shell=1      also run the serial console shell (shell.sh)
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
+ *   uvm.fork=0       start the services as programs of their own, not as copies of this one
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -32,6 +34,8 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+
+extern char **environ;
 
 #define SELF "/usr/local/uvm/uvm-init"
 #define NET_SELF "/usr/local/uvm/uvm-net"
@@ -103,13 +107,51 @@ static bool on(const char *name, bool otherwise)
 }
 
 /* While it is open, the services load but don't go on (main.c). */
-static int gate = -1;
+static int gate = -1, gate_end = -1;
 static char gate_env[] = "UVM_GATE=" GATE_FD;
 
-static pid_t spawn(char *const argv[])
+static char *own_args;
+static size_t own_args_size;
+
+/* Our own services go on from this process in place of a new program: dyld would need 0.1 s and more for each.
+ * ps shows their names, as they are written over process 1's arguments. */
+static pid_t branch(int (*run)(int, char **), char *const argv[], char *const env[])
+{
+	pid_t pid = fork();
+	if (pid)
+		return pid;
+	setsid();
+	for (int sig = 1; sig < NSIG; sig++)
+		signal(sig, SIG_DFL);
+	sigset_t none;
+	sigemptyset(&none);
+	sigprocmask(SIG_SETMASK, &none, NULL);
+	int fd = open("/dev/console", O_RDWR | O_NOCTTY);
+	for (int i = 0; fd >= 0 && i < 3; i++)
+		dup2(fd, i);
+	int argc = 0;
+	size_t used = 0;
+	for (; argv[argc]; argc++)
+		if (argc && used < own_args_size)
+			used += (size_t)snprintf(own_args + used, own_args_size - used, "%s%s", used ? " " : "", argv[argc]);
+	if (gate >= 0) {
+		char c;
+		close(gate_end);
+		while (read(gate, &c, 1) < 0 && errno == EINTR)
+			;
+	}
+	for (int i = 3, n = getdtablesize(); i < (n < 64 ? n : 64); i++)
+		close(i);
+	environ = (char **)env;
+	exit(run(argc - 1, (char **)argv + 1));
+}
+
+static pid_t spawn(int (*run)(int, char **), char *const argv[])
 {
 	char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
 	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", gate >= 0 ? gate_env : NULL, NULL};
+	if (run && on("uvm.fork", true))
+		return branch(run, argv, env);
 	posix_spawnattr_t attr;
 	posix_spawn_file_actions_t files;
 	sigset_t none, all;
@@ -261,16 +303,17 @@ static void fill_data(void)
 }
 
 static struct service {
+	int (*run)(int, char **);
 	char *argv[8];
 	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
 	unsigned fast_ends;
 } services[] = {
-	{.argv = {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
-	{.argv = {SELF, "dns"}},
+	{agent_main, {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
+	{dns_main, {SELF, "dns"}, .enabled = false},
 	{.argv = {NET_SELF, "net", "en0"}},
-	{.argv = {SELF, "disks"}, .once = true},
+	{disks_main, {SELF, "disks"}, .once = true},
 	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
 };
 enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
@@ -278,7 +321,7 @@ enum { AGENT, DNS, NET, DISKS, SHELL, SERVICES };
 static void start(struct service *s)
 {
 	s->started = now_ns();
-	s->pid = spawn(s->argv);
+	s->pid = spawn(s->run, s->argv);
 	if (s->pid < 0)
 		s->wait_until = s->started + 1000000000ull;
 }
@@ -305,7 +348,7 @@ static void ended(struct service *s, int status)
 	s->wait_until = now + wait;
 	/* A kernel that doesn't accept its entitlement kills it; the program without one works through configd. */
 	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL && !strcmp(s->argv[0], NET_SELF))
-		s->argv[0] = SELF;
+		s->argv[0] = SELF, s->run = net_main;
 	say("UVM-PID1 %s ended (%s %d)\n", s->argv[1],
 	    WIFSIGNALED(status) ? "signal" : "exit",
 	    WIFSIGNALED(status) ? WTERMSIG(status) : WEXITSTATUS(status));
@@ -423,8 +466,10 @@ static void wait_for_events(void)
 
 int init_main(int argc, char **argv)
 {
-	(void)argc;
-	(void)argv;
+	if (argc > 1) {
+		own_args = argv[0];
+		own_args_size = (size_t)(argv[argc - 1] + strlen(argv[argc - 1]) - argv[0]);
+	}
 	mark("start");
 	if (getpid() != 1 && getppid() != 1) {
 		fputs("init: only as process 1 or its child\n", stderr);
@@ -447,6 +492,7 @@ int init_main(int argc, char **argv)
 	int ends[2];
 	if (pipe(ends) == 0) {
 		gate = ends[0];
+		gate_end = ends[1];
 		fcntl(ends[0], F_SETFD, FD_CLOEXEC);
 		fcntl(ends[1], F_SETFD, FD_CLOEXEC);
 		start_all();

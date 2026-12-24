@@ -5,6 +5,7 @@
  * This program says that none was, runs uvm-init as its child, and becomes launchd when
  * uvm-init asks for it.
  * It has no libc: Apple has no static one. */
+#include <stddef.h>
 #include <stdint.h>
 #include <sys/event.h>
 #include <sys/fcntl.h>
@@ -13,11 +14,12 @@
 #include "uvm.h"
 
 #define INIT "/usr/local/uvm/uvm-init"
+#define WARM "/usr/local/uvm/warm"
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_wait4 = 7, SYS_kill = 37, SYS_sigaction = 46, SYS_execve = 59,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_kill = 37, SYS_sigaction = 46, SYS_execve = 59,
 	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
@@ -61,9 +63,53 @@ static void sleep_s(long s)
 
 static void run(const char *path, const char *arg)
 {
-	const char *argv[] = {path, arg, 0}, *env[] = {0};
+	const char *argv[] = {path, arg, arg ? "                                                                " : 0, 0}, *env[] = {0};
 	handle_all((void *)SIG_DFL);
 	SYS(SYS_execve, path, argv, env, 0, 0, 0);
+}
+
+static int switched_off(const char *arg)
+{
+	static char args[1024];
+	size_t size = sizeof args - 1;
+	static const char name[] = "kern.bootargs";
+	SYS(SYS_sysctlbyname, name, sizeof name - 1, args, &size, 0, 0);
+	for (const char *p = args; *p; p++) {
+		const char *a = arg, *q = p;
+		while (*a && *a == *q)
+			a++, q++;
+		if (!*a)
+			return 1;
+	}
+	return 0;
+}
+
+/* Has the disk read what the next programs need, while the kernel is still busy with them. WARM has lines
+ * with a path, each followed by lines with an offset and a length in KB. */
+static void warm(void)
+{
+	static char text[65536];
+	long fd = SYS(SYS_open, WARM, O_RDONLY, 0, 0, 0, 0), file = -1;
+	long n = fd < 0 ? 0 : SYS(SYS_read, fd, text, sizeof text - 1, 0, 0, 0);
+	for (char *p = text, *end = text + (n > 0 ? n : 0); p < end; p++) {
+		char *line = p;
+		while (p < end && *p != '\n')
+			p++;
+		*p = 0;
+		if (*line == '/') {
+			if (file >= 0)
+				SYS(SYS_close, file, 0, 0, 0, 0, 0);
+			file = SYS(SYS_open, line, O_RDONLY, 0, 0, 0, 0);
+			continue;
+		}
+		long v[2] = {0, 0};
+		for (int i = 0; i < 2; i++, line++)
+			for (; *line >= '0' && *line <= '9'; line++)
+				v[i] = v[i] * 10 + *line - '0';
+		struct radvisory a = {v[0] << 10, (int)(v[1] << 10)};
+		if (file >= 0 && v[1])
+			SYS(SYS_fcntl, file, F_RDADVISE, &a, 0, 0, 0);
+	}
 }
 
 void *memset(void *p, int c, unsigned long n)
@@ -88,12 +134,16 @@ __attribute__((used, noreturn)) void start(void)
 		struct kevent e = {.ident = (uintptr_t)wanted[i], .filter = EVFILT_SIGNAL, .flags = EV_ADD};
 		SYS(SYS_kevent, kq, &e, 1, 0, 0, 0);
 	}
-	for (;; sleep_s(1)) {
+	for (int first = 1;; first = 0, sleep_s(1)) {
 		int status = 0;
 		long pid = fork_(), ended;
 		if (pid == 0) {
 			run(INIT, "init");
 			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
+		}
+		if (first && !switched_off("uvm.warm=0") && fork_() == 0) {
+			warm();
+			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 		}
 		do {
 			struct kevent e = {0};
