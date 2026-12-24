@@ -1,6 +1,6 @@
 /* ktrace: prints what the kernel recorded since boot (boot arguments trace=EVENTS
  * trace_typefilter=C3,C4,C1f,S0130): times in ms of uptime, process, event, arguments,
- * and for file lookups the path. */
+ * and for file lookups the path. ktrace -b writes the records as they are, for tools/budget.py: a header, the threads' names, the events. */
 #include <mach/mach_time.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -35,7 +35,12 @@ static int kd(int what, void *p, size_t *len)
 	return sysctl(mib, 3, p, len, NULL, 0);
 }
 
-int main(void)
+static int write_all(const void *p, size_t len)
+{
+	return fwrite(p, 1, len, stdout) == len ? 0 : 1;
+}
+
+int main(int argc, char **argv)
 {
 	static struct thread_name names[4096];
 	size_t max = 1 << 20, len = sizeof names;
@@ -50,6 +55,20 @@ int main(void)
 	if (kd(KDREADTR, e, &len)) {
 		perror("reading the trace");
 		return 1;
+	}
+	if (argc > 1 && strcmp(argv[1], "-b") == 0) {
+		struct { char magic[8]; uint32_t numer, denom; uint64_t tsc, now, names, events; } h =
+		    {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+#ifdef __x86_64__
+		uint64_t best = ~0ull;
+		for (int i = 0; i < 1000; i++) {
+			uint64_t a = __builtin_ia32_rdtsc(), now = mach_absolute_time(), b = __builtin_ia32_rdtsc();
+			if (b - a < best)
+				best = b - a, h.tsc = a + (b - a) / 2, h.now = now;
+		}
+#endif
+		return write_all(&h, sizeof h) || write_all(names, n_names * sizeof *names) ||
+		    write_all(e, len * sizeof *e) || fflush(stdout) != 0;
 	}
 	for (size_t i = 0; i < len; i++) {
 		const char *name = "";

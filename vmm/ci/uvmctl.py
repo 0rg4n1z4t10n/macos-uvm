@@ -1071,6 +1071,10 @@ def main(args):
 
 
 if __name__ == "__main__":
+    begun = time.time()
     code = main(sys.argv[1:])
+    if os.environ.get("UVMCTL_TIMES"):
+        with open(os.environ["UVMCTL_TIMES"], "a") as f:
+            f.write("python %.6f\nend %.6f\n" % (begun, time.time()))
     sys.stdout.flush()
     os._exit(code)

@@ -28,6 +28,7 @@
 #endif
 #endif
 #include "agent_int.h"
+#include "uvm.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -476,9 +477,18 @@ static void announce(void)
 		start_thread(NULL, ready_thread, NULL);
 }
 
+int agent_layers, agent_signature;
+
+static void *layer_services(void *unused)
+{
+	layers_wait(agent_layers, agent_times.start_ns);
+	layers_load_services();
+	return unused;
+}
+
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET] [--layers N] [--layer-services] [--signature]\n", stderr);
 	return 2;
 }
 
@@ -488,7 +498,7 @@ int agent_main(int argc, char **argv)
 	struct sigaction ign = { .sa_handler = SIG_IGN }, dfl = { .sa_handler = SIG_DFL };
 	struct sigaction wake = { .sa_handler = interrupt };
 	struct rlimit rl;
-	int vsock = 1, others = 0, fd;
+	int vsock = 1, others = 0, services = 0, fd;
 
 	agent_times.start_ns = now_ns();
 	agent_times.start_wall = wall();
@@ -496,6 +506,14 @@ int agent_main(int argc, char **argv)
 		const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
 		if (!strcmp(a, "--no-vsock")) {
 			vsock = 0;
+			continue;
+		}
+		if (!strcmp(a, "--signature")) {
+			agent_signature = 1;
+			continue;
+		}
+		if (!strcmp(a, "--layer-services")) {
+			services = 1;
 			continue;
 		}
 		if (!v)
@@ -511,6 +529,8 @@ int agent_main(int argc, char **argv)
 			mux = v;
 		else if (!strcmp(a, "--take-over"))
 			successor = v;
+		else if (!strcmp(a, "--layers"))
+			agent_layers = atoi(v);
 		else
 			return usage();
 	}
@@ -533,6 +553,12 @@ int agent_main(int argc, char **argv)
 	}
 
 	int inherited = successor ? take_over(successor) : -1;
+	if (inherited >= 0)
+		agent_log("listening in place of the agent before");
+	else if (successor && access(successor, F_OK) == 0)
+		agent_log("the agent before didn't hand over: %s", strerror(errno));
+	if (services)
+		start_thread(NULL, layer_services, NULL);
 	if (mux) {
 		listening();
 		others += !mux_start(mux);

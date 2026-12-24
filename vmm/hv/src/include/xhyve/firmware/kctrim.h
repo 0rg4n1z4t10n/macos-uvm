@@ -8,6 +8,7 @@ enum kc_trim_what {
 	KC_TRIM_PERSONALITY,	/* one personality; name is its IOProviderClass or NULL */
 	KC_TRIM_KEY,		/* one key the kernel does not read; name is the key */
 	KC_TRIM_WAIT,		/* a personality's IOResourceMatch if it is IOBSD; name is its IOClass or NULL */
+	KC_TRIM_GONE,		/* not a question: this entry is out; name is NULL */
 };
 
 /* Nonzero: this may go. The strings are not terminated. */

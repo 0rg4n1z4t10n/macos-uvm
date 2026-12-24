@@ -9,7 +9,7 @@
 # EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
+what=${1:-full} root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
 line() { local IFS=$'\t'; printf '%s\n' "$*"; }
 tree() { [ ! -d "$root$1" ] || line tree "$root$1" "${2:-$1}"; }
 file() { [ ! -f "$root$1" ] || line file "$root$1" "$1"; }
@@ -19,8 +19,8 @@ ours() {
   file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'
   line file "$guest/uvm-pid1" /sbin/launchd 755
   for f in uvm-init uvm-net uvm-ifname.dylib lookup; do [ ! -f "$guest/$f" ] || line file "$guest/$f" /usr/local/uvm/$f 755; done
-  # What the first programs read (pid1.c), made for each build of macOS by ci/warmlist.sh.
-  local warm; warm=${WARM:-$here/../guest/warm/$(sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true).txt}
+  # What the first programs read (pid1.c), made for each build of macOS by ci/warmlist.sh, from recovery's files.
+  local warm=${WARM:-}; [ -n "$warm" ] || [ "$what" != recovery ] || warm=$here/../guest/warm/$(sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true).txt
   [ ! -f "$warm" ] || line file "$warm" /usr/local/uvm/warm 644
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }

@@ -5,6 +5,7 @@
  * This program says that none was, runs uvm-init as its child, and becomes launchd when
  * uvm-init asks for it.
  * It has no libc: Apple has no static one. */
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/event.h>
@@ -16,13 +17,13 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
-#define CACHE "/System/Library/dyld/dyld_shared_cache_x86_64"
+static int helpers = HELPERS;
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
-	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_fcntl = 92, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
 static long call(long number, long a, long b, long c, long d, long e, long f)
@@ -118,7 +119,7 @@ static void warm(int which, int names, int more)
 			continue;
 		}
 		if (*line == '?') {
-			if (names && part++ % HELPERS == which)
+			if (names && part++ % helpers == which)
 				SYS(SYS_access, line + 1, 0, 0, 0, 0, 0);
 			continue;
 		}
@@ -136,7 +137,7 @@ static void warm(int which, int names, int more)
 		if (which == ADVISE && file >= 0 && v[1])
 			SYS(SYS_fcntl, file, F_RDADVISE, &all, 0, 0, 0);
 		for (long at = v[0] << 10, stop = (v[0] + v[1]) << 10; which >= 0 && file >= 0 && at < stop; at += (long)sizeof data)
-			if (part++ % HELPERS == which)
+			if (part++ % helpers == which)
 				SYS(SYS_pread, file, data, stop - at < (long)sizeof data ? stop - at : (long)sizeof data, at, 0, 0);
 	}
 }
@@ -152,6 +153,47 @@ static void sign(const char *path)
 	fsignatures_t all = {.fs_blob_start = (void *)head[5], .fs_blob_size = head[6]};
 	SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
 	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+}
+
+/* An image made with CACHE_HASHES=later (hostfs.c) shows dyld one page of a signature, which ends with where the full one is.
+ * At once, or after the first command. */
+static bool sign_rest(const char *path, bool at_once)
+{
+	bool done = false;
+	uint64_t head[8];
+	uint64_t rest[2];
+	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
+	if (fd < 0)
+		return false;
+	if (SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) == sizeof head && head[6] == 4096 &&
+	    SYS(SYS_pread, fd, rest, sizeof rest, head[5] + 4096 - sizeof rest, 0, 0) == sizeof rest && rest[1]) {
+		for (int i = 0; !at_once && i < 80 && SYS(SYS_access, FIRST_COMMAND, 0, 0, 0, 0, 0) < 0; i++)
+			sleep_us(25000);
+		fsignatures_t all = {.fs_blob_start = (void *)rest[0], .fs_blob_size = rest[1]};
+		done = SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0) >= 0;
+	}
+	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+	return done;
+}
+
+/* SIGNED holds the time at which both files' signatures were complete, in us of the kernel's clock. */
+static void sign_all(bool at_once)
+{
+	uint64_t now = 0;
+	long day[2];
+	char text[24];
+	int n = sizeof text;
+	if (!sign_rest(CACHE, at_once) || !sign_rest(CACHE ".01", true))
+		return;
+	SYS(SYS_gettimeofday, day, 0, &now, 0, 0, 0);
+	now /= 1000;
+	for (text[--n] = '\n'; n && now; now /= 10)
+		text[--n] = (char)('0' + now % 10);
+	for (long i = 0, fd; i < 400; i++, sleep_us(5000))
+		if ((fd = SYS(SYS_open, SIGNED, O_WRONLY | O_CREAT, 0644, 0, 0, 0)) >= 0) {
+			SYS(SYS_write, fd, text + n, sizeof text - (size_t)n, 0, 0, 0);
+			break;
+		}
 }
 
 void *memset(void *p, int c, unsigned long n)
@@ -178,10 +220,17 @@ __attribute__((used, noreturn)) void start(void)
 	}
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
-	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache. */
+	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
+	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature,
+	 * 256: hand it over only after the first command,
+	 * 512: one helper less. */
 	int ahead = choice("uvm.warm=", 31);
-	if (ahead & 2)
+	helpers -= ahead >> 9 & 1;
+	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
 		warm(ADVISE, 0, 0);
+		if (ahead & 64)
+			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
+	}
 	for (int first = 1;; first = 0, sleep_us(1000000)) {
 		int status = 0;
 		long pid = fork_(), ended;
@@ -189,7 +238,7 @@ __attribute__((used, noreturn)) void start(void)
 			run(INIT, "init");
 			SYS(SYS_exit, 1, 0, 0, 0, 0, 0);
 		}
-		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
+		for (int i = 0; first && (ahead & 1) && i < helpers; i++)
 			if (fork_() == 0) {
 				static const char *const caches[HELPERS] = {CACHE, CACHE ".01"};
 				if (ahead & 32 && caches[i])
@@ -197,6 +246,10 @@ __attribute__((used, noreturn)) void start(void)
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
+		if (first && !(ahead & 128) && fork_() == 0) {
+			sign_all(!(ahead & 256));
+			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
+		}
 		do {
 			struct kevent e = {0};
 			long wait[2] = {5, 0};

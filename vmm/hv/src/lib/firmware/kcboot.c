@@ -17,6 +17,7 @@
  * own (acpitbl.c, smbiostbl.c).
  */
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -328,18 +329,28 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
-/* UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy. */
+/*
+ * UVM_VMM_SET=NAME=VALUE[,...]: 32-bit variables of the kernel that have another value than 0 from the start in the loaded copy.
+ * NAME=OLD:VALUE for one that isn't 0 there.
+ */
 static void
 set_variables(const uint8_t *kc, size_t kc_size, const char *list)
 {
 	char name[64] = "_";
-	unsigned value;
+	unsigned value, old;
 	uint64_t start, end;
-	int used;
+	int used, more;
 
 	for (; sscanf(list, "%60[^=,]=%u%n", name + 1, &value, &used) == 2; list += used, list += *list == ',') {
+		old = 0;
+		if (list[used] == ':') {
+			old = value;
+			if (sscanf(list + used, ":%u%n", &value, &more) != 1)
+				break;
+			used += more;
+		}
 		if (symbol_range(kc, kc_size, name, &start, &end) && start >= KERNEL_BASE && start % 4 == 0 &&
-		    end - start >= 4 && start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == 0) {
+		    end - start >= 4 && start + 4 - KERNEL_BASE <= lowmem && *(uint32_t *)gpa(start - KERNEL_BASE) == old) {
 			*(uint32_t *)gpa(start - KERNEL_BASE) = value;
 			fprintf(stderr, "kcboot: %s = %u\n", name + 1, value);
 		} else
@@ -381,16 +392,17 @@ text_end(const uint8_t *kc, uint64_t inside, size_t size, uint64_t *start)
 			if (section_end > end)
 				end = section_end;
 		}
-		end = (end + 15) & ~15ull;
 		*start = vmaddr;
-		if (end <= inside || end + size > vmaddr + vmsize || end + size - KERNEL_BASE > lowmem)
-			return 0;
-		for (size_t n = 0; n < size; n++) {
-			uint8_t byte = *(uint8_t *)gpa(end - KERNEL_BASE + n);
-			if (byte != 0 && byte != 0xcc && byte != 0x90)
-				return 0;
+		/* Past what an earlier change has put there. */
+		for (end = (end + 15) & ~15ull; end > inside && end + size <= vmaddr + vmsize && end + size - KERNEL_BASE <= lowmem;) {
+			size_t n = 0;
+			for (const uint8_t *p = gpa(end - KERNEL_BASE); n < size && (p[n] == 0 || p[n] == 0xcc || p[n] == 0x90); n++)
+				;
+			if (n == size)
+				return end;
+			end = (end + n + 16) & ~15ull;
 		}
-		return end;
+		return 0;
 	}
 	return 0;
 }
@@ -400,34 +412,55 @@ text_end(const uint8_t *kc, uint64_t inside, size_t size, uint64_t *start)
  * compete. vm_page_grab() takes pages that aren't set up yet when it runs low, so that work can wait: the call in
  * kernel_bootstrap_thread() first sleeps MS milliseconds. The few instructions for that go to the unused end of the
  * last page of the kernel's text.
+ *
+ * That thread has priority 95 and becomes the pageout daemon afterwards, so with PRIORITY the call starts a thread of
+ * that priority for the work instead. If it can't, the kernel does as usual.
  */
 static void
-free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
+free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms, uint32_t priority)
 {
 	/* push %rbp; mov %rsp, %rbp; mov $ms, %edi; call _IOSleep; pop %rbp; jmp _vm_free_delayed_pages */
-	uint8_t code[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0}, *call;
-	static const char *const names[] = {"_vm_free_delayed_pages", "_IOSleep"};
-	uint64_t at[2], end[2], text = 0, room;
-	int32_t to_room, to_sleep, to_pages;
+	static const uint8_t same[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0};
+	/*
+	 * push %rbp; mov %rsp, %rbp; sub $16, %rsp; lea own(%rip), %rdi; xor %esi, %esi; mov $priority, %edx; lea -8(%rbp), %rcx;
+	 * call _kernel_thread_start_priority; test %eax, %eax; jne 1f; mov -8(%rbp), %rdi; call _thread_deallocate; leave; ret;
+	 * 1: leave; jmp _vm_free_delayed_pages; own: as above
+	 */
+	static const uint8_t starts[] = {0x55, 0x48, 0x89, 0xe5, 0x48, 0x83, 0xec, 0x10, 0x48, 0x8d, 0x3d, 0x25, 0, 0, 0, 0x31, 0xf6,
+	    0xba, 0, 0, 0, 0, 0x48, 0x8d, 0x4d, 0xf8, 0xe8, 0, 0, 0, 0, 0x85, 0xc0, 0x75, 0x0b, 0x48, 0x8b, 0x7d, 0xf8,
+	    0xe8, 0, 0, 0, 0, 0xc9, 0xc3, 0xc9, 0xe9, 0, 0, 0, 0};
+	static const char *const names[] = {"_vm_free_delayed_pages", "_IOSleep", "_kernel_thread_start_priority", "_thread_deallocate"};
+	uint8_t code[sizeof(starts) + sizeof(same)], *own = code + (priority != 0 ? sizeof(starts) : 0), *call;
+	uint64_t at[4], end[4], text = 0, room;
+	size_t size = (size_t)(own - code) + sizeof(same);
+	int32_t to_room;
 
-	for (int i = 0; i < 2; i++)
+	for (int i = 0; i < (priority != 0 ? 4 : 2); i++)
 		if (!symbol_range(kc, kc_size, names[i], &at[i], &end[i]) || at[i] < KERNEL_BASE || end[i] - KERNEL_BASE > lowmem) {
 			fprintf(stderr, "kcboot: no symbol %s, pages are freed as usual\n", names[i]);
 			return;
 		}
-	if ((room = text_end(kc, at[0], sizeof(code), &text)) == 0 || (call = call_to(text, room, at[0])) == NULL) {
+	if ((room = text_end(kc, at[0], size, &text)) == 0 || (call = call_to(text, room, at[0])) == NULL) {
 		fprintf(stderr, "kcboot: %s, pages are freed as usual\n", room == 0 ? "no room" : "no single call");
 		return;
 	}
+#define TO(from, target) (memcpy((from), &(int32_t){ (int32_t)((target) - (room + (uint64_t)((from) - code) + 4)) }, 4))
+	if (priority != 0) {
+		memcpy(code, starts, sizeof(starts));
+		memcpy(code + 18, &priority, 4);
+		TO(code + 27, at[2]);
+		TO(code + 40, at[3]);
+		TO(code + 48, at[0]);
+	}
+	memcpy(own, same, sizeof(same));
+	memcpy(own + 5, &ms, 4);
+	TO(own + 10, at[1]);
+	TO(own + 16, at[0]);
+#undef TO
 	to_room = (int32_t)(room - (text + (uint64_t)(call - (uint8_t *)gpa(text - KERNEL_BASE)) + 5));
-	to_sleep = (int32_t)(at[1] - (room + 14));
-	to_pages = (int32_t)(at[0] - (room + sizeof(code)));
-	memcpy(code + 5, &ms, 4);
-	memcpy(code + 10, &to_sleep, 4);
-	memcpy(code + 16, &to_pages, 4);
-	memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
+	memcpy(gpa(room - KERNEL_BASE), code, size);
 	memcpy(call + 1, &to_room, 4);
-	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
+	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later%s\n", ms, priority != 0 ? ", by a thread of their own" : "");
 }
 
 /*
@@ -474,6 +507,129 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
 		memcpy(places[i], &value, 4);
 	}
 	fprintf(stderr, "kcboot: page chunk found %d times, %s\n", found, one ? "now 16 MB" : "left as it is");
+}
+
+/*
+ * UVM_VMM_FAST_IPI=1: before each interrupt to another processor the kernel reads the APIC's command register, two exits,
+ * to wait until the last one is out, unless it has an x2APIC (lapic_send_ipi). Ours is always out, so it never waits.
+ */
+static void
+no_pending_ipi(const uint8_t *kc, size_t kc_size)
+{
+	uint64_t start, end, x2apic, x2apic_end;
+	uint8_t *p, *place = NULL;
+	int32_t offset;
+	int found = 0;
+
+	if (symbol_range(kc, kc_size, "_lapic_send_ipi", &start, &end) && symbol_range(kc, kc_size, "_is_x2apic", &x2apic, &x2apic_end) &&
+	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x1000) {
+		p = gpa(start - KERNEL_BASE);
+		/* cmpl $0, _is_x2apic(%rip), then jne past the wait or je to it */
+		for (uint64_t i = 0; i + 9 <= end - start; i++) {
+			memcpy(&offset, p + i + 2, 4);
+			if (p[i] == 0x83 && p[i + 1] == 0x3d && p[i + 6] == 0 && start + i + 7 + (uint64_t)(int64_t)offset == x2apic &&
+			    (p[i + 7] == 0x75 || p[i + 7] == 0x74)) {
+				place = p + i + 7;
+				found++;
+			}
+		}
+	}
+	if (found == 1 && place[0] == 0x75)
+		place[0] = 0xeb;
+	else if (found == 1)
+		place[0] = place[1] = 0x90;
+	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
+}
+
+/*
+ * UVM_VMM_LAZY_TIMER=1: at each switch to a thread the kernel sets the APIC's timer to the end of the thread's 10 ms, and
+ * at each switch to idle it turns the timer off: three or four exits each. Here a timer that goes off earlier than
+ * needed stays as it is, and nothing turns it off. When it goes off, the kernel looks for what is due and sets it again.
+ *
+ * rtc_timer_lapic holds the two functions for the timer. In front of them go these two, in the unused end of the kernel's
+ * text, with the time for which each processor's timer is set in the unused end of its data.
+ */
+extern const uint8_t lazy[] __asm__("uvm_lazy_timer"), lazy_config[] __asm__("uvm_lazy_timer_config"), lazy_end[] __asm__("uvm_lazy_timer_end");
+#define LAZY_CPU_NUMBER 0x1111111111111111ull
+#define LAZY_SET_FOR 0x2222222222222222ull
+#define LAZY_SET 0x3333333333333333ull
+#define LAZY_CONFIG 0x4444444444444444ull
+__asm__(
+"	.data\n"
+"	.globl uvm_lazy_timer\n"
+"	.globl uvm_lazy_timer_config\n"
+"	.globl uvm_lazy_timer_end\n"
+"uvm_lazy_timer:\n"		/* uint64_t set(uint64_t deadline, uint64_t now): the time it's set for; deadline 0 is off */
+"	xorl	%eax, %eax\n"
+"	testq	%rdi, %rdi\n"
+"	je	3f\n"
+"	pushq	%rdi\n"
+"	pushq	%rsi\n"
+"	pushq	%rbx\n"
+"	movabsq	$0x1111111111111111, %rax\n"
+"	callq	*%rax\n"
+"	movl	%eax, %eax\n"
+"	movabsq	$0x2222222222222222, %rbx\n"
+"	leaq	(%rbx,%rax,8), %rbx\n"
+"	movq	8(%rsp), %rsi\n"
+"	movq	16(%rsp), %rdi\n"
+"	movq	(%rbx), %rax\n"
+"	cmpq	%rdi, %rax\n"
+"	ja	1f\n"
+"	leaq	1000000(%rsi), %rcx\n"	/* within 1 ms it may be about to go off, or have gone off a little early */
+"	cmpq	%rcx, %rax\n"
+"	ja	2f\n"
+"1:	movabsq	$0x3333333333333333, %rax\n"
+"	callq	*%rax\n"
+"	movq	%rax, (%rbx)\n"
+"2:	popq	%rbx\n"
+"	popq	%rsi\n"
+"	popq	%rdi\n"
+"3:	retq\n"
+"uvm_lazy_timer_config:\n"
+"	pushq	%rbx\n"
+"	movabsq	$0x1111111111111111, %rax\n"
+"	callq	*%rax\n"
+"	movl	%eax, %eax\n"
+"	movabsq	$0x2222222222222222, %rbx\n"
+"	movq	$0, (%rbx,%rax,8)\n"
+"	popq	%rbx\n"
+"	movabsq	$0x4444444444444444, %rax\n"
+"	jmpq	*%rax\n"
+"uvm_lazy_timer_end:\n"
+"	.text\n"
+);
+
+static void
+lazy_timer(const uint8_t *kc, size_t kc_size)
+{
+	const size_t size = (size_t)(lazy_end - lazy);
+	uint64_t cpu_number, table, end, text = 0, data = 0, code, times, was[2], value;
+
+	if (!symbol_range(kc, kc_size, "_cpu_number", &cpu_number, &end) || !symbol_range(kc, kc_size, "_rtc_timer_lapic", &table, &end) ||
+	    table < KERNEL_BASE || table + sizeof(was) - KERNEL_BASE > lowmem || (code = text_end(kc, cpu_number, size, &text)) == 0 ||
+	    (times = text_end(kc, table, VM_MAXCPU * 8, &data)) == 0) {
+		fprintf(stderr, "kcboot: the timer as usual, no symbols or no room\n");
+		return;
+	}
+	memcpy(was, gpa(table - KERNEL_BASE), sizeof(was));
+	if (was[0] < text || was[0] >= code || was[1] < text || was[1] >= code) {
+		fprintf(stderr, "kcboot: the timer as usual, its functions aren't where they should be\n");
+		return;
+	}
+	uint8_t *p = gpa(code - KERNEL_BASE);
+	memcpy(p, lazy, size);
+	for (size_t i = 0; i + 8 <= size; i++) {
+		memcpy(&value, p + i, 8);
+		value = value == LAZY_CPU_NUMBER ? cpu_number : value == LAZY_SET_FOR ? times : value == LAZY_SET ? was[1] :
+		    value == LAZY_CONFIG ? was[0] : 0;
+		if (value != 0)
+			memcpy(p + i, &value, 8);
+	}
+	was[0] = code + (uint64_t)(lazy_config - lazy);
+	was[1] = code;
+	memcpy(gpa(table - KERNEL_BASE), was, sizeof(was));
+	fprintf(stderr, "kcboot: the timer is only set when it has to go off earlier\n");
 }
 
 /*
@@ -585,17 +741,67 @@ listed(const char *list, const char *name, size_t name_len)
  * With UVM_VMM_TRIM=1, what stays out of the kext list: keys the kernel doesn't read, the matching entries for the provider classes
  * in UVM_VMM_DROP_CLASSES, and those of the bundles in UVM_VMM_DROP_DRIVERS. The bundles themselves stay listed.
  * The drivers in UVM_VMM_EARLY_CLASSES (their IOClass) don't wait for BSD's start any more.
+ * With UVM_VMM_KEXTS=FILE only the bundles in FILE stay, one to a line, and those that they need.
  */
+static struct kext_choice {
+	const char *classes, *drivers, *early;
+	char *kexts;
+	size_t count;
+	struct { const char *bundle; size_t len; } gone[1024];
+} choice;
+
+static bool
+kept_kext(const char *bundle, size_t len)
+{
+	if (listed("com.apple.kernel*,com.apple.kpi.*", bundle, len))
+		return true;
+	for (const char *c = choice.kexts; *c; c += strcspn(c, "\n"), c += *c == '\n')
+		if (strcspn(c, "\n") == len && memcmp(c, bundle, len) == 0)
+			return true;
+	return false;
+}
+
 static int
 may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len, const char *name, size_t name_len)
 {
-	const char *const *drop = ctx;
-
+	(void)ctx;
+	if (what == KC_TRIM_GONE && choice.count < sizeof(choice.gone) / sizeof(choice.gone[0]) &&
+	    (choice.gone[choice.count].bundle = strndup(bundle, bundle_len)) != NULL)
+		choice.gone[choice.count++].len = bundle_len;
+	if (what == KC_TRIM_KEXT || what == KC_TRIM_LIBRARY)
+		return choice.kexts != NULL && !kept_kext(bundle, bundle_len);
 	if (what == KC_TRIM_WAIT)
-		return name != NULL && listed(drop[2], name, name_len);
+		return name != NULL && listed(choice.early, name, name_len);
 	if (what != KC_TRIM_PERSONALITY)
 		return what == KC_TRIM_KEY;
-	return listed(drop[1], bundle, bundle_len) || (name != NULL && listed(drop[0], name, name_len));
+	return listed(choice.drivers, bundle, bundle_len) || (name != NULL && listed(choice.classes, name, name_len));
+}
+
+static int
+is_gone(void *ctx, const char *bundle, size_t len)
+{
+	(void)ctx;
+	for (size_t i = 0; i < choice.count; i++)
+		if (choice.gone[i].len == len && memcmp(choice.gone[i].bundle, bundle, len) == 0)
+			return 1;
+	return 0;
+}
+
+static char *
+read_text(const char *name)
+{
+	char *text = NULL;
+	size_t room = 0;
+	FILE *f = fopen(name, "r");
+
+	if (f == NULL || getdelim(&text, &room, 0, f) <= 0) {
+		fprintf(stderr, "kcboot: %s: %s\n", name, f == NULL ? strerror(errno) : "empty");
+		free(text);
+		text = NULL;
+	}
+	if (f != NULL)
+		fclose(f);
+	return text;
 }
 
 static void
@@ -606,14 +812,18 @@ trim_kext_list(const uint8_t *segment)
 	for (uint32_t i = 0; i < *(const uint32_t *)(segment + 64); i++)
 		if (strncmp((const char *)segment + 72 + 80 * i, "__info", 16) == 0)
 			at = *(const uint64_t *)(segment + 72 + 80 * i + 32);
-	const char *drop[] = {getenv("UVM_VMM_DROP_CLASSES"), getenv("UVM_VMM_DROP_DRIVERS"), getenv("UVM_VMM_EARLY_CLASSES")};
+	choice.classes = getenv("UVM_VMM_DROP_CLASSES"), choice.drivers = getenv("UVM_VMM_DROP_DRIVERS"), choice.early = getenv("UVM_VMM_EARLY_CLASSES");
+	if (getenv("UVM_VMM_KEXTS") != NULL)
+		choice.kexts = read_text(getenv("UVM_VMM_KEXTS"));
 
 	if (at < vmaddr || at >= vmaddr + vmsize)
 		return;
 	char *list = gpa(at - KERNEL_BASE);
 	size_t room = vmaddr + vmsize - at, was = strnlen(list, room);
 	double before = seconds();
-	size_t now = kc_trim_prelink_info(list, room, may_go, drop);
+	size_t now = kc_trim_prelink_info(list, room, may_go, NULL);
+	if (now == was)
+		choice.count = 0;
 	fprintf(stderr, "kcboot: kext list %zu bytes, was %zu (%.0f ms)\n", now, was, (seconds() - before) * 1e3);
 }
 
@@ -623,7 +833,8 @@ kcboot(void)
 	struct stat st;
 	const uint8_t *kc;
 	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
-	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0;
+	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0, loaded_link[3] = {0};
+	bool link_out = false;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -658,6 +869,8 @@ kcboot(void)
 					lc += size;
 					continue;
 				}
+				if (strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0)
+					loaded_link[0] = vmaddr, loaded_link[1] = fileoff, loaded_link[2] = filesize;
 				if (strncmp((const char *)lc + 8, "__PRELINK_INFO", 16) == 0 && trim != NULL && *trim == '1')
 					kext_list = lc;
 				else if (copies.count < 64) {
@@ -699,21 +912,39 @@ kcboot(void)
 			load_segment(fd, link_vm, link_off, link_file);
 			lo = link_vm < lo ? link_vm : lo;
 			hi = link_vm + link_size > hi ? link_vm + link_size : hi;
+			loaded_link[0] = link_vm, loaded_link[1] = link_off, loaded_link[2] = link_file;
 			fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
-		} else
+		} else {
+			link_out = true;
 			fprintf(stderr, "kcboot: no __LINKEDIT in memory (%.0f ms)\n", (seconds() - before) * 1e3);
+		}
+	}
+	if (choice.count != 0) {
+		const char *why = "";
+		double before = seconds();
+		int out = kc_leave_out(guest, lowmem, mh_vm - KERNEL_BASE, link_out ? 0 : loaded_link[0] - KERNEL_BASE, loaded_link[1], loaded_link[2], is_gone, NULL, &why);
+		if (out < 0)
+			fprintf(stderr, "kcboot: every kext stays: %s\n", why);
+		else
+			fprintf(stderr, "kcboot: %d kexts left out (%.0f ms)\n", out, (seconds() - before) * 1e3);
 	}
 	uvm_mark("kernel collection copied");
 	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
 	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
 	if (fresh != NULL && *fresh == '1')
 		skip_zeroing(kc, (size_t)st.st_size);
-	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
-		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
+	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
+	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
+	if (later > 0 || priority > 0)
+		free_pages_later(kc, (size_t)st.st_size, later, priority);
 
 	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
 		small_page_chunks(kc, (size_t)st.st_size);
 
+	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
+		no_pending_ipi(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
+		lazy_timer(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 

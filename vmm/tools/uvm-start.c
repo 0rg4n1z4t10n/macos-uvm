@@ -6,13 +6,16 @@
  * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
  *
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
- * FOREGROUND), and
+ * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
+ * ../kernel/sets/product.txt, UVM_VMM_LINKEDIT, UVM_VMM_LOWMEM, UVM_VMM_SET, UVM_VMM_FAST_IPI, UVM_VMM_READ_NOW,
+ * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
+ *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
- * Stopping: SIGTERM is the guest's power button (a graceful stop), SIGQUIT powers the VM off; uvm-start passes
- * SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
+ * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
+ * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
  * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
  * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
  * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
@@ -176,7 +179,7 @@ int
 main(int argc, char **argv)
 {
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
-	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], preserve[4096] = "--preserve-env=";
+	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
 	const char *netkey = getenv("NETKEY"), *net = getenv("NET");
 	char *args[64];
 	int n = 0, fd;
@@ -243,6 +246,22 @@ main(int argc, char **argv)
 	setenv("UVM_VMM_TRIM", env_or("TRIM", "1"), 1);
 	setenv("UVM_VMM_DROP_CLASSES", env_or("UVM_VMM_DROP_CLASSES", "IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"), 1);
 	setenv("UVM_VMM_PAGE_CHUNK", env_or("UVM_VMM_PAGE_CHUNK", "1"), 1);
+	snprintf(kexts, sizeof(kexts), "%s/kexts.txt", here);
+	if (access(kexts, R_OK) != 0)
+		snprintf(kexts, sizeof(kexts), "%s/../kernel/sets/product.txt", here);
+	const char *product[][2] = {
+		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
+		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
+		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+	};
+	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
+		const char *v = env_or(product[i][0], product[i][1]);
+
+		if (*v == '\0')
+			unsetenv(product[i][0]);
+		else
+			setenv(product[i][0], v, 1);
+	}
 
 	if (vm_running()) {
 		fprintf(stderr, "another VM is still running, not starting a second one\n");
@@ -268,7 +287,9 @@ main(int argc, char **argv)
 		args[n++] = preserve;
 	}
 	args[n++] = core;
-	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-P"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	if (getenv("PAUSE_EXIT") != NULL && *getenv("PAUSE_EXIT") != '\0')
+		args[n++] = "-P";
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
@@ -303,10 +324,13 @@ main(int argc, char **argv)
 		args[n++] = "-s"; args[n++] = vsock;
 	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
-	const char *bootargs = getenv("BOOT_ARGS");
+	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=2048%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
+	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
+	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
-		bootargs = atoi(cpus) <= 1 ? "serial=0" : "serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1";
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s", vmdir, uuid, bootargs);
+		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 

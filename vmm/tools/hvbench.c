@@ -2,7 +2,8 @@
 // host, for each way uvm-vmm could back guest RAM and run a vCPU.
 // Build: clang -O2 -o hvbench hvbench.c -framework Hypervisor
 //        codesign -f -s - --entitlements hv.entitlements hvbench
-// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick]...
+// Run:   ./hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick|par]...
+// par: first writes from 1, 2 and 4 vCPUs at once, each on its own part of MB or all on the same MB.
 // Every row runs in its own process, and each gives up after SECONDS.
 #include <Hypervisor/hv.h>
 #include <Hypervisor/hv_vmx.h>
@@ -40,7 +41,8 @@ static double now_us(void) {
 #define CHECK(x) do { hv_return_t r_ = (x); if (r_ != HV_SUCCESS) { \
     printf("FAIL %s = 0x%x\n", #x, (unsigned)r_); fflush(stdout); _exit(1); } } while (0)
 
-static hv_vcpuid_t g_vcpu;
+static __thread hv_vcpuid_t g_vcpu;
+static __thread uint64_t g_entry = CODE;
 static volatile int g_have_vcpu, g_stop, g_done;
 static volatile unsigned long g_exits;
 static volatile unsigned g_reason;
@@ -134,7 +136,7 @@ struct counts { unsigned long total, ept, irq, insn; };
 static struct counts drive(run_fn run, int reads) {
     static volatile uint64_t sink;
     struct counts c = {0, 0, 0, 0};
-    hv_vcpu_write_register(g_vcpu, HV_X86_RIP, CODE);
+    hv_vcpu_write_register(g_vcpu, HV_X86_RIP, g_entry);
     for (;;) {
         hv_return_t r = run(g_vcpu);
         if (g_stop) _exit(3);
@@ -397,6 +399,62 @@ static int test_kick(const char *run_name) {
     return 0;
 }
 
+static struct { uint64_t start, pages; double us; unsigned long ept; } g_par[16];
+static pthread_mutex_t g_par_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_par_cond = PTHREAD_COND_INITIALIZER;
+static int g_par_ready, g_par_go;
+
+static void par_wait(int threads) {
+    pthread_mutex_lock(&g_par_lock);
+    if (++g_par_ready == threads + 1) { g_par_go = 1; pthread_cond_broadcast(&g_par_cond); }
+    while (!g_par_go) pthread_cond_wait(&g_par_cond, &g_par_lock);
+    pthread_mutex_unlock(&g_par_lock);
+}
+static int g_par_threads;
+
+static void *par_vcpu(void *arg) {
+    int i = (int)(intptr_t)arg;
+    vcpu_setup();
+    g_entry = CODE + 10;
+    hv_vcpu_write_register(g_vcpu, HV_X86_RDI, g_par[i].start);
+    hv_vcpu_write_register(g_vcpu, HV_X86_RCX, g_par[i].pages);
+    par_wait(g_par_threads);
+    double t0 = now_us();
+    struct counts c = drive(run_old, READ_BARE);
+    g_par[i].us = now_us() - t0;
+    g_par[i].ept = c.ept;
+    hv_vcpu_destroy(g_vcpu);
+    return NULL;
+}
+
+static int test_par(int threads, const char *how, size_t mb) {
+    size_t n = mb * MB, pages = n / PAGE;
+    int same = !strcmp(how, "same");
+    pthread_t t[16];
+    vm_setup();
+    uint8_t *p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (p == MAP_FAILED) { printf("no memory: %s\n", strerror(errno)); return 1; }
+    CHECK(hv_vm_map(p, RAM_GPA, n, HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC));
+    static const uint8_t code[] = {0xbf, 0, 0, 0, 0, 0xb9, 0, 0, 0, 0,
+                                   0x89, 0x3f, 0x81, 0xc7, 0x00, 0x10, 0x00, 0x00, 0x49, 0x75, 0xf5, 0xf4};
+    memcpy(g_code + CODE, code, sizeof code);
+    g_par_threads = threads;
+    for (int i = 0; i < threads; i++) {
+        g_par[i].start = RAM_GPA + (same ? 0 : (uint64_t)i * (pages / (size_t)threads) * PAGE);
+        g_par[i].pages = same ? pages : pages / (size_t)threads;
+        pthread_create(&t[i], NULL, par_vcpu, (void *)(intptr_t)i);
+    }
+    par_wait(threads);
+    double t0 = now_us();
+    for (int i = 0; i < threads; i++) pthread_join(t[i], NULL);
+    double wall = now_us() - t0;
+    unsigned long ept = 0;
+    printf("%-5d %-5s %8zu %9.1f %9.0f %8.3f  ", threads, how, pages, wall / 1000, pages / (wall / 1e6), wall / (double)pages);
+    for (int i = 0; i < threads; i++) { printf(" %.0f ms/%lu", g_par[i].us / 1000, g_par[i].ept); ept += g_par[i].ept; }
+    printf("  (%lu exits)\n", ept);
+    return 0;
+}
+
 static int g_argc;
 static char **g_argv;
 
@@ -410,6 +468,8 @@ static void *child(void *arg) {
         rc = test_exit(g_argv[4], g_argv[5], g_argv[6], (uint32_t)strtoul(g_argv[7], NULL, 10));
     else if (!strcmp(what, "vmcs"))
         rc = test_vmcs();
+    else if (!strcmp(what, "par") && g_argc == 7)
+        rc = test_par(atoi(g_argv[4]), g_argv[5], (size_t)strtoul(g_argv[6], NULL, 10));
     else if (!strcmp(what, "kick") && g_argc == 5)
         rc = test_kick(g_argv[4]);
     fflush(stdout);
@@ -474,19 +534,20 @@ int main(int argc, char **argv) {
         else if (c == 't') secs = atoi(optarg);
         else if (c == 'b') only_backing = optarg;
         else if (c == 'r') only_run = optarg;
-        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick]...\n"); return 2; }
+        else { fprintf(stderr, "usage: hvbench [-m MB] [-n EXITS] [-t SECONDS] [-b BACKING] [-r run|until] [mem|exit|vmcs|kick|par]...\n"); return 2; }
     }
     mb = (mb + 1) & ~1ul;
     if (mb < 2 || mb > 2048 || n < 1 || n > 100000000 || secs < 1) { fprintf(stderr, "hvbench: MB is 2 to 2048, EXITS 1 to 1e8\n"); return 2; }
     if (_NSGetExecutablePath(g_self, &len)) { fprintf(stderr, "hvbench: path too long\n"); return 2; }
     snprintf(g_secs, sizeof g_secs, "%d", secs);
     all = optind == argc;
-    int mem = all, ex = all, vmcs = all, kick = all;
+    int mem = all, ex = all, vmcs = all, kick = all, par = all;
     for (int i = optind; i < argc; i++) {
         mem |= !strcmp(argv[i], "mem");
         ex |= !strcmp(argv[i], "exit");
         vmcs |= !strcmp(argv[i], "vmcs");
         kick |= !strcmp(argv[i], "kick");
+        par |= !strcmp(argv[i], "par");
     }
     char num[16];
     if (mem) {
@@ -517,6 +578,15 @@ int main(int argc, char **argv) {
     if (kick) {
         printf("\nhv_vcpu_interrupt\n");
         for (int r = 0; r < 2; r++) spawn("kick", runs[r], NULL, NULL, NULL);
+    }
+    if (par) {
+        printf("\nfirst writes from several vCPUs at once, %lu MB: own part each (own) or all the same pages (same)\n", mb);
+        printf("%-5s %-5s %8s %9s %9s %8s   %s\n", "vcpus", "how", "distinct", "wall ms", "pages/s", "us/page", "each vCPU: ms/exits");
+        snprintf(num, sizeof num, "%lu", mb);
+        static const char *const counts[] = {"1", "2", "4", "8"};
+        for (int k = 0; k < 4; k++)
+            for (int h = 0; h < 2; h++)
+                if (k > 0 || h == 0) spawn("par", counts[k], h ? "same" : "own", num, NULL);
     }
     fflush(stdout);
     return 0;

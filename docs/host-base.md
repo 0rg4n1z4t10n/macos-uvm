@@ -7,9 +7,12 @@ Pedro's two modes, beside today's recovery image from Apple:
 2. **Image:** an image made from the host's files, with its own kernel. It runs on another Mac with the same kind of processor,
    whatever macOS that Mac has.
 
-**State, 2026-12-24, 17:00Z: no VM has started from a host's own files or kernel yet.** Both modes are written and pass their tests on Linux;
-script 011 tries them on a Mac. What has started, on macOS 15 and 26, is the same kind of disk filled with the files of the **recovery system** that
-the Mac keeps on its Recovery volume, with recovery's kernel. That needs no download either. It is now the default base (`vmm/ci/mkbase.sh`).
+**State, 2026-12-24, 22:00Z:** VMs have started from a **map** of a Mac's files, with no disk made and nothing copied: recovery's files, and
+recovery's with the host's own library cache, both with recovery's kernel. The map took 9 s to make for recovery alone and 3 s with the host's cache;
+the first command came after 6.4 s and, with the host's cache and Apple's launchd jobs, 9.6 s, or 6.2 s once the Mac had read the cache **[M]**
+(51629418427-xcode, 501.log, 502.log, 505.log; settings of 17:00Z, so slower than today's). **Not tried yet:** the host's own kernel, and the whole
+of the host's system volume as the root. Script 010 tries both and compares the two modes. Recovery's files as an HFS+ disk are the default base
+(`vmm/ci/mkbase.sh`); the Mac keeps them on its Recovery volume, so that needs no download either.
 
 Marks below: **[M]** measured on a Mac, with the log, **[L]** tested on Linux, **[S]** read in Apple's published source, **[E]** expected.
 
@@ -19,7 +22,7 @@ Marks below: **[M]** measured on a Mac, with the log, **[L]** tested on Linux, *
 |---|---|---|
 | Recovery's disk image, on the Recovery volume | 1.2 GB **[M]** (59 of our runs took it from there) | today's base, no download needed |
 | The same on macOS 26.7.3 | 1.46 GB **[M]** (51532098847-hosts, 006.log) | the same; `get-basesystem.sh` once missed it there and downloaded |
-| Kernel collection for starting up, `BootKernelExtensions.kc` | 66 MB in recovery **[M]** (51445212982-uvm-vmm); the host's own not looked at yet | the kernel |
+| Kernel collection for starting up, `BootKernelExtensions.kc` | 66 MB in recovery **[M]** (51445212982-uvm-vmm); the host's own: script 010 | the kernel |
 | Library cache, `dyld_shared_cache_x86_64h*` | **4.98 GB** in 7 files **[M]** (51430721232-xcode, 001.log); recovery's is 0.89 GB **[M]** | every program needs it |
 
 - The library cache decides an image's size. The host's holds the libraries of all of macOS, recovery's a fifth of that. All parts have
@@ -190,7 +193,7 @@ packed, `UVM_VMM_PAGES_LATER=5000` was on, and that Mac was slow and uneven.
 
 - **The threads made it about ten times slower.** They were added without a measurement on a Mac. Only about 30 s of the ten minutes were spent
   computing (kboot 077), the rest was waiting. For what isn't known yet: the reads through the mounted disk image, or the writes in any order into one file.
-- Now one thread copies again, and hashes each file on the way, so 48,000 files are opened once and not twice **[L]**. Script 010 times that on a Mac, with 1 to 8
+- Now one thread copies again, and hashes each file on the way, so 48,000 files are opened once and not twice **[L]**. Script 011 times that on a Mac, with 1 to 8
   threads and with Apple's packed image mounted directly, and records what the slow case waits for.
 - It happens once for each macOS version on a Mac. Every image after that starts from a clone of the base, which takes no time.
 
@@ -226,7 +229,7 @@ until no other job waits for an Intel Mac (`ci/turn.sh`).
 |---|---|---|
 | 004 to 007 | HFS+ against APFS with recovery's files, macOS 15. 007 is the one to run again | done |
 | 008 | The same with macOS 26 | done |
-| 010 | What the time to make the disk goes into. No VM | next |
-| 011 | The host's own kernel with recovery's files, then live mode. At most 7 starts | next |
+| 010 | The host's own kernel with recovery's files, live mode, an image of the host's files, against recovery's base. At most 9 starts | next |
+| 011 | What the time to make the disk goes into. No VM | next |
 | 001 | What an Intel Mac has. No VM | waiting |
 | 003 | An image made from the host's files, and started | waiting |

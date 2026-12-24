@@ -1,24 +1,32 @@
-# What the time to make recovery's HFS+ disk goes into. No VM. Each copy starts from a fresh mount and gets at most 100 s.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build || exit 1
-hostfs=$H/build/hostfs mnt=$PWD/speed; mkdir -p "$mnt"
-( time "$B/get-basesystem.sh" ) 2>&1 | grep "image\|real"
-attach() { # raw or dmg
-  sudo umount "$mnt" 2> /dev/null; [ -n "${dev:-}" ] && hdiutil detach "$dev" > /dev/null
-  if [ "$1" = raw ]; then dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
-  else dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly "$1" | awk 'NR==1 {print $1}'); fi
-  vol=$(python3 "$W/vmm/recovery/volumes.py" "$dev" | awk -F'\t' '$2 != "Preboot" {print $1; exit}'); sudo mount -t apfs -o rdonly,nobrowse "/dev/$vol" "$mnt"
-}
-try() { # NAME SOURCE COPIERS [SUMS]
-  attach "$2"; rm -f speed.img*
-  sudo env HOSTFS_COPIERS="$3" perl -e 'alarm shift; exec @ARGV' 100 "$hostfs" copy speed.map speed.img ${4:+speed.sums} & local pid=$! t0; t0=$(now)
-  sleep 8; if [ -n "$(pgrep -x hostfs)" ]; then
-    { sudo sample "$(pgrep -x hostfs)" 2 -mayDie; for p in $(pgrep diskimages-helper) $(pgrep diskimagesiod); do sudo sample "$p" 2 -mayDie; done; } > "log/sample-$1.txt" 2>&1; fi
-  wait $pid; local rc=$?; echo "SPEED $1: $(echo "$(now) - $t0" | bc | cut -c1-5) s, exit $rc, $(sudo stat -f %b speed.img* | awk '{print int($1 / 2048)}') MB written"
-}
-attach raw; sudo env ROOT="$mnt" GUEST="$W/vmm/guest/build" "$H/base-spec.sh" recovery > speed.spec
-for i in 1 2; do ( time sudo "$hostfs" map speed.spec speed.map ) 2>&1 | grep -o '"files": [0-9]*\|real.*'; done
-try one-sums raw 1 sums; try one raw 1; try one-again raw 1; try two raw 2; try four raw 4; try eight raw 8
-rec=$(diskutil list | awk '/Recovery/ {print $NF; exit}'); sudo perl -e 'alarm shift; exec @ARGV' 60 diskutil mount readOnly "$rec"
-dmg=$(sudo find "$(diskutil info "$rec" | awk -F': *' '/Mount Point/ {print $2}')" -maxdepth 3 -name BaseSystem.dmg | head -1); sudo cp "$dmg" speed.dmg; sudo chown "$USER" speed.dmg; sudo diskutil unmount "$rec"
-try dmg-one speed.dmg 1 sums; try dmg-four speed.dmg 4 sums
-sudo umount "$mnt"; hdiutil detach "$dev" > /dev/null; sudo rm -f speed.img* speed.dmg speed.map speed.sums
+# Does this Mac's own kernel start a VM, and then its own files, read as the VM runs, and how do both modes compare? Nine starts at most,
+# on macos-15-intel, all with direct-boot.sh's defaults: recovery's base, the same files with the host's kernel, live mode, an image of the host's files.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build && "$B/mkbase.sh" rec || exit 1
+export NET=1 NETKEY=$KEY
+ls -lO /System/Library/KernelCollections; shasum -a 256 "$HOSTKC" rec/boot.kc
+for k in "$HOSTKC" rec/boot.kc; do echo "-- $k"; python3 "$H/ci/kcinfo.py" "$k" virtio filesystems IOStorageFamily Networking AppleACPI IOPCI BSDClient; done
+log="MORE_BOOT_ARGS=serial=3" off="UVM_VMM_KEXTS= UVM_VMM_LINKEDIT= UVM_VMM_LOWMEM= UVM_VMM_SET= UVM_VMM_PAGES_LATER="
+says() { grep -a "Darwin Kernel Version\|mountroot\|panic\|BSD root\|UVM-PID1" "vm-$1/serial.log" | head -8 | cut -c1-200; }
+up() { [ -s "vm-$1/ready.json" ]; }
+base() { boot "$1" "$B/direct-boot.sh" "$2/disk.img" "vm-$1"; }
+live() { "$H/hostbase.sh" live "$VMDIR"; }
+image() { "$H/hostbase.sh" boot image "$VMDIR"; }
+
+base rec-1 rec; down rec-1
+mkdir hostkc; ln rec/disk.img hostkc/; cp rec/boot-uuid hostkc/; cp "$HOSTKC" hostkc/boot.kc; chmod u+w hostkc/boot.kc
+export LIMIT=60
+base hostkc hostkc
+if ! up hostkc; then down hostkc; for i in $log $off; do export "$i"; done; base hostkc-log hostkc; says hostkc-log; up hostkc-log || { export KERNEL=$PWD/rec/boot.kc; echo "live mode goes on with recovery's kernel"; }; down hostkc-log
+else guest hostkc 'uname -v; sysctl kern.uuid kern.osversion; mount'; down hostkc; fi
+unset UVM_VMM_KEXTS UVM_VMM_LINKEDIT UVM_VMM_LOWMEM UVM_VMM_SET UVM_VMM_PAGES_LATER MORE_BOOT_ARGS
+
+look='uname -v; sw_vers; mount; df -m /; ls / /System/Library | head -80 | tr "\n" " "; ls -l /System/Library/dyld; /usr/bin/true && echo true runs; /bin/zsh -c "echo zsh runs"; /usr/bin/python3 --version; /usr/bin/git --version; /usr/bin/ssh -V; ls /usr/bin | wc -l'
+( time VMM_CORE=/usr/bin/true "$H/hostbase.sh" live vm-map ) 2>&1; ls -l "$HOME"/Library/Caches/macos-uvm/host/*
+boot live-1 live
+if ! up live-1; then down live-1; MORE_BOOT_ARGS=serial=3 boot live-log live; says live-log; tail -c 6000 vm-live-log/serial.log; up live-log && guest live-log "$look"; down live-log; exit; fi
+guest live-1 "$look"; down live-1
+boot live-2 live; down live-2; base rec-2 rec; down rec-2
+
+df -g . | tail -1; ( time perl -e 'alarm shift; exec @ARGV' 400 "$H/hostbase.sh" image image small ) 2>&1; ls -ls image; du -sm image
+[ -f image/image.json ] || exit
+boot image-1 image; up image-1 && guest image-1 "$look"; down image-1
+boot live-3 live; down live-3; boot image-2 image; down image-2

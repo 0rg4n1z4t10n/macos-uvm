@@ -1,1 +1,1 @@
-first=079  setup=""  # 1640 uvm-start against direct-boot.sh
+first=096  setup=""  # why the Mac slows, nbuf and CFG_MEM in turns

@@ -12,7 +12,10 @@
 		<string>7071</string>
 		<string>--take-over</string>
 		<string>/private/var/run/uvm-agent.sock</string>
+		<string>--layer-services</string>
 	</array>
+	<key>StandardErrorPath</key>
+	<string>/private/var/log/uvm-agent.log</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
