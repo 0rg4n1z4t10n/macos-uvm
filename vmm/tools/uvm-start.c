@@ -323,7 +323,7 @@ main(int argc, char **argv)
 		args[n++] = "-s"; args[n++] = vsock;
 	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
-	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
+	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=2048%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
 	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
 	const char *bootargs = getenv("BOOT_ARGS");
 	if (bootargs == NULL)

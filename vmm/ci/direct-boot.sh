@@ -7,7 +7,7 @@
 # VMDIR keeps this VM's files: the raw disk (for a .dmg), the kernel collection and boot UUID taken
 # from the image's Preboot volume, the VM's own system-id (made once, so the VM keeps one platform
 # UUID and no two VMs share one), serial.log, vsock/ and uvm-vmm.pid.
-# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1, only serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
+# Env: CPUS (4), MEM (4G), BOOT_ARGS (serial=0 delay_above_gb=1 nbuf=2048: few disk buffers at the start, process 1 raises kern.maxnbuf; only serial=0 with one CPU; serial=3 for a console on serial), FRESH_MEMORY (1: the loader skips pmap_init's zeroing), TRIM (1: the shorter driver
 # list without USB, Bluetooth and Thunderbolt drivers; 0 for USB passthrough), NET=1 (virtio-net through vmnet, as root),
 # VSOCK (1), NETKEY (the network entitlement our uvm-net carries, set in the collection),
 # UVM_VMM_PAGE_CHUNK (1; empty for the kernel's own way), the product's kernel setup, each one empty to turn it off (docs/boot-decisions.md §42):
@@ -73,7 +73,7 @@ export UVM_VMM_SET=${UVM_VMM_SET-vm_page_bucket_count=131072,preheat_min_bytes=3
 export UVM_VMM_READ_NOW=${UVM_VMM_READ_NOW-128} UVM_VMM_PAGES_LATER=${UVM_VMM_PAGES_LATER-5000} UVM_VMM_PAGES_PRIORITY=${UVM_VMM_PAGES_PRIORITY-20}
 for v in UVM_VMM_KEXTS UVM_VMM_LINKEDIT UVM_VMM_LOWMEM UVM_VMM_SET UVM_VMM_FAST_IPI UVM_VMM_READ_NOW UVM_VMM_PAGES_LATER UVM_VMM_PAGES_PRIORITY; do
   [ -n "${!v}" ] || unset "$v"; done
-fast="serial=0 delay_above_gb=1"; [ -n "${UVM_VMM_LOWMEM:-}" ] || fast+=" max_valid_dma_addr=512"
+fast="serial=0 delay_above_gb=1 nbuf=2048"; [ -n "${UVM_VMM_LOWMEM:-}" ] || fast+=" max_valid_dma_addr=512"
 [ -n "${UVM_VMM_LINKEDIT:-}" ] || fast+=" keepsyms=1"
 [ "${CPUS:-4}" -le 1 ] && fast="serial=0"
 bootargs=${BOOT_ARGS:-$fast}
