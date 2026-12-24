@@ -243,7 +243,7 @@ one Intel runner, single boots unless noted.
 ### Direct kernel boot: `-f kcboot` (2026-12-24 10:00Z)
 
 uvm-vmm starts macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
-(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback.
+(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback (`vmm/firmware/README.md`, "The fallback").
 
 One command, from Apple's recovery image as downloaded (`BaseSystem.dmg`) or from our own image (`.cdr`):
 
@@ -276,6 +276,13 @@ NVRAM controller registers (AppleEFINVRAM, which needs the EFI variable services
 Times (kboot 044, one Mac, 4 GB, 4 CPUs, guest-init's agent as process 1, dyld unpacked, serial=0):
 first command 9.2 to 13.4 s from VM start, average 11.4 s over five boots, against 22.6 and 26.7 s
 through firmware with the same image. Apple's own recovery image boots straight to launchd's services.
+With the KVM thread's second batch (kboot 047, same Mac): 8.2 to 9.7 s, average 8.95 s. Later Macs ran
+slower (9.6 to 17 s) and slow down as a session goes on; GitHub's Intel Macs have been lost after 11 to 17 VM
+starts, so a session stays near eight.
+
+The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
+serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s
+(median 12.6), shell after 26.4 to 36.2 s (median 28.1).
 
 Debug aids: `UVM_VMM_MEMDUMP=SECONDS,DIR` writes guest memory; `vmm/tools/kthreads.py` lists the kernel's
 threads in it with wait events and backtraces (offsets from the KDK's dSYM via `vmm/tools/kdkoffsets.py`);
