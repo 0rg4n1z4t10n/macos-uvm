@@ -1,0 +1,98 @@
+== 519
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST best-n first use of a page 3.28 us, arithmetic 42 ms
+ROW hfs-best-n     4.04 4.19 3.76 | guest: start 2.414208 process-1 1.809609 init 2.009759 mounted 2.417202 services 2.426027 data 2.484066 net 2.633 agent start 2.489023 listen 2.496039 now 2.500668
+kcboot: kext list 222462 bytes, was 4326396 (37 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.869 pmap_initialized | 2.128 kernproc | 2.231 gIOCatalogue | 2.285 kernelcache_uuid_valid | 2.540 real_ncpus | 2.543 real_ncpus | 2.544 real_ncpus | 2.971 nbuf_headers | 3.295 rootdev | 3.298 rootvp | 3.337 rootvnode | 
+AFTER best-n 5.21 mlock 1 MB 3.654 ok, wired 3756 MB | 5.23 started | 5.26 lookup (36 ms) | 5.33 connected | 5.40 answer HTTP/1.1 301
+AFTER best-n 5.21 mlock 1 MB 3.654 ok, wired 3756 MB | 5.23 started | 5.26 lookup (36 ms) | 5.33 connected | 5.40 answer HTTP/1.1 301
+select                            0.1 ms: 1200 of 1200, late by 1.401, 99% 4.164, worst 8.244, early 0
+select                            1.0 ms: 1200 of 1200, late by 1.112, 99% 2.647, worst 4.320, early 0
+select                           10.0 ms:  400 of  400, late by 1.925, 99% 3.762, worst 4.393, early 0
+kevent                            0.1 ms: 1200 of 1200, late by 2.044, 99% 7.398, worst 20.008, early 0
+kevent                            1.0 ms: 1200 of 1200, late by 1.972, 99% 3.938, worst 9.388, early 0
+kevent                           10.0 ms:  400 of  400, late by 2.054, 99% 6.448, worst 20.129, early 0
+kevent beside a longer one        0.1 ms: 1200 of 1200, late by 2.899, 99% 110.944, worst 227.893, early 0
+kevent beside a longer one        1.0 ms: 1200 of 1200, late by 2.261, 99% 66.625, worst 524.251, early 0
+kevent beside a longer one       10.0 ms:  400 of  400, late by 1.428, 99% 58.124, worst 68.017, early 0
+select                         1000.0 ms:   12 of   12, late by 2.036, 99% 2.219, worst 2.219, early 0
+select, busy                      0.1 ms: 1200 of 1200, late by 2.483, 99% 55.355, worst 84.931, early 0
+select, busy                      1.0 ms: 1200 of 1200, late by 10.831, 99% 43.520, worst 102.305, early 0
+select, busy                     10.0 ms:  400 of  400, late by 2.281, 99% 74.646, worst 85.955, early 0
+kevent, busy                      0.1 ms: 1200 of 1200, late by 3.104, 99% 53.129, worst 174.099, early 0
+kevent, busy                      1.0 ms: 1200 of 1200, late by 10.251, 99% 61.055, worst 109.233, early 0
+kevent, busy                     10.0 ms:  400 of  400, late by 2.247, 99% 66.937, worst 77.888, early 0
+beside a longer one, busy         0.1 ms: 1200 of 1200, late by 3.313, 99% 134.884, worst 623.711, early 0
+beside a longer one, busy         1.0 ms: 1200 of 1200, late by 3.378, 99% 121.350, worst 202.488, early 0
+beside a longer one, busy        10.0 ms:  400 of  400, late by 2.052, 99% 57.337, worst 59.544, early 0
+select, busy                   1000.0 ms:   12 of   12, late by 3.269, 99% 38.144, worst 38.144, early 0
+idle 15.9 s: late by 6.638 ms
+idle 16.1 s: late by 6.166 ms
+idle 30.0 s: late by 6.400 ms
+idle 50.0 s: late by 19.885 ms
+HOST best+lazy-n first use of a page 4.17 us, arithmetic 39 ms
+ROW hfs-best+lazy-n 2.77 2.91 2.76 | guest: start 2.189084 process-1 1.517417 init 1.767112 mounted 2.196509 services 2.213542 data 2.281099 net 2.581 agent start 2.288159 listen 2.296189 now 2.302638
+kcboot: kext list 222462 bytes, was 4326396 (50 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.839 pmap_initialized | 1.063 kernproc | 1.131 gIOCatalogue | 1.170 kernelcache_uuid_valid | 1.344 real_ncpus | 1.347 real_ncpus | 1.591 nbuf_headers | 1.942 rootdev | 1.946 rootvp | 1.975 rootvnode | 
+AFTER best+lazy-n 4.12 mlock 1 MB 3.618 ok, wired 3756 MB | 4.14 started | 4.19 lookup (50 ms) | 4.26 connected | 4.33 answer HTTP/1.1 301
+AFTER best+lazy-n 4.12 mlock 1 MB 3.618 ok, wired 3756 MB | 4.14 started | 4.19 lookup (50 ms) | 4.26 connected | 4.33 answer HTTP/1.1 301
+select                            0.1 ms: 1200 of 1200, late by 1.344, 99% 8.345, worst 26.934, early 0
+select                            1.0 ms: 1200 of 1200, late by 1.152, 99% 3.667, worst 7.488, early 0
+select                           10.0 ms:  400 of  400, late by 1.654, 99% 35.578, worst 36.647, early 0
+kevent                            0.1 ms: 1200 of 1200, late by 1.488, 99% 3.492, worst 5.123, early 0
+kevent                            1.0 ms: 1200 of 1200, late by 1.555, 99% 3.342, worst 46.481, early 0
+kevent                           10.0 ms:  400 of  400, late by 1.698, 99% 6.023, worst 7.047, early 0
+kevent beside a longer one        0.1 ms: 1200 of 1200, late by 1.501, 99% 31.248, worst 79.162, early 0
+kevent beside a longer one        1.0 ms: 1200 of 1200, late by 1.299, 99% 3.732, worst 53.973, early 0
+kevent beside a longer one       10.0 ms:  400 of  400, late by 1.366, 99% 2.130, worst 2.852, early 0
+select                         1000.0 ms:   12 of   12, late by 1.815, 99% 2.585, worst 2.585, early 0
+select, busy                      0.1 ms: 1200 of 1200, late by 2.981, 99% 49.871, worst 81.415, early 0
+select, busy                      1.0 ms: 1200 of 1200, late by 10.500, 99% 33.899, worst 93.138, early 0
+select, busy                     10.0 ms:  400 of  400, late by 0.853, 99% 36.953, worst 37.092, early 0
+kevent, busy                      0.1 ms: 1200 of 1200, late by 2.260, 99% 51.443, worst 66.887, early 0
+kevent, busy                      1.0 ms: 1200 of 1200, late by 2.242, 99% 80.942, worst 125.758, early 0
+kevent, busy                     10.0 ms:  400 of  400, late by 2.513, 99% 48.347, worst 63.570, early 0
+beside a longer one, busy         0.1 ms: 1200 of 1200, late by 3.402, 99% 38.192, worst 49.106, early 0
+beside a longer one, busy         1.0 ms: 1200 of 1200, late by 1.730, 99% 60.279, worst 85.896, early 0
+beside a longer one, busy        10.0 ms:  400 of  400, late by 1.730, 99% 51.921, worst 70.217, early 0
+select, busy                   1000.0 ms:   12 of   12, late by 3.194, 99% 38.906, worst 38.906, early 0
+idle 15.9 s: late by 6.681 ms
+idle 16.1 s: late by 6.710 ms
+idle 30.0 s: late by 6.280 ms
+idle 50.0 s: late by 6.267 ms
+kcboot: the timer is only set when it has to go off earlier
+HOST best-h1 first use of a page 1.81 us, arithmetic 41 ms
+ROW hfs-best-h1    4.73 4.91 4.71 | guest: start 4.186209 process-1 2.350526 init 2.886574 mounted 4.189455 services 4.198338 data 4.257386 net 4.421 agent start 4.262988 listen 4.268771 now 4.277098
+AFTER best-h1 31.42 200+0 records in | 31.42 200+0 records out | 31.42 209715200 bytes transferred in 24.248829 secs (8648467 bytes/sec) | 31.56 209715200 bytes transferred in 0.101102 secs (2074293288 bytes/sec) | 31.63 209715200 bytes transferred in 0.033060 secs (6343472474 bytes/sec) | 31.67 209715200 bytes transferred in 0.031236 secs (6713894225 bytes/sec) | 31.71 209715200 bytes transferred in 0.030621 secs (6848737794 bytes/sec) | 31.77 209715200 bytes transferred in 0.040863 secs (5132153782 bytes/sec) | 31.83 209715200 bytes transferred in 0.037642 secs (5571308645 bytes/sec) | 31.88 209715200 bytes transferred in 0.035311 secs (5939089802 bytes/sec) | 31.92 209715200 bytes transferred in 0.025301 secs (8288810719 bytes/sec) | 32.13 started | 32.17 lookup (43 ms) | 32.24 connected | 32.31 answer HTTP/1.1 301
+HOST best+hash4-h1 first use of a page 4.24 us, arithmetic 41 ms
+ROW hfs-best+hash4-h1 4.82 4.94 4.45 | guest: start 3.895282 process-1 3.264177 init 3.480540 mounted 3.898444 services 3.905983 data 3.958647 net 4.077 agent start 3.968308 listen 3.972660 now 3.976528
+AFTER best+hash4-h1 15.81 200+0 records in | 15.81 200+0 records out | 15.81 209715200 bytes transferred in 9.525364 secs (22016502 bytes/sec) | 15.89 209715200 bytes transferred in 0.037141 secs (5646460785 bytes/sec) | 15.96 209715200 bytes transferred in 0.046836 secs (4477649671 bytes/sec) | 16.01 209715200 bytes transferred in 0.026197 secs (8005313586 bytes/sec) | 16.08 209715200 bytes transferred in 0.048854 secs (4292692512 bytes/sec) | 16.11 209715200 bytes transferred in 0.024670 secs (8500818808 bytes/sec) | 16.15 209715200 bytes transferred in 0.024719 secs (8483967798 bytes/sec) | 16.18 209715200 bytes transferred in 0.022088 secs (9494530967 bytes/sec) | 16.21 209715200 bytes transferred in 0.024036 secs (8725045765 bytes/sec) | 16.22 started | 16.25 lookup (30 ms) | 16.32 connected | 16.39 answer HTTP/1.1 301
+HOST best+hash4-h2 first use of a page 2.15 us, arithmetic 43 ms
+ROW hfs-best+hash4-h2 3.25 3.45 3.25 | guest: start 2.501396 process-1 1.696332 init 1.969083 mounted 2.504044 services 2.511372 data 2.586816 net 2.911 agent start 2.594275 listen 2.610583 now 2.724865
+AFTER best+hash4-h2 13.02 200+0 records in | 13.02 200+0 records out | 13.02 209715200 bytes transferred in 8.136513 secs (25774579 bytes/sec) | 13.16 209715200 bytes transferred in 0.065532 secs (3200195324 bytes/sec) | 13.20 209715200 bytes transferred in 0.030348 secs (6910346646 bytes/sec) | 13.27 209715200 bytes transferred in 0.054680 secs (3835318215 bytes/sec) | 13.34 209715200 bytes transferred in 0.037994 secs (5519692583 bytes/sec) | 13.38 209715200 bytes transferred in 0.025992 secs (8068451831 bytes/sec) | 13.41 209715200 bytes transferred in 0.026705 secs (7853031268 bytes/sec) | 13.45 209715200 bytes transferred in 0.026531 secs (7904534318 bytes/sec) | 13.51 209715200 bytes transferred in 0.043211 secs (4853282729 bytes/sec) | 13.51 started | 13.55 lookup (32 ms) | 13.62 connected | 13.68 answer HTTP/1.1 301
+HOST best-h2 first use of a page 2.14 us, arithmetic 41 ms
+ROW hfs-best-h2    3.33 3.49 3.29 | guest: start 2.665771 process-1 2.052169 init 2.237450 mounted 2.668190 services 2.675565 data 2.727659 net 2.858 agent start 2.732780 listen 2.735422 now 2.746646
+AFTER best-h2 14.65 200+0 records in | 14.65 200+0 records out | 14.65 209715200 bytes transferred in 9.723599 secs (21567652 bytes/sec) | 14.73 209715200 bytes transferred in 0.038607 secs (5432051182 bytes/sec) | 14.82 209715200 bytes transferred in 0.036201 secs (5793077539 bytes/sec) | 14.85 209715200 bytes transferred in 0.020519 secs (10220537063 bytes/sec) | 14.89 209715200 bytes transferred in 0.022773 secs (9208940412 bytes/sec) | 14.92 209715200 bytes transferred in 0.022072 secs (9501413556 bytes/sec) | 14.95 209715200 bytes transferred in 0.024286 secs (8635230174 bytes/sec) | 14.98 209715200 bytes transferred in 0.023584 secs (8892265943 bytes/sec) | 15.02 209715200 bytes transferred in 0.025082 secs (8361183319 bytes/sec) | 15.02 started | 15.05 lookup (28 ms) | 15.12 connected | 15.18 answer HTTP/1.1 301
+HOST best-h3 first use of a page 9.74 us, arithmetic 41 ms
+ROW hfs-best-h3    2.50 2.60 2.45 | guest: start 2.034281 process-1 1.416592 init 1.685058 mounted 2.036203 services 2.040732 data 2.074276 net 2.182 agent start 2.078102 listen 2.084487 now 2.092043
+AFTER best-h3 13.51 200+0 records in | 13.51 200+0 records out | 13.51 209715200 bytes transferred in 9.561925 secs (21932320 bytes/sec) | 13.65 209715200 bytes transferred in 0.084121 secs (2493018390 bytes/sec) | 13.69 209715200 bytes transferred in 0.028139 secs (7452830591 bytes/sec) | 13.74 209715200 bytes transferred in 0.032224 secs (6508043694 bytes/sec) | 13.96 209715200 bytes transferred in 0.197949 secs (1059440563 bytes/sec) | 14.00 209715200 bytes transferred in 0.031556 secs (6645810622 bytes/sec) | 14.06 209715200 bytes transferred in 0.042402 secs (4945879911 bytes/sec) | 14.11 209715200 bytes transferred in 0.041608 secs (5040261488 bytes/sec) | 14.15 209715200 bytes transferred in 0.027356 secs (7666150022 bytes/sec) | 14.17 started | 14.35 lookup (155 ms) | 14.42 connected | 14.49 answer HTTP/1.1 301
+HOST best+hash4-h3 first use of a page 2.77 us, arithmetic 41 ms
+ROW hfs-best+hash4-h3 3.66 3.84 3.68 | guest: start 3.095163 process-1 2.253318 init 2.553861 mounted 3.099896 services 3.108606 data 3.164103 net 3.325 agent start 3.169435 listen 3.177254 now 3.186132
+AFTER best+hash4-h3 15.12 200+0 records in | 15.12 200+0 records out | 15.12 209715200 bytes transferred in 9.523060 secs (22021829 bytes/sec) | 15.31 209715200 bytes transferred in 0.137875 secs (1521053128 bytes/sec) | 15.37 209715200 bytes transferred in 0.047339 secs (4430072456 bytes/sec) | 15.44 209715200 bytes transferred in 0.034391 secs (6097967491 bytes/sec) | 15.48 209715200 bytes transferred in 0.025298 secs (8289793660 bytes/sec) | 15.54 209715200 bytes transferred in 0.048093 secs (4360617969 bytes/sec) | 15.58 209715200 bytes transferred in 0.037159 secs (5643725612 bytes/sec) | 15.62 209715200 bytes transferred in 0.025172 secs (8331288734 bytes/sec) | 15.66 209715200 bytes transferred in 0.025488 secs (8227997489 bytes/sec) | 15.66 started | 15.70 lookup (34 ms) | 15.81 connected | 15.87 answer HTTP/1.1 301
+HOST best-v first use of a page 1.99 us, arithmetic 41 ms
+ROW hfs-best-v     4.67 4.88 4.68 | guest: start 3.566005 process-1 2.533513 init 2.903053 mounted 3.575369 services 3.588547 data 4.150901 net 4.301 agent start 4.159748 listen 4.166910 now 4.173043
+AFTER best-v 6.53 mlock 1 MB 6.002 ok, wired 3756 MB | 6.57 started | 6.62 lookup (45 ms) | 6.69 connected | 6.75 answer HTTP/1.1 301
+HOST best-n first use of a page 3.28 us, arithmetic 42 ms
+ROW hfs-best-n     4.04 4.19 3.76 | guest: start 2.414208 process-1 1.809609 init 2.009759 mounted 2.417202 services 2.426027 data 2.484066 net 2.633 agent start 2.489023 listen 2.496039 now 2.500668
+AFTER best-n 5.21 mlock 1 MB 3.654 ok, wired 3756 MB | 5.23 started | 5.26 lookup (36 ms) | 5.33 connected | 5.40 answer HTTP/1.1 301
+HOST best+lazy-n first use of a page 4.17 us, arithmetic 39 ms
+ROW hfs-best+lazy-n 2.77 2.91 2.76 | guest: start 2.189084 process-1 1.517417 init 1.767112 mounted 2.196509 services 2.213542 data 2.281099 net 2.581 agent start 2.288159 listen 2.296189 now 2.302638
+AFTER best+lazy-n 4.12 mlock 1 MB 3.618 ok, wired 3756 MB | 4.14 started | 4.19 lookup (50 ms) | 4.26 connected | 4.33 answer HTTP/1.1 301
+[exit 0 after 316 s]

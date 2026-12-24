@@ -1,0 +1,8 @@
+== 518
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 93 s:  "disk": {"volume": "37F81FA7-2E82-8304-894E-AEDF5DBD40D1", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006765, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+unknown code at 0xffffff80026270c1: 488d35af4c0100e8b3f150fe5f4885c0
+[exit 1 after 106 s]

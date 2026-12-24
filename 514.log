@@ -1,0 +1,23 @@
+== 514
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+ROW hfs-best-t     4.60 4.71 4.42 | guest: start 3.775041 process-1 2.984432 init 3.276789 mounted 3.777482 services 3.783998 data 3.836663 net 3.950 agent start 3.841467 listen 3.850322 now 3.857194
+kcboot: kext list 222462 bytes, was 4326396 (64 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.175 pmap_initialized | 2.607 kernproc | 2.680 gIOCatalogue | 2.730 kernelcache_uuid_valid | 2.988 real_ncpus | 2.992 real_ncpus | 3.268 nbuf_headers | 3.657 rootdev | 3.661 rootvp | 3.703 rootvnode | 
+-rw-r--r--  1 runner  staff  6458736 Dec 24 20:50 vm-hfs-best-t/kt
+ROW hfs-best-t     4.60 4.71 4.42 | guest: start 3.775041 process-1 2.984432 init 3.276789 mounted 3.777482 services 3.783998 data 3.836663 net 3.950 agent start 3.841467 listen 3.850322 now 3.857194
+-rw-r--r--  1 runner  staff  417760 Dec 24 20:50 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-best-t.kt.xz
+-rw-r--r--  1 runner  staff     951 Dec 24 20:50 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-best-t.txt
+ROW hfs-best-p     5.52 5.68 4.82 | guest: start 3.815843 process-1 2.937029 init 3.240202 mounted 3.818962 services 3.830638 data 3.982958 net 4.185 agent start 3.995687 listen 4.004291 now 4.019775
+kcboot: kext list 222462 bytes, was 4326396 (76 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.995 pmap_initialized | 2.293 kernproc | 2.394 gIOCatalogue | 2.460 kernelcache_uuid_valid | 2.744 real_ncpus | 2.747 real_ncpus | 2.748 real_ncpus | 3.927 nbuf_headers | 4.379 rootdev | 4.383 rootvp | 4.422 rootvnode | 
+ROW hfs-best-p     5.52 5.68 4.82 | guest: start 3.815843 process-1 2.937029 init 3.240202 mounted 3.818962 services 3.830638 data 3.982958 net 4.185 agent start 3.995687 listen 4.004291 now 4.019775
+-rw-r--r--  1 runner  staff  197797 Dec 24 20:51 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-best-p.prof.json.gz
+-rw-r--r--  1 runner  staff     951 Dec 24 20:50 /Users/runner/work/macos-uvm/macos-uvm/out/log/trace-best-p.txt
+[exit 0 after 201 s]

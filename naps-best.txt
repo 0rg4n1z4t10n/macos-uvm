@@ -1,0 +1,24 @@
+select                            0.1 ms: 1200 of 1200, late by 1.401, 99% 4.164, worst 8.244, early 0
+select                            1.0 ms: 1200 of 1200, late by 1.112, 99% 2.647, worst 4.320, early 0
+select                           10.0 ms:  400 of  400, late by 1.925, 99% 3.762, worst 4.393, early 0
+kevent                            0.1 ms: 1200 of 1200, late by 2.044, 99% 7.398, worst 20.008, early 0
+kevent                            1.0 ms: 1200 of 1200, late by 1.972, 99% 3.938, worst 9.388, early 0
+kevent                           10.0 ms:  400 of  400, late by 2.054, 99% 6.448, worst 20.129, early 0
+kevent beside a longer one        0.1 ms: 1200 of 1200, late by 2.899, 99% 110.944, worst 227.893, early 0
+kevent beside a longer one        1.0 ms: 1200 of 1200, late by 2.261, 99% 66.625, worst 524.251, early 0
+kevent beside a longer one       10.0 ms:  400 of  400, late by 1.428, 99% 58.124, worst 68.017, early 0
+select                         1000.0 ms:   12 of   12, late by 2.036, 99% 2.219, worst 2.219, early 0
+select, busy                      0.1 ms: 1200 of 1200, late by 2.483, 99% 55.355, worst 84.931, early 0
+select, busy                      1.0 ms: 1200 of 1200, late by 10.831, 99% 43.520, worst 102.305, early 0
+select, busy                     10.0 ms:  400 of  400, late by 2.281, 99% 74.646, worst 85.955, early 0
+kevent, busy                      0.1 ms: 1200 of 1200, late by 3.104, 99% 53.129, worst 174.099, early 0
+kevent, busy                      1.0 ms: 1200 of 1200, late by 10.251, 99% 61.055, worst 109.233, early 0
+kevent, busy                     10.0 ms:  400 of  400, late by 2.247, 99% 66.937, worst 77.888, early 0
+beside a longer one, busy         0.1 ms: 1200 of 1200, late by 3.313, 99% 134.884, worst 623.711, early 0
+beside a longer one, busy         1.0 ms: 1200 of 1200, late by 3.378, 99% 121.350, worst 202.488, early 0
+beside a longer one, busy        10.0 ms:  400 of  400, late by 2.052, 99% 57.337, worst 59.544, early 0
+select, busy                   1000.0 ms:   12 of   12, late by 3.269, 99% 38.144, worst 38.144, early 0
+idle 15.9 s: late by 6.638 ms
+idle 16.1 s: late by 6.166 ms
+idle 30.0 s: late by 6.400 ms
+idle 50.0 s: late by 19.885 ms

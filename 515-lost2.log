@@ -1,0 +1,13 @@
+== 515
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST best-w1 first use of a page 2.07 us, arithmetic 44 ms
+ROW hfs-best-w1    6.07 6.21 6.00 | guest: start 5.129564 process-1 4.192445 init 4.456514 mounted 5.134520 services 5.145684 data 5.211644 net 5.376 agent start 5.219992 listen 5.227905 now 5.236830
+kcboot: kext list 222462 bytes, was 4326396 (83 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.654 pmap_initialized | 2.418 kernproc | 2.525 gIOCatalogue | 2.596 kernelcache_uuid_valid | 3.423 real_ncpus | 3.586 real_ncpus | 3.595 real_ncpus | 4.614 nbuf_headers | 4.961 rootdev | 4.964 rootvp | 5.013 rootvnode | 
+AFTER best-w1 7.34 mlock 1 MB 6.504 ok, wired 3756 MB | 7.36 started | 7.40 lookup (43 ms) | 7.43 connected | 7.45 answer HTTP/1.1 301
+AFTER best-w1 7.34 mlock 1 MB 6.504 ok, wired 3756 MB | 7.36 started | 7.40 lookup (43 ms) | 7.43 connected | 7.45 answer HTTP/1.1 301
+HOST best+old-w1 first use of a page 13.61 us, arithmetic 43 ms
