@@ -54,7 +54,7 @@ tolaunchd() {
 simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ] && [ -d /uvm/runtime/Library ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
-  up all xcode/disk.map "$("$T/runtimedisk.sh"):ro" work.dmg || return
+  up all xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg || return
   g /usr/local/uvm/mounts.sh || return
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh || return; echo "set up in $((SECONDS - t)) s"
