@@ -1,14 +1,14 @@
-# Boot arguments one at a time, three interleaved rounds, on the original collection. serial=0 has no
-# serial shell, so compare the vsock column.
-cd "$OUT"
+# Our own XNU: a collection with it and the smallest kext set that booted, on the current path (OpenCore, boot.efi).
+cd "$OUT"; . ./kdkroot.txt; export KDKROOT
 K="$GITHUB_WORKSPACE/vmm/kernel"; T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
-"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$K/kc.sh" put vm/uvmrec.cdr kc/apple.kc > /dev/null
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
+kernel=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-path.txt); [ -f "$kernel" ] || { echo "no kernel"; exit 1; }
+set=loaded
+"$K/mkkc.sh" "$kernel" kc/$set.txt kc/own-$set.kc > log/mkkc-own.txt 2>&1 || { grep -i -E "error|could not|missing|not found|undefined" log/mkkc-own.txt | head -40; tail -5 log/mkkc-own.txt; exit 1; }
+python3 "$K/kcinfo.py" kc/own-$set.kc | head -16
+"$K/kc.sh" put vm/uvmrec.cdr kc/own-$set.kc
 echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
-for v in a b c; do
-  "$T" ref-$v "${base[@]}"
-  BOOT_TIMEOUT=50 "$T" serial0-$v "${base[@]}" BOOT_ARGS="serial=0"
-  "$T" noiolog-$v "${base[@]}" BOOT_ARGS="serial=0x13"
-  "$T" nbuf-$v "${base[@]}" BOOT_ARGS="serial=3 nbuf=1024"
-  "$T" x2apic-$v "${base[@]}" VMM_FLAGS="-W -x"
-done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
+BOOT_TIMEOUT=120 "$T" own-$set "${base[@]}" BOOT_ARGS="serial=3 -unsafe_kernel_text"
+grep -a "Darwin Kernel Version" vm/serial.log
+grep -q "UVM-SHELL ready" vm/serial.log && "$GITHUB_WORKSPACE/vmm/ci/vmsh.py" 'uname -a; sysctl kern.version' || { grep -a -n "panic\|Waiting" vm/serial.log | head; tail -40 vm/serial.log | cut -c1-180; }

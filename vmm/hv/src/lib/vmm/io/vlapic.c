@@ -41,6 +41,7 @@
 #include <xhyve/vmm/vmm_callout.h>
 #include <xhyve/vmm/vmm_ktr.h>
 #include <xhyve/vmm/vmm_stat.h>
+#include <xhyve/vmm/x86.h>
 #include <xhyve/vmm/io/vlapic.h>
 #include <xhyve/vmm/io/vlapic_priv.h>
 #include <xhyve/vmm/io/vioapic.h>
@@ -383,7 +384,7 @@ vlapic_lvt_write_handler(struct vlapic *vlapic, uint32_t offset)
 	mask = APIC_LVT_M | APIC_LVT_DS | APIC_LVT_VECTOR;
 	switch (offset) {
 	case APIC_OFFSET_TIMER_LVT:
-		mask |= APIC_LVTT_TM;
+		mask |= APIC_LVTT_TM | (uvm_tsc_deadline() ? APIC_LVTT_TM_DEADLINE : 0);
 		break;
 	case APIC_OFFSET_ERROR_LVT:
 		break;
@@ -728,6 +729,7 @@ vlapic_callout_handler(void *arg)
 
 	callout_deactivate(&vlapic->callout);
 
+	vlapic->tsc_deadline = 0;
 	vlapic_fire_timer(vlapic);
 
 	if (vlapic_periodic_timer(vlapic)) {
@@ -800,6 +802,36 @@ vlapic_icrtmr_write_handler(struct vlapic *vlapic)
 		callout_stop(&vlapic->callout);
 
 	VLAPIC_TIMER_UNLOCK(vlapic);
+}
+
+/* A write to IA32_TSC_DEADLINE; guest_tsc is the guest's TSC now. */
+void
+vlapic_set_tsc_deadline(struct vlapic *vlapic, uint64_t deadline, uint64_t guest_tsc)
+{
+	uint64_t left, hz = uvm_host_tsc_hz();
+	sbintime_t sbt;
+
+	if (!(vlapic_get_lvt(vlapic, APIC_OFFSET_TIMER_LVT) & APIC_LVTT_TM_DEADLINE))
+		return;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	vlapic->tsc_deadline = deadline;
+	if (deadline != 0) {
+		left = deadline > guest_tsc ? deadline - guest_tsc : 0;
+		if (left / hz >= 3600)
+			left = 3600 * hz;
+		sbt = (sbintime_t) (((left / hz) << 32) + (((left % hz) << 32) / hz));
+		callout_reset_sbt(&vlapic->callout, sbt > 0 ? sbt : 1, 0,
+		    vlapic_callout_handler, vlapic, 0);
+	} else
+		callout_stop(&vlapic->callout);
+	VLAPIC_TIMER_UNLOCK(vlapic);
+}
+
+uint64_t
+vlapic_get_tsc_deadline(struct vlapic *vlapic)
+{
+	return (vlapic->tsc_deadline);
 }
 
 /*

@@ -1,22 +1,16 @@
-# Memory: how its size and the way the host backs it change the boot. Three rounds, interleaved.
-# "fast" is the firmware thread's uvm-vmm-core (branch claude/fast-firmware-d8azl1).
-cd "$OUT"
-T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
-base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
-git clone -q --depth 1 -b claude/fast-firmware-d8azl1 "https://github.com/$GITHUB_REPOSITORY" fast && git -C fast log -1 --oneline
-make -C fast/vmm/hv -j"$(sysctl -n hw.ncpu)" build/uvm-vmm-core > fast.log 2>&1 || grep -A3 error fast.log | head -20
-F=$OUT/fast/vmm/hv/build/uvm-vmm-core
+# The guest's local APIC: MMIO registers (today), x2APIC registers, and x2APIC with the TSC-deadline timer. Three rounds.
+cd "$GITHUB_WORKSPACE" && "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > "$OUT/make.log" 2>&1 || { grep -A3 error "$OUT/make.log" | head -40; exit 1; }
+cd "$OUT"; . ./kdkroot.txt
+T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"; P="$GITHUB_WORKSPACE/vmm/tools/kprof.py"
+base=(PID1=1 FB=0 NET=1 VSOCK=1)
 echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
 for v in a b c; do
-  "$T" 4g-$v "${base[@]}"
-  "$T" 3g-$v "${base[@]}" MEM=3G
-  "$T" 2g-$v "${base[@]}" MEM=2G
-  "$T" delay3-$v "${base[@]}" BOOT_ARGS="serial=3 delay_above_gb=3"
-  [ -x "$F" ] || continue
-  export VMM_CORE=$F
-  "$T" fast-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1
-  "$T" fast2m-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=2048
-  grep -h -i "superpage\|2 MB" vm/vmm.err | head -3
-  "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; unset VMM_CORE
+  "$T" mmio-$v "${base[@]}" VMM_FLAGS="-W"
+  "$T" x2-$v "${base[@]}" VMM_FLAGS="-W -x"
+  "$T" x2dl-$v "${base[@]}" VMM_FLAGS="-W -x" UVM_VMM_TSC_DEADLINE=1
 done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
-for f in 4g fast fast2m delay3; do echo "== $f"; grep -h "init/release time\|delaying init" log/serial-$f-?.log; done
+"$T" x2dl-prof "${base[@]}" VMM_FLAGS="-W -x" UVM_VMM_TSC_DEADLINE=1 UVM_VMM_PROF=$OUT/prof/x2dl.prof
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; sudo chmod a+r prof/x2dl.prof
+k=$(awk '/Darwin Kernel Version/ {print $1; exit}' log/serial-x2dl-prof.log); s=$(awk '/UVM-SHELL ready/ {print $1; exit}' log/serial-x2dl-prof.log)
+python3 "$P" prof/x2dl.prof --kdk "$KDKROOT" --t0 @vm/t0 --from "$k" --to "$s" --top 60 > log/prof-x2dl.txt 2>&1
+sed -n '/^== .*all vCPUs/,/^-- total/p' log/prof-x2dl.txt | head -30; sed -n '/^-- exits by reason/,$p' log/prof-x2dl.txt | head -30

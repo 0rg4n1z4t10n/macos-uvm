@@ -1735,7 +1735,11 @@ emulate_wrmsr(struct vmx *vmx, int vcpuid, u_int num, uint64_t val, bool *retu)
 	int error;
 
 	HYPERKIT_VMX_WRITE_MSR(vcpuid, num, val);
-	if (lapic_msr(num))
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		vlapic_set_tsc_deadline(vm_lapic(vmx->vm, vcpuid), val,
+		    __builtin_ia32_rdtsc() + vmcs_read(vcpuid, VMCS_TSC_OFFSET));
+		error = 0;
+	} else if (lapic_msr(num))
 		error = lapic_wrmsr(vmx->vm, vcpuid, num, val, retu);
 	else
 		error = vmx_wrmsr(vmx, vcpuid, num, val);
@@ -1750,7 +1754,10 @@ emulate_rdmsr(struct vmx *vmx, int vcpuid, u_int num, bool *retu)
 	uint32_t eax, edx;
 	int error;
 
-	if (lapic_msr(num))
+	if (num == MSR_TSC_DEADLINE && uvm_tsc_deadline()) {
+		result = vlapic_get_tsc_deadline(vm_lapic(vmx->vm, vcpuid));
+		error = 0;
+	} else if (lapic_msr(num))
 		error = lapic_rdmsr(vmx->vm, vcpuid, num, &result, retu);
 	else
 		error = vmx_rdmsr(vmx, vcpuid, num, &result);
