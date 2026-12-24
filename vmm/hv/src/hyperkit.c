@@ -73,6 +73,7 @@
 #include <xhyve/firmware/kexec.h>
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/uvm_fastblk.h>
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/uvm_time.h>
 #include <xhyve/firmware/multiboot.h>
@@ -1068,6 +1069,7 @@ main(int argc, char *argv[])
 	 */
 	if (init_pci() != 0)
 		exit(1);
+	uvm_fastblk_ports();
 	uvm_time_ports();
 	if (uvm_timeline)
 		uvm_time_event("init_pci done");

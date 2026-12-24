@@ -49,6 +49,7 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 #include <xhyve/block_if.h>
+#include <xhyve/uvm_fastblk.h>
 
 #define VTBLK_RINGSZ    128
 
@@ -462,6 +463,7 @@ pci_vtblk_init(struct pci_devinst *pi, char *opts)
 		return (1);
 	}
 	vi_set_io_bar(&sc->vbsc_vs, 0);
+	uvm_fastblk_register(pi, bctxt, 0);
 	return (0);
 }
 
