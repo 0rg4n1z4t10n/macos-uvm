@@ -389,9 +389,22 @@ static int listen_unix(const char *path)
 	return fd;
 }
 
+static void retire_other(const char *pid_file)
+{
+	char text[16] = "";
+	int fd = open(pid_file, O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return;
+	(void)!read(fd, text, sizeof(text) - 1);
+	close(fd);
+	int pid = atoi(text);
+	if (pid > 1 && pid != getpid())
+		kill(pid, SIGUSR2);
+}
+
 /* Until its driver has attached there is no vsock to open. The port may still
- * be held by an agent that is about to retire. */
-static int listen_vsock(void)
+ * be held by the agent of before a hand-over to launchd, which then retires. */
+static int listen_vsock(const char *pid_file)
 {
 	struct vsock_addr v = { .family = AF_VSOCK, .port = vsock_port, .cid = CID_ANY };
 	uint64_t end = now_ns() + VSOCK_WAIT_MS * 1000000ull;
@@ -402,6 +415,8 @@ static int listen_vsock(void)
 		int fd = listen_on((struct sockaddr *)&v, sizeof(v));
 		if (fd >= 0 || errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT || now_ns() > end)
 			return fd;
+		if (errno == EADDRINUSE && pid_file)
+			retire_other(pid_file);
 		sleep_ms(wait);
 		if (wait < 10)
 			wait++;
@@ -421,13 +436,13 @@ static void announce(void)
 
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over PIDFILE]\n", stderr);
 	return 2;
 }
 
 int agent_main(int argc, char **argv)
 {
-	const char *unix_path = NULL, *mux = NULL;
+	const char *unix_path = NULL, *mux = NULL, *pid_file = NULL;
 	struct sigaction ign = { .sa_handler = SIG_IGN }, dfl = { .sa_handler = SIG_DFL };
 	struct sigaction retire_action = { .sa_handler = on_retire };
 	struct rlimit rl;
@@ -452,6 +467,8 @@ int agent_main(int argc, char **argv)
 			unix_path = v;
 		else if (!strcmp(a, "--mux"))
 			mux = v;
+		else if (!strcmp(a, "--take-over"))
+			pid_file = v;
 		else
 			return usage();
 	}
@@ -488,7 +505,7 @@ int agent_main(int argc, char **argv)
 		if (!others)
 			return 1;
 		announce();
-	} else if ((fd = listen_vsock()) >= 0) {
+	} else if ((fd = listen_vsock(pid_file)) >= 0) {
 		listening();
 		announce();
 		accept_loop(fd);

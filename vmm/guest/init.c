@@ -337,15 +337,26 @@ static void hold_low_fds(void)
 		close(fd);
 }
 
-/* launchd takes over the services, so ours stop, except an agent that still has
- * connections: it closes its listener and ends with the last of them. If the
- * exec fails, everything starts again; process 1 must never exit. */
+/* launchd takes over the services. Those it has a job for run on until that job's
+ * program relieves them (agent --take-over, follow), the others have to stop for
+ * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
-	for (int i = 0; i < SERVICES; i++)
-		if (services[i].pid > 0)
-			kill(services[i].pid, i == AGENT ? SIGUSR2 : SIGTERM);
+	for (int i = 0; i < SERVICES; i++) {
+		char p[128], pid[16];
+		if (services[i].pid <= 0)
+			continue;
+		snprintf(p, sizeof p, "/System/Library/LaunchDaemons/com.github.uvm.%s.plist", services[i].argv[1]);
+		if (access(p, F_OK)) {
+			kill(services[i].pid, SIGTERM);
+			continue;
+		}
+		snprintf(p, sizeof p, RUN_PID, services[i].argv[1]);
+		int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+		close(fd);
+	}
 	usleep(20000);
 	reap();
 	sigset_t none;

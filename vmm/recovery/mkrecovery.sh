@@ -2,10 +2,12 @@
 # Make a uvm boot disk from Apple's recoveryOS (BaseSystem, raw): a copy of it
 # whose launchd starts our init (init.sh) in place of WindowServer and the
 # Recovery app. Apple's files stay as they are; the copy is changed in place.
-# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
+# Usage: [MODE=session] [EARLY=1] [PID1=1|uvm] [TRIM=1] [JOB=agent] [SSHKEY=FILE.pub] [DISABLE=REGEXES] [KEEP=REGEX] mkrecovery.sh SRC.cdr OUT.cdr FACTS.txt
 # PID1=1 puts pid1.sh in launchd's place, PID1=uvm our compiled one (vmm/guest). TRIM=1 makes
 # Apple's launchd start sooner: its slow boot tasks do nothing or only what we need. JOB=agent
-# makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
+# makes launchd's job the agent instead of init.sh; JOB="agent net dns" also gives it our network
+# services, which then run on across a hand-over, for a KEEP without configd and mDNSResponder. KEEP leaves only
+# the Apple jobs whose label matches. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
 # (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
 # dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
@@ -65,7 +67,8 @@ lap "recovery attached"
 lap "recovery inspected"
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
 job=(--add com.github.uvm.init=/usr/local/uvm/init.sh)
-[ "${JOB:-}" = agent ] && job=(--add-plist "$here/com.github.uvm.agent.plist")
+[ -n "${JOB:-}" ] && { job=(); for j in $JOB; do job+=(--add-plist "$here/com.github.uvm.$j.plist"); done; }
+[ -n "${KEEP:-}" ] && args+=(--keep "$KEEP")
 sudo python3 "$here/launchd-edit.py" "$sys" /tmp/uvm-jobs.txt "${args[@]}" "${job[@]}"
 { echo "== launchd jobs"; cat /tmp/uvm-jobs.txt; } >> "$facts"
 sudo mkdir -p "$sys/usr/local/uvm"
