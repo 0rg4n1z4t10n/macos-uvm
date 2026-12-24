@@ -1,4 +1,10 @@
-# hv_vcpu_run_until on purpose, many short starts: does it lose the Mac, or stop sooner than the 30 starts of 172 did?
+# The new firmware and the smaller OpenCore, then BHYVE-min for comparison; plain guest memory and hv_vcpu_run (four of my Macs were lost, all in a VM with hv_vcpu_run_until).
+own=$OUT/bins/oc
 T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
-export BOOT_TIMEOUT=12
-for i in $(seq 20); do "$T" until-$i PID1=1 FB=0 UVM_VMM_RUN_UNTIL=1 FWNAME=BHYVE-uvm 2>&1 | grep -v "^START\|^MARKS"; done
+base=(PID1=1 FB=0)
+"$T" uvm-a "${base[@]}" FWNAME=BHYVE-uvm-prof
+"$T" uvm-minimal-a "${base[@]}" FWNAME=BHYVE-uvm-prof OC_LOG= OC_FLAGS=--minimal
+"$T" uvm-ownoc-a "${base[@]}" FWNAME=BHYVE-uvm-prof OC_LOG= OC_FLAGS=--minimal OSXKVM="$own"
+"$T" leavekc-a "${base[@]}" FWNAME=BHYVE-uvm-prof OC_LOG= OC_FLAGS="--minimal --leave-kc" OSXKVM="$own"
+"$T" min-a "${base[@]}" FWNAME=BHYVE-min
+"$T" full-a "${base[@]}" FWNAME=BHYVE
