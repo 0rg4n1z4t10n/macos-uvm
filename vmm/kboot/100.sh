@@ -1,4 +1,4 @@
-# UVM_VMM_READY again (098 lost its Mac at the first start that mapped the file; the kernel thread's ready starts all came back in 524):
+# The default with the kernel thread's new cuts (2d809f7), and UVM_VMM_READY again (098 lost its Mac at the first start that mapped the file; the kernel thread's ready starts all came back in 524):
 # first 2 GB, 8 GB, one and two processors without it, then the kept kernel at 4 GB against without in turns, then at those sizes
 # (a first start that writes its file and a second that maps it). Each start shows the boot session and machine ID the guest sees;
 # the files and their sizes at the end.
@@ -21,7 +21,7 @@ one() {
   guard; host "$k"
   ( for a in "$@"; do export "${a?}"; done; boot "$k" "$B/uvm-start" base/disk.img "vm-$k" )
   grep -a "kcboot: the\|kcboot: .*kept\|isn't kept" "vm-$k/vmm.err" | head -3
-  [ -s "vm-$k/ready.json" ] && guest "$k" 'sysctl -n kern.bootsessionuuid; ioreg -rd1 -c IOPlatformExpertDevice | grep IOPlatformUUID; sysctl -n hw.ncpu hw.memsize; date -u' 2>&1 | tr '\n' ' ' | sed "s/^/ID $k /" | tee -a log/rows.txt; echo
+  [ -s "vm-$k/ready.json" ] && guest "$k" 'sysctl -n kern.bootsessionuuid; ioreg -rd1 -c IOPlatformExpertDevice | grep IOPlatformUUID; sysctl -n hw.ncpu hw.memsize; date -u' 2>&1 | tr '\n' ' ' | sed "s/^/ID $k host $(date -u +%H:%M:%S) guest /" | tee -a log/rows.txt; echo
   down "$k"
 }
 one 2g-off MEM=2G; one 8g-off MEM=8G; one cpu1-off CPUS=1; one cpu2-off CPUS=2

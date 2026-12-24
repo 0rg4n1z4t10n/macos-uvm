@@ -1,1 +1,1 @@
-first=100  setup=""  # UVM_VMM_READY once more, at the end of the session
+first=100  setup=""  # the default with the new cuts, UVM_VMM_READY once more at the end
