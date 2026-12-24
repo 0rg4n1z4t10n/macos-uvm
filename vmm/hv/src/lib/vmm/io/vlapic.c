@@ -857,7 +857,12 @@ vlapic_set_tsc_deadline(struct vlapic *vlapic, uint64_t deadline, uint64_t guest
 uint64_t
 vlapic_get_tsc_deadline(struct vlapic *vlapic)
 {
-	return (vlapic->tsc_deadline);
+	uint64_t deadline;
+
+	VLAPIC_TIMER_LOCK(vlapic);
+	deadline = vlapic->tsc_deadline;
+	VLAPIC_TIMER_UNLOCK(vlapic);
+	return (deadline);
 }
 
 /*

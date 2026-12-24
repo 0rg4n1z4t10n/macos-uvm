@@ -476,8 +476,12 @@ set_cpuid(int vcpuid)
 	size_t size = sizeof(struct kvm_cpuid2) + MAX * sizeof(struct kvm_cpuid_entry2);
 	struct kvm_cpuid2 *s = calloc(1, size), *t = calloc(1, size);
 	const uint32_t bases[] = { 0, 0x40000000, 0x80000000 };
-	uint32_t r[4], max, subs;
+	uint32_t r[4], max, subs, deadline = 0;
 
+	/* On Intel hosts KVM takes writes to IA32_TSC_DEADLINE for itself and drops them. */
+	do_cpuid(0, r);
+	if (r[1] != 0x756e6547)
+		deadline = CPUID2_TSCDLT;
 	s->nent = MAX;
 	if (ioctl(kvm_fd, KVM_GET_SUPPORTED_CPUID, s) != 0)
 		xhyve_abort("kvm: KVM_GET_SUPPORTED_CPUID: %s\n", strerror(errno));
@@ -494,7 +498,7 @@ set_cpuid(int vcpuid)
 				r[0] = leaf, r[1] = 0, r[2] = sub, r[3] = 0;
 				x86_emulate_cpuid(the_vm, vcpuid, &r[0], &r[1], &r[2], &r[3]);
 				if (leaf == 1) {
-					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV | CPUID2_X2APIC | CPUID2_TSCDLT;
+					r[2] &= supported(s, 1, 0, 2) | CPUID2_HV | CPUID2_X2APIC | deadline;
 					r[3] &= supported(s, 1, 0, 3) | CPUID_HTT;
 				} else if (leaf == 7) {
 					r[1] &= supported(s, 7, sub, 1);
