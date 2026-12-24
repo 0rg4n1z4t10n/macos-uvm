@@ -33,5 +33,15 @@ case ${GIT:-clt} in
   none) ;;
 esac
 
+# Common tools that Recovery lacks and workflows expect. GIT=clt also takes
+# these from this Mac (CI only, never published). sudo is a stand-in: the
+# runner already runs as root.
+mkdir -p "$dir/tools/bin"
+if [ "${GIT:-clt}" = clt ]; then
+  for t in gzip gunzip zcat bzip2 bunzip2 du shasum zip; do
+    [ -e "/usr/bin/$t" ] && ditto "/usr/bin/$t" "$dir/tools/bin/$t"
+  done
+fi
+install -m 755 "$here/guest/sudo" "$dir/tools/bin/sudo"
 install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'
