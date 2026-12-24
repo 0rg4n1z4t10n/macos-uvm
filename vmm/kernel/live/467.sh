@@ -1,7 +1,7 @@
-# Single changes on top of everything that 463 to 466 time (settings.sh says what they are).
+# Drivers left out of Apple's shipped collection by its property lists alone, on top of everything else: the 79 that recovery loads
+# (loaded), what sets/minimal.txt and sets/lean.txt name. A boot of each with messages, then round 1; rounds 2 and 3 are script 468.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j"$(sysctl -n hw.ncpu)" > "$main/make.log" 2>&1 || { grep -A3 error "$main/make.log" | head -40; exit 1; }
-quick image fix-log BOOT_ARGS="${quick/=0/=3}" UVM_VMM_FIXUPS=1; grep -a panic vm/serial.log | head -3
-round 1 refa nonbuf nodelay now slots fix
-round 2 refa nonbuf nodelay now slots fix; averages refa nonbuf nodelay now slots fix
-"$B/vm-down.sh"
+for s in loaded minimal lean; do
+  drop $s; best "drop-$s" "$s-log" BOOT_ARGS="serial=3 delay_above_gb=1 max_valid_dma_addr=512"; grep -aiE "panic|can.t|fail" vm/serial.log | grep -v ACM | head -5 | cut -c1-160
+done
+round 1 all loaded minimal lean; "$B/vm-down.sh"

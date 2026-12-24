@@ -38,7 +38,7 @@ direct() {
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 # round R NAME...: one such round, for scripts that share the rounds; averages NAME... at the end.
-quick="serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024 keepsyms=1"
+quick="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
 quick() { local kc=$1 tag=$2; shift 2; direct "$kc" "$tag" BOOT_ARGS="$quick" UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 "$@"; }
 round() { local r=$1 i; shift; local names=("$@"); for ((i = 0; i < $#; i++)); do try "${names[(i + r) % $#]}" "$r"; done; }
 averages() { python3 "$K/rows.py" "$rows" "$@"; python3 "$K/steps.py" "$LOGDIR" "$@" < "$rows"; }

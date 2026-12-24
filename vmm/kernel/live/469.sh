@@ -1,9 +1,14 @@
-# Our kernel: with patches 0001 and 0002 (serial), and with 0201, 0202 and 0203 as well (mem). Their collections with 79 drivers.
-. ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work APPLE_CORECRYPTO=1; K="$GITHUB_WORKSPACE/vmm/kernel"
-VMDIR=$OUT/best/vm "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-for v in serial mem; do
-  p=$(echo "$K"/patches/0001-*.patch "$K"/patches/0002-*.patch); [ $v = mem ] && p="$p $(echo "$K"/patches/020[123]-*.patch)"
-  VARIANT=$v PATCHES=$p "$K/build-xnu.sh" > kernel-$v.txt 2> log/xnu-build-$v.txt || { tail -30 log/xnu-build-$v.txt | cut -c1-300; exit 1; }
-  "$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-$v.txt)" "$K/sets/loaded.txt" kc/$v-loaded.kc > log/mkkc-$v.txt 2>&1 || { tail -20 log/mkkc-$v.txt | cut -c1-300; exit 1; }
-done
-ls -la kc/*.kc
+# On the direct boot with Apple's shipped collection and everything that 463 to 466 time (vmm/kernel/GAINS.md):
+# how much memory and how many processors. Three boots each, in turns.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"; . "$K/settings.sh"
+try() {
+  case $1 in
+    4g) best image "4g-$2" ;;
+    3g) best image "3g-$2" MEM=3G ;;
+    2g) best image "2g-$2" MEM=2G ;;
+    cpu2) best image "cpu2-$2" CPUS=2 ;;
+    cpu1) best image "cpu1-$2" CPUS=1 BOOT_ARGS=serial=0 ;;
+  esac
+}
+turns 3 4g 3g 2g cpu2 cpu1
+"$B/vm-down.sh"
