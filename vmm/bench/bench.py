@@ -27,7 +27,7 @@ READY = {"UVM_VMM_READY": "1"}
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
     "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT, **READY,
+    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
@@ -97,7 +97,6 @@ OFF_SETTINGS = {
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
     "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=2048", "")}),
-    "ready": (44, "The prepared kernel kept for the next start", {"UVM_VMM_READY": ""}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -108,7 +107,7 @@ OFF_IMAGES = {
 }
 OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 # Not in the finished set: each is added to it in the same rounds.
-TRY = {"program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"})}
+TRY = {"ready": (44, "The prepared kernel kept for the next start", READY), "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"})}
 
 # Added one by one, in the order they came. FIRST is recovery on 23 December, before any of them.
 FIRST = {**FIRMWARE, "IMAGE": "launchd", "FWNAME": "BHYVE", "SMC": "", "FB": "1", "BOOT_ARGS": "serial=3" + OLD_ARGS, "NETKEY": "", **OLD_WAYS}
@@ -144,7 +143,6 @@ ADD = [
     ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": FINISHED["BOOT_ARGS"], **PRODUCT}),
     ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-list"}),
     ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs"}),
-    ("ready", 44, "The prepared kernel kept for the next start", READY),
 ]
 
 LEFT_OUT = [
@@ -167,7 +165,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **READY}, "")}
+                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys(PRODUCT, "")}
         else:
             config = apply(config, change)
         out.append((name, config))

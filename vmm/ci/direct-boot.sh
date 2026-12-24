@@ -15,7 +15,7 @@
 # __LINKEDIT, the VMM does the fixups; off adds keepsyms=1), UVM_VMM_LOWMEM (512: page structs for 512 MB at the start; off adds max_valid_dma_addr=512),
 # UVM_VMM_SET (an eighth of the page buckets, reads of 256 KB at a page fault), UVM_VMM_FAST_IPI (1), UVM_VMM_READ_NOW (128 KB),
 # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
-# UVM_VMM_READY (1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
+# UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
 # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -71,7 +71,7 @@ fi
 kexts=$here/kexts.txt; [ -f "$kexts" ] || kexts=$here/../kernel/sets/product.txt
 export UVM_VMM_KEXTS=${UVM_VMM_KEXTS-$kexts} UVM_VMM_LINKEDIT=${UVM_VMM_LINKEDIT-0} UVM_VMM_LOWMEM=${UVM_VMM_LOWMEM-512}
 export UVM_VMM_SET=${UVM_VMM_SET-vm_page_bucket_count=131072,preheat_min_bytes=32768:262144} UVM_VMM_FAST_IPI=${UVM_VMM_FAST_IPI-1}
-export UVM_VMM_READY=${UVM_VMM_READY-1} UVM_VMM_READ_NOW=${UVM_VMM_READ_NOW-128} UVM_VMM_PAGES_LATER=${UVM_VMM_PAGES_LATER-5000} UVM_VMM_PAGES_PRIORITY=${UVM_VMM_PAGES_PRIORITY-20}
+export UVM_VMM_READY=${UVM_VMM_READY-} UVM_VMM_READ_NOW=${UVM_VMM_READ_NOW-128} UVM_VMM_PAGES_LATER=${UVM_VMM_PAGES_LATER-5000} UVM_VMM_PAGES_PRIORITY=${UVM_VMM_PAGES_PRIORITY-20}
 for v in UVM_VMM_READY UVM_VMM_KEXTS UVM_VMM_LINKEDIT UVM_VMM_LOWMEM UVM_VMM_SET UVM_VMM_FAST_IPI UVM_VMM_READ_NOW UVM_VMM_PAGES_LATER UVM_VMM_PAGES_PRIORITY; do
   [ -n "${!v}" ] || unset "$v"; done
 fast="serial=0 delay_above_gb=1 nbuf=2048"; [ -n "${UVM_VMM_LOWMEM:-}" ] || fast+=" max_valid_dma_addr=512"

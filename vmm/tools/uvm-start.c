@@ -252,7 +252,7 @@ main(int argc, char **argv)
 	const char *product[][2] = {
 		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
-		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", "1"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", ""}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
 	};
 	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
 		const char *v = env_or(product[i][0], product[i][1]);

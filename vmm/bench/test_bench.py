@@ -111,8 +111,8 @@ class Settings(unittest.TestCase):
         self.assertIn('fast="%s"' % bench.FINISHED["BOOT_ARGS"], script)
         for name, config in bench.steps():
             if config["START"] == "direct":
-                self.assertLessEqual(set(bench.PRODUCT) | set(bench.READY), set(config), "%s: direct-boot.sh would turn the rest on" % name)
-        for key, value in {**bench.PRODUCT, **bench.READY}.items():
+                self.assertLessEqual(set(bench.PRODUCT), set(config), "%s: direct-boot.sh would turn the rest on" % name)
+        for key, value in bench.PRODUCT.items():
             self.assertIn("%s-%s}" % (key, "$kexts" if key == "UVM_VMM_KEXTS" else value), script)
         for text in ("DISKDEV:-" + bench.FINISHED["DISKDEV"], "FRESH_MEMORY:-1", "TRIM:-1", "CPUS:-4", "MEM:-4G", "UVM_VMM_PAGE_CHUNK-1", "ROOTFS:-hfs"):
             self.assertIn(text, script)
