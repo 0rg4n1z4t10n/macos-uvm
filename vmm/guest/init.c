@@ -12,6 +12,7 @@
  *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
+ *   uvm.launchd=1    hand process 1 over to Apple's launchd as soon as our services run
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -683,7 +684,9 @@ int init_main(int argc, char **argv)
 					*p = ' ';
 			say("UVM-PID1 up: %s\n", marks);
 			written = true;
+			want_launchd = on("uvm.launchd", false);
 		}
-		wait_for_events();
+		if (!want_launchd)
+			wait_for_events();
 	}
 }

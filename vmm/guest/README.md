@@ -44,7 +44,8 @@ The boot argument `amfi_allow_any_signature=1` lets developers' programs run wit
 loosens the guest's signature checks, so a program could run there and fail on a normal Mac.
 
 Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.hostname=NAME`,
-`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`. Marks in
+`uvm.data=MB` (limit of the RAM Data volume), `uvm.etc=copy`, `uvm.layers=N`, `uvm.launchd=1` (launchd takes
+over as soon as our services run; on Apple silicon process 1 takes no signals). Marks in
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
 
