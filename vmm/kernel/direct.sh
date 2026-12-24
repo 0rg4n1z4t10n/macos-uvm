@@ -22,10 +22,8 @@ row() {
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
   if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; hang "$3"; fi
 }
-# When the kernel's start reached a point: startup_phase is a stage of osfmk/kern/startup.h (5 page structs begin, 6 they are done, 0xe
-# the first thread, 0x11 IOKit has read all drivers' property lists, 0xffffffff the security policies are in), then variables that
-# are set at one place each.
-steps=startup_phase,pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,_ZL12gIOResources,real_ncpus,max_cpus_initialized,kernproc,nbuf_headers,rootvp,rootvnode,initproc
+# When the kernel's start reached a point: variables that are set at one place each.
+steps=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode
 steps() { grep "^watch" vm/vmm.err > "$LOGDIR/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s %s | ", $2, $3, $4} END {print ""}' "$LOGDIR/steps-$1.txt" | cut -c1-900; }
 # What the kernel of a boot that hung last said, from the VMM's copy of its memory.
 hang() {
@@ -39,6 +37,8 @@ direct() {
 }
 firmware() { local tag=$1; shift; row boot dyld "$tag" BOOT_ARGS=serial=0 FW="$main/bins" OSXKVM="$main/bins/oc" FWNAME=BHYVE-min OC_FLAGS="--own-net-entitlement $key" "$@"; }
 # round R NAME...: one such round, for scripts that share the rounds; averages NAME... at the end.
+quick="serial=0 delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024 keepsyms=1"
+quick() { local kc=$1 tag=$2; shift 2; direct "$kc" "$tag" BOOT_ARGS="$quick" UVM_VMM_FRESH_MEMORY=1 UVM_VMM_PAGES_LATER=5000 "$@"; }
 round() { local r=$1 i; shift; local names=("$@"); for ((i = 0; i < $#; i++)); do try "${names[(i + r) % $#]}" "$r"; done; }
 averages() { python3 "$K/rows.py" "$rows" "$@"; }
 turns() {
