@@ -102,5 +102,5 @@ fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"
-hdiutil detach "$disk" >/dev/null; disk=""
+hdiutil detach "$disk" >/dev/null 2>&1 || { sync; sleep 1; hdiutil detach -force "$disk" >/dev/null; }; disk=""
 lap "image written"
