@@ -8,11 +8,11 @@
 # makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # WARM=FILE (with PID1=uvm): start uvm-start first, which reads the parts of files that FILE lists (made by
 # `resident -l` in a VM that has booted) into memory ahead of their use.
-# RESIGN=1 (with the library cache in UNCOMPRESS) gives the cache a smaller signature (resign.py).
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
 # (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
 # dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
 # the packed file, saves nothing (live script 122). A path that doesn't exist only makes the image larger.
+# The library cache then also gets a smaller signature (resign.py), unless RESIGN is empty.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -41,7 +41,7 @@ sudo mount -t apfs "/dev/$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
   [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
-[ -n "${RESIGN:-}" ] && sudo python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
+[[ "${UNCOMPRESS:-}" = *Library/dyld* && "${RESIGN-1}" = 1 ]] && sudo python3 "$here/resign.py" "$sys"/System/Library/dyld/dyld_shared_cache_x86_64{,.01}
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
