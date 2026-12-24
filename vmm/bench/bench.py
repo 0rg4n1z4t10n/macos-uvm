@@ -31,7 +31,7 @@ FINISHED = {
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
     "UVM_VMM_MEM_UNALIGNED": "1", "UVM_VMM_AHCI_ROTATING": "1", "UVM_VMM_TIMER_THREAD": "ordinary", "UVM_VMM_TIMER_SIGNAL": "always",
-    "UVM_VMM_VMNET_WAIT": "1", "UVM_VMM_IOAPIC_ALWAYS": "1", "UVM_VMM_SMC_LATE": "1", "UVM_VMM_LATE_CPUS": "1",
+    "UVM_VMM_VMNET_WAIT": "1", "UVM_VMM_IOAPIC_ALWAYS": "1", "UVM_VMM_SMC_LATE": "1", "UVM_VMM_LATE_CPUS": "1", "PAUSE_EXIT": "1",
 }
 # Images that differ in more than HFS+ are APFS ones, so these are compared with the finished set on APFS.
 ON_APFS = {**FINISHED, "IMAGE": "now"}
@@ -42,14 +42,22 @@ IMAGES = {
     "now": {**OURS, "PID1": "uvm", "UNCOMPRESS": UNPACK},
     "now-bigsig": {**OURS, "PID1": "uvm", "UNCOMPRESS": UNPACK, "RESIGN": "0"},
     "now-packed": {**OURS, "PID1": "uvm"},
+    "now-before": {**OURS, "PID1": "uvm", "UNCOMPRESS": UNPACK, "CACHE_HASHES": "all"},
     "init": {**OURS, "PID1": "uvm-init", "UNCOMPRESS": UNPACK},
+    "init-before": {**OURS, "PID1": "uvm-init", "UNCOMPRESS": UNPACK, "CACHE_HASHES": "all"},
     "init-bigsig": {**OURS, "PID1": "uvm-init", "UNCOMPRESS": UNPACK, "RESIGN": "0"},
     "init-packed": {**OURS, "PID1": "uvm-init"},
     "launchd-only": {**OURS, "PID1": "", "JOB": "agent", "DISABLE": ".", "UNCOMPRESS": UNPACK},
     "launchd": {**OURS, "PID1": "", "JOB": "agent"},
 }
 
-HFS_IMAGES = {"hfs": {}, "hfs-libnetwork": {"LIBNETWORK": "1"}}  # mkbase.sh's settings
+# mkbase.sh's settings. "before" is before entry 43.
+OLD_LIST = {"WARM": os.path.join(HERE, "..", "kernel", "sets", "warm-before.txt")}
+OLD_HASHES = {"CACHE_HASHES": "all"}
+HFS_IMAGES = {
+    "hfs": {}, "hfs-libnetwork": {"LIBNETWORK": "1"}, "hfs-hashes": OLD_HASHES, "hfs-list": OLD_LIST,
+    "hfs-before": {**OLD_HASHES, **OLD_LIST}, "hfs-before-libnetwork": {**OLD_HASHES, **OLD_LIST, "LIBNETWORK": "1"},
+}
 
 FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min", "SMC": "1", "FB": "0",
             "BOOT_ARGS": "serial=0", "NETKEY": "1"}
@@ -84,10 +92,13 @@ OFF_SETTINGS = {
     "fast-ipi": (42, "Quicker calls between processors", {"UVM_VMM_FAST_IPI": ""}),
     "read-now": (42, "Disk reads of 128 KB at once", {"UVM_VMM_READ_NOW": ""}),
     "pages-later": (42, "The rest of the page records 5 s on, by a thread that gives way", {"UVM_VMM_PAGES_LATER": "", "UVM_VMM_PAGES_PRIORITY": ""}),
+    "pause": (40, "No exit at each PAUSE", {"PAUSE_EXIT": "1"}),
+    "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
+    "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
-    "resign": (11, "Smaller cache signature", {"IMAGE": "now-bigsig"}),
+    "resign": (11, "Smaller cache signature, with 43", {"IMAGE": "now-bigsig"}),
     "unpack": (10, "Library cache unpacked, with 11", {"IMAGE": "now-packed"}),
     "pid1": (4, "Our own process 1, not launchd", {"IMAGE": "launchd-only"}),
     "direct": (12, "Direct kernel boot, not the best firmware", None),
@@ -110,29 +121,33 @@ ADD = [
     ("aligned", 18, "Memory lined up with 2 MB pages", {"UVM_VMM_MEM_UNALIGNED": None}),
     ("ssd", 16, "Disk says it is an SSD", {"UVM_VMM_AHCI_ROTATING": None}),
     ("timers", 17, "Timers on time", {"UVM_VMM_TIMER_THREAD": None, "UVM_VMM_TIMER_SIGNAL": None}),
-    ("resign", 11, "Smaller cache signature", {"IMAGE": "init"}),
+    ("resign", 11, "Smaller cache signature", {"IMAGE": "init-before"}),
     ("virtio", 19, "Disks on virtio", {"DISKDEV": "virtio-blk"}),
     ("pages", 20, "Page records set up later", {"BOOT_ARGS": "serial=0 " + LATER + OLD_ARGS}),
     ("keepsyms", 21, "Symbol table kept (keepsyms)", {"BOOT_ARGS": BEFORE_PRODUCT + OLD_ARGS}),
     ("fresh", 22, "No zeroing of zeros", {"FRESH_MEMORY": "1"}),
-    ("static", 27, "Process 1 without libraries", {"IMAGE": "now"}),
+    ("static", 27, "Process 1 without libraries", {"IMAGE": "now-before"}),
     ("flags", 26, "Boot flags 0x49", {"UVM_VMM_BOOT_FLAGS": "0x49"}),
     ("vmnet", 15, "vmnet started beside the VM", {"UVM_VMM_VMNET_WAIT": None}),
     ("stops", 25, "Fewer stops before the disk", {"UVM_VMM_IOAPIC_ALWAYS": None, "UVM_VMM_SMC_LATE": None}),
     ("cpus-first", 24, "Processors made first", {"UVM_VMM_LATE_CPUS": None}),
     ("trim", 23, "Shorter driver list", {"TRIM": "1"}),
     ("chunk", 28, "Page records in 16 MB steps", {"UVM_VMM_PAGE_CHUNK": "1"}),
-    ("hfs", 30, "HFS+ root disk", {"IMAGE": "hfs-libnetwork"}),
+    ("hfs", 30, "HFS+ root disk", {"IMAGE": "hfs-before-libnetwork"}),
     ("fork", 37, "Services as copies of process 1", {"BOOT_ARGS": BEFORE_PRODUCT + " uvm.warm=0"}),
     ("warm", 37, "Files asked for ahead", {"BOOT_ARGS": BEFORE_PRODUCT}),
-    ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs"}),
+    ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs-before"}),
+    ("pause", 40, "No exit at each PAUSE", {"PAUSE_EXIT": None}),
     ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": FINISHED["BOOT_ARGS"], **PRODUCT}),
+    ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-list"}),
+    ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs"}),
 ]
 
 LEFT_OUT = [
     (3, "Early start of our shell", "starts the serial shell, not the agent that the times come from; replaced by our process 1"),
     (13, "Machine ID and settings store", "no boot without them"),
     (16, "Disk says it is an SSD", "only among the steps: the finished set's disk is on virtio, which it doesn't touch"),
+    (41, "Interrupt routes for slots 9 to 30", "not for speed: a VM with more than two disks needs them"),
 ]
 
 
@@ -148,7 +163,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS}
+                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys(PRODUCT, "")}
         else:
             config = apply(config, change)
         out.append((name, config))
@@ -182,7 +197,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
+                turned = pieces[7 * r % len(pieces):] + pieces[:7 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):

@@ -21,6 +21,7 @@ bins=bins-$(git -C "$root" rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git -C "$
 block() { mkdir -p "$dir/$1"; echo "$bins" > "$dir/$1/bins.name"; OUT=$dir/$1 GITHUB_REPOSITORY=none/none "$here/run.sh" "$1" > "$dir/$1.txt" 2>&1; }
 
 block add1-3; check "firmware starts and direct ones on one Mac" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ ' "$dir/add1-3/log/bench.txt")" = 8 ]
+check "the first direct start has none of the later kernel setup" bash -c "cat '$dir'/add1-3/log/vmm-*-add-direct.err | grep '^standin' | grep -vqE 'KEXTS|LINKEDIT|LOWMEM|READ_NOW|PAGES_LATER'"
 block off1s1; check "a block without firmware starts" grep -q '^DONE' "$dir/off1s1/log/bench.txt"
 grep -q '^DONE' "$dir/off1s1/log/bench.txt" || tail -30 "$dir/off1s1.txt"
 check "its eight starts all answered" [ "$(grep -cE '^START [0-7] \S+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+$' "$dir/off1s1/log/bench.txt")" = 8 ]
