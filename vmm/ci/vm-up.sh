@@ -19,6 +19,8 @@ VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
 CPUS=${CPUS:-4} MEM=${MEM:-4G} FWNAME=${FWNAME:-BHYVE}
 VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 . "$here/stopvmm.sh"
+stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.txt"; return 0; }
+stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
@@ -37,14 +39,18 @@ if [ ! -f data.cdr ]; then
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
 fi
 [ "${SMC-1}" = 1 ] && export UVM_VMM_SMC=1 && OC_FLAGS="--kexts= ${OC_FLAGS:-}"
+if ! python3 "$here/../recovery/apfsjs.py" uvmrec.cdr; then
+  [ -f apfs.efi ] || python3 "$here/../recovery/apfsjs.py" BaseSystem.cdr apfs.efi
+  OC_FLAGS="${OC_FLAGS:-} --apfs-driver $PWD/apfs.efi"
+fi
 rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
-python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
+rm -f oc.cdr; python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID,UVM_VMM_OSENV)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
@@ -69,6 +75,7 @@ for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
   case $i in 45|90) grep -q "Darwin Kernel\|UVM-" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
 done
+stage "vm-up: wait over"
 python3 "$here/milestones.py" serial.log
 grep -a "UVM-INIT\|UVM-SHELL" serial.log | cut -c1-160
 [ "${WAIT:-}" = agent ] && { cat ready.json; [ -s ready.json ]; exit; }

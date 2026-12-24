@@ -920,12 +920,12 @@ test_malformed(void)
 	close(fd);
 }
 
-/* Slow interrupt handling makes the device repeat REQUESTs. */
+/* Until the guest is heard, slow interrupt handling makes the device repeat a REQUEST. */
 static void
 test_repeated_request(void)
 {
 	struct guest_cfg cfg = guest_default;
-	unsigned long requests;
+	unsigned long requests, later = 0;
 	int before;
 
 	cfg.irq_delay_us = 60000;
@@ -933,6 +933,8 @@ test_repeated_request(void)
 	before = STAT(services[0].accepts);
 	requests = STAT(guest_stats.requests);
 	for (int i = 0; i < 5; i++) {
+		if (i == 1)
+			later = STAT(guest_stats.requests);
 		int fd = hconnect(PORT_ECHO);
 
 		check_echo(fd, 100, (uint32_t)i);
@@ -941,7 +943,8 @@ test_repeated_request(void)
 	msleep(300);
 	printf("  5 connections, %lu REQUESTs, %d accepted\n",
 	       STAT(guest_stats.requests) - requests, STAT(services[0].accepts) - before);
-	CHECK(STAT(guest_stats.requests) - requests > 5);
+	CHECK(later - requests > 1);
+	CHECK(STAT(guest_stats.requests) - later == 4);
 	CHECK(STAT(services[0].accepts) - before == 5);
 }
 

@@ -8,7 +8,8 @@
 # makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
 # (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
-# dyld shared cache costs seconds at boot. A path that doesn't exist only makes the image larger.
+# dyld shared cache costs seconds at boot. HOTRAW=1 does that only for the parts of the cache that a
+# boot reads (hot/), which fits Apple's image. A path that doesn't exist only makes the image larger.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,9 +36,12 @@ prevol=$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1; exit}')
 sudo mkdir -p "$sys" "$pre"
 sudo mount -t apfs "/dev/$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
-  [ -e "$sys/$p" ] || continue
-  sudo ditto --nohfsCompression --noPreserveHFSCompression "$sys/$p" "$sys/$p.uvm" && sudo rm -rf "${sys:?}/$p" && sudo mv "$sys/$p.uvm" "$sys/$p" || { echo "could not unpack $p"; exit 1; }
+  [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
+if [ -n "${HOTRAW:-}" ]; then
+  for f in "$here"/hot/*; do sudo python3 "$here/hotraw.py" "$sys/System/Library/dyld/${f##*/}" "$f"; done
+  lap "unpacked the hot parts of the library cache"; df -m "$sys" | tail -1
+fi
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
@@ -79,7 +83,7 @@ if [ -n "${EARLY:-}" ]; then
   sudo chmod 555 "$rc"
 fi
 guest=$here/../guest/build
-for f in uvm-init uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
+for f in uvm-init uvm-net uvm-ifname.dylib lookup resident; do [ -f "$guest/$f" ] && sudo install -m 755 -o root -g wheel "$guest/$f" "$sys/usr/local/uvm/"; done
 if [ -n "${PID1:-}" ]; then
   [ -e "$sys/sbin/launchd.apple" ] || sudo mv "$sys/sbin/launchd" "$sys/sbin/launchd.apple"
   p=$here/pid1.sh; [ "$PID1" = uvm ] && p=$guest/uvm-init
@@ -102,5 +106,5 @@ fi
 { echo "== after"; df -h "$sys"; } >> "$facts"
 lap "image changed"
 sudo umount "$sys"; [ -n "$prevol" ] && sudo umount "$pre"
-hdiutil detach "$disk" >/dev/null; disk=""
+hdiutil detach "$disk" >/dev/null 2>&1 || { sync; sleep 1; hdiutil detach -force "$disk" >/dev/null; }; disk=""
 lap "image written"

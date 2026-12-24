@@ -21,6 +21,28 @@ Boot arguments: `uvm.net=0`, `uvm.disks=0`, `uvm.shell=1` (serial shell), `uvm.h
 nanoseconds of kernel uptime are in `/var/run/uvm-init.txt`, mounted layers in
 `/var/run/uvm-disks.txt`.
 
+## Which channel
+
+Measured in one VM on a GitHub Mac runner (macOS 15.7 recovery, 4 CPUs, 4 GB, `ci/chanbench.py`,
+live script 118):
+
+| | vsock | virtio console | serial shell | SSH |
+|---|---|---|---|---|
+| one byte and back | 2.9 ms | 6.9 ms | | |
+| `/usr/bin/true` to its exit code | 13 ms | 17 ms | 300 to 520 ms | |
+| to the guest | 38 MB/s | 0.36 MB/s | | |
+| from the guest | 33 MB/s | 0.25 MB/s | 0.007 MB/s | |
+| several commands at once | yes | yes, over our own framing | no | yes |
+| stdout and stderr apart | yes | yes | no | yes |
+| terminal with resize, signals, exit codes | yes | yes | exit codes only | yes |
+| needs in the guest | our agent, Apple's driver | our agent, Apple's driver | a shell on the console, kernel messages in between | sshd, a key, an account lookup, a working network |
+
+vsock is the choice: fastest, one connection per command with nothing to configure, and it works
+before the network and with kernel messages off the serial line, which saves seconds at boot.
+The virtio console stays as the fallback for a VMM without vsock.
+
+## Naming the network card
+
 Naming the network card takes an entitlement that macOS accepts only from Apple's own
 programs while its code signing checks are on. `net` therefore starts configd with
 `uvm-ifname.dylib` loaded, which makes that one kernel call and ends the process before
