@@ -148,10 +148,10 @@ jobs:
         run: |
           sudo apt-get install -y -qq --no-install-recommends busybox-static cpio zstd > /dev/null
       - name: 1 CPU
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/linuxguest.sh -b uvm -c 1 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux1"
       - name: 4 CPUs
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux4"
       - *keep-output
 
@@ -167,10 +167,10 @@ jobs:
       - *open-kvm
       - *build
       - name: Test kernel, 1 CPU
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 1 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c1"
       - name: Odd requests that the VMM has to survive
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: |
           status=0
           for name in ahci-narrow-write pit-modes pic-modes apic-widths memory-hole pci-config; do
@@ -180,12 +180,12 @@ jobs:
           done
           exit $status
       - name: Test kernel, 2 CPUs
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 2 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c2"
       - name: Test kernel, 4 CPUs, memory above 4 GB
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 4 -m 5120 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c4"
       - name: 200 starts, 4 at a time
-        if: !cancelled()
+        if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 2 -n 200 -j 4 -t 60 -a "quiet $UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/many"
       - *keep-output
