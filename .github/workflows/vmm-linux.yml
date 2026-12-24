@@ -148,7 +148,7 @@ jobs:
       - *build
       - name: Our own builds of edk2
         run: |
-          git fetch -q --depth 1 origin vmm-logs/bins-0e4031d39ef1-49c0777b81f8
+          git fetch -q --depth 1 origin vmm-logs/bins-d1d4b3c41f36-49c0777b81f8
           mkdir "$RUNNER_TEMP/fw"
           for f in BHYVE BHYVE-min BHYVE-uvm; do git show "FETCH_HEAD:$f.fd" > "$RUNNER_TEMP/fw/$f.fd"; done
       - name: 100 starts of each
