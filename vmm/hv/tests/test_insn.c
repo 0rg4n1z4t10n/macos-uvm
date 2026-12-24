@@ -244,7 +244,7 @@ try_form(const struct form *f)
 		return (false);
 	native = emulated = start;
 	insn_native(&native, insn, len);
-	if (!insn_emulate(&emulated, &env, insn, len, ea, ea, &again)) {
+	if (!insn_emulate(&emulated, &env, insn, rnd() % 2 ? len : VIE_INST_SIZE, ea, ea, &again)) {
 		failures++;
 		fprintf(stderr, "%s: not emulated:", f->name);
 		for (int i = 0; i < len; i++)
