@@ -9,13 +9,12 @@ rows=$main/log/rows.txt key=com.apple.security.uvm-names-network-interfaces
 named() { grep -aq "$key" "$main/kc/$1.kc" || python3 "$GITHUB_WORKSPACE/vmm/guest/netkey.py" "$main/kc/$1.kc" $key; }
 network() {
   rm -f vm/ready.json vm/t0; until [ -s vm/ready.json ]; do sleep 0.02; done
-  uc exec --timeout 40 -- /bin/sh -c 'until [ -s /var/run/uvm-net.txt ]; do sleep 0.05; done; echo address
-    until perl -e "exit !gethostbyname(q(github.com))"; do sleep 0.05; done; echo lookup' 2>/dev/null | python3 -c '
+  uc exec --timeout 45 -- /bin/sh -c '/usr/local/uvm/lookup -t github.com & until [ -s /var/run/uvm-net.txt ]; do sleep 0.02; done; echo address; wait' 2>/dev/null | python3 -c '
 import sys, time
 t0, tag, got = 0, sys.argv[1], {}
-for l in iter(sys.stdin.readline, ""): got[l.strip()] = time.time()
+for l in iter(sys.stdin.readline, ""): got[l.split()[0] if l.strip() else ""] = time.time()
 t0 = float(open("vm/t0").read())
-print("NET %-14s %s" % (tag, " ".join("%s %.2f" % (k, got[k] - t0) if k in got else k + " -" for k in ("address", "lookup"))))' "$1"
+print("NET %-14s %s" % (tag, " ".join("%s %.2f" % (k, got[k] - t0) if k in got else k + " -" for k in ("address", "lookup", "answer"))))' "$1"
 }
 row() {
   "$B/vm-down.sh" > /dev/null 2>&1; network "$3" > vm/net.row & local n=$!; sleep 0.2
