@@ -1,0 +1,227 @@
+== 1
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+15032385536
+4
+/dev/disk1s5s1   325Gi    10Gi   104Gi    10%    426k  1.1G    0%   /
+Xcode 16.4
+Build version 16F6
+size 925610504 sha256 a7544fdf292fa2f97488190f6e3dc0fc1eb2ac7bd6b009a5efa8ab83f0aa0317
+KernelDebugKit.pkg
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+   Certificate Chain:
+    1. Software Update
+       Expires: 2029-04-14 21:28:23 +0000
+       SHA256 Fingerprint:
+           E0 74 D2 04 AC 24 98 E9 DC 90 4A 7B C7 CE D8 46 41 19 B7 9D 05 66 
+           80 28 92 05 83 B1 E8 96 EB B4
+       ------------------------------------------------------------------------
+    2. Apple Software Update Certification Authority
+       Expires: 2031-10-15 00:00:00 +0000
+       SHA256 Fingerprint:
+           12 99 E9 BF E7 76 A2 9F F4 52 F8 C4 F5 E5 5F 3B 4D FD 29 34 34 9D 
+           D1 85 0B 82 74 F3 5C 71 74 5C
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C 
+           68 C5 BE 91 B5 A1 10 01 F0 24
+installer: Package name is Kernel Debug Kit
+installer: Installing at base path /
+installer: The install was successful.
+KDKROOT=/Library/Developer/KDKs/KDK_15.8.3_24H241.kdk
+/dev/disk1s5s1   325Gi    10Gi   103Gi    10%    426k  1.1G    0%   /
+kernel
+kernel.development
+kernel.development.t6000
+kernel.development.t6020
+kernel.development.t6030
+kernel.development.t6031
+kernel.development.t6041
+kernel.development.t8103
+kernel.development.t8112
+kernel.development.t8122
+kernel.development.t8132
+kernel.development.vmapple
+kernel.dSYM
+kernel.kasan
+kernel.kasan.dSYM
+kernel.kasan.t6000
+kernel.kasan.t6000.dSYM
+kernel.kasan.t6020
+kernel.kasan.t6020.dSYM
+kernel.kasan.t6030
+kernel.kasan.t6030.dSYM
+kernel.kasan.t6031
+kernel.kasan.t6031.dSYM
+kernel.kasan.t6041
+kernel.kasan.t6041.dSYM
+kernel.kasan.t8103
+kernel.kasan.t8103.dSYM
+kernel.kasan.t8112
+kernel.kasan.t8112.dSYM
+kernel.kasan.t8122
+kernel.kasan.t8122.dSYM
+kernel.kasan.t8132
+kernel.kasan.t8132.dSYM
+kernel.kasan.vmapple
+kernel.kasan.vmapple.dSYM
+kernel.release.t6000
+kernel.release.t6000.dSYM
+kernel.release.t6020
+kernel.release.t6020.dSYM
+kernel.release.t6030
+kernel.release.t6030.dSYM
+kernel.release.t6031
+kernel.release.t6031.dSYM
+kernel.release.t6041
+kernel.release.t6041.dSYM
+kernel.release.t8103
+kernel.release.t8103.dSYM
+kernel.release.t8112
+kernel.release.t8112.dSYM
+kernel.release.t8122
+kernel.release.t8122.dSYM
+kernel.release.t8132
+kernel.release.t8132.dSYM
+kernel.release.vmapple
+kernel.release.vmapple.dSYM
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-364-__API_DEPRECATED("This API has no effect and always returns HV_UNSUPPORTED", macos(10.10, 11.0));
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-365-
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-366-/*!
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-367- * @function   hv_vcpu_invalidate_tlb
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-368- * @abstract   Invalidates the TLB of a vCPU
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-369- * @param      vcpu  vCPU ID
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-370- * @result     0 on success or error code
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-371- * @discussion
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-372- *             Must be called by the owning thread
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-373- */
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-374-extern hv_return_t hv_vcpu_invalidate_tlb(hv_vcpuid_t vcpu) __HV_10_10;
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-375-
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-376-/*!
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-377- * @function   hv_vcpu_run
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-378- * @abstract   Executes a vCPU
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-379- * @param      vcpu  vCPU ID
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-380- * @result     0 on success or error code
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-381- * @discussion
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-382- *             Call blocks until the next VMEXIT of the vCPU, even if the
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-383- *             VMEXIT was transparently handled. vm_vcpu_run_until()
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-384- *             only returns on unhandled VMEXITs.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-385- *
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h:386: *             Use hv_vcpu_run_until(..., HV_DEADLINE_FOREVER) for
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-387- *             an alternative that does not block on transparently handled
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-388- *             VMEXITs instead.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-389- *
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-390- *             Must be called by the owning thread
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-391- */
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-392-extern hv_return_t hv_vcpu_run(hv_vcpuid_t vcpu);
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-393-
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-394-enum {
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-395-    HV_DEADLINE_FOREVER = (~0ull)
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-396-} __HV_11_0;
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-397-
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-398-/*!
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h:399: * @function   hv_vcpu_run_until
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-400- * @abstract   Executes a vCPU until the given deadline.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-401- * @param      vcpu      vCPU ID
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-402- * @param      deadline  The timer deadline in mach absolute time units.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-403- * @result     0 on success or error code
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-404- * @discussion
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-405- *             This call blocks until the next VMEXIT or until the given
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-406- *             deadline expires. The special value HV_DEADLINE_FOREVER
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-407- *             specifies a deadline that never expires.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-408- *
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-409- *             If a deadline other than HV_DEADLINE_FOREVER is specified,
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-410- *             this call uses the VMX preemption timer, and returns
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-411- *             HV_UNSUPPORTED if the hardware does not support it.
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-412- *
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-413- *             This function supersedes hv_vcpu_run(). Unlike hv_vcpu_run(),
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h:414: *             hv_vcpu_run_until() does not return on VMEXITs that were
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-415- *             handled transparently (e.g. EPT violations in mapped regions).
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-416- *
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-417- *             Must be called by the owning thread
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h-418- */
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Hypervisor.framework/Versions/A/Headers/hv.h:419:extern hv_return_t hv_vcpu_run_until(hv_vcpuid_t vcpu,
+ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 15: /Users/runner/work/macos-uvm/macos-uvm/out/vm/vm-up.out: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 16: /Users/runner/work/macos-uvm/macos-uvm/out/vm/ready.t: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/vmm/ci/trial.sh: line 18:  6197 Terminated: 15          ( until [ -S "$VMDIR/vsock/connect" ] && [ -f "$VMDIR/t0" ]; do
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/vm/serial.log: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+       0 log/loaded.txt
+vmsh: no VM running in /Users/runner/work/macos-uvm/macos-uvm/out/vm (ENOENT)
+hdiutil: attach failed - No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/kcinfo.py", line 46, in <module>
+    data = open(a.kc, "rb").read()
+           ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'kc/apple.kc'
+  com.apple.filesystems.apfs                                     5323 KB  listed
+  com.apple.iokit.IOUSBHostFamily                                2850 KB  com.apple.driver.AppleUSBTDM
+  com.apple.iokit.IOHIDFamily                                    2835 KB  com.apple.driver.AppleVirtIO
+  com.apple.driver.AppleKeyStore                                 2284 KB  listed
+  com.apple.driver.AppleCredentialManager                        1764 KB  listed
+  com.apple.driver.AppleVirtIO                                   1466 KB  listed
+  com.apple.security.sandbox                                     1444 KB  listed
+  com.apple.iokit.IOSCSIArchitectureModelFamily                  1393 KB  com.apple.driver.AppleUSBTDM
+  com.apple.driver.AppleMobileFileIntegrity                      1331 KB  listed
+  com.apple.kec.corecrypto                                       1308 KB  listed
+  com.apple.filesystems.hfs.kext                                 1241 KB  listed
+  com.apple.driver.AppleARMPlatform                              1095 KB  com.apple.driver.AppleSEPManager
+  com.apple.iokit.IOPCIFamily                                    1095 KB  listed
+  com.apple.iokit.IOSCSIBlockCommandsDevice                      1092 KB  com.apple.driver.AppleUSBTDM
+  com.apple.iokit.IOUSBMassStorageDriver                         1050 KB  com.apple.driver.AppleUSBTDM
+  com.apple.driver.AppleSEPManager                               1009 KB  com.apple.driver.AppleKeyStore
+  com.apple.iokit.IONetworkingFamily                             1005 KB  listed
+  com.apple.driver.AppleACPIPlatform                              952 KB  listed
+  com.apple.iokit.IOStorageFamily                                 944 KB  listed
+  com.apple.security.AppleImage4                                  842 KB  listed
+  com.apple.driver.AppleSMC                                       818 KB  com.apple.driver.AppleACPIPlatform
+  com.apple.iokit.IOAHCIBlockStorage                              692 KB  listed
+  com.apple.driver.AppleAHCIPort                                  642 KB  listed
+  com.apple.driver.AppleUSBTDM                                    508 KB  com.apple.driver.AppleKeyStore
+  com.apple.iokit.IOAHCIFamily                                    503 KB  listed
+  com.apple.AppleSystemPolicy                                     467 KB  listed
+  com.apple.iokit.CoreAnalyticsFamily                             446 KB  listed
+  com.apple.iokit.IOSerialFamily                                  376 KB  listed
+  com.apple.BootCache                                             338 KB  listed
+  com.apple.AppleFSCompression.AppleFSCompressionTypeZlib         330 KB  listed
+  com.apple.driver.IODARTFamily                                   287 KB  com.apple.driver.AppleSEPManager
+  com.apple.driver.AppleRTC                                       281 KB  listed
+  com.apple.security.quarantine                                   280 KB  listed
+  com.apple.kext.CoreTrust                                        278 KB  listed
+  com.apple.filesystems.tmpfs                                     276 KB  listed
+  com.apple.driver.usb.AppleUSBCommon                             276 KB  com.apple.iokit.IOUSBHostFamily
+  com.apple.driver.AppleEffaceableStorage                         260 KB  com.apple.filesystems.apfs
+  com.apple.driver.IOSlaveProcessor                               247 KB  com.apple.driver.AppleKeyStore
+  com.apple.driver.watchdog                                       246 KB  com.apple.driver.AppleSMC
+  com.apple.iokit.IOReportFamily                                  245 KB  com.apple.iokit.IOHIDFamily
+  com.apple.iokit.IOSlowAdaptiveClockingFamily                    228 KB  com.apple.driver.AppleARMPlatform
+  com.apple.kec.pthread                                           208 KB  listed
+  com.apple.driver.AppleFileSystemDriver                          203 KB  listed
+  com.apple.filesystems.hfs.encodings.kext                        203 KB  com.apple.filesystems.hfs.kext
+  com.apple.AppleFSCompression.AppleFSCompressionTypeDataless      201 KB  listed
+  com.apple.driver.AppleUSBHostMergeProperties                    199 KB  com.apple.driver.usb.AppleUSBHostPlatformProperties
+  com.apple.driver.AppleHPET                                      199 KB  listed
+  com.apple.kec.Libm                                              197 KB  listed
+  com.apple.driver.AppleA7IOP                                     173 KB  com.apple.driver.AppleSEPManager
+  com.apple.kext.AppleMatch                                       152 KB  com.apple.security.sandbox
+  com.apple.iokit.IOCryptoAcceleratorFamily                       140 KB  com.apple.security.AppleImage4
+  com.apple.driver.AppleEFINVRAM                                  123 KB  listed
+  com.apple.iokit.IOACPIFamily                                    105 KB  listed
+  com.apple.driver.AppleBusPowerController                         76 KB  com.apple.iokit.IOUSBHostFamily
+  com.apple.driver.AppleSMBIOS                                     71 KB  listed
+  com.apple.driver.AppleAPIC                                       65 KB  listed
+  com.apple.driver.AppleEFIRuntime                                 63 KB  listed
+  com.apple.driver.usb.AppleUSBHostPlatformProperties               0 KB  com.apple.iokit.IOUSBHostFamily
+35 kexts listed, 58 in all, 42755 KB of binaries (all architectures)
+[exit 0 after 214 s]

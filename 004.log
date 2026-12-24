@@ -1,0 +1,100 @@
+== 4
+ROW first               8.1   17.3   25.0   30.5   30.8 vsock   31.2  | REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
+      91 log/loaded.txt
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+     226
+ls: /System/Library/Extensions/apfs.kext/Contents/MacOS: No such file or directory
+-r-xr-xr-x  1 root  wheel  restricted,compressed  626016 Oct 12 06:40 /bin/bash
+-rwxr-xr-x  1 root  wheel  restricted,compressed 1022320 Oct 12 09:36 /usr/lib/dyld
+
+/System/Library/dyld:
+total 711384
+-rwxr-xr-x  1 root  admin  restricted,compressed 772734976 Nov  5 08:23 dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  restricted,compressed 121618432 Nov  5 08:23 dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin  restricted,compressed    231709 Nov  5 08:23 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin  restricted,compressed    188960 Nov  5 08:23 dyld_shared_cache_x86_64.map
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s1   1.3Gi   1.0Gi   125Mi    90%     59k  1.3M    4%   /
+apple.kc: 66.1 MB, uuid 7282e8a16c753055cb910343b88c45d4
+  __TEXT             vm 0xffffff8000200000 size     0.07 MB file     0.07 MB
+  __PRELINK_TEXT     vm 0xffffff8000210000 size     0.00 MB file     0.00 MB
+  __DATA_CONST       vm 0xffffff8000210000 size     0.88 MB file     0.88 MB
+  __TEXT_EXEC        vm 0xffffff80002e8000 size    10.57 MB file    10.57 MB
+  __PRELINK_INFO     vm 0xffffff8000cfc000 size     4.34 MB file     4.34 MB
+  __DATA             vm 0xffffff8001120000 size     2.98 MB file     2.98 MB
+  __HIB              vm 0xffffff8000100000 size     1.05 MB file     1.05 MB
+  __REGION0          vm 0xffffff80013f8000 size     0.03 MB file     0.03 MB
+  __REGION1          vm 0xffffff8001400000 size     0.00 MB file     0.00 MB
+  __REGION2          vm 0xffffff8001401000 size     0.49 MB file     0.49 MB
+  __REGION3          vm 0xffffff8001479000 size     0.06 MB file     0.06 MB
+  __REGION4          vm 0xffffff8001487000 size     0.00 MB file     0.00 MB
+  __REGION5          vm 0xffffff8001488000 size     0.01 MB file     0.01 MB
+  __REGION6          vm 0xffffff800148b000 size     0.01 MB file     0.01 MB
+  __REGION7          vm 0xffffff800148e000 size     0.00 MB file     0.00 MB
+  __REGION8          vm 0xffffff800148f000 size     0.02 MB file     0.02 MB
+  __REGION9          vm 0xffffff8001495000 size     0.01 MB file     0.01 MB
+  __REGION10         vm 0xffffff8001497000 size     0.00 MB file     0.00 MB
+  __REGION11         vm 0xffffff8001498000 size     0.07 MB file     0.07 MB
+kit's kernel uuid 747934e9fd0136ab8e9706a578ab22f9: same as the collection's
+  com.apple.filesystems.apfs                                     5323 KB  listed
+  com.apple.iokit.IOUSBHostFamily                                2850 KB  com.apple.driver.AppleUSBTDM
+  com.apple.iokit.IOHIDFamily                                    2835 KB  com.apple.driver.AppleVirtIO
+  com.apple.driver.AppleKeyStore                                 2284 KB  listed
+  com.apple.driver.AppleCredentialManager                        1764 KB  listed
+  com.apple.driver.AppleVirtIO                                   1466 KB  listed
+  com.apple.security.sandbox                                     1444 KB  listed
+  com.apple.iokit.IOSCSIArchitectureModelFamily                  1393 KB  com.apple.driver.AppleUSBTDM
+  com.apple.driver.AppleMobileFileIntegrity                      1331 KB  listed
+  com.apple.kec.corecrypto                                       1308 KB  listed
+  com.apple.filesystems.hfs.kext                                 1241 KB  listed
+  com.apple.driver.AppleARMPlatform                              1095 KB  com.apple.driver.AppleSEPManager
+  com.apple.iokit.IOPCIFamily                                    1095 KB  listed
+  com.apple.iokit.IOSCSIBlockCommandsDevice                      1092 KB  com.apple.driver.AppleUSBTDM
+  com.apple.iokit.IOUSBMassStorageDriver                         1050 KB  com.apple.driver.AppleUSBTDM
+  com.apple.driver.AppleSEPManager                               1009 KB  com.apple.driver.AppleKeyStore
+  com.apple.iokit.IONetworkingFamily                             1005 KB  listed
+  com.apple.driver.AppleACPIPlatform                              952 KB  listed
+  com.apple.iokit.IOStorageFamily                                 944 KB  listed
+  com.apple.security.AppleImage4                                  842 KB  listed
+  com.apple.driver.AppleSMC                                       818 KB  com.apple.driver.AppleACPIPlatform
+  com.apple.iokit.IOAHCIBlockStorage                              692 KB  listed
+  com.apple.driver.AppleAHCIPort                                  642 KB  listed
+  com.apple.driver.AppleUSBTDM                                    508 KB  com.apple.driver.AppleKeyStore
+  com.apple.iokit.IOAHCIFamily                                    503 KB  listed
+  com.apple.AppleSystemPolicy                                     467 KB  listed
+  com.apple.iokit.CoreAnalyticsFamily                             446 KB  listed
+  com.apple.iokit.IOSerialFamily                                  376 KB  listed
+  com.apple.BootCache                                             338 KB  listed
+  com.apple.AppleFSCompression.AppleFSCompressionTypeZlib         330 KB  listed
+  com.apple.driver.IODARTFamily                                   287 KB  com.apple.driver.AppleSEPManager
+  com.apple.driver.AppleRTC                                       281 KB  listed
+  com.apple.security.quarantine                                   280 KB  listed
+  com.apple.kext.CoreTrust                                        278 KB  listed
+  com.apple.filesystems.tmpfs                                     276 KB  listed
+  com.apple.driver.usb.AppleUSBCommon                             276 KB  com.apple.iokit.IOUSBHostFamily
+  com.apple.driver.AppleEffaceableStorage                         260 KB  com.apple.filesystems.apfs
+  com.apple.driver.IOSlaveProcessor                               247 KB  com.apple.driver.AppleKeyStore
+  com.apple.driver.watchdog                                       246 KB  com.apple.driver.AppleSMC
+  com.apple.iokit.IOReportFamily                                  245 KB  com.apple.iokit.IOHIDFamily
+  com.apple.iokit.IOSlowAdaptiveClockingFamily                    228 KB  com.apple.driver.AppleARMPlatform
+  com.apple.kec.pthread                                           208 KB  listed
+  com.apple.driver.AppleFileSystemDriver                          203 KB  listed
+  com.apple.filesystems.hfs.encodings.kext                        203 KB  com.apple.filesystems.hfs.kext
+  com.apple.AppleFSCompression.AppleFSCompressionTypeDataless      201 KB  listed
+  com.apple.driver.AppleUSBHostMergeProperties                    199 KB  com.apple.driver.usb.AppleUSBHostPlatformProperties
+  com.apple.driver.AppleHPET                                      199 KB  listed
+  com.apple.kec.Libm                                              197 KB  listed
+  com.apple.driver.AppleA7IOP                                     173 KB  com.apple.driver.AppleSEPManager
+  com.apple.kext.AppleMatch                                       152 KB  com.apple.security.sandbox
+  com.apple.iokit.IOCryptoAcceleratorFamily                       140 KB  com.apple.security.AppleImage4
+  com.apple.driver.AppleEFINVRAM                                  123 KB  listed
+  com.apple.iokit.IOACPIFamily                                    105 KB  listed
+  com.apple.driver.AppleBusPowerController                         76 KB  com.apple.iokit.IOUSBHostFamily
+  com.apple.driver.AppleSMBIOS                                     71 KB  listed
+  com.apple.driver.AppleAPIC                                       65 KB  listed
+  com.apple.driver.AppleEFIRuntime                                 63 KB  listed
+  com.apple.driver.usb.AppleUSBHostPlatformProperties               0 KB  com.apple.iokit.IOUSBHostFamily
+35 kexts listed, 58 in all, 42755 KB of binaries (all architectures)
+[exit 0 after 97 s]

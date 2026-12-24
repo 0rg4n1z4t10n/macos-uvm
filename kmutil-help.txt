@@ -1,0 +1,87 @@
+OVERVIEW: Create one or more new artifacts based on the arguments provided.
+
+USAGE: kmutil create <options>
+
+OPTIONS:
+  -V, --variant-suffix <variant-suffix>
+                          The image suffix to use for the kernel variant.
+                          (default: nil)
+  -a, --arch <arch>       The architecture to use for the
+                          extension(s)/collection(s) specified. (default: nil)
+  -z, --no-authorization  Skip approval checks for this action. 
+  -v, --verbose           Toggle verbosity. 
+  -r, --repository <repository>
+                          Paths to directories containing extensions. 
+  -R, --volume-root <volume-root>
+                          The target volume. (default: /)
+  --build <build>         (If known) The system build version number (default:
+                          nil)
+  --sdk <sdk>             The path to the sdk to use. 
+  --kdk <kdk>             The path to the kdk to use. 
+  -f, --filter <filter>   Filter results by the given predicate string, which
+                          specifies properties in an extension's Info.plist.
+                          This is overridden by other arguments for specifying
+                          and excluding extensions. 
+  -F, --filter-all <filter-all>
+                          Filter results by the given predicate string, which
+                          specifies properties in an extension's Info.plist.
+                          This is not overridden by other arguments for
+                          specifying and excluding extensions. 
+  --optional-identifier <optional-identifier>
+                          Search for, and/or include this identifier in the
+                          results, if possible. 
+  --elide-identifier <elide-identifier>
+                          Do not include this identifier in the results. 
+  -p, --bundle-path <bundle-path>
+                          Include the bundle specified at this path in the
+                          results. Return an error if not found. 
+  -b, --bundle-identifier <bundle-identifier>
+                          Search for, and/or include this identifier in the
+                          results. Return an error if not found. 
+  -L, --no-system-collection
+                          If building an auxiliary collection, don't look for
+                          or generate a system collection. 
+  -s, --strip <strip>     The strip mode to use when creating new collections.
+                          Accepts 'none,' 'all,' and 'allkexts.' (default:
+                          StripMode(rawValue: 1))
+  -n, --new <new>         Which types of artifact to build. Takes one or more
+                          of 'boot', 'sys', or 'aux'. 
+  -k, --kernel <kernel>   The path to the kernel to use. (default: nil)
+  --emit-macho-with-ext <emit-macho-with-ext>
+                          Emit raw Mach-O files for each collection suffixed
+                          with the given extension (default: nil)
+  -x, --explicit-only     Only consider the bundle identifiers and paths
+                          explicitly specified, along with their dependencies. 
+  --compress              Compress the collection using LZFSE. 
+  --img4-encode           Encode the collection in an img4 payload. 
+  --split-ro-rx-tags      Split RO RX region payload property tags for iBoot. 
+  -Z, --authentication/--no-authentication
+                          Perform codesigning checks (local to this utility)
+                          for this action. (default: false)
+  -m, --manifest <manifest>
+                          The source build manifest for kernel collection
+                          rebuilding (Apple Silicon only). (default: nil)
+  -B, --boot-path <boot-path>
+                          The path to the boot kernel collection. 
+  -S, --system-path <system-path>
+                          The path to the system kernel collection. 
+  -A, --auxiliary-path <auxiliary-path>
+                          The path to the auxiliary kernel collection. 
+  -M, --allow-missing-collections
+                          Recover gracefully, where applicable, if any
+                          collections are missing. 
+  --no-variant-extension  Don't append the build variant as an extension to the
+                          collection path. 
+  -u, --update-all        Rebuild all collections on a target volume, if the
+                          target is writable. 
+  --force                     Force a collection rebuild even if none of the
+                          contents has changed. 
+  --allow-missing-kdk         Force a collection rebuild even if a KDK matching
+                          the volume's build is not found. Use with caution!
+                              (As of macOS 13.0, you will need to install a KDK
+                          matching your system's build to be able to
+                              rebuild kernel collections.) 
+  --include-volume-kexts  Include kexts installed on the ARV that are not
+                          included in the build manifest (Apple Silicon only). 
+  -h, --help              Show help information.
+

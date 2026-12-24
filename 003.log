@@ -1,0 +1,79 @@
+== 3
+2026-12-24T02:51:43Z fetch 10s
+2026-12-24T02:52:00Z deps 16s
+2026-12-24T02:54:40Z headers 160s
+2026-12-24T02:59:25Z kernel.stock.RELEASE.lto0 285s
+  missing: _tb_message_raw_encode_u8
+  missing: _tb_message_set_client_identifier
+  missing: _tb_message_set_disposition
+  missing: _tb_message_set_state
+  missing: _tb_message_size_bool
+  missing: _tb_message_size_f32
+  missing: _tb_message_size_f64
+  missing: _tb_message_size_s16
+  missing: _tb_message_size_s32
+  missing: _tb_message_size_s64
+  missing: _tb_message_size_s8
+  missing: _tb_message_size_u16
+  missing: _tb_message_size_u32
+  missing: _tb_message_size_u64
+  missing: _tb_message_size_u8
+  missing: _tb_message_subrange
+  missing: _tb_owned_buffer_allocate
+  missing: _tb_owned_buffer_deallocate
+  missing: _tb_service_connection_activate
+  missing: _tb_service_connection_create
+  missing: _tb_service_connection_create_with_endpoint
+  missing: _tb_service_connection_destruct
+  missing: _tb_service_connection_message_configure_reply
+  missing: _tb_service_connection_message_construct
+  missing: _tb_service_connection_message_destruct
+  missing: _tb_transport_call_message_handler
+  missing: _tb_transport_get_context
+  missing: _tb_transport_message_buffer_copy
+  missing: _tb_transport_message_buffer_wrap_buffer
+  missing: _tb_transport_set_message_handler
+  missing: _tb_transport_set_message_handler_f
+  missing: _tb_transport_set_reply_sent_handler
+  missing: _vnode_hasmultipath
+com.apple.kpi.unsupported: 255 exports, Apple 255, missing here 0, only here 0
+struct _TrustCacheMutableRuntime: same layout, 8 bytes
+struct _TrustCacheRuntime: same layout, 40 bytes
+struct _TrustCacheQueryToken: same layout, 16 bytes
+struct _TrustCacheInterface: same layout, 120 bytes
+struct _amfi: same layout, 472 bytes
+FAILED: struct _TrustCache is (40, [('next', 0), ('prev', 8), ('type', 16), ('moduleSize', 24), ('module', 32)]), Apple's is (32, [('next', 0), ('type', 8), ('tombstoned', 9), ('moduleSize', 16), ('module', 24)])
+/dev/disk1s5s1   325Gi    10Gi    99Gi    10%    426k  1.0G    0%   /
+== /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/logs/times.log
+2026-12-24T02:51:43Z fetch 10s
+2026-12-24T02:52:00Z deps 16s
+2026-12-24T02:54:40Z headers 160s
+2026-12-24T02:59:25Z kernel.stock.RELEASE.lto0 285s
+== /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/logs/kernel.stock.RELEASE.lto0.log
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/unifdef -t -DXNU_PLATFORM_MacOSX  -UXNU_PLATFORM_DriverKit -UXNU_PLATFORM_ExclaveKit -UXNU_PLATFORM_ExclaveCore -UXNU_PLATFORM_iPhoneSimulator -UXNU_PLATFORM_iPhoneNanoSimulator -UXNU_PLATFORM_tvSimulator -UXNU_PLATFORM_AppleTVSimulator -UXNU_PLATFORM_WatchSimulator -UXNU_PLATFORM_iPhoneOS -UXNU_PLATFORM_iPhoneOSNano -UXNU_PLATFORM_tvOS -UXNU_PLATFORM_AppleTVOS -UXNU_PLATFORM_WatchOS -UXNU_PLATFORM_BridgeOS  -UMACH_KERNEL_PRIVATE -UBSD_KERNEL_PRIVATE -UIOKIT_KERNEL_PRIVATE -ULIBKERN_KERNEL_PRIVATE -ULIBSA_KERNEL_PRIVATE -UPEXPERT_KERNEL_PRIVATE -UXNU_KERNEL_PRIVATE  -UPRIVATE -D_OPEN_SOURCE_ -D__OPEN_SOURCE__ -USCHED_TEST_HARNESS /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/lldb_session.py > ./pydir/tests/integration_smoke/lldb_session.py.unifdef.$$.py; if [ $? -eq 2 ]; then echo > /dev/stderr Parse failure for /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/lldb_session.py; exit 1; fi; /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/SETUP/installfile/installfile -c -S -m 0644 ./pydir/tests/integration_smoke/lldb_session.py.unifdef.$$.py /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/tests/integration_smoke/lldb_session.py || exit 1; /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/python3 /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//lint/syntax_checker.py ./pydir/tests/integration_smoke/lldb_session.py.unifdef.$$.py  || exit 1; /bin/rm -f ./pydir/tests/integration_smoke/lldb_session.py.unifdef.$$.py
+      INSTALLPY tests/integration_smoke/conftest.py
+/bin/mkdir -p /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/tests/integration_smoke/ ./pydir/tests/integration_smoke/
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/unifdef -t -DXNU_PLATFORM_MacOSX  -UXNU_PLATFORM_DriverKit -UXNU_PLATFORM_ExclaveKit -UXNU_PLATFORM_ExclaveCore -UXNU_PLATFORM_iPhoneSimulator -UXNU_PLATFORM_iPhoneNanoSimulator -UXNU_PLATFORM_tvSimulator -UXNU_PLATFORM_AppleTVSimulator -UXNU_PLATFORM_WatchSimulator -UXNU_PLATFORM_iPhoneOS -UXNU_PLATFORM_iPhoneOSNano -UXNU_PLATFORM_tvOS -UXNU_PLATFORM_AppleTVOS -UXNU_PLATFORM_WatchOS -UXNU_PLATFORM_BridgeOS  -UMACH_KERNEL_PRIVATE -UBSD_KERNEL_PRIVATE -UIOKIT_KERNEL_PRIVATE -ULIBKERN_KERNEL_PRIVATE -ULIBSA_KERNEL_PRIVATE -UPEXPERT_KERNEL_PRIVATE -UXNU_KERNEL_PRIVATE  -UPRIVATE -D_OPEN_SOURCE_ -D__OPEN_SOURCE__ -USCHED_TEST_HARNESS /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/conftest.py > ./pydir/tests/integration_smoke/conftest.py.unifdef.$$.py; if [ $? -eq 2 ]; then echo > /dev/stderr Parse failure for /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/conftest.py; exit 1; fi; /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/SETUP/installfile/installfile -c -S -m 0644 ./pydir/tests/integration_smoke/conftest.py.unifdef.$$.py /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/tests/integration_smoke/conftest.py || exit 1; /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/python3 /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//lint/syntax_checker.py ./pydir/tests/integration_smoke/conftest.py.unifdef.$$.py  || exit 1; /bin/rm -f ./pydir/tests/integration_smoke/conftest.py.unifdef.$$.py
+Success: Checked ./pydir/vm_pageout.py.unifdef.65109.py. No syntax errors found.
+Success: Checked ./pydir/tests/integration_smoke/__init__.py.unifdef.65110.py. No syntax errors found.
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/"; fi
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/"; fi
+Success: Checked ./pydir/tests/integration_smoke/lldb_session.py.unifdef.65118.py. No syntax errors found.
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/"; fi
+      INSTALLPY tests/integration_smoke/test_lldb_macros.py
+/bin/mkdir -p /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/tests/integration_smoke/ ./pydir/tests/integration_smoke/
+      INSTALLPY kernel.py
+/bin/mkdir -p /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/ ./kbpydir/
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/unifdef -t -DXNU_PLATFORM_MacOSX  -UXNU_PLATFORM_DriverKit -UXNU_PLATFORM_ExclaveKit -UXNU_PLATFORM_ExclaveCore -UXNU_PLATFORM_iPhoneSimulator -UXNU_PLATFORM_iPhoneNanoSimulator -UXNU_PLATFORM_tvSimulator -UXNU_PLATFORM_AppleTVSimulator -UXNU_PLATFORM_WatchSimulator -UXNU_PLATFORM_iPhoneOS -UXNU_PLATFORM_iPhoneOSNano -UXNU_PLATFORM_tvOS -UXNU_PLATFORM_AppleTVOS -UXNU_PLATFORM_WatchOS -UXNU_PLATFORM_BridgeOS  -UMACH_KERNEL_PRIVATE -UBSD_KERNEL_PRIVATE -UIOKIT_KERNEL_PRIVATE -ULIBKERN_KERNEL_PRIVATE -ULIBSA_KERNEL_PRIVATE -UPEXPERT_KERNEL_PRIVATE -UXNU_KERNEL_PRIVATE  -UPRIVATE -D_OPEN_SOURCE_ -D__OPEN_SOURCE__ -USCHED_TEST_HARNESS /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/test_lldb_macros.py > ./pydir/tests/integration_smoke/test_lldb_macros.py.unifdef.$$.py; if [ $? -eq 2 ]; then echo > /dev/stderr Parse failure for /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros/tests/integration_smoke/test_lldb_macros.py; exit 1; fi; /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/SETUP/installfile/installfile -c -S -m 0644 ./pydir/tests/integration_smoke/test_lldb_macros.py.unifdef.$$.py /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/tests/integration_smoke/test_lldb_macros.py || exit 1; /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/python3 /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//lint/syntax_checker.py ./pydir/tests/integration_smoke/test_lldb_macros.py.unifdef.$$.py  || exit 1; /bin/rm -f ./pydir/tests/integration_smoke/test_lldb_macros.py.unifdef.$$.py
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/unifdef -t -DXNU_PLATFORM_MacOSX  -UXNU_PLATFORM_DriverKit -UXNU_PLATFORM_ExclaveKit -UXNU_PLATFORM_ExclaveCore -UXNU_PLATFORM_iPhoneSimulator -UXNU_PLATFORM_iPhoneNanoSimulator -UXNU_PLATFORM_tvSimulator -UXNU_PLATFORM_AppleTVSimulator -UXNU_PLATFORM_WatchSimulator -UXNU_PLATFORM_iPhoneOS -UXNU_PLATFORM_iPhoneOSNano -UXNU_PLATFORM_tvOS -UXNU_PLATFORM_AppleTVOS -UXNU_PLATFORM_WatchOS -UXNU_PLATFORM_BridgeOS  -UMACH_KERNEL_PRIVATE -UBSD_KERNEL_PRIVATE -UIOKIT_KERNEL_PRIVATE -ULIBKERN_KERNEL_PRIVATE -ULIBSA_KERNEL_PRIVATE -UPEXPERT_KERNEL_PRIVATE -UXNU_KERNEL_PRIVATE  -UPRIVATE -D_OPEN_SOURCE_ -D__OPEN_SOURCE__ -USCHED_TEST_HARNESS /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//core/xnu_lldb_init.py > ./kbpydir/kernel.py.unifdef.$$.py; if [ $? -eq 2 ]; then echo > /dev/stderr Parse failure for /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//core/xnu_lldb_init.py; exit 1; fi; /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/SETUP/installfile/installfile -c -S -m 0644 ./kbpydir/kernel.py.unifdef.$$.py /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/kernel.py || exit 1; /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/python3 /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/lldbmacros//lint/syntax_checker.py ./kbpydir/kernel.py.unifdef.$$.py  || exit 1; /bin/rm -f ./kbpydir/kernel.py.unifdef.$$.py
+Success: Checked ./pydir/tests/integration_smoke/conftest.py.unifdef.65127.py. No syntax errors found.
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/"; fi
+Success: Checked ./kbpydir/kernel.py.unifdef.65146.py. No syntax errors found.
+Success: Checked ./pydir/tests/integration_smoke/test_lldb_macros.py.unifdef.65145.py. No syntax errors found.
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/"; fi
+if [ -n "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/" ]; then /usr/bin/touch "/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros/"; fi
+/bin/mkdir -p /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/kernel.dSYM/Contents/Resources/Python/lldbmacros//builtinkexts
+/Applications/Xcode_16.4.app/Contents/Developer/usr/bin/make -f /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/Makefile CURRENT_KERNEL_CONFIG=RELEASE CURRENT_ARCH_CONFIG=X86_64 CURRENT_MACHINE_CONFIG=NONE CURRENT_BUILD_CONFIG=RELEASE^X86_64^NONE SOURCE=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/tools/ RELATIVE_SOURCE_PATH=./tools TARGET=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/. OBJPATH=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64 do_config_all
+/Applications/Xcode_16.4.app/Contents/Developer/usr/bin/make -f /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/Makefile CURRENT_KERNEL_CONFIG=RELEASE CURRENT_ARCH_CONFIG=X86_64 CURRENT_MACHINE_CONFIG=NONE CURRENT_BUILD_CONFIG=RELEASE^X86_64^NONE SOURCE=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/xnu/ RELATIVE_SOURCE_PATH=. TARGET=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64/ OBJPATH=/Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/stock/obj-lto0/RELEASE_X86_64 do_config_all
+== /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/logs/libfirehose_kernel.log
+[exit 1 after 476 s]
