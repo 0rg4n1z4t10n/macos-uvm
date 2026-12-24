@@ -305,13 +305,13 @@ void shutdown_serve(struct conn *c)
 
 /* --- listening --- */
 
-static volatile sig_atomic_t retiring;
 static int serving;
+static enum { RUNNING, RETIRING, RETIRED } state;
+static pthread_t acceptor;
 
-static void on_retire(int sig)
+static void interrupt(int sig)
 {
 	(void)sig;
-	retiring = 1;
 }
 
 static void *serve_thread(void *arg)
@@ -321,20 +321,9 @@ static void *serve_thread(void *arg)
 	return NULL;
 }
 
-/* SIGUSR2: another agent takes the port, this one ends with its last connection. */
-static void retire(int fd)
-{
-	close(fd);
-	while (__atomic_load_n(&serving, __ATOMIC_RELAXED) > 0)
-		sleep_ms(100);
-	exit(0);
-}
-
 static void accept_loop(int fd)
 {
-	for (;;) {
-		if (retiring)
-			retire(fd);
+	while (__atomic_load_n(&state, __ATOMIC_ACQUIRE) == RUNNING) {
 #ifdef __APPLE__
 		int c = accept(fd, NULL, NULL);
 #else
@@ -352,6 +341,10 @@ static void accept_loop(int fd)
 			close(c);
 		}
 	}
+	__atomic_store_n(&state, RETIRED, __ATOMIC_RELEASE);
+	while (__atomic_load_n(&serving, __ATOMIC_RELAXED) > 0)
+		sleep_ms(100);
+	exit(0);
 }
 
 static void *accept_thread(void *arg)
@@ -389,22 +382,8 @@ static int listen_unix(const char *path)
 	return fd;
 }
 
-static void retire_other(const char *pid_file)
-{
-	char text[16] = "";
-	int fd = open(pid_file, O_RDONLY | O_CLOEXEC);
-	if (fd < 0)
-		return;
-	(void)!read(fd, text, sizeof(text) - 1);
-	close(fd);
-	int pid = atoi(text);
-	if (pid > 1 && pid != getpid())
-		kill(pid, SIGUSR2);
-}
-
-/* Until its driver has attached there is no vsock to open. The port may still
- * be held by the agent of before a hand-over to launchd, which then retires. */
-static int listen_vsock(const char *pid_file)
+/* Until its driver has attached there is no vsock to open. */
+static int listen_vsock(void)
 {
 	struct vsock_addr v = { .family = AF_VSOCK, .port = vsock_port, .cid = CID_ANY };
 	uint64_t end = now_ns() + VSOCK_WAIT_MS * 1000000ull;
@@ -415,12 +394,75 @@ static int listen_vsock(const char *pid_file)
 		int fd = listen_on((struct sockaddr *)&v, sizeof(v));
 		if (fd >= 0 || errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT || now_ns() > end)
 			return fd;
-		if (errno == EADDRINUSE && pid_file)
-			retire_other(pid_file);
 		sleep_ms(wait);
 		if (wait < 10)
 			wait++;
 	}
+}
+
+/* --- another agent takes over ---
+ *
+ * macOS keeps a vsock port taken as long as a connection to it is open, so an agent can't bind
+ * the port of one that still serves. It gets the listening socket itself, through a socket at
+ * the path of --take-over. The old one accepts nothing more and ends with its last connection. */
+
+static int listener = -1;
+
+static void *hand_over_thread(void *arg)
+{
+	int fd = (int)(intptr_t)arg, c;
+	char byte = 0, room[CMSG_SPACE(sizeof(int))] = "";
+	struct iovec one = { .iov_base = &byte, .iov_len = 1 };
+	struct msghdr m = { .msg_iov = &one, .msg_iovlen = 1, .msg_control = room, .msg_controllen = sizeof(room) };
+	struct cmsghdr *h = CMSG_FIRSTHDR(&m);
+	h->cmsg_level = SOL_SOCKET;
+	h->cmsg_type = SCM_RIGHTS;
+	h->cmsg_len = CMSG_LEN(sizeof(int));
+	memcpy(CMSG_DATA(h), &listener, sizeof(int));
+	do {
+		while ((c = accept(fd, NULL, NULL)) < 0)
+			sleep_ms(10);
+	} while (sendmsg(c, &m, 0) != 1 && (close(c), 1));
+	__atomic_store_n(&state, RETIRING, __ATOMIC_RELEASE);
+	while (__atomic_load_n(&state, __ATOMIC_ACQUIRE) != RETIRED) {
+		pthread_kill(acceptor, SIGUSR2);
+		sleep_ms(1);
+	}
+	close(listener);
+	close(c);
+	return NULL;
+}
+
+/* The new agent has the socket once the old one has stopped accepting, which closes the connection. */
+static int take_over(const char *path)
+{
+	struct sockaddr_un u = { .sun_family = AF_UNIX };
+	char byte, room[CMSG_SPACE(sizeof(int))];
+	struct iovec one = { .iov_base = &byte, .iov_len = 1 };
+	struct msghdr m = { .msg_iov = &one, .msg_iovlen = 1, .msg_control = room, .msg_controllen = sizeof(room) };
+	int got = -1, fd = socket(AF_UNIX, SOCK_STREAM, 0);
+	snprintf(u.sun_path, sizeof(u.sun_path), "%s", path);
+	if (fd >= 0 && !connect(fd, (struct sockaddr *)&u, sizeof(u)) && recvmsg(fd, &m, 0) == 1) {
+		struct cmsghdr *h = CMSG_FIRSTHDR(&m);
+		if (h && h->cmsg_level == SOL_SOCKET && h->cmsg_type == SCM_RIGHTS) {
+			memcpy(&got, CMSG_DATA(h), sizeof(int));
+			set_cloexec(got);
+			while (read(fd, &byte, 1) < 0 && errno == EINTR)
+				;
+		}
+	}
+	close(fd);
+	return got;
+}
+
+static void offer(const char *path, int fd)
+{
+	int s = path ? listen_unix(path) : -1;
+	listener = fd;
+	if (s >= 0)
+		start_thread(NULL, hand_over_thread, (void *)(intptr_t)s);
+	else if (path)
+		agent_log("%s: %s", path, strerror(errno));
 }
 
 static void listening(void)
@@ -436,15 +478,15 @@ static void announce(void)
 
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over PIDFILE]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over SOCKET]\n", stderr);
 	return 2;
 }
 
 int agent_main(int argc, char **argv)
 {
-	const char *unix_path = NULL, *mux = NULL, *pid_file = NULL;
+	const char *unix_path = NULL, *mux = NULL, *successor = NULL;
 	struct sigaction ign = { .sa_handler = SIG_IGN }, dfl = { .sa_handler = SIG_DFL };
-	struct sigaction retire_action = { .sa_handler = on_retire };
+	struct sigaction wake = { .sa_handler = interrupt };
 	struct rlimit rl;
 	int vsock = 1, others = 0, fd;
 
@@ -468,7 +510,7 @@ int agent_main(int argc, char **argv)
 		else if (!strcmp(a, "--mux"))
 			mux = v;
 		else if (!strcmp(a, "--take-over"))
-			pid_file = v;
+			successor = v;
 		else
 			return usage();
 	}
@@ -481,7 +523,8 @@ int agent_main(int argc, char **argv)
 	if (fd >= 0)
 		close(fd);
 	sigaction(SIGPIPE, &ign, NULL);
-	sigaction(SIGUSR2, &retire_action, NULL);
+	sigaction(SIGUSR2, &wake, NULL);
+	acceptor = pthread_self();
 	/* If ignored (which is inherited), exit statuses are lost. */
 	sigaction(SIGCHLD, &dfl, NULL);
 	if (!getrlimit(RLIMIT_NOFILE, &rl) && rl.rlim_cur < WANT_FILES) {
@@ -489,27 +532,37 @@ int agent_main(int argc, char **argv)
 		setrlimit(RLIMIT_NOFILE, &rl);
 	}
 
-	if (unix_path) {
-		fd = listen_unix(unix_path);
-		listening();
-		if (fd < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)fd))
-			agent_log("%s: %s", unix_path, strerror(errno));
-		else
-			others++;
-	}
+	int inherited = successor ? take_over(successor) : -1;
 	if (mux) {
 		listening();
 		others += !mux_start(mux);
 	}
 	if (!vsock) {
+		if (unix_path && (fd = inherited >= 0 ? inherited : listen_unix(unix_path)) >= 0) {
+			offer(successor, fd);
+			listening();
+			announce();
+			accept_loop(fd);
+		}
+		if (unix_path)
+			agent_log("%s: %s", unix_path, strerror(errno));
 		if (!others)
 			return 1;
 		announce();
-	} else if ((fd = listen_vsock(pid_file)) >= 0) {
-		listening();
-		announce();
-		accept_loop(fd);
 	} else {
+		if (unix_path) {
+			int u = listen_unix(unix_path);
+			if (u < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)u))
+				agent_log("%s: %s", unix_path, strerror(errno));
+			else
+				others++;
+		}
+		if ((fd = inherited >= 0 ? inherited : listen_vsock()) >= 0) {
+			offer(successor, fd);
+			listening();
+			announce();
+			accept_loop(fd);
+		}
 		agent_log("vsock port %u: %s", vsock_port, strerror(errno));
 		if (!others)
 			return 1;

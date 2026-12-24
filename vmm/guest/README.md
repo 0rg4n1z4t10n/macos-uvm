@@ -30,8 +30,8 @@ Tried in one VM with none of Apple's services, then again after the hand-over (l
 
 `kill -USR1 1` makes process 1 Apple's launchd (`/sbin/launchd.apple`), with the jobs that the image
 has. Open connections and running commands go on. Our agent goes on too, until launchd has
-started its job for a new one, which takes the port over (`agent --take-over PIDFILE`). It has to,
-because only programs started by the new one find launchd's services. `net` and `dns` go on when the
+started its job for a new one, which gets the listening socket from it (`agent --take-over SOCKET`), so no
+connection is refused. A new one is needed because only programs it starts find launchd's services. `net` and `dns` go on when the
 image has jobs for them (`JOB="agent net dns"`; each job waits for the old process to end,
 `uvm-init follow`); otherwise they stop, for configd and mDNSResponder.
 

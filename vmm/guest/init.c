@@ -40,6 +40,7 @@
 #define LAUNCHD "/sbin/launchd.apple"
 #define READY_PORT "7071"
 #define GATE_FD "9"
+#define AGENT_SOCKET "/private/var/run/uvm-agent.sock"
 
 int reboot(int);
 #define RB_HALT 0x08
@@ -260,13 +261,13 @@ static void fill_data(void)
 }
 
 static struct service {
-	char *argv[6];
+	char *argv[8];
 	bool enabled, once;
 	pid_t pid;
 	uint64_t started, wait_until;
 	unsigned fast_ends;
 } services[] = {
-	{.argv = {SELF, "agent", "--ready", READY_PORT}, .enabled = true},
+	{.argv = {SELF, "agent", "--ready", READY_PORT, "--take-over", AGENT_SOCKET}, .enabled = true},
 	{.argv = {SELF, "dns"}},
 	{.argv = {NET_SELF, "net", "en0"}},
 	{.argv = {SELF, "disks"}, .once = true},
