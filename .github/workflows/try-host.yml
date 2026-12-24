@@ -1,0 +1,38 @@
+name: Try a Mac runner
+
+# vmm/hosts/try.sh on the runner label in vmm/hosts/label: does uvm-vmm work there?
+on:
+  push:
+    branches: ['claude/**']
+    paths: [vmm/hosts/**]
+
+permissions:
+  contents: read
+
+env:
+  OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      label: ${{ steps.p.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "label=$(cat vmm/hosts/label)" >> "$GITHUB_OUTPUT"
+
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  try:
+    name: Boot recovery on ${{ needs.plan.outputs.label }}
+    needs: [plan, check]
+    runs-on: ${{ needs.plan.outputs.label }}
+    timeout-minutes: 25
+    env:
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - run: vmm/hosts/try.sh
