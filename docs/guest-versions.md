@@ -135,8 +135,11 @@ runner host all go through it, so where the agent runs, commands and builds work
 Tested so far on `macos-15-intel`: both builds of the C agent (one for 10.13 and later, one for 10.6 and later) pass the
 protocol checks in `compat/agent/test.py` on the host. Disks for 10.7 and 10.8 build from Apple's packages without a VM in about 5 and 12 minutes,
 and in uvm-vmm they start from their own disk up to launchd, which also starts the agent
-([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51480183403)). No command has run through the agent in a guest yet: some of
-the system's own services, the network's among them, don't come up on those disks.
+([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51480183403)). No command has run through the agent in a guest yet,
+because the network and other services of the system didn't start on those disks. The cause is found by comparing files
+([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51485276787)): Apple's `BaseSystemResources` package holds only a list, and the installer copies the listed files from the
+recovery system. The start files of `configd`, `kextd` and `syslogd` and the driver that the desktop waits for are among them.
+`installdisk.sh` now copies by that list too; a boot with it is still to come (see above).
 
 | Guest | Agent | How a base disk can be made on Intel |
 |---|---|---|
