@@ -13,7 +13,7 @@
 
 typedef struct {
     bool quiet;
-    bool patch_kernel;
+    bool shared_keys;
     int sample_us;
     int seconds;
     int after_user_ms;

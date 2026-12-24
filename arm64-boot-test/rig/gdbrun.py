@@ -1,40 +1,44 @@
-"""Start a loaded kernel under QEMU's emulation without changing it.
+"""Start a loaded kernel under QEMU's emulation and say how far it gets.
 
-QEMU's debugger stops the guest at the calls that only Apple's hypervisor answers and at registers that only Apple's
-processors have, and this script steps over them.
+QEMU's debugger stops the guest at registers that only Apple's processors have, and this script steps over them. It also
+notes where the kernel starts to wait.
+usage: gdbrun.py DIR SECONDS [QEMU options]
 """
-import os, re, socket, subprocess, sys, time
+import bisect, collections, os, re, socket, subprocess, sys, time
 
-work, seconds, cpu = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-qemu_extra = sys.argv[4:]
-layout = {"site": [], "impdef": {}, "kext": []}
+work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
+WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
+         "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait", "panic", "IOLog"]
+lay, impdef, kexts = {}, {}, []
 for line in open(f"{work}/layout.txt"):
     k, *v = line.split()
-    if k == "site": layout["site"].append(int(v[0], 16))
-    elif k == "impdef": layout["impdef"][int(v[0], 16)] = int(v[1], 16)
-    elif k == "kext": layout["kext"].append((int(v[0], 16), int(v[1], 16), v[2]))
-    else: layout[k] = int(v[0], 16)
-to_pa = layout["kc_pa"] - layout["kc_va"]
+    if k == "impdef": impdef[int(v[0], 16)] = int(v[1], 16)
+    elif k == "kext": kexts.append((int(v[0], 16), int(v[1], 16), v[2]))
+    elif k != "site": lay[k] = int(v[0], 16)
+syms = sorted((int(a, 16), n[1:]) for a, n in (l.split(None, 1) for l in open(f"{work}/symbols.txt", errors="replace").read().splitlines() if " " in l))
+addrs = [a for a, _ in syms]
+to_pa = lay["kc_pa"] - lay["kc_va"]
 
 
 def where(pc):
-    va = pc if pc >> 60 else pc - to_pa
-    for lo, hi, name in layout["kext"]:
-        if lo <= va < hi: return f"{name}+{va - lo:#x}"
-    return "?"
+    va = pc | 0xffff800000000000 if pc >> 40 else pc - to_pa
+    for lo, hi, name in kexts:
+        if lo <= va < hi:
+            i = bisect.bisect_right(addrs, va) - 1
+            near = f" ~{syms[i][1]}+{va - addrs[i]:#x}" if i >= 0 and addrs[i] >= lo else ""
+            return f"{name.replace('com.apple.', '')}+{va - lo:#x}{near}"
+    return f"{pc:#x}"
 
 
-serial = f"{work}/serial.txt"
-for f in (serial, f"{work}/qemu.txt"):
+serial, notes, sock, mon = (f"{work}/{n}" for n in ("serial.txt", "qemu.txt", "gdb.sock", "mon.sock"))
+for f in (serial, notes, sock, mon):
     if os.path.exists(f): os.remove(f)
-sock = f"{work}/gdb.sock"
-if os.path.exists(sock): os.remove(sock)
 q = subprocess.Popen([
-    "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", cpu, "-m", "4G", "-smp", "1", "-display", "none",
-    "-monitor", "none", "-serial", f"file:{serial}", "-S", "-gdb", f"unix:{sock},server=on,wait=off",
-    "-d", "unimp,guest_errors", "-D", f"{work}/qemu.txt",
-    "-device", f"loader,file={work}/ram.bin,addr={layout['load']:#x},force-raw=on",
-    "-device", f"loader,addr={layout['load']:#x},cpu-num=0", *qemu_extra])
+    "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", "1",
+    "-display", "none", "-monitor", f"unix:{mon},server=on,wait=off", "-serial", f"file:{serial}", "-S",
+    "-gdb", f"unix:{sock},server=on,wait=off", "-d", "unimp,guest_errors", "-D", notes,
+    "-device", f"loader,file={work}/ram.bin,addr={lay['load']:#x},force-raw=on",
+    "-device", f"loader,addr={lay['load']:#x},cpu-num=0", *extra])
 for _ in range(200):
     try:
         s = socket.socket(socket.AF_UNIX); s.connect(sock); break
@@ -55,59 +59,99 @@ def recv(timeout=None):
             return m.group(1).decode("latin1")
         s.settimeout(None if end is None else max(0.01, end - time.time()))
         try: d = s.recv(65536)
-        except (TimeoutError, socket.timeout): return None
+        except TimeoutError: return None
         if not d: sys.exit("QEMU closed the debugger")
         buf += d
 
 
-def cmd(c):
-    s.sendall(f"${c}#{sum(c.encode()) & 255:02x}".encode())
-    return recv()
-
-
+def send(c): s.sendall(f"${c}#{sum(c.encode()) & 255:02x}".encode())
+def cmd(c): send(c); return recv()
 def reg(n): return int.from_bytes(bytes.fromhex(cmd(f"p{n:x}")), "little")
 def setreg(n, v): cmd(f"P{n:x}={v.to_bytes(8, 'little').hex()}")
 
 
+def read64(a):
+    r = cmd(f"m{a:x},10")
+    return None if len(r) != 32 else [int.from_bytes(bytes.fromhex(r[i:i + 16]), "little") for i in (0, 16)]
+
+
+def text(a):
+    r = cmd(f"m{a:x},60")
+    return bytes.fromhex(r).split(b"\0")[0].decode("latin1") if len(r) % 2 == 0 and r[0] != "E" else "?"
+
+
+def trace(depth=9):
+    out, fp = [reg(30)], reg(29)
+    for _ in range(depth):
+        r = read64(fp)
+        if not r or not r[1]: break
+        fp = r[0]
+        out.append(r[1])
+    return [where(a | 0xffff800000000000) for a in out]
+
+
 cmd("qSupported")
-actions = {}
-for va in layout["site"]: actions[va] = ("call", None)
-for va, w in layout["impdef"].items(): actions[va] = ("reg", w)
-for va in list(actions): actions[va + to_pa] = actions[va]
-for a in actions:
-    r = cmd(f"Z0,{a:x},4")
-    if r != "OK": print("breakpoint refused", hex(a), r)
-hits, first = {}, set()
+actions = {va: ("reg", w) for va, w in impdef.items()}
+for a, n in syms:
+    if n in WAITS: actions[a] = ("wait", n)
+for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = actions[va]
+for a in actions: cmd(f"Z0,{a:x},4")
+print(f"started, {len(actions)} stops, {len(syms)} names", flush=True)
 start = time.time()
-print(f"started, {len(actions)} stops set", flush=True)
-state = "time limit"
-while time.time() - start < seconds:
-    s.sendall(b"$c#63")
-    r = recv(seconds - (time.time() - start))
-    if r is None: break
-    if r[0] not in "ST": state = f"debugger said {r}"; break
+deadline, state, seen = start + seconds, "time limit", collections.Counter()
+
+
+def look():
+    global deadline, state
+    t = open(serial, errors="replace").read()
+    for word, more, why in (("panic(", 5, "kernel panic"), ("/sbin/launchd", 25, "launchd started")):
+        if word in t and state == "time limit": state, deadline = why, min(deadline, time.time() + more)
+
+
+tick = 0
+while time.time() < deadline:
+    if time.time() > tick: look(); tick = time.time() + 2
+    send("c")
+    r = None
+    while r is None and time.time() < deadline:
+        r = recv(min(2, max(0.01, deadline - time.time())))
+        if r is None: look()
+    if r is None: s.sendall(b"\x03"); recv(5); break
     pc = reg(32)
     kind = actions.get(pc)
-    if not kind: state = f"unexpected stop {r} at {pc:#x} {where(pc)}"; break
-    hits[pc] = hits.get(pc, 0) + 1
-    if kind[0] == "call":
-        setreg(0, 0); setreg(32, pc + 8)
-    else:
+    if not kind: state = f"unexpected stop {r} at {where(pc)}"; break
+    if kind[0] == "reg":
         w = kind[1]
         name = f"s{2 + (w >> 19 & 1)}_{w >> 16 & 7}_c{w >> 12 & 15}_c{w >> 8 & 15}_{w >> 5 & 7}"
-        if pc not in first and len(first) < 60:
-            first.add(pc)
-            print(f"{time.time() - start:7.2f} {'read ' if w >> 21 & 1 else 'write'} {name} at {where(pc)}", flush=True)
+        if not seen[pc]: print(f"{time.time() - start:7.2f} {'read ' if w >> 21 & 1 else 'write'} {name} at {where(pc)}", flush=True)
+        seen[pc] += 1
         if w >> 21 & 1 and w & 31 != 31: setreg(w & 31, 0)
         setreg(32, pc + 4)
-s.sendall(b"\x03"); recv(5)
+        continue
+    key = tuple(trace(5 if kind[1] != "panic" else 12))
+    if not seen[key] and len(seen) < 160:
+        what = f' "{text(reg(0)).strip()}"' if kind[1] in ("IOLog", "panic") else ""
+        print(f"{time.time() - start:7.2f} {kind[1]}{what} < " + " < ".join(key), flush=True)
+    seen[key] += 1
+    cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
+
 pc = reg(32)
-print(f"ended after {time.time() - start:.1f} s: {state}; pc {pc:#x} {where(pc)} cpsr {int.from_bytes(bytes.fromhex(cmd('p21')), 'little'):#x}")
-print("registers", " ".join(f"x{i}={reg(i):x}" for i in range(31)), f"sp={reg(31):x}")
-for a, n in sorted(hits.items(), key=lambda x: -x[1])[:25]: print(f"  {n:7} {actions[a][0]} {where(a)}")
-q.kill()
+print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
+m = socket.socket(socket.AF_UNIX); m.connect(mon); m.settimeout(2)
+
+
+def hmp(c):
+    m.sendall(c.encode() + b"\n"); time.sleep(0.3)
+    try: return m.recv(1 << 20).decode(errors="replace")
+    except TimeoutError: return ""
+
+
+hmp("log int,unimp"); send("c"); time.sleep(2); s.sendall(b"\x03"); recv(5); hmp("log none")
+log = open(notes, errors="replace").read()
+print("exceptions in 2 s:", dict(collections.Counter(re.findall(r"Taking exception (.*?) on", log))))
 print("--- console")
 t = open(serial, errors="replace").read()
 print(t if len(t) < 60000 else t[:30000] + "\n[...]\n" + t[-30000:])
 print("--- QEMU notes")
-os.system(f"sort {work}/qemu.txt | uniq -c | sort -rn | head -40")
+for l, n in collections.Counter(l for l in log.splitlines() if "xception" not in l and not l.startswith("...")).most_common(20): print(n, l)
+q.kill()

@@ -1,6 +1,6 @@
 #ifdef __arm64__
 .section __TEXT,__const
-.globl _pg_start, _pg_end, _pg_calls, _pg_bp, _pg_bp_insn, _pg_pac, _pg_timer, _pg_exits
+.globl _pg_start, _pg_end, _pg_calls, _pg_pac, _pg_timer, _pg_exits
 .p2align 14
 _pg_start:
 .space 0x200
@@ -37,13 +37,6 @@ _pg_calls:
     str x0, [x20], #8
     b 1b
 2:  hvc #7
-
-_pg_bp:
-    movz x0, #0xc100, lsl #16
-_pg_bp_insn:
-    hvc #0
-    cbnz x0, .
-    hvc #7
 
 _pg_pac:
     mrs x9, sctlr_el1

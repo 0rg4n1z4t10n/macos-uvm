@@ -23,11 +23,16 @@ codesign -f -s "Developer ID Application: …" --options runtime --timestamp \
 codesign -f -s "Developer ID Application: …" --options runtime --timestamp "macOS Boot Test.app"
 ```
 
-## Apple's kernel is not changed
+## Kernel changes, in memory only
 
-From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys, and the public framework refuses. The test
-stops the guest at those calls with hardware breakpoints and answers them. `--change-kernel-in-memory` replaces the 19 loops
-in the guest's memory instead. It is off by default and the app never uses it.
+From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys. The public framework refuses, and the kernel
+then waits forever. There are about 19 such calls. The test changes them in the guest's memory, never in a file:
+
+- **Default:** each call becomes one that our monitor answers. The keys for return addresses (B) then differ per process, as macOS
+  expects. The other keys (A) stay shared by all processes, because the public framework can't separate user keys from the kernel's.
+- **`--shared-keys`:** the wait after each call is removed, and all keys stay the same for every process.
+
+The report times both.
 
 ## Parts
 

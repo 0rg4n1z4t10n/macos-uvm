@@ -16,8 +16,8 @@ Apple firmware in between.** It is the only route found that can plausibly get r
   M6 chips, though with a different Apple kernel, not macOS.
 - **It doesn't reach 3 s by itself [V].** An untrimmed macOS guest under Ambrosia still takes 10-25 s to answer SSH. Almost
   all of that is launchd and the services it starts, so trimming them stays the larger job.
-- **It has a licence question for Pedro [I].** From macOS 14, Apple's kernel has to be changed in the guest's memory (19
-  instructions). The macOS licence forbids modifying closed parts. See [Open decisions](#open-decisions).
+- **It changes the kernel in memory [V].** From macOS 14, Apple's kernel has to be changed in the guest's memory (19
+  instructions). See [Decisions](#decisions).
 
 ## Where the time goes
 
@@ -72,8 +72,11 @@ Details: [kernel-entry.md](apple-silicon/kernel-entry.md), [qemu-vmapple.md](app
   A RAM disk root avoids all three [I].
 - **SPTM and TXM:** not used by the VM kernel in Apple's newest published source (macOS 26.5) [V]. macOS 27 looks the same [I].
 - **Pointer authentication:** the kernel asks the hypervisor for its keys with `hvc #0`. The public framework refuses the call
-  itself and never tells the monitor. From macOS 14 the kernel then spins [V]. The known fix replaces those spins with `nop`
-  and loads one key set on every CPU, so all processes share it [V].
+  itself and never tells the monitor. From macOS 14 the kernel then spins [V]. Two ways to change that in the guest's memory:
+  - Replace each spin with `nop` and load one key set on every CPU, so all processes share it [V, Ambrosia does this].
+  - Turn each call into `hvc #1`, which does reach the monitor [V, one person's probe]. The monitor can then set the
+    return-address keys (B) for each process as macOS expects. The other keys (A) still have to be shared, because the kernel
+    asks for a user-only diversifier that the public framework doesn't offer [I]. Our test uses this form by default.
 - **SIP, unsealed root, boot arguments and the trust cache** become inputs we write for each boot, with no trip through
   recovery [V for the mechanism, I for our use].
 - **Recovery's kernel and RAM disk:** no source shows it on Hypervisor.framework with macOS. Ambrosia doesn't boot recovery, but it has
@@ -109,13 +112,12 @@ Details: [limits-and-licences.md](apple-silicon/limits-and-licences.md)
   counts copies whatever runs them, so our own monitor keeps to two as well [I].
 - **A bug to plan for:** on macOS 26.0 to 26.5 people report that ended guests stay counted until the Mac restarts [V].
 
-## Open decisions
+## Decisions
 
-These are Pedro's, and none is settled by the sources.
+These are Pedro's.
 
-1. **Changing Apple's kernel in memory.** The licence says closed parts may not be modified [V]. Route 1 changes 19 instructions
-   in the guest's memory and nothing on disk. Two ways to avoid even that are untested: stop at those instructions with the
-   hypervisor's breakpoints, or use a macOS 13 guest, whose kernel has no such spins [I].
+1. **Changing Apple's kernel in memory: accepted by Pedro on 2026-12-24.** Route 1 changes 19 instructions in the guest's memory
+   and nothing on disk. The macOS licence says closed parts may not be modified [V].
 2. **Public images.** Both macOS licences forbid redistributing macOS, and Xcode's forbids hosting it [V]. An image on GHCR
    that contains either conflicts with that on its face [I]. A manifest that fetches macOS from Apple on the user's Mac doesn't.
 

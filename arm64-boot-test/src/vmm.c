@@ -9,8 +9,6 @@
 #include <unistd.h>
 
 #define MAX_CPUS 16
-#define MAX_BPS 16
-#define PSCI_ON 0xc4000003ull
 
 typedef struct {
     int id;
@@ -19,11 +17,6 @@ typedef struct {
     pthread_t thread;
     _Atomic int ready;
     uint64_t entry, context;
-    int bp_site[MAX_BPS];
-    uint64_t bp_used[MAX_BPS];
-    int nbps;
-    uint64_t tick;
-    uint64_t debug_regs[128];
 } cpu_t;
 
 static const machine *M;
@@ -36,8 +29,7 @@ static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static _Atomic int stopping;
 static const char *stop_reason = "time limit";
 static double enter_ms, user_ms, first_text_ms, panic_ms;
-static uint64_t site_hits[MAX_SITES], site_spins[MAX_SITES];
-static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_debug, n_samples, n_vtimer;
+static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8];
 
 double process_start_ms;
 
@@ -132,16 +124,6 @@ static uint64_t translate(cpu_t *c, uint64_t va) {
         table = out & ~((1ull << shift) - 1);
     }
     return ~0ull;
-}
-
-static void inject_sync(cpu_t *c, uint64_t esr, uint64_t far) {
-    uint64_t cpsr = cpsr_of(c), vec = sys(c, HV_SYS_REG_VBAR_EL1);
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ELR_EL1, pc_of(c)));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_SPSR_EL1, cpsr));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_ESR_EL1, esr));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_FAR_EL1, far));
-    set_pc(c, vec + ((cpsr & 0xf) == 0 ? 0x400 : (cpsr & 1) ? 0x200 : 0));
-    HV_OK(hv_vcpu_set_reg(c->vcpu, HV_REG_CPSR, 0x3c5));
 }
 
 static void uart_char(char ch) {
@@ -283,42 +265,33 @@ static void data_abort(cpu_t *c, uint64_t esr, uint64_t pa) {
     set_pc(c, pc_of(c) + 4);
 }
 
-static void bp_write(cpu_t *c, int slot, int site) {
-    c->bp_site[slot] = site;
-    c->bp_used[slot] = ++c->tick;
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, (hv_sys_reg_t)(HV_SYS_REG_DBGBVR0_EL1 + 8 * slot), L->site_va[site]));
-    HV_OK(hv_vcpu_set_sys_reg(c->vcpu, (hv_sys_reg_t)(HV_SYS_REG_DBGBCR0_EL1 + 8 * slot), 0x1e3));
+static uint64_t keys[10];
+static const hv_sys_reg_t key_regs[10] = {
+    HV_SYS_REG_APIAKEYLO_EL1, HV_SYS_REG_APIAKEYHI_EL1, HV_SYS_REG_APDAKEYLO_EL1, HV_SYS_REG_APDAKEYHI_EL1,
+    HV_SYS_REG_APGAKEYLO_EL1, HV_SYS_REG_APGAKEYHI_EL1, HV_SYS_REG_APIBKEYLO_EL1, HV_SYS_REG_APIBKEYHI_EL1,
+    HV_SYS_REG_APDBKEYLO_EL1, HV_SYS_REG_APDBKEYHI_EL1};
+
+static uint64_t mix(uint64_t x) {
+    x = (x ^ x >> 30) * 0xbf58476d1ce4e5b9ull;
+    x = (x ^ x >> 27) * 0x94d049bb133111ebull;
+    return x ^ x >> 31;
 }
 
-static void pac_call_done(cpu_t *c, uint64_t resume) {
-    set_reg(c, 0, 0);
-    set_pc(c, resume);
+static void set_b_keys(cpu_t *c, uint64_t id) {
+    for (int i = 6; i < 10; i++) HV_OK(hv_vcpu_set_sys_reg(c->vcpu, key_regs[i], mix(keys[i] ^ id)));
 }
 
-/* A call that no breakpoint covers fails inside Hypervisor.framework and the kernel then loops on the next instruction. */
-static bool leave_spin(cpu_t *c, uint64_t pc) {
-    for (int s = 0; s < L->nsites; s++) {
-        if (pc != L->site_va[s] + 4) continue;
-        site_spins[s]++;
-        pac_call_done(c, pc + 4);
-        int slot = 0;
-        for (int i = 1; i < c->nbps; i++)
-            if (c->bp_used[i] < c->bp_used[slot]) slot = i;
-        if (c->nbps) bp_write(c, slot, s);
-        return true;
-    }
-    return false;
+static void set_all_keys(cpu_t *c) {
+    for (int i = 0; i < 6; i++) HV_OK(hv_vcpu_set_sys_reg(c->vcpu, key_regs[i], keys[i]));
+    set_b_keys(c, 0);
 }
 
-static bool breakpoint(cpu_t *c, uint64_t pc) {
-    for (int i = 0; i < c->nbps; i++) {
-        if (c->bp_site[i] < 0 || L->site_va[c->bp_site[i]] != pc) continue;
-        c->bp_used[i] = ++c->tick;
-        site_hits[c->bp_site[i]]++;
-        pac_call_done(c, pc + 8);
-        return true;
-    }
-    return false;
+/* The public framework has no separate A keys for user space, so the per-process diversifier can't be honoured. */
+static void key_call(cpu_t *c) {
+    uint64_t f = reg(c, 0);
+    n_keys[f & 7]++;
+    if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
+    set_reg(c, 0, f == 0xc1000000 || f == 0xc1000003 || f == 0xc1000004 ? 0 : (uint64_t)-1);
 }
 
 static void *cpu_main(void *arg);
@@ -366,16 +339,10 @@ static void system_register(cpu_t *c, uint64_t esr) {
              crm = esr >> 1 & 15;
     bool read = esr & 1;
     n_sysreg++;
-    if (op0 == 2 && op1 == 0 && crn == 0) {
-        uint64_t *slot = &c->debug_regs[crm << 3 | op2];
-        if (read) set_reg(c, rt, *slot);
-        else *slot = reg(c, rt);
-    } else {
-        static int told;
-        if (told++ < 40)
-            printf("note %s s%u_%u_c%u_c%u_%u from %#llx\n", read ? "read of" : "write to", op0, op1, crn, crm, op2, pc_of(c));
-        if (read) set_reg(c, rt, 0);
-    }
+    static int told;
+    if (told++ < 40)
+        printf("note %s s%u_%u_c%u_c%u_%u from %#llx\n", read ? "read of" : "write to", op0, op1, crn, crm, op2, pc_of(c));
+    if (read) set_reg(c, rt, 0);
     set_pc(c, pc_of(c) + 4);
 }
 
@@ -384,7 +351,6 @@ static hot hist[MAX_KEXTS + 4];
 
 static void sample(cpu_t *c) {
     uint64_t pc = pc_of(c), cpsr = cpsr_of(c);
-    if (leave_spin(c, pc)) return;
     if ((cpsr & 0xf) == 0 && !user_ms) {
         user_ms = now_ms();
         printf("stage first_program %.2f\n", user_ms - enter_ms);
@@ -402,40 +368,15 @@ static void sample(cpu_t *c) {
     }
 }
 
-static uint64_t keys[10];
-static void make_keys(void) { arc4random_buf(keys, sizeof keys); }
-
-static void load_keys(cpu_t *c) {
-    static pthread_once_t once = PTHREAD_ONCE_INIT;
-    pthread_once(&once, make_keys);
-    static const hv_sys_reg_t regs[10] = {
-        HV_SYS_REG_APIAKEYLO_EL1, HV_SYS_REG_APIAKEYHI_EL1, HV_SYS_REG_APIBKEYLO_EL1, HV_SYS_REG_APIBKEYHI_EL1,
-        HV_SYS_REG_APDAKEYLO_EL1, HV_SYS_REG_APDAKEYHI_EL1, HV_SYS_REG_APDBKEYLO_EL1, HV_SYS_REG_APDBKEYHI_EL1,
-        HV_SYS_REG_APGAKEYLO_EL1, HV_SYS_REG_APGAKEYHI_EL1};
-    for (int i = 0; i < 10; i++) HV_OK(hv_vcpu_set_sys_reg(c->vcpu, regs[i], keys[i]));
-}
-
 static void *cpu_main(void *arg) {
     cpu_t *c = arg;
     hv_vcpu_config_t cfg = hv_vcpu_config_create();
-    uint64_t dfr = 0;
-    HV_OK(hv_vcpu_config_get_feature_reg(cfg, HV_FEATURE_REG_ID_AA64DFR0_EL1, &dfr));
     HV_OK(hv_vcpu_create(&c->vcpu, &c->exit, cfg));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MPIDR_EL1, 0x80000000ull | (unsigned)c->id));
     HV_OK(hv_vcpu_set_reg(c->vcpu, HV_REG_CPSR, 0x3c5));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_SCTLR_EL1, 0x30d00800));
     HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_CPACR_EL1, 3 << 20));
-    load_keys(c);
-    if (!O->patch_kernel && L->nsites) {
-        HV_OK(hv_vcpu_set_trap_debug_exceptions(c->vcpu, true));
-        HV_OK(hv_vcpu_set_trap_debug_reg_accesses(c->vcpu, true));
-        HV_OK(hv_vcpu_set_sys_reg(c->vcpu, HV_SYS_REG_MDSCR_EL1, 0x8000));
-        c->nbps = (int)(dfr >> 12 & 15) + 1;
-        for (int i = 0; i < c->nbps; i++) {
-            c->bp_site[i] = -1;
-            if (i < L->nsites) bp_write(c, i, i);
-        }
-    }
+    set_all_keys(c);
     set_pc(c, c->entry);
     set_reg(c, 0, c->context);
     set_reg(c, 30, c->entry);
@@ -464,17 +405,10 @@ static void *cpu_main(void *arg) {
             set_pc(c, pc + 4);
             usleep(200);
             break;
-        case 0x16: hypercall(c); break;
+        case 0x16: if ((esr & 0xffff) == 1) key_call(c); else hypercall(c); break;
         case 0x17: set_reg(c, 0, (uint64_t)-1); set_pc(c, pc + 4); break;
         case 0x18: system_register(c, esr); break;
         case 0x24: data_abort(c, esr, c->exit->exception.physical_address); break;
-        case 0x30:
-            if (!breakpoint(c, pc)) inject_sync(c, esr, pc);
-            break;
-        case 0x32: case 0x34: case 0x38: case 0x3c:
-            n_debug++;
-            inject_sync(c, esr, c->exit->exception.virtual_address);
-            break;
         default:
             printf("note exception %#llx at pc %#llx va %#llx pa %#llx\n", esr, pc, c->exit->exception.virtual_address,
                    c->exit->exception.physical_address);
@@ -499,9 +433,12 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     L = l;
     O = o;
     RAM = ram;
-    if (o->patch_kernel) {
-        uint32_t nop = 0xd503201f;
-        for (int i = 0; i < l->nsites; i++) memcpy(ram + (l->site_va[i] + 4 - l->virt_base), &nop, 4);
+    arc4random_buf(keys, sizeof keys);
+    uint32_t nop = 0xd503201f, hvc1 = 0xd4000022;
+    for (int i = 0; i < l->nsites; i++) {
+        uint8_t *site = ram + (l->site_va[i] - l->virt_base);
+        if (o->shared_keys) memcpy(site + 4, &nop, 4);
+        else memcpy(site, &hvc1, 4);
     }
     psci_on(0, l->entry_pa, l->bootargs_pa);
     double end = now_ms() + o->seconds * 1000.0;
@@ -511,7 +448,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         if (t > end) stop("time limit");
         if (panic_ms && t > panic_ms + 3000) stop("the guest kernel panicked");
         if (user_ms && t > user_ms + o->after_user_ms) stop("reached the first program");
-        if (o->sample_us || l->nsites)
+        if (o->sample_us)
             for (int i = 0; i < m->cpus; i++)
                 if (atomic_load(&cpus[i].ready)) hv_vcpus_exit(&cpus[i].vcpu, 1);
     }
@@ -522,12 +459,10 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     printf("stage enter_kernel_after_start %.2f\n", enter_ms - process_start_ms);
     if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - enter_ms);
     printf("stopped after %.0f ms: %s\n", stopped - enter_ms, stop_reason);
-    printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu debug=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
-           n_sysreg, n_wfx, n_debug, n_vtimer);
-    printf("pac sites=%d mode=%s", l->nsites, o->patch_kernel ? "patched" : "breakpoints");
-    for (int i = 0; i < l->nsites; i++)
-        if (site_hits[i] || site_spins[i]) printf(" %d:%llu/%llu", i, site_hits[i], site_spins[i]);
-    printf("\n");
+    printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
+           n_sysreg, n_wfx, n_vtimer);
+    printf("keys sites=%d mode=%s first=%llu b_keys=%llu diversifier=%llu\n", l->nsites, o->shared_keys ? "shared" : "calls", n_keys[0],
+           n_keys[3], n_keys[4]);
     for (int i = 0; i < 64 && seen[i].page; i++)
         printf("device %#llx reads=%llu writes=%llu\n", seen[i].page, seen[i].reads, seen[i].writes);
     qsort(hist, sizeof hist / sizeof *hist, sizeof *hist, by_count);

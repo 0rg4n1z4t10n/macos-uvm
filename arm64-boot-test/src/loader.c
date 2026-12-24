@@ -45,7 +45,7 @@ int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_s
     if (der(&p, end, &tag, &v, &l) || tag != 0x04) return -1;
     payload->data = (uint8_t *)v;
     payload->len = l;
-    if (l > 4 && !memcmp(v, "bvx", 3)) *lzfse = 1;
+    if (l >= 4 && !memcmp(v, "bvx", 3)) *lzfse = 1;
     while (p < end && !der(&p, end, &tag, &v, &l)) {
         if (tag != 0x30) continue;
         const uint8_t *q = v, *qe = v + l;

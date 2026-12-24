@@ -18,8 +18,8 @@ static const char *BASE_ARGS = "rd=md0 wdt=-1 keepsyms=1";
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
-                    "                          [--args \"BOOT ARGS\"] [--change-kernel-in-memory]\n"
-                    "       uvm-boot-test place DIR   write the loaded memory for QEMU's virt machine\n");
+                    "                          [--args \"BOOT ARGS\"] [--shared-keys]\n"
+                    "       uvm-boot-test place DIR [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
 
@@ -47,7 +47,7 @@ static int boot(int argc, char **argv) {
     const char *extra = "";
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
                                    {"sample-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'},
-                                   {"change-kernel-in-memory", 0, 0, 'p'}, {0, 0, 0, 0}};
+                                   {"shared-keys", 0, 0, 'p'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
         case 'l': o.quiet = false; break;
@@ -57,14 +57,14 @@ static int boot(int argc, char **argv) {
         case 'u': o.sample_us = atoi(optarg); break;
         case 'w': o.after_user_ms = atoi(optarg); break;
         case 'a': extra = optarg; break;
-        case 'p': o.patch_kernel = true; break;
+        case 'p': o.shared_keys = true; break;
         default: return usage();
         }
     }
     if (cpus < 1 || cpus > 16 || mem < 1024 || mem > 65536) return usage();
     machine m;
     vm_defaults(&m, (uint64_t)mem, cpus);
-    NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v debug=0x14e", extra];
+    NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v", extra];
     uint8_t *ram;
     boot_layout l;
     if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), &ram, &l)) return 1;
@@ -75,13 +75,44 @@ static int boot(int argc, char **argv) {
     return vm_boot(&m, ram, &l, &o);
 }
 
-static int place(const char *dir) {
+/* Exported kernel names, so that the emulation rig can say where the kernel waits. */
+static void write_symbols(const boot_layout *l, NSString *path) {
+    blob k = map_file(@"kernel.raw");
+    NSMutableString *out = [NSMutableString string];
+    uint64_t base = 0, off = 32;
+    uint32_t n = *(uint32_t *)(k.data + 16);
+    for (uint32_t i = 0; i < n; i++, off += *(uint32_t *)(k.data + off + 4)) {
+        uint32_t *c = (uint32_t *)(k.data + off);
+        if (c[0] == 0x19 && !strncmp((char *)&c[2], "__TEXT", 16)) base = *(uint64_t *)&c[6];
+        if (c[0] != 0x80000035u) continue;
+        uint64_t fo = *(uint64_t *)&c[4], eo = fo + 32;
+        if (fo + 32 > k.len) continue;
+        for (uint32_t j = 0, m = *(uint32_t *)(k.data + fo + 16); j < m; j++, eo += *(uint32_t *)(k.data + eo + 4)) {
+            uint32_t *e = (uint32_t *)(k.data + eo);
+            if (e[0] != 2) continue;
+            for (uint64_t q = 0; q < e[3]; q++) {
+                uint64_t at = e[2] + q * 16;
+                if (at + 16 > k.len) break;
+                uint32_t str = *(uint32_t *)(k.data + at);
+                uint8_t type = k.data[at + 4];
+                uint64_t v = *(uint64_t *)(k.data + at + 8);
+                if ((type & 0xe) == 0xe && v && e[4] + (uint64_t)str < k.len)
+                    [out appendFormat:@"%#llx %s\n", v - base + l->kc_va, k.data + e[4] + str];
+            }
+        }
+    }
+    [out writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+}
+
+static int place(const char *dir, const char *extra) {
     machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
                  .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .qemu_virt = 1};
     uint8_t *ram;
     boot_layout l;
-    NSString *args = [NSString stringWithFormat:@"%s serial=3 -v debug=0x14e", BASE_ARGS];
+    NSString *args = [NSString stringWithFormat:@"%s serial=3 -v %s", BASE_ARGS, extra];
     if (load(&m, args.UTF8String, 3, &ram, &l)) return 1;
+    uint32_t nop = 0xd503201f;
+    for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
     uint64_t stub_data[2] = {l.bootargs_pa, l.entry_pa};
     uint8_t *at = ram + (l.load_start - m.ram_base);
@@ -102,6 +133,7 @@ static int place(const char *dir) {
     }
     for (int i = 0; i < l.nkexts; i++) [j appendFormat:@"kext %#llx %#llx %s\n", l.kexts[i].lo, l.kexts[i].hi, l.kexts[i].name];
     [j writeToFile:[d stringByAppendingPathComponent:@"layout.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    write_symbols(&l, [d stringByAppendingPathComponent:@"symbols.txt"]);
     printf("kernel uuid %s, %d entries, %d pointer-authentication call sites, %llu MB placed\n", l.kernel_uuid, l.nkexts, l.nsites,
            len >> 20);
     return 0;
@@ -168,9 +200,9 @@ static int report(void) {
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     printf("uvm-boot-test %s\n", VERSION);
-    printf("host %s, macOS %s (%s), %.0f GB, hypervisor %s\n", sysctl_text("machdep.cpu.brand_string").UTF8String,
+    printf("host %s, macOS %s (%s), %.0f GB\n", sysctl_text("machdep.cpu.brand_string").UTF8String,
            sysctl_text("kern.osproductversion").UTF8String, sysctl_text("kern.osversion").UTF8String,
-           (double)NSProcessInfo.processInfo.physicalMemory / (1 << 30), hv_vcpu_get_exec_time ? "available" : "missing");
+           (double)NSProcessInfo.processInfo.physicalMemory / (1 << 30));
     int st = 0;
     printf("\n== 1. What the hypervisor allows\n%s", run_self(@[@"probe"], 30, &st).UTF8String);
     printf("\n== 2. Parts from Apple's restore image\n");
@@ -182,14 +214,16 @@ static int report(void) {
     NSString *log = run_self(@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"40", @"--after-ms", @"8000"], 60, &st);
     printf("%s", log.UTF8String);
     printf("\n== 4. Quiet boots, times in ms\n");
-    printf("%-22s %10s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
-    struct { int cpus, mem; } sets[] = {{1, 2048}, {1, 4096}, {4, 2048}, {4, 4096}, {4, 8192}};
+    printf("%-27s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
+    struct { int cpus, mem; const char *keys; } sets[] = {{1, 2048, ""}, {4, 2048, ""}, {4, 4096, ""}, {4, 4096, "--shared-keys"}, {4, 8192, ""}};
     NSString *last = @"";
     for (size_t i = 0; i < sizeof sets / sizeof *sets; i++) {
         for (int k = 0; k < 3; k++) {
-            NSString *out = run_self(@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue], 40, &st);
-            printf("%d cpu, %d MB #%d%*s %10.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, k + 1, sets[i].mem > 9999 ? 3 : 4, "",
-                   stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), stage(out, @"first_program"));
+            NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
+            if (*sets[i].keys) [a addObject:@(sets[i].keys)];
+            NSString *out = run_self(a, 40, &st);
+            printf("%d cpu, %d MB%s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, *sets[i].keys ? " shared keys" : "            ",
+                   k + 1, stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), stage(out, @"first_program"));
             last = out;
         }
     }
@@ -207,7 +241,7 @@ int main(int argc, char **argv) {
         if ([cmd isEqual:@"probe"]) return probe_run();
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
-        if ([cmd isEqual:@"place"] && argc > 2) return place(argv[2]);
+        if ([cmd isEqual:@"place"] && argc > 2) return place(argv[2], argc > 3 ? argv[3] : "");
         if ([cmd isEqual:@"tree"]) {
             blob b = map_file(@"devicetree.raw");
             dt_node *n = b.data ? dt_parse(b.data, b.len) : NULL;
