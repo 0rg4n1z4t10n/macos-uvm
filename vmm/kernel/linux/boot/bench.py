@@ -27,7 +27,7 @@ import uuid
 HERE = pathlib.Path(__file__).resolve().parent
 KVM = pathlib.Path("/sys/kernel/debug/kvm")
 VMM = os.environ.get("VMM")
-MARKS = [("entry", "UVM-STUB|mark .* kernel or firmware$"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
+MARKS = [("entry", "UVM-STUB|mark .* (kernel or firmware|hand-over)$"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
          ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
          ("BSD starts", "Copyright \\(c\\) 1982"), ("network", "dlil_init: Waiting"), ("root", "BSD root:"),
          ("process 1 loads", "load_init_program:"), ("process 1 runs", "UVM-INIT hello from process"),
