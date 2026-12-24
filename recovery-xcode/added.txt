@@ -84,5 +84,4 @@
 /usr/bin/file
 /usr/libexec/sysmond
 /System/Library/LaunchDaemons/com.apple.sysmond.plist
-/System/Library/Frameworks/AudioToolbox.framework/Versions/A/XPCServices
 /System/Library/Frameworks/AudioToolbox.framework/XPCServices
