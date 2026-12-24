@@ -1,4 +1,5 @@
 # The rest of 001: its boot failed on a missing folder.
+sudo mdutil -a -i off > /dev/null 2>&1
 cd "$OUT"; . ./kdkroot.txt; K="$GITHUB_WORKSPACE/vmm/kernel"
 "$GITHUB_WORKSPACE/vmm/ci/trial.sh" first REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
 "$GITHUB_WORKSPACE/vmm/ci/vmsh.py" -t 60 'kmutil showloaded 2>/dev/null | sed -E "s/ +/ /g" | cut -d" " -f7- ' > log/loaded.txt; wc -l log/loaded.txt
