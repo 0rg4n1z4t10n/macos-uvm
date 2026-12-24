@@ -76,7 +76,6 @@
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/marks.h>
 #include <xhyve/uvm_kboot.h>
-#include <xhyve/fill.h>
 #include <xhyve/uvm_prof.h>
 #include <xhyve/firmware/multiboot.h>
 
@@ -309,10 +308,8 @@ vcpu_thread(void *param)
 
 	if (vcpu == BSP) {
 		uvm_mark("first processor");
-		if (getenv("UVM_VMM_LATE_CPUS") == NULL) {
+		if (getenv("UVM_VMM_LATE_CPUS") == NULL)
 			create_aps();
-			uvm_fill_start(guest_ncpus);
-		}
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
 		uvm_mark("hand-over");
 	} else {

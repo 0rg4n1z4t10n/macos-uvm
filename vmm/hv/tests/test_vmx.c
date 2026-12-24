@@ -32,7 +32,6 @@ void uvm_kboot_cr0(int cpu, uint64_t efer, uint64_t cr0) { (void)cpu, (void)efer
 bool bootrom_contains_gpa(uint64_t gpa) { (void)gpa; return (false); }
 void *bootrom_gpa2hva(uint64_t gpa, size_t size) { (void)gpa, (void)size; return (NULL); }
 void uvm_kvm_memory(void *p, size_t size) { (void)p, (void)size; }
-void uvm_fill_saw(void) {}
 
 int
 sysctlbyname(const char *name, void *value, size_t *size, void *new, size_t new_size)

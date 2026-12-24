@@ -28,7 +28,6 @@
  */
 
 #include <xhyve/uvm_kboot.h>
-#include <xhyve/fill.h>
 #include <xhyve/uvm_prof.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -2147,7 +2146,6 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->exitcode = VM_EXITCODE_PAGING;
 			vmexit->inst_length = 0;
 			vmexit->u.paging.gpa = gpa;
-			uvm_fill_saw();
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
 		} else if (ept_emulation_fault(qual)) {

@@ -29,7 +29,6 @@
 #include <xhyve/support/specialreg.h>
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/vmm/vmm.h>
-#include <xhyve/fill.h>
 #include <xhyve/vmm/vmm_host.h>
 #include <xhyve/vmm/vmm_instruction_emul.h>
 #include <xhyve/vmm/vmm_lapic.h>
@@ -1218,41 +1217,3 @@ struct vmm_ops vmm_ops_intel = {
 	.vcpu_interrupt = kvm_vcpu_interrupt,
 };
 
-/* The run loop of UVM_VMM_FILL's processor (src/lib/fill.c). KVM moves past each "out" itself. */
-int
-uvm_fill_run(int vcpuid)
-{
-	struct vcpu_kvm *v = &vcpus[vcpuid];
-	struct kvm_run *run = v->run;
-	uint64_t at, n;
-
-	set_cpuid(vcpuid);
-	run->kvm_dirty_regs = KVM_SYNC_X86_REGS | KVM_SYNC_X86_SREGS;
-	for (;;) {
-		if (ioctl(v->fd, KVM_RUN, 0) < 0) {
-			if (errno == EINTR || errno == EAGAIN)
-				continue;
-			fprintf(stderr, "uvm-vmm: fill: KVM_RUN: %s\n", strerror(errno));
-			return (-1);
-		}
-		run->kvm_dirty_regs = 0;
-		switch (run->exit_reason) {
-		case KVM_EXIT_INTR:
-			break;
-		case KVM_EXIT_MMIO:
-			uvm_fill_skipped();
-			break;
-		case KVM_EXIT_IO:
-			if (!uvm_fill_next(&at, &n))
-				return (0);
-			run->s.regs.regs.rdi = at;
-			run->s.regs.regs.rcx = n;
-			run->kvm_dirty_regs = KVM_SYNC_X86_REGS;
-			break;
-		default:
-			fprintf(stderr, "uvm-vmm: fill: exit %u at %#llx\n", run->exit_reason,
-			    (unsigned long long)run->s.regs.regs.rip);
-			return (-1);
-		}
-	}
-}
