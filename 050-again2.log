@@ -1,0 +1,9 @@
+== 050 again, on a new Mac
+-rwxr-xr-x  1 runner  staff  538224 Dec 24 10:59 /Users/runner/work/macos-uvm/macos-uvm/out/core-after
+-rwxr-xr-x  1 runner  staff  538464 Dec 24 10:59 /Users/runner/work/macos-uvm/macos-uvm/out/core-before
+ROW tag                fw kernel  load1  ready    cmd
+ROW quiet-a         11.14      -      -  32.55  32.88 | guest: start 8.991433 mounted 8.998577 data 9.189643 services 9.253320 net 9.670 disk 9.747  start 9.56 listen 9.57 now 9.57 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 274 s
+-rw-r--r--  2 runner  staff  3221225472 Dec 24 11:04 rec-quiet.cdr
+[exit 0 after 389 s]

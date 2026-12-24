@@ -1,0 +1,9 @@
+== 50
+-rwxr-xr-x  1 runner  staff  538464 Dec 24 10:20 /Users/runner/work/macos-uvm/macos-uvm/out/core-after
+-rwxr-xr-x  1 runner  staff  538464 Dec 24 10:20 /Users/runner/work/macos-uvm/macos-uvm/out/core-before
+ROW tag                fw kernel  load1  ready    cmd
+ROW quiet-a          9.46      -      -  41.31  41.84 | guest: start 10.477717 mounted 10.483313 data 10.641393 services 10.679344 net 11.563 disk 11.584  start 11.41 listen 11.41 now 11.44 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 126 s
+-rw-r--r--  2 runner  staff  3221225472 Dec 24 10:23 rec-quiet.cdr
+[exit 0 after 222 s]

@@ -1,0 +1,5 @@
+== 52
+ROW tag                fw kernel  load1  ready    cmd
+ROW x2-1                -      -      -  14.03  14.78 | guest: start 12.025019 mounted 12.036079 data 12.290599 services 12.351381 net 16.418 disk 12.846  start 12.71 listen 12.71 now 12.72 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces VMM_FLAGS=-x UVM_VMM_TSC_DEADLINE=1
+ROW xb-1                -      -      -  25.56  26.04 | guest: start 23.790398 mounted 23.803239 data 24.133136 services 24.196353 net 27.319 disk 24.658  start 24.57 listen 24.57 now 24.59 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW x2-2                -      -      -  16.14  16.86 | guest: start 14.127182 mounted 14.144682 data 14.649871 services 14.801880 net 17.283 disk 15.154  start 15.04 listen 15.05 now 15.06 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces VMM_FLAGS=-x UVM_VMM_TSC_DEADLINE=1

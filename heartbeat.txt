@@ -1,0 +1,14 @@
+11:06:38
+System-wide memory free percentage: 91%
+Pages free:                              783050.
+Pages wired down:                        325451.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+19203 185552  87.0   00:06 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 2,
+  875  23036  18.1   08:41 /usr/libexec/siriknowledged
+  172  30992  16.9   09:57 /usr/libexec/mobileassetd
+19488   6264  16.2   00:01 /System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf
+    1  20972   2.1   10:13 /sbin/launchd
+ps: stdout: Broken pipe
