@@ -28,7 +28,12 @@ osys=$(vol "$od" sys) opre=$(vol "$od" Preboot)
 diskutil apfs list "${osys%s*}" | grep -E "Volume disk|Role|Name:|Sealed|Mount"
 for v in "$osys" "$opre" "$ssys" "$spre"; do sudo diskutil unmount force "$v" > /dev/null 2>&1 || true; done
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$ssys" "$from/sys"; sudo mount -t apfs -o rdonly,nobrowse "/dev/$spre" "$from/pre"
-sudo mount -t apfs -o nobrowse "/dev/$osys" "$to/sys"; sudo mount -t apfs -o nobrowse "/dev/$opre" "$to/pre"
+sudo mount -t apfs -o nobrowse "/dev/$osys" "$to/sys"
+# asr leaves a snapshot of what it wrote, which would keep the blocks of every file replaced later.
+for u in $(diskutil apfs listSnapshots -plist "$osys" | grep -A1 SnapshotUUID | sed -n 's|.*<string>\(.*\)</string>.*|\1|p'); do
+  sudo diskutil apfs deleteSnapshot "$osys" -uuid "$u" | tail -1
+done
+sudo mount -t apfs -o nobrowse "/dev/$opre" "$to/pre"
 su=$(uuid "$ssys") ou=$(uuid "$osys"); echo "volume $su is now $ou"
 for d in "$from/pre"/*; do
   n=$(basename "$d"); case $n in .*) continue ;; esac

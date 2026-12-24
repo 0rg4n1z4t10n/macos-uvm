@@ -8,3 +8,4 @@ PidFile none
 MaxStartups 100
 MaxSessions 100
 Subsystem sftp internal-sftp
+PerSourcePenalties no
