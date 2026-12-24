@@ -16,6 +16,7 @@
 #define INIT "/usr/local/uvm/uvm-init"
 #define WARM "/usr/local/uvm/warm"
 #define HELPERS 3
+#define CACHE "/System/Library/dyld/dyld_shared_cache_x86_64"
 #define LAUNCHD "/sbin/launchd.apple"
 #define FORCE_CUSTOMER_CACHE 1ull
 
@@ -140,6 +141,19 @@ static void warm(int which, int names, int more)
 	}
 }
 
+/* The kernel reads a cache file's signature, up to 4 MB, when the first program asks for it, and doesn't read it again
+ * for the next. dyld would only ask once uvm-init is loaded. */
+static void sign(const char *path)
+{
+	uint64_t head[8];
+	long fd = SYS(SYS_open, path, O_RDONLY, 0, 0, 0, 0);
+	if (fd < 0 || SYS(SYS_pread, fd, head, sizeof head, 0, 0, 0) != sizeof head)
+		return;
+	fsignatures_t all = {.fs_blob_start = (void *)head[5], .fs_blob_size = head[6]};
+	SYS(SYS_fcntl, fd, F_ADDFILESIGS_RETURN, &all, 0, 0, 0);
+	SYS(SYS_close, fd, 0, 0, 0, 0, 0);
+}
+
 void *memset(void *p, int c, unsigned long n)
 {
 	for (volatile char *q = p; n--; q++)
@@ -164,7 +178,7 @@ __attribute__((used, noreturn)) void start(void)
 	}
 	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well,
 	 * 8: they go on with what is needed later,
-	 * 16: but after the first command. */
+	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache. */
 	int ahead = choice("uvm.warm=", 7);
 	if (ahead & 2)
 		warm(ADVISE, 0, 0);
@@ -177,6 +191,9 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
 			if (fork_() == 0) {
+				static const char *const caches[HELPERS] = {CACHE, CACHE ".01"};
+				if (ahead & 32 && caches[i])
+					sign(caches[i]);
 				warm(i, ahead & 4, !(ahead & 8) ? 0 : ahead & 16 ? LATER : 1);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
