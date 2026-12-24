@@ -79,7 +79,9 @@ if [ "${BUILD_BHYVE:-1}" = 1 ]; then
   cp Build/BhyveX64/DEBUG_GCC/FV/BHYVE.fd "$OUT/BHYVE-debug.fd"
   # Trimmed flavour for fast boots: no PS/2 (hyperkit's 8042 never answers,
   # so the drivers poll to their timeouts), USB, NVMe, SCSI, network, UDF,
-  # virtio-fs, logo, shell, TPM measurement or boot menu timeout.
+  # virtio-fs, logo, shell, TPM measurement or boot menu timeout. Without bit 3
+  # of PcdDebugPropertyMask, which has release builds too fill all memory that is
+  # allocated or freed: boot.efi frees 195 MB, and each new page is a VM exit.
   python3 - <<'PY'
 p = "OvmfPkg/Bhyve/BhyveX64.fdf"; s = open(p).read()
 drop = ["Ps2KeyboardDxe", "Ps2MouseDxe", "UdfDxe", "VirtioFsDxe", "LogoDxe", "UhciDxe", "EhciDxe",
@@ -96,7 +98,8 @@ open(p, "w").write("".join(out))
 PY
   build -q -p OvmfPkg/Bhyve/BhyveX64.dsc -a X64 -t GCC -b RELEASE -n "$JOBS" \
     -D NETWORK_ENABLE=FALSE -D BUILD_SHELL=FALSE \
-    --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 >/dev/null
+    --pcd gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut=0 \
+    --pcd gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask=0x27 >/dev/null
   cp Build/BhyveX64/RELEASE_GCC/FV/BHYVE.fd "$OUT/BHYVE-min.fd"
   git checkout -q -- OvmfPkg/Bhyve/BhyveX64.fdf
   build_uvm
