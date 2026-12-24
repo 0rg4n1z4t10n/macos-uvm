@@ -390,6 +390,46 @@ def t_ready(A):
         eq(run(lambda: Conn(d + "/b"), ["echo", "x"]).out, b"x\n"); p.kill(); p.wait()
 
 
+def t_take_over(A):
+    """Agents relieve each other: a running command goes on, and no connection is refused meanwhile."""
+    with tempfile.TemporaryDirectory() as d:
+        connect, pid = lambda: Conn(d + "/a"), lambda: json.loads(run_ping(connect))["pid"]
+        new = lambda: subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/a", "--take-over", d + "/t"])
+        old = new(); assert wait_for(lambda: os.path.exists(d + "/a") and os.path.exists(d + "/t")); eq(pid(), old.pid)
+        stop, bad, n = [], [], [0]
+
+        def ask():
+            while not stop:
+                try:
+                    n[0] += 1; eq(run(connect, ["echo", "x"]).out, b"x\n")
+                except Exception as e:
+                    bad.append(repr(e))
+        busy = [threading.Thread(target=ask) for _ in range(4)]
+        for t in busy: t.start()
+        for _ in range(10):
+            c = connect(); c.send(REQUEST, dict(op="exec", argv=["/bin/sh", "-c", "echo a; read x; echo $x"]))
+            eq(c.recv(), (STDOUT, b"a\n")); p = new()
+            assert wait_for(lambda: pid() == p.pid); assert old.poll() is None
+            time.sleep(0.05); c.send(STDIN, b"b\n"); r = collect(c); eq((r.out, r.status), (b"b\n", 0)); c.close()
+            eq(old.wait(5), 0); old = p
+        stop.append(1)
+        for t in busy: t.join()
+        eq(bad, []); assert n[0] > 50, n; print("   %d commands across 10 changes" % n[0])
+        old.kill(); old.wait(); p = new()
+        assert wait_for(lambda: p.poll() is None and try_ping(connect) == p.pid); p.kill(); p.wait()
+
+
+def run_ping(connect):
+    c = connect(); c.send(REQUEST, {"op": "ping"}); t, p = c.recv(); c.close(); eq(t, RESPONSE); return p
+
+
+def try_ping(connect):
+    try:
+        return json.loads(run_ping(connect))["pid"]
+    except OSError:
+        return None
+
+
 def t_no_leaks(A):
     time.sleep(0.3)
     if LINUX:

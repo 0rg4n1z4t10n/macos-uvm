@@ -6,7 +6,7 @@
 # full: all of the host's system. For a VM that reads the host's files as it runs, where a file costs nothing.
 # small: command line tools, their libraries and what those read. For an image that is copied.
 # Env: ROOT (the system to take from, default the running one), GUEST (our guest programs, vmm/guest/build),
-# EXTRA (a file with more lines for the spec).
+# EXTRA (a file with more lines for the spec), WARM (the list of what process 1 reads ahead, default guest/warm/BUILD.txt).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=${ROOT:-} guest=${GUEST:-$here/../guest/build}
@@ -19,6 +19,9 @@ ours() {
   file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple|'
   line file "$guest/uvm-pid1" /sbin/launchd 755
   for f in uvm-init uvm-net uvm-ifname.dylib lookup; do [ ! -f "$guest/$f" ] || line file "$guest/$f" /usr/local/uvm/$f 755; done
+  # What the first programs read (pid1.c), made for each build of macOS by ci/warmlist.sh.
+  local warm; warm=${WARM:-$here/../guest/warm/$(sed -n '/ProductBuildVersion/{n;s/.*<string>\(.*\)<.*/\1/p;}' "$root/System/Library/CoreServices/SystemVersion.plist" 2> /dev/null || true).txt}
+  [ ! -f "$warm" ] || line file "$warm" /usr/local/uvm/warm 644
   [ -z "${EXTRA:-}" ] || cat "$EXTRA"
 }
 

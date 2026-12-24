@@ -1,0 +1,47 @@
+name: Boot benchmark, one pass
+
+# Runs the blocks of vmm/bench that aren't finished yet, one Mac each. Called by boot-bench.yml.
+on:
+  workflow_call:
+
+permissions:
+  contents: write  # each start's result goes to vmm-logs/<run>-<set>-<block>-bench
+
+jobs:
+  plan:
+    name: What is left
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      blocks: ${{ steps.plan.outputs.blocks }}
+      parallel: ${{ steps.plan.outputs.parallel }}
+      where: ${{ steps.plan.outputs.where }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          vmm/bench/fetch.sh
+          plan=$(vmm/bench/bench.py plan git:.)
+          jq -r '"\(.blocks | length) of \(.all) blocks to run, \(.parallel) Macs at a time"' <<< "$plan"
+          jq -r '"blocks=\(.blocks | tojson)", "parallel=\(.parallel)", "where=\(.where)"' <<< "$plan" >> "$GITHUB_OUTPUT"
+          name=bins-$(git rev-parse HEAD:vmm/firmware | cut -c1-12)-$(git rev-parse HEAD:vmm/opencore | cut -c1-12)
+          git ls-remote --exit-code origin "refs/heads/vmm-logs/$name" || { echo "no firmware for this commit: vmm-bins.yml makes vmm-logs/$name"; exit 1; }
+
+  block:
+    name: ${{ matrix.block }}
+    needs: plan
+    if: needs.plan.outputs.blocks != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
+      matrix:
+        block: ${{ fromJSON(needs.plan.outputs.blocks) }}
+    runs-on: ${{ needs.plan.outputs.where }}
+    timeout-minutes: 75
+    env:
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - run: vmm/bench/run.sh ${{ matrix.block }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

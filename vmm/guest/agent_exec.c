@@ -1,4 +1,5 @@
 #include "agent_int.h"
+#include "uvm.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -388,12 +389,23 @@ static void output_loop(struct exec *x, struct out *o)
 	}
 }
 
+/* Process 1's helpers put off what isn't needed for the first command until this file is there (pid1.c). */
+static void first_command_done(void)
+{
+#ifdef __APPLE__
+	static int done;
+	if (!__atomic_exchange_n(&done, 1, __ATOMIC_RELAXED))
+		close(open(FIRST_COMMAND, O_WRONLY | O_CREAT | O_CLOEXEC, 0644));
+#endif
+}
+
 static int wait_status(pid_t pid)
 {
 	int st;
 	while (waitpid(pid, &st, 0) < 0)
 		if (errno != EINTR)
 			return -1;
+	first_command_done();
 	return WIFSIGNALED(st) ? 128 + WTERMSIG(st) : WEXITSTATUS(st);
 }
 

@@ -208,10 +208,11 @@ uvm_kvm_tsc_hz(void)
 }
 
 static int
-set_slot(uint32_t slot, const void *uva, uint64_t gpa, size_t size)
+set_slot(uint32_t slot, const void *uva, uint64_t gpa, size_t size, bool readonly)
 {
 	struct kvm_userspace_memory_region r = {
 		.slot = slot,
+		.flags = readonly ? KVM_MEM_READONLY : 0,
 		.guest_phys_addr = gpa,
 		.memory_size = size,
 		.userspace_addr = (uintptr_t)uva,
@@ -241,12 +242,11 @@ hv_vm_map(const void *uva, uint64_t gpa, size_t size, unsigned flags)
 {
 	int error = -1;
 
-	(void)flags;
 	pthread_mutex_lock(&slots_lock);
 	for (uint32_t i = 0; i < MAX_SLOTS; i++) {
 		if (slots[i].used)
 			continue;
-		error = set_slot(i, uva, gpa, size);
+		error = set_slot(i, uva, gpa, size, (flags & HV_MEMORY_WRITE) == 0);
 		if (error == 0) {
 			slots[i].used = true;
 			slots[i].gpa = gpa;
@@ -268,7 +268,7 @@ hv_vm_unmap(uint64_t gpa, size_t size)
 	pthread_mutex_lock(&slots_lock);
 	for (uint32_t i = 0; i < MAX_SLOTS; i++)
 		if (slots[i].used && slots[i].gpa == gpa && slots[i].size == size) {
-			error = set_slot(i, NULL, gpa, 0) == 0 ? 0 : errno;
+			error = set_slot(i, NULL, gpa, 0, false) == 0 ? 0 : errno;
 			slots[i].used = false;
 			break;
 		}

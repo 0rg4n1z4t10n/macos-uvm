@@ -1,1 +1,1 @@
-first=067  setup=""  # 1315 new Mac: boot flags 0x49 against 0x79, static process 1 apart
+first=079  setup=""  # 1640 uvm-start against direct-boot.sh

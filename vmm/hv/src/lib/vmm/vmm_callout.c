@@ -51,6 +51,8 @@ static struct callout *callout_queue;
 static struct callout *callout_running;
 /* When the thread wakes up by itself; 0: it is up, or on its way. */
 static uint64_t callout_wake_at;
+/* UVM_VMM_TIMER_SIGNAL=always: wake the thread for every reset, as before. */
+static bool callout_always_signal;
 static bool initialized = false;
 
 static inline uint64_t nanos_to_abs(uint64_t nanos) {
@@ -281,7 +283,7 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
   callout_insert(c);
 
   /* A thread that wakes up early looks again, so most resets need no signal. */
-  too_late = c->timeout < callout_wake_at;
+  too_late = c->timeout < callout_wake_at || callout_always_signal;
   if (too_late) {
     callout_wake_at = 0;
   }
@@ -296,6 +298,7 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
 }
 
 void callout_system_init(void) {
+  callout_always_signal = getenv("UVM_VMM_TIMER_SIGNAL") != NULL;
   if (initialized) {
     return;
   }

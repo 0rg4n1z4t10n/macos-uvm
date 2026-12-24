@@ -954,6 +954,17 @@ main(int argc, char *argv[])
 	struct sigaction sa_ign;
 
 	uvm_mark("main");
+	/* UVM_VMM_STARTED=FILE: when this process started, for timing a start from the VMM itself. */
+	if (getenv("UVM_VMM_STARTED") != NULL) {
+		FILE *f = fopen(getenv("UVM_VMM_STARTED"), "w");
+		struct timeval tv;
+
+		gettimeofday(&tv, NULL);
+		if (f != NULL) {
+			fprintf(f, "%ld.%06d\n", (long)tv.tv_sec, (int)tv.tv_usec);
+			fclose(f);
+		}
+	}
 	uvm_prof_init();
 
 	bvmcons = 0;
