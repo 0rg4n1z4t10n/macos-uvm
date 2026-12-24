@@ -14,6 +14,7 @@ How to read it:
 - **Macs differ.** All are GitHub's Intel Macs, which are virtual machines themselves. The same build took 6 s on one and 10 s on another, and a Mac slows down
   during a session. Only boots of the same session that took turns can be compared. Savings overlap, so they don't add up:
   the benchmark at the end of the project (`vmm/bench/`) measures each piece inside the finished set.
+- **Precision:** the sessions that timed starts with `vmm/hostbase/ci/lib.sh` (`007.log`, `071.log`) looked for the VM's answer every 0.1 s, so their times can be up to 0.1 s too long, on both sides alike.
 - **State:** *default* (in `vmm/ci/direct-boot.sh` or the code), *image* (part of the documented image build, `vmm/recovery/README.md`), *ready* (works, about to become
   a default), *fallback*, *open* (written, not settled) or *dropped*.
 - **Reason missing** means that nobody wrote it down. Those are collected at the end, as questions.
@@ -434,7 +435,7 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 
 ## The benchmark
 
-`vmm/bench/` times the finished set with each piece turned off in turn, and the pieces added one by one in the order they came. It hasn't run on a Mac. See [`vmm/bench/README.md`](../vmm/bench/README.md)
+`vmm/bench/` times the finished set with each piece turned off in turn, and the pieces added one by one in the order they came. It hasn't run on a Mac; its workflow was tried out on Linux with stand-ins. See [`vmm/bench/README.md`](../vmm/bench/README.md)
 for what it can't turn off.
 
 ## Reasons missing
