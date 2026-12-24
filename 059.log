@@ -1,0 +1,80 @@
+== 59
++-o IOAHCIBlockStorageDevice  <class IOAHCIBlockStorageDevice, id 0x10000018d, registered, matched, active, busy 0 (995 ms), retain 7>
+  |   "Protocol Characteristics" = {"Physical Interconnect"="SATA","Physical Interconnect Location"="Internal"}
+  |   "Device Characteristics" = {"Product Name"="BHYVE SATA DISK                         ","Logical Block Size"=512,"Medium Type"="Solid State","Physical Block Size"=4096,"SATA Features"=10,"Serial Number"="BHYVE-2AF7-B1F4-9F98","Product Revision Level"="001     "}
+  +-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x100000190, registered, matched, active, busy 0 (972 ms), retain 8>
+    |   "IOProviderClass" = "IOBlockStorageDevice"
+    |   "IOClass" = "IOBlockStorageDriver"
+    +-o BHYVE SATA DISK Media  <class IOMedia, id 0x100000191, registered, matched, active, busy 0 (972 ms), retain 11>
+      +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x100000193, registered, matched, active, busy 0 (8 ms), retain 6>
+      |     "IOClass" = "IOMediaBSDClient"
+      |     "IOProviderClass" = "IOMedia"
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000195, !registered, !matched, active, busy 0 (9 ms), retain 5>
+        |   "IOClass" = "IOGUIDPartitionScheme"
+        |   "IOProviderClass" = "IOMedia"
+        +-o OPENCORE@1  <class IOMedia, id 0x1000001bd, registered, matched, active, busy 0 (9 ms), retain 10>
+          +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001c0, registered, matched, active, busy 0 (0 ms), retain 6>
+                "IOClass" = "IOMediaBSDClient"
+                "IOProviderClass" = "IOMedia"
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x10000017e, registered, matched, active, busy 0 (1795 ms), retain 7>
+  |   "IOClass" = "AppleVirtIOBlockStorageDevice"
+  |   "IOProviderClass" = "AppleVirtIOTransport"
+  |   "Device Characteristics" = {"Medium Type"="Solid State"}
+  |   "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
+  +-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x100000183, registered, matched, active, busy 0 (1794 ms), retain 8>
+    |   "IOProviderClass" = "IOBlockStorageDevice"
+    |   "IOClass" = "IOBlockStorageDriver"
+    +-o Apple Inc. BHYVE-2726-8A3D-6621 Media  <class IOMedia, id 0x100000184, registered, matched, active, busy 0 (1794 ms), retain 11>
+      +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x100000186, registered, matched, active, busy 0 (3 ms), retain 6>
+      |     "IOClass" = "IOMediaBSDClient"
+      |     "IOProviderClass" = "IOMedia"
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000197, !registered, !matched, active, busy 0 (412 ms), retain 7>
+        |   "IOClass" = "IOGUIDPartitionScheme"
+        |   "IOProviderClass" = "IOMedia"
+        +-o EFI System Partition@1  <class IOMedia, id 0x1000001b7, registered, matched, active, busy 0 (20 ms), retain 9>
+        | +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001bc, registered, matched, active, busy 0 (9 ms), retain 6>
+        |       "IOClass" = "IOMediaBSDClient"
+        |       "IOProviderClass" = "IOMedia"
+        +-o Untitled 2@2  <class IOMedia, id 0x1000001bb, registered, matched, active, busy 0 (412 ms), retain 11>
+          +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001be, registered, matched, active, busy 0 (2 ms), retain 6>
+          |     "IOClass" = "IOMediaBSDClient"
+          |     "IOProviderClass" = "IOMedia"
+          +-o AppleAPFSContainerScheme  <class AppleAPFSContainerScheme, id 0x1000001bf, !registered, !matched, active, busy 0 (205 ms), retain 7>
+            |   "IOClass" = "AppleAPFSContainerScheme"
+            |   "IOProviderClass" = "IOMedia"
+            +-o AppleAPFSMedia  <class AppleAPFSMedia, id 0x1000001c2, registered, matched, active, busy 0 (205 ms), retain 11>
+              +-o AppleAPFSMediaBSDClient  <class AppleAPFSMediaBSDClient, id 0x1000001c3, registered, matched, active, busy 0 (1 ms), retain 7>
+              |     "IOClass" = "AppleAPFSMediaBSDClient"
+              |     "IOProviderClass" = "AppleAPFSMedia"
+              +-o AppleAPFSContainer  <class AppleAPFSContainer, id 0x1000001ca, registered, matched, active, busy 0 (10 ms), retain 9>
+                |   "IOClass" = "AppleAPFSContainer"
+                |   "IOProviderClass" = "IOMedia"
+                |   "IOUserClientClass" = "AppleAPFSUserClient"
+                +-o macOS Base System@1  <class AppleAPFSVolume, id 0x1000001cb, registered, matched, active, busy 0 (7 ms), retain 12>
+                | +-o AppleAPFSVolumeBSDClient  <class AppleAPFSVolumeBSDClient, id 0x1000001cd, registered, matched, active, busy 0 (4 ms), retain 7>
+                |       "IOClass" = "AppleAPFSVolumeBSDClient"
+                |       "IOProviderClass" = "AppleAPFSVolume"
+                +-o Preboot@2  <class AppleAPFSVolume, id 0x1000001cc, registered, matched, active, busy 0 (9 ms), retain 9>
+                  +-o AppleAPFSVolumeBSDClient  <class AppleAPFSVolumeBSDClient, id 0x1000001cf, registered, matched, active, busy 0 (6 ms), retain 6>
+                        "IOClass" = "AppleAPFSVolumeBSDClient"
+                        "IOProviderClass" = "AppleAPFSVolume"
++-o AppleVirtIOBlockStorageDevice  <class AppleVirtIOBlockStorageDevice, id 0x100000181, registered, matched, active, busy 0 (1161 ms), retain 7>
+  |   "IOClass" = "AppleVirtIOBlockStorageDevice"
+  |   "IOProviderClass" = "AppleVirtIOTransport"
+  |   "Device Characteristics" = {"Medium Type"="Solid State"}
+  |   "Protocol Characteristics" = {"Physical Interconnect Location"="Internal"}
+  +-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x100000188, registered, matched, active, busy 0 (1158 ms), retain 8>
+    |   "IOProviderClass" = "IOBlockStorageDevice"
+    |   "IOClass" = "IOBlockStorageDriver"
+    +-o Apple Inc. BHYVE-16B7-9A4A-F296 Media  <class IOMedia, id 0x100000189, registered, matched, active, busy 0 (1158 ms), retain 11>
+      +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x10000018b, registered, matched, active, busy 0 (3 ms), retain 6>
+      |     "IOClass" = "IOMediaBSDClient"
+      |     "IOProviderClass" = "IOMedia"
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000196, !registered, !matched, active, busy 0 (5 ms), retain 6>
+        |   "IOClass" = "IOGUIDPartitionScheme"
+        |   "IOProviderClass" = "IOMedia"
+        +-o disk image@1  <class IOMedia, id 0x1000001b8, registered, matched, active, busy 0 (5 ms), retain 10>
+          +-o IOMediaBSDClient  <class IOMediaBSDClient, id 0x1000001b9, registered, matched, active, busy 0 (1 ms), retain 7>
+                "IOClass" = "IOMediaBSDClient"
+                "IOProviderClass" = "IOMedia"
+[exit 0 after 6 s]

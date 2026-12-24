@@ -1,0 +1,17 @@
+== 58
+-rwxr-xr-x  1 runner  staff  538912 Dec 24 11:52 /Users/runner/work/macos-uvm/macos-uvm/out/core-after
+-rwxr-xr-x  1 runner  staff  538912 Dec 24 11:52 /Users/runner/work/macos-uvm/macos-uvm/out/core-before
+ROW tag                fw kernel  load1  ready    cmd
+ROW quiet-a         10.68      -      -  37.95  38.49 | guest: start 11.030391 mounted 11.046263 data 11.298349 services 11.398106 net 12.362 disk 12.280  start 12.17 listen 12.17 now 12.19 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 160 s
+-rw-r--r--  2 runner  staff  3221225472 Dec 24 11:55 rec-quiet.cdr
+hostbench: first touch 1 GiB 975 ms, memset 1 GiB 72 ms, 300M multiply-adds 820 ms, read 512 MB uncached 659 ms
+ROW tag                fw kernel  load1  ready    cmd
+ROW m2-a                -      -      -   9.40  10.02 | guest: start 7.585763 mounted 7.597277 data 7.752687 services 7.797525 net 11.290 disk 8.319  start 8.15 listen 8.16 now 8.17 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=2G
+ROW c2-a                -      -      -  13.48  13.94 | guest: start 11.819469 mounted 11.834733 data 12.024032 services 12.073463 net 14.331 disk 12.432  start 12.35 listen 12.36 now 12.38 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces CPUS=2
+ROW base-a              -      -      -  14.05  14.64 | guest: start 12.263423 mounted 12.275950 data 12.528467 services 12.592982 net 15.678 disk 13.077  start 12.96 listen 12.96 now 12.97 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW base-b              -      -      -  17.33  17.97 | guest: start 14.761061 mounted 14.790643 data 15.045203 services 15.109374 net 17.598 disk 15.684  start 15.42 listen 15.42 now 15.47 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces
+ROW m2-b                -      -      -   9.49   9.99 | guest: start 7.386419 mounted 7.402776 data 7.555667 services 7.610170 net 10.952 disk 8.317  start 8.21 listen 8.21 now 8.23 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces MEM=2G
+ROW c2-b                -      -      -  16.90  17.84 | guest: start 14.322968 mounted 14.343287 data 14.733691 services 14.805879 net 19.370 disk 15.874  start 15.80 listen 15.82 now 15.84 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 NETKEY=com.apple.security.uvm-names-network-interfaces CPUS=2
+[exit 0 after 382 s]
