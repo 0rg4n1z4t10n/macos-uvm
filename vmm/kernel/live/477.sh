@@ -1,9 +1,13 @@
-# The same kernel with the open replacements for Apple's corecrypto headers: compare the objects, then boot it in turns with the first.
-. ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work; K="$GITHUB_WORKSPACE/vmm/kernel"
-CC=$(xcrun -f clang) JOBS=4 "$K/linux/open/corecrypto/check.sh" "$WORK/variants/serial/xnu" "$WORK/variants/serial/obj-lto0" 2>&1 | tail -30 | cut -c1-300
-VARIANT=open PATCHES=$(echo "$K"/patches/0001-*.patch "$K"/patches/0002-*.patch) "$K/build-xnu.sh" kernel check > kernel-open.txt 2> log/xnu-build-open.txt || { tail -30 log/xnu-build-open.txt | cut -c1-300; exit 1; }
-"$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-open.txt)" "$K/sets/loaded.txt" kc/open-loaded.kc > log/mkkc-open.txt 2>&1; ls -la kc/*.kc
-. "$K/direct.sh"
-try() { case $1 in ref) direct serial-loaded "refo-$2" ;; open) direct open-loaded "open-$2" ;; esac; }
-turns 2 ref open
+# On the direct boot with Apple's kernel: boot arguments, and the APIC settings of the VMM. Three boots each, in turns.
+. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
+try() {
+  case $1 in
+    refa) direct apple-loaded "refa-$2" ;;
+    delay3) direct apple-loaded "delay3-$2" BOOT_ARGS="serial=0 delay_above_gb=3" ;;
+    nbuf) direct apple-loaded "nbuf-$2" BOOT_ARGS="serial=0 nbuf=1024" ;;
+    noign) direct apple-loaded "noign-$2" BOOT_ARGS="serial=0 dyld_flags=0x8" ;;
+    x2dl) direct apple-loaded "x2dl-$2" VMM_FLAGS="-W -x" UVM_VMM_TSC_DEADLINE=1 ;;
+  esac
+}
+turns 3 refa delay3 nbuf noign x2dl
 "$B/vm-down.sh"

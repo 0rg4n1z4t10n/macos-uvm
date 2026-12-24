@@ -1,12 +1,3 @@
-# Round 2 of script 471's comparison.
-. "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
-late="serial=0 delay_above_mb=256 delayed_low=1"
-try() {
-  case $1 in
-    ref) direct mem-loaded "ref-$2" ;;
-    skip) direct mem-loaded "skip-$2" UVM_VMM_FRESH_MEMORY=1 ;;
-    late) direct mem-loaded "late-$2" BOOT_ARGS="$late" ;;
-    both) direct mem-loaded "both-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
-  esac
-}
-round 2 ref skip late both; "$B/vm-down.sh"
+# The profile of script 462 for our kernel with the same drivers, to see where it is quicker than Apple's.
+PROFILE=serial . "$GITHUB_WORKSPACE/vmm/kernel/live/462.sh"
+"$B/vm-down.sh"
