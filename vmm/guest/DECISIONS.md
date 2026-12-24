@@ -43,7 +43,7 @@ Tried and left out:
   handing the signature to the kernel from a helper (`uvm.warm=32`) cost 0.1 s (live 170, five starts each).
 - Network, disks and name service 150 ms after the agent (`uvm.later=150`): 1.10 s to the first command against 1.09 (live 170).
 
-Being measured (live 198):
+Being measured (live 196):
 
 - The library cache's signature in two parts (`CACHE_HASHES=later`, off; README.md), the large one handed over beside the start or after
   the first command. With hashes for the whole file: 0.91 s beside the start and 0.83 after the first command, against 1.01 (live 176, six rounds).
