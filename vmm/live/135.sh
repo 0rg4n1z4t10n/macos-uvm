@@ -1,4 +1,9 @@
-# What an exit and a VMCS access cost (no memory rows: a loop of first touches took this runner's kind down twice).
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
-cd "$GITHUB_WORKSPACE/vmm/tools" && clang -O2 -o "$OUT/hvbench" hvbench.c -framework Hypervisor && codesign -f -s - --entitlements hv.entitlements "$OUT/hvbench"
-cd "$OUT"; ./hvbench -t 20 -n 20000 exit vmcs
+# Recovery disk on virtio-blk with -W (MSI, no MSI-X capability): does the guest's driver survive, and what does it save (never ran as 032).
+"$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
+T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
+base=(PID1=1 FB=0 VMM_FLAGS=-W FWNAME=BHYVE-min)
+for v in a b; do
+  "$T" vblk-$v "${base[@]}" RECDEV=virtio-blk
+  grep -a -m1 -A2 "panic(" log/serial-vblk-$v.log | cut -c1-200
+  "$T" ahci-$v "${base[@]}"
+done
