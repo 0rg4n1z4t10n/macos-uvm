@@ -8,6 +8,7 @@
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), PAUSE_EXIT=0 (no -P), FB=0 (no framebuffer), VSOCK=1,
+# SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
 # KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi). The core also
 # sees the UVM_VMM_* switches listed in vmm/README.md ("Speed switches"); its timeline goes to vmm.err.
@@ -17,6 +18,8 @@ VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
 CPUS=${CPUS:-4} MEM=${MEM:-4G} FWNAME=${FWNAME:-BHYVE}
 VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
 . "$here/stopvmm.sh"
+stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.txt"; return 0; }
+stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
@@ -34,6 +37,7 @@ if [ ! -f data.cdr ]; then
   rm -rf datadir; mkdir datadir; touch datadir/uvm-session
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
 fi
+[ "${SMC-1}" = 1 ] && export UVM_VMM_SMC=1 && OC_FLAGS="--kexts= ${OC_FLAGS:-}"
 rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb $(( ${MEM%G} * 1024 )) --csr 0xFEF \
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
@@ -48,6 +52,7 @@ fwarg=(-f bootrom,"$PWD/fw.fd")
 IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1} PAUSE_EXIT=${PAUSE_EXIT-1}; [ "$PAUSE_EXIT" = 0 ] && PAUSE_EXIT=; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
+stage "vm-up: starting the VMM${NET:+, vmnet}"
 nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H ${PAUSE_EXIT:+-P} -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
@@ -59,6 +64,7 @@ for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
   case $i in 45|90) grep -q "Darwin Kernel\|UVM-INIT" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
 done
+stage "vm-up: wait over"
 python3 "$here/milestones.py" serial.log
 grep -a "UVM-INIT\|UVM-SHELL" serial.log | cut -c1-160
 grep -q "UVM-SHELL ready" serial.log
