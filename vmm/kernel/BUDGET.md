@@ -150,6 +150,24 @@ All that together, `cut` in `trace.sh`: no wait for the clock, the start's own c
 Where it comes from: between the fourth processor and the disk buffers, where the start's code goes back, the product's set takes 0.35, 0.52, 0.91, 1.22 and 1.36 s, `cut` 0.21 to 0.26 each time. The slow
 starts of the product's set are slow there. The time in the VM is right (`date` and `kern.boottime` within the second).
 
+### The kernel that is ready from the last start
+
+Before the kernel runs, our VMM copied the collection (0.07 to 0.09 s on a quick Mac), then shortened, fixed up and changed it (0.05 to 0.06), the same way each time. `UVM_VMM_READY=FILE` keeps what comes out,
+51 MB, and the next start maps the file privately in place of that memory (`firmware/ready.c`). The file's key holds everything that the content depends on; another collection, setting or VMM makes it again.
+`523.log` on `vmm-logs/51671074067-kernel`, a Mac with 37 to 43 ms and 1.5 to 3.7 µs, taking turns:
+
+| | First command, s | Median | From the start of the VMM to the prepared kernel, s |
+|---|---|---|---|
+| The product's set | 6.86, 3.42, 3.20, 4.25, 3.01 | 3.42 | 0.22, 0.19, 0.18, 0.48, 0.19 |
+| With the kept kernel | 4.07, 2.90, 2.95, 2.67, 2.82 | **2.90** | 0.05, 0.07, 0.04, 0.05, 0.05 |
+
+### Page tables for memory that nothing uses
+
+The region for the library cache is 32 GB less 32 MB. For process 1, `pmap_nest()` makes one page of tables for each whole GB of it, but one for each 2 MB of what's left: 496 pages, one after the other, 0.06 to 0.1 s.
+The cache and its largest slide end within 9 GB. `UVM_VMM_WHOLE_NEST=1` ends the region after 31 GB: 15,848 first uses of a page instead of 16,780 (`524-lost2.log`, one start). Half the page structs at the
+start (`UVM_VMM_LOWMEM=256`) gives 15,258. With both and the kept kernel, one round on a quick Mac: 2.20 s, against 2.30 without the three and 2.54 for the product's set.
+Without AppleRTC altogether the kernel stops before process 1.
+
 ### What the smaller tables cost a long job
 
 `511.log`, the same Mac, two starts each.
