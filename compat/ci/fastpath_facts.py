@@ -153,6 +153,7 @@ if pick:
             if b"IOVirtIO" in part or b"AppleVirtIO" in part:
                 for cls, match in re.findall(rb"<key>IOClass</key>\s*<string[^>]*>([^<]*)</string>(?:(?!<key>IOClass).)*?<key>IO(?:VirtIO|PCI)PrimaryMatch</key>\s*<string[^>]*>([^<]*)<", part, re.S):
                     say("virtio in the kernel file", "%s %s" % (cls.decode(), match.decode()))
+    say("virtio names", " ".join(sorted({x.decode() for x in re.findall(rb"\0(AppleVirtIO[A-Za-z0-9]{0,30})\0", m)})))
     if kexts:
         info = sorted(set(kexts) | set(info or []))
     say("drivers we use", " ".join(i for i in info or [] if re.search(r"virtio|ahci|8254|82574|vmxnet|hfs|apfs|IONetworkingFamily|BSDKernel|ACPIPlatform|AppleSMC|SkywalkFamily|vsock", i, re.I)))

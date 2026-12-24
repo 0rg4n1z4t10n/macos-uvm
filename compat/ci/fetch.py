@@ -2,6 +2,7 @@
 """Download one macOS version's recovery image from Apple and check it.
 
 fetch.py VERSION OUT_DIR [--url-only]
+fetch.py --board BOARD [--os default|latest] - OUT_DIR
 Writes OUT_DIR/recovery.dmg. The image is checked against Apple's signed
 chunk list (SHA-256 per chunk).
 """
@@ -12,9 +13,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument("version")
 ap.add_argument("out")
 ap.add_argument("--url-only", action="store_true")
+ap.add_argument("--board")
+ap.add_argument("--os", default="default")
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
-v = next(x for x in json.load(open(os.path.join(here, "..", "versions.json"))) if x["version"] == a.version)
+v = {"recovery": [{"board": a.board, "os": a.os or "default"}]} if a.board else next(x for x in json.load(open(os.path.join(here, "..", "versions.json"))) if x["version"] == a.version)
 if not v.get("recovery"):
     sys.exit("macOS %s: Apple serves no bootable image" % a.version)
 r = v["recovery"][0]
