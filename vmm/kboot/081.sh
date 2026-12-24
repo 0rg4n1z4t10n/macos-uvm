@@ -1,11 +1,14 @@
-# UVM_VMM_FILL (the VMM's own hidden processor uses guest memory once, at low priority) against none: six starts taking
-# turns, then 512 MB used at once after the first command and 512 MB more 20 s later; last, uvm-start's events and exit codes.
+# First, no VM: do first touches from several vCPUs run side by side in the host, on their own pages and on the same ones
+# (hvbench par). Then UVM_VMM_FILL (the VMM's own hidden processor uses guest memory once, at low priority) against none:
+# six starts taking turns, 512 MB used at once after the first command and 512 MB more 20 s later; last, uvm-start's events.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
 cd "$OUT"; build || exit 1
 cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || exit 1
 cc -O2 -o hostbench "$W/vmm/tools/hostbench.c"
 cc -O2 -mmacosx-version-min=11.0 -o memnow "$W/vmm/guest/memnow.c" || exit 1
+cc -O2 -o hvbench "$W/vmm/tools/hvbench.c" -framework Hypervisor && codesign -f -s - --entitlements "$W/vmm/tools/hv.entitlements" hvbench
 guard
+./hvbench -m 256 -t 60 par | tee log/par.txt
 "$B/get-basesystem.sh"; ./hostbench BaseSystem.cdr
 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80
 export NETKEY=$KEY NET=1

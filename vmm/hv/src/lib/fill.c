@@ -5,6 +5,8 @@
  * boot and when a job fills memory afterwards. Nothing is wired or locked.
  *
  *   UVM_VMM_FILL=up|down    from the lowest or the highest address
+ *   UVM_VMM_FILL=FILE       first the pages of FILE, "ADDRESS [PAGES]" per line in hexadecimal, as UVM_VMM_TOUCHED
+ *                           writes them, in that order; then the rest from the lowest address
  *   UVM_VMM_FILL_QUIET=MS   wait until the guest has taken no new page for MS milliseconds before each batch (1;
  *                           0 never waits). KVM doesn't tell when the guest takes a page, so it never waits there
  *   UVM_VMM_FILL_AFTER=S    start S seconds after the VMM (0)
@@ -57,8 +59,8 @@ __asm__(
 static bool on, down;
 static _Atomic uint64_t last_use;
 static uint64_t quiet_ns, batch = 64, done, skipped, waited_ns, t_start;
-static struct { uint64_t gpa, end; } ranges[2];
-static int nranges, current;
+static struct { uint64_t gpa, end; bool down; } *ranges;
+static int nranges, current, room;
 static uint64_t cursor;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t made = PTHREAD_COND_INITIALIZER;
@@ -96,19 +98,18 @@ uvm_fill_next(uint64_t *gpa, uint64_t *pages)
 		waited_ns += now_ns() - t;
 	}
 	for (;;) {
-		if (current < 0 || current >= nranges)
+		if (current >= nranges)
 			return (false);
-		if ((left = down ? cursor - ranges[current].gpa : ranges[current].end - cursor) != 0)
+		if ((left = ranges[current].down ? cursor - ranges[current].gpa : ranges[current].end - cursor) != 0)
 			break;
-		current += down ? -1 : 1;
-		if (current >= 0 && current < nranges)
-			cursor = down ? ranges[current].end : ranges[current].gpa;
+		if (++current < nranges)
+			cursor = ranges[current].down ? ranges[current].end : ranges[current].gpa;
 	}
 	n = left / PAGE < batch ? left / PAGE : batch;
-	if (down)
+	if (ranges[current].down)
 		cursor -= n * PAGE;
 	*gpa = cursor;
-	if (!down)
+	if (!ranges[current].down)
 		cursor += n * PAGE;
 	*pages = n;
 	if ((done + n) >> 16 != done >> 16)
@@ -121,7 +122,7 @@ uvm_fill_next(uint64_t *gpa, uint64_t *pages)
 static uint64_t
 tables(void)
 {
-	uint64_t top = ranges[nranges - 1].end, ngb = (top + GB - 1) / GB, size = (3 + ngb) * PAGE + PAGE, *pml4, *pdpt, *pd;
+	uint64_t top = xh_vm_get_highmem_size() != 0 ? 4 * GB + xh_vm_get_highmem_size() : xh_vm_get_lowmem_size(), ngb = (top + GB - 1) / GB, size = (3 + ngb) * PAGE + PAGE, *pml4, *pdpt, *pd;
 	uint8_t *mem;
 
 	if (top > FILL_GPA)
@@ -191,12 +192,24 @@ fill_thread(void *arg)
 	if (after > 0)
 		usleep((useconds_t)(after * 1e6));
 	t_start = now_ns();
-	fprintf(stderr, "uvm-vmm: fill: started, %s, %llu pages at a time\n", down ? "down" : "up", (unsigned long long)batch);
+	fprintf(stderr, "uvm-vmm: fill: started, %s, %llu pages at a time\n", getenv("UVM_VMM_FILL"), (unsigned long long)batch);
 	error = uvm_fill_run(vcpu);
 	fprintf(stderr, "uvm-vmm: fill: %s, %llu pages in %.2f s, %.2f s of it waiting for the guest, %llu skipped\n",
 	    error ? "stopped" : "done", (unsigned long long)done, (double)(now_ns() - t_start) / 1e9,
 	    (double)waited_ns / 1e9, (unsigned long long)skipped);
 	return (NULL);
+}
+
+static void
+add(uint64_t gpa, uint64_t end, bool way)
+{
+	if (nranges == room) {
+		room = room != 0 ? room * 2 : 64;
+		ranges = realloc(ranges, (size_t)room * sizeof(*ranges));
+		if (ranges == NULL)
+			abort();
+	}
+	ranges[nranges].gpa = gpa, ranges[nranges].end = end, ranges[nranges++].down = way;
 }
 
 void
@@ -216,11 +229,33 @@ uvm_fill_start(int vcpu)
 	quiet_ns = (uint64_t)((q != NULL ? atof(q) : 1) * 1e6);
 	if (b != NULL && atoi(b) > 0)
 		batch = (uint64_t)atoi(b);
-	ranges[nranges].gpa = 0, ranges[nranges++].end = low;
-	if (high != 0)
-		ranges[nranges].gpa = 4 * GB, ranges[nranges++].end = 4 * GB + high;
-	current = down ? nranges - 1 : 0;
-	cursor = down ? ranges[current].end : ranges[current].gpa;
+	if (strcmp(how, "up") != 0 && !down && strcmp(how, "1") != 0) {
+		FILE *f = fopen(how, "r");
+		unsigned long long at, pages;
+		char line[128];
+		int got;
+
+		if (f == NULL) {
+			fprintf(stderr, "uvm-vmm: fill: %s: %s\n", how, strerror(errno));
+			return;
+		}
+		while (fgets(line, sizeof(line), f) != NULL)
+			if ((got = sscanf(line, "%llx %llx", &at, &pages)) >= 1) {
+				at &= ~(PAGE - 1);
+				pages = got == 2 ? pages : 1;
+				if (!(at + pages * PAGE <= low || (at >= 4 * GB && at + pages * PAGE <= 4 * GB + high)))
+					continue;
+				add(at, at + pages * PAGE, false);
+			}
+		fclose(f);
+	}
+	if (down && high != 0)
+		add(4 * GB, 4 * GB + high, true);
+	add(0, low, down);
+	if (!down && high != 0)
+		add(4 * GB, 4 * GB + high, false);
+	current = 0;
+	cursor = ranges[0].down ? ranges[0].end : ranges[0].gpa;
 	on = true;
 	if (pthread_create(&thr, NULL, fill_thread, (void *)(intptr_t)vcpu) != 0) {
 		on = false;
