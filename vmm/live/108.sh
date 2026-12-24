@@ -1,3 +1,5 @@
+#now
+pkill -f cmd-107.sh; pkill -f agenttrial.sh; pkill -f vm-up.sh; "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh" > /dev/null 2>&1; rm -f rec-*.cdr
 # With macOS's code signing checks on: our code, loaded into configd, names the network card. Falls back to showing why.
 make -C "$GITHUB_WORKSPACE/vmm/guest" 2>&1 | grep -i -E "error|warning"
 B="$GITHUB_WORKSPACE/vmm/ci"; T="$B/agenttrial.sh"
