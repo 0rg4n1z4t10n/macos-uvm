@@ -8,5 +8,5 @@ alive() {
     python3 -c 'import sys, time; print("ALIVE", sys.argv[1], sys.argv[2], "%.1f s" % (time.time() - float(sys.argv[3])), open("alive.txt").read().strip()[-90:])' "$1" "$i" "$t"; sleep 2; done
   sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 60 -- /bin/sh -c 'cat /tmp/locks; vm_stat | head -8; /usr/sbin/sysctl kern.memorystatus_level'; kill %1 2> /dev/null; down "hfs-$1-v"
 }
-alive full
+alive best
 cat log/rows.txt
