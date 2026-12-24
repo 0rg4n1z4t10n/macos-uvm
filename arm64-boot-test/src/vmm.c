@@ -2,6 +2,7 @@
 #include "aes.h"
 #include "ask.h"
 #include "decode.h"
+#include "../gfx/gfx.h"
 #include "../pci/pci.h"
 #include <dispatch/dispatch.h>
 #include <libkern/OSCacheControl.h>
@@ -206,6 +207,7 @@ static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint
         if (write) seen[i].writes++; else seen[i].reads++;
         break;
     }
+    if (O->graphics && gfx_access(pa, size, write, &v)) return v;
     if (M->ecam && pci_access(pa, size, write, &v)) return v;
     static const uint8_t pl031_id[] = {0x31, 0x10, 0x04, 0x00, 0x0d, 0xf0, 0x05, 0xb1};
     uint64_t off = pa & 0xffff;
@@ -530,6 +532,13 @@ static void pci_interrupt(void *ctx, uint32_t id) {
     HV_OK(hv_gic_set_spi(id, false));
 }
 
+/* These two lines are listed as levels, but the framework only says that something happened. Marked as pending, it stays until it's taken. */
+static void graphics_interrupt(void *ctx, uint32_t id) {
+    HV_OK(hv_gic_set_spi(id, true));
+    HV_OK(hv_gic_set_distributor_reg(HV_GIC_DISTRIBUTOR_REG_GICD_ISPENDR1, 1u << (id - 32)));
+    HV_OK(hv_gic_set_spi(id, false));
+}
+
 enum { AGENT_PORT = 7070, READY_PORT = 7071, GUEST = 3 };
 
 static void *ask(void *arg) {
@@ -610,6 +619,14 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         }
         if (o->commands && !pthread_create(&asker, NULL, ask, &listener)) pthread_detach(asker);
     }
+    if (o->graphics) {
+        gfx_config g = {.card = {l->graphics[0].pa, l->graphics[0].len, l->graphics[0].irq}, .mapper = {l->graphics[1].pa, l->graphics[1].len, l->graphics[1].irq},
+                        .ram = ram, .ram_pa = m->ram_base, .ram_len = m->ram_size, .width = o->width, .height = o->height, .interrupt = graphics_interrupt,
+                        .picture = o->picture};
+        double t = now_ms();
+        if (gfx_start(&g)) return VM_NOT_RUN;
+        printf("stage graphics_card_made_in %.2f\n", now_ms() - t);
+    }
     clock_offset = mach_absolute_time();
     pthread_attr_t a;
     pthread_attr_init(&a);
@@ -654,6 +671,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic();
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
+    if (o->graphics) printf("frames shown=%lu\n", gfx_frames());
     printf("encryption device commands=%llu failed=%llu\n", aes.commands, aes.failures);
     printf("keys sites=%d mode=%s calls", l->nsites, o->shared_keys ? "shared" : "answered");
     for (int i = 0; i < 8; i++) printf(" %llu", n_keys[i]);

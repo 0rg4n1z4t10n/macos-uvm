@@ -30,6 +30,9 @@ typedef struct {
     int ncommands;
     FILE *serial; /* run until the guest ends and write its console here, in place of measuring a start */
     int (*add_devices)(void);
+    bool graphics;
+    int width, height; /* of its display, 0 for none */
+    const char *picture;
 } vm_options;
 
 double now_ms(void);
