@@ -142,7 +142,7 @@ int start_vm(int argc, char **argv) {
     if (argc != 3 || argv[1][0] == '-') return usage();
     if (!getenv("EVENTS_FD") && !getenv("FOREGROUND")) return go_to_background(argv);
     events = atoi(setting("EVENTS_FD", "-1"));
-    if (events >= 0) fcntl(events, F_SETFD, FD_CLOEXEC);
+    if (events >= 0) events = fcntl(events, F_DUPFD_CLOEXEC, 10);
 
     bool memory_root = !strcmp(setting("ROOT", "disk"), "memory"), with_net = getenv("NET") && *getenv("NET");
     uint64_t mb = memory_mb(setting("MEM", "4G"));
