@@ -21,8 +21,15 @@ An image is a **recipe for the base** plus **our layers**, nothing else.
 - **OCI:** manifest `artifactType application/vnd.uvm.vm.v1`, config `application/vnd.uvm.config.v1+json`, layers are the
   disks in 256 MiB chunks with `dev.uvm.disk.name`, empty chunks skipped, manifest annotation `dev.uvm.base` =
   `apple-recovery:15.8.3@sha256:…` [done]. Nothing new for registries, so a container runtime can reuse it later.
-- **Later kinds:** `host` (an image from the Mac's own files, hostbase mode 2) is local-only, like the base: its disk holds
-  Apple's files, so `uvm push` refuses it; live mode (`uvm run --host`) is a way to run, not an image.
+- **The base's source is a field of the recipe**, not a special case: `source: apple-recovery` (this Mac's Recovery volume or
+  Apple's recovery service), `apple-installer` (BaseSystem.dmg out of the full installer package of the same build),
+  `host-image` (hostbase mode 2 from this Mac's files) and `host-live` (hostbase mode 1). All end in the same thing: an HFS+
+  base, boot.kc, boot-uuid and image.json. `host-image` and `host-live` bases are made of the Mac's own system, so push only
+  allows layers above them when the puller's Mac can make the same base (same build), and says so; `host-live` is a way to
+  run (`uvm run --host`), never built into an image's base.
+- **What identifies a base** is the hash of mkbase's `sources.sha256` (every file taken, with its hash) plus the recipe, not
+  the hash of the dmg it came from. Two different containers with the same files give the same base, so a dmg from another
+  Apple source still counts as the same build.
 
 ## build
 
@@ -51,7 +58,8 @@ provision:
 
 Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for the firmware path; next for direct boot]:
 
-- **Start:** `uvm-vmm-core -A -H -P -u -w -W -c N -m M -s 0:0,hostbridge -s 3,virtio-blk,BASE -s 5..,virtio-blk,LAYER…
+- **Start:** uvm calls `uvm-start` (vmm/tools/uvm-start.c, VMM thread), so the VMM's flags live in one place (coordinator's
+  decision). What uvm needs from it is listed below under "What's missing in vmm/". Today it amounts to `uvm-vmm-core -A -H -P -u -w -W -c N -m M -s 0:0,hostbridge -s 3,virtio-blk,BASE -s 5..,virtio-blk,LAYER…
   -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock -s 31,lpc -l com1,stdio -f kcboot,boot.kc,BOOT_UUID,BOOT_ARGS`, with
   `UVM_VMM_SYSTEM_ID` from the instance's own `system-id` (made once at `uvm run`, kept with the instance),
   `UVM_VMM_SMC=1`, `UVM_VMM_FRESH_MEMORY=1`, `UVM_VMM_TRIM=1`, boot args as direct-boot.sh. The base disk is an APFS clone
@@ -79,10 +87,29 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
   - `image.json` of the base or a layer marks a changed Apple file (`"changed": ["libnetwork"]`) [next];
   - a layer file is a Mach-O signed by Apple [done], or has the hash of a file in the base's `sources.sha256` [next: catches
     copies of Apple's files, signed or not].
-- **pull** [done]: the layers come from the registry; the base is made on this Mac from the reference and checked: the dmg's
-  SHA-256 must match, and the recipe must match the installed scripts; a different recipe is rebuilt locally from the same
-  dmg (the base bytes never travel, so a newer recipe on the puller's Mac is fine). If Apple no longer serves that dmg and
-  this Mac's Recovery volume has another build, uvm says so and names the build it has.
+- **pull** [done]: the layers come from the registry; the base is made on this Mac from the reference and checked against the
+  image's `sources.sha256` hash; a different recipe version is rebuilt locally from the same files (the base bytes never
+  travel, so a newer recipe on the puller's Mac is fine).
+
+### When the base's build can't be had any more
+
+Apple's recovery service may offer only the newest build for a board ID. uvm looks, in order, and stops at the first that
+gives the same files:
+
+1. The base cache, and this Mac's own Recovery volume (no download; most pulls on a Mac that built the image end here).
+2. Apple's recovery service, for each board ID known to offer that macOS version (chunklist and Apple's signature checked).
+3. Apple's software catalog: the full installer package (`InstallAssistant.pkg`) of the same build, whose shared-support disk
+   holds BaseSystem.dmg. Apple keeps older builds listed there longer than in the recovery service **[E: to be checked on a
+   Mac which builds are still listed, and that its BaseSystem gives the same `sources.sha256`]**.
+4. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
+   uploads or shares it.
+5. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
+   `uvm pull --base-build 24H241` takes a neighbouring build explicitly (same macOS major and minor only; the instance records
+   which base it really runs on, and `uvm inspect` shows both), or rebuild the image from its uvm.yaml on a build that is still
+   available. Never a silent substitute: reproducible means the same files or a refusal.
+
+Image authors keep images pullable by rebuilding them when Apple moves on; CI can do it on a schedule, and the manifest's
+`dev.uvm.base` says which build each tag needs.
 
 ## Packaging
 
@@ -92,21 +119,31 @@ get-basesystem.sh, hostbase tools, the prebuilt guest programs uvm-pid1, uvm-ini
 
 ## What's missing in vmm/ (for the VMM and process 1 threads)
 
-1. **Stable inputs for a direct boot** that uvm can pass: today direct-boot.sh reads env and VMDIR files. uvm will build the core
-   command line itself (as above); please confirm the flag set and env names are stable, and tell me when they change.
-2. **mkbase.sh as an installed tool**: it runs `make` in vmm/guest and vmm/hostbase and reads `$here/../...`. uvm needs it to
+1. **uvm-start as the one way to start a VM** (decided). What uvm needs from it:
+   - runs from an installed folder: finds uvm-vmm-core and direct-boot.sh beside itself, never in the repo;
+   - extra disks: `DISKS=PATH[:ro],...` (or arguments), attached in order after the base, read-only where marked;
+   - the base disk path and the VM folder as now; CPUS, MEM, NET, FRESH_MEMORY, TRIM as now; `VSOCK` path in VMDIR as now;
+   - stays the parent of the VMM (or execs it) so that uvm owns one process, and prints machine-readable events, one JSON
+     line each on a file descriptor uvm names (`EVENTS_FD=3`): `started` (pid, time), `exited` (code, signal, time);
+   - exit codes that tell apart: bad arguments or missing files, the VMM failed to start, the guest powered off, the guest
+     reset or panicked, killed;
+   - a graceful stop and a power off uvm can send (signals as direct-boot.sh's --stop uses are fine, documented);
+   - serial output to a file uvm names, so uvm keeps it with the instance.
+   Assumption until it lands: uvm runs `uvm-start BASE VMDIR` with the env above and reads `uvm-vmm.pid` and `serial.log` from VMDIR.
+2. **mkbase.sh as an installed tool** (assumption until answered: uvm runs it from libexec with prebuilt binaries beside it): it runs `make` in vmm/guest and vmm/hostbase and reads `$here/../...`. uvm needs it to
    take prebuilt binaries from a folder (`GUEST_BIN=`, `HOSTBASE_BIN=`) and write only to the target folder, and to print the
    recipe inputs (or a recipe hash) so uvm can key its cache.
-3. **Firmware fallback with the HFS+ base**: does OpenCore + boot.efi start from mkbase.sh's HFS+ disk, or does the fallback
+3. **Firmware fallback with the HFS+ base** (assumption until answered: the fallback needs the APFS disk, made only after two failed direct boots): does OpenCore + boot.efi start from mkbase.sh's HFS+ disk, or does the fallback
    need the APFS image (mkrecovery.sh, 4 min more)? If the latter, uvm makes the APFS image only when the direct boot fails twice.
-4. **Layers in the guest**: the `disks` service mounts layers under /Volumes/NAME. uvm needs a convention for what a layer adds
+4. **Layers in the guest** (assumption until answered: layers are plain disks under /Volumes/NAME, nothing more): the `disks` service mounts layers under /Volumes/NAME. uvm needs a convention for what a layer adds
    to the system: proposal: a layer may hold `uvm-layer.json` with `path` (folders put first on PATH for the agent's commands),
    `services` (launchd jobs to load after a hand-over) and `order`; process 1 reads them. Owner: process 1 thread.
 5. **The writable layer during a build**: the agent's commands should get HOME/TMPDIR on the top layer and the RAM Data volume
    for everything else; confirm the agent takes `cwd` and `env` as uvm sends them (it does per agent.c).
 6. **Ready signal**: confirm the agent connects to host vsock port 7071 by default in the base (`--ready 7071`), so uvm needs no
    polling; uvm falls back to pinging 7070.
-7. **`changed` in image.json**: who writes it and its exact form, so push can refuse on it.
+7. **`changed`** (answered): the control channel thread's builder writes `"changed": [...]` under `"disk"` in image.json (empty
+   list otherwise) and `/usr/local/uvm/changed` inside the image. Push refuses any non-empty list, from either place.
 
 ## Order of work
 
