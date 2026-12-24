@@ -21,7 +21,7 @@ instructions in the loaded copy, or none.
 | A shorter kext list | the same list, so the same | **Yes**: 1.4 s (6 boots each), 0.8 of it in reading the list | Hand-over, `UVM_VMM_TRIM=1`: 0.64 MB instead of 4.33 |
 | Fewer drivers in the collection | with the kit's `kmutil` | **Partly**: 0.5 s with 79 drivers (5 boots each), but that collection needs Apple's debug kit, which we can't ship | The list can drop a driver's matching entries (`UVM_VMM_DROP_DRIVERS`); its code still gets loaded into memory |
 | Messages in whole strings | 0001: 3.7 s with `serial=3` (3 rounds) | **Not needed** | `serial=0` prints nothing |
-| Our build itself, all else equal | 1.0 s (4 boots against 5, spread as large as the gain; one of ours hung) | open | Being repeated with today's settings, by stage (scripts 492 to 495) |
+| Our build itself, all else equal | **nothing**: 5.04 s against 4.82 (4 boots each, taking turns, today's default settings) | nothing to bring over | The 1.0 s seen before (8.84 against 9.81, before these settings) is gone, see below |
 | Process 1's start | the same | the same, about 1.4 to 2.2 s from exec to `main` | Not the kernel's work: the library cache is mapped and checked, then `dyld` runs |
 
 ## The time before process 1, Apple's kernel
@@ -84,6 +84,19 @@ Single changes on top of the last row, on one more Mac (`467.log`, `468.log`), s
 | 128 bytes of clock memory (`UVM_VMM_SMALL_RTC=1`) | 3 | 1.73 | 0.56 | 1.22 | 1.21 | 1.87 | 7.98 |
 
 None of them helps the total. Only `UVM_VMM_LOWMEM=512` saves time in its stage, about 0.3 s.
+
+## Our kernel against Apple's
+
+Both with the 79 drivers that recovery loads and the default settings (`quick` in `direct.sh`), four rounds that took turns on one quick
+Mac (`492.log`, `493.log` on `vmm-logs/51597840138-kernel`). Apple's is the kernel of the debug kit, the same build as the shipped one.
+
+| | Boots | Memory setup | Drivers' lists | CPUs up to BSD's buffers | Root disk | Process 1 | First command (each boot) |
+|---|---|---|---|---|---|---|---|
+| Apple's | 4 of 4 | 1.09 | 0.26 | 0.67 | 0.73 | 1.20 | 4.82 (4.82, 4.91, 4.72, 4.83) |
+| Ours: public source, patches 0001 and 0002, no link-time optimization | 4 of 4 | 1.15 | 0.26 | 0.55 | 0.81 | 1.26 | 5.04 (5.66, 4.95, 4.44, 5.11) |
+
+Ours isn't quicker: no stage differs by more than 0.12 s, and the four totals of ours spread over 1.2 s. The build options and the parts
+that the public source lacks make no difference that these boots show.
 
 ## The crash while the processors start
 
