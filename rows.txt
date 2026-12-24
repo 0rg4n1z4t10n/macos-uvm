@@ -1,0 +1,14 @@
+ROW disks          12.82 13.01 5.76 | guest: start 4.360568 process-1 3.180469 init 3.506604 mounted 4.365472 services 4.423307 data 4.463087 net 4.635 agent start 4.468439 listen 4.474400 now 4.479593
+DISKS whole disks, registered, unregistered (want 9 9 0): 9 9 1 ROW nopause-1      4.52 4.74 4.68 | guest: start 3.693614 process-1 2.533257 init 2.859116 mounted 3.697090 services 3.742526 data 3.792088 net 3.991 agent start 3.793656 listen 3.801976 now 3.810963
+EXITS nopause-1 all 66238 pause 
+ROW pause-1        5.27 5.71 5.45 | guest: start 3.644543 process-1 2.593058 init 2.851975 mounted 3.650401 services 3.716096 data 3.786056 net 4.164 agent start 3.790629 listen 3.797610 now 3.829981
+EXITS pause-1 all 73118 pause 5821
+ROW pause-2        4.40 4.57 4.51 | guest: start 3.532323 process-1 2.534069 init 2.845670 mounted 3.535853 services 3.599638 data 3.672843 net 3.858 agent start 3.713497 listen 3.724435 now 3.730962
+EXITS pause-2 all 71336 pause 5520
+ROW nopause-2      4.29 4.49 4.43 | guest: start 3.523578 process-1 2.436153 init 2.744573 mounted 3.526806 services 3.612654 data 3.659561 net 3.837 agent start 3.662412 listen 3.670540 now 3.675566
+EXITS nopause-2 all 67034 pause 
+ROW nopause-3      4.38 4.59 4.53 | guest: start 3.666710 process-1 2.313536 init 2.616841 mounted 3.670149 services 3.727386 data 3.767290 net 3.952 agent start 3.768401 listen 3.779724 now 3.784330
+EXITS nopause-3 all 68407 pause 
+ROW pause-3        9.21 9.63 9.57 | guest: start 8.208894 process-1 6.041334 init 6.708873 mounted 8.211524 services 8.281343 data 8.389744 net 8.672 agent start 8.391405 listen 8.402891 now 8.435054
+EXITS pause-3 all 88448 pause 23478
+ROW detail         5.11 5.48 5.42 | guest: start 4.185664 process-1 2.795633 init 3.122840 mounted 4.189628 services 4.254038 data 4.295095 net 4.552 agent start 4.300900 listen 4.320120 now 4.326388

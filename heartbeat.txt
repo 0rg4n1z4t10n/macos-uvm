@@ -1,0 +1,14 @@
+19:15:06
+System-wide memory free percentage: 91%
+Pages free:                              654526.
+Pages wired down:                        320279.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 9643 170812 194.5   00:05 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,vir
+  544  48024  76.5   06:11 /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+  926   3160   3.6   05:16 /usr/libexec/sysmond
+ 9238  23688   2.7   00:19 /usr/libexec/duetexpertd
+ 9624  11124   2.4   00:05 /System/Library/PrivateFrameworks/AppPredictionFoundation.framework/Versions/A/XPCServices/AppPredictionIntentsHelperServic
+ps: stdout: Broken pipe

@@ -1,0 +1,74 @@
+== 88
+/usr/bin/make /usr/bin/cc /usr/bin/clang 
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 108 s:  "disk": {"vo
+ROW disks          12.82 13.01 5.76 | guest: start 4.360568 process-1 3.180469 init 3.506604 mounted 4.365472 services 4.423307 data 4.463087 net 4.635 agent start 4.468439 listen 4.474400 now 4.479593
+kcboot: kext list 636383 bytes, was 4326396 (46 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+DISKS whole disks, registered, unregistered (want 9 9 0): 9 9 1 
+Error return from kevent change: Invalid argument
+ROW nopause-1      4.52 4.74 4.68 | guest: start 3.693614 process-1 2.533257 init 2.859116 mounted 3.697090 services 3.742526 data 3.792088 net 3.991 agent start 3.793656 listen 3.801976 now 3.810963
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-1 all 66238 pause 
+ROW pause-1        5.27 5.71 5.45 | guest: start 3.644543 process-1 2.593058 init 2.851975 mounted 3.650401 services 3.716096 data 3.786056 net 4.164 agent start 3.790629 listen 3.797610 now 3.829981
+kcboot: kext list 636383 bytes, was 4326396 (90 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-1 all 73118 pause 5821
+ROW pause-2        4.40 4.57 4.51 | guest: start 3.532323 process-1 2.534069 init 2.845670 mounted 3.535853 services 3.599638 data 3.672843 net 3.858 agent start 3.713497 listen 3.724435 now 3.730962
+kcboot: kext list 636383 bytes, was 4326396 (63 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-2 all 71336 pause 5520
+ROW nopause-2      4.29 4.49 4.43 | guest: start 3.523578 process-1 2.436153 init 2.744573 mounted 3.526806 services 3.612654 data 3.659561 net 3.837 agent start 3.662412 listen 3.670540 now 3.675566
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-2 all 67034 pause 
+ROW nopause-3      4.38 4.59 4.53 | guest: start 3.666710 process-1 2.313536 init 2.616841 mounted 3.670149 services 3.727386 data 3.767290 net 3.952 agent start 3.768401 listen 3.779724 now 3.784330
+kcboot: kext list 636383 bytes, was 4326396 (55 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-3 all 68407 pause 
+ROW pause-3        9.21 9.63 9.57 | guest: start 8.208894 process-1 6.041334 init 6.708873 mounted 8.211524 services 8.281343 data 8.389744 net 8.672 agent start 8.391405 listen 8.402891 now 8.435054
+kcboot: kext list 636383 bytes, was 4326396 (45 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-3 all 88448 pause 23478
+nopause: first command 4.49 4.59, average 4.54 s over 2; exits at it [66238, 67034, 68407]
+pause: first command 5.71 4.57 9.63, average 6.64 s over 3; exits at it [73118, 71336, 88448]
+ROW detail         5.11 5.48 5.42 | guest: start 4.185664 process-1 2.795633 init 3.122840 mounted 4.189628 services 4.254038 data 4.295095 net 4.552 agent start 4.300900 listen 4.320120 now 4.326388
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+uvm-vmm: vmx pin controls: must be 1 0x0000003f, may be 1 0x0000007f
+uvm-vmm: vmx proc controls: must be 1 0x9500697a, may be 1 0xfdf9fffe
+uvm-vmm: vmx proc2 controls: must be 1 0x000000a2, may be 1 0x00515cee
+uvm-vmm: vmx entry controls: must be 1 0x000091ff, may be 1 0x0000b3ff
+uvm-vmm: vmx exit controls: must be 1 0x00236fff, may be 1 0x00737fff
+uvm-vmm: vcpu0 exits=36314 last rip=0xffffff80004cc943 reason=48 qual=0xd82 ioport=0x20d3 | r1=2411 r7=147 r10=314 r12=28 r28=4 r30=221 r31=24 r32=7 r48=33157 r55=1
+uvm-vmm: vcpu0 local apic registers: 0x20=2 0x30=1 0x80=1 0xb0=606 0xd0=2 0xe0=1 0xf0=1 0x280=2 0x300=1568 0x310=1568 0x320=1905 0x330=1 0x340=1 0x350=2 0x370=1 0x380=951 0x3e0=3
+uvm-vmm: vcpu0 cmos bank 0 bytes selected: 0=1 0x2=1 0x4=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=2
+uvm-vmm: vcpu1 exits=11394 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=1037 r7=180 r10=1 r12=169 r28=5 r30=2357 r31=11 r32=4 r48=7629 r55=1
+uvm-vmm: vcpu1 local apic registers: 0x20=1 0x80=1 0xb0=496 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=380 0x310=380 0x320=1805 0x330=1 0x340=1 0x350=2 0x370=1 0x380=901 0x3e0=173
+uvm-vmm: vcpu1 cmos bank 0 bytes selected: 0xa=694 0xb=4 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d=1 0x3e=1 0x3f=1 0x40=1 0x41=1 0x42=1 0x43=1 0x44=1 0x45=1 0x46=1 0x47=1 0x48=1 0x49=1 0x4a=1 0x4b=1 0x4c=1 0x4d=1 0x4e=1 0x4f=1 0x50=1
+uvm-vmm: vcpu1 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=2 0x16=2 0x17=2 0x18=2 0x19=2 0x1a=2 0x1b=2 0x1c=2 0x1d=2 0x1e=2 0x1f=2 0x20=2 0x21=2 0x22=2 0x23=2 0x24=2 0x25=2 0x26=2 0x27=2 0x28=2 0x29=2 0x2a=2 0x2b=2 0x2c=2 0x2d=2 0x2e=2 0x2f=2 0x30=3 0x31=3 0x32=3 0x33=3 0x34=3 0x35=3 0x36=3 0x37=3 0x38=2 0x39=2 0x3a=2 0x3b=2 0x3c=2 0x3d=2 0x3e=2 0x3f=2 0x40=2 0x41=2 0x42=2 0x43=2 0x44=2 0x45=2 0x46=2 0x47=2 0x48=2
+uvm-vmm: vcpu2 exits=9671 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=1205 r7=254 r10=1 r12=110 r28=5 r30=71 r31=11 r32=4 r48=8009 r55=1
+uvm-vmm: vcpu2 local apic registers: 0x20=1 0x80=1 0xb0=534 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=394 0x310=394 0x320=1949 0x330=1 0x340=1 0x370=1 0x380=973 0x3e0=256
+uvm-vmm: vcpu3 exits=10434 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=1282 r7=193 r10=1 r12=142 r28=5 r30=1219 r31=11 r32=4 r48=7576 r55=1
+uvm-vmm: vcpu3 local apic registers: 0x20=1 0x80=1 0xb0=484 0xd0=1 0xe0=1 0xf0=1 0x280=2 0x300=312 0x310=312 0x320=1597 0x330=1 0x340=1 0x370=1 0x380=797 0x3e0=162
+uvm-vmm: vcpu3 cmos bank 0 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=297 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1 0x15=1 0x16=1 0x17=1 0x18=1 0x19=1 0x1a=1 0x1b=1 0x1c=1 0x1d=1 0x1e=1 0x1f=1 0x20=1 0x21=1 0x22=1 0x23=1 0x24=1 0x25=1 0x26=1 0x27=1 0x28=1 0x29=1 0x2a=1 0x2b=1 0x2c=1 0x2d=1 0x2e=1 0x2f=1 0x30=1 0x31=1 0x32=1 0x33=1 0x34=1 0x35=1 0x36=1 0x37=1 0x38=1 0x39=1 0x3a=1 0x3b=1 0x3c=1 0x3d=1 0x3e=1 0x3f=1 0x40=1 0x41=1 0x42=1 0x43=1 0x44=1 0x45=1 0x46=1 0x47=1
+uvm-vmm: vcpu3 cmos bank 1 bytes selected: 0=1 0x1=1 0x2=1 0x3=1 0x4=1 0x5=1 0x6=1 0x7=1 0x8=1 0x9=1 0xa=1 0xb=1 0xc=1 0xd=1 0xe=1 0xf=1 0x10=1 0x11=1 0x12=1 0x13=1 0x14=1
+[exit 127 after 262 s]
