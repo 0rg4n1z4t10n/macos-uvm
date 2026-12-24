@@ -15,7 +15,7 @@ if ! [ -f vm/BaseSystem.cdr ]; then
   ls -l rec; dmg=$(ls rec/*.dmg | head -1)
   hdiutil convert "$dmg" -format UDTO -o vm/BaseSystem || { tail -5 fetch.txt; hdiutil imageinfo "$dmg" | head -20; exit 1; }
 fi
-echo "HOST setup done after $SECONDS s"
+echo "HOST set up done after $SECONDS s"
 for tag in a b; do
   SECONDS=0; "$root/vmm/ci/trial.sh" "$tag"; rc=$?
   echo "TRIAL $tag exit $rc after $SECONDS s"
