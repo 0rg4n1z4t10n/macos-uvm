@@ -1,9 +1,8 @@
-# Recovery disk on virtio-blk with -W (MSI, no MSI-X capability): does the guest's driver survive, and what does it save (never ran as 032).
+# The new firmware and the smaller OpenCore config, one boot each.
 "$GITHUB_WORKSPACE/vmm/ci/get-bins.sh" || exit 1
+own=$OUT/bins/oc
 T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
-base=(PID1=1 FB=0 VMM_FLAGS=-W FWNAME=BHYVE-min)
-for v in a b; do
-  "$T" vblk-$v "${base[@]}" RECDEV=virtio-blk
-  grep -a -m1 -A2 "panic(" log/serial-vblk-$v.log | cut -c1-200
-  "$T" ahci-$v "${base[@]}"
-done
+base=(PID1=1 FB=0 UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage)
+"$T" uvmprof "${base[@]}" FWNAME=BHYVE-uvm-prof
+"$T" uvm-minimal "${base[@]}" FWNAME=BHYVE-uvm-prof UVM_VMM_SMC=1 OC_LOG= OC_FLAGS=--minimal
+"$T" uvm-ownoc "${base[@]}" FWNAME=BHYVE-uvm-prof UVM_VMM_SMC=1 OC_LOG= OC_FLAGS=--minimal OSXKVM="$own"

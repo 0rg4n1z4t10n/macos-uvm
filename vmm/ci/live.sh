@@ -46,6 +46,8 @@ while :; do
   tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
   f=$root/$LIVE_DIR/$(printf %03d $n).sh
   if [ -f "$f" ] && { [ -z "$pid" ] || [ "$(head -1 "$f")" = "#now" ]; }; then
+    [ -n "$pid" ] && { side=$OUT/log/$(printf %03d $n).log; cp "$f" "$OUT/cmd-$n.sh"
+      ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) > "$side" 2>&1 < /dev/null & n=$((n + 1)); sleep 4; continue; }
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
     new=$OUT/log/$(printf %03d $n).log
     echo "== $n" > "$new"
