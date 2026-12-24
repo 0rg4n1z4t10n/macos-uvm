@@ -15,6 +15,7 @@ typedef struct {
     int cpus;
     uint64_t timebase;
     int minimal_tree;
+    uint64_t soc; /* where the devices start, if not where Apple's tree says */
 } machine;
 
 typedef struct {

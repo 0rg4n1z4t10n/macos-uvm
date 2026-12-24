@@ -227,6 +227,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_node *io = dt_path(root, "arm-io");
     dt_prop *ranges = dt_get(io, "ranges");
     if (!ranges || ranges->len < 24) return -1;
+    if (m->soc) memcpy(ranges->data + 8, &m->soc, 8);
     uint64_t soc = rd64(ranges->data + 8);
     dt_node *gic = dt_child(io, "gic");
     if (!gic) return -1;

@@ -140,7 +140,7 @@ static void write_symbols(const boot_layout *l, NSString *path) {
 
 static int place(const char *dir, const char *extra) {
     machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
-                 .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .minimal_tree = 1};
+                 .gicr_size = 0x20000, .uart = 0x09000000, .rtc = 0x09010000, .cpus = 1, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:@"%s serial=3 -v wdt=-1 keepsyms=1 %s", BASE_ARGS, extra];
