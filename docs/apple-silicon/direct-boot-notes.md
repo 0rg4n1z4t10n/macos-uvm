@@ -1,13 +1,17 @@
 # Direct boot notes: what Apple's kernel needed from our loader
 
 Our own runs, 2026-12-24. Kernel: macOS 27.3.1 (26C91), `RELEASE_ARM64_VMAPPLE`, xnu-13432.61.2, from Apple's restore image.
-Machine: QEMU's `virt` in emulation on a hosted Apple silicon Mac, one CPU, 4 GB. Emulated times say nothing about real ones.
+Machine: QEMU's `virt` in emulation on a hosted Apple silicon Mac, 4 GB, one CPU and four. Emulated times say nothing about real ones.
 Code: [`arm64-boot-test/`](../../arm64-boot-test/README.md).
 
 | Point reached | What stopped it | What fixed it |
 |---|---|---|
 | Version banner, memory set up, "iBoot version" | An endless loop: the boot progress bar is placed by the screen's height, which is 0 without a screen | Boot argument `-noprogress` |
-| Platform driver | Panic "NVRAM size is 0 bytes" | An empty settings store in `/chosen`: `nvram-proxy-data` (V3 format, 64 KB), `nvram-bank-size`, `nvram-bank-count`, `nvram-current-bank` |
+| Platform driver | Panic "NVRAM size is 0 bytes" | An empty settings store in `/chosen`: `nvram-proxy-data` (V3 format, 64 KB), `nvram-bank-size`, `nvram-bank-count`, `nvram-current-bank`, `nvram-raw` |
+| Security policy | Panic "failed to init ignition blob" from AppleImage4 | `/chosen/manifest-properties` with `ECID` (the chip number) and `BNCH` (the nonce's hash) |
+| Interrupt controller driver | Panic "Failed to map GICD registers", only on QEMU's `virt`: its controller lies below the range that Apple's tree gives for devices | The rig changes the range. Our monitor uses Apple's addresses |
+| RAM disk mounted as root | An endless wait for the AES engine: the key store wants a key encrypted at its first start | An AES engine ([`src/aes.c`](../../arm64-boot-test/src/aes.c)). The tree's `aes` node stays |
+| **launchd runs** and starts `kernelmanagerd`, `syslogd` and `restored_external` | nothing | |
 
 Confirmed on the way:
 
@@ -18,3 +22,9 @@ Confirmed on the way:
 - With the 19 waits replaced by `nop`, the first of these calls no longer stops it.
 - None of the Apple-only registers that the kernel's code mentions was touched up to the platform driver.
 - The parts are small: 333 MB downloaded, of which 324 MB is the RAM disk; 465 MB unpacked.
+- Device registers that nothing emulates may read as zero and ignore writes, as long as the access itself doesn't fail.
+  One write to 0x4ffff8 always happens, as others report.
+- The AES engine gets about 220 commands up to launchd. Most are 16-byte blocks.
+- Four CPUs start through PSCI with the same loader. So does a boot with `serial=0`, which prints nothing.
+- Not covered: Hypervisor.framework itself. Hosted Macs refuse it, so the monitor, the pointer-authentication keys and all
+  timings still wait for a real Mac.
