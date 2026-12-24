@@ -181,7 +181,7 @@ static void *callout_thread_func(UNUSED void *arg) {
     }
 
     callout_remove(c);
-    c->flags &= ~CALLOUT_PENDING;
+    __atomic_and_fetch(&c->flags, ~CALLOUT_PENDING, __ATOMIC_ACQ_REL);
     handler = c->callout;
     argument = c->argument;
     callout_running = c;
@@ -210,7 +210,7 @@ static int callout_stop_locked(struct callout *c) {
   int pending = c->queued;
 
   callout_remove(c);
-  c->flags &= ~(CALLOUT_ACTIVE | CALLOUT_PENDING);
+  __atomic_and_fetch(&c->flags, ~(CALLOUT_ACTIVE | CALLOUT_PENDING), __ATOMIC_ACQ_REL);
 
   return (pending);
 }
@@ -246,7 +246,7 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
 
   c->callout = ftn;
   c->argument = arg;
-  c->flags |= (CALLOUT_PENDING | CALLOUT_ACTIVE);
+  __atomic_or_fetch(&c->flags, CALLOUT_PENDING | CALLOUT_ACTIVE, __ATOMIC_ACQ_REL);
 
   callout_insert(c);
 

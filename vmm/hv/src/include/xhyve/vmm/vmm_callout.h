@@ -105,8 +105,8 @@ int callout_reset_sbt(struct callout *c, sbintime_t sbt,
 
 int callout_stop_safe(struct callout *c, int drain);
 
-#define callout_active(c) ((c)->flags & CALLOUT_ACTIVE)
-#define callout_deactivate(c) ((c)->flags &= ~CALLOUT_ACTIVE)
-#define callout_pending(c)  ((c)->flags & CALLOUT_PENDING)
+#define callout_active(c) (__atomic_load_n(&(c)->flags, __ATOMIC_ACQUIRE) & CALLOUT_ACTIVE)
+#define callout_deactivate(c) ((void) __atomic_and_fetch(&(c)->flags, ~CALLOUT_ACTIVE, __ATOMIC_ACQ_REL))
+#define callout_pending(c)  (__atomic_load_n(&(c)->flags, __ATOMIC_ACQUIRE) & CALLOUT_PENDING)
 #define callout_drain(c) callout_stop_safe(c, 1)
 #define callout_stop(c) callout_stop_safe(c, 0)
