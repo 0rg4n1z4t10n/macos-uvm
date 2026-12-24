@@ -329,5 +329,6 @@ int fetch_safari(void) {
     NSDictionary *about, *man = open_image(nil, &about);
     NSString *path = man[@"Cryptex1,AppOS"][@"Info"][@"Path"];
     printf("part safari %s, trust cache %s\n", path.UTF8String ?: "missing", [man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"] UTF8String] ?: "missing");
-    return !path || store(@"safari-trustcache", man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"]) || store_large(@"safari.dmg", path) ? -1 : 0;
+    if (!path || store(@"safari-trustcache", man[@"Cryptex1,AppTrustCache"][@"Info"][@"Path"])) return -1;
+    return [extract(path) writeToFile:in_cache(@"safari.dmg") atomically:YES] ? 0 : -1;
 }
