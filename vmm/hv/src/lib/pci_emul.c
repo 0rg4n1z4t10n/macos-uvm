@@ -350,6 +350,10 @@ pci_emul_io_handler(int vcpu, int in, int port, int bytes, uint32_t *eax,
 	uint64_t offset;
 	int i;
 
+	/* Past the end of the BAR there is nothing. */
+	if (in)
+		*eax = 0xffffffff;
+
 	for (i = 0; i <= PCI_BARMAX; i++) {
 		if (pdi->pi_bar[i].type == PCIBAR_IO &&
 		    (uint64_t)port >= pdi->pi_bar[i].addr &&
@@ -365,7 +369,7 @@ pci_emul_io_handler(int vcpu, int in, int port, int bytes, uint32_t *eax,
 			return (0);
 		}
 	}
-	return (-1);
+	return (0);
 }
 
 static int
@@ -380,11 +384,16 @@ pci_emul_mem_handler(int vcpu, int dir, uint64_t addr,
 	assert(bidx <= PCI_BARMAX);
 	assert(pdi->pi_bar[bidx].type == PCIBAR_MEM32 ||
 	       pdi->pi_bar[bidx].type == PCIBAR_MEM64);
-	assert(addr >= pdi->pi_bar[bidx].addr &&
-	       (addr + (uint64_t)size) <=
-			(pdi->pi_bar[bidx].addr + pdi->pi_bar[bidx].size));
+	assert(addr >= pdi->pi_bar[bidx].addr);
 
 	offset = addr - pdi->pi_bar[bidx].addr;
+
+	/* An access that goes past the end of the BAR belongs to nobody. */
+	if (offset + (uint64_t)size > pdi->pi_bar[bidx].size) {
+		if (dir == MEM_F_READ)
+			*val = ~0ull;
+		return (0);
+	}
 
 	if (dir == MEM_F_WRITE) {
 		if (size == 8) {
@@ -455,6 +464,7 @@ evict_always_decoded(uint64_t base, uint64_t size)
 			if (b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
 			    b->addr < base + size && base < b->addr + b->size) {
 				modify_bar_registration(o, j, 0);
+				b->decoded = 1;
 				n++;
 			}
 		}
@@ -462,26 +472,28 @@ evict_always_decoded(uint64_t base, uint64_t size)
 	return (n);
 }
 
-/* uvm: every BAR move can free the range an always-decoded BAR was
- * refused earlier (transient overlaps while firmware assigns addresses), so
- * try those again. */
+/* uvm: every BAR move can free the range that another BAR was refused
+ * earlier, so try those again. */
 static void
-retry_always_decoded(void)
+retry_bars(void)
 {
 	static int busy;
-	int d, j;
+	struct businfo *bi;
+	struct pci_devinst *o;
+	int bus, i, j;
+
 	if (busy)
 		return;
 	busy = 1;
-	for (d = 0; d < 4; d++) {
-		struct pci_devinst *o = always_decoded[d];
-		if (o == NULL)
+	for (bus = 0; bus < MAXBUSES; bus++) {
+		if ((bi = pci_businfo[bus]) == NULL)
 			continue;
-		for (j = 0; j <= PCI_BARMAX; j++) {
-			struct pcibar *b = &o->pi_bar[j];
-			if (!b->registered && (b->type == PCIBAR_MEM32 || b->type == PCIBAR_MEM64) &&
-			    b->addr != 0 && b->addr < 0xfc000000ULL)
-				modify_bar_registration(o, j, 1);
+		for (i = 0; i < MAXSLOTS * MAXFUNCS; i++) {
+			o = bi->slotinfo[i / MAXFUNCS].si_funcs[i % MAXFUNCS].fi_devi;
+			for (j = 0; o != NULL && j <= PCI_BARMAX; j++) {
+				if (o->pi_bar[j].decoded && !o->pi_bar[j].registered)
+					modify_bar_registration(o, j, 1);
+			}
 		}
 	}
 	busy = 0;
@@ -501,6 +513,7 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 	    (pi->pi_bar[idx].type == PCIBAR_MEM32 || pi->pi_bar[idx].type == PCIBAR_MEM64) &&
 	    (pi->pi_bar[idx].addr == 0 || pi->pi_bar[idx].addr >= 0xfc000000ULL))
 		registration = 0;
+	pi->pi_bar[idx].decoded = registration;
 	if ((registration != 0) == (pi->pi_bar[idx].registered != 0))
 		return;
 	pi->pi_bar[idx].registered = registration;
@@ -551,20 +564,17 @@ modify_bar_registration(struct pci_devinst *pi, int idx, int registration)
 		error = EINVAL;
 		break;
 	}
-	if (error != 0 && pi->pi_d->pe_always_decode) {
-		/* uvm: an always-decoded BAR can briefly overlap another device's
-		 * while the firmware is still assigning addresses; leave it
-		 * undecoded until its next move. */
+	if (error != 0) {
+		/* uvm: a BAR can overlap another one, or something that isn't a
+		 * PCI device, for good or while the firmware is still assigning
+		 * addresses; leave it undecoded until there is room. */
+		assert(registration);
 		pi->pi_bar[idx].registered = 0;
 		registration = 0;
-	} else
-		assert(error == 0);
+	}
 	if (pi->pi_d->pe_baraddr != NULL)
 		(*pi->pi_d->pe_baraddr)(pi, idx, registration, pi->pi_bar[idx].addr);
-	/* Only after a BAR has settled at its new place: retrying in the middle
-	 * of a move would re-register it at the old address. */
-	if (registration)
-		retry_always_decoded();
+	retry_bars();
 }
 
 static void
@@ -1866,6 +1876,8 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 	struct pci_devemu *pe;
 	int idx, needcfg;
 	uint64_t addr, bar, mask;
+	/* Two CPUs may move two BARs at the same time. */
+	static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
 	if ((bi = pci_businfo[bus]) != NULL) {
 		si = &bi->slotinfo[slot];
@@ -1922,10 +1934,11 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 
 		pci_emul_hdrtype_fixup(bus, slot, coff, bytes, eax);
 	} else {
+		pthread_mutex_lock(&lock);
 		/* Let the device emulation override the default handler */
 		if (pe->pe_cfgwrite != NULL &&
 		    (*pe->pe_cfgwrite)(vcpu, pi, coff, bytes, *eax) == 0)
-			return;
+			goto done;
 
 		/*
 		 * Special handling for write to BAR registers
@@ -1936,7 +1949,7 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 			 * 4-byte aligned.
 			 */
 			if (bytes != 4 || (coff & 0x3) != 0)
-				return;
+				goto done;
 			idx = (coff - PCIR_BAR(0)) / 4;
 			mask = ~(pi->pi_bar[idx].size - 1);
 			switch (pi->pi_bar[idx].type) {
@@ -1991,6 +2004,8 @@ pci_cfgrw(int vcpu, int in, int bus, int slot, int func, int coff, int bytes,
 		} else {
 			CFGWRITE(pi, coff, *eax, bytes);
 		}
+done:
+		pthread_mutex_unlock(&lock);
 	}
 }
 

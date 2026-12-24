@@ -80,6 +80,7 @@ struct pcibar {
 	uint64_t size;
 	uint64_t addr;
 	int registered; /* uvm: currently registered with the MMIO/IO tables */
+	int decoded; /* uvm: should be, but another BAR may be in the way */
 };
 
 #define PI_NAMESZ 40

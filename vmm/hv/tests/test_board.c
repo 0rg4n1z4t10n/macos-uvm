@@ -23,6 +23,83 @@ test_every_port(void)
 		}
 }
 
+/* BARs on top of each other and of other things, in any order. */
+static void
+test_bars(void)
+{
+	uint32_t a = cfg_get(DUMMY, BAR(1), 4) & ~15u, b = cfg_get(DUMMY + 1, BAR(1), 4) & ~15u;
+	uint32_t io = cfg_get(DUMMY, BAR(0), 4) & ~3u;
+
+	mem_put(a + 16, 4, 0xaaaa);
+	mem_put(b + 16, 4, 0xbbbb);
+	/* They swap places. */
+	cfg_put(DUMMY, BAR(1), 4, b);
+	CHECK(mem_get(b + 16, 4) == 0xbbbb);
+	cfg_put(DUMMY + 1, BAR(1), 4, a);
+	CHECK(mem_get(a + 16, 4) == 0xbbbb && mem_get(b + 16, 4) == 0xaaaa);
+	/* Both in one place, and one of them goes. */
+	cfg_put(DUMMY, BAR(1), 4, a);
+	CHECK(mem_get(a + 16, 4) == 0xbbbb);
+	cfg_put(DUMMY + 1, 4, 2, 0);
+	CHECK(mem_get(a + 16, 4) == 0xaaaa);
+	cfg_put(DUMMY + 1, 4, 2, 7);
+	CHECK(mem_get(a + 16, 4) == 0xaaaa);
+	cfg_put(DUMMY + 1, BAR(1), 4, b);
+	CHECK(mem_get(a + 16, 4) == 0xaaaa && mem_get(b + 16, 4) == 0xbbbb);
+	/* The sizing pattern, PCI's own window, and nowhere. */
+	for (uint32_t at = 0; ; at = at == 0 ? 0xe0000000u : ~0u) {
+		cfg_put(DUMMY, BAR(1), 4, at);
+		CHECK((cfg_get(DUMMY, BAR(1), 4) & ~15u) == (at & ~0xfffu));
+		CHECK(cfg_get(DUMMY, 0, 2) == 0x10dd);
+		if (at == ~0u)
+			break;
+	}
+	cfg_put(DUMMY, BAR(1), 4, a);
+	CHECK(mem_get(a + 16, 4) == 0xaaaa);
+	/* Ports: over the serial port, the end, and back. */
+	out(io, 1, 0x5a);
+	cfg_put(DUMMY, BAR(0), 4, 0x3f8);
+	out(0x3f8 + 7, 1, 0x33);
+	CHECK(in(0x3f8 + 7, 1) == 0x33);
+	cfg_put(DUMMY, BAR(0), 4, 0xffffffff);
+	CHECK(in(0xfff8, 1) == 0x5a);
+	cfg_put(DUMMY, BAR(0), 4, io);
+	CHECK(in(io, 1) == 0x5a);
+	/* Half in a BAR, half behind it. */
+	CHECK(in(io + 7, 2) == 0xffff);
+	out(io + 6, 4, 0);
+	CHECK(mem_get(a + 4092, 8) == ~0ull);
+	mem_put(a + 4095, 2, 0);
+}
+
+static void *
+move_bars(void *arg)
+{
+	int slot = *(int *)arg;
+	uint32_t base = 0xc8000000u;
+
+	for (int i = 0; i < 20000; i++) {
+		uint64_t cfg = 0xe0000000u + ((uint64_t)slot << 15);
+
+		mem_put(cfg + BAR(1 + (i & 1)), 4, base + ((uint32_t)(i * 7) & 3) * 4096);
+		if (i % 5 == 0)
+			mem_put(cfg + 4, 2, (uint32_t)i & 7);
+	}
+	return (NULL);
+}
+
+static void
+test_bars_from_two_cpus(void)
+{
+	int slots[2] = { DUMMY, DUMMY + 1 };
+	pthread_t t[2];
+
+	for (int i = 0; i < 2; i++)
+		pthread_create(&t[i], NULL, move_bars, &slots[i]);
+	for (int i = 0; i < 2; i++)
+		pthread_join(t[i], NULL);
+}
+
 int
 main(void)
 {
@@ -31,6 +108,8 @@ main(void)
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	alarm(60);
 	board_init(slots);
+	RUN(test_bars());
 	RUN(test_every_port());
+	RUN(test_bars_from_two_cpus());
 	return (0);
 }
