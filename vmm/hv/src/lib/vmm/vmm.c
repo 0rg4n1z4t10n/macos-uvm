@@ -57,6 +57,7 @@
 #include <xhyve/vmm/io/vpmtmr.h>
 #include <xhyve/vmm/io/vrtc.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/uvm_time.h>
 
 struct vlapic;
 
@@ -1188,7 +1189,11 @@ restart:
 			break;
 		case VM_EXITCODE_HLT:
 			intr_disabled = ((vme->u.hlt.rflags & PSL_I) == 0);
+			if (uvm_timeline && vcpuid == 0)
+				uvm_time_segment(UVM_SEG_IDLE);
 			error = vm_handle_hlt(vm, vcpuid, intr_disabled);
+			if (uvm_timeline && vcpuid == 0)
+				uvm_time_segment(UVM_SEG_HOST);
 			break;
 		case VM_EXITCODE_PAGING:
 			error = 0;

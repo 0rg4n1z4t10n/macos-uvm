@@ -28,6 +28,7 @@
  */
 
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/uvm_time.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -2227,6 +2228,15 @@ uvm_note_vmexit(int vcpu, struct vm_exit *vmexit, uint32_t reason)
 {
 	if (vcpu < 0 || vcpu >= VM_MAXCPU)
 		return;
+	if (uvm_timeline && vcpu == 0) {
+		uvm_time_exit(reason);
+		if (vmexit->exitcode == VM_EXITCODE_INST_EMUL)
+			uvm_time_mem(vmexit->u.inst_emul.gpa, 0);
+		else if (vmexit->exitcode == VM_EXITCODE_PAGING)
+			uvm_time_mem(vmexit->u.paging.gpa, 1);
+		else if (vmexit->exitcode == VM_EXITCODE_INOUT || vmexit->exitcode == VM_EXITCODE_INOUT_STR)
+			uvm_time_io(vmexit->u.inout.port);
+	}
 	if (vmexit->exitcode == VM_EXITCODE_INST_EMUL)
 		uvm_hist(uvm_mmio_key[vcpu], uvm_mmio_cnt[vcpu], vmexit->u.inst_emul.gpa & ~0xfffULL);
 	else if ((reason & 0xffff) == EXIT_REASON_INOUT)
@@ -2358,7 +2368,11 @@ vmx_run(void *arg, int vcpu, register_t rip, void *rendezvous_cookie,
 		}
 
 		vmx_run_trace(vmx, vcpu);
+		if (uvm_timeline && vcpu == 0)
+			uvm_time_segment(UVM_SEG_GUEST);
 		hvr = hv_vcpu_run((hv_vcpuid_t) vcpu);
+		if (uvm_timeline && vcpu == 0)
+			uvm_time_segment(UVM_SEG_HOST);
 		/* Collect some information for VM exit processing */
 		rip = (register_t) vmcs_guest_rip(vcpu);
 		vmexit->rip = (uint64_t) rip;
