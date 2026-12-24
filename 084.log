@@ -1,0 +1,35 @@
+== 84
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 87 s:  "disk": {"vol
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23:  7356 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- /bin/sh -c true > "$dir/ready.json" 2> "$dir/ready.err"
+ROW disks          - - - | guest: agent 
+last lines of disks:
+
+ROW idle-fill      3.95 4.10 4.06 | guest: start 3.123849 process-1 2.261248 init 2.576305 mounted 3.125954 services 3.154165 data 3.190017 net 3.345 agent start 3.197097 listen 3.217174 now 3.221389
+kcboot: kext list 636383 bytes, was 4326396 (38 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS idle-fill after the first command: 236 MB
+uvm-vmm: vcpu0 exits=38559 last rip=0xffffff80004cc93b reason=48 qual=0xd82 ioport=0x20d3 | r1=2371 r7=89 r10=314 r12=31 r28=4 r30=195 r31=24 r32=7 r40=925 r48=34599 r55=1
+uvm-vmm: vcpu1 exits=10038 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=444 r7=153 r10=1 r12=153 r28=5 r30=552 r31=11 r32=4 r40=1961 r48=6753 r55=1
+uvm-vmm: vcpu2 exits=10519 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=382 r7=225 r10=1 r12=84 r28=5 r30=2830 r31=11 r32=4 r40=1103 r48=5873 r55=1
+uvm-vmm: vcpu3 exits=10477 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=521 r7=209 r10=1 r12=112 r28=5 r30=298 r31=11 r32=4 r40=969 r48=8346 r55=1
+RSS idle-fill 60 s later: 1831 MB; uvm-vmm: fill: 393216 pages after 61.34 s, 5.60 s of it waiting for the guest
+MEM idle-fill use 65.966 512 MB in 17.958 s, 0 pages wrong
+RSS idle-fill after 512 MB: 2364 MB
+ROW idle-off       4.45 4.74 4.68 | guest: start 3.672807 process-1 2.247348 init 2.516618 mounted 3.675341 services 3.735306 data 3.814024 net 4.084 agent start 3.817036 listen 3.823569 now 3.828030
+kcboot: kext list 636383 bytes, was 4326396 (59 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS idle-off after the first command: 230 MB
+uvm-vmm: vcpu0 exits=38393 last rip=0xffffff80004cc953 reason=1 qual=0 ioport=0x2093 | r1=2124 r7=101 r10=314 r12=27 r28=4 r30=199 r31=24 r32=7 r40=1072 r48=34520 r55=1
+uvm-vmm: vcpu1 exits=10323 last rip=0xffffff8000101106 reason=48 qual=0xd82 ioport=0x2010 | r1=454 r7=119 r10=1 r12=136 r28=5 r30=701 r31=11 r32=4 r40=2077 r48=6814 r55=1
+uvm-vmm: vcpu2 exits=10612 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=452 r7=83 r10=1 r12=116 r28=5 r30=1044 r31=11 r32=4 r40=3176 r48=5719 r55=1
+uvm-vmm: vcpu3 exits=11902 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=485 r7=296 r10=1 r12=111 r28=5 r30=1919 r31=11 r32=4 r40=914 r48=8155 r55=1
+RSS idle-off 60 s later: 260 MB; 
+MEM idle-off use 66.677 512 MB in 18.854 s, 0 pages wrong
+RSS idle-off after 512 MB: 773 MB
+[exit 127 after 356 s]

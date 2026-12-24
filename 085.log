@@ -1,0 +1,49 @@
+== 85
+make: `build/hostfs' is up to date.
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 131 s:  "disk": {"vo
+ROW disks          6.94 7.06 4.14 | guest: start 2.601649 process-1 1.907883 init 2.088762 mounted 2.604171 services 2.629733 data 2.657571 net 2.781 agent start 2.659277 listen 2.669979 now 2.675506
+kcboot: kext list 636383 bytes, was 4326396 (133 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+DISKS whole disks, registered, unregistered (want 9 9 0): 9 9 1 
+Error return from kevent change: Invalid argument
+ROW nopause-1      3.07 3.19 3.14 | guest: start 2.472047 process-1 1.781192 init 1.981646 mounted 2.474037 services 2.508777 data 2.538248 net 2.651 agent start 2.539447 listen 2.547873 now 2.554181
+kcboot: kext list 636383 bytes, was 4326396 (46 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-1 all 65286 pause 
+ROW pause-1        2.87 2.97 2.94 | guest: start 2.321069 process-1 1.689849 init 1.878046 mounted 2.323312 services 2.356719 data 2.385533 net 2.493 agent start 2.387278 listen 2.394317 now 2.400906
+kcboot: kext list 636383 bytes, was 4326396 (46 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-1 all 67974 pause 4282
+ROW pause-2        3.28 3.44 3.41 | guest: start 2.562259 process-1 1.680714 init 1.864302 mounted 2.565226 services 2.755266 data 2.804640 net 2.903 agent start 2.826367 listen 2.833439 now 2.840045
+kcboot: kext list 636383 bytes, was 4326396 (40 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-2 all 69384 pause 5320
+ROW nopause-2      3.50 3.95 3.91 | guest: start 2.919432 process-1 1.923822 init 2.169486 mounted 2.933624 services 2.978442 data 3.004882 net 3.395 agent start 3.006108 listen 3.013740 now 3.018783
+kcboot: kext list 636383 bytes, was 4326396 (40 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-2 all 68640 pause 
+ROW nopause-3      3.48 3.62 3.57 | guest: start 2.687938 process-1 1.951391 init 2.147151 mounted 2.690544 services 2.736914 data 2.770583 net 2.918 agent start 2.771736 listen 2.779002 now 2.785146
+kcboot: kext list 636383 bytes, was 4326396 (116 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS nopause-3 all 66217 pause 
+ROW pause-3        4.39 4.73 4.66 | guest: start 3.671969 process-1 2.545995 init 2.954622 mounted 3.674628 services 3.726252 data 3.762222 net 4.088 agent start 3.766122 listen 3.772792 now 3.778043
+kcboot: kext list 636383 bytes, was 4326396 (60 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+EXITS pause-3 all 69878 pause 4377
+nopause: first command 3.95 3.62, average 3.79 s over 2; exits at it [65286, 68640, 66217]
+pause: first command 2.97 3.44 4.73, average 3.71 s over 3; exits at it [67974, 69384, 69878]
+[exit 0 after 193 s]

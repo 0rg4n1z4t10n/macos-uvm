@@ -1,0 +1,14 @@
+18:53:22
+System-wide memory free percentage: 91%
+Pages free:                              855765.
+Pages wired down:                        314584.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  982  35920   1.5   22:54 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3568798232
+  632   2748   0.5   23:35 /usr/libexec/taskgated
+  330   5352   0.2   24:01 /usr/libexec/audioclocksyncd
+  171  11840   0.1   24:10 /usr/sbin/mDNSResponder
+  144   2700   0.1   24:12 /usr/sbin/notifyd
+ps: stdout: Broken pipe

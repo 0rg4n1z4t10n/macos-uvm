@@ -1,0 +1,18 @@
+uvm-vmm: vcpu0 exits=39103 last rip=0xffffff80004cc746 reason=48 qual=0xd81 ioport=0x20d3 | r1=1456 r7=87 r10=314 r12=33 r28=4 r30=157 r31=24 r32=7 r40=815 r48=36205 r55=1
+uvm-vmm: vcpu0 cs=0x8 base=0 cr0=0x8001003b rflags=0x10206 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu0 injected: v82=118 v85=3 v86=9 v221=218 v222=120
+uvm-vmm: vcpu0 mmio pages: 0xfe036000=2 0xfe034000=2 0xfee00000=5131 0xe0000000=100 0xe00f8000=81 0xfec00000=260 0xe0018000=114 0xe0020000=1 0xe0028000=1 0xe0030000=117 0xe0038000=117 0xe0040000=1 0xe0048000=1 0xe0050000=1 0xe0058000=1 0xe0060000=1
+uvm-vmm: vcpu0 io ports: 0x3ff=4 0x3fc=2 0x3f9=2 0x3fa=1 0x3fb=4 0x3f8=2 0x21=1 0xa1=1 0x2013=103 0x70=9 0x71=9 0x2010=8 0x20d3=8 0x2093=3
+uvm-vmm: vcpu1 exits=10206 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=332 r7=138 r10=1 r12=141 r28=5 r30=450 r31=11 r32=4 r40=1670 r48=7453 r55=1
+uvm-vmm: vcpu1 cs=0x8 base=0 cr0=0x8001003b rflags=0x10002 activity=0 intr=0 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu1 injected: v221=66 v222=374
+uvm-vmm: vcpu1 mmio pages: 0xfee00000=3586 0xfec00000=60 0xe00f8000=17 0xe0018000=23
+uvm-vmm: vcpu1 io ports: 0x404=3 0x2010=160 0x402=15 0x20d2=9 0x304=82 0x300=64 0x20d0=4 0x2012=17 0x2090=1 0x2014=1 0x2015=1 0x2016=1 0x2017=1 0x2018=1 0x2019=1 0x201a=1
+uvm-vmm: vcpu2 exits=8086 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x2010 | r1=213 r7=158 r10=1 r12=97 r28=5 r30=207 r31=11 r32=4 r40=997 r48=6392 r55=1
+uvm-vmm: vcpu2 injected: v221=48 v222=290
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=3102 0xfec00000=68 0xfed00000=1 0xe0038000=23 0xe0030000=23
+uvm-vmm: vcpu2 io ports: 0x304=118 0x300=32 0x31e=15 0x402=1 0x20d2=5 0x2092=11 0x2080=1 0x2084=1 0x2094=1 0x2095=1 0x2096=1 0x2097=1 0x2010=15 0x20d0=4
+uvm-vmm: vcpu3 exits=10579 last rip=0xffffff8000539d28 reason=12 qual=0 ioport=0x20d0 | r1=237 r7=230 r10=1 r12=113 r28=5 r30=3053 r31=11 r32=4 r40=800 r48=6124 r55=1
+uvm-vmm: vcpu3 injected: v221=47 v222=360
+uvm-vmm: vcpu3 mmio pages: 0xfee00000=2909 0xfec00000=232
+uvm-vmm: vcpu3 io ports: 0x70=1238 0x71=1238 0x72=264 0x73=264 0x2092=6 0x20d2=3 0x2010=10 0x2090=3 0x20d0=6 0x209d=1 0x209e=1 0x209f=1 0x20a0=1 0x20a1=1 0x20a2=1 0x20a3=1
