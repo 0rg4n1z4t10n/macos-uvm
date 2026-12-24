@@ -8,7 +8,8 @@ LX=$(mkdir -p "$1" && cd "$1" && pwd -P) PD=$2 here=$(cd "$(dirname "$0")" && pw
 cp -R "$here/files/." "$LX/"
 grep -rl '@LX@' "$LX"/{tools,shim,shim2,usrbin,hostinc,hostinc2,pytools} | xargs sed -i "s#@LX@#$LX#g"
 sed -i "s#@LD64@#$LD64#" "$LX/tools/ld"; ln -sf "${LD64%ld}nmedit" "$LX/tools/nmedit"
-for t in strip nm objdump lipo otool; do ln -sf "$LLVM/llvm-$t" "$LX/tools/$t"; done
+ln -sf "${LD64%ld}strip" "$LX/tools/strip"
+for t in nm objdump lipo otool; do ln -sf "$LLVM/llvm-$t" "$LX/tools/$t"; done
 ln -sf "$LLVM/llvm-libtool-darwin" "$LX/tools/libtool"; ln -sf "$LLVM/llvm-dwarfdump" "$LX/tools/dwarfdump"
 ln -sf "$LLVM/dsymutil" "$LX/tools/dsymutil"
 for t in bison flex unifdef python3 git; do ln -sf "$(type -P $t)" "$LX/tools/$t"; done
@@ -16,6 +17,7 @@ ln -sf "$(command -v m4)" "$LX/tools/gm4"; ln -sf "$(command -v original-awk)" "
 mkdir -p "$LX/iig"; cp "$PD"/src/Kernel/xnu/iokit/DriverKit/*.iig.cpp "$LX/iig/"
 for f in "$LX"/iig/*.iig.cpp; do cp "$PD/src/Kernel/xnu/iokit/DriverKit/$(basename "$f" .iig.cpp).h" "$LX/iig/"; done
 s=$LX/sdk/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/usr/include; mkdir -p "$s"; cp "$LX/hostinc/TargetConditionals.h" "$s/"
+sed -i "s/IORPCMessageFromMach(rpc.message, false)/rpc.kernelContent/" "$LX"/iig/*.iig.cpp
 xnu=$LX/work/src/xnu
 ln -sfn "$xnu/osfmk/mach" "$LX/hostinc/mach"
 mkdir -p "$LX/hostinc"/{i386,libkern,os,sys/_types} "$LX/kdk/System/Library/Extensions"

@@ -1,18 +1,60 @@
-# Building the kernel on Linux
+# Building and starting the kernel on Linux
 
-State on 2026-12-24. Every file of `xnu-11417.140.69` (x86_64, RELEASE) has compiled on Ubuntu with clang 18 through the
-same `build-xnu.sh` as on the Mac, in about 5 minutes on 4 cores, but **the linked result can't boot yet**: the last
-step uses the wrong linker. Nothing from the Kernel Debug Kit, Xcode or a macOS SDK was installed.
+Our own XNU (`xnu-11417.140.69`, x86_64, RELEASE) builds, links and starts on Linux with nothing of Apple's closed
+parts. In QEMU it goes from the first line through `OSKextRemoveKextBootstrap`, `machine_lockdown` and most of
+`bsd_init`, and then waits for a root disk. One start takes about a second.
 
-The steps below repeat it from an empty directory up to the DriverKit files, where they stop: see point 1 further down.
+    apt-get install clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh qemu-system-x86 bc
+    conda create -p cctools --override-channels -c conda-forge ld64_osx-64=956.6 cctools_osx-64=1030.6.3
+    git clone https://github.com/PureDarwin/PureDarwin          # commit 03eebbd9
+    CCTOOLS=$PWD/cctools PUREDARWIN=$PWD/PureDarwin ./build.sh /tmp/k
+    SMP=4 ARGS="serial=3 debug=0x8 startup_debug=1" boot/try.sh /tmp/k
 
-    apt-get install clang llvm lld bison flex m4 unifdef original-awk cmake ninja-build python3 git curl
-    git clone --depth 1 https://github.com/PureDarwin/PureDarwin
-    ./setup.sh /tmp/lx PureDarwin
-    /tmp/lx/env.sh ../build-xnu.sh fetch deps headers kernel      # no "check": that stage needs the kit
+`.github/workflows/kernel-linux.yml` does the same on a GitHub Linux runner with KVM.
 
-`setup.sh` writes stand-ins for `xcrun`, `iig`, `ld`, `codesign`, `plutil`, `sw_vers` and three small host tools of
-XNU's build, all in `files/`. They are quick ones, written to check that our patches compile.
+| | |
+|---|---|
+| `setup.sh`, `files/` | Stand-ins for `xcrun`, `iig`, `codesign`, `plutil`, `sw_vers` and four host tools of XNU's build |
+| `build.sh` | The whole build |
+| `open/` | Our code for what Apple keeps closed, and `mkpatch.sh`, which adds it to XNU |
+| `boot/mkcollection.py` | Wraps the kernel in a collection (`MH_FILESET`) without drivers; XNU doesn't start without one |
+| `boot/mkboot.py`, `boot/stub.c` | A multiboot file with the same hand-over as kcboot (`vmm/hv/src/lib/firmware/kcboot.c`) |
+| `boot/try.sh` | One start in QEMU: the serial output, and names for a panic's addresses |
+
+Timings here say nothing about a Mac: other processor features, other hypervisor, no drivers, no disk.
+
+## What stands in for Apple's closed parts
+
+| Apple's | Ours, in `open/` | Not there |
+|---|---|---|
+| corecrypto | `uvm_crypto.c`, `uvm_prng.c`: hashes, HMAC, AES, ChaCha20-Poly1305, random numbers; `selftest/run.sh` | DES, RSA: they panic |
+| pthread | `uvm_pthread.c`: hooks that do nothing | Threads in user space |
+| AppleMobileFileIntegrity, AppleImage4, CoreTrust | `uvm_trust.c`: no trust caches, everything allowed | Any real check |
+| AppleACPIPlatform, AppleACPICPU, AppleRTC, NVRAM | `uvm_platform.cpp`: counts and starts the processors | ACPI, PCI, device interrupts, clock, sleep |
+| `iig`'s output for DriverKit | PureDarwin's generated files, fetched by `setup.sh` | Correct message numbers; two functions are stubs |
+| Three compiler builtins | Macros in `files/tools/clang.real` | Allocation zones by type |
+
+Out of reach without Apple's drivers: PCI, disks, APFS and HFS, networking, and so anything after the root disk.
+
+## Licences: run it, don't publish it
+
+The kernel's source is under the Apple Public Source License 2.0. It allows running and publishing our own build, changed
+or not. For a published one it asks for:
+
+- the source of our changes, under the same licence, for as long as the binary is out and at least 12 months (2.2c);
+- the licence's text with every copy of the source (2.1b), its notice in every changed file, and a note there that
+  says what we changed and when (2.2b);
+- with a binary alone, a prominent notice in the program and in its documentation that says where the source is (2.3);
+- no Apple trademarks in the product's name (10).
+
+XNU's version of the notice adds that the rights may not be used to make unlicensed copies of an Apple operating system
+or to get round its licence.
+
+**One part is different.** The 42 corecrypto headers in `EXTERNAL_HEADERS/corecrypto` and two in `osfmk/corecrypto` carry
+only Apple's corecrypto licence: internal use, on computers you own or control, to verify security, and no
+redistribution. The 37 other files of `osfmk/corecrypto` carry both texts. Every XNU build includes these files, the
+one on the Mac too. So no kernel binary goes into an artifact, a cache, a branch or an image until these files are
+replaced with our own. This is a reading of the texts, not legal advice.
 
 ## Sources
 
@@ -25,38 +67,5 @@ XNU's build, all in `files/`. They are quick ones, written to check that our pat
 | Trust cache headers | `xnu` (an older tag that still has them) | | `1b191cb58250d0705d8a51287127505aa4bc0789` |
 
 `include/CodeSignature/Entitlements.h` is ours, written to match what the kernel source uses.
-
-## Does anything closed end up in the kernel?
-
-On the Mac, two things do, both from Xcode and neither from the Kernel Debug Kit:
-
-- `libcc_kext.a` (`-lcc_kext`): Xcode's build of LLVM's compiler-rt. The source is open; the file is Apple's binary.
-- The output of `iig`, Xcode's closed tool, for the DriverKit interfaces in `iokit/DriverKit`. Its input is open, and the
-  generated C++ is compiled into the kernel.
-
-The SDK gives header files only. The kit is read by the `check` stage alone, to compare our kernel with Apple's.
-Tightbeam and corecrypto are not linked: corecrypto is a kext, and it is closed, so a Linux run needs another one.
-
-On Linux `libcc_kext` isn't there, and the link didn't miss a symbol from it. For `iig`, see point 1.
-
-## What stops it
-
-1. **`iig`.** The run that compiled everything used the output of Apple's `iig` for these interfaces, found in another
-   public repository. We don't ship or use those files here. `setup.sh` takes PureDarwin's generated files instead,
-   and they fail in `OSObject.iig.cpp` (`IORPCMessageFromMach`), because they come from a newer XNU. Next step, not
-   tried: run PureDarwin's open `iig-tools` on our source's own `.iig` files.
-2. **The linker.** `ld64.lld` 18 has no `-kernel` mode. `files/tools/ld` drops `-kernel`, `-segaddr`, `-image_base`,
-   `-seg_page_size`, `-alias_list`, `-add_split_seg_info`, `-version_load_command`, `-function_starts` and
-   `-no_zero_fill_sections`, and allows undefined symbols, so the output is an ordinary executable at the wrong
-   address without the alias exports. PureDarwin says the same of lld in `src/Kernel/xnu/CMakeLists.txt` and builds
-   Apple's open-source `ld64` for Linux from `tools/cctools`. That is the next step.
-3. **Undefined symbols**, hidden by that wrapper: `IOUserServer::Panic_Impl`, `IOService::CreatePMAssertion_Impl` and
-   `ReleasePMAssertion_Impl` (the `iig` files again), `__cxa_atexit`, `__llvm_profile_get_size_for_buffer_internal` and `__llvm_profile_write_buffer_internal`.
-4. **Three compiler builtins** that only Apple's clang has: `__builtin_xnu_type_signature`, `_type_summary` and
-   `_types_compatible`. `files/tools/clang` defines them as `""`, `0` and `1`, which compiles. PureDarwin's kernel runs
-   with a summary of 5 ("plain data") instead of 0; its `pd_apple_builtins.h` explains why. Use that value.
-5. **Host tools**: `files/pytools/{kextsymboltool,setsegname}` are stubs, so the symbol sets for kexts are not real.
-   Build XNU's own (`SETUP/kextsymboltool`, `SETUP/setsegname`). `codesign`, `iig` and `plutil` are stubs too.
-
-A kernel without Apple's kexts also needs a corecrypto, a platform expert and a root file system. PureDarwin has open
-ones for xnu-12377 (macOS 26's), one major version after ours, so starting from its tree may be quicker.
+Nothing from the Kernel Debug Kit, Xcode or a macOS SDK is used. The linker is Apple's open-source ld64, built by
+conda-forge.

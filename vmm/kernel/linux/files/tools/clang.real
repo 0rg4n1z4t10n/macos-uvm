@@ -1,3 +1,5 @@
 #!/bin/bash
+summary=6
+case " $* " in *" -std=gnu++"*) summary='(__is_pointer(__VA_ARGS__) ? 2 : __is_class(__VA_ARGS__) && __is_polymorphic(__VA_ARGS__) ? 6 : 4)' ;; esac
 args=(); for a in "$@"; do case $a in -Wframe-larger-than=0) ;; *) args+=("$a");; esac; done
-exec /usr/lib/llvm-18/bin/clang -target x86_64-apple-macos15.5 -B@LX@/tools -Wno-unused-command-line-argument "-D__builtin_xnu_type_summary(...)=5" "-D__builtin_xnu_type_signature(...)=\"\"" "-D__builtin_xnu_types_compatible(...)=1" -Wno-everything "${args[@]}" -Wno-everything
+exec /usr/lib/llvm-18/bin/clang${DRIVER:-} -target x86_64-apple-macos15.5 -B@LX@/tools -Wno-unused-command-line-argument -mllvm -disable-atexit-based-global-dtor-lowering "-D__builtin_xnu_type_summary(...)=$summary" "-D__builtin_xnu_type_signature(...)=\"12\"" "-D__builtin_xnu_types_compatible(...)=1" -Wno-everything "${args[@]}" -Wno-everything
