@@ -13,10 +13,9 @@ perl -e 'alarm 90; exec @ARGV' git clone -q --depth 1 -b vmm-logs/bins-0e4031d39
   "$K/mkkc.sh" "$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-serial.txt)" "$K/sets/loaded.txt" kc/serial-loaded.kc > log/mkkc-serial.txt 2>&1
 ) & build=$!
 (
-  . "$K/direct.sh"
-  image dyld UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0
-  [ -s rec-dyld.cdr ] || { tail -30 vm/vm-up.out; exit 1; }
-  "$B/vm-down.sh"; "$K/kc.sh" get rec-dyld.cdr "$main/kc/image.kc"
+  cd best/vm && "$GITHUB_WORKSPACE/vmm/ci/get-basesystem.sh" &&
+  UNCOMPRESS=System/Library/dyld MODE=session EARLY=1 INSPECT=0 PID1=uvm "$GITHUB_WORKSPACE/vmm/recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$OUT/best/rec-dyld.cdr" "$PWD/facts.txt" &&
+  "$K/kc.sh" get "$OUT/best/rec-dyld.cdr" "$OUT/kc/image.kc"
 ); image=$?
 wait $build; rc=$?; cat "$WORK/logs/times.log"; [ $rc = 0 ] || tail -30 log/xnu-build-serial.txt log/mkkc-serial.txt | cut -c1-300
 ls -la kc best/*.cdr; [ $rc = 0 ] && [ $image = 0 ]
