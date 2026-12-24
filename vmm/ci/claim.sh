@@ -12,7 +12,7 @@ own() {
   gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="$ref" -f tree="$tree" --jq .sha
 }
 for try in 1 2 3 4; do
-  if out=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$(own)" 2>&1); then
+  if out=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$(own || echo "$GITHUB_SHA")" 2>&1); then
     echo "this Mac takes the job"; echo "won=1" >> "$GITHUB_OUTPUT"; exit 0
   fi
   case $out in *"already exists"*)
