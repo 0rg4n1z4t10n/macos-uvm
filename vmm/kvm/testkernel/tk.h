@@ -98,6 +98,8 @@ extern const char *tsc_source;
 void time_init(void);
 uint64_t now_ns(void);
 void delay_us(uint64_t us);
+uint32_t sample(uint32_t (*read)(void), uint64_t *tsc);
+uint64_t tsc_to_ns(uint64_t cycles);
 #define WAIT_FOR(cond, ms)						\
 	({								\
 		uint64_t end_ = now_ns() + (ms) * NS_PER_MS;		\

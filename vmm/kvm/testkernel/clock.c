@@ -18,6 +18,14 @@ CHECK(200, pm_timer, "pm-timer")
 	return us > 45000 && us < 60000;
 }
 
+static uint32_t hpet_count(void) { return read32(platform.hpet_base + 0xf0); }
+static uint32_t pit_count(void)
+{
+	outb(0x43, 0);
+	uint32_t low = inb(0x40);
+	return low | (uint32_t)inb(0x40) << 8;
+}
+
 CHECK(201, hpet_clock, "hpet-clock")
 {
 	SKIP_IF(!platform.hpet, "no HPET");
@@ -31,13 +39,12 @@ CHECK(201, hpet_clock, "hpet-clock")
 	delay_us(100);
 	REQUIRE(still == 0 && read32(platform.hpet_base + 0xf0) == 0, "runs while disabled");
 	write32(platform.hpet_base + 0x10, 1);
-	uint32_t a = read32(platform.hpet_base + 0xf0);
-	uint64_t t0 = now_ns();
+	uint64_t t0, t1;
+	uint32_t a = sample(hpet_count, &t0);
 	delay_us(50000);
-	uint32_t b = read32(platform.hpet_base + 0xf0);
-	uint64_t t1 = now_ns();
+	uint32_t b = sample(hpet_count, &t1);
 	write32(platform.hpet_base + 0x10, old);
-	uint64_t hpet_us = (uint64_t)(b - a) * (period / 1000) / 1000000, tsc_us = (t1 - t0) / 1000;
+	uint64_t hpet_us = (uint64_t)(b - a) * (period / 1000) / 1000000, tsc_us = tsc_to_ns(t1 - t0) / 1000;
 	note("period %u fs, %u timers, %lu us by HPET, %lu us by TSC", period,
 	    (unsigned)(cap >> 8 & 31) + 1, hpet_us, tsc_us);
 	return hpet_us > tsc_us * 9 / 10 && hpet_us < tsc_us * 11 / 10;
@@ -47,19 +54,13 @@ CHECK(202, pit_clock, "pit-counter")
 {
 	pit_set(2, 0xffff);
 	delay_us(1000);
-	unsigned seen[2];
-	uint64_t t[2];
-	for (int i = 0; i < 2; i++) {
-		outb(0x43, 0);
-		t[i] = now_ns();
-		seen[i] = inb(0x40);
-		seen[i] |= (unsigned)inb(0x40) << 8;
-		if (!i)
-			delay_us(20000);
-	}
+	uint64_t t0, t1;
+	uint32_t first = sample(pit_count, &t0);
+	delay_us(20000);
+	uint32_t second = sample(pit_count, &t1);
 	pit_stop();
-	uint64_t us = ((seen[0] + 0xffff - seen[1]) % 0xffff) * 1000000ull / 1193182;
-	uint64_t tsc_us = (t[1] - t[0]) / 1000;
+	uint64_t us = ((first + 0xffff - second) % 0xffff) * 1000000ull / 1193182;
+	uint64_t tsc_us = tsc_to_ns(t1 - t0) / 1000;
 	note("%lu us by PIT, %lu us by TSC", us, tsc_us);
 	return us > tsc_us * 9 / 10 && us < tsc_us * 11 / 10;
 }

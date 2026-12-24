@@ -18,16 +18,19 @@ CHECK(210, lapic_registers, "lapic-registers")
 	return (version & 0xf0) == 0x10;
 }
 
+static uint32_t timer_count(void) { return lapic_read(0x390); }
+
 CHECK(211, timer_oneshot, "timer-oneshot")
 {
 	uint32_t before = irqs[0][VEC_TIMER];
-	uint64_t t0 = now_ns();
+	uint64_t t0, t1;
 	timer_start(VEC_TIMER, false, 0xffffffff);
+	uint32_t first = sample(timer_count, &t0);
 	delay_us(20000);
-	uint32_t left = lapic_read(0x390);
-	timer_ns_per_count_x1000 = (now_ns() - t0) * 1000 / (0xffffffff - left);
+	uint32_t left = sample(timer_count, &t1);
 	timer_stop();
-	REQUIRE(left && left != 0xffffffff, "current count %x", left);
+	REQUIRE(left && left < first, "current count %x, %x 20 ms later", first, left);
+	timer_ns_per_count_x1000 = tsc_to_ns(t1 - t0) * 1000 / (first - left);
 	uint32_t count = (uint32_t)(5 * NS_PER_MS * 1000 / timer_ns_per_count_x1000);
 	t0 = now_ns();
 	timer_start(VEC_TIMER, false, count);

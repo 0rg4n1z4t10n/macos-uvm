@@ -290,6 +290,26 @@ uint32_t pm_timer_read(void)
 	return platform.pm_timer ? inl((uint16_t)platform.pm_timer) & 0xffffff : 0;
 }
 
+/* Reads a counter and the TSC at the same moment: again if the host took the
+   CPU away in between. */
+uint32_t sample(uint32_t (*read)(void), uint64_t *tsc)
+{
+	uint32_t value = 0;
+	uint64_t best = ~0ull;
+	*tsc = 0;
+	for (int i = 0; i < 5; i++) {
+		uint64_t t0 = rdtsc();
+		uint32_t v = read();
+		uint64_t took = rdtsc() - t0;
+		if (took < best) {
+			best = took;
+			value = v;
+			*tsc = t0 + took / 2;
+		}
+	}
+	return value;
+}
+
 void time_init(void)
 {
 	uint32_t a = pm_timer_read(), b = a;
@@ -297,12 +317,12 @@ void time_init(void)
 	for (int i = 0; i < 1000 && b == a; i++)
 		b = pm_timer_read();
 	if (platform.pm_timer && b != a) {
-		uint64_t t0 = rdtsc();
-		a = pm_timer_read();
+		uint64_t t0, t1;
+		a = sample(pm_timer_read, &t0);
 		do
-			b = (pm_timer_read() - a) & 0xffffff;
+			b = (sample(pm_timer_read, &t1) - a) & 0xffffff;
 		while (b < 3579545 / 50);
-		tsc_khz = (rdtsc() - t0) * 35795 / b / 10;
+		tsc_khz = (t1 - t0) * 35795 / b / 10;
 		tsc_source = "pm-timer";
 	} else if (cpuid(0x40000000, 0, r), r[0] >= 0x40000010 && r[0] < 0x40010000) {
 		cpuid(0x40000010, 0, r);
@@ -314,11 +334,12 @@ void time_init(void)
 	tsc_start = rdtsc();
 }
 
-uint64_t now_ns(void)
+uint64_t tsc_to_ns(uint64_t cycles)
 {
-	uint64_t d = rdtsc() - tsc_start;
-	return d / tsc_khz * 1000000 + d % tsc_khz * 1000000 / tsc_khz;
+	return cycles / tsc_khz * 1000000 + cycles % tsc_khz * 1000000 / tsc_khz;
 }
+
+uint64_t now_ns(void) { return tsc_to_ns(rdtsc() - tsc_start); }
 
 void delay_us(uint64_t us)
 {
