@@ -1,3 +1,6 @@
-# The smaller table of pages, 512 MB of memory below 4 GB, and both, on top of the full set.
+# The trace (497) shows one processor using some 17,000 pages for the first time, one after the other, for most of the start. Here one
+# start writes down which, and the processors that wait use them first in the starts called ahead. If a Mac is lost in it, it isn't tried again.
+ls "$OUT"/log/500-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; hfs_disk || exit 1
-turns 2 full hash low more; grep -h "kcboot: vm_page" log/vmm-hfs-hash-1.err; cat log/rows.txt
+try touched 1; wc -l touched.txt; [ -s touched.txt ] || exit 1; sudo chmod a+r touched.txt; cp touched.txt "$main/log/touched.txt"
+sleep 5; turns 3 ahead full; grep -h "ahead" log/vmm-hfs-ahead-*.err; UVM_VMM_AHEAD=$PWD/touched.txt traced ahead-prof prof; cat log/rows.txt
