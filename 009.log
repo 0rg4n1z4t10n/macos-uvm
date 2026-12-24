@@ -1,0 +1,18 @@
+== 9
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 312M
+mkdisk: /Users/runner/work/macos-uvm/macos-uvm/out/data.cdr, 4g
+
+real	1m12.445s
+user	0m0.038s
+sys	0m0.089s
+== chroot: Recovery's files with this Mac's kernel and services
+cp: BaseSystem.cdr: No such file or directory
+hdiutil: attach failed - No such file or directory
+Could not find disk for 
+Could not find disk: 
+Could not find disk for 
+mount_apfs: volume could not be mounted: Block device required
+mount: /private/tmp/uvm-rr failed with 74
+[exit 1 after 90 s]

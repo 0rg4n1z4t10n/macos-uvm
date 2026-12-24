@@ -1,0 +1,118 @@
+== 10
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+disk3s1	macOS Base System
+disk3s2	Preboot
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 3 s
+first serial output     20.143 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           32.556 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        40.376 s  ACPI: Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage
+BSD init                44.261 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            44.261 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 44.815 s  load_init_program: attempting to load /sbin/launchd
+uvm init                66.907 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           653
+  66.907 UVM-INIT pid 43 up (parent 1)
+  67.152 UVM-INIT up 24 s after kernel start
+  67.500 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+layer disk after 105 s
+en0 after 1 s
+net-dns: no network service with an address
+-- name lookups
+github.com: 
+github.com: failed
+api.github.com: 
+api.github.com: failed
+codeload.github.com: 
+codeload.github.com: failed
+pipelines.actions.githubusercontent.com: 
+pipelines.actions.githubusercontent.com: failed
+results-receiver.actions.githubusercontent.com: 
+results-receiver.actions.githubusercontent.com: failed
+-- Runner.Listener
+Failed to load /Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib, error: dlopen(/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib, 0x0001): tried: '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (code signature in <722E54D1-35B9-373B-998E-D7495E7D6B0A> '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' not valid for use in process: mapping process and mapped file (non-platform) have different Team IDs), '/System/Cryptexes/OS/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (no such file), '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (code signature in <722E54D1-35B9-373B-998E-D7495E7D6B0A> '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' not valid for use in process: mapping process and mapped file (non-platform) have different Team IDs)
+The library libhostfxr.dylib was found, but loading it from /Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib failed
+  - Installing .NET prerequisites might help resolve this problem.
+     https://go.microsoft.com/fwlink/?linkid=2063366
+Failed to resolve libhostfxr.dylib [/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib]. Error code: 0x80008082
+   [rc=130, 2 s]
+-- node
+v24.24.0 x64
+   [rc=0, 7 s]
+jitless v24.24.0
+   [rc=0, 1 s]
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+TypeError: fetch failed
+    at Object.processResponse (node:internal/deps/undici/undici:13243:20)
+    at node:internal/deps/undici/undici:13631:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at node:internal/deps/undici/undici:18129:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  [cause]: Error: getaddrinfo ENOTFOUND api.github.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:123:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'api.github.com'
+  }
+}
+
+Node.js v24.24.0
+   [rc=1, 3 s]
+-- git clone over HTTPS
+fatal: unable to access 'https://github.com/actions/checkout.git/': Could not resolve host: github.com
+   [rc=128, 3 s]
+fatal: cannot change to '/Volumes/uvmdata/tmp/checkout': No such file or directory
+-- archive, gzip, checksum
+curl: (6) Could not resolve host: codeload.github.com
+   [rc=6, 0 s]
+tar: /Volumes/uvmdata/tmp/a.tgz: m: No such file or directory
+       0
+Can't locate Fcntl.pm in @INC (you may need to install the Fcntl module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34) at /Volumes/uvmdata/tools/bin/shasum line 22.
+BEGIN failed--compilation aborted at /Volumes/uvmdata/tools/bin/shasum line 22.
+-- run a JavaScript action's code with node
+node:internal/modules/cjs/loader:1580
+  throw err;
+  ^
+
+Error: Cannot find module '/Volumes/uvmdata/tmp/checkout/package.json'
+Require stack:
+- /Volumes/uvmdata/actions-runner/[eval]
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1343:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1686:12)
+    at require (node:internal/modules/helpers:157:16)
+    at [eval]:1:11
+    at runScriptInThisContext (node:internal/vm:219:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '/Volumes/uvmdata/actions-runner/[eval]' ]
+}
+
+Node.js v24.24.0
+   [rc=1, 1 s]
+-- runner registration with a made-up token (shows .NET HTTPS, DNS and trust)
+Failed to load /Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib, error: dlopen(/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib, 0x0001): tried: '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (code signature in <722E54D1-35B9-373B-998E-D7495E7D6B0A> '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' not valid for use in process: mapping process and mapped file (non-platform) have different Team IDs), '/System/Cryptexes/OS/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (no such file), '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' (code signature in <722E54D1-35B9-373B-998E-D7495E7D6B0A> '/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib' not valid for use in process: mapping process and mapped file (non-platform) have different Team IDs)
+The library libhostfxr.dylib was found, but loading it from /Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib failed
+  - Installing .NET prerequisites might help resolve this problem.
+     https://go.microsoft.com/fwlink/?linkid=2063366
+Failed to resolve libhostfxr.dylib [/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib]. Error code: 0x80008082
+-- run.sh without configuration
+     https://go.microsoft.com/fwlink/?linkid=2063366
+Failed to resolve libhostfxr.dylib [/Volumes/uvmdata/actions-runner/bin/libhostfxr.dylib]. Error code: 0x80008082
+Exiting with unknown error code: 130
+Exiting runner...
+010 done
+[exit 0 after 319 s]
