@@ -39,6 +39,9 @@
 #define LC_SYMTAB 0x2
 #define LC_UNIXTHREAD 0x5
 #define LC_FILESET_ENTRY 0x80000035
+#define LC_DYLD_CHAINED_FIXUPS 0x80000034
+#define DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE 11
+#define DYLD_CHAINED_PTR_START_NONE 0xffff
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -364,6 +367,97 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
 	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
 }
 
+/* One pass over the kexts' chained pointers; it changes them only if APPLY. -1 if something is unusual. */
+static int64_t
+fixup_pass(uint64_t starts, uint64_t limit, uint64_t text, uint64_t base, bool apply)
+{
+	uint32_t segments = *(const uint32_t *)gpa(starts);
+	int64_t pointers = 0;
+
+	if (segments > 4096 || starts + 4 + 4ull * segments > limit)
+		return -1;
+	for (uint32_t s = 0; s < segments; s++) {
+		uint64_t at = ((const uint32_t *)gpa(starts))[1 + s];
+		if (at == 0)
+			continue;
+		at += starts;
+		if (at + 22 > limit)
+			return -1;
+		uint16_t page_size, format, pages, first;
+		uint64_t offset;
+		memcpy(&page_size, gpa(at + 4), 2);
+		memcpy(&format, gpa(at + 6), 2);
+		memcpy(&offset, gpa(at + 8), 8);
+		memcpy(&pages, gpa(at + 20), 2);
+		if (format != DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE || at + 22 + 2ull * pages > limit)
+			return -1;
+		for (uint32_t p = 0; p < pages; p++) {
+			memcpy(&first, gpa(at + 22 + 2 * p), 2);
+			if (first == DYLD_CHAINED_PTR_START_NONE)
+				continue;
+			uint64_t to = text + offset + (uint64_t)p * page_size + first, raw, next;
+			do {
+				if ((first & 0x8000) != 0 || to + 8 > lowmem)
+					return -1;
+				memcpy(&raw, gpa(to), 8);
+				next = raw >> 51 & 0xfff;
+				if ((raw >> 30 & 3) != 0 || raw >> 63 != 0)
+					return -1;
+				raw = base + (raw & 0x3fffffff);
+				if (apply)
+					memcpy(gpa(to), &raw, 8);
+				to += next;
+				pointers++;
+			} while (next != 0);
+		}
+	}
+	return pointers;
+}
+
+/*
+ * The kernel's first act is to walk the chained pointers of all kexts and to add its slide, 0 here, to every symbol, which touches
+ * most of the collection. Done here, the kernel finds an empty list, and the pages of kexts that never load stay untouched.
+ * TEXT is where the collection's header is, LO its lowest segment, as PE_set_kc_header() finds it.
+ */
+static void
+fix_up(const uint8_t *kc, size_t kc_size, uint64_t text, uint64_t lo)
+{
+	const uint8_t *lc = kc + 32;
+	uint64_t linkedit = 0, linkedit_off = 0, linkedit_size = 0, starts, start, end;
+	uint32_t fixups = 0, fixups_size = 0;
+	int64_t pointers;
+
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint32_t cmd = ((const uint32_t *)lc)[0];
+		if (cmd == LC_DYLD_CHAINED_FIXUPS) {
+			fixups = ((const uint32_t *)lc)[2];
+			fixups_size = ((const uint32_t *)lc)[3];
+		} else if (cmd == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+			linkedit = *(const uint64_t *)(lc + 24) - KERNEL_BASE;
+			linkedit_off = *(const uint64_t *)(lc + 40);
+			linkedit_size = *(const uint64_t *)(lc + 48);
+		}
+	}
+	if (linkedit == 0 || fixups < linkedit_off || (uint64_t)fixups + fixups_size > linkedit_off + linkedit_size || fixups_size < 32) {
+		fprintf(stderr, "kcboot: no chained pointers, the kernel does its own\n");
+		return;
+	}
+	fixups += (uint32_t)(linkedit - linkedit_off);
+	starts = fixups + ((const uint32_t *)gpa(fixups))[1];
+	if (starts + 4 > (uint64_t)fixups + fixups_size ||
+	    fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, false) < 0) {
+		fprintf(stderr, "kcboot: chained pointers of another kind, the kernel does its own\n");
+		return;
+	}
+	pointers = fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, true);
+	*(uint32_t *)gpa(starts) = 0;
+	bool symbols = symbol_range(kc, kc_size, "_kernel_collection_adjust_fileset_entry_addrs", &start, &end) && start >= KERNEL_BASE &&
+	    end - KERNEL_BASE <= lowmem;
+	if (symbols)
+		*(uint8_t *)gpa(start - KERNEL_BASE) = 0xc3;
+	fprintf(stderr, "kcboot: %lld chained pointers done, symbols %s\n", (long long)pointers, symbols ? "left alone" : "still walked");
+}
+
 /*
  * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
  * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
@@ -474,6 +568,10 @@ kcboot(void)
 		skip_zeroing(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
 		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
+
+	const char *fixups = getenv("UVM_VMM_FIXUPS");
+	if (fixups != NULL && *fixups == '1' && mh_vm != 0)
+		fix_up(kc, (size_t)st.st_size, mh_vm, lo);
 
 	if (getenv("UVM_VMM_WATCH") != NULL)
 		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
