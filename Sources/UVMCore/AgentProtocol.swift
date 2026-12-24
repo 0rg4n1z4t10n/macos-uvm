@@ -26,7 +26,7 @@ public enum AgentProtocol {
     }
 
     public struct Request: Codable, Equatable, Sendable {
-        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown }
+        public enum Operation: String, Codable, Sendable { case ping, exec, shutdown, put, get }
         public var op: Operation
         public var argv: [String]
         public var env: [String: String]
@@ -35,9 +35,14 @@ public enum AgentProtocol {
         public var tty: Bool
         public var rows: UInt16
         public var cols: UInt16
+        public var path: String?
+        public var mode: UInt16?
 
         public init(op: Operation, argv: [String] = [], env: [String: String] = [:], user: String? = nil,
-                    cwd: String? = nil, tty: Bool = false, rows: UInt16 = 24, cols: UInt16 = 80) {
+                    cwd: String? = nil, tty: Bool = false, rows: UInt16 = 24, cols: UInt16 = 80,
+                    path: String? = nil, mode: UInt16? = nil) {
+            self.path = path
+            self.mode = mode
             self.op = op
             self.argv = argv
             self.env = env
@@ -47,6 +52,17 @@ public enum AgentProtocol {
             self.rows = rows
             self.cols = cols
         }
+    }
+
+    public struct PutResult: Codable, Equatable, Sendable {
+        public var bytes: UInt64
+        public init(bytes: UInt64) { self.bytes = bytes }
+    }
+
+    public struct FileInfo: Codable, Equatable, Sendable {
+        public var size: UInt64
+        public var mode: UInt16
+        public init(size: UInt64, mode: UInt16) { self.size = size; self.mode = mode }
     }
 
     public struct Exit: Codable, Equatable, Sendable {

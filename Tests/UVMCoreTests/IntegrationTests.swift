@@ -4,80 +4,164 @@ import XCTest
 
 let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-/// Runs the real uvm-agent on a Unix socket (no VM needed) and drives it with AgentClient.
-final class AgentIntegrationTests: XCTestCase {
-    var process: Process!
-    var socketPath: String!
+/// Starts an agent on a Unix socket (no VM needed) for the contract below.
+final class AgentProcess {
+    let process = Process()
+    let socketPath = "/tmp/uvm-agent-test-\(UUID().uuidString.prefix(8)).sock"
 
-    override func setUpWithError() throws {
-        let candidates = ["debug", "release"].map { packageRoot.appendingPathComponent(".build/\($0)/uvm-agent") }
-        guard let agent = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
-            throw XCTSkip("uvm-agent not built (run swift build first)")
-        }
-        socketPath = "/tmp/uvm-agent-test-\(UUID().uuidString.prefix(8)).sock"
-        process = Process()
-        process.executableURL = agent
-        process.arguments = ["--unix", socketPath]
+    init(executable: URL, arguments: (String) -> [String]) throws {
+        signal(SIGPIPE, SIG_IGN)
+        process.executableURL = executable
+        process.arguments = arguments(socketPath)
+        process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         try process.run()
         for _ in 0..<50 where !FileManager.default.fileExists(atPath: socketPath) { usleep(100_000) }
     }
 
-    override func tearDown() {
-        process?.terminate()
-        process?.waitUntilExit()
-        if let socketPath { unlink(socketPath) }
+    func stop() {
+        process.terminate()
+        process.waitUntilExit()
+        unlink(socketPath)
     }
 
     func connect() throws -> FrameChannel { FrameChannel(fd: try UnixSocket.connect(path: socketPath)) }
+}
 
+/// What uvm needs from any agent it talks to: uvm's own (uvm-agent) and the recovery base's (vmm/guest).
+struct AgentContract {
+    let agent: AgentProcess
     var me: String { ProcessInfo.processInfo.environment["USER"] ?? NSUserName() }
 
-    func testPing() throws {
-        let info = try AgentClient.ping(try connect())
+    func ping() throws {
+        let info = try AgentClient.ping(try agent.connect())
         XCTAssertEqual(info.version, AgentProtocol.version)
+        XCTAssertFalse(info.hostname.isEmpty)
     }
 
-    func testExecStdinStdoutStderrAndStatus() throws {
+    func execStdinStdoutStderrAndStatus() throws {
         let out = Collector(), err = Collector()
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "tr a-z A-Z; echo oops >&2; exit 7"], user: me)
-        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: err.add),
+        let status = try AgentClient.exec(try agent.connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: err.add),
                                           stdinData: Data("hello world".utf8))
         XCTAssertEqual(status, 7)
         XCTAssertEqual(out.text, "HELLO WORLD")
         XCTAssertEqual(err.text, "oops\n")
     }
 
-    func testLargeStdin() throws {
+    func largeStdin() throws {
         let out = Collector()
         let payload = Data(repeating: 0x61, count: 5 * 1024 * 1024)
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "wc -c | tr -d ' '"], user: me)
-        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: payload)
+        let status = try AgentClient.exec(try agent.connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: payload)
         XCTAssertEqual(status, 0)
         XCTAssertEqual(out.text.trimmingCharacters(in: .whitespacesAndNewlines), String(payload.count))
     }
 
-    func testEnvironmentAndWorkdir() throws {
+    func environmentAndWorkdir() throws {
         let out = Collector()
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "echo $FOO; pwd"], env: ["FOO": "bar"], user: me, cwd: "/tmp")
-        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
+        let status = try AgentClient.exec(try agent.connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
         XCTAssertEqual(status, 0)
-        // /tmp is a symlink to /private/tmp on macOS.
         XCTAssertTrue(["bar\n/tmp\n", "bar\n/private/tmp\n"].contains(out.text), out.text)
     }
 
-    func testTTY() throws {
+    func tty() throws {
         let out = Collector()
         let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "test -t 0 && stty size"], user: me, tty: true, rows: 33, cols: 101)
-        let status = try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
+        let status = try AgentClient.exec(try agent.connect(), request, io: .init(stdin: nil, stdout: out.add, stderr: { _ in }), stdinData: Data())
         XCTAssertEqual(status, 0)
         XCTAssertTrue(out.text.contains("33 101"), out.text)
     }
 
-    func testMissingCommand() throws {
-        let request = AgentProtocol.Request(op: .exec, argv: ["no-such-command-xyz"], user: me)
-        XCTAssertThrowsError(try AgentClient.exec(try connect(), request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data()))
+    func signalEndsCommand() throws {
+        let channel = try agent.connect()
+        let request = AgentProtocol.Request(op: .exec, argv: ["/bin/sh", "-c", "exec sleep 30"], user: me)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) {
+            try? channel.send(Frame.json(.signal, AgentProtocol.SignalMessage(signal: SIGTERM)))
+        }
+        let status = try AgentClient.exec(channel, request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
+        XCTAssertEqual(status, 128 + SIGTERM)
     }
+
+    func missingCommand() throws {
+        let request = AgentProtocol.Request(op: .exec, argv: ["no-such-command-xyz"], user: me)
+        XCTAssertThrowsError(try AgentClient.exec(try agent.connect(), request, io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data()))
+    }
+
+    func putAndGet() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-put-\(UUID().uuidString.prefix(8))")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let payload = Data((0..<(3 * 1024 * 1024 + 17)).map { UInt8(truncatingIfNeeded: $0 &* 31) })
+        let local = dir.appendingPathComponent("in")
+        try payload.write(to: local)
+        let remote = dir.appendingPathComponent("out").path
+        let fd = open(local.path, O_RDONLY)
+        defer { close(fd) }
+        let bytes = try AgentClient.put(try agent.connect(), path: remote, mode: 0o640, from: fd)
+        XCTAssertEqual(bytes, UInt64(payload.count))
+        XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: remote)), payload)
+        let back = Collector()
+        let info = try AgentClient.get(try agent.connect(), path: remote, to: back.add)
+        XCTAssertEqual(info.size, UInt64(payload.count))
+        XCTAssertEqual(info.mode, 0o640)
+        XCTAssertEqual(back.bytes, payload)
+        XCTAssertThrowsError(try AgentClient.get(try agent.connect(), path: dir.path, to: { _ in }))
+        XCTAssertThrowsError(try AgentClient.get(try agent.connect(), path: remote + ".missing", to: { _ in }))
+    }
+}
+
+/// uvm's own agent, built by swift build.
+final class AgentIntegrationTests: XCTestCase {
+    var agent: AgentProcess!
+    var contract: AgentContract { AgentContract(agent: agent) }
+
+    override func setUpWithError() throws {
+        let here = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+        let candidates = [here, here.deletingLastPathComponent(), here.deletingLastPathComponent().deletingLastPathComponent(),
+                          here.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()]
+            .map { $0.appendingPathComponent("uvm-agent") }
+        guard let executable = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw XCTSkip("uvm-agent not built (run swift build first)")
+        }
+        agent = try AgentProcess(executable: executable) { ["--unix", $0] }
+    }
+
+    override func tearDown() { agent?.stop() }
+
+    func testPing() throws { try contract.ping() }
+    func testExecStdinStdoutStderrAndStatus() throws { try contract.execStdinStdoutStderrAndStatus() }
+    func testLargeStdin() throws { try contract.largeStdin() }
+    func testEnvironmentAndWorkdir() throws { try contract.environmentAndWorkdir() }
+    func testTTY() throws { try contract.tty() }
+    func testSignal() throws { try contract.signalEndsCommand() }
+    func testMissingCommand() throws { try contract.missingCommand() }
+    func testPutAndGet() throws { try contract.putAndGet() }
+}
+
+/// The recovery base's agent (vmm/guest/agent.c, `make build/agent-linux`), named by UVM_GUEST_AGENT.
+final class GuestAgentIntegrationTests: XCTestCase {
+    var agent: AgentProcess!
+    var contract: AgentContract { AgentContract(agent: agent) }
+
+    override func setUpWithError() throws {
+        guard let path = ProcessInfo.processInfo.environment["UVM_GUEST_AGENT"] else {
+            throw XCTSkip("UVM_GUEST_AGENT not set")
+        }
+        agent = try AgentProcess(executable: URL(fileURLWithPath: path)) { ["agent", "--unix", $0, "--no-vsock"] }
+    }
+
+    override func tearDown() { agent?.stop() }
+
+    func testPing() throws { try contract.ping() }
+    func testExecStdinStdoutStderrAndStatus() throws { try contract.execStdinStdoutStderrAndStatus() }
+    func testLargeStdin() throws { try contract.largeStdin() }
+    func testEnvironmentAndWorkdir() throws { try contract.environmentAndWorkdir() }
+    func testTTY() throws { try contract.tty() }
+    func testSignal() throws { try contract.signalEndsCommand() }
+    func testMissingCommand() throws { try contract.missingCommand() }
+    func testPutAndGet() throws { try contract.putAndGet() }
 }
 
 final class Collector: @unchecked Sendable {
@@ -85,6 +169,7 @@ final class Collector: @unchecked Sendable {
     private var data = Data()
     func add(_ d: Data) { lock.lock(); data.append(d); lock.unlock() }
     var text: String { lock.lock(); defer { lock.unlock() }; return String(decoding: data, as: UTF8.self) }
+    var bytes: Data { lock.lock(); defer { lock.unlock() }; return data }
 }
 
 /// Push and pull against a real registry. Set UVM_TEST_REGISTRY=localhost:5000

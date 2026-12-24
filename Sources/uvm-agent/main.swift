@@ -151,6 +151,63 @@ final class Session: @unchecked Sendable {
             #endif
         case .exec:
             exec(request)
+        case .put:
+            put(request)
+        case .get:
+            get(request)
+        }
+    }
+
+    func put(_ request: AgentProtocol.Request) {
+        guard let path = request.path, !path.isEmpty else { fail("put needs a path"); return }
+        var account: Account?
+        if let user = request.user {
+            guard let found = lookupAccount(user) else { fail("no such user in guest: \(user)"); return }
+            account = found
+        }
+        var temp = Array("\(path).uvm-XXXXXX".utf8CString)
+        let fd = temp.withUnsafeMutableBufferPointer { mkstemp($0.baseAddress!) }
+        guard fd >= 0 else { fail("cannot write \(path): \(String(cString: strerror(errno)))"); return }
+        let tempPath = String(cString: temp)
+        var failure: String?
+        if fchmod(fd, mode_t(request.mode ?? 0o644)) != 0 { failure = String(cString: strerror(errno)) }
+        if failure == nil, let account, fchown(fd, account.uid, account.gid) != 0 { failure = String(cString: strerror(errno)) }
+        var total: UInt64 = 0
+        var complete = false
+        while failure == nil, let frame = try? channel.receive() {
+            if frame.type == .stdin {
+                do { try FD.writeAll(fd, frame.payload) } catch { failure = "\(error)"; break }
+                total += UInt64(frame.payload.count)
+            } else if frame.type == .stdinClose {
+                complete = true
+                break
+            }
+        }
+        if close(fd) != 0, failure == nil { failure = String(cString: strerror(errno)) }
+        if failure == nil, !complete { failure = "the host closed the connection" }
+        if failure == nil, rename(tempPath, path) != 0 { failure = String(cString: strerror(errno)) }
+        if let failure {
+            unlink(tempPath)
+            fail("cannot write \(path): \(failure)")
+            return
+        }
+        if let frame = try? Frame.json(.response, AgentProtocol.PutResult(bytes: total)) { try? channel.send(frame) }
+    }
+
+    func get(_ request: AgentProtocol.Request) {
+        guard let path = request.path, !path.isEmpty else { fail("get needs a path"); return }
+        let fd = open(path, O_RDONLY | O_CLOEXEC | O_NOCTTY)
+        var st = stat()
+        guard fd >= 0, fstat(fd, &st) == 0 else { fail("cannot read \(path): \(String(cString: strerror(errno)))"); return }
+        defer { close(fd) }
+        guard (st.st_mode & S_IFMT) == S_IFREG else { fail("not a regular file: \(path)"); return }
+        let info = AgentProtocol.FileInfo(size: UInt64(st.st_size), mode: UInt16(st.st_mode & 0o7777))
+        guard let header = try? Frame.json(.response, info), (try? channel.send(header)) != nil else { return }
+        do {
+            while let data = try FD.read(fd, max: 1024 * 1024) { try channel.send(Frame(.stdout, data)) }
+            try channel.send(Frame.json(.exit, AgentProtocol.Exit(status: 0)))
+        } catch {
+            fail("cannot read \(path): \(error)")
         }
     }
 
