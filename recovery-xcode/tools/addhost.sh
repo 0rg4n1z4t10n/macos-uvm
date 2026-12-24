@@ -11,7 +11,7 @@ while IFS= read -r p; do
   to=$root${p#/Library/Apple}
   [ -L "$to" ] && sudo rm "$to"
   sudo mkdir -p "$(dirname "$to")"
-  sudo ditto "$p" "$to" 2>&1 | head -2
+  if [ -L "$p" ]; then sudo cp -P "$p" "$to"; else sudo ditto "$p" "$to" 2>&1 | head -2; fi
   case $p in /Library/Apple/*)
     for data in "$root/System/Library/Templates/Data" "$root/System/Volumes/Data"; do
       [ -d "$data/Library" ] && sudo mkdir -p "$data$(dirname "$p")" && sudo ln -sfn "${p#/Library/Apple}" "$data$p"
