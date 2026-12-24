@@ -1,0 +1,14 @@
+15:10:33
+System-wide memory free percentage: 88%
+Pages free:                                    93293.
+Pages wired down:                             426402.
+Pages stored in compressor:                        0.
+Pages occupied by compressor:                      0.
+/dev/disk1s5s1   325Gi    12Gi   128Gi     9%    459k  1.3G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  122   5484  12.0   34:06 /usr/libexec/diskarbitrationd
+62421   5268   7.0   00:00 diskutil info disk6s1
+    1  25408   6.2   34:23 /sbin/launchd
+  197   7476   5.6   34:02 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+25001  11704   2.7   18:51 /usr/libexec/trustd
+ps: stdout: Broken pipe

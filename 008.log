@@ -1,0 +1,135 @@
+== 8
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Volume Recovery on disk1s3 mounted
+Volume Recovery on disk1s3 unmounted
+mkrecovery: recovery attached at 2 s
+mkrecovery: recovery inspected at 2 s
+mkrecovery: image changed at 3 s
+mkrecovery: image written at 3 s
+799A9BDF-BE67-493C-9EA5-BF73A6EC3A0D
+	<string>26.7.3</string>
+total 786344
+-rwxr-xr-x  1 root  admin  760922112 Nov  6 05:29 dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  232390656 Nov  6 05:29 dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin     263032 Nov  6 05:29 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin     216638 Nov  6 05:29 dyld_shared_cache_x86_64.map
+/Users/runner/work/macos-uvm/macos-uvm/out/hfs made in 585 s:  "disk": {"volume": "6C1B7B65-0961-89B9-A9F7-C7E205198BB1", "disk": 2426322944, "files": 47989, "folders": 13178, "links": 6204, "hostBytes": 2223193167, "ownBytes": 27643057, "leftOut": {"private": 0, "names": 0}}}
+one kernel for both
+2912328 -rw-r--r--  1 runner  staff  1491109376 Dec 24 14:39 apfs.cdr
+4734856 -rw-------  1 runner  staff  2426322944 Dec 24 14:49 hfs/disk.img
+
+real	0m1.366s
+user	0m0.025s
+sys	0m0.928s
+no room for the second check
+ROW hfs-log        6.26 6.74 | guest: start 5.252635 mounted 5.258900 services 5.330947 data 5.487359 net 7.679 
+kcboot: kext list 630941 bytes, was 4526995 (32 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.359 pmap_initialized | 1.690 kernproc | 1.771 gIOCatalogue | 1.852 kernelcache_uuid_valid | 3.409 real_ncpus | 3.416 real_ncpus | 3.424 real_ncpus | 4.288 nbuf_headers | 4.843 rootdev | 4.857 rootvp | 4.885 rootvnode | 
+Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64
+BSD root: disk0s1, major 1, minor 1
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+Filesystem  1M-blocks Used Available Capacity iused      ifree %iused  Mounted on
+root_device      2311 2311         0   100%   67371 4294899908    0%   /
+kern.dyld_flags: 1
+ROW apfs-log       9.35 10.00 | guest: start 8.378559 mounted 8.396912 services 8.465186 data 8.619634 net 15.682 
+kcboot: kext list 630941 bytes, was 4526995 (44 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.452 pmap_initialized | 1.752 kernproc | 1.837 gIOCatalogue | 1.934 kernelcache_uuid_valid | 4.051 real_ncpus | 4.060 real_ncpus | 4.068 real_ncpus | 5.432 nbuf_headers | 5.433 nbuf_headers | 5.433 nbuf_headers | 6.301 rootdev | 6.320 rootvp | 6.734 rootvnode | 
+Darwin Kernel Version 25.6.0: Mon Oct 12 00:33:09 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_X86_64
+Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/scsi@3/AppleVirtIOPCITransport/AppleVirtIOBlockStorageDevice/IOBlockStorageDriver/Apple Inc. BHYVE-FCF2-94C3-8DF2 Media/IOGUIDP
+hfs_mountroot failed: 13
+apfs_vfsop_mountroot:3122: apfs: mountroot called!
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+/dev/disk1s1 on / (apfs, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+Filesystem   1M-blocks Used Available Capacity iused   ifree %iused  Mounted on
+/dev/disk1s1      1422 1204       128    91%   60207 1316360    4%   /
+kern.dyld_flags: 1
+ROW hfs-1          6.72 7.40 | guest: start 5.571392 mounted 5.577236 services 5.623912 data 5.843163 net 10.042 
+kcboot: kext list 630941 bytes, was 4526995 (54 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.641 pmap_initialized | 1.937 kernproc | 2.041 gIOCatalogue | 2.166 kernelcache_uuid_valid | 2.422 real_ncpus | 2.429 real_ncpus | 3.963 nbuf_headers | 3.964 nbuf_headers | 3.965 nbuf_headers | 4.311 rootdev | 4.315 rootvp | 4.471 rootvnode | 
+ROW apfs-1         6.42 7.23 | guest: start 5.181300 mounted 5.205352 services 5.267612 data 5.576166 net 13.413 
+kcboot: kext list 630941 bytes, was 4526995 (65 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.518 pmap_initialized | 1.808 kernproc | 1.889 gIOCatalogue | 2.019 kernelcache_uuid_valid | 2.383 real_ncpus | 2.383 real_ncpus | 2.386 real_ncpus | 3.049 nbuf_headers | 3.050 nbuf_headers | 3.660 rootdev | 3.660 rootvp | 3.801 rootvnode | 
+1 rounds           apfs     hfs    less  faster in
+memory             1.52    1.64   -0.12  0 of 1
+drivers' lists     0.50    0.52   -0.02  0 of 1
+processors         0.37    0.26    0.10  1 of 1
+to BSD             0.66    1.54   -0.87  0 of 1
+root disk          0.61    0.35    0.26  1 of 1
+mount              0.14    0.16   -0.01  0 of 1
+to the agent       2.62    2.25    0.37  1 of 1
+first command      0.81    0.68    0.13  1 of 1
+disk to root       0.75    0.51    0.25  1 of 1
+in all             7.23    7.40   -0.17  0 of 1
+ROW apfs-2         7.38 8.01 | guest: start 6.434985 mounted 6.446880 services 6.467685 data 6.635281 net 13.400 
+kcboot: kext list 630941 bytes, was 4526995 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.379 pmap_initialized | 1.686 kernproc | 1.767 gIOCatalogue | 1.898 kernelcache_uuid_valid | 2.136 real_ncpus | 2.140 real_ncpus | 2.142 real_ncpus | 3.120 nbuf_headers | 3.122 nbuf_headers | 3.803 rootdev | 3.804 rootvp | 3.946 rootvnode | 
+ROW hfs-2          5.98 6.53 | guest: start 4.739759 mounted 4.748804 services 4.786154 data 5.146344 net 7.373 
+kcboot: kext list 630941 bytes, was 4526995 (45 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.539 pmap_initialized | 1.854 kernproc | 2.055 gIOCatalogue | 2.154 kernelcache_uuid_valid | 2.529 real_ncpus | 2.530 real_ncpus | 2.558 real_ncpus | 4.061 nbuf_headers | 4.061 nbuf_headers | 4.062 nbuf_headers | 4.063 nbuf_headers | 4.333 rootdev | 4.333 rootvp | 4.370 rootvnode | 
+2 rounds           apfs     hfs    less  faster in
+memory             1.45    1.59   -0.14  0 of 2
+drivers' lists     0.51    0.57   -0.06  0 of 2
+processors         0.31    0.33   -0.03  1 of 2
+to BSD             0.82    1.52   -0.70  0 of 2
+root disk          0.65    0.31    0.34  2 of 2
+mount              0.14    0.10    0.05  1 of 2
+to the agent       3.03    1.93    1.10  2 of 2
+first command      0.72    0.62    0.10  2 of 2
+disk to root       0.79    0.41    0.38  2 of 2
+in all             7.62    6.96    0.65  1 of 2
+ROW hfs-3          4.98 5.49 | guest: start 3.833784 mounted 3.841380 services 4.021569 data 4.197698 net 6.517 
+kcboot: kext list 630941 bytes, was 4526995 (50 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.484 pmap_initialized | 1.800 kernproc | 1.861 gIOCatalogue | 1.942 kernelcache_uuid_valid | 2.227 real_ncpus | 2.228 real_ncpus | 2.949 nbuf_headers | 2.950 nbuf_headers | 3.156 rootdev | 3.156 rootvp | 3.188 rootvnode | 
+ROW apfs-3         6.25 7.08 | guest: start 4.871075 mounted 4.889188 services 4.919850 data 5.383683 net 15.530 
+kcboot: kext list 630941 bytes, was 4526995 (64 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.603 pmap_initialized | 1.821 kernproc | 1.888 gIOCatalogue | 1.992 kernelcache_uuid_valid | 2.183 real_ncpus | 2.186 real_ncpus | 2.188 real_ncpus | 2.827 nbuf_headers | 2.827 nbuf_headers | 3.355 rootdev | 3.359 rootvp | 3.464 rootvnode | 
+3 rounds           apfs     hfs    less  faster in
+memory             1.52    1.54   -0.12  1 of 3
+drivers' lists     0.50    0.52   -0.07  0 of 3
+processors         0.24    0.29   -0.09  1 of 3
+to BSD             0.66    1.50   -0.52  0 of 3
+root disk          0.61    0.27    0.33  3 of 3
+mount              0.14    0.04    0.07  2 of 3
+to the agent       2.79    1.79    0.99  3 of 3
+first command      0.81    0.55    0.13  3 of 3
+disk to root       0.75    0.31    0.40  3 of 3
+in all             7.23    6.53    1.48  2 of 3
+[exit 0 after 734 s]
