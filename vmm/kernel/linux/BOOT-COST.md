@@ -49,7 +49,35 @@ versions here, and "byte" is 0202's effect without rebuilding (`skip-zeroing.py`
 The two proposals save more here than in QEMU because the first use of memory costs more: `pmap_init()` took 98 ms instead of 20,
 and the kernel left the guest 38,000 times instead of 3,700. That fits guest memory being mapped 4 KB at a time. QEMU asks
 Linux for 2 MB pages (`madvise(MADV_HUGEPAGE)`), uvm-vmm at that commit doesn't. The runners differ too, so
-this is a likely reason and not a proven one.
+this was a likely reason and not a proven one. The next section's VMM asks for them, and the difference is gone.
+
+## Where the rest goes
+
+uvm-vmm at 36df591, which gives the guest 2 MB pages; Xeon 6973P-C, 4 GB, run 51556279587, 20 rounds. "Settings" is the unchanged
+kernel with `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024`, "byte" the unchanged kernel after `skip-zeroing.py`. These two need
+no rebuilt kernel.
+
+| Processors | Unchanged | Settings | Byte | Settings, byte | 0001, 0003 | 0001, 0003, 0201, 0202, `nbuf=1024` |
+|---|---|---|---|---|---|---|
+| 1 | 173.7 ms | 195.5 | 165.1 | 191.3 | 127.6 | 98.4 |
+| 4 | 173.7 ms | 144.3 | 166.4 | 138.2 | 130.4 | 91.1 |
+
+With 4 processors the settings were faster in 20 of 20 rounds. With one they were slower in all 20: the boot thread then sets up the
+delayed pages itself, before process 1. They have side effects: `mlock` fails until the delayed pages are in, and transfers for drivers
+that ask for 32-bit memory are copied when their buffer lies above 512 MB.
+
+`boot/bench.py leave` times every exit from the guest. For the last column, one processor, 95 ms in that run:
+
+| What | Exits | Time | What cuts it |
+|---|---|---|---|
+| Serial output (`serial_puts`) | 2,998 | 40 ms | Fewer messages. One exit per character remains even with 0001, because KVM hands `rep outsb` over byte by byte |
+| First use of memory | 34 | 5.5 ms | Little left with 2 MB pages |
+| Local interrupt controller, by memory access | 429 | 5.3 ms | x2APIC, if the VMM offers it |
+| CPUID, MSRs, control registers, interrupts | about 390 | 1.3 ms | - |
+| The kernel's own code | - | about 43 ms | Spread widely |
+
+So on this machine a silent kernel without drivers would need about 55 ms, by subtraction and not measured. With 4 processors the interrupt controller
+takes 15 ms, counted over all of them.
 
 ## The proposals
 
