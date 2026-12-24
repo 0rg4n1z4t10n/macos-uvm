@@ -32,6 +32,8 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
+#define LC_UNIXTHREAD 0x5
+#define LC_FILESET_ENTRY 0x80000035
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -196,6 +198,24 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	return 0;
 }
 
+/* The entry point in the commands at MH: a collection made by kmutil doesn't start with _pstart as Apple's does. */
+static uint64_t
+entry_point(const uint8_t *kc, const uint8_t *mh)
+{
+	const uint8_t *lc = mh + 32;
+	uint64_t rip;
+	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint32_t cmd = ((const uint32_t *)lc)[0];
+		if (cmd == LC_UNIXTHREAD && (rip = *(const uint64_t *)(lc + 16 + 16 * 8)) != 0)
+			return rip >= KERNEL_BASE ? rip - KERNEL_BASE : rip;
+		if (cmd == LC_FILESET_ENTRY && mh == kc &&
+		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0 &&
+		    (rip = entry_point(kc, kc + *(const uint64_t *)(lc + 16))) != 0)
+			return rip;
+	}
+	return 0;
+}
+
 uint64_t
 kcboot(void)
 {
@@ -240,7 +260,9 @@ kcboot(void)
 		}
 		lc += size;
 	}
-	uint64_t kaddr = lo - KERNEL_BASE;
+	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
+	if (entry == 0)
+		entry = kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
 	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
 	uint64_t rtdata_pa = area + 7 * PAGE, rtcode_pa = area + 8 * PAGE, end = area + 9 * PAGE;
@@ -305,6 +327,9 @@ kcboot(void)
 	size_t chosen = dt_child(&t, root, "chosen");
 	dt_str(&t, chosen, "boot-uuid", config.uuid);
 	dt_str(&t, chosen, "apfs-preboot-uuid", config.uuid);
+	/* launchd reads this as hw.osenvironment: "upgrade" is its restore mode. */
+	if (getenv("UVM_VMM_OSENV") != NULL)
+		dt_str(&t, chosen, "osenvironment", getenv("UVM_VMM_OSENV"));
 	dt_str(&t, chosen, "boot-args", config.cmdline);
 	uint8_t seed[64];
 	arc4random_buf(seed, sizeof(seed));
@@ -412,11 +437,11 @@ kcboot(void)
 	xh_vm_set_register(0, VM_REG_GUEST_CR0, 0x21);
 	xh_vm_set_register(0, VM_REG_GUEST_RFLAGS, 0x2);
 	xh_vm_set_register(0, VM_REG_GUEST_RAX, ba_pa);
-	xh_vm_set_register(0, VM_REG_GUEST_RIP, kaddr);
+	xh_vm_set_register(0, VM_REG_GUEST_RIP, entry);
 
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
-	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
-	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
-	return kaddr;
+	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, entry %#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
+	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)entry, (unsigned long long)ba_pa, n, t.len);
+	return entry;
 }
