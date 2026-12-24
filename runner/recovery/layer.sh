@@ -33,5 +33,5 @@ case ${GIT:-clt} in
   none) ;;
 esac
 
-install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$dir/"
+install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'
