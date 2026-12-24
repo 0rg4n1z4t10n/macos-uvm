@@ -21,7 +21,11 @@ they are never uploaded, cached or logged.
 
 `FW` and `OSXKVM` must point at the firmware and the OpenCore files, as in `.github/workflows/kernel.yml`.
 `own-a` used the drivers that a normal boot loads (`kmutil showloaded` in the guest) in place of `sets/minimal.txt`;
-`live/201.sh` to `204.sh` do it from an empty runner, and add the patched kernels.
+`live/201.sh` to `205.sh` do it from an empty runner, and add the patched kernels.
+
+`kcboot-trace.sh` builds the kernel with `patches/0100-*` (prints around the removal of the kext bootstrap, and every
+5 s what each kernel thread waits for), makes a collection with all of recovery's drivers and starts it with `kcboot`
+(`live/203.sh`). It needs the kit (`kdk.sh`) and a recovery disk (`vm-up.sh` once) in the output directory.
 
 - AppleRTC panics in some boots, with Apple's kernel too, when the VM's clock has 128 bytes of memory. The VMM has
   given it 256 since 3f49db7. `SMC=1` leaves out OpenCore's VirtualSMC and Lilu.
