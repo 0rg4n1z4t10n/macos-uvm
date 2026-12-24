@@ -4,7 +4,7 @@ CC  ?= cc
 CFLAGS := -m64 -std=gnu11 -O2 -g -Wall -Wextra -ffreestanding -fno-pic -fno-pie -fno-stack-protector \
 	-fno-asynchronous-unwind-tables -fcf-protection=none -mno-red-zone -mno-avx -fno-strict-aliasing \
 	-mcmodel=small -MMD
-SRC := start.S lib.c platform.c apic.c cpu.c clock.c irq.c $(wildcard mmio.c smp.c pci.c)
+SRC := start.S lib.c platform.c apic.c cpu.c clock.c irq.c pci.c smp.c mmio.c
 OBJ := $(patsubst %,$(OUT)/%.o,$(SRC))
 
 $(OUT)/testkernel: $(OUT)/testkernel.64

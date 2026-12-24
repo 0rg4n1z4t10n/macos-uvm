@@ -60,6 +60,7 @@ void *memcpy(void *dst, const void *src, size_t n);
 void *memset(void *dst, int c, size_t n);
 int memcmp(const void *a, const void *b, size_t n);
 size_t strlen(const char *s);
+bool listed(const char *list, const char *name);
 bool option(const char *name, char *value, size_t size);
 
 extern uint32_t boot_magic, boot_info, boot_cr0, boot_eflags;

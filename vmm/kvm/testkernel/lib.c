@@ -327,7 +327,7 @@ void delay_us(uint64_t us)
 		asm volatile("pause");
 }
 
-static bool listed(const char *list, const char *name)
+bool listed(const char *list, const char *name)
 {
 	size_t n = strlen(name);
 	while (*list) {

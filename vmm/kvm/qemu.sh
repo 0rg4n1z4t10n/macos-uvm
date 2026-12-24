@@ -6,4 +6,4 @@ shift $(($# < 3 ? $# : 3))
 exec timeout --foreground "${UVM_TEST_TIMEOUT:-90}" qemu-system-x86_64 \
 	-accel "${UVM_QEMU_ACCEL:-tcg}" -cpu max -machine q35,hpet=on -smp "$cpus" -m 512 \
 	-nodefaults -no-user-config -display none -no-reboot -serial stdio \
-	-kernel "$kernel" -append "$arguments" "$@" < /dev/null
+	-device virtio-rng-pci,addr=5 -kernel "$kernel" -append "$arguments" "$@" < /dev/null
