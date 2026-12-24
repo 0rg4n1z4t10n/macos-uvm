@@ -3,7 +3,8 @@ name: GitHub runner in macOS Recovery
 # Experiments of runner/recovery/: the GitHub Actions runner as a layer on top
 # of macOS Recovery, booted in uvm-vmm. A push that changes
 # runner/recovery/ci/start opens a live session that runs
-# runner/recovery/live/NNN.sh as they are pushed.
+# runner/recovery/live/NNN.sh as they are pushed. It waits on Linux until no
+# boot job and no other stream needs a Mac, and gives way if one comes first.
 on:
   push:
     branches: [claude/project-thread-b2nk1c]
@@ -61,9 +62,37 @@ jobs:
           path: fw/
           retention-days: 7
 
+  turn:
+    name: Wait for our turn
+    needs: [check, patched-vmm, firmware]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: runner/recovery/ci/turn.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  yield:
+    name: Give way while we wait
+    needs: turn
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: runner/recovery/ci/turn.sh "$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   live:
     name: runner (ask ${{ matrix.ask }})
-    needs: [check, patched-vmm, firmware]
+    needs: [turn]
     strategy:
       fail-fast: false
       matrix:
