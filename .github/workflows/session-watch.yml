@@ -5,7 +5,7 @@ name: Session watch
 # session again (vmm/ci/watch-session.sh).
 on:
   push:
-    branches: ['claude/**']
+    branches: ['claude/**', '!claude/project-thread-41damb']
     paths: ['vmm/ci/*-start']
 
 permissions:
