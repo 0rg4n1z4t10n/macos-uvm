@@ -8,6 +8,7 @@
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
+ *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
  *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 to 7 are for tests
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
@@ -159,7 +160,8 @@ static pid_t branch(int (*run)(int, char **), char *const argv[], char *const en
 			;
 	}
 	for (int i = 3, n = getdtablesize(); i < (n < 64 ? n : 64); i++)
-		close(i);
+		if (run != dns_main || i != dns_listener)
+			close(i);
 	environ = (char **)env;
 	exit(run(argc - 1, (char **)argv + 1));
 }
@@ -533,6 +535,9 @@ int init_main(int argc, char **argv)
 		services[DNS].argv[2] = "--look";
 	services[DISKS].enabled = on("uvm.disks", true);
 	services[SHELL].enabled = on("uvm.shell", false);
+	char later[16];
+	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
+	services[NET].wait_until = services[DNS].wait_until = services[DISKS].wait_until = wait;
 	int ends[2];
 	if (pipe(ends) == 0) {
 		gate = ends[0];
@@ -543,6 +548,8 @@ int init_main(int argc, char **argv)
 		mark("services");
 	}
 	fill_data();
+	if (services[DNS].enabled && services[DNS].pid <= 0 && on("uvm.fork", true))
+		dns_listen();
 	if (gate >= 0) {
 		close(ends[0]);
 		close(ends[1]);

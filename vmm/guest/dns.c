@@ -1348,6 +1348,14 @@ static int serve(int listener)
     }
 }
 
+/* init opens the socket before the first command can run, so that a lookup waits for this service in place of failing. */
+int dns_listener = -1;
+
+int dns_listen(void)
+{
+    return dns_listener = listen_at("/var/run/mDNSResponder");
+}
+
 /* The first lookup on a system takes long, for the libraries that getaddrinfo loads. One that nobody waits
  * for has them in memory for the first that somebody does. */
 static void first_lookup(void)
@@ -1399,7 +1407,7 @@ int dns_main(int argc, char **argv)
         lim.rlim_cur = lim.rlim_max < 10240 ? lim.rlim_max : 10240;
         setrlimit(RLIMIT_NOFILE, &lim);
     }
-    int listener = listen_at(path);
+    int listener = dns_listener >= 0 ? dns_listener : listen_at(path);
     if (listener < 0)
         return 1;
     refresh_servers();
