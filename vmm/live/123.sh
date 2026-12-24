@@ -1,18 +1,33 @@
-# launchd on demand from a process 1 boot: plain hand-over, the userspace-reboot variable, and with recovery's own services there.
+# Why several commands at once take 0.3 s over vsock, with the device's packet trace; and what sshd waits for.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
-hand() {
-  local tag=$1; shift
-  image $tag JOB=agent "$@"
-  sudo rm -f vm/vsock/00000002.*
-  python3 "$B/uvmctl.py" --vsock vm wait-ready --timeout 60 > vm/ready2.json 2>&1 & w=$!
-  sleep 1; python3 -c 'import time; print(time.time())' > vm/t1
-  uc exec --timeout 10 -- /bin/kill -USR1 1
-  wait $w; cat vm/ready2.json; python3 -c 'import json; t=float(open("vm/t1").read()); r=json.loads(open("vm/ready2.json").readline()); print("== '$tag': agent back under launchd %.2f s after the signal" % (r["host_time"]-t))' 2>/dev/null || tail -c 2500 vm/serial.log
-  uc --wait 10 exec --timeout 20 -- /bin/sh -c 'ps -p 1 -o comm=; launchctl list | wc -l; ps ax | wc -l; mount | head'
-  cp vm/serial.log log/serial-$tag.log
-  grep -a -E "boot-task|Skipping|ondemand|Early boot|exec" vm/serial.log | cut -c1-170 | tail -25
-}
-hand handover-trim TRIM=1 DISABLE=.
-hand handover-env TRIM=1 DISABLE=. BOOT_ARGS="serial=3 uvm.reboot-env=1"
-hand handover-services TRIM=1
-sleep 20; uc exec --timeout 60 -- /bin/sh -c 'launchctl list | wc -l; launchctl list | head -60; /usr/local/uvm/lookup github.com | head -4; curl -sS -m 15 -o /dev/null -w "%{http_code} dns %{time_namelookup}\n" https://github.com; scutil --dns | head -12'
+export UVM_VMM_VSOCK_DEBUG=1
+[ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
+image vstrace SSHKEY=$OUT/sshkey.pub
+bench() { sudo perl -e 'alarm 120; exec @ARGV' python3 "$B/chanbench.py" --vsock vm --only "$1" 2>&1 | grep -v "^times\|^ *vsock"; }
+echo "== alone"; bench "true,1x true,4x true,16x true"
+echo "== with the device repeating requests only until the guest is heard"
+sum=$(md5 -q "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core"); make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > make.log 2>&1 || grep -A3 error make.log | head; echo "VMM before $sum, now $(md5 -q "$GITHUB_WORKSPACE/vmm/hv/build/uvm-vmm-core")"
+cp vm/vmm.err log/121-vsock-before.txt; boot vstrace vstrace-b; bench "true,1x true,4x true,16x true"
+echo "== with a ping every 5 ms beside it"
+sudo python3 -c '
+import sys, time; sys.path.insert(0, sys.argv[1]); import uvmctl
+ep = uvmctl.VsockEndpoint("vm") if hasattr(uvmctl, "VsockEndpoint") else None
+end = time.time() + 40
+while time.time() < end: uvmctl.ping(ep); time.sleep(0.005)' "$B" & p=$!
+sleep 1; bench "4x true"; sudo kill $p; wait $p
+echo "== four at once, traced"
+n=$(wc -l < vm/vmm.err); sudo python3 - "$B" <<'P'
+import sys, threading, time
+sys.path.insert(0, sys.argv[1]); import chanbench, uvmctl
+eps = [n for n in dir(uvmctl) if "ndpoint" in n]; print(eps)
+P
+date +%s.%N
+for r in 1 2 3; do for i in 1 2 3 4; do ( s=$(python3 -c 'import time; print(time.time())'); uc exec -- /usr/bin/true; python3 -c "import time; print('run $r.$i %.3f' % (time.time()-$s))" ) & done; wait; done
+tail -n +$((n + 1)) vm/vmm.err > log/121-vsock-trace.txt; wc -l log/121-vsock-trace.txt
+uc exec -- /bin/sh -c 'for i in 1 2 3 4 5; do /usr/bin/true & done; s=$(perl -MTime::HiRes=time -e "print time"); wait; for n in 1 4 16; do perl -MTime::HiRes=time -e "\$n = shift; for (1..5) { \$t = time; for (1..\$n) { exec \"/usr/bin/true\" unless fork } 1 while wait > 0; printf \"%d at once in the guest alone: %.1f ms\n\", \$n, (time - \$t) * 1000 }" $n; done'
+echo "== ssh"
+uc exec -- /bin/sh -c 'echo "sshd:*:75:75::0:0:sshd:/var/empty:/usr/bin/false" >> /etc/master.passwd; echo "sshd:*:75:75:sshd:/var/empty:/usr/bin/false" >> /etc/passwd'
+(uc exec -- /usr/sbin/sshd -D -ddd -e -f /usr/local/uvm/sshd_config 2>&1 | python3 "$B/ts.py" log/121-sshd.txt > /dev/null &) ; sleep 2
+ip=$(uc exec -- /bin/sh -c 'ifconfig en0' | awk '$1 == "inet" {print $2}')
+time perl -e 'alarm 60; exec @ARGV' ssh -v -i sshkey -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$ip /usr/bin/true 2>&1 | python3 "$B/ts.py" log/121-ssh.txt > /dev/null
+cut -c1-150 log/121-ssh.txt | tail -30; echo; cut -c1-150 log/121-sshd.txt | tail -60
