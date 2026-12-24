@@ -307,14 +307,14 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * so there is one more.
  * With CACHE_HASHES=later dyld is shown a signature of one page, the file's last as dyld wants it, which covers only
  * itself. The full one is in front of it, for uvm-pid1 to hand to the kernel beside the start, and reaches up to it. The
- * ranges don't overlap, so the kernel takes both. The last page ends with where the full one is and how long. The kernel maps a cache like this only with
+ * ranges don't overlap, so the kernel takes both. CACHE_HASHES=code,later does both. The last page ends with where the full one is and how long. The kernel maps a cache like this only with
  * the boot argument cs_enforcement_disable=1, and until then kills hardened programs that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;
 	uint32_t at = (uint32_t)get64le(head + 0x10), count = (uint32_t)(get64le(head + 0x10) >> 32);
 	const char *which = getenv("CACHE_HASHES");
-	if (which == NULL || strcmp(which, "code") != 0 || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
+	if (which == NULL || strstr(which, "code") == NULL || count > (PAGE - 0x100) / 32 || at > PAGE - 32 * count)
 		return pages;
 	for (const uint8_t *m = head + at; m < head + at + 32 * count; m += 32)
 		if (m[28] & 4 && get64le(m + 8) + get64le(m + 16) > end)
@@ -465,7 +465,7 @@ static bool sign_cache(struct item *i)
 	    !memchr(directory + name, 0, left - name))
 		goto end;
 	const char *which = getenv("CACHE_HASHES");
-	bool later = which && !strcmp(which, "later");
+	bool later = which && strstr(which, "later");
 	uint64_t covered = code_pages(head, pages), slots = covered < pages ? covered + 1 : pages;
 	size_t name_len = strlen((const char *)directory + name) + 1, scatter = covered < pages || later ? 48 : 0, first = FIXED + name_len + scatter + 2 * KEEP;
 	size_t length = first + slots * KEEP, total = 12 + 3 * 8 + length + 12 + 8, room = (total + PAGE - 1) / PAGE * PAGE;

@@ -135,34 +135,6 @@ def cache(rnd, pages=700, lookup=False):
     return bytes(data) + blob
 
 
-def later(data):
-    """The same signed cache with CACHE_HASHES=later, see hostfs.c."""
-    at, = struct.unpack_from("<Q", data, 0x28)
-    head, old = bytearray(data[:4096]), data[at:]
-    requirements = struct.pack(">3I", 0xFADE0C01, 12, 0)
-
-    def signature(cd):
-        parts, table, body = [(0, cd), (2, requirements), (0x10000, struct.pack(">2I", 0xFADE0B01, 8))], b"", b""
-        for slot, blob in parts:
-            table += struct.pack(">2I", slot, 36 + len(body))
-            body += blob
-        return struct.pack(">3I", 0xFADE0CC0, 36 + len(body), 3) + table + body
-
-    def directory(name, count, base, limit, hashes):
-        first = 88 + len(name) + 48 + 40
-        return (struct.pack(">9I4B4IQ3Q", 0xFADE0C02, first + len(hashes), 0x20400, 2, first, 88, 2, len(hashes) // 20, limit, 20, 3, 0, 12,
-                            0, 88 + len(name), 0, 0, 0, 0, 0, 0) + name + struct.pack(">2I", count, base).ljust(48, b"\0")
-                + hashlib.sha256(requirements).digest()[:20] + bytes(20) + hashes)
-
-    first, name = 36 + struct.unpack_from(">I", old, 52)[0], old[36 + 88:old.index(b"\0", 36 + 88) + 1]
-    hashes, pages = old[first:first + at // 4096 * 20], at // 4096
-    end = at + (len(signature(directory(name, pages, 0, 0, hashes))) + 4095) // 4096 * 4096
-    struct.pack_into("<2Q", head, 0x28, end, 4096)
-    full = signature(directory(name, pages, 0, end, hashlib.sha256(head).digest()[:20] + hashes[20:]))
-    own = signature(directory(b"cache\0\0\0", 1, end // 4096, end + 4096, bytes(20)))
-    return bytes(head) + data[4096:at] + full.ljust(end - at, b"\0") + own.ljust(4080, b"\0") + struct.pack("<2Q", at, len(full))
-
-
 def main(hostfs):
     work = tempfile.mkdtemp()
     src, rnd = os.path.join(work, "src"), random.Random(1)
@@ -216,9 +188,6 @@ def main(hostfs):
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.map": b"text",
                    "/System/Library/dyld/dyld_shared_cache_x86_64h": open(work + "/looks", "rb").read(),
                    "/System/Library/dyld/dyld_shared_cache_x86_64h.01": open(work + "/signed", "rb").read()})
-    if os.environ.get("CACHE_HASHES") == "later":
-        for name in ("", ".01"):
-            expect["/System/Library/dyld/dyld_shared_cache_x86_64h" + name] = later(expect["/System/Library/dyld/dyld_shared_cache_x86_64h" + name])
     os.mkdir(work + "/own")
     with open(work + "/own/secret", "w") as f:
         f.write("mine")
