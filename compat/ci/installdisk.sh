@@ -6,7 +6,7 @@
 # build's recovery image, and adds a user, uvm-agent and a boot marker.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-ver=$1 out=$2 gb=${3:-8} t0=$SECONDS ram=""
+ver=$1 out=$2 gb=${3:-9} t0=$SECONDS ram=""
 field() { python3 -c 'import json,sys; print(next(v for v in json.load(open(sys.argv[1])) if v["version"]==sys.argv[2]).get(sys.argv[3],""))' "$here/../versions.json" "$ver" "$1"; }
 url=$(field installer); [ -n "$url" ] || { echo "no InstallESD installer for $ver"; exit 1; }
 detach() { # volumes stay busy for a moment (fseventsd, Spotlight)
