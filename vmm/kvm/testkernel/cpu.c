@@ -341,7 +341,8 @@ CHECK(141, msr_write, "msr-write")
 		uint32_t msr = msrs[i];
 		uint32_t lo = 0, hi = 0;
 		REQUIRE(!TRAP("rdmsr", : "+a"(lo), "+d"(hi) : "c"(msr) : "r11"), "reading %x faults", msr);
-		uint64_t old = rdmsr(msr), value = msr == 0xc0000084 ? 0x47700 : msr == 0x174 ? 8 : 0x123456789000;
+		uint64_t old = rdmsr(msr), value = msr == 0xc0000084 ? 0x47700 : msr == 0x174 ? 8 :
+		    msr == 0x175 || msr == 0x176 ? 0x12345678 : /* AMD keeps 32 bits */ 0x123456789000;
 		REQUIRE(!TRAP("wrmsr", : : "c"(msr), "a"((uint32_t)value), "d"((uint32_t)(value >> 32)) : "r11"),
 		    "writing %lx to %x faults", value, msr);
 		uint64_t got = rdmsr(msr);
