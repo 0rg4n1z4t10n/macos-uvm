@@ -65,11 +65,20 @@ syms.sort()
 keys = [s[0] for s in syms]
 
 
+def kdk_addr(a):
+    for s, (v, z) in cseg.items():
+        if v <= a < v + z and s in kseg:
+            return kseg[s][0] + a - v
+    return None
+
+
 def name(a):
     i = bisect.bisect_right(keys, a) - 1
+    k = kdk_addr(a)
+    tag = " [kdk %#x]" % k if k is not None else ""
     if i < 0 or a - syms[i][0] > 0x100000:
-        return "%#x" % a
-    return "%#x %s+%#x" % (a, syms[i][1], a - syms[i][0])
+        return "%#x%s" % (a, tag)
+    return "%#x %s+%#x%s" % (a, syms[i][1], a - syms[i][0], tag)
 
 
 def phys(pa, n):
@@ -130,4 +139,17 @@ while t and t != head and seen < 2000:
             rbp = rd(rbp)
         for f in frames:
             print("    %s" % name(f or 0))
+        if event and stack <= event < stack + kss:
+            words = [rd(event + 8 * i) for i in range(8)]
+            print("  wait event is on its own stack: %s" % " ".join("%#x" % (w or 0) for w in words))
+        if "-scan" in sys.argv:
+            rsp = rd(iks + 8)
+            text = cseg.get("__TEXT_EXEC", (0, 0))
+            print("  stack scan from %#x:" % rsp)
+            a = rsp
+            while rsp and a < stack + kss:
+                w = rd(a)
+                if w and text[0] <= w < text[0] + text[1]:
+                    print("    [%#x] %s" % (a, name(w)))
+                a += 8
     t = rd(t + off["thread.threads"])
