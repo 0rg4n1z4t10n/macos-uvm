@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
-units=${UNITS:-"vsock console block"}
+units=${UNITS:-"vsock console block callout"}
 targets="virtio_blk virtio_rnd"
 
 sources() {
@@ -29,6 +29,7 @@ sources() {
     test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d="" ;;
     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
     test_block) t="testvm.c test_block.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="" ;;
+    test_callout) t="test_callout.c mach.c"; v="vmm/vmm_callout.c"; d="" ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
     *) echo "unknown target $1" >&2; exit 2 ;;

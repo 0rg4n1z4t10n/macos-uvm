@@ -82,7 +82,6 @@ static inline sbintime_t sbinuptime(void) {
 }
 
 struct callout {
-  pthread_cond_t wait;
   struct callout *prev;
   struct callout *next;
   uint64_t timeout;
@@ -97,9 +96,6 @@ struct callout {
 #define CALLOUT_PENDING 0x0004 /* callout is waiting for timeout */
 #define CALLOUT_MPSAFE 0x0008 /* callout handler is mp safe */
 #define CALLOUT_RETURNUNLOCKED 0x0010 /* handler returns with mtx unlocked */
-#define CALLOUT_COMPLETED 0x0020 /* callout thread finished */
-#define CALLOUT_WAITING 0x0040 /* thread waiting for callout to finish */
-//#define CALLOUT_QUEUED 0x0080
 
 void callout_system_init(void);
 void callout_init(struct callout *c, int mpsafe);
@@ -112,6 +108,5 @@ int callout_stop_safe(struct callout *c, int drain);
 #define callout_active(c) ((c)->flags & CALLOUT_ACTIVE)
 #define callout_deactivate(c) ((c)->flags &= ~CALLOUT_ACTIVE)
 #define callout_pending(c)  ((c)->flags & CALLOUT_PENDING)
-#define callout_completed(c)  ((c)->flags & CALLOUT_COMPLETED)
 #define callout_drain(c) callout_stop_safe(c, 1)
 #define callout_stop(c) callout_stop_safe(c, 0)
