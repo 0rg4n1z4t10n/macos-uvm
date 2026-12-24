@@ -6,6 +6,7 @@ echo "ROW tag                fw kernel  load1  ready    cmd"
 "$T" signed-a REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS="serial=3"; sleep 4
 grep -a -E "UVM-|uvm-agent|net:|dns:|disks:|AMFI|amfi|killed" vm/serial.log | cut -c1-220 | tail -40
 uc exec --timeout 60 -- /bin/sh -c 'ifconfig en0; cat /etc/resolv.conf; curl -sS -m 15 -o /dev/null -w "%{http_code} dns %{time_namelookup} all %{time_total}\n" https://github.com
+  mkdir /tmp/m; time /sbin/mount_hfs /dev/disk3s1 /tmp/m
   time DYLD_INSERT_LIBRARIES=/usr/local/uvm/uvm-ifname.dylib /usr/libexec/configd; DYLD_INSERT_LIBRARIES=/usr/local/uvm/uvm-ifname.dylib DYLD_PRINT_LIBRARIES=1 /usr/libexec/configd 2>&1 | head -5
   cp /bin/ls /tmp/ls; printf "\0" | dd of=/tmp/ls bs=1 seek=16500 conv=notrunc 2>/dev/null; /tmp/ls /; echo "changed ls: $?"'
 echo "== who else has the entitlement"

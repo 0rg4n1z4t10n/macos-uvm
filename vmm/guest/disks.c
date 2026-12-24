@@ -16,6 +16,7 @@
 #include <sys/attr.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -111,6 +112,21 @@ static bool run(const char *program, const char *disk, const char *path)
 	return status == 0;
 }
 
+/* What /sbin/mount_hfs does in the end, but first that waits about 5 s for a service of launchd's. */
+static bool mount_hfs(const char *dev, const char *path)
+{
+	struct {
+		const char *device;
+		uid_t uid;
+		gid_t gid;
+		mode_t mask;
+		uint32_t encoding;
+		struct timezone zone;
+		int flags, journal_buffer, journal_flags, journal_disable;
+	} args = {.device = dev, .mask = 0755};
+	return mount("hfs", path, 0, &args) == 0;
+}
+
 static void record(const char *disk, const char *path)
 {
 	double at = (double)clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e9;
@@ -156,7 +172,7 @@ static void mount_disk(const char *disk)
 	snprintf(path, sizeof path, "/Volumes/%s", name);
 	for (int i = 1; mkdir(path, 0755) < 0 && errno == EEXIST && i < 100; i++)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
-	if (run(program, dev, path))
+	if ((hfs && mount_hfs(dev, path)) || run(program, dev, path))
 		record(disk, path);
 	else {
 		rmdir(path);

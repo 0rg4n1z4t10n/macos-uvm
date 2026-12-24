@@ -50,7 +50,7 @@ WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
 export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
 if [ "${WAIT:-}" = agent ]; then
-  sudo rm -f vsock/00000002.*
+  pkill -9 -f "uvmctl.py --vsock $PWD wait-ready"; sudo rm -f vsock/00000002.*
   nohup python3 "$here/uvmctl.py" --vsock "$PWD" wait-ready --t0 t0 --timeout "${BOOT_TIMEOUT:-300}" > ready.json 2> ready.err &
   for i in $(seq 100); do [ -S vsock/00000002.00001b9f ] && break; sleep 0.05; done
 fi
