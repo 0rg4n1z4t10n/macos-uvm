@@ -166,28 +166,29 @@ engine, pages, line = Aes(mem=aes_mem), {}, False
 intid = lay["aes_irq"] + (32 if lay["aes_irq"] < 32 else 0)
 
 
-def aes_access():
-    """Answers the access that has just faulted, if it was to the encryption device, and returns from the fault."""
+def device_access():
+    """Answers the access that has just faulted, if it was to a device, and returns from the fault. Only the encryption device
+    does anything; the others read as zero."""
     global line
     if sysreg("ESR_EL1") >> 26 != 0x25: return False
     va, elr = sysreg("FAR_EL1"), sysreg("ELR_EL1")
     if va >> 14 not in pages:
         r = re.search(r"gpa: (0x[0-9a-f]+)", hmp(f"gva2gpa {va & ~0x3fff:#x}"))
         pages[va >> 14] = int(r.group(1), 16) if r else -1
-        if pages[va >> 14] >= 0: print(f"        fault at {pages[va >> 14] + (va & 0x3fff):#x} from {where(elr)}", flush=True)
+        if 0 <= pages[va >> 14] < 0x40000000: print(f"        fault at {pages[va >> 14] + (va & 0x3fff):#x} from {where(elr)}", flush=True)
     pa = pages[va >> 14] + (va & 0x3fff)
-    block = next((i for i in (0, 1) if lay[("aes", "aes2")[i]] <= pa < lay[("aes", "aes2")[i]] + 0x4000), None)
-    if block is None: return False
+    if not 0x10000000 <= pa < 0x40000000: return False
+    ours = lay["aes"] <= pa < lay["aes"] + 0x4000
     a, word = Access(), int.from_bytes(bytes.fromhex(cmd(f"m{elr:x},4")), "little")
     if not lib.decode_access(word, C.byref(a)) or a.simd: sys.exit(f"undecoded access {word:#x} at {where(elr)}")
     values = {}
     for i in range(a.count):
         for o in range(0, a.size, 4):
-            off = pa - lay[("aes", "aes2")[block]] + i * a.size + o
+            off = pa - lay["aes"] + i * a.size + o
             if a.load:
-                got = lib.aes_read(C.byref(engine), off) if block == 0 else 0
+                got = lib.aes_read(C.byref(engine), off) if ours else 0
                 values[a.rt[i]] = values.get(a.rt[i], 0) | got << 8 * o
-            elif block == 0: lib.aes_write(C.byref(engine), off, (reg(a.rt[i]) if a.rt[i] < 31 else 0) >> 8 * o & 0xffffffff)
+            elif ours: lib.aes_write(C.byref(engine), off, (reg(a.rt[i]) if a.rt[i] < 31 else 0) >> 8 * o & 0xffffffff)
     if a.writeback: values[a.rn] = reg(a.rn) + a.offset
     now = lib.aes_interrupt(C.byref(engine))
     if now != line:
@@ -261,7 +262,7 @@ while time.time() < deadline:
     if r is None: s.sendall(b"\x03"); recv(5); break
     pc = reg(32)
     if pc in vectors:
-        if not aes_access(): cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
+        if not device_access(): cmd(f"z0,{pc:x},4"); cmd("s"); cmd(f"Z0,{pc:x},4")
         continue
     kind = actions.get(pc)
     if kind and kind[0] != "reg" and pc >> 40 and (base := sysreg("VBAR_EL1")) not in vectors:
