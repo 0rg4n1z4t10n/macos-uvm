@@ -1,12 +1,12 @@
 #!/usr/bin/perl
 # In the VM: serve commands on TCP port 7000 of the host-only network, several
 # at once. Request: "LENGTH\n", a bash script of LENGTH bytes, then its stdin
-# until EOF. Answer: the output, then "\nrc=N\n". Client: tools/gsh.py.
-use strict; use Socket;
+# until EOF (Recovery's perl has no Socket module, hence the numbers). Answer: the output, then "\nrc=N\n". Client: tools/gsh.py.
+use strict;
 $SIG{CHLD} = 'IGNORE';
-socket(my $s, PF_INET, SOCK_STREAM, 6) or die $!;
-setsockopt($s, SOL_SOCKET, SO_REUSEADDR, 1);
-bind($s, sockaddr_in(7000, INADDR_ANY)) or die $!; listen($s, 20) or die $!;
+socket(my $s, 2, 1, 6) or die $!;
+setsockopt($s, 0xffff, 4, 1);
+bind($s, pack("CCnx12", 16, 2, 7000)) or die $!; listen($s, 20) or die $!;
 while (1) {
   accept(my $c, $s) or next;
   if (fork) { close $c; next }
