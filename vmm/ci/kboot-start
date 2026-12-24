@@ -1,1 +1,1 @@
-first=098  setup=""  # UVM_VMM_READY as the default, its checks
+first=100  setup=""  # UVM_VMM_READY once more, at the end of the session
