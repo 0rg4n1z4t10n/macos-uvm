@@ -21,14 +21,12 @@
 [Packages]
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
-  UefiCpuPkg/UefiCpuPkg.dec
   OvmfPkg/OvmfPkg.dec
   UvmPkg/UvmPkg.dec
 
 [LibraryClasses]
   BaseLib
   BaseMemoryLib
-  CpuExceptionHandlerLib
   CpuLib
   HobLib
   IoLib

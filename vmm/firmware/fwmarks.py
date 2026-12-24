@@ -30,7 +30,7 @@ def names(roots):
                 g = re.search(r"^\s*FILE_GUID\s*=\s*([0-9A-Fa-f]{8})-", s, re.M)
                 b = re.search(r"^\s*BASE_NAME\s*=\s*(\S+)", s, re.M)
                 t = re.search(r"^\s*MODULE_TYPE\s*=\s*(\S+)", s, re.M)
-                if g and b and t and t.group(1) not in ("BASE",) and not re.search(r"^\s*LIBRARY_CLASS\s*=", s, re.M):
+                if g and b and t and t.group(1) != "BASE" and not re.search(r"^\s*LIBRARY_CLASS\s*=", s, re.M):
                     out.setdefault(int(g.group(1), 16), b.group(1))
     return out
 
@@ -65,4 +65,5 @@ def main():
         for d, n in sorted(drivers, reverse=True)[:12]:
             print("%10.3f  %s" % (d, n))
 
-main()
+if __name__ == "__main__":
+    main()

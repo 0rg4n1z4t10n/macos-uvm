@@ -43,11 +43,16 @@ OnExitBootServices (
 
 STATIC
 VOID
-SetVariables (
+PublishIdentity (
   VOID
   )
 {
   UINT32  Attributes;
+
+  gST->FirmwareVendor   = AllocateRuntimeCopyPool (PcdGetSize (PcdFirmwareVendor), PcdGetPtr (PcdFirmwareVendor));
+  gST->FirmwareRevision = PcdGet32 (PcdFirmwareRevision);
+  gST->Hdr.CRC32        = 0;
+  gBS->CalculateCrc32 (gST, sizeof (*gST), &gST->Hdr.CRC32);
 
   Attributes = EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS;
   gRT->SetVariable (EFI_PLATFORM_LANG_CODES_VARIABLE_NAME, &gEfiGlobalVariableGuid, Attributes, sizeof (LANGUAGE), LANGUAGE);
@@ -188,7 +193,7 @@ BdsEntry (
   gBS->CreateEvent (EVT_SIGNAL_EXIT_BOOT_SERVICES, TPL_CALLBACK, OnExitBootServices, (VOID *)(UINTN)SIGNATURE_32 ('X', 'B', 'S', 'E'), &Event);
 
   EfiEventGroupSignal (&gEfiEndOfDxeEventGroupGuid);
-  SetVariables ();
+  PublishIdentity ();
   ConnectDisks ();
   BootFileSystems ();
 

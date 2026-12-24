@@ -348,6 +348,112 @@ TestMemory (
   Print (L"free from 1 MB up to %lx\r\n", Low);
 }
 
+STATIC VOID
+ListProtocols (
+  VOID
+  )
+{
+  EFI_HANDLE  *Handles;
+  EFI_GUID    **Guids, **Seen;
+  UINTN       Count, GuidCount, SeenCount, Index, Guid, Known;
+
+  for (Index = 0; Index < gST->NumberOfTableEntries; Index++) {
+    Print (L"  table %g\r\n", &gST->ConfigurationTable[Index].VendorGuid);
+  }
+
+  gBS->LocateHandleBuffer (AllHandles, NULL, NULL, &Count, &Handles);
+  Seen      = AllocateZeroPool (512 * sizeof (*Seen));
+  SeenCount = 0;
+  for (Index = 0; Index < Count; Index++) {
+    if (EFI_ERROR (gBS->ProtocolsPerHandle (Handles[Index], &Guids, &GuidCount))) {
+      continue;
+    }
+
+    for (Guid = 0; Guid < GuidCount; Guid++) {
+      for (Known = 0; Known < SeenCount && !CompareGuid (Seen[Known], Guids[Guid]); Known++) {
+      }
+
+      if (Known == SeenCount && SeenCount < 512) {
+        Seen[SeenCount++] = Guids[Guid];
+        Print (L"  protocol %g\r\n", Guids[Guid]);
+      }
+    }
+  }
+
+  Print (L"%d handles, %d protocols\r\n", Count, SeenCount);
+}
+
+/**
+  After ExitBootServices: move the runtime services to virtual addresses, the
+  way an operating system does, and use them there. The upper half of the
+  address space becomes an alias of the lower one for this.
+**/
+STATIC VOID
+TestRuntime (
+  IN EFI_MEMORY_DESCRIPTOR  *Map,
+  IN UINTN                  Size,
+  IN UINTN                  DescSize,
+  IN UINT32                 Version
+  )
+{
+  EFI_MEMORY_DESCRIPTOR  *In, *Out;
+  UINT64                 *Pml4;
+  UINTN                  Index, Count;
+  EFI_STATUS             Status, TimeStatus, SetStatus, GetStatus;
+  EFI_TIME               Time;
+  EFI_RUNTIME_SERVICES   *Rt;
+  UINT32                 Value, Back;
+  BOOLEAN                Ok;
+  STATIC UINT8           Runtime[8192];
+  STATIC CHAR8           Msg[200];
+  STATIC EFI_GUID        Vendor = { 0x7C436110, 0xAB2A, 0x4BBB, { 0xA8, 0x80, 0xFE, 0x41, 0x99, 0x5C, 0x9F, 0x82 } };
+
+  Pml4      = (UINT64 *)(AsmReadCr3 () & ~(UINT64)0xFFF);
+  AsmWriteCr0 (AsmReadCr0 () & ~(UINTN)BIT16);
+  Pml4[256] = Pml4[0];
+  Count     = 0;
+  for (Index = 0; Index < Size / DescSize; Index++) {
+    In = (VOID *)((UINT8 *)Map + Index * DescSize);
+    if ((In->Attribute & EFI_MEMORY_RUNTIME) != 0) {
+      Out = (VOID *)(Runtime + Count++ * DescSize);
+      CopyMem (Out, In, DescSize);
+      Out->VirtualStart = In->PhysicalStart + 0xFFFF800000000000ULL;
+    }
+  }
+
+  Status     = gRT->SetVirtualAddressMap (Count * DescSize, DescSize, Version, (VOID *)Runtime);
+  Rt         = (VOID *)((UINTN)gRT + 0xFFFF800000000000ULL);
+  TimeStatus = Rt->GetTime (&Time, NULL);
+  Value      = 0x12345678;
+  SetStatus  = Rt->SetVariable (L"uvm-runtime", &Vendor, 7, sizeof (Value), &Value);
+  Index      = sizeof (Back);
+  GetStatus  = Rt->GetVariable (L"uvm-runtime", &Vendor, NULL, &Index, &Back);
+  Ok         = !EFI_ERROR (Status) && !EFI_ERROR (TimeStatus) && !EFI_ERROR (SetStatus) && !EFI_ERROR (GetStatus) &&
+               (Back == Value) && (Time.Year > 2020) && ((UINTN)Rt->GetTime >= 0xFFFF800000000000ULL);
+  mFail += Ok ? 0 : 1;
+
+  AsciiSPrint (
+    Msg,
+    sizeof (Msg),
+    "%a virtual runtime services: map %r, GetTime %r %d-%02d-%02d %02d:%02d, SetVariable %r, GetVariable %r\r\n",
+    Ok ? "PASS" : "FAIL",
+    Status,
+    TimeStatus,
+    Time.Year,
+    Time.Month,
+    Time.Day,
+    Time.Hour,
+    Time.Minute,
+    SetStatus,
+    GetStatus
+    );
+  for (Index = 0; Msg[Index] != 0; Index++) {
+    IoWrite8 (0x3F8, Msg[Index]);
+  }
+
+  gRT = Rt;
+}
+
 EFI_STATUS
 EFIAPI
 UefiMain (
@@ -372,6 +478,7 @@ UefiMain (
   TestPci ();
   TestMisc ();
   TestMemory ();
+  ListProtocols ();
 
   Size = 0;
   gBS->GetMemoryMap (&Size, NULL, &Key, &DescSize, &Version);
@@ -379,11 +486,18 @@ UefiMain (
   Map   = AllocatePool (Size);
   gBS->GetMemoryMap (&Size, Map, &Key, &DescSize, &Version);
   Status = gBS->ExitBootServices (ImageHandle, Key);
+  if (Status == EFI_INVALID_PARAMETER) {
+    gBS->GetMemoryMap (&Size, Map, &Key, &DescSize, &Version);
+    Status = gBS->ExitBootServices (ImageHandle, Key);
+  }
+
   if (EFI_ERROR (Status)) {
     Print (L"FAIL ExitBootServices %r\r\nUVMTEST done: %d failures\r\n", Status, mFail + 1);
   } else {
     CHAR8  Msg[80];
     UINTN  Index;
+
+    TestRuntime (Map, Size, DescSize, Version);
     AsciiSPrint (Msg, sizeof (Msg), "PASS ExitBootServices\r\nUVMTEST done: %d failures\r\n", mFail);
     for (Index = 0; Msg[Index] != 0; Index++) {
       IoWrite8 (0x3F8, Msg[Index]);

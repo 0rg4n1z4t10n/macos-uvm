@@ -12,7 +12,6 @@
 #include <Guid/UvmPlatform.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
-#include <Library/CpuExceptionHandlerLib.h>
 #include <Library/CpuLib.h>
 #include <Library/HobLib.h>
 #include <Library/IoLib.h>
@@ -23,6 +22,7 @@
 #include <Protocol/Cpu.h>
 #include <Protocol/Metronome.h>
 #include <Protocol/Timer.h>
+#include <UvmPorts.h>
 
 #define APIC_BASE            0xFEE00000
 #define APIC_EOI             (APIC_BASE + 0x0B0)
@@ -52,6 +52,11 @@ EFIAPI
 UvmTimerVector (
   VOID
   );
+
+#define EXCEPTION_COUNT       32
+#define EXCEPTION_ENTRY_SIZE  16
+
+extern UINT8  UvmExceptionVectors[EXCEPTION_COUNT * EXCEPTION_ENTRY_SIZE];
 
 STATIC CONST UINT64  mGdtTemplate[] = {
   0,
@@ -148,7 +153,7 @@ CpuRegisterInterruptHandler (
   IN EFI_CPU_INTERRUPT_HANDLER  InterruptHandler
   )
 {
-  return RegisterCpuInterruptHandler (InterruptType, InterruptHandler);
+  return EFI_UNSUPPORTED;
 }
 
 STATIC
@@ -202,6 +207,73 @@ STATIC EFI_CPU_ARCH_PROTOCOL  mCpu = {
   1,
   64
 };
+
+STATIC
+VOID
+Report (
+  IN CONST CHAR8  *Name,
+  IN UINT64       Value
+  )
+{
+  INTN  Shift;
+
+  while (*Name != 0) {
+    IoWrite8 (0x3F8, *Name++);
+  }
+
+  for (Shift = 60; Shift >= 0; Shift -= 4) {
+    IoWrite8 (0x3F8, "0123456789abcdef"[RShiftU64 (Value, Shift) & 0xF]);
+  }
+}
+
+/**
+  Say on COM1 what went wrong and stop.
+**/
+VOID
+EFIAPI
+UvmException (
+  IN CONST UINT64  *Frame
+  )
+{
+  STATIC CONST CHAR8  *Names[] = {
+    "\r\nrax ", " rcx ", " rdx ", " rbx ", "\r\nrbp ", " rsi ", " rdi ", " r8  ", "\r\nr9  ", " r10 ", " r11 ", " r12 ",
+    "\r\nr13 ", " r14 ", " r15 ", "\r\nuvm firmware: exception ", " error ", "\r\nrip ", " cs  ", " rfl ", " rsp "
+  };
+  UINTN  Index;
+
+  for (Index = 15; Index < ARRAY_SIZE (Names); Index++) {
+    Report (Names[Index], Frame[Index]);
+  }
+
+  Report ("\r\ncr2 ", AsmReadCr2 ());
+  Report (" cr3 ", AsmReadCr3 ());
+  for (Index = 0; Index < 15; Index++) {
+    Report (Names[Index], Frame[Index]);
+  }
+
+  IoWrite8 (0x3F8, '\r');
+  IoWrite8 (0x3F8, '\n');
+  IoWrite32 (UVM_PORT_MARK_VALUE, (UINT32)Frame[15]);
+  UVM_MARK ('E', 'X', 'C', 'P');
+  CpuDeadLoop ();
+}
+
+STATIC
+VOID
+SetGate (
+  IN UINTN  Vector,
+  IN UINTN  Handler
+  )
+{
+  IA32_IDT_GATE_DESCRIPTOR  *Gate;
+
+  Gate                   = &mIdt[Vector];
+  Gate->Bits.OffsetLow   = (UINT32)Handler & 0xFFFF;
+  Gate->Bits.Selector    = CODE_SELECTOR;
+  Gate->Bits.GateType    = IA32_IDT_GATE_TYPE_INTERRUPT_32;
+  Gate->Bits.OffsetHigh  = ((UINT32)Handler >> 16) & 0xFFFF;
+  Gate->Bits.OffsetUpper = (UINT32)RShiftU64 (Handler, 32);
+}
 
 /**
   Called by UvmTimerVector with the interrupted code's RFLAGS on the stack.
@@ -349,10 +421,9 @@ UvmCpuEntry (
 {
   UVM_PLATFORM              *Platform;
   IA32_DESCRIPTOR           Gdtr, Idtr;
-  IA32_IDT_GATE_DESCRIPTOR  *Gate;
+  UINTN                     Index;
   EFI_EVENT                 Event;
   EFI_HANDLE                Handle;
-  EFI_STATUS                Status;
 
   Platform    = UVM_GET_PLATFORM ();
   mTscKHz     = Platform->TscKHz;
@@ -368,15 +439,11 @@ UvmCpuEntry (
   Idtr.Base  = (UINTN)mIdt;
   Idtr.Limit = sizeof (mIdt) - 1;
   AsmWriteIdtr (&Idtr);
-  Status = InitializeCpuExceptionHandlers (NULL);
-  if (EFI_ERROR (Status)) {
-    return Status;
+  for (Index = 0; Index < EXCEPTION_COUNT; Index++) {
+    SetGate (Index, (UINTN)&UvmExceptionVectors[Index * EXCEPTION_ENTRY_SIZE]);
   }
 
-  Gate                   = &mIdt[TIMER_VECTOR];
-  Gate->Bits.OffsetLow   = (UINT32)(UINTN)UvmTimerVector & 0xFFFF;
-  Gate->Bits.OffsetHigh  = ((UINT32)(UINTN)UvmTimerVector >> 16) & 0xFFFF;
-  Gate->Bits.OffsetUpper = (UINT32)RShiftU64 ((UINTN)UvmTimerVector, 32);
+  SetGate (TIMER_VECTOR, (UINTN)UvmTimerVector);
   MmioWrite32 (APIC_SPURIOUS, APIC_ENABLE | SPURIOUS_VECTOR);
   TimerSetPeriod (&mTimer, FixedPcdGet64 (PcdUvmTimerPeriod));
 

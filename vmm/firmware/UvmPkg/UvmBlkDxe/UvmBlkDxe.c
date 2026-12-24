@@ -39,7 +39,10 @@ typedef struct {
 
 #define DISK_FROM_BLOCK_IO(a)  CR (a, UVM_DISK, BlockIo, DISK_SIGNATURE)
 
+#define BOUNCE_SIZE  SIZE_64KB
+
 STATIC UVM_BLK_REQUEST  *mRequest;
+STATIC VOID             *mBounce;
 
 /**
   Hand a request to the VMM. Raising the TPL keeps another caller from
@@ -69,6 +72,48 @@ Request (
   MemoryFence ();
   Status = (*(volatile UINT32 *)&mRequest->Status == 0) ? EFI_SUCCESS : EFI_DEVICE_ERROR;
   gBS->RestoreTPL (Tpl);
+  return Status;
+}
+
+/**
+  Do a transfer again through RAM, for the odd buffer that isn't RAM (a
+  framebuffer, for example), which the VMM refuses.
+**/
+STATIC
+EFI_STATUS
+BouncedRequest (
+  IN UINT32  Op,
+  IN UINT32  Slot,
+  IN UINT64  Offset,
+  IN UINT8   *Buffer,
+  IN UINTN   Length
+  )
+{
+  UINTN       Chunk;
+  EFI_STATUS  Status;
+
+  if (mBounce == NULL) {
+    mBounce = AllocatePool (BOUNCE_SIZE);
+    if (mBounce == NULL) {
+      return EFI_DEVICE_ERROR;
+    }
+  }
+
+  for (Status = EFI_SUCCESS; (Length > 0) && !EFI_ERROR (Status); Length -= Chunk) {
+    Chunk = MIN (Length, BOUNCE_SIZE);
+    if (Op == UVM_BLK_WRITE) {
+      CopyMem (mBounce, Buffer, Chunk);
+    }
+
+    Status = Request (Op, Slot, Offset, mBounce, Chunk);
+    if (Op == UVM_BLK_READ) {
+      CopyMem (Buffer, mBounce, Chunk);
+    }
+
+    Offset += Chunk;
+    Buffer += Chunk;
+  }
+
   return Status;
 }
 
@@ -119,6 +164,10 @@ Transfer (
   do {
     Length = MIN (BufferSize, UVM_BLK_MAX_LENGTH);
     Status = Request (Op, Disk->Slot, Offset, Buffer, Length);
+    if (EFI_ERROR (Status)) {
+      Status = BouncedRequest (Op, Disk->Slot, Offset, Buffer, Length);
+    }
+
     if (EFI_ERROR (Status)) {
       return Status;
     }

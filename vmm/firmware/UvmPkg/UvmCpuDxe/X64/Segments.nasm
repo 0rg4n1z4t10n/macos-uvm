@@ -52,3 +52,52 @@ ASM_PFX(UvmTimerVector):
     pop     rax
     pop     rbp
     iretq
+
+extern ASM_PFX(UvmException)
+
+; One entry per processor exception, 16 bytes apart. The processor pushes an
+; error code for some of them; a zero stands in for it for the others.
+%macro ExceptionEntry 1
+    align 16
+  %if (%1 == 8) || ((%1 >= 10) && (%1 <= 14)) || (%1 == 17) || (%1 == 21) || (%1 == 29) || (%1 == 30)
+  %else
+    push    byte 0
+  %endif
+    push    byte %1
+    jmp     near ExceptionCommon
+%endmacro
+
+align 16
+global ASM_PFX(UvmExceptionVectors)
+ASM_PFX(UvmExceptionVectors):
+%assign vector 0
+%rep 32
+    ExceptionEntry vector
+  %assign vector vector + 1
+%endrep
+
+; Nothing here resumes after an exception, so only what the report shows is
+; saved: the general registers, below vector, error code, RIP, CS, RFLAGS,
+; RSP and SS.
+ExceptionCommon:
+    push    r15
+    push    r14
+    push    r13
+    push    r12
+    push    r11
+    push    r10
+    push    r9
+    push    r8
+    push    rdi
+    push    rsi
+    push    rbp
+    push    rbx
+    push    rdx
+    push    rcx
+    push    rax
+    cld
+    mov     rcx, rsp
+    and     rsp, ~0xF
+    sub     rsp, 0x20
+    call    ASM_PFX(UvmException)
+    jmp     $

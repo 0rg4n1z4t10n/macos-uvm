@@ -2,9 +2,10 @@
 # Boot a firmware in the QEMU of qemu/build.sh and count its exits.
 # run.sh FW.fd OUTDIR SLOT:MODEL:DISK.img... (MODEL: ahci or virtio)
 # Env: QEMU (qemu/build.sh's DIR), MEM (MB, 2048), CPUS, TIMEOUT (s, 60),
-# MAGIC=off (no fast disk port), FBUF=1 (a framebuffer in slot 4), TSC_KHZ (tell the firmware through CPUID
-# leaf 0x40000010; unset: it has to measure), PLUGIN=0, UNTIL (stop when this
-# line shows on the serial port), QEMU_ARGS.
+# MAGIC=off (no fast disk port), BARS=off (leave PCI to the firmware),
+# FBUF=1 (a framebuffer in slot 4), TSC_KHZ (tell the firmware through CPUID
+# leaf 0x40000010; unset: it has to measure), PLUGIN=0, CPU (QEMU model, max), UNTIL (stop when this
+# line shows on the serial port), SERIAL (QEMU's -serial), QEMU_ARGS.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); H=$here/../../hv/src
 QEMU=${QEMU:-/tmp/qemu} MEM=${MEM:-2048} CPUS=${CPUS:-1}
@@ -27,11 +28,11 @@ done
 [ "${PLUGIN:-1}" = 1 ] && args+=(-plugin "$QEMU/build/exits.so,out=$out/exits.txt,pages=$out/pages.txt")
 [ -n "${FBUF:-}" ] && args+=(-device "uvm-fbuf,addr=4") 
 rm -f "$out/serial.log" "$out/vmm.err"
-"$QEMU/build/qemu-system-x86_64" -L "$QEMU/src/pc-bios" -M "pc,hpet=on,vmport=off,max-ram-below-4g=3G" -accel tcg -cpu max -smp "$CPUS" -m "$MEM" \
+"$QEMU/build/qemu-system-x86_64" -L "$QEMU/src/pc-bios" -M "pc,hpet=on,vmport=off,max-ram-below-4g=3G" -accel tcg -cpu ${CPU:-max} -smp "$CPUS" -m "$MEM" \
   -nodefaults -no-user-config -display none -no-reboot -bios "$fw" \
   -device loader,file="$out/tables.bin",addr=0xF1000,force-raw=on \
-  -device "uvm-bhyve,disks=$disks,magic=${MAGIC:-on}" \
-  -serial "file:$out/serial.log" "${args[@]}" ${QEMU_ARGS:-} 2> "$out/vmm.err" &
+  -device "uvm-bhyve,disks=$disks,magic=${MAGIC:-on},bars=${BARS:-on}" \
+  -serial "${SERIAL:-file:$out/serial.log}" "${args[@]}" ${QEMU_ARGS:-} 2> "$out/vmm.err" &
 pid=$!
 for _ in $(seq $(( ${TIMEOUT:-60} * 5 ))); do
   sleep 0.2

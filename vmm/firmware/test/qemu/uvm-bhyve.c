@@ -5,7 +5,9 @@
  * bhyve's ACPI PM timer is at 0x408. A second device, uvm-fbuf, stands in for
  * bhyve's framebuffer.
  *
- * -device uvm-bhyve,disks=2=/path/oc.img;3=/path/mac.img[,magic=off]
+ * -device uvm-bhyve,disks=2=/path/oc.img;3=/path/mac.img[,magic=off][,bars=off]
+ * As in uvm-vmm, BARs are assigned (from 0xC0000000 and port 0x2000) and
+ * decoding is on before the firmware starts, unless bars=off.
  * Each disk is also attached as an ordinary AHCI or virtio-blk device in
  * that slot. Marks go to stderr as "uvm-time: <ms> mark <TAG> <value>".
  */
@@ -21,6 +23,7 @@
 #include "hw/pci/pci_host.h"
 #include "hw/qdev-properties.h"
 #include "sysemu/reset.h"
+#include "sysemu/runstate.h"
 #include "exec/address-spaces.h"
 #include "exec/cpu-common.h"
 #include "qemu/host-utils.h"
@@ -45,6 +48,8 @@ struct UvmBhyveState {
     char *disks;
     bool magic;
     bool trace;
+    bool bars;
+    bool started;
     int fd[MAX_SLOTS];
     uint32_t value;
     MemoryRegion io, pmtmr;
@@ -182,6 +187,39 @@ static void uvm_reset(void *opaque)
     }
 }
 
+static void uvm_assign_bars(PCIBus *bus, PCIDevice *pd, void *opaque)
+{
+    uint32_t *next = opaque;
+    int i;
+
+    if (pci_get_byte(pd->config + PCI_CLASS_DEVICE + 1) == PCI_BASE_CLASS_BRIDGE) {
+        return;
+    }
+    for (i = 0; i < 6; i++) {
+        PCIIORegion *r = &pd->io_regions[i];
+        bool io = r->type & PCI_BASE_ADDRESS_SPACE_IO;
+        if (!r->size) {
+            continue;
+        }
+        next[io] = ROUND_UP(next[io], r->size);
+        pci_default_write_config(pd, PCI_BASE_ADDRESS_0 + i * 4, next[io], 4);
+        next[io] += r->size;
+    }
+    pci_default_write_config(pd, PCI_COMMAND, PCI_COMMAND_IO | PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER, 2);
+}
+
+static void uvm_run_state(void *opaque, bool running, RunState state)
+{
+    UvmBhyveState *s = opaque;
+    PCIBus *bus = (PCIBus *)object_resolve_path_type("", TYPE_PCI_BUS, NULL);
+    uint32_t next[2] = { 0xC0000000, 0x2000 };
+
+    if (running && !s->started && s->bars && bus) {
+        s->started = true;
+        pci_for_each_device(bus, 0, uvm_assign_bars, next);
+    }
+}
+
 static void uvm_realize(DeviceState *dev, Error **errp)
 {
     UvmBhyveState *s = UVM_BHYVE(dev);
@@ -214,11 +252,13 @@ static void uvm_realize(DeviceState *dev, Error **errp)
     memory_region_init_io(&s->pmtmr, OBJECT(s), &pmtmr_ops, s, "bhyve-pmtmr", 4);
     isa_register_ioport(ISA_DEVICE(dev), &s->pmtmr, 0x408);
     qemu_register_reset(uvm_reset, s);
+    qemu_add_vm_change_state_handler(uvm_run_state, s);
 }
 
 static const Property uvm_properties[] = {
     DEFINE_PROP_STRING("disks", UvmBhyveState, disks),
     DEFINE_PROP_BOOL("magic", UvmBhyveState, magic, true),
+    DEFINE_PROP_BOOL("bars", UvmBhyveState, bars, true),
     DEFINE_PROP_BOOL("trace", UvmBhyveState, trace, false),
     DEFINE_PROP_END_OF_LIST(),
 };

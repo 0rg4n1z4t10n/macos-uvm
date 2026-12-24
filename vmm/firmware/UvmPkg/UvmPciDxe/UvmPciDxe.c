@@ -42,6 +42,8 @@ typedef struct {
   UINT8                  Device;
   UINT8                  Function;
   UINT16                 Command;
+  UINT32                 Id;
+  UINT32                 ClassRevision;
   BOOLEAN                BarsRead;
   UINT64                 Bar[PCI_MAX_BAR];
   BOOLEAN                BarIsIo[PCI_MAX_BAR];
@@ -667,10 +669,14 @@ DeviceConfigAccess (
     return EFI_UNSUPPORTED;
   }
 
-  Base = ((UINT32)Dev->Device << 16) | ((UINT32)Dev->Function << 8);
   if (Write) {
     Dev->BarsRead = FALSE;
+  } else if ((Width == EfiPciIoWidthUint32) && (Count == 1) && ((Offset == PCI_VENDOR_ID_OFFSET) || (Offset == PCI_REVISION_ID_OFFSET))) {
+    *(UINT32 *)Buffer = (Offset == PCI_VENDOR_ID_OFFSET) ? Dev->Id : Dev->ClassRevision;
+    return EFI_SUCCESS;
   }
+
+  Base = ((UINT32)Dev->Device << 16) | ((UINT32)Dev->Function << 8);
 
   return Access (SpaceConfig, Write, Width, Base + Offset, Count, Buffer);
 }
@@ -966,7 +972,7 @@ VOID
 AddDevice (
   IN UINTN   Device,
   IN UINTN   Function,
-  IN UINT32  ClassRevision
+  IN UINT32  Id
   )
 {
   UVM_PCI_DEVICE            *Dev;
@@ -978,12 +984,14 @@ AddDevice (
     return;
   }
 
-  Dev->Signature  = DEVICE_SIGNATURE;
-  Dev->Device     = (UINT8)Device;
-  Dev->Function   = (UINT8)Function;
-  Dev->Command    = (UINT16)DeviceConfig (Dev, PCI_COMMAND_OFFSET, 2);
+  Dev->Signature     = DEVICE_SIGNATURE;
+  Dev->Device        = (UINT8)Device;
+  Dev->Function      = (UINT8)Function;
+  Dev->Id            = Id;
+  Dev->ClassRevision = DeviceConfig (Dev, PCI_REVISION_ID_OFFSET, 4);
+  Dev->Command       = (UINT16)DeviceConfig (Dev, PCI_COMMAND_OFFSET, 2);
   CopyMem (&Dev->PciIo, &mPciIoTemplate, sizeof (Dev->PciIo));
-  if (((ClassRevision >> 24) != PCI_CLASS_BRIDGE) && ((Dev->Command & (EFI_PCI_COMMAND_IO_SPACE | EFI_PCI_COMMAND_MEMORY_SPACE)) == 0)) {
+  if (((Dev->ClassRevision >> 24) != PCI_CLASS_BRIDGE) && ((Dev->Command & (EFI_PCI_COMMAND_IO_SPACE | EFI_PCI_COMMAND_MEMORY_SPACE)) == 0)) {
     AssignBars (Dev);
   }
 
@@ -1012,6 +1020,7 @@ UvmPciEntry (
 {
   UVM_PLATFORM  *Platform;
   UINTN         Device, Function, Functions;
+  UINT32        Id;
   EFI_HANDLE    Handle;
 
   Platform  = UVM_GET_PLATFORM ();
@@ -1020,7 +1029,8 @@ UvmPciEntry (
   for (Device = 0; Device <= PCI_MAX_DEVICE; Device++) {
     Functions = 1;
     for (Function = 0; Function < Functions; Function++) {
-      if (ConfigRead (Device, Function, PCI_VENDOR_ID_OFFSET, 4) == MAX_UINT32) {
+      Id = ConfigRead (Device, Function, PCI_VENDOR_ID_OFFSET, 4);
+      if (Id == MAX_UINT32) {
         continue;
       }
 
@@ -1028,7 +1038,7 @@ UvmPciEntry (
         Functions = PCI_MAX_FUNC + 1;
       }
 
-      AddDevice (Device, Function, ConfigRead (Device, Function, PCI_REVISION_ID_OFFSET, 4));
+      AddDevice (Device, Function, Id);
     }
   }
 
