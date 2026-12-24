@@ -45,3 +45,4 @@ for n in "${names[@]}"; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture o
   grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c
   clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }
 [ -s rig/probe ] && for n in arm-io/gfx arm-io/iosurface-mapper; do echo "== $n"; "$T" tree "$n"; done
+[ -s rig/jobs ] && { echo "== jobs"; cat ~/Library/Caches/macos-uvm-boot-test/base-jobs.txt; }

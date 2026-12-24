@@ -32,18 +32,65 @@ static NSArray<NSString *> *not_needed(NSString *root) {
     return out;
 }
 
-/* Apple's launchd, once it is process 1, starts these. They relieve the programs that run already. */
-static void write_jobs(NSMutableString *spec) {
-    NSDictionary *jobs = @{@"agent": @[@"agent", @"--ready", @"7071", @"--take-over", @"/private/var/run/uvm-agent.sock", @"--layer-services"],
+static NSString *write_file(NSString *name, NSData *data) {
+    NSString *at = in_cache(name);
+    return [data writeToFile:at atomically:YES] ? at : nil;
+}
+
+/* Recovery's own programs that would take the screen, and what looks for the parts of a real Mac. */
+static NSString *not_started = @"/System/Installation/|LCA\\.app|Recovery\\.app|loginwindow|Setup.Assistant|Installer.Progress|Language.Chooser|recoveryosd|RecoveryOS";
+
+static NSDictionary *our_job(NSString *name, NSArray *args) {
+    NSString *label = [@"com.github.uvm." stringByAppendingString:name];
+    return @{@"Label": label, @"RunAtLoad": @YES, @"KeepAlive": @YES, @"POSIXSpawnType": @"Interactive",
+             @"StandardErrorPath": [NSString stringWithFormat:@"/private/var/log/uvm-%@.log", name],
+             @"ProgramArguments": [@[@"/usr/local/uvm/uvm-init"] arrayByAddingObjectsFromArray:args]};
+}
+
+/* For a VM whose process 1 becomes Apple's launchd. It takes its jobs from one list and from the folders, so both change. Our jobs relieve
+ * our programs that run already. The two scripts would empty the RAM disk that is in use by then. */
+static void change_jobs(NSMutableString *spec, NSString *root) {
+    NSString *list = @"/System/Library/xpc/launchd.plist", *daemons = @"/System/Library/LaunchDaemons";
+    NSMutableDictionary *all = [NSPropertyListSerialization propertyListWithData:[NSData dataWithContentsOfFile:[root stringByAppendingString:list]] ?: [NSData data]
+                                                                         options:NSPropertyListMutableContainers format:NULL error:nil];
+    NSRegularExpression *off = [NSRegularExpression regularExpressionWithPattern:not_started options:0 error:nil];
+    NSMutableString *facts = [NSMutableString string];
+    for (NSString *section in all) {
+        NSMutableDictionary *jobs = all[section];
+        if (![jobs isKindOfClass:NSDictionary.class]) continue;
+        for (NSString *path in jobs.allKeys) {
+            NSDictionary *j = jobs[path];
+            if (![j isKindOfClass:NSDictionary.class] || !j[@"Label"]) { [facts appendFormat:@"%@ %@\n", section, path]; continue; }
+            NSString *what = [NSString stringWithFormat:@"%@ %@", j[@"Label"], j[@"Program"] ?: [j[@"ProgramArguments"] componentsJoinedByString:@" "]];
+            bool drop = [off firstMatchInString:what options:0 range:NSMakeRange(0, what.length)] != nil;
+            [facts appendFormat:@"%@ %@%@\n", section, drop ? @"(off) " : @"", what];
+            if (!drop) continue;
+            [spec appendFormat:@"drop\t%@\n", path];
+            [jobs removeObjectForKey:path];
+        }
+    }
+    NSDictionary *ours = @{@"agent": @[@"agent", @"--ready", @"7071", @"--take-over", @"/private/var/run/uvm-agent.sock", @"--layer-services"],
                            @"net": @[@"follow", @"net"], @"dns": @[@"follow", @"dns"]};
     for (NSString *n in @[@"agent", @"dns", @"net"]) {
-        NSString *label = [@"com.github.uvm." stringByAppendingString:n], *file = in_cache([label stringByAppendingString:@".plist"]);
-        NSMutableDictionary *j = [@{@"Label": label, @"RunAtLoad": @YES, @"KeepAlive": @YES, @"POSIXSpawnType": @"Interactive",
-                                    @"ProgramArguments": [@[@"/usr/local/uvm/uvm-init"] arrayByAddingObjectsFromArray:jobs[n]]} mutableCopy];
-        if ([n isEqual:@"agent"]) j[@"StandardErrorPath"] = @"/private/var/log/uvm-agent.log";
-        [[NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil] writeToFile:file atomically:YES];
-        [spec appendFormat:@"file\t%@\t/System/Library/LaunchDaemons/%@.plist\t644\n", file, label];
+        NSDictionary *j = our_job(n, ours[n]);
+        NSString *to = [NSString stringWithFormat:@"%@/%@.plist", daemons, j[@"Label"]];
+        all[@"LaunchDaemons"][to] = j;
+        NSString *file = write_file([j[@"Label"] stringByAppendingString:@".plist"], [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]);
+        [spec appendFormat:@"file\t%@\t%@\t644\n", file, to];
     }
+    if (all) [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"launchd.plist", [NSPropertyListSerialization dataWithPropertyList:all format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil]), list];
+    write_file(@"base-jobs.txt", [facts dataUsingEncoding:NSUTF8StringEncoding]);
+
+    NSString *template = @"/System/Library/Templates/Data";
+    NSMutableData *folders = [NSMutableData data];
+    NSDirectoryEnumerator *e = [NSFileManager.defaultManager enumeratorAtPath:[root stringByAppendingString:template]];
+    for (NSString *p in e)
+        if ([e.fileAttributes.fileType isEqual:NSFileTypeDirectory] && ![p hasPrefix:@"private/etc"]) [folders appendBytes:p.fileSystemRepresentation length:strlen(p.fileSystemRepresentation) + 1];
+    [spec appendFormat:@"file\t%@\t/usr/local/uvm/folders\t644\n", write_file(@"folders", folders)];
+    NSString *data = @"#!/bin/sh\ncd /System/Volumes/Data && xargs -0 mkdir -p < /usr/local/uvm/folders\n"
+                      "mkdir -p private/var/root/Library/Keychains private/var/root/Library/Containers private/var/db/mds\nchmod 1777 private/var/db/mds\nexit 0\n";
+    [spec appendFormat:@"file\t%@\t/usr/libexec/rc.temporaryDataVolume.sh\t755\n", write_file(@"datavolume.sh", [data dataUsingEncoding:NSUTF8StringEncoding])];
+    [spec appendFormat:@"file\t%@\t%@/private/etc/rc.cdrom.sh\t555\n", write_file(@"rc.cdrom.sh", [@"#!/bin/sh\nexit 0\n" dataUsingEncoding:NSUTF8StringEncoding]), template];
 }
 
 static NSString *spec_of(NSString *root, NSString *helpers) {
@@ -53,7 +100,7 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/sbin/launchd\t/sbin/launchd.apple\t755\n", root];
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
-    write_jobs(s);
+    change_jobs(s, root);
     return s;
 }
 
@@ -71,7 +118,7 @@ static int open_image(NSString *helpers) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [@"2" mutableCopy];
+    NSMutableString *recipe = [[@"3 " stringByAppendingString:not_started] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
