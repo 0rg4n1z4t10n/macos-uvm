@@ -1,8 +1,8 @@
 name: Kernel on Linux
 
-# Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
+# Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 9
+# run 10
 
 on:
   workflow_dispatch:
@@ -19,11 +19,12 @@ concurrency:
 
 env:
   PUREDARWIN_COMMIT: 03eebbd9634905d2a15504a6e996118accdc340d
+  VMM_COMMIT: 708a0bb
 
 jobs:
   boot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -59,42 +60,51 @@ jobs:
 
       - name: Kernels with changes
         run: |
-          v=vmm/kernel/linux/variant.sh p=vmm/kernel/patches ours=vmm/kernel/linux/proposals k=$RUNNER_TEMP/kernel
-          $v "$k" serial $p/0001-*
-          $v "$k" free $p/0003-*
-          $v "$k" both $p/0001-* $p/0003-*
-          $v "$k" ours $p/0001-* $p/0003-* $ours/*
+          linux=vmm/kernel/linux p=vmm/kernel/patches k=$RUNNER_TEMP/kernel
+          $linux/variant.sh "$k" both $p/0001-* $p/0003-*
+          $linux/variant.sh "$k" ours $p/0001-* $p/0003-* $linux/proposals/*.patch
+          $linux/variant.sh "$k" contiguous $p/0001-* $p/0003-* $linux/proposals/*.patch $linux/tests/contiguous.patch
+          mkdir "$k/byte"
+          $linux/proposals/skip-zeroing.py "$k/both/kernel" "$k/byte/kernel"
 
       - name: Memory is right with the proposals
         run: |
-          for n in 1 2 3 4 5; do
-            for smp in 1 4; do
-              SMP=$smp MEM=4096 INIT="$RUNNER_TEMP/init" LINES_SHOWN=0 STOP="UVM-INIT done" SECS=60 LOG="$RUNNER_TEMP/touch.log" \
-                ARGS="serial=3 uvm_touch=1 fresh_memory=2 delay_above_mb=256 delayed_low=1" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/ours"
-              grep -aE "not zero|free pages|wrong pages" "$RUNNER_TEMP/touch.log"
-              grep -qa "wrong pages: 0" "$RUNNER_TEMP/touch.log"
+          late="delay_above_mb=256 delayed_low=1"
+          try() {
+            LINES_SHOWN=0 SECS=60 LOG="$RUNNER_TEMP/try.log" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/$1"
+            grep -aE "not zero|INIT (free|touched|wrong|lock|fillers|pages)|UVM-TEST" "$RUNNER_TEMP/try.log"
+          }
+          export INIT="$RUNNER_TEMP/init" STOP="UVM-INIT done" FRESH=
+          for smp in 1 4; do
+            for n in 1 2 3; do
+              SMP=$smp MEM=4096 ARGS="serial=3 uvm_touch=1 fresh_memory=2 $late" try ours
+              grep -qa "wrong pages: 0" "$RUNNER_TEMP/try.log"
+              SMP=$smp MEM=2048 ARGS="serial=3 uvm_press=1 $late" try ours
+              grep -qa "fillers with wrong pages: 0" "$RUNNER_TEMP/try.log"
+              grep -qa "pages compressed: 0" "$RUNNER_TEMP/try.log"
             done
           done
+          for more in "" "$late"; do
+            SMP=2 MEM=6144 STOP="UVM-TEST grablo.*delayed=" ARGS="serial=3 uvm_stay=1 uvm_contiguous=1 $more" try contiguous
+          done
 
-      - name: Time them against each other
+      - name: Our VMM
+        run: |
+          git fetch -q origin claude/project-thread-41damb
+          mkdir "$RUNNER_TEMP/vmm"
+          git archive "$VMM_COMMIT" vmm/hv vmm/kvm | tar -x -C "$RUNNER_TEMP/vmm"
+          patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/0202-kcboot.diff
+          sudo apt-get install -y -q --no-install-recommends libblocksruntime-dev > /dev/null
+          make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
+
+      - name: Time the kernels in our VMM
         run: |
           sudo mount -o remount,mode=755 /sys/kernel/debug
-          k=$RUNNER_TEMP/kernel
-          late=delay_above_mb=256,delayed_low=1
+          k=$RUNNER_TEMP/kernel late=delay_above_mb=256,delayed_low=1
+          export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
           for smp in 1 4; do
             echo "== $smp processors, 4 GB"
-            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              unchanged="$k" serial="$k/serial" free="$k/free" both="$k/both"
-            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
-              both="$k/ours" late="$k/ours,$late" zeroed="$k/ours,fresh_memory=1" all="$k/ours,$late,fresh_memory=1" fewer="$k/ours,$late,fresh_memory=1,nbuf=1024"
+            SMP=$smp vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
+              unchanged="$k" both="$k/both" fresh="$k/ours" byte="$k/byte" late="$k/ours,fresh_memory=0,$late" all="$k/ours,$late"
           done
-
-      - name: Where the time goes
-        run: |
-          for smp in 1 4; do
-            for more in "" " delay_above_mb=256 delayed_low=1 fresh_memory=1"; do
-              echo "== $smp processors, 4 GB, both changes$more"
-              SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 6 --stage-top 12 \
-                --args "serial=3 rd=md0$more" "$RUNNER_TEMP/kernel/ours"
-            done
-          done
+          SMP=4 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --args "serial=3 rd=md0 fresh_memory=2" --rounds 1 check="$k/ours" | tail -3
