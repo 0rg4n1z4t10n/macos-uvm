@@ -38,10 +38,10 @@ if grep -qs '^media=' "$src/boot-uuid" && [ -f "$src/boot.kc" ] && [ "$src" != "
   kc=$src/boot.kc
   if [ -n "${NETKEY:-}" ]; then
     # Patched once for each key, beside the base: patching a 66 MB collection takes seconds.
-    kc=$src/boot-$(printf %s "$NETKEY" | shasum | cut -c1-12).kc
-    if [ ! -f "$kc" ] || [ "$src/boot.kc" -nt "$kc" ]; then
+    kc=$src/boot-net.kc
+    if [ ! -f "$kc" ] || [ "$src/boot.kc" -nt "$kc" ] || [ "$(cat "$src/boot-net.key" 2> /dev/null)" != "$NETKEY" ]; then
       cp "$src/boot.kc" "$kc.new" && chmod u+w "$kc.new"
-      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null && mv "$kc.new" "$kc"
+      python3 "$here/../guest/netkey.py" "$kc.new" "$NETKEY" > /dev/null && mv "$kc.new" "$kc" && printf %s "$NETKEY" > "$src/boot-net.key"
     fi
   fi
   [ "$(readlink boot.kc 2> /dev/null)" = "$kc" ] || ln -sf "$kc" boot.kc

@@ -6,3 +6,4 @@ vmm/guest/build/
 vmm/hv/build/
 __pycache__/
 vmm/hostbase/build/
+vmm/ci/uvm-start
