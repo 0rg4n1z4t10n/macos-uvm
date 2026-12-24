@@ -1,0 +1,6 @@
+==> kernel
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0001-serial-write-whole-strings-in-a-VM.patch
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0002-file_vnode_ext-and-vnode_hasmultipath.patch
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0201-page-structs-late-and-in-the-background.patch
+==> applying /Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/patches/0202-pmap-structs-without-zeroing.patch
+2026-12-24T08:43:25Z kernel.patched.RELEASE.lto0 63s

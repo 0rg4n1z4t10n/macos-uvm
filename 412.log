@@ -1,0 +1,53 @@
+== 412
+ROW tag                fw kernel  load1  ready    cmd
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/serial-loaded.kc: 1 changed
+ROW log-1            1.13   1.13   6.35   8.92   9.24 | guest: start 7.246121 mounted 7.254938 data 7.400354 services 7.445132 net 7.932 disk 7.990  start 7.81 listen 7.81 now 7.82 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=3
+NET log-1          address 9.46 lookup 12.86 answer 12.95
+   8.516 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+   8.538 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+   8.538 AMFI: [non-fatal] unable to accelerate context: uvm-net-5555494455fd778c60a3370fbe79ea598ad69cfe | 245
+   9.034 net: en0 192.168.65.2/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 14.5, up 0.2, dhcp 72.9, setup 11.5, all 105.5
+   9.488 AMFI: '/usr/local/uvm/lookup' is adhoc signed.
+ROW direct-1            -      -      -   8.31   8.87 | guest: start 6.921554 mounted 6.929633 data 7.078708 services 7.125388 net 7.698 disk 7.772  start 7.47 listen 7.61 now 7.62 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-1       address 9.11 lookup 10.75 answer 10.81
+ROW firmware-1       3.19      -      -  26.67  27.71 | guest: start 11.873289 mounted 11.882544 data 12.148677 services 12.272798 net 12.932 disk 12.740  start 12.66 listen 12.66 now 12.67 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-1     address 27.90 lookup 30.24 answer 30.29
+ROW direct-2            -      -      -   7.97   8.39 | guest: start 6.786747 mounted 6.794141 data 6.951379 services 6.995605 net 7.369 disk 7.354  start 7.24 listen 7.25 now 7.25 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-2       address 8.54 lookup 10.01 answer 10.07
+firmware-2: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           115
+ROW firmware-2       2.67      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+not ready:    11151 bytes of serial output
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/best/vm/vsock, guest_cid = 00000003
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/direct.sh: line 19: 66046 Terminated: 15          network "$3" > vm/net.row
+ROW direct-3            -      -      -   7.33   7.69 | guest: start 6.246247 mounted 6.252986 data 6.421960 services 6.462631 net 6.843 disk 6.761  start 6.69 listen 6.69 now 6.70 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-3       address 7.79 lookup 9.25 answer 9.31
+ROW firmware-3       2.94      -      -  18.27  18.77 | guest: start 7.553570 mounted 7.558893 data 7.706372 services 7.743790 net 8.121 disk 8.103  start 8.03 listen 8.03 now 8.04 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-3     address 18.86 lookup 20.34 answer 20.39
+ROW direct-4            -      -      -   7.64   8.01 | guest: start 6.482227 mounted 6.491731 data 6.670639 services 6.714579 net 7.045 disk 7.081  start 6.96 listen 6.96 now 6.97 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-4       address 8.10 lookup 9.36 answer 9.42
+ROW firmware-4       2.64      -      -  17.61  18.07 | guest: start 6.992880 mounted 7.001961 data 7.197096 services 7.243131 net 7.669 disk 7.776  start 7.56 listen 7.56 now 7.57 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-4     address 18.20 lookup 19.45 answer 19.50
+ROW direct-5            -      -      -   7.56   7.92 | guest: start 6.329140 mounted 6.337515 data 6.524984 services 6.571893 net 7.110 disk 7.072  start 6.88 listen 6.88 now 6.89 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-5       address 8.06 lookup 9.37 answer 9.43
+ROW firmware-5       2.76      -      -  17.83  18.27 | guest: start 7.318156 mounted 7.322829 data 7.463703 services 7.504841 net 7.922 disk 7.935  start 7.74 listen 7.74 now 7.75 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-5     address 18.35 lookup 19.65 answer 19.70
+direct       ready           8.31   7.97   7.33   7.64   7.56  avg   7.76  min   7.33  max   8.31   +0.00  (5 of 5 boots)
+direct       first command   8.87   8.39   7.69   8.01   7.92  avg   8.18  min   7.69  max   8.87   +0.00  (5 of 5 boots)
+direct       address         9.11   8.54   7.79   8.10   8.06  avg   8.32  min   7.79  max   9.11   +0.00  (5 of 5 boots)
+direct       name lookup    10.75  10.01   9.25   9.36   9.37  avg   9.75  min   9.25  max  10.75   +0.00  (5 of 5 boots)
+direct       web answer     10.81  10.07   9.31   9.42   9.43  avg   9.81  min   9.31  max  10.81   +0.00  (5 of 5 boots)
+firmware     ready          26.67  18.27  17.61  17.83  avg  20.09  min  17.61  max  26.67  +12.33  (4 of 5 boots)
+firmware     first command  27.71  18.77  18.07  18.27  avg  20.70  min  18.07  max  27.71  +12.53  (4 of 5 boots)
+firmware     address        27.90  18.86  18.20  18.35  avg  20.83  min  18.20  max  27.90  +12.51  (4 of 5 boots)
+firmware     name lookup    30.24  20.34  19.45  19.65  avg  22.42  min  19.45  max  30.24  +12.67  (4 of 5 boots)
+firmware     web answer     30.29  20.39  19.50  19.70  avg  22.47  min  19.50  max  30.29  +12.66  (4 of 5 boots)
+[exit 0 after 233 s]

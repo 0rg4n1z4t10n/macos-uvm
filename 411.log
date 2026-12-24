@@ -1,0 +1,81 @@
+== 411
+Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+15032385536
+4
+size 925610504 sha256 a7544fdf292fa2f97488190f6e3dc0fc1eb2ac7bd6b009a5efa8ab83f0aa0317
+KernelDebugKit.pkg
+Package "KernelDebugKit.pkg":
+   Status: signed Apple Software
+   Certificate Chain:
+    1. Software Update
+       Expires: 2029-04-14 21:28:23 +0000
+       SHA256 Fingerprint:
+           E0 74 D2 04 AC 24 98 E9 DC 90 4A 7B C7 CE D8 46 41 19 B7 9D 05 66 
+           80 28 92 05 83 B1 E8 96 EB B4
+       ------------------------------------------------------------------------
+    2. Apple Software Update Certification Authority
+       Expires: 2031-10-15 00:00:00 +0000
+       SHA256 Fingerprint:
+           12 99 E9 BF E7 76 A2 9F F4 52 F8 C4 F5 E5 5F 3B 4D FD 29 34 34 9D 
+           D1 85 0B 82 74 F3 5C 71 74 5C
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C 
+           68 C5 BE 91 B5 A1 10 01 F0 24
+installer: Package name is Kernel Debug Kit
+installer: Installing at base path /
+installer: The install was successful.
+KDKROOT=/Library/Developer/KDKs/KDK_15.8.3_24H241.kdk
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+repack: system copied at 308 s
+    +-> Volume disk5s1 1CEEAC1D-DBAC-4912-AF9D-2E9AC2FBB8A2
+    |   APFS Volume Disk (Role):   disk5s1 (System)
+    |   Name:                      macOS Base System (Case-insensitive)
+    |   Mount Point:               /Volumes/macOS Base System
+    |   Sealed:                    No
+    +-> Volume disk5s2 94D1B52F-99F6-4C4F-9F82-57E93DB3036C
+        APFS Volume Disk (Role):   disk5s2 (Preboot)
+        Name:                      Preboot (Case-insensitive)
+        Mount Point:               Not Mounted
+        Sealed:                    No
+volume 6AD8D0E2-EF2D-48D7-944B-470389D3FF1F is now 1CEEAC1D-DBAC-4912-AF9D-2E9AC2FBB8A2
+/tmp/uvm-pack-to/pre:
+.
+..
+1CEEAC1D-DBAC-4912-AF9D-2E9AC2FBB8A2
+
+/tmp/uvm-pack-to/pre/1CEEAC1D-DBAC-4912-AF9D-2E9AC2FBB8A2:
+.
+..
+boot
+Library
+System
+usr
+var
+/dev/disk5s1      2871 1062      1723    39%   59310 17643960    0%   /private/tmp/uvm-pack-to/sys
+repack: Preboot copied at 320 s
+disk3s1	macOS Base System
+disk3s2	Preboot
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 345 s
+/dev/disk3s1      2871 1939       846    70%   59310 8664640    1%   /private/tmp/uvm-rsys
+mkrecovery: recovery attached at 345 s
+mkrecovery: recovery inspected at 345 s
+mkrecovery: image changed at 347 s
+mkrecovery: image written at 348 s
+2026-12-24T08:26:31Z fetch 13s
+2026-12-24T08:30:08Z deps 214s
+2026-12-24T08:34:15Z headers 246s
+2026-12-24T08:38:09Z kernel.patched.RELEASE.lto0 234s
+-rw-r--r--  1 runner  staff  3221225472 Dec 24 08:32 best/rec-dyld.cdr
+
+kc:
+total 199048
+drwxr-xr-x   5 runner  staff       160 Dec 24 08:38 .
+drwxr-xr-x  12 runner  staff       384 Dec 24 08:38 ..
+-rw-r--r--   1 runner  staff        37 Dec 24 08:32 boot-uuid
+-rwxrwxrwx   1 root    staff  66125824 Dec 24 08:32 image.kc
+-rwxr--r--   1 runner  staff  35782656 Dec 24 08:38 serial-loaded.kc
+[exit 0 after 895 s]

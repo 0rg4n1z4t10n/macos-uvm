@@ -1,0 +1,42 @@
+ROW log-1            1.13   1.13   6.35   8.92   9.24 | guest: start 7.246121 mounted 7.254938 data 7.400354 services 7.445132 net 7.932 disk 7.990  start 7.81 listen 7.81 now 7.82 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=3
+NET log-1          address 9.46 lookup 12.86 answer 12.95
+ROW direct-1            -      -      -   8.31   8.87 | guest: start 6.921554 mounted 6.929633 data 7.078708 services 7.125388 net 7.698 disk 7.772  start 7.47 listen 7.61 now 7.62 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-1       address 9.11 lookup 10.75 answer 10.81
+ROW firmware-1       3.19      -      -  26.67  27.71 | guest: start 11.873289 mounted 11.882544 data 12.148677 services 12.272798 net 12.932 disk 12.740  start 12.66 listen 12.66 now 12.67 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-1     address 27.90 lookup 30.24 answer 30.29
+ROW direct-2            -      -      -   7.97   8.39 | guest: start 6.786747 mounted 6.794141 data 6.951379 services 6.995605 net 7.369 disk 7.354  start 7.24 listen 7.25 now 7.25 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-2       address 8.54 lookup 10.01 answer 10.07
+firmware-2: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           115
+ROW firmware-2       2.67      -      -      -      - | guest:   | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+ROW direct-3            -      -      -   7.33   7.69 | guest: start 6.246247 mounted 6.252986 data 6.421960 services 6.462631 net 6.843 disk 6.761  start 6.69 listen 6.69 now 6.70 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-3       address 7.79 lookup 9.25 answer 9.31
+ROW firmware-3       2.94      -      -  18.27  18.77 | guest: start 7.553570 mounted 7.558893 data 7.706372 services 7.743790 net 8.121 disk 8.103  start 8.03 listen 8.03 now 8.04 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-3     address 18.86 lookup 20.34 answer 20.39
+ROW direct-4            -      -      -   7.64   8.01 | guest: start 6.482227 mounted 6.491731 data 6.670639 services 6.714579 net 7.045 disk 7.081  start 6.96 listen 6.96 now 6.97 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-4       address 8.10 lookup 9.36 answer 9.42
+ROW firmware-4       2.64      -      -  17.61  18.07 | guest: start 6.992880 mounted 7.001961 data 7.197096 services 7.243131 net 7.669 disk 7.776  start 7.56 listen 7.56 now 7.57 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-4     address 18.20 lookup 19.45 answer 19.50
+ROW direct-5            -      -      -   7.56   7.92 | guest: start 6.329140 mounted 6.337515 data 6.524984 services 6.571893 net 7.110 disk 7.072  start 6.88 listen 6.88 now 6.89 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET direct-5       address 8.06 lookup 9.37 answer 9.43
+ROW firmware-5       2.76      -      -  17.83  18.27 | guest: start 7.318156 mounted 7.322829 data 7.463703 services 7.504841 net 7.922 disk 7.935  start 7.74 listen 7.74 now 7.75 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min OC_FLAGS=--own-net-entitlement com.apple.security.uvm-names-network-interfaces
+NET firmware-5     address 18.35 lookup 19.65 answer 19.70
+ROW check-1          0.81   0.81   5.71   8.06   8.48 | guest: start 6.660649 mounted 6.668742 data 6.838560 services 6.886149 net 7.405 disk 7.363  start 7.26 listen 7.26 now 7.27 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=3 fresh_memory=2
+NET check-1        address 8.59 lookup 9.97 answer 10.03
+ROW ref-1               -      -      -   8.48   8.85 | guest: start 7.224216 mounted 7.232979 data 7.370025 services 7.410211 net 7.853 disk 7.892  start 7.72 listen 7.73 now 7.74 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET ref-1          address 8.97 lookup 10.31 answer 10.37
+ROW late-1              -      -      -   8.16   8.60 | guest: start 7.015292 mounted 7.028229 data 7.210961 services 7.269634 net 7.627 disk 7.826  start 7.51 listen 7.52 now 7.52 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 delay_above_mb=256 delayed_low=1
+NET late-1         address 8.73 lookup 10.04 answer 10.11
+ROW fresh-1             -      -      -   7.29   7.67 | guest: start 6.098845 mounted 6.106598 data 6.269982 services 6.314244 net 6.715 disk 6.770  start 6.57 listen 6.58 now 6.59 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 fresh_memory=1
+NET fresh-1        address 7.82 lookup 9.42 answer 9.49
+ROW both-1              -      -      -   6.67   7.21 | guest: start 5.450392 mounted 5.467852 data 5.670847 services 5.768710 net 6.192 disk 6.181  start 6.05 listen 6.06 now 6.07 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 delay_above_mb=256 delayed_low=1 fresh_memory=1
+NET both-1         address 7.27 lookup 9.05 answer 9.12
+ROW late-2              -      -      -   7.84   8.48 | guest: start 6.657947 mounted 6.666178 data 6.827167 services 6.868259 net 7.368 disk 7.484  start 7.18 listen 7.19 now 7.20 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 delay_above_mb=256 delayed_low=1
+NET late-2         address 8.93 lookup 10.63 answer 10.69
+ROW fresh-2             -      -      -   6.78   7.51 | guest: start 5.336346 mounted 5.344924 data 5.567925 services 5.641268 net 6.328 disk 6.210  start 6.06 listen 6.07 now 6.09 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 fresh_memory=1
+NET fresh-2        address 7.88 lookup 9.77 answer 9.83
+ROW both-2              -      -      -   6.25   6.78 | guest: start 4.970434 mounted 4.983004 data 5.195067 services 5.248412 net 5.824 disk 5.927  start 5.64 listen 5.65 now 5.66 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=0 delay_above_mb=256 delayed_low=1 fresh_memory=1
