@@ -103,6 +103,23 @@ Everything is: `kexts+link`, 512 MB of page structs at the start, an eighth of t
 `UVM_VMM_FAST_IPI=1`, and the rest of the page structs 5 s later by a thread that gives way. The one slow start of 6.61 s was slow in every stage from the root disk on, not in one
 place. The agent answers 0.1 s before the first command does. The memory setup shrinks from 1.8 to 0.9 s, the start of BSD from 1.0 to 0.4.
 
+### Pages that each change saves
+
+First uses of a page up to the first command's answer, one start each on one quick Mac (`508.log` on `vmm-logs/51641235054-kernel`, `UVM_VMM_TOUCHED`, `vmm/tools/pages.py`). The host hands them out one at a time,
+at 0.11 to 0.13 ms there, whoever asks, so this ranks the changes better than single times do. The times are from the same script and Mac, on which everything was quicker than anywhere before.
+
+| On top of the full set | Pages | Saved | Worth at 0.12 ms, s | First command, s |
+|---|---|---|---|---|
+| Nothing | 26,699 | | | 3.21, 2.78 |
+| Kexts left out and fixups done by the VMM (`kexts+link`) | 24,285 | 2,414 | 0.29 | 2.65 |
+| 512 MB of page structs at the start (`low`) | 25,074 | 1,625 | 0.20 | 2.86, 3.11 |
+| 2,048 disk buffers (`buf`) | 25,253 | 1,446 | 0.17 | 3.22, 2.61 |
+| An eighth of the page buckets (`hash`) | 25,694 | 1,005 | 0.12 | 3.15, 2.68 |
+| Freed pages first: `colors=1 clump_size=2` (`reuse`) | 26,016 | 683 | 0.08 | 3.52 |
+| Everything but the last (`most+link`) | 19,773 | 6,926 | 0.83 | 3.56, and 2.22, 2.90 in the next script |
+
+`UVM_VMM_PAGES_LATER=0` instead of 5000 isn't comparable: it counted 33,962 on a slow Mac on which the full set's put-off setup had begun as well (31,638).
+
 ### On a physical Mac
 
 **0.95 s by the table's last column, an estimate with a wide margin, 0.7 to 1.5: nobody has measured one.** How it's made: each first use taken out at the 0.12 ms it costs here
