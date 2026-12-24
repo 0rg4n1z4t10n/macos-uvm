@@ -23,6 +23,23 @@ and loginwindow are switched off.
 | CoreSimulatorService without a login session | starts as root, and starts simdiskimaged and SimulatorTrampoline | additions 1, 2 and 4 below; launchd makes the `user/0` domain by itself |
 | `simctl list devicetypes` | works | same |
 | `simctl list runtimes`, `list devices` | `Failed to create simulator device set` until `/var/root/Library/Developer` could be written; then works, 0.3 s | a work disk, and a link to it in the Data template |
+| `simctl boot`, iOS runtime over NFS | `Failed to start launchd_sim: could not bind to session, launchd_sim may have crashed or quit responding`, after 89 s; the kernel log shows launchd_sim crashed while loading its shared cache | - |
+| `simctl boot`, runtime and cache on the VM's disks | works: `Booted` after 81 to 94 s | runtime copied with `dd` (20.7 GB), cache on the work disk (3.7 GB), `tools/runtime.sh` |
+| iOS finishes starting, no GPU | yes: `bootstatus` ends, home screen on a screenshot. Between 11 and 18 min after `simctl boot`, with a device whose first start had been done on the host | nothing more |
+| The same with a new device | not finished after 25 min ("Data Migration", registering built-in apps); it was still moving | - |
+
+Without a Metal device iOS draws in software. The boot logo, icons and text are
+right; the wallpaper and two widgets were missing on the first screenshot.
+
+### Where the time goes
+
+The runner is itself a VM, so this is a VM in a VM with 4 virtual CPUs. The
+first start of a device takes 3 min on the runner's full macOS. While iOS was
+starting in our VM, `ps` showed iOS's `diagnosticd` at 80 to 96 % of a CPU,
+Recovery's own `diagnosticd` at 10 to 31 %, iOS's `lsd` (registering apps) at 20
+to 40 %, `CoreSimulatorBridge` at 10 to 21 %. Drawing (`backboardd` and
+`SimRenderServer`) took 60 to 85 % while the boot animation ran on a new
+device and 1 to 3 % later. So a log stream costs more than drawing.
 
 Problems on the way that weren't Xcode's:
 
@@ -33,6 +50,13 @@ Problems on the way that weren't Xcode's:
   setup script takes volume names from `ioreg`.
 - The network card had a wrong address in macOS (`vmm.patch`).
 - `pkill` needs `sysmond`, which Recovery lacks (now in `added.txt`).
+- Large NFS reads stalled for good after some minutes, twice.
+- User lookups fail: Recovery's opendirectoryd job registers only the `.api`
+  name, not `.libinfo` and `.membership`. xcodebuild made about 1,100 failed
+  lookups per run. Swapping in full macOS's job, `/System/Library/OpenDirectory`
+  and the user database kept every program waiting at boot, our shell included.
+
+Services of Recovery that the Simulator used or missed: `services-used.md`.
 
 ## What Recovery already has
 
