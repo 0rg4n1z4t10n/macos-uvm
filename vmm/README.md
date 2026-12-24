@@ -277,6 +277,10 @@ Times (kboot 044, one Mac, 4 GB, 4 CPUs, guest-init's agent as process 1, dyld u
 first command 9.2 to 13.4 s from VM start, average 11.4 s over five boots, against 22.6 and 26.7 s
 through firmware with the same image. Apple's own recovery image boots straight to launchd's services.
 
+The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
+serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s
+(median 12.6), shell after 26.4 to 36.2 s (median 28.1).
+
 Debug aids: `UVM_VMM_MEMDUMP=SECONDS,DIR` writes guest memory; `vmm/tools/kthreads.py` lists the kernel's
 threads in it with wait events and backtraces (offsets from the KDK's dSYM via `vmm/tools/kdkoffsets.py`);
 `UVM_VMM_PEEK=GPA,...`; `vmm/tools/kdkaddr.py`, `kcsym.py`, `kcdis.py`, `kcplist.py` read the collection
