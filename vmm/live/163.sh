@@ -4,6 +4,7 @@ t=$GITHUB_WORKSPACE/vmm/tools
 clang -O2 -o superalloc "$t/superalloc.c" && clang -O2 -o hvbench "$t/hvbench.c" -framework Hypervisor && codesign -f -s - --entitlements "$t/hv.entitlements" hvbench || exit 1
 say() { echo "== $(date -u +%T) $*"; sleep 9; }
 say "cost of one exit"; ./hvbench -t 40 -n 20000 exit
+say "several vCPUs touching memory at once"; ./hvbench -t 40 -m 128 par
 sudo purge; vm_stat | grep free
 say "host alone, 128 MB"; ./superalloc 128 32
 say "host alone, 1 GB"; ./superalloc 1024 64
