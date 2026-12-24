@@ -52,6 +52,43 @@ jobs:
           cat "$RUNNER_TEMP/out.1"
           grep -h -E '_us|ns_per' "$RUNNER_TEMP"/out.[23]
 
+  devices:
+    name: device tests and fuzzing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libblocksruntime-dev > /dev/null
+          # More random bits than this are too many for ThreadSanitizer.
+          sudo sysctl -q vm.mmap_rnd_bits=28
+          clang --version | head -1
+          echo "OUT=$RUNNER_TEMP/devices" >> "$GITHUB_ENV"
+      - name: Tests
+        run: vmm/hv/tests/run.sh plain
+      - name: Tests with the address and undefined behaviour sanitizers
+        if: ${{ !cancelled() }}
+        run: vmm/hv/tests/run.sh asan
+      - name: Tests with the thread sanitizer
+        if: ${{ !cancelled() }}
+        run: vmm/hv/tests/run.sh tsan
+      - name: Known inputs
+        if: ${{ !cancelled() }}
+        run: JOBS=$(nproc) vmm/hv/tests/run.sh corpus
+      - name: Look for new ones
+        if: ${{ !cancelled() }}
+        run: JOBS=$(nproc) vmm/hv/tests/run.sh fuzz 45
+      - name: Keep what was found
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.job }}
+          path: |
+            ${{ runner.temp }}/devices/*.found
+            ${{ runner.temp }}/devices/*.log
+
   qemu:
     name: the guests on QEMU (reference)
     runs-on: ubuntu-latest
