@@ -84,11 +84,11 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 613 | from the VM's start to a shell with all disks and launchd | 41 s |
 | 613 | app and its tests built for the Simulator | succeeded, 168 s |
 | 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
-| 614 | unit tests | RESULT614 |
-| 615 | UI test | RESULT615 |
-| 616 | app built for iPhone; signing | RESULT616 |
-| 617 | iPhone's start with and without `diagnosticd` | RESULT617 |
-| 618 | the VM's start with each addition | RESULT618 |
+| 614 | unit tests | not measured yet |
+| 615 | UI test | not measured yet |
+| 616 | app built for iPhone; signing | not measured yet |
+| 617 | iPhone's start with and without `diagnosticd` | not measured yet |
+| 618 | the VM's start with each addition | not measured yet |
 
 ### Where the time goes
 

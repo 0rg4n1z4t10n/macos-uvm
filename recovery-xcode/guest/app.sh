@@ -11,7 +11,13 @@ case $1 in
   test) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeTests test-without-building) ;;
   uitest) x+=(-destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO -only-testing:ProbeUITests test-without-building) ;;
 esac
-t=$SECONDS; "${x[@]}" > "/uvm/work/$1.log" 2>&1; rc=$?
+t=$SECONDS; "${x[@]}" > "/uvm/work/$1.log" 2>&1 & p=$!
+while sleep 5; kill -0 $p 2> /dev/null; do
+  [ $(((SECONDS - t) % 120)) -lt 5 ] || continue
+  echo "-- $((SECONDS - t)) s: $(tail -1 "/uvm/work/$1.log" | cut -c1-160)"
+  ps axo %cpu,time,command | sort -rn | head -4 | sed -E 's|/[^ ]*/||' | cut -c1-90
+done
+wait $p; rc=$?
 echo "$1: rc $rc after $((SECONDS - t)) s"
 grep -E "error:|fatal|\*\*|Test [Cc]ase|Test run|Executed|✔|✘" "/uvm/work/$1.log" | cut -c1-250 | tail -25
 [ $rc = 0 ] || tail -15 "/uvm/work/$1.log" | cut -c1-250
