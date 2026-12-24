@@ -52,3 +52,23 @@ folder. A command starts after about 4 s. Needs `qemu-system-x86`,
 
 It loads `kvm_amd` with `npt=0`: with nested paging a guest that starts in real
 mode never leaves `KVM_RUN` (QEMU 8.2.2, same with one CPU).
+
+## Test kernel
+
+    vmm/kvm/testkernel.sh [-b qemu|uvm] [-c cpus] [-m megabytes] [-n starts] [-j jobs] [-a arguments]
+
+A freestanding multiboot kernel (`testkernel/`, builds with gcc or clang and no
+other files) that uses what a guest uses of a VMM: CPUID, exceptions, MSRs,
+port and MMIO instruction forms, local APIC, IO-APIC, 8259, PIT, RTC, HPET, PM
+timer, PCI, a virtio-rng with INTx and MSI-X, and up to 32 CPUs. It prints
+`ok`, `FAIL` or `skip` with a name per check, then `DONE pass= fail= skip=`, and
+turns the VM off over ACPI. An interrupt that never comes or an unexpected
+exception fails its check and the rest still runs.
+
+Arguments: `only=smp-*,pci-enumerate`, `skip=...`, `quiet` (failures only),
+`stay` (halt at the end instead of turning off), `noform=movd_load` (leave out an
+MMIO instruction form), `kvm` (the host's KVM emulates MMIO, which knows no
+`movd`, `movss` and `movq`; found by itself under QEMU).
+
+If the VMM stops the guest, the last `run` or `form` line names what it was at.
+CI runs it on QEMU with KVM as well, to tell a wrong check from a wrong VMM.
