@@ -1,6 +1,6 @@
 # uvm-init, the guest's process 1 and base services. On macOS: make -> build/uvm-init
-# (universal). Elsewhere: make CROSS=1 (python3's ziglang package), or make linux for
-# the parts that also run on Linux (agent, dns, net's logic; for the tests).
+# (universal). Elsewhere: make CROSS=1 build/uvm-init-x86_64 (python3's ziglang package).
+# make build/agent-linux is the agent alone, for test_agent.py on Linux.
 CFLAGS ?= -Os -g0
 CFLAGS += -std=gnu11 -Wall -Wextra
 MIN    := 12.0
@@ -40,6 +40,11 @@ build/uvm-ifname.dylib: build/ifname-x86_64 build/ifname-arm64
 build/lookup: build/lookup-x86_64 build/lookup-arm64
 	lipo -create -output $@ $^
 	codesign -f -s - $@
+
+build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c json.c $(HDR)
+	mkdir -p build
+	echo 'int agent_main(int, char **); int main(int c, char **v) { return agent_main(c - 1, v + 1); }' > build/agent-main.c
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm
 
 clean: ; rm -rf build
 .PHONY: all clean

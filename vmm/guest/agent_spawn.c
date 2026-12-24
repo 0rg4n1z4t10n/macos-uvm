@@ -1,7 +1,9 @@
 #ifdef __APPLE__
 #define _DARWIN_C_SOURCE
 #else
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #endif
 #include "agent_int.h"
 

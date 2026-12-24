@@ -16,16 +16,16 @@ DISABLE=${DISABLE:-"WindowServer /System/Installation/ LCA\.app Recovery\.app lo
 sys=/tmp/uvm-rsys pre=/tmp/uvm-rpre
 t0=$SECONDS
 lap() { echo "mkrecovery: $1 at $((SECONDS - t0)) s"; }
-[ -n "${UNCOMPRESS:-}" ] && size=4g || size=""
+[ -n "${UNCOMPRESS:-}" ] && size=$((4 << 30)) || size=""
 disk=""
 cleanup() { sudo umount "$sys" "$pre" >/dev/null 2>&1 || true; [ -n "$disk" ] && hdiutil detach -force "$disk" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 rm -f "$out"; cp -c "$src" "$out" 2>/dev/null || cp "$src" "$out"
-[ -n "$size" ] && truncate -s "$size" "$out"
+[ -n "$size" ] && python3 "$here/gptgrow.py" "$out" "$size"
 disk=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage "$out" | awk 'NR==1 {print $1}')
 if [ -n "$size" ]; then
   store=$(diskutil list "$disk" | awk '$2 == "Apple_APFS" {print $NF; exit}')
-  diskutil apfs resizeContainer "$store" 0 > /tmp/uvm-resize.txt 2>&1 || { cat /tmp/uvm-resize.txt; exit 1; }
+  diskutil apfs resizeContainer "$store" 0 > /tmp/uvm-resize.txt 2>&1 || { cat /tmp/uvm-resize.txt; exit 1; }; tail -4 /tmp/uvm-resize.txt
   lap "container grown"
 fi
 vols=$(python3 "$here/volumes.py" "$disk")
