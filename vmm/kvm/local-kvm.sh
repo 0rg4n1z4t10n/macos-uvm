@@ -89,7 +89,7 @@ timeout --foreground "$limit" qemu-system-x86_64 \
 	-accel tcg,thread=multi -cpu max,la57=off -smp "$cpus" -m "$mem" \
 	-nodefaults -no-user-config -display none -no-reboot \
 	-kernel "$root/boot/vmlinuz-$version" -initrd "$initrd" \
-	-append "console=ttyS0 quiet panic=-1 mitigations=off uvm.run=$run" \
+	-append "console=ttyS0 $([ -n "$verbose" ] && echo loglevel=7 || echo quiet) panic=-1 mitigations=off uvm.run=$run" \
 	-serial "file:$run/console" \
 	-device virtio-serial-pci -chardev stdio,id=out,signal=off -device virtconsole,chardev=out \
 	-fsdev local,id=host,path=/,security_model=passthrough,multidevs=remap \

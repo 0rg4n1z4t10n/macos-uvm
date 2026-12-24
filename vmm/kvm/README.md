@@ -50,6 +50,12 @@ Boots Ubuntu's kernel in QEMU TCG, whose `max` CPU emulates AMD SVM, loads
 folder. A command starts after about 4 s. Needs `qemu-system-x86`,
 `busybox-static`, `cpio`, `kmod`, `zstd` and root (for the 9p mount).
 
+Compiling in there is about 20 times slower than outside, so build first: run
+`testkernel.sh -o FOLDER` once outside and again inside with the same folder.
+An interrupt that waits when the guest runs `sti; hlt` sometimes arrives before
+the `hlt` there, which then sleeps until the next one (the test kernel's
+`sti-hlt-pending`); the runners' CPUs do not do that.
+
 It loads `kvm_amd` with `npt=0`: with nested paging a guest that starts in real
 mode never leaves `KVM_RUN` (QEMU 8.2.2, same with one CPU).
 
