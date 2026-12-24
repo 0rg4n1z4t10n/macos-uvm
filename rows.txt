@@ -1,0 +1,30 @@
+HOST plain-1 cpuid 6.97 us, first use of a page 3.15 us, arithmetic 41 ms
+ROW plain-1        3.04 3.15 3.03 | guest: start 2.540048 process-1 1.856900 init 2.066562 mounted 2.543698 services 2.555815 data 2.628359 net 2.768 agent start 2.634463 listen 2.638205 now 2.641587
+CFG plain-1 0
+HOST layer-1 cpuid 5.87 us, first use of a page 1.89 us, arithmetic 40 ms
+ROW layer-1        2.41 2.53 2.48 | guest: start 2.030926 process-1 1.544226 init 1.726535 mounted 2.032720 services 2.037669 data 2.082868 net 2.185 agent start 2.087012 listen 2.090693 now 2.095081
+CFG layer-1 1
+HOST plain-2 cpuid 5.57 us, first use of a page 1.88 us, arithmetic 38 ms
+ROW plain-2        2.39 2.48 2.44 | guest: start 2.009158 process-1 1.474067 init 1.653046 mounted 2.010987 services 2.015956 data 2.059768 net 2.150 agent start 2.063919 listen 2.067968 now 2.074833
+CFG plain-2 1
+HOST layer-2 cpuid 6.53 us, first use of a page 2.88 us, arithmetic 42 ms
+ROW layer-2        2.45 15.55 15.50 | guest: start 2.113393 process-1 1.551979 init 1.762037 mounted 2.115399 services 2.121685 data 2.161588 net 2.247 agent start 2.164927 listen 2.168916 now 2.172266
+CFG layer-2 0
+HOST plain-3 cpuid 6.00 us, first use of a page 4.18 us, arithmetic 38 ms
+ROW plain-3        2.27 2.35 2.27 | guest: start 1.874246 process-1 1.386491 init 1.545819 mounted 1.876442 services 1.882024 data 1.924883 net 2.015 agent start 1.928573 listen 1.932474 now 1.937565
+CFG plain-3 0
+HOST layer-3 cpuid 6.46 us, first use of a page 2.91 us, arithmetic 39 ms
+ROW layer-3        2.40 15.92 15.84 | guest: start 1.949223 process-1 1.463903 init 1.661191 mounted 1.950913 services 1.955972 data 1.996714 net 2.090 agent start 2.001002 listen 2.005788 now 2.011025
+CFG layer-3 1
+HOST plain-4 cpuid 5.59 us, first use of a page 2.11 us, arithmetic 38 ms
+ROW plain-4        2.41 2.51 2.46 | guest: start 2.009144 process-1 1.477522 init 1.674228 mounted 2.011323 services 2.017070 data 2.056971 net 2.165 agent start 2.061089 listen 2.065296 now 2.071371
+CFG plain-4 1
+HOST layer-4 cpuid 5.86 us, first use of a page 2.31 us, arithmetic 39 ms
+ROW layer-4        2.46 15.46 15.41 | guest: start 2.017460 process-1 1.546211 init 1.715948 mounted 2.019887 services 2.026029 data 2.071775 net 2.201 agent start 2.076695 listen 2.082743 now 2.108325
+CFG layer-4 0
+HOST plain-5 cpuid 5.87 us, first use of a page 2.41 us, arithmetic 37 ms
+ROW plain-5        3.67 3.81 3.77 | guest: start 3.267875 process-1 2.415158 init 2.805780 mounted 3.270472 services 3.278427 data 3.342497 net 3.511 agent start 3.353377 listen 3.368733 now 3.386230
+CFG plain-5 0
+HOST layer-5 cpuid 6.09 us, first use of a page 2.03 us, arithmetic 39 ms
+ROW layer-5        2.47 15.42 15.37 | guest: start 2.026983 process-1 1.533983 init 1.715009 mounted 2.029171 services 2.034971 data 2.081603 net 2.179 agent start 2.085317 listen 2.088071 now 2.106042
+CFG layer-5 1
