@@ -1,0 +1,2 @@
+cd "$OUT"; g=$GITHUB_WORKSPACE/recovery-xcode/tools/gsh.py
+for i in 1 2 3; do $g -t 30 'date; cat /tmp/device.txt | cut -c1-200; tail -2 /uvm/work/device.log | cut -c1-120; ls /uvm/work/dd/Build/Products/*; ps axo pid,ppid,stat,%cpu,time,command | grep -E "actool|AssetCat|ibtoold|xcodebuild|CoreSim|swift-front" | grep -v grep | sed -E "s#/uvm/xcode/Xcode.app/Contents/Developer#DEV#g" | cut -c1-170'; sleep 15; done
