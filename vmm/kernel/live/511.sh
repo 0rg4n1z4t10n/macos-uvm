@@ -1,13 +1,18 @@
-# Where the time of the best set goes (most+link): the kernel's own trace, then with the VMM's samples; a Mac was lost at the start of the latter in 505, so it comes late.
-# A traced start (both-1 in 497) ended by itself 0.4 s after the kernel's entry. Short starts, traced and not, each stopped after 2 s:
-# does it come back, and only with tracing? The VMM's messages are in log/short-*.txt.
+# While five programs lock 500 MB each at once, the agent gave no answer for 15 s in 509, with either timing of the page setup (three of four starts). Does it come back, and how
+# long does each answer take? Then UVM_VMM_LAZY_TIMER: whether every timer still goes off on time (guest/naps.c), without it and with it, and its time.
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-KIND=kt try most+link t; sleep 10; KIND=prof try most+link p
-short() {
-  local n=$1 d=vm-hfs-short; mkdir -p "$d"; ln -sf "$main/log/short-$n-$2.txt" "$d/vmm.err"; cp kit/boot.kc "$d/"; sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' hfs/image.json | head -1 > "$d/boot-uuid"
-  if [ "$2" = traced ]; then export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10 BOOT_ARGS="$bootargs $kdebug"; else unset UVM_VMM_PROF BOOT_ARGS; fi
-  VMDIR=$d "$B/direct-boot.sh" hfs/disk.img "$d" > /dev/null; sleep 2.2
-  if pgrep '^uvm-vmm-core' > /dev/null; then echo "$n $2 ok"; else echo "$n $2 ENDED"; tail -40 "$d/vmm.err"; fi
-  "$B/direct-boot.sh" --stop "$d" > /dev/null 2>&1; rm -f "$d/prof"
+alive() {
+  local d=vm-hfs-$1-v i t; HELD=1 try "$1" v; [ -s "$d/ready.json" ] || return 1
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 200 -- /bin/sh -c "for i in 1 2 3 4 5; do /tmp/memnow -n 500 & done > /tmp/locks 2>&1; sleep 1" &
+  for i in $(seq 40); do t=$(python3 -c 'import time; print(time.time())'); sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 60 -- /usr/bin/uptime > alive.txt 2>&1
+    python3 -c 'import sys, time; print("ALIVE", sys.argv[1], sys.argv[2], "%.1f s" % (time.time() - float(sys.argv[3])), open("alive.txt").read().strip()[-90:])' "$1" "$i" "$t"; sleep 2; done
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 60 -- /bin/sh -c 'cat /tmp/locks; vm_stat | head -8; /usr/sbin/sysctl kern.memorystatus_level'; kill %1 2> /dev/null; down "hfs-$1-v"
 }
-for i in $(seq 12); do short "$i" traced; short "$i" plain; done
+alive full
+naps() {
+  local d=vm-hfs-$1-n; HELD=1 try "$1" n; [ -s "$d/ready.json" ] || return 1
+  sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/naps" /tmp/naps
+  sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
+}
+naps full; naps lazy && grep -q "50.0 s" "$main/log/naps-lazy.txt" && turns 2 full lazy
+grep -h "kcboot: the timer" "$main/log/vmm-lazy-n.txt"; cat log/rows.txt
