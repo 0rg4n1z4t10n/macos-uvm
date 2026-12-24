@@ -193,6 +193,51 @@ and call the same scripts from there, with FW and OSXKVM set as in the
 
 `ci/recovery-run.sh` is the one-shot version used by the `uvm-vmm` job.
 
+### Boot time work: where each piece stands (2026-12-24 01:40Z)
+
+Live session 4 is run 51470727310; its logs are on branch `vmm-logs/51470727310-live`
+(scripts `vmm/live/025.sh` to `035.sh`). Times are from VMM start on the host clock,
+one Intel runner, single boots unless noted.
+
+- **Process 1 instead of launchd** (`PID1=1` for `mkrecovery.sh` / `vm-up.sh`,
+  `recovery/pid1.sh` installed as `/sbin/launchd`, Apple's moved to `/sbin/launchd.apple`):
+  boots and answers. Shell ready at 35.0 s, 8 s after the kernel starts, first command in
+  1 s, 13 processes (028.log). Launchd with only our job (`DISABLE=.`): 47.3 s; the image
+  with recovery's services: 47.7 s. Repeats (three each, interleaved) are in 033.sh.
+  `kill -USR1 1` hands process 1 to Apple's launchd (pid1.sh `to_launchd`); untested
+  until 033 runs.
+- **Where the 35 s go** (028.log): 9 s before the firmware's first output, 10 s OpenCore and
+  boot.efi, 9 s kernel to `load_init_program`, 5 s to pid1.sh's first line, 2 s for its
+  RAM volume.
+- **virtio-net MAC**: macOS reads virtio config at offset 24 once the device has an MSI-X
+  capability; uvm-vmm moves it there only when MSI-X is enabled (as the legacy spec and
+  Linux expect). `-W` (MSI, no MSI-X capability) gives the guest its real MAC: DHCP and
+  ping to the host work (027.log). Name lookups don't yet (curl can't resolve github.com).
+  `vm-up.sh` takes `VMM_FLAGS=-W`.
+- **virtio-blk disks** (`RECDEV`/`OCDEV`/`DATADEV=virtio-blk`): the kernel banner comes
+  1.5 to 3 s sooner (029.log), but AppleVirtIO's block driver then panics with a divide
+  error; that run had no `-W`, so the same layout bug is the likely cause. 032.sh retries
+  with `-W`.
+- **No framebuffer** (`FB=0`): boots; shell 50 s vs 56 s with it, one boot each (027.log).
+  OpenCore without its log (`OC_LOG=`): no change (029.log).
+- **vsock**: recovery's AppleVirtIO attaches `AppleVirtIOSocket` to uvm-vmm's virtio-sock
+  (`VSOCK=1`, device on slot 7, host socket `VMDIR/vsock/connect`). `recovery/vsockd.pl`
+  (started by init.sh, port 1024; first line = command, rest = its stdin, one 0x06 byte
+  acknowledges) listens in the guest, but the host's connection (`ci/vsock.py`) gets no
+  answer (030.log). `UVM_VMM_VSOCK_DEBUG=1` logs the device's protocol to vmm.err; 035.sh
+  tries both directions with it.
+- **Serial shell**: `shell.sh` timeouts now kill the command's process tree by PID
+  (recovery has no sysmond, so pkill can't work).
+- **Timed trials**: `ci/trial.sh TAG VAR=VALUE...` boots once and prints a row with the
+  first firmware output, kernel banner, process 1, init, shell and first vsock answer.
+- **Direct kernel entry** (this thread): `UVM_VMM_KDUMP=DIR` captures registers and guest
+  memory when the kernel switches itself to 64-bit mode right after boot.efi's hand-over;
+  `UVM_VMM_KLOAD=DIR` starts a VM from that capture; `tools/kentry.py DIR` prints boot_args,
+  the EFI memory map and the device tree. The capture holds Apple's code and stays on the
+  runner. XNU (`osfmk/i386/i386_init.c`) slides the kext collection itself, so a loader
+  only has to place it, fill boot_args and a device tree, and enter `_start` in 32-bit
+  protected mode with paging off and boot_args in eax.
+
 ## What CI can't do
 
 Hosted runners can't `screencapture` (no screen-recording grant), and this
