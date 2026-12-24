@@ -1,0 +1,2 @@
+hostbench: first touch 1 GiB 500 ms, memset 1 GiB 40 ms, 300M multiply-adds 570 ms, read 512 MB uncached 700 ms
+hostbench: first touch 1 GiB 500 ms, memset 1 GiB 40 ms, 300M multiply-adds 570 ms, read 512 MB uncached 700 ms

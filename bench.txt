@@ -1,0 +1,12 @@
+BLOCK standin2 add1-1  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:first 4.15 4.16 0.40
+START 1 add:first 4.15 4.16 0.40
+START 2 add:firmware 3.55 3.56 0.40
+START 3 add:smc 3.50 3.51 0.40
+START 4 add:screen 3.30 3.31 0.40
+START 5 add:smc 3.50 3.51 0.40
+START 6 add:firmware 3.55 3.56 0.40
+START 7 add:first 4.15 4.16 0.40
+HOST 500 40 570 700
+DONE

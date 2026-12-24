@@ -1,0 +1,2 @@
+ROW tag                fw kernel  load1  ready    cmd
+ROW 2-add-firmware   1.00   2.00      -   3.55   3.56 | guest: services 1.1 net 1.5 | BOOT_TIMEOUT=200 CPUS=4 MEM=4G FWNAME=BHYVE-min SMC= FB=1 BOOT_ARGS=serial=3 NETKEY= NETKEY=
