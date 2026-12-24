@@ -15,7 +15,7 @@ for r in 61 62 63 64 65; do
     down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
   done
 done > log/173-boots.txt; grep -c ROW log/173-boots.txt
-python3 "$H/ci/marks.py" log/rows.txt apple quiet aside; grep "NET.*-6[0-9] " log/173-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-6[0-9] " log/rows.txt) apple quiet aside; grep "NET.*-6[0-9] " log/173-boots.txt
 sed 's/[0-9.]* ms/N ms/' log/173-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/173-quiet.txt > q.txt; diff a.txt q.txt && echo same answers; cut -c1-160 log/173-quiet.txt
 vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
 for v in now sign; do
