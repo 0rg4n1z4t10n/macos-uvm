@@ -406,6 +406,9 @@ kernel_reads(const char *key, uint32_t len)
 	static const char *const prefixes[] = {"OS", "IO", "_", "Apple", "kOS", "ModuleIndex", "CFBundleIdentifier",
 	    "CFBundleVersion", "CFBundleExecutable", "CFBundlePackageType", "CFBundleUEXTExecutable", "CFBundleDriverKitUUID"};
 
+	/* The exclude list's second half, 0.8 of the 4.3 MB of Apple's list: only user space reads it, from the bundle. */
+	if (equal(key, len, "OSKextSigExceptionHashList"))
+		return 0;
 	for (size_t i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]); i++)
 		if (len >= strlen(prefixes[i]) && memcmp(key, prefixes[i], strlen(prefixes[i])) == 0)
 			return 1;

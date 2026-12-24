@@ -5,11 +5,11 @@
 # chunk: 16 MB of page structs instead of 1 GB at a time when a driver asks for contiguous memory (small_page_chunks in kcboot.c).
 # ahci: the disks on AHCI instead of virtio-blk. slots: that with 4 command slots per disk instead of 32.
 # link: kcboot leaves __LINKEDIT out, so there is nothing to free (without keepsyms=1).
-# trim: object numbers that nothing refers to taken out of the kext list. best: chunk, link and trim.
+# trim: entries for matching devices that this VM can't have, and keys the kernel doesn't read, taken out of the kext list (linux/KEXT-LIST.md). best: chunk, link and trim.
 # low: best with 512 MB below 4 GB instead of 3, so max_valid_dma_addr isn't needed. nbuf2048: best with 2048 buffer headers instead of 16384.
-# nousb: best without the USB drivers' entries for matching (linux/KEXT-LIST.md).
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
 # The other names are collections that kcdrop.py makes from the shipped one by leaving drivers out of its property lists.
+export UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"
 ahci="OCDEV=ahci-hd RECDEV=ahci-hd DATADEV=ahci-hd"
 best() { local kc=$1 tag=$2; shift 2; quick "$kc" "$tag" UVM_VMM_PAGE_CHUNK=1 UVM_VMM_LINKEDIT=0 UVM_VMM_TRIM=1 BOOT_ARGS="${quick/ keepsyms=1/}" "$@"; }
 drop() {
@@ -29,7 +29,6 @@ try() {
     best) best image "best-$2" ;;
     low) best image "low-$2" UVM_VMM_LOWMEM=512 BOOT_ARGS="serial=0 delay_above_gb=1" ;;
     nbuf2048) best image "nbuf2048-$2" BOOT_ARGS="${quick/ keepsyms=1/} nbuf=2048" ;;
-    nousb) best image "nousb-$2" UVM_VMM_DROP_CLASSES='IOUSB*,IOHIDInterface' ;;
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
     all) best image "alldrivers-$2" ;;
     *) drop "$1"; best "drop-$1" "$1-$2" ;;
