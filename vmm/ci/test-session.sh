@@ -44,7 +44,7 @@ ok "one that ran its session isn't, whatever became of the spare" '[ "$(over "co
 ok "nor is one that failed or was cancelled" '[ "$(over "completed failure" "Set up job\\n")$(over "completed cancelled" "(no machine)\\n")" = 00 ]'
 
 session() {
-  git clone -q -b "$name" "$t/origin.git" "$w/$1"
+  git clone -q -b "$name" "$t/origin.git" "$w/$1"; git -C "$w/$1" checkout -q "$first"
   ( cd "$w/$1" && GITHUB_WORKSPACE=$w/$1 GITHUB_REF_NAME=$name GITHUB_TOKEN=tok GITHUB_REPOSITORY=x/y GITHUB_RUN_ID=7 \
       GITHUB_RUN_ATTEMPT=$2 VMM=$w/$1/vmm exec setsid timeout "$3" bash "$live" ) > "$w/$1.out" 2>&1
 }
@@ -57,19 +57,22 @@ going_on() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER
   cp "$here/../../$2" "$2"; cp "$here"/check/scripts.py vmm/ci/check/
   printf '#!/bin/bash\n' > vmm/ci/vm-down.sh; printf '#!/bin/bash\necho HOST\n' > vmm/hosts/whoami.sh; chmod +x vmm/ci/vm-down.sh vmm/hosts/whoami.sh
   printf 'first=1\nsetup="001"\n' > "$3"
-  echo 'echo built > made; echo one' > "$4/001.sh"
-  echo 'echo two' > "$4/002.sh"
+  git add -A; git commit -qm start; first=$(git rev-parse HEAD)
+  echo 'echo built > made; echo one; sleep 6' > "$4/001.sh"
+  printf '#now\necho two\n' > "$4/002.sh"
   echo '[ -f "$FAKE/second" ] || sleep 100; cat made; echo three' > "$4/003.sh"
-  echo 'if true; then echo four' > "$4/004.sh"
-  echo stop > "$4/005.sh"
+  printf '#now\ncat log/004-lost*.log; echo four\n' > "$4/004.sh"
+  echo 'if true; then echo five' > "$4/005.sh"
+  echo stop > "$4/006.sh"
   git add -A; git commit -qm x; git remote add origin "$t/origin.git"; git push -q origin "HEAD:refs/heads/$name"
-  session mac1 1 26
-  ok "$name: the first Mac ran 1 and 2 and was cut off in 3" 'logs 002.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit"'
+  session mac1 1 30
+  ok "$name: the first Mac ran 1 and 2, was cut off in 3, with 4 beside it" 'logs 001.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit" && logs 004.log | grep -q "^four"'
   touch "$w/second"; session mac2 2 60
   ok "$name: the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
   ok "$name: went on with 3, which found what the setup made" 'logs 003.log | grep -q "^built" && logs 003.log | grep -q "^three"'
   ok "$name: kept the first Mac's logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q "ready at"'
-  ok "$name: reported the syntax error in 4 and went on" 'logs 004.log | grep -q "not run" && grep -q "stopped by script 5" $w/mac2.out'
+  ok "$name: 4 saw what became of its first try" '[ "$(logs 004.log | grep -c "^four")" = 2 ]'
+  ok "$name: reported the syntax error in 5 and went on" 'logs 005.log | grep -q "not run" && grep -q "stopped by script 6" $w/mac2.out'
   ok "$name: ran 2 only once" '! ls $w/mac2/out/cmd-2.sh 2> /dev/null'
   [ $fails = 0 ] || tail -20 "$w"/mac?.out
   exit $fails

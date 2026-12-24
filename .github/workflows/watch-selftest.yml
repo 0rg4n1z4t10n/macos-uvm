@@ -17,6 +17,18 @@ jobs:
     steps:
       - run: echo "attempt $GITHUB_RUN_ATTEMPT"
 
+  claim:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/uvm-claims/$GITHUB_RUN_ID-old" -f sha=953ebcb6d90750169f563d51f3bc436a5b4cc8b5 || echo "refused, as expected"
+          for won in 1 ""; do
+            GITHUB_OUTPUT=$PWD/out vmm/ci/claim.sh && [ "$(tail -1 out)" = "won=$won" ] || exit 1
+          done
+
   pretend:
     needs: before
     name: selftest (ask 0)

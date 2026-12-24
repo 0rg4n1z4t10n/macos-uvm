@@ -45,12 +45,17 @@ sound() {
 if [ "$attempt" -gt 1 ] && tgit clone -q --depth 1 -b "vmm-logs/$GITHUB_RUN_ID-$LIVE_NAME" "https://github.com/$GITHUB_REPOSITORY" "$OUT/before" 2>/dev/null; then
   rm -rf "$OUT/before/.git"; cp -R "$OUT/before/." "$OUT/log/"; rm -rf "$OUT/before"
   mv "$OUT/log/ready.txt" "$OUT/log/ready-$((attempt - 1)).txt"
+  tgit -C "$root" fetch -q --depth 1 origin "$branch" && git -C "$root" checkout -qf FETCH_HEAD
   while [ -f "$OUT/log/$(printf %03d $n).log" ]; do
     cut=$OUT/log/$(printf %03d $n).log
     if ! grep -q '^\[exit ' "$cut" && [ "$(head -1 "$root/$LIVE_DIR/$(printf %03d $n).sh")" != "#now" ]; then
-      mv "$cut" "${cut%.log}-lost$((attempt - 1)).log"; break
+      break
     fi
     n=$((n + 1))
+  done
+  for cut in "$OUT"/log/[0-9][0-9][0-9].log; do
+    s=${cut##*/}; s=${s%.log}
+    [ -f "$cut" ] && [ $((10#$s)) -ge $n ] && mv "$cut" "${cut%.log}-lost$((attempt - 1)).log"
   done
   for s in ${setup:-}; do [ $((10#$s)) -lt $n ] && todo+=($((10#$s))); done
 fi
