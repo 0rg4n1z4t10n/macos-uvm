@@ -1,4 +1,3 @@
-#now
-# 190 waits for a build that doesn't exist (a README line had changed the folder's hash): end that wait and fetch the build there is.
-pkill -f ci/get-bins.sh; sleep 1
-"$GITHUB_WORKSPACE/vmm/ci/get-bins.sh"
+# After a restart: keep what 192 said on the lost Mac, so that 192 knows what not to try again.
+[ -f log/192.log ] && ! grep -q '^\[exit ' log/192.log && mv log/192.log "log/192-lost-$(date -u +%H%M).log"
+ls log
