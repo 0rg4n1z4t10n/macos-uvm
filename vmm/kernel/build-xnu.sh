@@ -253,6 +253,8 @@ build_libfirehose() {
 stage_headers() {
 	mkdir -p "$KINC/TrustCache" "$KINC/CodeSignature"
 	install -m 0644 "$SRC"/TrustCache/*.h "$KINC/TrustCache/"
+	sed -e '/^typedef struct _TrustCache {/,/^}/{/\*prev;/d;s/^\( *\)TCType_t type;/&\
+\1bool tombstoned;/;}' "$SRC/TrustCache/Types.h" >"$KINC/TrustCache/Types.h"
 	install -m 0644 "$HERE/include/CodeSignature/Entitlements.h" "$KINC/CodeSignature/"
 	logged "$LOGS/installhdrs.log" xnu_make installhdrs "$SRC/xnu" "$TOOLS/obj/xnu-headers" RELEASE 0 "$ROOT"
 	logged "$LOGS/libfirehose_kernel.log" build_libfirehose
@@ -302,7 +304,7 @@ stage_key() {
 	case "$1" in
 	fetch) printf '%s\n' "$XNU_COMMIT $MIG_COMMIT $AVAILABILITY_COMMIT $DISPATCH_COMMIT $TRUSTCACHE_COMMIT" ;;
 	deps) stage_key fetch; toolchain_id ;;
-	headers) stage_key deps; shasum -a 256 <"$HERE/include/CodeSignature/Entitlements.h" ;;
+	headers) stage_key deps; shasum -a 256 <"$HERE/include/CodeSignature/Entitlements.h"; echo tombstoned ;;
 	kernel)
 		stage_key headers
 		# shellcheck disable=SC2086

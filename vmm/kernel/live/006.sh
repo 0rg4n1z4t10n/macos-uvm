@@ -1,22 +1,17 @@
-# Memory: how its size and the way the host backs it change the boot. Three rounds, interleaved.
-# "fast" is the firmware thread's uvm-vmm-core (branch claude/fast-firmware-d8azl1).
-cd "$OUT"
-T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
+# Smaller kernel collections with Apple's own kernel: the kexts a normal boot loads, then the minimal set.
+cd "$OUT"; . ./kdkroot.txt; export KDKROOT
+K="$GITHUB_WORKSPACE/vmm/kernel"; T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
-git clone -q --depth 1 -b claude/fast-firmware-d8azl1 "https://github.com/$GITHUB_REPOSITORY" fast && git -C fast log -1 --oneline
-make -C fast/vmm/hv -j"$(sysctl -n hw.ncpu)" build/uvm-vmm-core > fast.log 2>&1 || grep -A3 error fast.log | head -20
-F=$OUT/fast/vmm/hv/build/uvm-vmm-core
+"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
+awk '{print $1}' log/loaded.txt | grep '^com\.apple' | grep -v '^com\.apple\.kpi\.' > kc/loaded.txt; wc -l kc/loaded.txt kc/minimal.txt
+for s in loaded minimal; do
+  "$K/mkkc.sh" "$KDKROOT/System/Library/Kernels/kernel" kc/$s.txt kc/$s.kc > log/mkkc-$s.txt 2>&1 || { echo "== $s: no collection"; grep -i -E "error|could not|missing|not found|undefined" log/mkkc-$s.txt | head -30; tail -5 log/mkkc-$s.txt; continue; }
+  python3 "$K/kcinfo.py" kc/$s.kc --kdk "$KDKROOT" --names > log/kc-$s.txt; head -16 log/kc-$s.txt
+done
 echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
-for v in a b c; do
-  "$T" 4g-$v "${base[@]}"
-  "$T" 3g-$v "${base[@]}" MEM=3G
-  "$T" 2g-$v "${base[@]}" MEM=2G
-  "$T" delay3-$v "${base[@]}" BOOT_ARGS="serial=3 delay_above_gb=3"
-  [ -x "$F" ] || continue
-  export VMM_CORE=$F
-  "$T" fast-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1
-  "$T" fast2m-$v "${base[@]}" UVM_VMM_RUN_UNTIL=1 UVM_VMM_MEM=superpage UVM_VMM_MEM_MB=2048
-  grep -h -i "superpage\|2 MB" vm/vmm.err | head -3
-  "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; unset VMM_CORE
-done 2>&1 | grep -v "Terminated\|sleep 0.05\|vsock.py\|^done"
-for f in 4g fast fast2m delay3; do echo "== $f"; grep -h "init/release time\|delaying init" log/serial-$f-?.log; done
+for s in loaded minimal; do
+  [ -f kc/$s.kc ] || continue
+  "$K/kc.sh" put vm/uvmrec.cdr kc/$s.kc
+  BOOT_TIMEOUT=120 "$T" kc-$s "${base[@]}"
+  grep -q "UVM-SHELL ready" vm/serial.log || { grep -a -n "panic\|Waiting\|Still waiting" vm/serial.log | head; tail -25 vm/serial.log | cut -c1-180; }
+done
