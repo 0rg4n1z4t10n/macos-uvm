@@ -2,7 +2,6 @@
 # entries and property names under Apple's kernel and under ours, same drivers, same firmware path, serial=0.
 . ./kdkroot.txt; export KDKROOT; K="$GITHUB_WORKSPACE/vmm/kernel"
 VMDIR=$OUT/best/vm "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-"$K/mkkc.sh" "$KDKROOT/System/Library/Kernels/kernel" "$K/sets/loaded.txt" kc/apple-loaded.kc > log/mkkc-apple.txt 2>&1
 . "$K/direct.sh"
 for k in apple serial; do
   down; cp -c rec-dyld.cdr "rec-$k.cdr" && "$K/kc.sh" put "rec-$k.cdr" "$main/kc/$k-loaded.kc" > /dev/null || exit 1
