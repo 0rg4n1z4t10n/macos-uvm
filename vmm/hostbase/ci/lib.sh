@@ -13,13 +13,14 @@ guest() { local t=$1; shift; ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "vm-$t"
 steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
 # boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.
 boot() {
-  local tag=$1 dir=vm-$1 w; shift
+  local tag=$1 dir=vm-$1 w g; shift
   mkdir -p "$dir/vsock"; rm -f "$dir/ready.json" "$dir"/vsock/00000002.*
   python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" > "$dir/ready.json" 2> "$dir/ready.err" & w=$!
   for _ in $(seq 60); do [ -S "$dir/vsock/00000002.00001b9f" ] && break; sleep 0.05; done
   now > "$dir/t0"
   UVM_T0=$(cat "$dir/t0") VMDIR=$dir "$@" > "$dir/start.log" 2>&1 || { echo "$tag: not started"; tail -5 "$dir/start.log"; }
-  while kill -0 $w 2> /dev/null; do sleep 0.1; pgrep -f uvm-vmm-core > /dev/null || { sleep 1; kill $w 2> /dev/null; }; done
+  ( while sleep 0.5; do pgrep -f uvm-vmm-core > /dev/null || { sleep 1; kill $w; }; done ) 2> /dev/null & g=$!
+  wait $w; kill $g 2> /dev/null; wait $g 2> /dev/null
   if [ -s "$dir/ready.json" ]; then guest "$tag" true && now > "$dir/cmd.t"; fi
   [ -s "$dir/ready.json" ] && guest "$tag" "cd /var/run; cat uvm-init.txt; ${NET:+until [ -s uvm-net.txt ]; do sleep 0.1; done; echo net \$(cat uvm-net.txt)}" 2> /dev/null | tr '\n' ' ' > "$dir/marks.txt"
   python3 - "$tag" "$dir" <<'P' | tee -a log/rows.txt

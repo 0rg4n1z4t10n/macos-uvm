@@ -898,6 +898,8 @@ pci_vtnet_init(struct pci_devinst *pi, char *opts)
 	sc->vmn_starting = 1;
 	if (pthread_create(&sc->vmn_tid, NULL, vmn_start, sc) != 0)
 		return (-1);
+	if (getenv("UVM_VMM_VMNET_WAIT") != NULL)
+		vmn_wait(sc);
 	return (0);
 }
 

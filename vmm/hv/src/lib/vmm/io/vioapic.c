@@ -30,6 +30,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <errno.h>
 #include <assert.h>
@@ -85,6 +86,8 @@ pinstate_str(bool asserted)
 #endif
 
 static struct vioapic *uvm_vioapic;
+/* UVM_VMM_IOAPIC_ALWAYS=1: stop all processors for a masked entry too, as before. */
+#define vioapic_always (getenv("UVM_VMM_IOAPIC_ALWAYS") != NULL)
 static volatile uint32_t uvm_pin_sent[REDIR_ENTRIES];
 
 void uvm_ioapic_dump(void);
@@ -357,7 +360,7 @@ vioapic_write(struct vioapic *vioapic, int vcpuid, uint32_t addr, uint32_t data)
 		if (changed & ~((uint64_t) (IOART_INTMASK | IOART_INTPOL)))
 			vioapic->tmr_stale = true;
 		if (vioapic->tmr_stale &&
-		    (vioapic->rtbl[pin].reg & IOART_INTMASK) == IOART_INTMCLR) {
+		    ((vioapic->rtbl[pin].reg & IOART_INTMASK) == IOART_INTMCLR || vioapic_always)) {
 			vioapic->tmr_stale = false;
 			VIOAPIC_CTR1(vioapic, "ioapic pin%d: recalculate "
 			    "vlapic trigger-mode register", pin);
