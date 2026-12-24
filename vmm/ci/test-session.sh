@@ -57,6 +57,6 @@ ok "the first Mac ran 1 and 2 and was cut off in 3" 'logs 002.log | grep -q "exi
 touch "$t/second"; session mac2 2 60
 ok "the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
 ok "went on with 3, which found what the setup made" 'logs 003.log | grep -q "^built" && logs 003.log | grep -q "^three"'
-ok "kept the first Mac'\''s logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q HOST'
+ok "kept the first Mac's logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q HOST'
 ok "ran 2 only once" '! ls $t/mac2/out/cmd-2.sh 2> /dev/null'
 [ $fails = 0 ] || { tail -20 "$t"/mac?.out "$t/watch.out"; exit 1; }
