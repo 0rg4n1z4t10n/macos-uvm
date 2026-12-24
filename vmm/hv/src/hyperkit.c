@@ -414,7 +414,8 @@ static int
 vmexit_spinup_ap(struct vm_exit *vme, int *pvcpu)
 {
 	assert(vme->u.spinup_ap.vcpu != 0);
-	assert(vme->u.spinup_ap.vcpu < guest_ncpus);
+	if (vme->u.spinup_ap.vcpu >= guest_ncpus)
+		return (VMEXIT_CONTINUE);
 
 	vcpu_add(*pvcpu, vme->u.spinup_ap.vcpu, vme->u.spinup_ap.rip);
 
@@ -1133,6 +1134,40 @@ main(int argc, char *argv[])
 				(uint64_t) every * NSEC_PER_SEC, NSEC_PER_SEC / 10);
 			dispatch_source_set_event_handler(tr, ^{ uvm_dump_all(); });
 			dispatch_resume(tr);
+		}
+	}
+	/* UVM_VMM_PEEK=GPA[,GPA...]: print the 8 bytes at each guest physical
+	 * address every UVM_VMM_TRACE seconds (default 30). */
+	if (getenv("UVM_VMM_PEEK") != NULL) {
+		long every = getenv("UVM_VMM_TRACE") ? strtol(getenv("UVM_VMM_TRACE"), NULL, 10) : 30;
+		static char peek[1024];
+		snprintf(peek, sizeof(peek), "%s", getenv("UVM_VMM_PEEK"));
+		dispatch_source_t pk = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0,
+			dispatch_get_global_queue(0, 0));
+		dispatch_source_set_timer(pk, dispatch_time(DISPATCH_TIME_NOW, (every > 0 ? every : 30) * NSEC_PER_SEC),
+			(uint64_t) (every > 0 ? every : 30) * NSEC_PER_SEC, NSEC_PER_SEC / 10);
+		dispatch_source_set_event_handler(pk, ^{
+			char buf[1024], *p, *save = NULL;
+			snprintf(buf, sizeof(buf), "%s", peek);
+			for (p = strtok_r(buf, ",", &save); p; p = strtok_r(NULL, ",", &save)) {
+				uint64_t a = strtoull(p, NULL, 0);
+				uint64_t *v = xh_vm_map_gpa(a, 8);
+				fprintf(stderr, "uvm-vmm: peek %#llx = %#llx\n", (unsigned long long)a,
+				    v ? (unsigned long long)*v : 0ull);
+			}
+		});
+		dispatch_resume(pk);
+	}
+	/* UVM_VMM_MEMDUMP=SECONDS,DIR: write guest memory to DIR/mem (sparse,
+	 * offset = guest physical address) that many seconds after start. */
+	if (getenv("UVM_VMM_MEMDUMP") != NULL) {
+		static char mdir[1024];
+		char *comma;
+		long secs = strtol(getenv("UVM_VMM_MEMDUMP"), &comma, 10);
+		if (secs > 0 && *comma == ',') {
+			snprintf(mdir, sizeof(mdir), "%s", comma + 1);
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC),
+				dispatch_get_global_queue(0, 0), ^{ uvm_kboot_memdump(mdir); });
 		}
 	}
 	if (getenv("UVM_VMM_TIMEOUT") != NULL) {

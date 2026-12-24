@@ -470,6 +470,10 @@ x86_emulate_cpuid(struct vm *vm, int vcpu_id,
 			bcopy(bhyve_id + 8, &regs[3], 4);
 			break;
 
+		case 0x40000001 ... 0x4000000f:
+			regs[0] = regs[1] = regs[2] = regs[3] = 0;
+			break;
+
 		case 0x40000010:
 			/*
 			 * Generic VMM timing leaf (VMware's convention, read by

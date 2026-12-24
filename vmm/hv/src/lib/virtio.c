@@ -518,6 +518,14 @@ vq_endchains(struct vqueue_info *vq, int used_all_avail)
 		vq_interrupt(vq->vq_vs, vq);
 }
 
+/* For callers that hold vs_mtx, as every notify function does. */
+void
+vq_endchains_locked(struct vqueue_info *vq, int used_all_avail)
+{
+	if (vq_endchains_need_intr(vq, used_all_avail))
+		vq_interrupt_locked(vq->vq_vs, vq);
+}
+
 /*
  * Helpers for chains whose layout the guest is free to choose.  The caller
  * makes sure that they are long enough.

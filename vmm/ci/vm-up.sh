@@ -7,12 +7,13 @@
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
 # 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
-# PID1/DISABLE (passed to mkrecovery.sh), WIRE=0 (no -w), FB=0 (no framebuffer), VSOCK=1,
+# PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), FB=0 (no framebuffer), VSOCK=1,
 # SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd), VMM_FLAGS,
 # VCON=1 (virtio console, socket vcon.sock), WAIT=agent (wait for the guest agent's ready line on vsock, in
 # ready.json, instead of the serial shell),
-# KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi).
+# KCBOOT=1 (uvm-vmm loads recovery's kernel collection itself: no firmware, OpenCore or boot.efi),
+# NETKEY=KEY (the network driver's entitlement our uvm-net carries: in OpenCore, or in boot.kc for KCBOOT).
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}; mkdir -p "$VMDIR"; cd "$VMDIR"
@@ -34,7 +35,9 @@ if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   sudo cp "$k" boot.kc && sudo chmod a+r boot.kc
   echo "$k" | sed -E 's|^/tmp/uvm-kcpre/([^/]+)/.*|\1|' > boot-uuid
   sudo umount /tmp/uvm-kcpre; hdiutil detach "$d" > /dev/null
+  [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY"
 fi
+[ -n "${NETKEY:-}" ] && OC_FLAGS="${OC_FLAGS:-} --own-net-entitlement $NETKEY"
 if [ ! -f data.cdr ]; then
   rm -rf datadir; mkdir datadir; touch datadir/uvm-session
   hdiutil create -quiet -fs "${DATA_FS:-JHFS+}" -volname uvmdata -size "${DATA_SIZE:-2g}" -layout GPTSPUD -format UDTO -srcfolder datadir data || exit 1
@@ -51,12 +54,12 @@ cp "$FW/$FWNAME.fd" fw.fd
 rm -f stdin serial.log vmm.err; mkfifo stdin
 nohup sleep 100000 > stdin 2>/dev/null &
 echo $! > stdin-holder.pid
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_OSENV)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID,UVM_VMM_OSENV)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")
-WIRE=${WIRE-1} FB=${FB-1}; [ "$WIRE" = 0 ] && WIRE=; [ "$FB" = 0 ] && FB=
-export UVM_VMM_TRACE=60 UVM_T0=$(python3 -c 'import time; print(time.time())')
+IGNORE_MSRS=${IGNORE_MSRS-1} FB=${FB-1}; [ "$IGNORE_MSRS" = 0 ] && IGNORE_MSRS=; [ "$FB" = 0 ] && FB=
+export UVM_VMM_TRACE=${UVM_VMM_TRACE:-60} UVM_T0=$(python3 -c 'import time; print(time.time())')
 echo "$UVM_T0" > t0
 if [ "${WAIT:-}" = agent ]; then
   pkill -9 -f "uvmctl.py --vsock $PWD wait-ready"; sudo rm -f vsock/00000002.*
@@ -64,7 +67,7 @@ if [ "${WAIT:-}" = agent ]; then
   for i in $(seq 100); do [ -S vsock/00000002.00001b9f ] && break; sleep 0.05; done
 fi
 stage "vm-up: starting the VMM${NET:+, vmnet}"
-nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
+nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${IGNORE_MSRS:+-w} ${VMM_FLAGS:-} -c "$CPUS" -m "$MEM" -s 0:0,hostbridge \
   -s 2,${OCDEV:-ahci-hd},"$PWD/oc.cdr" -s 3,${RECDEV:-ahci-hd},"$PWD/uvmrec.cdr" -s 5,${DATADEV:-ahci-hd},"$PWD/data.cdr" \
   ${FB:+-s 4,fbuf,w=1280,h=800,dump="$PWD/fb"} ${NET:+-s 6,virtio-net} ${VSOCK:+-s 7,virtio-sock,guest_cid=3,path="$PWD/vsock"} ${VCON:+-s 8,virtio-console,uvm="$PWD/vcon.sock"} -s 31,lpc -l com1,stdio "${fwarg[@]}" \
   < stdin 2> vmm.err | nohup python3 "$here/ts.py" serial.log > /dev/null 2>&1 &

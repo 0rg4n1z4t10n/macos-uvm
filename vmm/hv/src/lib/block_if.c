@@ -41,12 +41,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
-#include <signal.h>
 #include <unistd.h>
 
-#include <xhyve/support/atomic.h>
 #include <xhyve/xhyve.h>
-#include <xhyve/mevent.h>
 #include <xhyve/block_if.h>
 #include <xhyve/dtrace.h>
 
@@ -117,6 +114,7 @@ struct blockif_ctxt {
 	pthread_t		bc_btid[BLOCKIF_NUMTHR];
         pthread_mutex_t		bc_mtx;
         pthread_cond_t		bc_cond;
+	pthread_cond_t		bc_done;	/* a request got BST_DONE */
 
 	/* Request elements and free/pending/busy queues */
 	TAILQ_HEAD(, blockif_elem) bc_freeq;
@@ -124,18 +122,6 @@ struct blockif_ctxt {
 	TAILQ_HEAD(, blockif_elem) bc_busyq;
 	struct blockif_elem	bc_reqs[BLOCKIF_MAXREQ];
 };
-
-static pthread_once_t blockif_once = PTHREAD_ONCE_INIT;
-
-struct blockif_sig_elem {
-	pthread_mutex_t			bse_mtx;
-	pthread_cond_t			bse_cond;
-	int				bse_pending;
-	struct blockif_sig_elem		*bse_next;
-};
-
-static struct blockif_sig_elem *blockif_bse_head;
-
 
 static ssize_t
 _preadv(int fd, const struct iovec *iov, int iovcnt, off_t offset)
@@ -425,14 +411,18 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 	if (br->br_iovcnt <= 1)
 		buf = NULL;
 	err = 0;
-	switch (be->be_op) {
+	if (be->be_op != BOP_FLUSH && (br->br_offset < 0 || br->br_resid < 0 ||
+	    br->br_offset > bc->bc_size ||
+	    br->br_resid > bc->bc_size - br->br_offset))
+		err = EINVAL;
+	else switch (be->be_op) {
 	case BOP_READ:
 		if (buf == NULL) {
 			if ((len = block_preadv(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;
@@ -474,8 +464,8 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 			if ((len = block_pwritev(bc, br->br_iov, br->br_iovcnt,
 			           br->br_offset)) < 0)
 				err = errno;
-			else
-				br->br_resid -= len;
+			else if ((br->br_resid -= len) != 0)
+				err = EIO;
 			break;
 		}
 		i = 0;
@@ -522,7 +512,10 @@ blockif_proc(struct blockif_ctxt *bc, struct blockif_elem *be, uint8_t *buf)
 		break;
 	}
 
+	pthread_mutex_lock(&bc->bc_mtx);
 	be->be_status = BST_DONE;
+	pthread_cond_broadcast(&bc->bc_done);
+	pthread_mutex_unlock(&bc->bc_mtx);
 
 	(*br->br_callback)(br, err);
 }
@@ -569,39 +562,6 @@ blockif_thr(void *arg)
 	return (NULL);
 }
 
-static void
-blockif_sigcont_handler(UNUSED int signal, UNUSED enum ev_type type,
-			UNUSED void *arg)
-{
-	struct blockif_sig_elem *bse;
-
-	for (;;) {
-		/*
-		 * Process the entire list even if not intended for
-		 * this thread.
-		 */
-		do {
-			bse = blockif_bse_head;
-			if (bse == NULL)
-				return;
-		} while (!atomic_cmpset_ptr((uintptr_t *)&blockif_bse_head,
-					    (uintptr_t)bse,
-					    (uintptr_t)bse->bse_next));
-
-		pthread_mutex_lock(&bse->bse_mtx);
-		bse->bse_pending = 0;
-		pthread_cond_signal(&bse->bse_cond);
-		pthread_mutex_unlock(&bse->bse_mtx);
-	}
-}
-
-static void
-blockif_init(void)
-{
-	mevent_add(SIGCONT, EVF_SIGNAL, blockif_sigcont_handler, NULL);
-	(void) signal(SIGCONT, SIG_IGN);
-}
-
 struct blockif_ctxt *
 blockif_open(const char *optstr, const char *ident, int ro)
 {
@@ -624,8 +584,6 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	char *mirage_qcow_stats_config = NULL;
 	struct mirage_block_stat msbuf;
 #endif
-
-	pthread_once(&blockif_once, blockif_init);
 
 	fd = -1;
 	mbh = -1;
@@ -842,6 +800,7 @@ blockif_open(const char *optstr, const char *ident, int ro)
 	bc->bc_delete_zero_buf = delete_zero_buf;
 	pthread_mutex_init(&bc->bc_mtx, NULL);
 	pthread_cond_init(&bc->bc_cond, NULL);
+	pthread_cond_init(&bc->bc_done, NULL);
 	TAILQ_INIT(&bc->bc_freeq);
 	TAILQ_INIT(&bc->bc_pendq);
 	TAILQ_INIT(&bc->bc_busyq);
@@ -968,36 +927,15 @@ blockif_cancel(struct blockif_ctxt *bc, struct blockif_req *breq)
 	}
 
 	/*
-	 * Interrupt the processing thread to force it return
-	 * prematurely via it's normal callback path.
+	 * Wait until it is through with the caller's buffers.
 	 */
-	while (be->be_status == BST_BUSY) {
-		struct blockif_sig_elem bse, *old_head;
-
-		pthread_mutex_init(&bse.bse_mtx, NULL);
-		pthread_cond_init(&bse.bse_cond, NULL);
-
-		bse.bse_pending = 1;
-
-		do {
-			old_head = blockif_bse_head;
-			bse.bse_next = old_head;
-		} while (!atomic_cmpset_ptr((uintptr_t *)&blockif_bse_head,
-					    (uintptr_t)old_head,
-					    (uintptr_t)&bse));
-
-		pthread_kill(be->be_tid, SIGCONT);
-
-		pthread_mutex_lock(&bse.bse_mtx);
-		while (bse.bse_pending)
-			pthread_cond_wait(&bse.bse_cond, &bse.bse_mtx);
-		pthread_mutex_unlock(&bse.bse_mtx);
-	}
+	while (be->be_req == breq && be->be_status == BST_BUSY)
+		pthread_cond_wait(&bc->bc_done, &bc->bc_mtx);
 
 	pthread_mutex_unlock(&bc->bc_mtx);
 
 	/*
-	 * The processing thread has been interrupted.  Since it's not
+	 * The processing thread has done the i/o.  Since it's not
 	 * clear if the callback has been invoked yet, return EBUSY.
 	 */
 	return (EBUSY);

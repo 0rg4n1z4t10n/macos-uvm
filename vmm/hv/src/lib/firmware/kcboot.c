@@ -12,7 +12,7 @@
  * mode with paging off and boot_args in %eax, as osfmk/x86_64/start.s expects.
  * Its device tree, EFI memory map and EFI system table follow what boot.efi
  * hands over (vmm/tools/kentry.py shows a captured one); EFI runtime services
- * are stubs that return EFI_UNSUPPORTED. ACPI and SMBIOS tables are uvm-vmm's
+ * are stubs: an empty NVRAM, EFI_UNSUPPORTED for the rest. ACPI and SMBIOS tables are uvm-vmm's
  * own (acpitbl.c, smbiostbl.c).
  */
 
@@ -32,6 +32,7 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
+#define LC_UNIXTHREAD 5
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -196,12 +197,27 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	return 0;
 }
 
+static uint64_t
+load_file(const char *path, uint64_t to)
+{
+	struct stat st;
+	int fd = open(path, O_RDONLY);
+
+	if (fd < 0 || fstat(fd, &st) < 0 || to + (uint64_t)st.st_size + PAGE > lowmem ||
+	    read(fd, gpa(to), (size_t)st.st_size) != st.st_size) {
+		perror(path);
+		exit(1);
+	}
+	close(fd);
+	return (uint64_t)st.st_size;
+}
+
 uint64_t
 kcboot(void)
 {
 	struct stat st;
 	const uint8_t *kc;
-	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
+	uint64_t lo = ~0ull, hi = 0, mh_vm = 0, entry = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -237,18 +253,36 @@ kcboot(void)
 			}
 			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
 				mh_vm = vmaddr;
+		} else if (cmd == LC_UNIXTHREAD) {
+			entry = *(const uint64_t *)(lc + 16 + 16 * 8);
 		}
 		lc += size;
 	}
 	uint64_t kaddr = lo - KERNEL_BASE;
+	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
+	/* UVM_VMM_RAMDISK=FILE: a disk in memory; rd=md0 makes it the root. */
+	uint64_t disk[2] = {area, 0};
+	if (getenv("UVM_VMM_RAMDISK") != NULL) {
+		disk[1] = load_file(getenv("UVM_VMM_RAMDISK"), area);
+		area += (disk[1] + PAGE - 1) & ~(PAGE - 1);
+		disk[1] = area - disk[0];
+	}
 	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
 	uint64_t rtdata_pa = area + 7 * PAGE, rtcode_pa = area + 8 * PAGE, end = area + 9 * PAGE;
 	memset(gpa(area), 0, end - area);
 
 	/* EFI runtime services: every call returns EFI_UNSUPPORTED. */
-	static const uint8_t stub[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
-	memcpy(gpa(rtcode_pa), stub, sizeof(stub));
+	static const uint8_t unsupported[] = {0x48, 0xb8, 3, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
+	static const uint8_t not_found[] = {0x48, 0xb8, 14, 0, 0, 0, 0, 0, 0, 0x80, 0xc3};
+	static const uint8_t success[] = {0x31, 0xc0, 0xc3};
+	/* QueryVariableInfo (MS ABI): 64 KB of storage, 32 KB free, 4 KB per variable */
+	static const uint8_t query[] = {0x48, 0xc7, 0x02, 0, 0, 1, 0, 0x49, 0xc7, 0x00, 0, 0x80, 0, 0,
+	    0x49, 0xc7, 0x01, 0, 0x10, 0, 0, 0x31, 0xc0, 0xc3};
+	memcpy(gpa(rtcode_pa), unsupported, sizeof(unsupported));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x10, not_found, sizeof(not_found));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x20, success, sizeof(success));
+	memcpy((uint8_t *)gpa(rtcode_pa) + 0x30, query, sizeof(query));
 	uint64_t stub_va = KERNEL_BASE | rtcode_pa;
 
 	uint8_t *rt = gpa(rtdata_pa);
@@ -270,6 +304,11 @@ kcboot(void)
 	((uint32_t *)rts)[3] = 24 + 14 * 8;
 	for (int i = 0; i < 14; i++)
 		rts[3 + i] = stub_va;
+	/* an empty NVRAM: GetVariable and GetNextVariableName find nothing, SetVariable drops it */
+	rts[3 + 6] = stub_va + 0x10;
+	rts[3 + 7] = stub_va + 0x10;
+	rts[3 + 8] = stub_va + 0x20;
+	rts[3 + 13] = stub_va + 0x30;
 	((uint32_t *)rts)[4] = crc32(rts, 24 + 14 * 8);
 
 	uint64_t *sys = (uint64_t *)rt;
@@ -299,9 +338,19 @@ kcboot(void)
 	uint8_t seed[64];
 	arc4random_buf(seed, sizeof(seed));
 	dt_prop(&t, chosen, "random-seed", seed, sizeof(seed));
+	dt_str(&t, chosen, "boot-file", "boot\\System\\Library\\KernelCollections\\BootKernelExtensions.kc");
+	dt_prop(&t, chosen, "bootroot-active", "", 0);
+	dt_u32(&t, chosen, "wake-failure", 0xffffffff);
+	dt_str(&t, chosen, "booter-name", "uvm-vmm");
+	dt_str(&t, chosen, "booter-version", "1");
 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
 	dt_u32(&t, chosen, "machine-signature", 0);
-	dt_child(&t, chosen, "memory-map");
+	/* Our kernel skips zeroing with this. True as long as guest memory is newly mapped for each start and nothing
+	 * writes to a type 7 range of the memory map below. */
+	dt_u32(&t, chosen, "uvm-fresh-memory", 1);
+	size_t map = dt_child(&t, chosen, "memory-map");
+	if (disk[1] != 0)
+		dt_prop(&t, map, "RAMDisk", disk, sizeof(disk));
 	size_t efi = dt_child(&t, root, "efi");
 	dt_utf16(&t, efi, "firmware-vendor", vendor);
 	dt_u32(&t, efi, "firmware-revision", 0x10000);
@@ -320,6 +369,20 @@ kcboot(void)
 	dt_u64(&t, plat, "InitialTSC", 0);
 	dt_u64(&t, plat, "FSBFrequency", FSB_FREQUENCY);
 	dt_u32(&t, plat, "DevicePathsSupported", 1);
+	dt_prop(&t, plat, "REV", "\x02\x46\x0f\x00\x00\x12", 6);
+	dt_str(&t, plat, "RBr", "j138_9");
+	dt_str(&t, plat, "RPlt", "j138");
+	/*
+	 * The kernel derives IOPlatformUUID from system-id, and Apple's build
+	 * waits for that resource before it frees the boot-only segments.
+	 * UVM_VMM_SYSTEM_ID=32 hex digits keeps it stable; it is random otherwise.
+	 */
+	uint8_t sysid[16];
+	const char *sid = getenv("UVM_VMM_SYSTEM_ID");
+	arc4random_buf(sysid, sizeof(sysid));
+	for (int i = 0; sid && strlen(sid) == 32 && i < 16; i++)
+		sscanf(sid + 2 * i, "%2hhx", &sysid[i]);
+	dt_prop(&t, plat, "system-id", sysid, sizeof(sysid));
 
 	/* EFI memory map. */
 	struct efi_memory_range *mm = gpa(mm_pa);
@@ -383,11 +446,11 @@ kcboot(void)
 	xh_vm_set_register(0, VM_REG_GUEST_CR0, 0x21);
 	xh_vm_set_register(0, VM_REG_GUEST_RFLAGS, 0x2);
 	xh_vm_set_register(0, VM_REG_GUEST_RAX, ba_pa);
-	xh_vm_set_register(0, VM_REG_GUEST_RIP, kaddr);
+	xh_vm_set_register(0, VM_REG_GUEST_RIP, entry);
 
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
 	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
 	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
-	return kaddr;
+	return entry;
 }
