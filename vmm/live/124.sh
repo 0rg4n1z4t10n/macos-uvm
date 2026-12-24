@@ -1,6 +1,11 @@
 # Our process 1 against Apple's launchd with only our agent as its job, plain and with its boot tasks trimmed; three boots each, interleaved.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 image uvm UNCOMPRESS=System/Library/dyld
+for key in com.github.uvm.networking.interface-name.client uvm.test com.apple.security.cs.allow-jit com.apple.security.network.client com.apple.security.uvm-names-network-interfaces com.apple.uvm-test; do
+  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>%s</key><true/></dict></plist>' "$key" > ent.plist
+  cp "$GITHUB_WORKSPACE/vmm/guest/build/lookup" ent-lookup; codesign -f -s - --entitlements ent.plist ent-lookup 2>/dev/null
+  uc put ent-lookup /tmp/ent-lookup; uc exec -- /bin/chmod 755 /tmp/ent-lookup; uc exec --timeout 20 -- /tmp/ent-lookup localhost > ent.out 2>&1; echo "entitlement $key: exit $?, $(head -c 80 ent.out | tr '\n' ' ')"; uc exec -- /bin/rm /tmp/ent-lookup
+done
 image trim PID1= TRIM=1 JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
 image launchd PID1= EARLY= JOB=agent DISABLE=. UNCOMPRESS=System/Library/dyld
 grep -a -E "boot-task|Early boot|Doing boot" vm/serial.log | cut -c1-170 | tail -40

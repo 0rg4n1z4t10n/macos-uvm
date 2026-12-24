@@ -1,0 +1,43 @@
+## @file
+# Graphics output on bhyve's framebuffer, if the VM has one.
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmFbufDxe
+  FILE_GUID      = 9c8d5b06-5a5f-4a0b-8d7c-6a3f0d1f2c06
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UvmFbufEntry
+
+[Sources]
+  UvmFbufDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DevicePathLib
+  IoLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiDevicePathProtocolGuid
+  gEfiGraphicsOutputProtocolGuid
+  gEfiPciIoProtocolGuid
+  gEfiPciRootBridgeIoProtocolGuid
+
+[Guids]
+
+
+[Pcd]
+
+
+[Depex]
+  gEfiPciRootBridgeIoProtocolGuid AND gEfiSimpleTextOutProtocolGuid

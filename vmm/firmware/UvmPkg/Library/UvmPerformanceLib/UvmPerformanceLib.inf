@@ -1,0 +1,25 @@
+## @file
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = UvmPerformanceLib
+  FILE_GUID      = 5b1f61a6-26f1-4c0e-8a4a-0f7a2f5c1d03
+  MODULE_TYPE    = DXE_CORE
+  VERSION_STRING = 1.0
+  LIBRARY_CLASS  = PerformanceLib|DXE_CORE
+
+[Sources]
+  UvmPerformanceLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  UvmPkg/UvmPkg.dec
+
+[LibraryClasses]
+  IoLib
+  PcdLib
+
+[Protocols]
+  gEfiLoadedImageProtocolGuid

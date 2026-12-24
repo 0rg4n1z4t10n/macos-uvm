@@ -8,7 +8,7 @@ It uses libSystem only, so it needs none of Apple's services.
 |---|---|---|
 | process 1 (`init.c`) | RAM volumes for Data and /Volumes, starts and restarts the services below, reaps orphans, halts | the kernel panics without a process 1; the system volume is read-only |
 | `agent` | runs commands for the host over vsock: separate stdin, stdout and stderr, terminals with resize, signals, exit codes, files in and out | the only way in |
-| `net` | asks the kernel to name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
+| `net` | has the kernel name the network card (configd's job otherwise), DHCP, default route, resolv.conf | macOS doesn't create en0 by itself |
 | `dns` | answers name lookups on mDNSResponder's socket, from /etc/hosts and the DHCP server's DNS | libSystem's getaddrinfo asks only that socket |
 | `disks` | mounts extra disks (layers) under /Volumes by name, then ends | diskarbitrationd does it 105 s after the shell |
 
@@ -43,10 +43,17 @@ The virtio console stays as the fallback for a VMM without vsock.
 
 ## Naming the network card
 
-Naming the network card takes an entitlement that macOS accepts only from Apple's own
-programs while its code signing checks are on. `net` therefore starts configd with
-`uvm-ifname.dylib` loaded, which makes that one kernel call and ends the process before
-configd's own code runs. This needs SIP off in the guest, which the image has anyway.
+Apple's network driver names a card only for a program with the entitlement
+`com.apple.networking.ionetworkstack.user-client`, which macOS accepts only from Apple's own
+programs while its code signing checks are on. An ad hoc signed program may carry entitlements
+that start with `com.apple.security.` (others get it killed), so `uvm-net` has
+`com.apple.security.uvm-names-network-interfaces` and the driver is made to ask for that one: one
+string of the same length, changed by OpenCore (`mkopencore.py --own-net-entitlement KEY`) or in
+the kernel collection itself for a direct boot (`netkey.py COLLECTION KEY`). That takes 0.05 s.
+
+With an unchanged driver `net` starts configd with `uvm-ifname.dylib` loaded, which makes that one
+kernel call and ends the process before configd's own code runs. This takes 2 to 9 s, because
+configd's libraries have to be loaded, and needs SIP off in the guest, which the image has anyway.
 
 Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `proxy`). With
 `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.

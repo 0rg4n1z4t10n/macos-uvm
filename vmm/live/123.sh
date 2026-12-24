@@ -1,5 +1,14 @@
 # Why several commands at once take 0.3 s over vsock, with the device's packet trace; and what sshd waits for.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
+python3 - > log/amfi-strings.txt <<'P'
+import mmap, re
+f = open("/System/Library/KernelCollections/BootKernelExtensions.kc", "rb"); m = mmap.mmap(f.fileno(), 0, prot=mmap.PROT_READ)
+at = -1
+while (at := m.find(b"bailing out because of restricted", at + 1)) >= 0:
+    lo = max(0, at - 40000); print("== at", at)
+    for x in re.finditer(rb"[ -~]{5,}", m[lo:at + 40000]): print(lo + x.start(), x.group().decode())
+P
+wc -l log/amfi-strings.txt
 export UVM_VMM_VSOCK_DEBUG=1
 [ -f sshkey ] || ssh-keygen -q -t ed25519 -N "" -f sshkey
 image vstrace SSHKEY=$OUT/sshkey.pub
