@@ -62,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -qq p7zip-full dmg2img sleuthkit lzfse
-      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; facts-*) v=${{ matrix.version }}; compat/ci/fastpath-facts.sh ${v#facts-} ;; install-*) v=${{ matrix.version }}; compat/ci/compare-install.sh ${v#install-} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
+      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; ipsw-*) v=${{ matrix.version }}; compat/ci/ipsw-facts.sh ${v#ipsw-} ;; facts-*) v=${{ matrix.version }}; compat/ci/fastpath-facts.sh ${v#facts-} ;; install-*) v=${{ matrix.version }}; compat/ci/compare-install.sh ${v#install-} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
 
   firmware:
     needs: plan

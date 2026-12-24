@@ -108,8 +108,9 @@ def code(m, segs, syms, fn, limit=0x4000):
             return m[fo + a - va:fo + min(end, va + fs) - va]
 
 
+sv = P("System/Library/CoreServices/SystemVersion.plist")
 for l in ("ProductVersion", "ProductBuildVersion"):
-    say(l, plistlib.load(open(P("System/Library/CoreServices/SystemVersion.plist"), "rb")).get(l))
+    say(l, plistlib.load(open(sv, "rb")).get(l) if os.path.isfile(sv) and os.path.getsize(sv) else "?")
 found = []
 for dirpath, _, files in os.walk(root):
     for f in files:
@@ -148,6 +149,10 @@ if pick:
         ids = re.findall(rb"<key>CFBundleIdentifier</key>\s*<string(?: ID=\"\d+\")?>([^<]+)<", x)
         info = sorted({i.decode() for i in ids})
         say("drivers in it", len(info))
+        for part in re.split(rb"(?=<key>_PrelinkBundlePath</key>)|(?=<key>CFBundleDevelopmentRegion</key>)", x):
+            if b"IOVirtIO" in part or b"AppleVirtIO" in part:
+                for cls, match in re.findall(rb"<key>IOClass</key>\s*<string[^>]*>([^<]*)</string>(?:(?!<key>IOClass).)*?<key>IO(?:VirtIO|PCI)PrimaryMatch</key>\s*<string[^>]*>([^<]*)<", part, re.S):
+                    say("virtio in the kernel file", "%s %s" % (cls.decode(), match.decode()))
     if kexts:
         info = sorted(set(kexts) | set(info or []))
     say("drivers we use", " ".join(i for i in info or [] if re.search(r"virtio|ahci|8254|82574|vmxnet|hfs|apfs|IONetworkingFamily|BSDKernel|ACPIPlatform|AppleSMC|SkywalkFamily|vsock", i, re.I)))
@@ -165,6 +170,8 @@ for base in ("private/var/db/dyld", "System/Library/dyld", "System/Cryptexes/OS/
     if os.path.isdir(P(base)):
         for f in sorted(os.listdir(P(base))):
             p = os.path.join(P(base), f)
+            if not os.path.isfile(p):
+                continue
             line = "%s/%s %d" % (base, f, os.path.getsize(p))
             with open(p, "rb") as fh:
                 hd = fh.read(0x400)
