@@ -3,7 +3,7 @@
  * The VMM's user-space half without a CPU: port and memory accesses go
  * through inout.c and mem.c to the devices, as after a VM exit.
  */
-#include "shim/compat.h"
+#include "../linux/include/compat.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <xhyve/vmm/vmm_common.h>

@@ -2,7 +2,7 @@
 /* The interrupt controllers and timers of vmm/io, connected as in a VM. */
 #include <stdbool.h>
 #include <stdint.h>
-#include "shim/compat.h"
+#include "../linux/include/compat.h"
 #include <xhyve/support/apicreg.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/vmm/vmm.h>

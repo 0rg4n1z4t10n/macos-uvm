@@ -11,3 +11,4 @@ hv_return_t hv_vm_map(const void *uva, uint64_t gpa, size_t size, unsigned flags
 hv_return_t hv_vm_unmap(uint64_t gpa, size_t size);
 hv_return_t hv_vcpu_read_fpstate(hv_vcpuid_t vcpu, void *buf, size_t size);
 hv_return_t hv_vcpu_write_fpstate(hv_vcpuid_t vcpu, const void *buf, size_t size);
+hv_return_t hv_vm_protect(uint64_t gpa, size_t size, unsigned flags);

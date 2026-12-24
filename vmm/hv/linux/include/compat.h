@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,6 +14,13 @@
 #include <sys/types.h>
 #include <sys/vfs.h>
 #include <time.h>
+/* The VMM has its own. */
+#undef powerof2
+#undef CPU_AND
+#undef CPU_CLR
+#undef CPU_ISSET
+#undef CPU_SET
+#undef CPU_ZERO
 #undef roundup
 #define roundup(x, y) ((((x) + ((y) - 1)) / (y)) * (y))
 #ifndef MAXPHYS

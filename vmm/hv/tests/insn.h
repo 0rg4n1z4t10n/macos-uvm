@@ -4,7 +4,7 @@
  * real one. Both work on the same addresses: a page of device memory and two
  * of RAM next to it.
  */
-#include "shim/compat.h"
+#include "../linux/include/compat.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <xhyve/vmm/vmm.h>

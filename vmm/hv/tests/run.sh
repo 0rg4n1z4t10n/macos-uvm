@@ -19,7 +19,7 @@ mkdir -p "$out"
 warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
-inc="-I$here/shim -isystem $hv/src/include"
+inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
 units=${UNITS:-"vsock console block ahci callout chips mevent uart board insn net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
 
@@ -66,7 +66,7 @@ build() {
   for f in $v; do
     o=$obj/$(basename "$f" .c).v.o
     "$@" -std=gnu11 -D_GNU_SOURCE -g -fno-common -fno-omit-frame-pointer $vmm_warn $d \
-      -DXHYVE_CONFIG_ASSERT -include "$here/shim/compat.h" $inc -c "$hv/src/lib/$f" -o "$o"
+      -DXHYVE_CONFIG_ASSERT -include "$hv/linux/include/compat.h" $inc -c "$hv/src/lib/$f" -o "$o"
     objs="$objs $o"
   done
   for f in $t $extra; do

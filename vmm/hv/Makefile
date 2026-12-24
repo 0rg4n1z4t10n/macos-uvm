@@ -18,6 +18,10 @@ SRC := $(wildcard src/lib/vmm/*.c src/lib/vmm/intel/*.c src/lib/vmm/io/*.c) \
        $(wildcard src/lib/*.c src/lib/firmware/*.c) src/hyperkit.c
 OBJ := $(SRC:src/%.c=build/%.o)
 
+ifeq ($(shell uname -s),Linux)
+include linux/linux.mk
+else
+
 all: build/uvm-vmm-core build/uvm-vmm
 
 src/include/xhyve/dtrace.h: src/lib/dtrace.d
@@ -39,8 +43,12 @@ build/uvm-vmm: ../launcher/main.swift
 	swiftc -O -swift-version 5 -target $(ARCH)-apple-macos13 -o $@ $<
 	codesign -f -s - $@
 
+endif
+
+core: build/uvm-vmm-core
+
 clean:
 	rm -rf build src/include/xhyve/dtrace.h
 
 -include $(OBJ:.o=.d)
-.PHONY: all clean
+.PHONY: all core clean
