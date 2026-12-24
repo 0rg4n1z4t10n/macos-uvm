@@ -1,5 +1,7 @@
 /* Test tool: how far the kernel has hashes for a file, from its start: signed FILE...
- * signed -a CACHE...: hand over the signature of a library cache first, step by step as dyld does. */
+ * signed -a CACHE...: hand over the signature of a library cache first, step by step as dyld does.
+ * signed -l LIBRARY...: this process's code signing flags, then each library loaded. */
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -7,6 +9,16 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
+
+int csops(pid_t pid, unsigned ops, void *data, size_t size);
+
+static void flags(const char *when)
+{
+	uint32_t f = 0;
+	csops(0, 0, &f, sizeof f);
+	printf("  %s: %#x%s%s%s%s\n", when, f, f & 1 ? " valid" : "", f & 0x100 ? " hard" : "", f & 0x200 ? " kill" : "", f & 0x1000 ? " enforcement" : "");
+	fflush(stdout);
+}
 
 static void add(const char *path)
 {
@@ -35,6 +47,15 @@ static void add(const char *path)
 
 int main(int argc, char **argv)
 {
+	if (argc > 1 && !strcmp(argv[1], "-l")) {
+		int loaded = 0;
+		flags("before");
+		for (int i = 2; i < argc; i++)
+			loaded += dlopen(argv[i], RTLD_NOW) != NULL;
+		printf("  %d of %d loaded\n", loaded, argc - 2);
+		flags("after");
+		return 0;
+	}
 	int all = argc > 1 && !strcmp(argv[1], "-a");
 	for (int i = 1 + all; i < argc; i++) {
 		if (all)
