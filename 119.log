@@ -1,0 +1,39 @@
+== 119
+ROW tag                fw kernel  load1  ready    cmd
+bins:
+BHYVE-min.fd
+BHYVE-uvm-prof.fd
+BHYVE-uvm.fd
+BHYVE.fd
+oc
+serialtest.efi
+uvmtest.efi
+
+bins/oc:
+ocvalidate
+OpenCore
+OpenCore.efi
+OpenRuntime.efi
+ROW plain-a          8.12      -      -  28.24  28.88 | guest: start 11.543971 mounted 11.566618 data 11.712319 services 11.731947 net 21.069 disk 12.393  start 12.09 listen 12.10 now 12.10 | REBUILD=1 BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-a          11.11      -      -  36.53  36.99 | guest: start 12.339486 mounted 12.352344 data 12.615825 services 12.654503 net 15.685 disk 13.136  start 13.04 listen 13.04 now 13.05 | REBUILD=1 BOOT_TIMEOUT=100 UNCOMPRESS=System/Library/dyld BOOT_ARGS=serial=0
+unpacked 4 files, 895 MB
+mkrecovery: unpacked System/Library/dyld at 115 s
+ROW all-1            3.29      -      -  21.75  22.33 | guest: start 8.253180 mounted 8.259007 data 8.433223 services 8.466673 net 11.357 disk 9.031  start 8.95 listen 8.95 now 8.96 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+107
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+ROW fw-1             3.21      -      -  23.46  24.01 | guest: start 9.861164 mounted 9.874640 data 10.038256 services 10.080284 net 15.708 disk 10.432  start 10.36 listen 10.37 now 10.37 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+ROW quiet-1         11.52      -      -  34.04  34.60 | guest: start 10.084408 mounted 10.121682 data 10.326399 services 10.371236 net 16.848 disk 11.096  start 10.85 listen 10.85 now 10.85 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-1          10.89      -      -  30.32  30.76 | guest: start 9.141993 mounted 9.147217 data 9.305348 services 9.330645 net 11.398 disk 9.741  start 9.67 listen 9.67 now 9.68 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-2           9.61      -      -  68.40  68.80 | guest: start 7.773839 mounted 7.778773 data 7.936208 services 7.963013 net 10.075 disk 8.386  start 8.32 listen 8.32 now 8.33 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW all-2            3.67      -      -  20.80  21.25 | guest: start 7.787240 mounted 7.797528 data 8.114025 services 8.147372 net 10.525 disk 8.877  start 8.79 listen 8.80 now 8.81 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+ROW fw-2             3.15      -      -  26.23  26.80 | guest: start 10.204978 mounted 10.221448 data 10.440407 services 10.493028 net 17.774 disk 10.989  start 10.91 listen 10.91 now 10.91 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+ROW quiet-2          8.70      -      -  28.85  29.35 | guest: start 9.747932 mounted 9.778126 data 9.947763 services 9.981952 net 16.316 disk 10.401  start 10.33 listen 10.33 now 10.33 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW quiet-3          9.83      -      -  29.72  30.22 | guest: start 10.090640 mounted 10.111781 data 10.294441 services 10.323786 net 15.685 disk 10.774  start 10.70 listen 10.70 now 10.71 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW dyld-3           9.35      -      -  25.17  25.51 | guest: start 7.176618 mounted 7.182206 data 7.308999 services 7.337910 net 9.197 disk 7.702  start 7.63 listen 7.63 now 7.64 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0
+ROW all-3            3.22      -      -  21.32  21.87 | guest: start 7.493476 mounted 7.499479 data 7.641300 services 7.673281 net 9.949 disk 8.221  start 8.12 listen 8.12 now 8.14 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+ROW fw-3             2.66      -      -  20.63  21.00 | guest: start 8.951125 mounted 8.964930 data 9.098221 services 9.123770 net 14.062 disk 9.656  start 9.60 listen 9.60 now 9.61 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min
+ROW fw-4             2.78      -      -  18.37  18.76 | guest: start 7.762871 mounted 7.779388 data 7.895430 services 7.913754 net 12.694 disk 8.233  start 8.18 listen 8.18 now 8.18 | BOOT_TIMEOUT=100 BOOT_ARGS=serial=0 FW=/Users/runner/work/macos-uvm/macos-uvm/out/bins OSXKVM=/Users/runner/work/macos-uvm/macos-uvm/out/bins/oc FWNAME=BHYVE-min

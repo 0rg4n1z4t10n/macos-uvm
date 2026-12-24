@@ -1,0 +1,58 @@
+Server listening on :: port 22.
+Server listening on 0.0.0.0 port 22.
+Accepted publickey for root from 192.168.65.1 port 49217 ssh2: ED25519 SHA256:rP//6gFBpRfbShQnRXUDC6bQPXcZ+GL4OayFvwm0qs8
+BSM audit: bsm_audit_record failed to write "successful login root" record: Operation not supported
+Received disconnect from 192.168.65.1 port 49217:11: disconnected by user
+Disconnected from user root 192.168.65.1 port 49217
+BSM audit: bsm_audit_record failed to write "sshd logout root" record: Operation not supported
+Connection closed by 192.168.65.1 port 49218
+Connection closed by 192.168.65.1 port 49219
+Connection closed by 192.168.65.1 port 49221
+Connection closed by 192.168.65.1 port 49220
+Connection closed by 192.168.65.1 port 49222
+Connection closed by 192.168.65.1 port 49223
+Connection closed by 192.168.65.1 port 49224
+Connection closed by 192.168.65.1 port 49225
+Connection closed by 192.168.65.1 port 49226
+Connection closed by 192.168.65.1 port 49227
+Connection closed by 192.168.65.1 port 49228
+Connection closed by 192.168.65.1 port 49230
+Connection closed by 192.168.65.1 port 49229
+Connection closed by 192.168.65.1 port 49231
+Connection closed by 192.168.65.1 port 49232
+Connection closed by 192.168.65.1 port 49233
+drop connection #0 from [192.168.65.1]:49234 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49235 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49236 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49237 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49238 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49239 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49240 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49241 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49242 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49243 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49244 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49245 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49246 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49247 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49248 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49249 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49250 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49251 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49252 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49253 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49254 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49255 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49256 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49257 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49258 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49259 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49260 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49261 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49262 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49263 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49264 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49265 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49266 on [192.168.65.2]:22 penalty: connections without attempting authentication
+drop connection #0 from [192.168.65.1]:49267 on [192.168.65.2]:22 penalty: connections without attempting authentication
+uvmctl: agent connection closed before the command finished
