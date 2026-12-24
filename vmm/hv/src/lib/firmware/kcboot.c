@@ -32,9 +32,9 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
-#define NANOSECONDS(st) ((st)->st_mtimespec.tv_nsec)
+#define NANOSECONDS(st, which) ((st)->st_##which##timespec.tv_nsec)
 #else
-#define NANOSECONDS(st) ((st)->st_mtim.tv_nsec)
+#define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
 #endif
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
@@ -594,8 +594,10 @@ tell_the_time(void)
 		config.cmdline = line;
 }
 
-/* Everything that the kernel's memory depends on, for ready.c: the VM's memory, the files (with their times, which cp -p keeps), this
- * program and the settings. */
+/*
+ * Everything that the kernel's memory depends on, for ready.c: the VM's memory, the files, this program and the settings. A file counts as the same
+ * only with the same inode and the same time of its last change, which no program can set, so a VM that has a copy of the collection needs a link instead.
+ */
 static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
@@ -618,7 +620,8 @@ ready_key(const struct stat *kc, bool drop_linkedit)
 	fprintf(f, "%zu %zu %d", xh_vm_get_lowmem_size(), xh_vm_get_highmem_size(), drop_linkedit);
 	const struct stat *files[] = {kc, &self, &kexts};
 	for (int i = 0; i < 3; i++)
-		fprintf(f, " %lld:%lld.%09ld", (long long)files[i]->st_size, (long long)files[i]->st_mtime, NANOSECONDS(files[i]));
+		fprintf(f, " %llu:%llu:%lld:%lld.%09ld:%lld.%09ld", (unsigned long long)files[i]->st_dev, (unsigned long long)files[i]->st_ino,
+		    (long long)files[i]->st_size, (long long)files[i]->st_mtime, NANOSECONDS(files[i], m), (long long)files[i]->st_ctime, NANOSECONDS(files[i], c));
 	for (size_t i = 0; i < sizeof(settings) / sizeof(settings[0]); i++) {
 		char name[64];
 		snprintf(name, sizeof(name), "UVM_VMM_%s", settings[i]);
