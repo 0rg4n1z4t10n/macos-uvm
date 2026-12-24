@@ -1,0 +1,4 @@
+== 438
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/linux/open/corecrypto/check.sh: line 8: cd: /Users/runner/work/macos-uvm/macos-uvm/out/xnu-work/variants/patched/xnu: No such file or directory
+build-xnu: error: run the headers stage first
+[exit 1 after 30 s]

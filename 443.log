@@ -1,0 +1,19 @@
+kc/image.kc: kernel 747934e9fd0136ab8e9706a578ab22f9, 23432 symbols, pmap_init there
+  pmap_init: 1280 bytes
+    +0x9f: 0xec5ded after 8b15, call +31 bytes on
+    +0xcd: 0xec5def after 8915, call +26 bytes on
+    +0xd4: 0xec5db8 after 8b35, call +19 bytes on
+    +0xe4: 0x200181 after d2b9, call +3 bytes on
+    +0xf6: 0xec5d96 after 8b3d, call +75 bytes on
+    +0x282: 0xffffb9 after 0018, call +4 bytes on
+    +0x2a7: 0xffffb9 after 0018, call +4 bytes on
+    +0x2cc: 0xffffb9 after 0018, call +4 bytes on
+    +0x4d3: 0x723f8d after 8d35, call +7 bytes on
+kc/serial-loaded.kc: kernel 692a40ece4e43e9a97dbe324673b6fdd, 23378 symbols, pmap_init there
+  __TEXT 0xffffff80004ce0af _zalloc_ro_clear+0x5f
+  __TEXT 0xffffff8000581ecb _pmap_init+0xdb
+  __TEXT 0xffffff800060d02b _bsd_startupearly+0x9b
+  pmap_init: 1232 bytes
+    +0x30: 0xa1579c after 8d35, call +19 bytes on
+    +0xdc: 0x200181 after d2b9, call +0 bytes on
+    +0x36c: 0x20cfe8 after 89de, call +114 bytes on

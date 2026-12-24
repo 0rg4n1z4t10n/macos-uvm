@@ -1,0 +1,14 @@
+09:26:32
+System-wide memory free percentage: 90%
+Pages free:                              141097.
+Pages wired down:                        340838.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    98Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+10799 329288 100.0   00:04 /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil --arch=x86_64 /Users/r
+  704   3348  16.1   30:09 /usr/libexec/sysmond
+   91  12108  12.6   30:50 /usr/sbin/systemstats --daemon
+    1  21240   3.4   31:03 /sbin/launchd
+ 3551   1404   2.4   29:09 /bin/bash vmm/ci/live.sh
+ps: stdout: Broken pipe

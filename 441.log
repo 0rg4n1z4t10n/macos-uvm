@@ -1,0 +1,9 @@
+== 441
+ROW tag                fw kernel  load1  ready    cmd
+ROW fresh-log-1      0.97   0.99  10.35  13.31  13.87 | guest: start 11.896029 mounted 11.903971 data 12.062211 services 12.166358 net 12.588 disk 12.438  start 12.35 listen 12.35 now 12.36 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_TIMEOUT=55 UVM_VMM_MEMDUMP=45,/Users/runner/work/macos-uvm/macos-uvm/out/best/mdump BOOT_ARGS=serial=3 UVM_VMM_FRESH_MEMORY=1
+NET fresh-log-1    address 13.91 lookup 15.45 answer 15.51
+kcboot: pmap_init's zeroing found 0 times, kernel left as it is
+kcboot: kernel collection at 0x100000-0x4010000, entry 0x100000, boot_args at 0x4010000, 7 memory ranges, device tree 2416 bytes
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/image.kc: kernel 747934e9fd0136ab8e9706a578ab22f9, 23432 symbols, pmap_init there
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: kernel 747934e9fd0136ab8e9706a578ab22f9, 23432 symbols, pmap_init there
+[exit 0 after 25 s]

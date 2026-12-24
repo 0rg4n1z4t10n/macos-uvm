@@ -1,0 +1,113 @@
+== 435
+ROW tag                fw kernel  load1  ready    cmd
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+grep: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/guest/netkey.py", line 13, in <module>
+    with open(path, "r+b") as f, mmap.mmap(f.fileno(), 0) as m:
+         ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc'
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: No such file or directory
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/rows.py", line 8, in <module>
+    for line in open(sys.argv[1], errors="replace"):
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/log/rows.txt'
+[exit 0 after 6 s]

@@ -1,0 +1,70 @@
+== 440
+ROW tag                fw kernel  load1  ready    cmd
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/image.kc: 1 changed
+ROW log-1            1.73   1.75   9.39  12.02  12.89 | guest: start 9.886562 mounted 9.895848 data 10.063296 services 10.166430 net 10.756 disk 10.549  start 10.30 listen 10.30 now 10.31 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0 BOOT_ARGS=serial=3
+NET log-1          address 13.05 lookup 14.76 answer 14.82
+  11.791 AMFI: '/usr/local/uvm/uvm-init' is adhoc signed.
+  11.834 AMFI: '/usr/local/uvm/uvm-net' is adhoc signed.
+  11.865 AMFI: [non-fatal] unable to accelerate context: uvm-net-5555494455fd778c60a3370fbe79ea598ad69cfe | 245
+  12.461 net: en0 192.168.65.2/24 gateway 192.168.65.1 dns 192.168.65.1 lease 3600 s; ms: interface 26.6, up 0.6, dhcp 238.6, setup 33.1, all 320.6
+  13.089 AMFI: '/usr/local/uvm/lookup' is adhoc signed.
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/serial-loaded.kc: 1 changed
+ROW ours-1              -      -      -   7.42   8.12 | guest: start 5.839513 mounted 5.850911 data 6.096650 services 6.161913 net 7.028 disk 7.053  start 6.63 listen 6.63 now 6.66 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET ours-1         address 8.61 lookup 10.55 answer 10.61
+ROW shipped-1           -      -      -   9.51   9.87 | guest: start 8.113977 mounted 8.121432 data 8.250061 services 8.297901 net 8.808 disk 8.790  start 8.62 listen 8.63 now 8.63 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET shipped-1      address 10.01 lookup 11.28 answer 11.34
+/Users/runner/work/macos-uvm/macos-uvm/out/kc/apple-loaded.kc: 1 changed
+ROW chosen-1            -      -      -  10.98  11.50 | guest: start 9.798444 mounted 9.806807 data 10.010210 services 10.059023 net 10.397 disk 10.381  start 10.23 listen 10.24 now 10.25 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET chosen-1       address 11.65 lookup 13.35 answer 13.41
+ROW shipped-2           -      -      -   9.79  10.26 | guest: start 8.218430 mounted 8.227485 data 8.384564 services 8.429919 net 9.050 disk 9.070  start 8.88 listen 8.88 now 8.89 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET shipped-2      address 10.43 lookup 11.72 answer 11.78
+ROW chosen-2            -      -      -   8.93   9.65 | guest: start 7.544008 mounted 7.551875 data 7.716089 services 7.760853 net 8.626 disk 8.481  start 8.23 listen 8.24 now 8.28 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET chosen-2       address 9.79 lookup 11.09 answer 11.15
+ROW ours-2              -      -      -   7.75   8.16 | guest: start 6.257915 mounted 6.265958 data 6.444335 services 6.522120 net 6.875 disk 6.859  start 6.75 listen 6.75 now 6.76 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET ours-2         address 8.30 lookup 9.66 answer 9.72
+ROW chosen-3            -      -      -   8.97   9.37 | guest: start 7.668420 mounted 7.679303 data 7.842056 services 7.890542 net 8.384 disk 8.369  start 8.24 listen 8.24 now 8.25 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET chosen-3       address 9.47 lookup 10.91 answer 10.97
+ours-3: not ready
+uvm init               -
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           0
+ROW ours-3              -      -      -      -      - | guest:   | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+not ready:        0 bytes of serial output
+uvm-vmm: vcpu2 exits=1074629 last rip=0xffffff80005a95e1 reason=12 qual=0 ioport=0 | r1=8066 r10=1 r12=1 r28=5 r31=11 r32=4 r40=1066520 r48=20 r55=1
+uvm-vmm: vcpu2 cs=0x8 base=0 cr0=0x8001003b rflags=0x297 activity=0 intr=0x1 code=00 00 00 00 00 00 00 00
+uvm-vmm: vcpu2 injected: none
+uvm-vmm: vcpu2 mmio pages: 0xfee00000=18
+uvm-vmm: vcpu2 io ports: none
+/Users/runner/work/macos-uvm/macos-uvm/vmm/kernel/direct.sh: line 20: 78380 Terminated: 15          network "$3" > vm/net.row
+ROW shipped-3           -      -      -  10.28  10.76 | guest: start 8.712772 mounted 8.721748 data 8.971468 services 9.058103 net 9.596 disk 9.633  start 9.32 listen 9.33 now 9.34 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET shipped-3      address 10.99 lookup 12.47 answer 12.53
+ROW ours-4              -      -      -   8.77   9.17 | guest: start 7.422561 mounted 7.432514 data 7.575615 services 7.624174 net 8.131 disk 8.162  start 8.01 listen 8.01 now 8.02 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET ours-4         address 9.29 lookup 10.70 answer 10.77
+ROW shipped-4           -      -      -   9.65  10.04 | guest: start 8.351912 mounted 8.358062 data 8.484970 services 8.527343 net 8.928 disk 8.893  start 8.83 listen 8.83 now 8.84 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET shipped-4      address 10.11 lookup 11.24 answer 11.29
+ROW chosen-4            -      -      -   8.51   8.95 | guest: start 7.301220 mounted 7.306472 data 7.453208 services 7.502707 net 7.894 disk 7.965  start 7.78 listen 7.78 now 7.80 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET chosen-4       address 9.01 lookup 10.19 answer 10.25
+ROW shipped-5           -      -      -  10.04  10.45 | guest: start 8.588456 mounted 8.596343 data 8.827658 services 8.874619 net 9.339 disk 9.229  start 9.12 listen 9.13 now 9.14 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET shipped-5      address 10.55 lookup 12.41 answer 12.47
+ROW chosen-5            -      -      -   9.11   9.58 | guest: start 7.787520 mounted 7.827681 data 8.071006 services 8.148998 net 8.667 disk 8.752  start 8.44 listen 8.45 now 8.45 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET chosen-5       address 9.81 lookup 11.18 answer 11.24
+ROW ours-5              -      -      -   9.41   9.91 | guest: start 8.053655 mounted 8.061921 data 8.231749 services 8.289819 net 8.849 disk 8.987  start 8.70 listen 8.70 now 8.71 | BOOT_TIMEOUT=100 KCBOOT=1 BOOT_ARGS=serial=0
+NET ours-5         address 10.01 lookup 11.38 answer 11.44
+ours         ready           7.42   7.75   8.77   9.41  avg   8.34  min   7.42  max   9.41   +0.00  (4 of 5 boots)
+ours         first command   8.12   8.16   9.17   9.91  avg   8.84  min   8.12  max   9.91   +0.00  (4 of 5 boots)
+ours         address         8.61   8.30   9.29  10.01  avg   9.05  min   8.30  max  10.01   +0.00  (4 of 5 boots)
+ours         name lookup    10.55   9.66  10.70  11.38  avg  10.57  min   9.66  max  11.38   +0.00  (4 of 5 boots)
+ours         web answer     10.61   9.72  10.77  11.44  avg  10.63  min   9.72  max  11.44   +0.00  (4 of 5 boots)
+shipped      ready           9.51   9.79  10.28   9.65  10.04  avg   9.85  min   9.51  max  10.28   +1.52  (5 of 5 boots)
+shipped      first command   9.87  10.26  10.76  10.04  10.45  avg  10.28  min   9.87  max  10.76   +1.44  (5 of 5 boots)
+shipped      address        10.01  10.43  10.99  10.11  10.55  avg  10.42  min  10.01  max  10.99   +1.37  (5 of 5 boots)
+shipped      name lookup    11.28  11.72  12.47  11.24  12.41  avg  11.82  min  11.24  max  12.47   +1.25  (5 of 5 boots)
+shipped      web answer     11.34  11.78  12.53  11.29  12.47  avg  11.88  min  11.29  max  12.53   +1.25  (5 of 5 boots)
+chosen       ready          10.98   8.93   8.97   8.51   9.11  avg   9.30  min   8.51  max  10.98   +0.96  (5 of 5 boots)
+chosen       first command  11.50   9.65   9.37   8.95   9.58  avg   9.81  min   8.95  max  11.50   +0.97  (5 of 5 boots)
+chosen       address        11.65   9.79   9.47   9.01   9.81  avg   9.95  min   9.01  max  11.65   +0.89  (5 of 5 boots)
+chosen       name lookup    13.35  11.09  10.91  10.19  11.18  avg  11.34  min  10.19  max  13.35   +0.77  (5 of 5 boots)
+chosen       web answer     13.41  11.15  10.97  10.25  11.24  avg  11.40  min  10.25  max  13.41   +0.77  (5 of 5 boots)
+[exit 0 after 408 s]

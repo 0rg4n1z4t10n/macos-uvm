@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/tools/kprof.py", line 601, in <module>
+    main()
+    ~~~~^^
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/tools/kprof.py", line 479, in main
+    p = Profile(args.file)
+  File "/Users/runner/work/macos-uvm/macos-uvm/vmm/tools/kprof.py", line 183, in __init__
+    data = open(path, "rb").read()
+           ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/best/prof/1.prof'
