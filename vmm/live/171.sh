@@ -19,6 +19,7 @@ state() { # NAME: which hashes the kernel has, and whether a hardened program ru
   for f in signed hardened; do vm $1 put $f /tmp/$f; done
   guest $1 "chmod 755 /tmp/signed /tmp/hardened; sysctl vm.cs_system_enforcement vm.cs_process_enforcement; /tmp/signed $C $C.01; cat /var/run/uvm-signed; /tmp/hardened localhost > /tmp/h 2>&1; echo hardened: \$?; head -3 /tmp/h; /usr/bin/perl -e 'print \"perl\n\"'; /usr/bin/curl -sS -o /dev/null -w '%{http_code}\n' https://github.com" 2>&1 | cut -c1-200
 }
+echo "== who reads the boot argument"; strings -a kit/boot.kc | grep -iE "cs_enforcement|enforcement.*disable" | sort | uniq -c
 echo "== never the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1 uvm.warm=159" one hfs-never-90; state hfs-never-90; down hfs-never-90
 echo "== with the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1" one hfs-later-90; sleep 3; state hfs-later-90; down hfs-later-90
 echo "== today's"; HFS=hfsall BOOT_ARGS="$KCARGS" one hfs-all-90; state hfs-all-90; down hfs-all-90
