@@ -1,2 +1,2 @@
-command 1 +own +pci uvm.net=0 uvm.disks=0
-second 1 +sleep
+filled 1 +sleep
+filled-command 1 +own +pci +sleep uvm.net=0 uvm.disks=0

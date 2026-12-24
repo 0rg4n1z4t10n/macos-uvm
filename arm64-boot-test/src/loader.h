@@ -24,6 +24,7 @@ typedef struct {
     const char *bootargs;
     uint64_t sip_flags;
     uint8_t seed[256];
+    const uint8_t *nonces; /* NONCE_BYTES random bytes for Image4's slots; NULL leaves the settings store empty */
     unsigned slide_blocks;
     bool ramdisk_elsewhere;
     const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
@@ -31,6 +32,8 @@ typedef struct {
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 
+#define NONCE_SLOTS 8
+#define NONCE_BYTES (48 + 16 * NONCE_SLOTS)
 #define MAX_SITES 64
 #define MAX_KEXTS 512
 

@@ -117,11 +117,12 @@ static int prepare_kernel(void) {
 }
 
 /* Words that start with + are for the loader: +own starts the prepared disk, +node/property=number sets a value in the device tree. */
-static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep) {
+static NSString *take_words(NSString *args, NSMutableString *tree, bool *own, bool *sleep, bool *empty) {
     NSMutableArray *rest = [NSMutableArray array];
     for (NSString *w in [args componentsSeparatedByString:@" "]) {
         if ([w isEqual:@"+own"]) *own = true;
         else if ([w isEqual:@"+sleep"]) *sleep = true;
+        else if ([w isEqual:@"+empty"]) *empty = true;
         else if ([w hasPrefix:@"+"]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
         else [rest addObject:w];
     }
@@ -138,8 +139,8 @@ static int map_over(uint8_t *at, size_t len, NSString *name) {
 
 static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     NSMutableString *tree = [NSMutableString string];
-    bool own = false, sleep = false;
-    const char *args = take_words(@(all_args), tree, &own, &sleep).UTF8String;
+    bool own = false, sleep = false, empty = false;
+    const char *args = take_words(@(all_args), tree, &own, &sleep, &empty).UTF8String;
     NSString *disk = own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
                       .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
@@ -154,6 +155,9 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
         return -1;
     }
     arc4random_buf(in.seed, sizeof in.seed);
+    uint8_t nonces[NONCE_BYTES];
+    arc4random_buf(nonces, sizeof nonces);
+    if (!empty) in.nonces = nonces;
     *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (*ram == MAP_FAILED) return -1;
     if (boot_place(m, &in, *ram, l)) {

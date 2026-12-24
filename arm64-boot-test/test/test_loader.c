@@ -79,11 +79,12 @@ int main(void) {
     assert(!strcmp(type, "krnl") && lz && raw == 0x10002 && pay.len == 4);
     for (size_t n = 0; n < sizeof im4p; n++) assert(im4p_payload((blob){(uint8_t *)im4p, n}, &pay, type, &lz, &raw));
 
-    uint8_t tc[100], rd_image[5000];
+    uint8_t tc[100], rd_image[5000], nonces[NONCE_BYTES];
+    memset(nonces, 7, sizeof nonces);
     memset(tc, 0xaa, sizeof tc);
     memset(rd_image, 0xbb, sizeof rd_image);
     boot_inputs in = {.kernel = make_kernel(), .devicetree = make_tree(), .trustcache = {tc, sizeof tc},
-                      .ramdisk = {rd_image, sizeof rd_image}, .bootargs = "rd=md0", .sip_flags = 0xfff, .slide_blocks = 5};
+                      .ramdisk = {rd_image, sizeof rd_image}, .bootargs = "rd=md0", .sip_flags = 0xfff, .slide_blocks = 5, .nonces = nonces};
     machine m = {.ram_base = 0x100000000, .ram_size = 512ull << 20, .gicd = 0x10000000, .gicd_size = 0x10000,
                  .gicr = 0x10010000, .gicr_size = 0x20000, .cpus = 1, .timebase = 24000000};
     uint8_t *ram = calloc(1, m.ram_size);
@@ -107,6 +108,12 @@ int main(void) {
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
     assert(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->len == 0x10000 && !memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
+    const uint8_t *v = dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data + 24;
+    uint32_t zine_crc;
+    memcpy(&zine_crc, v + 32, 4);
+    assert(v[0] == 0xaa && v[1] == 0x55 && !strcmp((char *)v + 36, "krn.zine") && zine_crc == 0x4bba8a8f);
+    for (int i = 0; i < NONCE_SLOTS + 1; i++) v += 36 + v[8] + v[12];
+    assert(v[0] == 0xff && v[1] == 0xff);
     assert(dt_path(t, "arm-io/avp-sealed-registers") && dt_path(t, "arm-io/avp-rtc") && !dt_path(t, "arm-io/pl031-rtc"));
     dt_node *map = dt_path(t, "chosen/memory-map");
     assert(rd(dt_get(map, "RAMDisk")->data) == l.ramdisk_pa && rd(dt_get(map, "AuxKC")->data) == ~0ull);
