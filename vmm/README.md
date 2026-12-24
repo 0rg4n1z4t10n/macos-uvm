@@ -258,6 +258,35 @@ here has run on a Mac yet (2026-12-24).
 
 `-w` only makes unknown MSRs harmless; it wires no memory.
 
+### Direct kernel boot: `-f kcboot` (2026-12-24 04:10Z)
+
+uvm-vmm can start macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
+(`vmm/hv/src/lib/firmware/kcboot.c`):
+
+    uvm-vmm ... -f kcboot,KC,BOOT_UUID[,BOOT_ARGS]
+
+- `KC` is `BootKernelExtensions.kc` from the recovery image's Preboot volume
+  (`<uuid>/boot/System/Library/KernelCollections/`), read from the host file system.
+- `BOOT_UUID` is the APFS volume UUID of the system to mount as root.
+- The loader copies the collection's segments to `vmaddr - 0xffffff8000000000` with no slide,
+  leaves the kexts' chained fixups to the kernel (it sets `KC_hdrs_vaddr`), and builds after the
+  collection: boot_args, a device tree (/chosen, /efi, /efi/platform like boot.efi's), an EFI memory
+  map, a GDT, an EFI system table whose runtime services all return EFI_UNSUPPORTED, and the
+  ACPI (0xf2400) and SMBIOS (0xf1000) pointers to uvm-vmm's own tables. It enters `_pstart` in
+  32-bit protected mode with paging off and boot_args in eax, as boot.efi does.
+- `vmm/ci/vm-up.sh` with `KCBOOT=1` extracts the collection and UUID from the recovery image and
+  passes them; it also sets `UVM_VMM_SMC=1` (SMC device in the ACPI tables). Use `-W` (MSI virtio).
+  `vmm/ci/trial.sh TAG KCBOOT=1 ...` times one boot.
+- Where it stands: kernel banner at 0.8 to 1.1 s from VM start (17 to 24 s on the firmware path),
+  ACPI, AHCI, APFS and SMC up by 8 to 10 s, then every processor idles. With the KDK's symbols
+  (`vmm/tools/kdkaddr.py`), `max_cpus_initialized` reads 1 and `startup_phase` reads LOCKDOWN, so
+  the kernel stops between `kernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN)` and bsd_init's
+  Copyright line. `debug=0x8 startup_debug=1` in BOOT_ARGS prints the kernel's own startup steps.
+- Debug aids: `UVM_VMM_PEEK=GPA,...` prints 8 bytes at each guest address every
+  `UVM_VMM_TRACE` seconds; `UVM_VMM_KDUMP=DIR` captures boot.efi's hand-over on the firmware path
+  and `UVM_VMM_KLOAD=DIR` replays it; `vmm/tools/kentry.py`, `kcload.py`, `kcsym.py` read
+  captures and collections.
+
 ## What CI can't do
 
 Hosted runners can't `screencapture` (no screen-recording grant), and this
