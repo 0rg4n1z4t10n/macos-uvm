@@ -10,7 +10,7 @@
  *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
  *   uvm.later=MS     network, names and disks start MS milliseconds after the agent
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
- *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 to 7 are for tests
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; other values: README.md
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *

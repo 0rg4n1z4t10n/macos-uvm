@@ -1,20 +1,27 @@
-# On the HFS+ base: extra disks (an HFS+ layer, an APFS data disk), the Data volume, and the hand-over to launchd with a command running across it. Two starts.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"
-export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; declare -F mounted > /dev/null || eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
+# Kernel traces of a start with today's settings, with the disk's reads asked for by a process of its own (now) and the signatures by helpers (sign). Then the byte that keeps libnetwork out of name lookups, once more with the images made the other way round (apple first), with that also the disk's reads asked for by a process of its own beside uvm-init (aside), five starts each, in turns; then what lookups answer on both sides: IPv4, IPv6 only, both, no such name, no server that answers.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
+export NET=1 KCARGS="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"
 [ -f kit/boot.kc ] || { VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null; python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY"; }
-K='amfid|MobileFileIntegrity|trustd|cfprefsd|opendirectoryd|diskarbitrationd|securityd|securityd_service|configd|mDNSResponder|syslogd|notifyd|distnoted|coreservicesd|diskimages|hdiejectd|storagekitd|kernelmanagerd|dirhelper|secinitd|containermanagerd|UserEventAgent|authd|tccd|logd'
-withjobs() { sudo env KEEP="$K" "$W/vmm/recovery/jobs.sh" "$PWD/mnt" jobs > jobs.spec; wc -l jobs.spec; EXTRA=$PWD/jobs.spec hfsimage hfsjobs; }
-mounted withjobs; ls -l hfsjobs/disk.img; export HFS=hfsjobs
-[ -f layer.dmg ] || hdiutil create -quiet -size 64m -fs HFS+ -volname layer1 -layout GPTSPUD layer.dmg
-[ -f data.dmg ] || hdiutil create -quiet -size 256m -fs APFS -volname data -layout GPTSPUD data.dmg
-export DISKS="layer.dmg data.dmg"
-for r in 1 2; do
-  t=hfs-jobs$r; BOOT_ARGS="$KCARGS" one $t
-  guest $t 'cat /var/run/uvm-disks.txt; mount; echo a > /Volumes/layer1/f$$ && echo layer1 written; echo b > /Volumes/data/f$$ && echo data written; echo c > /private/var/tmp/x && echo Data volume written; ls -ld /Users /private/var/tmp; ls /Volumes/layer1 /Volumes/data; ps axo pid,ppid,command | tail -12'
-  (sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 60 -- /bin/sh -c 'for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo $i; sleep 1; done; echo went on across it' | tail -1) & l=$!
-  (n=0; for i in $(seq 60); do sudo python3 "$B/uvmctl.py" --vsock vm-$t exec --timeout 10 -- /usr/bin/true || n=$((n + 1)); done; echo "60 short commands across it, $n failed") & m=$!
-  sleep 1; guest $t 'kill -USR1 1'; wait $l $m
-  guest $t 'ps axo pid,ppid,etime,command | head -40; launchctl list | head -40; cat /var/run/uvm-net.txt; mount; ls /Volumes; curl -s -o /dev/null -w "%{http_code} in %{time_total} s\n" https://github.com; cat /private/var/tmp/x; dmesg | tail -8'
-  tail -c 1500 vm-$t/serial.log; down $t
+export WARM=$W/vmm/guest/warm/24H241.txt
+[ -f hfsall/disk.img ] || mounted hfsimage hfsall; cat hfsall/disk.img > /dev/null
+vm() { local t=$1; shift; sudo python3 "$B/uvmctl.py" --vsock "vm-$t" "$@"; }
+for v in now sign; do
+  a="uvm.warm=71"; [ $v = now ] || a="uvm.warm=103"; t=hfs-trace-$v
+  UVM_VMM_SET=vm_object_copy_delayed_paging_wait_disable=1 BOOT_ARGS="$KCARGS $a trace=600000 trace_typefilter=C3,C4,C1f,S0130,C1" HFS=hfsall one $t | grep ROW | cut -c1-100
+  vm $t put "$W/vmm/guest/build/ktrace" /tmp/ktrace; guest $t 'chmod 755 /tmp/ktrace; /tmp/ktrace' > trace.txt; wc -l trace.txt; gzip -c trace.txt > log/trace-$v.txt.gz; down $t
 done
+rm -rf hfs hfsall hfsnet hfsjobs; LIBNETWORK=1 mounted hfsimage hfsnet; mounted hfsimage hfsall; cat hfsall/disk.img hfsnet/disk.img > /dev/null
+eval "$(sed -n '/^net() {/,/^}/p' "$W/vmm/live/167.sh")"
+k=(apple quiet aside)
+for r in 61 62 63 64 65; do
+  for i in 0 1 2; do
+    v=${k[$(((i * (r % 2 ? 1 : 2) + r) % 3))]}; HFS=hfsall; [ $v != apple ] || HFS=hfsnet; a=uvm.warm=7; [ $v != aside ] || a=uvm.warm=71
+    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
+    [ $r != 61 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/171-$v.txt 2>&1
+    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+  done
+done > log/171-boots.txt; grep -c ROW log/171-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-6[0-9] " log/rows.txt) apple quiet aside; grep "NET.*-6[0-9] " log/171-boots.txt
+sed 's/[0-9.]* ms/N ms/' log/171-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/171-quiet.txt > q.txt; diff a.txt q.txt && echo same answers; cut -c1-160 log/171-quiet.txt
+"$B/warmlist.sh" hfsall warm-quiet.txt; "$B/warmlist.sh" hfsnet warm-apple.txt; cp warm-*.txt log/; grep -c . warm-*.txt; tail -3 warm-apple.txt

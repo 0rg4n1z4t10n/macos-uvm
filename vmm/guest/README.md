@@ -60,6 +60,32 @@ A library put on disk in place of a cached one is therefore ignored, as on a nor
 `build/ktrace` prints what the kernel recorded since boot, with paths, for a boot with
 `trace=300000 trace_typefilter=C3,C4,C1f,S0130`; Apple's `fs_usage` and `dtrace` don't run here.
 
+The first program with libraries also has the kernel read the library cache's signature and map the cache. After
+that a new program such as `true` takes about 25 ms.
+
+## Reading ahead
+
+Between process 1 and the first command, most of the time goes into waiting for the disk and into the first use of each
+page of memory. `uvm-pid1` therefore asks the disk for everything the start is known to read, and three helpers of it read
+the same on idle processors. `/usr/local/uvm/warm` says what: files, with the ranges in KB, and with `?` the names that are
+only looked up. The part after `!` is for the first name lookup, on systems where that loads libnetwork; it's read
+after the first command has ended (`/var/run/uvm-first-command`), so that it never competes with it.
+
+The list fits one build of macOS (`warm/BUILD.txt`). `ci/warmlist.sh BASE LIST` makes it with one start of the image, and
+`ci/mkbase.sh` does so for a build without one. `uvm.warm=N` is a sum of 1 (helpers), 2 (the disk is asked first), 4 (helpers look
+up names), 8 (second part), 16 (only after the first command), 32 (helpers hand the cache's signature to the kernel) and
+64 (2 is done by another process); 31 is the default.
+
+`uvm-init` starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
+(`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
+
+## Name lookups
+
+`getaddrinfo` loads libnetwork before it asks anything, for VPNs that start by name and for networks without IPv4: 212 more
+libraries, 1.2 to 1.7 s for the first program that does it after a start. `hostbase/hostfs.c` changes one byte of the library
+cache so that it doesn't, and a first lookup takes 25 to 39 ms (live 169, six starts each). `LIBNETWORK=1` keeps
+Apple's way. `/usr/local/uvm/changed` and `image.json` say when an image has the change.
+
 ## Which channel
 
 Measured in one VM each on GitHub Mac runners (macOS 15.7 recovery, 4 CPUs, 4 GB, `ci/chanbench.py`,
