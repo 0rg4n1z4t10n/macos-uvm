@@ -1,0 +1,18 @@
+== 98
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 85 s:  "disk": {"vol
+LEFT first 
+MEM first free 2903 MB compressed 0 MB
+HOST first first use of a page 1.62 us, arithmetic 37 ms
+ROW first          3.87 3.96 3.88 | guest: start 2.640814 process-1 1.962514 init 2.279708 mounted 2.643024 services 2.653309 data 2.684314 net 2.799 agent start 2.688962 listen 2.693605 now 2.701280
+kcboot: kext list 222462 bytes, was 4326396 (42 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: the prepared kernel is kept, 50924 KB
+ID first 08BF9F34-E46A-4FA9-8459-7F91DB71EC1D       "IOPlatformUUID" = "2C4C5074-A31D-509D-9CB5-18F6917B3D99" 4 4294967296 Thu Dec 24 22:50:26 UTC 2026 
+LEFT ready-1 
+MEM ready-1 free 2665 MB compressed 0 MB
+HOST ready-1 first use of a page 2.46 us, arithmetic 38 ms

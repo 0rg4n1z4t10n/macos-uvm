@@ -1,0 +1,3 @@
+HOST first first use of a page 1.62 us, arithmetic 37 ms
+ROW first          3.87 3.96 3.88 | guest: start 2.640814 process-1 1.962514 init 2.279708 mounted 2.643024 services 2.653309 data 2.684314 net 2.799 agent start 2.688962 listen 2.693605 now 2.701280
+ID first 08BF9F34-E46A-4FA9-8459-7F91DB71EC1D       "IOPlatformUUID" = "2C4C5074-A31D-509D-9CB5-18F6917B3D99" 4 4294967296 Thu Dec 24 22:50:26 UTC 2026 HOST ready-1 first use of a page 2.46 us, arithmetic 38 ms

@@ -1,0 +1,13 @@
+22:50:02
+System-wide memory free percentage: 90%
+Pages free:                                7465.
+Pages wired down:                        357301.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 6360   8068  91.0   00:08 /usr/local/opt/perl/bin/perl /usr/local/bin/shasum -a 256 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.5phODeiGqC/S
+   83  24196   8.7   04:36 /usr/libexec/logd
+  122  14212   5.7   04:36 /usr/libexec/opendirectoryd
+    1  20312   5.0   04:47 /sbin/launchd
+  173  10300   2.4   04:34 /usr/libexec/airportd
