@@ -11,7 +11,7 @@ rm -rf "$WORK"; mkdir -p "$WORK"
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
-clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c || exit 1
+clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c $([ "$(uname -m)" = arm64 ] && echo gfx/gfx.m -fobjc-arc -framework AppKit -framework Metal -framework ParavirtualizedGraphics) || exit 1
 layer() {
   local at="$WORK/layer-$1"; rm -rf "$at" "$at".*; mkdir -p "$at/bin" "$WORK/src"
   printf '{"order": %s, "path": ["bin"]}\n' "$1" > "$at/uvm-layer.json"
@@ -40,6 +40,7 @@ wait
 for n in "${names[@]}"; do echo "== $n"; cat "$WORK/$n/out.txt"; done
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
 [ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }
+for n in "${names[@]}"; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture of $n"; python3 rig/picture.py "$WORK/$n/picture.png"; rm "$WORK/$n/picture.png"; }; done
 [ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"
   grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c
   clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }

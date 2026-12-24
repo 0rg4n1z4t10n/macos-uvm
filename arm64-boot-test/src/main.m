@@ -252,6 +252,9 @@ static int place(const char *dir, int cpus, const char *extra) {
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
+    for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
+        [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
+    if (strstr(extra, "+display")) [j appendString:@"display 1\n"];
     if (strstr(extra, "+net")) [j appendString:@"net 1\n"];
     [j appendFormat:@"ram_size %#llx\n", m.ram_size];
     [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\necam %#llx\necam_size %#llx\npci_mem %#llx\npci_mem_size %#llx\nmsi_frame %#llx\n", cpus, l.aes_pa[0], l.aes_irq,

@@ -261,6 +261,40 @@ if lay.get("ecam"):
         if lib.pci_add_net_at(f"{folder}/net.sock".encode(), f"{folder}/card.sock".encode(), bytes.fromhex("5a94efe40cee")): sys.exit("the network card couldn't be added")
 
 
+class Card(C.Structure):
+    _fields_ = [("pa", C.c_uint64), ("len", C.c_uint64), ("irq", C.c_uint32)]
+
+
+class Gfx(C.Structure):
+    _fields_ = [("card", Card), ("mapper", Card), ("ram", C.c_void_p), ("ram_pa", C.c_uint64), ("ram_len", C.c_uint64), ("width", C.c_int), ("height", C.c_int),
+                ("interrupt", Pci._fields_[8][1]), ("ctx", C.c_void_p), ("picture", C.c_char_p)]
+
+
+counts = collections.Counter()
+
+
+@Pci._fields_[8][1]
+def gfx_interrupt(_, i): counts[f"interrupt {i}"] += 1; raised.append(i)
+
+
+if lay.get("gfx0"):
+    size = (1280, 800) if lay.get("display") else (0, 0)
+    gfx = Gfx(Card(lay["gfx0"], lay["gfx0_len"], lay["gfx0_irq"]), Card(lay["gfx1"], lay["gfx1_len"], lay["gfx1_irq"]), base_pointer, RAM, RAM_SIZE, *size,
+              gfx_interrupt, None, f"{work}/picture.png".encode())
+    lib.gfx_access.restype, lib.gfx_frames.restype = C.c_bool, C.c_ulong
+    lib.gfx_access.argtypes = [C.c_uint64, C.c_uint, C.c_bool, C.POINTER(C.c_uint64)]
+    print("graphics card:", "made" if not lib.gfx_start(C.byref(gfx)) else "failed", size, flush=True)
+
+
+def gfx_access(pa, size, write, box):
+    if not lay.get("gfx0") or not lay["gfx0"] <= pa < lay["gfx1"] + lay["gfx1_len"]: return False
+    if not lib.gfx_access(pa, size, write, box): return False
+    counts["card" if pa < lay["gfx1"] else "mapper"] += 1
+    if counts[pa, write] < 2 or os.environ.get("GFX_LOG"): print(f"{time.time() - start:7.2f} gfx {'write' if write else 'read '} {pa - lay['gfx0']:#x} {size} {box._obj.value:#x}", flush=True)
+    counts[pa, write] += 1
+    return True
+
+
 def device_access():
     """Answers the access that has just faulted, if it was to a device, and returns from the fault. Only the encryption device
     does anything; the others read as zero."""
@@ -277,7 +311,7 @@ def device_access():
     values, box = {}, C.c_uint64()
     for i in range(a.count):
         box.value = reg(a.rt[i]) if not a.load and a.rt[i] < 31 else 0
-        if lay.get("ecam") and lib.pci_access(pa + i * a.size, a.size, not a.load, C.byref(box)):
+        if gfx_access(pa + i * a.size, a.size, not a.load, C.byref(box)) or lay.get("ecam") and lib.pci_access(pa + i * a.size, a.size, not a.load, C.byref(box)):
             if a.load: values[a.rt[i]] = box.value
             continue
         for o in range(0, a.size, 4):
@@ -446,6 +480,7 @@ print(f"{seen['lookup']} lookups by name")
 print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
 for (who, ms, after, code), n in slept.items(): print(f"slept {n} times {ms} ms in {who}{' after the first program' if after else ''}, call {code}")
 print(f"encryption device: {engine.commands} commands, {engine.failures} failed")
+if lay.get("gfx0"): print("graphics:", {k: v for k, v in counts.items() if isinstance(k, str)}, "frames", lib.gfx_frames())
 hmp("log int,unimp"); send("c"); time.sleep(2); s.sendall(b"\x03"); recv(5); hmp("log none")
 log = open(notes, errors="replace").read()
 print("exceptions in 2 s:", dict(collections.Counter(re.findall(r"Taking exception (.*?) on", log))))
