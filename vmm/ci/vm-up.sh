@@ -52,7 +52,7 @@ rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID,UVM_VMM_OSENV,UVM_VMM_MARKS,UVM_VMM_TSC_DEADLINE)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_SYSTEM_ID,UVM_VMM_OSENV,UVM_VMM_MARKS,UVM_VMM_TSC_DEADLINE,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGE_CHUNK)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")

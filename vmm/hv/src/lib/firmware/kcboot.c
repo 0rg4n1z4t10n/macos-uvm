@@ -16,13 +16,16 @@
  * own (acpitbl.c, smbiostbl.c).
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
@@ -33,7 +36,12 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
-#define LC_UNIXTHREAD 5
+#define LC_SYMTAB 0x2
+#define LC_UNIXTHREAD 0x5
+#define LC_FILESET_ENTRY 0x80000035
+#define LC_DYLD_CHAINED_FIXUPS 0x80000034
+#define DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE 11
+#define DYLD_CHAINED_PTR_START_NONE 0xffff
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -213,12 +221,332 @@ load_file(const char *path, uint64_t to)
 	return (uint64_t)st.st_size;
 }
 
+/* The entry point in the commands at MH: a collection made by kmutil doesn't start with _pstart as Apple's does. */
+static uint64_t
+entry_point(const uint8_t *kc, const uint8_t *mh)
+{
+	const uint8_t *lc = mh + 32;
+	uint64_t rip;
+	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint32_t cmd = ((const uint32_t *)lc)[0];
+		if (cmd == LC_UNIXTHREAD && (rip = *(const uint64_t *)(lc + 16 + 16 * 8)) != 0)
+			return rip >= KERNEL_BASE ? rip - KERNEL_BASE : rip;
+		if (cmd == LC_FILESET_ENTRY && mh == kc &&
+		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0 &&
+		    (rip = entry_point(kc, kc + *(const uint64_t *)(lc + 16))) != 0)
+			return rip;
+	}
+	return 0;
+}
+
+/* The kernel's own Mach-O header inside the collection KC. */
+static const uint8_t *
+kernel_header(const uint8_t *kc)
+{
+	const uint8_t *lc = kc + 32;
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_FILESET_ENTRY &&
+		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0)
+			return kc + *(const uint64_t *)(lc + 16);
+	return NULL;
+}
+
+/* The address range from symbol NAME to the next symbol; false unless NAME is there once. */
+static bool
+symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *start, uint64_t *end)
+{
+	struct nlist { uint32_t strx; uint8_t type, sect; uint16_t desc; uint64_t value; };
+	const uint8_t *mh = kernel_header(kc), *lc;
+	const uint32_t *symtab = NULL;
+	int found = 0;
+
+	if (mh == NULL)
+		return false;
+	lc = mh + 32;
+	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1])
+		if (((const uint32_t *)lc)[0] == LC_SYMTAB)
+			symtab = (const uint32_t *)lc;
+	if (symtab == NULL || symtab[2] + (uint64_t)symtab[3] * sizeof(struct nlist) > kc_size ||
+	    (uint64_t)symtab[4] + symtab[5] > kc_size || symtab[5] == 0 || kc[symtab[4] + symtab[5] - 1] != 0)
+		return false;
+	const struct nlist *sym = (const struct nlist *)(kc + symtab[2]);
+	const char *strings = (const char *)kc + symtab[4];
+	for (uint32_t i = 0; i < symtab[3]; i++)
+		if ((sym[i].type & 0xee) == 0xe && sym[i].strx < symtab[5] && strcmp(strings + sym[i].strx, name) == 0) {
+			*start = sym[i].value;
+			found++;
+		}
+	*end = ~0ull;
+	for (uint32_t i = 0; i < symtab[3]; i++)
+		if ((sym[i].type & 0xee) == 0xe && sym[i].value > *start && sym[i].value < *end)
+			*end = sym[i].value;
+	return found == 1 && *end != ~0ull;
+}
+
+/*
+ * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
+ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx, then a call). Here they are zero already, so KMA_ZERO goes.
+ * Only the loaded copy changes, and only if the place is there exactly once.
+ */
+static void
+skip_zeroing(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00};
+	uint64_t start, end;
+	uint8_t *place = NULL;
+	int found = 0;
+
+	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
+	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
+		fprintf(stderr, "kcboot: no pmap_init symbol, kernel left as it is\n");
+		return;
+	}
+	uint8_t *p = gpa(start - KERNEL_BASE);
+	for (uint64_t i = 0; i + sizeof(code) + 8 <= end - start; i++)
+		if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 8) != NULL) {
+			place = p + i;
+			found++;
+		}
+	if (found == 1)
+		place[1] = 0x01;
+	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
+}
+
+/* The one call in the code from START to END that goes to TARGET. */
+static uint8_t *
+call_to(uint64_t start, uint64_t end, uint64_t target)
+{
+	uint8_t *place = NULL, *p = gpa(start - KERNEL_BASE);
+	int32_t offset;
+	int found = 0;
+
+	for (uint64_t i = 0; i + 5 <= end - start; i++) {
+		memcpy(&offset, p + i + 1, 4);
+		if (p[i] == 0xe8 && start + i + 5 + (uint64_t)(int64_t)offset == target) {
+			place = p + i;
+			found++;
+		}
+	}
+	return found == 1 ? place : NULL;
+}
+
+/* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
+static uint64_t
+text_end(const uint8_t *kc, uint64_t inside, size_t size, uint64_t *start)
+{
+	const uint8_t *mh = kernel_header(kc), *lc = mh + 32;
+
+	for (uint32_t i = 0; mh != NULL && i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint64_t vmaddr = *(const uint64_t *)(lc + 24), vmsize = *(const uint64_t *)(lc + 32), end = 0;
+		if (((const uint32_t *)lc)[0] != LC_SEGMENT_64 || inside < vmaddr || inside >= vmaddr + vmsize)
+			continue;
+		for (uint32_t n = 0; n < ((const uint32_t *)lc)[16]; n++) {
+			const uint8_t *section = lc + 72 + 80 * n;
+			uint64_t section_end = *(const uint64_t *)(section + 32) + *(const uint64_t *)(section + 40);
+			if (section_end > end)
+				end = section_end;
+		}
+		end = (end + 15) & ~15ull;
+		*start = vmaddr;
+		if (end <= inside || end + size > vmaddr + vmsize || end + size - KERNEL_BASE > lowmem)
+			return 0;
+		for (size_t n = 0; n < size; n++) {
+			uint8_t byte = *(uint8_t *)gpa(end - KERNEL_BASE + n);
+			if (byte != 0 && byte != 0xcc && byte != 0x90)
+				return 0;
+		}
+		return end;
+	}
+	return 0;
+}
+
+/*
+ * With delay_above_gb the kernel sets up the remaining page structs right after it starts process 1, and the two
+ * compete. vm_page_grab() takes pages that aren't set up yet when it runs low, so that work can wait: the call in
+ * kernel_bootstrap_thread() first sleeps MS milliseconds. The few instructions for that go to the unused end of the
+ * last page of the kernel's text.
+ */
+static void
+free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
+{
+	/* push %rbp; mov %rsp, %rbp; mov $ms, %edi; call _IOSleep; pop %rbp; jmp _vm_free_delayed_pages */
+	uint8_t code[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0}, *call;
+	static const char *const names[] = {"_vm_free_delayed_pages", "_IOSleep"};
+	uint64_t at[2], end[2], text = 0, room;
+	int32_t to_room, to_sleep, to_pages;
+
+	for (int i = 0; i < 2; i++)
+		if (!symbol_range(kc, kc_size, names[i], &at[i], &end[i]) || at[i] < KERNEL_BASE || end[i] - KERNEL_BASE > lowmem) {
+			fprintf(stderr, "kcboot: no symbol %s, pages are freed as usual\n", names[i]);
+			return;
+		}
+	if ((room = text_end(kc, at[0], sizeof(code), &text)) == 0 || (call = call_to(text, room, at[0])) == NULL) {
+		fprintf(stderr, "kcboot: %s, pages are freed as usual\n", room == 0 ? "no room" : "no single call");
+		return;
+	}
+	to_room = (int32_t)(room - (text + (uint64_t)(call - (uint8_t *)gpa(text - KERNEL_BASE)) + 5));
+	to_sleep = (int32_t)(at[1] - (room + 14));
+	to_pages = (int32_t)(at[0] - (room + sizeof(code)));
+	memcpy(code + 5, &ms, 4);
+	memcpy(code + 10, &to_sleep, 4);
+	memcpy(code + 16, &to_pages, 4);
+	memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
+	memcpy(call + 1, &to_room, 4);
+	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
+}
+
+/* One pass over the kexts' chained pointers; it changes them only if APPLY. -1 if something is unusual. */
+static int64_t
+fixup_pass(uint64_t starts, uint64_t limit, uint64_t text, uint64_t base, bool apply)
+{
+	uint32_t segments = *(const uint32_t *)gpa(starts);
+	int64_t pointers = 0;
+
+	if (segments > 4096 || starts + 4 + 4ull * segments > limit)
+		return -1;
+	for (uint32_t s = 0; s < segments; s++) {
+		uint64_t at = ((const uint32_t *)gpa(starts))[1 + s];
+		if (at == 0)
+			continue;
+		at += starts;
+		if (at + 22 > limit)
+			return -1;
+		uint16_t page_size, format, pages, first;
+		uint64_t offset;
+		memcpy(&page_size, gpa(at + 4), 2);
+		memcpy(&format, gpa(at + 6), 2);
+		memcpy(&offset, gpa(at + 8), 8);
+		memcpy(&pages, gpa(at + 20), 2);
+		if (format != DYLD_CHAINED_PTR_X86_64_KERNEL_CACHE || at + 22 + 2ull * pages > limit)
+			return -1;
+		for (uint32_t p = 0; p < pages; p++) {
+			memcpy(&first, gpa(at + 22 + 2 * p), 2);
+			if (first == DYLD_CHAINED_PTR_START_NONE)
+				continue;
+			uint64_t to = text + offset + (uint64_t)p * page_size + first, raw, next;
+			do {
+				if ((first & 0x8000) != 0 || to + 8 > lowmem)
+					return -1;
+				memcpy(&raw, gpa(to), 8);
+				next = raw >> 51 & 0xfff;
+				if ((raw >> 30 & 3) != 0 || raw >> 63 != 0)
+					return -1;
+				raw = base + (raw & 0x3fffffff);
+				if (apply)
+					memcpy(gpa(to), &raw, 8);
+				to += next;
+				pointers++;
+			} while (next != 0);
+		}
+	}
+	return pointers;
+}
+
+/*
+ * The kernel's first act is to walk the chained pointers of all kexts and to add its slide, 0 here, to every symbol, which touches
+ * most of the collection. Done here, the kernel finds an empty list, and the pages of kexts that never load stay untouched.
+ * TEXT is where the collection's header is, LO its lowest segment, as PE_set_kc_header() finds it.
+ */
+static void
+fix_up(const uint8_t *kc, size_t kc_size, uint64_t text, uint64_t lo)
+{
+	const uint8_t *lc = kc + 32;
+	uint64_t linkedit = 0, linkedit_off = 0, linkedit_size = 0, starts, start, end;
+	uint32_t fixups = 0, fixups_size = 0;
+	int64_t pointers;
+
+	for (uint32_t i = 0; i < ((const uint32_t *)kc)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint32_t cmd = ((const uint32_t *)lc)[0];
+		if (cmd == LC_DYLD_CHAINED_FIXUPS) {
+			fixups = ((const uint32_t *)lc)[2];
+			fixups_size = ((const uint32_t *)lc)[3];
+		} else if (cmd == LC_SEGMENT_64 && strncmp((const char *)lc + 8, "__LINKEDIT", 16) == 0) {
+			linkedit = *(const uint64_t *)(lc + 24) - KERNEL_BASE;
+			linkedit_off = *(const uint64_t *)(lc + 40);
+			linkedit_size = *(const uint64_t *)(lc + 48);
+		}
+	}
+	if (linkedit == 0 || fixups < linkedit_off || (uint64_t)fixups + fixups_size > linkedit_off + linkedit_size || fixups_size < 32) {
+		fprintf(stderr, "kcboot: no chained pointers, the kernel does its own\n");
+		return;
+	}
+	fixups += (uint32_t)(linkedit - linkedit_off);
+	starts = fixups + ((const uint32_t *)gpa(fixups))[1];
+	if (starts + 4 > (uint64_t)fixups + fixups_size ||
+	    fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, false) < 0) {
+		fprintf(stderr, "kcboot: chained pointers of another kind, the kernel does its own\n");
+		return;
+	}
+	pointers = fixup_pass(starts, (uint64_t)fixups + fixups_size, text - KERNEL_BASE, lo, true);
+	*(uint32_t *)gpa(starts) = 0;
+	bool symbols = symbol_range(kc, kc_size, "_kernel_collection_adjust_fileset_entry_addrs", &start, &end) && start >= KERNEL_BASE &&
+	    end - KERNEL_BASE <= lowmem;
+	if (symbols)
+		*(uint8_t *)gpa(start - KERNEL_BASE) = 0xc3;
+	fprintf(stderr, "kcboot: %lld chained pointers done, symbols %s\n", (long long)pointers, symbols ? "left alone" : "still walked");
+}
+
+/*
+ * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
+ * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
+ */
+static struct { char name[64]; volatile uint32_t *at; uint32_t was; } watched[24];
+static int watching;
+
+static double
+seconds(void)
+{
+	struct timeval now;
+	gettimeofday(&now, NULL);
+	return (double)now.tv_sec + now.tv_usec / 1e6;
+}
+
+static void *
+watch_thread(void *arg)
+{
+	double t0 = getenv("UVM_T0") != NULL ? atof(getenv("UVM_T0")) : seconds();
+	(void)arg;
+	while (seconds() < t0 + 60) {
+		for (int i = 0; i < watching; i++) {
+			uint32_t v = *watched[i].at;
+			if (v != watched[i].was)
+				fprintf(stderr, "watch %8.3f %s %#x\n", seconds() - t0, watched[i].name, v);
+			watched[i].was = v;
+		}
+		usleep(500);
+	}
+	return NULL;
+}
+
+static void
+watch(const uint8_t *kc, size_t kc_size, const char *names)
+{
+	char symbol[66];
+	uint64_t start, end;
+	pthread_t thread;
+
+	while (*names && watching < 24) {
+		int n = (int)strcspn(names, ",");
+		snprintf(symbol, sizeof(symbol), "_%.*s", n, names);
+		if (symbol_range(kc, kc_size, symbol, &start, &end) && start >= KERNEL_BASE && start - KERNEL_BASE + 4 <= lowmem) {
+			snprintf(watched[watching].name, sizeof(watched[0].name), "%.*s", n, names);
+			watched[watching].at = gpa(start - KERNEL_BASE);
+			watched[watching].was = *watched[watching].at;
+			watching++;
+		} else
+			fprintf(stderr, "watch: no symbol %s\n", symbol);
+		names += n + (names[n] == ',');
+	}
+	if (watching && pthread_create(&thread, NULL, watch_thread, NULL) == 0)
+		pthread_detach(thread);
+}
+
 uint64_t
 kcboot(void)
 {
 	struct stat st;
 	const uint8_t *kc;
-	uint64_t lo = ~0ull, hi = 0, mh_vm = 0, entry = 0;
+	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -257,14 +585,27 @@ kcboot(void)
 			}
 			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
 				mh_vm = vmaddr;
-		} else if (cmd == LC_UNIXTHREAD) {
-			entry = *(const uint64_t *)(lc + 16 + 16 * 8);
 		}
 		lc += size;
 	}
 	uvm_mark("kernel collection copied");
-	uint64_t kaddr = lo - KERNEL_BASE;
-	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
+	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */
+	const char *fresh = getenv("UVM_VMM_FRESH_MEMORY");
+	if (fresh != NULL && *fresh == '1')
+		skip_zeroing(kc, (size_t)st.st_size);
+	if (getenv("UVM_VMM_PAGES_LATER") != NULL && atoi(getenv("UVM_VMM_PAGES_LATER")) > 0)
+		free_pages_later(kc, (size_t)st.st_size, (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")));
+
+	const char *fixups = getenv("UVM_VMM_FIXUPS");
+	if (fixups != NULL && *fixups == '1' && mh_vm != 0)
+		fix_up(kc, (size_t)st.st_size, mh_vm, lo);
+
+	if (getenv("UVM_VMM_WATCH") != NULL)
+		watch(kc, (size_t)st.st_size, getenv("UVM_VMM_WATCH"));
+
+	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
+	if (entry < kaddr || entry >= hi - KERNEL_BASE)
+		entry = kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
 	/* UVM_VMM_RAMDISK=FILE: a disk in memory; rd=md0 makes it the root. */
 	uint64_t disk[2] = {area, 0};
@@ -350,9 +691,8 @@ kcboot(void)
 	dt_str(&t, chosen, "booter-version", "1");
 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
 	dt_u32(&t, chosen, "machine-signature", 0);
-	/* Our kernel skips zeroing with this. True as long as guest memory is newly mapped for each start and nothing
-	 * writes to a type 7 range of the memory map below. */
-	dt_u32(&t, chosen, "uvm-fresh-memory", 1);
+	if (fresh == NULL || *fresh != '0')
+		dt_u32(&t, chosen, "uvm-fresh-memory", 1);
 	size_t map = dt_child(&t, chosen, "memory-map");
 	if (disk[1] != 0)
 		dt_prop(&t, map, "RAMDisk", disk, sizeof(disk));

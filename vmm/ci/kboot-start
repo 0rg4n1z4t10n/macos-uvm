@@ -1,1 +1,1 @@
-first=058  setup=""  # 1135 new Mac: setup + x2APIC with TSC deadline, eight starts
+first=061  setup=""  # 1215 new Mac: kernel thread settings at 2, 4, 8 GB against 4 GB without
