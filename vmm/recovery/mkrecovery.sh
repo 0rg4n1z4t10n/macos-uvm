@@ -8,8 +8,8 @@
 # makes launchd's job the agent instead of init.sh. SSHKEY lets that key's owner log in as root to an sshd started with /usr/local/uvm/sshd_config.
 # UNCOMPRESS="PATH..." stores those files or folders unpacked, in a new image of SIZE_MB
 # (default 3072, made once by repack.sh): macOS's files are compressed, and unpacking the
-# dyld shared cache costs seconds at boot. HOTRAW=1 does that only for the parts of the cache that a
-# boot reads (hot/), which fits Apple's image. A path that doesn't exist only makes the image larger.
+# dyld shared cache costs seconds at boot. Storing only the parts that a boot reads unpacked, inside
+# the packed file, saves nothing (live script 122). A path that doesn't exist only makes the image larger.
 # Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -38,10 +38,6 @@ sudo mount -t apfs "/dev/$sysvol" "$sys"
 for p in ${UNCOMPRESS:-}; do
   [ ! -e "$sys/$p" ] || sudo python3 "$here/unpack.py" "$sys/$p"
 done
-if [ -n "${HOTRAW:-}" ]; then
-  for f in "$here"/hot/*; do sudo python3 "$here/hotraw.py" "$sys/System/Library/dyld/${f##*/}" "$f"; done
-  lap "unpacked the hot parts of the library cache"; df -m "$sys" | tail -1
-fi
 [ -n "${UNCOMPRESS:-}" ] && { lap "unpacked $UNCOMPRESS"; df -m "$sys" | tail -1; }
 [ -n "$prevol" ] && sudo mount -t apfs -o rdonly "/dev/$prevol" "$pre"
 lap "recovery attached"
