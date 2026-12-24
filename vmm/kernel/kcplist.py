@@ -34,7 +34,8 @@ def value(e, ids):
     return v
 
 
-info = value(ET.fromstring(prelink_info(open(sys.argv[1], "rb").read())), {})
+root = ET.fromstring(prelink_info(open(sys.argv[1], "rb").read()))
+info = value(root[0] if root.tag == "plist" else root, {})
 kexts = info["_PrelinkInfoDictionary"]
 print("%d bundles, %d without code" % (len(kexts), sum("CFBundleExecutable" not in k for k in kexts)))
 print("without code:", " ".join(sorted(k["CFBundleIdentifier"] for k in kexts if "CFBundleExecutable" not in k)))

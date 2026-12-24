@@ -1,20 +1,11 @@
-# Our kernel, patched one step at a time, against the unmodified build. "serial": whole strings to the serial port (0001) and the two
-# missing calls (0002); "mfree": the same plus 0003, unmapping freed boot memory in runs. Three rounds.
-cd "$OUT"; . ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work
-K="$GITHUB_WORKSPACE/vmm/kernel"; T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
-"$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-set=$(ls kc/own-*.kc | sed 's/.*own-\(.*\)\.kc/\1/' | head -1); [ -n "$set" ] || set=minimal
-p=("$K"/patches/0001-*.patch "$K"/patches/0002-*.patch)
-for k in serial mfree; do
-  [ $k = mfree ] && p+=("$K"/patches/0003-*.patch)
-  VARIANT=patched PATCHES="${p[*]}" "$K/build-xnu.sh" > kernel-$k.txt 2> log/xnu-build-$k.txt; rc=$?
-  tail -1 "$WORK/logs/times.log"; grep -v "missing: " log/xnu-build-$k.txt | tail -12 | cut -c1-200
-  kernel=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-$k.txt); [ $rc = 0 ] && [ -f "$kernel" ] || { f=$(ls -t "$WORK"/logs/kernel.patched*.log | head -1); grep -nE "error:|Undefined|\*\*\*" "$f" | head -30; exit 1; }
-  "$K/mkkc.sh" "$kernel" kc/$set.txt kc/$k-$set.kc > log/mkkc-$k.txt 2>&1 || { tail -20 log/mkkc-$k.txt | cut -c1-600; exit 1; }
-done
-base=(PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W BOOT_ARGS="serial=3 -unsafe_kernel_text")
-echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
-for v in a b c; do for k in own serial mfree; do
-  "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$K/kc.sh" put vm/uvmrec.cdr kc/$k-$set.kc > /dev/null
-  BOOT_TIMEOUT=100 "$T" $k-$v "${base[@]}"
-done; done 2>&1 | grep --line-buffered -v "Terminated\|sleep 0.05\|vsock.py\|^done"
+# What fills the quiet stretches of the kernel's log: the profile between two lines, for the slowest pairs.
+cd "$OUT"; . ./kdkroot.txt
+for r in x2dl-prof:x2dl; do
+  log=log/serial-${r%:*}.log prof=prof/${r#*:}.prof
+  awk '$1 ~ /^[0-9.]+$/ {d=$1-p; if (p && k && d>0.25) print p, $1, substr(l,1,60); if (/Darwin Kernel Version/) k=1; p=$1; l=$0} /UVM-SHELL ready/ {exit}' "$log" > gaps.txt
+  while read -r a b what; do
+    echo "#### $a to $b s, after: $what"
+    python3 "$GITHUB_WORKSPACE/vmm/tools/kprof.py" "$prof" --kdk "$KDKROOT" --t0 @prof/x2dl.t0 --from "$a" --to "$b" --top 14 --no-timeline --folded f.txt 2>&1; echo "-- stacks"; awk "{print \$NF, \$0}" f.txt | sort -rn | head -14 | cut -c1-420 
+  done < gaps.txt
+done > log/gaps.txt 2>&1
+wc log/gaps.txt; cat gaps.txt
