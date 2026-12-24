@@ -7,8 +7,9 @@ Pedro's two modes, beside today's recovery image from Apple:
 2. **Image:** an image made from the host's files, with its own kernel. It runs on another Mac with the same kind of processor,
    whatever macOS that Mac has.
 
-**State, 2026-12-24:** both are written and pass their tests on Linux. **No Mac has started a VM from either yet.** Boot time work has
-the Macs first. What is measured, read or only expected is marked below: **[M]** measured on a Mac, with the log, **[L]** tested on
+**State, 2026-12-24:** both are written and pass their tests on Linux. A Mac has started VMs from the same kind of disk with recovery's files
+in it, faster than from APFS (see "HFS+ or APFS for the base"). **No VM has started from the host's own files or kernel yet.** What is measured,
+read or only expected is marked below: **[M]** measured on a Mac, with the log, **[L]** tested on
 Linux, **[S]** read in Apple's published source, **[E]** expected.
 
 ## What a Mac has on its disk
@@ -144,17 +145,28 @@ libraries recovery doesn't have.
 ## HFS+ or APFS for the base
 
 The same tool can write recovery's own files into an HFS+ disk (`base-spec.sh recovery`), with the library cache unpacked and signed again.
-Compared with today's APFS disk: same files, same kernel, in turns on one of GitHub's Macs, with the shorter driver list and small page steps
-of `vmm/kernel/settings.sh`. **[M]** (51595025038-hostbase: 004.log without a network card, 006.log with one)
+Compared with today's APFS disk: same files, same kernel, network card on, in turns, six starts each on one of GitHub's Macs, a fast one.
+**[M]** (51597726132-hostbase, 007.log; medians in seconds)
 
-- **Apple's kernel takes our HFS+ disk as its root**, 9 of 9 starts, and mounts it read-only.
-- **From the disk to the mounted root: 0.26 s instead of 0.61** (medians of seven rounds, faster in each). No APFS container has to be opened, and
-  APFS starts only when BSD has come up (`vmm/kernel/linux/DISK-WAIT.md`), while HFS+ has nothing to prepare.
-- The stages before it are the same, as they should be.
-- **The first command took 0.2 to 0.3 s longer**, which ate most of the gain. Probable cause: with an HFS+ root the kernel names the root "root_device", our
-  disk service didn't recognise it and tried to mount it a second time, with programs of its own that ran beside the first command
-  (kernel trace, 005). `vmm/guest/disks.c` now compares device numbers. Script 007 repeats the comparison with that.
-- **Making the disk** took 54 s against 238 s for `repack.sh` and `mkrecovery.sh` on that Mac, a slow one.
+| Stage | APFS | HFS+ | HFS+ faster in |
+|---|---|---|---|
+| Kernel up to its disk buffers (`nbuf_headers`) | 2.00 | 2.00 | no difference |
+| Root disk found | 0.41 | 0.23 | 6 of 6 rounds |
+| Root mounted | 0.10 | 0.03 | 6 of 6 |
+| To the agent | 0.96 | 0.92 | 5 of 6 |
+| First command answered | 0.35 | 0.34 | 4 of 6 |
+| **In all, from the command that starts the VM** | **3.92** (3.78 to 3.97) | **3.55** (3.50 to 4.01) | 4 of 6 |
+
+- **Apple's kernel takes our HFS+ disk as its root**, 16 of 16 starts on two Macs, and mounts it read-only.
+- **The gain is the 0.25 s between disk and root.** No APFS container has to be opened, and APFS starts only when BSD has come up
+  (`vmm/kernel/linux/DISK-WAIT.md`), while HFS+ has nothing to prepare. The kernel thread has a setting that lets APFS start earlier
+  (`UVM_VMM_EARLY_CLASSES`); it may get part of the same gain and wasn't on here.
+- **Settings:** those of `direct-boot.sh`, the static process 1 (`PID1=uvm`), the shorter driver list, `UVM_VMM_PAGE_CHUNK=1`,
+  `UVM_VMM_PAGES_LATER=5000`, and the kernel thread's VMM up to 39f9855. The APFS starts had them all too.
+- **The guest needed one fix.** With an HFS+ root the kernel calls the root "root_device". Our disk service didn't recognise it and mounted the
+  disk a second time, with programs of its own that ran beside the first command and cost 0.2 to 0.3 s (51595025038-hostbase, 005's trace, 006.log).
+  `vmm/guest/disks.c` now compares device numbers.
+- **Making the disk** took 33 and 54 s against 263 and 238 s for `repack.sh` and `mkrecovery.sh` on the same two Macs.
 
 ### What HFS+ can't do
 
@@ -179,13 +191,13 @@ in memory. From HFS+'s source, `hfs_vfsops.c` and `hfs_vnops.c`, which list what
 **The risk is the future.** Apple treats HFS+ as the old format. macOS 26's source can still start from it; a later macOS may not, and then that
 version's base has to be APFS again. The image format needs no change for that, since a layer is just a disk.
 
-## The first Mac session
+## The Mac sessions
 
-Written and waiting: `vmm/hostbase/live/001.sh` to `004.sh`, started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
+004 to 007 have run. Written and waiting: `vmm/hostbase/live/001.sh` to `003.sh`, started by a push to `vmm/hostbase/ci/session-on` (the first one's number is in `vmm/ci/hostbase-start`).
 
 | Script | Settles | Time |
 |---|---|---|
 | 001 | What the host has, and how long the map takes. No VM | about 8 min |
 | 002 | Host's kernel with recovery's files, then live mode with a serial console. 3 starts | about 6 min |
 | 003 | Live against recovery, then an image made and started. 5 starts | about 8 min |
-| 004 | HFS+ against APFS with the same recovery files. Stands alone and runs first. 11 starts | about 10 min |
+| 004 to 007 | HFS+ against APFS with the same recovery files. 007 is the one to run again: it stands alone, 14 starts | about 7 min |
