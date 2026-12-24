@@ -1,0 +1,117 @@
+# What runs where, and why
+
+Measured from every GitHub Actions run of this repository between 2026-12-23 00:50Z and 2026-12-24 04:02Z: 211 Mac jobs, 52 hours of Mac time.
+
+## The rule
+
+- **Mac:** anything that boots macOS or measures time on Hypervisor.framework. Apple's licence (section 2J) keeps macOS on Apple computers.
+- **Linux:** everything else. No Apple kernel, kext, recovery file or SDK goes on a Linux runner. Our own build of Apple's published kernel source may.
+
+| Work | Where |
+|---|---|
+| Syntax, missing files, C compiled for macOS (`vmm/ci/check.sh`) | Linux, before any Mac job of `vmm.yml` |
+| Firmware, OpenCore, edk2 variants | Linux |
+| Portable Swift core, registry round trip, Go runner | Linux |
+| uvm-vmm's devices, our own kernel | Linux with KVM (separate work, in progress) |
+| Swift app, PKG, signing | Mac |
+| Booting macOS, boot times, Xcode | Mac |
+
+## Where Mac time goes
+
+| | Hours |
+|---|---|
+| Live sessions (one Mac runs scripts as they are pushed) | 15 |
+| One-shot boots of uvm-vmm, QEMU and Virtualization.framework | 14 |
+| macOS version tests | 18 |
+| CI and releases | 4 |
+
+- **Waiting costs as much as working.** Mac jobs waited 48 hours in total for a runner (median 8 minutes, one in ten over 34). 43 of those hours passed while fewer than five of our Macs were running, so the shortage is GitHub's supply of `macos-15-intel`, not our limit of five. `macos-26-intel` isn't clearly quicker: the first six jobs there waited 0.7, 3.4, 4.2, 16.2, 16.8 and 41.8 minutes.
+- **Live sessions sit idle.** In the seven sessions with a complete record, scripts ran for 203 of 295 minutes.
+- **Building uvm-vmm is cheap:** 25 to 60 seconds a session. A binary linked on Linux works in principle (`KEEP=DIR vmm/ci/check.sh vmm/hv/Makefile`), but it comes from another compiler than the one we ship, so timings should not use it.
+
+## Checks before a Mac job
+
+    vmm/ci/check.sh                     # everything, about 3 s after the first run
+    vmm/ci/check.sh vmm/live/140.sh     # one script, under 1 s: before each push to a live session
+    vmm/ci/check.sh -C DIR              # another checkout
+
+`.github/workflows/linux-checks.yml` runs it on every push (27 s) and other workflows can call it: add a job with `uses: ./.github/workflows/linux-checks.yml` and name it in the Mac job's `needs`. `[no check]` in the commit message gets a push past a wrong finding. A push with `[skip ci]` isn't checked on GitHub, so run the script first.
+
+Replayed over the history, it finds the compile errors behind two failed live scripts and a missing folder that spoiled timed boots in four sessions. It can't find what only shows when a guest runs.
+
+## Macs that went silent
+
+Times are UTC. "Last log" is the last push to the session's log branch. "Confirmed" means GitHub itself ended the job with "The hosted runner lost communication with the server", which it does about 44 minutes after the last sign of life; the others we cancelled before that. Free memory is macOS's count of free pages in the last heartbeat (one a minute; the first sessions had none). No session had compressed memory.
+
+| Run | Runner | Started | Last log | Minutes | VM starts | At the end | Free MB | Confirmed |
+|---|---|---|---|---|---|---|---|---|
+| 51436464895 live | 15 | 12-23 21:17 | 21:21 | 5 | 0 | first VM starting | | no |
+| 51443523463 live | 15 | 12-23 21:40 | 21:45 | 5 | 2 | VM starting | | no |
+| 51446616445 live | 15 | 12-23 22:15 | 00:01 | 106 | 8 | VM booting | | no |
+| 51470727310 live | 15 | 12-24 00:39 | 01:45 | 66 | 10 | VM work | | no |
+| 51471753116 xcode | 15 | 00:19 | 02:38 | 139 | 8 | idle after a script; silent some time before 02:54 | | no |
+| 51491573145 live | 15 | 02:42 | 04:13 | 91 | 42 | between VMs | 4434 | no |
+| 51492636208 live | 15 | 02:43 | 02:43 | 1 | 0 | tiny VM writing 256 MB (hvbench) | | no |
+| 51491198646 kernel | 15 | 02:43 | 03:10 | 27 | 7 | VM starting | 1125 | no |
+| 51494900524 live | 15 | 03:20 | 03:20 | 1 | 0 | compiling and starting hvbench, which starts VMs | | no |
+| 51498685485 kernel | 15 | 03:27 | 04:11 | 43 | 23 | VM running | 191 | no |
+| 51500144817 live | 15 | 03:36 | 03:41 | 5 | 0 | first VM starting | 1272 | no |
+| 51503431346 live | 15 | 04:15 | 04:22 | 7 | 1 | two scripts at once | 2174 | yes |
+| 51507815063 kernel | 15 | 04:30 | 05:32 | 63 | 17 | VM running | 88 | yes |
+| 51507746677 live | 15 | 04:32 | 04:59 | 27 | 19 | between VMs | 1548 | yes |
+| 51527909426 kboot | 15 | 06:36 | 06:39 | 3 | 0 | copying BaseSystem.dmg, no VM so far | 637 | no |
+| 51528037137 live | 15 | 06:37 | 06:54 | 16 | 18 | VM running | 201 | no |
+| 51527756360 kernel | 15 | 06:57 | 07:35 | 38 | 19 | between VMs | 418 | no |
+| 51527792768 live | 15 | 07:01 | 07:09 | 8 | 3 | fourth VM starting | 29 | no |
+| 51531191016 kboot | 15 | 07:04 | 07:07 | 3 | 0 | copying BaseSystem.dmg, Spotlight busy, no VM so far | 1905 | no |
+| 51532258574 live | 15 | 07:18 | 07:36 | 18 | 19 | one second after a clean VM stop | 2490 | no |
+| 51532098847 hosts | **26** | 07:07 | 07:44 | 37 | 17 | VM shutting down | 1098 | yes |
+| 51533892240 live | 15 | 07:48 | 07:52 | 4 | 2 | third VM, 9 s in; Spotlight off | 3577 | no |
+| 51538120331 kernel | 15 | | 08:05 | | 7 | between stopping one VM and starting the next; Spotlight off | about 1000 | no |
+| 51537969821 | 15 | | 08:26 | | | VM idle, about to be stopped | 1300 | no |
+| 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | yes |
+| 51540482054 live | 15 | 08:34 | 08:51 | 16 | 17 | macOS VM running, 45 s after its start; Spotlight off | 3658 | no |
+| 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | yes |
+| 51547750477 hosts | **26** | 09:00 | 09:01 | 1 | none of ours | `hvstress` with a second VM kept open; no line of it was logged | | no |
+| 51556084018 kernel | 15 | 09:42 | 09:52 | 9 | 1 | second VM starting, with vmnet | 940 | no |
+| 51555284666 live | 15 | 09:51 | 09:55 | 4 | 0 | hvbench's first VM, one vCPU, writing to 64 MB of fresh memory; the same step as 51492636208 | 3730 | no |
+| 51554522371 kboot | 15 | 09:30 | 10:00 | 30 | 16 | 17th VM, 10 s in | 2988 | no |
+| 51555284666 live, second Mac | 15 | 10:05 | 10:07 | 2 | 0 | first VM starting (direct boot, 1 GB in 2 MB pages) | | no |
+
+What it shows so far:
+
+- **Others see it too, without any of our code.** The Lima project measured it on GitHub's Intel Macs with QEMU ([lima-vm/lima#5707](https://github.com/lima-vm/lima/pull/5707), read in a copy from November 2026): two VMs at once lost the runner in 15 of 24 jobs, one VM in none of 7; VM size and networking made no difference. The runners are virtual machines themselves, and GitHub gives no guarantee for VMs inside them.
+- **Our VMM isn't needed.** `vmm/tools/hvstress.c` repeats one step of a VM's life at a time. Creating VMs and mapping memory, 200 times each, did no harm. The Mac went silent at the next step, creating vCPUs, or at the one after, running guest code. One run so far.
+- **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
+- **It isn't only our logging.** GitHub confirmed all six cases that nobody cancelled early.
+- **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
+- **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
+- **Two cases don't fit yet.** 51527909426 and 51531191016 were last seen copying a file, before any VM. Their logs only have one sign of life a minute, so a VM may have started unseen.
+- **Pairs look like chance.** Three pairs fell within three minutes of each other, where 24 losses in 1152 session minutes would give about two by chance. `vmm/hosts/whoami.sh` prints what identifies the host, to check for shared machines.
+- **Not free memory:** 29 MB to 4.4 GB at the end.
+
+**Until a cause or a way round is found:** one VM at a time, the next one only after the old process is gone, results saved after every boot, the most important boots first. Keeping a second VM open does not help.
+
+## Mac sessions that survive a lost Mac
+
+A workflow that calls `mac-session.yml` gets all of this; the scripts stay as they are.
+
+- **Two asks, one Mac:** GitHub starts jobs in no particular order, so the session asks for two Macs, keeps the first (`claim.sh`), and the second ends within seconds. `labels:` says which kinds.
+- **A lost Mac is noticed in five minutes, not 45:** `session-watch.yml` watches the session's log branch from Linux, ends the run when it goes silent and starts it again, three times at most (`watch-session.sh`). It does the same for a run that GitHub gave up on before any Mac was free.
+- **The next Mac carries on:** `live.sh` takes over the logs so far and runs the script that was cut off again. If later scripts need what an earlier one made (a disk, a build), name those scripts in the start file: `setup="014 016"`. The cut-off script's log is kept as `NNN-lost1.log`.
+- **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
+- **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
+
+First real use, 2026-12-24: three Macs were lost between 09:52 and 10:00 UTC. Each run was ended five to six minutes after the last log and started again, and had a new Mac 3 to 9 minutes later. One session (51555284666) went on to its third Mac by itself, skipped the experiment that had cost it two, and finished four more scripts there in ten minutes. One failed, because GitHub can refuse a job's token a ref to a commit whose workflow files are no longer on any branch; `claim.sh` now points its ref at the default branch. The third was started anew by hand.
+
+Waits with two asks, 11 starts from 07:41 to 10:20 UTC: 2.5 to 25 minutes, median 8.3. That's far from the 2.3 minutes the simulation on older waits gave, and no better than the median of single asks before (8), though the hours differ. What it does avoid is the long tail: two spares were still waiting after 32 and 36 minutes, one of them until GitHub gave it up. Spares that got a Mac held it for 10 to 13 seconds.
+
+`vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
+
+## For the paused streams when they resume
+
+The Xcode, uvm, runner-in-VM and macOS versions streams are on hold until 2026-12-24 15:00 UTC. Each has a patch in the project's shared folder, `linux-runners/resume-<branch>.patch` (`git am`). All four put the Linux check ahead of their Mac jobs.
+
+- **Xcode, runner in VM:** two asks, the watch and the carrying on, in their own `live.sh`, which also reports a script with a syntax error instead of running it. Name the scripts a new Mac needs first in `ci/start`: `setup="401 403"`. Their patched uvm-vmm is compiled on Linux first. The runner stream's `VMM_REF` (682de20) didn't compile; the patch moves it to the next commit (1169bc7), which does.
+- **uvm:** CI's job that boots VMs from the PKG is started again when its Mac is lost, without repeating the build (`ci-watch.yml`); one VM at a time in `vm-up.sh`; `trial.sh` makes its folder.
+- **macOS versions:** each version's result goes to `vmm-logs/<run>-boot<N>` as soon as it's there, and "Re-run failed jobs" skips the versions that came up. A lost Mac isn't noticed early here.

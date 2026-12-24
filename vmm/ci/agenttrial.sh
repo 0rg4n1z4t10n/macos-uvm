@@ -7,14 +7,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 tag=$1; shift
 export VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
 mkdir -p "$VMDIR"; "$here/vm-down.sh" > /dev/null 2>&1
-rm -f "$VMDIR/serial.log" "$VMDIR/t0" "$VMDIR/cmd.t" "$VMDIR/ready.json"
-( until [ -s "$VMDIR/ready.json" ]; do sleep 0.02; done
-  sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec -- /usr/bin/true && python3 -c 'import time; print(time.time())' > "$VMDIR/cmd.t" ) 2>/dev/null &
-w=$!
-env WAIT=agent FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W PID1=uvm "$@" "$here/vm-up.sh" > "$VMDIR/vm-up.out" 2>&1
+rm -f "$VMDIR/serial.log" "$VMDIR/t0" "$VMDIR/ready.json"
+env WAIT=agent FIRST=/usr/bin/true FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W PID1=uvm "$@" "$here/vm-up.sh" > "$VMDIR/vm-up.out" 2>&1
 [ -s "$VMDIR/ready.json" ] || { echo "$tag: not ready"; tail -5 "$VMDIR/vm-up.out"; }
-for i in $(seq 50); do kill -0 $w 2>/dev/null || break; sleep 0.2; done
-kill $w 2>/dev/null; wait $w 2>/dev/null
+for i in $(seq 50); do grep -q command_ms "$VMDIR/ready.json" 2>/dev/null && break; sleep 0.2; done
 mkdir -p "${LOGDIR:-log}"; cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log" 2>/dev/null
 marks=$(sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec --timeout 20 -- /bin/sh -c 'cd /var/run; cat uvm-init.txt; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -s uvm-net.txt ] && [ -s uvm-disks.txt ] && break; sleep 0.5; done; echo net $(cat uvm-net.txt); echo disk $(cut -d" " -f3 uvm-disks.txt)' 2>/dev/null | tr '\n' ' ')
 cp "$VMDIR/serial.log" "${LOGDIR:-log}/serial-$tag.log" 2>/dev/null
@@ -37,7 +33,8 @@ try:
     ready = json.loads(read("ready.json").splitlines()[0])
     got["ready"] = ready["t"]
 except (ValueError, IndexError, KeyError): ready = {}
-if read("cmd.t"): got["cmd"] = float(read("cmd.t")) - t0
+said = [json.loads(l) for l in read("ready.json").splitlines()[1:]]
+if said and said[0].get("status") == 0: got["cmd"] = said[0]["t"]
 row = " ".join("%6s" % ("%.2f" % got[k] if k in got else "-") for k in ("fw", "kernel", "load1", "ready", "cmd"))
 g = ready.get("guest", ready)
 up = " ".join("%s %.2f" % (k[:-2], g[k] / 1e9) for k in ("startNs", "listenNs", "nowNs") if k in g)

@@ -1,12 +1,12 @@
 name: Session watch
 
-# Beside each Mac session that a push to vmm/ci/<name>-start begins through
-# mac-session.yml: notices within minutes when GitHub loses the Mac, and starts the
+# Beside each Mac session with two asks, "<name> (ask N)", that a push to its start
+# file begins: notices within minutes when GitHub loses the Mac, and starts the
 # session again (vmm/ci/watch-session.sh).
 on:
   push:
-    branches: ['claude/**', '!claude/project-thread-41damb']
-    paths: ['vmm/ci/*-start']
+    branches: ['claude/**']
+    paths: ['vmm/ci/*-start', recovery-xcode/ci/start, runner/recovery/ci/start]
 
 permissions:
   actions: write
@@ -23,10 +23,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Watch
         run: |
-          names=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' | sed -n 's|^vmm/ci/\(.*\)-start$|\1|p')
+          names=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' | sed -n 's|^vmm/ci/\(.*\)-start$|\1|p; s|^recovery-xcode/ci/start$|xcode|p; s|^runner/recovery/ci/start$|runner|p')
           for name in $names; do
             (
-              for _ in $(seq 60); do
+              for _ in $(seq 180); do
                 for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].name' | grep -qF "$name (ask" || continue
                   echo "$name: run $run"; exec vmm/ci/watch-session.sh "$run" "$name"

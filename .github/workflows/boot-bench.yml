@@ -1,0 +1,50 @@
+name: Boot benchmark
+
+# What each piece of the fast boot is worth (vmm/bench/README.md). Begins only when vmm/bench/start is pushed.
+# A Mac that GitHub loses leaves its block unfinished; the next pass runs it again.
+on:
+  push:
+    branches: [master, 'claude/**']
+    paths: [vmm/bench/start]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boot-bench
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  first:
+    needs: check
+    uses: ./.github/workflows/boot-bench-pass.yml
+
+  second:
+    needs: first
+    if: ${{ !cancelled() && needs.first.result != 'skipped' }}
+    uses: ./.github/workflows/boot-bench-pass.yml
+
+  third:
+    needs: second
+    if: ${{ !cancelled() && needs.second.result != 'skipped' }}
+    uses: ./.github/workflows/boot-bench-pass.yml
+
+  table:
+    name: Table
+    needs: [first, second, third]
+    if: ${{ always() && needs.first.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          vmm/bench/fetch.sh
+          vmm/bench/bench.py table git:. | tee table.md >> "$GITHUB_STEP_SUMMARY"
+          cat table.md
+          set=$(sed -n 's/^set=\([a-z0-9.]*\).*/\1/p' vmm/bench/start)
+          mkdir result && mv table.md result/ && cd result && git init -q && git add -A
+          git -c user.name=uvm-ci -c user.email=uvm-ci@users.noreply.github.com commit -qm "Boot benchmark $set"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/$GITHUB_RUN_ID-$set-table"

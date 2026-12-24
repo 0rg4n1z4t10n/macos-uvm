@@ -3,7 +3,7 @@ W=$GITHUB_WORKSPACE B=$W/vmm/ci H=$W/vmm/hostbase
 KEY=com.apple.security.uvm-names-network-interfaces
 HOSTKC=/System/Library/KernelCollections/BootKernelExtensions.kc
 build() {
-  make -C "$W/vmm/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -B2 -A3 error make.log | head -40; return 1; }
+  make -C "$W/vmm/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -B2 -A3 error make.log | head -40 | grep . || tail -20 make.log; return 1; }
   make -C "$W/vmm/guest" > make-guest.log 2>&1 || { tail -20 make-guest.log; return 1; }
   make -C "$H"
 }

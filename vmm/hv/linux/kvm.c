@@ -1216,3 +1216,4 @@ struct vmm_ops vmm_ops_intel = {
 	.vlapic_cleanup = kvm_vlapic_cleanup,
 	.vcpu_interrupt = kvm_vcpu_interrupt,
 };
+

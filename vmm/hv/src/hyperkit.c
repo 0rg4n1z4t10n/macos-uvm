@@ -1186,6 +1186,15 @@ main(int argc, char *argv[])
 
 	signal(SIGUSR1, SIG_IGN);
 	signal(SIGUSR2, SIG_IGN);
+#ifdef SIGINFO
+	/* SIGINFO: each processor's exits by reason, MMIO pages and I/O ports so far, on stderr; the VM runs on. */
+	dispatch_source_t siginfo_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGINFO, 0, dispatch_get_global_queue(0, 0));
+	dispatch_source_set_event_handler(siginfo_source, ^{
+			uvm_dump_all();
+		});
+	signal(SIGINFO, SIG_IGN);
+	dispatch_resume(siginfo_source);
+#endif
 
 	dispatch_resume(sigusr1_source);
 	dispatch_resume(sigusr2_source);

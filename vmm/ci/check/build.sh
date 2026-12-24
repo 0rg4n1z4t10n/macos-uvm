@@ -24,6 +24,7 @@ problems() { # DIR LOG RC
 targets() { [ "$1" = hv ] && echo build/uvm-vmm-core || echo all; }
 
 pids=()
+: > "$work/none.out"
 for d in hv guest; do
   [ -f "$d/Makefile" ] || continue
   ( make -C "$d" -k -j"$(nproc)" "$(targets $d)" > "$work/$d.log" 2>&1; problems $d "$work/$d.log" $? ) > "$work/$d.out" &

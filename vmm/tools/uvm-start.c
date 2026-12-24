@@ -1,9 +1,21 @@
 /*
- * vmm/ci/uvm-start IMAGE VMDIR (built from this file next to direct-boot.sh): direct-boot.sh's start of a prepared VM in one process, without a shell.
- * Prepared means: IMAGE is an HFS+ base whose boot.kc and boot-uuid lie beside it (and, with NETKEY, whose
- * boot-net.kc direct-boot.sh has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not
- * older than IMAGE. Anything else, and --stop, is handed to direct-boot.sh. The environment is direct-boot.sh's.
- * With NET=1 the VMM runs through sudo unless this program already runs as root.
+ * vmm/ci/uvm-start IMAGE VMDIR (built from this file into the folder that holds direct-boot.sh, and uvm-vmm-core or
+ * ../hv/build/uvm-vmm-core): direct-boot.sh's start of a prepared VM in one process, without a shell. Prepared means:
+ * IMAGE is an HFS+ base whose boot.kc and boot-uuid lie beside it (and, with NETKEY, whose boot-net.kc direct-boot.sh
+ * has patched for that key), or VMDIR already holds boot.kc and boot-uuid that are not older than IMAGE. Anything else,
+ * and --stop, is handed to direct-boot.sh. With NET=1 the VMM runs through sudo unless this program runs as root.
+ *
+ * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
+ * FOREGROUND), and
+ *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
+ *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
+ *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
+ *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
+ * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
+ * the agent's shutdown; SIGQUIT powers the VM off. uvm-start passes SIGTERM, SIGQUIT, SIGINT and SIGHUP on to the VMM.
+ * Exit codes with EVENTS_FD: 0 the guest powered off or halted, 2 bad arguments or files, 10 the guest reset,
+ * 11 the guest crashed (triple fault), 12 the VMM failed (its own error), 13 the VMM could not be run,
+ * 14 power off forced after the processors didn't stop, 128+N killed by signal N.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -14,16 +26,22 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
+#include <sys/time.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 extern char **environ;
 
 static char here[1024], script[1100];
+static int start_dir = -1;
+static pid_t child;
 
 static void
 fallback(char **argv)
 {
+	if (start_dir >= 0)
+		fchdir(start_dir);
 	argv[0] = script;
 	execv(script, argv);
 	perror(script);
@@ -105,6 +123,55 @@ env_or(const char *name, const char *dflt)
 	return (v != NULL ? v : dflt);
 }
 
+static void
+pass_on(int sig)
+{
+	if (child > 0)
+		kill(child, sig);
+}
+
+static double
+now(void)
+{
+	struct timeval tv;
+
+	gettimeofday(&tv, NULL);
+	return (tv.tv_sec + tv.tv_usec / 1e6);
+}
+
+static int
+supervise(pid_t pid, int efd, const char *sysid)
+{
+	char line[256], buf[32];
+	int status, code;
+
+	child = pid;
+	signal(SIGTERM, pass_on);
+	signal(SIGQUIT, pass_on);
+	signal(SIGINT, pass_on);
+	signal(SIGHUP, pass_on);
+	snprintf(buf, sizeof(buf), "%d\n", (int)pid);
+	spit("uvm-vmm.pid", buf);
+	snprintf(line, sizeof(line), "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%s\",\"time\":%.6f}\n", (int)pid, sysid, now());
+	(void)write(efd, line, strlen(line));
+	while (waitpid(pid, &status, 0) < 0)
+		if (errno != EINTR)
+			return (12);
+	snprintf(line, sizeof(line), "{\"event\":\"exited\",\"code\":%d,\"signal\":%d,\"time\":%.6f}\n",
+	    WIFEXITED(status) ? WEXITSTATUS(status) : -1, WIFSIGNALED(status) ? WTERMSIG(status) : 0, now());
+	(void)write(efd, line, strlen(line));
+	if (WIFSIGNALED(status))
+		return (128 + WTERMSIG(status));
+	switch ((code = WEXITSTATUS(status))) {
+	case 0: return (0);
+	case 2: return (10);
+	case 3: return (11);
+	case 124: return (14);
+	case 127: return (13);
+	default: return (code > 128 ? code : 12);
+	}
+}
+
 int
 main(int argc, char **argv)
 {
@@ -121,6 +188,7 @@ main(int argc, char **argv)
 	else
 		snprintf(here, sizeof(here), ".");
 	snprintf(script, sizeof(script), "%s/direct-boot.sh", here);
+	start_dir = open(".", O_RDONLY);
 	if (argc != 3 || strcmp(argv[1], "--stop") == 0)
 		fallback(argv);
 	if (realpath(argv[1], image) == NULL)
@@ -183,8 +251,11 @@ main(int argc, char **argv)
 
 	snprintf(cpus, sizeof(cpus), "%s", env_or("CPUS", "4"));
 	snprintf(core, sizeof(core), "%s", env_or("VMM_CORE", ""));
-	if (*core == '\0')
-		snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
+	if (*core == '\0') {
+		snprintf(core, sizeof(core), "%s/uvm-vmm-core", here);
+		if (access(core, X_OK) != 0)
+			snprintf(core, sizeof(core), "%s/../hv/build/uvm-vmm-core", here);
+	}
 	if (net != NULL && *net != '\0' && geteuid() != 0) {
 		args[n++] = "sudo";
 		for (char **e = environ; *e != NULL; e++)
@@ -197,7 +268,9 @@ main(int argc, char **argv)
 		args[n++] = preserve;
 	}
 	args[n++] = core;
-	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-P"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	args[n++] = "-A"; args[n++] = "-H"; args[n++] = "-u"; args[n++] = "-w"; args[n++] = "-W";
+	if (getenv("PAUSE_EXIT") != NULL && *getenv("PAUSE_EXIT") != '\0')
+		args[n++] = "-P";
 	args[n++] = "-c"; args[n++] = cpus;
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
@@ -206,6 +279,25 @@ main(int argc, char **argv)
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
 		args[n++] = "-s"; args[n++] = "6,virtio-net";
+	}
+	static char disks[4096], diskargs[16][1300];
+	int slot = 8, d = 0;
+
+	snprintf(disks, sizeof(disks), "%s", env_or("DISKS", ""));
+	for (char *tok = strtok(disks, ", "); tok != NULL && d < 16; tok = strtok(NULL, ", ")) {
+		char real[1024], *ro = strstr(tok, ":ro");
+
+		if (ro != NULL && ro[3] == '\0')
+			*ro = '\0';
+		if (start_dir >= 0)
+			fchdir(start_dir);
+		if (realpath(tok, real) == NULL) {
+			fprintf(stderr, "uvm-start: no disk %s\n", tok);
+			return (2);
+		}
+		chdir(vmdir);
+		snprintf(diskargs[d], sizeof(diskargs[d]), "%d,virtio-blk,%s%s", slot++, real, ro != NULL ? ",ro" : "");
+		args[n++] = "-s"; args[n++] = diskargs[d++];
 	}
 	if (strcmp(env_or("VSOCK", "1"), "1") == 0) {
 		mkdir("vsock", 0755);
@@ -220,22 +312,29 @@ main(int argc, char **argv)
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 
-	if (getenv("FOREGROUND") == NULL) {
+	const char *events = getenv("EVENTS_FD");
+	int efd = events != NULL ? atoi(events) : -1;
+
+	if (events != NULL || getenv("FOREGROUND") == NULL) {
 		pid_t pid = fork();
 
 		if (pid < 0)
 			fallback(argv);
+		if (pid > 0 && events != NULL)
+			return (supervise(pid, efd, sysid));
 		if (pid > 0) {
 			snprintf(buf, sizeof(buf), "%d\n", (int)pid);
 			spit("uvm-vmm.pid", buf);
 			printf("uvm-vmm %d: %s, system-id %s, serial in %s/serial.log\n", (int)pid, strrchr(image, '/') + 1, sysid, vmdir);
 			return (0);
 		}
-		setsid();
-		signal(SIGHUP, SIG_IGN);
+		if (events == NULL) {
+			setsid();
+			signal(SIGHUP, SIG_IGN);
+		}
 		if ((fd = open("/dev/null", O_RDONLY)) >= 0)
 			dup2(fd, 0);
-		if ((fd = open("serial.log", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
+		if ((fd = open(env_or("SERIAL", "serial.log"), O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
 			dup2(fd, 1);
 		if ((fd = open("vmm.err", O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0)
 			dup2(fd, 2);
@@ -245,5 +344,5 @@ main(int argc, char **argv)
 	else
 		execv(args[0], args);
 	perror(args[0]);
-	return (1);
+	_exit(127);
 }
