@@ -1,0 +1,64 @@
+== 176
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hardened: replacing existing signature
+CodeDirectory v=20500 size=370 flags=0x10002(adhoc,runtime) hashes=5+2 location=embedded
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 118 s:  "disk": {"volume": "E76AA899-3A47-8F5C-9247-DA9D47B14EB1", "disk": 2193485824, "files": 47447,
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 97 s:  "disk": {"volume": "EAF7DE64-A991-8D39-898B-544DF6011020", "disk": 2193494016, "files": 47447
+== never the second part
+ROW hfs-never-90   3.89 3.98 3.65 | guest: start 2.808893 process-1 2.091461 init 2.541251 mounted 2.814132 services 2.825419 data 2.901912 net 3.094 agent start 2.913101 listen 2.918177 now 2.925875
+kcboot: kext list 636383 bytes, was 4326396 (53 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.758 pmap_initialized | 1.981 kernproc | 2.048 gIOCatalogue | 2.124 kernelcache_uuid_valid | 2.312 real_ncpus | 2.315 real_ncpus | 2.744 nbuf_headers | 3.014 rootdev | 3.017 rootvp | 3.050 rootvnode | 
+vm.cs_system_enforcement: 0
+vm.cs_process_enforcement: 0
+/System/Library/dyld/dyld_shared_cache_x86_64: none, Bad executable (or shared library)
+/System/Library/dyld/dyld_shared_cache_x86_64.01: none, Bad executable (or shared library)
+cat: /var/run/uvm-signed: No such file or directory
+hardened: 0
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+perl
+200
+== with the second part
+ROW hfs-later-90   3.13 3.26 3.13 | guest: start 2.402138 process-1 1.810658 init 1.976429 mounted 2.405541 services 2.412942 data 2.467815 net 2.638 agent start 2.474245 listen 2.477535 now 2.516987
+kcboot: kext list 636383 bytes, was 4326396 (48 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.146 pmap_initialized | 1.377 kernproc | 1.439 gIOCatalogue | 1.515 kernelcache_uuid_valid | 1.669 real_ncpus | 1.673 real_ncpus | 2.172 nbuf_headers | 2.173 nbuf_headers | 2.387 rootdev | 2.389 rootvp | 2.416 rootvnode | 
+vm.cs_system_enforcement: 0
+vm.cs_process_enforcement: 0
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 770486272
+/System/Library/dyld/dyld_shared_cache_x86_64.01: up to 121257984
+2374846
+hardened: 0
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+perl
+200
+== today's
+ROW hfs-all-90     3.79 3.89 3.71 | guest: start 2.928002 process-1 2.251394 init 2.443521 mounted 2.931061 services 2.937877 data 2.991591 net 3.103 agent start 2.995769 listen 3.002361 now 3.009234
+kcboot: kext list 636383 bytes, was 4326396 (37 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.477 pmap_initialized | 1.739 kernproc | 1.823 gIOCatalogue | 1.913 kernelcache_uuid_valid | 2.117 real_ncpus | 2.124 real_ncpus | 2.679 nbuf_headers | 2.683 nbuf_headers | 2.983 rootdev | 2.986 rootvp | 3.019 rootvnode | 
+vm.cs_system_enforcement: 1
+vm.cs_process_enforcement: 0
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+/System/Library/dyld/dyld_shared_cache_x86_64.01: up to 120668160
+cat: /var/run/uvm-signed: No such file or directory
+hardened: 0
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+perl
+200

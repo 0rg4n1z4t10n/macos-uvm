@@ -1,0 +1,51 @@
+== 171
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hardened: replacing existing signature
+CodeDirectory v=20500 size=370 flags=0x10002(adhoc,runtime) hashes=5+2 location=embedded
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsall made in 94 s:  "disk": {"volume": "EF417923-85BF-8C46-A86D-CC1878DC7C53", "disk": 2193485824, "files": 47447, 
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 86 s:  "disk": {"volume": "D2299937-E3F5-82D5-97F2-B2686E84FE00", "disk": 2193502208, "files": 47447
+== who reads the boot argument
+== never the second part
+ROW hfs-never-90   - - - | guest: agent 
+kcboot: kext list 636383 bytes, was 4326396 (37 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+last lines of hfs-never-90:
+2.523 pmap_initialized | 2.765 kernproc | 2.827 gIOCatalogue | 2.908 kernelcache_uuid_valid | 3.077 real_ncpus | 3.081 real_ncpus | 3.601 nbuf_headers | 3.878 rootdev | 3.879 rootvp | 3.910 rootvnode | 
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== with the second part
+ROW hfs-later-90   - - - | guest: agent 
+kcboot: kext list 636383 bytes, was 4326396 (58 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+last lines of hfs-later-90:
+1.353 pmap_initialized | 1.614 kernproc | 1.680 gIOCatalogue | 1.786 kernelcache_uuid_valid | 2.115 real_ncpus | 2.119 real_ncpus | 2.707 nbuf_headers | 2.708 nbuf_headers | 2.708 nbuf_headers | 2.709 nbuf_headers | 2.710 nbuf_headers | 2.718 nbuf_headers | 3.041 rootdev | 3.042 rootvp | 3.070 rootvnode | 
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+== today's
+ROW hfs-all-90     2.94 3.04 2.90 | guest: start 2.158003 process-1 1.653722 init 1.814395 mounted 2.160297 services 2.166007 data 2.209696 net 2.320 agent start 2.214482 listen 2.218838 now 2.224529
+kcboot: kext list 636383 bytes, was 4326396 (63 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.222 pmap_initialized | 1.422 kernproc | 1.487 gIOCatalogue | 1.559 kernelcache_uuid_valid | 1.704 real_ncpus | 1.708 real_ncpus | 2.131 nbuf_headers | 2.332 rootdev | 2.334 rootvp | 2.361 rootvnode | 
+vm.cs_system_enforcement: 1
+vm.cs_process_enforcement: 0
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+/System/Library/dyld/dyld_shared_cache_x86_64.01: up to 120668160
+cat: /var/run/uvm-signed: No such file or directory
+hardened: 0
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+perl
+[exit 143 after 465 s]

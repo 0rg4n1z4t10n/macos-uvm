@@ -1,0 +1,2 @@
+{"event":"ready","version":1,"pid":6,"startNs":3668918805,"listenNs":3680193854,"nowNs":3685334086}
+line after connection 3.7 | ping 1 10.4 | ping 2 5.8 | ping 3 7.9 | /usr/bin/true 72.6 | /usr/bin/true 37.4 | /bin/sh -c true 70.6 | /bin/sh -c true 101.2 | /bin/sh -c /usr/bin/true 52.9

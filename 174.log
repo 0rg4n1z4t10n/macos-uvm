@@ -1,0 +1,189 @@
+== 174
+      13 jobs.spec
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsjobs made in 87 s:  "disk": {"volume": "91190F15-DB27-8C44-A0D6-C878AF112734", "disk": 2193158144, "files": 47451,
+-rw-------  1 runner  staff  2193158144 Dec 24 17:43 hfsjobs/disk.img
+total 8
+drwxr-xr-x  3 runner  staff  102 Dec 24 17:43 bin
+drwxr-xr-x  3 runner  staff  102 Dec 24 17:43 jobs
+-rw-r--r--  1 runner  staff   66 Dec 24 17:43 uvm-layer.json
+
+/Volumes/layer1/bin:
+total 8
+-rwxr-xr-x  1 runner  staff  33 Dec 24 17:43 uvmtool
+
+/Volumes/layer1/jobs:
+total 8
+-rw-r--r--  1 runner  staff  456 Dec 24 17:43 com.github.uvm.test.plist
+"disk4" ejected.
+ROW hfs-jobs1      3.67 3.83 3.53 | guest: start 2.727669 process-1 2.026111 init 2.296973 mounted 2.730962 services 2.736918 data 2.782008 net 2.908 agent start 2.787418 listen 2.795737 now 2.808018
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.438 pmap_initialized | 1.724 kernproc | 1.795 gIOCatalogue | 1.875 kernelcache_uuid_valid | 2.048 real_ncpus | 2.051 real_ncpus | 2.574 nbuf_headers | 2.834 rootdev | 2.834 rootvp | 2.871 rootvnode | 
+tool of the layer
+/Volumes/layer1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+path /Volumes/layer1/bin
+service /Volumes/layer1/jobs/com.github.uvm.test.plist
+disk1s1 /Volumes/layer1 2.864
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk1s1 on /Volumes/layer1 (hfs, local)
+layer1 written
+/bin/sh: /Volumes/data/f16: No such file or directory
+Data volume written
+drwxrwxrwt  2 root  wheel  88 Dec 24 17:44 /private/var/tmp
+lrwxr-xr-x  1 root  admin  25 Nov  5 08:23 /Users -> System/Volumes/Data/Users
+ls: /Volumes/data: No such file or directory
+/Volumes/layer1:
+bin
+f16
+jobs
+uvm-layer.json
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init init                                                                 
+    7     2 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+    8     2 /usr/local/uvm/uvm-net net en0
+    9     2 /usr/local/uvm/uvm-init disks                                                                
+   10     2 /usr/local/uvm/uvm-init dns 
+   16     7 /bin/sh -c uvmtool; echo $PATH; head /var/run/uvm-layers/*; cat /var/run/uvm-disks.txt; ls /dev/disk*; mount; echo a > /Volumes/layer1/f$$ && echo layer1 written; echo b > /Volumes/data/f$$ && echo data written; echo c > /private/var/tmp/x && echo Data volume written; ls -ld /Users /private/var/tmp; ls /Volumes/layer1 /Volumes/data; ps axo pid,ppid,command | tail -12
+   24    16 ps axo pid,ppid,command
+   25    16 tail -12
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+uvmctl: nobody is listening in the guest (connection closed without an answer)
+went on across it
+60 short commands across it, 41 failed
+ROW hfs-jobs2      3.60 5.29 4.99 | guest: start 2.433329 process-1 1.810074 init 2.007596 mounted 2.435615 services 2.440603 data 2.482004 net 2.590 agent start 2.486827 listen 2.491787 now 2.496720
+kcboot: kext list 636383 bytes, was 4326396 (28 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.623 pmap_initialized | 1.830 kernproc | 1.884 gIOCatalogue | 1.960 kernelcache_uuid_valid | 2.137 real_ncpus | 2.140 real_ncpus | 2.142 real_ncpus | 2.605 nbuf_headers | 2.852 rootdev | 2.858 rootvp | 2.897 rootvnode | 
+/bin/sh: uvmtool: command not found
+/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+disk2s1 /Volumes/data 4.118
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+/dev/disk2
+/dev/disk2s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk2s1 on /Volumes/data (apfs, local, journaled)
+/bin/sh: /Volumes/layer1/f18: No such file or directory
+data written
+Data volume written
+drwxrwxrwt  2 root  wheel  88 Dec 24 17:44 /private/var/tmp
+lrwxr-xr-x  1 root  admin  25 Nov  5 08:23 /Users -> System/Volumes/Data/Users
+ls: /Volumes/layer1: No such file or directory
+/Volumes/data:
+f18
+  PID  PPID COMMAND
+    1     0 /sbin/launchd
+    2     1 /usr/local/uvm/uvm-init init                                                                 
+    7     2 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --lay 
+    8     2 /usr/local/uvm/uvm-net net en0
+    9     2 /usr/local/uvm/uvm-init disks                                                                
+   10     2 /usr/local/uvm/uvm-init dns 
+   18     7 /bin/sh -c uvmtool; echo $PATH; head /var/run/uvm-layers/*; cat /var/run/uvm-disks.txt; ls /dev/disk*; mount; echo a > /Volumes/layer1/f$$ && echo layer1 written; echo b > /Volumes/data/f$$ && echo data written; echo c > /private/var/tmp/x && echo Data volume written; ls -ld /Users /private/var/tmp; ls /Volumes/layer1 /Volumes/data; ps axo pid,ppid,command | tail -12
+   26    18 ps axo pid,ppid,command
+   27    18 tail -12
+went on across it
+60 short commands across it, 0 failed
+  PID  PPID ELAPSED COMMAND
+    1     0   00:19 /sbin/launchd.apple
+    8     1   00:19 /usr/local/uvm/uvm-net net en0
+   10     1   00:19 /usr/local/uvm/uvm-init dns 
+   62     1   00:14 /usr/libexec/UserEventAgent (System)
+   63     1   00:14 /usr/local/uvm/uvm-net follow net en0
+   64     1   00:14 /usr/libexec/configd
+   65     1   00:14 /usr/libexec/amfid
+   66     1   00:14 /System/Installation/CDIS/instlogd
+   67     1   00:14 /usr/libexec/kernelmanagerd
+   68     1   00:14 /usr/libexec/diskarbitrationd
+   69     1   00:14 /usr/local/uvm/uvm-init follow dns
+   70     1   00:14 /usr/sbin/syslogd
+   72     1   00:13 /usr/libexec/opendirectoryd
+   73     1   00:13 /usr/sbin/securityd -i
+   74     1   00:13 /usr/local/uvm/uvm-init agent --ready 7071 --take-over /private/var/run/uvm-agent.sock --layer-services
+   75     1   00:13 /usr/sbin/distnoted daemon
+   76     1   00:13 /usr/libexec/dirhelper
+   81     1   00:12 /usr/sbin/notifyd
+   91     1   00:09 /System/Library/PrivateFrameworks/TCC.framework/Support/tccd system
+   95     1   00:09 /usr/sbin/cfprefsd daemon
+  108     1   00:06 /System/Library/CoreServices/coreservicesd
+  116     1   00:05 /usr/libexec/trustd
+  121     1   00:05 /usr/libexec/trustdFileHelper
+  141     1   00:01 /usr/sbin/distnoted agent
+  142     1   00:01 /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/authd.xpc/Contents/MacOS/authd
+  146    74   00:00 /bin/sh -c ps axo pid,ppid,etime,command | head -40; cat /private/var/tmp/job; launchctl print system/com.github.uvm.test | head -12; uvmtool; launchctl list | head -40; cat /var/run/uvm-net.txt; mount; ls /Volumes; curl -s -o /dev/null -w "%{http_code} in %{time_total} s\n" https://github.com; cat /private/var/tmp/x; dmesg | tail -8
+  147   146   00:00 ps axo pid,ppid,etime,command
+  148   146   00:00 head -40
+cat: /private/var/tmp/job: No such file or directory
+Bad request.
+Could not find service "com.github.uvm.test" in domain for system
+/bin/sh: uvmtool: command not found
+PID	Status	Label
+108	0	com.apple.coreservicesd
+-	0	com.apple.storagekitd
+-	0	com.apple.hdiejectd
+70	0	com.apple.syslogd
+73	0	com.apple.securityd
+62	0	com.apple.UserEventAgent-System
+63	0	com.github.uvm.net
+-	0	com.apple.diskimagesiod
+91	0	com.apple.tccd.system
+67	0	com.apple.kernelmanagerd
+-	0	com.apple.mDNSResponderHelper.reloaded
+-	0	com.apple.secinitd
+-	0	com.apple.diskimagesiod.spb
+142	0	com.apple.authd
+66	0	com.apple.installer.instlogd
+-	0	com.apple.containermanagerd.system
+-	0	com.apple.logd_helper
+64	0	com.apple.configd
+121	0	com.apple.trustdFileHelper
+-	0	com.apple.diskimagesiod.ram
+74	0	com.github.uvm.agent
+81	0	com.apple.notifyd
+116	0	com.apple.trustd
+-	0	com.apple.logd_reporter
+-	0	com.apple.mDNSResponder.reloaded
+75	0	com.apple.distnoted.xpc.daemon
+76	0	com.apple.bsd.dirhelper
+95	0	com.apple.cfprefsd.xpc.daemon
+65	0	com.apple.MobileFileIntegrity
+69	0	com.github.uvm.dns
+68	0	com.apple.diskarbitrationd
+72	0	com.apple.opendirectoryd
+-	0	com.apple.CodeSigningHelper
+2.590
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk2s1 on /Volumes/data (apfs, local, journaled)
+data
+200 in 2.561209 s
+c
+[   22.147756]: Forcing CS_RUNTIME for hardened entitlement
+[   22.795017]: Sandbox apply: mDNSResponder[160] <bytes>bpf1 attached to en0bpf0 closed and detached from en0 fcount 8 dcount 0rtrequest_common_locked: route already exists: 192.168.65.0->link#0->en0Sandbox apply: mDNSResponderHelper[161] <bytes>1 duplicate report for Sandbox: distnoted(141) deny(1) file-read-metadata /LibrarySandbox: mDNSResponderHelper(161) deny(1) file-read-data /usr/sbin/mDNSResponderHelpertcp connect outgoing: [<IPv4-redacted>:49152<-><IPv4-redacted>:443] interface: en0 (skipped: 0)
+so_gencnt: 499 t_state: SYN_SENT process: curl:158 SYN in/out: 0/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 0 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8e66d9c5tcp connected: [<IPv4-redacted>:49152<-><IPv4-redacted>:443] interface: en0 (skipped: 0)
+so_gencnt: 499 t_state: ESTABLISHED process: curl:158 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 0 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8e66d9c5tcp_connection_summary (tcp_usrclosed:3250)[<IPv4-redacted>:49152<-><IPv4-redacted>:443] interface: en0 (skipped: 0)
+so_gencnt: 499 t_state: FIN_WAIT_1 process: curl:158 Duration: 0.495 sec Conn_Time: 0.035 sec bytes in/out: 543927/583 pkts in/out: 44/7 pkt rxmit: 0 ooo pkts: 10 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 35.781 ms rttvar: 11.562 ms base rtt: 24 ms so_error: 0 svc/tc: 0 flow: 0x8e66d9c5tcp_connection_summary [<IPv4-redacted>:49152<-><IPv4-redacted>:443] interface: en0 (skipped: 0)
+so_gencnt: 499 t_state: FIN_WAIT_1 process: curl:158 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 0/0 RST in/out: 0/0 AccECN (client/server): Disabled/Disabled
+[   24.505931]: bpf1 closed and detached from en0 fcount 9 dcount 
+[exit 127 after 153 s]

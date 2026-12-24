@@ -1,0 +1,114 @@
+ROW hfs-all-95     5.33 5.43 5.26 | guest: start 4.475889 process-1 3.641924 init 3.893311 mounted 4.478371 services 4.485016 data 4.534645 net 4.650 agent start 4.539524 listen 4.544941 now 4.553616
+kcboot: kext list 636383 bytes, was 4326396 (34 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.428 pmap_initialized | 1.680 kernproc | 1.766 gIOCatalogue | 1.880 kernelcache_uuid_valid | 2.091 real_ncpus | 4.007 nbuf_headers | 4.008 nbuf_headers | 4.350 rootdev | 4.358 rootvp | 4.396 rootvnode | 
+NET hfs-all-95 address 6.14 started 6.17 lookup_(37_ms) 6.21 connected 6.24 answer_HTTP/1.1_301 6.26
+ROW hfs-held-95    3.90 4.05 3.87 | guest: start 3.013919 process-1 2.383328 init 2.574828 mounted 3.016450 services 3.023501 data 3.078824 net 3.235 agent start 3.083804 listen 3.088325 now 3.098170
+kcboot: kext list 636383 bytes, was 4326396 (61 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.576 pmap_initialized | 1.871 kernproc | 1.960 gIOCatalogue | 2.057 kernelcache_uuid_valid | 2.283 real_ncpus | 2.286 real_ncpus | 2.832 nbuf_headers | 2.835 nbuf_headers | 2.839 nbuf_headers | 3.132 rootdev | 3.137 rootvp | 3.173 rootvnode | 
+NET hfs-held-95 address 4.81 started 4.84 lookup_(27_ms) 4.87 connected 4.90 answer_HTTP/1.1_301 4.92
+SIGNED hfs-held-95 2956406
+ROW hfs-later-95   4.59 4.73 4.57 | guest: start 3.720523 process-1 3.167907 init 3.388023 mounted 3.725542 services 3.734063 data 3.811611 net 3.952 agent start 3.827671 listen 3.838637 now 3.855073
+kcboot: kext list 636383 bytes, was 4326396 (60 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.416 pmap_initialized | 1.696 kernproc | 1.777 gIOCatalogue | 1.884 kernelcache_uuid_valid | 2.153 real_ncpus | 2.157 real_ncpus | 3.534 nbuf_headers | 3.857 rootdev | 3.858 rootvp | 3.891 rootvnode | 
+NET hfs-later-95 address 5.56 started 5.58 lookup_(33_ms) 5.61 connected 5.64 answer_HTTP/1.1_301 5.66
+SIGNED hfs-later-95 4201239
+ROW hfs-beside-95  4.99 5.09 4.93 | guest: start 4.124518 process-1 3.267807 init 3.531214 mounted 4.132254 services 4.145518 data 4.219159 net 4.337 agent start 4.224569 listen 4.231125 now 4.240969
+kcboot: kext list 636383 bytes, was 4326396 (59 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.448 pmap_initialized | 1.862 kernproc | 1.971 gIOCatalogue | 2.230 kernelcache_uuid_valid | 2.482 real_ncpus | 2.484 real_ncpus | 2.488 real_ncpus | 3.508 nbuf_headers | 3.966 rootdev | 3.969 rootvp | 4.006 rootvnode | 
+NET hfs-beside-95 address 5.80 started 5.82 lookup_(29_ms) 5.85 connected 5.87 answer_HTTP/1.1_301 5.89
+SIGNED hfs-beside-95 4116148
+ROW hfs-old-95     4.50 4.60 4.43 | guest: start 3.637620 process-1 2.942857 init 3.144141 mounted 3.640390 services 3.647128 data 3.701355 net 3.808 agent start 3.702713 listen 3.712125 now 3.717080
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.487 pmap_initialized | 1.765 kernproc | 1.852 gIOCatalogue | 1.945 kernelcache_uuid_valid | 2.201 real_ncpus | 2.205 real_ncpus | 3.220 nbuf_headers | 3.687 rootdev | 3.688 rootvp | 3.719 rootvnode | 
+NET hfs-old-95 address 5.44 started 5.46 lookup_(28_ms) 5.49 connected 5.51 answer_HTTP/1.1_301 5.53
+ROW hfs-held-111   4.76 4.88 4.71 | guest: start 3.837843 process-1 3.184468 init 3.412586 mounted 3.847874 services 3.859014 data 3.919310 net 4.066 agent start 3.926524 listen 3.932898 now 3.942501
+kcboot: kext list 636383 bytes, was 4326396 (62 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.500 pmap_initialized | 1.787 kernproc | 1.867 gIOCatalogue | 1.965 kernelcache_uuid_valid | 2.175 real_ncpus | 2.182 real_ncpus | 2.184 real_ncpus | 3.468 nbuf_headers | 3.941 rootdev | 3.943 rootvp | 3.991 rootvnode | 
+NET hfs-held-111 address 5.57 started 5.59 lookup_(28_ms) 5.61 connected 5.64 answer_HTTP/1.1_301 5.66
+SIGNED hfs-held-111 3790693
+ROW hfs-later-111  3.96 4.09 3.93 | guest: start 2.962289 process-1 2.476758 init 2.674729 mounted 2.966985 services 2.993471 data 3.086111 net 3.270 agent start 3.105432 listen 3.128340 now 3.137364
+kcboot: kext list 636383 bytes, was 4326396 (61 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.577 pmap_initialized | 1.826 kernproc | 1.901 gIOCatalogue | 2.000 kernelcache_uuid_valid | 2.219 real_ncpus | 2.221 real_ncpus | 2.222 real_ncpus | 2.905 nbuf_headers | 2.905 nbuf_headers | 2.906 nbuf_headers | 3.256 rootdev | 3.256 rootvp | 3.287 rootvnode | 
+NET hfs-later-111 address 4.85 started 4.89 lookup_(33_ms) 4.92 connected 4.95 answer_HTTP/1.1_301 4.97
+SIGNED hfs-later-111 3415859
+ROW hfs-beside-111 4.18 4.31 4.11 | guest: start 3.233320 process-1 2.526122 init 2.736641 mounted 3.238243 services 3.251885 data 3.322342 net 3.451 agent start 3.327149 listen 3.333034 now 3.346963
+kcboot: kext list 636383 bytes, was 4326396 (65 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.513 pmap_initialized | 1.772 kernproc | 1.858 gIOCatalogue | 1.994 kernelcache_uuid_valid | 2.286 real_ncpus | 2.292 real_ncpus | 2.918 nbuf_headers | 2.919 nbuf_headers | 3.246 rootdev | 3.248 rootvp | 3.349 rootvnode | 
+NET hfs-beside-111 address 5.04 started 5.06 lookup_(28_ms) 5.09 connected 5.11 answer_HTTP/1.1_301 5.13
+SIGNED hfs-beside-111 3203544
+ROW hfs-old-111    5.58 5.67 5.43 | guest: start 4.125605 process-1 3.413969 init 3.641087 mounted 4.129524 services 4.138750 data 4.213241 net 4.307 agent start 4.216828 listen 4.223485 now 4.228380
+kcboot: kext list 636383 bytes, was 4326396 (85 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.714 pmap_initialized | 3.025 kernproc | 3.106 gIOCatalogue | 3.206 kernelcache_uuid_valid | 3.471 real_ncpus | 3.473 real_ncpus | 4.344 nbuf_headers | 4.345 nbuf_headers | 4.647 rootdev | 4.652 rootvp | 4.733 rootvnode | 
+NET hfs-old-111 address 6.70 started 6.72 lookup_(29_ms) 6.75 connected 6.78 answer_HTTP/1.1_301 6.80
+ROW hfs-all-111    4.82 4.95 4.76 | guest: start 3.172305 process-1 2.493424 init 2.701992 mounted 3.174825 services 3.181634 data 3.232337 net 3.343 agent start 3.235767 listen 3.240610 now 3.247566
+kcboot: kext list 636383 bytes, was 4326396 (156 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.446 pmap_initialized | 2.761 kernproc | 2.855 gIOCatalogue | 2.993 kernelcache_uuid_valid | 3.213 real_ncpus | 3.220 real_ncpus | 3.740 nbuf_headers | 4.010 rootdev | 4.014 rootvp | 4.048 rootvnode | 
+NET hfs-all-111 address 5.64 started 5.67 lookup_(35_ms) 5.71 connected 5.73 answer_HTTP/1.1_301 5.75
+ROW hfs-later-112  4.74 4.85 4.66 | guest: start 3.734236 process-1 3.150206 init 3.426257 mounted 3.738901 services 3.751929 data 3.854222 net 3.963 agent start 3.859528 listen 3.869185 now 3.880915
+kcboot: kext list 636383 bytes, was 4326396 (51 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.598 pmap_initialized | 2.102 kernproc | 2.230 gIOCatalogue | 2.412 kernelcache_uuid_valid | 2.668 real_ncpus | 2.671 real_ncpus | 3.615 nbuf_headers | 3.951 rootdev | 3.952 rootvp | 3.993 rootvnode | 
+NET hfs-later-112 address 5.58 started 5.61 lookup_(30_ms) 5.64 connected 5.67 answer_HTTP/1.1_301 5.69
+SIGNED hfs-later-112 4138517
+ROW hfs-held-112   6.94 7.10 6.96 | guest: start 6.152502 process-1 5.203357 init 5.461986 mounted 6.157797 services 6.168068 data 6.237230 net 6.445 agent start 6.242770 listen 6.250099 now 6.258022
+kcboot: kext list 636383 bytes, was 4326396 (52 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.301 pmap_initialized | 1.552 kernproc | 1.651 gIOCatalogue | 1.808 kernelcache_uuid_valid | 2.230 real_ncpus | 2.237 real_ncpus | 5.076 nbuf_headers | 5.083 nbuf_headers | 5.784 rootdev | 5.787 rootvp | 5.872 rootvnode | 
+NET hfs-held-112 address 7.79 started 7.81 lookup_(26_ms) 7.83 connected 7.86 answer_HTTP/1.1_301 7.88
+SIGNED hfs-held-112 6096789
+ROW hfs-all-112    10.19 10.29 10.15 | guest: start 9.267768 process-1 8.029099 init 8.695108 mounted 9.270409 services 9.277603 data 9.340331 net 9.460 agent start 9.348998 listen 9.355607 now 9.374864
+kcboot: kext list 636383 bytes, was 4326396 (57 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+3.659 pmap_initialized | 5.034 kernproc | 5.138 gIOCatalogue | 5.800 kernelcache_uuid_valid | 6.670 real_ncpus | 6.697 real_ncpus | 6.703 real_ncpus | 8.200 nbuf_headers | 8.211 nbuf_headers | 8.217 nbuf_headers | 8.218 nbuf_headers | 8.219 nbuf_headers | 8.785 rootdev | 8.787 rootvp | 8.828 rootvnode | 
+NET hfs-all-112 address 10.94 started 10.97 lookup_(28_ms) 10.99 connected 11.02 answer_HTTP/1.1_301 11.04
+ROW hfs-old-112    4.40 4.50 4.35 | guest: start 3.105346 process-1 2.535559 init 2.711432 mounted 3.107474 services 3.112984 data 3.169181 net 3.258 agent start 3.170626 listen 3.179421 now 3.184395
+kcboot: kext list 636383 bytes, was 4326396 (82 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+2.201 pmap_initialized | 2.459 kernproc | 2.529 gIOCatalogue | 2.616 kernelcache_uuid_valid | 2.793 real_ncpus | 3.439 nbuf_headers | 3.711 rootdev | 3.715 rootvp | 3.746 rootvnode | 
+NET hfs-old-112 address 5.20 started 5.28 lookup_(41_ms) 5.32 connected 5.35 answer_HTTP/1.1_301 5.37
+ROW hfs-beside-112 4.01 4.25 4.11 | guest: start 3.038037 process-1 2.386623 init 2.584384 mounted 3.043595 services 3.083746 data 3.160906 net 3.416 agent start 3.164473 listen 3.169246 now 3.178238
+kcboot: kext list 636383 bytes, was 4326396 (60 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.659 pmap_initialized | 1.924 kernproc | 2.001 gIOCatalogue | 2.119 kernelcache_uuid_valid | 2.317 real_ncpus | 2.320 real_ncpus | 2.872 nbuf_headers | 3.157 rootdev | 3.159 rootvp | 3.204 rootvnode | 
+NET hfs-beside-112 address 4.98 started 5.01 lookup_(34_ms) 5.04 connected 5.06 answer_HTTP/1.1_301 5.08
+SIGNED hfs-beside-112 3071920

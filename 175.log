@@ -1,0 +1,41 @@
+15.8.3
+-rwxr-xr-x  1 root  admin  770486272 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  121257984 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin     231709 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin     188960 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.map
+hfsall mnts/System/Library/dyld/dyld_shared_cache_x86_64
+  3747840 bytes at 766738432: taken, up to 766738432
+  first page: maps
+copy: up to 766738432
+hfsall mnts/System/Library/dyld/dyld_shared_cache_x86_64.01
+  589824 bytes at 120668160: taken, up to 120668160
+  first page: maps
+copy: up to 120668160
+Executable=/Users/runner/work/macos-uvm/macos-uvm/out/copy
+Identifier=com.apple.dyld.cache.x86_64.development
+Format=OS X Shared Library Cache (unknown type)
+CodeDirectory v=20400 size=589368 flags=0x2(adhoc) hashes=29460+2 location=embedded
+Hash type=sha256T size=20
+-rwxr-xr-x  1 root  admin  770494464 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  121266176 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin     231709 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin     188960 Nov  5 08:23 mnts/System/Library/dyld/dyld_shared_cache_x86_64.map
+hfslater mnts/System/Library/dyld/dyld_shared_cache_x86_64
+  4096 bytes at 766738432: taken, up to 766746624
+  first page: maps
+  second part, 3744064 bytes: taken, up to 766738432
+copy: up to 766738432
+hfslater mnts/System/Library/dyld/dyld_shared_cache_x86_64.01
+  4096 bytes at 120668160: taken, up to 120676352
+  first page: maps
+  second part, 589424 bytes: taken, up to 120668160
+copy: up to 120668160
+copy: code object is not signed at all
+2026-12-24 17:43:05.987523+0000 0xc9d1     Default     0x0                  0      0    kernel: (AppleMobileFileIntegrity) AMFI: code signature validation failed.
+2026-12-24 17:43:06.166218+0000 0xc9d7     Default     0x0                  0      0    kernel: (AppleMobileFileIntegrity) AMFI: '/Users/runner/work/macos-uvm/macos-uvm/out/copy' is adhoc signed.
+2026-12-24 17:43:06.169495+0000 0xc909     Error       0x0                  99     0    amfid: (AppleMobileFileIntegrity) [com.apple.MobileFileIntegrity.framework:default] kSecCodeInfoUnique is not an NSData object: (nul
+2026-12-24 17:43:06.169578+0000 0xc9d7     Default     0x0                  0      0    kernel: (AppleMobileFileIntegrity) AMFI: code signature validation failed.
+2026-12-24 17:43:06.172699+0000 0xc9d7     Default     0x0                  0      0    kernel: (AppleMobileFileIntegrity) AMFI: '/Users/runner/work/macos-uvm/macos-uvm/out/copy' is adhoc signed.
+2026-12-24 17:43:06.175581+0000 0xc60c     Error       0x0                  99     0    amfid: (AppleMobileFileIntegrity) [com.apple.MobileFileIntegrity.framework:default] kSecCodeInfoUnique is not an NSData object: (nul
+2026-12-24 17:43:06.175658+0000 0xc9d7     Default     0x0                  0      0    kernel: (AppleMobileFileIntegrity) AMFI: code signature validation failed.
+2026-12-24 17:43:06.414540+0000 0xc9f4     Default     0x0                  19288  0    log: [com.apple.log:] log run noninteractively, parent: 19285 (sudo), args: 'log' 'show' '--last' '1m' '--predicate' 'sender == "App

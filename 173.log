@@ -1,0 +1,113 @@
+== 173
+make: `build/hostfs' is up to date.
+ROW hfs-ask-1      4.01 4.25 3.93 | guest: start 2.922384 pr
+kcboot: kext list 636383 bytes, was 4326396 (49 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.571 pmap_initialized | 1.792 kernproc | 1.856 gIOCatalogue
+kern.bootargs: serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 
+vm.cs_system_enforcement: 1
+vm.cs_process_enforcement: 0
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk1s1 on /Volumes/uvm (hfs, local)
+uvm
+-rwxr-xr-x  1 root  admin  770494464 Nov  5 08:23 /Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  121266176 Nov  5 08:23 /Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin     231709 Nov  5 08:23 /Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin     188960 Nov  5 08:23 /Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64.map
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+  4096 bytes at 766738432: taken, up to 766746624
+  first page: maps
+  second part, 3744064 bytes: taken, up to 766738432
+/Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+  4096 bytes at 120668160: taken, up to 120676352
+  first page: maps
+  second part, 589424 bytes: taken, up to 120668160
+/Volumes/uvm/System/Library/dyld/dyld_shared_cache_x86_64.01: up to 120668160
+== private, from /Volumes/uvm
+dyld[27]: dyld cache '(null)' not loaded: shared cache code signature size is invalid
+dyld[27]: Library not loaded: /usr/lib/libSystem.B.dylib
+  Referenced from: <EEBAFA36-26B5-3BA3-94F6-8B7923EB96BE> /System/Volumes/Data/private/tmp/lookup1
+  Reason: tried: '/usr/lib/libSystem.B.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libSystem.B.dylib' (no such file), '/usr/lib/libSystem.B.dylib' (no such file, no dyld cache)
+== private, from /
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+lo0: ::1
+lo0: fe80::1%lo0
+ROW hfs-ask-2      5.49 5.64 5.32 | guest: start 4.228175 pr
+kcboot: kext list 636383 bytes, was 4326396 (38 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+1.926 pmap_initialized | 2.173 kernproc | 2.244 gIOCatalogue
+kern.bootargs: serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1 cs_enforcement_disable=1
+vm.cs_system_enforcement: 0
+vm.cs_process_enforcement: 0
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+ls: /Volumes/*/System/Library/dyld: No such file or directory
+-rwxr-xr-x  1 root  admin  770486272 Nov  5 08:23 /System/Library/dyld/dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  121257984 Nov  5 08:23 /System/Library/dyld/dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin     231709 Nov  5 08:23 /System/Library/dyld/dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin     188960 Nov  5 08:23 /System/Library/dyld/dyld_shared_cache_x86_64.map
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+  3747840 bytes at 766738432: taken, up to 766738432
+  first page: maps
+/System/Library/dyld/dyld_shared_cache_x86_64: up to 766738432
+  589824 bytes at 120668160: taken, up to 120668160
+  first page: maps
+/System/Library/dyld/dyld_shared_cache_x86_64.01: up to 120668160
+== private, from /
+/var/run/mDNSResponder: accepts connections
+/etc/resolv.conf: nameserver 192.168.65.1
+lo0: 127.0.0.1
+lo0: ::1
+lo0: fe80::1%lo0
+shared_region: 0xcafe92ea1a22a077 [10(uvm-init)] check_np(0x7ff7b42e0ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a22a077 [10(uvm-init)] check_np(0x7ff7b42dfc98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a22aadf [11(uvm-init)] check_np(0x7ff7b4ea2ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a22aadf [11(uvm-init)] check_np(0x7ff7b4ea1c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [12(uvm-init)] check_np(0x7ff7b0f30ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [12(uvm-init)] check_np(0x7ff7b0f2fc98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [13(uvm-init)] check_np(0x7ff7bf045ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [13(uvm-init)] check_np(0x7ff7bf044c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [14(uvm-init)] check_np(0x7ff7bbbbfce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [14(uvm-init)] check_np(0x7ff7bbbbec98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [15(uvm-init)] check_np(0x7ff7beb95ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [15(uvm-init)] check_np(0x7ff7beb94c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [16(uvm-init)] check_np(0x7ff7b610ace8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [16(uvm-init)] check_np(0x7ff7b6109c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [17(uvm-init)] check_np(0x7ff7b40a4ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [17(uvm-init)] check_np(0x7ff7b40a3c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [18(uvm-init)] check_np(0x7ff7bedaace8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [18(uvm-init)] check_np(0x7ff7beda9c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [19(uvm-init)] check_np(0x7ff7b237dce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [19(uvm-init)] check_np(0x7ff7b237cc98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [20(uvm-init)] check_np(0x7ff7b9c27ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [20(uvm-init)] check_np(0x7ff7b9c26c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [21(uvm-init)] check_np(0x7ff7bda37ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [21(uvm-init)] check_np(0x7ff7bda36c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [22(uvm-init)] check_np(0x7ff7b1a28ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [22(uvm-init)] check_np(0x7ff7b1a27c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [23(uvm-init)] check_np(0x7ff7b6394ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [23(uvm-init)] check_np(0x7ff7b6393c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [24(uvm-init)] check_np(0x7ff7b8a54ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [24(uvm-init)] check_np(0x7ff7b8a53c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [25(uvm-init)] check_np(0x7ff7b06d8ce8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [25(uvm-init)] check_np(0x7ff7b06d7c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [26(uvm-init)] check_np(0x7ff7b480ece8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [26(uvm-init)] check_np(0x7ff7b480dc98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [27(uvm-init)] check_np(0x7ff7b51bece8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [27(uvm-init)] check_np(0x7ff7b51bdc98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [28(uvm-init)] check_np(0x7ff7bc9dace8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23c077 [28(uvm-init)] check_np(0x7ff7bc9d9c98) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [29(uvm-init)] check_np(0x7ff7b0e1ace8) vm_shared_region_start_address() failed
+shared_region: 0xcafe92ea1a23cadf [29(uvm-init)] check_np(0x7ff7b0e19c98) vm_shared_region_start_address() failed
+[exit 127 after 73 s]
