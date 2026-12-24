@@ -43,6 +43,10 @@ def exits():
         return {}
 
 
+class Lost(Exception):
+    pass
+
+
 def boot(elf, options=(), started=None, limit=60):
     """One start: the host time and KVM's exit counts at each mark."""
     seen, log = {}, []
@@ -70,6 +74,8 @@ def boot(elf, options=(), started=None, limit=60):
             if started and "entry" in seen:
                 sampler = sampler or started(seen)
                 next(sampler)
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        raise Lost(f"{type(e).__name__} while sampling after {list(seen)[-1]!r}; the last lines: " + " | ".join(log[-6:]))
     finally:
         qemu.kill()
         qemu.wait()
@@ -199,13 +205,23 @@ def profile(a):
         t = pathlib.Path(t)
         elf = build(work, t, a.args, a.init)
         boot(elf)
-        for _ in range(a.rounds):
+        lost = 0
+        while len(plain) < a.rounds:
             r = boot(elf)
             plain.append((r[MARKS[-1][0]][0] - r["entry"][0]) * 1000)
             ram = pathlib.Path(shm, "ram")
             s = Sampler(t / "qmp", ram, below)
-            r = boot(elf, ["-qmp", f"unix:{t}/qmp,server=on,wait=off", "-object", f"memory-backend-file,id=m,size={mem}M,mem-path={ram},share=on",
-                           "-machine", "memory-backend=m"], s)
+            try:
+                r = boot(elf, ["-qmp", f"unix:{t}/qmp,server=on,wait=off", "-object",
+                               f"memory-backend-file,id=m,size={mem}M,mem-path={ram},share=on", "-machine", "memory-backend=m"], s)
+            except Lost as e:
+                print(f"left out: {e}")
+                ram.unlink()
+                plain.pop()
+                lost += 1
+                if lost > a.rounds:
+                    raise SystemExit("too many starts lost")
+                continue
             sampled.append((r[MARKS[-1][0]][0] - r["entry"][0]) * 1000)
             every += s.samples
             ram.unlink()
