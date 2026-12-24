@@ -1,0 +1,51 @@
+== 71
+cc -O2 -std=gnu11 -Wall -Wextra -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+mkrecovery: image changed at 351 s
+mkrecovery: image written at 352 s
+23B755B1-F431-48FC-83D4-1A4AE4DD1BAF
+HFS+ disk built in 336 s
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+4099664 -rw-r--r--  1 runner  staff  3221225472 Dec 24 15:01 apfs.cdr
+4291536 -rw-------  1 runner  staff  2193465344 Dec 24 15:04 hfs/disk.img
+hostbench: first touch 1 GiB 2542 ms, memset 1 GiB 93 ms, 300M multiply-adds 620 ms, read 512 MB uncached 858 ms
+ROW all-1          4.16 4.60 | guest: start 3.056382 mounted 3.063485 services 3.088476 data 3.258799 net 3.366 
+kcboot: kext list 636383 bytes, was 4326396 (35 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+ROW def-1          6.68 7.66 | guest: start 5.301393 mounted 5.316824 services 5.386731 data 5.918827 net 6.199 
+kcboot: kext list 636383 bytes, was 4326396 (42 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2464 bytes
+ROW def-2          5.60 6.09 | guest: start 4.439630 mounted 4.455292 services 4.517933 data 4.775649 net 5.016 
+kcboot: kext list 636383 bytes, was 4326396 (41 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2464 bytes
+ROW all-2          4.10 4.49 | guest: start 3.284993 mounted 3.291753 services 3.327292 data 3.498746 net 3.604 
+kcboot: kext list 636383 bytes, was 4326396 (24 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+ROW all-3          3.81 4.22 | guest: start 2.929084 mounted 2.938586 services 2.987489 data 3.155220 net 3.260 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+ROW def-3          5.89 6.35 | guest: start 4.601001 mounted 4.610107 services 4.645509 data 5.007964 net 5.398 
+kcboot: kext list 636383 bytes, was 4326396 (35 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2464 bytes
+ROW def-4          7.19 7.81 | guest: start 5.594347 mounted 5.609486 services 5.670426 data 6.540566 net 6.700 
+kcboot: kext list 636383 bytes, was 4326396 (29 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2464 bytes
+ROW all-4          5.54 6.20 | guest: start 4.294845 mounted 4.301295 services 4.344836 data 4.584139 net 4.888 
+kcboot: kext list 636383 bytes, was 4326396 (61 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later
+kcboot: page chunk found 2 times, now 16 MB
+hostbench: first touch 1 GiB 2586 ms, memset 1 GiB 136 ms, 300M multiply-adds 685 ms, read 512 MB uncached 13285 ms
+all: first command 4.60 4.49 4.22 6.20, average 4.88 s over 4
+def: first command 7.66 6.09 6.35 7.81, average 6.98 s over 4
+[exit 0 after 824 s]

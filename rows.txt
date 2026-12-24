@@ -1,0 +1,8 @@
+ROW all-1          4.16 4.60 | guest: start 3.056382 mounted 3.063485 services 3.088476 data 3.258799 net 3.366 
+ROW def-1          6.68 7.66 | guest: start 5.301393 mounted 5.316824 services 5.386731 data 5.918827 net 6.199 
+ROW def-2          5.60 6.09 | guest: start 4.439630 mounted 4.455292 services 4.517933 data 4.775649 net 5.016 
+ROW all-2          4.10 4.49 | guest: start 3.284993 mounted 3.291753 services 3.327292 data 3.498746 net 3.604 
+ROW all-3          3.81 4.22 | guest: start 2.929084 mounted 2.938586 services 2.987489 data 3.155220 net 3.260 
+ROW def-3          5.89 6.35 | guest: start 4.601001 mounted 4.610107 services 4.645509 data 5.007964 net 5.398 
+ROW def-4          7.19 7.81 | guest: start 5.594347 mounted 5.609486 services 5.670426 data 6.540566 net 6.700 
+ROW all-4          5.54 6.20 | guest: start 4.294845 mounted 4.301295 services 4.344836 data 4.584139 net 4.888 

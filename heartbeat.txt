@@ -1,0 +1,14 @@
+15:08:45
+System-wide memory free percentage: 90%
+Pages free:                              750017.
+Pages wired down:                        332647.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   100Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+21646    556  87.3   00:03 ./hostbench apfs.cdr
+  983  35092   3.2   14:20 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2834285774
+  236  10844   2.1   15:42 /usr/libexec/storagekitd
+  555  20148   1.8   15:21 /usr/libexec/networkserviceproxy
+ 4528   8520   1.2   13:01 /System/Library/PrivateFrameworks/DiskImages.framework/Resources/diskimages-helper -uuid 50B0F3B7-6DE0-47C3-93A0-D17016B687
+ps: stdout: Broken pipe
