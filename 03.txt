@@ -1,0 +1,2070 @@
+45b1a55 Rig: first command over vsock; what Image4 stores
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Computing dependencies for qemu
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 543 s]
+src/main.m:102:12: warning: unused function 'prepare_kernel' [-Wunused-function]
+  102 | static int prepare_kernel(void) {
+      |            ^~~~~~~~~~~~~~
+1 warning generated.
+[built at 549 s]
+image version 27.3.1 build 26C91, 333 MB downloaded
+first process 145cec7f9981b1f9ca51eab83ff73c901f5d5d61, 1065 trusted programs
+CDHash=145cec7f9981b1f9ca51eab83ff73c901f5d5d61
+== command
+nonce slot wait 10 ms at 0xfffffe000f98fce4
+aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+vsock init 1:0 = /tmp/uvm-0c_1zv0_, guest_cid = 00000003
+registers: {'cpsr': None, 'VBAR_EL1': 284, 'ESR_EL1': 108, 'FAR_EL1': 241, 'ELR_EL1': 143, 'SPSR_EL1': 141, 'SP_EL0': 150} 237
+started, 137 stops, 214874 names; lookups: _ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_ _ZNK15IORegistryEntry12copyPropertyEPKc _ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej _ZNK15IORegistryEntry11getPropertyEPKc _ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej SecureDTLookupEntry SecureDTGetProperty PE_get_default
+   6.40 opened '/chosen' for kernel+0xa54e0 ~stack_privilege+0xe74
+   6.43 opened '/cpus' for kernel+0x93b03c ~PE_consistent_debug_register+0x4a4
+   6.49 opened '/' for kernel+0x93a37c ~PE_get_default+0x220
+   6.50 missing 'target-is-fpga' (SecureDTGetProperty) asked by kernel+0x93a39c ~PE_get_default+0x240
+   6.53 missing 'die-id' (SecureDTGetProperty) asked by kernel+0x1e54c0 ~ml_get_topology_info+0x640
+   6.53 missing 'soc-die-id' (SecureDTGetProperty) asked by kernel+0x1e555c ~ml_get_topology_info+0x6dc
+   6.54 missing 'l2-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5610 ~ml_get_topology_info+0x790
+   6.54 missing 'l2-cache-id' (SecureDTGetProperty) asked by kernel+0x1e5698 ~ml_get_topology_info+0x818
+   6.54 missing 'l3-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5720 ~ml_get_topology_info+0x8a0
+   6.55 missing 'l3-cache-id' (SecureDTGetProperty) asked by kernel+0x1e57a8 ~ml_get_topology_info+0x928
+   6.55 missing 'cpu-uttdbg-reg' (SecureDTGetProperty) asked by kernel+0x1e5830 ~ml_get_topology_info+0x9b0
+   6.55 missing 'cpu-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5878 ~ml_get_topology_info+0x9f8
+   6.56 missing 'coresight-reg' (SecureDTGetProperty) asked by kernel+0x1e58c0 ~ml_get_topology_info+0xa40
+   6.56 missing 'cluster-type' (SecureDTGetProperty) asked by kernel+0x1e590c ~ml_get_topology_info+0xa8c
+   6.56 missing 'cluster-power-down' (SecureDTGetProperty) asked by kernel+0x1e59d4 ~ml_get_topology_info+0xb54
+   6.56 missing 'acc-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bb4 ~ml_get_topology_info+0xd34
+   6.57 missing 'cpm-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bfc ~ml_get_topology_info+0xd7c
+   6.57 missing 'die-cluster-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   6.58 missing 'cluster-core-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   6.63 opened '/defaults' for kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   6.68 missing 'kern.memstat_reaper_minage_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.73 missing '/product/iopm' () asked by kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   6.77 missing 'kern.memstat_reaper_minapp_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.79 missing 'esdm-fuses' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.83 missing 'kern.memstat_reaper_rescan_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.88 missing 'kern.memstat_reaper_enabled' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.92 missing 'kern.sideband-panic' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.09 missing 'kern.swap_min_capacity' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.16 missing 'kern.entitled_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.25 missing 'kern.entitled_dev_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.29 missing 'kern.gpu_pmem_selector' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.35 missing 'kern.memstat_fg_sort_order' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.39 missing 'kern.memstat_critical_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.43 missing 'kern.memstat_idle_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.47 missing 'kern.memstat_pressure_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.52 opened '/chosen/asmb' for kernel+0x98da38 ~csblob_entitlements_dictionary_set+0x64
+   7.56 opened '/chosen/manifest-properties' for kernel+0x98db0c ~csblob_entitlements_dictionary_set+0x138
+   7.56 missing 'iuos' (SecureDTGetProperty) asked by kernel+0x98db38 ~csblob_entitlements_dictionary_set+0x164
+   7.65 missing 'kern.memstat_reaper_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.69 missing 'kern.memstat_ballast_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.73 missing 'kern.max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.75 opened '/machine-timeouts' for kernel+0x84c90 ~lck_mtx_gate_assert+0x3dc
+   7.79 missing '/chosen/machine-timeouts' () asked by kernel+0x84cb0 ~lck_mtx_gate_assert+0x3fc
+   7.80 missing 'debug-ack' (SecureDTGetProperty) asked by kernel+0x84ce8 ~lck_mtx_gate_assert+0x434
+   7.80 missing 'global-scale' (SecureDTGetProperty) asked by kernel+0x84ea4 ~lck_mtx_gate_assert+0x5f0
+   7.82 kprintf: vm_cache_geometry_colors: 16
+   7.83 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   7.83 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   7.88 missing 'hw.memsize' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   7.88 missing 'hw.memsize' (PE_get_default) asked by kernel+0x98bac4 ~pmap_ce_free_acceleration_buffer+0x7a0
+   7.96 missing 'AuxKC' (SecureDTGetProperty) asked by kernel+0x1da2b4 ~ml_static_vtop+0x428
+   8.04 missing 'pmap-pv-count' (SecureDTGetProperty) asked by kernel+0x1d1770 ~pmap_lookup_in_static_trust_cache+0x378
+   8.04 missing 'pmap-kern-pv-count' (SecureDTGetProperty) asked by kernel+0x1d17ac ~pmap_lookup_in_static_trust_cache+0x3b4
+   8.04 missing 'pmap-kern-pv-min' (SecureDTGetProperty) asked by kernel+0x1d17e8 ~pmap_lookup_in_static_trust_cache+0x3f0
+   8.08 missing 'pmap-io-ranges' (SecureDTGetProperty) asked by kernel+0x1d18b8 ~pmap_lookup_in_static_trust_cache+0x4c0
+   8.12 kprintf: kprintf initialized
+   8.12 kprintf: Serial mode specified: 0x3
+   8.18 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   8.19 kprintf: initialize_screen: No video - forcing serial mode
+   8.20 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   8.20 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x8000000
+   8.21 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   8.21 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   8.21 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   8.22 missing 'reg' (SecureDTGetProperty) asked by kernel+0x93d9a8 ~serial_irq_filter+0x1b4
+   8.26 opened '/arm-io/gic' for kernel+0x93ac60 ~PE_consistent_debug_register+0xc8
+   8.31 missing 'kern.serverperfmode' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   8.31 missing 'kern.serverperfmode' (PE_get_default) asked by kernel+0xa47a0 ~stack_privilege+0x134
+   8.38 missing 'socd-trace-ram' () asked by kernel+0x996d74 ~PE_cpu_halt+0x74
+   9.78 kprintf: IOKit IOMD setownership ENABLED
+   9.82 missing 'kern.disable_atm' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.82 missing 'kern.disable_atm' (PE_get_default) asked by kernel+0xfc7e8 ~kcdata_get_memory_addr_for_array+0x2d24
+   9.87 missing 'kern.atm_diagnostic_config' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.87 missing 'kern.atm_diagnostic_config' (PE_get_default) asked by kernel+0xfc860 ~kcdata_get_memory_addr_for_array+0x2d9c
+   9.87 kprintf: ATM subsystem is initialized
+   9.89 kprintf: Scheduler: Default of clutch
+   9.94 missing 'kern.sched_pri_decay_limit' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.94 missing 'kern.sched_pri_decay_limit' (PE_get_default) asked by kernel+0x981cfc ~cpu_event_unregister_callback+0x360
+   9.94 kprintf: Setting scheduler priority decay band limit 18
+   9.98 kprintf: BANK subsystem is initialized
+   9.98 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+  10.04 opened '/arm-io' for kernel+0x5db30 ~task_coalition_role_for_type+0x3624
+  10.11 missing 'kern.thread_group_extra_bytes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  10.11 missing 'kern.thread_group_extra_bytes' (PE_get_default) asked by kernel+0xc8654 ~thread_call_cancel_wait+0x5dc
+  10.16 missing 'kern.thread_group_set_by_bankvoucher' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  10.16 missing 'kern.thread_group_set_by_bankvoucher' (PE_get_default) asked by kernel+0xc86a0 ~thread_call_cancel_wait+0x628
+  10.22 missing 'kern.max_cpumon_percentage' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  10.22 missing 'kern.max_cpumon_percentage' (PE_get_default) asked by kernel+0xbb6c0 ~task_is_driver+0x314
+  10.27 missing 'kern.max_cpumon_interval' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  10.27 missing 'kern.max_cpumon_interval' (PE_get_default) asked by kernel+0xbb72c ~task_is_driver+0x380
+  10.33 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+  10.41 kprintf: Registered coredump handler for kernel
+  10.41 kprintf: Initializing serial KDP
+  10.46 opened '/product' for kernel+0x996c2c ~_ZN17IONVRAMControllerD1Ev+0x64
+  10.47 missing 'jetsam-properties-product-type' (SecureDTGetProperty) asked by kernel+0x996c4c ~_ZN17IONVRAMControllerD1Ev+0x84
+  10.54 missing 'product-soc-name' (SecureDTGetProperty) asked by kernel+0x992af0 ~csblob_entitlements_dictionary_set+0x511c
+  10.62 opened '/chosen/memory-map' for kernel+0x93b824 ~PE_consistent_debug_register+0xc8c
+  10.63 missing 'BootCLUT' (SecureDTGetProperty) asked by kernel+0x93b84c ~PE_consistent_debug_register+0xcb4
+  10.63 missing 'Pict-FailedBoot' (SecureDTGetProperty) asked by kernel+0x93b884 ~PE_consistent_debug_register+0xcec
+  10.70 missing '/arm-io/sgx' () asked by kernel+0x90f9a8 ~_ZN26IOUnifiedAddressTranslator12commitUnmapsEv+0xb70
+  10.84 missing 'kernel-only' (SecureDTGetProperty) asked by kernel+0x813ac8 ~_Z17IODeviceTreeAllocPv+0x1104
+  12.98 missing 'interrupts' (11getPropertyEPKc) asked by kernel+0x813fbc ~_Z17IODeviceTreeAllocPv+0x15f8
+  17.91 missing 'OSPrelinkKextCount' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  17.91 missing 'OSPrelinkKextCount' (12copyPropertyEPKc) asked by kernel+0x7cff10 ~_ZN10OSIteratordlEPvm+0x2653c
+  18.17 kprintf: corecrypto_kext_start (tracing disabled)
+  18.22 kprintf: FIPSPOST_KEXT [0x349909ce0] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  18.28 kprintf: FIPSPOST_KEXT [0x34aed5a38] fipspost_run_post:107: PASSED: (0x8 ms) - fipspost_post_hmac
+  18.39 kprintf: FIPSPOST_KEXT [0x353061f20] fipspost_run_post:107: PASSED: (0x61 ms) - fipspost_post_integrity
+  18.41 kprintf: FIPSPOST_KEXT [0x35466f740] fipspost_run_post:107: PASSED: (0x16 ms) - fipspost_post_indicator
+  18.42 kprintf: FIPSPOST_KEXT [0x3548abf68] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_ecb
+  18.42 kprintf: FIPSPOST_KEXT [0x354a9bd00] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_cbc
+  18.58 kprintf: FIPSPOST_KEXT [0x35ddf4458] fipspost_run_post:107: PASSED: (0x99 ms) - fipspost_post_rsa_sig
+  19.09 kprintf: FIPSPOST_KEXT [0x37c199040] fipspost_run_post:107: PASSED: (0x1fa ms) - fipspost_post_ecdsa
+  19.12 kprintf: FIPSPOST_KEXT [0x37d854d70] fipspost_run_post:107: PASSED: (0x17 ms) - fipspost_post_ecdh
+  19.12 kprintf: FIPSPOST_KEXT [0x37dcbb8c8] fipspost_run_post:107: PASSED: (0x4 ms) - fipspost_post_aes_ccm
+  19.13 kprintf: FIPSPOST_KEXT [0x37e092b40] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_aes_gcm
+  19.14 kprintf: FIPSPOST_KEXT [0x37e2dbaa0] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_cmac
+  19.14 kprintf: FIPSPOST_KEXT [0x37e44b570] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_hkdf
+  19.31 kprintf: FIPSPOST_KEXT [0x38878c108] fipspost_run_post:107: PASSED: (0xaa ms) - fipspost_post_pbkdf
+  19.32 kprintf: FIPSPOST_KEXT [0x388aaf498] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_drbg_hmac
+  19.32 kprintf: FIPSPOST_KEXT [0x388c08bf0] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  19.33 kprintf: FIPSPOST_KEXT [0x388db0930] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_kdf_ctr_cmac
+  19.33 kprintf: FIPSPOST_KEXT [0x388fee8c8] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_xts
+  19.34 kprintf: FIPSPOST_KEXT [0x389461770] fipspost_run_post:107: PASSED: (0x4 ms) - fipspost_post_drbg_ctr
+  19.34 kprintf: FIPSPOST_KEXT [0x3894e3d60] fipspost_post:229: all tests PASSED (0x42d ms)
+  19.35 kprintf: corecrypto_kext_start completed successfully
+  23.76 kprintf: Matching service count = 0
+  23.76 kprintf: Matching service count = 0
+  23.77 kprintf: Matching service count = 0
+  23.81 opened '/options' for kernel+0x89b3b0 ~_ZN16IOPlatformExpert12publishNVRAMEv+0x1e0
+  23.83 opened '/chosen' for kernel+0x8a3254 ~IOCPURunPlatformActiveActions+0x1904
+  23.89 opened '/product' for kernel+0x8a9e38 ~IOCPURunPlatformActiveActions+0x84e8
+  23.94 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  24.00 missing 'kernel-core-dump-location' (SecureDTGetProperty) asked by kernel+0x8fca34 ~_ZN24IOProviderPropertyMergerC2Ev+0x98
+  24.08 missing '/arm-io/wdt' () asked by kernel+0x97d100 ~__stack_chk_fail+0xc20
+  24.16 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  24.19 opened '/defaults' for security.AppleImage4+0xed88 ~_ZL16_darwin_el2_initPK7_expert+0x120
+  24.20 opened '/chosen/manifest-properties' for security.AppleImage4+0xedd0 ~_ZL16_darwin_el2_initPK7_expert+0x168
+  24.20 opened '/chosen/asmb' for security.AppleImage4+0xedf4 ~_ZL16_darwin_el2_initPK7_expert+0x18c
+  24.22 missing 'image4-allow-magazine-updates' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.22 missing 'allow-hactivation' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.23 missing 'entangle-nonce' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.24 IOLog: AppleImage4: no legacy blob present
+  24.25 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  24.25 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  24.26 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  24.26 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  24.27 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  24.27 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  24.28 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  24.29 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  24.29 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  24.30 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  24.31 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  24.31 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  24.32 missing 'lp-stng' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.33 missing 'use-ddi-secure-boot' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.34 missing 'uses-avp-root-ca' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.35 missing 'lp-smb0' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.35 missing 'lp-smb1' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.44 missing 'love' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.46 missing 'cryptex1-product-class' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.46 missing 'lp-spih' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.47 missing 'esdm-fuses' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.47 missing '/IOPowerConnection/IOPMrootDomain' (8fromPathEPKcPK15IOReg) asked by security.AppleImage4+0xe7b8 ~_ZL25_darwin_el2_get_boot_uuidPK7_expertP7_digest+0x64
+  24.47 IOLog: AppleImage4: root power domain not yet available: 19
+  24.50 missing 'pqc-validation-flags' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.94 missing 'cryptex1-chip-id' (11getPropertyEPKc) asked by security.Image4+0x2990 ~_ZL18kernelspaceGetNodeP15IORegistryEntryPKcPvPm+0x4c
+  25.21 IOLog: AMFI: UDID support enabled: 0x2
+  25.22 opened '/' for driver.AppleMobileFileIntegrity+0x1346c ~_ZL35_initializeAppleMobileFileIntegrityv+0x354
+  25.22 IOLog: AMFI: queried model name from device tree: VirtualMac2,1
+  25.24 missing 'security-mode-change-enable' (11getPropertyEPKc) asked by driver.AppleMobileFileIntegrity+0xb14c ~_Z25configurationSettingsInitv+0x174
+  25.24 missing 'amfi-exec-req-tc-overrideable' (11getPropertyEPKc) asked by driver.AppleMobileFileIntegrity+0x11b7c ~_ZL35queryDeviceTreeKeyContainsNon0ValuePKc+0x7c
+  25.26 IOLog: AMFI: Booted in a VM
+  25.57 IOLog: ASP: initializing bastion sandbox callback
+  25.86 opened '/chosen/memory-map' for kernel+0x815954 ~IODTGetLoaderInfo+0x44
+  25.87 missing 'Kernel-__HEADER' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  25.87 missing 'Kernel-__SYMTAB' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  25.96 missing 'boot-uuid' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  25.96 missing 'boot-uuid' (12copyPropertyEPKc) asked by 0xfffffe001089c2e8
+  26.02 missing 'Kernel-__KLDDATA' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  26.76 IOLog: IOResources: not registry member at registerService()
+  26.76 IOLog: IOResources: not registry member at registerService()
+  26.81 missing 'no-rtc' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0x12020 ~_ZN10AppleARMPE5startEP9IOService+0x144
+  26.81 missing 'no-suspend' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0x12054 ~_ZN10AppleARMPE5startEP9IOService+0x178
+  26.82 missing 'IOPlatformMapperPresent' (11getPropertyEPKc) asked by kernel+0x899a54 ~_ZN16IOPlatformExpert5startEP9IOService+0xd8
+  26.89 missing 'no-idle' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  26.89 missing 'no-idle' (PE_get_default) asked by kernel+0x917edc ~_ZN14IOPMrootDomain5startEP9IOService+0x8f4
+  26.91 missing 'SystemPowerProfileOverrideDict' (11getPropertyEPKc) asked by kernel+0x918828 ~_ZN14IOPMrootDomain5startEP9IOService+0x1240
+  26.92 missing 'IOPMResetPowerStateOnWake' (11getPropertyEPKc) asked by kernel+0x8494f0 ~_ZN9IOService6PMinitEv+0x910
+  27.08 missing 'IOPMAOTAllow' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  27.08 missing 'IOPMAOTAllow' (12copyPropertyEPKc) asked by kernel+0x91a8b0 ~_ZN12IORootParent5startEP9IOService+0x3ec
+  27.09 missing 'aot-power' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  27.09 missing 'aot-power' (12copyPropertyEPKc) asked by kernel+0x81edf8 ~_ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej+0x50
+  27.10 missing 'aot-power' (12copyPropertyEPKcPK15) asked by kernel+0x8580a8 ~_ZN9IOService19start_PM_idle_timerEv+0xc420
+  27.10 missing 'IOPMStrictTreeOrder' (11getPropertyEPKc) asked by kernel+0x930168 ~_ZN14IOPMrootDomain27registerPMSettingControllerEPPK8OSSymboljPFiP8OSObjectS2_S5_mES5_mPS5_+0x828
+  27.11 missing 'IOPMUnattendedWakePowerState' (11getPropertyEPKc) asked by kernel+0x9301bc ~_ZN14IOPMrootDomain27registerPMSettingControllerEPPK8OSSymboljPFiP8OSObjectS2_S5_mES5_mPS5_+0x87c
+  27.11 missing 'IOPMDarkWakeMaxPowerState' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  27.11 missing 'IOPMDarkWakeMaxPowerState' (12copyPropertyEPKc) asked by kernel+0x91a8b0 ~_ZN12IORootParent5startEP9IOService+0x3ec
+  27.20 IOLog: IOServicePH::kIOMessageSystemCapabilityChange: will 0x0xf->0x0xf
+  27.21 IOLog: IOServicePH::systemPowerChange to 0x0x30
+  27.22 IOLog: IOServicePH::kIOMessageSystemCapabilityChange: did 0x0xf->0x0xf
+  27.29 missing 'top-level' (11getPropertyEPKc) asked by kernel+0x898cdc ~_ZN16IOPlatformExpert9configureEP9IOService+0x4c
+  27.30 missing 'AAPL,ignore' (11getPropertyEPKc) asked by kernel+0x8165c8 ~_Z23IODTFindMatchingEntriesP15IORegistryEntryjPKc+0x1e8
+  27.40 opened '/aliases' for kernel+0x818e44 ~_ZN15IORegistryEntry11dealiasPathEPPKcPK15IORegistryPlane+0xc8
+  27.41 missing 'cpus' (11getPropertyEPKc) asked by kernel+0x818e7c ~_ZN15IORegistryEntry11dealiasPathEPPKcPK15IORegistryPlane+0x100
+  27.53 missing 'device_type' (11getPropertyEPKc) asked by kernel+0x89acd8 ~_ZN18IODTPlatformExpert10createNubsEP9IOServiceP10OSIterator+0x230
+  27.54 missing 'reg' (11getPropertyEPKc) asked by kernel+0x817858 ~_Z21IODTResolveAddressingP15IORegistryEntryPKcP14IODeviceMemory+0xa0
+        first access to 0x30010000 from driver.AppleVirtualPlatform+0x19a74 ~_ZN31AppleVirtualPlatformUtilStorage10initializeEv+0x260
+  28.14 missing 'has-safe-sleep' (11getPropertyEPKc) asked by iokit.IOGraphicsFamily+0x4708 ~_ZN9IODisplay10initializeEv+0x490
+  28.16 IOLog: IOG flags 0x0x3 (0x0x51)
+  28.49 IOLog: ACMTRM: initU32FromBootArg: acm_fastsim = 0x0xffffffff <--- not found.
+  28.50 missing 'insecure_hpr' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.51 missing 'insecure_hpr' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  28.51 IOLog: ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0x0 <--- not found.
+  28.51 IOLog: ACMTRM: isFastSimTarget: isFastSim = NO.
+  28.52 IOLog: AppleCredentialManager: init: inited KE[0x1] (ready=NO AVP=YES SIM=NO SIMT=NO USESEP=NO) -> true.
+  28.52 IOLog: AppleCredentialManager: probe: probed KE[0x1] (ready=NO) -> true (score=0).
+  28.57 missing 'IOTimeSyncTime' (11getPropertyEPKc) asked by iokit.IOTimeSyncFamily+0x338 ~_ZN21IOTimeSyncRootService5probeEP9IOServicePi+0x70
+  28.57 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOUSBHostFamily+0x72888 ~_ZN26AppleUSBHostResourcesTypeC5probeEP9IOServicePi+0x50 < kernel+0x830744 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0xf34 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  28.61 missing 'press-count-usage-pairs' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0xe58 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xa4
+  28.62 missing 'platform-type-consumer' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0xfe0 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x22c
+  28.62 missing 'button-names' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1024 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x270
+  28.62 missing 'press-count-tracking' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1550 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x79c
+  28.63 missing 'remap-usages' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1934 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xb80
+  28.63 missing 'stackshot-mask' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.64 missing 'diagnostic-mask-all' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.64 missing 'diagnostic-mask-any' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.64 missing 'panic-usage' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1af8 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xd44
+  28.65 missing 'use-button-type-keychords' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1bc4 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xe10
+  28.65 missing 'home-button-type' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1c14 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xe60
+  28.74 missing 'AppleVendorSupported' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  28.78 missing 'AppleVendorSupported' (11getPropertyEPKcPK15I) asked by iokit.IOHIDFamily+0x32d48 ~_ZN17IOHIDEventService5startEP9IOService+0x1dc
+  28.79 missing 'Transport' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35da8 ~_ZN17IOHIDEventService12getTransportEv+0x48
+  28.79 missing 'LocationID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.79 missing 'LocationID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x35f6c ~_ZN17IOHIDEventService13getLocationIDEv+0x4c
+  28.80 missing 'VendorID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.80 missing 'VendorID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36040 ~_ZN17IOHIDEventService11getVendorIDEv+0x4c
+  28.81 missing 'VendorIDSource' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.81 missing 'VendorIDSource' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36114 ~_ZN17IOHIDEventService17getVendorIDSourceEv+0x4c
+  28.81 missing 'ProductID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.81 missing 'ProductID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x361e8 ~_ZN17IOHIDEventService12getProductIDEv+0x4c
+  28.85 missing 'VersionNumber' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.85 missing 'VersionNumber' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x362bc ~_ZN17IOHIDEventService10getVersionEv+0x4c
+  28.85 missing 'CountryCode' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.85 missing 'CountryCode' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36390 ~_ZN17IOHIDEventService14getCountryCodeEv+0x4c
+  28.86 missing 'Manufacturer' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35e18 ~_ZN17IOHIDEventService15getManufacturerEv+0x48
+  28.86 missing 'Product' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35e88 ~_ZN17IOHIDEventService10getProductEv+0x48
+  28.86 missing 'SerialNumber' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35ef8 ~_ZN17IOHIDEventService15getSerialNumberEv+0x48
+  28.87 missing 'DeviceUsagePairs' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.87 missing 'DeviceUsagePairs' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36904 ~_ZN17IOHIDEventService19getDeviceUsagePairsEv+0x54
+  28.88 missing 'BootProtocol' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.88 missing 'BootProtocol' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.88 missing 'PhysicalDeviceUniqueID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.88 missing 'PhysicalDeviceUniqueID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.89 missing 'Built-In' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.89 missing 'Built-In' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.89 missing 'ProtectedAccess' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.89 missing 'ProtectedAccess' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.91 missing 'features-supported' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0xe020c ~_ZN6IOPort37_setSupportedFeaturesForRegistryEntryEP15IORegistryEntry+0x68
+  28.93 missing 'trm-enabled' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x92f7c ~_ZNK6IOPort18_isFeatureDisabledE17IOPortFeatureType+0xb4
+  28.95 missing 'TCCService' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.95 missing 'TCCService' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.95 missing 'HIDSupportsPointerAcceleration' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.96 missing 'HIDSupportsPointerAcceleration' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.96 missing 'HIDSupportsScrollAcceleration' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.96 missing 'HIDSupportsScrollAcceleration' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.97 missing 'SupportsIOFastPath' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.97 missing 'SupportsIOFastPath' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.98 missing 'IsSpatialBluetoothHID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.98 missing 'IsSpatialBluetoothHID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.98 missing 'UniformTypeIdentifiers' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.98 missing 'UniformTypeIdentifiers' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  28.99 missing 'QueueSize' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.99 missing 'QueueSize' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.03 IOLog: IOPort::_isFeatureDisabled(): [Port-Virtual@1] Disabling port feature: 1 [TRM] (isBootedFromRamDisk(): YES)
+  29.06 missing 'StandardType' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.06 missing 'StandardType' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x34870 ~_ZN17IOHIDEventService21calculateStandardTypeEv+0x50
+  29.08 missing 'HIDKeyboardLayoutValue' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.08 missing 'HIDKeyboardLayoutValue' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x3491c ~_ZN17IOHIDEventService21calculateStandardTypeEv+0xfc
+  29.09 missing 'RegisterService' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x338d0 ~_ZN17IOHIDEventService5startEP9IOService+0xd64
+  29.15 missing 'usb-c-smc-pwr' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x728e0 ~_ZN26AppleUSBHostResourcesTypeC5probeEP9IOServicePi+0xa8
+  29.38 IOLog: IOPortFamily::registerService(): [Port-Virtual@1] Registering service... (providerPath: IOService:/AppleVirtualPlatformARMPE/port-virtual-1, options: 0x0)
+  29.42 missing 'clock-ids' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xdf68 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x98
+  29.42 missing 'service-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe0fc ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x22c
+  29.43 missing 'service-reset' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe1c0 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x2f0
+  29.43 missing 'service-name' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe284 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x3b4
+  29.43 missing 'power-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe35c ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x48c
+  29.44 missing 'pin-groups' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe420 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x550
+  29.51 IOLog: Warning: arc4random not implemented
+  29.54 missing 'clock-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe038 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x168
+  29.56 IOLog: Warning: arc4random not implemented
+  29.56 IOLog: Warning: arc4random not implemented
+  29.75 IOLog: AppleS8000AES::start: registers at phys:0x0x28220000/0x0x28230000 virt:0x0xfffffeccfc000000/0x0x4000 / 0x0xfffffeccfc004000/0x0x4000
+  29.85 IOLog: ApplePSCI - PSCI version 0x1.0x1
+  29.86 missing 'sioaesdisable-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  29.86 IOLog: Couldn't find sioaesdisable-offset from DeviceTree to override
+  29.86 missing 'sioaesdisableuid1-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  29.87 IOLog: Couldn't find sioaesdisableuid1-offset from DeviceTree to override
+  29.90 missing 'sioaesdisablegid0-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  29.90 IOLog: Couldn't find sioaesdisablegid0-offset from DeviceTree to override
+  29.92 opened '/chosen/carveout-memory-map' for driver.AppleARMPlatform+0x536c ~_ZN16AppleARMBootPerf19locateProfileRegionEPyS0_+0x54
+  29.93 missing 'region-id-55' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.97 missing 'region-id-55' (12copyPropertyEPKc) asked by driver.AppleARMPlatform+0x53a8 ~_ZN16AppleARMBootPerf19locateProfileRegionEPyS0_+0x90
+  29.97 IOLog: AppleARMBootPerf: Error: profile handoff region not found (2)
+  29.97 IOLog: AppleARMBootPerf: Error: failed to publish profile data (2)
+  29.98 IOLog: AppleARMSFRManifest: Starting
+  29.98 opened '/chosen/secure-boot-hashes' for driver.AppleARMPlatform+0x4daf8 ~_ZN19AppleARMSFRManifest21locateSFRManifestHashEv+0x44
+  29.99 missing 'sfr-manifest-hash' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.99 missing 'sfr-manifest-hash' (12copyPropertyEPKc) asked by driver.AppleARMPlatform+0x4db38 ~_ZN19AppleARMSFRManifest21locateSFRManifestHashEv+0x84
+  29.99 IOLog: AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+  30.01 missing 'transports-provisioned' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0xe1b9c ~_ZN6IOPort41_addProvisionedTransportsForRegistryEntryEP15IORegistryEntry+0x60
+  30.03 IOLog: IOPortTransportStateUSB::setDataRole(): [@: IOPortTransportStateUSB2] Setting data role... (dataRole: 1 [Device])
+  30.04 IOLog: IOPortTransportStateUSB::_updateDataRole_block_invoke(): [@: IOPortTransportStateUSB2] Updating data role... (dataRole: 0 [None] -> 1 [Device], isOverride: NO, client: NULL, m_dataRole: 1 [Device], m_dataRoleOverride: -1 [Unknown])
+  30.11 IOLog: ApplePSCI - started
+  30.13 missing 'sioaesdisablegid1-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  30.13 IOLog: Couldn't find sioaesdisablegid1-offset from DeviceTree to override
+        first access to 0x28230000 from driver.AppleS8000AES+0x381c ~_ZN24AppleS8000AESAccelerator14OverrideRegMapEP9IOService+0x164
+  30.14 IOLog: AppleARMSFRManifest: Found HASH property
+  30.15 IOLog: AppleARMSFRManifest: Found 0 matching hash entries
+  30.15 IOLog: AppleARMSFRManifest: Error: Invalid input
+  30.15 IOLog: AppleARMSFRManifest: Error: Failed to find manifest entry region
+  30.15 IOLog: AppleARMSFRManifest: Error: Failed to locate manifest information
+  30.16 opened '/chosen/iBoot' for driver.AppleARMPlatform+0x4d2b4 ~_ZN19AppleARMSFRManifest22publishSFRManifestDataEv+0x128
+  30.16 IOLog: AppleARMSFRManifest: Successfully published sfr-manifest
+  30.17 IOLog: IOPortTransportState::start(): [Port-Virtual@1: USB2] m_parentPort->isFeatureEnabled(kIOPortFeatureTRM): NO, this->isTRMSupported(): YES, (transportType: 2, parentPortType: 1, parentPortN
+  30.22 missing 'IOKitDebug' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.22 missing 'IOKitDebug' (12copyPropertyEPKc) asked by kernel+0x830e04 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x15f4
+  30.23 missing 'IOUserServerName' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.23 missing 'IOUserServerName' (12copyPropertyEPKc) asked by kernel+0x831a20 ~_ZN9IOService14startCandidateEPS_+0x5c
+  30.23 missing 'IOResourceMatch' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.23 missing 'IOResourceMatch' (12copyPropertyEPKc) asked by kernel+0x832330 ~_ZN9IOService14checkResourcesEv+0x48
+  30.26 IOLog: AppleS8000AES::start: aes-version: 3
+  30.26 missing 'address-width' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x934 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x3a4
+  30.26 IOLog: AppleS8000AES::start: address-width: 36
+  30.27 missing 'use-auto-gating' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x9c8 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x438
+  30.27 IOLog: AppleS8000AES::start: using-acg: no
+  30.28 missing 'wait-for' (11getPropertyEPKc) asked by driver.AppleS8000AES+0xb44 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x5b4
+  30.28 missing 'iommu-parent' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.29 missing 'IODeviceTree:/efi/platform' (8fromPathEPKcPK15IOReg) asked by driver.AppleFDEKeyStore+0x530 ~_ZN16AppleFDEKeyStore5startEP9IOService+0x9c
+  30.38 missing 'transport-usb-data-role' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x71064 ~_ZN23IOPortTransportStateUSB5startEP9IOService+0x260
+  30.39 IOLog: IOPortTransportState::registerService(): [Port-Virtual@1: USB2] Registering service USB2@(null)... (transportType: 2, provider: Port-Virtual@1)
+  30.41 missing 'IOBusyInterest' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.42 missing 'IOBusyInterest' (12copyPropertyEPKc) asked by kernel+0x82241c ~_ZN9IOService17applyToInterestedEPK8OSSymbolPFvP8OSObjectPvES5_+0x108
+  30.43 missing 'iommu-parent' (12copyPropertyEPKc) asked by kernel+0x882bac ~_ZN8IOMapper28copyMapperForDeviceWithIndexEP9IOServicej+0x68
+  30.45 IOLog: AppleCredentialManager: start: starting KE[0x1] (ready=NO) -> true.
+  30.48 missing 'IORematchPersonality' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.48 missing 'IORematchPersonality' (12copyPropertyEPKc) asked by kernel+0x82f878 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x68
+  30.50 IOLog: AppleCredentialManager: initImpl: called, KE[0x1].
+  30.51 missing 'TransportsUnauthorized' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x91f88 ~___ZN6IOPort25_updateAuthorizationStateEv_block_invoke+0xcc
+  30.53 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.AppleImage4+0xe980 ~kmod_expert_finalize+0x70 < security.AppleImage4+0x14f0 ~_ZN11AppleImage45startEP9IOService+0x4c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  30.54 IOLog: ACM: Env_SetVariableWithParams: set var[0x6] len=0x1 <00>.
+  30.54 IOLog: ACM: InitCredentialEngine: Global credential set created, CS[0x14].
+  30.55 IOLog: ACM: Env_SetVariableWithParams: set var[0x5] len=0x1 <00>.
+  30.55 IOLog: ACM: Env_SetVariableWithParams: set var[0x17] len=0x1 <01>.
+  30.55 IOLog: ACM: Env_SetVariableWithParams: set var[0x18] len=0x16 <4e6f7620313420323032362c2031383a30313a343200>.
+  30.56 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x19].
+  30.57 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x1b].
+  30.57 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x24].
+  30.57 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x45].
+  30.58 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x4b].
+  30.58 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x16].
+  30.58 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x1d].
+  30.59 IOLog: ACM: Env_SetVariableWithParams: set var[0x7] len=0x1 <00>.
+  30.60 missing 'ap-wake-interrupts' (11getPropertyEPKc) asked by kernel+0x8b5fbc ~_ZN21IOInterruptController26timeStampSpuriousInterruptEv+0x90
+  30.60 IOLog: ACM: Env_SetVariableWithParams: set var[0x1a] len=0x1 <00>.
+  30.61 IOLog: ACM: Env_SetVariableWithParams: set var[0x21] len=0x1 <01>.
+  30.61 IOLog: ACM: Env_SetVariableWithParams: set var[0x22] len=0x1 <00>.
+  30.61 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x2f].
+  30.62 IOLog: ACM: SEPControl_SetCallback: ACM control provider *set* for control code[0x4].
+  30.62 IOLog: ACMFirstResponderKernelService: init: called, .
+  30.68 IOLog: ACM: init: called, .
+  30.68 IOLog: ACMTRM-S: init: called, starting PersistentStore service.
+  30.69 IOLog: ACMTRM-A: init: called, starting TRM Analytics service.
+  30.76 IOLog: ACMTRM-C: init: called, starting AccessoryCache service.
+  30.83 IOLog: ACMTRM: init: called, starting TRM service [BUILT: Nov 14 2026, 18:01:33].
+  30.83 IOLog: ACMTRM: initU32FromBootArg: trm_default = 0x0xffffffff <--- not found.
+  30.84 IOLog: ACMTRM: initU32FromBootArg: trm_enabled = 0x0xffffffff <--- not found.
+  30.94 missing 'trm-enabled' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  30.94 IOLog: ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0x0xffffffff <--- not found.
+  30.95 IOLog: ACMTRM: initU32FromBootArg: trm_unification = 0x0xffffffff <--- not found.
+  30.96 IOLog: ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0x0xffffffff <--- not found.
+  30.96 IOLog: ACMTRM: initU32FromBootArg: trm_base_system = 0x0xffffffff <--- not found.
+  30.97 IOLog: ACMTRM: initU32FromBootArg: hidrm_default = 0x0xffffffff <--- not found.
+  31.01 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleVirtualPlatform+0x9ac0 ~_ZN35AppleVirtualPlatformSealedRegisters5startEP9IOService+0x3c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.02 kprintf: Number of interrupt vectors: 0x120
+  31.04 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleMobileFileIntegrity+0x11cac ~_Z32macOSPolicyConfigurationInitLatev+0x3c < kernel+0x93f488 ~mac_audit_text+0x6c8 < kernel+0x5b561c ~pthread_kext_register+0x8008 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.12 missing 'kern.maxvnodes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  31.12 missing 'kern.maxvnodes' (PE_get_default) asked by kernel+0x24e72c ~netboot_root+0x2f6dc
+  31.15 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleMobileFileIntegrity+0xb5e0 ~_Z28AMFIUpdateDeviceState_ThreadPvi+0x34 < driver.AppleMobileFileIntegrity+0x1bbf8 ~_ZL20_init_thread_wrapperPvS_+0x54 < kernel+0xc5558 ~thread_terminate+0x3058 < kernel+0xc6594 ~thread_terminate+0x4094 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.16 IOLog: AMFI: developer mode is force enabled on this platform
+  31.17 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleMobileFileIntegrity+0x2369c ~ACMKernelTransport+0xdc < driver.AppleMobileFileIntegrity+0x23ed4 ~LibCall_ACMKernelControl+0x134 < driver.AppleMobileFileIntegrity+0x2467c ~ACMKernControl+0x9c < driver.AppleMobileFileIntegrity+0xb490 ~_ZL17loadDevModeStatusv+0x64 < driver.AppleMobileFileIntegrity+0xb3fc ~_Z28AMFILoadDevModeStatus_ThreadPvi+0x3c < driver.AppleMobileFileIntegrity+0x1bbf8 ~_ZL20_init_thread_wrapperPvS_+0x54
+  31.18 IOLog: virtual bool AppleARMLightEmUp::start(IOService *): starting...
+  31.19 IOLog: ACMTRM: initU32FromBootArg: hidrm_enabled = 0x0xffffffff <--- not found.
+  31.20 missing 'hidrm-enabled' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  31.21 missing 'hidrm-enabled' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  31.21 IOLog: ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0x0xffffffff <--- not found.
+  31.21 IOLog: ACMTRM: initU32FromEDTProp: /options/stress-rack = 0x0xffffffff <--- not found.
+  31.22 IOLog: ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0x0xffffffff <--- not found.
+  31.24 kprintf: cpu_start() cpu: 0
+  31.25 kprintf: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+  31.27 IOLog: ACMTRM: initU32FromBootArg: trm_profile = 0x0xffffffff <--- not found.
+  31.28 missing 'trm-profile' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  31.29 missing 'trm-profile' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  31.29 IOLog: ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0x0xffffffff <--- not found.
+  31.29 IOLog: ACMTRM: initU32FromBootArg: trm_analytics_period = 0x0xffffffff <--- not found.
+  31.30 IOLog: ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0x0xffffffff <--- not found.
+  31.30 IOLog: ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0x0xffffffff <--- not found.
+  31.35 missing 'IOReportLegend' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  31.35 missing 'IOReportLegend' (12copyPropertyEPKc) asked by kernel+0x844c30 ~_ZN9IOService22registerInterruptBlockEiP8OSObjectU13block_pointerFvPS_iE+0x3fc
+  31.36 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOCryptoAcceleratorFamily+0x91c ~_ZN16IOAESAccelerator5startEP9IOService+0x37c < driver.AppleS8000AES+0xf98 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0xa08 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  31.36 missing 'domain-id' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x2750 ~_ZN15IOPCIHostBridge5probeEP9IOServicePi+0x68
+  31.37 missing 'IOPMDeepIdleSupported' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x5e0 ~_ZN19IOPCIHostBridgeData4initEv+0x268
+  31.38 IOLog: pci (build 16:38:57 Nov 14 2026), flags 0x0xc3008, log mode flags 0x0x4, log flags 0x0x80000001, log RCs 0x0xffffffff
+  31.38 IOLog: ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0x0xffffffff <--- not found.
+  31.39 IOLog: ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0x0xffffffff <--- not found.
+  31.39 IOLog: ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0x0xffffffff <--- not found.
+  31.39 IOLog: ACMTRM: initU32FromBootArg: trm_policy_timeout = 0x0xffffffff <--- not found.
+  31.40 IOLog: ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0x0xffffffff <--- not found.
+  31.40 IOLog: ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0x0xffffffff <--- not found.
+  31.41 IOLog: ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0x0xffffffff <--- not found.
+  31.42 IOLog: ACMTRM: initU32FromBootArg: itrm_hyst_period_timeout = 0x0xffffffff <--- not found.
+  31.43 IOLog: ACMTRM: initU32FromBootArg: itrm_grace_period_timeout = 0x0xffffffff <--- not found.
+  31.43 IOLog: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0x0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  31.44 IOLog: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0x0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  31.47 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  31.49 IOLog: ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+  31.50 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  31.57 kprintf: TimeSyncTime is mach_absolute_time nanoseconds
+  31.58 IOLog: ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0x0.
+  31.59 IOLog: ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+  31.59 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N
+  31.60 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N
+  31.61 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N
+  31.81 IOLog: ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+  31.81 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N
+  31.82 IOLog: ACMTRM: prop___set: TRM_PolicyTimeout = 0x93a80.
+  31.83 IOLog: ACMTRM: prop___set: TRM_PolicyReason = Unrestricted(0x0).
+  31.83 IOLog: ACMTRM: prop___set: G/PolicyReason = Unrestricted(0x0).
+  31.83 IOLog: ACMTRM: prop___set: TRM_RelaxedPeriodTimeout = 0x3f480.
+  31.86 IOLog: ACMTRM: prop___set: TRM_UnlockedPeriodTimeout = 0x15180.
+  31.87 IOLog: ACMTRM: prop___set: HIDRM_PolicyEnabled = No(0x0).
+  31.87 IOLog: ACMTRM: prop___set: I/PolicyReason = Unrestricted(0x0).
+  31.88 IOLog: ACMTRM: prop___set: TRMDomain_Generic = 0x1.
+  31.88 IOLog: ACMTRM: _mapAndPublish: ---> TRM state changed (0x4/0x1/0x0) while LOCKED(0x1), TRM: 0x93a80/U(0x0) 0xffffffff/-(0xff) M=0xff/0xffffffff/0xffffffff ---(0xff)/---(0xff) L=0xff BS=0xff R=0xff RP=0x3f480/0xff UP=0x15180/0xff, RAW: U(0x0) -(0xff).
+  31.89 IOLog: ACMTRM: _mapAndPublish: ---> HIDRM state changed (0x1) while LOCKED(0x1), enabled=0x0 E=0xff/0xff.
+  31.90 IOLog: ACMLockdownModeKernelService: init: called, .
+  31.91 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleVirtualPlatform+0x1bbd4 ~_ZN24AppleVirtualPlatformPCIE5startEP9IOService+0x17c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.92 IOLog: ACMLockdownModeKernelService: init: returning, result = true.
+  31.92 IOLog: AppleCredentialManager: initImpl: KE[0x1] INITED.
+  31.93 IOLog: AppleCredentialManager: initImpl: returning, KE[0x1] -> true.
+  31.93 IOLog: AppleCredentialManager: startImpl: called, KE[0x1].
+  31.93 IOLog: ACM: TRMAccCache_SetupEmpty: called, cacheSize=0x30 expiration=0x278d00.
+  31.94 IOLog: ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+        first access to 0x37000008 from driver.AppleVirtualPlatform+0x1cd60 ~_ZN37AppleVirtualPlatformPCIEMSIController4initEP9IOServicej+0x164
+pci: read MSI frame+0x8 size 4 = 0x80a00080 
+        first access to 0x10000004 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0 size 4 = 0xffffffff 
+  31.98 IOLog: ACMLockdownModeKernelService: start: called, .
+  31.98 IOLog: ACMLockdownModeKernelService: start: returning, result = true.
+  31.99 IOLog: AppleCredentialManager: startImpl: registering notifications.
+  32.00 IOLog: AppleCredentialManager: startImpl: KE[0x1] STARTED.
+  32.02 IOLog: AMFI: finished: 1 1
+  32.04 missing 'domain-id' (11getPropertyEPKcPK15I) asked by iokit.IOPCIFamily+0x582c ~_ZN11IOPCIBridge5startEP9IOService+0x98
+  32.12 IOLog: AppleCredentialManager: startImpl: returning, KE[0x1] -> true.
+  32.12 IOLog: AppleCredentialManager: start: started KE[0x1] (ready=YES) -> true.
+  32.13 IOLog: "AppleVPKeyStore":pid:0,:0x175: starting (BUILT: Nov 14 2026 19:03:52) ("normal" variant ð½ , 2383.60.16.0.1)
+  32.14 IOLockSleep < driver.AppleVPKeyStore+0x2b384 ~_ZN13AppleKeyStore13handle_eventsEv+0x58 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  32.15 missing 'pci-ep-max-read-request-size' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x2e744 ~_ZN17IOPCIConfigurator13addHostBridgeEP15IOPCIHostBridge+0x1d8
+  32.15 IOLog: [ PCI configuration begin ]
+  32.16 IOLog: [IOPCIConfigurator::configure()] PCI configuration pcie
+        first access to 0x10008000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read config+0 size 4 = 0x10531af4 
+pci: read config+0xe size 1 = 0 
+pci: read config+0x8 size 4 = 0x7800001 
+pci: read config+0x4 size 2 = 0 
+pci: read config+0x34 size 4 = 0x40 
+pci: read config+0x40 size 4 = 0x805005 
+pci: read config+0x50 size 4 = 0x35c11 
+pci: read config+0x5c size 4 = 0x1106c09 
+pci: read config+0x6c size 4 = 0x2148009 
+pci: read config+0x80 size 4 = 0x3109009 
+pci: read config+0x90 size 4 = 0x410a009 
+pci: read config+0xa0 size 4 = 0x5140009 
+pci: read config+0xc size 4 = 0 
+        first access to 0x10010000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x10 size 4 = 0xffffffff 
+        first access to 0x10018000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x18 size 4 = 0xffffffff 
+        first access to 0x10020000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x20 size 4 = 0xffffffff 
+        first access to 0x10028000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x28 size 4 = 0xffffffff 
+  32.29 IOLog: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+        first access to 0x10030000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x30 size 4 = 0xffffffff 
+        first access to 0x10038000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x38 size 4 = 0xffffffff 
+        first access to 0x10040000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x40 size 4 = 0xffffffff 
+        first access to 0x10048000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x48 size 4 = 0xffffffff 
+        first access to 0x10050000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x50 size 4 = 0xffffffff 
+        first access to 0x10058000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x58 size 4 = 0xffffffff 
+        first access to 0x10060000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x60 size 4 = 0xffffffff 
+        first access to 0x10068000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x68 size 4 = 0xffffffff 
+        first access to 0x10070000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x70 size 4 = 0xffffffff 
+        first access to 0x10078000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x78 size 4 = 0xffffffff 
+        first access to 0x10080000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x80 size 4 = 0xffffffff 
+        first access to 0x10088000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x88 size 4 = 0xffffffff 
+        first access to 0x10090000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x90 size 4 = 0xffffffff 
+        first access to 0x10098000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0x98 size 4 = 0xffffffff 
+        first access to 0x100a0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xa0 size 4 = 0xffffffff 
+        first access to 0x100a8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xa8 size 4 = 0xffffffff 
+        first access to 0x100b0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xb0 size 4 = 0xffffffff 
+        first access to 0x100b8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xb8 size 4 = 0xffffffff 
+        first access to 0x100c0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xc0 size 4 = 0xffffffff 
+        first access to 0x100c8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xc8 size 4 = 0xffffffff 
+        first access to 0x100d0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xd0 size 4 = 0xffffffff 
+        first access to 0x100d8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xd8 size 4 = 0xffffffff 
+        first access to 0x100e0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xe0 size 4 = 0xffffffff 
+        first access to 0x100e8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xe8 size 4 = 0xffffffff 
+        first access to 0x100f0000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xf0 size 4 = 0xffffffff 
+        first access to 0x100f8000 from driver.AppleVirtualPlatform+0x1c0c0 ~_ZN24AppleVirtualPlatformPCIE12configRead32E17IOPCIAddressSpaceh+0x2c
+pci: read absent function+0xf8 size 4 = 0xffffffff 
+pci: write config+0x4 size 2 <- 0 
+pci: read config+0x30 size 4 = 0 
+pci: write config+0x30 size 4 <- 0xfffff800 
+pci: read config+0x10 size 4 = 0 
+pci: command 0, BAR 0 at 0xffff8000
+pci: write config+0x10 size 4 <- 0xffffffff 
+pci: command 0, BAR 0 at 0
+pci: read config+0x14 size 4 = 0 
+pci: write config+0x14 size 4 <- 0xffffffff 
+pci: read config+0x18 size 4 = 0 
+pci: write config+0x18 size 4 <- 0xffffffff 
+pci: read config+0x1c size 4 = 0 
+pci: write config+0x1c size 4 <- 0xffffffff 
+pci: read config+0x20 size 4 = 0 
+pci: write config+0x20 size 4 <- 0xffffffff 
+pci: read config+0x24 size 4 = 0 
+pci: write config+0x24 size 4 <- 0xffffffff 
+pci: read config+0xd size 1 = 0 
+pci: write config+0xd size 1 <- 0x40 
+  32.62 IOLog: virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+pci: command 0, BAR 0 at 0x20000000
+pci: read config+0x2c size 4 = 0x11001af4 
+  32.71 IOLog: [ PCI configuration end, bridges 1, devices 1 ]
+  32.71 missing 'IOPCIHotPlug' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0xdfd4 ~_ZN11IOPCIBridge13probeBusGatedEP14probeBusParams+0xa8
+pci: read config+0x42 size 2 = 0x80 
+  33.07 missing 'IOPCIEjectable' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0xf308 ~_ZN11IOPCIBridge13probeBusGatedEP14probeBusParams+0x13dc
+  33.07 missing 'AAPL,slot-name' (11getPropertyEPKc) asked by kernel+0x817b88 ~_Z16IODTFindSlotNameP15IORegistryEntryj+0x58
+  33.08 missing 'slot-names' (11getPropertyEPKc) asked by kernel+0x817bf8 ~_Z16IODTFindSlotNameP15IORegistryEntryj+0xc8
+pci: read config+0x28 size 4 = 0 
+pci: read config+0x38 size 4 = 0 
+pci: read config+0x3c size 4 = 0 
+  33.14 missing 'Tunnel Endpoint Device Vendor ID' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  33.15 missing 'Tunnel Endpoint Device Vendor ID' (11getPropertyEPKcPK15I) asked by iokit.IOPCIFamily+0xc36c ~_ZN11IOPCIBridge10publishNubEP11IOPCIDevicej+0x7b8
+  33.16 missing 'Tunnel Endpoint Device Model ID' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  33.18 missing 'Tunnel Endpoint Device Model ID' (11getPropertyEPKcPK15I) asked by iokit.IOPCIFamily+0xc3f8 ~_ZN11IOPCIBridge10publishNubEP11IOPCIDevicej+0x844
+  33.21 missing 'manual-enable-s2r' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x1e07c ~_ZN11IOPCIDevice6attachEP9IOService+0x17c
+  33.22 missing 'manual-enable-s2r-ep' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x1e1c4 ~_ZN11IOPCIDevice6attachEP9IOService+0x2c4
+  33.28 missing 'kUSBWakePowerSupply' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x11b58 ~_ZN21AppleUSBHostResources26usbHostResourcesRegisteredEPvP9IOServiceP10IONotifier+0x1bc
+  33.29 missing 'kUSBSleepPowerSupply' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x11d00 ~_ZN21AppleUSBHostResources26usbHostResourcesRegisteredEPvP9IOServiceP10IONotifier+0x364
+  33.36 missing 'pci-deferred-registration' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0xc620 ~_ZN11IOPCIBridge10publishNubEP11IOPCIDevicej+0xa6c
+  33.37 missing 'IOPCIResourced' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x22790 ~_ZN11IOPCIDevice12getResourcesEv+0x78
+  33.39 missing 'IOPCISlotCommandCompleted' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x5cc4 ~_ZN11IOPCIBridge5startEP9IOService+0x530
+pci: read config+0x2 size 2 = 0x1053 
+  33.47 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleVirtualPlatform+0x13d84 ~_ZN25AppleVirtualPlatformARMPE15getUTCTimeOfDayEPmPj+0x40 < kernel+0x56010 ~clock_get_calendar_nanotime+0xa38 < kernel+0x5b597c ~pthread_kext_register+0x8368 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.54 missing 'kern.skywalk_netagent_enable' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  33.55 missing 'kern.skywalk_netagent_enable' (PE_get_default) asked by kernel+0x310d04 ~ifnet_ioctl+0x12f8
+  33.59 missing 'kern.skywalk_netagent_disable' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  33.59 missing 'kern.skywalk_netagent_disable' (PE_get_default) asked by kernel+0x310d20 ~ifnet_ioctl+0x1314
+  33.59 kprintf: SK: netagent is enabled by default for this platform
+  33.61 thread_block_parameter < kernel+0x32308c ~ifnet_enable_output+0x4c74 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.61 thread_block_parameter < kernel+0x323328 ~ifnet_enable_output+0x4f10 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.61 thread_block < kernel+0x98d3fc ~ecc_panic_non_acc+0x144 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.68 kprintf: bsd_autoconf: calling kminit
+  33.86 missing 'kern.maxkfsevents' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  33.86 missing 'kern.maxkfsevents' (PE_get_default) asked by kernel+0x2c7bd8 ~add_fsevent+0x2474
+  34.01 thread_block < kernel+0x312760 ~ifnet_ioctl+0x2d54 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  34.04 thread_block_parameter < kernel+0x321f38 ~ifnet_enable_output+0x3b20 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  34.10 IOLockSleep < driver.AppleARMPlatform+0x12350 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0xcc < driver.AppleVPKeyStore+0x2b910 ~_ZN13AppleKeyStore10secureRootEv+0xf8 < driver.AppleVPKeyStore+0x2b7fc ~_ZN13AppleKeyStore9late_initEv+0xd8 < kernel+0x875270 ~_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_+0xf4 < driver.AppleVPKeyStore+0x2d0d4 ~_ZN13AppleKeyStore20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x4c < kernel+0x899938 ~_ZN16IOPlatformExpert20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x234
+  34.15 missing 'pci-skip-rematch-reset' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x1eb2c ~_ZN11IOPCIDevice15detachFromChildEP15IORegistryEntryPK15IORegistryPlane+0x90
+pci: read config+0x52 size 2 = 0x3 
+  34.16 missing 'pci-msi-flags' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x3fde0 ~_ZN32IOPCIMessagedInterruptController24allocateDeviceInterruptsEP9IOServicejjPyPjjj+0x18c
+  34.16 missing 'pci-msi-limit' (11getPropertyEPKc) asked by iokit.IOPCIFamily+0x3fea4 ~_ZN32IOPCIMessagedInterruptController24allocateDeviceInterruptsEP9IOServicejjPyPjjj+0x250
+pci: read config+0x58 size 4 = 0x5000 
+pci: read config+0x54 size 4 = 0x4000 
+pci: command 0x2, BAR 0 at 0x20000000
+        first access to 0x20004000 from iokit.IOPCIFamily+0x40694 ~_ZN32IOPCIMessagedInterruptController10initDeviceEP11IOPCIDeviceP12IOPCIMSISave+0xc4
+pci: write BAR+0x4000 size 4 <- 0x37000040 
+pci: write BAR+0x4004 size 4 <- 0 
+pci: write BAR+0x4008 size 4 <- 0xa0 
+pci: write BAR+0x400c size 4 <- 0 
+pci: write BAR+0x4010 size 4 <- 0x37000040 
+pci: write BAR+0x4014 size 4 <- 0 
+pci: write BAR+0x4018 size 4 <- 0xa1 
+pci: write BAR+0x401c size 4 <- 0 
+pci: write BAR+0x4020 size 4 <- 0x37000040 
+pci: write BAR+0x4024 size 4 <- 0 
+pci: write BAR+0x4028 size 4 <- 0xa2 
+pci: write BAR+0x402c size 4 <- 0 
+pci: write BAR+0x4030 size 4 <- 0x37000040 
+pci: write BAR+0x4034 size 4 <- 0 
+pci: write BAR+0x4038 size 4 <- 0xa3 
+pci: write BAR+0x403c size 4 <- 0 
+pci: read BAR+0x4000 size 4 = 0x37000040 
+pci: command 0, BAR 0 at 0x20000000
+pci: write config+0x52 size 2 <- 0x2 
+pci: read config+0x5d size 1 = 0x6c 
+pci: read config+0x5e size 1 = 0x10 
+pci: read config+0x5f size 1 = 0x1 
+pci: read config+0x60 size 1 = 0 
+pci: read config+0x61 size 1 = 0 
+pci: read config+0x62 size 1 = 0 
+pci: read config+0x63 size 1 = 0 
+pci: read config+0x64 size 1 = 0 
+pci: read config+0x65 size 1 = 0 
+pci: read config+0x66 size 1 = 0 
+pci: read config+0x67 size 1 = 0 
+pci: read config+0x68 size 1 = 0x38 
+pci: read config+0x69 size 1 = 0 
+pci: read config+0x6a size 1 = 0 
+pci: read config+0x6b size 1 = 0 
+pci: read config+0x6d size 1 = 0x80 
+pci: read config+0x6e size 1 = 0x14 
+pci: read config+0x6f size 1 = 0x2 
+pci: read config+0x70 size 1 = 0 
+pci: read config+0x71 size 1 = 0 
+pci: read config+0x72 size 1 = 0 
+pci: read config+0x73 size 1 = 0 
+pci: read config+0x74 size 1 = 0 
+pci: read config+0x75 size 1 = 0x30 
+pci: read config+0x76 size 1 = 0 
+pci: read config+0x77 size 1 = 0 
+pci: read config+0x78 size 1 = 0 
+pci: read config+0x79 size 1 = 0x10 
+pci: read config+0x7a size 1 = 0 
+pci: read config+0x7b size 1 = 0 
+pci: read config+0x7c size 1 = 0x4 
+pci: read config+0x7d size 1 = 0 
+pci: read config+0x7e size 1 = 0 
+pci: read config+0x7f size 1 = 0 
+pci: read config+0x81 size 1 = 0x90 
+pci: read config+0x82 size 1 = 0x10 
+pci: read config+0x83 size 1 = 0x3 
+pci: read config+0x84 size 1 = 0 
+pci: read config+0x85 size 1 = 0 
+pci: read config+0x86 size 1 = 0 
+pci: read config+0x87 size 1 = 0 
+pci: read config+0x88 size 1 = 0 
+pci: read config+0x89 size 1 = 0x10 
+pci: read config+0x8a size 1 = 0 
+pci: read config+0x8b size 1 = 0 
+pci: read config+0x8c size 1 = 0x1 
+pci: read config+0x8d size 1 = 0 
+pci: read config+0x8e size 1 = 0 
+pci: read config+0x8f size 1 = 0 
+pci: read config+0x91 size 1 = 0xa0 
+pci: read config+0x92 size 1 = 0x10 
+pci: read config+0x93 size 1 = 0x4 
+pci: read config+0x94 size 1 = 0 
+pci: read config+0x95 size 1 = 0 
+pci: read config+0x96 size 1 = 0 
+pci: read config+0x97 size 1 = 0 
+pci: read config+0x98 size 1 = 0 
+pci: read config+0x99 size 1 = 0x20 
+pci: read config+0x9a size 1 = 0 
+pci: read config+0x9b size 1 = 0 
+pci: read config+0x9c size 1 = 0x8 
+pci: read config+0x9d size 1 = 0 
+pci: read config+0x9e size 1 = 0 
+pci: read config+0x9f size 1 = 0 
+pci: read config+0xa1 size 1 = 0 
+pci: read config+0xa2 size 1 = 0x14 
+pci: read config+0xa3 size 1 = 0x5 
+pci: read config+0xa4 size 1 = 0 
+pci: read config+0xa5 size 1 = 0 
+pci: read config+0xa6 size 1 = 0 
+pci: read config+0xa7 size 1 = 0 
+pci: read config+0xa8 size 1 = 0 
+pci: read config+0xa9 size 1 = 0 
+pci: read config+0xaa size 1 = 0 
+pci: read config+0xab size 1 = 0 
+pci: read config+0xac size 1 = 0 
+pci: read config+0xad size 1 = 0 
+pci: read config+0xae size 1 = 0 
+pci: read config+0xaf size 1 = 0 
+pci: command 0x4, BAR 0 at 0x20000000
+pci: command 0x6, BAR 0 at 0x20000000
+        first access to 0x20000014 from driver.AppleVirtIO+0x1c3c4 ~_ZN23AppleVirtIOPCITransport5resetEv+0x20
+pci: write BAR+0x14 size 1 <- 0 device_status
+pci: status 0, was 0
+pci: read BAR+0x14 size 1 = 0 device_status
+pci: status 0x1, was 0
+  34.91 missing 'IOUserClientClass' (11getPropertyEPKc) asked by iokit.IOTimeSyncFamily+0x26850 ~_ZN17IOTimeSyncService5startEP9IOService+0x350
+  35.34 IOLog: nfs_kext_start: successfully loaded NFS kext
+pci: status 0x1, was 0x1
+pci: status 0x3, was 0x1
+pci: write BAR+0 size 4 <- 0 device_feature_select
+pci: read BAR+0x4 size 4 = 0 device_feature
+pci: write BAR+0x8 size 4 <- 0 driver_feature_select
+pci: write BAR+0xc size 4 <- 0 driver_feature
+pci: status 0xb, was 0x3
+pci: features 0x100000000 of 0x100000000
+pci: read BAR+0x2000 size 1 = 0x3 
+pci: read BAR+0x2001 size 1 = 0 
+pci: read BAR+0x2002 size 1 = 0 
+pci: read BAR+0x2003 size 1 = 0 
+pci: read BAR+0x2004 size 1 = 0 
+pci: read BAR+0x2005 size 1 = 0 
+pci: read BAR+0x2006 size 1 = 0 
+pci: read BAR+0x2007 size 1 = 0 
+pci: write BAR+0x16 size 2 <- 0 queue_select
+pci: read BAR+0x18 size 2 = 0x100 queue_size
+pci: write BAR+0x1a size 2 <- 0 queue_msix_vector
+pci: read BAR+0x1a size 2 = 0 queue_msix_vector
+pci: write BAR+0x20 size 4 <- 0x5ecd8000 queue_desc
+pci: write BAR+0x24 size 4 <- 0 queue_desc+4
+pci: write BAR+0x28 size 4 <- 0x5ecd9000 queue_driver
+pci: write BAR+0x2c size 4 <- 0 queue_driver+4
+pci: write BAR+0x30 size 4 <- 0x5ecda000 queue_device
+pci: write BAR+0x34 size 4 <- 0 queue_device+4
+pci: write BAR+0x1c size 2 <- 0x1 queue_enable
+pci: queue 0, size 256, at 0x5ecd8000 0x5ecd9000 0x5ecda000, vector 0: enabled
+  35.53 IOLog: Couldn't alloc class "AFKResource"
+pci: read BAR+0x18 size 2 = 0x100 queue_size
+pci: write BAR+0x1a size 2 <- 0x1 queue_msix_vector
+pci: read BAR+0x1a size 2 = 0x1 queue_msix_vector
+pci: write BAR+0x20 size 4 <- 0x5ecd4000 queue_desc
+pci: write BAR+0x24 size 4 <- 0 queue_desc+4
+pci: write BAR+0x28 size 4 <- 0x5ecd5000 queue_driver
+pci: write BAR+0x2c size 4 <- 0 queue_driver+4
+pci: write BAR+0x30 size 4 <- 0x5ecd6000 queue_device
+pci: write BAR+0x34 size 4 <- 0 queue_device+4
+pci: write BAR+0x1c size 2 <- 0x1 queue_enable
+pci: queue 1, size 256, at 0x5ecd4000 0x5ecd5000 0x5ecd6000, vector 1: enabled
+pci: read BAR+0x18 size 2 = 0x4 queue_size
+pci: write BAR+0x1a size 2 <- 0x2 queue_msix_vector
+pci: read BAR+0x1a size 2 = 0x2 queue_msix_vector
+pci: write BAR+0x20 size 4 <- 0x5e5f5010 queue_desc
+pci: write BAR+0x24 size 4 <- 0 queue_desc+4
+pci: write BAR+0x28 size 4 <- 0x5e5f5050 queue_driver
+pci: write BAR+0x2c size 4 <- 0 queue_driver+4
+pci: write BAR+0x30 size 4 <- 0x5e5f6000 queue_device
+pci: write BAR+0x34 size 4 <- 0 queue_device+4
+pci: write BAR+0x1c size 2 <- 0x1 queue_enable
+pci: queue 2, size 4, at 0x5e5f5010 0x5e5f5050 0x5e5f6000, vector 2: enabled
+pci: status 0xf, was 0xb
+  35.86 missing 'compatible' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  35.86 missing 'compatible' (12copyPropertyEPKc) asked by driver.AppleFirmwareKit+0x5e08 ~_ZN23AFKSharedMemoryResource5startEP9IOService+0x1c4
+  36.05 IOLog: Setting up notifier for CoreAnalyticsHub
+  36.07 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < AppleSystemPolicy+0x2e98 ~_ZN21NVRAMRecoveryBootMode4initEv+0xac < AppleSystemPolicy+0x303c ~_ZN21NVRAMRecoveryBootMode15registerContentEb+0x2c < kernel+0x94027c ~mac_policy_register+0x924 < AppleSystemPolicy+0xafb0 ~_ZN17AppleSystemPolicy17registerMACPolicyEv+0x138 < AppleSystemPolicy+0xb0e8 ~_ZN17AppleSystemPolicy5startEP9IOService+0x24 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  36.07 IOLog: ASP: NVRAM pointer initialized
+  36.07 IOLog: ASP: No recovery key set
+  36.23 missing 'non-coherent' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  36.36 missing 'non-coherent' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  36.36 missing 'display-carveout-inhibitcache' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  36.47 missing 'display-carveout-inhibitcache' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  36.48 missing 'display-carveout-restricted' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  36.60 missing 'display-carveout-restricted' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  36.60 opened '/vram' for iokit.IOSurface+0x1d210 ~_ZN13IOSurfaceRoot5startEP9IOService+0x420
+  36.61 missing '/sma' (8fromPathEPKcPK15IOReg) asked by iokit.IOSurface+0x1d2f8 ~_ZN13IOSurfaceRoot5startEP9IOService+0x508
+  36.61 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOSurface+0x1b344 ~_ZN27IOSurfaceDeviceMemoryRegion4initEP13IOSurfaceRootP12OSDictionaryPKcjj+0x68 < iokit.IOSurface+0x1faa4 ~_ZN13IOSurfaceRoot22installGfxMemoryRegionEP25IOSurfaceMemoryRegionNodePKc+0xa8 < iokit.IOSurface+0x1e1b4 ~_ZN13IOSurfaceRoot20installMemoryRegionsEv+0x250 < kernel+0xc5558 ~thread_terminate+0x3058 < kernel+0xc6594 ~thread_terminate+0x4094 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.62 kprintf: IOSurface allowing global lookups (with warnings)
+  36.63 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < IOTextEncryptionFamily+0xba4 ~_ZN24AppleFairplayTextCrypter5startEP9IOService+0x74 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.65 IOLog: com_apple_filesystems_nfs: successfully loaded NFS module
+  36.78 msleep < nke.ppp+0x4114 ~pppisr_thread+0x16c < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.81 IOLog: L2TP domain init
+  36.82 IOLog: L2TP domain init complete
+  36.82 IOLog: Load request for com.apple.nke.pptp failed: -603946991
+  36.83 msleep < nke.l2tp+0xd6c ~l2tp_timer+0x70 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  37.04 IOLog: Couldn't alloc class "AFKResource"
+  37.05 IOLockSleep < driver.AppleARMPlatform+0x12350 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0xcc < kernel+0x824124 ~_ZN9IOService20callPlatformFunctionEPKcbPvS2_S2_S2_+0x84 < iokit.IOCryptoAcceleratorFamily+0x9a8 ~_ZN16IOAESAccelerator5startEP9IOService+0x408 < driver.AppleS8000AES+0xf98 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0xa08 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8
+  37.06 missing 'boot-ramdmg-size' (11getPropertyEPKc) asked by kernel+0x900d5c ~di_root_image+0x3a0
+  37.07 missing 'root-matching' (11getPropertyEPKc) asked by kernel+0x8fe2ec ~IOFindBSDRoot+0x268
+  37.08 IOLog: BSD root: md0, major 3, minor 0
+  37.30 missing 'hibernate-unlock' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  37.30 missing 'hibernate-unlock' (12copyPropertyEPKc) asked by filesystems.apfs+0x5f408 ~apfs_is_hibernate_unlock+0x7c
+  37.33 missing 'root-snapshot-name' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  37.33 missing 'root-snapshot-name' (12copyPropertyEPKc) asked by filesystems.apfs+0x3d660 ~_ZL11DT_propertyPKcS0_PP8OSObject+0x74
+  37.49 missing '/filesystems' (8fromPathEPKcPK15IOReg) asked by filesystems.apfs+0x3d628 ~_ZL11DT_propertyPKcS0_PP8OSObject+0x3c
+  37.55 IOLockSleep < driver.AppleARMPlatform+0x12524 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x2a0 < kernel+0x8ff6fc ~IOFindBSDRoot+0x1678 < kernel+0x5b5d14 ~pthread_kext_register+0x8700 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  37.55 thread_block < kernel+0xc678 ~invalidate_icache64+0x6f84
+  37.58 thread_block < filesystems.apfs+0x161bc4 ~specread_do_work+0xe0 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  37.59 IOLog: "AppleVPKeyStore":pid:0,:0x20: safe xART is supported
+  37.60 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleVirtualPlatform+0x1d81c ~_ZN24AppleVirtualPlatformXART3aesEv+0x68 < driver.AppleVirtualPlatform+0x1d96c ~_ZN24AppleVirtualPlatformXART14initialize_keyEv+0x7c < driver.AppleVirtualPlatform+0x1e714 ~_ZN24AppleVirtualPlatformXART25callPlatformFunctionGatedEPvS0_S0_S0_+0x44 < kernel+0x875270 ~_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_+0xf4 < kernel+0x899938 ~_ZN16IOPlatformExpert20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x234 < driver.AppleVPKeyStore+0x2652c ~xart_locker_call+0x84
+        first access to 0x2822000c from driver.AppleS8000AES+0x15a4 ~_ZN24AppleS8000AESAccelerator10_enableAESEb+0x180
+2480 lookups by name
+ended after 100.0 s: time limit; kernel+0x1d5520 ~copyout+0x524; now: kernel+0x1d5500 ~copyout+0x504 < kernel+0x1e4d04 ~ml_set_reset_time+0x830 < kernel+0x99ecc ~thread_block+0x18f0 < kernel+0x9a154 ~thread_block+0x1b78 < kernel+0xc678 ~invalidate_icache64+0x6f84
+encryption device: 0 commands, 0 failed
+exceptions in 2 s: {'6 [FIQ]': 1}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 170132 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+Image4: darwin pseudo-expert: invalid VolumeUuid [Length]
+AMFI: UDID support enabled: 2
+AMFI: queried model name from device tree: VirtualMac2,1
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+calling mpo_policy_init for Quarantine
+Security policy loaded: Quarantine policy (Quarantine)
+ASP: initializing bastion sandbox callback
+calling mpo_policy_init for EndpointSecurity
+Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+attempting to load 1 external trust cache modules
+loaded external trust cache module: 0
+completed loading external trust cache modules
+keepsyms boot arg specified; keeping linkedit segment for symbols.
+IOResources: not registry member at registerService()
+IOResources: not registry member at registerService()
+IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+IOServicePH::systemPowerChange to 0x30
+IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+AssertMacros: _hostInterface->custom_device_id == SimpleVirtio::kSimpleVirtioDeviceId,  file: /AppleInternal/Library/BuildRoots/4~CdCXugDTNvaCiWZF1QAIUzXlJkAGs0CezkQx2as/Library/Caches/com.apple.xbs/TemporaryDirectory.YsBO58/Sources/AppleVirtualPlatform/AIOG flags 0x3 (0x51)
+ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+ACMTRM: isFastSimTarget: isFastSim = NO.
+AppleCredentialManager: init: inited KE[1] (ready=NO AVP=YES SIM=NO SIMT=NO USESEP=NO) -> true.
+AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+IOPort::_isFeatureDisabled(): [Port-Virtual@1] Disabling port feature: 1 [TRM] (isBootedFromRamDisk(): YES)
+
+Warning: arc4random not implemented
+Warning: arc4random not implemented
+Warning: arc4random not implemented
+IOPortFamily::registerService(): [Port-Virtual@1] Registering service... (providerPath: IOService:/AppleVirtualPlatformARMPE/port-virtual-1, options: 0)
+
+AppleS8000AES::start: registers at phys:0x0x28220000/0x0x28230000 virt:0x<ptr>/0x0x4000 / 0x<ptr>/0x0x4000
+Couldn't find sioaesdisable-offset from DeviceTree to override
+Couldn't find sioaesdisableuid1-offset from DeviceTree to override
+Couldn't find sioaesdisablegid0-offset from DeviceTree to override
+AppleARMBootPerf: Error: profile handoff region not found (2)
+AppleARMBootPerf: Error: failed to publish profile data (2)
+AppleARMSFRManifest: Starting
+AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+IOPortTransportStateUSB::setDataRole(): [@: IOPortTransportStateUSB2] Setting data role... (dataRole: 1 [Device])
+IOPortTransportStateUSB::_updateDataRole_block_invoke(): [@: IOPortTransportStateUSB2] Updating data role... (dataRole: 0 [None] -> 1 [Device], isOverride: NO, client: NULL, m_dataRole: 1 [Device], m_dataRoleOverride: -1 [Unknown])
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+Couldn't find sioaesdisablegid1-offset from DeviceTree to override
+AppleARMSFRManifest: Found HASH property
+AppleARMSFRManifest: Found 0 matching hash entries
+AppleARMSFRManifest: Error: Invalid input
+AppleARMSFRManifest: Error: Failed to find manifest entry region
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleARMSFRManifest: Successfully published sfr-manifest
+IOPortTransportState::start(): [Port-Virtual@1: USB2] m_parentPort->isFeatureEnabled(kIOPortFeatureTRM): NO, this->isTRMSupported(): YES, (transportType: 2, parentPortType: 1, parentPortNumber: 1)
+AppleS8000AES::start: aes-version: 3
+AppleS8000AES::start: address-width: 36
+AppleS8000AES::start: using-acg: no
+IOPortTransportState::registerService(): [Port-Virtual@1: USB2] Registering service USB2@... (transportType: 2, provider: Port-Virtual@1)
+AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+AppleCredentialManager: initImpl: called, KE[1].
+ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+ACM: InitCredentialEngine: Global credential set created, CS[20].
+ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[24] len=22 <4e6f7620313420323032362c2031383a30313a343200>.
+ACM: Env_SetDataProvider: data provider *set* for var[25].
+ACM: Env_SetDataProvider: data provider *set* for var[27].
+ACM: Env_SetDataProvider: data provider *set* for var[36].
+ACM: Env_SetDataProvider: data provider *set* for var[69].
+ACM: Env_SetDataProvider: data provider *set* for var[75].
+ACM: Env_SetDataProvider: data provider *set* for var[22].
+ACM: Env_SetDataProvider: data provider *set* for var[29].
+ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+ACM: Env_SetDataProvider: data provider *set* for var[47].
+ACM: SEPControl_SetCallback: ACM control provider *set* for control code[4].
+ACMFirstResponderKernelService: init: called, .
+ACM: init: called, .
+ACMTRM-S: init: called, starting PersistentStore service.
+ACMTRM-A: init: called, starting TRM Analytics service.
+ACMTRM-C: init: called, starting AccessoryCache service.
+ACMTRM: init: called, starting TRM service [BUILT: Nov 14 2026, 18:01:33].
+ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+using 4632 buffer headers and 4364 cluster IO buffer headers
+AMFI: developer mode is force enabled on this platform
+virtual bool AppleARMLightEmUp::start(IOService *): starting...
+ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_analytics_period = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0xffffffff <--- not found.
+pci (build 16:38:57 Nov 14 2026), flags 0xc3008, log mode flags 0x4, log flags 0x80000001, log RCs 0xffffffff
+ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_policy_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: itrm_hyst_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: itrm_grace_period_timeout = 0xffffffff <--- not found.
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0.
+ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: prop___set: TRM_PolicyTimeout = 604800.
+ACMTRM: prop___set: TRM_PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: G/PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: TRM_RelaxedPeriodTimeout = 259200.
+ACMTRM: prop___set: TRM_UnlockedPeriodTimeout = 86400.
+ACMTRM: prop___set: HIDRM_PolicyEnabled = No(0).
+ACMTRM: prop___set: I/PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: TRMDomain_Generic = 1.
+ACMTRM: _mapAndPublish: ---> TRM state changed (4/1/0) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255, RAW: U(0) -(255).
+ACMTRM: _mapAndPublish: ---> HIDRM state changed (1) while LOCKED(1), enabled=0 E=255/255.
+ACMLockdownModeKernelService: init: called, .
+ACMLockdownModeKernelService: init: returning, result = true.
+AppleCredentialManager: initImpl: KE[1] INITED.
+AppleCredentialManager: initImpl: returning, KE[1] -> true.
+AppleCredentialManager: startImpl: called, KE[1].
+ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+ACMLockdownModeKernelService: start: called, .
+ACMLockdownModeKernelService: start: returning, result = true.
+AppleCredentialManager: startImpl: registering notifications.
+AMFI: finished: 1 1
+AppleCredentialManager: startImpl: KE[1] STARTED.
+AppleCredentialManager: startImpl: returning, KE[1] -> true.
+AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+"AppleVPKeyStore":pid:0,:373: starting (BUILT: Nov 14 2026 19:03:52) ("normal" variant 🌽 , 2383.60.16.0.1)
+[ PCI configuration begin ]
+[IOPCIConfigurator::configure()] PCI configuration pcie
+virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+Registered CoreAnalyticsHub functions with xnu.
+virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[ PCI configuration end, bridges 1, devices 1 ]
+ktriage_register_subsystem_strings: set subsystem 8 strings
+mbinit: done [96 MB total pool size, (64/32) split]
+New aio workqueue implementation selected
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX model
+ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.11, apfs-3288.60.11.0.1, 2026/11/14
+ktriage_register_subsystem_strings: set subsystem 7 strings
+nfs_kext_start: successfully loaded NFS kext
+Couldn't alloc class "AFKResource"
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+apfs_sysctl_register:1328: done registering sysctls.
+com_apple_filesystems_nfs: successfully loaded NFS module
+L2TP domain init
+L2TP domain init complete
+Load request for com.apple.nke.pptp failed: -603946991
+Couldn't alloc class "AFKResource"
+Added memory device md0/rmd0 (03000000/15000000) at <ptr> for 0000000016E00000
+BSD root: md0, major 3, minor 0
+spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+apfs_vfsop_mountroot:3156: apfs: mountroot called!
+container_rootmount:2626: boot from ramdisk /dev/md0
+swcrypto_threadpool_init:1130: Starting ThreadPool
+swcrypto_threadpool_init:1152: 4 threads would be used for the ThreadPool
+specread_work_queue_init:155: number of threads used for specread work queue 3
+dev_init:296: md0 device accelerated crypto: 0 (compiled @ Nov 14 2026 15:33:18)
+dev_init:299: md0 device_handle block size 512 block count 749568 features 0 internal 
+nx_mount:1181: md0 initializing cache w/hash_size 1024 and cache size 4096
+nx_mount:1506: md0 checkpoint search: largest xid 11, best xid 11 @ 7
+nx_mount:1533: md0 stable checkpoint indices: desc 6 data 11
+er_state_obj_get_for_recovery:8480: md0s1 No ER state object for volume ramdisk - rolling is not happening, nothing to recover.
+fs_lookup_root_snapshot_name:375: md0s1 failed to get root-snapshot-name from DT
+apfs_find_named_root_snapshot_xid:2153: md0s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+apfs_find_named_root_snapshot_xid:2191: md0s1 The global payload bytes pointer is NULL
+apfs_vfsop_mount:2914: md0s1 failed to find named root snapshot: Need authenticator (81)
+apfs_log_op_with_proc:3290: md0s1 mounting volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+apfs_vfsop_mount:3017: md0s1 fs iokit node was not found
+handle_mount:893: md0s1 vol-uuid: 0A66D747-9AB5-488D-9686-F763DBC23041 block size: 4096 block count: 93696 (unencrypted; flags: 0x1; features: 8.0.2)
+handle_mount:906: md0s1 setting dev block size to 4096 from 512
+nx_volume_group_update:706: md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+apfs_log_op_with_proc:3290: md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+"AppleVPKeyStore":pid:0,:32: safe xART is supported
+
+--- QEMU notes
+1 pflash_write: Unimplemented flash cmd sequence (offset 00000000004ffff8, wcycle 0x0 cmd 0x0 value 0x5e43baa0)
+== store
+nonce slot wait 10 ms at 0xfffffe000f98fce4
+aes 0x28220000 0x28230000 interrupt 0x32, helper instructions 1 1
+kernel uuid 71B325EC-7E98-AFA3-8720-757FF29E5514, 218 entries, 19 pointer-authentication call sites, 444 MB placed
+registers: {'cpsr': None, 'VBAR_EL1': 284, 'ESR_EL1': 108, 'FAR_EL1': 241, 'ELR_EL1': 143, 'SPSR_EL1': 141, 'SP_EL0': 150} 237
+started, 137 stops, 214874 names; lookups: _ZN15IORegistryEntry8fromPathEPKcPK15IORegistryPlanePcPiPS_ _ZNK15IORegistryEntry12copyPropertyEPKc _ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej _ZNK15IORegistryEntry11getPropertyEPKc _ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej SecureDTLookupEntry SecureDTGetProperty PE_get_default
+   6.16 opened '/chosen' for kernel+0xa54e0 ~stack_privilege+0xe74
+   6.19 opened '/cpus' for kernel+0x93b03c ~PE_consistent_debug_register+0x4a4
+   6.26 opened '/' for kernel+0x93a37c ~PE_get_default+0x220
+   6.26 missing 'target-is-fpga' (SecureDTGetProperty) asked by kernel+0x93a39c ~PE_get_default+0x240
+   6.29 missing 'die-id' (SecureDTGetProperty) asked by kernel+0x1e54c0 ~ml_get_topology_info+0x640
+   6.29 missing 'soc-die-id' (SecureDTGetProperty) asked by kernel+0x1e555c ~ml_get_topology_info+0x6dc
+   6.30 missing 'l2-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5610 ~ml_get_topology_info+0x790
+   6.30 missing 'l2-cache-id' (SecureDTGetProperty) asked by kernel+0x1e5698 ~ml_get_topology_info+0x818
+   6.30 missing 'l3-cache-size' (SecureDTGetProperty) asked by kernel+0x1e5720 ~ml_get_topology_info+0x8a0
+   6.31 missing 'l3-cache-id' (SecureDTGetProperty) asked by kernel+0x1e57a8 ~ml_get_topology_info+0x928
+   6.31 missing 'cpu-uttdbg-reg' (SecureDTGetProperty) asked by kernel+0x1e5830 ~ml_get_topology_info+0x9b0
+   6.31 missing 'cpu-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5878 ~ml_get_topology_info+0x9f8
+   6.32 missing 'coresight-reg' (SecureDTGetProperty) asked by kernel+0x1e58c0 ~ml_get_topology_info+0xa40
+   6.32 missing 'cluster-type' (SecureDTGetProperty) asked by kernel+0x1e590c ~ml_get_topology_info+0xa8c
+   6.32 missing 'cluster-power-down' (SecureDTGetProperty) asked by kernel+0x1e59d4 ~ml_get_topology_info+0xb54
+   6.33 missing 'acc-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bb4 ~ml_get_topology_info+0xd34
+   6.33 missing 'cpm-impl-reg' (SecureDTGetProperty) asked by kernel+0x1e5bfc ~ml_get_topology_info+0xd7c
+   6.33 missing 'die-cluster-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   6.34 missing 'cluster-core-id' (SecureDTGetProperty) asked by kernel+0x1e6084 ~ml_get_topology_info+0x1204
+   6.39 opened '/defaults' for kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   6.43 missing 'kern.memstat_reaper_minage_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.48 missing '/product/iopm' () asked by kernel+0x982274 ~cpu_event_unregister_callback+0x8d8
+   6.53 missing 'kern.memstat_reaper_minapp_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.55 missing 'esdm-fuses' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.59 missing 'kern.memstat_reaper_rescan_secs' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.63 missing 'kern.memstat_reaper_enabled' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.68 missing 'kern.sideband-panic' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.84 missing 'kern.swap_min_capacity' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.90 missing 'kern.entitled_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   6.98 missing 'kern.entitled_dev_max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.02 missing 'kern.gpu_pmem_selector' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.06 missing 'kern.memstat_fg_sort_order' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.10 missing 'kern.memstat_critical_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.13 missing 'kern.memstat_idle_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.17 missing 'kern.memstat_pressure_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.21 opened '/chosen/asmb' for kernel+0x98da38 ~csblob_entitlements_dictionary_set+0x64
+   7.24 opened '/chosen/manifest-properties' for kernel+0x98db0c ~csblob_entitlements_dictionary_set+0x138
+   7.25 missing 'iuos' (SecureDTGetProperty) asked by kernel+0x98db38 ~csblob_entitlements_dictionary_set+0x164
+   7.32 missing 'kern.memstat_reaper_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.36 missing 'kern.memstat_ballast_mb' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.39 missing 'kern.max_task_pmem' (SecureDTGetProperty) asked by kernel+0x982304 ~cpu_event_unregister_callback+0x968
+   7.41 opened '/machine-timeouts' for kernel+0x84c90 ~lck_mtx_gate_assert+0x3dc
+   7.45 missing '/chosen/machine-timeouts' () asked by kernel+0x84cb0 ~lck_mtx_gate_assert+0x3fc
+   7.45 missing 'debug-ack' (SecureDTGetProperty) asked by kernel+0x84ce8 ~lck_mtx_gate_assert+0x434
+   7.46 missing 'global-scale' (SecureDTGetProperty) asked by kernel+0x84ea4 ~lck_mtx_gate_assert+0x5f0
+   7.48 kprintf: vm_cache_geometry_colors: 16
+   7.49 kprintf: do_cacheid() - 0x20000 bytes Unknown cache (I:0x10000 D:0x10000 (separate)), 0x8-way assoc, 0x40 bytes/line
+   7.50 kprintf: [processor_init] processor 0 belongs to processor set 0x0 of type 0x0
+   7.54 missing 'hw.memsize' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   7.55 missing 'hw.memsize' (PE_get_default) asked by kernel+0x98bac4 ~pmap_ce_free_acceleration_buffer+0x7a0
+   7.66 missing 'AuxKC' (SecureDTGetProperty) asked by kernel+0x1da2b4 ~ml_static_vtop+0x428
+   7.76 missing 'pmap-pv-count' (SecureDTGetProperty) asked by kernel+0x1d1770 ~pmap_lookup_in_static_trust_cache+0x378
+   7.76 missing 'pmap-kern-pv-count' (SecureDTGetProperty) asked by kernel+0x1d17ac ~pmap_lookup_in_static_trust_cache+0x3b4
+   7.76 missing 'pmap-kern-pv-min' (SecureDTGetProperty) asked by kernel+0x1d17e8 ~pmap_lookup_in_static_trust_cache+0x3f0
+   7.81 missing 'pmap-io-ranges' (SecureDTGetProperty) asked by kernel+0x1d18b8 ~pmap_lookup_in_static_trust_cache+0x4c0
+   7.86 kprintf: kprintf initialized
+   7.86 kprintf: Serial mode specified: 0x3
+   7.94 kprintf: initialize_screen: b=0x0, w=0x0, h=0x0, r=0x0, d=0x0
+   7.94 kprintf: initialize_screen: No video - forcing serial mode
+   7.96 kprintf: pe_arm_init_interrupts: args: 0xfffffe0010c12dc0
+   7.96 kprintf: pe_arm_map_interrupt_controller: soc_phys:  0x0x8000000
+   7.97 kprintf: pe_arm_map_interrupt_controller: found interrupt-controller
+   7.97 kprintf: pe_arm_map_interrupt_controller: gPicBase: 0x0xfffffe002a200000
+   7.97 kprintf: pe_arm_map_interrupt_controller: failed to find the timer.
+   7.98 missing 'reg' (SecureDTGetProperty) asked by kernel+0x93d9a8 ~serial_irq_filter+0x1b4
+   8.02 opened '/arm-io/gic' for kernel+0x93ac60 ~PE_consistent_debug_register+0xc8
+   8.07 missing 'kern.serverperfmode' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   8.07 missing 'kern.serverperfmode' (PE_get_default) asked by kernel+0xa47a0 ~stack_privilege+0x134
+   8.13 missing 'socd-trace-ram' () asked by kernel+0x996d74 ~PE_cpu_halt+0x74
+   9.47 kprintf: IOKit IOMD setownership ENABLED
+   9.52 missing 'kern.disable_atm' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.52 missing 'kern.disable_atm' (PE_get_default) asked by kernel+0xfc7e8 ~kcdata_get_memory_addr_for_array+0x2d24
+   9.56 missing 'kern.atm_diagnostic_config' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.56 missing 'kern.atm_diagnostic_config' (PE_get_default) asked by kernel+0xfc860 ~kcdata_get_memory_addr_for_array+0x2d9c
+   9.57 kprintf: ATM subsystem is initialized
+   9.58 kprintf: Scheduler: Default of clutch
+   9.63 missing 'kern.sched_pri_decay_limit' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.63 missing 'kern.sched_pri_decay_limit' (PE_get_default) asked by kernel+0x981cfc ~cpu_event_unregister_callback+0x360
+   9.63 kprintf: Setting scheduler priority decay band limit 18
+   9.67 kprintf: BANK subsystem is initialized
+   9.67 kprintf: IPC_PTHREAD_PRIORITY subsystem is initialized
+   9.74 opened '/arm-io' for kernel+0x5db30 ~task_coalition_role_for_type+0x3624
+   9.81 missing 'kern.thread_group_extra_bytes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.81 missing 'kern.thread_group_extra_bytes' (PE_get_default) asked by kernel+0xc8654 ~thread_call_cancel_wait+0x5dc
+   9.86 missing 'kern.thread_group_set_by_bankvoucher' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.86 missing 'kern.thread_group_set_by_bankvoucher' (PE_get_default) asked by kernel+0xc86a0 ~thread_call_cancel_wait+0x628
+   9.92 missing 'kern.max_cpumon_percentage' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.92 missing 'kern.max_cpumon_percentage' (PE_get_default) asked by kernel+0xbb6c0 ~task_is_driver+0x314
+   9.97 missing 'kern.max_cpumon_interval' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+   9.97 missing 'kern.max_cpumon_interval' (PE_get_default) asked by kernel+0xbb72c ~task_is_driver+0x380
+  10.04 kprintf: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+  10.13 kprintf: Registered coredump handler for kernel
+  10.14 kprintf: Initializing serial KDP
+  10.19 opened '/product' for kernel+0x996c2c ~_ZN17IONVRAMControllerD1Ev+0x64
+  10.19 missing 'jetsam-properties-product-type' (SecureDTGetProperty) asked by kernel+0x996c4c ~_ZN17IONVRAMControllerD1Ev+0x84
+  10.25 missing 'product-soc-name' (SecureDTGetProperty) asked by kernel+0x992af0 ~csblob_entitlements_dictionary_set+0x511c
+  10.34 opened '/chosen/memory-map' for kernel+0x93b824 ~PE_consistent_debug_register+0xc8c
+  10.34 missing 'BootCLUT' (SecureDTGetProperty) asked by kernel+0x93b84c ~PE_consistent_debug_register+0xcb4
+  10.34 missing 'Pict-FailedBoot' (SecureDTGetProperty) asked by kernel+0x93b884 ~PE_consistent_debug_register+0xcec
+  10.43 missing '/arm-io/sgx' () asked by kernel+0x90f9a8 ~_ZN26IOUnifiedAddressTranslator12commitUnmapsEv+0xb70
+  10.57 missing 'kernel-only' (SecureDTGetProperty) asked by kernel+0x813ac8 ~_Z17IODeviceTreeAllocPv+0x1104
+  12.54 missing 'interrupts' (11getPropertyEPKc) asked by kernel+0x813fbc ~_Z17IODeviceTreeAllocPv+0x15f8
+  17.82 missing 'OSPrelinkKextCount' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  17.82 missing 'OSPrelinkKextCount' (12copyPropertyEPKc) asked by kernel+0x7cff10 ~_ZN10OSIteratordlEPvm+0x2653c
+  17.89 kprintf: corecrypto_kext_start (tracing disabled)
+  17.90 kprintf: FIPSPOST_KEXT [0x3415f2b90] fipspost_post:218: [FIPSPOST][Module-ID] Apple corecrypto Module v27.0 [Apple silicon, Kernel, Software, SL1, N/A]
+  17.91 kprintf: FIPSPOST_KEXT [0x341ef4e00] fipspost_run_post:107: PASSED: (0x8 ms) - fipspost_post_hmac
+  17.92 kprintf: FIPSPOST_KEXT [0x3429c2418] fipspost_run_post:107: PASSED: (0xa ms) - fipspost_post_integrity
+  17.96 kprintf: FIPSPOST_KEXT [0x344914910] fipspost_run_post:107: PASSED: (0x20 ms) - fipspost_post_indicator
+  17.96 kprintf: FIPSPOST_KEXT [0x344b090e0] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_ecb
+  17.97 kprintf: FIPSPOST_KEXT [0x344c8eb40] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_cbc
+  18.11 kprintf: FIPSPOST_KEXT [0x34d15acc0] fipspost_run_post:107: PASSED: (0x8a ms) - fipspost_post_rsa_sig
+  18.56 kprintf: FIPSPOST_KEXT [0x367ce3870] fipspost_run_post:107: PASSED: (0x1bf ms) - fipspost_post_ecdsa
+  18.59 kprintf: FIPSPOST_KEXT [0x369326bf0] fipspost_run_post:107: PASSED: (0x16 ms) - fipspost_post_ecdh
+  18.59 kprintf: FIPSPOST_KEXT [0x369764ed8] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_aes_ccm
+  18.60 kprintf: FIPSPOST_KEXT [0x369ace380] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_aes_gcm
+  18.60 kprintf: FIPSPOST_KEXT [0x369d48bd8] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_aes_cmac
+  18.61 kprintf: FIPSPOST_KEXT [0x369ec1f00] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_hkdf
+  18.78 kprintf: FIPSPOST_KEXT [0x373e16448] fipspost_run_post:107: PASSED: (0xa6 ms) - fipspost_post_pbkdf
+  18.78 kprintf: FIPSPOST_KEXT [0x3740a3d50] fipspost_run_post:107: PASSED: (0x2 ms) - fipspost_post_drbg_hmac
+  18.78 kprintf: FIPSPOST_KEXT [0x3741cea90] fipspost_run_post:107: PASSED: (0x0 ms) - fipspost_post_kdf_ctr
+  18.79 kprintf: FIPSPOST_KEXT [0x374337418] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_kdf_ctr_cmac
+  18.79 kprintf: FIPSPOST_KEXT [0x374536f98] fipspost_run_post:107: PASSED: (0x1 ms) - fipspost_post_aes_xts
+  18.80 kprintf: FIPSPOST_KEXT [0x374928fc0] fipspost_run_post:107: PASSED: (0x3 ms) - fipspost_post_drbg_ctr
+  18.80 kprintf: FIPSPOST_KEXT [0x374987778] fipspost_post:229: all tests PASSED (0x35b ms)
+  18.81 kprintf: corecrypto_kext_start completed successfully
+  23.40 kprintf: Matching service count = 0
+  23.40 kprintf: Matching service count = 0
+  23.40 kprintf: Matching service count = 0
+  23.44 opened '/options' for kernel+0x89b3b0 ~_ZN16IOPlatformExpert12publishNVRAMEv+0x1e0
+  23.46 opened '/chosen' for kernel+0x8a3254 ~IOCPURunPlatformActiveActions+0x1904
+  23.51 opened '/product' for kernel+0x8a9e38 ~IOCPURunPlatformActiveActions+0x84e8
+  23.56 kprintf: ulock_initialize>thread_max=10240, ull_hash_buckets=4096
+  23.62 missing 'kernel-core-dump-location' (SecureDTGetProperty) asked by kernel+0x8fca34 ~_ZN24IOProviderPropertyMergerC2Ev+0x98
+  23.68 missing '/arm-io/wdt' () asked by kernel+0x97d100 ~__stack_chk_fail+0xc20
+  23.79 IOLog: Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+  23.81 opened '/defaults' for security.AppleImage4+0xed88 ~_ZL16_darwin_el2_initPK7_expert+0x120
+  23.82 opened '/chosen/manifest-properties' for security.AppleImage4+0xedd0 ~_ZL16_darwin_el2_initPK7_expert+0x168
+  23.82 opened '/chosen/asmb' for security.AppleImage4+0xedf4 ~_ZL16_darwin_el2_initPK7_expert+0x18c
+  23.85 missing 'image4-allow-magazine-updates' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  23.88 missing 'allow-hactivation' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  23.92 missing 'entangle-nonce' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.02 IOLog: AppleImage4: no legacy blob present
+  24.03 IOLog: AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+  24.04 IOLog: AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+  24.04 IOLog: AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+  24.05 IOLog: AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+  24.06 IOLog: AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+  24.07 IOLog: AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+  24.07 IOLog: AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+  24.08 IOLog: AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+  24.08 IOLog: AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+  24.09 IOLog: AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+  24.09 IOLog: AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+  24.10 IOLog: AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+  24.11 missing 'lp-stng' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.12 missing 'use-ddi-secure-boot' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.12 missing 'uses-avp-root-ca' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.12 missing 'lp-smb0' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.13 missing 'lp-smb1' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.21 missing 'love' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.27 missing 'cryptex1-product-class' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.28 missing 'lp-spih' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.29 missing 'esdm-fuses' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.30 missing '/IOPowerConnection/IOPMrootDomain' (8fromPathEPKcPK15IOReg) asked by security.AppleImage4+0xe7b8 ~_ZL25_darwin_el2_get_boot_uuidPK7_expertP7_digest+0x64
+  24.31 IOLog: AppleImage4: root power domain not yet available: 19
+  24.41 missing 'pqc-validation-flags' (11getPropertyEPKc) asked by security.AppleImage4+0x7414 ~_Z22darwin_read_iokit_nodeP15IORegistryEntryPKcPvPm+0x4c
+  24.79 missing 'cryptex1-chip-id' (11getPropertyEPKc) asked by security.Image4+0x2990 ~_ZL18kernelspaceGetNodeP15IORegistryEntryPKcPvPm+0x4c
+  25.06 IOLog: AMFI: UDID support enabled: 0x2
+  25.07 opened '/' for driver.AppleMobileFileIntegrity+0x1346c ~_ZL35_initializeAppleMobileFileIntegrityv+0x354
+  25.07 IOLog: AMFI: queried model name from device tree: VirtualMac2,1
+  25.10 missing 'security-mode-change-enable' (11getPropertyEPKc) asked by driver.AppleMobileFileIntegrity+0xb14c ~_Z25configurationSettingsInitv+0x174
+  25.12 missing 'amfi-exec-req-tc-overrideable' (11getPropertyEPKc) asked by driver.AppleMobileFileIntegrity+0x11b7c ~_ZL35queryDeviceTreeKeyContainsNon0ValuePKc+0x7c
+  25.15 IOLog: AMFI: Booted in a VM
+  25.30 IOLog: ASP: initializing bastion sandbox callback
+  25.44 opened '/chosen/memory-map' for kernel+0x815954 ~IODTGetLoaderInfo+0x44
+  25.45 missing 'Kernel-__HEADER' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  25.45 missing 'Kernel-__SYMTAB' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  25.49 missing 'boot-uuid' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  25.49 missing 'boot-uuid' (12copyPropertyEPKc) asked by 0xfffffe001089c2e8
+  25.53 missing 'Kernel-__KLDDATA' (11getPropertyEPKc) asked by kernel+0x81598c ~IODTGetLoaderInfo+0x7c
+  26.28 IOLog: IOResources: not registry member at registerService()
+  26.29 IOLog: IOResources: not registry member at registerService()
+  26.33 missing 'no-rtc' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0x12020 ~_ZN10AppleARMPE5startEP9IOService+0x144
+  26.33 missing 'no-suspend' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0x12054 ~_ZN10AppleARMPE5startEP9IOService+0x178
+  26.33 missing 'IOPlatformMapperPresent' (11getPropertyEPKc) asked by kernel+0x899a54 ~_ZN16IOPlatformExpert5startEP9IOService+0xd8
+  26.41 missing 'no-idle' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  26.42 missing 'no-idle' (PE_get_default) asked by kernel+0x917edc ~_ZN14IOPMrootDomain5startEP9IOService+0x8f4
+  26.43 missing 'SystemPowerProfileOverrideDict' (11getPropertyEPKc) asked by kernel+0x918828 ~_ZN14IOPMrootDomain5startEP9IOService+0x1240
+  26.44 missing 'IOPMResetPowerStateOnWake' (11getPropertyEPKc) asked by kernel+0x8494f0 ~_ZN9IOService6PMinitEv+0x910
+  26.47 missing 'IOPMAOTAllow' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  26.47 missing 'IOPMAOTAllow' (12copyPropertyEPKc) asked by kernel+0x91a8b0 ~_ZN12IORootParent5startEP9IOService+0x3ec
+  26.48 missing 'aot-power' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  26.48 missing 'aot-power' (12copyPropertyEPKc) asked by kernel+0x81edf8 ~_ZNK15IORegistryEntry12copyPropertyEPKcPK15IORegistryPlanej+0x50
+  26.49 missing 'aot-power' (12copyPropertyEPKcPK15) asked by kernel+0x8580a8 ~_ZN9IOService19start_PM_idle_timerEv+0xc420
+  26.49 missing 'IOPMStrictTreeOrder' (11getPropertyEPKc) asked by kernel+0x930168 ~_ZN14IOPMrootDomain27registerPMSettingControllerEPPK8OSSymboljPFiP8OSObjectS2_S5_mES5_mPS5_+0x828
+  26.49 missing 'IOPMUnattendedWakePowerState' (11getPropertyEPKc) asked by kernel+0x9301bc ~_ZN14IOPMrootDomain27registerPMSettingControllerEPPK8OSSymboljPFiP8OSObjectS2_S5_mES5_mPS5_+0x87c
+  26.50 missing 'IOPMDarkWakeMaxPowerState' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  26.50 missing 'IOPMDarkWakeMaxPowerState' (12copyPropertyEPKc) asked by kernel+0x91a8b0 ~_ZN12IORootParent5startEP9IOService+0x3ec
+  26.55 IOLog: IOServicePH::kIOMessageSystemCapabilityChange: will 0x0xf->0x0xf
+  26.55 IOLog: IOServicePH::systemPowerChange to 0x0x30
+  26.56 IOLog: IOServicePH::kIOMessageSystemCapabilityChange: did 0x0xf->0x0xf
+  26.60 missing 'top-level' (11getPropertyEPKc) asked by kernel+0x898cdc ~_ZN16IOPlatformExpert9configureEP9IOService+0x4c
+  26.60 missing 'AAPL,ignore' (11getPropertyEPKc) asked by kernel+0x8165c8 ~_Z23IODTFindMatchingEntriesP15IORegistryEntryjPKc+0x1e8
+  26.73 opened '/aliases' for kernel+0x818e44 ~_ZN15IORegistryEntry11dealiasPathEPPKcPK15IORegistryPlane+0xc8
+  26.73 missing 'cpus' (11getPropertyEPKc) asked by kernel+0x818e7c ~_ZN15IORegistryEntry11dealiasPathEPPKcPK15IORegistryPlane+0x100
+  26.87 missing 'device_type' (11getPropertyEPKc) asked by kernel+0x89acd8 ~_ZN18IODTPlatformExpert10createNubsEP9IOServiceP10OSIterator+0x230
+  26.91 missing 'reg' (11getPropertyEPKc) asked by kernel+0x817858 ~_Z21IODTResolveAddressingP15IORegistryEntryPKcP14IODeviceMemory+0xa0
+        first access to 0x30010000 from driver.AppleVirtualPlatform+0x19a74 ~_ZN31AppleVirtualPlatformUtilStorage10initializeEv+0x260
+  27.66 missing 'has-safe-sleep' (11getPropertyEPKc) asked by iokit.IOGraphicsFamily+0x4708 ~_ZN9IODisplay10initializeEv+0x490
+  27.67 IOLog: IOG flags 0x0x3 (0x0x51)
+  27.94 IOLog: ACMTRM: initU32FromBootArg: acm_fastsim = 0x0xffffffff <--- not found.
+  27.96 missing 'insecure_hpr' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  27.97 missing 'insecure_hpr' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  27.97 IOLog: ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0x0 <--- not found.
+  27.97 IOLog: ACMTRM: isFastSimTarget: isFastSim = NO.
+  27.97 IOLog: AppleCredentialManager: init: inited KE[0x1] (ready=NO AVP=YES SIM=NO SIMT=NO USESEP=NO) -> true.
+  27.98 IOLog: AppleCredentialManager: probe: probed KE[0x1] (ready=NO) -> true (score=0).
+  28.03 missing 'IOTimeSyncTime' (11getPropertyEPKc) asked by iokit.IOTimeSyncFamily+0x338 ~_ZN21IOTimeSyncRootService5probeEP9IOServicePi+0x70
+  28.03 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOUSBHostFamily+0x72888 ~_ZN26AppleUSBHostResourcesTypeC5probeEP9IOServicePi+0x50 < kernel+0x830744 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0xf34 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  28.10 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.AppleImage4+0xe980 ~kmod_expert_finalize+0x70 < security.AppleImage4+0x14f0 ~_ZN11AppleImage45startEP9IOService+0x4c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  28.14 missing 'usb-c-smc-pwr' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x728e0 ~_ZN26AppleUSBHostResourcesTypeC5probeEP9IOServicePi+0xa8
+  28.24 missing 'IOKitDebug' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.24 missing 'IOKitDebug' (12copyPropertyEPKc) asked by kernel+0x830e04 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x15f4
+  28.25 missing 'IOUserServerName' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.25 missing 'IOUserServerName' (12copyPropertyEPKc) asked by kernel+0x831a20 ~_ZN9IOService14startCandidateEPS_+0x5c
+  28.26 missing 'IOResourceMatch' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.26 missing 'IOResourceMatch' (12copyPropertyEPKc) asked by kernel+0x832330 ~_ZN9IOService14checkResourcesEv+0x48
+  28.35 missing 'IOBusyInterest' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.35 missing 'IOBusyInterest' (12copyPropertyEPKc) asked by kernel+0x82241c ~_ZN9IOService17applyToInterestedEPK8OSSymbolPFvP8OSObjectPvES5_+0x108
+  28.41 missing 'ap-wake-interrupts' (11getPropertyEPKc) asked by kernel+0x8b5fbc ~_ZN21IOInterruptController26timeStampSpuriousInterruptEv+0x90
+  28.42 missing 'IORematchPersonality' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.42 missing 'IORematchPersonality' (12copyPropertyEPKc) asked by kernel+0x82f878 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x68
+  28.46 IOLog: ApplePSCI - PSCI version 0x1.0x1
+  28.50 IOLog: Warning: arc4random not implemented
+  28.57 IOLog: ApplePSCI - started
+  28.58 IOLog: Warning: arc4random not implemented
+  28.58 IOLog: Warning: arc4random not implemented
+  28.79 missing 'clock-ids' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xdf68 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x98
+  28.80 missing 'service-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe0fc ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x22c
+  28.80 missing 'service-reset' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe1c0 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x2f0
+  28.80 missing 'service-name' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe284 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x3b4
+  28.81 missing 'power-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe35c ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x48c
+  28.81 missing 'pin-groups' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe420 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x550
+  28.83 missing 'press-count-usage-pairs' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0xe58 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xa4
+  28.84 missing 'platform-type-consumer' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0xfe0 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x22c
+  28.84 missing 'button-names' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1024 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x270
+  28.84 missing 'press-count-tracking' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1550 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0x79c
+  28.84 missing 'remap-usages' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1934 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xb80
+  28.85 missing 'stackshot-mask' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.85 missing 'diagnostic-mask-all' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.85 missing 'diagnostic-mask-any' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x3e38 ~_ZN15AppleM68Buttons18_setDiagnosticMaskEP9IOServicePKcPj+0x54
+  28.86 missing 'panic-usage' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1af8 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xd44
+  28.86 missing 'use-button-type-keychords' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1bc4 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xe10
+  28.86 missing 'home-button-type' (11getPropertyEPKc) asked by driver.AppleM68Buttons+0x1c14 ~_ZN15AppleM68Buttons11handleStartEP9IOService+0xe60
+  28.88 missing 'clock-gates' (11getPropertyEPKc) asked by driver.AppleARMPlatform+0xe038 ~_ZN16AppleARMIODevice22initDeviceWithProviderEP10AppleARMIOP15IORegistryEntry+0x168
+  28.93 opened '/chosen/carveout-memory-map' for driver.AppleARMPlatform+0x536c ~_ZN16AppleARMBootPerf19locateProfileRegionEPyS0_+0x54
+  28.93 missing 'region-id-55' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  28.93 missing 'region-id-55' (12copyPropertyEPKc) asked by driver.AppleARMPlatform+0x53a8 ~_ZN16AppleARMBootPerf19locateProfileRegionEPyS0_+0x90
+  28.94 IOLog: AppleARMBootPerf: Error: profile handoff region not found (2)
+  28.94 IOLog: AppleARMBootPerf: Error: failed to publish profile data (2)
+  28.94 IOLog: AppleARMSFRManifest: Starting
+  28.95 opened '/chosen/secure-boot-hashes' for driver.AppleARMPlatform+0x4daf8 ~_ZN19AppleARMSFRManifest21locateSFRManifestHashEv+0x44
+  29.09 missing 'features-supported' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0xe020c ~_ZN6IOPort37_setSupportedFeaturesForRegistryEntryEP15IORegistryEntry+0x68
+  29.11 missing 'trm-enabled' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x92f7c ~_ZNK6IOPort18_isFeatureDisabledE17IOPortFeatureType+0xb4
+  29.16 missing 'sfr-manifest-hash' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.17 missing 'sfr-manifest-hash' (12copyPropertyEPKc) asked by driver.AppleARMPlatform+0x4db38 ~_ZN19AppleARMSFRManifest21locateSFRManifestHashEv+0x84
+  29.17 IOLog: AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+  29.18 IOLog: AppleARMSFRManifest: Found HASH property
+  29.19 IOLog: AppleARMSFRManifest: Found 0 matching hash entries
+  29.19 IOLog: AppleARMSFRManifest: Error: Invalid input
+  29.20 missing 'AppleVendorSupported' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  29.21 missing 'AppleVendorSupported' (11getPropertyEPKcPK15I) asked by iokit.IOHIDFamily+0x32d48 ~_ZN17IOHIDEventService5startEP9IOService+0x1dc
+  29.22 missing 'Transport' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35da8 ~_ZN17IOHIDEventService12getTransportEv+0x48
+  29.22 missing 'LocationID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.22 missing 'LocationID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x35f6c ~_ZN17IOHIDEventService13getLocationIDEv+0x4c
+  29.23 missing 'VendorID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.23 missing 'VendorID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36040 ~_ZN17IOHIDEventService11getVendorIDEv+0x4c
+  29.30 IOLog: IOPort::_isFeatureDisabled(): [Port-Virtual@1] Disabling port feature: 1 [TRM] (isBootedFromRamDisk(): YES)
+  29.33 IOLog: AppleARMSFRManifest: Error: Failed to find manifest entry region
+  29.34 IOLog: AppleARMSFRManifest: Error: Failed to locate manifest information
+  29.34 opened '/chosen/iBoot' for driver.AppleARMPlatform+0x4d2b4 ~_ZN19AppleARMSFRManifest22publishSFRManifestDataEv+0x128
+  29.34 IOLog: AppleARMSFRManifest: Successfully published sfr-manifest
+  29.35 missing 'VendorIDSource' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.35 missing 'VendorIDSource' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36114 ~_ZN17IOHIDEventService17getVendorIDSourceEv+0x4c
+  29.35 missing 'ProductID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.35 missing 'ProductID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x361e8 ~_ZN17IOHIDEventService12getProductIDEv+0x4c
+  29.36 missing 'VersionNumber' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.36 missing 'VersionNumber' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x362bc ~_ZN17IOHIDEventService10getVersionEv+0x4c
+  29.36 missing 'CountryCode' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.37 missing 'CountryCode' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36390 ~_ZN17IOHIDEventService14getCountryCodeEv+0x4c
+  29.37 missing 'Manufacturer' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35e18 ~_ZN17IOHIDEventService15getManufacturerEv+0x48
+  29.37 missing 'Product' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35e88 ~_ZN17IOHIDEventService10getProductEv+0x48
+  29.38 missing 'SerialNumber' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x35ef8 ~_ZN17IOHIDEventService15getSerialNumberEv+0x48
+  29.43 missing 'DeviceUsagePairs' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.43 missing 'DeviceUsagePairs' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x36904 ~_ZN17IOHIDEventService19getDeviceUsagePairsEv+0x54
+  29.44 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleVirtualPlatform+0x9ac0 ~_ZN35AppleVirtualPlatformSealedRegisters5startEP9IOService+0x3c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  29.46 missing 'BootProtocol' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.47 missing 'BootProtocol' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.47 missing 'PhysicalDeviceUniqueID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.47 missing 'PhysicalDeviceUniqueID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.48 missing 'Built-In' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.48 missing 'Built-In' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.48 missing 'ProtectedAccess' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.48 missing 'ProtectedAccess' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.49 missing 'TCCService' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.49 missing 'TCCService' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.49 missing 'HIDSupportsPointerAcceleration' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.50 missing 'HIDSupportsPointerAcceleration' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.50 missing 'HIDSupportsScrollAcceleration' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.50 missing 'HIDSupportsScrollAcceleration' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.51 missing 'SupportsIOFastPath' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.51 missing 'SupportsIOFastPath' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.51 missing 'IsSpatialBluetoothHID' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.51 missing 'IsSpatialBluetoothHID' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.57 missing 'UniformTypeIdentifiers' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.57 missing 'UniformTypeIdentifiers' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.58 missing 'QueueSize' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.58 missing 'QueueSize' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x33ae0 ~_ZN17IOHIDEventService17publishPropertiesEv+0x130
+  29.60 missing 'StandardType' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.60 missing 'StandardType' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x34870 ~_ZN17IOHIDEventService21calculateStandardTypeEv+0x50
+  29.63 missing 'IODeviceTree:/efi/platform' (8fromPathEPKcPK15IOReg) asked by driver.AppleFDEKeyStore+0x530 ~_ZN16AppleFDEKeyStore5startEP9IOService+0x9c
+  29.67 missing 'HIDKeyboardLayoutValue' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  29.67 missing 'HIDKeyboardLayoutValue' (12copyPropertyEPKc) asked by iokit.IOHIDFamily+0x3491c ~_ZN17IOHIDEventService21calculateStandardTypeEv+0xfc
+  29.68 missing 'RegisterService' (11getPropertyEPKc) asked by iokit.IOHIDFamily+0x338d0 ~_ZN17IOHIDEventService5startEP9IOService+0xd64
+  29.79 IOLog: IOPortFamily::registerService(): [Port-Virtual@1] Registering service... (providerPath: IOService:/AppleVirtualPlatformARMPE/port-virtual-1, options: 0x0)
+  29.87 IOLog: IOPortTransportStateUSB::setDataRole(): [@: IOPortTransportStateUSB2] Setting data role... (dataRole: 1 [Device])
+  29.89 kprintf: Number of interrupt vectors: 0x120
+  29.91 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleMobileFileIntegrity+0x11cac ~_Z32macOSPolicyConfigurationInitLatev+0x3c < kernel+0x93f488 ~mac_audit_text+0x6c8 < kernel+0x5b561c ~pthread_kext_register+0x8008 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  29.98 missing 'kern.maxvnodes' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  29.98 missing 'kern.maxvnodes' (PE_get_default) asked by kernel+0x24e72c ~netboot_root+0x2f6dc
+  30.02 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleMobileFileIntegrity+0xb5e0 ~_Z28AMFIUpdateDeviceState_ThreadPvi+0x34 < driver.AppleMobileFileIntegrity+0x1bbf8 ~_ZL20_init_thread_wrapperPvS_+0x54 < kernel+0xc5558 ~thread_terminate+0x3058 < kernel+0xc6594 ~thread_terminate+0x4094 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  30.02 IOLog: AMFI: developer mode is force enabled on this platform
+  30.03 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleMobileFileIntegrity+0x2369c ~ACMKernelTransport+0xdc < driver.AppleMobileFileIntegrity+0x23ed4 ~LibCall_ACMKernelControl+0x134 < driver.AppleMobileFileIntegrity+0x2467c ~ACMKernControl+0x9c < driver.AppleMobileFileIntegrity+0xb490 ~_ZL17loadDevModeStatusv+0x64 < driver.AppleMobileFileIntegrity+0xb3fc ~_Z28AMFILoadDevModeStatus_ThreadPvi+0x3c < driver.AppleMobileFileIntegrity+0x1bbf8 ~_ZL20_init_thread_wrapperPvS_+0x54
+  30.03 IOLog: AppleS8000AES::start: registers at phys:0x0x28220000/0x0x28230000 virt:0x0xfffffe3720030000/0x0x4000 / 0x0xfffffe3720034000/0x0x4000
+  30.04 missing 'sioaesdisable-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  30.04 IOLog: Couldn't find sioaesdisable-offset from DeviceTree to override
+  30.08 missing 'transports-provisioned' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0xe1b9c ~_ZN6IOPort41_addProvisionedTransportsForRegistryEntryEP15IORegistryEntry+0x60
+  30.14 IOLog: IOPortTransportStateUSB::_updateDataRole_block_invoke(): [@: IOPortTransportStateUSB2] Updating data role... (dataRole: 0 [None] -> 1 [Device], isOverride: NO, client: NULL, m_dataRole: 1 [Device], m_dataRoleOverride: -1 [Unknown])
+  30.17 IOLog: IOPortTransportState::start(): [Port-Virtual@1: USB2] m_parentPort->isFeatureEnabled(kIOPortFeatureTRM): NO, this->isTRMSupported(): YES, (transportType: 2, parentPortType: 1, parentPortN
+  30.19 kprintf: cpu_start() cpu: 0
+  30.20 kprintf: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+  30.21 missing 'sioaesdisableuid1-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  30.21 IOLog: Couldn't find sioaesdisableuid1-offset from DeviceTree to override
+  30.22 missing 'sioaesdisablegid0-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  30.22 IOLog: Couldn't find sioaesdisablegid0-offset from DeviceTree to override
+  30.23 missing 'sioaesdisablegid1-offset' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x3600 ~_ZN24AppleS8000AESAccelerator13getDTPropertyEPKcP9IOServicePj+0x4c
+  30.23 IOLog: Couldn't find sioaesdisablegid1-offset from DeviceTree to override
+        first access to 0x28230000 from driver.AppleS8000AES+0x381c ~_ZN24AppleS8000AESAccelerator14OverrideRegMapEP9IOService+0x164
+  30.26 IOLog: virtual bool AppleARMLightEmUp::start(IOService *): starting...
+  30.30 IOLog: AppleS8000AES::start: aes-version: 3
+  30.30 missing 'address-width' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x934 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x3a4
+  30.30 IOLog: AppleS8000AES::start: address-width: 36
+  30.31 missing 'use-auto-gating' (11getPropertyEPKc) asked by driver.AppleS8000AES+0x9c8 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x438
+  30.31 IOLog: AppleS8000AES::start: using-acg: no
+  30.32 missing 'wait-for' (11getPropertyEPKc) asked by driver.AppleS8000AES+0xb44 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0x5b4
+  30.33 missing 'iommu-parent' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.34 missing 'transport-usb-data-role' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x71064 ~_ZN23IOPortTransportStateUSB5startEP9IOService+0x260
+  30.34 IOLog: IOPortTransportState::registerService(): [Port-Virtual@1: USB2] Registering service USB2@(null)... (transportType: 2, provider: Port-Virtual@1)
+  30.36 missing 'iommu-parent' (12copyPropertyEPKc) asked by kernel+0x882bac ~_ZN8IOMapper28copyMapperForDeviceWithIndexEP9IOServicej+0x68
+  30.44 missing 'TransportsUnauthorized' (11getPropertyEPKc) asked by iokit.IOAccessoryManager+0x91f88 ~___ZN6IOPort25_updateAuthorizationStateEv_block_invoke+0xcc
+  30.46 IOLog: AppleCredentialManager: start: starting KE[0x1] (ready=NO) -> true.
+  30.48 missing 'IOReportLegend' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.48 missing 'IOReportLegend' (12copyPropertyEPKc) asked by kernel+0x844c30 ~_ZN9IOService22registerInterruptBlockEiP8OSObjectU13block_pointerFvPS_iE+0x3fc
+  30.49 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOCryptoAcceleratorFamily+0x91c ~_ZN16IOAESAccelerator5startEP9IOService+0x37c < driver.AppleS8000AES+0xf98 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0xa08 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  30.50 IOLog: AppleCredentialManager: initImpl: called, KE[0x1].
+  30.51 IOLog: ACM: Env_SetVariableWithParams: set var[0x6] len=0x1 <00>.
+  30.52 IOLog: ACM: InitCredentialEngine: Global credential set created, CS[0x14].
+  30.52 IOLog: ACM: Env_SetVariableWithParams: set var[0x5] len=0x1 <00>.
+  30.53 IOLog: ACM: Env_SetVariableWithParams: set var[0x17] len=0x1 <01>.
+  30.53 IOLog: ACM: Env_SetVariableWithParams: set var[0x18] len=0x16 <4e6f7620313420323032362c2031383a30313a343200>.
+  30.54 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x19].
+  30.54 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x1b].
+  30.54 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x24].
+  30.55 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x45].
+  30.55 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x4b].
+  30.55 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x16].
+  30.56 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x1d].
+  30.56 IOLog: ACM: Env_SetVariableWithParams: set var[0x7] len=0x1 <00>.
+  30.56 IOLog: ACM: Env_SetVariableWithParams: set var[0x1a] len=0x1 <00>.
+  30.57 IOLog: ACM: Env_SetVariableWithParams: set var[0x21] len=0x1 <01>.
+  30.57 IOLog: ACM: Env_SetVariableWithParams: set var[0x22] len=0x1 <00>.
+  30.58 IOLog: ACM: Env_SetDataProvider: data provider *set* for var[0x2f].
+  30.58 IOLog: ACM: SEPControl_SetCallback: ACM control provider *set* for control code[0x4].
+  30.58 IOLog: ACMFirstResponderKernelService: init: called, .
+  30.59 IOLog: ACM: init: called, .
+  30.59 IOLog: ACMTRM-S: init: called, starting PersistentStore service.
+  30.59 IOLog: ACMTRM-A: init: called, starting TRM Analytics service.
+  30.60 IOLog: ACMTRM-C: init: called, starting AccessoryCache service.
+  30.60 IOLog: ACMTRM: init: called, starting TRM service [BUILT: Nov 14 2026, 18:01:33].
+  30.61 IOLog: ACMTRM: initU32FromBootArg: trm_default = 0x0xffffffff <--- not found.
+  30.61 IOLog: ACMTRM: initU32FromBootArg: trm_enabled = 0x0xffffffff <--- not found.
+  30.62 missing 'trm-enabled' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  30.62 IOLog: ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0x0xffffffff <--- not found.
+  30.62 IOLog: ACMTRM: initU32FromBootArg: trm_unification = 0x0xffffffff <--- not found.
+  30.63 IOLog: ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0x0xffffffff <--- not found.
+  30.63 IOLog: ACMTRM: initU32FromBootArg: trm_base_system = 0x0xffffffff <--- not found.
+  30.63 IOLog: ACMTRM: initU32FromBootArg: hidrm_default = 0x0xffffffff <--- not found.
+  30.64 IOLog: ACMTRM: initU32FromBootArg: hidrm_enabled = 0x0xffffffff <--- not found.
+  30.65 missing 'hidrm-enabled' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.65 missing 'hidrm-enabled' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  30.65 IOLog: ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0x0xffffffff <--- not found.
+  30.66 IOLog: ACMTRM: initU32FromEDTProp: /options/stress-rack = 0x0xffffffff <--- not found.
+  30.67 IOLog: ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0x0xffffffff <--- not found.
+  30.67 IOLog: ACMTRM: initU32FromBootArg: trm_profile = 0x0xffffffff <--- not found.
+  30.69 missing 'trm-profile' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  30.69 missing 'trm-profile' (12copyPropertyEPKc) asked by driver.AppleVPCredentialManager+0x6373c ~_ZN14ACMKernelUtils18initU32FromEDTPropEPKcS1_j+0x8c
+  30.69 IOLog: ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0x0xffffffff <--- not found.
+  30.70 IOLog: ACMTRM: initU32FromBootArg: trm_analytics_period = 0x0xffffffff <--- not found.
+  30.70 IOLog: ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0x0xffffffff <--- not found.
+  30.71 IOLog: ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0x0xffffffff <--- not found.
+  30.72 IOLog: ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0x0xffffffff <--- not found.
+  30.72 IOLog: ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0x0xffffffff <--- not found.
+  30.73 IOLog: ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0x0xffffffff <--- not found.
+  30.73 IOLog: ACMTRM: initU32FromBootArg: trm_policy_timeout = 0x0xffffffff <--- not found.
+  30.74 IOLog: ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0x0xffffffff <--- not found.
+  30.74 IOLog: ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0x0xffffffff <--- not found.
+  30.75 IOLog: ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0x0xffffffff <--- not found.
+  30.76 IOLog: ACMTRM: initU32FromBootArg: itrm_hyst_period_timeout = 0x0xffffffff <--- not found.
+  30.76 IOLog: ACMTRM: initU32FromBootArg: itrm_grace_period_timeout = 0x0xffffffff <--- not found.
+  30.77 IOLog: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0x0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  30.78 IOLog: ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0x0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  30.79 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  30.81 IOLog: ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+  30.81 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N
+  30.83 IOLog: ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0x0.
+  30.83 IOLog: ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+  30.84 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N
+  30.84 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N
+  30.85 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N
+  30.88 IOLog: ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+  30.91 IOLog: ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=0x110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N
+  31.00 IOLog: ACMTRM: prop___set: TRM_PolicyTimeout = 0x93a80.
+  31.00 IOLog: ACMTRM: prop___set: TRM_PolicyReason = Unrestricted(0x0).
+  31.01 IOLog: ACMTRM: prop___set: G/PolicyReason = Unrestricted(0x0).
+  31.01 IOLog: ACMTRM: prop___set: TRM_RelaxedPeriodTimeout = 0x3f480.
+  31.02 IOLog: ACMTRM: prop___set: TRM_UnlockedPeriodTimeout = 0x15180.
+  31.02 IOLog: ACMTRM: prop___set: HIDRM_PolicyEnabled = No(0x0).
+  31.02 IOLog: ACMTRM: prop___set: I/PolicyReason = Unrestricted(0x0).
+  31.03 IOLog: ACMTRM: prop___set: TRMDomain_Generic = 0x1.
+  31.03 IOLog: ACMTRM: _mapAndPublish: ---> TRM state changed (0x4/0x1/0x0) while LOCKED(0x1), TRM: 0x93a80/U(0x0) 0xffffffff/-(0xff) M=0xff/0xffffffff/0xffffffff ---(0xff)/---(0xff) L=0xff BS=0xff R=0xff RP=0x3f480/0xff UP=0x15180/0xff, RAW: U(0x0) -(0xff).
+  31.04 IOLog: ACMTRM: _mapAndPublish: ---> HIDRM state changed (0x1) while LOCKED(0x1), enabled=0x0 E=0xff/0xff.
+  31.05 IOLog: ACMLockdownModeKernelService: init: called, .
+  31.05 IOLog: ACMLockdownModeKernelService: init: returning, result = true.
+  31.05 IOLog: AppleCredentialManager: initImpl: KE[0x1] INITED.
+  31.05 IOLog: AppleCredentialManager: initImpl: returning, KE[0x1] -> true.
+  31.06 IOLog: AppleCredentialManager: startImpl: called, KE[0x1].
+  31.06 IOLog: ACM: TRMAccCache_SetupEmpty: called, cacheSize=0x30 expiration=0x278d00.
+  31.07 IOLog: ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+  31.07 IOLog: ACMLockdownModeKernelService: start: called, .
+  31.07 IOLog: ACMLockdownModeKernelService: start: returning, result = true.
+  31.08 IOLog: AppleCredentialManager: startImpl: registering notifications.
+  31.08 IOLog: AppleCredentialManager: startImpl: KE[0x1] STARTED.
+  31.09 IOLog: AppleCredentialManager: startImpl: returning, KE[0x1] -> true.
+  31.09 IOLog: AppleCredentialManager: start: started KE[0x1] (ready=YES) -> true.
+  31.09 IOLog: "AppleVPKeyStore":pid:0,:0x175: starting (BUILT: Nov 14 2026 19:03:52) ("normal" variant ð½ , 2383.60.16.0.1)
+  31.11 IOLog: ACM: _sendEventToCoreAnalytics: sending FAILED (name='com.apple.AppleCredentialManager.CommandLatency', numFields=0x8, event=[0x0 0x0 0x1 0x0 0x0 0x0 0x0 0x0]) -> err=0xe00002d8.
+  31.12 IOLog: AMFI: finished: 1 1
+  31.13 IOLockSleep < driver.AppleVPKeyStore+0x2b384 ~_ZN13AppleKeyStore13handle_eventsEv+0x58 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.14 kprintf: TimeSyncTime is mach_absolute_time nanoseconds
+  31.15 IOLog: virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+  31.22 IOLog: virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+  31.36 missing 'kUSBWakePowerSupply' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x11b58 ~_ZN21AppleUSBHostResources26usbHostResourcesRegisteredEPvP9IOServiceP10IONotifier+0x1bc
+  31.37 missing 'kUSBSleepPowerSupply' (11getPropertyEPKc) asked by iokit.IOUSBHostFamily+0x11d00 ~_ZN21AppleUSBHostResources26usbHostResourcesRegisteredEPvP9IOServiceP10IONotifier+0x364
+  31.49 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < driver.AppleVirtualPlatform+0x13d84 ~_ZN25AppleVirtualPlatformARMPE15getUTCTimeOfDayEPmPj+0x40 < kernel+0x56010 ~clock_get_calendar_nanotime+0xa38 < kernel+0x5b597c ~pthread_kext_register+0x8368 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.58 missing 'kern.skywalk_netagent_enable' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  31.58 missing 'kern.skywalk_netagent_enable' (PE_get_default) asked by kernel+0x310d04 ~ifnet_ioctl+0x12f8
+  31.64 missing 'kern.skywalk_netagent_disable' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  31.64 missing 'kern.skywalk_netagent_disable' (PE_get_default) asked by kernel+0x310d20 ~ifnet_ioctl+0x1314
+  31.64 kprintf: SK: netagent is enabled by default for this platform
+  31.66 thread_block_parameter < kernel+0x32308c ~ifnet_enable_output+0x4c74 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.66 thread_block_parameter < kernel+0x323328 ~ifnet_enable_output+0x4f10 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.67 thread_block < kernel+0x98d3fc ~ecc_panic_non_acc+0x144 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  31.75 kprintf: bsd_autoconf: calling kminit
+  31.96 missing 'kern.maxkfsevents' (SecureDTGetProperty) asked by kernel+0x93a1bc ~PE_get_default+0x60
+  31.96 missing 'kern.maxkfsevents' (PE_get_default) asked by kernel+0x2c7bd8 ~add_fsevent+0x2474
+  32.12 thread_block < kernel+0x312760 ~ifnet_ioctl+0x2d54 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  32.14 thread_block_parameter < kernel+0x321f38 ~ifnet_enable_output+0x3b20 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  32.21 IOLockSleep < driver.AppleARMPlatform+0x12350 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0xcc < driver.AppleVPKeyStore+0x2b910 ~_ZN13AppleKeyStore10secureRootEv+0xf8 < driver.AppleVPKeyStore+0x2b7fc ~_ZN13AppleKeyStore9late_initEv+0xd8 < kernel+0x875270 ~_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_+0xf4 < driver.AppleVPKeyStore+0x2d0d4 ~_ZN13AppleKeyStore20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x4c < kernel+0x899938 ~_ZN16IOPlatformExpert20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x234
+  32.24 missing 'IOUserClientClass' (11getPropertyEPKc) asked by iokit.IOTimeSyncFamily+0x26850 ~_ZN17IOTimeSyncService5startEP9IOService+0x350
+  32.78 IOLog: nfs_kext_start: successfully loaded NFS kext
+  32.82 IOLog: Couldn't alloc class "AFKResource"
+  32.99 missing 'compatible' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  32.99 missing 'compatible' (12copyPropertyEPKc) asked by driver.AppleFirmwareKit+0x5e08 ~_ZN23AFKSharedMemoryResource5startEP9IOService+0x1c4
+  33.16 IOLog: Setting up notifier for CoreAnalyticsHub
+  33.17 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < AppleSystemPolicy+0x2e98 ~_ZN21NVRAMRecoveryBootMode4initEv+0xac < AppleSystemPolicy+0x303c ~_ZN21NVRAMRecoveryBootMode15registerContentEb+0x2c < kernel+0x94027c ~mac_policy_register+0x924 < AppleSystemPolicy+0xafb0 ~_ZN17AppleSystemPolicy17registerMACPolicyEv+0x138 < AppleSystemPolicy+0xb0e8 ~_ZN17AppleSystemPolicy5startEP9IOService+0x24 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  33.18 IOLog: ASP: NVRAM pointer initialized
+  33.18 IOLog: ASP: No recovery key set
+  33.31 missing 'non-coherent' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  33.43 missing 'non-coherent' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  33.44 missing 'display-carveout-inhibitcache' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  33.54 missing 'display-carveout-inhibitcache' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  33.54 missing 'display-carveout-restricted' (11getPropertyEPKc) asked by kernel+0x81d3b4 ~_ZNK15IORegistryEntry11getPropertyEPKcPK15IORegistryPlanej+0x50
+  33.65 missing 'display-carveout-restricted' (11getPropertyEPKcPK15I) asked by kernel+0x821488 ~_ZNK15IORegistryEntry14propertyExistsEPKcPK15IORegistryPlanej+0x30
+  33.66 opened '/vram' for iokit.IOSurface+0x1d210 ~_ZN13IOSurfaceRoot5startEP9IOService+0x420
+  33.68 missing '/sma' (8fromPathEPKcPK15IOReg) asked by iokit.IOSurface+0x1d2f8 ~_ZN13IOSurfaceRoot5startEP9IOService+0x508
+  33.68 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < iokit.IOSurface+0x1b344 ~_ZN27IOSurfaceDeviceMemoryRegion4initEP13IOSurfaceRootP12OSDictionaryPKcjj+0x68 < iokit.IOSurface+0x1faa4 ~_ZN13IOSurfaceRoot22installGfxMemoryRegionEP25IOSurfaceMemoryRegionNodePKc+0xa8 < iokit.IOSurface+0x1e1b4 ~_ZN13IOSurfaceRoot20installMemoryRegionsEv+0x250 < kernel+0xc5558 ~thread_terminate+0x3058 < kernel+0xc6594 ~thread_terminate+0x4094 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.69 kprintf: IOSurface allowing global lookups (with warnings)
+  33.71 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < IOTextEncryptionFamily+0xba4 ~_ZN24AppleFairplayTextCrypter5startEP9IOService+0x74 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.73 IOLog: com_apple_filesystems_nfs: successfully loaded NFS module
+  33.86 msleep < nke.ppp+0x4114 ~pppisr_thread+0x16c < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.90 IOLog: L2TP domain init
+  33.91 IOLog: L2TP domain init complete
+  33.91 msleep < nke.l2tp+0xd6c ~l2tp_timer+0x70 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  33.92 IOLog: Load request for com.apple.nke.pptp failed: -603946991
+  33.98 IOLog: Couldn't alloc class "AFKResource"
+  34.00 IOLockSleep < driver.AppleARMPlatform+0x12350 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0xcc < kernel+0x824124 ~_ZN9IOService20callPlatformFunctionEPKcbPvS2_S2_S2_+0x84 < iokit.IOCryptoAcceleratorFamily+0x9a8 ~_ZN16IOAESAccelerator5startEP9IOService+0x408 < driver.AppleS8000AES+0xf98 ~_ZN24AppleS8000AESAccelerator5startEP9IOService+0xa08 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8
+  34.01 missing 'boot-ramdmg-size' (11getPropertyEPKc) asked by kernel+0x900d5c ~di_root_image+0x3a0
+  34.01 missing 'root-matching' (11getPropertyEPKc) asked by kernel+0x8fe2ec ~IOFindBSDRoot+0x268
+  34.02 IOLog: BSD root: md0, major 3, minor 0
+  34.25 missing 'hibernate-unlock' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  34.25 missing 'hibernate-unlock' (12copyPropertyEPKc) asked by filesystems.apfs+0x5f408 ~apfs_is_hibernate_unlock+0x7c
+  34.28 missing 'root-snapshot-name' (11getPropertyEPKc) asked by kernel+0x81d120 ~_ZNK15IORegistryEntry12copyPropertyEPKc+0x50
+  34.28 missing 'root-snapshot-name' (12copyPropertyEPKc) asked by filesystems.apfs+0x3d660 ~_ZL11DT_propertyPKcS0_PP8OSObject+0x74
+  34.33 missing '/filesystems' (8fromPathEPKcPK15IOReg) asked by filesystems.apfs+0x3d628 ~_ZL11DT_propertyPKcS0_PP8OSObject+0x3c
+  34.34 IOLockSleep < driver.AppleARMPlatform+0x12524 ~_ZN10AppleARMPE20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x2a0 < kernel+0x8ff6fc ~IOFindBSDRoot+0x1678 < kernel+0x5b5d14 ~pthread_kext_register+0x8700 < kernel+0xa5150 ~stack_privilege+0xae4 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  34.34 thread_block < kernel+0xc678 ~invalidate_icache64+0x6f84
+  34.35 thread_block < filesystems.apfs+0x161bc4 ~specread_do_work+0xe0 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  34.36 IOLog: "AppleVPKeyStore":pid:0,:0x20: safe xART is supported
+  34.37 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleVirtualPlatform+0x1d81c ~_ZN24AppleVirtualPlatformXART3aesEv+0x68 < driver.AppleVirtualPlatform+0x1d96c ~_ZN24AppleVirtualPlatformXART14initialize_keyEv+0x7c < driver.AppleVirtualPlatform+0x1e714 ~_ZN24AppleVirtualPlatformXART25callPlatformFunctionGatedEPvS0_S0_S0_+0x44 < kernel+0x875270 ~_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_+0xf4 < kernel+0x899938 ~_ZN16IOPlatformExpert20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x234 < driver.AppleVPKeyStore+0x2652c ~xart_locker_call+0x84
+        first access to 0x2822000c from driver.AppleS8000AES+0x15a4 ~_ZN24AppleS8000AESAccelerator10_enableAESEb+0x180
+  36.71 kprintf: Serial keyboard started
+  36.73 kprintf: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+  36.75 thread_block < kernel+0x1acde0 ~kpc_set_running_external+0x1ac < kernel+0x1acd14 ~kpc_set_running_external+0xe0 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.77 thread_block < kernel+0x1acde0 ~kpc_set_running_external+0x1ac < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.77 thread_block < kernel+0x116700 ~task_find_region_details+0xccb8 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.78 thread_block < kernel+0x1145bc ~task_find_region_details+0xab74 < kernel+0xc678 ~invalidate_icache64+0x6f84
+  36.97 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < driver.AppleVirtualPlatform+0x1d6e0 ~_ZN24AppleVirtualPlatformXART3eanEv+0x68 < driver.AppleVirtualPlatform+0x1daa0 ~_ZN24AppleVirtualPlatformXART4loadEv+0x38 < driver.AppleVirtualPlatform+0x1e72c ~_ZN24AppleVirtualPlatformXART25callPlatformFunctionGatedEPvS0_S0_S0_+0x5c < kernel+0x875270 ~_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_+0xf4 < kernel+0x899938 ~_ZN16IOPlatformExpert20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_+0x234 < driver.AppleVPKeyStore+0x2652c ~xart_locker_call+0x84
+  37.04 IOLog: AppleImage4: magazine[zine]: failed to nuke legacy nonce blob: 35
+  37.05 IOLog: AppleImage4: magazine[zine]: magazine write failed; may be expected: 35
+  37.08 _ZN9IOService14waitForServiceEP12OSDictionaryP13mach_timespec < security.AppleImage4+0x7d08 ~_Z17darwin_sync_nvramPK7_expert22expert_sync_strategy_t+0xc4 < security.AppleImage4+0x10114 ~_ZL24_darwin_el2_sync_storagePK7_expert22expert_sync_strategy_t+0x14 < security.AppleImage4+0x16e7c ~nonce_magazine_sync+0x24 < security.AppleImage4+0x153c ~_ZN11AppleImage45startEP9IOService+0x98 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8
+  37.12 IOLog: INIT: virtual bool AppleMobileApNonce::start(IOService *):
+INIT:     AMAN starting
+  37.15 missing '/arm-io/sep/iop-sep-nub/Sandcat' (8fromPathEPKcPK15IOReg) asked by driver.AppleMobileApNonce+0x9d0 ~_ZN18AppleMobileApNonce5startEP9IOService+0xc4
+  37.21 IOLog: SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _cryptoHashMethod=2
+  37.22 IOLog: SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _allowApNonceRetrieval=1
+  37.22 IOLog: SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _sandcatSupported=0
+  37.23 IOLog: SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _entangleNonce=0
+  37.26 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.Image4+0xe640 ~encryptInit+0x134 < security.Image4+0x1e4 ~_ZN6Image45startEP9IOService+0x88 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  37.27 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.Image4+0xdf8c ~storageInit+0x3c < security.Image4+0x1e8 ~_ZN6Image45startEP9IOService+0x8c < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580 < kernel+0x834d5c ~_ZN13_IOServiceJob10pingConfigEPS_+0x6fc
+  37.29 CALL storageRead '40A0DDD2-77F8-4392-B4A3-1E7304206516:nonce-seeds' 0xfffffecd39ebfaa0 < security.Image4+0xda28 ~legacyBlobPresent+0x30 < security.Image4+0xcb9c ~magazineInit+0x74 < security.Image4+0x1f4 ~_ZN6Image45startEP9IOService+0x98 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8
+  37.30 CALL storageRead '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.zine' 0xfffffecd39ebfaf0 < security.Image4+0xcbd4 ~magazineInit+0xac < security.Image4+0x1f4 ~_ZN6Image45startEP9IOService+0x98 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580
+  37.33 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.zine' 990bdd1000feffff4200000000000000e1f3632588389776295c153ebd3876a000f24e215b198664422b661ab9d336dd3000000000000000000000000000000000000000000000001e0094434e6997610000000000000000000080000000000001000000000000000000dd1000feffff900bdd1000feffff20c70a2024feffff20fceb39cdfeffff441c980f00fec23120c70a2024feffff6075ff1d23feffff < security.Image4+0xcd88 ~magazineInit+0x260 < security.Image4+0x1f4 ~_ZN6Image45startEP9IOService+0x98 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580
+  37.34 IOSleep < security.Image4+0xe29c ~storageWrite+0x74 < security.Image4+0xcd88 ~magazineInit+0x260 < security.Image4+0x1f4 ~_ZN6Image45startEP9IOService+0x98 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580
+  37.40 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.dvdi' 50f7eb39cdfeffff25000000000000000001000000338568f308cc40c82770974adebb17c900000000000000000000000000000000000000000000000000000025000000000000001e0094434e69976103000000000000006006dd1000feffff10f8eb39cdfeffffaced980f007ee6f8cc1e6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.41 IOSleep < security.Image4+0xe29c ~storageWrite+0x74 < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.52 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.cptx' 50f7eb39cdfeffff2500000000000000000100000028fd10e113efd43f41131a864f81e9dc00000000000000000000000000000000000000000000000000000025000000000000001e0094434e6997610300000000000000d806dd1000feffff10f8eb39cdfeffffaced980f007ee6f8ff1e6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.55 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1bt' 50f7eb39cdfeffff250000000000000000090000000df7914e84aa9297f841c6ccc7cc60a600000000000000000000000000000000000000000000000000000025000000000000001e0094434e69976103000000000000005007dd1000feffff10f8eb39cdfeffffaced980f007ee6f8321f6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.64 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1sm' 50f7eb39cdfeffff25000000000000000001000000627c287a168f1a6e97074ad64e00dd8d00000000000000000000000000000000000000000000000000000025000000000000001e0094434e6997610300000000000000c807dd1000feffff10f8eb39cdfeffffaced980f007ee6f8651f6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.67 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1gn' 50f7eb39cdfeffff25000000000000000001000000bfba306be0b3b305be9876a506fd1a7c00000000000000000000000000000000000000000000000000000025000000000000001e0094434e69976103000000000000004008dd1000feffff10f8eb39cdfeffffaced980f007ee6f8981f6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.83 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1er' 50f7eb39cdfeffff250000000000000000010000002c5c3b1a3a055af3463360c4ccb7091300000000000000000000000000000000000000000000000000000025000000000000001e0094434e69976103000000000000003009dd1000feffff10f8eb39cdfeffffaced980f007ee6f8fe1f6f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.87 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1ab' 50f7eb39cdfeffff25000000000000000001000000dd123a17415a5430fccc9673c563b84500000000000000000000000000000000000000000000000000000025000000000000001e0094434e6997610300000000000000a809dd1000feffff10f8eb39cdfeffffaced980f007ee6f831206f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.89 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:krn.c1al' 50f7eb39cdfeffff25000000000000000001000000b3e1aa613bd91b2d3b7bdcaa1aa1acaa00000000000000000000000000000000000000000000000000000025000000000000001e0094434e6997610300000000000000100bdd1000feffff10f8eb39cdfeffffaced980f007ee6f8ca206f0d00feffff000000000000000040bbc11000feffff90e42a2024feffff0000000000000000d8adc11000feffff < security.Image4+0xd49c ~slotWrite+0x70 < security.Image4+0xd35c ~slotInit+0x120 < security.Image4+0xcee4 ~magazineInitSlots+0xb8 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  37.89 CALL storageWrite '40A0DDD2-77F8-4392-B4A3-1E7304206516:nonce-seeds' < security.Image4+0xcf00 ~magazineInitSlots+0xd4 < security.Image4+0x204 ~_ZN6Image45startEP9IOService+0xa8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc < kernel+0x830ff8 ~_ZN9IOService15probeCandidatesEP12OSOrderedSet+0x17e8 < kernel+0x82f580 ~_ZN9IOService14doServiceMatchEj+0x580
+  39.64 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.AppleImage4+0xfc9c ~_ZL26_darwin_el2_entangle_noncePK7_expertPK5_chipjPK6_noncePS5_+0xf8 < security.AppleImage4+0x18d08 ~odometer_derive_nonce_hash+0x48 < security.AppleImage4+0x1f04 ~image4_environment_copy_nonce_digest+0xa8 < security.Image4+0xebd4 ~kernelSpaceGetNonceDigest+0x78 < security.Image4+0x254 ~_ZN6Image45startEP9IOService+0xf8 < kernel+0x831ba0 ~_ZN9IOService14startCandidateEPS_+0x1dc
+  42.62 IOLog: Couldn't alloc class "AFKResource"
+  43.25 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < security.sandbox+0x371ec ~_ZL8initAMFIPU9__ptrauthILj2ELb1ELj17928EEP24AppleMobileFileIntegrity+0x38 < security.sandbox+0x37190 ~copy_entitlement_value_by_cred+0x5c < security.sandbox+0x2e430 ~hook_cred_label_update_execve+0xf4 < kernel+0x94e134 ~mac_vnode_label_allocate+0x34e8 < kernel+0x5cbbbc ~kauth_proc_label_update+0x160 < kernel+0x5cb02c ~kauth_cred_create+0x330
+  43.40 first program made its first call or fault
+  44.10 _ZN9IOService22waitForMatchingServiceEP12OSDictionaryy < AppleSystemPolicy+0x6550 ~_ZN17AppleSystemPolicy8initAMFIEv+0x7c < AppleSystemPolicy+0xa3c0 ~_ZL20proc_has_entitlementP4procPKc+0x28 < AppleSystemPolicy+0xa984 ~_ZN17AppleSystemPolicy13fileCheckMmapEP5ucredP8fileglobP5labeliiyPi+0xcc < kernel+0x96aefc ~mac_iokit_check_send_isp_command+0x210c < kernel+0x609084 ~OSFree_external+0xa98 < kernel+0x7959a0 ~copystr+0x3e4
+  44.11 IOLog: ASP: AMFI pointer initialized
+  63.35 thread_block < kernel+0x5b0d50 ~pthread_kext_register+0x373c < kernel+0x5b008c ~pthread_kext_register+0x2a78 < kernel+0x5b410c ~pthread_kext_register+0x6af8 < kernel+0x7959a0 ~copystr+0x3e4 < kernel+0x1dfacc ~kdp_lck_spin_is_acquired+0x474 < kernel+0x65ac ~invalidate_icache64+0xeb8
+2683 lookups by name
+ended after 64.0 s: launchd started; kernel+0x100; now: AppleFSCompression.AppleFSCompressionTypeZlib+0x1ef8 ~lz4_decode_asm+0x11f8 < AppleFSCompression.AppleFSCompressionTypeZlib+0x1c4c ~lz4_decode_asm+0xf4c < AppleFSCompression.AppleFSCompressionTypeZlib+0x7c2c ~adler32_vec+0xf3c < kernel+0x2dd9ac ~decmpfs_pagein_compressed+0xd5c < kernel+0x2dd19c ~decmpfs_pagein_compressed+0x54c < filesystems.apfs+0x798b8 ~apfs_pagein+0x500 < filesystems.apfs+0x79328 ~apfs_vnop_pagein+0x174 < kernel+0x6cc4d8 ~os_reason_set_description_data+0x7ed8 < kernel+0x1086ac ~kcdata_get_memory_addr_for_array+0xebe8 < kernel+0x124058 ~memory_object_page_op+0x7630
+slept 7 times 10 ms in security.Image4+0xe29c ~storageWrite+0x74, call b8bfc2a8 35000088 52800140 94000b42
+encryption device: 222 commands, 0 failed
+exceptions in 2 s: {'11 [Hypervisor Call]': 1}
+--- console
+Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:02 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 156870 microsec
+vm_page_bootstrap: 230693 free pages, 30427 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+ptr-packing max: compressor:0x<ptr> page:0x<ptr> vmn:0xfffffeffffffff00 vme:0x<ptr>
+zone_map_range: min:0x<ptr> max:0x0, vm-size:0x5cc000000 ro-size:0x29e000000, vm_min:0x<ptr> ro_min:0x<ptr>
+vm: "vm_compressor_mode" is 4
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+Long logs support configured: size: 16384
+Firehose configured: 16 chunks, 8 io pages
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version: uvm-boot-test
+iBoot version: uvm-boot-test
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+lockdown_mode: lockdown mode in nvram is off
+Darwin Image4 Extension Version 7.0.0: Sat Nov 14 15:53:46 PST 2026; root:AppleImage4-374~17469/AppleImage4/RELEASE_ARM64E
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: no legacy blob present
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+AppleImage4: magazine[cptx]: failed to read nonce slot data: 2
+AppleImage4: magazine[dvdi]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1bt]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ab]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1gn]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1sm]: failed to read nonce slot data: 2
+AppleImage4: magazine[d1ma]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ge]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1er]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1ai]: failed to read nonce slot data: 2
+AppleImage4: magazine[c1al]: failed to read nonce slot data: 2
+AppleImage4: root power domain not yet available: 19
+Image4: darwin pseudo-expert: invalid VolumeUuid [Length]
+AMFI: UDID support enabled: 2
+AMFI: queried model name from device tree: VirtualMac2,1
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+calling mpo_policy_init for Quarantine
+Security policy loaded: Quarantine policy (Quarantine)
+ASP: initializing bastion sandbox callback
+calling mpo_policy_init for EndpointSecurity
+Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+attempting to load 1 external trust cache modules
+loaded external trust cache module: 0
+completed loading external trust cache modules
+keepsyms boot arg specified; keeping linkedit segment for symbols.
+IOResources: not registry member at registerService()
+IOResources: not registry member at registerService()
+IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+IOServicePH::systemPowerChange to 0x30
+IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+AssertMacros: _hostInterface->custom_device_id == SimpleVirtio::kSimpleVirtioDeviceId,  file: /AppleInternal/Library/BuildRoots/4~CdCXugDTNvaCiWZF1QAIUzXlJkAGs0CezkQx2as/Library/Caches/com.apple.xbs/TemporaryDirectory.YsBO58/Sources/AppleVirtualPlatform/AIOG flags 0x3 (0x51)
+ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+ACMTRM: isFastSimTarget: isFastSim = NO.
+AppleCredentialManager: init: inited KE[1] (ready=NO AVP=YES SIM=NO SIMT=NO USESEP=NO) -> true.
+AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+Warning: arc4random not implemented
+Warning: arc4random not implemented
+Warning: arc4random not implemented
+AppleARMBootPerf: Error: profile handoff region not found (2)
+AppleARMBootPerf: Error: failed to publish profile data (2)
+AppleARMSFRManifest: Starting
+AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+AppleARMSFRManifest: Found HASH property
+AppleARMSFRManifest: Found 0 matching hash entries
+IOPort::_isFeatureDisabled(): [Port-Virtual@1] Disabling port feature: 1 [TRM] (isBootedFromRamDisk(): YES)
+
+AppleARMSFRManifest: Error: Invalid input
+AppleARMSFRManifest: Error: Failed to find manifest entry region
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleARMSFRManifest: Successfully published sfr-manifest
+IOPortFamily::registerService(): [Port-Virtual@1] Registering service... (providerPath: IOService:/AppleVirtualPlatformARMPE/port-virtual-1, options: 0)
+
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+using 4632 buffer headers and 4364 cluster IO buffer headers
+AMFI: developer mode is force enabled on this platform
+AppleS8000AES::start: registers at phys:0x0x28220000/0x0x28230000 virt:0x<ptr>/0x0x4000 / 0x<ptr>/0x0x4000
+Couldn't find sioaesdisable-offset from DeviceTree to override
+IOPortTransportStateUSB::setDataRole(): [@: IOPortTransportStateUSB2] Setting data role... (dataRole: 1 [Device])
+IOPortTransportStateUSB::_updateDataRole_block_invoke(): [@: IOPortTransportStateUSB2] Updating data role... (dataRole: 0 [None] -> 1 [Device], isOverride: NO, client: NULL, m_dataRole: 1 [Device], m_dataRoleOverride: -1 [Unknown])
+Couldn't find sioaesdisableuid1-offset from DeviceTree to override
+Couldn't find sioaesdisablegid0-offset from DeviceTree to override
+Couldn't find sioaesdisablegid1-offset from DeviceTree to override
+IOPortTransportState::start(): [Port-Virtual@1: USB2] m_parentPort->isFeatureEnabled(kIOPortFeatureTRM): NO, this->isTRMSupported(): YES, (transportType: 2, parentPortType: 1, parentPortNumber: 1)
+AppleS8000AES::start: aes-version: 3
+AppleS8000AES::start: address-width: 36
+AppleS8000AES::start: using-acg: no
+virtual bool AppleARMLightEmUp::start(IOService *): starting...
+IOPortTransportState::registerService(): [Port-Virtual@1: USB2] Registering service USB2@... (transportType: 2, provider: Port-Virtual@1)
+AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+AppleCredentialManager: initImpl: called, KE[1].
+ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+ACM: InitCredentialEngine: Global credential set created, CS[20].
+ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[24] len=22 <4e6f7620313420323032362c2031383a30313a343200>.
+ACM: Env_SetDataProvider: data provider *set* for var[25].
+ACM: Env_SetDataProvider: data provider *set* for var[27].
+ACM: Env_SetDataProvider: data provider *set* for var[36].
+ACM: Env_SetDataProvider: data provider *set* for var[69].
+ACM: Env_SetDataProvider: data provider *set* for var[75].
+ACM: Env_SetDataProvider: data provider *set* for var[22].
+ACM: Env_SetDataProvider: data provider *set* for var[29].
+ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+ACM: Env_SetDataProvider: data provider *set* for var[47].
+ACM: SEPControl_SetCallback: ACM control provider *set* for control code[4].
+ACMFirstResponderKernelService: init: called, .
+ACM: init: called, .
+ACMTRM-S: init: called, starting PersistentStore service.
+ACMTRM-A: init: called, starting TRM Analytics service.
+ACMTRM-C: init: called, starting AccessoryCache service.
+ACMTRM: init: called, starting TRM service [BUILT: Nov 14 2026, 18:01:33].
+ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_change_policy_mode = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_analytics_period = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_acc_cache_size = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_acc_cache_expiration = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_relaxed_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_unlocked_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: usb_standard_mode_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_policy_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: usb_standard_mode_lock_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_grace_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_keep_enabled_during_apple_setup = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: itrm_hyst_period_timeout = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: itrm_grace_period_timeout = 0xffffffff <--- not found.
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0.
+ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: prop___set: TRM_PolicyTimeout = 604800.
+ACMTRM: prop___set: TRM_PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: G/PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: TRM_RelaxedPeriodTimeout = 259200.
+ACMTRM: prop___set: TRM_UnlockedPeriodTimeout = 86400.
+ACMTRM: prop___set: HIDRM_PolicyEnabled = No(0).
+ACMTRM: prop___set: I/PolicyReason = Unrestricted(0).
+ACMTRM: prop___set: TRMDomain_Generic = 1.
+ACMTRM: _mapAndPublish: ---> TRM state changed (4/1/0) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255, RAW: U(0) -(255).
+ACMTRM: _mapAndPublish: ---> HIDRM state changed (1) while LOCKED(1), enabled=0 E=255/255.
+ACMLockdownModeKernelService: init: called, .
+ACMLockdownModeKernelService: init: returning, result = true.
+AppleCredentialManager: initImpl: KE[1] INITED.
+AppleCredentialManager: initImpl: returning, KE[1] -> true.
+AppleCredentialManager: startImpl: called, KE[1].
+ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+ACMLockdownModeKernelService: start: called, .
+ACMLockdownModeKernelService: start: returning, result = true.
+AppleCredentialManager: startImpl: registering notifications.
+AppleCredentialManager: startImpl: KE[1] STARTED.
+AppleCredentialManager: startImpl: returning, KE[1] -> true.
+AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+ACM: _sendEventToCoreAnalytics: sending FAILED (name='com.apple.AppleCredentialManager.CommandLatency', numFields=8, event=[0 0 1 0 0 0 0 0]) -> err=3758097112.
+AMFI: finished: 1 1
+"AppleVPKeyStore":pid:0,:373: starting (BUILT: Nov 14 2026 19:03:52) ("normal" variant 🌽 , 2383.60.16.0.1)
+virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+Registered CoreAnalyticsHub functions with xnu.
+virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+ktriage_register_subsystem_strings: set subsystem 8 strings
+mbinit: done [96 MB total pool size, (64/32) split]
+New aio workqueue implementation selected
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX model
+ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.60.11, apfs-3288.60.11.0.1, 2026/11/14
+ktriage_register_subsystem_strings: set subsystem 7 strings
+nfs_kext_start: successfully loaded NFS kext
+Couldn't alloc class "AFKResource"
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+apfs_sysctl_register:1328: done registering sysctls.
+com_apple_filesystems_nfs: successfully loaded NFS module
+L2TP domain init
+L2TP domain init complete
+Load request for com.apple.nke.pptp failed: -603946991
+Couldn't alloc class "AFKResource"
+Added memory device md0/rmd0 (03000000/15000000) at <ptr> for 0000000016E00000
+BSD root: md0, major 3, minor 0
+spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+apfs_vfsop_mountroot:3156: apfs: mountroot called!
+container_rootmount:2626: boot from ramdisk /dev/md0
+swcrypto_threadpool_init:1130: Starting ThreadPool
+swcrypto_threadpool_init:1152: 4 threads would be used for the ThreadPool
+specread_work_queue_init:155: number of threads used for specread work queue 3
+dev_init:296: md0 device accelerated crypto: 0 (compiled @ Nov 14 2026 15:33:18)
+dev_init:299: md0 device_handle block size 512 block count 749568 features 0 internal 
+nx_mount:1181: md0 initializing cache w/hash_size 1024 and cache size 4096
+nx_mount:1506: md0 checkpoint search: largest xid 9, best xid 9 @ 3
+nx_mount:1533: md0 stable checkpoint indices: desc 2 data 3
+er_state_obj_get_for_recovery:8480: md0s1 No ER state object for volume ramdisk - rolling is not happening, nothing to recover.
+fs_lookup_root_snapshot_name:375: md0s1 failed to get root-snapshot-name from DT
+apfs_find_named_root_snapshot_xid:2153: md0s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+apfs_find_named_root_snapshot_xid:2191: md0s1 The global payload bytes pointer is NULL
+apfs_vfsop_mount:2914: md0s1 failed to find named root snapshot: Need authenticator (81)
+apfs_log_op_with_proc:3290: md0s1 mounting volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+apfs_vfsop_mount:3017: md0s1 fs iokit node was not found
+handle_mount:893: md0s1 vol-uuid: 0A66D747-9AB5-488D-9686-F763DBC23041 block size: 4096 block count: 93696 (unencrypted; flags: 0x1; features: 8.0.2)
+handle_mount:906: md0s1 setting dev block size to 4096 from 512
+nx_volume_group_update:706: md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+apfs_log_op_with_proc:3290: md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+"AppleVPKeyStore":pid:0,:32: safe xART is supported
+BootCache: can't determine if root disk is an SSD
+BootCache: Not caching Apple Silicon Mac
+vm: initializing swap
+vm: starting swapout thread
+vm: starting swapfile creation thread
+vm: starting swapfile GC thread
+VM Swap Subsystem is ON
+AppleImage4: magazine[zine]: failed to nuke legacy nonce blob: 35
+AppleImage4: magazine[zine]: magazine write failed; may be expected: 35
+[System Event] [27386208000] [INFO] [Subsystem: nvram] [Event: sync] triggered
+[System Event] [27400118000] [INFO] [Subsystem: nvram] [Event: sync] completed with ret=00000000
+INIT: virtual bool AppleMobileApNonce::start(IOService *):
+INIT:     AMAN starting
+SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _cryptoHashMethod=2
+SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _allowApNonceRetrieval=1
+SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _sandcatSupported=0
+SPEW: virtual bool AppleMobileApNonce::start(IOService *):
+SPEW:     start: _entangleNonce=0
+Image4: platform supports and enables slot encryption
+Image4: platform requires immutable NVRAM [Deconflicting]
+Image4: allowed to mutate NVRAM: 0
+Image4: magazine status: 7
+Image4:           epoch: 3
+Image4:      slot count: 12
+load_init_program: attempting to load /sbin/launchd
+Image4:  resetting: pdmg
+Image4:  resetting: dvdi
+Image4:  resetting: cptx
+Image4:  resetting: c1bt
+Image4:  resetting: c1sm
+Image4:  resetting: c1gn
+Image4:  resetting: c1ge
+Image4:  resetting: c1er
+Image4:  resetting: c1ab
+Image4:  resetting: d1ma
+Image4:  resetting: c1ai
+Image4:  resetting: c1al
+Image4: error querying nonce from AppleImage4: 45
+Image4: unable to get nonce digest for slot: 4 | 24
+Image4: using the ApBootNonce for type: 5
+Couldn't alloc class "AFKResource"
+vm: shared_region: 0x5b89938e7dd9842f [1(launchd)] check_np(0x16db8f918) vm_shared_region_start_address() returned 0x1
+Darwin Ignition Sequence Version 1.0.0: Tue Nov 17 21:05:55 PST 2026; root:libignition-64~30712/libignition_core/RELEASE_ARM64E
+
+libignition: 1: arguments           :
+
+libignition: 1:   ignition level    : 0x5
+
+libignition: 1:   force dylib root  : 0x0
+
+libignition: 1:   halt after stage  : n/a
+
+libignition: 1: configuration         :
+
+libignition: 1:   program             : launchd
+
+libignition: 1:   os environment      : upgrade
+
+libignition: 1:   rd                  : md0
+
+libignition: 1:   arp0                : n/a
+
+libignition: 1:   rp                  : n/a
+
+libignition: 1:   pivot src           : n/a
+
+libignition: 1:   root ramdisk        : 0x0
+
+libignition: 1:   restore             : 0x1
+
+libignition: 1:   root device info    : 0x0
+
+libignition: 1:   can haz debugger    : 0x0
+
+libignition: 1:   rootfs mount flags  : 0x480d001
+
+libignition: 1:   ecid                : 0x7576
+
+libignition: 1:   volume group uuid   : 
+
+libignition: 1:   hardware target     : vma2macosap
+
+libignition: 1:   initproc            : 0x1
+
+libignition: 1:   single user         : 0x0
+
+libignition: 1:   userspace reboot    : 0x0
+
+libignition: 1:   secure boot level   : 0x0
+
+libignition: 1:   os version          : n/a
+
+libignition: 1: parameters          :
+
+libignition: 1:   version           : 0x1
+
+libignition: 1:   argc              : 0x1
+
+libignition: 1:   log fd            : 0xffffffffffffffff
+
+libignition: 1:   platform          : 0x1
+
+libignition: 1: boot spec           :
+
+libignition: 1:   name              : ramdisk
+
+libignition: 1:   stage count       : 0x2
+
+libignition: 1:        hello: commence primary ignition
+
+libignition: 1:        hello: hello from launchd.1
+
+libignition: 1:      goodbye: ignition sequence complete
+
+vm: shared_region: 0x5b89938e7dd9842f [1(launchd)] check_np(0x16db8ef78) vm_shared_region_start_address() returned 0x1
+dyld[1]: result from check_np(): -1, errno 12
+
+ASP: AMFI pointer initialized
+com.apple.xpc.launchd|2026-12-24 18:12:42.672989 <Notice>: boot-mode set by sysctl: upgrade
+
+com.apple.xpc.launchd|2026-12-24 18:12:43.894974 <Notice>: hello, launchd UUID: 0E53FAE2-CE89-3DDF-B52E-469CFE23EFC4
+
+com.apple.xpc.launchd|2026-12-24 18:12:43.900824 <Notice>: Darwin Bootstrapper Version 7.0.0: Sat Nov 14 19:01:33 PST 2026; root:libxpc_executables-3298.60.20~71/launchd/RELEASE_ARM64E
+
+com.apple.xpc.launchd|2026-12-24 18:12:43.953521 <Notice>: boot-args = rd=md0 -restore -noprogress -nobsdmgroot serial=3 -v wdt=-1 keepsyms=1
+
+com.apple.xpc.launchd|2026-12-24 18:12:43.961472 <Notice>: Restore environment starting.
+
+com.apple.xpc.launchd|2026-12-24 18:12:44.232439 (system) <Notice>: entering ondemand mode
+
+com.apple.xpc.launchd|2026-12-24 18:12:44.258031 (system) <Notice>: created
+
+skip attaching fsw to lo0 using legacy TX model
+
+--- QEMU notes
+1 pflash_write: Unimplemented flash cmd sequence (offset 00000000004ffff8, wcycle 0x0 cmd 0x0 value 0x5e43baa0)
+[try 3 took 233 s]

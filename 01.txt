@@ -1,0 +1,15 @@
+942c002 Rig: QEMU from MacPorts on Intel, Homebrew compiles it there
+scripts/probe/install-qemu.sh: line 11: auth[@]: unbound variable
+MacPorts: https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+--->  Activating qemu @11.2.0_0+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc
+--->  Updating database of binaries
+--->  Scanning binaries for linking errors
+--->  No broken files found.
+--->  No broken ports found.
+QEMU emulator version 11.2.0
+[QEMU ready at 188 s]
+src/main.m:77:5: error: call to undeclared function 'chmod'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   77 |     chmod(disk.fileSystemRepresentation, 0644);
+      |     ^
+1 error generated.
+[try 1 took 198 s]
