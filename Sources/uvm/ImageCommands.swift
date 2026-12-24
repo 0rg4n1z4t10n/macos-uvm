@@ -173,7 +173,9 @@ struct Build: AsyncParsableCommand {
     @Argument(help: "Context directory (default: current directory).") var context: String = "."
 
     func run() async throws {
-        try requireMacOS()
+        #if !os(macOS)
+        throw UVMError("building images needs macOS")
+        #endif
         let store = try openStore()
         var dir = URL(fileURLWithPath: (context as NSString).expandingTildeInPath).standardizedFileURL
         if let example {
