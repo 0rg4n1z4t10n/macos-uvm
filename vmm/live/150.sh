@@ -1,7 +1,7 @@
 # Again with room found for the second check: hand-over to launchd with a kernel whose network driver takes Apple's entitlement and ours: does the network come back, with a small set of recovery's services.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1
-[ -f node-dev ] || cp "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$(command -v node)")" node-dev
+cp "$(ls -d ~/actions-runner/cached/externals/node2*/bin/node | tail -1)" node-dev
 putnode() { uc exec -- /bin/sh -c 'mkdir -p /Volumes/x && { mount | grep -q Volumes/x || mount_tmpfs -s 200000000 /Volumes/x; }'; uc put node-dev /Volumes/x/node; uc exec -- /bin/chmod 755 /Volumes/x/node; }
 try() { echo "== $1"; uc --wait 20 exec --timeout 100 -- /bin/sh -c 't() { s=$(perl -MTime::HiRes=time -e "print time" 2>/dev/null || date +%s); "$@" 2>&1 | head -2 | cut -c1-150; echo "   ^ $*" | cut -c1-120; }
   t /Volumes/x/node --version; t curl -sS -m 10 -o /dev/null -w "%{http_code} name %{time_namelookup} s, all %{time_total} s\n" https://github.com; t defaults read /System/Library/CoreServices/SystemVersion ProductVersion

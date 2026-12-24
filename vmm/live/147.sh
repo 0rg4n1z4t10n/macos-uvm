@@ -1,7 +1,7 @@
 # amfid as nearly the only job of launchd on demand, started in the background while commands and the network go on: which jobs a Developer ID signed program needs, and when it runs.
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 export UNCOMPRESS=System/Library/dyld NETKEY=$KEY KCBOOT=1
-[ -f node-dev ] || cp "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$(command -v node)")" node-dev
+cp "$(ls -d ~/actions-runner/cached/externals/node2*/bin/node | tail -1)" node-dev
 since() { python3 -c 'import sys, time; print("%6.2f s %s" % (time.time() - float(open("vm/t1").read()), sys.argv[1]))' "$1"; }
 prep() { uc exec -- /bin/sh -c 'mkdir -p /Volumes/x; mount_tmpfs -s 700000000 /Volumes/x'; uc put node-dev /Volumes/x/n; }
 node() { uc exec --timeout 20 -- /bin/sh -c 'cd /Volumes/x; rm -f node; cp n node; chmod 755 node; ./node --version 2>&1; echo " exit $?"' 2>&1 | tr '\n' ' '; }
