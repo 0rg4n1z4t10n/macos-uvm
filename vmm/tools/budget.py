@@ -27,7 +27,7 @@ class Start:
     def __init__(self, log):
         text = open(log + ".txt").read().split("\n")
         self.t0 = float(text[0])
-        self.marks = [(int(m[1]) / 1e9 * 1e3, m[2]) for m in (re.search(r"mark +(\d+) us .*\) (.*)", line) for line in text) if m]
+        self.marks = [(int(m[1]) / 1e3, m[2]) for m in (re.search(r"mark +(\d+) us .*\) (.*)", line) for line in text) if m]
         host = [line.split() for line in text if re.match(r"(python|end) [\d.]+$", line)]
         self.host = [(float(t) - self.t0, what) for what, t in host]
         with gzip.open(log + ".prof.json.gz", "rt") as f:
