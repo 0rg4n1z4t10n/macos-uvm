@@ -221,7 +221,7 @@ __attribute__((used, noreturn)) void start(void)
 	 * 8: they go on with what is needed later,
 	 * 16: but after the first command, 32: the first two begin with the signatures of the library cache,
 	 * 64: another process does 2, so that uvm-init starts at once, 128: leave out the rest of the cache's signature,
-	 * 256: hand it over at once, beside uvm-init's start. */
+	 * 256: hand it over only after the first command. */
 	int ahead = choice("uvm.warm=", 31);
 	if (ahead & 2 && (!(ahead & 64) || fork_() == 0)) {
 		warm(ADVISE, 0, 0);
@@ -244,7 +244,7 @@ __attribute__((used, noreturn)) void start(void)
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
 		if (first && !(ahead & 128) && fork_() == 0) {
-			sign_all(ahead & 256);
+			sign_all(!(ahead & 256));
 			SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 		}
 		do {

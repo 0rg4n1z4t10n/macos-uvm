@@ -20,13 +20,13 @@ state() { # NAME: which hashes the kernel has, and whether a hardened program ru
   guest $1 "chmod 755 /tmp/signed /tmp/hardened; sysctl vm.cs_system_enforcement vm.cs_process_enforcement; /tmp/signed $C $C.01; cat /var/run/uvm-signed; /tmp/hardened localhost > /tmp/h 2>&1; echo hardened: \$?; head -3 /tmp/h; /usr/bin/perl -e 'print \"perl\n\"'; /usr/bin/curl -sS -o /dev/null -w '%{http_code}\n' https://github.com" 2>&1 | cut -c1-200
 }
 echo "== never the second part"; LIMIT=30 HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1 uvm.warm=159 uvm.hold=0" one hfs-never-90; grep -q "hfs-never-90 .*command\|hfs-never-90 .*now " log/rows.txt || { down hfs-never-90; echo "still does not start"; exit 1; }; state hfs-never-90; down hfs-never-90
-echo "== with the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1 uvm.warm=287" one hfs-later-90; sleep 3; state hfs-later-90; down hfs-later-90
+echo "== with the second part"; HFS=hfslater BOOT_ARGS="$KCARGS cs_enforcement_disable=1" one hfs-later-90; sleep 3; state hfs-later-90; down hfs-later-90
 echo "== today's"; HFS=hfsall BOOT_ARGS="$KCARGS" one hfs-all-90; state hfs-all-90; down hfs-all-90
 turns() { # ROUNDS VARIANTS: starts in turns
   local r i v n; k=($2); n=${#k[@]}
   for r in $1; do for ((i = 0; i < n; i++)); do
     v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfsall a=""
-    case $v in held) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287";; later) HFS=hfslater a="cs_enforcement_disable=1 uvm.hold=0";; beside) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287 uvm.hold=0";; old) a=uvm.beside=0;; apple) HFS=hfsnet;; esac
+    case $v in held) HFS=hfslater a=cs_enforcement_disable=1;; later) HFS=hfslater a="cs_enforcement_disable=1 uvm.warm=287 uvm.hold=0";; beside) HFS=hfslater a="cs_enforcement_disable=1 uvm.hold=0";; old) a=uvm.beside=0;; apple) HFS=hfsnet;; esac
     HFS=$HFS BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; ${3:-net} hfs-$v-$r
     [ $HFS != hfslater ] || echo "SIGNED hfs-$v-$r $(guest hfs-$v-$r 'cat /var/run/uvm-signed' 2>&1)"
     [ "$r" != 97 ] || guest hfs-$v-$r 'cat /usr/local/uvm/changed; L=/usr/local/uvm/lookup; $L github.com dns.google ipv6.google.com no-such-name.invalid 192.0.2.7 localhost; echo "== no server answers"; echo nameserver 192.0.2.1 > /etc/resolv.conf; $L example.com' > log/176-$v.txt 2>&1
