@@ -1,0 +1,2 @@
+uvm-vmm: powering off a VM left running (826167f60e)
+uvm-vmm: uvm's own preparation 0.47 s, uvm-start to the guest agent's answer 5.37 s (try 1)

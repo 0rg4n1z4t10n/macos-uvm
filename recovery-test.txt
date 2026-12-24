@@ -1,0 +1,88 @@
+0.0.4
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 130.6 s
+booting the recovery VM (vmm)
+guest shell ready after 142.1 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+built local/recovery-test:latest in 218.9 s
+local/recovery-test:latest
+PASS: build (219.0 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   2.1 GiB  2026-12-24T23:24:54Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "boardID" : "Mac-0CFF9C7C2B63DF8D",
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "b04dd4a1bd24814581b91f1e24d1a0347b1867c7042df2ccb37523174c960557",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "dc4531794b4e016643c933c6700ff4d89b15b513e7cd212cc840b12ace06ab91",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 13.4 s
+steps 1-2 from cache
+built local/recovery-test:latest in 13.4 s
+local/recovery-test:latest
+PASS: cached rebuild (13.6 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  4-9B50B1/bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  4-9B50B1/built.txt (41 bytes, sha256 cada9d35571c)
+  4-9B50B1/uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  4-9B50B1/uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+PASS: push --dry-run lists the layer's files, no Apple files
+hello from macOS 15.8.3 recovery, x86_64
+timing: image 0.01s, clone 0.01s, start (vmm) 27.84s, boot 0.02s, command 2.91s, stop 25.22s, total 56.01s
+boot timeline: kernel at +26.30s, agent started +27.30s, agent answered +27.86s (macOS 15.8.3)
+uvm: the VM stopped with an error: VM backend exited with status 9: uvm-vmm: uvm's own preparation 25.24 s, uvm-start to the guest agent's answer 2.52 s (try 1)
+FAIL: run COMMAND: exit code 7 comes back (56.1 s)
+PASS: run COMMAND: output comes back
+hello from macOS 15.8.3 recovery, x86_64
+uvm: the VM stopped with an error: VM backend exited with status 9: uvm-vmm: uvm's own preparation 0.60 s, uvm-start to the guest agent's answer 4.21 s (try 1)
+FAIL: the build step's file is in the pulled image
+shell-42
+uvm: the VM stopped with an error: VM backend exited with status 9: uvm-vmm: uvm's own preparation 0.68 s, uvm-start to the guest agent's answer 3.01 s (try 1)
+FAIL: stdin reaches the command
+hello from macOS 15.8.3 recovery, x86_64
+uvm: the VM stopped with an error: VM backend exited with status 9: uvm-vmm: uvm's own preparation 0.38 s, uvm-start to the guest agent's answer 5.35 s (try 1)
+FAIL: the layer's bin folder is on PATH (uvm-layer.json)
+rt
+PASS: run -d
+copied 15 bytes to rt:/Volumes/uvmwork/cp-in.txt
+PASS: cp into the instance (its own writable disk)
+PASS: cp out of the instance
+PASS: stop through the agent (90.6 s)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
