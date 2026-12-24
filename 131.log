@@ -1,0 +1,10 @@
+== 131
+	Indexing disabled.
+/System/Volumes/Preboot:
+	Indexing disabled.
+ %CPU COMMAND
+ 71.1 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -P -u -w -c 4 -m 4G -s 0:0,hostbridge
+ 27.1 /usr/libexec/lsd
+ 13.2 /usr/libexec/sysmond
+ps: stdout: Broken pipe
+[exit 0 after 7 s]

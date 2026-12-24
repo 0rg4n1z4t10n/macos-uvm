@@ -1,0 +1,10 @@
+== 130
+bins-0e4031d39ef1-49c0777b81f8
+START t-plain at 04:17:01
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/runner/work/macos-uvm/macos-uvm/out/vm/t0'
+MARKS t-plain        VCPU=47 EBVER=3584 LKC=4381 LKFS=12637 XNU=12889
+START t-until at 04:21:22

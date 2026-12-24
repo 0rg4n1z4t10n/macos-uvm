@@ -1,0 +1,12 @@
+== 132
+START t-plain-2 at 04:20:43
+    sleep 0.05;
+done; sudo python3 "$here/vsock.py" -d "$VMDIR" -w 240 'echo' > /dev/null 2>&1 && python3 -c 'import time; print(time.time())' > "$VMDIR/vsock.t" )
+ROW t-plain-2             -      -      -      -      - vsock      -  | PID1=1 FB=0 FWNAME=BHYVE-min UVM_VMM_TIMELINE=1
+MARKS t-plain-2      
+SILENT t-plain-2: no output at all
+uvm-time: 249.153 main
+uvm-time: 249.995 VM created
+uvm-time: 251.284 memory set up
+Could not open backing file: No such file or directory
+[exit 0 after 90 s]

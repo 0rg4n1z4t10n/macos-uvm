@@ -1,0 +1,14 @@
+04:22:50
+System-wide memory free percentage: 90%
+Pages free:                              530776.
+Pages wired down:                        336834.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+17475   4584  67.5   00:01 /System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/PlugIns/CacheDeleteExtension.appex/Contents/M
+  447  17188  46.4   08:02 /System/Library/PrivateFrameworks/CacheDelete.framework/deleted
+  161  97388  27.0   08:23 /usr/libexec/trustd
+  400  13552  22.1   08:03 /usr/libexec/triald
+17478   6936  12.5   00:01 /System/Applications/Mail.app/Contents/PlugIns/MailCacheDelete.appex/Contents/MacOS/MailCacheDelete -AppleLanguages ("en")
+ps: stdout: Broken pipe
