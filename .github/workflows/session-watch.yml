@@ -1,0 +1,39 @@
+name: Session watch
+
+# Beside each Mac session that a push to vmm/ci/<name>-start begins through
+# mac-session.yml: notices within minutes when GitHub loses the Mac, and starts the
+# session again (vmm/ci/watch-session.sh).
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['vmm/ci/*-start']
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch
+        run: |
+          names=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' | sed -n 's|^vmm/ci/\(.*\)-start$|\1|p')
+          for name in $names; do
+            (
+              for _ in $(seq 60); do
+                for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
+                  gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].name' | grep -qF "$name (ask" || continue
+                  echo "$name: run $run"; exec vmm/ci/watch-session.sh "$run" "$name"
+                done
+                sleep 20
+              done
+              echo "$name: no session with two asks started from this commit"
+            ) &
+          done
+          wait

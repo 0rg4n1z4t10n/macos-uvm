@@ -25,3 +25,11 @@ jobs:
       # "[no check]" in the last commit's message lets a push through a wrong finding.
       - if: ${{ !contains(github.event.head_commit.message, '[no check]') }}
         run: vmm/ci/check.sh --strict
+
+  sessions:
+    name: test-session.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: vmm/ci/test-session.sh

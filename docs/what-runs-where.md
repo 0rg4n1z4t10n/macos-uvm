@@ -79,7 +79,6 @@ What it shows so far:
 - **Others see it too, without any of our code.** The Lima project measured it on GitHub's Intel Macs with QEMU ([lima-vm/lima#5707](https://github.com/lima-vm/lima/pull/5707), read in a copy from November 2026): two VMs at once lost the runner in 15 of 24 jobs, one VM in none of 7; VM size and networking made no difference. The runners are virtual machines themselves, and GitHub gives no guarantee for VMs inside them.
 - **Our VMM isn't needed.** `vmm/tools/hvstress.c` repeats one step of a VM's life at a time. Creating VMs and mapping memory, 200 times each, did no harm. The Mac went silent at the next step, creating vCPUs, or at the one after, running guest code. One run so far.
 - **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
-
 - **It isn't only our logging.** GitHub confirmed all five cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
 - **It follows VM starts, not time.** Sessions that start many VMs lose the Mac about once in 13 starts (20 losses in 267 starts). The Xcode and runner sessions copy far more data and run for hours, but start few VMs: one loss in about six hours and 18 starts, which is about what 1 in 13 predicts.
@@ -88,6 +87,18 @@ What it shows so far:
 - **Not free memory:** 29 MB to 4.4 GB at the end.
 
 **Until a cause or a way round is found:** one VM at a time, the next one only after the old process is gone, results saved after every boot, the most important boots first. Keeping a second VM open does not help.
+
+## Mac sessions that survive a lost Mac
+
+A workflow that calls `mac-session.yml` gets all of this; the scripts stay as they are.
+
+- **Two asks, one Mac:** GitHub starts jobs in no particular order, so the session asks for two Macs, keeps the first (`claim.sh`), and the second ends within seconds. `labels:` says which kinds.
+- **A lost Mac is noticed in five minutes, not 45:** `session-watch.yml` watches the session's log branch from Linux, ends the run when it goes silent and starts it again, three times at most (`watch-session.sh`).
+- **The next Mac carries on:** `live.sh` takes over the logs so far and runs the script that was cut off again. If later scripts need what an earlier one made (a disk, a build), name those scripts in the start file: `setup="014 016"`. The cut-off script's log is kept as `NNN-lost1.log`.
+- **One VM at a time:** `vm-up.sh` and `vmm-boot.sh` wait for the last VM to be gone, and refuse to start a second one (`onevm` in `stopvmm.sh`).
+- **Say `stop`** in a last script when the work is done, so the Mac goes back at once.
+
+`vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
 
 ## To do when the paused streams resume
 
