@@ -1,0 +1,51 @@
+name: Publish the boot test
+
+# Publishes a DMG that "Apple silicon boot test" has built and checked. arm64-boot-test/app/publish holds the version, that
+# run's number and the DMG's SHA-256.
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/app/publish]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the checked build
+        run: |
+          read -r version run sum < arm64-boot-test/app/publish
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .conclusion)" = success
+          echo "COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .head_sha)" >> "$GITHUB_ENV"
+          mkdir out && gh run download "$run" --name macos-boot-test --dir out
+          test "$(ls out)" = "macos-boot-test-$version.dmg"
+          cd out && echo "$sum  macos-boot-test-$version.dmg" | tee SHA256SUMS | sha256sum --check
+      - name: The disk image holds nothing unexpected
+        run: |
+          7z l -slt "out/macos-boot-test-$VERSION.dmg" | tee /tmp/list.txt | grep '^Path = '
+          mkdir /tmp/dmg && 7z x -y -o/tmp/dmg "out/macos-boot-test-$VERSION.dmg" > /dev/null
+          cd /tmp/dmg && find . -type f -size +0 -printf '%s %P\n' | tee /tmp/files.txt
+          sed -E 's/^[0-9]+ //; s#^macOS Boot Test/##' /tmp/files.txt | grep -v '^\[HFS+ Private Data\]\|^\.fseventsd/\|^\.HFS+ Private\|:com\.apple\.' | LC_ALL=C sort > /tmp/found.txt
+          cat > /tmp/expected.txt <<'L'
+          README.md
+          entitlements.plist
+          macOS Boot Test.app/Contents/Helpers/uvm-boot-test
+          macOS Boot Test.app/Contents/Info.plist
+          macOS Boot Test.app/Contents/MacOS/BootTest
+          macOS Boot Test.app/Contents/_CodeSignature/CodeResources
+          sign.sh
+          L
+          diff /tmp/found.txt /tmp/expected.txt
+          test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 1000000
+      - name: Publish as a pre-release
+        run: |
+          gh release create "boot-test-$VERSION" "out/macos-boot-test-$VERSION.dmg" out/SHA256SUMS --target "$COMMIT" \
+            --prerelease --latest=false --title "Boot test $VERSION (test app, Apple silicon)" --notes-file arm64-boot-test/app/release-notes.md
