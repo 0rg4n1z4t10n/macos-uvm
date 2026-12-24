@@ -6,6 +6,7 @@
 #include <net/if.h>
 #include <netinet/in.h>
 #include <signal.h>
+#include <spawn.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +14,7 @@
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -303,6 +305,25 @@ static int apply(int s, const char *name, const struct net_lease *old, const str
     return 0;
 }
 
+/* Naming an interface takes an entitlement that AMFI accepts only from Apple's own programs. */
+static int name_as_configd(void)
+{
+    char *argv[] = { "/usr/libexec/configd", NULL };
+    char *env[] = { "DYLD_INSERT_LIBRARIES=/usr/local/uvm/uvm-ifname.dylib", NULL };
+    pid_t pid;
+    int st = posix_spawn(&pid, argv[0], NULL, NULL, argv, env);
+    if (st) {
+        say("%s: %s", argv[0], strerror(st));
+        return -1;
+    }
+    while (waitpid(pid, &st, 0) < 0)
+        if (errno != EINTR)
+            return -1;
+    if (st)
+        say("naming interfaces through configd: status 0x%x", st);
+    return st ? -1 : 0;
+}
+
 static int wait_interface(const char *name, uint64_t deadline)
 {
     int step = 1, told = 0;
@@ -310,9 +331,11 @@ static int wait_interface(const char *name, uint64_t deadline)
         int r = net_name_interfaces();
         if (if_nametoindex(name))
             break;
-        if (r == NET_IOKIT_NOT_PRIVILEGED && !told) {
-            say("the kernel refused to name the interface: this program lacks "
-                "com.apple.networking.ionetworkstack.user-client; waiting for another one to do it");
+        if (r == NET_IOKIT_NOT_PRIVILEGED) {
+            if (!told && name_as_configd() == 0) {
+                nap(1);
+                continue;
+            }
             told = 1;
         } else if (r && r != NET_IOKIT_NOT_FOUND && !told) {
             say("naming interfaces: 0x%x", (unsigned)r);

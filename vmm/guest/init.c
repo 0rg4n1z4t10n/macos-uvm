@@ -34,7 +34,6 @@
 #include <unistd.h>
 
 #define SELF "/usr/local/uvm/uvm-init"
-#define NET_SELF "/usr/local/uvm/uvm-net"
 #define DATA "/System/Volumes/Data"
 #define TEMPLATE "/System/Library/Templates/Data"
 #define LAUNCHD "/sbin/launchd.apple"
@@ -256,7 +255,7 @@ static struct service {
 } services[] = {
 	{.argv = {SELF, "agent", "--ready", READY_PORT}, .enabled = true},
 	{.argv = {SELF, "dns"}},
-	{.argv = {NET_SELF, "net", "en0"}},
+	{.argv = {SELF, "net", "en0"}},
 	{.argv = {SELF, "disks"}, .once = true},
 	{.argv = {"/bin/bash", "/usr/local/uvm/shell.sh"}},
 };
