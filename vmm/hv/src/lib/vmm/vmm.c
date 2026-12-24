@@ -72,7 +72,6 @@ struct vcpu {
 	pthread_mutex_t lock; /* (o) protects 'state' */
 	pthread_mutex_t state_sleep_mtx;
 	pthread_cond_t state_sleep_cnd;
-	pthread_mutex_t vcpu_sleep_mtx;
 	pthread_cond_t vcpu_sleep_cnd;
 	enum vcpu_state state; /* (o) vcpu state */
 	struct vlapic *vlapic; /* (i) APIC device model */
@@ -208,7 +207,6 @@ vcpu_init(struct vm *vm, int vcpu_id, bool create)
 		vcpu_lock_init(vcpu);
 		pthread_mutex_init(&vcpu->state_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->state_sleep_cnd, NULL);
-		pthread_mutex_init(&vcpu->vcpu_sleep_mtx, NULL);
 		pthread_cond_init(&vcpu->vcpu_sleep_cnd, NULL);
 		vcpu->state = VCPU_IDLE;
 		vcpu->stats = vmm_stat_alloc();
@@ -909,12 +907,8 @@ vm_handle_hlt(struct vm *vm, int vcpuid, bool intr_disabled)
 		 * XXX msleep_spin() cannot be interrupted by signals so
 		 * wake up periodically to check pending signals.
 		 */
-		pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-		vcpu_unlock(vcpu);
 		pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-			&vcpu->vcpu_sleep_mtx, &ts);
-		vcpu_lock(vcpu);
-		pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+			&vcpu->lock, &ts);
 		//msleep_spin(vcpu, &vcpu->mtx, wmesg, hz);
 		vcpu_require_state_locked(vcpu, VCPU_FROZEN);
 		//vmm_stat_incr(vm, vcpuid, VCPU_IDLE_TICKS, ticks - t);
@@ -1042,12 +1036,8 @@ vm_handle_suspend(struct vm *vm, int vcpuid, bool *retu)
 			VCPU_CTR0(vm, vcpuid, "Sleeping during suspend");
 			vcpu_require_state_locked(vcpu, VCPU_SLEEPING);
 
-			pthread_mutex_lock(&vcpu->vcpu_sleep_mtx);
-			vcpu_unlock(vcpu);
 			pthread_cond_timedwait_relative_np(&vcpu->vcpu_sleep_cnd,
-				&vcpu->vcpu_sleep_mtx, &ts);
-			vcpu_lock(vcpu);
-			pthread_mutex_unlock(&vcpu->vcpu_sleep_mtx);
+				&vcpu->lock, &ts);
 			//msleep_spin(vcpu, &vcpu->mtx, "vmsusp", hz);
 
 			vcpu_require_state_locked(vcpu, VCPU_FROZEN);
