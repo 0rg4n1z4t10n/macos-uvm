@@ -95,6 +95,7 @@ if [ -n "${TRIM:-}" ]; then
   for p in usr/libexec/cc_fips_test usr/sbin/BootCacheControl; do [ -e "$sys/$p" ] && sudo cp "$sys/usr/bin/true" "$sys/$p"; done
   rc=$sys/usr/libexec/rc.temporaryDataVolume.sh
   sudo cp "$here/datavolume.sh" "$rc" && sudo chmod 755 "$rc"
+  (cd "$sys/System/Library/Templates/Data" && sudo find . -type d ! -path './private/etc*' -print0) | sudo tee "$sys/usr/local/uvm/folders" > /dev/null
   rc=$sys/System/Library/Templates/Data/private/etc/rc.cdrom.sh
   sudo cp "$here/rc.cdrom.sh" "$rc" && sudo chmod 555 "$rc"
 fi
