@@ -1,4 +1,3 @@
-# The iPhone build again, then signing.
+#now
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-simvm || exit 1
-g -t 1200 "/usr/local/uvm/app.sh device; grep 'Install Failed' /uvm/work/device.log; /usr/local/uvm/sign.sh"
+g -t 600 "$(cat "$T/../guest/probe.sh")"
