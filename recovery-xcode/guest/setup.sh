@@ -30,7 +30,7 @@ if [ -n "$xcode" ]; then
 fi
 [ -n "$runtime" ] && at "$runtime" /uvm/runtime rdonly,noatime
 if [ "$1" = -n ]; then
-  host=$(ipconfig getoption en0 router)
+  for _ in $(seq 60); do host=$(ipconfig getoption en0 router); [ -n "$host" ] && break; sleep 1; done
   [ -n "$2" ] && nfs "$2" /uvm/Xcode.app
   [ -n "$3" ] && nfs "$3" /uvm/runtime
   [ -n "$4" ] && nfs "$4" /uvm/simcaches && rm -rf $CS/Caches && ln -sfn /uvm/simcaches $CS/Caches

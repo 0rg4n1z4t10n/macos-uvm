@@ -71,6 +71,7 @@ jobs:
         run: |
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          git -C "$VMM/.." apply "$GITHUB_WORKSPACE/recovery-xcode/vmm.patch"
           make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
       - name: Scripts from recovery-xcode/live
         env:

@@ -22,7 +22,7 @@ case $1 in
     nohup sleep 100000 > stdin 2> /dev/null & echo $! > stdin-holder.pid
     sudo rm -f /var/db/dhcpd_leases
     export UVM_VMM_TRACE=60 UVM_VMM_TIMEOUT=${LIFE:-14000} UVM_T0; UVM_T0=$(python3 -c 'import time; print(time.time())')
-    nohup sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$CORE" -A -H -P -u -w -W -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
+    nohup sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_TIMEOUT "$CORE" -A -H -P -u -w -c "$CPUS" -m "${MEM}M" -s 0:0,hostbridge \
       -s 2,ahci-hd,"$PWD/oc.cdr" -s 3,ahci-hd,"$root" ${disks[@]+"${disks[@]}"} \
       -s 4,fbuf,w=1280,h=800,dump="$PWD/fb" -s 20,virtio-net -s 31,lpc -l com1,stdio -f bootrom,"$PWD/fw.fd" \
       < stdin 2> vmm.err | nohup python3 "$VMM/ci/ts.py" serial.log > /dev/null 2>&1 & ;;
