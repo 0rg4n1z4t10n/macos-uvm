@@ -1,0 +1,235 @@
+#import "fetch.h"
+#import <Virtualization/Virtualization.h>
+#include <compression.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+NSString *cache_dir(void) {
+    NSString *base = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *d = [base stringByAppendingPathComponent:@"macos-uvm-boot-test"];
+    [NSFileManager.defaultManager createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:nil];
+    return d;
+}
+
+static NSURL *image;
+static uint64_t image_size, downloaded;
+
+static NSData *request(NSString *method, NSString *range, NSHTTPURLResponse **resp) {
+    for (int attempt = 0; attempt < 4; attempt++) {
+        NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:image];
+        r.HTTPMethod = method;
+        r.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+        [r setValue:@"identity" forHTTPHeaderField:@"Accept-Encoding"];
+        if (range) [r setValue:range forHTTPHeaderField:@"Range"];
+        __block NSData *data;
+        __block NSURLResponse *response;
+        __block NSError *error;
+        dispatch_semaphore_t s = dispatch_semaphore_create(0);
+        [[NSURLSession.sharedSession dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *p, NSError *e) {
+            data = d; response = p; error = e;
+            dispatch_semaphore_signal(s);
+        }] resume];
+        dispatch_semaphore_wait(s, DISPATCH_TIME_FOREVER);
+        NSHTTPURLResponse *h = (NSHTTPURLResponse *)response;
+        if (!error && h.statusCode >= 200 && h.statusCode < 300) {
+            if (resp) *resp = h;
+            return data;
+        }
+        fprintf(stderr, "download problem (%ld), trying again\n", (long)h.statusCode);
+        sleep(2);
+    }
+    return nil;
+}
+
+static NSData *get(uint64_t off, uint64_t len) {
+    NSMutableData *all = [NSMutableData dataWithCapacity:len];
+    const uint64_t step = 32 << 20;
+    for (uint64_t o = 0; o < len; o += step) {
+        uint64_t n = MIN(step, len - o);
+        NSHTTPURLResponse *h;
+        NSData *d = request(@"GET", [NSString stringWithFormat:@"bytes=%llu-%llu", off + o, off + o + n - 1], &h);
+        if (h.statusCode != 206 || d.length != n) return nil;
+        [all appendData:d];
+        downloaded += n;
+        if (len > step) { printf("progress %llu of %llu MB\n", (o + n) >> 20, len >> 20); fflush(stdout); }
+    }
+    return all;
+}
+
+static uint64_t le(const uint8_t *p, int n) {
+    uint64_t v = 0;
+    memcpy(&v, p, n);
+    return v;
+}
+
+static NSMutableDictionary<NSString *, NSArray *> *entries;
+
+static int read_directory(void) {
+    NSHTTPURLResponse *h;
+    if (!request(@"HEAD", nil, &h)) return -1;
+    image_size = (uint64_t)h.expectedContentLength;
+    if (image_size < 1 << 20) return -1;
+    uint64_t tail = 128 << 10;
+    NSData *end = get(image_size - tail, tail);
+    const uint8_t *b = end.bytes;
+    if (!b) return -1;
+    int64_t e = (int64_t)tail - 22;
+    while (e >= 0 && le(b + e, 4) != 0x06054b50) e--;
+    if (e < 20) return -1;
+    uint64_t size = le(b + e + 12, 4), off = le(b + e + 16, 4);
+    if (le(b + e - 20, 4) == 0x07064b50) {
+        NSData *z = get(le(b + e - 20 + 8, 8), 56);
+        if (!z || le(z.bytes, 4) != 0x06064b50) return -1;
+        size = le((const uint8_t *)z.bytes + 40, 8);
+        off = le((const uint8_t *)z.bytes + 48, 8);
+    }
+    if (size > 64 << 20) return -1;
+    NSData *dir = get(off, size);
+    if (!dir) return -1;
+    entries = [NSMutableDictionary dictionary];
+    const uint8_t *p = dir.bytes, *stop = p + size;
+    while (stop - p >= 46 && le(p, 4) == 0x02014b50) {
+        uint64_t method = le(p + 10, 2), cs = le(p + 20, 4), us = le(p + 24, 4), lho = le(p + 42, 4);
+        uint64_t nl = le(p + 28, 2), xl = le(p + 30, 2), cl = le(p + 32, 2);
+        if ((uint64_t)(stop - p) < 46 + nl + xl + cl) break;
+        const uint8_t *x = p + 46 + nl, *xe = x + xl;
+        while (xe - x >= 4) {
+            uint64_t id = le(x, 2), l = le(x + 2, 2);
+            const uint8_t *v = x + 4;
+            if (id == 1) {
+                if (us == 0xffffffff) { us = le(v, 8); v += 8; }
+                if (cs == 0xffffffff) { cs = le(v, 8); v += 8; }
+                if (lho == 0xffffffff) lho = le(v, 8);
+            }
+            x += 4 + l;
+        }
+        NSString *name = [[NSString alloc] initWithBytes:p + 46 length:nl encoding:NSUTF8StringEncoding];
+        if (name) entries[name] = @[@(method), @(cs), @(us), @(lho)];
+        p += 46 + nl + xl + cl;
+    }
+    return entries.count ? 0 : -1;
+}
+
+static NSData *decompress(NSData *in, size_t size, compression_algorithm alg) {
+    NSMutableData *out = [NSMutableData dataWithLength:size];
+    size_t n = compression_decode_buffer(out.mutableBytes, size, in.bytes, in.length, NULL, alg);
+    return n == size ? out : nil;
+}
+
+static NSData *extract(NSString *name) {
+    NSArray<NSNumber *> *e = entries[name];
+    if (!e) return nil;
+    uint64_t off = e[3].unsignedLongLongValue;
+    NSData *lh = get(off, 30);
+    if (!lh || le(lh.bytes, 4) != 0x04034b50) return nil;
+    const uint8_t *l = lh.bytes;
+    NSData *raw = get(off + 30 + le(l + 26, 2) + le(l + 28, 2), e[1].unsignedLongLongValue);
+    if (!raw || e[0].intValue == 0) return raw;
+    return e[0].intValue == 8 ? decompress(raw, e[2].unsignedLongLongValue, COMPRESSION_ZLIB) : nil;
+}
+
+static NSURL *ask_apple(void) {
+    dispatch_semaphore_t s = dispatch_semaphore_create(0);
+    __block NSURL *u;
+    [VZMacOSRestoreImage fetchLatestSupportedWithCompletionHandler:^(VZMacOSRestoreImage *r, NSError *e) {
+        if (r) {
+            u = r.URL;
+            printf("image macOS %ld.%ld.%ld build %s\n", r.operatingSystemVersion.majorVersion, r.operatingSystemVersion.minorVersion,
+                   r.operatingSystemVersion.patchVersion, r.buildVersion.UTF8String);
+        } else {
+            fprintf(stderr, "Apple's restore image lookup failed: %s\n", e.localizedDescription.UTF8String);
+        }
+        dispatch_semaphore_signal(s);
+    }];
+    dispatch_semaphore_wait(s, DISPATCH_TIME_FOREVER);
+    return u;
+}
+
+static int store(NSString *part, NSString *path) {
+    NSData *d = extract(path);
+    if (!d) {
+        fprintf(stderr, "couldn't get the %s\n", part.UTF8String);
+        return -1;
+    }
+    blob in = {(uint8_t *)d.bytes, d.length}, pay;
+    char type[5];
+    int lz;
+    size_t raw;
+    if (im4p_payload(in, &pay, type, &lz, &raw) == 0) {
+        d = [NSData dataWithBytes:pay.data length:pay.len];
+        if (lz) d = decompress(d, raw, COMPRESSION_LZFSE);
+        if (!d) {
+            fprintf(stderr, "couldn't unpack the %s\n", part.UTF8String);
+            return -1;
+        }
+    } else {
+        strcpy(type, "raw");
+    }
+    printf("part %s type=%s stored=%llu unpacked=%lu\n", part.UTF8String, type,
+           [entries[path][1] unsignedLongLongValue], (unsigned long)d.length);
+    fflush(stdout);
+    NSString *f = [cache_dir() stringByAppendingPathComponent:[part stringByAppendingString:@".raw"]];
+    return [d writeToFile:f atomically:YES] ? 0 : -1;
+}
+
+int fetch_all(NSString *url_text) {
+    NSString *mark = [cache_dir() stringByAppendingPathComponent:@"complete.txt"];
+    NSString *have = [NSString stringWithContentsOfFile:mark encoding:NSUTF8StringEncoding error:nil];
+    if (have) {
+        printf("%s", have.UTF8String);
+        return 0;
+    }
+    image = url_text ? [NSURL URLWithString:url_text] : ask_apple();
+    if (!image) return -1;
+    if (![image.scheme isEqual:@"https"] || !([image.host isEqual:@"updates.cdn-apple.com"])) {
+        fprintf(stderr, "the restore image isn't on Apple's download server\n");
+        return -1;
+    }
+    if (read_directory()) {
+        fprintf(stderr, "couldn't read the restore image's table of contents\n");
+        return -1;
+    }
+    NSData *bm = extract(@"BuildManifest.plist");
+    NSDictionary *plist = bm ? [NSPropertyListSerialization propertyListWithData:bm options:0 format:nil error:nil] : nil;
+    NSDictionary *pick;
+    for (NSDictionary *id in plist[@"BuildIdentities"]) {
+        NSDictionary *info = id[@"Info"];
+        if (![info[@"DeviceClass"] isEqual:@"vma2macosap"]) continue;
+        printf("identity %s / %s\n", [info[@"Variant"] description].UTF8String, [info[@"RestoreBehavior"] description].UTF8String);
+        if (!pick && [info[@"RestoreBehavior"] isEqual:@"Erase"]) pick = id;
+    }
+    if (!pick) {
+        fprintf(stderr, "no virtual machine entry in the build manifest\n");
+        return -1;
+    }
+    NSDictionary *man = pick[@"Manifest"];
+    for (NSString *k in [man.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
+        NSString *p = man[k][@"Info"][@"Path"];
+        if (p) printf("manifest %s %llu\n", k.UTF8String, [entries[p][2] unsignedLongLongValue]);
+    }
+    NSString *(^path)(NSString *, NSString *) = ^(NSString *a, NSString *b) {
+        return (NSString *)(man[a][@"Info"][@"Path"] ?: man[b][@"Info"][@"Path"]);
+    };
+    if (store(@"kernel", path(@"RestoreKernelCache", @"KernelCache")) || store(@"devicetree", path(@"RestoreDeviceTree", @"DeviceTree")) ||
+        store(@"trustcache", path(@"RestoreTrustCache", @"StaticTrustCache")) || store(@"ramdisk", path(@"RestoreRamDisk", @"RestoreRamDisk")))
+        return -1;
+    NSString *note = [NSString stringWithFormat:@"image version %@ build %@, %llu MB downloaded\n", plist[@"ProductVersion"],
+                      plist[@"ProductBuildVersion"], downloaded >> 20];
+    printf("%s", note.UTF8String);
+    return [note writeToFile:mark atomically:YES encoding:NSUTF8StringEncoding error:nil] ? 0 : -1;
+}
+
+blob map_file(NSString *name) {
+    blob b = {NULL, 0};
+    int fd = open([cache_dir() stringByAppendingPathComponent:name].fileSystemRepresentation, O_RDONLY);
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st)) return b;
+    void *p = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    close(fd);
+    if (p == MAP_FAILED) return b;
+    b.data = p;
+    b.len = (size_t)st.st_size;
+    return b;
+}

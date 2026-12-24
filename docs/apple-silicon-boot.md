@@ -120,4 +120,5 @@ These are Pedro's, and none is settled by the sources.
    that contains either conflicts with that on its face [I]. A manifest that fetches macOS from Apple on the user's Mac doesn't.
 
 ## The test
-A small app that times these stages on a Mac is being built in `arm64-boot-test/`.
+[`arm64-boot-test/`](../arm64-boot-test/README.md) starts the kernel this way and times each stage. It has not run on a Mac with a
+hypervisor yet.

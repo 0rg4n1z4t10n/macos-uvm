@@ -1,0 +1,278 @@
+#include "loader.h"
+#include "dt.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define PAGE 0x4000ull
+#define L2 0x2000000ull
+#define ALIGN(v, a) (((v) + (a)-1) & ~((uint64_t)(a)-1))
+#define FAIL(...) return snprintf(out->error, sizeof out->error, __VA_ARGS__), -1
+
+static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+static uint64_t rd64(const uint8_t *p) { uint64_t v; memcpy(&v, p, 8); return v; }
+
+static int der(const uint8_t **p, const uint8_t *end, uint8_t *tag, const uint8_t **val, size_t *len) {
+    if (end - *p < 2) return -1;
+    *tag = *(*p)++;
+    size_t l = *(*p)++;
+    if (l & 0x80) {
+        unsigned n = l & 0x7f;
+        if (n > 8 || (size_t)(end - *p) < n) return -1;
+        for (l = 0; n--;) l = l << 8 | *(*p)++;
+    }
+    if (l > (size_t)(end - *p)) return -1;
+    *val = *p;
+    *len = l;
+    *p += l;
+    return 0;
+}
+
+int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_size) {
+    const uint8_t *p = in.data, *end = in.data + in.len, *v;
+    uint8_t tag;
+    size_t l;
+    *lzfse = 0;
+    *raw_size = 0;
+    memset(type, 0, 5);
+    if (der(&p, end, &tag, &v, &l) || tag != 0x30) return -1;
+    p = v;
+    end = v + l;
+    if (der(&p, end, &tag, &v, &l) || l != 4 || memcmp(v, "IM4P", 4)) return -1;
+    if (der(&p, end, &tag, &v, &l) || l != 4) return -1;
+    memcpy(type, v, 4);
+    if (der(&p, end, &tag, &v, &l)) return -1;
+    if (der(&p, end, &tag, &v, &l) || tag != 0x04) return -1;
+    payload->data = (uint8_t *)v;
+    payload->len = l;
+    if (l > 4 && !memcmp(v, "bvx", 3)) *lzfse = 1;
+    while (p < end && !der(&p, end, &tag, &v, &l)) {
+        if (tag != 0x30) continue;
+        const uint8_t *q = v, *qe = v + l;
+        if (der(&q, qe, &tag, &v, &l) || der(&q, qe, &tag, &v, &l) || tag != 0x02) continue;
+        size_t n = 0;
+        for (size_t i = 0; i < l; i++) n = n << 8 | v[i];
+        *raw_size = n;
+    }
+    return 0;
+}
+
+#define MH_FILESET 12
+#define LC_SEGMENT_64 0x19
+#define LC_UNIXTHREAD 0x5
+#define LC_UUID 0x1b
+#define LC_FILESET_ENTRY 0x80000035u
+
+static void entry_range(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t slide, uint64_t *lo, uint64_t *hi) {
+    *lo = *hi = 0;
+    if (fileoff + 32 > klen || rd32(k + fileoff) != 0xfeedfacf) return;
+    uint32_t n = rd32(k + fileoff + 16);
+    uint64_t off = fileoff + 32;
+    for (uint32_t i = 0; i < n && off + 72 <= klen; i++, off += rd32(k + off + 4)) {
+        if (rd32(k + off) != LC_SEGMENT_64 || strncmp((const char *)k + off + 8, "__TEXT_EXEC", 16)) continue;
+        *lo = rd64(k + off + 24) + slide;
+        *hi = *lo + rd64(k + off + 32);
+    }
+}
+
+static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
+    const uint8_t *k = in->kernel.data;
+    size_t klen = in->kernel.len;
+    if (klen < 32 || rd32(k) != 0xfeedfacf || rd32(k + 12) != MH_FILESET) FAIL("the kernel isn't a kernel collection");
+    uint32_t ncmds = rd32(k + 16);
+    uint64_t lo = ~0ull, hi = 0, entry = 0, off = 32;
+    for (uint32_t i = 0; i < ncmds; i++, off += rd32(k + off + 4)) {
+        if (off + 8 > klen || rd32(k + off + 4) < 8 || off + rd32(k + off + 4) > klen) FAIL("damaged kernel header");
+        uint32_t c = rd32(k + off);
+        if (c == LC_SEGMENT_64 && rd64(k + off + 32)) {
+            uint64_t va = rd64(k + off + 24), vs = rd64(k + off + 32);
+            if (va < lo) lo = va;
+            if (va + vs > hi) hi = va + vs;
+        } else if (c == LC_UNIXTHREAD) {
+            entry = rd64(k + off + 16 + 32 * 8);
+        } else if (c == LC_UUID) {
+            const uint8_t *u = k + off + 8;
+            snprintf(out->kernel_uuid, sizeof out->kernel_uuid,
+                     "%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X", u[0], u[1], u[2], u[3], u[4], u[5],
+                     u[6], u[7], u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15]);
+        }
+    }
+    if (!entry || lo >= hi) FAIL("no entry point in the kernel");
+
+    uint64_t slide = (uint64_t)in->slide_blocks * L2;
+    uint64_t kc_off = lo % L2;
+    while (kc_off < ALIGN(in->trustcache.len + 8, PAGE) + 2 * PAGE + 0x200000) kc_off += L2;
+    out->kc_pa = m->ram_base + kc_off;
+    out->kc_va = lo + slide;
+    out->virt_base = out->kc_va - kc_off;
+    out->kc_size = ALIGN(hi - lo, PAGE);
+    out->entry_pa = entry - lo + out->kc_pa;
+    if (kc_off + out->kc_size > m->ram_size) FAIL("the kernel doesn't fit in memory");
+
+    off = 32;
+    for (uint32_t i = 0; i < ncmds; i++, off += rd32(k + off + 4)) {
+        uint32_t c = rd32(k + off);
+        if (c == LC_SEGMENT_64) {
+            uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
+            if (!fs) continue;
+            if (fo > klen || fs > klen - fo || va - lo + fs > out->kc_size) FAIL("damaged kernel segment");
+            memcpy(ram + kc_off + (va - lo), k + fo, fs);
+        } else if (c == LC_FILESET_ENTRY && out->nkexts < MAX_KEXTS) {
+            uint32_t s = rd32(k + off + 24);
+            snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
+            entry_range(k, klen, rd64(k + off + 16), slide, &out->kexts[out->nkexts].lo, &out->kexts[out->nkexts].hi);
+            if (out->kexts[out->nkexts].hi) out->nkexts++;
+        }
+    }
+
+    const uint8_t *mem = ram + kc_off;
+    for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
+        if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;
+        if (out->nsites == MAX_SITES) FAIL("more pointer-authentication call sites than expected");
+        out->site_va[out->nsites++] = out->kc_va + o;
+    }
+    return 0;
+}
+
+static void absent(dt_node *n, const char *name) {
+    uint64_t r[2] = {~0ull, ~0ull};
+    if (dt_get(n, name)) dt_set(n, name, r, sizeof r);
+}
+
+static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
+    dt_resolve_placeholders(root);
+    dt_node *chosen = dt_ensure(root, "chosen");
+    dt_set64(chosen, "dram-base", m->ram_base);
+    dt_set64(chosen, "dram-size", m->ram_size);
+    dt_set(chosen, "random-seed", in->seed, sizeof in->seed);
+    dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
+    dt_set32(chosen, "secure-boot", 1);
+    dt_set32(chosen, "effective-security-mode-ap", 1);
+    dt_set32(chosen, "effective-production-status-ap", 1);
+    dt_set32(chosen, "security-domain", 1);
+    dt_set32(chosen, "sepfw-load-at-boot", 0);
+    dt_set32(chosen, "sepfw-never-boot", 1);
+    dt_set32(chosen, "kernel-ctrr-to-be-enabled", 0);
+    dt_setstr(chosen, "firmware-version", "uvm-boot-test");
+    dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
+    dt_setstr(chosen, "boot-type", "remote");
+    dt_setstr(chosen, "osenvironment", "upgrade");
+    dt_set64(chosen, "unique-chip-id", 0x7576u);
+
+    dt_node *asmb = dt_ensure(root, "chosen/asmb");
+    dt_set64(asmb, "lp-sip0", in->sip_flags);
+    dt_set32(asmb, "lp-sip1", (in->sip_flags & 0x800) != 0);
+
+    dt_node *map = dt_ensure(root, "chosen/memory-map");
+    for (uint32_t i = 0; i < map->nprops; i++)
+        if (map->props[i].len == 16) absent(map, map->props[i].name);
+    dt_setrange(map, "TrustCache", l->tc_pa, in->trustcache.len + 8);
+    dt_setrange(map, "DeviceTree", l->dt_pa, l->dt_size);
+    dt_setrange(map, "BootArgs", l->bootargs_pa, PAGE);
+    dt_setrange(map, "RAMDisk", l->ramdisk_pa, in->ramdisk.len);
+
+    dt_setrange(dt_ensure(root, "pram"), "reg", panic_pa, 0x1fc000);
+    dt_remove_child(root, "osenvironments");
+    dt_ensure(root, "defaults");
+
+    dt_node *cpus = dt_path(root, "cpus");
+    if (!cpus || !cpus->nkids) return -1;
+    for (uint32_t i = 0; i < cpus->nkids;) {
+        dt_node *c = cpus->kids[i];
+        if ((int)i >= m->cpus) {
+            char name[64];
+            snprintf(name, sizeof name, "%s", dt_name(c));
+            dt_remove_child(cpus, name);
+            continue;
+        }
+        if (dt_get(c, "timebase-frequency") && dt_get(c, "timebase-frequency")->len == 4)
+            dt_set32(c, "timebase-frequency", (uint32_t)m->timebase);
+        else
+            dt_set64(c, "timebase-frequency", m->timebase);
+        i++;
+    }
+    dt_set32(cpus, "max_cpus", (uint32_t)m->cpus);
+
+    dt_node *io = dt_path(root, "arm-io");
+    dt_prop *ranges = dt_get(io, "ranges");
+    if (!ranges || ranges->len < 24) return -1;
+    uint64_t soc = rd64(ranges->data + 8);
+    dt_node *gic = dt_child(io, "gic");
+    if (!gic) return -1;
+    uint64_t greg[4] = {m->gicd - soc, m->gicd_size, m->gicr - soc, m->gicr_size};
+    dt_set(gic, "reg", greg, sizeof greg);
+    static const char *drop[] = {"gfx", "iosurface-mapper", "avp-ctrr", NULL};
+    for (int i = 0; drop[i]; i++) dt_remove_child(io, drop[i]);
+    if (m->qemu_virt) {
+        for (uint32_t i = 0; i < io->nkids; i++) {
+            dt_node *n = io->kids[i];
+            dt_prop *c = dt_get(n, "compatible"), *reg = dt_get(n, "reg");
+            if (!c || !reg || reg->len < 16) continue;
+            if (strstr((char *)c->data, "pl011")) dt_setrange(n, "reg", m->uart - soc, 0x1000);
+            else if (strstr((char *)c->data, "pl031")) dt_setrange(n, "reg", m->rtc - soc, 0x1000);
+            else if (n != gic) {
+                char name[64];
+                snprintf(name, sizeof name, "%s", dt_name(n));
+                dt_remove_child(io, name);
+                i--;
+            }
+        }
+    }
+    return 0;
+}
+
+int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out) {
+    memset(out, 0, sizeof *out);
+    if (place_kernel(m, in, ram, out)) return -1;
+#define AT(pa) (ram + ((pa)-m->ram_base))
+
+    out->tc_pa = out->kc_pa - ALIGN(in->trustcache.len + 8, PAGE);
+    out->load_start = out->tc_pa - PAGE;
+    uint32_t tc_head[2] = {1, 8};
+    memcpy(AT(out->tc_pa), tc_head, 8);
+    memcpy(AT(out->tc_pa) + 8, in->trustcache.data, in->trustcache.len);
+
+    dt_node *root = dt_parse(in->devicetree.data, in->devicetree.len);
+    if (!root) FAIL("the device tree can't be read");
+    uint64_t usable = m->ram_size - 0x1000000;
+    uint64_t panic_pa = m->ram_base + usable;
+    out->dt_pa = out->kc_pa + out->kc_size;
+    if (fill_tree(m, in, root, out, panic_pa)) {
+        dt_free(root);
+        FAIL("the device tree lacks a node that the kernel needs");
+    }
+    out->dt_size = dt_size(root);
+    out->bootargs_pa = out->dt_pa + ALIGN(out->dt_size, PAGE);
+    out->ramdisk_pa = out->bootargs_pa + PAGE;
+    out->top_pa = out->ramdisk_pa + ALIGN(in->ramdisk.len, PAGE);
+    if (out->top_pa + 0x10000000 > panic_pa) {
+        dt_free(root);
+        FAIL("the guest has too little memory");
+    }
+    fill_tree(m, in, root, out, panic_pa);
+    dt_write(root, AT(out->dt_pa));
+    dt_free(root);
+    memcpy(AT(out->ramdisk_pa), in->ramdisk.data, in->ramdisk.len);
+
+    uint8_t *ba = AT(out->bootargs_pa);
+    memset(ba, 0, PAGE);
+    uint16_t rev[2] = {3, 2};
+    uint64_t dt_va = out->dt_pa - m->ram_base + out->virt_base;
+    uint32_t dt_len = (uint32_t)out->dt_size;
+    memcpy(ba, rev, 4);
+    memcpy(ba + 8, &out->virt_base, 8);
+    memcpy(ba + 16, &m->ram_base, 8);
+    memcpy(ba + 24, &usable, 8);
+    memcpy(ba + 32, &out->top_pa, 8);
+    memcpy(ba + 96, &dt_va, 8);
+    memcpy(ba + 104, &dt_len, 4);
+    snprintf((char *)ba + 108, 1024, "%s", in->bootargs);
+    memcpy(ba + 1144, &m->ram_size, 8);
+    return 0;
+}
+
+const char *boot_symbol(const boot_layout *l, uint64_t pc) {
+    for (int i = 0; i < l->nkexts; i++)
+        if (pc >= l->kexts[i].lo && pc < l->kexts[i].hi) return l->kexts[i].name;
+    return NULL;
+}

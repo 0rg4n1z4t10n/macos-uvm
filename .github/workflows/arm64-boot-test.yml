@@ -1,0 +1,31 @@
+name: Apple silicon boot test
+
+on:
+  push:
+    branches: [claude/apple-silicon-boot-wmwqgu]
+    paths: [arm64-boot-test/**, '!arm64-boot-test/**/*.md', .github/workflows/arm64-boot-test.yml]
+
+concurrency:
+  group: arm64-boot-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, and check the loader under emulation
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: arm64-boot-test/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-boot-test
+          path: arm64-boot-test/build/*.dmg
+      - name: Install QEMU on this runner
+        run: brew install --quiet qemu 2>&1 | tail -2
+      - name: Check the loader
+        run: arm64-boot-test/rig/check.sh

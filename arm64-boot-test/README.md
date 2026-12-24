@@ -1,0 +1,36 @@
+# macOS Boot Test
+
+Starts Apple's own virtual machine kernel in a small monitor on Hypervisor.framework, with no Apple firmware in between,
+and times each stage up to the first program. It answers one question: how fast can macOS reach its first program on this
+Mac? Why this route: [docs/apple-silicon-boot.md](../docs/apple-silicon-boot.md).
+
+It doesn't install or start a full macOS. The kernel's only disk is the small restore RAM disk from Apple's macOS restore image.
+
+## What it does on the Mac
+
+- **Downloads:** the kernel, device tree, RAM disk and trust cache, read out of Apple's restore image. The app shows the size first.
+- **Disk:** `~/Library/Caches/macos-uvm-boot-test`. **Remove Files** deletes it.
+- **Permissions:** none. It needs only the public `com.apple.security.hypervisor` entitlement.
+- **Report:** chip, macOS version, timings and the guest kernel's log.
+
+## Signing
+
+The app is signed ad hoc. To sign it with a Developer ID, sign the helper first and keep its entitlement:
+
+```sh
+codesign -f -s "Developer ID Application: …" --options runtime --timestamp \
+  --entitlements app/entitlements.plist "macOS Boot Test.app/Contents/Helpers/uvm-boot-test"
+codesign -f -s "Developer ID Application: …" --options runtime --timestamp "macOS Boot Test.app"
+```
+
+## Apple's kernel is not changed
+
+From macOS 14 the kernel asks the hypervisor for its pointer-authentication keys, and the public framework refuses. The test
+stops the guest at those calls with hardware breakpoints and answers them. `--change-kernel-in-memory` replaces the 19 loops
+in the guest's memory instead. It is off by default and the app never uses it.
+
+## Parts
+
+- `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.
+- `src/vmm.c`: the monitor. `src/probe.c`: what this Mac's hypervisor allows. `src/fetch.m`: the download.
+- `rig/`: starts the same loaded memory under QEMU's emulation on a hosted Mac, which has no hypervisor for guests.

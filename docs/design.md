@@ -72,7 +72,8 @@ image full of UI. Detail and numbers: [boot-time.md](boot-time.md). In short:
 - Two image flavours built from the same IPSW: **build** (SIP off in the guest, launchd trimmed to the services Xcode
   builds and signing need, no auto-login, agent as an early LaunchDaemon; estimate 4-7 s, ~3 s best case) and
   **desktop** (adds a minimal auto-login Aqua session for Simulator and UI tests; slower).
-- Custom kernels, kernel collections and booting without Apple's boot chain are not possible in VZ macOS guests.
+- Booting without Apple's boot chain and third-party kexts are not possible in VZ macOS guests. Custom kernel collections need
+  a guest of macOS 14.4 or later and are unproven on macOS 26 and 27.
 - Builds: Docker-like step cache; a changed step cold boots the build flavour, runs, syncs and stops.
 - Every boot records a timeline (VZ start, kernel, launchd, agent hello) so the number is measured, not guessed.
 

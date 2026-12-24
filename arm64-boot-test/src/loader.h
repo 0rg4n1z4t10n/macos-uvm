@@ -1,0 +1,47 @@
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct {
+    uint8_t *data;
+    size_t len;
+} blob;
+
+typedef struct {
+    uint64_t ram_base, ram_size;
+    uint64_t gicd, gicd_size, gicr, gicr_size;
+    uint64_t uart, rtc;
+    int cpus;
+    uint64_t timebase;
+    int qemu_virt;
+} machine;
+
+typedef struct {
+    blob kernel, devicetree, trustcache, ramdisk;
+    const char *bootargs;
+    uint64_t sip_flags;
+    uint8_t seed[256];
+    unsigned slide_blocks;
+} boot_inputs;
+
+#define MAX_SITES 64
+#define MAX_KEXTS 512
+
+typedef struct {
+    uint64_t entry_pa, bootargs_pa, kc_pa, kc_va, kc_size, tc_pa, dt_pa, dt_size, ramdisk_pa, top_pa, virt_base;
+    uint64_t load_start;
+    int nsites;
+    uint64_t site_va[MAX_SITES];
+    int nkexts;
+    struct { char name[96]; uint64_t lo, hi; } kexts[MAX_KEXTS];
+    char kernel_uuid[40];
+    char error[256];
+} boot_layout;
+
+/* Unwraps an IM4P container; *lzfse is set when the payload still has to be decompressed to *raw_size bytes. */
+int im4p_payload(blob in, blob *payload, char type[5], int *lzfse, size_t *raw_size);
+
+/* Fills `ram` (machine.ram_size bytes, zeroed) with everything the kernel needs. 0 on success. */
+int boot_place(const machine *m, const boot_inputs *in, uint8_t *ram, boot_layout *out);
+
+const char *boot_symbol(const boot_layout *l, uint64_t pc);

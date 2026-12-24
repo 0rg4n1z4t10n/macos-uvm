@@ -1,0 +1,28 @@
+#pragma once
+#include "loader.h"
+#include <Hypervisor/Hypervisor.h>
+#include <stdbool.h>
+
+#define HV_OK(expr) do { \
+    hv_return_t r_ = (expr); \
+    if (r_ != HV_SUCCESS) { \
+        fprintf(stderr, "error: %s returned %#x (%s:%d)\n", #expr, (unsigned)r_, __FILE__, __LINE__); \
+        exit(3); \
+    } \
+} while (0)
+
+typedef struct {
+    bool quiet;
+    bool patch_kernel;
+    int sample_us;
+    int seconds;
+    int after_user_ms;
+} vm_options;
+
+double now_ms(void);
+extern double process_start_ms;
+
+void vm_defaults(machine *m, uint64_t mem_mb, int cpus);
+void vm_create(const machine *m, void *ram);
+int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_options *o);
+int probe_run(void);

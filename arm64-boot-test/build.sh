@@ -1,0 +1,34 @@
+#!/bin/bash
+# Builds build/uvm-boot-test, the app and the DMG. Needs an Apple silicon SDK of macOS 15 or later.
+set -euo pipefail
+cd "$(dirname "$0")"
+VERSION=${VERSION:-0.0.1}
+out=build; rm -rf $out; mkdir -p $out
+flags=(-arch arm64 -mmacosx-version-min=15.0 -O2 -Wall -Wextra -Wno-unused-parameter -DVERSION="\"$VERSION\"")
+clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test src/main.m src/fetch.m src/vmm.c src/probe.c src/loader.c src/dt.c \
+  src/probe_guest.S -framework Foundation -framework Hypervisor -framework Virtualization -lcompression
+app="$out/dmg/macOS Boot Test.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
+sed -e "s/@DOWNLOAD@/${DOWNLOAD:-Several hundred MB}/" -e "s/@DISK@/${DISK:-Several hundred MB}/" app/App.swift > $out/App.swift
+swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
+cp $out/uvm-boot-test "$app/Contents/Helpers/"
+cat > "$app/Contents/Info.plist" <<P
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.0rg4n1z4t10n.macos-uvm.boot-test</string>
+<key>CFBundleName</key><string>macOS Boot Test</string>
+<key>CFBundleExecutable</key><string>BootTest</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$VERSION</string>
+<key>CFBundleVersion</key><string>$VERSION</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+</dict></plist>
+P
+codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
+codesign -s - --force --options runtime --entitlements app/entitlements.plist "$app/Contents/Helpers/uvm-boot-test"
+codesign -s - --force --options runtime "$app"
+codesign --verify --deep --strict "$app"
+cp README.md $out/dmg/ 2>/dev/null || true
+hdiutil create -quiet -volname "macOS Boot Test" -srcfolder $out/dmg -ov -format UDZO "$out/macos-boot-test-$VERSION.dmg"
+ls -l $out

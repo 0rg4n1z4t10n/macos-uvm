@@ -46,9 +46,11 @@ the auto-login GUI session, Spotlight and friends. That is the part we can cut.
 
 - `VZMacOSBootLoader` has no kernel, ramdisk or boot-args options and must use Apple's AVPBooter → iBoot →
   kernelcache chain [V, Apple docs].
-- **Custom kernels and kernel collections can't boot in macOS guests.** In a guest, `bputil`/`kmutil` can't talk to
-  the SEP to configure custom kernel collections [V, khronokernel 2023-08-18], and Apple answered a feedback that
-  third-party auxiliary kexts are not supported in macOS VMs with no plans to change it [V, UTM issue 4026].
+- **Custom kernel collections: possible on newer guests, unproven on current ones** (corrected 2026-12-24). Guests up to
+  macOS 14.3 refuse them. From 14.4 people report booting them through the guest's recovery, up to about 15.x; nobody has
+  confirmed macOS 26 or 27, or an M4 or M5 host [V]. Third-party auxiliary kexts are still not supported in macOS VMs, and
+  Apple says it has no plans to change that [V, UTM issue 4026]. See
+  [apple-silicon/custom-kernels.md](apple-silicon/custom-kernels.md).
 - **A graphics device is mandatory.** A macOS guest with no graphics device doesn't get past early startup [V, GhostVM
   issue 273]. "Headless" means no window, not no display.
 - **Trimming launchd needs SIP off in the guest.** With SIP on, launchd ignores `launchctl disable` for Apple's
@@ -129,7 +131,7 @@ recommended for this project unless Pedro wants a research spike with a go/no-go
 ### Not possible
 
 - A ~3 s cold boot of a stock macOS image with a GUI session.
-- Custom or development kernels, kernel collections or third-party boot kexts in VZ macOS guests.
+- Third-party boot kexts in VZ macOS guests, and custom kernel collections in guests older than macOS 14.4.
 - A macOS guest without a graphics device.
 - Booting real macOS through VZ without AVPBooter/iBoot (the PCC research VM's custom ROM path needs Apple-private
   entitlements and a research-only licence [V, apple/security-pcc]).
