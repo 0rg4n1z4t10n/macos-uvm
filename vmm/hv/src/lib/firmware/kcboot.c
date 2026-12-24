@@ -312,7 +312,7 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
-/* The one call in the function from START to END that goes to TARGET. */
+/* The one call in the code from START to END that goes to TARGET. */
 static uint8_t *
 call_to(uint64_t start, uint64_t end, uint64_t target)
 {
@@ -330,9 +330,9 @@ call_to(uint64_t start, uint64_t end, uint64_t target)
 	return found == 1 ? place : NULL;
 }
 
-/* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page. */
+/* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
 static uint64_t
-text_end(const uint8_t *kc, uint64_t inside, size_t size)
+text_end(const uint8_t *kc, uint64_t inside, size_t size, uint64_t *start)
 {
 	const uint8_t *mh = kernel_header(kc), *lc = mh + 32;
 
@@ -347,6 +347,7 @@ text_end(const uint8_t *kc, uint64_t inside, size_t size)
 				end = section_end;
 		}
 		end = (end + 15) & ~15ull;
+		*start = vmaddr;
 		if (end <= inside || end + size > vmaddr + vmsize || end + size - KERNEL_BASE > lowmem)
 			return 0;
 		for (size_t n = 0; n < size; n++) {
@@ -370,22 +371,22 @@ free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
 {
 	/* push %rbp; mov %rsp, %rbp; mov $ms, %edi; call _IOSleep; pop %rbp; jmp _vm_free_delayed_pages */
 	uint8_t code[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0}, *call;
-	static const char *const names[] = {"_kernel_bootstrap_thread", "_vm_free_delayed_pages", "_IOSleep"};
-	uint64_t at[3], end[3], room;
+	static const char *const names[] = {"_vm_free_delayed_pages", "_IOSleep"};
+	uint64_t at[2], end[2], text = 0, room;
 	int32_t to_room, to_sleep, to_pages;
 
-	for (int i = 0; i < 3; i++)
+	for (int i = 0; i < 2; i++)
 		if (!symbol_range(kc, kc_size, names[i], &at[i], &end[i]) || at[i] < KERNEL_BASE || end[i] - KERNEL_BASE > lowmem) {
 			fprintf(stderr, "kcboot: no symbol %s, pages are freed as usual\n", names[i]);
 			return;
 		}
-	if ((room = text_end(kc, at[0], sizeof(code))) == 0 || (call = call_to(at[0], end[0], at[1])) == NULL) {
+	if ((room = text_end(kc, at[0], sizeof(code), &text)) == 0 || (call = call_to(text, room, at[0])) == NULL) {
 		fprintf(stderr, "kcboot: %s, pages are freed as usual\n", room == 0 ? "no room" : "no single call");
 		return;
 	}
-	to_room = (int32_t)(room - (at[0] + (uint64_t)(call - (uint8_t *)gpa(at[0] - KERNEL_BASE)) + 5));
-	to_sleep = (int32_t)(at[2] - (room + 14));
-	to_pages = (int32_t)(at[1] - (room + sizeof(code)));
+	to_room = (int32_t)(room - (text + (uint64_t)(call - (uint8_t *)gpa(text - KERNEL_BASE)) + 5));
+	to_sleep = (int32_t)(at[1] - (room + 14));
+	to_pages = (int32_t)(at[0] - (room + sizeof(code)));
 	memcpy(code + 5, &ms, 4);
 	memcpy(code + 10, &to_sleep, 4);
 	memcpy(code + 16, &to_pages, 4);
