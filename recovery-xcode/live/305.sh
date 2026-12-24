@@ -1,5 +1,4 @@
 cd "$OUT"; R=$GITHUB_WORKSPACE/recovery-xcode; T=$R/tools; g=$T/gsh.py
-$g -t 10 '(WAIT=1200 bash /usr/local/uvm/simboot.sh; echo "simboot: rc 0") > /tmp/simboot.txt 2>&1 < /dev/null & echo started'
-$T/watch.sh /tmp/simboot.txt 20 /tmp/bs.txt; $g -t 60 -o log/shot305.png 'cat /uvm/tmp/shot.png'
-$g -t 10 '(bash /usr/local/uvm/app.sh test > /tmp/test.txt 2>&1 < /dev/null &) ; echo started'
-$T/watch.sh /tmp/test.txt 25
+export NORUNTIME=1; $T/boot.sh "$PWD/runtime.raw,ro" "$PWD/xcode.dmg"; grep -a "UVM-INIT" vm/serial.log
+tar -C $R -czf app.tgz app; $g -i app.tgz 'cd /uvm; rm -rf app; tar xz; uptime; ls app; ls /var/root/Library/Developer/CoreSimulator/Devices'
+$g -t 10 '(bash /usr/local/uvm/app.sh sim > /tmp/sim.txt 2>&1 < /dev/null &) ; echo started'

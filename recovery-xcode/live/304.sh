@@ -1,3 +1,3 @@
-cd "$OUT"; R=$GITHUB_WORKSPACE/recovery-xcode; T=$R/tools; g=$T/gsh.py
-$T/watch.sh /tmp/sim.txt 14
-$g -t 60 'grep -B3 -A12 "Install Failed" /uvm/work/sim.log | cut -c1-200 | head -30; DEVELOPER_DIR=/uvm/Xcode.app/Contents/Developer xcodebuild -checkFirstLaunchStatus; echo "first launch status rc $?"'
+#now
+cd "$OUT"; pkill -f cmd-303; pkill -f vm.sh; $GITHUB_WORKSPACE/recovery-xcode/tools/vm.sh stop; ls -la *.raw *.dmg
+while pgrep -f cmd-301.sh > /dev/null; do sleep 2; done; ls -la *.raw *.dmg; tail -5 log/301.log; df -h . | tail -1
