@@ -21,6 +21,15 @@ echo "$sha  $tgz" | shasum -a 256 -c - > /dev/null || { echo "layer: checksum mi
 rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"
+# Recovery enforces library validation: a process may only load libraries
+# with its own Team ID. The runner's programs and its .NET libraries are signed
+# differently, so sign them all ad hoc (no Team ID) on the host.
+n=0
+while IFS= read -r -d '' f; do
+  file -b "$f" | grep -q Mach-O || continue
+  codesign -f -s - "$f" 2> /dev/null && n=$((n + 1))
+done < <(find "$dir/actions-runner/bin" -type f -print0)
+echo "layer: $n runner files signed ad hoc"
 
 case ${GIT:-clt} in
   clt)
@@ -38,10 +47,25 @@ esac
 # runner already runs as root.
 mkdir -p "$dir/tools/bin"
 if [ "${GIT:-clt}" = clt ]; then
-  for t in gzip gunzip zcat bzip2 bunzip2 du shasum zip; do
+  for t in gzip gunzip zcat bzip2 bunzip2 du zip; do
     [ -e "/usr/bin/$t" ] && cp "/usr/bin/$t" "$dir/tools/bin/$t"
   done
 fi
 install -m 755 "$here/guest/sudo" "$dir/tools/bin/sudo"
+# Recovery's Perl lacks the modules /usr/bin/shasum needs; this one uses Node.
+rm -f "$dir/tools/bin/shasum"
+install -m 755 "$here/guest/shasum" "$dir/tools/bin/shasum"
+install -m 644 "$here/guest/shasum.js" "$dir/tools/bin/shasum.js"
+ln -sf shasum "$dir/tools/bin/sha256sum"; ln -sf shasum "$dir/tools/bin/sha1sum"
+# Addresses for GitHub's hosts, resolved on this host, for VMs without name
+# lookups yet (net-dns.sh puts them in /etc/hosts).
+: > "$dir/hosts"
+for h in github.com api.github.com codeload.github.com objects.githubusercontent.com raw.githubusercontent.com \
+         pipelines.actions.githubusercontent.com results-receiver.actions.githubusercontent.com \
+         broker.actions.githubusercontent.com pkg.actions.githubusercontent.com ghcr.io; do
+  a=$(dscacheutil -q host -a name "$h" 2>/dev/null | awk '/^ip_address:/ {print $2; exit}')
+  [ -n "$a" ] && echo "$a $h" >> "$dir/hosts"
+done
+echo "layer: $(wc -l < "$dir/hosts" | tr -d ' ') host addresses"
 install -m 755 "$here/guest/runner-env.sh" "$here/guest/run-job.sh" "$here/guest/uvm-run.sh" "$here/guest/net-dns.sh" "$dir/"
 du -sh "$dir" | awk '{print "layer: " $1}'

@@ -1,0 +1,18 @@
+#!/bin/bash
+# shasum / sha256sum stand-in for Recovery, whose Perl lacks Digest::SHA's
+# dependencies. Supports -a 1|224|256|384|512, files or stdin, and -c.
+L=$(cd "$(dirname "$0")/../.." && pwd)
+node=$(ls "$L"/actions-runner/externals/node*/bin/node 2>/dev/null | head -1)
+algo=1; case $(basename "$0") in sha256sum) algo=256 ;; sha1sum) algo=1 ;; esac
+check=""; files=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -a) algo=$2; shift 2 ;;
+    -a*) algo=${1#-a}; shift ;;
+    -c|--check) check=1; shift ;;
+    -b|-t|-U|-0|--binary|--text) shift ;;
+    --) shift; files+=("$@"); break ;;
+    *) files+=("$1"); shift ;;
+  esac
+done
+exec "$node" "$(dirname "$0")/shasum.js" "$algo" "${check:-0}" ${files[@]+"${files[@]}"}
