@@ -287,6 +287,9 @@ starts, so a session stays near eight.
 With the kernel thread's boot arguments and FRESH_MEMORY (kboot 061, one Mac, virtio-blk, interleaved):
 2 GB 5.48 s, 4 GB 6.04 and 6.38 s, 8 GB 6.21 and 6.54 s, against 7.80 and 8.25 s for 4 GB without them.
 Memory size now costs about 0.3 s per doubling instead of about 3 s; these are direct-boot.sh's defaults.
+On a slow Mac (kboot 063) the same defaults gave 8.9 to 10.5 s, and direct-boot.sh itself 8.65 s from the command
+with the collection cached. With the shorter driver list too (kboot 069): 5.7 to 7.2 s, and 5.43 s with the
+process-1 thread's static process 1 (PID1=uvm, not a default yet). Boot flags 0x49 and 0x79 measured the same.
 
 The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
 serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s
