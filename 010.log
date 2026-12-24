@@ -1,0 +1,106 @@
+== 10
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/rec/hfs made in 53 s:  "disk": {"volume": "D544F04E-7265-82EC-9704-CD0D5AB0D28C", "disk": 2192080896, "files": 47447, "folders": 12729, "links": 6245, "hostBytes": 1992006573, "ownBytes": 25589630, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}}
+/Users/runner/work/macos-uvm/macos-uvm/out/rec/disk.img: media=D544F04E-7265-82EC-9704-CD0D5AB0D28C
+total 402192
+-rwxr-xr-x  1 root  wheel  restricted             66125824 Nov  5 07:31 BootKernelExtensions.kc
+-rw-r--r--  1 root  wheel  restricted                  702 Nov  5 07:31 BootKernelExtensions.kc.elides
+-rwxr-xr-x  1 root  wheel  restricted,compressed 373112832 Nov  5 07:31 SystemKernelExtensions.kc
+-rw-r--r--  1 root  wheel  restricted,compressed       702 Nov  5 07:31 SystemKernelExtensions.kc.elides
+de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c  /System/Library/KernelCollections/BootKernelExtensions.kc
+de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c  rec/boot.kc
+-- /System/Library/KernelCollections/BootKernelExtensions.kc
+cpu 0x1000007 type 12 uuid 7282e8a16c753055cb910343b88c45d4, 211 bundles
+  com.apple.driver.AppleACPIPlatform com.apple.driver.AppleACPIButtons com.apple.driver.AppleACPIEC com.apple.driver.usb.networking com.apple.driver.AppleVirtIO com.apple.filesystems.hfs.kext com.apple.filesystems.hfs.encodings.kext com.apple.iokit.IONetworkingFamily com.apple.iokit.IOPCIFamily com.apple.iokit.IOStorageFamily com.apple.filesystems.apfs com.apple.filesystems.lifs com.apple.filesystems.tmpfs
+-- rec/boot.kc
+cpu 0x1000007 type 12 uuid 7282e8a16c753055cb910343b88c45d4, 211 bundles
+  com.apple.driver.AppleACPIPlatform com.apple.driver.AppleACPIButtons com.apple.driver.AppleACPIEC com.apple.driver.usb.networking com.apple.driver.AppleVirtIO com.apple.filesystems.hfs.kext com.apple.filesystems.hfs.encodings.kext com.apple.iokit.IONetworkingFamily com.apple.iokit.IOPCIFamily com.apple.iokit.IOStorageFamily com.apple.filesystems.apfs com.apple.filesystems.lifs com.apple.filesystems.tmpfs
+ROW rec-1          6.10 6.24 2.94 | guest: start 2.479807 process-1 1.775578 init 1.997413 mounted 2.482878 services 2.498674 data 2.534175 net 2.681 agent start 2.540540 listen 2.547501 now 2.553447
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW hostkc         5.84 5.95 2.76 | guest: start 2.249306 process-1 1.650221 init 1.842656 mounted 2.252137 services 2.266565 data 2.308555 net 2.431 agent start 2.314006 listen 2.324018 now 2.329865
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+kern.uuid: 747934E9-FD01-36AB-8E97-06A578AB22F9
+kern.osversion: 
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-d4ccb92edfd5 made in 81 s:  "disk": {"volume": "E98DE0C1-F466-8EFD-AE53-AEC911055CBF", "disk": 24679682048, "files": 291559, "folders": 157936, "links": 15246, "hostBytes": 23530149115, "ownBytes": 150996398, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}}}
+uvm-vmm 8280: disk.map, system-id 9524d39b15a20734020cb15bc1afdb4d, serial in /Users/runner/work/macos-uvm/macos-uvm/out/vm-map/serial.log
+
+real	1m27.368s
+user	0m7.573s
+sys	0m38.057s
+total 538200
+-rwxr-xr-x  1 runner  staff   66125824 Dec 24 22:27 boot-net.kc
+-rw-------  1 runner  staff  209418982 Dec 24 22:27 disk.map
+-rw-r--r--  1 runner  staff        548 Dec 24 22:27 image.json
+-rw-r--r--  1 runner  staff         48 Dec 24 22:27 netkey
+-rw-r--r--  1 runner  staff       2699 Dec 24 22:26 spec
+ROW live-1         8.61 8.81 8.30 | guest: start 7.566646 process-1 3.456086 init 4.520747 mounted 7.573108 services 7.585297 data 7.673259 net 7.833 agent start 7.677925 listen 7.682947 now 7.687648
+kcboot: kext list 222462 bytes, was 4326396 (48 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+Filesystem  1M-blocks  Used Available Capacity iused      ifree %iused  Mounted on
+root_device     23534 23534         0   100%  464741 4294502538    0%   /
+/: .nofollow .resolve .vol Applications bin cores dev etc Library opt private sbin System tmp Users usr var Volumes  /System/Library: .localized Accessibility Accounts Address Book Plug-Ins AppIntents AppleMediaServices AppleUSBDevice Assets AssetsV2 AssetTypeDescriptors Assistant Audio Automator AWD BridgeSupport CacheDelete Caches CardKit Classroom Colors ColorSync Components Compositions ConfigurationProfiles CoreAccessories CoreImage CoreServices CryptoTokenKit DarwinDirectory DefaultsConfigurations Desktop Pictures DeviceOMatic DifferentialPrivacy DigitalSeparation DirectoryServices Display Displays DistributedEvaluation DoNotDisturb DriverExtensions DTDs DuetActivityScheduler DuetExpertCenter DuetKnowledgeBase dyld ExtensionKit Extensions FDR FeatureFlags Filesystems Filters Fonts Frameworks GeoServicesData Graphics HIDPlugins iCloudSettings IdentityServices Image Capture total 9687560
+-rwxr-xr-x  1 0  admin  867020800 Nov  5 07:31 dyld_shared_cache_x86_64h
+-rwxr-xr-x  1 0  admin  801320960 Nov  5 07:31 dyld_shared_cache_x86_64h.01
+-rwxr-xr-x  1 0  admin  786419712 Nov  5 07:31 dyld_shared_cache_x86_64h.02
+-rwxr-xr-x  1 0  admin  750174208 Nov  5 07:31 dyld_shared_cache_x86_64h.03
+-rwxr-xr-x  1 0  admin  761827328 Nov  5 07:31 dyld_shared_cache_x86_64h.04
+-rwxr-xr-x  1 0  admin  775786496 Nov  5 07:31 dyld_shared_cache_x86_64h.05
+-rwxr-xr-x  1 0  admin  215351296 Nov  5 07:31 dyld_shared_cache_x86_64h.06
+-rwxr-xr-x  1 0  admin    1162192 Nov  5 07:31 dyld_shared_cache_x86_64h.atlas
+-rwxr-xr-x  1 0  admin     965305 Nov  5 07:31 dyld_shared_cache_x86_64h.map
+true runs
+zsh runs
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+xcode-select: error: No developer tools were found and no install could be requested (possibly because there is no active GUI session).
+If developer tools are located at a non-default location on disk, use `sudo xcode-select --switch path/to/Xcode.app` to specify the Xcode that you wish to use for command line developer tools.
+Use `xcode-select --install` to install the standalone command line developer tools, or visit http://adc.apple.com to download Xcode or the standalone command line tools installation package.
+See `man xcode-select` for more details.
+No user exists for uid 0
+     914
+ROW live-2         7.30 7.48 6.79 | guest: start 5.695196 process-1 3.014156 init 3.169068 mounted 5.714521 services 5.761961 data 5.982280 net 6.104 agent start 5.988321 listen 5.994864 now 6.006907
+kcboot: kext list 222462 bytes, was 4326396 (56 ms)
+kcboot: no __LINKEDIT in memory (12 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-2          4.41 4.69 3.75 | guest: start 2.873644 process-1 1.959275 init 2.372127 mounted 2.877221 services 2.900197 data 2.954714 net 3.187 agent start 2.961003 listen 2.965816 now 2.973058
+kcboot: kext list 222462 bytes, was 4326396 (77 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+/dev/disk1s1       324  208       101    68% 2247663 1064579000    0%   /System/Volumes/Data
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-10.sh: line 29:  9501 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' 400 "$H/hostbase.sh" image image small
+
+real	6m40.157s
+user	0m0.370s
+sys	0m3.159s
+ls: image: No such file or directory
+du: image: No such file or directory
+[exit 1 after 678 s]

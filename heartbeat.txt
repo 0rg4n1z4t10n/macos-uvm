@@ -1,0 +1,14 @@
+22:43:36
+System-wide memory free percentage: 90%
+Pages free:                                4217.
+Pages wired down:                        357435.
+Pages stored in compressor:               11668.
+Pages occupied by compressor:                80.
+/dev/disk1s5s1   325Gi    10Gi    89Gi    11%    426k  937M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+29761  45708 119.6   01:04 /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/build/hostfs copy speed.map speed.img speed.sums
+    1  21056  50.5   22:33 /sbin/launchd
+  991  33548  29.2   20:45 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd4154180949
+29735  11656  19.5   01:05 /System/Library/PrivateFrameworks/DiskImages.framework/Resources/diskimages-helper -uuid 8FDEBB14-57F6-4DD9-A036-8E54BDCA38
+ 3723   1352   4.9   19:55 /bin/bash vmm/ci/live.sh
+ps: stdout: Broken pipe
