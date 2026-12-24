@@ -1,2 +1,2 @@
-filled 1 +sleep
-command 1 +own +pci uvm.net=0 uvm.disks=0
+quiet 1 serial=0 +own +pci uvm.net=0 uvm.disks=0
+every-device 1 +full +own +pci uvm.net=0 uvm.disks=0

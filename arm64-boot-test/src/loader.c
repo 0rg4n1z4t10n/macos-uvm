@@ -91,7 +91,7 @@ static uint64_t symbol_in(const uint8_t *k, size_t klen, uint64_t fileoff, const
     return 0;
 }
 
-/* Image4 clears a dozen nonce slots at each start when the settings store is empty, and sleeps after each write. In its storageWrite
+/* At each start Image4 writes about ten settings, whether or not the store holds them, and polls every 10 ms for the end of each write. In its storageWrite
  * this finds the constant argument of the first call that has one, which is that sleep. */
 static void find_nonce_sleep(const uint8_t *k, size_t klen, uint64_t fileoff, uint64_t lo, boot_layout *out) {
     uint64_t va = symbol_in(k, klen, fileoff, "_storageWrite"), at = 0;
@@ -183,46 +183,11 @@ static void absent(dt_node *n, const char *name) {
 #define NVRAM_BANK 0x10000u
 
 /* An empty store in the V3 format; the kernel panics without one. */
-static uint32_t crc32_of(const uint8_t *p, size_t n) {
-    uint32_t c = ~0u;
-    while (n--) {
-        c ^= *p++;
-        for (int i = 0; i < 8; i++) c = c >> 1 ^ (0xedb88320 & -(c & 1));
-    }
-    return ~c;
-}
-
-static uint8_t *put_variable(uint8_t *at, const char *name, const uint8_t *data, uint32_t len) {
-    static const uint8_t system_guid[16] = {0x40, 0xa0, 0xdd, 0xd2, 0x77, 0xf8, 0x43, 0x92, 0xb4, 0xa3, 0x1e, 0x73, 0x04, 0x20, 0x65, 0x16};
-    uint32_t words[3] = {7, (uint32_t)strlen(name) + 1, len}, crc = crc32_of(data, len);
-    memcpy(at, (uint8_t[]){0xaa, 0x55, 0x7f, 0}, 4);
-    memcpy(at + 4, words, 12);
-    memcpy(at + 16, system_guid, 16);
-    memcpy(at + 32, &crc, 4);
-    memcpy(at + 36, name, words[1]);
-    memcpy(at + 36 + words[1], data, len);
-    return at + 36 + words[1] + len;
-}
-
-/* Image4 writes these itself when they are missing, and sleeps 10 ms after each one. */
-static void put_nonces(uint8_t *at, const uint8_t *random) {
-    static const char *slots[NONCE_SLOTS] = {"krn.dvdi", "krn.cptx", "krn.c1bt", "krn.c1sm", "krn.c1gn", "krn.c1er", "krn.c1ab", "krn.c1al"};
-    uint8_t zine[66] = {1}, slot[37] = {0};
-    memcpy(zine + 1, random, 48);
-    zine[65] = 48;
-    at = put_variable(at, "krn.zine", zine, sizeof zine);
-    for (int i = 0; i < NONCE_SLOTS; i++) {
-        memcpy(slot + 5, random + 48 + 16 * i, 16);
-        at = put_variable(at, slots[i], slot, sizeof slot);
-    }
-}
-
-static void set_nvram(dt_node *chosen, const uint8_t *nonces) {
+static void set_nvram(dt_node *chosen) {
     uint8_t *b = malloc(NVRAM_BANK);
     memset(b, 0xff, NVRAM_BANK);
     uint32_t head[6] = {0x4e565633, NVRAM_BANK, 1, 0x00015afe, 0x4000, 0xc000};
     memcpy(b, head, sizeof head);
-    if (nonces) put_nonces(b + sizeof head, nonces);
     dt_set(chosen, "nvram-proxy-data", b, NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-size", NVRAM_BANK);
     dt_set32(chosen, "nvram-bank-count", 2);
@@ -275,7 +240,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_setstr(chosen, "osenvironment", "upgrade");
     dt_set64(chosen, "unique-chip-id", 0x7576u);
 
-    set_nvram(chosen, in->nonces);
+    set_nvram(chosen);
 
     dt_node *manifest = dt_ensure(root, "chosen/manifest-properties");
     dt_set64(manifest, "ECID", 0x7576u);
