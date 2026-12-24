@@ -39,6 +39,8 @@ static const struct form {
 	{ "test r/m8, imm8", 0, 0, 0xf6, 0, 1, BYTE, AF },
 	{ "test r/m, imm", 0, 0, 0xf7, 0, 4, 0, AF },
 	{ "bt r/m, imm8", 0, 0x0f, 0xba, 4, 1, 0, UNDEF_BT },
+	{ "push r/m", 0, 0, 0xff, 6, 0, STACK, 0 },
+	{ "pop r/m", 0, 0, 0x8f, 0, 0, STACK, 0 },
 	{ "movups x, m", 0, 0x0f, 0x10, -1, 0, SSE, 0 },
 	{ "movups m, x", 0, 0x0f, 0x11, -1, 0, SSE, 0 },
 	{ "movupd x, m", 0x66, 0x0f, 0x10, -1, 0, SSE, 0 },

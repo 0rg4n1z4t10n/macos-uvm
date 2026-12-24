@@ -1388,7 +1388,7 @@ emulate_stack_op(void *vm, int vcpuid, uint64_t mmio_gpa, struct vie *vie,
 		 *   override prefix (66H).
 		 */
 		stackaddrsize = 8;
-		size = vie->opsize_override ? 2 : 8;
+		size = vie->opsize == 2 ? 2 : 8;
 	} else {
 		/*
 		 * In protected or compability mode the 'B' flag in the
