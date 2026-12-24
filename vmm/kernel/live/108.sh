@@ -1,6 +1,6 @@
 # Memory: how its size and the way the host backs it change the boot. Three rounds, interleaved.
 # "fast" is the firmware thread's uvm-vmm-core (branch claude/fast-firmware-d8azl1).
-cd "$OUT"
+cd "$OUT"; "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$GITHUB_WORKSPACE/vmm/kernel/kc.sh" put vm/uvmrec.cdr kc/apple.kc > /dev/null
 T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W)
 git clone -q --depth 1 -b claude/fast-firmware-d8azl1 "https://github.com/$GITHUB_REPOSITORY" fast && git -C fast log -1 --oneline

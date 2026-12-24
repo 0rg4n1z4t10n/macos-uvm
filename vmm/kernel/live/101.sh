@@ -6,13 +6,10 @@ K="$GITHUB_WORKSPACE/vmm/kernel"
 sw_vers; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h / | tail -1; xcodebuild -version
 "$K/kdk.sh" | tee kdkroot.txt || exit 1
 . ./kdkroot.txt; df -h / | tail -1; ls "$KDKROOT/System/Library/Kernels"
-h=$(find "$(xcrun --show-sdk-path)/System/Library/Frameworks/Hypervisor.framework" -name 'hv_vcpu*.h' -o -name 'hv.h' | sort -u); grep -n -B22 "hv_vcpu_run_until" $h | head -70
-echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"
+sudo mdutil -a -i off > /dev/null 2>&1
 "$GITHUB_WORKSPACE/vmm/ci/trial.sh" first REBUILD=1 PID1=1 FB=0 NET=1 VSOCK=1 VMM_FLAGS=-W
 "$GITHUB_WORKSPACE/vmm/ci/vmsh.py" -t 60 'kmutil showloaded 2>/dev/null | sed -E "s/ +/ /g" | cut -d" " -f7- ' > log/loaded.txt; wc -l log/loaded.txt
-"$GITHUB_WORKSPACE/vmm/ci/vmsh.py" -t 60 'sw_vers; ls /System/Library/Extensions | wc -l; ls /System/Library/Extensions/apfs.kext/Contents/MacOS 2>&1'
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
-mkdir -p kc; "$K/kc.sh" get vm/uvmrec.cdr kc/apple.kc
-python3 "$K/kcinfo.py" kc/apple.kc --kdk "$KDKROOT" --names > log/apple-kc.txt; head -20 log/apple-kc.txt; tail -1 log/apple-kc.txt
-kmutil create --help > log/kmutil-help.txt 2>&1
-python3 "$K/kcset.py" "$KDKROOT" "$K/sets/minimal.txt" --out kc/minimal.txt
+mkdir -p kc prof; "$K/kc.sh" get vm/uvmrec.cdr kc/apple.kc
+awk '{print $1}' log/loaded.txt | grep '^com\.apple' | grep -v '^com\.apple\.kpi\.' > kc/loaded.txt
+python3 "$K/kcset.py" "$KDKROOT" "$K/sets/minimal.txt" --out kc/minimal.txt | tail -1; wc -l kc/*.txt
