@@ -1,0 +1,399 @@
+From fcba73b23675a6db30e17fcadfe6db5b86250fd7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:06:18 +0000
+Subject: [PATCH] uvm: timeline marks at OpenCore's stages, at the kernel
+ collection's open and at large reads and allocations by boot.efi
+
+Tags (value): OCST start, OCCF config read, OCCP CPU scanned, OCNV NVRAM,
+OCPR protocols, OCDR drivers loaded, OCCN controllers connected, AJRD
+apfs.efi read (bytes), AJLD loaded, AJST started, OCJS JumpStart done, OCUE
+UEFI set up, OCAC ACPI, OCPL SMBIOS and DataHub, OCBT boot management, OCSC
+default entry found, OCSI boot.efi starts, KCOP kernel collection opened,
+KCRD read by OpenCore (bytes, 0 if left alone), KCPR patched (bytes),
+RD_B/RD_E a read of 64 KiB or more (bytes), ALPG/ALAT an allocation of
+1 MiB or more by boot.efi (pages, page number), OCXB/OCXE ExitBootServices.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Application/OpenCore/OpenCore.c               | 10 +++
+ Include/Acidanthera/Library/UvmTime.h         | 64 +++++++++++++++++++
+ .../OcAfterBootCompatLib/ServiceOverrides.c   | 10 +++
+ Library/OcApfsLib/OcApfsConnect.c             |  4 ++
+ .../OcBootManagementLib/OcBootManagementLib.c |  2 +
+ Library/OcMainLib/OpenCoreKernel.c            |  4 ++
+ Library/OcMainLib/OpenCoreUefi.c              |  7 ++
+ Library/OcVirtualFsLib/VirtualFile.c          | 28 +++++++-
+ 8 files changed, 128 insertions(+), 1 deletion(-)
+ create mode 100644 Include/Acidanthera/Library/UvmTime.h
+
+diff --git a/Application/OpenCore/OpenCore.c b/Application/OpenCore/OpenCore.c
+index da2fa1b..88eb993 100644
+--- a/Application/OpenCore/OpenCore.c
++++ b/Application/OpenCore/OpenCore.c
+@@ -23,6 +23,7 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+ #include <Protocol/VMwareDebug.h>
+ 
+ #include <Library/OcMainLib.h>
++#include <Library/UvmTime.h>
+ 
+ #include <Library/DebugLib.h>
+ #include <Library/OcDebugLogLib.h>
+@@ -96,6 +97,7 @@ OcStartImage (
+               LaunchInText ? EfiConsoleControlScreenText : EfiConsoleControlScreenGraphics
+               );
+ 
++  UvmMark ("OCSI", 0);
+   Status = gBS->StartImage (
+                   ImageHandle,
+                   ExitDataSize,
+@@ -132,10 +134,13 @@ OcMain (
+     return;
+   }
+ 
++  UvmMark ("OCCF", 0);
+   OcCpuScanProcessor (&mOpenCoreCpuInfo);
++  UvmMark ("OCCP", 0);
+ 
+   DEBUG ((DEBUG_INFO, "OC: OcLoadNvramSupport...\n"));
+   OcLoadNvramSupport (Storage, &mOpenCoreConfiguration);
++  UvmMark ("OCNV", 0);
+   DEBUG ((DEBUG_INFO, "OC: OcMiscMiddleInit...\n"));
+   OcMiscMiddleInit (
+     Storage,
+@@ -147,20 +152,24 @@ OcMain (
+     );
+   DEBUG ((DEBUG_INFO, "OC: OcLoadUefiSupport...\n"));
+   OcLoadUefiSupport (Storage, &mOpenCoreConfiguration, &mOpenCoreCpuInfo, mOpenCoreBooterHash);
++  UvmMark ("OCUE", 0);
+   DEBUG_CODE_BEGIN ();
+   DEBUG ((DEBUG_INFO, "OC: OcMiscLoadSystemReport...\n"));
+   OcMiscLoadSystemReport (&mOpenCoreConfiguration, mStorageHandle);
+   DEBUG_CODE_END ();
+   DEBUG ((DEBUG_INFO, "OC: OcLoadAcpiSupport...\n"));
+   OcLoadAcpiSupport (&mOpenCoreStorage, &mOpenCoreConfiguration);
++  UvmMark ("OCAC", 0);
+   DEBUG ((DEBUG_INFO, "OC: OcLoadPlatformSupport...\n"));
+   OcLoadPlatformSupport (&mOpenCoreConfiguration, &mOpenCoreCpuInfo);
++  UvmMark ("OCPL", 0);
+   DEBUG ((DEBUG_INFO, "OC: OcLoadDevPropsSupport...\n"));
+   OcLoadDevPropsSupport (&mOpenCoreConfiguration);
+   DEBUG ((DEBUG_INFO, "OC: OcMiscLateInit...\n"));
+   OcMiscLateInit (Storage, &mOpenCoreConfiguration);
+   DEBUG ((DEBUG_INFO, "OC: OcLoadKernelSupport...\n"));
+   OcLoadKernelSupport (&mOpenCoreStorage, &mOpenCoreConfiguration, &mOpenCoreCpuInfo);
++  UvmMark ("OCBT", 0);
+ 
+   if (mOpenCoreConfiguration.Misc.Security.EnablePassword) {
+     mOpenCorePrivilege.CurrentLevel = OcPrivilegeUnauthorized;
+@@ -289,6 +298,7 @@ UefiMain (
+   OC_BOOTSTRAP_PROTOCOL            *Bootstrap;
+   EFI_DEVICE_PATH_PROTOCOL         *AbsPath;
+ 
++  UvmMark ("OCST", 0);
+   DEBUG ((DEBUG_INFO, "OC: Starting OpenCore...\n"));
+ 
+   //
+diff --git a/Include/Acidanthera/Library/UvmTime.h b/Include/Acidanthera/Library/UvmTime.h
+new file mode 100644
+index 0000000..434f88e
+--- /dev/null
++++ b/Include/Acidanthera/Library/UvmTime.h
+@@ -0,0 +1,64 @@
++/** @file
++  Timeline marks for uvm-vmm: port 0xB1D8 takes a value, port 0xB1D4 a
++  four-character tag, and the VMM logs both with its own clock. Without the VMM
++  (port 0xB1D0 does not answer "UVMB") nothing is written. UVM_TIME_DEBUGCON
++  writes the tags to a QEMU isa-debugcon at 0xB1D4 instead; the host-side tools
++  (EFIUSER) write nothing.
++**/
++
++#ifndef UVM_TIME_H
++#define UVM_TIME_H
++
++#define UVM_PORT_MAGIC  0xB1D0
++#define UVM_PORT_MARK   0xB1D4
++#define UVM_PORT_VALUE  0xB1D8
++#define UVM_MAGIC       0x424D5655U
++
++STATIC inline
++VOID
++UvmOut32 (
++  IN UINT16  Port,
++  IN UINT32  Value
++  )
++{
++  __asm__ __volatile__ ("outl %0, %1" : : "a" (Value), "Nd" (Port));
++}
++
++STATIC inline
++VOID
++UvmMark (
++  IN CONST CHAR8  *Tag,
++  IN UINT64       Value
++  )
++{
++ #if defined (EFIUSER)
++  (VOID)Tag;
++  (VOID)Value;
++ #elif defined (UVM_TIME_DEBUGCON)
++  UINT32  Index;
++
++  for (Index = 0; Index < 4; ++Index) {
++    __asm__ __volatile__ ("outb %0, %1" : : "a" (Tag[Index]), "Nd" ((UINT16)UVM_PORT_MARK));
++  }
++
++  (VOID)Value;
++ #else
++  STATIC UINT32  mMagic;
++
++  if (mMagic == 0) {
++    __asm__ __volatile__ ("inl %1, %0" : "=a" (mMagic) : "Nd" ((UINT16)UVM_PORT_MAGIC));
++  }
++
++  if (mMagic != UVM_MAGIC) {
++    return;
++  }
++
++  UvmOut32 (UVM_PORT_VALUE, (UINT32)Value);
++  UvmOut32 (
++    UVM_PORT_MARK,
++    (UINT32)(UINT8)Tag[0] | ((UINT32)(UINT8)Tag[1] << 8U) | ((UINT32)(UINT8)Tag[2] << 16U) | ((UINT32)(UINT8)Tag[3] << 24U)
++    );
++ #endif
++}
++
++#endif // UVM_TIME_H
+diff --git a/Library/OcAfterBootCompatLib/ServiceOverrides.c b/Library/OcAfterBootCompatLib/ServiceOverrides.c
+index d2a2a1d..bfaa3f4 100644
+--- a/Library/OcAfterBootCompatLib/ServiceOverrides.c
++++ b/Library/OcAfterBootCompatLib/ServiceOverrides.c
+@@ -22,6 +22,7 @@
+ #include <IndustryStandard/AppleEfiBootRtInfo.h>
+ 
+ #include <Library/BaseLib.h>
++#include <Library/UvmTime.h>
+ #include <Library/BaseMemoryLib.h>
+ #include <Library/MemoryAllocationLib.h>
+ #include <Library/DevicePathLib.h>
+@@ -524,6 +525,11 @@ OcAllocatePages (
+                                        );
+   }
+ 
++  if ((BootCompat->ServiceState.AppleBootNestedCount > 0) && (NumberOfPages >= EFI_SIZE_TO_PAGES (BASE_1MB))) {
++    UvmMark ("ALPG", NumberOfPages);
++    UvmMark ("ALAT", EFI_ERROR (Status) ? 0 : RShiftU64 (*Memory, EFI_PAGE_SHIFT));
++  }
++
+   DEBUG ((DEBUG_VERBOSE, "OCABC: AllocPages %u 0x%Lx (%u) - %r\n", Type, *Memory, NumberOfPages, Status));
+ 
+   if (!EFI_ERROR (Status)) {
+@@ -1410,6 +1416,8 @@ OcExitBootServices (
+     }
+   }
+ 
++  UvmMark ("OCXB", 0);
++
+   FixRuntimeAttributes (BootCompat, EfiRuntimeServicesData);
+ 
+   //
+@@ -1443,6 +1451,8 @@ OcExitBootServices (
+                                        );
+   }
+ 
++  UvmMark ("OCXE", EFI_ERROR (Status) ? 1 : 0);
++
+   //
+   // Abort on error.
+   //
+diff --git a/Library/OcApfsLib/OcApfsConnect.c b/Library/OcApfsLib/OcApfsConnect.c
+index 01039a2..6392732 100644
+--- a/Library/OcApfsLib/OcApfsConnect.c
++++ b/Library/OcApfsLib/OcApfsConnect.c
+@@ -14,6 +14,7 @@
+ 
+ #include "OcApfsInternal.h"
+ #include <Library/BaseLib.h>
++#include <Library/UvmTime.h>
+ #include <Library/BaseOverflowLib.h>
+ #include <Library/DebugLib.h>
+ #include <Library/MemoryAllocationLib.h>
+@@ -324,11 +325,13 @@ ApfsStartDriver (
+     }
+   }
+ 
++  UvmMark ("AJLD", 0);
+   Status = gBS->StartImage (
+                   ImageHandle,
+                   NULL,
+                   NULL
+                   );
++  UvmMark ("AJST", 0);
+ 
+   if (EFI_ERROR (Status)) {
+     DEBUG ((
+@@ -421,6 +424,7 @@ ApfsConnectDevice (
+   }
+ 
+   Status = InternalApfsReadDriver (PrivateData, &DriverSize, &DriverBuffer);
++  UvmMark ("AJRD", DriverSize);
+   if (EFI_ERROR (Status)) {
+     return Status;
+   }
+diff --git a/Library/OcBootManagementLib/OcBootManagementLib.c b/Library/OcBootManagementLib/OcBootManagementLib.c
+index 4f3021e..a445d38 100644
+--- a/Library/OcBootManagementLib/OcBootManagementLib.c
++++ b/Library/OcBootManagementLib/OcBootManagementLib.c
+@@ -31,6 +31,7 @@
+ #include <Library/MemoryAllocationLib.h>
+ #include <Library/OcAppleKeyMapLib.h>
+ #include <Library/OcBootManagementLib.h>
++#include <Library/UvmTime.h>
+ #include <Library/OcDevicePathLib.h>
+ #include <Library/OcFileLib.h>
+ #include <Library/OcMainLib.h>
+@@ -354,6 +355,7 @@ OcRunBootPicker (
+       BootContext = OcScanForBootEntries (Context);
+     }
+ 
++    UvmMark ("OCSC", 0);
+     //
+     // We have no entries at all or have auxiliary entries.
+     // Fallback to showing menu in the latter case.
+diff --git a/Library/OcMainLib/OpenCoreKernel.c b/Library/OcMainLib/OpenCoreKernel.c
+index fa8c601..27cf9ee 100644
+--- a/Library/OcMainLib/OpenCoreKernel.c
++++ b/Library/OcMainLib/OpenCoreKernel.c
+@@ -15,6 +15,7 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+ #include <Base.h>
+ 
+ #include <Library/OcMainLib.h>
++#include <Library/UvmTime.h>
+ 
+ #include <Library/BaseLib.h>
+ #include <Library/DebugLib.h>
+@@ -1268,6 +1269,7 @@ OcKernelFileOpen (
+     // Kernel loading for fuzzy kernelcache is performed earlier.
+     //
+     if (Kernel == NULL) {
++      UvmMark ("KCOP", 0);
+       Status = OcKernelReadAppleKernel (
+                  This,
+                  *NewHandle,
+@@ -1281,6 +1283,7 @@ OcKernelFileOpen (
+                  &LinkedExpansion,
+                  UseSecureBoot ? mKernelDigest : NULL
+                  );
++      UvmMark ("KCRD", EFI_ERROR (Status) ? 0 : KernelSize);
+ 
+       if (Status == EFI_NOT_FOUND) {
+         (*NewHandle)->Close (*NewHandle);
+@@ -1334,6 +1337,7 @@ OcKernelFileOpen (
+                           ReservedExeSize
+                           );
+ 
++      UvmMark ("KCPR", KernelSize);
+       DEBUG ((DEBUG_INFO, "OC: Prelinked status - %r\n", PrelinkedStatus));
+ 
+       Status = OcGetFileModificationTime (*NewHandle, &ModificationTime);
+diff --git a/Library/OcMainLib/OpenCoreUefi.c b/Library/OcMainLib/OpenCoreUefi.c
+index 9591fa0..42938e0 100644
+--- a/Library/OcMainLib/OpenCoreUefi.c
++++ b/Library/OcMainLib/OpenCoreUefi.c
+@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+ **/
+ 
+ #include <Library/OcMainLib.h>
++#include <Library/UvmTime.h>
+ 
+ #include <Guid/AppleVariable.h>
+ #include <Guid/OcVariable.h>
+@@ -914,6 +915,7 @@ OcLoadUefiSupport (
+   OcUnloadDrivers (Config);
+ 
+   OcReinstallProtocols (Config);
++  UvmMark ("OCPR", 0);
+ 
+   OcImageLoaderInit (Config->Booter.Quirks.ProtectUefiServices, Config->Booter.Quirks.FixupAppleEfiImages);
+ 
+@@ -995,6 +997,7 @@ OcLoadUefiSupport (
+ 
+   if (Config->Uefi.ConnectDrivers) {
+     OcLoadDrivers (Storage, Config, &DriversToConnect, FALSE);
++    UvmMark ("OCDR", 0);
+     DEBUG ((DEBUG_INFO, "OC: Connecting drivers...\n"));
+     if (DriversToConnect != NULL) {
+       OcRegisterDriversToHighestPriority (DriversToConnect);
+@@ -1032,6 +1035,8 @@ OcLoadUefiSupport (
+ 
+   DEBUG_CODE_END ();
+ 
++  UvmMark ("OCCN", 0);
++
+   if (Config->Uefi.Apfs.EnableJumpstart) {
+     OcApfsConfigure (
+       Config->Uefi.Apfs.MinVersion,
+@@ -1047,6 +1052,8 @@ OcLoadUefiSupport (
+       );
+   }
+ 
++  UvmMark ("OCJS", 0);
++
+   OcLoadUefiOutputSupport (Storage, Config);
+ 
+   OcLoadUefiAudioSupport (Storage, Config);
+diff --git a/Library/OcVirtualFsLib/VirtualFile.c b/Library/OcVirtualFsLib/VirtualFile.c
+index f46f982..06ade4d 100644
+--- a/Library/OcVirtualFsLib/VirtualFile.c
++++ b/Library/OcVirtualFsLib/VirtualFile.c
+@@ -15,6 +15,7 @@
+ #include <Uefi.h>
+ 
+ #include <Library/BaseLib.h>
++#include <Library/UvmTime.h>
+ #include <Library/BaseMemoryLib.h>
+ #include <Library/BaseOverflowLib.h>
+ #include <Library/DebugLib.h>
+@@ -149,7 +150,7 @@ VirtualFileDelete (
+ STATIC
+ EFI_STATUS
+ EFIAPI
+-VirtualFileRead (
++VirtualFileReadReal (
+   IN EFI_FILE_PROTOCOL  *This,
+   IN OUT UINTN          *BufferSize,
+   OUT VOID              *Buffer
+@@ -204,6 +205,31 @@ VirtualFileRead (
+                                    );
+ }
+ 
++STATIC
++EFI_STATUS
++EFIAPI
++VirtualFileRead (
++  IN EFI_FILE_PROTOCOL  *This,
++  IN OUT UINTN          *BufferSize,
++  OUT VOID              *Buffer
++  )
++{
++  EFI_STATUS  Status;
++  BOOLEAN     Large;
++
++  Large = (BufferSize != NULL) && (*BufferSize >= BASE_64KB);
++  if (Large) {
++    UvmMark ("RD_B", *BufferSize);
++  }
++
++  Status = VirtualFileReadReal (This, BufferSize, Buffer);
++  if (Large) {
++    UvmMark ("RD_E", *BufferSize);
++  }
++
++  return Status;
++}
++
+ STATIC
+ EFI_STATUS
+ EFIAPI
+-- 
+2.43.0
+

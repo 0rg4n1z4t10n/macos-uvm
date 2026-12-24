@@ -35,6 +35,8 @@ ap.add_argument("--booter-cfg", default=None,
 ap.add_argument("--keep-ec", action="store_true", help="--minimal: keep SSDT-EC.aml")
 ap.add_argument("--no-connect", action="store_true",
                 help="--minimal: UEFI.ConnectDrivers off, for firmware that has already connected the boot disk")
+ap.add_argument("--no-bootstrap", action="store_true",
+                help="make OpenCore.efi itself EFI/BOOT/BOOTx64.efi, with its files beside it, so BOOTx64.efi has nothing to load")
 ap.add_argument("--kexts", default=None, help="default Lilu,VirtualSMC; none with --minimal")
 ap.add_argument("--boot-args", default="-v keepsyms=1 debug=0x100 serial=3 msgbuf=1048576")
 ap.add_argument("--log", default=None, help="default serial, none with --minimal; any of serial, file, screen, comma-separated")
@@ -268,3 +270,8 @@ if a.minimal:
 print("minimal:", a.minimal, "| leaves the KC alone:", a.leave_kc, "| bootercfg:", a.booter_cfg)
 print("boot-args:", nv["Add"][guid]["boot-args"], "| dummy-pm:", a.dummy_pm, "| quirks:", a.quirk, "| text:", a.text_renderer, "| ret:", a.kernel_ret)
 plistlib.dump(cfg, open(os.path.join(oc, "config.plist"), "wb"))
+if a.no_bootstrap:
+    boot_dir = os.path.join(efi, "BOOT")
+    shutil.rmtree(boot_dir)
+    os.rename(oc, boot_dir)
+    os.rename(os.path.join(boot_dir, "OpenCore.efi"), os.path.join(boot_dir, "BOOTx64.efi"))
