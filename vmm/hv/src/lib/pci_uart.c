@@ -64,7 +64,8 @@ pci_uart_write(UNUSED int vcpu, struct pci_devinst *pi, int baridx, uint64_t off
 {
 
 	assert(baridx == 0);
-	assert(size == 1);
+	if (size != 1)
+		return;
 
 	uart_write(pi->pi_arg, (int)offset, (uint8_t)value);
 }
@@ -76,7 +77,8 @@ pci_uart_read(UNUSED int vcpu, struct pci_devinst *pi, int baridx,
 	uint8_t val;
 
 	assert(baridx == 0);
-	assert(size == 1);
+	if (size != 1)
+		return (~0ull);
 
 	val = uart_read(pi->pi_arg, (int)offset);
 	return (val);

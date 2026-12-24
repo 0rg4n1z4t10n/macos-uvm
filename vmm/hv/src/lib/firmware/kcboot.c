@@ -32,8 +32,7 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
-#define LC_UNIXTHREAD 0x5
-#define LC_FILESET_ENTRY 0x80000035
+#define LC_UNIXTHREAD 5
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -198,22 +197,19 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	return 0;
 }
 
-/* The entry point in the commands at MH: a collection made by kmutil doesn't start with _pstart as Apple's does. */
 static uint64_t
-entry_point(const uint8_t *kc, const uint8_t *mh)
+load_file(const char *path, uint64_t to)
 {
-	const uint8_t *lc = mh + 32;
-	uint64_t rip;
-	for (uint32_t i = 0; i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
-		uint32_t cmd = ((const uint32_t *)lc)[0];
-		if (cmd == LC_UNIXTHREAD && (rip = *(const uint64_t *)(lc + 16 + 16 * 8)) != 0)
-			return rip >= KERNEL_BASE ? rip - KERNEL_BASE : rip;
-		if (cmd == LC_FILESET_ENTRY && mh == kc &&
-		    strcmp((const char *)lc + *(const uint32_t *)(lc + 24), "com.apple.kernel") == 0 &&
-		    (rip = entry_point(kc, kc + *(const uint64_t *)(lc + 16))) != 0)
-			return rip;
+	struct stat st;
+	int fd = open(path, O_RDONLY);
+
+	if (fd < 0 || fstat(fd, &st) < 0 || to + (uint64_t)st.st_size + PAGE > lowmem ||
+	    read(fd, gpa(to), (size_t)st.st_size) != st.st_size) {
+		perror(path);
+		exit(1);
 	}
-	return 0;
+	close(fd);
+	return (uint64_t)st.st_size;
 }
 
 uint64_t
@@ -221,7 +217,7 @@ kcboot(void)
 {
 	struct stat st;
 	const uint8_t *kc;
-	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
+	uint64_t lo = ~0ull, hi = 0, mh_vm = 0, entry = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -257,13 +253,21 @@ kcboot(void)
 			}
 			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
 				mh_vm = vmaddr;
+		} else if (cmd == LC_UNIXTHREAD) {
+			entry = *(const uint64_t *)(lc + 16 + 16 * 8);
 		}
 		lc += size;
 	}
-	uint64_t kaddr = lo - KERNEL_BASE, entry = entry_point(kc, kc);
-	if (entry == 0)
-		entry = kaddr;
+	uint64_t kaddr = lo - KERNEL_BASE;
+	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
+	/* UVM_VMM_RAMDISK=FILE: a disk in memory; rd=md0 makes it the root. */
+	uint64_t disk[2] = {area, 0};
+	if (getenv("UVM_VMM_RAMDISK") != NULL) {
+		disk[1] = load_file(getenv("UVM_VMM_RAMDISK"), area);
+		area += (disk[1] + PAGE - 1) & ~(PAGE - 1);
+		disk[1] = area - disk[0];
+	}
 	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
 	uint64_t rtdata_pa = area + 7 * PAGE, rtcode_pa = area + 8 * PAGE, end = area + 9 * PAGE;
 	memset(gpa(area), 0, end - area);
@@ -341,7 +345,9 @@ kcboot(void)
 	dt_str(&t, chosen, "booter-version", "1");
 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
 	dt_u32(&t, chosen, "machine-signature", 0);
-	dt_child(&t, chosen, "memory-map");
+	size_t map = dt_child(&t, chosen, "memory-map");
+	if (disk[1] != 0)
+		dt_prop(&t, map, "RAMDisk", disk, sizeof(disk));
 	size_t efi = dt_child(&t, root, "efi");
 	dt_utf16(&t, efi, "firmware-vendor", vendor);
 	dt_u32(&t, efi, "firmware-revision", 0x10000);
@@ -441,7 +447,7 @@ kcboot(void)
 
 	munmap((void *)(uintptr_t)kc, (size_t)st.st_size);
 	close(fd);
-	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, entry %#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
-	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)entry, (unsigned long long)ba_pa, n, t.len);
+	fprintf(stderr, "kcboot: kernel collection at %#llx-%#llx, boot_args at %#llx, %d memory ranges, device tree %zu bytes\n",
+	    (unsigned long long)kaddr, (unsigned long long)(hi - KERNEL_BASE), (unsigned long long)ba_pa, n, t.len);
 	return entry;
 }

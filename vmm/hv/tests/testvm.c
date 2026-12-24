@@ -20,9 +20,11 @@ vm_init(void)
 
 	if (vm_ram != NULL)
 		return;
-	vm_ram = mmap(NULL, RAM_SIZE, PROT_READ | PROT_WRITE,
+	/* Nothing is mapped right after it. */
+	vm_ram = mmap(NULL, RAM_SIZE + 65536, PROT_NONE,
 		      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	CHECK(vm_ram != MAP_FAILED);
+	CHECK(mprotect(vm_ram, RAM_SIZE, PROT_READ | PROT_WRITE) == 0);
 	for (int i = 0; i < 65521; i++) {
 		x ^= x << 13; x ^= x >> 17; x ^= x << 5;
 		table[i] = table[i + 65521] = (uint8_t)x;
@@ -274,15 +276,6 @@ gvq_intr(struct gvq *q, bool on)
 }
 
 /* Odds and ends */
-
-double
-now_s(void)
-{
-	struct timespec ts;
-
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return ((double)ts.tv_sec + (double)ts.tv_nsec / 1e9);
-}
 
 void msleep(int ms) { usleep((useconds_t)ms * 1000); }
 

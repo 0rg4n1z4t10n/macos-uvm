@@ -12,7 +12,9 @@
 #include <xhyve/pci_emul.h>
 #include <xhyve/virtio.h>
 
+#ifndef RAM_SIZE
 #define RAM_SIZE (96u << 20)
+#endif
 extern uint8_t *vm_ram;
 
 enum irq_mode { IRQ_INTX, IRQ_MSI, IRQ_MSIX };
@@ -64,11 +66,8 @@ void *gvq_get(struct gvq *q, uint32_t *len);
 void gvq_intr(struct gvq *q, bool on);
 bool gvq_pending(struct gvq *q);
 
-#define CHECK(x) do { if (!(x)) { \
-	fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #x); \
-	abort(); } } while (0)
+#include "check.h"
 
-double now_s(void);
 void msleep(int ms);
 /* Position-dependent test data. */
 void pattern(uint32_t seed, uint64_t off, void *buf, size_t len);

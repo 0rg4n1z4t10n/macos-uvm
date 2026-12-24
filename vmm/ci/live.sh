@@ -29,6 +29,15 @@ push() {
   rm -rf "$t"
 }
 
+# Syntax errors in script FILE and the Python in it; fails if there are any.
+sound() {
+  bash -n "$root/$1" 2>&1 || return
+  local found rc
+  found=$(python3 "$root/vmm/ci/check/scripts.py" --live "$root" "$1" 2> /dev/null); rc=$?
+  [ -n "$found" ] && echo "$found"
+  [ -z "$found" ] || [ "$rc" != 1 ]
+}
+
 echo "ready at $(date -u)" > "$OUT/log/ready.txt"; push
 while :; do
   if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
@@ -38,8 +47,13 @@ while :; do
   f=$root/$LIVE_DIR/$(printf %03d $n).sh
   if [ -f "$f" ] && { [ -z "$pid" ] || [ "$(head -1 "$f")" = "#now" ]; }; then
     [ "$(cat "$f")" = stop ] && { echo "stopped by script $n"; break; }
-    log=$OUT/log/$(printf %03d $n).log began=$SECONDS
-    echo "== $n" > "$log"
+    new=$OUT/log/$(printf %03d $n).log
+    echo "== $n" > "$new"
+    if ! sound "${f#"$root/"}" >> "$new"; then
+      printf 'not run: fix it and push it as script %d\n[exit 2 after 0 s]\n' $((n + 1)) >> "$new"
+      cat "$new"; n=$((n + 1)) idle=$SECONDS; push; continue
+    fi
+    log=$new began=$SECONDS
     cp "$f" "$OUT/cmd-$n.sh"
     ( cd "$OUT" && exec bash "$OUT/cmd-$n.sh" ) >> "$log" 2>&1 < /dev/null &
     pid=$!; n=$((n + 1))
@@ -47,6 +61,8 @@ while :; do
   ((SECONDS - beat >= 60)) && { beat=$SECONDS
     { date -u +%T; memory_pressure -Q 2>&1 | tail -1; vm_stat | grep -E "free|wired|compressor"; df -h / | tail -1
       ps -axo pid,rss,%cpu,etime,command -r | head -6 | cut -c1-150; } > "$OUT/log/heartbeat.txt" 2>&1; }
+  echo "$(date -u +%T) $(vm_stat | awk '/Pages (free|wired|purgeable)|File-backed|stored in compressor/ {gsub("\\.", ""); printf "%s %d MB, ", ($0 ~ /free/ ? "free" : $0 ~ /wired/ ? "wired" : $0 ~ /File/ ? "files" : $0 ~ /purge/ ? "purgeable" : "compressed"), $NF * 4096 / 1048576}')" >> "$OUT/log/memory.txt"
+  tail -n 300 "$OUT/log/memory.txt" > "$OUT/memory.tmp" && mv "$OUT/memory.tmp" "$OUT/log/memory.txt"
   push
   [ -z "$pid" ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
   sleep 4
