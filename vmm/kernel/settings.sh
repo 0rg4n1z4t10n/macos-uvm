@@ -8,6 +8,7 @@
 # trim: entries for matching devices that this VM can't have, and keys the kernel doesn't read, taken out of the kext list (linux/KEXT-LIST.md). best: chunk, link and trim.
 # low: best with 512 MB below 4 GB instead of 3, so max_valid_dma_addr isn't needed. early: best with APFS's container not waiting for BSD's start.
 # small: best with smaller tables for vnodes and file events, and without the Xsan partition driver (linux/DISK-WAIT.md).
+# rtc: best with 128 bytes of clock memory instead of 256 (linux/PCI.md).
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
 # The other names are collections that kcdrop.py makes from the shipped one by leaving drivers out of its property lists.
 export UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"
@@ -31,6 +32,7 @@ try() {
     low) best image "low-$2" UVM_VMM_LOWMEM=512 BOOT_ARGS="serial=0 delay_above_gb=1" ;;
     early) best image "early-$2" UVM_VMM_EARLY_CLASSES=AppleAPFSContainerScheme ;;
     small) best image "small-$2" UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" UVM_VMM_DROP_DRIVERS=com.apple.driver.AppleXsanScheme ;;
+    rtc) best image "rtc-$2" UVM_VMM_SMALL_RTC=1 ;;
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
     all) best image "alldrivers-$2" ;;
     *) drop "$1"; best "drop-$1" "$1-$2" ;;
