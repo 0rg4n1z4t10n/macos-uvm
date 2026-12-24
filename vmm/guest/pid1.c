@@ -1,7 +1,7 @@
 /* Process 1 on Intel: a static program, so that no dyld runs in process 1.
  *
  * In process 1 dyld looks for a file behind each of the 1000 libraries in its cache, to tell
- * other processes whether they have to look too (kern.dyld_system_flags). They do unless the
+ * other processes whether they have to look too (kern.dyld_flags). They do unless the
  * root volume is a snapshot, which ours isn't, though it is as read-only as one. This program
  * says so itself, runs uvm-init as its child, and becomes launchd when uvm-init asks for it.
  * It has no libc: Apple has no static one. */
@@ -75,7 +75,7 @@ void *memset(void *p, int c, unsigned long n)
 
 __attribute__((used, noreturn)) void start(void)
 {
-	static const char flags_name[] = "kern.dyld_system_flags";
+	static const char flags_name[] = "kern.dyld_flags";
 	uint64_t flags = FORCE_CUSTOMER_CACHE;
 	SYS(SYS_sysctlbyname, flags_name, sizeof flags_name - 1, 0, 0, &flags, sizeof flags);
 	/* A signal that is ignored still reaches the kqueue. */

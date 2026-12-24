@@ -434,6 +434,22 @@ static void announce(void)
 		start_thread(NULL, ready_thread, NULL);
 }
 
+/* Where the root volume isn't a snapshot, launchd's dyld tells all others to look for a file
+ * behind each of the 1000 cached libraries whenever a program starts. Ours is read-only too. */
+static void no_library_search(void)
+{
+#ifdef __APPLE__
+	const uint64_t root_writable = 1ull << 35;
+	uint64_t flags;
+	size_t size = sizeof(flags);
+	if (sysctlbyname("kern.dyld_flags", &flags, &size, NULL, 0) || !(flags & root_writable))
+		return;
+	flags &= ~root_writable;
+	if (sysctlbyname("kern.dyld_flags", NULL, NULL, &flags, sizeof(flags)))
+		agent_log("kern.dyld_flags: %s", strerror(errno));
+#endif
+}
+
 static int usage(void)
 {
 	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over PIDFILE]\n", stderr);
@@ -474,6 +490,7 @@ int agent_main(int argc, char **argv)
 	}
 	if (!vsock && !unix_path && !mux)
 		return usage();
+	no_library_search();
 
 	/* Pipes for commands must not land on 0 to 2. */
 	while ((fd = open("/dev/null", O_RDWR)) >= 0 && fd < 3)
