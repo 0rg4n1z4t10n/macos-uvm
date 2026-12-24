@@ -307,7 +307,7 @@ static int apply(int s, const char *name, const struct net_lease *old, const str
     return 0;
 }
 
-/* Naming an interface takes an entitlement that AMFI accepts only from Apple's own programs. */
+/* For a driver that wants Apple's entitlement, see README.md. */
 static int name_as_configd(void)
 {
     char *argv[] = { "/usr/libexec/configd", NULL };
