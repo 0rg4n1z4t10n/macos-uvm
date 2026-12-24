@@ -4,6 +4,7 @@
  * restarts any that end, and reaps orphans. Boot arguments:
  *   uvm.net=0        no network and no name lookups
  *   uvm.shell=1      also run the serial console shell (shell.sh)
+ *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 hands process 1 over to Apple's launchd (sbin/launchd.apple).
@@ -59,6 +60,9 @@ static void mark(const char *name)
 		marks_len += (size_t)n;
 }
 
+/* The console is opened for each message: a session leader that had it as its
+ * terminal revokes everyone's descriptors when it exits. Without O_NONBLOCK a
+ * stopped console (^S) would stop process 1. */
 static void say(const char *fmt, ...)
 {
 	char line[512];
@@ -66,8 +70,12 @@ static void say(const char *fmt, ...)
 	va_start(ap, fmt);
 	int n = vsnprintf(line, sizeof line, fmt, ap);
 	va_end(ap);
+	int fd = open("/dev/console", O_WRONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0)
+		return;
 	if (n > 0)
-		(void)!write(2, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1);
+		(void)!write(fd, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1);
+	close(fd);
 }
 
 static const char *bootarg(const char *name, char *out, size_t size)
@@ -95,6 +103,7 @@ static pid_t spawn(char *const argv[])
 	static char *env[] = {"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "HOME=/var/root", "USER=root",
 	    "LOGNAME=root", "SHELL=/bin/bash", "TERM=vt100", NULL};
 	posix_spawnattr_t attr;
+	posix_spawn_file_actions_t files;
 	sigset_t none, all;
 	pid_t pid = -1;
 	sigemptyset(&none);
@@ -104,22 +113,18 @@ static pid_t spawn(char *const argv[])
 	posix_spawnattr_setsigdefault(&attr, &all);
 	posix_spawnattr_setflags(&attr,
 	    POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSID);
-	int err = posix_spawn(&pid, argv[0], NULL, &attr, argv, env);
+	posix_spawn_file_actions_init(&files);
+	posix_spawn_file_actions_addopen(&files, 0, "/dev/console", O_RDWR | O_NOCTTY, 0);
+	posix_spawn_file_actions_adddup2(&files, 0, 1);
+	posix_spawn_file_actions_adddup2(&files, 0, 2);
+	int err = posix_spawn(&pid, argv[0], &files, &attr, argv, env);
+	posix_spawn_file_actions_destroy(&files);
 	posix_spawnattr_destroy(&attr);
 	if (err) {
 		say("UVM-PID1 can't start %s: %s\n", argv[0], strerror(err));
 		return -1;
 	}
 	return pid;
-}
-
-static bool run(char *const argv[])
-{
-	int status = -1;
-	pid_t pid = spawn(argv);
-	while (pid > 0 && waitpid(pid, &status, 0) < 0 && errno == EINTR)
-		;
-	return pid > 0 && status == 0;
 }
 
 static bool copy_file(const char *from, const char *to, mode_t mode)
@@ -180,7 +185,8 @@ static void link_etc(void)
 	DIR *d = opendir(TEMPLATE "/private/etc");
 	for (struct dirent *e; d && (e = readdir(d));) {
 		char a[1024], b[1024];
-		bool copy = false;
+		/* A relative link would lead into the template. */
+		bool copy = e->d_type == DT_LNK;
 		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
 			continue;
 		for (size_t i = 0; i < sizeof own / sizeof *own; i++)
@@ -196,6 +202,16 @@ static void link_etc(void)
 		closedir(d);
 }
 
+/* What mount_tmpfs(8) passes to mount(2). */
+static bool mount_tmpfs(const char *path, uint64_t bytes, uint64_t nodes)
+{
+	uint64_t args[8] = {bytes / (uint64_t)getpagesize(), nodes};
+	if (mount("tmpfs", path, 0, args) == 0)
+		return true;
+	say("UVM-PID1 no RAM volume on %s: %s\n", path, strerror(errno));
+	return false;
+}
+
 static void make_data(void)
 {
 	static const struct {
@@ -205,15 +221,14 @@ static void make_data(void)
 		{"private", 0755}, {"private/tmp", 01777}, {"private/var", 0755},
 		{"private/var/tmp", 01777}, {"private/var/run", 0775}, {"private/var/db", 0755},
 		{"private/var/log", 0755}, {"private/var/root", 0750}, {"private/var/folders", 0755},
-		{"private/var/empty", 0755}, {"private/var/select", 0755}, {"Users", 0755},
+		{"private/var/empty", 0755}, {"private/var/db/mds", 01777}, {"private/var/select", 0755}, {"Users", 0755},
 		{"Users/Shared", 01777}, {"Library", 0755}, {"Applications", 0755}, {"usr", 0755},
 		{"usr/local", 0755}, {"opt", 0755},
 	};
-	char size[32], v[16];
+	char v[16];
 	unsigned long long mb = bootarg("uvm.data", v, sizeof v) ? strtoull(v, NULL, 10) : 0;
-	snprintf(size, sizeof size, "%llu", (mb ? mb : 1024) << 20);
-	if (!run((char *[]){"/sbin/mount_tmpfs", "-s", size, DATA, NULL}))
-		say("UVM-PID1 no Data volume\n");
+	mount_tmpfs(DATA, (mb ? mb : 1024) << 20, 1000000);
+	mount_tmpfs("/Volumes", 32 << 20, 1000);
 	mark("mounted");
 	umask(0);
 	for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
@@ -282,6 +297,15 @@ static void on_signal(int sig)
 		want_halt = 1;
 }
 
+static void hold_low_fds(void)
+{
+	int fd;
+	while ((fd = open("/dev/null", O_RDWR)) >= 0 && fd < 3)
+		;
+	if (fd > 2)
+		close(fd);
+}
+
 /* launchd takes over the services, so ours stop, except an agent that still has
  * connections: it closes its listener and ends with the last of them. If the
  * exec fails, everything starts again; process 1 must never exit. */
@@ -295,16 +319,48 @@ static void to_launchd(void)
 	reap();
 	sigset_t none;
 	sigemptyset(&none);
-	struct sigaction dfl = {.sa_handler = SIG_DFL};
-	for (int sig = 1; sig < NSIG; sig++)
-		sigaction(sig, &dfl, NULL);
+	/* Ignoring a signal drops one that is pending, which would end process 1 now. */
+	for (int sig = 1; sig < NSIG; sig++) {
+		signal(sig, SIG_IGN);
+		signal(sig, SIG_DFL);
+	}
 	sigprocmask(SIG_SETMASK, &none, NULL);
 	chdir("/");
 	char v[16], *env[] = {NULL, NULL};
 	if (bootarg("uvm.reboot-env", v, sizeof v))
 		env[0] = "XPC_USERSPACE_REBOOTED=1";
+	for (int fd = 0; fd < 3; fd++)
+		close(fd);
 	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, env);
+	hold_low_fds();
 	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
+}
+
+/* A signal whose default is to end process 1 would panic the kernel. */
+static void catch_signals(sigset_t *blocked)
+{
+	static const int caught[] = {SIGCHLD, SIGUSR1, SIGTERM, SIGINT};
+	static const int faults[] = {SIGILL, SIGTRAP, SIGABRT, SIGEMT, SIGFPE, SIGBUS, SIGSEGV, SIGSYS};
+	for (int sig = 1; sig < NSIG; sig++)
+		signal(sig, SIG_IGN);
+	for (size_t i = 0; i < sizeof faults / sizeof *faults; i++)
+		signal(faults[i], SIG_DFL);
+	sigemptyset(blocked);
+	for (size_t i = 0; i < sizeof caught / sizeof *caught; i++) {
+		struct sigaction sa = {.sa_handler = on_signal};
+		sigaction(caught[i], &sa, NULL);
+		sigaddset(blocked, caught[i]);
+	}
+	sigprocmask(SIG_BLOCK, blocked, NULL);
+}
+
+static void halt(void)
+{
+	sync();
+	if (reboot(RB_HALT) == 0 || errno == EBUSY)
+		while (1)
+			pause();
+	say("UVM-PID1 can't halt: %s\n", strerror(errno));
 }
 
 static void wait_for_events(void)
@@ -332,27 +388,16 @@ int init_main(int argc, char **argv)
 		fputs("init: only as process 1\n", stderr);
 		return 64;
 	}
-	int fd = open("/dev/console", O_RDWR | O_NOCTTY);
-	for (int i = 0; fd >= 0 && i < 3; i++)
-		if (fd != i)
-			dup2(fd, i);
-	if (fd > 2)
-		close(fd);
-	mark("console");
-
 	sigset_t block;
-	sigemptyset(&block);
-	static const int caught[] = {SIGCHLD, SIGUSR1, SIGTERM, SIGINT};
-	for (size_t i = 0; i < sizeof caught / sizeof *caught; i++) {
-		struct sigaction sa = {.sa_handler = on_signal};
-		sigaction(caught[i], &sa, NULL);
-		sigaddset(&block, caught[i]);
-	}
-	sigprocmask(SIG_BLOCK, &block, NULL);
-
+	catch_signals(&block);
+	hold_low_fds();
 	size_t len = sizeof bootargs - 1;
 	if (sysctlbyname("kern.bootargs", bootargs, &len, NULL, 0) < 0)
 		bootargs[0] = 0;
+	char name[64];
+	if (!bootarg("uvm.hostname", name, sizeof name))
+		strcpy(name, "uvm");
+	sethostname(name, (int)strlen(name));
 	make_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	services[SHELL].enabled = on("uvm.shell", false);
@@ -360,18 +405,13 @@ int init_main(int argc, char **argv)
 	while (1) {
 		reap();
 		if (want_halt) {
-			sync();
-			reboot(RB_HALT);
 			want_halt = 0;
+			halt();
 		}
 		if (want_launchd) {
 			want_launchd = 0;
 			to_launchd();
-			for (size_t i = 0; i < sizeof caught / sizeof *caught; i++) {
-				struct sigaction sa = {.sa_handler = on_signal};
-				sigaction(caught[i], &sa, NULL);
-			}
-			sigprocmask(SIG_BLOCK, &block, NULL);
+			catch_signals(&block);
 		}
 		uint64_t now = now_ns();
 		for (int i = 0; i < SERVICES; i++)

@@ -3,7 +3,7 @@
 # the parts that also run on Linux (agent, dns, net's logic; for the tests).
 CFLAGS ?= -Os -g0
 CFLAGS += -std=gnu11 -Wall -Wextra
-MIN    := 11.0
+MIN    := 12.0
 SRC    := main.c init.c agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c json.c \
           net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
 HDR    := $(wildcard *.h)

@@ -6,7 +6,7 @@
 here=$(cd "$(dirname "$0")" && pwd)
 tag=$1; shift
 export VMDIR=${VMDIR:-${OUT:-$PWD/out}/vm}
-"$here/vm-down.sh" > /dev/null 2>&1
+mkdir -p "$VMDIR"; "$here/vm-down.sh" > /dev/null 2>&1
 rm -f "$VMDIR/t0" "$VMDIR/cmd.t" "$VMDIR/ready.json"
 ( until [ -s "$VMDIR/ready.json" ]; do sleep 0.02; done
   sudo python3 "$here/uvmctl.py" --vsock "$VMDIR" exec -- /usr/bin/true && python3 -c 'import time; print(time.time())' > "$VMDIR/cmd.t" ) 2>/dev/null &
