@@ -5,6 +5,7 @@
 # collection and boot UUID are taken from the image by direct-boot.sh. PID1 (uvm, or uvm-init) applies to APFS.
 # For a macOS build that vmm/guest/warm has no list for, it starts the image once to make the list, then makes the
 # image again with it (WARMLIST=0: not). Commit the new list.
+# LIBNETWORK=1 and WARM go on to hostbase.sh (vmm/hostbase/hostfs.c, base-spec.sh); they apply to HFS+.
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -29,7 +30,7 @@ kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelE
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
 sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
 image() {
-  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
+  sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
   sudo chown -R "$(id -u)" "$out/hfs"
   mv hfs/disk.img hfs/image.json hfs/sources.sha256 . && mv hfs/boot.kc boot.kc && rm -rf hfs
   sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' image.json | head -1 > boot-uuid
