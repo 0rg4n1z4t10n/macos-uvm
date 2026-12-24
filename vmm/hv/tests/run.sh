@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
-units="vsock console"
+units=${UNITS:-"vsock console block"}
 targets="virtio_blk virtio_rnd"
 
 sources() {

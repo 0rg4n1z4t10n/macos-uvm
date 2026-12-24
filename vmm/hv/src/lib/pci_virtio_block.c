@@ -208,10 +208,6 @@ pci_vtblk_reset(void *vsc)
 	vi_reset_dev(&sc->vbsc_vs);
 }
 
-/* xhyve: FIXME
- *
- * pci_vtblk_done seems to deadlock when called from pci_vtblk_proc?
- */
 static void
 pci_vtblk_done_locked(struct blockif_req *br, int err)
 {
@@ -230,10 +226,8 @@ pci_vtblk_done_locked(struct blockif_req *br, int err)
 	 * Return the descriptor back to the host.
 	 * We wrote 1 byte (our status) to host.
 	 */
-	//pthread_mutex_lock(&sc->vsc_mtx);
 	vq_relchain(&sc->vbsc_vq, io->io_idx, 1);
-	vq_endchains(&sc->vbsc_vq, 0);
-	//pthread_mutex_unlock(&sc->vsc_mtx);
+	vq_endchains_locked(&sc->vbsc_vq, 0);
 }
 
 static void
@@ -346,11 +340,9 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		memset(iov[1].iov_base, 0, iov[1].iov_len);
 		strncpy(iov[1].iov_base, sc->vbsc_ident,
 		    MIN(iov[1].iov_len, sizeof(sc->vbsc_ident)));
-		/* xhyve: FIXME */
 		pci_vtblk_done_locked(&io->io_req, 0);
 		return;
 	default:
-		/* xhyve: FIXME */
 		pci_vtblk_done_locked(&io->io_req, EOPNOTSUPP);
 		return;
 	}

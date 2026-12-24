@@ -475,18 +475,27 @@ vq_kick_enable(struct vqueue_info *vq)
  * (if possible, or a generic MSI interrupt if not using MSI-X).
  */
 static inline void
+vq_interrupt_locked(struct virtio_softc *vs, struct vqueue_info *vq)
+{
+	if (pci_msix_enabled(vs->vs_pi))
+		pci_generate_msix(vs->vs_pi, vq->vq_msix_idx);
+	else if (vq_ring_ready(vq)) {
+		/* The guest may have reset the device in the meantime. */
+		vs->vs_isr |= VTCFG_ISR_QUEUES;
+		pci_generate_msi(vs->vs_pi, 0);
+		pci_lintr_assert(vs->vs_pi);
+	}
+}
+
+/* For callers that don't hold vs_mtx. */
+static inline void
 vq_interrupt(struct virtio_softc *vs, struct vqueue_info *vq)
 {
 	if (pci_msix_enabled(vs->vs_pi))
 		pci_generate_msix(vs->vs_pi, vq->vq_msix_idx);
 	else {
 		VS_LOCK(vs);
-		/* The guest may have reset the device in the meantime. */
-		if (vq_ring_ready(vq)) {
-			vs->vs_isr |= VTCFG_ISR_QUEUES;
-			pci_generate_msi(vs->vs_pi, 0);
-			pci_lintr_assert(vs->vs_pi);
-		}
+		vq_interrupt_locked(vs, vq);
 		VS_UNLOCK(vs);
 	}
 }
@@ -505,6 +514,7 @@ void vq_retchain(struct vqueue_info *vq);
 void vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen);
 int vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail);
 void vq_endchains(struct vqueue_info *vq, int used_all_avail);
+void vq_endchains_locked(struct vqueue_info *vq, int used_all_avail);
 size_t vq_iov_total(const struct iovec *iov, int n);
 void vq_iov_skip(struct iovec **iov, int *n, size_t bytes);
 void vq_iov_clip(struct iovec *iov, int *n, size_t bytes);
