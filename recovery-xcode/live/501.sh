@@ -6,4 +6,4 @@ time "$T/recovery.sh"
 "$T/mkmap.sh" cache cache
 DEMAND=1 "$T/mkmap.sh" all cache jobs files; cp all.jobs/jobs.txt log/
 x=$(readlink -f /Applications/Xcode.app)/Contents/Developer; time find "$x"/{Toolchains,Platforms/{iPhoneOS,iPhoneSimulator,MacOSX}.platform} -type d -print0 | xargs -0 -n 40 -P 32 ls -ln > /dev/null
-"$T/mkmap.sh" xcode xcode; DEMAND=1 "$T/mkmap.sh" one cache jobs files xcode; ls -la */disk.map; df -m / | tail -1
+"$T/mkmap.sh" xcode xcode; ls -la */disk.map; df -m / | tail -1

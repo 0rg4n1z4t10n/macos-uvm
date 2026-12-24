@@ -1,8 +1,9 @@
 # Sourced by live scripts, in $OUT: a VM on the firmware-free base (vmm/README.md) with Xcode's layer.
 # VMM is the vmm/ folder of the VMM's checkout. Disks are maps of this Mac's files (vmm/hostbase), so nothing is copied.
 X=${X:-$GITHUB_WORKSPACE/recovery-xcode} T=$X/tools B=$VMM/ci
-# direct-boot.sh gives every extra disk to virtio-blk; here EXTRADEV says which device
-[ -f "$B/direct-boot-x.sh" ] || { sed 's/-s $slot,virtio-blk,/-s $slot,"${EXTRADEV:-virtio-blk}",/; s/^slot=8;/slot=${SLOT0:-8};/' "$B/direct-boot.sh" > "$B/direct-boot-x.sh"; chmod +x "$B/direct-boot-x.sh"; }
+# direct-boot.sh puts extra disks in slots 8 and up, but the VMM's table of interrupts ends at slot 8, and a disk
+# behind that never starts. Without a network card slots 4 to 6 are free.
+[ -f "$B/direct-boot-x.sh" ] || { sed 's/-s $slot,virtio-blk,/-s $slot,"${EXTRADEV:-virtio-blk}",/; s/^slot=8;/slot=${SLOT0:-4};/' "$B/direct-boot.sh" > "$B/direct-boot-x.sh"; chmod +x "$B/direct-boot-x.sh"; }
 ctl() { sudo python3 "$B/uvmctl.py" --vsock "$OUT/${VM:-vm}" "$@"; }
 # g [-t SECONDS] SCRIPT: run it with bash in the VM
 g() {
@@ -50,11 +51,11 @@ tolaunchd() {
   g "launchctl list | wc -l" && echo "launchd up after about $((SECONDS - t)) s"
 }
 
-# simvm: the VM with Xcode's layer, launchd and the disks (two.sh), unless it already runs
+# simvm: the VM with Xcode's layer, launchd and the disks, unless it already runs
 simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
-  up one second.raw || return
+  up all xcode/disk.map "$("$T/runtimedisk.sh"),ro" work.dmg || return
   tolaunchd || return
   local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh; echo "set up in $((SECONDS - t)) s"
 }
