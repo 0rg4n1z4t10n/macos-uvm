@@ -1,4 +1,4 @@
-/* Test tool: memnow [-r] [-w] [MB]. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime.
+/* Test tool: memnow [-r] [-w] [MB], or memnow -n MB, which only tries to lock that much once. Can a program lock memory and use a lot of it right after the start? Says when, in seconds of uptime.
  * -r: first raises the limit on locked memory by the pages that aren't set up yet, which count as locked. -w: tries to lock
  * 1 MB and 100 MB until it works. */
 #include <errno.h>
@@ -53,10 +53,10 @@ static int lock(size_t mb, double until)
 	return error;
 }
 
-/* Page structs exist for vm.pages pages. What the kernel itself takes at its start (some 230 MB) never gets any. */
+/* Page structs exist for vm.pages pages. What the kernel itself takes at its start (some 313 MB) never gets any. */
 static void raise_limit(void)
 {
-	uint64_t memory = 0, limit = 0, taken = 300 << 20;
+	uint64_t memory = 0, limit = 0, taken = 320 << 20;
 	unsigned pages = 0;
 	size_t a = sizeof(memory), b = sizeof(limit), c = sizeof(pages);
 	int error = sysctlbyname("hw.memsize", &memory, &a, NULL, 0) | sysctlbyname("vm.global_user_wire_limit", &limit, &b, NULL, 0) |
@@ -78,6 +78,8 @@ int main(int argc, char **argv)
 	unsigned char *p;
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
+	if (argc > 2 && strcmp(argv[1], "-n") == 0)
+		return lock((size_t)atoi(argv[2]), 0) != 0;
 	if (more)
 		raise_limit();
 	error = lock(1, wait ? uptime() + 60 : 0);
