@@ -20,7 +20,7 @@
 #define FORCE_CUSTOMER_CACHE 1ull
 
 enum {
-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_kill = 37, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
 	SYS_fcntl = 92, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
 };
 
@@ -88,9 +88,10 @@ static int choice(const char *name, int otherwise)
 
 /* Reads what the next programs need into memory, one of HELPERS processes beside them: under a virtual
  * machine the first access to each page is slow, and other processors are idle. WARM has lines with a
- * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it. */
+ * path, each followed by lines with an offset and a length in KB. ADVISE only has the disk read all of it.
+ * With NAMES the lines "?PATH" are looked up, for the file system's own blocks. */
 enum { ADVISE = -1 };
-static void warm(int which)
+static void warm(int which, int names)
 {
 	static char text[65536], data[65536];
 	long fd = SYS(SYS_open, WARM, O_RDONLY, 0, 0, 0, 0), file = -1;
@@ -101,6 +102,11 @@ static void warm(int which)
 		while (p < end && *p != '\n')
 			p++;
 		*p = 0;
+		if (*line == '?') {
+			if (names && part++ % HELPERS == which)
+				SYS(SYS_access, line + 1, 0, 0, 0, 0, 0);
+			continue;
+		}
 		if (*line == '/') {
 			if (file >= 0)
 				SYS(SYS_close, file, 0, 0, 0, 0, 0);
@@ -142,10 +148,10 @@ __attribute__((used, noreturn)) void start(void)
 		struct kevent e = {.ident = (uintptr_t)wanted[i], .filter = EVFILT_SIGNAL, .flags = EV_ADD};
 		SYS(SYS_kevent, kq, &e, 1, 0, 0, 0);
 	}
-	/* 0: nothing ahead, 1: helpers, 2: the disk's reads asked for, 3: both. */
+	/* 1: helpers, 2: the disk's reads asked for first, 4: helpers look up names as well. */
 	int ahead = choice("uvm.warm=", 1);
 	if (ahead & 2)
-		warm(ADVISE);
+		warm(ADVISE, 0);
 	for (int first = 1;; first = 0, sleep_s(1)) {
 		int status = 0;
 		long pid = fork_(), ended;
@@ -155,7 +161,7 @@ __attribute__((used, noreturn)) void start(void)
 		}
 		for (int i = 0; first && (ahead & 1) && i < HELPERS; i++)
 			if (fork_() == 0) {
-				warm(i);
+				warm(i, ahead & 4);
 				SYS(SYS_exit, 0, 0, 0, 0, 0, 0);
 			}
 		do {

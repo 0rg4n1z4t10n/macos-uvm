@@ -9,7 +9,7 @@
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.look=1       (dns.c) a name lookup right after the start, so that the first real one is quicker
  *   uvm.fork=0       start the services as programs of their own, not as copies of this one
- *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 and 3 are for tests
+ *   uvm.warm=0       (pid1.c) no reading ahead of what the next programs need; 2 to 7 are for tests
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
  * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
@@ -248,9 +248,29 @@ static void copy_tree(const char *from, const char *to)
 	}
 }
 
+/* A folder of its own, where files can be added, with links to the template's files. */
+static void link_folder(const char *from, const char *to)
+{
+	mkdir(to, 0755);
+	DIR *d = opendir(from);
+	for (struct dirent *e; d && (e = readdir(d));) {
+		char a[1024], b[1024];
+		if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))
+			continue;
+		snprintf(a, sizeof a, "%s/%s", from, e->d_name);
+		snprintf(b, sizeof b, "%s/%s", to, e->d_name);
+		if (e->d_type == DT_LNK)
+			copy_tree(a, b);
+		else
+			symlink(a, b);
+	}
+	if (d)
+		closedir(d);
+}
+
 static void link_etc(void)
 {
-	static const char *const own[] = {"passwd", "master.passwd", "group", "hosts", "shells", "ssh"};
+	static const char *const own[] = {"passwd", "master.passwd", "group", "hosts", "shells"};
 	mkdir(DATA "/private/etc", 0755);
 	DIR *d = opendir(TEMPLATE "/private/etc");
 	for (struct dirent *e; d && (e = readdir(d));) {
@@ -265,6 +285,8 @@ static void link_etc(void)
 		snprintf(b, sizeof b, DATA "/private/etc/%s", e->d_name);
 		if (copy)
 			copy_tree(a, b);
+		else if (!strcmp(e->d_name, "ssh"))
+			link_folder(a, b);
 		else
 			symlink(a, b);
 	}
