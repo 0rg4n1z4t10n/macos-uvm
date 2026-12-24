@@ -834,6 +834,7 @@ kcboot(void)
 	const uint8_t *kc;
 	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
 	uint64_t link_vm = 0, link_size = 0, link_off = 0, link_file = 0, loaded_link[3] = {0};
+	bool link_out = false;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -903,15 +904,6 @@ kcboot(void)
 	for (int i = 0; i < COPY_THREADS; i++)
 		if (copier[i] != 0)
 			pthread_join(copier[i], NULL);
-	if (choice.count != 0 && link_size == 0) {
-		const char *why = "";
-		double before = seconds();
-		int out = kc_leave_out(guest, lowmem, mh_vm - KERNEL_BASE, loaded_link[0] - KERNEL_BASE, loaded_link[1], loaded_link[2], is_gone, NULL, &why);
-		if (out < 0)
-			fprintf(stderr, "kcboot: every kext stays: %s\n", why);
-		else
-			fprintf(stderr, "kcboot: %d kexts left out (%.0f ms)\n", out, (seconds() - before) * 1e3);
-	}
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
@@ -920,9 +912,21 @@ kcboot(void)
 			load_segment(fd, link_vm, link_off, link_file);
 			lo = link_vm < lo ? link_vm : lo;
 			hi = link_vm + link_size > hi ? link_vm + link_size : hi;
+			loaded_link[0] = link_vm, loaded_link[1] = link_off, loaded_link[2] = link_file;
 			fprintf(stderr, "kcboot: __LINKEDIT is in memory: %s\n", why);
-		} else
+		} else {
+			link_out = true;
 			fprintf(stderr, "kcboot: no __LINKEDIT in memory (%.0f ms)\n", (seconds() - before) * 1e3);
+		}
+	}
+	if (choice.count != 0) {
+		const char *why = "";
+		double before = seconds();
+		int out = kc_leave_out(guest, lowmem, mh_vm - KERNEL_BASE, link_out ? 0 : loaded_link[0] - KERNEL_BASE, loaded_link[1], loaded_link[2], is_gone, NULL, &why);
+		if (out < 0)
+			fprintf(stderr, "kcboot: every kext stays: %s\n", why);
+		else
+			fprintf(stderr, "kcboot: %d kexts left out (%.0f ms)\n", out, (seconds() - before) * 1e3);
 	}
 	uvm_mark("kernel collection copied");
 	/* Guest memory is newly mapped for each start, and nothing below writes to a type 7 range of the memory map. */

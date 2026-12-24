@@ -142,5 +142,14 @@ main(void)
 	CHECK(kc_leave_out(mem, SIZE, HEADER, LINK, LINK, 0x1000, gone, "a", &why) == -1);
 	CHECK(memcmp(before, mem, SIZE) == 0);
 	free(before);
+
+	/* The same after kc_drop_linkedit, which has applied the fixups itself: only the entry goes. */
+	collection();
+	uint8_t *file = malloc(SIZE);
+	memcpy(file, mem, SIZE);
+	CHECK(kc_drop_linkedit(mem, SIZE, file, SIZE, HEADER, &why) == 0);
+	CHECK(kc_leave_out(mem, SIZE, HEADER, 0, 0, 0, gone, "a", &why) == 1);
+	CHECK(get32(HEADER + 16) == 7 && get32(0x21008) == (uint32_t)(BASE + HEADER + 0x20001));
+	free(file);
 	return 0;
 }
