@@ -4,10 +4,11 @@
  *
  *   -f kcboot,KC,BOOT_UUID[,BOOT_ARGS]
  *
- * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address
- * (no slide) and with its chained fixups applied. BOOT_UUID is the APFS volume
- * group UUID boot.efi passes as boot-uuid (the name of the collection's folder
- * in the Preboot volume). The kernel is entered at _pstart in 32-bit protected
+ * KC is a BootKernelExtensions.kc (MH_FILESET), placed at its link address,
+ * so the kernel's own relocations have nothing to do; the kernel applies the
+ * kexts' chained fixups itself from KC_hdrs_vaddr (i386_slide_and_rebase_image).
+ * BOOT_UUID is the APFS volume group UUID boot.efi passes as boot-uuid (the
+ * name of the collection's folder in the Preboot volume). The kernel is entered at _pstart in 32-bit protected
  * mode with paging off and boot_args in %eax, as osfmk/x86_64/start.s expects.
  * Its device tree, EFI memory map and EFI system table follow what boot.efi
  * hands over (vmm/tools/kentry.py shows a captured one); EFI runtime services
@@ -31,7 +32,6 @@
 #define ACPI_RSDP 0xf2400ull
 #define SMBIOS_EP 0xf1000ull
 #define LC_SEGMENT_64 0x19
-#define LC_DYLD_CHAINED_FIXUPS 0x80000034
 #define FSB_FREQUENCY 134217000ull
 
 static struct {
@@ -185,57 +185,6 @@ dt_config_table(struct dt *t, size_t parent, const char *name, const uint8_t g[1
 		dt_str(t, n, "alias", alias);
 }
 
-static int
-apply_fixups(const uint8_t *kc, uint32_t dataoff, uint64_t mh_vm)
-{
-	const uint32_t *hdr = (const uint32_t *)(kc + dataoff);
-	const uint8_t *starts = kc + dataoff + hdr[1];
-	uint32_t nseg = *(const uint32_t *)starts;
-	uint64_t n = 0;
-
-	for (uint32_t i = 0; i < nseg; i++) {
-		uint32_t o = ((const uint32_t *)(starts + 4))[i];
-		if (!o)
-			continue;
-		const uint8_t *si = starts + o;
-		uint16_t page_size = *(const uint16_t *)(si + 4);
-		uint16_t fmt = *(const uint16_t *)(si + 6);
-		uint64_t seg_off = *(const uint64_t *)(si + 8);
-		uint16_t page_count = *(const uint16_t *)(si + 20);
-		const uint16_t *page_start = (const uint16_t *)(si + 22);
-		if (fmt != 11 && fmt != 8) {
-			fprintf(stderr, "kcboot: pointer format %u not supported\n", fmt);
-			return -1;
-		}
-		for (uint32_t pi = 0; pi < page_count; pi++) {
-			if (page_start[pi] == 0xffff)
-				continue;
-			if (page_start[pi] & 0x8000) {
-				fprintf(stderr, "kcboot: several chains in one page\n");
-				return -1;
-			}
-			uint64_t va = mh_vm + seg_off + pi * page_size + page_start[pi];
-			for (;;) {
-				uint64_t *loc = gpa(va - KERNEL_BASE);
-				uint64_t raw = *loc;
-				if (((raw >> 30) & 3) || (raw >> 63)) {
-					fprintf(stderr, "kcboot: fixup %#llx at %#llx not supported\n",
-					    (unsigned long long)raw, (unsigned long long)va);
-					return -1;
-				}
-				*loc = mh_vm + (raw & 0x3fffffff);
-				n++;
-				uint64_t next = (raw >> 51) & 0xfff;
-				if (!next)
-					break;
-				va += next * (fmt == 11 ? 1 : 4);
-			}
-		}
-	}
-	fprintf(stderr, "kcboot: %llu fixups\n", (unsigned long long)n);
-	return 0;
-}
-
 int
 kcboot_init(char *kc, char *uuid, char *cmdline)
 {
@@ -253,7 +202,6 @@ kcboot(void)
 	struct stat st;
 	const uint8_t *kc;
 	uint64_t lo = ~0ull, hi = 0, mh_vm = 0;
-	uint32_t fixups = 0;
 	int fd;
 
 	lowmem = xh_vm_get_lowmem_size();
@@ -289,14 +237,9 @@ kcboot(void)
 			}
 			if (strncmp((const char *)lc + 8, "__TEXT", 16) == 0)
 				mh_vm = vmaddr;
-		} else if (cmd == LC_DYLD_CHAINED_FIXUPS) {
-			fixups = ((const uint32_t *)lc)[2];
 		}
 		lc += size;
 	}
-	if (fixups && apply_fixups(kc, fixups, mh_vm) < 0)
-		exit(1);
-
 	uint64_t kaddr = lo - KERNEL_BASE;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);
 	uint64_t ba_pa = area, dt_pa = area + PAGE, mm_pa = area + 5 * PAGE, gdt_pa = area + 6 * PAGE;
@@ -414,6 +357,7 @@ kcboot(void)
 	ba->pciConfigSpaceEndBusNumber = 255;
 	ba->csrActiveConfig = 0xfef;
 	ba->Video.v_display = 2;
+	ba->KC_hdrs_vaddr = mh_vm;
 
 	uint64_t *gdt = gpa(gdt_pa);
 	gdt[1] = 0x00cf9a000000ffffull;
