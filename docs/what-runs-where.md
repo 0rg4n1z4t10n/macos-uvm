@@ -70,10 +70,13 @@ Times are UTC. "Last log" is the last push to the session's log branch. "Confirm
 | 51538120331 kernel | 15 | | 08:05 | | 7 | between stopping one VM and starting the next; Spotlight off | about 1000 | no |
 | 51537969821 | 15 | | 08:26 | | | VM idle, about to be stopped | 1300 | no |
 | 51541257523 hosts | **26** | 08:13 | 08:15 | 3 | 25 | bare VM starts: firmware only, no disk, network or macOS | 1790 | waiting for GitHub |
+| 51540482054 live | 15 | 08:34 | 08:51 | 16 | 17 | macOS VM running, 45 s after its start; Spotlight off | 3658 | no |
+| 51544570957 hosts | **26** | 08:37 | 08:38 | 1 | none of ours | `hvstress`: creating and destroying a vCPU, 100 to 200 times, or the step after it | | waiting for GitHub |
 
 What it shows so far:
 
-- **A bare VM is enough.** The last row's VMs had 1 GB, ran for about two seconds each, and nothing else ran beside them.
+- **Our VMM isn't needed.** `vmm/tools/hvstress.c` repeats one step of a VM's life at a time. Creating VMs and mapping memory, 200 times each, did no harm. The Mac went silent at the next step, creating vCPUs, or at the one after, running guest code. One run so far.
+- **A bare VM is enough.** The VMs of 51541257523 had 1 GB, ran for about two seconds each, and nothing else ran beside them.
 
 - **It isn't only our logging.** GitHub confirmed all four cases that nobody cancelled early.
 - **macOS 26 doesn't prevent it.** Both sessions there went silent, after 17 and 25 VM starts.
