@@ -5,7 +5,7 @@
 #include <xhyve/vmm/vmm_instruction_emul.h>
 #include <xhyve/vmm/vmm_ioport.h>
 
-struct vlapic *vm_lapic(struct vm *vm, int cpu) { return (cpu >= 0 && cpu < CHIP_CPUS ? vm->lapic[cpu] : NULL); }
+struct vlapic *vm_lapic(struct vm *vm, int cpu) { CHECK(cpu >= 0 && cpu < VM_MAXCPU); return (vm->lapic[MIN(cpu, CHIP_CPUS)]); }
 struct vatpic *vm_atpic(struct vm *vm) { return (vm->atpic); }
 struct vatpit *vm_atpit(struct vm *vm) { return (vm->atpit); }
 struct vhpet *vm_hpet(struct vm *vm) { return (vm->hpet); }
@@ -17,7 +17,7 @@ int vm_apicid2vcpuid(struct vm *vm, int id) { (void)vm; return (id); }
 void vcpu_notify_event(struct vm *vm, int cpu, bool lapic) { (void)vm, (void)cpu, (void)lapic; }
 int vm_set_register(struct vm *vm, int cpu, enum vm_reg_name reg, uint64_t v) { (void)cpu, (void)reg; vm->rax = v; return (0); }
 uint64_t vie_size2mask(int size) { return (size == 8 ? ~0ull : (1ull << (size * 8)) - 1); }
-int vm_inject_extint(struct vm *vm, int cpu) { __atomic_store_n(&vm->extint[cpu], 1, __ATOMIC_SEQ_CST); return (0); }
+int vm_inject_extint(struct vm *vm, int cpu) { __atomic_store_n(&vm->extint[MIN(cpu, CHIP_CPUS)], 1, __ATOMIC_SEQ_CST); return (0); }
 int vm_inject_nmi(struct vm *vm, int cpu) { (void)cpu; __atomic_store_n(&vm->nmi, 1, __ATOMIC_SEQ_CST); return (0); }
 
 cpuset_t
@@ -65,7 +65,7 @@ chips_new(void)
 	vm->atpit = vatpit_init(vm);
 	vm->pmtmr = vpmtmr_init(vm);
 	vm->rtc = vrtc_init(vm);
-	for (int i = 0; i < CHIP_CPUS; i++) {
+	for (int i = 0; i <= CHIP_CPUS; i++) {
 		struct vlapic *l = calloc(1, sizeof(*l));
 
 		l->vm = vm;
@@ -80,7 +80,7 @@ chips_new(void)
 void
 chips_free(struct vm *vm)
 {
-	for (int i = 0; i < CHIP_CPUS; i++)
+	for (int i = 0; i <= CHIP_CPUS; i++)
 		vlapic_cleanup(vm->lapic[i]);
 	vrtc_cleanup(vm->rtc);
 	vpmtmr_cleanup(vm->pmtmr);
@@ -88,7 +88,7 @@ chips_free(struct vm *vm)
 	vatpic_cleanup(vm->atpic);
 	vhpet_cleanup(vm->hpet);
 	vioapic_cleanup(vm->ioapic);
-	for (int i = 0; i < CHIP_CPUS; i++) {
+	for (int i = 0; i <= CHIP_CPUS; i++) {
 		free(vm->lapic[i]->apic_page);
 		free(vm->lapic[i]);
 	}

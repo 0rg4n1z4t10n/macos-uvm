@@ -20,7 +20,7 @@
 #define CHIP_CPUS 2
 
 struct vm {
-	struct vlapic *lapic[CHIP_CPUS];
+	struct vlapic *lapic[CHIP_CPUS + 1]; /* the last one: all CPUs that never start */
 	struct vatpic *atpic;
 	struct vatpit *atpit;
 	struct vhpet *hpet;
@@ -29,7 +29,7 @@ struct vm {
 	struct vrtc *rtc;
 	struct vm_exit exit[CHIP_CPUS];
 	uint64_t rax;
-	int extint[CHIP_CPUS], nmi, fault;
+	int extint[CHIP_CPUS + 1], nmi, fault;
 };
 
 struct vm *chips_new(void);
