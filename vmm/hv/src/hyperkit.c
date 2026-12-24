@@ -73,6 +73,7 @@
 #include <xhyve/firmware/kexec.h>
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/uvm_fastblk.h>
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/uvm_time.h>
@@ -760,6 +761,8 @@ firmware_parse(const char *opt) {
 		fw_func = bootrom_load;
 	} else if (strncmp(fw, "multiboot", strlen("multiboot")) == 0) {
 		fw_func = multiboot;
+	} else if (strncmp(fw, "kcboot", strlen("kcboot")) == 0) {
+		fw_func = kcboot;
 	} else {
 		goto fail;
 	}
@@ -793,6 +796,8 @@ firmware_parse(const char *opt) {
 		ret = bootrom_init(opt1);
 	} else if (fw_func == multiboot) {
 		ret = multiboot_init(opt1, opt2, opt3);
+	} else if (fw_func == kcboot) {
+		ret = kcboot_init(opt1, opt2, opt3);
 	}
 	if (ret)
 		goto fail;
@@ -804,7 +809,8 @@ fail:
 		"    -f kexec,'kernel'[,'initrd'][,'\"cmdline\"']\n"
 		"    -f fbsd,'userboot','boot volume'[,'\"kernel env\"']\n"
 		"    -f bootrom,'ROM'\n"
-		"    -f multiboot,'kernel'[,module[;cmdline][:module[;cmdline]]...][,cmdline]\n");
+		"    -f multiboot,'kernel'[,module[;cmdline][:module[;cmdline]]...][,cmdline]\n"
+		"    -f kcboot,'kernel collection','boot-uuid'[,'boot-args']\n");
 
 	return -1;
 }

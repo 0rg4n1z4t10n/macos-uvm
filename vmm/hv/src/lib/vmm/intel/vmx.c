@@ -2791,6 +2791,18 @@ vmx_getdesc(UNUSED void *arg, int vcpu, enum vm_reg_name reg, struct seg_desc *d
 	return (vmcs_getdesc(vcpu, (int) reg, desc));
 }
 
+int
+uvm_vmx_getreg(int vcpu, enum vm_reg_name reg, uint64_t *retval)
+{
+	return (vmx_getreg(NULL, vcpu, reg, retval));
+}
+
+int
+uvm_vmx_getdesc(int vcpu, enum vm_reg_name reg, struct seg_desc *desc)
+{
+	return (vmx_getdesc(NULL, vcpu, reg, desc));
+}
+
 static int
 vmx_setdesc(UNUSED void *arg, int vcpu, enum vm_reg_name reg, struct seg_desc *desc)
 {

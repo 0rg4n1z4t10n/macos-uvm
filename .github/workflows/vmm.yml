@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', .github/workflows/vmm.yml]
+    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
 
 permissions:
   contents: read
@@ -48,8 +48,12 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then j="${{ inputs.jobs }}"
           # a push that changes vmm/ci/live-start starts a live session and nothing else
-          elif gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' 2>/dev/null | grep -qx vmm/ci/live-start; then j=live
-          else j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' '); fi
+          else
+            f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' 2>/dev/null)
+            j=$(echo "$f" | grep -qx vmm/ci/live-start && echo live || true)
+            echo "$f" | grep -qx vmm/ci/kboot-start && j="$j kboot"
+            [ -n "$j" ] || j=$(grep -v '^#' vmm/ci/push-jobs | tr '\n' ' ')
+          fi
           echo "jobs=$j" >> "$GITHUB_OUTPUT"; echo "jobs: $j"
 
   probe:
@@ -160,7 +164,7 @@ jobs:
   firmware:
     name: Build edk2 drivers and bhyve UEFI
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || (github.event_name == 'workflow_dispatch' && inputs.full)
+    if: contains(needs.plan.outputs.jobs, 'uvm-vmm') || contains(needs.plan.outputs.jobs, 'kboot') || (github.event_name == 'workflow_dispatch' && inputs.full)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -254,6 +258,39 @@ jobs:
           make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
       - name: Scripts from vmm/live
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: vmm/ci/live.sh
+
+  # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
+  kboot:
+    name: Live session (vmm/kboot scripts, direct kernel boot)
+    needs: [plan, firmware]
+    if: contains(needs.plan.outputs.jobs, 'kboot')
+    runs-on: macos-15-intel
+    timeout-minutes: 300
+    concurrency:
+      group: vmm-kboot
+      cancel-in-progress: false
+    permissions:
+      contents: write  # logs go to vmm-logs/<run>-kboot
+    env:
+      FW: ${{ github.workspace }}/fw
+      OSXKVM: ${{ github.workspace }}/osx-kvm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: fw
+      - name: OpenCore files and uvm-vmm
+        run: |
+          git init -q osx-kvm
+          git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
+          make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - name: Scripts from vmm/kboot
+        env:
+          LIVE_DIR: vmm/kboot
+          LIVE_NAME: kboot
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: vmm/ci/live.sh
 

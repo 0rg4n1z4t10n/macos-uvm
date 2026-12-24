@@ -34,11 +34,11 @@ mm, mmsize, mmdesc, mmver = struct.unpack_from("<4I", b, o); o += 16
 o += 24  # VideoV1
 dtp, dtlen, kaddr, ksize, rtstart, rtcount = struct.unpack_from("<6I", b, o); o += 24
 rtvirt, = struct.unpack_from("<Q", b, o); o += 8
-systab, kslide, perfs, perfz, kss, ksz = struct.unpack_from("<6I", b, o); o += 24
+systab, kslide, perfs, perfz, kss, ksz = struct.unpack_from("<6I", b, o); o += 24 + 4
 bootmem, bootmemsz, physmem, fsb, pcibase = struct.unpack_from("<5Q", b, o); o += 40
 pcis, pcie, csr, csrcap, plimit = struct.unpack_from("<5I", b, o); o += 20
 pms, pme = struct.unpack_from("<HH", b, o); o += 4
-vid = struct.unpack_from("<IIIIIQ", b, o); o += 32
+vid = struct.unpack_from("<IIIII28xQ", b, o); o += 56
 apfss, apfsz = struct.unpack_from("<II", b, o); o += 8
 kchdrs, arvh, arvhs, arvm, arvms, bsh, bshs, bsm, bsms = struct.unpack_from("<9Q", b, o)
 print("== boot_args at %#x: revision %d version %d efiMode %d debugMode %#x flags %#x" % (ba, rev, ver, efimode, dbg, flags))
