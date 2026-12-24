@@ -9,6 +9,7 @@
 # low: best with 512 MB below 4 GB instead of 3, so max_valid_dma_addr isn't needed. early: best with APFS's container not waiting for BSD's start.
 # small: best with smaller tables for vnodes and file events, and without the Xsan partition driver (linux/DISK-WAIT.md).
 # rtc: best with 128 bytes of clock memory instead of 256 (linux/PCI.md).
+# tscd: best with the timer set by one TSC deadline instead of three accesses to the APIC's page. x2APIC stays off.
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
 # apple, ours: new with 79 drivers and Apple's kernel from the debug kit, or our own (ours.sh).
 # The other names are collections that kcdrop.py makes from the shipped one by leaving drivers out of its property lists.
@@ -34,6 +35,7 @@ try() {
     early) best image "early-$2" UVM_VMM_EARLY_CLASSES=AppleAPFSContainerScheme ;;
     small) best image "small-$2" UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" UVM_VMM_DROP_DRIVERS=com.apple.driver.AppleXsanScheme ;;
     rtc) best image "rtc-$2" UVM_VMM_SMALL_RTC=1 ;;
+    tscd) best image "tscd-$2" UVM_VMM_TSC_DEADLINE=1 ;;
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
     apple) quick apple-loaded "apple-$2" ;;
     ours) quick serial-loaded "ours-$2" ;;
