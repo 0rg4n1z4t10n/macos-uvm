@@ -12,7 +12,7 @@ import argparse, base64, errno, fcntl, os, re, sys, time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("-d", "--vmdir", default=os.environ.get("VMDIR") or os.path.join(os.environ.get("OUT", "out"), "vm"))
-ap.add_argument("-t", "--timeout", type=int, default=600)
+ap.add_argument("-t", "--timeout", type=int, default=180)
 ap.add_argument("--put", nargs=2, metavar=("LOCAL", "GUEST_PATH"))
 ap.add_argument("cmd", nargs="*")
 a = ap.parse_args()

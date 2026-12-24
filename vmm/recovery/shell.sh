@@ -11,6 +11,11 @@ unb64() {
   perl -0777 -ne 'tr|A-Za-z0-9+/||cd; tr|A-Za-z0-9+/| -_|; binmode STDOUT;
     for ($i = 0; $i < length; $i += 60) { $c = substr($_, $i, 60); print unpack("u", chr(32 + int(length($c) * 3 / 4)) . $c) }'
 }
+killtree() {
+  local c
+  for c in $(ps -axo pid=,ppid= | awk -v p="$1" '$2 == p {print $1}'); do killtree "$c" "$2"; done
+  kill "-$2" "$1" 2>/dev/null
+}
 con=${UVM_CONSOLE:-/dev/console}
 stty -echo -onlcr < "$con" 2>/dev/null
 exec 3< "$con"
@@ -26,10 +31,10 @@ while IFS= read -r line <&3; do
       echo "UVM-BEGIN $id"
       echo 124 > "$d/$id.rc"
       w=/tmp; for v in /Volumes/*; do [ -e "$v/uvm-session" ] && mkdir -p "$v/work" 2>/dev/null && w=$v/work; done
-      { (cd "$w" && HOME=$w TMPDIR=$w/ exec /bin/bash "$d/$id.sh") < /dev/null 2>&1; echo $? > "$d/$id.rc"; } |
+      { (cd "$w" && HOME=$w TMPDIR=$w/ exec /bin/bash -c 'echo $$ > "$1"; exec /bin/bash "$2"' - "$d/$id.pid" "$d/$id.sh") < /dev/null 2>&1; echo $? > "$d/$id.rc"; } |
         while IFS= read -r l; do printf 'UVM-O %s %s\n' "$id" "$l"; done &
       pid=$!
-      ( sleep "$t"; pkill -f "$d/$id.sh" ) 2>/dev/null & killer=$!; disown $killer
+      ( sleep "$t"; p=$(cat "$d/$id.pid"); killtree "$p" TERM; sleep 3; killtree "$p" KILL ) 2>/dev/null & killer=$!; disown $killer
       wait $pid
       kill $killer 2>/dev/null
       echo "UVM-END $id rc=$(cat "$d/$id.rc")" ;;
