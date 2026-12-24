@@ -162,13 +162,21 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
     dt_set64(chosen, "dram-size", m->ram_size);
     dt_set(chosen, "random-seed", in->seed, sizeof in->seed);
     dt_set32(chosen, "embedded-panic-log-size", 0x1fc000);
-    dt_set32(chosen, "secure-boot", 1);
-    dt_set32(chosen, "effective-security-mode-ap", 1);
-    dt_set32(chosen, "effective-production-status-ap", 1);
-    dt_set32(chosen, "security-domain", 1);
-    dt_set32(chosen, "sepfw-load-at-boot", 0);
-    dt_set32(chosen, "sepfw-never-boot", 1);
-    dt_set32(chosen, "kernel-ctrr-to-be-enabled", 0);
+    static const char *ones[] = {"secure-boot", "effective-security-mode-ap", "effective-production-status-ap", "security-domain",
+        "sepfw-never-boot", "mix-n-match-prevention-status", "gid-aes-key", "uid-aes-key", "system-trusted", "production-cert",
+        "certificate-security-mode", "certificate-production-status", "chip-epoch", "allow-ecid-mismatch", "security-downgradable"};
+    static const char *zeros[] = {"sepfw-load-at-boot", "kernel-ctrr-to-be-enabled", "override-platform-only-code",
+        "internal-use-only-unit", "engineering-use-only-unit", "factory-prerelease-global-trust", "external-boot", "avp-features",
+        "enable-avp-fairplay", "guest_amx_version"};
+    for (size_t i = 0; i < sizeof ones / sizeof *ones; i++) dt_set32(chosen, ones[i], 1);
+    for (size_t i = 0; i < sizeof zeros / sizeof *zeros; i++) dt_set32(chosen, zeros[i], 0);
+    dt_set32(chosen, "chip-id", 0xfe00);
+    dt_set32(chosen, "board-id", 0x20);
+    dt_set32(chosen, "boot-command", 7);
+    dt_setstr(chosen, "boot-nonce-hash-method", "sha2-384");
+    dt_set(chosen, "boot-nonce", in->seed, 8);
+    dt_set(chosen, "boot-manifest-hash", in->seed + 8, 48);
+    dt_set(chosen, "cl4-entropy", in->seed + 56, 192);
     dt_setstr(chosen, "firmware-version", "uvm-boot-test");
     dt_setstr(chosen, "system-firmware-version", "uvm-boot-test");
     dt_setstr(chosen, "boot-type", "remote");
