@@ -13,7 +13,7 @@ at() { # DEVICE FOLDER OPTIONS
 }
 nfs() { # HOST_PATH FOLDER
   mount | grep -q " on $2 " && return
-  mkdir -p "$2"; mount_nfs -o ro,vers=3,nolocks,resvport,rsize=65536,actimeo=600 "$host:$1" "$2"
+  mkdir -p "$2"; mount_nfs -o ro,vers=3,nolocks,resvport,retrycnt=0,rsize=65536,actimeo=600 "$host:$1" "$2"
 }
 while IFS='|' read -r n dev; do
   case $n in
