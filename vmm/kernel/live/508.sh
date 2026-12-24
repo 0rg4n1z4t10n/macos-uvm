@@ -8,7 +8,7 @@ naps() {
   sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 260 -- /tmp/naps 15.9 16.1 30 50 | tee "$main/log/naps-$1.txt"; down "hfs-$1-n"
 }
 near() {
-  local d=vm-hfs-$1-w mb; HELD=1 FIRST=$2 try "$1" w; [ -s "$d/ready.json" ] || return 1
+  local d=vm-hfs-$1-w mb; HELD=1 FIRST=${2:-} try "$1" w; [ -s "$d/ready.json" ] || return 1
   for mb in 2600 2900; do sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 400 -- /tmp/memnow -n $mb | sed "s/^/NEAR $1 /"; done
   sudo python3 "$B/uvmctl.py" --vsock "$d" exec -- /usr/sbin/sysctl vm.global_user_wire_limit vm.page_wire_count; down "hfs-$1-w"
 }
