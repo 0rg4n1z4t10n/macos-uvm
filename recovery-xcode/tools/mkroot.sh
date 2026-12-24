@@ -55,6 +55,7 @@ if [ -n "${ADD:-}" ]; then
   lap "host paths added"
 fi
 
+sudo "$here/directory.sh" "$d"
 args=(); for p in $DISABLE; do args+=(--disable "$p"); done
 sudo python3 "$here/launchjobs.py" "$d" "${args[@]}" --disable-file "$here/drop.txt" ${KEEP:+--keep "$KEEP"} ${JOBS:+--jobs "$JOBS"} --add com.github.uvm.init=/usr/local/uvm/init.sh > "$out.jobs.txt"
 head -3 "$out.jobs.txt"
