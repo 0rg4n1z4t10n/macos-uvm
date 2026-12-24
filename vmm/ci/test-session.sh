@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests live.sh's way of going on after a lost Mac, and watch-session.sh, on Linux
+# Tests how each live.sh goes on after a lost Mac, and watch-session.sh, on Linux
 # with stand-ins for macOS's tools and for GitHub. Takes under a minute.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -15,7 +15,7 @@ tool gh <<'E'
 case "$*" in
   *force-cancel*) echo "completed cancelled" > $FAKE/state ;;
   */rerun*) echo "in_progress " > $FAKE/state; echo again >> $FAKE/reruns ;;
-  *jobs*) echo 1 ;;
+  *jobs*) echo "Scripts from x" ;;
   *"--jq .status") cut -d' ' -f1 $FAKE/state ;;
   *) cat $FAKE/state ;;
 esac
@@ -26,37 +26,53 @@ git config --global init.defaultBranch master; git config --global push.negotiat
 git config --global url."$t/origin.git".insteadOf https://x-access-token:tok@github.com/x/y
 git config --global url."$t/origin.git/".insteadOf https://github.com/x/y
 git init -q --bare "$t/origin.git"
-git init -q "$t/repo"; mkdir -p "$t/repo/vmm/ci/check" "$t/repo/vmm/live" "$t/repo/vmm/hosts"
-cp "$here"/live.sh "$here"/vm-down.sh "$t/repo/vmm/ci/"; cp "$here"/check/scripts.py "$t/repo/vmm/ci/check/"
-printf '#!/bin/bash\necho HOST\n' > "$t/repo/vmm/hosts/whoami.sh"; chmod +x "$t/repo/vmm/hosts/whoami.sh"
-cd "$t/repo" || exit 1
-printf 'first=1\nsetup="001"\n' > vmm/ci/live-start
-echo 'echo built > made; echo one' > vmm/live/001.sh
-echo 'echo two' > vmm/live/002.sh
-echo '[ -f "$FAKE/second" ] || sleep 100; cat made; echo three' > vmm/live/003.sh
-echo stop > vmm/live/004.sh
-git add -A; git commit -qm x; git remote add origin "$t/origin.git"; git push -q origin HEAD:refs/heads/b
-session() {
-  git clone -q -b b "$t/origin.git" "$t/$1"
-  ( cd "$t/$1" && GITHUB_WORKSPACE=$t/$1 GITHUB_REF_NAME=b GITHUB_TOKEN=tok GITHUB_REPOSITORY=x/y GITHUB_RUN_ID=7 \
-      GITHUB_RUN_ATTEMPT=$2 exec setsid timeout "$3" bash vmm/ci/live.sh ) > "$t/$1.out" 2>&1
-}
-logs() { git -C "$t/origin.git" show "vmm-logs/7-live:$1" 2> /dev/null; }
 
-session mac1 1 26 &
-wait_mac=$!
-( cd /tmp && timeout 20 bash <<< "
-  export LOG_URL=$t/origin.git GITHUB_REPOSITORY=x/y SILENT=3 STEP=1 RETRIES=1
-  echo 'in_progress ' > $t/state; git --git-dir=$t/origin.git update-ref refs/heads/vmm-logs/9-t b
-  $here/watch-session.sh 9 t" ) > "$t/watch.out" 2>&1
+echo 'in_progress ' > "$t/state"
+git init -q "$t/quiet"; git -C "$t/quiet" commit -q --allow-empty -m x; git -C "$t/quiet" push -q "$t/origin.git" HEAD:refs/heads/vmm-logs/9-t
+( cd /tmp && LOG_URL=$t/origin.git GITHUB_REPOSITORY=x/y SILENT=3 STEP=1 RETRIES=1 timeout 20 "$here/watch-session.sh" 9 t ) > "$t/watch.out" 2>&1
 code=$?
 ok "a silent session is started again, as often as allowed" '[ "$(cat $t/reruns)" = again ] && [ $code = 1 ]'
 ok "and then given up" 'grep -q "last try" $t/watch.out'
-wait $wait_mac
-ok "the first Mac ran 1 and 2 and was cut off in 3" 'logs 002.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit"'
-touch "$t/second"; session mac2 2 60
-ok "the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
-ok "went on with 3, which found what the setup made" 'logs 003.log | grep -q "^built" && logs 003.log | grep -q "^three"'
-ok "kept the first Mac's logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q HOST'
-ok "ran 2 only once" '! ls $t/mac2/out/cmd-2.sh 2> /dev/null'
-[ $fails = 0 ] || { tail -20 "$t"/mac?.out "$t/watch.out"; exit 1; }
+
+session() {
+  git clone -q -b "$name" "$t/origin.git" "$w/$1"
+  ( cd "$w/$1" && GITHUB_WORKSPACE=$w/$1 GITHUB_REF_NAME=$name GITHUB_TOKEN=tok GITHUB_REPOSITORY=x/y GITHUB_RUN_ID=7 \
+      GITHUB_RUN_ATTEMPT=$2 VMM=$w/$1/vmm exec setsid timeout "$3" bash "$live" ) > "$w/$1.out" 2>&1
+}
+logs() { git -C "$t/origin.git" show "vmm-logs/7-$name:$1" 2> /dev/null; }
+
+going_on() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER
+  name=$1 live=$2 w=$t/$1 fails=0; export FAKE=$w
+  mkdir -p "$w/repo"; cd "$w/repo" || exit 1; git init -q
+  mkdir -p vmm/ci/check vmm/hosts "$(dirname "$2")" "$4"
+  cp "$here/../../$2" "$2"; cp "$here"/check/scripts.py vmm/ci/check/
+  printf '#!/bin/bash\n' > vmm/ci/vm-down.sh; printf '#!/bin/bash\necho HOST\n' > vmm/hosts/whoami.sh; chmod +x vmm/ci/vm-down.sh vmm/hosts/whoami.sh
+  printf 'first=1\nsetup="001"\n' > "$3"
+  echo 'echo built > made; echo one' > "$4/001.sh"
+  echo 'echo two' > "$4/002.sh"
+  echo '[ -f "$FAKE/second" ] || sleep 100; cat made; echo three' > "$4/003.sh"
+  echo stop > "$4/004.sh"
+  git add -A; git commit -qm x; git remote add origin "$t/origin.git"; git push -q origin "HEAD:refs/heads/$name"
+  session mac1 1 26
+  ok "$name: the first Mac ran 1 and 2 and was cut off in 3" 'logs 002.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit"'
+  touch "$w/second"; session mac2 2 60
+  ok "$name: the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
+  ok "$name: went on with 3, which found what the setup made" 'logs 003.log | grep -q "^built" && logs 003.log | grep -q "^three"'
+  ok "$name: kept the first Mac's logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q "ready at"'
+  ok "$name: ran 2 only once" '! ls $w/mac2/out/cmd-2.sh 2> /dev/null'
+  [ $fails = 0 ] || tail -20 "$w"/mac?.out
+  exit $fails
+)
+pids=()
+while read -r name live start folder; do
+  grep -qs GITHUB_RUN_ATTEMPT "$here/../../$live" || continue
+  going_on "$name" "$live" "$start" "$folder" > "$t/$name.txt" 2>&1 &
+  pids+=($!)
+done <<'E'
+live vmm/ci/live.sh vmm/ci/live-start vmm/live
+xcode recovery-xcode/ci/live.sh recovery-xcode/ci/start recovery-xcode/live
+runner runner/recovery/ci/live.sh runner/recovery/ci/start runner/recovery/live
+E
+for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || fails=$((fails + 1)); done
+cat "$t"/{live,xcode,runner}.txt 2> /dev/null
+[ $fails = 0 ] || { tail -20 "$t/watch.out"; exit 1; }

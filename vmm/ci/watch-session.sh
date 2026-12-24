@@ -3,19 +3,24 @@
 # logs go to vmm-logs/RUN-NAME. A session pushes at least once a minute. When its
 # Mac has been silent for SILENT seconds, this ends the run and starts it again,
 # at most RETRIES times; live.sh then goes on where the lost Mac stopped.
-# GitHub itself takes about 45 minutes to notice.
+# GitHub itself takes about 45 minutes to notice. STEPS is a pattern for the names
+# of the steps that push logs; RERUN=rerun-failed-jobs keeps the jobs that were done.
 # Needs gh with GH_TOKEN (actions: write) and GITHUB_REPOSITORY.
 set -uo pipefail
 run=$1 branch=refs/heads/vmm-logs/$1-$2
-SILENT=${SILENT:-300} RETRIES=${RETRIES:-3} STEP=${STEP:-20}
+SILENT=${SILENT:-300} RETRIES=${RETRIES:-3} STEP=${STEP:-20} STEPS=${STEPS:-^Scripts from} RERUN=${RERUN:-rerun}
 api=repos/$GITHUB_REPOSITORY/actions/runs/$run
 url=${LOG_URL:-https://github.com/$GITHUB_REPOSITORY}
 say() { echo "$(date -u +%T) $*"; }
 tip() { timeout 30 git ls-remote "$url" "$branch" | cut -f1; }
 
 # started, if a Mac of the current attempt has claimed the session
-claimed() { gh api "$api/jobs?per_page=100" --jq '[.jobs[] | select(.status == "in_progress" and ([.steps[] | select(.status == "in_progress" and (.name | startswith("Scripts from")))] | length > 0))] | length'; }
+claimed() {
+  gh api "$api/jobs?per_page=100" --jq '.jobs[] | select(.status == "in_progress") | .steps[] | select(.status == "in_progress") | .name' > "$steps" || return
+  grep -cE "$STEPS" "$steps"; true
+}
 
+steps=$(mktemp)
 last="" since=$SECONDS lost=0
 while :; do
   sleep "$STEP"
@@ -34,7 +39,7 @@ while :; do
     sleep "$STEP"
   done
   [ "$lost" -le "$RETRIES" ] || { say "that was the last try"; exit 1; }
-  gh api -X POST "$api/rerun" > /dev/null || { say "can't start run $run again"; exit 1; }
+  gh api -X POST "$api/$RERUN" > /dev/null || { say "can't start run $run again"; exit 1; }
   say "run $run starts again"
   since=$SECONDS
 done

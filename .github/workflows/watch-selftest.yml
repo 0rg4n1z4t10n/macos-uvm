@@ -12,7 +12,13 @@ permissions:
   contents: write
 
 jobs:
+  before:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "attempt $GITHUB_RUN_ATTEMPT"
+
   pretend:
+    needs: before
     name: selftest (ask 0)
     runs-on: ubuntu-latest
     timeout-minutes: 30
