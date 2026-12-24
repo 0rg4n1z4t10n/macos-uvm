@@ -1,0 +1,2 @@
+19:00:29 free 4433 MB, wired 1216 MB, purgeable 37 MB, files 6780 MB, compressed 0 MB, 
+19:00:36 free 4243 MB, wired 1215 MB, purgeable 38 MB, files 7217 MB, compressed 0 MB, 
