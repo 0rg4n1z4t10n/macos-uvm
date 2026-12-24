@@ -226,6 +226,8 @@ one Intel runner, single boots unless noted.
   acknowledges) listens in the guest, but the host's connection (`ci/vsock.py`) gets no
   answer (030.log). `UVM_VMM_VSOCK_DEBUG=1` logs the device's protocol to vmm.err; 035.sh
   tries both directions with it.
+- **`-w` is hyperkit's "ignore unknown MSRs"**, not memory wiring (`vm-up.sh` switch
+  `IGNORE_MSRS`, default on). Without it the kernel never started (031.log, `nowire-a`).
 - **Serial shell**: `shell.sh` timeouts now kill the command's process tree by PID
   (recovery has no sysmond, so pkill can't work).
 - **Timed trials**: `ci/trial.sh TAG VAR=VALUE...` boots once and prints a row with the
