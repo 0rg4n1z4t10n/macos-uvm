@@ -389,9 +389,22 @@ static int listen_unix(const char *path)
 	return fd;
 }
 
+static void retire_other(const char *pid_file)
+{
+	char text[16] = "";
+	int fd = open(pid_file, O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return;
+	(void)!read(fd, text, sizeof(text) - 1);
+	close(fd);
+	int pid = atoi(text);
+	if (pid > 1 && pid != getpid())
+		kill(pid, SIGUSR2);
+}
+
 /* Until its driver has attached there is no vsock to open. The port may still
- * be held by an agent that is about to retire. */
-static int listen_vsock(void)
+ * be held by the agent of before a hand-over to launchd, which then retires. */
+static int listen_vsock(const char *pid_file)
 {
 	struct vsock_addr v = { .family = AF_VSOCK, .port = vsock_port, .cid = CID_ANY };
 	uint64_t end = now_ns() + VSOCK_WAIT_MS * 1000000ull;
@@ -402,6 +415,8 @@ static int listen_vsock(void)
 		int fd = listen_on((struct sockaddr *)&v, sizeof(v));
 		if (fd >= 0 || errno == EAFNOSUPPORT || errno == EPROTONOSUPPORT || now_ns() > end)
 			return fd;
+		if (errno == EADDRINUSE && pid_file)
+			retire_other(pid_file);
 		sleep_ms(wait);
 		if (wait < 10)
 			wait++;
@@ -419,15 +434,31 @@ static void announce(void)
 		start_thread(NULL, ready_thread, NULL);
 }
 
+/* Where the root volume isn't a snapshot, launchd's dyld tells all others to look for a file
+ * behind each of the 1000 cached libraries whenever a program starts. Ours is read-only too. */
+static void no_library_search(void)
+{
+#ifdef __APPLE__
+	const uint64_t root_writable = 1ull << 35;
+	uint64_t flags;
+	size_t size = sizeof(flags);
+	if (sysctlbyname("kern.dyld_flags", &flags, &size, NULL, 0) || !(flags & root_writable))
+		return;
+	flags &= ~root_writable;
+	if (sysctlbyname("kern.dyld_flags", NULL, NULL, &flags, sizeof(flags)))
+		agent_log("kern.dyld_flags: %s", strerror(errno));
+#endif
+}
+
 static int usage(void)
 {
-	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock]\n", stderr);
+	fputs("usage: agent [--port N] [--ready PORT|/SOCKET] [--unix PATH] [--mux DEVICE] [--no-vsock] [--take-over PIDFILE]\n", stderr);
 	return 2;
 }
 
 int agent_main(int argc, char **argv)
 {
-	const char *unix_path = NULL, *mux = NULL;
+	const char *unix_path = NULL, *mux = NULL, *pid_file = NULL;
 	struct sigaction ign = { .sa_handler = SIG_IGN }, dfl = { .sa_handler = SIG_DFL };
 	struct sigaction retire_action = { .sa_handler = on_retire };
 	struct rlimit rl;
@@ -452,11 +483,14 @@ int agent_main(int argc, char **argv)
 			unix_path = v;
 		else if (!strcmp(a, "--mux"))
 			mux = v;
+		else if (!strcmp(a, "--take-over"))
+			pid_file = v;
 		else
 			return usage();
 	}
 	if (!vsock && !unix_path && !mux)
 		return usage();
+	no_library_search();
 
 	/* Pipes for commands must not land on 0 to 2. */
 	while ((fd = open("/dev/null", O_RDWR)) >= 0 && fd < 3)
@@ -488,7 +522,7 @@ int agent_main(int argc, char **argv)
 		if (!others)
 			return 1;
 		announce();
-	} else if ((fd = listen_vsock()) >= 0) {
+	} else if ((fd = listen_vsock(pid_file)) >= 0) {
 		listening();
 		announce();
 		accept_loop(fd);

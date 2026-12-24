@@ -1,4 +1,4 @@
-/* Process 1 in place of launchd.
+/* Process 1 in place of launchd, or on Intel its only child (pid1.c).
  *
  * It makes the writable Data volume (RAM), starts the base's services and
  * restarts any that end, and reaps orphans. Boot arguments:
@@ -8,7 +8,7 @@
  *   uvm.hostname=X   the host name (default uvm)
  *   uvm.data=N       size limit of the Data volume in MB (default 1024)
  *   uvm.etc=copy     copy all of /etc instead of linking to the read-only template
- * SIGUSR1 hands process 1 over to Apple's launchd (sbin/launchd.apple).
+ * SIGUSR1 to process 1 hands it over to Apple's launchd (sbin/launchd.apple).
  *
  * Times are nanoseconds of kernel uptime, so they don't depend on how fast the
  * console is. They end up in /var/run/uvm-init.txt. */
@@ -54,18 +54,13 @@ static uint64_t now_ns(void)
 	return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 }
 
-static void mark_at(const char *name, uint64_t ns)
+static void mark(const char *name)
 {
-	uint64_t us = ns / 1000;
+	uint64_t us = now_ns() / 1000;
 	int n = snprintf(marks + marks_len, sizeof marks - marks_len, "%s %llu.%06llu\n", name,
 	    us / 1000000, us % 1000000);
 	if (n > 0 && marks_len + (size_t)n < sizeof marks)
 		marks_len += (size_t)n;
-}
-
-static void mark(const char *name)
-{
-	mark_at(name, now_ns());
 }
 
 /* The console is opened for each message: a session leader that had it as its
@@ -342,17 +337,30 @@ static void hold_low_fds(void)
 		close(fd);
 }
 
-/* launchd takes over the services, so ours stop, except an agent that still has
- * connections: it closes its listener and ends with the last of them. If the
- * exec fails, everything starts again; process 1 must never exit. */
+/* launchd takes over the services. Those it has a job for run on until that job's
+ * program relieves them (agent --take-over, follow), the others have to stop for
+ * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
 static void to_launchd(void)
 {
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
-	for (int i = 0; i < SERVICES; i++)
-		if (services[i].pid > 0)
-			kill(services[i].pid, i == AGENT ? SIGUSR2 : SIGTERM);
+	for (int i = 0; i < SERVICES; i++) {
+		char p[128], pid[16];
+		if (services[i].pid <= 0)
+			continue;
+		snprintf(p, sizeof p, "/System/Library/LaunchDaemons/com.github.uvm.%s.plist", services[i].argv[1]);
+		if (access(p, F_OK)) {
+			kill(services[i].pid, SIGTERM);
+			continue;
+		}
+		snprintf(p, sizeof p, RUN_PID, services[i].argv[1]);
+		int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		(void)!write(fd, pid, (size_t)snprintf(pid, sizeof pid, "%d", services[i].pid));
+		close(fd);
+	}
 	usleep(20000);
 	reap();
+	if (getpid() != 1)
+		exit(EXIT_FOR_LAUNCHD);
 	sigset_t none;
 	sigemptyset(&none);
 	/* Ignoring a signal drops one that is pending, which would end process 1 now. */
@@ -362,12 +370,9 @@ static void to_launchd(void)
 	}
 	sigprocmask(SIG_SETMASK, &none, NULL);
 	chdir("/");
-	char v[16], *env[] = {NULL, NULL};
-	if (bootarg("uvm.reboot-env", v, sizeof v))
-		env[0] = "XPC_USERSPACE_REBOOTED=1";
 	for (int fd = 0; fd < 3; fd++)
 		close(fd);
-	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, env);
+	execve(LAUNCHD, (char *[]){"/sbin/launchd", NULL}, (char *[]){NULL});
 	hold_low_fds();
 	say("UVM-PID1 can't start launchd: %s\n", strerror(errno));
 }
@@ -419,13 +424,9 @@ int init_main(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
-	const char *exec = getenv("UVM_START_NS");
-	if (exec)
-		mark_at("exec", strtoull(exec, NULL, 10));
-	unsetenv("UVM_START_NS");
 	mark("start");
-	if (getpid() != 1) {
-		fputs("init: only as process 1\n", stderr);
+	if (getpid() != 1 && getppid() != 1) {
+		fputs("init: only as process 1 or its child\n", stderr);
 		return 64;
 	}
 	sigset_t block;

@@ -1,1 +1,1 @@
-first=061  setup=""  # 1215 new Mac: kernel thread settings at 2, 4, 8 GB against 4 GB without
+first=067  setup=""  # 1315 new Mac: boot flags 0x49 against 0x79, static process 1 apart

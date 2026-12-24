@@ -6,7 +6,7 @@
 # FWNAME (BHYVE or BHYVE-min), OC_LOG (OpenCore's log: serial, or empty for none), NET=1 (virtio-net on vmnet; runs the VMM as
 # root), DATA_SIZE (data disk, default 2g), DATA_FS (default JHFS+), BOOT_ARGS, OC_FLAGS (more
 # mkopencore.py flags), EARLY (default 1: start the shell from rc.cdrom.sh, about
-# 20 s sooner than launchd would; empty for launchd only), REBUILD=1 (remake the disks),
+# 20 s sooner than launchd would; empty for launchd only, and with PID1=uvm), REBUILD=1 (remake the disks),
 # PID1/DISABLE (passed to mkrecovery.sh), IGNORE_MSRS=0 (no -w: unknown MSRs then fault; the kernel needs them ignored), FB=0 (no framebuffer), VSOCK=1,
 # SMC= (OpenCore's VirtualSMC in place of the VMM's own SMC; it panics the kernel in about 1 of 10 boots),
 # OCDEV/RECDEV/DATADEV (disk device model, default ahci-hd; virtio-blk and -W with KCBOOT), VMM_FLAGS,
@@ -28,13 +28,13 @@ onevm || exit 1
 [ "${UVM_VMM_FRESH_MEMORY:-0}" = 1 ] && [ -z "${KCBOOT:-}" ] && { echo "UVM_VMM_FRESH_MEMORY=1 is for KCBOOT only: after firmware, memory isn't zero any more and the kernel panics"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
 "$here/get-basesystem.sh"
-[ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-1} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
+[ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-$([[ "${PID1:-}" = uvm* ]] || echo 1)} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
 if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage uvmrec.cdr | awk 'NR==1 {print $1}')
   p=$(python3 "$here/../recovery/volumes.py" "$d" | awk -F'\t' '$2 == "Preboot" {print $1}')
   sudo mkdir -p /tmp/uvm-kcpre && sudo mount -t apfs -o rdonly "/dev/$p" /tmp/uvm-kcpre
   k=$(sudo find /tmp/uvm-kcpre -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
-  sudo cp "$k" boot.kc && sudo chmod a+r boot.kc
+  sudo cp "$k" boot.kc && sudo chmod a+rw boot.kc
   echo "$k" | sed -E 's|^/tmp/uvm-kcpre/([^/]+)/.*|\1|' > boot-uuid
   sudo umount /tmp/uvm-kcpre; hdiutil detach "$d" > /dev/null
   [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY"
@@ -53,7 +53,7 @@ rm -rf ocdir; python3 "$here/mkopencore.py" "$OSXKVM/OpenCore" ocdir --memory-mb
   --boot-args "${BOOT_ARGS:-serial=3}" --log="${OC_LOG-serial}" ${OC_FLAGS:-} >/dev/null
 rm -f oc.cdr; python3 "$here/mkesp.py" ocdir oc.cdr || exit 1
 cp "$FW/$FWNAME.fd" fw.fd
-asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_DROP_DRIVERS,UVM_VMM_EARLY_CLASSES,UVM_VMM_DEFAULTS,UVM_VMM_AHCI_SLOTS,UVM_VMM_LOWMEM,UVM_VMM_SMALL_RTC,UVM_VMM_LATE_CPUS,UVM_VMM_SET,UVM_VMM_WATCH,UVM_VMM_MARKS)
+asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env=UVM_VMM_TRACE,UVM_VMM_SMC,UVM_T0,UVM_VMM_KDUMP,UVM_VMM_KDUMP_EXIT,UVM_VMM_KLOAD,UVM_VMM_VSOCK_DEBUG,UVM_VMM_PROF,UVM_VMM_PROF_US,UVM_VMM_NOTES,UVM_VMM_TOUCH_MB,UVM_VMM_SUPERPAGES,UVM_VMM_MEM,UVM_VMM_MEM_MB,UVM_VMM_TSC_DEADLINE,UVM_VMM_PEEK,UVM_VMM_MEMDUMP,UVM_VMM_OSENV,UVM_VMM_SYSTEM_ID,UVM_VMM_FRESH_MEMORY,UVM_VMM_PAGES_LATER,UVM_VMM_PAGE_CHUNK,UVM_VMM_LINKEDIT,UVM_VMM_TRIM,UVM_VMM_DROP_CLASSES,UVM_VMM_DROP_DRIVERS,UVM_VMM_EARLY_CLASSES,UVM_VMM_DEFAULTS,UVM_VMM_AHCI_SLOTS,UVM_VMM_LOWMEM,UVM_VMM_SMALL_RTC,UVM_VMM_LATE_CPUS,UVM_VMM_SET,UVM_VMM_WATCH,UVM_VMM_MARKS,UVM_VMM_BOOT_FLAGS)
 mkdir -p fb vsock; rm -f ready.json vcon.sock
 fwarg=(-f bootrom,"$PWD/fw.fd")
 [ -n "${KCBOOT:-}" ] && export UVM_VMM_SMC=1 && fwarg=(-f "kcboot,$PWD/boot.kc,$(cat boot-uuid),${BOOT_ARGS:-serial=3}")

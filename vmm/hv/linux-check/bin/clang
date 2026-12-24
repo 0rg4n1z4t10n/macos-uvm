@@ -7,7 +7,6 @@ while [ $# -gt 0 ]; do
   case $1 in
     -arch) arch=$2; shift ;;
     -mmacosx-version-min=*) min=${1#*=} ;;
-    -static) ;; # zig refuses it for macOS
     *) args+=("$1") ;;
   esac
   shift

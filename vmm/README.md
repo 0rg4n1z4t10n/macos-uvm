@@ -257,7 +257,9 @@ no two VMs share one), refuses to start while another VM runs on the Mac, and ru
     uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
         -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
 
-Env: CPUS, MEM, BOOT_ARGS (serial=3; serial=0 is faster), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
+Env: CPUS, MEM, BOOT_ARGS (default serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1, the kernel
+thread's set, and only serial=0 with one CPU; serial=3 for a serial console), FRESH_MEMORY (default 1: the loader takes pmap_init's zeroing of
+memory that is zero already out of the loaded kernel; direct boot only, the firmware path panics with it), NET=1, VSOCK, NETKEY, DISKDEV (virtio-blk by
 default since kboot 052: it boots cleanly and was about 0.9 s faster than AHCI; ahci-hd still works), FOREGROUND=1.
 `vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
 
@@ -280,6 +282,9 @@ through firmware with the same image. Apple's own recovery image boots straight 
 With the KVM thread's second batch (kboot 047, same Mac): 8.2 to 9.7 s, average 8.95 s. Later Macs ran
 slower (9.6 to 17 s) and slow down as a session goes on; GitHub's Intel Macs have been lost after 11 to 17 VM
 starts, so a session stays near eight.
+With the kernel thread's boot arguments and FRESH_MEMORY (kboot 061, one Mac, virtio-blk, interleaved):
+2 GB 5.48 s, 4 GB 6.04 and 6.38 s, 8 GB 6.21 and 6.54 s, against 7.80 and 8.25 s for 4 GB without them.
+Memory size now costs about 0.3 s per doubling instead of about 3 s; these are direct-boot.sh's defaults.
 
 The fallback on the same VMM build (BHYVE-min, OpenCore, boot.efi; run 51567430194, one Mac, 4 GB, 4 CPUs,
 serial=3): five boots of five got to a command in the serial shell. Kernel's first line after 11.8 to 13.2 s

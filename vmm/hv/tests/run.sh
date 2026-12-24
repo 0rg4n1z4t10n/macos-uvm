@@ -20,7 +20,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 # The VMM's own Makefile leaves these off too.
 vmm_warn="-w"
 inc="-I$here/shim -I$hv/linux/include -isystem $hv/src/include"
-units=${UNITS:-"vsock console block ahci callout chips mevent uart board insn vmx net_vmnet net_tap"}
+units=${UNITS:-"vsock console block map ahci callout chips mevent uart board insn vmx net_vmnet net_tap"}
 targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock ahci_hd ahci_cd board chipset insn"
 
 sources() {
@@ -33,8 +33,9 @@ sources() {
   case $1 in
     test_vsock) t="testvm.c guest_vsock.c test_vsock.c"; v="$virtio pci_virtio_sock.c"; d="" ;;
     test_console) t="testvm.c test_console.c"; v="$virtio pci_virtio_console.c"; d="" ;;
-    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="" ;;
-    test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="" ;;
+    test_block) t="testvm.c test_block.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="" ;;
+    test_map) t="test_map.c"; v="block_map.c"; d="" ;;
+    test_ahci) t="testvm.c test_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="" ;;
     test_board) t="board.c test_board.c"; v="$board"; d="" ;;
     test_callout) t="test_callout.c mach.c"; v="vmm/vmm_callout.c"; d="" ;;
     test_chips) t="test_chips.c chips.c mach.c"; v="$chips"; d="" ;;
@@ -45,13 +46,13 @@ sources() {
     test_uart) t="test_uart.c kqueue.c"; v="uart_emul.c mevent.c"; d="" ;;
     test_net_vmnet) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
     test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c md5c.c"; d=-DNET_TAP ;;
-    virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
+    virtio_blk) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_block.c block_if.c block_map.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
     virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
     virtio_console) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_console.c"; d="-DDEV_console -DRAM_SIZE=(1u<<20)" ;;
     virtio_sock) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_sock.c"; d="-DDEV_sock -DRAM_SIZE=(1u<<20)" ;;
-    ahci_hd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="-DATAPI=0 -DRAM_SIZE=(1u<<20)" ;;
-    ahci_cd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c md5c.c"; d="-DATAPI=1 -DRAM_SIZE=(1u<<20)" ;;
+    ahci_hd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="-DATAPI=0 -DRAM_SIZE=(1u<<20)" ;;
+    ahci_cd) t="testvm.c fuzz/fuzz_ahci.c"; v="pci_ahci.c block_if.c block_map.c md5c.c"; d="-DATAPI=1 -DRAM_SIZE=(1u<<20)" ;;
     board) t="board.c fuzz/fuzz_board.c"; v="$board"; d="" ;;
     chipset) t="chips.c mach.c fuzz/fuzz_chipset.c"; v="$chips"; d="" ;;
     insn) t="insn.c fuzz/fuzz_insn.c"; v="vmm/vmm_instruction_emul.c"; d="-fno-pie"; lib="-no-pie -Wl,--no-warn-rwx-segments" ;;

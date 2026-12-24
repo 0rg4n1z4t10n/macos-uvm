@@ -10,6 +10,8 @@
 		<string>agent</string>
 		<string>--ready</string>
 		<string>7071</string>
+		<string>--take-over</string>
+		<string>/private/var/run/uvm-agent.pid</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

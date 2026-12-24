@@ -12,7 +12,7 @@ d=/System/Volumes/Data t=/System/Library/Templates/Data
     case ${f##*/} in passwd | master.passwd | group | hosts | shells | ssh) cp -RX "$f" $d/private/etc/ ;; *) ln -s "$f" $d/private/etc/ ;; esac
   done
 }
-(cd $t && find . -type d ! -path './private/etc*' -print0) | (cd $d && xargs -0 mkdir -p)
+(cd $d && xargs -0 mkdir -p < /usr/local/uvm/folders)
 mkdir -p $d/private/var/root/Library/Keychains $d/private/var/root/Library/Containers
 mkdir -p $d/private/var/db/mds && chmod 1777 $d/private/var/db/mds
 exit 0
