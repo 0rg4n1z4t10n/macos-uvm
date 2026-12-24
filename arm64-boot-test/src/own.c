@@ -1,0 +1,59 @@
+#include "own.h"
+#ifdef __APPLE__
+#include <CommonCrypto/CommonDigest.h>
+#define sha256(p, n, out) CC_SHA256(p, (CC_LONG)(n), out)
+#else
+#include <openssl/sha.h>
+#define sha256(p, n, out) SHA256(p, n, out)
+#endif
+#include <stdlib.h>
+#include <string.h>
+
+static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+static uint32_t be32(const uint8_t *p) { return __builtin_bswap32(rd32(p)); }
+
+int code_hash(blob m, uint8_t hash[20]) {
+    if (m.len < 32 || rd32(m.data) != 0xfeedfacf) return -1;
+    size_t off = 32;
+    for (uint32_t i = 0, n = rd32(m.data + 16); i < n && off + 16 <= m.len; i++) {
+        uint32_t size = rd32(m.data + off + 4);
+        if (size < 8) return -1;
+        if (rd32(m.data + off) == 0x1d) {
+            uint64_t at = rd32(m.data + off + 8), len = rd32(m.data + off + 12);
+            if (at + len > m.len || len < 12 || be32(m.data + at) != 0xfade0cc0) return -1;
+            const uint8_t *s = m.data + at;
+            uint32_t count = be32(s + 8);
+            for (uint64_t k = 0; k < count && 20 + k * 8 <= len; k++) {
+                uint64_t o = be32(s + 12 + k * 8 + 4);
+                if (be32(s + 12 + k * 8) != 0) continue;
+                if (o + 40 > len || be32(s + o) != 0xfade0c02 || o + be32(s + o + 4) > len || s[o + 37] != 2) return -1;
+                uint8_t full[32];
+                sha256(s + o, be32(s + o + 4), full);
+                memcpy(hash, full, 20);
+                return 0;
+            }
+            return -1;
+        }
+        off += size;
+    }
+    return -1;
+}
+
+blob trust_add(blob c, const uint8_t hash[20]) {
+    blob out = {NULL, 0};
+    if (c.len < 24) return out;
+    uint32_t version = rd32(c.data), n = rd32(c.data + 20);
+    size_t entry = version == 1 ? 22 : version == 2 ? 24 : 0;
+    if (!entry || 24 + (uint64_t)n * entry > c.len) return out;
+    size_t used = 24 + n * entry, at = 24;
+    while (at < used && memcmp(c.data + at, hash, 20) < 0) at += entry;
+    if (at < used && !memcmp(c.data + at, hash, 20)) entry = 0;
+    out.len = used + entry;
+    out.data = calloc(1, out.len);
+    memcpy(out.data, c.data, at);
+    if (entry) memcpy(out.data + at, hash, 20), out.data[at + 20] = 2;
+    memcpy(out.data + at + entry, c.data + at, used - at);
+    n += entry != 0;
+    memcpy(out.data + 20, &n, 4);
+    return out;
+}

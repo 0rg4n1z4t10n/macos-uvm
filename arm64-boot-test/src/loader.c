@@ -156,6 +156,21 @@ static void set_nvram(dt_node *chosen) {
     free(b);
 }
 
+static void set_values(dt_node *root, const char *list) {
+    char item[256], *end;
+    while (list && *(list += strspn(list, " "))) {
+        size_t n = strcspn(list, " ");
+        snprintf(item, sizeof item, "%.*s", (int)n, list);
+        list += n;
+        char *value = strchr(item, '='), *name;
+        if (!value) continue;
+        *value = 0;
+        if (!(name = strrchr(item, '/'))) continue;
+        *name = 0;
+        dt_set32(dt_ensure(root, item), name + 1, (uint32_t)strtoul(value + 1, &end, 0));
+    }
+}
+
 static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
     dt_resolve_placeholders(root);
     dt_node *chosen = dt_ensure(root, "chosen");
@@ -250,6 +265,7 @@ static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boo
         l->aes_irq = rd32(airq->data);
     }
     if (!dt_path(root, "options")) return -1;
+    set_values(root, in->tree_values);
     return 0;
 }
 

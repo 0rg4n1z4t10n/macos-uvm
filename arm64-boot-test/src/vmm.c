@@ -101,7 +101,7 @@ static uint64_t sys(cpu_t *c, hv_sys_reg_t r) {
 }
 
 static void *ram_at(uint64_t pa, size_t n) {
-    if (pa < M->ram_base || pa - M->ram_base > M->ram_size - n) return NULL;
+    if (n > M->ram_size || pa < M->ram_base || pa - M->ram_base > M->ram_size - n) return NULL;
     return RAM + (pa - M->ram_base);
 }
 
@@ -298,8 +298,9 @@ static void set_all_keys(cpu_t *c) {
 static void key_call(cpu_t *c) {
     uint64_t f = reg(c, 0);
     if (!n_keys[f & 7]++) printf("stage first_key_call_%llu %.2f\n", f & 7, now_ms() - enter_ms);
+    if (f == 0xc1000001) for (unsigned i = 1; i <= 4; i++) set_reg(c, i, 0);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
-    if (f != 0xc1000000 && f != 0xc1000003 && f != 0xc1000004) {
+    if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
         printf("note unknown key call %#llx from %#llx\n", f, pc_of(c));
         stop("unknown key call");
     }

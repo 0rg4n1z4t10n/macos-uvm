@@ -7,6 +7,7 @@ usage: gdbrun.py DIR SECONDS [QEMU options]
 import bisect, collections, ctypes, os, re, socket, subprocess, sys, time
 
 work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
+AFTER = float(os.environ.get("AFTER", 25))
 WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
          "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait"]
 MATCHES = ["IOService22waitForMatchingService", "IOService14waitForService"]
@@ -257,13 +258,13 @@ for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
 deadline, state, seen = start + seconds, "time limit", collections.Counter()
-pending, vectors, first_program = {}, [], False
+pending, vectors, first_program, slept = {}, [], False, collections.Counter()
 
 
 def look():
     global deadline, state
     t = open(serial, errors="replace").read()
-    for word, more, why in (("panic(", 5, "kernel panic"), ("/sbin/launchd", 25, "launchd started")):
+    for word, more, why in (("panic(", 5, "kernel panic"), ("/sbin/launchd", AFTER, "launchd started")):
         if word in t and state == "time limit": state, deadline = why, min(deadline, time.time() + more)
 
 
@@ -281,7 +282,7 @@ while time.time() < deadline:
     if vectors and pc == vectors[0] + 0x400:
         print(f"{time.time() - start:7.2f} first program made its first call or fault", flush=True)
         cmd(f"z0,{pc:x},4"); first_program = True
-        if state == "time limit": state, deadline = "launchd started", min(deadline, time.time() + 25)
+        if state == "time limit": state, deadline = "launchd started", min(deadline, time.time() + AFTER)
         continue
     if pc in vectors:
         if not device_access(): step(pc)
@@ -327,6 +328,7 @@ while time.time() < deadline:
             pending.setdefault(back, []).append((reg(31), (kind[1].split("Entry")[-1][:22], text(reg(arg))), miss))
     else:
         key = (kind[1], *trace(5))
+        if kind[1] == "IOSleep": slept[(key[1], reg(0), first_program)] += 1
         if not seen[key] and len(seen) < 900: print(f"{time.time() - start:7.2f} {key[0]} < " + " < ".join(key[1:]), flush=True)
         seen[key] += 1
     step(pc)
@@ -334,6 +336,7 @@ while time.time() < deadline:
 pc = reg(32)
 print(f"{seen['lookup']} lookups by name")
 print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
+for (who, ms, after), n in slept.items(): print(f"slept {n} times {ms} ms in {who}{' after the first program' if after else ''}")
 print(f"encryption device: {engine.commands} commands, {engine.failures} failed")
 hmp("log int,unimp"); send("c"); time.sleep(2); s.sendall(b"\x03"); recv(5); hmp("log none")
 log = open(notes, errors="replace").read()

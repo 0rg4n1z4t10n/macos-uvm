@@ -1,3 +1,4 @@
-stop
-one 1
-quiet 4 serial=0
+base 1
+own 1 +own
+nonce 1 +chosen/image4-allow-magazine-updates=1
+full 1 +full

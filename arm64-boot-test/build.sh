@@ -6,7 +6,7 @@ VERSION=${VERSION:-0.0.1}
 out=build; rm -rf $out; mkdir -p $out
 arch=arm64; [ "${1:-}" = tool ] && arch=$(uname -m)
 flags=(-arch "$arch" -mmacosx-version-min=15.0 -O2 -Wall -Wextra -Wno-unused-parameter -DVERSION="\"$VERSION\"")
-src=(src/main.m src/fetch.m src/loader.c src/dt.c)
+src=(src/main.m src/fetch.m src/loader.c src/dt.c src/own.c)
 # An Intel Mac can only unpack and place the kernel, for the check under emulation.
 [ "$arch" = arm64 ] && src+=(src/vmm.c src/probe.c src/decode.c src/aes.c src/probe_guest.S -framework Hypervisor -framework Virtualization)
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression

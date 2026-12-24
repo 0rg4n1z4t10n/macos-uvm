@@ -1,8 +1,10 @@
 #import "fetch.h"
 #include "dt.h"
+#include "own.h"
 #ifdef __arm64__
 #include "hv.h"
 #endif
+#include <copyfile.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <getopt.h>
@@ -35,17 +37,79 @@ void save_guest_clock_rate(uint64_t hz) {
 #endif
 
 static int usage(void) {
-    fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree | clean\n"
+    fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
                     "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree] [--map-disk]\n"
                     "       uvm-boot-test place DIR CPUS [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
 
-static int load(const machine *m, const char *args, unsigned slide, bool map_disk, uint8_t **ram, boot_layout *l) {
+static NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathComponent:name]; }
+
+static int run_tool(NSArray<NSString *> *args) {
+    NSTask *t = [NSTask new];
+    t.executableURL = [NSURL fileURLWithPath:args[0]];
+    t.arguments = [args subarrayWithRange:NSMakeRange(1, args.count - 1)];
+    t.standardOutput = NSFileHandle.fileHandleWithStandardError;
+    NSError *e = nil;
+    if (![t launchAndReturnError:&e]) return -1;
+    [t waitUntilExit];
+    return t.terminationStatus;
+}
+
+/* A copy of the recovery disk with PROGRAM as its first process, and a trust cache that lists it. */
+static int prepare(NSString *program) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *disk = in_cache(@"own-ramdisk.raw"), *at = [NSTemporaryDirectory() stringByAppendingPathComponent:@"uvm-own"];
+    NSData *code = [NSData dataWithContentsOfFile:program];
+    uint8_t hash[20];
+    blob b = {(uint8_t *)code.bytes, code.length}, cache = map_file(@"trustcache.raw");
+    if (!code || code_hash(b, hash)) return fprintf(stderr, "error: %s isn't a signed program\n", program.UTF8String), 1;
+    blob list = trust_add(cache, hash);
+    if (!list.data) return fprintf(stderr, "error: the trust cache can't be read\n"), 1;
+    [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"own-trustcache.raw") atomically:YES];
+    unlink(disk.fileSystemRepresentation);
+    if (copyfile(in_cache(@"ramdisk.raw").fileSystemRepresentation, disk.fileSystemRepresentation, NULL, COPYFILE_CLONE | COPYFILE_ALL))
+        return fprintf(stderr, "error: the disk can't be copied: %s\n", strerror(errno)), 1;
+    chmod(disk.fileSystemRepresentation, 0644);
+    [fm createDirectoryAtPath:at withIntermediateDirectories:YES attributes:nil error:nil];
+    if (run_tool(@[@"/usr/bin/hdiutil", @"attach", @"-quiet", @"-nobrowse", @"-noverify", @"-imagekey", @"diskimage-class=CRawDiskImage", @"-mountpoint", at, disk]))
+        return fprintf(stderr, "error: the disk can't be opened\n"), 1;
+    NSString *first = [at stringByAppendingPathComponent:@"sbin/launchd"], *kept = [first stringByAppendingString:@".apple"];
+    int bad = rename(first.fileSystemRepresentation, kept.fileSystemRepresentation) ||
+              copyfile(program.fileSystemRepresentation, first.fileSystemRepresentation, NULL, COPYFILE_DATA) ||
+              chmod(first.fileSystemRepresentation, 0755);
+    if (bad) fprintf(stderr, "error: the disk can't be changed: %s\n", strerror(errno));
+    if (run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", at]) && run_tool(@[@"/usr/bin/hdiutil", @"detach", @"-quiet", @"-force", at]))
+        return fprintf(stderr, "error: the disk can't be closed\n"), 1;
+    if (!bad) {
+        printf("first process");
+        for (int i = 0; i < 20; i++) printf("%s%02x", i ? "" : " ", hash[i]);
+        printf(", %u trusted programs\n", *(uint32_t *)(map_file(@"own-trustcache.raw").data + 20));
+    }
+    return bad;
+}
+
+/* Words that start with + are for the loader: +own starts the prepared disk, +node/property=number sets a value in the device tree. */
+static NSString *take_words(NSString *args, NSMutableString *tree, bool *own) {
+    NSMutableArray *rest = [NSMutableArray array];
+    for (NSString *w in [args componentsSeparatedByString:@" "]) {
+        if ([w isEqual:@"+own"]) *own = true;
+        else if ([w hasPrefix:@"+"]) [tree appendFormat:@" %@", [w substringFromIndex:1]];
+        else [rest addObject:w];
+    }
+    return [rest componentsJoinedByString:@" "];
+}
+
+static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, uint8_t **ram, boot_layout *l) {
+    NSMutableString *tree = [NSMutableString string];
+    bool own = false;
+    const char *args = take_words(@(all_args), tree, &own).UTF8String;
+    NSString *disk = own ? @"own-ramdisk.raw" : @"ramdisk.raw";
     boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"),
-                      .trustcache = map_file(@"trustcache.raw"), .ramdisk = map_file(@"ramdisk.raw"),
-                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk};
+                      .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
+                      .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk,
+                      .tree_values = tree.UTF8String};
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) {
         fprintf(stderr, "run \"fetch\" first\n");
         return -1;
@@ -58,7 +122,7 @@ static int load(const machine *m, const char *args, unsigned slide, bool map_dis
         return -1;
     }
     if (map_disk) {
-        int fd = open([cache_dir() stringByAppendingPathComponent:@"ramdisk.raw"].fileSystemRepresentation, O_RDONLY);
+        int fd = open(in_cache(disk).fileSystemRepresentation, O_RDONLY);
         void *at = mmap(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0);
         close(fd);
         if (at == MAP_FAILED) {
@@ -140,7 +204,7 @@ static void write_symbols(const boot_layout *l, NSString *path) {
 
 static int place(const char *dir, int cpus, const char *extra) {
     machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
-                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
+                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = !strstr(extra, "+full"), .soc = 0x08000000};
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
@@ -340,11 +404,18 @@ int main(int argc, char **argv) {
 #endif
         if ([cmd isEqual:@"fetch"]) return fetch_all(argc > 2 ? @(argv[2]) : nil) ? 1 : 0;
         if ([cmd isEqual:@"place"] && argc > 3) return place(argv[2], atoi(argv[3]), argc > 4 ? argv[4] : "");
+        if ([cmd isEqual:@"prepare"] && argc > 2) return prepare(@(argv[2]));
         if ([cmd isEqual:@"tree"]) {
             blob b = map_file(@"devicetree.raw");
             dt_node *n = b.data ? dt_parse(b.data, b.len) : NULL;
             if (!n) return 1;
-            dt_dump_shape(n, 0);
+            dt_node *one = argc > 2 ? dt_path(n, argv[2]) : NULL;
+            if (!one) return dt_dump_shape(n, 0), 0;
+            for (uint32_t i = 0; i < one->nprops; i++) {
+                printf("%s", one->props[i].name);
+                for (uint32_t k = 0; k + 4 <= one->props[i].len; k += 4) printf(" %#x", *(uint32_t *)(one->props[i].data + k));
+                printf("\n");
+            }
             return 0;
         }
         if ([cmd isEqual:@"clean"]) return [NSFileManager.defaultManager removeItemAtPath:cache_dir() error:nil] ? 0 : 1;

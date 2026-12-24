@@ -25,6 +25,7 @@ typedef struct {
     uint8_t seed[256];
     unsigned slide_blocks;
     bool ramdisk_elsewhere;
+    const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 
 #define MAX_SITES 64
