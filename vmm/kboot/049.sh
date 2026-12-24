@@ -1,5 +1,6 @@
 # 048 again on a new Mac (the last one was lost): image first, then 2 GB and 2 CPUs against 4 GB and
 # 4 CPUs on the direct boot, three boots each, interleaved; VMM marks once.
+cd "$GITHUB_WORKSPACE" && make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > "$OUT/make.log" 2>&1 || { grep -B2 -A3 "error" "$OUT/make.log" | head -40; exit 1; }
 cd "$OUT"
 [ -x "$GITHUB_WORKSPACE/vmm/guest/build/uvm-init" ] || make -C "$GITHUB_WORKSPACE/vmm/guest" > make-guest.log 2>&1
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
