@@ -12,3 +12,8 @@ for v in a b; do
 done
 TOUCH=400 "$T" warm-touch "${base[@]}" UVM_VMM_MEM=warm UVM_VMM_MEM_MB=0
 grep -h "warm-up" log/vmm-warm-touch.err
+for v in a b; do
+  "$T" kc-plain-$v PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45
+  "$T" kc-warm-$v PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45 UVM_VMM_MEM=warm
+  grep -h "warm-up" log/vmm-kc-warm-$v.err
+done

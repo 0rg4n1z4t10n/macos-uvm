@@ -25,7 +25,7 @@ for n, t in seen:
     if n in names: continue
     names.add(n); out.append("%s=%.0f" % (n, t))
 for l in open(ser, errors="replace"):
-    for n, rx in (("EBVER", "EB.VERSION"), ("LKC", "LKC.R.2"), ("LKFS", "LD.LKFS"), ("XNU", "Darwin Kernel Version")):
+    for n, rx in (("EBVER", "EB.VERSION"), ("LKC", "LKC.R.2"), ("LKFS", "LD.LKFS"), ("XNU", "Darwin Kernel Version"), ("AMFI", "AMFI: queried"), ("AHCI", "initialized AHCI drive"), ("ROOT", "BSD root:")):
         if n not in names and re.search(rx, l):
             names.add(n); out.append("%s=%.0f" % (n, float(l.split()[0]) * 1000))
 print("MARKS %-14s %s" % (tag, " ".join(out)))

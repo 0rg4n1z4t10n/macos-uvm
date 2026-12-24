@@ -1096,7 +1096,8 @@ acpitbl_build_dsdt(void)
 	pci_write_dsdt();
 
 	/* write checksum */
-	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, 2604));
+	acpitbl_write8(dsdt, 0x9, 0);
+	acpitbl_write8(dsdt, 0x9, acpitbl_checksum(dsdt, *(uint32_t *)(dsdt + 4)));
 }
 
 /*
