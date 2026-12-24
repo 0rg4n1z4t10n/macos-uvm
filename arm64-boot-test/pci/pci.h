@@ -1,0 +1,29 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    uint64_t ecam, ecam_size, mem, mem_size, msi_frame;   /* guest-physical addresses; mem lies below 4 GB */
+    uint32_t msi_base_spi, msi_spis;
+    void *(*ram)(void *ctx, uint64_t pa, uint64_t len);   /* guest memory as a host pointer, NULL if outside */
+    void (*interrupt)(void *ctx, uint32_t intid);         /* raise one edge interrupt (INTID, that is SPI + 32) */
+    void *ctx;
+} pci_config;
+
+/*
+ * Once per process; 0 or -1. Both callbacks can come from any thread; no lock is held around interrupt().
+ * SIGPIPE is ignored from here on unless the program handles it.
+ *
+ * Environment, numbers as in C:
+ *   UVM_PCI_MSI=N        MSI messages: 0 (no capability), 1 (default), 2 or 4
+ *   UVM_PCI_MSIX=0       no MSI-X capability
+ *   UVM_PCI_VENDOR, UVM_PCI_DEVICE, UVM_PCI_SUBVENDOR, UVM_PCI_SUBDEVICE, UVM_PCI_REVISION, UVM_PCI_CLASS
+ *   UVM_PCI_BRIDGE=1     a host bridge as device 0
+ *   UVM_PCI_INDIRECT=1   offer indirect descriptors
+ *   UVM_PCI_LOG=1        first access to each register and each step of the driver, on stderr; 2: every access
+ *   UVM_VMM_VSOCK_DEBUG  each vsock message, on stderr
+ */
+int pci_start(const pci_config *c, uint32_t guest_cid, const char *vsock_dir);
+
+/* Handles an access inside ECAM, the memory window or the MSI frame. Returns false when the address is none of these. */
+bool pci_access(uint64_t pa, unsigned size, bool write, uint64_t *value);

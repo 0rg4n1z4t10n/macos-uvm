@@ -4,10 +4,9 @@ QEMU's debugger stops the guest at registers that only Apple's processors have, 
 notes where the kernel starts to wait.
 usage: gdbrun.py DIR SECONDS [QEMU options]
 """
-import bisect, collections, ctypes, os, re, socket, subprocess, sys, time
+import bisect, collections, ctypes, mmap, os, re, socket, subprocess, sys, tempfile, threading, time
 
 work, seconds, extra = sys.argv[1], float(sys.argv[2]), sys.argv[3:]
-AFTER = float(os.environ.get("AFTER", 25))
 WAITS = ["IOSleep", "IOLockSleep", "IOLockSleepDeadline", "IORecursiveLockSleep", "IORecursiveLockSleepDeadline",
          "thread_block", "thread_block_parameter", "msleep", "tsleep", "semaphore_wait"]
 MATCHES = ["IOService22waitForMatchingService", "IOService14waitForService"]
@@ -26,6 +25,10 @@ for line in open(f"{work}/layout.txt"):
     elif k == "kext": kexts.append((int(v[0], 16), int(v[1], 16), v[2]))
     elif k != "site": lay[k] = int(v[0], 16)
 C = ctypes
+AFTER = 100 if lay.get("ecam") else 25
+# rig/calls: a function's symbol and what to show of its arguments, one letter each: s text, o an OSString, x a number, - nothing.
+try: CALLS = dict(l.split() for l in open("rig/calls") if l.strip())
+except FileNotFoundError: CALLS = {}
 syms = sorted((int(a, 16), n[1:]) for a, n in (l.split(None, 1) for l in open(f"{work}/symbols.txt", errors="replace").read().splitlines() if " " in l))
 addrs = [a for a, _ in syms]
 to_pa = lay["kc_pa"] - lay["kc_va"]
@@ -44,12 +47,19 @@ def where(pc):
 serial, notes, sock, mon = (f"{work}/{n}" for n in ("serial.txt", "qemu.txt", "gdb.sock", "mon.sock"))
 for f in (serial, notes, sock, mon):
     if os.path.exists(f): os.remove(f)
+RAM, RAM_SIZE = 0x40000000, 4 << 30
+with open(f"{work}/ram.img", "w+b") as f:
+    f.truncate(RAM_SIZE)
+    memory = mmap.mmap(f.fileno(), RAM_SIZE)
+with open(f"{work}/ram.bin", "rb") as f:
+    f.readinto(memoryview(memory)[lay["load"] - RAM:])
+os.remove(f"{work}/ram.bin")
 q = subprocess.Popen([
-    "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", str(lay["cpus"]),
+    "qemu-system-aarch64", "-M", "virt,gic-version=3,memory-backend=ram",
+    "-object", f"memory-backend-file,id=ram,size=4G,share=on,mem-path={work}/ram.img", "-cpu", "max,pauth-impdef=on,sve=off,sme=off", "-m", "4G", "-smp", str(lay["cpus"]),
     "-display", "none", "-monitor", f"unix:{mon},server=on,wait=off", "-serial", f"file:{serial}", "-S",
     "-gdb", f"unix:{sock},server=on,wait=off", "-d", "unimp,guest_errors", "-D", notes,
     "-global", "gpex-pcihost.allow-unmapped-accesses=off",
-    "-device", f"loader,file={work}/ram.bin,addr={lay['load']:#x},force-raw=on",
     "-device", f"loader,addr={lay['load']:#x},cpu-num=0", *extra])
 for _ in range(200):
     try:
@@ -162,6 +172,10 @@ class Aes(C.Structure):
 
 
 def physical(pa, n=0, data=None):
+    if RAM <= pa < RAM + RAM_SIZE:
+        if data is None: return memory[pa - RAM:pa - RAM + n]
+        memory[pa - RAM:pa - RAM + len(data)] = data
+        return b""
     cmd("Qqemu.PhyMemMode:1")
     out = b""
     for i in range(0, n or len(data), 1024):
@@ -185,6 +199,48 @@ engine, pages, line = Aes(mem=aes_mem), set(), False
 intid = lay["aes_irq"] + (32 if lay["aes_irq"] < 32 else 0)
 
 
+class Pci(C.Structure):
+    _fields_ = [(n, C.c_uint64) for n in ("ecam", "ecam_size", "mem", "mem_size", "msi_frame")] + [("spi", C.c_uint32), ("spis", C.c_uint32),
+                ("ram", C.CFUNCTYPE(C.c_void_p, C.c_void_p, C.c_uint64, C.c_uint64)), ("interrupt", C.CFUNCTYPE(None, C.c_void_p, C.c_uint32)), ("ctx", C.c_void_p)]
+
+
+raised, base_pointer = collections.deque(), C.addressof(C.c_char.from_buffer(memory))
+
+
+def pci_ram(_, pa, n): return base_pointer + pa - RAM if RAM <= pa and n <= RAM_SIZE and pa - RAM <= RAM_SIZE - n else None
+def pci_interrupt(_, i): raised.append(i)
+
+
+def deliver():
+    while raised:
+        i = raised.popleft()
+        physical(lay["gicd"] + 0xc00 + i // 16 * 4, data=(int.from_bytes(physical(lay["gicd"] + 0xc00 + i // 16 * 4, 4), "little") | 2 << i % 16 * 2).to_bytes(4, "little"))
+        physical(lay["gicd"] + 0x200 + i // 32 * 4, data=(1 << i % 32).to_bytes(4, "little"))
+
+
+def ask():
+    """Waits for the agent in the guest, then runs one command there."""
+    if lib.ask_ready(listener, int(seconds * 1000)): return
+    print(f"{time.time() - start:7.2f} AGENT READY", flush=True)
+    out = C.create_string_buffer(4096)
+    for _ in range(3):
+        t = time.time()
+        status = lib.ask_run(folder.encode(), 3, 7070, b'{"op":"exec","argv":["/bin/echo","hello from macOS"]}', out, 4096, 60000)
+        print(f"{time.time() - start:7.2f} COMMAND status {status} after {time.time() - t:.2f} s: {out.value.decode(errors='replace')!r}", flush=True)
+    global deadline, state
+    state, deadline = "the command was answered", time.time()
+
+
+if lay.get("ecam"):
+    os.environ.setdefault("UVM_PCI_LOG", "1")
+    folder = tempfile.mkdtemp(prefix="uvm-", dir="/tmp")
+    listener = lib.ask_listen(folder.encode(), 7071)
+    pci = Pci(lay["ecam"], lay["ecam_size"], lay["pci_mem"], lay["pci_mem_size"], lay["msi_frame"], 0x80, 128, Pci._fields_[7][1](pci_ram), Pci._fields_[8][1](pci_interrupt), None)
+    lib.pci_access.restype = C.c_bool
+    lib.pci_access.argtypes = [C.c_uint64, C.c_uint, C.c_bool, C.POINTER(C.c_uint64)]
+    if listener < 0 or lib.pci_start(C.byref(pci), 3, folder.encode()): sys.exit("the PCI device couldn't start")
+
+
 def device_access():
     """Answers the access that has just faulted, if it was to a device, and returns from the fault. Only the encryption device
     does anything; the others read as zero."""
@@ -198,8 +254,12 @@ def device_access():
     ours = lay["aes"] <= pa < lay["aes"] + 0x4000
     a, word = Access(), int.from_bytes(bytes.fromhex(cmd(f"m{elr:x},4")), "little")
     if not lib.decode_access(word, C.byref(a)) or a.simd: sys.exit(f"undecoded access {word:#x} at {where(elr)}")
-    values = {}
+    values, box = {}, C.c_uint64()
     for i in range(a.count):
+        box.value = reg(a.rt[i]) if not a.load and a.rt[i] < 31 else 0
+        if lay.get("ecam") and lib.pci_access(pa + i * a.size, a.size, not a.load, C.byref(box)):
+            if a.load: values[a.rt[i]] = box.value
+            continue
         for o in range(0, a.size, 4):
             off = pa - lay["aes"] + i * a.size + o
             if a.load:
@@ -253,10 +313,12 @@ for a, n in syms:
     if n in WAITS or any(m in n for m in MATCHES): actions[a] = ("wait", n)
     elif n in TEXTS: actions[a] = ("text", n)
     elif LOOKUPS.get(n): actions[a] = ("lookup", n)
+    if n in CALLS: actions[a] = ("call", n)
 for va in [v for v in actions if actions[v][0] == "reg"]: actions[va + to_pa] = actions[va]
 for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
+if lay.get("ecam"): threading.Thread(target=ask, daemon=True).start()
 deadline, state, seen = start + seconds, "time limit", collections.Counter()
 pending, vectors, first_program, slept = {}, [], False, collections.Counter()
 
@@ -272,12 +334,15 @@ tick = 0
 while time.time() < deadline:
     if time.time() > tick: look(); tick = time.time() + 2
     send("c")
-    r = None
+    r, held = None, False
     while r is None and time.time() < deadline:
-        r = recv(min(2, max(0.01, deadline - time.time())))
-        if r is None: look()
+        r = recv(min(0.05 if lay.get("ecam") else 2, max(0.01, deadline - time.time())))
+        if r is None and time.time() > tick: look(); tick = time.time() + 2
+        if r is None and raised: s.sendall(b"\x03"); r = recv(5); held = True
     if r is None: s.sendall(b"\x03"); recv(5); break
     stopped(r)
+    if raised: deliver()
+    if held and r.startswith("T02"): continue
     pc = reg(32)
     if vectors and pc == vectors[0] + 0x400:
         print(f"{time.time() - start:7.2f} first program made its first call or fault", flush=True)
@@ -315,6 +380,17 @@ while time.time() < deadline:
         seen[pc] += 1
         if w >> 21 & 1 and w & 31 != 31: setreg(w & 31, 0)
         setreg(32, pc + 4)
+        continue
+    if kind[0] == "call":
+        shown = []
+        for i, c in enumerate(CALLS[kind[1]]):
+            v = reg(i)
+            if c == "s": shown.append(repr(text(v)) if v else "NULL")
+            elif c == "o": shown.append(repr(text((read64((v | 0xffff800000000000) + 16) or [0])[0])) if v else "NULL")
+            elif c == "x": shown.append(f"{v:#x}")
+        if seen[kind[1]] < 40: print(f"{time.time() - start:7.2f} CALL {kind[1]} {' '.join(shown)} < " + " < ".join(trace(4)), flush=True)
+        seen[kind[1]] += 1
+        step(pc)
         continue
     if kind[0] == "text":
         if seen["text"] < 400: print(f"{time.time() - start:7.2f} {kind[1]}: {formatted()}" + (" < " + " < ".join(trace(12)) if kind[1] == "panic" else ""), flush=True)

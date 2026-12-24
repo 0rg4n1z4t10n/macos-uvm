@@ -1,6 +1,8 @@
 #include "hv.h"
 #include "aes.h"
+#include "ask.h"
 #include "decode.h"
+#include "../pci/pci.h"
 #include <libkern/OSCacheControl.h>
 #include <mach/mach_time.h>
 #include <pthread.h>
@@ -33,7 +35,7 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static _Atomic int stopping;
 static const char *stop_reason = "time limit";
-static double enter_ms, user_ms, first_text_ms, panic_ms;
+static double enter_ms, user_ms, first_text_ms, panic_ms, answered_ms;
 static uint64_t n_mmio, n_uart, n_hvc, n_sysreg, n_wfx, n_samples, n_vtimer, n_keys[8], clock_offset;
 
 double process_start_ms;
@@ -55,6 +57,14 @@ void vm_defaults(machine *m, uint64_t mem_mb, int ncpus) {
     HV_OK(hv_gic_get_redistributor_size(&s));
     m->gicr_size = s * (size_t)ncpus;
     m->timebase = guest_clock_rate();
+}
+
+void vm_pci(machine *m) {
+    m->ecam = 0x40000000;
+    m->ecam_size = 0x10000000;
+    m->pci_mem = 0x50000000;
+    m->pci_mem_size = 0x1fff0000;
+    m->msi_frame = 0x1fff0000;
 }
 
 void vm_create(const machine *m, void *ram) {
@@ -140,7 +150,7 @@ static void uart_char(char ch) {
         return;
     }
     line[n] = 0;
-    printf("log %9.2f %s\n", at - enter_ms, line);
+    printf("log %9.2f %s\n", at - process_start_ms, line);
     n = 0;
     if (strstr(line, "panic(cpu") && !panic_ms) panic_ms = now_ms();
 #undef n
@@ -186,6 +196,7 @@ static uint64_t device(uint64_t pc, uint64_t pa, unsigned size, bool write, uint
         if (write) seen[i].writes++; else seen[i].reads++;
         break;
     }
+    if (M->ecam && pci_access(pa, size, write, &v)) return v;
     static const uint8_t pl031_id[] = {0x31, 0x10, 0x04, 0x00, 0x0d, 0xf0, 0x05, 0xb1};
     uint64_t off = pa & 0xffff;
     if (pa >> 16 == M->uart >> 16) {
@@ -297,7 +308,7 @@ static void set_all_keys(cpu_t *c) {
 /* The public framework has no separate A keys for user space, so the per-process diversifier can't be honoured. */
 static void key_call(cpu_t *c) {
     uint64_t f = reg(c, 0);
-    if (!n_keys[f & 7]++) printf("stage first_key_call_%llu %.2f\n", f & 7, now_ms() - enter_ms);
+    if (!n_keys[f & 7]++) printf("stage first_key_call_%llu %.2f\n", f & 7, now_ms() - process_start_ms);
     if (f == 0xc1000001) for (unsigned i = 1; i <= 4; i++) set_reg(c, i, 0);
     if (f == 0xc1000003) set_b_keys(c, reg(c, 1));
     if (f < 0xc1000000 || f > 0xc1000006 || f == 0xc1000002 || f == 0xc1000006) {
@@ -409,7 +420,7 @@ static void sample(cpu_t *c) {
     uint64_t pc = pc_of(c), cpsr = cpsr_of(c);
     if ((cpsr & 0xf) == 0 && !user_ms) {
         user_ms = now_ms();
-        printf("stage first_program %.2f\n", user_ms - enter_ms);
+        printf("stage first_program %.2f\n", user_ms - process_start_ms);
     }
     if (user_ms || c->id) return;
     n_samples++;
@@ -502,6 +513,41 @@ out:
     return NULL;
 }
 
+static void *pci_ram(void *ctx, uint64_t pa, uint64_t len) { return ram_at(pa, len); }
+
+static void pci_interrupt(void *ctx, uint32_t id) {
+    HV_OK(hv_gic_set_spi(id, true));
+    HV_OK(hv_gic_set_spi(id, false));
+}
+
+enum { AGENT_PORT = 7070, READY_PORT = 7071, GUEST = 3 };
+
+static void *ask(void *arg) {
+    int listener = *(int *)arg;
+    char out[2048];
+    if (ask_ready(listener, O->seconds * 1000)) return NULL;
+    printf("stage agent_ready %.2f\n", now_ms() - process_start_ms);
+    for (int i = 0; i < 3 && !atomic_load(&stopping); i++) {
+        double t = now_ms();
+        int status = ask_run(O->vsock_dir, GUEST, AGENT_PORT, O->command, out, sizeof out, 5000);
+        if (!i && status >= 0) answered_ms = now_ms(), printf("stage first_command %.2f\n", answered_ms - process_start_ms);
+        printf("command %d took %.2f ms, status %d: %s\n", i + 1, now_ms() - t, status, out);
+    }
+    stop(answered_ms ? "the first command was answered" : "the guest's agent didn't answer the command");
+    return NULL;
+}
+
+static void print_panic(void) {
+    const char *at = ram_at(M->ram_base + M->ram_size - 0x1000000, 0x1fc000), *end = at + 0x1fc000 - 6;
+    for (const char *p = at; p < end; p++) {
+        if (memcmp(p, "panic(", 6)) continue;
+        int n = 0;
+        while (n < 1200 && p + n < end && (p[n] == '\n' || p[n] == '\t' || (p[n] >= 32 && p[n] < 127))) n++;
+        printf("guest's panic text: %.*s\n", n, p);
+        return;
+    }
+}
+
 static int by_page_count(const void *a, const void *b) {
     uint32_t x = ((const uint32_t *)a)[1], y = ((const uint32_t *)b)[1];
     return x < y ? 1 : x > y ? -1 : 0;
@@ -527,10 +573,29 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     double t0 = now_ms();
     uint8_t *code = ram + (l->load_start - m->ram_base);
     size_t code_len = l->ramdisk_pa - l->load_start;
+    if (o->kernel_mapped) {
+        sys_dcache_flush(code, l->kc_pa - l->load_start);
+        sys_dcache_flush(ram + (l->dt_pa - m->ram_base), l->ramdisk_pa - l->dt_pa);
+        code = ram + ((l->entry_pa & ~0x1fffffull) - m->ram_base);
+        code_len = 0x200000;
+    }
     sys_icache_invalidate(code, code_len);
     sys_dcache_flush(code, code_len);
     printf("stage caches_cleaned_in %.2f\n", now_ms() - t0);
 
+    int listener = -1;
+    pthread_t asker;
+    if (o->vsock_dir) {
+        pci_config pci = {.ecam = m->ecam, .ecam_size = m->ecam_size, .mem = m->pci_mem, .mem_size = m->pci_mem_size, .msi_frame = m->msi_frame,
+                          .msi_base_spi = 0x80, .msi_spis = 128, .ram = pci_ram, .interrupt = pci_interrupt};
+        listener = ask_listen(o->vsock_dir, READY_PORT);
+        if (listener < 0 || pci_start(&pci, GUEST, o->vsock_dir)) {
+            printf("error: the answer channel can't be opened in %s\n", o->vsock_dir);
+            return 1;
+        }
+        pthread_create(&asker, NULL, ask, &listener);
+        pthread_detach(asker);
+    }
     clock_offset = mach_absolute_time();
     pthread_attr_t a;
     pthread_attr_init(&a);
@@ -548,7 +613,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
         double t = now_ms();
         if (t > end) stop("time limit");
         if (panic_ms && t > panic_ms + 3000) stop("the guest kernel panicked");
-        if (user_ms && t > user_ms + o->after_user_ms) stop("reached the first program");
+        if (user_ms && !o->vsock_dir && t > user_ms + o->after_user_ms) stop("reached the first program");
         if (o->sample_us)
             for (int i = 0; i < m->cpus; i++)
                 if (cpus[i].started) hv_vcpus_exit(&cpus[i].vcpu, 1);
@@ -568,9 +633,10 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,
            l->virt_base, l->entry_pa);
-    printf("stage enter_kernel_after_start %.2f\n", enter_ms - process_start_ms);
-    if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - enter_ms);
-    printf("stopped after %.0f ms: %s\n", stopped - enter_ms, stop_reason);
+    printf("stage kernel_entered %.2f\n", enter_ms - process_start_ms);
+    if (first_text_ms) printf("stage first_console_text %.2f\n", first_text_ms - process_start_ms);
+    printf("stopped after %.0f ms: %s\n", stopped - process_start_ms, stop_reason);
+    if (!strcmp(stop_reason, "the guest restarted") || panic_ms || !strcmp(stop_reason, "time limit")) print_panic();
     printf("exits device=%llu uart=%llu hypercall=%llu sysreg=%llu wait=%llu timer=%llu\n", n_mmio, n_uart, n_hvc,
            n_sysreg, n_wfx, n_vtimer);
     printf("encryption device commands=%llu failed=%llu\n", aes.commands, aes.failures);
@@ -593,5 +659,5 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     for (int i = 0; i < 25 && kernel_pages[i].n; i++)
         printf("time %5.1f%% at kernel+%#x\n", 100.0 * kernel_pages[i].n / (double)n_samples, kernel_pages[i].page << 12);
     fflush(stdout);
-    return user_ms ? 0 : 1;
+    return (o->vsock_dir ? answered_ms : user_ms) ? 0 : 1;
 }

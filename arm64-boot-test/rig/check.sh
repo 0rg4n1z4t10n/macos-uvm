@@ -11,17 +11,14 @@ rm -rf "$WORK"; mkdir -p "$WORK"
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
-"$T" report > "$WORK/report.txt" 2>&1; echo "== report on a Mac without a hypervisor"; cat "$WORK/report.txt"
-clang -dynamiclib -O1 -o "$WORK/devices.dylib" src/aes.c src/decode.c || exit 1
+clang -dynamiclib -O1 -Ipci -o "$WORK/devices.dylib" src/aes.c src/decode.c src/ask.c pci/*.c || exit 1
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 "$T" tree arm-io/pcie; echo; "$T" tree arm-io/gic
 rig/disk.sh ~/Library/Caches/macos-uvm-boot-test/ramdisk.raw 2>&1
 if grep -q "+own" rig/runs; then
-  guest=$(cat rig/guest); git fetch -q --depth 1 origin "$guest" && rm -rf "$WORK/guest" && mkdir "$WORK/guest" &&
-    git -C "$(git rev-parse --show-toplevel)" archive "$guest" vmm/guest | tar x -C "$WORK/guest"
-  make -s -C "$WORK/guest/vmm/guest" build/uvm-init-arm64 && "$T" prepare "$WORK/guest/vmm/guest/build/uvm-init-arm64"
-  codesign -dvvv "$WORK/guest/vmm/guest/build/uvm-init-arm64" 2>&1 | grep -i cdhash=
+  guest/get.sh && make -s -C build/guest/vmm/guest build/uvm-init-arm64 && "$T" prepare "$PWD/build/guest/vmm/guest/build/uvm-init-arm64"
+  codesign -dvvv build/guest/vmm/guest/build/uvm-init-arm64 2>&1 | grep -i cdhash=
 fi
 names=()
 while read -r name cpus args; do

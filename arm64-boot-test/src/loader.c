@@ -116,7 +116,7 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
             uint64_t va = rd64(k + off + 24), fo = rd64(k + off + 40), fs = rd64(k + off + 48);
             if (!fs) continue;
             if (fo > klen || fs > klen - fo || va - lo + fs > out->kc_size) FAIL("damaged kernel segment");
-            memcpy(ram + kc_off + (va - lo), k + fo, fs);
+            if (!in->sites) memcpy(ram + kc_off + (va - lo), k + fo, fs);
         } else if (c == LC_FILESET_ENTRY && out->nkexts < MAX_KEXTS) {
             uint32_t s = rd32(k + off + 24);
             snprintf(out->kexts[out->nkexts].name, sizeof out->kexts[0].name, "%s", (const char *)k + off + s);
@@ -125,6 +125,8 @@ static int place_kernel(const machine *m, const boot_inputs *in, uint8_t *ram, b
         }
     }
 
+    for (int i = 0; i < in->nsites && in->sites; i++) out->site_va[out->nsites++] = out->kc_va + in->sites[i];
+    if (in->sites) return 0;
     const uint8_t *mem = ram + kc_off;
     for (uint64_t o = 0; o + 8 <= out->kc_size; o += 4) {
         if (rd32(mem + o) != 0xd4000002 || rd32(mem + o + 4) != 0xb5000000) continue;

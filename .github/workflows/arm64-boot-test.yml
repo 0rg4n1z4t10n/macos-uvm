@@ -5,7 +5,7 @@ name: Apple silicon boot test
 on:
   push:
     branches: [claude/apple-silicon-boot-wmwqgu]
-    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/test/**]
+    paths: [arm64-boot-test/rig/start, arm64-boot-test/app/release, arm64-boot-test/src/**, arm64-boot-test/pci/**, arm64-boot-test/test/**]
 
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
     outputs:
       app: ${{ steps.c.outputs.app }}
       rig: ${{ steps.c.outputs.rig }}
+      rig_on: ${{ steps.c.outputs.rig_on }}
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -25,12 +26,18 @@ jobs:
           ASAN_OPTIONS=detect_leaks=0 /tmp/test_loader
           clang -Wall -Wextra -o /tmp/test_decode test/test_decode.c src/decode.c && /tmp/test_decode
           clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_aes test/test_aes.c src/aes.c && /tmp/test_aes
+          clang -g -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_own test/test_own.c src/own.c -lcrypto && /tmp/test_own
+          guest/get.sh && make -s -C build/guest/vmm/guest build/agent-linux
+          clang -g -D_GNU_SOURCE -fsanitize=address,undefined -Wall -Wextra -o /tmp/test_ask test/test_ask.c src/ask.c
+          ASAN_OPTIONS=detect_leaks=0 /tmp/test_ask "$PWD/build/guest/vmm/guest/build/agent-linux agent"
+          for v in plain asan tsan; do pci/test/run.sh $v & p+=($!); done; for i in "${p[@]}"; do wait "$i"; done
       - id: c
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           f=$(gh api "repos/$GITHUB_REPOSITORY/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename')
           echo "app=$(grep -cx arm64-boot-test/app/release <<< "$f")" >> "$GITHUB_OUTPUT"
+          echo "rig_on=$(cut -d' ' -f2 arm64-boot-test/rig/start)" >> "$GITHUB_OUTPUT"
           echo "rig=$(grep -cx arm64-boot-test/rig/start <<< "$f")" >> "$GITHUB_OUTPUT"
 
   app:
@@ -69,9 +76,11 @@ jobs:
           cd /tmp/dmg
           find . -type f -not -path './.fseventsd/*' -exec stat -f '%z %N' {} + | sort -k2 | tee /tmp/files.txt
           cat > /tmp/expected.txt <<'L'
+          ./LICENSES.txt
           ./README.md
           ./entitlements.plist
           ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
+          ./macOS Boot Test.app/Contents/Helpers/uvm-init
           ./macOS Boot Test.app/Contents/Info.plist
           ./macOS Boot Test.app/Contents/MacOS/BootTest
           ./macOS Boot Test.app/Contents/_CodeSignature/CodeResources
@@ -80,10 +89,13 @@ jobs:
           cut -d' ' -f2- /tmp/files.txt | LC_ALL=C sort | diff - /tmp/expected.txt
           test -z "$(find . -type l)"
           test "$(awk '{s += $1} END {print s}' /tmp/files.txt)" -lt 1000000
+      - name: Every line of the report starts what it says
+        run: |
+          "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" plan
       - name: The report ends cleanly without a hypervisor
         run: |
           "/tmp/dmg/macOS Boot Test.app/Contents/Helpers/uvm-boot-test" report | tee /tmp/report.txt || true
-          grep -q "== 3c" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
+          grep -q "== 4" /tmp/report.txt && grep -q "end of report" /tmp/report.txt
           grep -q "returned 0xfae9400f" /tmp/report.txt
       - name: The signing script works
         run: |
@@ -96,7 +108,7 @@ jobs:
     name: Check the loader under emulation
     needs: parts
     if: needs.parts.outputs.rig != '0'
-    runs-on: macos-15
+    runs-on: ${{ needs.parts.outputs.rig_on }}
     timeout-minutes: 55
     concurrency:
       group: arm64-boot-rig

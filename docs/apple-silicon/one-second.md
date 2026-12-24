@@ -1,8 +1,8 @@
 # Getting to 1 s on a physical Apple silicon Mac
 
-Pedro's target of 2026-12-24: 1 s on bare metal. **Everything below is an estimate until the first report of
-[boot test 0.0.5](https://github.com/0rg4n1z4t10n/macos-uvm/releases/tag/boot-test-0.0.5) from a real Mac.** The end point is a
-first command answered inside the guest. The boot test stops earlier, at macOS's first program.
+Pedro's target of 2026-12-24: 1 s on bare metal. The end point is a first command answered inside the guest. **First results are in
+[measured.md](measured.md): 200 ms from the start of our tool to macOS's first program**, on an M5 Max that is plugged in. The two rows
+after that are still an estimate.
 
 **Short answer:** 1 s looks reachable. The kernel is unlikely to be what stops us. The open part is what comes after it.
 
@@ -10,12 +10,12 @@ first command answered inside the guest. The boot test stops earlier, at macOS's
 
 | Part | Estimate | Based on | Shown by 0.0.5 |
 |---|---|---|---|
-| Our tool starts, places kernel and RAM disk | 50 to 150 ms | Copying 444 MB took 119 to 165 ms with the files cached and 0.4 to 1.1 s without, on a virtual M1 | `placed_in_memory`, and the "mapped disk" row |
-| VM and processors created | under 20 ms | Not measured | `vm_created_in`, "entered" |
-| Kernel to first program | 200 to 450 ms | Another monitor with the same public entitlement starts Apple's iPadOS kernels up to launchd in 209 to 420 ms on M4 to M6 ([precedents.md](precedents.md)). That is its whole time, monitor start included; the kernel's part was 218 to 277 ms on an M5 Pro | "first program" |
+| Our tool starts, places kernel and RAM disk | **Measured: 60 ms copied, 16 to 18 ms with the disk mapped.** Estimate was 50 to 150 ms | Copying 444 MB took 119 to 165 ms with the files cached and 0.4 to 1.1 s without, on a virtual M1 | `placed_in_memory`, and the "mapped disk" row |
+| VM and processors created | **Measured: 3 to 4 ms** | | `vm_created_in`, "entered" |
+| Kernel to first program | **Measured: 173 to 186 ms, once 76 ms.** Estimate was 200 to 450 ms | Another monitor with the same public entitlement starts Apple's iPadOS kernels up to launchd in 209 to 420 ms on M4 to M6 ([precedents.md](precedents.md)). That is its whole time, monitor start included; the kernel's part was 218 to 277 ms on an M5 Pro | "first program" |
 | launchd in restore mode to our own job | 20 to 100 ms | 11.7 ms from its first line to its first start, in a published macOS 12 log | not covered |
 | Our job loads and answers | 20 to 100 ms | Not measured. Loading libraries was slow under emulation | not covered |
-| **Total** | **0.3 to 0.8 s** | | |
+| **Total** | **0.25 to 0.4 s** with the measured rows | | |
 
 ## Where the kernel's time goes, under emulation
 
@@ -33,8 +33,7 @@ debugger slows the driver part most.
 
 1. **Nothing of ours runs in the guest yet.** A first command needs our own program in the RAM disk, launchd told to start it, and
    its hash in the trust cache that our loader hands over. Until that works, 1 s is only a number for a guest that does nothing.
-2. **The monitor has never run on a real hypervisor.** A wait that emulation doesn't show, like the kernel's 30 s wait for a
-   clock, would outweigh everything else here.
+2. **A wait of about 100 ms** in most starts, more than half of the kernel's time. See [measured.md](measured.md).
 3. **The RAM disk.** 366 MB is copied into the guest at each start. Mapping the file instead should remove most of that, but each
    page then costs a fault when it's first used.
 4. **First use of guest memory.** Each new page costs a trip through the hypervisor. The Intel work found this to be a large cost.

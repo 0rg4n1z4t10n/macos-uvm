@@ -1,0 +1,7 @@
+#!/bin/bash
+# The guest's first process and agent are built from vmm/guest at the commit in guest/commit.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+c=$(cat guest/commit); rm -rf build/guest; mkdir -p build/guest
+git cat-file -e "$c^{commit}" 2> /dev/null || git fetch -q --depth 1 origin "$c"
+git -C "$(git rev-parse --show-toplevel)" archive "$c" vmm/guest | tar x -C build/guest

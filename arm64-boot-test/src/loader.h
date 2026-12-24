@@ -15,6 +15,7 @@ typedef struct {
     int cpus;
     uint64_t timebase;
     int minimal_tree;
+    uint64_t ecam, ecam_size, pci_mem, pci_mem_size, msi_frame; /* no PCI when ecam is 0 */
     uint64_t soc; /* where the devices start, if not where Apple's tree says */
 } machine;
 
@@ -25,6 +26,8 @@ typedef struct {
     uint8_t seed[256];
     unsigned slide_blocks;
     bool ramdisk_elsewhere;
+    const uint32_t *sites; /* offsets of the key calls, when the kernel is put in place by the caller */
+    int nsites;
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
 

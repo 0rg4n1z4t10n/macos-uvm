@@ -14,7 +14,7 @@ command -v qemu-system-aarch64 > /dev/null || brew install --quiet qemu 2>&1 | t
 while :; do
   n=$((n + 1)); began=$SECONDS
   { git log -1 --format='%h %s'
-    arm64-boot-test/build.sh 2>&1 && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
+    arm64-boot-test/build.sh $([ "$(uname -m)" = arm64 ] || echo tool) 2>&1 && SECONDS_EACH=${SECONDS_EACH:-100} arm64-boot-test/rig/check.sh 2>&1
     echo "[try $n took $((SECONDS - began)) s]"; } > "$out/$(printf %02d $n).txt"
   publish
   waited=$SECONDS old=$(git rev-parse HEAD)

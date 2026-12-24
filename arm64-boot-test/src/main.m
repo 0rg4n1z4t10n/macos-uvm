@@ -20,6 +20,10 @@
 #endif
 
 static const char *BASE_ARGS = "rd=md0 -restore -noprogress -nobsdmgroot";
+#define OWN_ARGS "uvm.net=0 uvm.disks=0"
+#define FIRST_COMMAND "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}"
+
+static NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathComponent:name]; }
 
 #ifdef __arm64__
 static NSString *clock_file(void) { return [cache_dir() stringByAppendingPathComponent:@"clock.txt"]; }
@@ -38,13 +42,12 @@ void save_guest_clock_rate(uint64_t hz) {
 
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test report | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
-                    "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--sample-us N]\n"
-                    "                          [--args \"BOOT ARGS\"] [--shared-keys] [--minimal-tree] [--map-disk]\n"
+                    "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
+                    "                          [--process-keys] [--full-tree] [--map-disk] [--map-kernel] [--command] [--show]\n"
+                    "       uvm-boot-test plan                         what each line of the report starts\n"
                     "       uvm-boot-test place DIR CPUS [BOOT ARGS]   write the loaded memory for QEMU's virt machine\n");
     return 64;
 }
-
-static NSString *in_cache(NSString *name) { return [cache_dir() stringByAppendingPathComponent:name]; }
 
 static int run_tool(NSArray<NSString *> *args) {
     NSTask *t = [NSTask new];
@@ -90,6 +93,26 @@ static int prepare(NSString *program) {
     return bad;
 }
 
+static machine plain_machine(int cpus);
+
+/* The kernel as it lies in the guest's memory, so that a start can map it in place of unpacking it. */
+static int prepare_kernel(void) {
+    machine m = plain_machine(1);
+    boot_inputs in = {.kernel = map_file(@"kernel.raw"), .devicetree = map_file(@"devicetree.raw"), .trustcache = map_file(@"trustcache.raw"),
+                      .ramdisk = map_file(@"ramdisk.raw"), .bootargs = "", .ramdisk_elsewhere = true};
+    if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) return 1;
+    boot_layout l;
+    uint8_t *ram = mmap(NULL, m.ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
+    if (ram == MAP_FAILED || boot_place(&m, &in, ram, &l)) return fprintf(stderr, "error: the kernel can't be prepared\n"), 1;
+    uint32_t sites[MAX_SITES];
+    for (int i = 0; i < l.nsites; i++) sites[i] = (uint32_t)(l.site_va[i] - l.kc_va);
+    NSData *k = [NSData dataWithBytesNoCopy:ram + (l.kc_pa - m.ram_base) length:l.kc_size freeWhenDone:NO];
+    BOOL ok = [k writeToFile:in_cache(@"kernel-placed.raw") atomically:YES] &&
+              [[NSData dataWithBytes:sites length:(NSUInteger)l.nsites * 4] writeToFile:in_cache(@"kernel-sites.raw") atomically:YES];
+    munmap(ram, m.ram_size);
+    return !ok;
+}
+
 /* Words that start with + are for the loader: +own starts the prepared disk, +node/property=number sets a value in the device tree. */
 static NSString *take_words(NSString *args, NSMutableString *tree, bool *own) {
     NSMutableArray *rest = [NSMutableArray array];
@@ -101,7 +124,15 @@ static NSString *take_words(NSString *args, NSMutableString *tree, bool *own) {
     return [rest componentsJoinedByString:@" "];
 }
 
-static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, uint8_t **ram, boot_layout *l) {
+static int map_over(uint8_t *at, size_t len, NSString *name) {
+    int fd = open(in_cache(name).fileSystemRepresentation, O_RDONLY);
+    void *got = fd < 0 ? MAP_FAILED : mmap(at, len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0);
+    if (got == MAP_FAILED) fprintf(stderr, "error: %s can't be mapped: %s\n", name.UTF8String, strerror(errno));
+    close(fd);
+    return got == MAP_FAILED ? -1 : 0;
+}
+
+static int load(const machine *m, const char *all_args, unsigned slide, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
     NSMutableString *tree = [NSMutableString string];
     bool own = false;
     const char *args = take_words(@(all_args), tree, &own).UTF8String;
@@ -110,6 +141,10 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
                       .trustcache = map_file(own ? @"own-trustcache.raw" : @"trustcache.raw"), .ramdisk = map_file(disk),
                       .bootargs = args, .sip_flags = 0xfff, .slide_blocks = slide, .ramdisk_elsewhere = map_disk,
                       .tree_values = tree.UTF8String};
+    blob sites = map_kernel ? map_file(@"kernel-sites.raw") : (blob){NULL, 0};
+    if (map_kernel && !sites.data) return fprintf(stderr, "error: the prepared kernel is missing\n"), -1;
+    in.sites = (const uint32_t *)sites.data;
+    in.nsites = (int)(sites.len / 4);
     if (!in.kernel.data || !in.devicetree.data || !in.trustcache.data || !in.ramdisk.data) {
         fprintf(stderr, "run \"fetch\" first\n");
         return -1;
@@ -121,55 +156,92 @@ static int load(const machine *m, const char *all_args, unsigned slide, bool map
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }
-    if (map_disk) {
-        int fd = open(in_cache(disk).fileSystemRepresentation, O_RDONLY);
-        void *at = mmap(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_FIXED, fd, 0);
-        close(fd);
-        if (at == MAP_FAILED) {
-            fprintf(stderr, "error: the disk image can't be mapped: %s\n", strerror(errno));
-            return -1;
-        }
-    }
-    return 0;
+    if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, @"kernel-placed.raw")) return -1;
+    return map_disk ? map_over(*ram + (l->ramdisk_pa - m->ram_base), in.ramdisk.len, disk) : 0;
 }
 
 #ifdef __arm64__
+/* One way to start the VM. The report builds its options from this, and the started tool says which it understood. */
+typedef struct {
+    const char *label;
+    int cpus, mem, check_us;
+    bool log, own_keys, full_tree, map_disk, map_kernel, command;
+    const char *words;
+} variant;
+
+static NSString *describe(const variant *v) {
+    return [NSString stringWithFormat:@"%d cpu, %d MB, %s, keys %s, %s, disk %s, kernel %s, first process %s, checks every %d us, extra \"%s\"",
+            v->cpus, v->mem, v->log ? "log" : "quiet", v->own_keys ? "per process" : "shared", v->full_tree ? "every device" : "needed devices",
+            v->map_disk ? "mapped" : "copied", v->map_kernel ? "mapped" : "copied", v->command ? "ours" : "Apple's", v->check_us, v->words ?: ""];
+}
+
+static NSArray<NSString *> *options_of(const variant *v) {
+    NSMutableArray *a = [@[@"boot", @"--cpus", @(v->cpus).stringValue, @"--memory", @(v->mem).stringValue, @"--check-us", @(v->check_us).stringValue] mutableCopy];
+    if (v->log) [a addObject:@"--log"];
+    if (v->own_keys) [a addObject:@"--process-keys"];
+    if (v->full_tree) [a addObject:@"--full-tree"];
+    if (v->map_disk) [a addObject:@"--map-disk"];
+    if (v->map_kernel) [a addObject:@"--map-kernel"];
+    if (v->command) [a addObject:@"--command"];
+    if (v->words) [a addObjectsFromArray:@[@"--args", @(v->words)]];
+    return a;
+}
+
 static int boot(int argc, char **argv) {
-    vm_options o = {.quiet = true, .sample_us = 500, .seconds = 20, .after_user_ms = 300};
-    int cpus = 4, mem = 4096, minimal = 0, map_disk = 0;
-    const char *extra = "";
+    vm_options o = {.quiet = true, .sample_us = 500, .seconds = 20, .after_user_ms = 300, .shared_keys = true};
+    variant v = {.cpus = 4, .mem = 4096, .check_us = 500};
+    bool show = false;
     static struct option opts[] = {{"log", 0, 0, 'l'}, {"cpus", 1, 0, 'c'}, {"memory", 1, 0, 'm'}, {"seconds", 1, 0, 's'},
-                                   {"sample-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'},
-                                   {"shared-keys", 0, 0, 'p'}, {"minimal-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {0, 0, 0, 0}};
+                                   {"check-us", 1, 0, 'u'}, {"args", 1, 0, 'a'}, {"after-ms", 1, 0, 'w'}, {"process-keys", 0, 0, 'p'},
+                                   {"full-tree", 0, 0, 't'}, {"map-disk", 0, 0, 'd'}, {"map-kernel", 0, 0, 'k'}, {"command", 0, 0, 'x'},
+                                   {"show", 0, 0, 'h'}, {0, 0, 0, 0}};
     for (int c; (c = getopt_long(argc, argv, "", opts, NULL)) != -1;) {
         switch (c) {
-        case 'l': o.quiet = false; break;
-        case 'c': cpus = atoi(optarg); break;
-        case 'm': mem = atoi(optarg); break;
+        case 'l': v.log = true; break;
+        case 'c': v.cpus = atoi(optarg); break;
+        case 'm': v.mem = atoi(optarg); break;
         case 's': o.seconds = atoi(optarg); break;
-        case 'u': o.sample_us = atoi(optarg); break;
+        case 'u': v.check_us = atoi(optarg); break;
         case 'w': o.after_user_ms = atoi(optarg); break;
-        case 'a': extra = optarg; break;
-        case 'p': o.shared_keys = true; break;
-        case 't': minimal = 1; break;
-        case 'd': map_disk = 1; break;
+        case 'a': v.words = optarg; break;
+        case 'p': v.own_keys = true; break;
+        case 't': v.full_tree = true; break;
+        case 'd': v.map_disk = true; break;
+        case 'k': v.map_kernel = true; break;
+        case 'x': v.command = true; break;
+        case 'h': show = true; break;
         default: return usage();
         }
     }
-    if (cpus < 1 || cpus > 16 || mem < 1024 || mem > 65536) return usage();
-    machine m;
+    if (optind != argc || v.cpus < 1 || v.cpus > 16 || v.mem < 1024 || v.mem > 65536) return usage();
+    printf("set %s\n", describe(&v).UTF8String);
+    if (show) return 0;
     alarm((unsigned)o.seconds + 15);
-    vm_defaults(&m, (uint64_t)mem, cpus);
-    m.minimal_tree = minimal;
-    NSString *args = [NSString stringWithFormat:@"%s %s %s", BASE_ARGS, o.quiet ? "serial=0" : "serial=3 -v wdt=-1 keepsyms=1", extra];
+    o.quiet = !v.log;
+    o.shared_keys = !v.own_keys;
+    o.sample_us = v.check_us;
+    o.kernel_mapped = v.map_kernel;
+    machine m;
+    vm_defaults(&m, (uint64_t)v.mem, v.cpus);
+    m.minimal_tree = !v.full_tree;
+    char dir[] = "/tmp/uvm-XXXXXX";
+    if (v.command) {
+        if (!mkdtemp(dir)) return 1;
+        o.vsock_dir = dir;
+        o.command = FIRST_COMMAND;
+        vm_pci(&m);
+    }
+    NSString *args = [NSString stringWithFormat:@"%s %s %s %s", BASE_ARGS, v.log ? "serial=3 -v wdt=-1 keepsyms=1" : "serial=0",
+                      v.command ? "+own " OWN_ARGS : "", v.words ?: ""];
     uint8_t *ram;
     boot_layout l;
-    if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), map_disk, &ram, &l)) return 1;
+    if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), v.map_disk, v.map_kernel, &ram, &l)) return 1;
     printf("stage placed_in_memory %.2f\n", now_ms() - process_start_ms);
-    double t = now_ms();
     vm_create(&m, ram);
-    printf("stage vm_created_in %.2f\n", now_ms() - t);
-    return vm_boot(&m, ram, &l, &o);
+    printf("stage vm_created %.2f\n", now_ms() - process_start_ms);
+    int r = vm_boot(&m, ram, &l, &o);
+    if (v.command) [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
+    return r;
 }
 #endif
 
@@ -202,13 +274,19 @@ static void write_symbols(const boot_layout *l, NSString *path) {
     [out writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
 }
 
+static machine plain_machine(int cpus) {
+    return (machine){.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
+                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
+}
+
 static int place(const char *dir, int cpus, const char *extra) {
-    machine m = {.ram_base = 0x40000000, .ram_size = 4ull << 30, .gicd = 0x08000000, .gicd_size = 0x10000, .gicr = 0x080a0000,
-                 .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = !strstr(extra, "+full"), .soc = 0x08000000};
+    machine m = plain_machine(cpus);
+    m.minimal_tree = !strstr(extra, "+full");
+    if (strstr(extra, "+pci")) m.ecam = 0x10000000, m.ecam_size = 0x10000000, m.pci_mem = 0x20000000, m.pci_mem_size = 0x10000000, m.msi_frame = 0x37000000;
     uint8_t *ram;
     boot_layout l;
     NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
-    if (load(&m, args.UTF8String, 3, false, &ram, &l)) return 1;
+    if (load(&m, args.UTF8String, 3, false, false, &ram, &l)) return 1;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
     uint32_t stub[8] = {0xd2a00609, 0xd5181049, 0xd5033fdf, 0x580000a0, 0x580000de, 0xaa1f03e9, 0xd61f03c0, 0xd503201f};
@@ -229,7 +307,8 @@ static int place(const char *dir, int cpus, const char *extra) {
         if ((w[i] & 0xffd80000) == 0xd5180000 && (crn == 11 || crn == 15) && boot_symbol(&l, l.kc_va + i * 4))
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
-    [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\n", cpus, l.aes_pa[0], l.aes_irq];
+    [j appendFormat:@"cpus %#x\naes %#llx\naes_irq %#x\necam %#llx\necam_size %#llx\npci_mem %#llx\npci_mem_size %#llx\nmsi_frame %#llx\n", cpus, l.aes_pa[0], l.aes_irq,
+     m.ecam, m.ecam_size, m.pci_mem, m.pci_mem_size, m.msi_frame];
     int found[2] = {0, 0};
     for (uint64_t i = 0; i < l.kc_size / 4 && !(found[0] && found[1]); i++) {
         if (!strstr(boot_symbol(&l, l.kc_va + i * 4) ?: "", "kernel")) continue;
@@ -260,6 +339,28 @@ static NSString *sysctl_text(const char *name) {
     return @(b);
 }
 
+static NSString *self_path(void) {
+    char path[4096];
+    uint32_t n = sizeof path;
+    _NSGetExecutablePath(path, &n);
+    return @(path);
+}
+
+static NSString *power(void) {
+    NSTask *t = [NSTask new];
+    NSPipe *p = [NSPipe pipe];
+    t.executableURL = [NSURL fileURLWithPath:@"/usr/bin/pmset"];
+    t.arguments = @[@"-g"];
+    t.standardOutput = p;
+    if (![t launchAndReturnError:nil]) return @"unknown";
+    NSString *all = [[NSString alloc] initWithData:[p.fileHandleForReading readDataToEndOfFile] encoding:NSUTF8StringEncoding];
+    NSMutableArray *kept = [NSMutableArray array];
+    for (NSString *l in [all componentsSeparatedByString:@"\n"])
+        if ([l containsString:@"powermode"] || [l containsString:@"lowpowermode"] || [l containsString:@"Now drawing"])
+            [kept addObject:[l stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]];
+    return [kept componentsJoinedByString:@", "];
+}
+
 static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
     int ended = 0, *status = &ended;
     char path[4096];
@@ -272,8 +373,8 @@ static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
     posix_spawn_file_actions_adddup2(&fa, fd[1], 1);
     posix_spawn_file_actions_adddup2(&fa, fd[1], 2);
     posix_spawn_file_actions_addclose(&fa, fd[0]);
-    char *argv[16] = {path};
-    for (NSUInteger i = 0; i < args.count && i < 14; i++) argv[i + 1] = strdup(args[i].UTF8String);
+    char *argv[32] = {path};
+    for (NSUInteger i = 0; i < args.count && i < 30; i++) argv[i + 1] = strdup(args[i].UTF8String);
     extern char **environ;
     pid_t pid;
     if (posix_spawn(&pid, path, &fa, NULL, argv, environ)) return @"couldn't start\n";
@@ -313,9 +414,49 @@ static double stage(NSString *out, NSString *name) {
 static NSString *trouble(NSString *out) {
     NSMutableString *t = [NSMutableString string];
     for (NSString *l in [out componentsSeparatedByString:@"\n"])
-        if ([l hasPrefix:@"stopped after"] || [l hasPrefix:@"error:"] || [l hasPrefix:@"note"] || [l hasPrefix:@"ended by"])
+        if ([l hasPrefix:@"stopped after"] || [l hasPrefix:@"error:"] || [l hasPrefix:@"note"] || [l hasPrefix:@"ended by"] || [l hasPrefix:@"guest's panic"])
             [t appendFormat:@"    %@\n", l];
     return t;
+}
+
+static const variant logs[] = {
+    {"with its log, Apple's first process", 1, 4096, 500, .log = true},
+    {"with its log, our first process and command", 1, 4096, 500, .log = true, .command = true},
+    {"with its log, a set of keys for each process", 1, 4096, 500, .log = true, .own_keys = true},
+};
+
+static const variant quiet[] = {
+    {"as in 0.0.5", 4, 4096, 500},
+    {"disk mapped", 4, 4096, 500, .map_disk = true},
+    {"disk and kernel mapped", 4, 4096, 500, .map_disk = true, .map_kernel = true},
+    {"our first process", 4, 4096, 500, .map_disk = true, .map_kernel = true, .command = true},
+    {"the same, never interrupted", 4, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
+    {"keys for each process", 4, 4096, 0, .map_disk = true, .map_kernel = true, .command = true, .own_keys = true},
+    {"1 processor", 1, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
+    {"2 processors", 2, 4096, 0, .map_disk = true, .map_kernel = true, .command = true},
+    {"2 GB", 4, 2048, 0, .map_disk = true, .map_kernel = true, .command = true},
+};
+#define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
+
+static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int limit, bool show) {
+    NSString *out = run_self([options_of(v) arrayByAddingObjectsFromArray:more], limit, show);
+    NSString *want = [NSString stringWithFormat:@"set %@\n", describe(v)];
+    if ([out rangeOfString:want].location != NSNotFound) return out;
+    NSString *bad = [NSString stringWithFormat:@"error: \"%s\" was started with other settings\n", v->label];
+    if (show) printf("%s", bad.UTF8String);
+    return [out stringByAppendingString:bad];
+}
+
+/* Asks the tool what it would do for each line of the report. */
+static int plan(void) {
+    int bad = 0;
+    for (int i = 0; i < COUNT(logs) + COUNT(quiet); i++) {
+        const variant *v = i < COUNT(logs) ? &logs[i] : &quiet[i - COUNT(logs)];
+        NSString *out = run_variant(v, @[@"--show"], 10, false);
+        printf("%-44s %s", v->label, out.UTF8String);
+        bad += [out containsString:@"error:"];
+    }
+    return bad != 0;
 }
 
 static int report(void) {
@@ -325,6 +466,7 @@ static int report(void) {
     printf("host %s, macOS %s (%s), %.0f GB\n", sysctl_text("machdep.cpu.brand_string").UTF8String,
            sysctl_text("kern.osproductversion").UTF8String, sysctl_text("kern.osversion").UTF8String,
            (double)NSProcessInfo.processInfo.physicalMemory / (1 << 30));
+    printf("power %s\n", power().UTF8String);
     printf("\n== 1. What the hypervisor allows\n");
     run_self(@[@"probe"], 30, true);
     printf("\n== 2. Parts from Apple's restore image\n");
@@ -332,66 +474,56 @@ static int report(void) {
         printf("stopped: the parts couldn't be downloaded\n");
         return 1;
     }
-    double limit = now_ms() + 10 * 60 * 1000;
-    static const struct { const char *title, *options[2]; } tries[] = {
-        {"only the devices it needs", {"--minimal-tree", NULL}},
-        {"every device listed", {NULL, NULL}},
-        {"only the devices it needs, one set of keys for everything", {"--minimal-tree", "--shared-keys"}},
-    };
-    int works = -1;
-    for (int i = 0; i < 3; i++) {
-        if (i == 2 && works >= 0) break;
-        printf("\n== 3%c. Kernel boot with its log, %s\n", 'a' + i, tries[i].title);
-        NSMutableArray *a = [@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"75", @"--after-ms", @"5000"] mutableCopy];
-        for (int k = 0; k < 2; k++) if (tries[i].options[k]) [a addObject:@(tries[i].options[k])];
-        NSString *log = run_self(a, 100, works < 0);
-        double first = stage(log, @"first_program");
-        if (works >= 0 && first >= 0) printf("Reached the first program too, after %.1f ms.\n%s", first, trouble(log).UTF8String);
-        else if (works >= 0) printf("%s", log.UTF8String);
-        if (works < 0 && first >= 0) works = i;
-    }
-    if (works < 0) {
-        printf("\nThe kernel didn't reach its first program, so there are no timings to take.\nend of report\n");
+    NSString *ours = [[self_path() stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"uvm-init"];
+    if (prepare_kernel() || prepare(ours)) {
+        printf("stopped: the disk with our first process couldn't be made\nend of report\n");
         return 1;
     }
-    printf("\n== 4. Quiet boots, times in ms, %s\n", tries[works].title);
-    printf("%-29s %9s %10s %14s\n", "cpus and memory", "placed", "entered", "first program");
-    static const struct { int cpus, mem; const char *options[2], *label; } sets[] = {
-        {1, 2048, {"", ""}, ""}, {4, 2048, {"", ""}, ""}, {4, 4096, {"", ""}, ""}, {4, 4096, {"--shared-keys", ""}, "shared keys"},
-        {4, 4096, {"--map-disk", ""}, "mapped disk"}, {4, 4096, {"--sample-us", "2000"}, "fewer checks"}, {4, 8192, {"", ""}, ""}};
-    NSString *last = @"";
-    for (size_t i = 0; i < sizeof sets / sizeof *sets; i++) {
-        for (int k = 0; k < 3; k++) {
-            if (now_ms() > limit) {
-                printf("stopped: the time for this report is up\n");
-                i = sizeof sets / sizeof *sets;
-                break;
-            }
-            NSMutableArray *a = [@[@"boot", @"--cpus", @(sets[i].cpus).stringValue, @"--memory", @(sets[i].mem).stringValue] mutableCopy];
-            for (int o = 0; o < 2; o++) {
-                if (*sets[i].options[o]) [a addObject:@(sets[i].options[o])];
-                if (tries[works].options[o]) [a addObject:@(tries[works].options[o])];
-            }
-            NSString *out = run_self(a, 40, false);
-            double first = stage(out, @"first_program");
-            printf("%d cpu, %d MB %-12s #%d %9.1f %10.1f %14.1f\n", sets[i].cpus, sets[i].mem, sets[i].label, k + 1,
-                   stage(out, @"placed_in_memory"), stage(out, @"enter_kernel_after_start"), first);
-            if (first < 0) {
-                printf("%s", out.UTF8String);
-                break;
-            }
-            if (!*sets[i].label) last = out;
-        }
+    double limit = now_ms() + 10 * 60 * 1000;
+    for (int i = 0; i < COUNT(logs); i++) {
+        printf("\n== 3%c. A start %s\n", 'a' + i, logs[i].label);
+        run_variant(&logs[i], @[@"--seconds", @"60", @"--after-ms", @"1000"], 85, true);
     }
-    printf("\n== 5. Detail of the last quiet boot\n%s", last.UTF8String);
+    printf("\n== 4. Quiet starts. All times in ms from the start of our tool\n");
+    printf("%-29s %9s %9s %9s %9s %9s\n", "", "placed", "kernel", "program", "agent", "command");
+    NSMutableString *last = [NSMutableString string];
+    for (int i = 0; i < COUNT(quiet) && now_ms() < limit; i++) {
+        for (int k = 0; k < 5 && now_ms() < limit; k++) {
+            NSString *out = run_variant(&quiet[i], @[], 40, false);
+            printf("%-26s #%d", quiet[i].label, k + 1);
+            for (NSString *s in @[@"placed_in_memory", @"kernel_entered", @"first_program", @"agent_ready", @"first_command"]) {
+                double t = stage(out, s);
+                if (t < 0) printf(" %9s", "-"); else printf(" %9.1f", t);
+            }
+            printf("\n%s", [out containsString:@"error:"] ? trouble(out).UTF8String : "");
+            if (k == 4) [last setString:out];
+            if (stage(out, quiet[i].command ? @"first_command" : @"first_program") >= 0) continue;
+            printf("%s", out.UTF8String);
+            break;
+        }
+        if (i == 2 || i == 3) printf("-- detail of the last one\n%s--\n", last.UTF8String);
+    }
+    if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
     printf("\nend of report\n");
     return 0;
 }
 #endif
 
+#ifdef __arm64__
+/* So that loading the program itself is part of every time. */
+static double since_start_ms(void) {
+    int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
+    struct kinfo_proc p;
+    struct timeval now;
+    size_t n = sizeof p;
+    if (sysctl(mib, 4, &p, &n, NULL, 0) || gettimeofday(&now, NULL)) return 0;
+    return (double)(now.tv_sec - p.kp_proc.p_starttime.tv_sec) * 1000 + (now.tv_usec - p.kp_proc.p_starttime.tv_usec) / 1000.0;
+}
+#endif
+
 int main(int argc, char **argv) {
 #ifdef __arm64__
-    process_start_ms = now_ms();
+    process_start_ms = now_ms() - since_start_ms();
 #endif
     setvbuf(stdout, NULL, _IOLBF, 0);
     @autoreleasepool {
@@ -399,6 +531,7 @@ int main(int argc, char **argv) {
         NSString *cmd = @(argv[1]);
 #ifdef __arm64__
         if ([cmd isEqual:@"report"]) return report();
+        if ([cmd isEqual:@"plan"]) return plan();
         if ([cmd isEqual:@"probe"]) { alarm(20); return probe_run(); }
         if ([cmd isEqual:@"boot"]) return boot(argc - 1, argv + 1);
 #endif
