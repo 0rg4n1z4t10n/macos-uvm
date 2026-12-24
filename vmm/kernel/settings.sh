@@ -12,8 +12,10 @@
 # tscd: best with the timer set by one TSC deadline instead of three accesses to the APIC's page. x2APIC stays off.
 # now: best with the rest of the page structs beside process 1 instead of 5 s later.
 # apple, ours: new with 79 drivers and Apple's kernel from the debug kit, or our own (ours.sh).
+# cpus: after a build of the VMM, a boot of best that shows whether all processors can be created before the first one runs; if not, back to the old way.
 # The other names are collections that kcdrop.py makes from the shipped one by leaving drivers out of its property lists.
 export UVM_VMM_DROP_CLASSES="IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*"
+[ -f "$main/late-cpus" ] && export UVM_VMM_LATE_CPUS=1
 ahci="OCDEV=ahci-hd RECDEV=ahci-hd DATADEV=ahci-hd"
 best() { local kc=$1 tag=$2; shift 2; quick "$kc" "$tag" UVM_VMM_PAGE_CHUNK=1 UVM_VMM_LINKEDIT=0 UVM_VMM_TRIM=1 BOOT_ARGS="${quick/ keepsyms=1/}" "$@"; }
 drop() {
@@ -39,6 +41,7 @@ try() {
     now) best image "now-$2" UVM_VMM_PAGES_LATER=0 ;;
     apple) quick apple-loaded "apple-$2" ;;
     ours) quick serial-loaded "ours-$2" ;;
+    cpus) best image "cpus-$2"; [ -s vm/ready.json ] || { touch "$main/late-cpus"; export UVM_VMM_LATE_CPUS=1; } ;;
     all) best image "alldrivers-$2" ;;
     *) drop "$1"; best "drop-$1" "$1-$2" ;;
   esac

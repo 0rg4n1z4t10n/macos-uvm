@@ -20,7 +20,7 @@ print("NET %-14s %s" % (tag, " ".join("%s %.2f" % (k, got[k] - t0) if k in got e
 row() {
   "$B/vm-down.sh" > /dev/null 2>&1; network "$3" > vm/net.row & local n=$!; sleep 0.2
   "$@" 2>&1 | grep -v "Terminated\|sleep 0.0\|uvmctl.py\|^done" | tee -a "$rows"
-  if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; tail -5 vm/vmm.err; hang "$3"; fi
+  if [ -s vm/ready.json ]; then wait $n; tee -a "$rows" < vm/net.row; else kill $n; echo "not ready: $(wc -c < vm/serial.log) bytes of serial output"; cp vm/vmm.err "$LOGDIR/vmm-$3.txt"; grep "last rip" vm/vmm.err | tail -4 | cut -c1-200; hang "$3"; fi
 }
 # When the kernel's start reached a point: variables that are set at one place each.
 steps=pmap_initialized,gIOCatalogue,kernelcache_uuid_valid,real_ncpus,kernproc,nbuf_headers,rootvp,rootvnode

@@ -1,4 +1,4 @@
-# Rounds 3 and 4 of script 477's comparison.
+# Rounds 3 and 4 of script next/1's comparison.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
 late="serial=0 delay_above_mb=256 delayed_low=1"
 try() {
