@@ -1,3 +1,28 @@
+diff --git a/bsd/kern/kern_mib.c b/bsd/kern/kern_mib.c
+index c521960..7c03ef3 100644
+--- a/bsd/kern/kern_mib.c
++++ b/bsd/kern/kern_mib.c
+@@ -153,6 +153,11 @@ kern_return_t arm_cpu_capabilities_legacy_test(void);
+ 
+ /* XXX This should be in a BSD accessible Mach header, but isn't. */
+ extern unsigned int vm_page_wire_count;
++#if defined(__x86_64__)
++extern uint32_t vm_page_delayed_count(void);
++#else
++#define vm_page_delayed_count() 0
++#endif
+ 
+ static int      cputhreadtype, cpu64bit;
+ static uint64_t cacheconfig[10];
+@@ -575,7 +580,7 @@ sysctl_hw_generic(__unused struct sysctl_oid *oidp, void *arg1,
+ #endif
+ 	case HW_USERMEM:
+ 	{
+-		int usermem = (int)(mem_size - vm_page_wire_count * page_size);
++		int usermem = (int)(mem_size - (vm_page_wire_count - vm_page_delayed_count()) * page_size);
+ 
+ 		return SYSCTL_RETURN(req, usermem);
+ 	}
 diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
 index 7616f20..b2248d1 100644
 --- a/osfmk/kern/startup.c
@@ -39,11 +64,114 @@ index 7616f20..b2248d1 100644
  
  	/*
  	 *	Become the pageout daemon.
+diff --git a/osfmk/vm/vm_map.c b/osfmk/vm/vm_map.c
+index 4b5d60a..6d0019d 100644
+--- a/osfmk/vm/vm_map.c
++++ b/osfmk/vm/vm_map.c
+@@ -6296,7 +6296,7 @@ add_wire_counts(
+ 	bool first_wire = entry->wired_count == 0 && entry->user_wired_count == 0;
+ 
+ 	if (user_wire) {
+-		unsigned int total_wire_count =  vm_page_wire_count + vm_lopage_free_count;
++		unsigned int total_wire_count =  vm_page_wire_count - vm_page_delayed_count() + vm_lopage_free_count;
+ 
+ 		/*
+ 		 * We're wiring memory at the request of the user.  Check if this is the first time the user is wiring
+diff --git a/osfmk/vm/vm_page.h b/osfmk/vm/vm_page.h
+index 632e50e..7ef632e 100644
+--- a/osfmk/vm/vm_page.h
++++ b/osfmk/vm/vm_page.h
+@@ -1508,6 +1508,10 @@ extern void             vm_page_create_retired(ppnum_t pn);
+ 
+ #if XNU_VM_HAS_DELAYED_PAGES
+ extern void             vm_free_delayed_pages(void);
++extern void             vm_free_delayed_pages_for_pageout(void);
++extern uint32_t         vm_page_delayed_count(void);
++#else
++#define vm_page_delayed_count() 0
+ #endif /* XNU_VM_HAS_DELAYED_PAGES */
+ 
+ extern void             vm_pages_array_finalize(void);
+diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
+index 6d964f3..5baec5a 100644
+--- a/osfmk/vm/vm_pageout.c
++++ b/osfmk/vm/vm_pageout.c
+@@ -3899,6 +3899,10 @@ vm_pageout_continue(void)
+ 	DTRACE_VM2(pgrrun, int, 1, (uint64_t *), NULL);
+ 	VM_PAGEOUT_DEBUG(vm_pageout_scan_event_counter, 1);
+ 
++#if XNU_VM_HAS_DELAYED_PAGES
++	vm_free_delayed_pages_for_pageout();
++#endif /* XNU_VM_HAS_DELAYED_PAGES */
++
+ 	vm_free_page_lock();
+ 	vm_pageout_running = TRUE;
+ 	vm_free_page_unlock();
+@@ -4811,7 +4815,7 @@ mach_vm_wire_level_monitor(int64_t requested_pages)
+ 	 * Available pages can be negative in the case where more system memory is
+ 	 * wired than the threshold, so we must use a signed integer.
+ 	 */
+-	const int64_t available_pages = max_wire_pages - vm_page_wire_count;
++	const int64_t available_pages = max_wire_pages - vm_page_wire_count + vm_page_delayed_count();
+ 
+ 	if (requested_pages > available_pages) {
+ 		return KERN_RESOURCE_SHORTAGE;
+@@ -5242,7 +5246,7 @@ vm_pageout(void)
+ 	vm_pageout_state.vm_page_filecache_min_divisor = 27;
+ 	vm_pageout_state.vm_page_xpmapped_min_divisor = 36;
+ #endif
+-	vm_pageout_state.vm_page_free_count_init = vm_page_free_count;
++	vm_pageout_state.vm_page_free_count_init = vm_page_free_count + vm_page_delayed_count();
+ 
+ 	vm_pageout_state.vm_pageout_considered_page_last = 0;
+ 
 diff --git a/osfmk/vm/vm_resident.c b/osfmk/vm/vm_resident.c
-index bd4bb7f..b316555 100644
+index bd4bb7f..ca5d696 100644
 --- a/osfmk/vm/vm_resident.c
 +++ b/osfmk/vm/vm_resident.c
-@@ -1687,7 +1687,9 @@ vm_free_delayed_pages(void)
+@@ -1600,6 +1600,13 @@ static ppnum_t delay_above_pnum = PPNUM_MAX;
+  * delayed code allocating page by page.
+  */
+ #define VM_DELAY_PAGE_CHUNK ((1024 * 1024 * 1024) / PAGE_SIZE)
++static uint_t vm_delay_page_chunk = VM_DELAY_PAGE_CHUNK;
++
++uint32_t
++vm_page_delayed_count(void)
++{
++	return vm_delayed_count;
++}
+ 
+ /*
+  * Get and initialize the next delayed page.
+@@ -1668,6 +1675,20 @@ vm_get_delayed_page(vm_grab_options_t grab_options)
+ 	return p;
+ }
+ 
++/*
++ * Give the pageout daemon unused memory before it looks for memory to take away.
++ */
++void
++vm_free_delayed_pages_for_pageout(void)
++{
++	vm_page_t p;
++
++	while (vm_page_free_count < vm_page_free_target + vm_delay_page_chunk &&
++	    (p = vm_get_delayed_page(VM_PAGE_GRAB_OPTIONS_NONE)) != NULL) {
++		vm_page_release(p, VMP_RELEASE_NONE);
++	}
++}
++
+ /*
+  * Free all remaining delayed pages to the free lists.
+  */
+@@ -1681,13 +1702,15 @@ vm_free_delayed_pages(void)
+ 	int64_t     free_size;
+ 
+ 	while ((p = vm_get_delayed_page(VM_PAGE_GRAB_OPTIONS_NONE)) != NULL) {
+-		if (vm_himemory_mode) {
++		if (vm_himemory_mode || vm_delay_page_chunk != VM_DELAY_PAGE_CHUNK) {
+ 			vm_page_release(p, VMP_RELEASE_NONE);
+ 		} else {
  			p->vmp_snext = list;
  			list = p;
  		}
@@ -54,7 +182,7 @@ index bd4bb7f..b316555 100644
  	}
  
  	/*
-@@ -1699,6 +1701,9 @@ vm_free_delayed_pages(void)
+@@ -1699,6 +1722,9 @@ vm_free_delayed_pages(void)
  		list = p->vmp_snext;
  		p->vmp_snext = NULL;
  		vm_page_release(p, VMP_RELEASE_NONE);
@@ -64,7 +192,18 @@ index bd4bb7f..b316555 100644
  	}
  #if DEVELOPMENT || DEBUG
  	kprintf("vm_free_delayed_pages: initialized %d free pages\n", cnt);
-@@ -2438,6 +2443,12 @@ pmap_startup(
+@@ -1780,8 +1806,8 @@ vm_free_delayed_pages_contig(
+ 	 * Having a healthy pool of free pages will help performance. We don't
+ 	 * want to fall back to the delayed code for every page allocation.
+ 	 */
+-	if (vm_page_free_count < VM_DELAY_PAGE_CHUNK) {
+-		npages += VM_DELAY_PAGE_CHUNK;
++	if (vm_page_free_count < vm_delay_page_chunk) {
++		npages += vm_delay_page_chunk;
+ 	}
+ 
+ 	/*
+@@ -2438,6 +2464,13 @@ pmap_startup(
  		delay_above_pnum = max_valid_low_ppnum + ((1024 * 1024 * 1024) >> PAGE_SHIFT);
  	}
  
@@ -72,8 +211,52 @@ index bd4bb7f..b316555 100644
 +	uint32_t delay_above_mb;
 +	if (PE_parse_boot_argn("delay_above_mb", &delay_above_mb, sizeof(delay_above_mb)) && delay_above_mb >= 128) {
 +		delay_above_pnum = delay_above_mb * (1024 * 1024 / PAGE_SIZE);
++		vm_delay_page_chunk = 64 * (1024 * 1024 / PAGE_SIZE);
 +	}
 +
  	if (delay_above_pnum < PPNUM_MAX) {
  		printf("pmap_startup() delaying init/free of page nums > 0x%x\n", delay_above_pnum);
  	}
+@@ -2486,7 +2519,7 @@ pmap_startup(
+ 	vm_page_pages = vm_pages_count; /* used to report to user space */
+ 
+ 	if (!vm_himemory_mode) {
+-		for (uint32_t i = npages; i-- > 0;) {
++		for (uint32_t i = vm_pages_count; i-- > 0;) {
+ 			/* skip retired pages */
+ 			if (!VMP_ERROR_GET(vm_page_get(i))) {
+ 				vm_page_release_startup(vm_page_get(i));
+@@ -7062,6 +7095,9 @@ vm_page_find_contiguous(
+ 	int             free_considered = 0, free_available = 0;
+ 	int             substitute_needed = 0;
+ 	int             zone_gc_called = 0;
++#if XNU_VM_HAS_DELAYED_PAGES
++	uint32_t        delayed_before = 0;
++#endif /* XNU_VM_HAS_DELAYED_PAGES */
+ 	boolean_t       wrapped;
+ 	kern_return_t   kr;
+ #if DEBUG
+@@ -7093,6 +7129,7 @@ full_scan_again:
+ 	/*
+ 	 * If there are still delayed pages, try to free up some that match.
+ 	 */
++	delayed_before = vm_delayed_count;
+ 	if (__improbable(vm_delayed_count != 0 && contig_pages != 0)) {
+ 		vm_free_delayed_pages_contig(contig_pages, max_pnum, pnum_mask);
+ 	}
+@@ -7498,6 +7535,15 @@ done_scanning:
+ #if MACH_ASSERT
+ 	vm_page_verify_free_lists();
+ #endif
++#if XNU_VM_HAS_DELAYED_PAGES
++	/*
++	 * The last call added a chunk and there may be more; it adds a single page
++	 * once it's past max_pnum.
++	 */
++	if (list.vmpl_count == 0 && vm_delayed_count != 0 && delayed_before > vm_delayed_count + 1) {
++		goto full_scan_again;
++	}
++#endif /* XNU_VM_HAS_DELAYED_PAGES */
+ 	if (list.vmpl_count == 0 && zone_gc_called < 2) {
+ 		printf("%s(num=%d,low=%d): found %d pages at 0x%llx...scanned %d pages...  yielded %d times...  dumped run %d times... stole %d pages... stole %d compressed pages... wired count is %d\n",
+ 		    __func__, contig_pages, max_pnum, npages, (vm_object_offset_t)start_pnum << PAGE_SHIFT,

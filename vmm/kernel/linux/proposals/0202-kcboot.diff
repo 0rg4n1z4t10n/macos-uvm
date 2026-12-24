@@ -1,0 +1,12 @@
+--- a/vmm/hv/src/lib/firmware/kcboot.c
++++ b/vmm/hv/src/lib/firmware/kcboot.c
+@@ -347,6 +347,9 @@
+ 	dt_str(&t, chosen, "booter-version", "1");
+ 	dt_u32(&t, chosen, "boot-kernelcache-adler32", 0);
+ 	dt_u32(&t, chosen, "machine-signature", 0);
++	/* Our kernel skips zeroing with this. True as long as guest memory is newly mapped for each start and nothing
++	 * writes to a type 7 range of the memory map below. */
++	dt_u32(&t, chosen, "uvm-fresh-memory", 1);
+ 	size_t map = dt_child(&t, chosen, "memory-map");
+ 	if (disk[1] != 0)
+ 		dt_prop(&t, map, "RAMDisk", disk, sizeof(disk));

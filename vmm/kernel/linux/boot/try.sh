@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts a kernel in QEMU and prints its serial output, with names for the addresses of a panic.
 # Usage: try.sh WORKDIR [QEMU options]
-# Env: INIT (a static program that becomes process 1, see ../init), ARGS (boot arguments), SECS (time limit),
+# Env: FRESH=1 (mkboot.py's --fresh-memory), INIT (a static program that becomes process 1, see ../init), ARGS (boot arguments), SECS (time limit),
 #      STOP (regular expression that ends the run), LOG (default WORKDIR/serial.log), RAW=1 (the plain kernel instead
 #      of a collection), and qemu.sh's
 set -euo pipefail
@@ -16,7 +16,7 @@ ARGS=${ARGS:-serial=3 debug=0x8 startup_debug=1}
 if [ -n "${INIT:-}" ]; then
 	ARGS+=" rd=md0"
 fi
-"$here/mkboot.py" "$image" "$work/open.elf" --args "$ARGS" ${INIT:+--ramdisk "$INIT"} >&2
+"$here/mkboot.py" "$image" "$work/open.elf" --args "$ARGS" ${INIT:+--ramdisk "$INIT"} ${FRESH:+--fresh-memory} >&2
 rm -f "$LOG"
 start=$(date +%s.%N)
 "$here/qemu.sh" "$work/open.elf" -serial "file:$LOG" "$@" &

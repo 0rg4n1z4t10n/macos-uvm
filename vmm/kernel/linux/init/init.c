@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #define SYSCALL(n) (0x2000000 | (n))
-enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_munmap = 73, SYS_select = 93, SYS_mmap = 197, SYS_sysctlbyname = 274 };
+enum { SYS_exit = 1, SYS_fork = 2, SYS_write = 4, SYS_open = 5, SYS_wait4 = 7, SYS_getpid = 20, SYS_reboot = 55, SYS_munmap = 73, SYS_select = 93, SYS_mmap = 197, SYS_mlock = 203, SYS_sysctlbyname = 274 };
 
 static long
 call(long n, long a, long b, long c, long d, long e, long f)
@@ -69,6 +69,8 @@ pause_ms(long ms)
 	call(SYS_select, 0, 0, 0, 0, (long)&t, 0);
 }
 
+static int has(const char *text, const char *word);
+
 static long
 sysctl(const char *name, void *value, long size)
 {
@@ -129,6 +131,62 @@ touch(void)
 	free_pages();
 }
 
+static long
+fork(void)
+{
+	long child;
+	unsigned char carry;
+	int is_child;
+
+	__asm__ volatile ("syscall; setc %1" : "=a" (child), "=qm" (carry), "=d" (is_child) : "a" (SYSCALL(SYS_fork)) : "rcx", "r11", "memory", "cc");
+	return carry ? -child : is_child ? 0 : child;
+}
+
+static uint64_t
+fill(uint64_t size)
+{
+	uint64_t *p = (uint64_t *)call(SYS_mmap, 0, (long)size, 3, 0x1002, -1, 0), wrong = 0;
+
+	for (uint64_t i = 0; i < size / 8; i += 512) {
+		p[i] = i + 1;
+	}
+	for (uint64_t i = 0; i < size / 8; i += 512) {
+		wrong += p[i] != i + 1;
+	}
+	return wrong;
+}
+
+/* With uvm_press=1: lock 16 MB, then four processes use 80% of the memory at once. */
+static void
+press(void)
+{
+	static char args[1024];
+	uint64_t size = 0;
+	uint32_t target = 0, compressed = 0;
+	long status = 0, failed = 0;
+
+	if (sysctl("kern.bootargs", args, sizeof(args) - 1) < 0 || !has(args, "uvm_press=1")) {
+		return;
+	}
+	sysctl("hw.memsize", &size, sizeof(size));
+	long p = call(SYS_mmap, 0, 16 << 20, 3, 0x1002, -1, 0);
+	report("UVM-INIT lock 16 MB, 0 is right: ", call(SYS_mlock, p, 16 << 20, 0, 0, 0, 0));
+	call(SYS_munmap, p, 16 << 20, 0, 0, 0, 0);
+	for (int i = 0; i < 4; i++) {
+		if (fork() == 0) {
+			call(SYS_exit, fill(size / 5 & ~0xfffful) != 0, 0, 0, 0, 0, 0);
+		}
+	}
+	for (int i = 0; i < 4; i++) {
+		call(SYS_wait4, -1, (long)&status, 0, 0, 0, 0);
+		failed += status != 0;
+	}
+	report("UVM-INIT fillers with wrong pages: ", failed);
+	report("UVM-INIT pages compressed: ", sysctl("vm.pageout_inactive_dirty_internal", &compressed, sizeof(compressed)) < 0 ? -1 : (long)compressed);
+	sysctl("vm.vm_page_free_target", &target, sizeof(target));
+	report("UVM-INIT free target: ", target);
+}
+
 __attribute__((noreturn, used)) static void
 run(void)
 {
@@ -136,6 +194,8 @@ run(void)
 	long status = 0;
 
 	console = call(SYS_open, (long)"/dev/console", 2, 0, 0, 0, 0);
+	touch();
+	press();
 	say("UVM-INIT hello from process ");
 	number(call(SYS_getpid, 0, 0, 0, 0, 0, 0));
 	say("\n");
@@ -148,15 +208,12 @@ run(void)
 		}
 	}
 
-	long child;
-	unsigned char carry;
-	int is_child;
-	__asm__ volatile ("syscall; setc %1" : "=a" (child), "=qm" (carry), "=d" (is_child) : "a" (SYSCALL(SYS_fork)) : "rcx", "r11", "memory", "cc");
-	if (!carry && is_child) {
+	long child = fork();
+	if (child == 0) {
 		say("UVM-INIT hello from the child\n");
 		call(SYS_exit, 7, 0, 0, 0, 0, 0);
 	}
-	if (carry) {
+	if (child < 0) {
 		report("UVM-INIT fork failed: ", child);
 	} else {
 		call(SYS_wait4, child, (long)&status, 0, 0, 0, 0);
@@ -166,7 +223,10 @@ run(void)
 		pause_ms(100);
 		report("UVM-INIT waited, times 100 ms: ", i);
 	}
-	touch();
+	static char args[1024];
+	if (sysctl("kern.bootargs", args, sizeof(args) - 1) >= 0 && has(args, "uvm_stay=1")) {
+		pause_ms(3600000);
+	}
 	say("UVM-INIT done\n");
 	call(SYS_reboot, 0, 0, 0, 0, 0, 0);
 	for (;;) {

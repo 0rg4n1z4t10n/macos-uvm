@@ -4,8 +4,9 @@
     bench.py compare --init FILE [--rounds N] [--args BOOT_ARGS] NAME=WORKDIR NAME=WORKDIR ...
     bench.py profile --init FILE [--rounds N] [--args BOOT_ARGS] WORKDIR
 
-WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. NAME=WORKDIR,ARG,ARG adds boot arguments for
-that name. Compare differences between names, from one run: the times themselves say nothing about a Mac.
+WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. With VMM=uvm-vmm-core compare starts them in our
+own VMM instead of QEMU; that one says by itself whether its memory is fresh, so --fresh-memory has no place there. NAME=WORKDIR,ARG,ARG adds boot arguments for
+that name, or mkboot.py's options where ARG starts with --. Compare differences between names, from one run: the times themselves say nothing about a Mac.
 """
 import argparse
 import collections
@@ -20,19 +21,24 @@ import struct
 import subprocess
 import tempfile
 import time
+import uuid
 
 HERE = pathlib.Path(__file__).resolve().parent
 KVM = pathlib.Path("/sys/kernel/debug/kvm")
-MARKS = [("entry", "UVM-STUB"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
+VMM = os.environ.get("VMM")
+MARKS = [("entry", "UVM-STUB|mark .* kernel or firmware$"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
          ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
          ("BSD starts", "Copyright \\(c\\) 1982"), ("network", "dlil_init: Waiting"), ("root", "BSD root:"),
          ("process 1 loads", "load_init_program:"), ("process 1 runs", "UVM-INIT hello from process"),
          ("its child ends", "UVM-INIT child ended")]
 
 
-def build(work, out, args, init):
+def build(work, out, args, init, options=()):
     subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc"], check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init, *options], check=True, stdout=subprocess.DEVNULL)
+    if VMM:
+        pathlib.Path(out, "kc.json").write_text(json.dumps([args, str(pathlib.Path(init).resolve())]))
+        return out / "kc"
     return out / "elf"
 
 
@@ -54,8 +60,13 @@ def boot(elf, options=(), started=None, ram=None, limit=60):
                    "-machine", "memory-backend=m"]
     seen, log = {}, []
     before = exits()
-    qemu = subprocess.Popen([HERE / "qemu.sh", elf, "-serial", "stdio", *options], stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    command, environment = [HERE / "qemu.sh", elf, "-serial", "stdio", *options], dict(os.environ)
+    if VMM:
+        args, init = json.loads(elf.with_name("kc.json").read_text())
+        command = [VMM, "-A", "-H", "-P", "-u", "-w", "-c", os.environ.get("SMP", "1"), "-m", os.environ.get("MEM", "2048") + "M",
+                   "-s", "0:0,hostbridge", "-s", "31,lpc", "-l", "com1,stdio", "-f", f"kcboot,{elf},{uuid.uuid4()},{args}"]
+        environment |= {"UVM_KVM_INTEL": "1", "UVM_VMM_MARKS": "1", "UVM_VMM_RAMDISK": init}
+    qemu = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment)
     end = time.monotonic() + limit
     os.set_blocking(qemu.stdout.fileno(), False)
     text, sampler = b"", None
@@ -100,7 +111,8 @@ def compare(a):
             work, *extra = rest.split(",")
             out = pathlib.Path(t, name)
             out.mkdir()
-            names[name] = build(pathlib.Path(work), out, " ".join([a.args, *extra]), a.init), []
+            names[name] = build(pathlib.Path(work), out, " ".join([a.args, *(e for e in extra if e[:2] != "--")]), a.init,
+                                [e for e in extra if e[:2] == "--"]), []
         order = list(names)
         for elf, _ in names.values():
             boot(elf)
@@ -112,8 +124,8 @@ def compare(a):
         with tempfile.TemporaryDirectory(dir="/dev/shm") as shm:
             for n in order:
                 ram = pathlib.Path(shm, "ram")
-                touched[n] = boot(names[n][0], ram=ram)
-                ram.unlink()
+                touched[n] = boot(names[n][0], ram=None if VMM else ram)
+                ram.unlink(missing_ok=True)
     first = order[0]
 
     def spans(runs):
@@ -129,8 +141,9 @@ def compare(a):
     for label in rows[first]:
         cells = [f"{statistics.median(v):.1f} ({min(v):.1f} to {max(v):.1f})" if (v := rows[n][label]) else "-" for n in order]
         print(f"{label:16}" + "".join(f"{c:>26}" for c in cells))
-    print("guest memory touched since the start, MB, one start each")
-    for m, _ in MARKS:
+    if not VMM:
+        print("guest memory touched since the start, MB, one start each")
+    for m, _ in MARKS if not VMM else ():
         print(f"{m:16}" + "".join(f"{touched[n][m][2]:>26}" for n in order))
     last = MARKS[-1][0]
     for n in order[1:]:

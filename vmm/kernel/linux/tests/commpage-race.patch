@@ -1,0 +1,26 @@
+diff --git a/osfmk/i386/commpage/commpage.c b/osfmk/i386/commpage/commpage.c
+index 2e80670..380ef62 100644
+--- a/osfmk/i386/commpage/commpage.c
++++ b/osfmk/i386/commpage/commpage.c
+@@ -60,6 +60,7 @@
+ #include <machine/cpu_capabilities.h>
+ #include <machine/commpage.h>
+ #include <machine/pmap.h>
++#include <i386/pmap_internal.h>
+ #include <vm/vm_kern_xnu.h>
+ #include <vm/vm_map_xnu.h>
+ #include <stdatomic.h>
+@@ -515,6 +516,13 @@ commpage_populate_one(
+ 	next = 0;
+ 	commPagePtr = (char *)commpage_allocate( submap, (vm_size_t) area_used, uperm );
+ 	*kernAddressPtr = commPagePtr;                          // save address either in commPagePtr32 or 64
++	uint32_t wait_us = 0;
++	if (PE_parse_boot_argn("uvm_commpage_wait", &wait_us, sizeof(wait_us)) && wait_us) {
++		pt_entry_t *pte = pmap_pte(kernel_pmap, (vm_map_offset_t)commPagePtr);
++		printf("UVM-TEST commpage pte 0x%llx, waiting\n", pte ? *pte : 0);
++		delay(wait_us);
++		printf("UVM-TEST commpage pte 0x%llx, waited\n", pte ? *pte : 0);
++	}
+ 	commPageBaseOffset = base_offset;
+ 
+ 	*time_data = commpage_addr_of( _COMM_PAGE_TIME_DATA_START );
