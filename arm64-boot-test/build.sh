@@ -11,12 +11,13 @@ src=(src/main.m src/fetch.m src/loader.c src/dt.c src/own.c)
 [ "$arch" = arm64 ] && src+=(src/vmm.c src/ask.c pci/*.c src/probe.c src/decode.c src/aes.c src/probe_guest.S -framework Hypervisor -framework Virtualization)
 clang "${flags[@]}" -fobjc-arc -o $out/uvm-boot-test "${src[@]}" -framework Foundation -lcompression
 codesign -s - --force --options runtime --entitlements app/entitlements.plist $out/uvm-boot-test
+swiftc -O -target "$arch-apple-macos15.0" -o $out/uvm-base-key src/basekey.swift
 [ "${1:-}" = tool ] && exit
 app="$out/dmg/macOS Boot Test.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Helpers"
 sed -e "s/@DOWNLOAD@/${DOWNLOAD:-About 335 MB}/" -e "s/@DISK@/${DISK:-About 560 MB}/" app/App.swift > $out/App.swift
 swiftc -parse-as-library -O -target arm64-apple-macos15.0 -o "$app/Contents/MacOS/BootTest" $out/App.swift
-cp $out/uvm-boot-test "$app/Contents/Helpers/"
+cp $out/uvm-boot-test $out/uvm-base-key "$app/Contents/Helpers/"
 guest/get.sh && make -s -C $out/guest/vmm/guest build/uvm-init-arm64
 cp $out/guest/vmm/guest/build/uvm-init-arm64 "$app/Contents/Helpers/uvm-init"
 strip "$app/Contents/Helpers/uvm-init"; codesign -s - --force "$app/Contents/Helpers/uvm-init"
@@ -34,6 +35,7 @@ cat > "$app/Contents/Info.plist" <<P
 </dict></plist>
 P
 codesign -s - --force --options runtime --entitlements app/entitlements.plist "$app/Contents/Helpers/uvm-boot-test"
+codesign -s - --force --options runtime "$app/Contents/Helpers/uvm-base-key"
 codesign -s - --force --options runtime "$app"
 codesign --verify --deep --strict "$app"
 cp README.md app/entitlements.plist app/sign.sh pci/LICENSES.txt $out/dmg/
