@@ -1,9 +1,10 @@
 #!/bin/bash
 # The base disk of one macOS build, from Apple's own files: disk.img, boot.kc and boot-uuid in DIR.
 #   base.sh SOURCE_JSON DIR
-# SOURCE_JSON: {"kind": "recovery", "board": ..., "os": "default"|"latest"}   Apple's recovery service
+# SOURCE_JSON: {"kind": "recovery", "board": ..., "mlb": ..., "os": "default"|"latest"}   Apple's recovery service
 #              {"kind": "installer", "url": ...}   the recovery system inside InstallAssistant.pkg
-#              {"kind": "ipsw", "url": ...}        the system volume of a restore image, small set of files
+#              {"kind": "ipsw", "url": ..., "libraries": 1}   the system volume of a restore image for Apple silicon,
+#              which holds the Intel system too, small set of files; the library cache from another of its images (13 on)
 # Env: VMM, a checkout with vmm/. Needs macOS and sudo. Downloads go away with the work folder.
 set -euo pipefail
 [ $# -eq 2 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 64; }
@@ -20,7 +21,7 @@ mount_image() { # IMAGE NAME: read-only, not in the Finder
 files=recovery
 case $(field kind) in
   recovery)
-    python3 "$here/../ci/fetch.py" --board "$(field board)" --os "$(field os)" - "$work"
+    python3 "$here/../ci/fetch.py" --board "$(field board)" --mlb "$(field mlb)" --os "$(field os)" - "$work"
     image=$work/recovery.dmg ;;
   installer)
     curl -fsS --retry 3 -o "$work/pkg" "$(field url)"
@@ -31,7 +32,13 @@ case $(field kind) in
     image=$work/BaseSystem.dmg ;;
   ipsw)
     python3 "$here/../ci/ipsw_part.py" "$(field url)" "$work/system.dmg" > /dev/null
-    image=$work/system.dmg files=small ;;
+    image=$work/system.dmg files=small
+    if [ "$(field libraries)" ]; then
+      python3 "$here/../ci/ipsw_part.py" "$(field url)" "$work/libraries.dmg" "$(field libraries)" > /dev/null
+      mount_image "$work/libraries.dmg" libraries
+      printf 'cache\t%s\t%s\n' "$work/libraries/System/Library/dyld" /System/Library/dyld > "$work/extra"
+      export EXTRA=$work/extra
+    fi ;;
   *) echo "unknown source: $source" >&2; exit 64 ;;
 esac
 mount_image "$image" system
@@ -39,7 +46,7 @@ root=$work/system
 [ -d "$root/System/Library" ] || { echo "no macOS system in $image:" >&2; ls "$root" >&2; exit 1; }
 kc=$root/System/Library/KernelCollections/BootKernelExtensions.kc
 [ -f "$kc" ] || { echo "no kernel collection: this version needs the loader for older kernels" >&2; exit 2; }
-sudo env ROOT="$root" KERNEL="$kc" "$VMM/vmm/hostbase/hostbase.sh" image "$out/hfs" "$files"
+sudo env ROOT="$root" KERNEL="$kc" EXTRA="${EXTRA:-}" "$VMM/vmm/hostbase/hostbase.sh" image "$out/hfs" "$files"
 sudo chown -R "$(id -u)" "$out/hfs"
 mv "$out"/hfs/{disk.img,boot.kc,image.json} "$out/"; rm -rf "$out/hfs"
 sed -n 's/.*"volume": "\([^"]*\)".*/media=\1/p' "$out/image.json" | head -1 > "$out/boot-uuid.new"

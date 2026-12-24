@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""ipsw_part.py URL [OUT]: list what a restore image on Apple's server holds,
-and with OUT fetch its largest disk image, the system volume."""
+"""ipsw_part.py URL [OUT [N]]: list what a restore image on Apple's server holds,
+and with OUT fetch its largest file, the system volume, or the Nth after it. From
+macOS 13 on the next one (1) is the disk image with the library cache."""
 import struct, sys, zlib
 from inventory_api import get
 
@@ -41,7 +42,7 @@ while d[p:p + 4] == b"PK\x01\x02":
 for f in sorted(files, reverse=True)[:12]:
     print("%12d %12d %d %s" % (f[0], f[1], f[2], f[4]))
 if len(sys.argv) > 2:
-    usize, csize, method, off, name = max(files)
+    usize, csize, method, off, name = sorted(files, reverse=True)[int(sys.argv[3]) if len(sys.argv) > 3 else 0]
     h = part(off, 30)
     a = off + 30 + sum(struct.unpack_from("<2H", h, 26))
     z = zlib.decompressobj(-15) if method == 8 else None

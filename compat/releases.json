@@ -1029,6 +1029,34 @@
    "build": "26C91",
    "kind": "ipsw",
    "url": "https://updates.cdn-apple.com/2026FallFCS/b4fd2908-58c9-4027-b19b-0a631089ba22/UniversalMac_27.3.1_26C91_Restore.ipsw"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.4",
+   "build": "17E199",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/25/38/041-90860-A_PDMOZ4IFT3/r8sifyyfzrjj4cyekitx7sqfa5epsfay0h/InstallESDDmg.pkg"
+  },
+  {
+   "major": "10.14",
+   "version": "10.14.4",
+   "build": "18E2034",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/34/54/041-88800-A_HLMBDM42FL/anrmoj880qkj0lbybqm0c3830p70nawjrv/InstallESDDmg.chunklist"
+  },
+  {
+   "major": "10.13",
+   "version": "10.13.5",
+   "build": "17F66a",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/08/44/041-90855-A_452WLVQACP/mzfvoi59bljh3w4w4lvwenfk0r1a2f7212/InstallESDDmg.chunklist"
+  },
+  {
+   "major": "10.15",
+   "version": "10.15.3",
+   "build": "19D2064",
+   "kind": "installer",
+   "url": "http://swcdn.apple.com/content/downloads/01/28/061-86291-A_JPEIWIOZES/enpozvvbmj3mj2dhulhevlt8b429qd5kw0/InstallESDDmg.chunklist"
   }
  ]
 }

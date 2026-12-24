@@ -4,8 +4,139 @@ Which macOS versions can run as guests of `uvm`, how far each one gets today, an
 Everything marked **tested** ran on GitHub's `macos-15-intel` runner through `.github/workflows/compat.yml`; the run is
 linked. **Read** means that a source says so and nobody here tried it. **Inferred** is our own conclusion.
 
+## The plan: every production release
+
+The goal, set on 2026-12-24: all public production builds of macOS start and run as they should in our microVM, from the oldest
+that is feasible to the newest. For now the oldest and the newest build of each major release stand for the rest. PowerPC is left out.
+
+**Supported from: 10.9.** 10.8 is tried right after it, because the same work covers it. 10.7 stays on the way through firmware (menu
+reached, below), as its clock needs work of its own. 10.4 to 10.6 can't be had from Apple as complete systems.
+
+**State:** no version but 15.8.3 has started with today's fast start (`direct-boot.sh`). Everything about the others here is read or
+inferred unless it says tested. Macs come in once the boot time target is reached.
+
+### The builds, and what Apple still offers
+
+Asked on 2026-12-24, by header only: `compat/ci/offers.py` and `inventory.py`
+([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51624594989)). Every address is in `compat/releases.json`. Build numbers and dates
+come from Wikipedia and The Apple Wiki, and from Apple's own list for 2024 on. Test builds (betas) are left out.
+
+| Major | Processors | Oldest build | Can it be had? | Newest build | Can it be had? |
+|---|---|---|---|---|---|
+| 27 | Apple silicon | 27.0, 26A428, 2026-09-14 | installer, restore image | 27.3.1, 26C91, 2026-12-21 | installer, restore image |
+| 26 | both | 26.0, 25A354, 2025-09-15 | restore image, encrypted (1) | 26.7.5, 25G450, 2026-12-21 | installer |
+| 15 | both | 15.0, 24A335, 2024-09-16 | restore image, encrypted (1) | 15.8.5, 24H350, 2026-12-21 | installer |
+| 14 | both | 14.0, 23A344, 2023-09-26 | restore image (2) | 14.8.10, 23J643, 2026-12-21 | installer |
+| 13 | both | 13.0, 22A380, 2022-10-24 | restore image (2) | 13.7.8, 22H730, 2025-08-20 | installer |
+| 12 | both | 12.0.1, 21A559, 2021-10-25 | restore image (2) | 12.7.6, 21H1320, 2024-07-29 | installer |
+| 11 | both | 11.0.1, 20B29, 2020-11-12 | restore image (2) | 11.7.11, 20G1443, 2026-02-02 | installer |
+| 10.15 | Intel | 10.15, 19A583, 2019-10-07 | no; oldest offered 10.15.3 (19D2064) | 10.15.8, 19H2036, 2026-02-02 | 10.15.7 installer (19H15) and the 2022-005 update; no address found for 10.15.8 |
+| 10.14 | Intel | 10.14, 18A391, 2018-09-24 | no; oldest offered 10.14.4 (18E2034) | 10.14.6 with 2021-005, 18G9323, 2021-07-21 | installer (18G103) and the update |
+| 10.13 | Intel | 10.13, 17A365, 2017-09-25 | no; oldest offered 10.13.4 (17E199) | 10.13.6 with 2020-006, 17G14042, 2020-11-12 | installer (17G66) and the update |
+| 10.12 | Intel | 10.12, 16A323, 2016-09-20 | no (3); oldest offered 10.12.6 | 10.12.6 with 2019-005, 16G2136, 2019-09-26 | installer (16G29) and the update |
+| 10.11 | Intel | 10.11, 15A284, 2015-09-30 | no (3); oldest offered 10.11.6 | 10.11.6 with 2018-004, 15G22010, 2018-07-09 | installer (15G31) and the update |
+| 10.10 | Intel | 10.10, 14A389, 2014-10-16 | no; oldest offered 10.10.5 | 10.10.5 with 2017-003, 14F2511, 2017-07-19 | installer (14F27) and the update |
+| 10.9 | Intel | 10.9, 13A603, 2013-10-22 | no; oldest offered 10.9.5 | 10.9.5 with 2016-004, 13F1911, 2016-07-18 | recovery system (13F34) and the update; no installer |
+| 10.8 | Intel | 10.8, 12A269, 2012-07-25 | no; oldest offered 10.8.5 | 10.8.5 with 2015-006, 12F2560, 2015-08-13 | installer (12F45) and the update |
+| 10.7 | Intel | 10.7, 11A511, 2011-07-20 | no; oldest offered 10.7.5 | 10.7.5 with 2014-004, 11G1120, 2014-09-17 | installer (11G63) and the update |
+| 10.6 | Intel | 10.6, 10A432, 2009-08-28 | no | 10.6.8 with 2013-004, 10K1136, 2013-09-12 | updates only |
+| 10.5 | Intel, PowerPC | 10.5, 9A581, 2007-10-26 | no | 10.5.8 with 2012-003, build unknown, 2012-05-14 | 10.5.8 update only (9L30) |
+| 10.4 | Intel, PowerPC | 10.4.4, 8G1165, 2006-01-10 | no | 10.4.11 with 2009-005, 8S2525, 2009-09-10 | 10.4.11 update only (8S2167) |
+
+"No" means that the build has to come from somebody who still has its installer. Builds that came only on certain new Macs are left out, such as 11.0 (20A2411).
+
+1. From 15 on the disk images in a restore image are encrypted (`.dmg.aea`). Whether Apple's own `aea` tool opens them for us hasn't been tried.
+2. **The restore images are made for Apple silicon, but the whole Intel system is in them**, because macOS has one system volume for both. Read in
+   11.0.1's and 13.0's ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51624594989)): the Intel kernel collection, programs
+   for both processors, and in 11.0.1 the Intel library cache. 12.0.1 and 14.0 are built the same way by their list of contents (inferred). It is the only way
+   left to the first Intel builds of 11 to 14, since their installers are gone from Apple's servers.
+3. The App Store's packages of these two still answer, but they are encrypted and of no use.
+
+For Intel, Apple offers something complete for every major release from 10.7 on. For Apple silicon it offers the oldest and
+the newest restore image of 11 to 27, though the last ones made for older releases are 11.6, 12.6.1, 13.6, 14.6.1, 15.6.1 and 26.6.2.
+
+### What the fast start needs on each release
+
+"File" was read in that release's own kernel by `compat/ci/fastpath-facts.sh`
+([first run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51624054899), [10.13 to 10.15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51625463396));
+the builds were 26.6.2, 15.4.1, 14.6.1, 13.4.1, 12.5.1, 11.6 and the last recovery system of each older release. The rest was read in Apple's published source, first and last version of each.
+
+| macOS | Kernel on disk (file) | Loader (`kcboot.c`) | Virtio drivers in it (file) | Network card | Commands | `netkey.py` |
+|---|---|---|---|---|---|---|
+| 26 | collection | as it is | disk, network, vsock | virtio | vsock | NETKEY26 |
+| 15 | collection | as it is | the same | virtio | vsock | works (15.8.3) |
+| 14 | collection | as it is | the same | virtio | vsock | NETKEY14 |
+| 13 | collection | as it is | the same | virtio; the driver for the e1000 card is gone | vsock | not needed: no such check up to 13 |
+| 12 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
+| 11 | collection | as it is | the same | virtio or e1000 | vsock | not needed |
+| 10.15 | one packed file (LZVN) | **new way** | disk and network, no vsock | virtio or e1000 | TCP or serial | not needed |
+| 10.14, 10.13 | the same | the same new way | none | e1000 | TCP or serial | not needed |
+| 10.12 | the same | the same | disk only | e1000 | TCP or serial | not needed |
+| 10.11, 10.10 | the same | the same | none | e1000 | TCP or serial | not needed |
+| 10.9, 10.8 | packed with LZSS | the same | none | e1000 | TCP or serial | not needed |
+| 10.7 | LZSS, with a 32-bit kernel beside it | the same, and the clock's rate by another route | none | e1000 | TCP or serial | not needed |
+
+AHCI disks work on all of them (their driver is in every file), so `DISKDEV=ahci-hd` replaces virtio where its driver is missing.
+
+**One new way to load the kernel covers 10.7 to 10.15.** Up to 10.15 the kernel and its drivers are one packed program and not a collection. The loader has to unpack it, accept
+that kind of file and leave out the collection's address. Entry point, hand-over and device tree are the same in all versions, and fixed addresses need no
+further work. With an HFS+ root, `media=UUID` works everywhere.
+
+**Changes in the loaded kernel:**
+
+| Change | What was read | To do |
+|---|---|---|
+| No zeroing of zeros (`FRESH_MEMORY`) | The constant that it looks for is there in 15.4.1 and 26.6.2. 13.4.1 and 14.6.1 have `b9 41 01 10 00`, 12.5.1 and 13.0 `b9 41 01 01 00`. 11 and older call a function to clear the memory instead, once | two more constants, and one call to leave out. Until then those kernels just stay as they are |
+| Page records later (`delay_above_gb`, `PAGE_CHUNK`) | Known to 10.14.6 and later, not to 10.13.6 and older | leave the boot arguments out up to 10.13 |
+| Shorter driver list (`TRIM`) | the same list in all | works once the older file is loaded |
+| `keepsyms=1` | known to all | nothing |
+
+**Processor model:** kernels up to 10.12 stop on models they don't know, and the VMM passes on the Mac's own. A switch that shows an Ivy Bridge covers all of them.
+
+**In the guest:**
+
+| What | From | On older ones |
+|---|---|---|
+| Our process 1 (`uvm-pid1`) | 10.7 | nothing: it needs no library and only system calls that all of them have |
+| `uvm-init`, agent, network, names | 13 | 11 and 12 lack `host_get_io_main`; `host_get_io_master` is in every version. Below 10.15 also a build for the older system, another clock call and another way to start programs |
+| `uvm-net` as its own program | 14 | up to 13 `uvm-init` should start the network itself. Its entitlement isn't needed there and may get it killed |
+| Commands without vsock | | a listener on TCP in our agent, small; the serial line works already |
+| Memory disks for the writable parts | 11 | a copy of the disk for each VM, with the system volume writable |
+| Name lookups (`dns.c`) | 10.7 | nothing, the same socket in all |
+| Hand-over to Apple's launchd | 10.10, expected | 10.7 to 10.9: leave `/etc/rc.cdrom` out, and keep our sockets away from `/var/run` |
+| One signature check, `SIP` value 0xFEF | all | older ones ignore the bits they don't know |
+
+**Libraries:** what Apple's recovery service sends for versions up to 15.4.1 has its libraries as single files and no cache; 26's has the cache. So
+starts may be slower there than with the recovery system on a Mac's own disk, which has a cache in 15.8.3. Not measured. On those the step that signs the cache again has nothing to do.
+
+### What "runs as expected" means
+
+`compat/test/versions.py` tests all builds of `compat/test/plan.json`, one VM at a time. A build passes when each of these does:
+
+1. **Boot:** the VM starts, and our agent reports from inside.
+2. **Command:** the first command answers, and the system says it is the build that was asked for.
+3. **Files:** 8 MB go in, are copied inside, and come back the same.
+4. **Name:** a name lookup finds an address.
+5. **Web:** a web server answers a request made by name.
+6. **Shutdown:** the guest halts when told to, and the VMM ends by itself.
+
+It notes the time to the agent's report, the first command, the web answer and the shutdown. Each result is saved at once, so a run that was cut off goes on where
+it stopped. `compat/test/test_versions.py` checks the script itself with a stand-in VM (passes on Linux). `base.sh`, which makes the disks from Apple's files, hasn't run on a Mac yet.
+
+    compat/test/versions.py --vmm CHECKOUT --out DIR            # all builds that have no result yet
+    compat/test/versions.py --vmm CHECKOUT --out DIR 22A380     # one of them
+
+### Order of work
+
+1. 26, 14 and 13 (newest builds), then 12 and 11 after the two small changes to the guest programs.
+2. The first builds of 11 to 14, from the restore images. Then whether 15.0's and 26.0's can be opened.
+3. The loader for 10.15 and older, written and tried on Linux as far as that goes. Then 10.15 down to 10.9, then 10.8.
+4. The security updates on top of 10.9 to 10.14, and the first builds that someone supplies.
+
+Apple silicon has its own fast start (`docs/apple-silicon-boot.md` on its branch), so its half of the list waits for that.
+
 <!-- RESULTS -->
-## Results
+## Results through firmware
 
 All tested on `macos-15-intel` (Core i7-8700B, macOS 15.8.3 host), guests with 4 CPUs and 4 GB, `uvm-vmm` at 96323d9
 and QEMU 11.2.0 with `-accel hvf`. **Menu** means that Apple's recovery system came up to its first screen; the seconds count
@@ -64,20 +195,6 @@ Found while making them boot; the settings are in `compat/versions.json` and the
 | 10.6 and older | The kernel keeps one page for the firmware's memory map and later frees memory by it; UEFI firmware of today makes a longer one | OpenCore `RebuildAppleMemoryMap` and `SyncRuntimePermissions` |
 | 10.4 to 10.6 test disks | With two disks the kernel numbers them in either order, so the name of the root disk changes from boot to boot | OpenCore and the system on one disk, root `disk0s2` |
 | 10.6 and older, 32-bit kernels | With PAE paging the processor loads four page directory pointers when paging starts, and the VMM has to do that when it emulates the register write | Patch 0002 |
-
-## Still to run
-
-These wait for a free Intel runner. Each is a request for `compat/ci/request.json`, one Mac job at a time.
-
-| What it settles | Request entry | Time on the Mac (estimate) |
-|---|---|---|
-| 10.6 in uvm-vmm up to our own first program, now started in place of `launchctl` | `{"hv": "uvm", "versions": ["10.6"], "verbose": "1", "secs": "150"}` | about 15 min |
-| 10.5 and 10.6 in QEMU with the system on one disk | `{"hv": "qemu", "versions": ["10.6", "10.5"], "verbose": "1", "secs": "150"}` | about 20 min |
-| 10.5 in uvm-vmm. In a job of its own, because the earlier one lost contact with its runner | `{"hv": "uvm", "versions": ["10.5"], "verbose": "1", "secs": "150"}` | about 15 min |
-| Installed 10.7 and 10.8 up to a command run through the agent | `{"hv": "uvm", "image": "installed", "versions": ["10.7", "10.8"], "variants": "plain", "verbose": "1", "secs": "300"}` | about 35 min |
-| Everything once more with the final settings | `compat/ci/full.json` | about 2.5 h, over several jobs |
-
-10.4 has nothing left to run without its owner's disc.
 
 ## Running the check again
 
@@ -139,7 +256,7 @@ and in uvm-vmm they start from their own disk up to launchd, which also starts t
 because the network and other services of the system didn't start on those disks. The cause is found by comparing files
 ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51485276787)): Apple's `BaseSystemResources` package holds only a list, and the installer copies the listed files from the
 recovery system. The start files of `configd`, `kextd` and `syslogd` and the driver that the desktop waits for are among them.
-`installdisk.sh` now copies by that list too; a boot with it is still to come (see above).
+`installdisk.sh` now copies by that list too; a boot with it is still to come.
 
 | Guest | Agent | How a base disk can be made on Intel |
 |---|---|---|

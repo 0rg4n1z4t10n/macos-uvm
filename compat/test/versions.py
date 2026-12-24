@@ -14,7 +14,8 @@ A build passes when all of these do, each within its time limit:
   name      a name lookup finds an address
   web       a web server answers a request made by name
   shutdown  the guest halts when told to, and the VMM ends by itself
-Its times (ready, command, web, shutdown) are kept as well. BOOTS=n starts each build n times.
+Its times (ready, command, web, shutdown) are kept as well. A build whose entry in the plan says what
+it "waits" for is only named. BOOTS=n starts each build n times.
 
 --vmm is a checkout with vmm/ built (uvm-vmm-core and the guest programs). Needs macOS, sudo for
 the network card, and room for one base disk (KEEP=1 keeps them).
@@ -185,6 +186,9 @@ def main():
     bad = 0
     for b in plan:
         if a.builds and b["build"] not in a.builds:
+            continue
+        if b.get("waits"):
+            print("%-8s %-8s not run, waits for %s" % (b["version"], b["build"], b["waits"]))
             continue
         path = os.path.join(out, "results", b["build"] + ".json")
         old = json.load(open(path)) if os.path.exists(path) else None
