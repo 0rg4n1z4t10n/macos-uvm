@@ -156,7 +156,7 @@ jobs:
           status=0
           for f in BHYVE BHYVE-min BHYVE-uvm; do
             for cpus in 1 4; do
-              vmm/kvm/starts.py -n 50 -j 2 -t 40 -c $cpus -o "$RUNNER_TEMP/tk/$f-$cpus" "$RUNNER_TEMP/fw/$f.fd" || status=1
+              vmm/kvm/starts.py -n 50 -j 2 -t 10 -m 2048 -c $cpus -o "$RUNNER_TEMP/tk/$f-$cpus" "$RUNNER_TEMP/fw/$f.fd" || status=1
             done
           done
           exit $status
