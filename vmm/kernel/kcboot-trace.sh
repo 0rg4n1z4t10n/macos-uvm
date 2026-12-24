@@ -13,8 +13,14 @@ kernel=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' kernel-trace.txt); tail -1 "$WORK/l
 [ -f kc/apple.kc ] || "$K/kc.sh" get vm/uvmrec.cdr kc/apple.kc
 python3 "$K/kcinfo.py" kc/apple.kc --names | awk '/^  com\./ {print $1}' | grep -vE '^com\.apple\.(kernel|kpi\.)' > kc/apple-names.txt
 python3 "$K/kcset.py" "$KDKROOT" kc/apple-names.txt --out kc/full.txt | grep -E "MISSING|in all"
-"$K/mkkc.sh" "$kernel" kc/full.txt kc/trace.kc > log/mkkc-trace.txt 2>&1 ||
-  { grep -iE "error|could not|missing|not found|undefined" log/mkkc-trace.txt | head -30 | cut -c1-300; exit 1; }
+for try in $(seq 12); do
+  "$K/mkkc.sh" "$kernel" kc/full.txt kc/trace.kc > log/mkkc-trace.txt 2>&1 && break
+  bad=$(grep -oE "Could not use '[^']+'" log/mkkc-trace.txt | cut -d"'" -f2 | sort -u)
+  [ -n "$bad" ] || { cut -c1-300 log/mkkc-trace.txt | head -30; exit 1; }
+  echo "left out:" $bad
+  for b in $bad; do grep -vxF "$b" kc/full.txt > kc/full.new; mv kc/full.new kc/full.txt; done
+done
+[ -s kc/trace.kc ] || exit 1
 python3 "$K/kcinfo.py" kc/trace.kc | head -1
 show() {
   local s=log/serial-$1.log n=${2:-260}

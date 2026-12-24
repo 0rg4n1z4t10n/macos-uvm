@@ -3,7 +3,7 @@
 # settings) and may swap files. Then a stage-by-stage comparison of each name with the first.
 K=$GITHUB_WORKSPACE/vmm/kernel T=$GITHUB_WORKSPACE/vmm/ci/trial.sh
 base=(PID1=1 FB=0 NET=1 VSOCK=1 SMC=1 VMM_FLAGS=-W)
-use_kc() { "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$K/kc.sh" put vm/uvmrec.cdr "kc/$1.kc" > /dev/null || echo "collection $1 not installed"; }
+use_kc() { "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$K/kc.sh" put vm/uvmrec.cdr "kc/$1.kc" > /dev/null || { echo "collection $1 not installed"; exit 1; }; }
 rounds() {
   local names=("$@") n=$# v i k
   echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"

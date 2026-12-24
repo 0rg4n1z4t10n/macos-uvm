@@ -4,6 +4,7 @@
 # boot.efi reads it from the Preboot volume.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+[ "$1" = get ] || [ -s "$3" ] || { echo "no collection: $3"; exit 1; }
 op=$1 img=$2 kc=$3 mnt=/tmp/uvm-kcmnt disk=""
 cleanup() { sudo umount "$mnt" 2>/dev/null || true; [ -n "$disk" ] && hdiutil detach -force "$disk" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
