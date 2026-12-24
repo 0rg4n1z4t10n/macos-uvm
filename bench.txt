@@ -1,0 +1,12 @@
+BLOCK standin2 add1-4  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:resign 1.20 1.25 0.40
+START 1 add:resign 1.18 1.24 0.40
+START 2 add:virtio 1.10 1.15 0.40
+START 3 add:pages 0.98 1.03 0.40
+START 4 add:keepsyms 0.91 0.96 0.40
+START 5 add:pages 0.98 1.03 0.40
+START 6 add:virtio 1.14 1.20 0.40
+START 7 add:resign 1.18 1.23 0.40
+HOST 500 40 570 700
+DONE

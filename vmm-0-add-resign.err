@@ -1,0 +1,1 @@
+standin: ahci-hd init serial=0 named 4 4G BOOT_FLAGS=0x79 DROP_CLASSES=IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt* FRESH_MEMORY=0 PAGES_LATER=0 PAGE_CHUNK=0 SMC=1 SYSTEM_ID=aef43e89b529c9bff30cc07d9355b7dd TRIM=0
