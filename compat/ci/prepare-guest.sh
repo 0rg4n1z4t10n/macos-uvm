@@ -22,6 +22,13 @@ for j in agent booted; do
     -c "Add :RunAtLoad bool true" -c "Add :KeepAlive bool true" "$f" > /dev/null
   chown root:wheel "$f"; chmod 644 "$f"
 done
+if [ -n "${DIAG:-}" ]; then
+  cat > "$root/private/etc/rc.installer_cleanup" <<'P'
+#!/bin/sh
+(for t in 60 90; do sleep $t; echo "UVM-DIAG $t"; ps axo pid,ppid,stat,wchan,command; ioreg -l -w0 | grep -E "busy [1-9]|IOPlatformUUID"; kextstat | cut -c1-90 | grep -i "smc\|steal\|8254\|ACPI"; tail -40 /var/log/system.log; done > /dev/console 2>&1) &
+P
+  chmod 755 "$root/private/etc/rc.installer_cleanup"
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 ds=$root/private/var/db/dslocal/nodes/Default
 t=$root/System/Library/DirectoryServices/DefaultLocalDB/Default
