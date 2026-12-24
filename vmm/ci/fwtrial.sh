@@ -31,7 +31,7 @@ for l in open(ser, errors="replace"):
 print("MARKS %-14s %s" % (tag, " ".join(out)))
 P
 [ -s "$VMDIR/serial.log" ] || {
-  echo "SILENT $1: no output at all"; pgrep -fl build/uvm-vmm-core; tail -5 "$VMDIR/vmm.err"
+  echo "SILENT $1: no output at all"; pgrep -fl build/uvm-vmm-core; tail -40 "$VMDIR/vmm.err" | cut -c1-400
   for p in $(pgrep -f build/uvm-vmm-core); do sudo sample "$p" 2 2>/dev/null | sed -n '/Call graph/,/Total number/p' | cut -c1-160 | head -70; done
 }
 [ -n "${TOUCH:-}" ] && pgrep -qf build/uvm-vmm-core && {
