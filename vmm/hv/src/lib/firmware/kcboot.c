@@ -373,17 +373,23 @@ symbol_range(const uint8_t *kc, size_t kc_size, const char *name, uint64_t *star
 }
 
 /*
- * pmap_init() zeroes its tables, about 1% of memory, by asking for them with
- * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (movl $0x200181, %ecx, then a call). Here they are zero already, so KMA_ZERO goes.
- * Only the loaded copy changes, and only if the place is there exactly once.
+ * pmap_init() zeroes its tables, about 1% of memory. Here they are zero already. From late macOS 12 on it asks for them with
+ * KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT (a movl to %ecx, then a call), whose values have changed twice; KMA_ZERO goes.
+ * Before that it calls memset or bzero, once: that call goes.
+ * Only the loaded copy changes, and only if there is exactly one such place.
  */
 static void
 skip_zeroing(const uint8_t *kc, size_t kc_size)
 {
-	static const uint8_t code[] = {0xb9, 0x81, 0x01, 0x20, 0x00};
-	uint64_t start, end;
+	static const uint8_t flags[][5] = {
+	    {0xb9, 0x81, 0x01, 0x20, 0x00},	/* 15.4 on */
+	    {0xb9, 0x41, 0x01, 0x10, 0x00},	/* later 13 to 15.3 */
+	    {0xb9, 0x41, 0x01, 0x01, 0x00},	/* later 12, 13.0 */
+	}, nop[] = {0x0f, 0x1f, 0x44, 0x00, 0x00};
+	static const char *const clear[] = {"_memset", "_bzero", "___bzero"};
+	uint64_t start, end, to[3], unused;
 	uint8_t *place = NULL;
-	int found = 0;
+	int found = 0, targets = 0;
 
 	if (!symbol_range(kc, kc_size, "_pmap_init", &start, &end) || start < KERNEL_BASE ||
 	    end - KERNEL_BASE > lowmem || end - start > 0x10000) {
@@ -391,13 +397,31 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
 		return;
 	}
 	uint8_t *p = gpa(start - KERNEL_BASE);
-	for (uint64_t i = 0; i + sizeof(code) + 8 <= end - start; i++)
-		if (memcmp(p + i, code, sizeof(code)) == 0 && memchr(p + i + sizeof(code), 0xe8, 8) != NULL) {
-			place = p + i;
-			found++;
-		}
+	for (uint64_t i = 0; i + sizeof(flags[0]) + 8 <= end - start; i++)
+		for (int f = 0; f < 3; f++)
+			if (memcmp(p + i, flags[f], sizeof(flags[f])) == 0 && memchr(p + i + sizeof(flags[f]), 0xe8, 8) != NULL) {
+				place = p + i;
+				found++;
+			}
 	if (found == 1)
 		place[1] = 0x01;
+	if (found == 0) {
+		for (int i = 0; i < 3; i++)
+			if (symbol_range(kc, kc_size, clear[i], &to[targets], &unused))
+				targets++;
+		for (uint64_t i = 0; i + 5 <= end - start; i++)
+			for (int t = 0; t < targets && p[i] == 0xe8; t++) {
+				int32_t offset;
+				memcpy(&offset, p + i + 1, 4);
+				if (start + i + 5 + (uint64_t)(int64_t)offset == to[t]) {
+					place = p + i;
+					found++;
+					break;
+				}
+			}
+		if (found == 1)
+			memcpy(place, nop, sizeof(nop));
+	}
 	fprintf(stderr, "kcboot: pmap_init's zeroing found %d times, %s\n", found, found == 1 ? "taken out" : "kernel left as it is");
 }
 
