@@ -1,0 +1,53 @@
+diff --git a/osfmk/kern/startup.c b/osfmk/kern/startup.c
+index 7616f20..770bd7e 100644
+--- a/osfmk/kern/startup.c
++++ b/osfmk/kern/startup.c
+@@ -895,6 +895,12 @@ kernel_bootstrap_thread(void)
+ 	thread_bind(PROCESSOR_NULL);
+ 	resume_cluster_powerdown();
+ 
++	extern void uvm_contiguous_test(void);
++	uint32_t test = 0;
++	if (PE_parse_boot_argn("uvm_contiguous", &test, sizeof(test)) && test) {
++		uvm_contiguous_test();
++	}
++
+ #if XNU_VM_HAS_DELAYED_PAGES
+ 	/*
+ 	 * Now that all CPUs are available to run threads, this is essentially
+diff --git a/osfmk/vm/vm_resident.c b/osfmk/vm/vm_resident.c
+index bd4bb7f..0b98c00 100644
+--- a/osfmk/vm/vm_resident.c
++++ b/osfmk/vm/vm_resident.c
+@@ -7587,6 +7587,31 @@ cpm_allocate(
+ }
+ 
+ 
++void uvm_contiguous_test(void);
++void uvm_contiguous_test(void)
++{
++	static const struct { uint64_t mb; ppnum_t max, mask; int fl; } c[] = {
++		{0, 0xfffff, 0, KMA_LOMEM}, {0, 0, 0, 0}, {64, 0xfffff, 0x1ff, KMA_LOMEM}, {8, 0xfff, 0, 0}, {512, 0, 0x3ffff, 0},
++		{1300, 0xfffff, 0, KMA_LOMEM}, {1300, 0, 0xffff, 0}, {3000, 0, 0, 0}, {200, 0x3ffff, 0xffff, 0},
++	};
++	vm_page_t l, m; uint64_t a, b, ns;
++	for (unsigned i = 0; i < sizeof(c) / sizeof(c[0]); i++) {
++		l = NULL;
++		uint32_t d0 = vm_delayed_count, f0 = vm_page_free_count;
++		a = mach_absolute_time();
++		kern_return_t kr = cpm_allocate(c[i].mb ? c[i].mb << 20 : PAGE_SIZE, &l, c[i].max, c[i].mask, FALSE, c[i].fl);
++		b = mach_absolute_time(); absolutetime_to_nanoseconds(b - a, &ns);
++		printf("UVM-TEST cpm %lluMB max=%x mask=%x kr=%d at=%x us=%llu delayed %u->%u free %u->%u\n", c[i].mb, c[i].max, c[i].mask, kr, l ? VM_PAGE_GET_PHYS_PAGE(l) : 0, ns / 1000, d0, vm_delayed_count, f0, vm_page_free_count);
++		if (l) { vm_page_free_list(l, FALSE); }
++	}
++	unsigned n = 0, hi = 0; l = NULL;
++	a = mach_absolute_time();
++	while (n < 60000 && (m = vm_page_grablo(VM_PAGE_GRAB_OPTIONS_NONE)) != NULL) { n++; if (VM_PAGE_GET_PHYS_PAGE(m) > 0xfffff) hi++; m->vmp_snext = l; l = m; }
++	b = mach_absolute_time(); absolutetime_to_nanoseconds(b - a, &ns);
++	printf("UVM-TEST grablo n=%u above4G=%u us=%llu lofree=%u delayed=%u\n", n, hi, ns / 1000, vm_lopage_free_count, vm_delayed_count);
++	vm_page_free_list(l, FALSE);
++}
++
+ unsigned int vm_max_delayed_work_limit = DEFAULT_DELAYED_WORK_LIMIT;
+ 
+ /*

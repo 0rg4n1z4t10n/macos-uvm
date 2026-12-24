@@ -7,7 +7,7 @@ Short names: `OSKext` = `libkern/c++/OSKext.cpp`, `IOService`, `IOCatalogue` = `
 
 Do it in three steps, each measured alone. Never drop kext entries unless step 2 turns out too slow.
 
-1. **Strip the IDs nobody refers to.** kcboot does it with `proposals/kcboot.diff`, unless `UVM_VMM_WHOLE_KEXT_LIST=1`. The kernel builds exactly the same objects, so nothing can break. It may be the largest single saving, because the kernel compares every numbered object with all earlier ones.
+1. **Strip the IDs nobody refers to.** kcboot does it with `UVM_VMM_TRIM=1`. The kernel builds exactly the same objects, so nothing can break. **It gains nothing with Apple's collection:** `kclist.py` found 4,326,396 bytes, 49,557 keys and no IDs in it (run 51581846145). There, steps 2 and 3 are all that's left, and the made-up lists below overstate the gain.
 2. **Drop personalities whose `IOProviderClass` cannot exist in the VM**, plus keys the kernel never reads: `UVM_VMM_DROP_CLASSES=IOUSB*,IOHIDInterface`. Every kext entry stays, so no driver can wait for a missing bundle, and any kext can still be loaded by name or as a library.
 3. Only if needed: drop whole entries. The function puts back whatever a kept entry needs, but user space can still ask for the rest (section 3).
 
@@ -26,7 +26,7 @@ median of 20 rounds [M]. "Drivers" is the time from the `mig_table` line to the 
 | Step 1 | 127 | 275 |
 | Step 2, without `IOUSB*` | 48 | 196 |
 
-**First thing to check: does Apple's list number every object?** I can't tell without the file. The kernel's own writer does (`libkern/c++/OSSerialize.cpp:117-146`), but the collection comes from a closed tool. `python3 -I collection/kclist.py KC` prints IDs and how many are used. If all are used, step 1 gives nothing and step 2 is the one that counts.
+The kernel's own writer numbers every object (`libkern/c++/OSSerialize.cpp:117-146`), the closed tool that makes the collection doesn't. `python3 -I collection/kclist.py KC` prints how many IDs a list has.
 
 ## 2. What happens in each case
 
@@ -94,9 +94,9 @@ Keep a personality when its provider class, **or any subclass of it**, has an in
 
 ## 6. The code
 
-`vmm/hv/src/lib/firmware/kctrim.c` in `proposals/kcboot.diff`: works in the caller's buffer, two temporary allocations. `may_go(ctx, what, bundle, name)` is asked for each entry, library, personality (name = provider class) and unread key. An object whose text goes while a later IDREF needs it moves to that place. On any doubt the text stays as it was: no NUL, malformed, forward reference, an ID or bundle twice. It checks its own output before copying it back. Time: 0.05 s for 4.5 MB; the result depends only on the collection and the choice, so it can be prepared once with the image.
+`vmm/hv/src/lib/firmware/kctrim.c` on the kernel branch: works in the caller's buffer, two temporary allocations. `may_go(ctx, what, bundle, name)` is asked for each entry, library, personality (name = provider class) and unread key. An object whose text goes while a later IDREF needs it moves to that place. On any doubt the text stays as it was: no NUL, malformed, forward reference, an ID or bundle twice. It checks its own output before copying it back. Time: 0.05 s for 4.5 MB; the result depends only on the collection and the choice, so it can be prepared once with the image.
 
-Tests (`collection/test.sh`): 43 cases, each also cut at every byte; mutated input under address and undefined-behaviour checks; and a comparison with XNU's own grammar code on small stand-in containers (`oracle/`): whatever was changed, it accepted before and after, with the same objects minus what was allowed to go (over a million mutated inputs; breaking the library, bundle or duplicate-key handling on purpose makes it fail). `boot/mkcollection.py KERNEL OUT 0 LIST` makes a collection with a list from `collection/lists.py`.
+Tests (`collection/test.sh`): 46 cases, each also cut at every byte; mutated input under address and undefined-behaviour checks; and a comparison with XNU's own grammar code on small stand-in containers (`oracle/`): whatever was changed, it accepted before and after, with the same objects minus what was allowed to go (over a million mutated inputs; breaking the library, bundle or duplicate-key handling on purpose makes it fail). `boot/mkcollection.py KERNEL OUT 0 LIST` makes a collection with a list from `collection/lists.py`.
 
 ## 7. Test on a Mac
 

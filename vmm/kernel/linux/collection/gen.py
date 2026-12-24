@@ -40,6 +40,7 @@ def make(kexts, pers, filler, seed):
     for n in range(pers):
         k = r.choice(hosts[:max(1, len(hosts) // 3)] if n % 2 else hosts)
         p = {"CFBundleIdentifier": k["CFBundleIdentifier"] if r.random() < .95 else r.choice(ids), "IOClass": f"Made{n}", "IOProviderClass": r.choice(classes), "IOProbeScore": n % 5000, "idVendor": 0x5ac, "idProduct": n}
+        if n % 7 == 3: p["IOResourceMatch"] = "IOBSD"
         for f in range(filler): p[f"Prop{f}"] = r.choice([f"value {n} {f}", n * 64 + f, {"a": n, "b": f"x{f}"}, bytes([n & 255, f & 255, 7])])
         k.setdefault("IOKitPersonalities", {})[f"Made up {n}"] = p
     return {"_PrelinkInfoDictionary": out, "_PrelinkKCID": bytes(range(16))}

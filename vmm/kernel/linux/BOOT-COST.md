@@ -93,7 +93,7 @@ at each step. "Settings" is `delay_above_gb=1 max_valid_dma_addr=512 nbuf=1024` 
 | From there to `kernel_bootstrap_thread` | 4,636 | 4,700 | About 40 allocations; the largest are 1.9 and 1 MB |
 | Rest of `kernel_bootstrap_thread` | 2,000 | 2,000 | - |
 | Buffer headers (`bsd_startupearly`), 296 bytes each | 7,716 | 604 | `nbuf` |
-| Network clusters (`mbinit`) | 2,084 | 2,100 | 1/64 of the pool, twice. `ncl` shrinks the whole pool with them, so leave it |
+| Network clusters (`mbinit`) | 2,084 | 2,100 | 1/64 of the pool, twice. `mbuf_pool` shrinks the whole pool with them ([DISK-WAIT.md](DISK-WAIT.md)) |
 | Rest of `bsd_init` | about 4,500 | about 4,600 | - |
 | Loading process 1 | 2,368 | 2,800 | - |
 
@@ -105,9 +105,9 @@ headers are small, it waits for the disk's drivers.
 The kernel sets up all pages below the limit of `delay_above_gb` at once, and that limit can't be below 1 GB. But what counts is the
 address, not the amount: with 256 MB below 4 GB and the rest above, `delay_above_gb=1` alone delays everything above, and
 `max_valid_dma_addr` isn't needed. That argument has a cost of its own, copies for drivers that ask for memory below 4 GB.
-`UVM_VMM_LOWMEM=256` (in `proposals/kcboot.diff`) lays the memory out like that. The window for devices stays at 3 GB.
+`UVM_VMM_LOWMEM=256` lays the memory out like that. The window for devices stays at 3 GB.
 
-uvm-vmm at c0192f671a with `proposals/kcboot.diff`, KVM, 4 processors, 4 GB, run 51581551621, median of 20 rounds, with a made-up kext list of
+uvm-vmm at c0192f671a with the changes that are now in the kernel branch, KVM, 4 processors, 4 GB, run 51581551621, median of 20 rounds, with a made-up kext list of
 2.5 MB. All but the first with the kext list's unused IDs gone, and from the third on the byte in `pmap_init`; no rebuilt kernel.
 
 | | Page structs | Whole start |
@@ -140,8 +140,10 @@ plus 2,048 (`bsd/dev/unix_startup.c:113-134`). The default at 4 GB is 16,384 and
 - The second kind limits how many transfers run at once. 128 are kept for paging, and all disk images together get 40%
   (`vfs_bio.c:4442-4490`). It can't be raised later.
 
-`nbuf=2048` gives 2,048 of each, 1.2 instead of 7.7 MB, and leaves 1,920 transfers at once. `nbuf=1024` saves 0.6 MB more. I suggest
-2048, with `kern.maxnbuf` set back once the VM is up.
+`nbuf=2048` gives 2,048 of each, 1.2 instead of 7.7 MB, and leaves 1,920 transfers at once. `nbuf=1024` saves 0.6 MB more.
+
+But on a Mac process 1 took about a second longer to load with `nbuf=1024` (`vmm/kernel/GAINS.md`), more than the headers cost. So
+leave `nbuf` alone unless 2048 or 4096 is shown not to do the same.
 
 ## The proposals
 

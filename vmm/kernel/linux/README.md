@@ -25,7 +25,8 @@ sysctls, forks, waits and restarts the machine.
 | `variant.sh`, `boot/bench.py` | A changed kernel, and its timing against others |
 | `boot/try.sh`, `boot/vmm-try.sh` | One start in QEMU (with names for a panic's addresses) or in our VMM |
 | `boot/touched.py` | Which memory each step of the start writes to first |
-| `proposals/kcboot.diff` | For our VMM: leaves `__LINKEDIT` out, strips the kext list ([KEXT-LIST.md](KEXT-LIST.md)), less memory below 4 GB |
+| `proposals/kcboot.diff` | For our VMM: drivers that needn't wait for BSD's start, sizes for BSD's tables ([DISK-WAIT.md](DISK-WAIT.md)) |
+| `PCI.md`, `count-pci.py` | What PCI and ACPI cost before the disk's driver starts |
 | `collection/` | Tests of that against XNU's own code, made-up kext lists, `kclist.py` for a real one |
 
 Timings here say nothing about a Mac: other processor features, other hypervisor, no drivers, no disk.

@@ -19,6 +19,13 @@ static OSDictionary *D(OSObject *o) { return dynamic_cast<OSDictionary *>(o); }
 static std::string S(OSObject *o) { auto *s = dynamic_cast<OSString *>(o); return s ? s->s : ""; }
 #define CHECK(x) do { if (!(x)) { printf("BAD %s (line %d), salt %u mode %d\nin:  %s\nout: %s\n", #x, __LINE__, salt, mode, in.c_str(), out.c_str()); abort(); } } while (0)
 static const char *const P[] = {"IOKitPersonalities", "IOKitPersonalities_x86_64"}, *const L[] = {"OSBundleLibraries", "OSBundleLibraries_x86_64"};
+static bool same_but_wait(OSObject *was, OSObject *now) {
+	if (dump(was) == dump(now)) return true;
+	OSDictionary *x = D(was), *y = D(now);
+	if (!x || !y || y->n + 1 != x->n || y->getObject("IOResourceMatch") || S(x->getObject("IOResourceMatch")) != "IOBSD") return false;
+	for (int i = 0; i < y->n; i++) { OSObject *o = x->getObject(y->e[i].k->s); if (!o || dump(o) != dump(y->e[i].v)) return false; }
+	return true;
+}
 static void compare(const std::string &in, const std::string &out) {
 	OSString *e = nullptr; OSObject *a = OSUnserializeXML(in.c_str(), &e); if (!a) printf("%s\n", e ? e->s : "?"); CHECK(a);
 	OSObject *b = OSUnserializeXML(out.c_str(), &e); CHECK(b);
@@ -41,7 +48,7 @@ static void compare(const std::string &in, const std::string &out) {
 			if (!pers || !D(now)) { CHECK(dump(now) == dump(k->e[q].v)); continue; }
 			OSDictionary *pn = D(now), *po = D(k->e[q].v);
 			for (int r = 0; r < pn->n; r++) {
-				CHECK(po->getObject(pn->e[r].k->s) && dump(po->getObject(pn->e[r].k->s)) == dump(pn->e[r].v));
+				OSObject *was = po->getObject(pn->e[r].k->s); CHECK(was); CHECK(same_but_wait(was, pn->e[r].v));
 				if (OSDictionary *one = D(pn->e[r].v)) for (const char *w : {"CFBundleIdentifier", "CFBundleIdentifierKernel"}) {
 					std::string t = S(one->getObject(w)); CHECK(!had.count(t) || has.count(t));
 				}
