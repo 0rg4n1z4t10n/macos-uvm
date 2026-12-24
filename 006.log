@@ -1,0 +1,88 @@
+== 6
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+disk3s1	macOS Base System
+disk3s2	Preboot
+mkrecovery: recovery attached at 3 s
+mkrecovery: recovery inspected at 3 s
+mkrecovery: image changed at 4 s
+mkrecovery: image written at 4 s
+first serial output      8.684 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           17.398 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        27.213 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                30.871 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            30.871 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 31.599 s  load_init_program: attempting to load /sbin/launchd
+uvm init                51.948 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           668
+  51.948 UVM-INIT pid 43 up (parent 1)
+  52.106 UVM-INIT up 22 s after kernel start
+  52.303 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+host clock: 2026-12-24T02:17:32Z
+layer disk after 120 s
+.fseventsd
+macOS Base System
+uvmdata
+en0 after 1 s
+guest clock: 2026-12-24T02:20:02Z
+/dev/disk1s2   7.7Gi    28Mi   7.7Gi     1%       8  4.3G    0%   /Volumes/uvmdata
+   74    0 0xffffff8001e3c000 0x24ffc    0x24ffc    com.apple.driver.AppleVirtIO (230.100.3) F63CEB9F-5DCF-3246-903C-48459308BDE0 <73 66 53 29 18 8 7 
+  108    0 0xffffff7f823af000 0x4fff     0x4fff     com.apple.iokit.IOUserEthernet (1.0.1) FB0E7B9F-8563-3DE3-AAC1-F06E2FF4721A <53 8 7 6 3 1>
+  |   "BSD Name" = "en0"
+/tmp/uvm-shell/10393595.sh: line 1: /Volumes/uvmdata/runner-env.sh: No such file or directory
+/tmp/uvm-shell/10393595.sh: line 1: cd: /Volumes/uvmdata/actions-runner: No such file or directory
+-- Runner.Listener --version
+/tmp/uvm-shell/10393595.sh: line 2: ./bin/Runner.Listener: No such file or directory
+rc=127
+ls: externals/node*/bin/node: No such file or directory
+-- 
+/tmp/uvm-shell/10393595.sh: line 4: -e: command not found
+rc=127
+/tmp/uvm-shell/10393595.sh: line 5: --jitless: command not found
+rc=127
+-- git
+/tmp/uvm-shell/10393595.sh: line 6: git: command not found
+/tmp/uvm-shell/10393595.sh: line 6: git: command not found
+-- tools
+/tmp/uvm-shell/10393595.sh: line 7: gzip: command not found
+/tmp/uvm-shell/10393595.sh: line 7: gzip: command not found
+/tmp/uvm-shell/10393595.sh: line 7: shasum: command not found
+/tmp/uvm-shell/10393595.sh: line 7: sudo: command not found
+/tmp/uvm-shell/10393595.sh: line 7: du: command not found
+-- network
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 192.168.77.2 netmask 0xffffff00 broadcast 192.168.77.255
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+default            192.168.77.1       UGScg                 en0       
+127                127.0.0.1          UCS                   lo0       
+127.0.0.1          127.0.0.1          UH                    lo0       
+169.254            link#4             UCS                   en0      !
+No DNS configuration available
+-- processes
+   94 /usr/libexec/configd
+  114 /usr/libexec/opendirectoryd
+  119 /usr/sbin/securityd -i
+  136 /usr/sbin/notifyd
+  237 /usr/libexec/trustd
+  247 /usr/libexec/trustdFileHelper
+  259 /usr/sbin/mDNSResponder
+  274 /usr/sbin/mDNSResponderHelper
+-- reach GitHub by address (no name lookup)
+github.com by IP: 200
+-- name lookup
+curl: (6) Could not resolve host: api.github.com
+api.github.com: 000
+-- runner registration with a made-up token (shows how far .NET networking gets)
+rc=0
+006 done
+[exit 0 after 258 s]

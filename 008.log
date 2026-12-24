@@ -1,0 +1,60 @@
+== 8
+first serial output      7.313 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           15.257 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        20.164 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                23.650 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            23.650 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 24.197 s  load_init_program: attempting to load /sbin/launchd
+uvm init                38.611 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           698
+  38.611 UVM-INIT pid 43 up (parent 1)
+  38.707 UVM-INIT up 16 s after kernel start
+  39.241 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+layer disk after 120 s
+en0 after 1 s
+/tmp/uvm-shell/16668399.sh: line 3: /Volumes/uvmdata/net-dns.sh: No such file or directory
+/tmp/uvm-shell/20355334.sh: line 1: /Volumes/uvmdata/runner-env.sh: No such file or directory
+/tmp/uvm-shell/20355334.sh: line 1: cd: /Volumes/uvmdata/actions-runner: No such file or directory
+-- name lookups
+github.com: Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+api.github.com: Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+codeload.github.com: Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+pipelines.actions.githubusercontent.com: Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+results-receiver.actions.githubusercontent.com: Can't locate Socket.pm in @INC (you may need to install the Socket module) (@INC contains: /Library/Perl/5.34/darwin-thread-multi-2level /Library/Perl/5.34 /Network/Library/Perl/5.34/darwin-thread-multi-2level /Network/Library/Perl/5.34 /Library/Perl/Updates/5.34.1 /System/Library/Perl/5.34/darwin-thread-multi-2level /System/Library/Perl/5.34).
+BEGIN failed--compilation aborted.
+-- Runner.Listener
+/tmp/uvm-shell/20355334.sh: line 2: ./bin/Runner.Listener: No such file or directory
+   [rc=127, 0 s]
+ls: externals/node*/bin/node: No such file or directory
+-- node
+/tmp/uvm-shell/20355334.sh: line 2: -e: command not found
+   [rc=127, 0 s]
+/tmp/uvm-shell/20355334.sh: line 2: --jitless: command not found
+   [rc=127, 0 s]
+/tmp/uvm-shell/20355334.sh: line 2: -e: command not found
+   [rc=127, 0 s]
+-- git clone over HTTPS
+/tmp/uvm-shell/20355334.sh: line 2: git: command not found
+   [rc=127, 0 s]
+/tmp/uvm-shell/20355334.sh: line 9: git: command not found
+-- archive, gzip, checksum
+curl: (6) Could not resolve host: codeload.github.com
+   [rc=6, 0 s]
+tar: /Volumes/uvmdata/tmp/a.tgz: m: No such file or directory
+       0
+/tmp/uvm-shell/20355334.sh: line 10: shasum: command not found
+-- run a JavaScript action's code with node
+/tmp/uvm-shell/20355334.sh: line 2: -e: command not found
+   [rc=127, 0 s]
+-- runner registration with a made-up token (shows .NET HTTPS, DNS and trust)
+-- run.sh without configuration
+008 done
+[exit 0 after 215 s]

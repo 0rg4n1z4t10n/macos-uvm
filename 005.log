@@ -1,0 +1,10 @@
+== 5
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 311M
+Unmount failed for /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.4ZgYTBkump
+
+real	1m48.740s
+user	0m0.664s
+sys	0m8.281s
+[exit 1 after 126 s]
