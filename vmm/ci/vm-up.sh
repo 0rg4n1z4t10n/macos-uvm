@@ -22,7 +22,9 @@ stage() { [ -d "${OUT:-}/log" ] && echo "$(date -u +%T) $*" >> "$OUT/log/stages.
 stage "vm-up: preparing"
 pgrep -f "$VMM_CORE" >/dev/null && { echo "a VM is already running; vm-down.sh first"; exit 1; }
 [ -n "${REBUILD:-}" ] && rm -f uvmrec.cdr data.cdr boot.kc boot-uuid
+[ -f BaseSystem.cdr ] || stage "vm-up: copying BaseSystem"
 "$here/get-basesystem.sh"
+[ -f uvmrec.cdr ] || stage "vm-up: making the recovery disk"
 [ -f uvmrec.cdr ] || MODE=session EARLY=${EARLY-1} INSPECT=${INSPECT:-0} "$here/../recovery/mkrecovery.sh" "$PWD/BaseSystem.cdr" "$PWD/uvmrec.cdr" "$PWD/facts.txt" || exit 1
 if [ -n "${KCBOOT:-}" ] && [ ! -f boot.kc ]; then
   d=$(hdiutil attach -nobrowse -noverify -nomount -imagekey diskimage-class=CRawDiskImage uvmrec.cdr | awk 'NR==1 {print $1}')
