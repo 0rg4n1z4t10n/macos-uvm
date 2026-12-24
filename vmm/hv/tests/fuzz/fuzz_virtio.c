@@ -6,6 +6,7 @@
 #include "../testvm.h"
 #include "fuzz.h"
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -65,40 +66,122 @@ static void host_action(struct in *in) { (void)in; }
 static uint32_t header(struct in *in, uint8_t *h) { in_bytes(in, h, 8); return (8); }
 #endif
 
+#if defined(DEV_console) || defined(DEV_sock)
+#include <errno.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+
+static char dir[] = "/tmp/fuzz-dev-XXXXXX";
+static int peers[4] = { -1, -1, -1, -1 };
+
+static int
+unix_socket(const char *name, bool listener)
+{
+	struct sockaddr_un un = { .sun_family = AF_UNIX };
+	int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0);
+
+	snprintf(un.sun_path, sizeof(un.sun_path), "%s/%s", dir, name);
+	if (listener) {
+		CHECK(bind(fd, (void *)&un, sizeof(un)) == 0 && listen(fd, 16) == 0);
+	} else if (connect(fd, (void *)&un, sizeof(un)) != 0) {
+		close(fd);
+		fd = -1;
+	}
+	return (fd);
+}
+
+static void
+peer_drop(int i)
+{
+	if (peers[i] >= 0)
+		close(peers[i]);
+	peers[i] = -1;
+}
+
+/* A program on the host that writes, reads, or hangs up. */
+static void
+peer_action(struct in *in, int i, uint8_t op)
+{
+	static char buf[65536];
+
+	switch (op & 7) {
+	case 0: (void)!send(peers[i], buf, in16(in), MSG_NOSIGNAL); break;
+	case 1: (void)!read(peers[i], buf, sizeof(buf)); break;
+	case 2: shutdown(peers[i], (op >> 3) % 3); break;
+	case 3: peer_drop(i); break;
+	}
+	usleep(100);
+}
+#endif
+
 #ifdef DEV_console
 extern const void *test_pci_de_vcon;
-static int host[2];
 
 static void
 device_init(void)
 {
-	static const char *ports[] = { "a", "b" };
-	char opts[256], dir[] = "/tmp/fuzz-con-XXXXXX";
+	char opts[256];
 
 	CHECK(mkdtemp(dir) != NULL);
-	snprintf(opts, sizeof(opts), "a=%s/a,b=%s/b", dir, dir);
-	(void)ports;
+	snprintf(opts, sizeof(opts), "a=%s/a,b=%s/b,multiport", dir, dir);
 	dev = vm_add_device(test_pci_de_vcon, opts);
-	host[0] = host[1] = -1;
 }
-static void device_check(void) { }
-static void host_action(struct in *in) { (void)in; }
-static uint32_t header(struct in *in, uint8_t *h) { h[0] = in8(in) & 3; memset(h + 1, 0, 3); h[4] = in8(in) & 7; h[5] = 0; h[6] = in8(in) & 1; h[7] = 0; return (8); }
+
+static void device_check(void) { for (int i = 0; i < 4; i++) peer_drop(i); }
+
+static void
+host_action(struct in *in)
+{
+	uint8_t op = in8(in);
+	int i = op >> 6;
+
+	if (peers[i] < 0)
+		peers[i] = unix_socket(i & 1 ? "b" : "a", false);
+	peer_action(in, i, op);
+}
+
+static uint32_t
+header(struct in *in, uint8_t *h)
+{
+	memset(h, 0, 8);
+	h[0] = in8(in) & 3;
+	h[4] = in8(in) & 7;
+	h[6] = in8(in) & 1;
+	return (8);
+}
 #endif
 
 #ifdef DEV_sock
 extern const void *test_pci_de_vsock;
+static int listener;
+
 static void
 device_init(void)
 {
-	char opts[256], dir[] = "/tmp/fuzz-sock-XXXXXX";
+	char opts[256];
 
 	CHECK(mkdtemp(dir) != NULL);
-	snprintf(opts, sizeof(opts), "guest_cid=3,path=%s,guest_forwards=1024;1025", dir);
+	snprintf(opts, sizeof(opts), "guest_cid=3,path=%s,guest_forwards=1025", dir);
 	dev = vm_add_device(test_pci_de_vsock, opts);
+	listener = unix_socket("00000002.00000400", true);
 }
-static void device_check(void) { }
-static void host_action(struct in *in) { (void)in; usleep(200); }
+
+static void device_check(void) { for (int i = 0; i < 4; i++) peer_drop(i); }
+
+static void
+host_action(struct in *in)
+{
+	uint8_t op = in8(in);
+	int i = op >> 6;
+
+	if (peers[i] < 0 && (peers[i] = accept4(listener, NULL, NULL, SOCK_NONBLOCK)) < 0) {
+		peers[i] = unix_socket(i & 1 ? "00000003.00000401" : "connect", false);
+		if ((i & 1) == 0)
+			(void)!send(peers[i], "00000003.00000402\n", 18, MSG_NOSIGNAL);
+	}
+	peer_action(in, i, op);
+}
+
 static uint32_t
 header(struct in *in, uint8_t *h)
 {
@@ -121,29 +204,30 @@ header(struct in *in, uint8_t *h)
 #endif
 
 #ifdef DEV_net
-extern const void *test_pci_de_vnet_tap;
-extern int tap_host_fd;
-static void device_init(void) { dev = vm_add_device(test_pci_de_vnet_tap, "tap0"); CHECK(dev != NULL); }
+#include "../net_host.h"
+static void device_init(void) { dev = net_add_device(); }
 static void device_check(void) { }
+
 static void
 host_action(struct in *in)
 {
 	uint8_t frame[2048];
-	size_t len = in16(in) & 2047;
 
 	memset(frame, 0x55, sizeof(frame));
-	(void)!write(tap_host_fd, frame, len);
-	char d[2048];
-	while (read(tap_host_fd, d, sizeof(d)) > 0)
+	net_send(frame, 1 + in16(in) % 1518);
+	while (net_recv(frame, sizeof(frame)) > 0)
 		;
+	usleep(50);
 }
-static uint32_t header(struct in *in, uint8_t *h) { in_bytes(in, h, 12); return (12); }
+
+static uint32_t header(struct in *in, uint8_t *h) { memset(h, 0, 12); h[0] = in8(in); return (12); }
 #endif
 
 int
 LLVMFuzzerInitialize(int *argc, char ***argv)
 {
 	(void)argc, (void)argv;
+	signal(SIGPIPE, SIG_IGN);
 	fuzz_quiet();
 	if (getenv("FUZZ_MSIX") != NULL)
 		setenv("TEST_MSIX", "1", 1);

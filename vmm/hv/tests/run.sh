@@ -21,7 +21,7 @@ warn="-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare"
 vmm_warn="-w"
 inc="-I$here/shim -isystem $hv/src/include"
 units=${UNITS:-"vsock console block callout chips mevent uart net_vmnet net_tap"}
-targets="virtio_blk virtio_rnd"
+targets="virtio_blk virtio_rnd virtio_net virtio_console virtio_sock"
 
 sources() {
   lib=
@@ -40,6 +40,9 @@ sources() {
     test_net_tap) t="testvm.c net_host.c test_net.c"; v="$virtio pci_virtio_net_tap.c md5c.c"; d=-DNET_TAP ;;
     virtio_blk) t="testvm.c fuzz/fuzz_virtio.c fuzz/mevent_stub.c"; v="$virtio pci_virtio_block.c block_if.c md5c.c"; d="-DDEV_blk -DRAM_SIZE=(1u<<20)" ;;
     virtio_rnd) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_rnd.c"; d="-DDEV_rnd -DRAM_SIZE=(1u<<20)" ;;
+    virtio_net) t="testvm.c net_host.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_net_vmnet.c"; d="-DDEV_net -DRAM_SIZE=(1u<<20) -DNET_VMNET -fblocks"; lib=-lBlocksRuntime ;;
+    virtio_console) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_console.c"; d="-DDEV_console -DRAM_SIZE=(1u<<20)" ;;
+    virtio_sock) t="testvm.c fuzz/fuzz_virtio.c"; v="$virtio pci_virtio_sock.c"; d="-DDEV_sock -DRAM_SIZE=(1u<<20)" ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
   esac
 }
