@@ -1,0 +1,212 @@
+== 94
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 69 s:  "disk": {"vol
+HOST plain-1 first use of a page 1.67 us, arithmetic 39 ms
+ROW plain-1        2.58 2.68 2.63 | guest: start 2.239468 process-1 1.623881 init 1.828726 mounted 2.241745 services 2.249813 data 2.308527 net 2.408 agent start 2.312471 listen 2.317549 now 2.321484
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (26 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+HOST ro-1 first use of a page 2.15 us, arithmetic 41 ms
+ROW ro-1           2.33 2.47 2.42 | guest: start 1.959861 process-1 1.456351 init 1.644470 mounted 1.961732 services 1.967477 data 2.011151 net 2.125 agent start 2.015092 listen 2.018808 now 2.028420
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 2.059
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST plain-2 first use of a page 1.56 us, arithmetic 39 ms
+ROW plain-2        2.66 2.80 2.75 | guest: start 2.181195 process-1 1.549689 init 1.771563 mounted 2.184377 services 2.191744 data 2.242463 net 2.364 agent start 2.248188 listen 2.255220 now 2.261549
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (46 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+HOST ro-2 first use of a page 2.07 us, arithmetic 41 ms
+ROW ro-2           4.08 4.24 4.19 | guest: start 3.698451 process-1 2.954284 init 3.162258 mounted 3.701360 services 3.707999 data 3.762894 net 3.850 agent start 3.767165 listen 3.773593 now 3.778131
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 125 kexts left out (4 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 125 kexts left out (4 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 3.810
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST rw-1 first use of a page 2.05 us, arithmetic 40 ms
+ROW rw-1           3.71 3.88 3.83 | guest: start 3.210154 process-1 2.561701 init 2.771472 mounted 3.212216 services 3.223985 data 3.282716 net 3.513 agent start 3.287024 listen 3.292284 now 3.388725
+kcboot: kext list 222462 bytes, was 4326396 (53 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (53 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 3.428
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST plain-3 first use of a page 1.81 us, arithmetic 39 ms
+ROW plain-3        3.20 3.65 3.60 | guest: start 2.604639 process-1 1.591576 init 1.831720 mounted 2.607058 services 2.619374 data 2.869447 net 3.287 agent start 2.875404 listen 2.880579 now 2.896830
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+HOST ro-3 first use of a page 2.40 us, arithmetic 42 ms
+ROW ro-3           7.73 7.92 7.54 | guest: start 6.286420 process-1 4.953077 init 5.614070 mounted 6.289276 services 6.296954 data 6.732143 net 6.956 agent start 6.743847 listen 6.752082 now 6.757267
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (39 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 6.790
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST plain-4 first use of a page 2.09 us, arithmetic 42 ms
+ROW plain-4        4.26 4.38 4.31 | guest: start 3.819821 process-1 3.290355 init 3.465977 mounted 3.822376 services 3.829922 data 3.893513 net 4.013 agent start 3.900281 listen 3.905528 now 3.911938
+kcboot: kext list 222462 bytes, was 4326396 (47 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (47 ms)
+kcboot: no __LINKEDIT in memory (6 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+HOST ro-4 first use of a page 25.50 us, arithmetic 43 ms
+ROW ro-4           3.17 3.34 3.27 | guest: start 2.621408 process-1 1.678375 init 1.867613 mounted 2.632779 services 2.664556 data 2.764988 net 2.930 agent start 2.768316 listen 2.773351 now 2.778828
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 2.824
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST rw-2 first use of a page 1.46 us, arithmetic 38 ms
+ROW rw-2           2.94 3.32 3.27 | guest: start 2.510872 process-1 1.773096 init 2.049689 mounted 2.513311 services 2.521911 data 2.600678 net 2.769 agent start 2.605190 listen 2.611293 now 2.621005
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 2.662
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+HOST plain-5 first use of a page 2.89 us, arithmetic 47 ms
+ROW plain-5        4.65 4.77 4.72 | guest: start 4.198352 process-1 2.436753 init 3.084469 mounted 4.201551 services 4.210832 data 4.308901 net 4.417 agent start 4.314992 listen 4.319568 now 4.327433
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (33 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+HOST ro-5 first use of a page 2.57 us, arithmetic 41 ms
+ROW ro-5           2.46 2.63 2.59 | guest: start 2.127630 process-1 1.550321 init 1.761865 mounted 2.129813 services 2.136138 data 2.182065 net 2.313 agent start 2.186376 listen 2.190483 now 2.195330
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: vm_page_bucket_count = 131072
+tool of layer 1
+disk0s1 /Volumes/layer1 2.254
+/dev/disk0s1 on /Volumes/layer1 (hfs, local)
+plain cfg=0 from the command: 2.68 3.65 4.77, median 3.65 over 3
+plain cfg=0 from the VMM: 2.63 3.60 4.72, median 3.60 over 3
+plain cfg=1 from the command: 2.80 4.38, median 4.38 over 2
+plain cfg=1 from the VMM: 2.75 4.31, median 4.31 over 2
+plain cfg=any from the command: 2.68 2.80 3.65 4.38 4.77, median 3.65 over 5
+plain cfg=any from the VMM: 2.63 2.75 3.60 4.31 4.72, median 3.60 over 5
+ro cfg=0 from the command: 3.34 4.24, median 4.24 over 2
+ro cfg=0 from the VMM: 3.27 4.19, median 4.19 over 2
+ro cfg=1 from the command: 2.47 2.63 7.92, median 2.63 over 3
+ro cfg=1 from the VMM: 2.42 2.59 7.54, median 2.59 over 3
+ro cfg=any from the command: 2.47 2.63 3.34 4.24 7.92, median 3.34 over 5
+ro cfg=any from the VMM: 2.42 2.59 3.27 4.19 7.54, median 3.27 over 5
+rw cfg=0 from the command: 3.88, median 3.88 over 1
+rw cfg=0 from the VMM: 3.83, median 3.83 over 1
+rw cfg=1 from the command: 3.32, median 3.32 over 1
+rw cfg=1 from the VMM: 3.27, median 3.27 over 1
+rw cfg=any from the command: 3.32 3.88, median 3.88 over 2
+rw cfg=any from the VMM: 3.27 3.83, median 3.83 over 2
+[exit 0 after 246 s]
