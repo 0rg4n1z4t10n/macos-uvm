@@ -57,6 +57,8 @@ def cstr(va):
     return s.decode() if s and all(32 <= c < 127 for c in s) else None
 
 
+lo = min(a for a, _, _ in segs)
+hdr = next(a for a, _, fo in segs if fo == 0)
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 for sym in sys.argv[2:]:
     start = byname.get(sym)
@@ -77,4 +79,9 @@ for sym in sys.argv[2:]:
             t = ins.address + ins.size + int(d, 16)
             s = cstr(t)
             note = '"%s"' % s if s else name(t)
+            o = off(t)
+            if ins.mnemonic == "mov" and o is not None and not s:
+                v = struct.unpack_from("<Q", kc, o)[0]
+                if v >> 63 == 0 and v & 0x3fffffff:
+                    note += "  -> %s | %s" % (name(lo + (v & 0x3fffffff)), name(hdr + (v & 0x3fffffff)))
         print("  %#x: %-6s %-40s %s" % (ins.address, ins.mnemonic, ins.op_str, note))
