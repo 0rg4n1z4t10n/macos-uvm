@@ -15,6 +15,7 @@ Stages, in order (default: all). A stage that is already done is skipped:
   check     check the kernel against what kmutil and the KDK's kernel need
 
 Environment:
+  HOST_PATH, XNU_MAKE_ARGS  set by linux/setup.sh
   KDKROOT        an installed Kernel Debug Kit; read by check, never downloaded
   WORK           work directory; must not contain spaces
   KERNEL_CONFIG  RELEASE (default) or DEVELOPMENT
@@ -111,7 +112,7 @@ fi
 mkdir -p "$SRC" "$ROOT" "$TOOLS" "$STAMPS" "$LOGS"
 
 clean_env() {
-	env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$HOME" USER="$(id -un)" \
+	env -i PATH="${HOST_PATH:+$HOST_PATH:}/usr/bin:/bin:/usr/sbin:/sbin" HOME="$HOME" USER="$(id -un)" \
 		LOGNAME="$(id -un)" TMPDIR="${TMPDIR:-/tmp}" LANG=C \
 		DEVELOPER_DIR="$DEVELOPER_DIR" "$@"
 }
@@ -221,7 +222,7 @@ xnu_make() {
 		MAKE_SYMBOL_ALIASING="$TOOLS/bin/make_symbol_aliasing" \
 		INCFLAGS_SDK="-I$KINC" LDFLAGS_KERNEL_SDK="-L$KLIB" \
 		TIGHTBEAM_EXPORTS= DO_CTFMERGE=0 \
-		BUILD_LTO="$lto" BUILD_WERROR=0 LOGCOLORS=n VERBOSE=YES)
+		BUILD_LTO="$lto" BUILD_WERROR=0 LOGCOLORS=n VERBOSE=YES ${XNU_MAKE_ARGS:-})
 }
 
 build_libfirehose() {
