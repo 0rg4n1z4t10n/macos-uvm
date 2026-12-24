@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""In uvm-vmm-core's place for test.sh: takes direct-boot.sh's arguments, waits as long as model.py says (a tenth of it),
+then says that it is ready and answers commands like the guest's agent."""
+import json, os, re, signal, socket, sys, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [here, os.path.join(here, "..", "..", "ci")]
+import model, test_uvmctl
+
+signal.signal(signal.SIGQUIT, signal.SIG_DFL)  # a shell starts its background programs with it ignored
+args = sys.argv[1:]
+slots = dict(args[i + 1].split(",", 1) for i, a in enumerate(args) if a == "-s" and "," in args[i + 1])
+kind, disk = slots["3"].split(",")
+_, kernel, uuid, bootargs = args[args.index("-f") + 1].split(",", 3)
+image = open(disk).read().strip()
+if not uuid.endswith(image):
+    sys.exit("%s started with %s" % (image, uuid))
+switches = {k[8:]: v for k, v in os.environ.items() if k.startswith("UVM_VMM_")}
+folder = re.search(r"path=(.*)", slots["7"])[1]
+named = open(kernel).read().strip() == "net"
+print("standin:", kind, image, bootargs, "named" if named else "plain", args[args.index("-c") + 1], args[args.index("-m") + 1],
+      " ".join("%s=%s" % kv for kv in sorted(switches.items())), file=sys.stderr, flush=True)
+
+
+class Guest(test_uvmctl.FakeAgent):
+    def serve(self, recv, send):
+        def ask():
+            got = recv()
+            if got and got[0] == 1 and b"uvm-init.txt" in got[1]:
+                r = json.loads(got[1])
+                r["argv"] = ["/bin/echo", "start 1.0 services 1.1 net %s" % (1.5 if named else 7.1)]
+                return got[0], json.dumps(r).encode()
+            return got
+        super().serve(ask, send)
+
+
+path = os.path.join(folder, "connect")
+if os.path.exists(path):
+    os.unlink(path)
+agent = test_uvmctl.Unix(path, Guest(), vsock=True)
+time.sleep(model.cost(kind, image, bootargs, {"FRESH_MEMORY": "0", "TRIM": "0", "PAGE_CHUNK": "0", "PAGES_LATER": "0", **switches}) / 10)
+s = socket.socket(socket.AF_UNIX)
+s.connect(os.path.join(folder, "00000002.00001b9f"))
+s.sendall(b'{"event":"ready","version":1,"pid":1}\n')
+s.close()
+time.sleep(600)

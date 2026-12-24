@@ -33,3 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: vmm/ci/test-session.sh
+
+  bench:
+    name: vmm/bench/test.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: vmm/bench/test.sh
