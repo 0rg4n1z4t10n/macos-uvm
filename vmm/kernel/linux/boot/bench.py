@@ -3,6 +3,7 @@
 
     bench.py compare --init FILE [--rounds N] [--args BOOT_ARGS] NAME=WORKDIR NAME=WORKDIR ...
     bench.py profile --init FILE [--rounds N] [--args BOOT_ARGS] WORKDIR
+    bench.py leave --init FILE [--rounds N] [--args BOOT_ARGS] WORKDIR      (KVM and root: every exit, with its cost)
 
 WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. With VMM=uvm-vmm-core compare starts them in our
 own VMM instead of QEMU; that one says by itself whether its memory is fresh, so --fresh-memory has no place there. NAME=WORKDIR,ARG,ARG adds boot arguments for
@@ -276,11 +277,82 @@ def profile(a):
         print(f"\nms {title}")
         for n, c in counter.most_common(a.top):
             print(f"{c * ms:8.1f}  {n}")
+    chains = collections.Counter()
+    for _, cpus in every:
+        for halted, stack in cpus:
+            chain = [names.get(x, "?") for x in stack]
+            if not halted and chain[0] in ("bzero", "memset", "memcpy", "memmove", "bcopy"):
+                chains[" < ".join(chain[:7])] += 1
+    print("\nms, who clears and copies")
+    for n, c in chains.most_common(a.top):
+        print(f"{c * ms:8.1f}  {n}")
     print("\nstage by stage: ms, and the functions with what they call")
     for stage, (n, still, counter) in sorted(stages.items()):
         print(f"{n * ms:8.1f}  up to {MARKS[min(stage, len(MARKS) - 1)][0]!r}, all idle {still * ms:.1f}")
         for f, c in counter.most_common(a.stage_top):
             print(f"{c * ms:16.1f}  {f}")
+
+
+TRACE = pathlib.Path("/sys/kernel/tracing/instances/uvm")
+
+
+def leave(a):
+    """Every time the guest leaves the processor: why, where from, and how long the host takes."""
+    work = pathlib.Path(a.kernels[0])
+    TRACE.mkdir(exist_ok=True)
+    (TRACE / "buffer_size_kb").write_text("65536")
+    (TRACE / "trace_clock").write_text("mono")
+    for e in ("kvm_exit", "kvm_entry"):
+        (TRACE / f"events/kvm/{e}/enable").write_text("1")
+    spent, count, stages, plain = collections.Counter(), collections.Counter(), collections.Counter(), []
+    with tempfile.TemporaryDirectory() as t:
+        elf = build(work, pathlib.Path(t), a.args, a.init)
+        boot(elf)
+        for _ in range(a.rounds):
+            r = boot(elf)
+            plain.append((r[MARKS[-1][0]][0] - r["entry"][0]) * 1000)
+        lost, traced = 0, []
+        for _ in range(a.rounds):
+            (TRACE / "trace").write_text("")
+            (TRACE / "tracing_on").write_text("1")
+            r = boot(elf)
+            (TRACE / "tracing_on").write_text("0")
+            marks = [(r[m][0], m) for m, _ in MARKS]
+            traced.append((marks[-1][0] - marks[0][0]) * 1000)
+            out = {}
+            for line in open(TRACE / "trace", errors="replace"):
+                m = re.search(r"\s(\d+\.\d+): (kvm_exit|kvm_entry): vcpu (\d+)(?:.*?reason (\S+) rip (0x[0-9a-f]+))?", line)
+                if not m:
+                    continue
+                now, cpu = float(m[1]), m[3]
+                if m[2] == "kvm_exit" and m[4]:
+                    out[cpu] = now, m[4], int(m[5], 16)
+                elif m[2] == "kvm_entry" and cpu in out:
+                    then, why, rip = out.pop(cpu)
+                    if marks[0][0] <= then <= marks[-1][0]:
+                        stage = next(n for at, n in marks[1:] if then <= at)
+                        spent[why, rip, stage] += (now - then) * 1000 / a.rounds
+                        count[why, rip, stage] += 1 / a.rounds
+    (TRACE / "tracing_on").write_text("0")
+    names = symbols(work, sorted({rip for _, rip, _ in spent if rip >> 47}))
+    halts = ("HLT", "hlt")
+    print(f"{statistics.median(plain):.1f} ms from entry to the end without tracing, {statistics.median(traced):.1f} ms with; "
+          "ms and exits per start, all processors together, mean")
+
+    def table(title, key, keep=lambda k: True):
+        ms, n = collections.Counter(), collections.Counter()
+        for k, v in spent.items():
+            if keep(k):
+                ms[key(k)] += v
+                n[key(k)] += count[k]
+        print(f"\n{title}")
+        for k, v in ms.most_common(a.top):
+            print(f"{v:9.2f} ms {n[k]:8.0f} exits  {v * 1000 / n[k]:7.1f} us each  {k}")
+
+    table("why", lambda k: k[0])
+    table("why and in which function", lambda k: f"{k[0]:16} {names.get(k[1], 'user space')}", lambda k: k[0] not in halts)
+    for _, stage in marks[1:]:
+        table(f"up to {stage!r}", lambda k: f"{k[0]:16} {names.get(k[1], 'user space')}", lambda k: k[2] == stage and k[0] not in halts)
 
 
 def symbols(work, addresses):
@@ -295,7 +367,7 @@ def symbols(work, addresses):
 
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("what", choices=["compare", "profile"])
+p.add_argument("what", choices=["compare", "profile", "leave"])
 p.add_argument("kernels", nargs="+")
 p.add_argument("--init", required=True)
 p.add_argument("--rounds", type=int, default=10)
@@ -303,4 +375,4 @@ p.add_argument("--args", default="serial=3 rd=md0")
 p.add_argument("--top", type=int, default=45)
 p.add_argument("--stage-top", type=int, default=25)
 a = p.parse_args()
-{"compare": compare, "profile": profile}[a.what](a)
+{"compare": compare, "profile": profile, "leave": leave}[a.what](a)
