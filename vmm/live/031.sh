@@ -1,3 +1,6 @@
+#now
+# (stops 030, whose vsock client waited forever for an answer)
+pkill -f cmd-030.sh; sudo pkill -f vsock.py; sleep 3
 # Process 1 image with network and vsock; what loads without launchd; then timed variants, two boots each.
 vmsh() { "$GITHUB_WORKSPACE/vmm/ci/vmsh.py" "$@"; }
 T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"

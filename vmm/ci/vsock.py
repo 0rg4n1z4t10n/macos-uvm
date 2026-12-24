@@ -14,11 +14,13 @@ a = ap.parse_args()
 deadline = time.time() + a.wait
 while True:
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(3)
     try:
         s.connect(os.path.join(a.dir, "vsock", "connect"))
         s.sendall(b"%08x.%08x\n" % (3, a.port))
         s.sendall(" ".join(a.cmd).encode() + b"\n")
         if s.recv(1) == b"\x06":
+            s.settimeout(None)
             break
         s.close()
     except OSError:
