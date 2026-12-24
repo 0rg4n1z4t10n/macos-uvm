@@ -484,9 +484,24 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 - **What and where:** `uvm-start` (`vmm/tools/uvm-start.c`) does what `direct-boot.sh` does for a VM whose files are ready, without a shell. 245a208, 24 Dec 16:21. The `uvm` tool can do the same later.
 - **Problem:** the script and `sudo` take time before the VMM starts: 0.41 and 0.88 s for `direct-boot.sh` with nothing to start, with and without network, on a slow Mac (`077.log` on 51619891087-kboot), about 0.15 s in the kernel
   thread's budget on a quick one.
-- **Measured:** no result yet; script 079 compares the two.
+- **Measured:** from the command to the VMM's start 30 against 127 ms on a slow Mac; first command 6.12 against 5.95 s over three starts each, which is noise (`079.log` on 51623811408-kboot).
 - **Turn it off:** use `direct-boot.sh`.
-- **State:** open. A VM that isn't prepared is handed to `direct-boot.sh`.
+- **State:** kept as the uvm tool's way to start a VM (events on a descriptor, exit codes, `DISKS`). A VM that isn't prepared is handed to `direct-boot.sh`.
+
+## 40. No exit at each PAUSE
+
+- **What and where:** `direct-boot.sh`, `uvm-start` and `vm-up.sh` no longer pass `-P`. 24 Dec. `PAUSE_EXIT=1` brings it back.
+- **Problem:** with `-P` every PAUSE in the guest's spin loops left the guest, and the VMM only counted it and went back: 5,500 to 23,500 such exits before the first command, of some 70,000 in all (084, 088).
+- **Measured:** first command 4.74, 4.49 and 4.59 s without against 5.71, 4.57 and 9.63 s with, in turns on one Mac (`088.log` on 51649490277-kboot). The slowest start had the most PAUSE exits.
+- **Turn it off:** `PAUSE_EXIT=1`.
+- **State:** default.
+
+## 41. Interrupt routes for slots 9 to 30
+
+- **What and where:** the SSDT gets `APR2`/`PPR2` with slot N's INTA on GSI 16 + (N - 1) % 8, and the DSDT's `_PRT` returns them (`acpitbl_routes()` in `acpitbl.c`, `pci_lintr_route()` in `pci_emul.c`). 559a070, 24 Dec.
+- **Problem:** the DSDT routed slots 1 to 8 only, so a third disk (slot 9 and on) got no interrupt and macOS left it unregistered (Xcode thread, `506.log` to `509.log` on 51629418427-xcode).
+- **Measured:** the base and eight more disks, one read-only: /dev/disk0 to disk8, all registered (`088.log` on 51649490277-kboot). Not a speed change.
+- **State:** default.
 
 ## The benchmark
 

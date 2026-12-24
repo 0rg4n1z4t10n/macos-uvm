@@ -26,6 +26,7 @@
  */
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <strings.h>
@@ -785,6 +786,21 @@ vrtc_set_reg_b(struct vrtc *vrtc, uint8_t newval)
 	 */
 }
 
+/*
+ * UVM_VMM_RTC_UIP=1: "update in progress" on every other read of register A. Ours never set it, and macOS read the
+ * register about 1,000 times in a boot (088), as if waiting for it to rise; real hardware sets it for 244 us a second.
+ */
+static bool
+rtc_uip_toggle(void)
+{
+	static int on = -1;
+	static unsigned reads;
+
+	if (on < 0)
+		on = getenv("UVM_VMM_RTC_UIP") != NULL && *getenv("UVM_VMM_RTC_UIP") == '1';
+	return (on && (__atomic_fetch_add(&reads, 1, __ATOMIC_RELAXED) & 1) == 0);
+}
+
 static void
 vrtc_set_reg_a(struct vrtc *vrtc, uint8_t newval)
 {
@@ -996,6 +1012,8 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 			vrtc_set_reg_c(vrtc, 0);
 		} else {
 			*val = *((uint8_t *)rtc + offset);
+			if (offset == 10 && rtc_uip_toggle())
+				*val |= RTCSA_TUP;
 		}
 		VCPU_CTR2(vm, vcpuid, "Read value %#x from RTC offset %#x",
 		    *val, offset);
