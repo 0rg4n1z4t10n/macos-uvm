@@ -237,7 +237,7 @@ jobs:
   # with macOS recovery up in uvm-vmm through vm-up.sh / vmsh.py.
   live:
     name: Live session
-    needs: [plan, check, firmware]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'live')
     concurrency:
       group: vmm-live-${{ github.ref_name }}
@@ -253,7 +253,7 @@ jobs:
   # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
   kboot:
     name: Direct kernel boot session
-    needs: [plan, firmware, check]
+    needs: [plan, firmware]
     if: contains(needs.plan.outputs.jobs, 'kboot')
     concurrency:
       group: vmm-kboot-${{ github.ref_name }}
