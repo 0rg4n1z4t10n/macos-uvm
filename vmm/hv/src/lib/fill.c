@@ -111,6 +111,9 @@ uvm_fill_next(uint64_t *gpa, uint64_t *pages)
 	if (!down)
 		cursor += n * PAGE;
 	*pages = n;
+	if ((done + n) >> 16 != done >> 16)
+		fprintf(stderr, "uvm-vmm: fill: %llu pages after %.2f s, %.2f s of it waiting for the guest\n",
+		    (unsigned long long)(done + n), (double)(now_ns() - t_start) / 1e9, (double)waited_ns / 1e9);
 	done += n;
 	return (true);
 }
