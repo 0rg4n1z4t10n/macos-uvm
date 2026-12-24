@@ -18,4 +18,4 @@ cp $x/add/com.apple.dt.Xcode.plist /Library/Preferences/
 p=/Library/Apple/System/Library/Receipts; mkdir -p $p; cp -p $x/add/Receipts/* $p/
 [ -d $x/add/receipts-db ] && cp -p $x/add/receipts-db/* /var/db/receipts/
 while read -r p; do mkdir -p "$(dirname "$p")"; ln -sfn "${p#/Library/Apple}" "$p"; done < /usr/local/uvm/xcode-links
-cat /var/run/uvm-disks.txt; ls $CS/Profiles/Runtimes
+mount | grep Volumes; ls $CS/Profiles/Runtimes
