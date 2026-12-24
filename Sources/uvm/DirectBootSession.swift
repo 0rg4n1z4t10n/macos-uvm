@@ -92,9 +92,29 @@ final class DirectBootSession: @unchecked Sendable {
                                bootArguments: boot)
     }
 
+    /// VMs whose backend was killed: their run folder's backend.pid names a process that is gone.
+    private func stopLeftovers() {
+        let parent = vmDirectory.deletingLastPathComponent()
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: parent.path)) ?? [] {
+            let dir = parent.appendingPathComponent(name)
+            func pid(_ file: String) -> pid_t? {
+                (try? String(contentsOf: dir.appendingPathComponent(file), encoding: .utf8))
+                    .flatMap { pid_t($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            }
+            guard let vmm = pid("uvm-vmm.pid"), vmm > 1, kill(vmm, 0) == 0 else { continue }
+            if dir != vmDirectory, let owner = pid("backend.pid"), owner > 1, kill(owner, 0) == 0 { continue }
+            FileHandle.standardError.write(Data("uvm-vmm: powering off a VM left running (\(dir.lastPathComponent))\n".utf8))
+            kill(vmm, SIGQUIT)
+            for _ in 0..<50 where kill(vmm, 0) == 0 { usleep(100_000) }
+            if kill(vmm, 0) == 0 { kill(vmm, SIGKILL) }
+        }
+    }
+
     func run() throws -> Int32 {
         guard let uvmStart = Self.locateStart() else { throw UVMError("uvm-start is not installed (set UVM_START)") }
+        stopLeftovers()
         let spec = try spec(uvmStart: uvmStart)
+        try Data("\(getpid())\n".utf8).write(to: vmDirectory.appendingPathComponent("backend.pid"))
         defer { try? FileManager.default.removeItem(at: vmDirectory) }
         let deadline = Double(ProcessInfo.processInfo.environment["UVM_START_TIMEOUT"] ?? "") ?? 30
         let logs = bundle.url.appendingPathComponent("logs", isDirectory: true)
@@ -159,13 +179,19 @@ final class DirectBootSession: @unchecked Sendable {
         }
         guard first, let process = locked({ self.process }) else { return }
         let vm = vmDirectory
+        let synced = DispatchSemaphore(value: 0)
         Thread.detachNewThread {
             if let fd = try? VsockHost.connect(vmDirectory: vm, port: AgentProtocol.port) {
-                try? AgentClient.shutdown(FrameChannel(fd: fd))
+                var tv = timeval(tv_sec: 5, tv_usec: 0)
+                setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+                _ = try? AgentClient.exec(FrameChannel(fd: fd), AgentProtocol.Request(op: .exec, argv: ["/bin/sync"], user: "root"),
+                                          io: .init(stdin: nil, stdout: { _ in }, stderr: { _ in }), stdinData: Data())
             }
+            synced.signal()
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 15) {
-            if process.isRunning { process.powerOff() }
+        Thread.detachNewThread {
+            _ = synced.wait(timeout: .now() + 5)
+            process.powerOff()
         }
     }
 
