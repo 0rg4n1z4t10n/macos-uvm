@@ -1,5 +1,5 @@
 # The guest's local APIC again: MMIO registers against x2APIC with the TSC-deadline timer. Three rounds, then a profile.
-cd "$OUT"; . ./kdkroot.txt
+cd "$OUT"; . ./kdkroot.txt; "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"; "$GITHUB_WORKSPACE/vmm/kernel/kc.sh" put vm/uvmrec.cdr kc/apple.kc > /dev/null
 T="$GITHUB_WORKSPACE/vmm/ci/trial.sh"; P="$GITHUB_WORKSPACE/vmm/tools/kprof.py"
 base=(PID1=1 FB=0 NET=1 VSOCK=1 SMC=1)
 echo "ROW tag                  fw kernel   pid1   init  shell (s from VMM start, host clock)"

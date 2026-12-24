@@ -21,9 +21,10 @@ they are never uploaded, cached or logged.
 
 `FW` and `OSXKVM` must point at the firmware and the OpenCore files, as in `.github/workflows/kernel.yml`.
 `own-a` used the drivers that a normal boot loads (`kmutil showloaded` in the guest) in place of `sets/minimal.txt`;
-`live/101.sh`, `102.sh`, `104.sh` and `106.sh` are the exact scripts.
+`live/201.sh` to `204.sh` do it from an empty runner, and add the patched kernels.
 
-- `SMC=1` is needed: OpenCore's VirtualSMC and Lilu make AppleRTC panic in some boots, with Apple's kernel too.
+- AppleRTC panics in some boots, with Apple's kernel too, when the VM's clock has 128 bytes of memory. The VMM has
+  given it 256 since 3f49db7. `SMC=1` leaves out OpenCore's VirtualSMC and Lilu.
 - Stop the VM before `kc.sh put`, or the old collection stays on the disk.
 
 ## Files

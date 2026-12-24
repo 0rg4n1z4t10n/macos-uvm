@@ -56,6 +56,7 @@ nohup ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" -A -H -P -u ${WIRE:+-w} ${VMM_FLAG
 for i in $(seq "${BOOT_TIMEOUT:-300}"); do
   sleep 1
   grep -q "UVM-SHELL ready" serial.log 2>/dev/null && break
+  grep -qa "panic(cpu" serial.log 2>/dev/null && { sleep 2; echo "the kernel panicked"; break; }
   [ "$i" -gt 5 ] && ! pgrep -f "$VMM_CORE" >/dev/null && { echo "uvm-vmm exited"; tail -20 vmm.err; break; }
   # OpenCore sometimes stops at its menu instead of booting; Enter on the serial console picks the default
   case $i in 45|90) grep -q "Darwin Kernel\|UVM-INIT" serial.log || { echo "no kernel after $i s: Enter at OpenCore's menu"; printf '\r' > stdin; } ;; esac
