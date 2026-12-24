@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Starts our own Darwin kernels with KVM, in QEMU and in uvm-vmm. They're built from Apple's public source with open stand-ins and
 # published as a pre-release; a checkout whose kernels are already there doesn't build them again (vmm/kernel/linux/README.md).
-# run 28
+# run 29
 
 on:
   workflow_dispatch:
@@ -154,7 +154,7 @@ jobs:
           mkdir "$RUNNER_TEMP/vmm"
           git archive "$VMM_COMMIT" vmm/hv vmm/kvm vmm/ci vmm/launcher VERSION | tar -x -C "$RUNNER_TEMP/vmm"
           patch -d "$RUNNER_TEMP/vmm" -p1 < vmm/kernel/linux/proposals/vmm.diff
-          "$RUNNER_TEMP/vmm/vmm/ci/check.sh" -C "$RUNNER_TEMP/vmm" --no-shellcheck
+          "$RUNNER_TEMP/vmm/vmm/ci/check.sh" -C "$RUNNER_TEMP/vmm" --no-shellcheck $(sed -n 's,^+++ b/,,p' vmm/kernel/linux/proposals/vmm.diff)
           sudo apt-get install -y -q --no-install-recommends libblocksruntime-dev > /dev/null
           make -C "$RUNNER_TEMP/vmm/vmm/hv" -j4 core > "$RUNNER_TEMP/vmm.log" 2>&1 || { tail -30 "$RUNNER_TEMP/vmm.log"; exit 1; }
 
