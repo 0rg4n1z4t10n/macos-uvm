@@ -1,4 +1,4 @@
-# Round 5 of script 445's comparison, the averages, and 1 GB filled and read back with both changes.
+# Round 2 of script 463's comparison.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
 late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
 try() {
@@ -9,6 +9,5 @@ try() {
     all) direct image "all-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
   esac
 }
-round 5 plain args byte all; averages plain args byte all
-direct image all-test BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 && "$K/memtest.sh"
+round 2 plain args byte all
 "$B/vm-down.sh"

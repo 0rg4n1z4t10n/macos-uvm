@@ -1,6 +1,5 @@
 # Apple's shipped collection on the direct boot: plain, with the arguments that set up most page structs later, with pmap_init's zeroing
-# taken out of the loaded copy, and with both. Five rounds over scripts 445 to 448. First one boot with messages.
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make-hv.txt 2>&1 || { grep -B2 -A3 "error" log/make-hv.txt | head -30; exit 1; }
+# taken out of the loaded copy, and with both. Five rounds over scripts 463 to 466. First one boot with messages.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
 late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
 try() {

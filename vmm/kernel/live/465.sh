@@ -1,4 +1,4 @@
-# Round 2 of script 445's comparison.
+# Round 3 4 of script 463's comparison.
 . "$GITHUB_WORKSPACE/vmm/kernel/direct.sh"
 late="serial=0 delay_above_gb=1 max_valid_dma_addr=512"
 try() {
@@ -9,5 +9,6 @@ try() {
     all) direct image "all-$2" BOOT_ARGS="$late" UVM_VMM_FRESH_MEMORY=1 ;;
   esac
 }
-round 2 plain args byte all
+round 3 plain args byte all
+round 4 plain args byte all
 "$B/vm-down.sh"
