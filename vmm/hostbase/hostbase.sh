@@ -17,6 +17,7 @@ if [ -n "${BUILD:-}" ] && [ "$(sw_vers -buildVersion)" != "$BUILD" ]; then
   echo "this Mac has build $(sw_vers -buildVersion) of macOS, not $BUILD" >&2; exit 3
 fi
 abs() { mkdir -p "$1"; (cd "$1" && pwd); }
+version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
 field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
 # A folder with image.json and disk.map, or disk.img and boot.kc.
@@ -26,13 +27,16 @@ make_base() { # KIND WHAT DIR
   "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
-    "$hostfs" copy "$new/disk.map" "$new/disk.img"
-    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' | xargs -0 shasum -a 256 > "$new/sources.sha256"
+    "$hostfs" copy "$new/disk.map" "$new/disk.img" & copy=$!
+    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
+      xargs -0 -P 4 -n 1000 sh -c 'shasum -a 256 "$@" >> "$0.$$"' "$new/part"
+    cat "$new"/part.* | LC_ALL=C sort -k2 > "$new/sources.sha256"; rm "$new"/part.*
+    wait $copy
     rm "$new/disk.map"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \
-      "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
+      "$(version ProductVersion)" "$(version ProductBuildVersion)" "$(uname -m)" "$2" "$(field volume "$new/disk.json")"
     printf ' "kernel": {"path": "%s", "sha256": "%s"},\n' "$kernel" "$(shasum -a 256 "$kernel" | cut -c1-64)"
     [ "$1" = map ] || printf ' "sources": "%s",\n' "$(shasum -a 256 "$new/sources.sha256" | cut -c1-64)"
     printf ' "disk": %s}\n' "$(cat "$new/disk.json")"; } > "$new/image.json"

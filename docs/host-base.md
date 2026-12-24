@@ -131,16 +131,20 @@ libraries recovery doesn't have.
 
 ## Apple silicon
 
-- **The host's own kernel won't do.** An Apple silicon Mac starts a kernel made for its own chip. A VM needs the one Apple calls
-  VMAPPLE **[S]**.
-- **Whether that one is on every Mac isn't known.** Apple's debug kit for developers has it as `kernel.release.vmapple` **[M]**
-  (51491198646-kernel, 001.log). `/System/Library/Kernels` on an installed Mac may hold it too, as the system volume is the same on
-  every Mac **[E]**; no page we found says so. `vmm/hostbase/ci/facts.sh` looks, and tries whether `kmutil` can join it with the host's
-  drivers into a kernel collection. It takes a few minutes on a GitHub Mac with Apple silicon, without a VM.
-- **If it is there,** live mode needs our own monitor (`docs/apple-silicon-boot.md`), because Virtualization.framework starts only signed
-  systems. The disk is the same one.
-- **If not,** the kernel for VMs has to come from Apple's restore image once, about 335 MB with the parts around it. The files can still be
+**The system volume alone isn't enough for the kernel; its files are fine for the disk.** From GitHub's Macs with macOS 15.8.3 **[M]**
+(51599439548-facts-macos-15 and 51605243341-facts-macos-15):
+
+- **The kernel for VMs is there:** `/System/Library/Kernels/kernel.release.vmapple`, 15 MB, readable by everyone, beside one kernel for
+  each of Apple's chips. The system volume is the same on every Mac with that build, so every one should have it **[E]**.
+- **Its drivers aren't.** All 862 drivers in `/System/Library/Extensions` and `DriverExtensions` lack their program; only their descriptions are left.
+  That includes AppleVirtualPlatform, AppleARMPlatform, AppleVirtIO, apfs and corecrypto, which every VM needs. So nothing can be joined there,
+  neither by Apple's `kmutil` (which also wants Apple's developer kit, `--allow-missing-kdk` or not) nor by a tool of ours.
+- So the VM's kernel collection has to be downloaded once: from Apple's restore image, about 335 MB with the parts around it. The VM's files can still be
   the host's.
+- That Mac also has a finished one for VMs, 21 MB, on its Preboot volume, because it is a VM. A real Mac has its own chip's there **[E]**.
+- **The Intel kernel collection is there too**, the same 66 MB `BootKernelExtensions.kc` **[M]**. Of no use on that chip.
+- The library cache is 4.9 GB for `arm64e` (and 4.9 GB more for Intel programs, which a VM without Rosetta doesn't need).
+- Live mode needs our own monitor (`docs/apple-silicon-boot.md`), because Virtualization.framework starts only signed systems. The disk is the same one.
 
 ## HFS+ or APFS for the base
 

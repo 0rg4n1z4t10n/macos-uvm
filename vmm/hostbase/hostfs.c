@@ -28,6 +28,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -638,15 +639,17 @@ static uint32_t name_file(const char *path, uint64_t size, uint64_t mtime, uint6
 
 static void copy_file(const char *path, uint64_t size, uint64_t mtime, uint64_t from, uint64_t len, uint64_t disk)
 {
-	static char buf[1 << 20];
+	static _Thread_local char *buf;
+	const size_t room = 1 << 20;
 	struct stat st;
 	int fd = open(path, O_RDONLY);
+	buf = buf ? buf : need(malloc(room));
 	if (fd < 0 || fstat(fd, &st) < 0)
 		die("%s: %s", path, strerror(errno));
 	if ((uint64_t)st.st_size != size || MTIME_NS(st) != mtime)
 		die("%s has changed", path);
 	for (uint64_t at = 0; at < len;) {
-		size_t n = len - at < sizeof buf ? (size_t)(len - at) : sizeof buf;
+		size_t n = len - at < room ? (size_t)(len - at) : room;
 		if (!read_at(fd, buf, n, from + at))
 			die("%s can't be read", path);
 		write_at(out.fd, buf, n, disk + at);
@@ -1236,19 +1239,51 @@ static struct map read_map(const char *path)
 	return m;
 }
 
+/* Small files cost mostly waiting, large ones go in pieces, so several threads share the runs. */
+#define COPIERS 8
+#define PIECE (16u << 20)
+static struct {
+	struct map m;
+	uint64_t run, at;
+	pthread_mutex_t lock;
+} todo = {.lock = PTHREAD_MUTEX_INITIALIZER};
+
+static void *copier(void *arg)
+{
+	const struct map *m = &todo.m;
+	for (;;) {
+		pthread_mutex_lock(&todo.lock);
+		if (todo.run == m->h.nruns) {
+			pthread_mutex_unlock(&todo.lock);
+			return arg;
+		}
+		const struct map_run *r = &m->runs[todo.run];
+		uint64_t at = todo.at, len = r->len - at < PIECE ? r->len - at : PIECE;
+		todo.at += len;
+		if (todo.at == r->len)
+			todo.run++, todo.at = 0;
+		pthread_mutex_unlock(&todo.lock);
+		if (r->file == 0) {
+			char *p = load(m->fd, r->where + at, len);
+			write_at(out.fd, p, len, r->disk + at);
+			free(p);
+		} else {
+			const struct map_file *f = &m->files[r->file - 1];
+			copy_file(m->names + f->name, f->size, f->mtime, r->where + at, len, r->disk + at);
+		}
+	}
+}
+
 static void copy_map(const char *path)
 {
-	struct map m = read_map(path);
-	for (uint64_t i = 0; i < m.h.nruns; i++) {
-		const struct map_run *r = &m.runs[i];
-		if (r->file == 0) {
-			char *p = load(m.fd, r->where, r->len);
-			write_at(out.fd, p, r->len, r->disk);
-			free(p);
-		} else
-			copy_file(m.names + m.files[r->file - 1].name, m.files[r->file - 1].size, m.files[r->file - 1].mtime, r->where, r->len, r->disk);
-	}
-	finish(m.h.disk);
+	pthread_t threads[COPIERS];
+	todo.m = read_map(path);
+	finish(todo.m.h.disk);
+	for (int i = 0; i < COPIERS; i++)
+		if (pthread_create(&threads[i], NULL, copier, NULL))
+			die("no thread to copy with");
+	for (int i = 0; i < COPIERS; i++)
+		pthread_join(threads[i], NULL);
 }
 
 int main(int argc, char **argv)
