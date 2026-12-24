@@ -100,9 +100,10 @@ A workflow that calls `mac-session.yml` gets all of this; the scripts stay as th
 
 `vmm/ci/test-session.sh` tests the carrying on without a Mac. `watch-selftest.yml` tests the watching on GitHub, also without one.
 
-## To do when the paused streams resume
+## For the paused streams when they resume
 
-The Xcode, uvm and runner-in-VM streams are on hold until 2026-12-24 15:00 UTC. For them:
+The Xcode, uvm, runner-in-VM and macOS versions streams are on hold until 2026-12-24 15:00 UTC. Each has a patch in the project's shared folder, `linux-runners/resume-<branch>.patch` (`git am`). All four put the Linux check ahead of their Mac jobs.
 
-- **`recovery-xcode.yml`, `runner-recovery.yml`:** add the check job above and name it in the Mac job's `needs`. Both have their own `live.sh`; take the guard from commit 20ce624 so a script with a syntax error is reported, not run.
-- **uvm (`claude/project-thread-nnsngh`):** `vmm/ci/trial.sh` line 13 needs `mkdir -p "$VMDIR"` (commit 5cc8abb).
+- **Xcode, runner in VM:** two asks, the watch and the carrying on, in their own `live.sh`, which also reports a script with a syntax error instead of running it. Name the scripts a new Mac needs first in `ci/start`: `setup="401 403"`. Their patched uvm-vmm is compiled on Linux first. The runner stream's `VMM_REF` (682de20) didn't compile; the patch moves it to the next commit (1169bc7), which does.
+- **uvm:** CI's job that boots VMs from the PKG is started again when its Mac is lost, without repeating the build (`ci-watch.yml`); one VM at a time in `vm-up.sh`; `trial.sh` makes its folder.
+- **macOS versions:** each version's result goes to `vmm-logs/<run>-boot<N>` as soon as it's there, and "Re-run failed jobs" skips the versions that came up. A lost Mac isn't noticed early here.

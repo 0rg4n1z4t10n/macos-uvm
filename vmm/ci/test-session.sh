@@ -51,7 +51,8 @@ going_on() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER
   echo 'echo built > made; echo one' > "$4/001.sh"
   echo 'echo two' > "$4/002.sh"
   echo '[ -f "$FAKE/second" ] || sleep 100; cat made; echo three' > "$4/003.sh"
-  echo stop > "$4/004.sh"
+  echo 'if true; then echo four' > "$4/004.sh"
+  echo stop > "$4/005.sh"
   git add -A; git commit -qm x; git remote add origin "$t/origin.git"; git push -q origin "HEAD:refs/heads/$name"
   session mac1 1 26
   ok "$name: the first Mac ran 1 and 2 and was cut off in 3" 'logs 002.log | grep -q "exit 0" && logs 003.log | grep -q "== 3" && ! logs 003.log | grep -q "exit"'
@@ -59,6 +60,7 @@ going_on() ( # NAME LIVE.SH START-FILE SCRIPTS-FOLDER
   ok "$name: the second Mac ran the setup script again" 'logs 001-again1.log | grep -q "^one"'
   ok "$name: went on with 3, which found what the setup made" 'logs 003.log | grep -q "^built" && logs 003.log | grep -q "^three"'
   ok "$name: kept the first Mac's logs" 'logs 002.log | grep -q "^two" && logs 003-lost1.log | grep -q "== 3" && logs ready-1.txt | grep -q "ready at"'
+  ok "$name: reported the syntax error in 4 and went on" 'logs 004.log | grep -q "not run" && grep -q "stopped by script 5" $w/mac2.out'
   ok "$name: ran 2 only once" '! ls $w/mac2/out/cmd-2.sh 2> /dev/null'
   [ $fails = 0 ] || tail -20 "$w"/mac?.out
   exit $fails
