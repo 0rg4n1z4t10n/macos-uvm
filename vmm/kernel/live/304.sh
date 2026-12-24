@@ -1,5 +1,5 @@
-# Our kernel, patched one step at a time, against the unmodified build. "serial": whole strings to the serial port (0001) and the
-# two missing calls (0002); "mfree": the same plus 0003, unmapping freed boot memory in runs.
-cd "$OUT"; . "$GITHUB_WORKSPACE/vmm/kernel/rounds.sh"; export BOOT_TIMEOUT=100
-variant() { use_kc "$1-loaded"; opts=(BOOT_ARGS="serial=3 -unsafe_kernel_text"); }
-rounds own serial mfree
+# The direct boot again: kcboot now enters the kernel at its entry point (a collection made by kmutil doesn't begin with it), and
+# the prints show their addresses.
+cd "$GITHUB_WORKSPACE" && make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > "$OUT/make.log" 2>&1 || { grep -A3 error "$OUT/make.log" | head -40; exit 1; }
+cd "$OUT"; . ./kdkroot.txt; export KDKROOT WORK=$OUT/xnu-work
+"$GITHUB_WORKSPACE/vmm/kernel/kcboot-trace.sh"; grep -a kcboot: log/noshell-kcboot-trace.txt | head -2
