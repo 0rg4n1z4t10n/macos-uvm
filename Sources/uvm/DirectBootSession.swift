@@ -80,6 +80,11 @@ final class DirectBootSession: @unchecked Sendable {
         for share in shares {
             disks.append(.init(path: try VMMShares.makeDisk(tag: share.tag, folder: share.path, in: vmDirectory), readOnly: true))
         }
+        disks = try disks.enumerated().map { i, disk in
+            let link = vmDirectory.appendingPathComponent("disk\(i).img")
+            try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)
+            return DirectBoot.Disk(path: link.path, readOnly: disk.readOnly)
+        }
         var boot = ProcessInfo.processInfo.environment["BOOT_ARGS"] ?? Self.defaultBootArguments
         if !disks.isEmpty { boot += " uvm.layers=\(disks.count)" }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
