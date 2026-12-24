@@ -1,0 +1,8 @@
+ROW 0-add-keepsyms 0.95 1.02 | guest: start 1.0 services 1.1 net 1.5 
+ROW 1-add-keepsyms 0.94 1.00 | guest: start 1.0 services 1.1 net 1.5 
+ROW 2-add-fresh    0.82 0.89 | guest: start 1.0 services 1.1 net 1.5 
+ROW 3-add-static   0.74 0.80 | guest: start 1.0 services 1.1 net 1.5 
+ROW 4-add-flags    0.74 0.80 | guest: start 1.0 services 1.1 net 1.5 
+ROW 5-add-static   0.74 0.83 | guest: start 1.0 services 1.1 net 1.5 
+ROW 6-add-fresh    0.83 0.89 | guest: start 1.0 services 1.1 net 1.5 
+ROW 7-add-keepsyms 0.92 0.98 | guest: start 1.0 services 1.1 net 1.5 

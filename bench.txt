@@ -1,0 +1,12 @@
+BLOCK standin2 add1-5  macOS  8a8d732
+HOST 500 40 570 700
+START 0 add:keepsyms 0.95 1.02 0.40
+START 1 add:keepsyms 0.94 1.00 0.40
+START 2 add:fresh 0.82 0.89 0.40
+START 3 add:static 0.74 0.80 0.40
+START 4 add:flags 0.74 0.80 0.40
+START 5 add:static 0.74 0.83 0.40
+START 6 add:fresh 0.83 0.89 0.40
+START 7 add:keepsyms 0.92 0.98 0.40
+HOST 500 40 570 700
+DONE
