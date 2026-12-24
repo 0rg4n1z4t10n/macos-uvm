@@ -1,0 +1,8 @@
+11:20:27 vm-down: done
+11:20:27 vm-down: done
+11:20:27 vm-down: done
+11:20:27 vm-down: done
+11:20:27 vm-down: done
+11:20:28 vm-down: done
+11:20:28 vm-down: done
+11:20:33 vm-down: done

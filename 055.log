@@ -1,0 +1,13 @@
+== 55
+ROW tag                fw kernel  load1  ready    cmd
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh: line 6: /Users/runner/work/macos-uvm/macos-uvm/out/hostbench: No such file or directory
+cp: /Users/runner/work/macos-uvm/macos-uvm/out/core-after: No such file or directory
+no image quiet
+no image quiet
+no image quiet
+no image quiet
+no image quiet
+no image quiet
+no image quiet
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-55.sh: line 12: /Users/runner/work/macos-uvm/macos-uvm/out/hostbench: No such file or directory
+[exit 127 after 5 s]

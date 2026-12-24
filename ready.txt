@@ -1,0 +1,2 @@
+ready at Thu Dec 24 11:20:22 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J10CBBG1H, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Thu Dec 24 11:17:45 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC c6:04:50:3f:e8:25, gateway MAC 16:9d:99:28:bf:64, public address 13.105.49.235
