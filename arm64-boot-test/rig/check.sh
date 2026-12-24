@@ -42,3 +42,4 @@ first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.
 [ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }
 [ -s rig/probe ] && [ "$(uname -m)" = arm64 ] && { echo "== graphics framework"
   clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }
+[ -s rig/probe ] && for n in arm-io/gfx arm-io/iosurface-mapper; do echo "== $n"; "$T" tree "$n"; done
