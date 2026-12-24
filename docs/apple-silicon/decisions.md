@@ -1,0 +1,73 @@
+# Apple silicon boot: what we chose and why
+
+Every setting, change and choice in [`arm64-boot-test/`](../../arm64-boot-test/README.md), with its reason. **Measured** means
+that we ran it, so far only under emulation, where times mean nothing. **Expected** means that it still waits for a real Mac.
+What stopped the kernel, in order, is in [direct-boot-notes.md](direct-boot-notes.md).
+
+## The route
+
+| Choice | Why | Instead of | State |
+|---|---|---|---|
+| Our own monitor on Hypervisor.framework | Leaves out Apple's boot ROM and both iBoot stages, estimated at 2 to 3 s | Virtualization.framework, which always runs them | Expected |
+| Apple's own VM kernel, unchanged on disk | Matches its drivers and signatures. No kernel of ours to maintain | A trimmed kernel | Loads and reaches launchd (measured) |
+| Recovery's RAM disk as root | Small, needs no disk controller, network or volume group | A disk with full macOS | Measured |
+| Public hypervisor entitlement only | Works with any signature and no change to the Mac's security | Private entitlements | Entitlement accepted (measured) |
+| Only parts of the restore image, by range reads | 333 MB instead of the whole image | A full download | Measured |
+
+## Boot arguments
+
+| Argument | Why | Without it | State |
+|---|---|---|---|
+| `rd=md0` | Uses the RAM disk as root | It looks for a disk | Measured |
+| `-restore` | With `osenvironment`, selects launchd's restore mode, which starts very little | launchd starts more services | Runs (measured), saving expected |
+| `-noprogress` | There is no screen | Endless loop in the progress bar | Measured |
+| `-nobsdmgroot` | Skips the switch to a second system image | A search for an image that isn't there | Runs (measured), not tested without it |
+| `serial=0` in timed boots | Every console character leaves the guest and costs time | Log text adds to the time | Runs (measured), saving expected |
+| `serial=3 -v wdt=-1 keepsyms=1` in log boots | Shows where a boot stops | A silent failure | Measured. Never in timed boots |
+
+## Changes to the kernel, in memory only
+
+| Change | Why | Cost or risk | State |
+|---|---|---|---|
+| 19 calls: `hvc #0` to `hvc #1` | The kernel asks for its pointer-authentication keys. The public framework refuses call 0, and the kernel then waits forever | One exit per process switch | Expected. The report times it |
+| Fallback: remove the wait after each call | Needs no exit at all | All processes share one set of keys | Measured |
+
+## Memory and device tree
+
+| Setting | Why | State |
+|---|---|---|
+| Random kernel address in steps of 32 MB | The kernel has no argument for it: the loader does it by placement | Measured |
+| Trust cache just below the kernel; tree, arguments and RAM disk above | The kernel stops if the trust cache is higher | Measured |
+| `random-seed`, 256 random bytes per boot | The kernel stops without it | Measured |
+| Empty settings store, `nvram-*` | Panic without it | Measured |
+| `manifest-properties`: `ECID`, `BNCH` | Panic in the signature checker without it | Measured with both. Which one it needs wasn't separated |
+| Security properties that Apple's firmware sets | Drivers read them | Not tested one by one |
+| `lp-sip0` = 0xfff | System protection is off in the guest, so that our own first program can run later | Not needed for today's test |
+| `/arm-io/gfx`, `iosurface-mapper`, `avp-ctrr` removed | No screen, and no device behind them | Measured |
+| Minimal tree: also no clock helper, panic device, PCIe or buttons | Fewer drivers to match and start | Measured. The saving is expected, and the report compares both trees |
+| `avp-sealed-registers` kept | Others report that remote login needs it on macOS 27 | From others, not tested |
+
+## Devices in the monitor
+
+| Device | Why it's there | State |
+|---|---|---|
+| Interrupt controller of the framework | Handled inside Apple's hypervisor, without exits to us | Expected |
+| AES engine | The key store encrypts at its first start and waits forever without it | Measured |
+| Clock (PL031) | The kernel waits up to 30 s for a clock | Expected. The wait is known from the kernel's source |
+| Serial port | The log | Measured under QEMU's own |
+| Anything else reads as zero | Some drivers look at registers but need no answer | Measured |
+
+## Order and speed choices in the monitor
+
+| Choice | Why | State |
+|---|---|---|
+| All processors created before the first one runs | The framework requires it for its interrupt controller | Expected |
+| Memory cleaned from the caches before the start | The guest starts with caches off and could read stale memory | Expected |
+| RAM disk copied by default, mapped with `--map-disk` | Copying is the safe form. Mapping should save the copy of 366 MB | Expected. The report times both |
+| First program found by sampling every 0.5 ms | No change to the guest is needed | Expected. The report compares 2 ms, to show what the sampling costs |
+
+## Still to separate
+
+Each of these is on because it works, not because its share is known. After the first run on a real Mac, turn them off one at a
+time: `-restore`, `-nobsdmgroot`, the minimal tree, the number of processors, memory size, the two key modes, copied against
+mapped RAM disk.

@@ -5,7 +5,7 @@
 - [design.md](design.md): architecture, components, paths, clone strategy, CI, and the decision log.
 - [boot-time.md](boot-time.md): cold boot in about 3 s: measured numbers, limits, and ranked options.
 - [apple-silicon-boot.md](apple-silicon-boot.md): the fastest routes on Apple silicon, ranked, with detail pages in
-  [apple-silicon/](apple-silicon/).
+  [apple-silicon/](apple-silicon/). Why each setting and change was chosen: [decisions.md](apple-silicon/decisions.md).
 - [fast-start.md](fast-start.md): the rejected saved-state approach, kept for save/restore facts, step cache and push costs.
 - [hosts.md](hosts.md): free CI hosts that can boot macOS VMs, and running x86_64 guests on Intel Macs.
 - [runners.md](runners.md): ephemeral GitHub Actions runners on scale sets with JIT configs.
