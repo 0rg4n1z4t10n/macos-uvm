@@ -63,6 +63,8 @@ while :; do
   ((SECONDS - beat >= 60)) && { beat=$SECONDS
     { date -u +%T; memory_pressure -Q 2>&1 | tail -1; vm_stat | grep -E "free|wired|compressor"; df -h / | tail -1
       ps -axo pid,rss,%cpu,etime,command -r | head -6 | cut -c1-150; } > "$OUT/log/heartbeat.txt" 2>&1; }
+  echo "$(date -u +%T) $(vm_stat | awk '/Pages (free|wired|purgeable)|File-backed|stored in compressor/ {gsub("\\.", ""); printf "%s %d MB, ", ($0 ~ /free/ ? "free" : $0 ~ /wired/ ? "wired" : $0 ~ /File/ ? "files" : $0 ~ /purge/ ? "purgeable" : "compressed"), $NF * 4096 / 1048576}')" >> "$OUT/log/memory.txt"
+  tail -n 300 "$OUT/log/memory.txt" > "$OUT/memory.tmp" && mv "$OUT/memory.tmp" "$OUT/log/memory.txt"
   push
   [ -z "$pid" ] && ((SECONDS - idle > IDLE_MIN * 60)) && { echo "no new script for $IDLE_MIN minutes"; break; }
   sleep 4

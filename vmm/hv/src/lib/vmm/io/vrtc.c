@@ -122,7 +122,6 @@ struct clocktime {
 static void vrtc_callout_handler(void *arg);
 static void vrtc_set_reg_c(struct vrtc *vrtc, uint8_t newval);
 
-static int rtc_flag_broken_time = 1;
 static clock_serv_t mach_clock;
 
 #define	POSIX_BASE_YEAR	1970
@@ -721,7 +720,7 @@ vrtc_set_reg_c(struct vrtc *vrtc, uint8_t newval)
 	}
 }
 
-static int
+static void
 vrtc_set_reg_b(struct vrtc *vrtc, uint8_t newval)
 {
 	struct rtcdev *rtc;
@@ -745,16 +744,8 @@ vrtc_set_reg_b(struct vrtc *vrtc, uint8_t newval)
 		if ((newval & RTCSB_HALT) == 0) {
 			rtctime = rtc_to_secs(vrtc);
 			basetime = sbinuptime();
-			if (rtctime == VRTC_BROKEN_TIME) {
-				if (rtc_flag_broken_time)
-					return (-1);
-			}
 		} else {
 			curtime = vrtc_curtime(vrtc, &basetime);
-			KASSERT(curtime == vrtc->base_rtctime, ("%s: mismatch "
-			    "between vrtc basetime (%#lx) and curtime (%#lx)",
-			    __func__, vrtc->base_rtctime, curtime));
-
 			/*
 			 * Force a refresh of the RTC date/time fields so
 			 * they reflect the time right before the guest set
@@ -792,7 +783,6 @@ vrtc_set_reg_b(struct vrtc *vrtc, uint8_t newval)
 	 * The side effect of bits that control the RTC date/time format
 	 * is handled lazily when those fields are actually read.
 	 */
-	return (0);
 }
 
 static void
@@ -965,9 +955,9 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 {
 	struct vrtc *vrtc;
 	struct rtcdev *rtc;
-	sbintime_t basetime;
+	sbintime_t basetime, oldfreq, newfreq;
 	time_t curtime;
-	int error, offset;
+	int offset;
 
 	vrtc = vm_rtc(vm);
 	rtc = &vrtc->rtcdev;
@@ -982,7 +972,6 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 		return (-1);
 	}
 
-	error = 0;
 	curtime = vrtc_curtime(vrtc, &basetime);
 	vrtc_time_update(vrtc, curtime, basetime);
 
@@ -1018,7 +1007,7 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 			break;
 		case 11:
 			VCPU_CTR1(vm, vcpuid, "RTC reg_b set to %#x", *val);
-			error = vrtc_set_reg_b(vrtc, ((uint8_t) *val));
+			vrtc_set_reg_b(vrtc, ((uint8_t) *val));
 			break;
 		case 12:
 			VCPU_CTR1(vm, vcpuid, "RTC reg_c set to %#x (ignored)",
@@ -1046,15 +1035,18 @@ vrtc_data_handler(struct vm *vm, int vcpuid, bool in, UNUSED int port,
 		 * outside of RTCSB_HALT so re-calculate the RTC date/time.
 		 */
 		if (offset == RTC_CENTURY && !rtc_halted(vrtc)) {
+			oldfreq = vrtc_freq(vrtc);
 			curtime = rtc_to_secs(vrtc);
-			error = vrtc_time_update(vrtc, curtime, sbinuptime());
-			KASSERT(!error, ("vrtc_time_update error %d", error));
-			if (curtime == VRTC_BROKEN_TIME && rtc_flag_broken_time)
-				error = -1;
+			/* no alarms for the time that was skipped */
+			vrtc->base_rtctime = VRTC_BROKEN_TIME;
+			vrtc_time_update(vrtc, curtime, sbinuptime());
+			newfreq = vrtc_freq(vrtc);
+			if (newfreq != oldfreq)
+				vrtc_callout_reset(vrtc, newfreq);
 		}
 	}
 	VRTC_UNLOCK(vrtc);
-	return (error);
+	return (0);
 }
 
 /*

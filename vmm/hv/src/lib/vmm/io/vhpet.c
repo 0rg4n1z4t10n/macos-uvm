@@ -63,7 +63,6 @@ struct vhpet_callout_arg {
 struct vhpet {
 	struct vm *vm;
 	pthread_mutex_t mtx;
-	sbintime_t freq_sbt;
 	uint64_t config; /* Configuration */
 	uint64_t isr; /* Interrupt Status */
 	uint32_t countbase; /* HPET counter base value */
@@ -143,7 +142,7 @@ vhpet_counter(struct vhpet *vhpet, sbintime_t *nowptr)
 		delta = now - vhpet->countbase_sbt;
 		KASSERT(delta >= 0, ("vhpet_counter: uptime went backwards: "
 		    "%#llx to %#llx", vhpet->countbase_sbt, now));
-		val += delta / vhpet->freq_sbt;
+		val += (uint32_t) sbt_to_ticks(delta, HPET_FREQ);
 		if (nowptr != NULL)
 			*nowptr = now;
 	} else {
@@ -335,7 +334,7 @@ vhpet_start_timer(struct vhpet *vhpet, int n, uint32_t counter, sbintime_t now)
 		 */
 	}
 
-	delta = (vhpet->timer[n].compval - counter) * vhpet->freq_sbt;
+	delta = ticks_to_sbt(vhpet->timer[n].compval - counter, HPET_FREQ);
 	vhpet->timer[n].callout_sbt = now + delta;
 	callout_reset_sbt(&vhpet->timer[n].callout, vhpet->timer[n].callout_sbt,
 	    0, vhpet_handler, &vhpet->timer[n].arg, C_ABSOLUTE);
@@ -693,7 +692,6 @@ vhpet_init(struct vm *vm)
 	struct vhpet *vhpet;
 	uint64_t allowed_irqs;
 	struct vhpet_callout_arg *arg;
-	struct bintime bt;
 
 	vhpet = malloc(sizeof(struct vhpet));
 	assert(vhpet);
@@ -701,9 +699,6 @@ vhpet_init(struct vm *vm)
 	vhpet->vm = vm;
 
 	pthread_mutex_init(&vhpet->mtx, NULL);
-
-	FREQ2BT(HPET_FREQ, &bt);
-	vhpet->freq_sbt = bttosbt(bt);
 
 	pincount = vioapic_pincount(vm);
 	if (pincount >= 24)

@@ -211,7 +211,7 @@ emulate_mem(int vcpu, uint64_t paddr, struct vie *vie,
 static int
 register_mem_int(struct mmio_rb_tree *rbt, struct mem_range *memp)
 {
-	struct mmio_rb_range *entry, *mrp;
+	struct mmio_rb_range *mrp;
 	int		err;
 
 	err = 0;
@@ -223,8 +223,7 @@ register_mem_int(struct mmio_rb_tree *rbt, struct mem_range *memp)
 		mrp->mr_base = memp->base;
 		mrp->mr_end = memp->base + memp->size - 1;
 		pthread_rwlock_wrlock(&mmio_rwlock);
-		if (mmio_rb_lookup(rbt, memp->base, &entry) != 0)
-			err = mmio_rb_add(rbt, mrp);
+		err = mmio_rb_add(rbt, mrp);
 		pthread_rwlock_unlock(&mmio_rwlock);
 		if (err)
 			free(mrp);

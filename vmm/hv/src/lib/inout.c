@@ -120,13 +120,31 @@ update_register(int vcpuid, enum vm_reg_name reg,
 	return xh_vm_set_register(vcpuid, reg, val);
 }
 
+/*
+ * An access that a device doesn't take, by its size or its direction, ends
+ * nowhere on the bus: writes are lost and reads give ones.
+ */
+static int
+call_handler(int vcpu, int in, int port, int bytes, uint32_t *eax, int strict)
+{
+	int flags, error;
+
+	flags = inout_handlers[port].flags;
+	if (flags & (in ? IOPORT_F_IN : IOPORT_F_OUT))
+		error = inout_handlers[port].handler(vcpu, in, port, bytes, eax,
+		    inout_handlers[port].arg);
+	else
+		error = -1;
+	if (error != 0 && !strict)
+		error = default_inout(vcpu, in, port, bytes, eax, NULL);
+	return (error);
+}
+
 int
 emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 {
-	int addrsize, bytes, flags, in, port, prot, rep;
+	int addrsize, bytes, in, port, prot, rep;
 	uint32_t eax, val;
-	inout_func_t handler;
-	void *arg;
 	int error, fault, retval;
 	enum vm_reg_name idxreg;
 	uint64_t gla, index, iterations, count;
@@ -140,21 +158,8 @@ emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 	assert(port < MAX_IOPORTS);
 	assert(bytes == 1 || bytes == 2 || bytes == 4);
 
-	handler = inout_handlers[port].handler;
-
-	if (strict && handler == default_inout)
+	if (strict && inout_handlers[port].handler == default_inout)
 		return (-1);
-
-	flags = inout_handlers[port].flags;
-	arg = inout_handlers[port].arg;
-
-	if (in) {
-		if (!(flags & IOPORT_F_IN))
-			return (-1);
-	} else {
-		if (!(flags & IOPORT_F_OUT))
-			return (-1);
-	}
 
 	retval = 0;
 	if (vmexit->u.inout.string) {
@@ -202,7 +207,8 @@ emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 			if (!in)
 				xh_vm_copyin(iov, &val, (size_t)bytes);
 
-			retval = handler(vcpu, in, port, bytes, &val, arg);
+			retval = call_handler(vcpu, in, port, bytes, &val,
+			    strict);
 			if (retval != 0)
 				break;
 
@@ -240,7 +246,7 @@ emulate_inout(int vcpu, struct vm_exit *vmexit, int strict)
 	} else {
 		eax = vmexit->u.inout.eax;
 		val = eax & vie_size2mask(bytes);
-		retval = handler(vcpu, in, port, bytes, &val, arg);
+		retval = call_handler(vcpu, in, port, bytes, &val, strict);
 		if (retval == 0 && in) {
 			eax &= ~vie_size2mask(bytes);
 			eax |= val & vie_size2mask(bytes);

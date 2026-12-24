@@ -98,7 +98,8 @@ init_msr(void)
 	cpu_vendor[2] = regs[2];
 	cpu_vendor[3] = 0;
 
-	if (strcmp(((char *) cpu_vendor), "GenuineIntel") == 0) {
+	if (strcmp(((char *) cpu_vendor), "GenuineIntel") == 0 ||
+	    strcmp(((char *) cpu_vendor), "AuthenticAMD") == 0) {
 		return 0;
 	} else {
 		fprintf(stderr, "Unknown cpu vendor \"%s\"\n", ((char *) cpu_vendor));

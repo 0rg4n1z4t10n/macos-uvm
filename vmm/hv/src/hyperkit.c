@@ -418,7 +418,8 @@ static int
 vmexit_spinup_ap(struct vm_exit *vme, int *pvcpu)
 {
 	assert(vme->u.spinup_ap.vcpu != 0);
-	assert(vme->u.spinup_ap.vcpu < guest_ncpus);
+	if (vme->u.spinup_ap.vcpu >= guest_ncpus)
+		return (VMEXIT_CONTINUE);
 
 	vcpu_add(*pvcpu, vme->u.spinup_ap.vcpu, vme->u.spinup_ap.rip);
 
