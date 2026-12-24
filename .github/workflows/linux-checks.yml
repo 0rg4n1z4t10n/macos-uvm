@@ -1,0 +1,35 @@
+name: Linux checks
+
+# vmm/ci/check.sh on every push: what would waste a Mac runner's time (syntax errors, C that
+# doesn't compile for macOS, missing files). vmm.yml runs it ahead of its Mac jobs.
+on:
+  push:
+    branches: [master, 'claude/**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/macos-uvm-check
+          key: linux-checks-${{ runner.os }}-${{ hashFiles('vmm/ci/check.sh', 'vmm/hv/linux-check/**') }}
+      # "[no check]" in the last commit's message lets a push through a wrong finding.
+      - if: ${{ !contains(github.event.head_commit.message, '[no check]') }}
+        run: vmm/ci/check.sh --strict
+
+  sessions:
+    name: test-session.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: vmm/ci/test-session.sh

@@ -1,0 +1,4 @@
+#!/bin/bash
+# lipo -create -output OUT IN...: the first input stands in for the universal file.
+[ "$1" = -create ] && [ "$2" = -output ] && exec cp "$4" "$3"
+exit 0

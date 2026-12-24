@@ -19,9 +19,26 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: 682de203e48355270afd04e4ebc4c777b906aaec
+  VMM_REF: 1169bc7737ef8f8457c084b1a77e8d2857d2facf
 
 jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  patched-vmm:
+    name: uvm-vmm with vmm.patch compiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VMM_REF }}
+          path: vmm-src
+      - run: |
+          git -C vmm-src apply "$PWD/runner/recovery/ci/vmm.patch"
+          vmm/ci/check.sh --strict -C vmm-src vmm/hv/Makefile vmm/guest/Makefile
+
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -45,7 +62,12 @@ jobs:
           retention-days: 7
 
   live:
-    needs: firmware
+    name: runner (ask ${{ matrix.ask }})
+    needs: [check, patched-vmm, firmware]
+    strategy:
+      fail-fast: false
+      matrix:
+        ask: [0, 1]
     runs-on: macos-15-intel
     timeout-minutes: 300
     permissions:
@@ -56,15 +78,22 @@ jobs:
       OSXKVM: ${{ github.workspace }}/osx-kvm
     steps:
       - uses: actions/checkout@v4
+      - id: claim
+        run: vmm/ci/claim.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
       - uses: actions/download-artifact@v4
+        if: steps.claim.outputs.won
         with:
           name: runner-firmware
           path: fw
       - name: OpenCore files and uvm-vmm
+        if: steps.claim.outputs.won
         run: |
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
@@ -72,6 +101,7 @@ jobs:
           make -C "$VMM/hv" -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
           make -C "$VMM/guest" > guest-make.log 2>&1 || { tail -30 guest-make.log; exit 1; }
       - name: Scripts from runner/recovery/live
+        if: steps.claim.outputs.won
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: runner/recovery/ci/live.sh
