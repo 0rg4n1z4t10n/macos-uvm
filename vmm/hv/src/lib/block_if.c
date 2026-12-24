@@ -682,6 +682,8 @@ blockif_open(const char *optstr, const char *ident, int ro)
 			goto err;
 		}
 		delete_alignment = (size_t)fsbuf.f_bsize;
+		if (delete_alignment & (delete_alignment - 1))
+			delete_alignment = 4096;
 #ifdef __APPLE__
 		{
 			/* Check to see whether we can use F_PUNCHHOLE on this file */

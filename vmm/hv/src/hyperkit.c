@@ -74,6 +74,7 @@
 #include <xhyve/firmware/fbsd.h>
 #include <xhyve/firmware/bootrom.h>
 #include <xhyve/firmware/kcboot.h>
+#include <xhyve/marks.h>
 #include <xhyve/uvm_kboot.h>
 #include <xhyve/firmware/multiboot.h>
 
@@ -268,7 +269,9 @@ vcpu_thread(void *param)
 	assert(error == 0);
 
 	if (vcpu == BSP) {
+		uvm_mark("first processor");
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
+		uvm_mark("hand-over");
 	} else {
 		rip_entry = vmexit[vcpu].rip;
 		spinup_ap_realmode(vcpu, &rip_entry);
@@ -900,6 +903,7 @@ main(int argc, char *argv[])
 	size_t memsize;
 	struct sigaction sa_ign;
 
+	uvm_mark("main");
 	bvmcons = 0;
 	dump_guest_memory = 0;
 	progname = basename(argv[0]);
@@ -1012,6 +1016,7 @@ main(int argc, char *argv[])
 	caml_startup(argv) ;
 	caml_release_runtime_system();
 #endif
+	uvm_mark("options");
 	error = xh_vm_create();
 	if (error) {
 		fprintf(stderr, "Unable to create VM (%d)\n", error);
@@ -1030,12 +1035,14 @@ main(int argc, char *argv[])
 		exit(1);
 	}
 
+	uvm_mark("VM");
 	error = xh_vm_setup_memory(memsize, VM_MMAP_ALL);
 	if (error) {
 		fprintf(stderr, "Unable to setup memory (%d)\n", error);
 		exit(1);
 	}
 
+	uvm_mark("memory");
 	error = init_msr();
 	if (error) {
 		fprintf(stderr, "init_msr error %d\n", error);
@@ -1056,6 +1063,7 @@ main(int argc, char *argv[])
 	rtc_init(rtc_localtime);
 	sci_init();
 
+	uvm_mark("chips");
 	/*
 	 * Exit if a device emulation finds an error in it's initilization
 	 */
@@ -1079,10 +1087,12 @@ main(int argc, char *argv[])
 
 	error = smbios_build();
 	assert(error == 0);
+	uvm_mark("SMBIOS");
 
 	if (acpi) {
 		error = acpi_build(guest_ncpus);
 		assert(error == 0);
+		uvm_mark("ACPI");
 	}
 
 	if (bootrom()) {
@@ -1181,6 +1191,7 @@ main(int argc, char *argv[])
 		}
 	}
 
+	uvm_mark("signals");
 	vcpu_add(BSP, BSP, rip);
 
 	/*

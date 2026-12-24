@@ -240,34 +240,48 @@ one Intel runner, single boots unless noted.
   only has to place it, fill boot_args and a device tree, and enter `_start` in 32-bit
   protected mode with paging off and boot_args in eax.
 
-### Direct kernel boot: `-f kcboot` (2026-12-24 04:10Z)
+### Direct kernel boot: `-f kcboot` (2026-12-24 10:00Z)
 
-uvm-vmm can start macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
-(`vmm/hv/src/lib/firmware/kcboot.c`):
+uvm-vmm starts macOS's kernel collection itself, with no firmware, OpenCore or boot.efi
+(`vmm/hv/src/lib/firmware/kcboot.c`). This is now the main route; the firmware path is the fallback.
 
-    uvm-vmm ... -f kcboot,KC,BOOT_UUID[,BOOT_ARGS]
+One command, from Apple's recovery image as downloaded (`BaseSystem.dmg`) or from our own image (`.cdr`):
 
-- `KC` is `BootKernelExtensions.kc` from the recovery image's Preboot volume
-  (`<uuid>/boot/System/Library/KernelCollections/`), read from the host file system.
-- `BOOT_UUID` is the APFS volume UUID of the system to mount as root.
-- The loader copies the collection's segments to `vmaddr - 0xffffff8000000000` with no slide,
-  leaves the kexts' chained fixups to the kernel (it sets `KC_hdrs_vaddr`), and builds after the
-  collection: boot_args, a device tree (/chosen, /efi, /efi/platform like boot.efi's), an EFI memory
-  map, a GDT, an EFI system table whose runtime services all return EFI_UNSUPPORTED, and the
-  ACPI (0xf2400) and SMBIOS (0xf1000) pointers to uvm-vmm's own tables. It enters `_pstart` in
-  32-bit protected mode with paging off and boot_args in eax, as boot.efi does.
-- `vmm/ci/vm-up.sh` with `KCBOOT=1` extracts the collection and UUID from the recovery image and
-  passes them; it also sets `UVM_VMM_SMC=1` (SMC device in the ACPI tables). Use `-W` (MSI virtio).
-  `vmm/ci/trial.sh TAG KCBOOT=1 ...` times one boot.
-- Where it stands: kernel banner at 0.8 to 1.1 s from VM start (17 to 24 s on the firmware path),
-  ACPI, AHCI, APFS and SMC up by 8 to 10 s, then every processor idles. With the KDK's symbols
-  (`vmm/tools/kdkaddr.py`), `max_cpus_initialized` reads 1 and `startup_phase` reads LOCKDOWN, so
-  the kernel stops between `kernel_startup_initialize_upto(STARTUP_SUB_LOCKDOWN)` and bsd_init's
-  Copyright line. `debug=0x8 startup_debug=1` in BOOT_ARGS prints the kernel's own startup steps.
-- Debug aids: `UVM_VMM_PEEK=GPA,...` prints 8 bytes at each guest address every
-  `UVM_VMM_TRACE` seconds; `UVM_VMM_KDUMP=DIR` captures boot.efi's hand-over on the firmware path
-  and `UVM_VMM_KLOAD=DIR` replays it; `vmm/tools/kentry.py`, `kcload.py`, `kcsym.py` read
-  captures and collections.
+    vmm/ci/direct-boot.sh IMAGE VMDIR      # starts the VM in the background
+    vmm/ci/direct-boot.sh --stop VMDIR     # powers it off
+
+It converts a `.dmg` to a raw disk once, takes the kernel collection and boot UUID from the image's
+Preboot volume, makes the VM's own `system-id` once (kept in VMDIR, so a VM keeps its platform UUID and
+no two VMs share one), refuses to start while another VM runs on the Mac, and runs
+
+    uvm-vmm-core ... -s 3,ahci-hd,DISK -s 7,virtio-sock,guest_cid=3,path=VMDIR/vsock \
+        -f kcboot,VMDIR/boot.kc,BOOT_UUID,BOOT_ARGS       (UVM_VMM_SYSTEM_ID, UVM_VMM_SMC=1)
+
+Env: CPUS, MEM, BOOT_ARGS (serial=3; serial=0 is faster), NET=1, VSOCK, NETKEY, FOREGROUND=1.
+`vmm/ci/vm-up.sh KCBOOT=1` does the same inside the CI scripts.
+
+What the loader hands over: the collection's segments at `vmaddr - 0xffffff8000000000` (no slide), with
+the kexts' chained fixups left to the kernel (`KC_hdrs_vaddr`); boot_args; a device tree like boot.efi's
+(/chosen, /efi, /efi/platform with `system-id`); an EFI memory map; a GDT; an EFI system table whose
+runtime services act as an empty NVRAM (GetVariable and GetNextVariableName find nothing, SetVariable
+drops the value, QueryVariableInfo gives sizes, the rest return EFI_UNSUPPORTED); uvm-vmm's ACPI and
+SMBIOS tables. Entry at the collection's LC_UNIXTHREAD address, 32-bit protected mode, paging off.
+
+Why `system-id` and the NVRAM: Apple's kernel (not the public source) waits in
+`bootstrapPublishPlatformData`, run from the boot-only segments' static destructor in
+`OSKextRemoveKextBootstrap`, for the IOPlatformUUID resource. On Intel that is published only once an
+NVRAM controller registers (AppleEFINVRAM, which needs the EFI variable services) and is built from
+/efi/platform `system-id`. Found with a thread dump of guest memory (below).
+
+Times (kboot 044, one Mac, 4 GB, 4 CPUs, guest-init's agent as process 1, dyld unpacked, serial=0):
+first command 9.2 to 13.4 s from VM start, average 11.4 s over five boots, against 22.6 and 26.7 s
+through firmware with the same image. Apple's own recovery image boots straight to launchd's services.
+
+Debug aids: `UVM_VMM_MEMDUMP=SECONDS,DIR` writes guest memory; `vmm/tools/kthreads.py` lists the kernel's
+threads in it with wait events and backtraces (offsets from the KDK's dSYM via `vmm/tools/kdkoffsets.py`);
+`UVM_VMM_PEEK=GPA,...`; `vmm/tools/kdkaddr.py`, `kcsym.py`, `kcdis.py`, `kcplist.py` read the collection
+and the KDK on the runner. A live session doesn't rebuild uvm-vmm by itself: a script that changes it must
+run `make -C vmm/hv`.
 
 ## What CI can't do
 

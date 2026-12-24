@@ -26,6 +26,7 @@
 #include <unistd.h>
 #include <xhyve/vmm/vmm_api.h>
 #include <xhyve/firmware/kcboot.h>
+#include <xhyve/marks.h>
 
 #define KERNEL_BASE 0xffffff8000000000ull
 #define PAGE 0x1000ull
@@ -244,8 +245,11 @@ kcboot(void)
 					fprintf(stderr, "kcboot: segment at %#llx outside guest memory\n", (unsigned long long)vmaddr);
 					exit(1);
 				}
-				memcpy(gpa(vmaddr - KERNEL_BASE), kc + fileoff, filesize);
-				memset(gpa(vmaddr - KERNEL_BASE + filesize), 0, vmsize - filesize);
+				/* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
+				if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
+					fprintf(stderr, "kcboot: %s ends early\n", config.kc);
+					exit(1);
+				}
 				if (vmaddr < lo)
 					lo = vmaddr;
 				if (vmaddr + vmsize > hi)
@@ -258,6 +262,7 @@ kcboot(void)
 		}
 		lc += size;
 	}
+	uvm_mark("kernel collection copied");
 	uint64_t kaddr = lo - KERNEL_BASE;
 	entry = entry >= lo && entry < hi ? entry - KERNEL_BASE : kaddr;
 	uint64_t area = (hi - KERNEL_BASE + PAGE - 1) & ~(PAGE - 1);

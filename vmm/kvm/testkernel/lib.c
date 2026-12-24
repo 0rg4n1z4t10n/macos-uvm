@@ -129,7 +129,10 @@ struct multiboot_info {
 	uint32_t syms[4], mmap_length, mmap_addr;
 };
 
-static char cmdline[512];
+#define MULTIBOOT_MAGIC 0x2badb002
+
+static char cmdline[1024];
+bool direct_boot;
 uint32_t mem_upper_kb;
 uint64_t high_memory_start, high_memory_size;
 
@@ -158,12 +161,17 @@ bool option(const char *name, char *value, size_t size)
 static void boot_info_init(void)
 {
 	const struct multiboot_info *mbi = (void *)(uintptr_t)boot_info;
-	if (mbi->flags & 1)
+	const struct direct_boot_args *args = (void *)(uintptr_t)boot_magic;
+	const char *line = "";
+	direct_boot = boot_magic != MULTIBOOT_MAGIC;
+	if (direct_boot)
+		line = args->command_line;
+	else if (mbi->flags & 4)
+		line = (void *)(uintptr_t)mbi->cmdline;
+	for (size_t i = 0; i + 1 < sizeof(cmdline) && (cmdline[i] = line[i]); i++)
+		;
+	if (!direct_boot && mbi->flags & 1)
 		mem_upper_kb = mbi->mem_upper;
-	if (mbi->flags & 4)
-		for (size_t i = 0; i + 1 < sizeof(cmdline); i++)
-			if (!(cmdline[i] = ((const char *)(uintptr_t)mbi->cmdline)[i]))
-				break;
 	outb(0x70, 0x5b);
 	uint32_t units = inb(0x71);
 	outb(0x70, 0x5c);
@@ -174,6 +182,8 @@ static void boot_info_init(void)
 		high_memory_start = 1ull << 32;
 		high_memory_size = (uint64_t)units << 16;
 	}
+	if (direct_boot)
+		mem_upper_kb = (uint32_t)((args->physical_memory_size - high_memory_size) >> 10) - 1024;
 }
 
 static char note_text[256];

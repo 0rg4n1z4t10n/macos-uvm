@@ -1,57 +1,27 @@
 name: vmm-linux
 
+# uvm-vmm on Linux with KVM: device tests, fuzzing, hundreds of starts and our own XNU, started directly.
+# Every push to a branch that has this file and changes the VMM runs it. "gate" sums it up; a workflow with
+# Mac jobs can call this one ahead of them. It takes about 10 minutes.
 on:
   push:
-    branches: [claude/project-thread-41damb]
+    branches: [master, 'claude/**']
     paths:
-      - 'vmm/**'
+      - 'vmm/hv/**'
+      - 'vmm/kvm/**'
+      - '!vmm/**/*.md'
       - '.github/workflows/vmm-linux.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: vmm-linux-${{ github.ref }}
-  cancel-in-progress: false
+  group: vmm-linux-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: Host
-        run: |
-          uname -r; nproc; free -m | sed -n 2p
-          grep -m1 'model name' /proc/cpuinfo
-          grep -m1 -o -w -E 'vmx|svm' /proc/cpuinfo || echo 'no vmx/svm flag'
-          systemd-detect-virt || true
-          ls -l /dev/kvm; id
-          lsmod | grep kvm || true
-          for m in kvm_intel kvm_amd; do
-            test -d /sys/module/$m || continue
-            for p in nested ept npt unrestricted_guest avic enable_apicv vnmi; do
-              f=/sys/module/$m/parameters/$p
-              test ! -e $f || echo "$m $p $(sudo cat $f)"
-            done
-          done
-      - name: Open /dev/kvm to the runner user
-        run: |
-          test -w /dev/kvm && echo 'already writable' || echo 'not writable'
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sudo udevadm settle
-          test -w /dev/kvm || sudo chmod 0666 /dev/kvm
-          ls -l /dev/kvm
-      - name: Probe
-        run: |
-          cc -O2 -Wall -o "$RUNNER_TEMP/kvmprobe" vmm/kvm/probe/kvmprobe.c
-          for i in 1 2 3; do "$RUNNER_TEMP/kvmprobe" > "$RUNNER_TEMP/out.$i" || { cat "$RUNNER_TEMP/out.$i"; exit 1; }; done
-          cat "$RUNNER_TEMP/out.1"
-          grep -h -E '_us|ns_per' "$RUNNER_TEMP"/out.[23]
-
   devices:
     name: device tests and fuzzing
     runs-on: ubuntu-latest
@@ -89,55 +59,17 @@ jobs:
             ${{ runner.temp }}/devices/*.found
             ${{ runner.temp }}/devices/*.log
 
-  qemu:
-    name: the guests on QEMU (reference)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - &open-kvm
-        name: Open /dev/kvm to the runner user
-        run: sudo chmod 0666 /dev/kvm
-      - name: QEMU
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 seabios ipxe-qemu busybox-static cpio zstd > /dev/null
-      - name: 1, 2 and 4 CPUs
-        env:
-          UVM_QEMU_ACCEL: kvm
-        run: |
-          status=0
-          for cpus in 1 2 4; do
-            vmm/kvm/testkernel.sh -c $cpus -m 5120 -o "$RUNNER_TEMP/tk/c$cpus" || status=1
-          done
-          # QEMU's own IO-APIC takes the PIT's repeated "high" for a new edge.
-          UVM_QEMU_ACCEL=kvm,kernel-irqchip=split vmm/kvm/testkernel.sh -c 2 -a skip=ioapic-pit-mode3 -o "$RUNNER_TEMP/tk/split" || status=1
-          exit $status
-      - name: 200 starts
-        if: ${{ !cancelled() }}
-        env:
-          UVM_QEMU_ACCEL: kvm
-        run: vmm/kvm/testkernel.sh -c 2 -n 200 -j 4 -a quiet -t 60 -o "$RUNNER_TEMP/tk/many"
-      - name: Linux guest
-        if: ${{ !cancelled() }}
-        env:
-          UVM_QEMU_ACCEL: kvm
-        run: vmm/kvm/linuxguest.sh -c 2 -t 120 -o "$RUNNER_TEMP/tk/linux"
-      - &keep-output
-        name: Keep the output
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ github.job }}
-          path: ${{ runner.temp }}/tk/**/*.txt
-
   uvm-vmm-linux:
     name: Linux guest on uvm-vmm
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - *open-kvm
+      - &open-kvm
+        name: Open /dev/kvm to the runner user
+        run: |
+          sudo chmod 0666 /dev/kvm
+          grep -m1 'model name' /proc/cpuinfo
       - &build
         name: Build
         run: |
@@ -153,7 +85,13 @@ jobs:
       - name: 4 CPUs
         if: ${{ !cancelled() }}
         run: vmm/kvm/linuxguest.sh -b uvm -c 4 -m 5120 -t 150 -n uvmtap0 -o "$RUNNER_TEMP/tk/linux4"
-      - *keep-output
+      - &keep-output
+        name: Keep the output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.job }}
+          path: ${{ runner.temp }}/tk/**/*.txt
 
   uvm-vmm:
     name: test kernel on uvm-vmm
@@ -169,6 +107,16 @@ jobs:
       - name: Test kernel, 1 CPU
         if: ${{ !cancelled() }}
         run: vmm/kvm/testkernel.sh -b uvm -c 1 -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/c1"
+      - name: Test kernel with x2APIC, 1 and 4 CPUs
+        if: ${{ !cancelled() }}
+        env:
+          UVM_VMM_OPTIONS: -x
+        run: |
+          status=0
+          for cpus in 1 4; do
+            vmm/kvm/testkernel.sh -b uvm -c $cpus -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/x$cpus" || status=1
+          done
+          exit $status
       - name: Odd requests that the VMM has to survive
         if: ${{ !cancelled() }}
         run: |
@@ -177,6 +125,15 @@ jobs:
             echo "::group::$name"
             vmm/kvm/testkernel.sh -b uvm -c 1 -t 20 -a "robust only=pci-enumerate,robust-$name" -o "$RUNNER_TEMP/tk/$name" || { status=1; echo "::warning::uvm-vmm does not survive robust-$name"; }
             echo '::endgroup::'
+          done
+          exit $status
+      - name: Test kernel started the way macOS is, without firmware
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for set in "1 2048" "4 5120"; do
+            read -r cpus megabytes <<< "$set"
+            vmm/kvm/testkernel.sh -d -c "$cpus" -m "$megabytes" -a "$UVM_VMM_ARGUMENTS" -o "$RUNNER_TEMP/tk/direct$cpus" || status=1
           done
           exit $status
       - name: Test kernel, 2 CPUs
@@ -200,7 +157,7 @@ jobs:
       - *build
       - name: Our own builds of edk2
         run: |
-          git fetch -q --depth 1 origin vmm-logs/bins-0e4031d39ef1-49c0777b81f8
+          git fetch -q --depth 1 origin vmm-logs/bins-d1d4b3c41f36-49c0777b81f8
           mkdir "$RUNNER_TEMP/fw"
           for f in BHYVE BHYVE-min BHYVE-uvm; do git show "FETCH_HEAD:$f.fd" > "$RUNNER_TEMP/fw/$f.fd"; done
       - name: 100 starts of each
@@ -208,7 +165,7 @@ jobs:
           status=0
           for f in BHYVE BHYVE-min BHYVE-uvm; do
             for cpus in 1 4; do
-              vmm/kvm/starts.py -n 50 -j 2 -t 40 -c $cpus -o "$RUNNER_TEMP/tk/$f-$cpus" "$RUNNER_TEMP/fw/$f.fd" || status=1
+              vmm/kvm/starts.py -n 50 -j 2 -t 10 -m 2048 -c $cpus -o "$RUNNER_TEMP/tk/$f-$cpus" "$RUNNER_TEMP/fw/$f.fd" || status=1
             done
           done
           exit $status
@@ -233,9 +190,13 @@ jobs:
           git init -q "$RUNNER_TEMP/puredarwin"
           git -C "$RUNNER_TEMP/puredarwin" fetch -q --depth 1 https://github.com/PureDarwin/PureDarwin "$PUREDARWIN_COMMIT"
           git -C "$RUNNER_TEMP/puredarwin" checkout -q FETCH_HEAD
-          git fetch -q --depth 1 origin "$KERNEL_COMMIT"
           mkdir "$RUNNER_TEMP/source"
-          git archive FETCH_HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          if [ -d vmm/kernel/linux ]; then
+            git archive HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          else
+            git fetch -q --depth 1 origin "$KERNEL_COMMIT"
+            git archive FETCH_HEAD vmm/kernel | tar -x -C "$RUNNER_TEMP/source"
+          fi
           sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
           sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
       - name: Build the kernel
@@ -259,3 +220,31 @@ jobs:
           done
           for f in $(ls "$RUNNER_TEMP"/tk/[124]/*.txt 2>/dev/null | head -3); do echo "== $f"; tail -60 "$f"; done
           exit $status
+      - name: Where a start's time goes
+        if: ${{ !cancelled() }}
+        run: |
+          start() { vmm/kvm/starts.py -m 4096 -r "$RUNNER_TEMP/init" -a serial=0 -e 2 "$@"; }
+          for cpus in 1 4; do
+            echo "::group::steps and exits, $cpus CPUs"
+            UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 start -v -c $cpus "$RUNNER_TEMP/open.kc"
+            echo '::endgroup::'
+            for memory in "" small touched; do
+              echo "== $cpus CPUs, memory: ${memory:-2 MB pages}"
+              UVM_VMM_MARKS=1 UVM_KVM_COSTS=1 UVM_KVM_MEMORY=$memory start -v -c $cpus "$RUNNER_TEMP/open.kc" | grep -E 'memory$|hand-over|exits,'
+              UVM_KVM_MEMORY=$memory start -n 10 -c $cpus "$RUNNER_TEMP/open.kc"
+            done
+            echo "== $cpus CPUs, x2APIC"
+            start -n 10 -c $cpus "$RUNNER_TEMP/open.kc" -- -x
+          done
+
+  gate:
+    name: gate
+    needs: [devices, uvm-vmm-linux, uvm-vmm, firmware, xnu]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: |
+          echo '${{ toJSON(needs) }}' | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo '${{ toJSON(needs) }}' | jq -e 'all(.[]; .result == "success")'
