@@ -257,7 +257,7 @@ for a in actions: cmd(f"Z0,{a:x},4")
 print(f"started, {len(actions)} stops, {len(syms)} names; lookups:", *[k[1] for k in actions.values() if k[0] == "lookup"], flush=True)
 start = time.time()
 deadline, state, seen = start + seconds, "time limit", collections.Counter()
-pending, vectors = {}, []
+pending, vectors, first_program = {}, [], False
 
 
 def look():
@@ -278,14 +278,19 @@ while time.time() < deadline:
     if r is None: s.sendall(b"\x03"); recv(5); break
     stopped(r)
     pc = reg(32)
+    if vectors and pc == vectors[0] + 0x400:
+        print(f"{time.time() - start:7.2f} first program made its first call or fault", flush=True)
+        cmd(f"z0,{pc:x},4"); first_program = True
+        if state == "time limit": state, deadline = "launchd started", min(deadline, time.time() + 25)
+        continue
     if pc in vectors:
         if not device_access(): step(pc)
         continue
     kind = actions.get(pc)
     if kind and kind[0] != "reg" and pc >> 40 and (base := sysreg("VBAR_EL1")) not in vectors:
-        for v in vectors: cmd(f"z0,{v:x},4")
+        for v in vectors + ([vectors[0] + 0x400] if vectors else []): cmd(f"z0,{v:x},4")
         vectors = [base, base + 0x200]
-        for v in vectors: cmd(f"Z0,{v:x},4")
+        for v in vectors + ([] if first_program else [base + 0x400]): cmd(f"Z0,{v:x},4")
     if pc in pending:
         sp = reg(31)
         for w in [w for w in pending[pc] if w[0] == sp]:

@@ -388,6 +388,8 @@ static void system_register(cpu_t *c, uint64_t esr) {
 
 typedef struct { const char *name; uint64_t n; } hot;
 static hot hist[MAX_KEXTS + 4];
+#define KERNEL_PAGES 4096
+static struct { uint32_t page, n; } kernel_pages[KERNEL_PAGES];
 
 static bool waiting(cpu_t *c, uint64_t pc) {
     for (uint64_t a = pc - 4; a <= pc; a += 4) {
@@ -412,6 +414,11 @@ static void sample(cpu_t *c) {
         hist[i].name = name;
         hist[i].n++;
         break;
+    }
+    for (int i = 0; i < L->nkexts; i++) {
+        if (strcmp(L->kexts[i].name, "com.apple.kernel") || pc < L->kexts[i].lo || pc >= L->kexts[i].hi) continue;
+        uint64_t page = (pc - L->kexts[i].lo) >> 12;
+        if (page < KERNEL_PAGES && strcmp(name, "waiting")) kernel_pages[page].n++;
     }
 }
 
@@ -469,6 +476,11 @@ out:
     atomic_store(&c->finished, 1);
     hv_vcpu_destroy(c->vcpu);
     return NULL;
+}
+
+static int by_page_count(const void *a, const void *b) {
+    uint32_t x = ((const uint32_t *)a)[1], y = ((const uint32_t *)b)[1];
+    return x < y ? 1 : x > y ? -1 : 0;
 }
 
 static int by_count(const void *a, const void *b) {
@@ -548,6 +560,10 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     qsort(hist, sizeof hist / sizeof *hist, sizeof *hist, by_count);
     for (int i = 0; i < 25 && hist[i].n; i++)
         printf("time %5.1f%% %s\n", 100.0 * (double)hist[i].n / (double)n_samples, hist[i].name);
+    for (uint32_t i = 0; i < KERNEL_PAGES; i++) kernel_pages[i].page = i;
+    qsort(kernel_pages, KERNEL_PAGES, sizeof *kernel_pages, by_page_count);
+    for (int i = 0; i < 25 && kernel_pages[i].n; i++)
+        printf("time %5.1f%% at kernel+%#x\n", 100.0 * kernel_pages[i].n / (double)n_samples, kernel_pages[i].page << 12);
     fflush(stdout);
     return user_ms ? 0 : 1;
 }

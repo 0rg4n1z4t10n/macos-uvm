@@ -143,7 +143,7 @@ static int place(const char *dir, int cpus, const char *extra) {
                  .gicr_size = 0x20000ull * (unsigned)cpus, .uart = 0x09000000, .rtc = 0x09010000, .cpus = cpus, .timebase = 1000000000, .minimal_tree = 1, .soc = 0x08000000};
     uint8_t *ram;
     boot_layout l;
-    NSString *args = [NSString stringWithFormat:@"%s serial=3 -v wdt=-1 keepsyms=1 %s", BASE_ARGS, extra];
+    NSString *args = [NSString stringWithFormat:strncmp(extra, "serial=0", 8) ? @"%s serial=3 -v wdt=-1 keepsyms=1 %s" : @"%s %s", BASE_ARGS, extra];
     if (load(&m, args.UTF8String, 3, false, &ram, &l)) return 1;
     uint32_t nop = 0xd503201f;
     for (int i = 0; i < l.nsites; i++) memcpy(ram + (l.site_va[i] + 4 - l.virt_base), &nop, 4);
@@ -266,8 +266,9 @@ static int report(void) {
         NSMutableArray *a = [@[@"boot", @"--log", @"--cpus", @"1", @"--seconds", @"30", @"--after-ms", @"5000"] mutableCopy];
         if (!full) [a addObject:@"--minimal-tree"];
         NSString *log = run_self(a, 60, &st);
-        printf("%s", log.UTF8String);
         reached[full] = stage(log, @"first_program") >= 0;
+        if (full && reached[0] && reached[1]) printf("Reached the first program too, after %.1f ms.\n%s", stage(log, @"first_program"), trouble(log).UTF8String);
+        else printf("%s", log.UTF8String);
     }
     if (!reached[0] && !reached[1]) {
         printf("\nThe kernel didn't reach its first program, so there are no timings to take.\nend of report\n");

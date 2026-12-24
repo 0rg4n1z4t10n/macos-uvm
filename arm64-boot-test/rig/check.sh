@@ -4,13 +4,14 @@
 # rig/runs holds one run per line: a name, the number of CPUs, then boot arguments. Two run at a time, because this runner has three cores.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-T=build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
+T=$PWD/build/uvm-boot-test WORK=${WORK:-/tmp/uvm-rig}
 rm -rf "$WORK"; mkdir -p "$WORK"
 "$T" fetch > "$WORK/fetch.txt" 2>&1 || {
   url=$(curl -fsS https://mesu.apple.com/assets/macos/com_apple_macOSIPSW/com_apple_macOSIPSW.xml |
     grep -o 'https://updates[^<]*\.ipsw' | sort -u | tail -1)
   "$T" fetch "$url" > "$WORK/fetch.txt" 2>&1 || { cat "$WORK/fetch.txt"; exit 1; }; }
 tail -1 "$WORK/fetch.txt"
+"$T" report > "$WORK/report.txt" 2>&1; echo "== report on a Mac without a hypervisor"; cat "$WORK/report.txt"
 clang -dynamiclib -O1 -o "$WORK/devices.dylib" src/aes.c src/decode.c || exit 1
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
