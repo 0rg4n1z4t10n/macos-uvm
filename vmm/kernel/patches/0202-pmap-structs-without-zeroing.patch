@@ -1,0 +1,30 @@
+diff --git a/osfmk/x86_64/pmap.c b/osfmk/x86_64/pmap.c
+index 9807032..95da4cc 100644
+--- a/osfmk/x86_64/pmap.c
++++ b/osfmk/x86_64/pmap.c
+@@ -837,9 +837,24 @@ pmap_init(void)
+ 	    pmap_struct_size, VM_MAP_CREATE_NEVER_FAULTS,
+ 	    VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, KMS_NOFAIL | KMS_PERMANENT,
+ 	    VM_KERN_MEMORY_PMAP).kmr_submap;
++	/* fresh_memory=1: the VMM promises zeroed memory, and nothing has given back a page it wrote to before this point */
++	uint32_t fresh_memory = 0;
++	PE_parse_boot_argn("fresh_memory", &fresh_memory, sizeof(fresh_memory));
+ 	kmem_alloc(pmap_struct_map, &addr, pmap_struct_size,
+-	    KMA_NOFAIL | KMA_ZERO | KMA_KOBJECT | KMA_PERMANENT,
++	    KMA_NOFAIL | (fresh_memory ? KMA_NONE : KMA_ZERO) | KMA_KOBJECT | KMA_PERMANENT,
+ 	    VM_KERN_MEMORY_PMAP);
++	if (fresh_memory == 2) {
++		uint64_t dirty = 0;
++		for (uint64_t *w = (uint64_t *)addr; w < (uint64_t *)(addr + pmap_struct_size); w += PAGE_SIZE / sizeof(*w)) {
++			for (int i = 0; i < PAGE_SIZE / sizeof(*w); i++) {
++				if (w[i]) {
++					dirty++;
++					break;
++				}
++			}
++		}
++		printf("fresh_memory: %llu of %llu pages were not zero\n", dirty, pmap_struct_size / PAGE_SIZE);
++	}
+ 
+ 	vaddr = addr;
+ 	vsize = pmap_struct_size;
