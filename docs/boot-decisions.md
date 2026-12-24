@@ -365,10 +365,10 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it. The kernel thread that does this work then becomes the one that frees memory (pageout), so the sleep also puts off
   pageout, the memory compressor and memory warnings (kernel thread's reading of the source, 24 Dec).
 - **Turn it off:** leave it unset, or 0.
-- **State:** dropped. A program that locks memory (`mlock`) in those first seconds is refused ("Resource temporarily unavailable"): in all four starts with it that locked 1 MB, and in none of the seven without it
+- **State:** dropped. A program that locks memory (`mlock`) in those first seconds is refused ("Resource temporarily unavailable"): in all four starts with it that locked 1 MB, and in none of the nine without it
   (`503.log` on 51620132560-kernel). It was in the 3.55 s and 4.0 s sets, so those are better than today's defaults.
-- **The replacement:** `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own at a low priority, and locking works. In the same session it didn't bring the time back: first command 6.3 to 6.7 s in four starts, against 5.9 to 7.0 in
-  three with neither, and 4.7 to 5.7 in four with the 5 s. Open.
+- **The replacement:** `UVM_VMM_PAGES_PRIORITY=20` gives the work a thread of its own at a low priority, and locking works. In the same session it didn't bring the time back: first command 6.3 to 6.7 s in four starts, against 5.7 to 7.0 in
+  four with neither, and 4.7 to 5.7 in four with the 5 s. Open.
 
 ## 30. HFS+ root disk
 

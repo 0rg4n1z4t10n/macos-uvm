@@ -1,5 +1,5 @@
 #!/bin/bash
-# One block of the benchmark on this Mac: run.sh BLOCK, in $OUT. Rows go to log/bench.txt, and to the branch
+# One block of the benchmark on this Mac: run.sh BLOCK, in $OUT (README.md). Rows go to log/bench.txt, and to the branch
 # vmm-logs/<run>-<set>-<block>-bench after each start, when GITHUB_TOKEN is set.
 # Env: OUT, GITHUB_WORKSPACE. On Linux it uses standin/ in place of the images and the VMM.
 set -uo pipefail
