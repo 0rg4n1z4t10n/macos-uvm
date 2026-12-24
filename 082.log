@@ -1,0 +1,82 @@
+== 82
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+guard: 256 MB first touched in 2241 ms
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostbench: first touch 1 GiB 738 ms, memset 1 GiB 52 ms, 300M multiply-adds 781 ms, read 512 MB uncached 375 ms
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 105 s:  "disk": {"vo
+client: wait-ready -- COMMAND. ROW: agent, first command, first command from the VMM's start
+ROW off-1          9.00 9.18 5.63 | guest: start 4.330838 process-1 3.285278 init 3.560104 mounted 4.334305 services 4.399812 data 4.455705 net 4.661 agent start 4.461264 listen 4.473569 now 4.483660
+kcboot: kext list 636383 bytes, was 4326396 (44 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-1 after the first command:   3532 KB
+MEM off-1 use 6.296 512 MB in 28.861 s, 0 pages wrong use 55.427 512 MB in 0.483 s, 0 pages wrong 
+RSS off-1 after 1 GB used:   3532 KB
+ROW fill-1         4.53 4.80 4.76 | guest: start 3.628088 process-1 2.688578 init 2.930685 mounted 3.631099 services 3.680822 data 3.722111 net 3.999 agent start 3.723533 listen 3.729645 now 3.733334
+kcboot: kext list 636383 bytes, was 4326396 (72 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-1 after the first command:   3508 KB
+MEM fill-1 use 5.736 512 MB in 20.299 s, 0 pages wrong use 46.150 512 MB in 0.444 s, 0 pages wrong 
+RSS fill-1 after 1 GB used:   3508 KB
+uvm-vmm: fill: 65536 pages after 34.33 s, 25.20 s of it waiting for the guest
+uvm-vmm: fill: 131072 pages after 44.56 s, 25.20 s of it waiting for the guest
+ROW fill-2         5.47 6.07 6.02 | guest: start 4.167766 process-1 2.887337 init 3.197099 mounted 4.171684 services 4.253791 data 4.368847 net 4.857 agent start 4.383235 listen 4.391166 now 4.405691
+kcboot: kext list 636383 bytes, was 4326396 (93 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-2 after the first command:   3464 KB
+MEM fill-2 use 7.777 512 MB in 21.920 s, 0 pages wrong use 49.890 512 MB in 0.391 s, 0 pages wrong 
+RSS fill-2 after 1 GB used:   3464 KB
+uvm-vmm: fill: 65536 pages after 37.68 s, 26.98 s of it waiting for the guest
+uvm-vmm: fill: 131072 pages after 47.85 s, 26.98 s of it waiting for the guest
+ROW off-2          4.98 5.21 5.15 | guest: start 4.034374 process-1 2.534969 init 2.987679 mounted 4.039151 services 4.099223 data 4.173736 net 4.436 agent start 4.182034 listen 4.198712 now 4.207407
+kcboot: kext list 636383 bytes, was 4326396 (72 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-2 after the first command:   3484 KB
+MEM off-2 use 6.133 512 MB in 23.078 s, 0 pages wrong use 49.325 512 MB in 0.317 s, 0 pages wrong 
+RSS off-2 after 1 GB used:   3484 KB
+ROW off-3          5.15 5.40 5.33 | guest: start 4.207209 process-1 2.862008 init 3.167953 mounted 4.211380 services 4.266165 data 4.302191 net 4.566 agent start 4.306610 listen 4.318436 now 4.323487
+kcboot: kext list 636383 bytes, was 4326396 (68 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-3 after the first command:   3536 KB
+MEM off-3 use 6.231 512 MB in 24.873 s, 0 pages wrong use 51.300 512 MB in 0.366 s, 0 pages wrong 
+RSS off-3 after 1 GB used:   3536 KB
+ROW fill-3         11.33 11.76 11.57 | guest: start 9.639449 process-1 7.147898 init 7.740470 mounted 9.641998 services 9.731290 data 9.780681 net 10.396 agent start 9.784495 listen 9.807496 now 9.817408
+kcboot: kext list 636383 bytes, was 4326396 (91 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-3 after the first command:   3544 KB
+MEM fill-3 use 12.540 512 MB in 33.407 s, 0 pages wrong use 66.198 512 MB in 0.532 s, 0 pages wrong 
+RSS fill-3 after 1 GB used:   3544 KB
+uvm-vmm: fill: 65536 pages after 52.37 s, 30.07 s of it waiting for the guest
+uvm-vmm: fill: 131072 pages after 63.78 s, 30.07 s of it waiting for the guest
+off, first command from the command: 7.76 4.97 4.73 9.18 5.21 5.40, average 6.21 s over 6
+  off-1: 512 MB at once in 16.913 s, 20 s later in 0.308 s
+  off-2: 512 MB at once in 20.898 s, 20 s later in 0.368 s
+  off-3: 512 MB at once in 21.749 s, 20 s later in 1.231 s
+  off-1: 512 MB at once in 28.861 s, 20 s later in 0.483 s
+  off-2: 512 MB at once in 23.078 s, 20 s later in 0.317 s
+  off-3: 512 MB at once in 24.873 s, 20 s later in 0.366 s
+fill, first command from the command: 3.55 7.80 5.74 4.80 6.07 11.76, average 6.62 s over 6
+  fill-1: 512 MB at once in 24.230 s, 20 s later in 4.046 s
+  fill-2: 512 MB at once in 25.452 s, 20 s later in 3.943 s
+  fill-3: 512 MB at once in 27.450 s, 20 s later in 0.554 s
+  fill-1: 512 MB at once in 20.299 s, 20 s later in 0.444 s
+  fill-2: 512 MB at once in 21.920 s, 20 s later in 0.391 s
+  fill-3: 512 MB at once in 33.407 s, 20 s later in 0.532 s
+events: guest ready
+events: stopped by SIGTERM (power button)
+{"event":"started","pid":17327,"system_id":"48d6d715fee09c25b222c595d0b2f25d","time":1798136526.776363}
+uvm-start exit 0
+
+first writes from several vCPUs at once, 256 MB: own part each (own) or all the same pages (same)
+vcpus how   distinct   wall ms   pages/s  us/page   each vCPU: ms/exits

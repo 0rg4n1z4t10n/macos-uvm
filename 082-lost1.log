@@ -1,0 +1,75 @@
+== 82
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+guard: 256 MB first touched in 1828 ms
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+hostbench: first touch 1 GiB 1326 ms, memset 1 GiB 100 ms, 300M multiply-adds 579 ms, read 512 MB uncached 268 ms
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 49 s:  "disk": {"vol
+client: wait-ready -- COMMAND. ROW: agent, first command, first command from the VMM's start
+ROW off-1          7.64 7.76 4.56 | guest: start 3.855221 process-1 3.166702 init 3.371445 mounted 3.857192 services 3.895342 data 3.926978 net 4.069 agent start 3.928111 listen 3.935225 now 3.940268
+kcboot: kext list 636383 bytes, was 4326396 (38 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-1 after the first command:   3456 KB
+MEM off-1 use 5.406 512 MB in 16.913 s, 0 pages wrong use 42.436 512 MB in 0.308 s, 0 pages wrong 
+RSS off-1 after 1 GB used:   3456 KB
+ROW fill-1         3.39 3.55 3.51 | guest: start 2.623703 process-1 1.931808 init 2.115329 mounted 2.625861 services 2.663311 data 2.695601 net 2.817 agent start 2.699066 listen 2.703755 now 2.706573
+kcboot: kext list 636383 bytes, was 4326396 (54 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-1 after the first command:   3528 KB
+MEM fill-1 use 5.238 512 MB in 24.230 s, 0 pages wrong use 50.128 512 MB in 4.046 s, 0 pages wrong 
+RSS fill-1 after 1 GB used:   3528 KB
+uvm-vmm: fill: started, up, 64 pages at a time
+uvm-vmm: fill: 65536 pages after 40.96 s, 21.58 s of it waiting for the guest
+ROW fill-2         7.27 7.80 7.73 | guest: start 5.881637 process-1 3.814316 init 4.285262 mounted 5.882756 services 5.921589 data 5.963662 net 6.586 agent start 5.964911 listen 5.968147 now 6.049123
+kcboot: kext list 636383 bytes, was 4326396 (89 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-2 after the first command:   3532 KB
+MEM fill-2 use 8.215 512 MB in 25.452 s, 0 pages wrong use 54.094 512 MB in 3.943 s, 0 pages wrong 
+RSS fill-2 after 1 GB used:   3532 KB
+uvm-vmm: fill: started, up, 64 pages at a time
+uvm-vmm: fill: 65536 pages after 45.70 s, 23.91 s of it waiting for the guest
+ROW off-2          4.64 4.97 4.91 | guest: start 3.722107 process-1 2.609414 init 2.996176 mounted 3.724615 services 3.788209 data 3.832302 net 4.153 agent start 3.834357 listen 3.843910 now 3.849996
+kcboot: kext list 636383 bytes, was 4326396 (45 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-2 after the first command:   3468 KB
+MEM off-2 use 5.688 512 MB in 20.898 s, 0 pages wrong use 46.797 512 MB in 0.368 s, 0 pages wrong 
+RSS off-2 after 1 GB used:   3468 KB
+ROW off-3          4.45 4.73 4.67 | guest: start 3.693888 process-1 2.487441 init 2.807244 mounted 3.698845 services 3.757117 data 3.797935 net 4.079 agent start 3.800204 listen 3.809907 now 3.817213
+kcboot: kext list 636383 bytes, was 4326396 (54 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS off-3 after the first command:   3448 KB
+MEM off-3 use 5.714 512 MB in 21.749 s, 0 pages wrong use 47.792 512 MB in 1.231 s, 0 pages wrong 
+RSS off-3 after 1 GB used:   3448 KB
+ROW fill-3         5.58 5.74 5.50 | guest: start 3.863503 process-1 2.735634 init 2.999571 mounted 3.866807 services 3.926121 data 3.963031 net 4.136 agent start 3.966455 listen 3.973387 now 3.977601
+kcboot: kext list 636383 bytes, was 4326396 (170 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: kernel collection at 0x100000-0x4010000, boot_args at 0x4010000, 7 memory ranges, device tree 2480 bytes
+RSS fill-3 after the first command:   3556 KB
+MEM fill-3 use 7.028 512 MB in 27.450 s, 0 pages wrong use 54.658 512 MB in 0.554 s, 0 pages wrong 
+RSS fill-3 after 1 GB used:   3556 KB
+uvm-vmm: fill: 65536 pages after 42.71 s, 25.33 s of it waiting for the guest
+uvm-vmm: fill: 131072 pages after 51.38 s, 25.33 s of it waiting for the guest
+off, first command from the command: 7.76 4.97 4.73, average 5.82 s over 3
+  off-1: 512 MB at once in 16.913 s, 20 s later in 0.308 s
+  off-2: 512 MB at once in 20.898 s, 20 s later in 0.368 s
+  off-3: 512 MB at once in 21.749 s, 20 s later in 1.231 s
+fill, first command from the command: 3.55 7.80 5.74, average 5.70 s over 3
+  fill-1: 512 MB at once in 24.230 s, 20 s later in 4.046 s
+  fill-2: 512 MB at once in 25.452 s, 20 s later in 3.943 s
+  fill-3: 512 MB at once in 27.450 s, 20 s later in 0.554 s
+events: guest ready
+events: SIGTERM didn't stop it in 20 s, SIGQUIT
+{"event":"started","pid":15123,"system_id":"997c1eaed10ee10a9a3b42fe04475aff","time":1798134757.903243}
+
+first writes from several vCPUs at once, 256 MB: own part each (own) or all the same pages (same)
+vcpus how   distinct   wall ms   pages/s  us/page   each vCPU: ms/exits

@@ -1,0 +1,14 @@
+18:22:19
+System-wide memory free percentage: 90%
+Pages free:                              691842.
+Pages wired down:                        338079.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+17548 150608  92.3   00:05 /Users/runner/work/macos-uvm/macos-uvm/out/hvbench --child 60 par 1 own 256
+  967  35676  50.9   10:15 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd2545320588
+  621   2772   1.1   11:03 /usr/libexec/taskgated
+  983  65472   0.6   10:14 /Users/runner/actions-runner/cached/bin/Runner.Listener run
+17546   1644   0.4   00:05 ./hvbench -m 256 -t 60 par
+ps: stdout: Broken pipe
