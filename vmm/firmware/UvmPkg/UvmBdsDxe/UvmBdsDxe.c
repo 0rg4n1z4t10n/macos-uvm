@@ -30,6 +30,12 @@
 #define BOOT_FILE  L"\\EFI\\BOOT\\BOOTx64.EFI"
 #define LANGUAGE   "en-US"
 
+//
+// A loader that hasn't left boot services by now is stuck, for example at a
+// menu that nobody will answer.
+//
+#define LOADER_LIMIT  EFI_TIMER_PERIOD_SECONDS (60)
+
 STATIC
 VOID
 EFIAPI
@@ -39,6 +45,18 @@ OnExitBootServices (
   )
 {
   IoWrite32 (UVM_PORT_MARK, (UINT32)(UINTN)Context);
+}
+
+STATIC
+VOID
+EFIAPI
+OnLoaderStuck (
+  IN EFI_EVENT  Event,
+  IN VOID       *Context
+  )
+{
+  UVM_MARK ('S', 'T', 'C', 'K');
+  gRT->ResetSystem (EfiResetCold, EFI_TIMEOUT, 0, NULL);
 }
 
 STATIC
@@ -108,6 +126,7 @@ BootFileSystems (
   UINTN                     Count, Index, Pass;
   EFI_DEVICE_PATH_PROTOCOL  *Path;
   EFI_STATUS                Status;
+  EFI_EVENT                 Limit;
 
   if (EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiSimpleFileSystemProtocolGuid, NULL, &Count, &Handles))) {
     return;
@@ -136,7 +155,10 @@ BootFileSystems (
       }
 
       EfiSignalEventReadyToBoot ();
+      gBS->CreateEvent (EVT_TIMER | EVT_NOTIFY_SIGNAL, TPL_CALLBACK, OnLoaderStuck, NULL, &Limit);
+      gBS->SetTimer (Limit, TimerRelative, LOADER_LIMIT);
       Status = gBS->StartImage (Image, NULL, NULL);
+      gBS->CloseEvent (Limit);
       Print (L"uvm firmware: %s returned: %r\r\n", BOOT_FILE, Status);
     }
   }

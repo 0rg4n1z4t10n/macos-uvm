@@ -180,6 +180,10 @@ if a.booter_cfg:
     nv["Delete"][guid].append("bootercfg")
 cfg["Misc"]["Security"]["SecureBootModel"] = "Disabled"
 cfg["Misc"]["Security"]["ScanPolicy"] = a.scan_policy
+generic = cfg["PlatformInfo"]["Generic"]
+if not generic["SystemUUID"].strip("0-"):
+    # "OEM": the VMM's own (the core's -U), so every VM has one and it isn't zero.
+    generic["SystemUUID"] = "OEM"
 if a.product:
     cfg["PlatformInfo"]["Generic"]["SystemProductName"] = a.product
 if a.dummy_pm:
