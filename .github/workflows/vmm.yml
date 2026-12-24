@@ -245,9 +245,8 @@ jobs:
     if: contains(needs.plan.outputs.jobs, 'live')
     runs-on: macos-15-intel
     timeout-minutes: 300
-    concurrency:
-      group: vmm-live-${{ github.ref_name }}
-      cancel-in-progress: false
+    concurrency:  # per run: a lost runner's job holds a shared group for most of an hour
+      group: vmm-live-${{ github.run_id }}
     permissions:
       contents: write  # logs go to vmm-logs/<run>-live
     env:
