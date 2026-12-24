@@ -53,6 +53,8 @@ vsock, and the machine ID with the settings store (13), without which the kernel
 
 ## When the finished set changes
 
+Open, and not in the set: the kernel thread's bundle `more` (`docs/boot-decisions.md`, entry 36). It needs `UVM_VMM_SET`, which only that thread's VMM has.
+
 Change `FINISHED`, `ADD` and `OFF_SETTINGS` or `OFF_IMAGES` in `bench.py`. `test.sh` checks on Linux, in half a minute, that the last step is the finished set, that `direct-boot.sh`'s defaults are in it, that the
 scripts or the VMM read each setting, and that the entries exist in the record. It then runs `run.sh` with the real `direct-boot.sh` around a stand-in for the VMM (`standin/`), including a Mac lost
 half-way. The linux-checks workflow runs it on every push.

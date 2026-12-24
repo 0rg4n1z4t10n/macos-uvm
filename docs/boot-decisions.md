@@ -1,7 +1,7 @@
 # Boot time: what we changed, why, and what each change gave
 
 From 60 seconds to about 4, one change at a time. One entry for each setting, change, patch and decision that touches boot time, in use or dropped.
-State of 2026-12-24, 14:30 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, e4ca92a) unless an entry says otherwise.
+State of 2026-12-24, 15:00 UTC, for Intel Macs, on the VMM branch (`claude/project-thread-zzi2w0`, e4ca92a) unless an entry says otherwise.
 
 Apple silicon has its own record, `docs/apple-silicon/decisions.md` on the branch
 [`claude/apple-silicon-boot-wmwqgu`](https://github.com/0rg4n1z4t10n/macos-uvm/tree/claude/apple-silicon-boot-wmwqgu/docs/apple-silicon).
@@ -278,7 +278,9 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 - **What and where:** a boot argument. Default since fbd60a6, 24 Dec 12:28.
 - **Problem:** the kernel gives its symbol table back page by page, each time with a message to every processor. Meanwhile BSD waits.
-- **Why this way:** `UVM_VMM_LINKEDIT=0` leaves the table out from the start, which also saves 13.3 MB of memory. **Reason missing** why that isn't the default instead; both were measured as working.
+- **Why this way:** `UVM_VMM_LINKEDIT=0` avoids the same work by leaving the table out from the start. `keepsyms=1` is Apple's own argument and changes nothing in the loaded copy, at the cost of 13.3 MB of the
+  guest's memory. Leaving the table out means changing sizes in the headers of the kernel and of every driver, and its first version crashed until those were right (kernel thread's answer, 24 Dec). It stays an option
+  where 13.3 MB matters. The two were never compared alone.
 - **Measured:** its stage 1.2 s against 2.2 (4 and 5 boots); first command 11.7 s against 12.1, within the spread (`466.log` on 51563408947-kernel, `keep`).
 - **Turn it off:** `BOOT_ARGS` without it.
 
@@ -305,7 +307,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **What and where:** `create_aps` in `vmm/hv/src/hyperkit.c`. daa4de9, 24 Dec 13:21.
 - **Problem:** about 4 of 600 starts crashed on processor 0 at the moment when the VMM made processor 1 (`vmm/kernel/GAINS.md`, not counted again here).
 - **Why this way:** it removes that moment. That it was the cause isn't proven.
-- **Measured:** one start in `467.log` on 51581846145-kernel shows that it works. No effect on time expected or shown.
+- **Measured:** one start in `467.log` on 51581846145-kernel shows that it works. No effect on time expected or shown. By the kernel thread's count (not checked) all of 42 starts got ready and 3 Macs were
+  lost, about as many as before, too few starts to say anything about a crash that rare.
 - **Turn it off:** `UVM_VMM_LATE_CPUS=1`.
 
 ## 25. Fewer stops before the disk
@@ -344,8 +347,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 
 - **What and where:** `UVM_VMM_PAGES_LATER=5000` makes the kernel's own thread wait 5 s before it sets up the rest. 8af4321, 24 Dec 10:51; moved by c49ed77, 11:38. bfa11cf (11:57) says that until then it "didn't apply so far".
 - **Problem:** after entry 20 this work runs at the same time as process 1's start.
-- **Why this way:** **Reason missing** for the 5 seconds.
-- **Measured:** no comparison of its own that shows it working. In four early rounds the set with it wasn't faster than the set without (`rows.txt` on 51563408947-kernel, `later` and `all`), but the change
+- **Why this way:** 5 seconds were picked, not tuned: process 1 starts 2 to 4 s before the first command. Being late is safe, as the kernel sets up pages itself when it runs low (kernel thread's answer, 24 Dec).
+- **Measured:** its gain alone is unmeasured. In four early rounds the set with it wasn't faster than the set without (`rows.txt` on 51563408947-kernel, `later` and `all`), but the change
   hadn't applied yet. The kernel thread's sets had it on from then on; its set `now` turns it off again and hasn't run yet.
 - **Risks and limits:** for the first seconds the guest has less than 1 GB ready; a program that needs more waits for it.
 - **Turn it off:** leave it unset, or 0.
@@ -407,8 +410,8 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 | 2 MB pages for guest memory (`UVM_VMM_MEM=superpage`) | the first touch of each 4 KB page is dear | the Mac went silent at both starts with it, and again on 24 Dec (`192-lost-1017.log` on 51555284666-live). Removed with 381223b |
 | `hv_vcpu_run_until` (`UVM_VMM_RUN_UNTIL=1`) | the older call comes back for every first touch | 400 MB of first touches in 33.1 s against 40.5, one run each (commit 5770cbf, not checked); several Macs went silent during VMs with it, cause unknown. Removed with 381223b |
 | Touching memory ahead from threads (`prefault`) or extra processors (`warm`) | the work would happen beside the boot | `prefault`: no gain. `warm`: the hypervisor refused the extra processors on the Mac that ran it; 15.4 against 14.6 to 15.7 s (`193.log` to `196.log` on 51555284666-live) |
-| x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone may run once, last in a session: open |
-| `nbuf=1024`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 (`nbuf`) is being tried |
+| x2APIC with timer deadlines (`-x`, `UVM_VMM_TSC_DEADLINE=1`) | three memory accesses for each timer become one register write | two Macs were lost at the third such boot (`058-lost1.log` on 51576032300-kboot, `052-lost2.log` on 51563823844-kboot). The deadlines alone: one good boot, 7.3 s, then the Mac was lost at the next start, which was without them (`496-lost2.log` on 51597840138-kernel). Stopped |
+| `nbuf=1024` and `nbuf=4096`, fewer buffer headers | 7 MB less to touch | process 1 took 3.5 s to start with it against 2.1 (`466.log` on 51563408947-kernel, `args` and `plain`), cause unknown. Taken out with 4588c2b. 4096 was slower too: 9.9 and 13.8 s against 5.9 and 7.7, two boots each (`494.log` on 51597840138-kernel, `nbuf` and `best`) |
 | A smaller collection through Apple's tool (79 drivers) | less to load and read | 9.8 s against 10.3, five boots each (`440.log`, `chosen` and `shipped`), but it needs Apple's debug kit, which we can't ship. Entry 23 gives more |
 | Fewer calls into the hypervisor for each exit | each costs time | 12.5 s against 12.6, five boots each (`051.log` on 51563823844-kboot): nothing |
 | Unpacking only the often read parts of the library cache | less disk space than entry 10 | from process 1 to the first command 5.3 s against 4.5 packed and 3.3 unpacked (`122.log` on 51537969821-live) |
@@ -429,7 +432,8 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 | `UVM_VMM_LINKEDIT=0` | in place of `keepsyms=1`, entry 21 | only together with entries 23 and 28: 7.0 s, the same as entry 23 alone |
 | `UVM_VMM_AHCI_SLOTS=4` | smaller AHCI disks | not compared |
 | `UVM_VMM_CFG_MEM=1` | the guest reads the PCI bus's settings from memory, without a stop | tested on Linux only |
-| `UVM_VMM_SET=vm_page_bucket_count=131072` | a smaller table of pages (kernel branch) | no Mac result yet |
+| `UVM_VMM_SET=vm_page_bucket_count=131072` | a table of 0.5 MB in place of 4 to find an object's pages (kernel branch) | alone 8.1 and 7.3 s against 5.9 and 7.7, two boots each: not clear (`494.log` on 51597840138-kernel, `hash` and `best`) |
+| The last with `UVM_VMM_LOWMEM=512`, `UVM_VMM_PAGE_CHUNK=1` and `UVM_VMM_LINKEDIT=0`, without `max_valid_dma_addr` and `keepsyms` (`more`) | everything that saved time in its own stage | 6.3 s against 7.3 for today's shorter driver list (`trim`), four rounds in turns, faster in 3 of 4. The answer from the web came no sooner, 9.3 s in both (`495.log` on 51597840138-kernel) |
 | `uvm.fork`, `uvm.warm` | services as copies of process 1; helpers that read ahead on idle processors (guest branch) | being measured |
 | `CACHE_HASHES=code` | hashes only for the code in the library cache (guest branch) | being measured |
 
@@ -442,9 +446,7 @@ for what it can't turn off.
 
 1. Why is the VM started without a framebuffer: what did it cost, and where? (entry 5; VMM thread)
 2. How long did the VMM wait for vmnet before the VM started beside it? (entry 15; kernel or VMM thread)
-3. Why is `keepsyms=1` the default and not `UVM_VMM_LINKEDIT=0`, which saves 13.3 MB as well? (entry 21; kernel thread)
-4. Why 5 seconds for the last page records, and what does that setting give by itself? (entry 29; kernel thread)
-5. Why 4 GB and 4 processors as the defaults? (entry 32; VMM thread)
+3. Why 4 GB and 4 processors as the defaults? (entry 32; VMM thread)
 
 ## Figures that differ from the READMEs
 
