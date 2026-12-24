@@ -305,9 +305,12 @@ LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 		uint16_t qsize;
 
 		switch (op & 15) {
-		case 0:
-			vio_write(dev, in8(&in) & 127, sizes[q & 3], in32(&in));
+		case 0: {
+			int reg = in8(&in) & 127, bytes = sizes[q & 3];
+
+			vio_write(dev, reg, bytes, in32(&in) & (uint32_t)(~0ull >> (64 - 8 * bytes)));
 			break;
+		}
 		case 1:
 			(void)vio_read(dev, in8(&in) & 127, sizes[q & 3]);
 			break;
