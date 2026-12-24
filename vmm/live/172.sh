@@ -16,7 +16,9 @@ k=(all used none)
 for r in 81 82 83 84 85 86; do
   for i in 0 1 2; do
     v=${k[$(((i * (r % 2 ? 1 : 2) + r) % 3))]}; HFS=hfsall a=""; [ $v != used ] || HFS=hfsused; [ $v != none ] || a=uvm.warm=0
-    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r; down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
+    BOOT_ARGS="$KCARGS $a" one hfs-$v-$r; net hfs-$v-$r
+    [ "$r$v" != 81all ] || guest hfs-$v-$r 'sysctl hw.memsize; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do echo $(sysctl -n kern.monotonicclock vm.pages vm.global_user_wire_limit 2>&1); sleep 0.5; done' > log/172-limit.txt 2>&1
+    down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
   done
 done > log/172-boots.txt; grep -c ROW log/172-boots.txt
-python3 "$H/ci/marks.py" <(grep -- "-8[0-9] " log/rows.txt) all used none; grep "NET.*-8[0-9] " log/172-boots.txt
+python3 "$H/ci/marks.py" <(grep -- "-8[0-9] " log/rows.txt) all used none; grep "NET.*-8[0-9] " log/172-boots.txt; cat log/172-limit.txt

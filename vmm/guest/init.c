@@ -424,6 +424,39 @@ static void hold_low_fds(void)
 		close(fd);
 }
 
+/* With the kernel's setup of most memory put off (UVM_VMM_PAGES_LATER), the memory that isn't set up yet counts as wired,
+ * and nobody may wire any more. Until it is there, the limit is higher by as much. The kernel itself takes less
+ * than KERNEL_OWN at its start, which never counts as set up. */
+#define KERNEL_OWN (320ull << 20)
+#define LIMIT_EVERY_NS 500000000ull
+static uint64_t limit_at;
+
+static bool raise_limit(void)
+{
+	static uint64_t memory, first;
+	uint64_t limit = 0;
+	unsigned pages = 0;
+	size_t a = sizeof memory, b = sizeof limit, c = sizeof pages;
+	if ((!memory && sysctlbyname("hw.memsize", &memory, &a, NULL, 0) < 0) || sysctlbyname("vm.pages", &pages, &c, NULL, 0) < 0)
+		return false;
+	uint64_t there = (uint64_t)pages * (uint64_t)getpagesize() + KERNEL_OWN, missing = memory > there ? memory - there : 0;
+	if (!first && (!missing || sysctlbyname("vm.global_user_wire_limit", &first, &b, NULL, 0) < 0))
+		return false;
+	limit = first + missing;
+	if (sysctlbyname("vm.global_user_wire_limit", NULL, NULL, &limit, sizeof limit) < 0) {
+		say("UVM-PID1 the limit for wired memory stays: %s\n", strerror(errno));
+		return false;
+	}
+	return missing != 0;
+}
+
+static void keep_limit(void)
+{
+	uint64_t now = now_ns();
+	if (limit_at && now >= limit_at)
+		limit_at = raise_limit() ? now + LIMIT_EVERY_NS : 0;
+}
+
 /* launchd takes over the services. Those it has a job for run on until that job's
  * program relieves them (agent --take-over, follow), the others have to stop for
  * Apple's own. If the exec fails, everything starts again; process 1 must never exit. */
@@ -446,6 +479,12 @@ static void to_launchd(void)
 	}
 	usleep(20000);
 	reap();
+	if (limit_at && fork() == 0) {
+		setsid();
+		while (raise_limit())
+			usleep(LIMIT_EVERY_NS / 1000);
+		_exit(0);
+	}
 	if (getpid() != 1)
 		exit(EXIT_FOR_LAUNCHD);
 	sigset_t none;
@@ -493,7 +532,7 @@ static void halt(void)
 
 static void wait_for_events(void)
 {
-	uint64_t next = UINT64_MAX, now = now_ns();
+	uint64_t next = limit_at ? limit_at : UINT64_MAX, now = now_ns();
 	for (int i = 0; i < SERVICES; i++)
 		if (services[i].enabled && (gate < 0 || i != SHELL) && services[i].pid <= 0 && services[i].wait_until < next)
 			next = services[i].wait_until;
@@ -530,6 +569,8 @@ int init_main(int argc, char **argv)
 	if (!bootarg("uvm.hostname", name, sizeof name))
 		strcpy(name, "uvm");
 	sethostname(name, (int)strlen(name));
+	limit_at = 1;
+	keep_limit();
 	mount_data();
 	services[NET].enabled = services[DNS].enabled = on("uvm.net", true);
 	if (on("uvm.look", false))
@@ -564,6 +605,7 @@ int init_main(int argc, char **argv)
 	bool written = false;
 	while (1) {
 		reap();
+		keep_limit();
 		if (want_halt) {
 			want_halt = 0;
 			halt();
