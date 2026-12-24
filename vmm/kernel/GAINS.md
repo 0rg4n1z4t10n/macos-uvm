@@ -16,7 +16,7 @@ measured that yet.
 | Page structs set up later (0201) | small alone, about 0.6 s on top of 0202 | the same 2 rounds | `delay_above_gb=3` delays the top 1 GB, but `kernel_bootstrap_thread` then does the work before process 1. Skipping that call is a change in memory, and it needs what 0201's review found (free-memory targets, compressor, `mlock`) |
 | Less memory, or less address space | not measured on the direct boot | queued | The VMM's choice. `pmap_init`'s tables cover everything up to the last address: 5 GB for a 4 GB guest, because 1 GB of it sits above 4 GiB, but 3 GB for a 3 GB guest |
 | Fewer drivers | not measured on the direct boot | queued | `kmutil create` with Apple's kernel from the debug kit works, but the kit can't be shipped. Without it: leave drivers out through the device tree or `kcboot`'s copy of the collection |
-| Process 1's start | about 2 s from `load_init_program` to its `main` | one log | Not the kernel's work. Mapping the library cache and checking its signature takes 0.6 s, `dyld` 1.1 s after that |
+| Process 1's start | about 2 s from `load_init_program` to its `main` | one log | Not the kernel's work. Mapping the library cache and checking its signature takes 0.6 s, `dyld` 1.1 s after that. XNU also starts x86_64 programs without `dyld` (`mach_loader.c`, "x86_64 static binaries allowed"), so a static process 1 could prepare disks and network while the library cache is mapped for the agent. Not tried |
 
 ## The direct boot's time, one boot with messages
 
@@ -24,7 +24,7 @@ Our kernel, 4 GB, 4 processors, `serial=3` (`serial-log-1.log` on `vmm-logs/5154
 
 | From | To | Seconds | What |
 |---|---|---|---|
-| 0.00 | 1.13 | 1.1 | The VMM starts and loads the collection |
+| 0.00 | 1.13 | 1.1 | The VMM starts and loads the collection. Includes the test's own start: `sudo` and the listener for the ready line |
 | 1.13 | 3.10 | 2.0 | Page structs: `pmap_startup` |
 | 3.10 | 4.39 | 1.3 | `pmap_init`'s tables |
 | 4.39 | 5.03 | 0.6 | Logs, security policies, ACPI tables |
