@@ -330,37 +330,66 @@ call_to(uint64_t start, uint64_t end, uint64_t target)
 	return found == 1 ? place : NULL;
 }
 
+/* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page. */
+static uint64_t
+text_end(const uint8_t *kc, uint64_t inside, size_t size)
+{
+	const uint8_t *mh = kernel_header(kc), *lc = mh + 32;
+
+	for (uint32_t i = 0; mh != NULL && i < ((const uint32_t *)mh)[4]; i++, lc += ((const uint32_t *)lc)[1]) {
+		uint64_t vmaddr = *(const uint64_t *)(lc + 24), vmsize = *(const uint64_t *)(lc + 32), end = 0;
+		if (((const uint32_t *)lc)[0] != LC_SEGMENT_64 || inside < vmaddr || inside >= vmaddr + vmsize)
+			continue;
+		for (uint32_t n = 0; n < ((const uint32_t *)lc)[16]; n++) {
+			const uint8_t *section = lc + 72 + 80 * n;
+			uint64_t section_end = *(const uint64_t *)(section + 32) + *(const uint64_t *)(section + 40);
+			if (section_end > end)
+				end = section_end;
+		}
+		end = (end + 15) & ~15ull;
+		if (end <= inside || end + size > vmaddr + vmsize || end + size - KERNEL_BASE > lowmem)
+			return 0;
+		for (size_t n = 0; n < size; n++) {
+			uint8_t byte = *(uint8_t *)gpa(end - KERNEL_BASE + n);
+			if (byte != 0 && byte != 0xcc && byte != 0x90)
+				return 0;
+		}
+		return end;
+	}
+	return 0;
+}
+
 /*
  * With delay_above_gb the kernel sets up the remaining page structs right after it starts process 1, and the two
  * compete. vm_page_grab() takes pages that aren't set up yet when it runs low, so that work can wait: the call in
- * kernel_bootstrap_thread() first sleeps MS milliseconds. The few instructions for that replace acpi_idle_kernel(),
- * which AppleACPIPlatform calls for a machine that sleeps in S0, and this one doesn't.
+ * kernel_bootstrap_thread() first sleeps MS milliseconds. The few instructions for that go to the unused end of the
+ * last page of the kernel's text.
  */
 static void
 free_pages_later(const uint8_t *kc, size_t kc_size, uint32_t ms)
 {
 	/* push %rbp; mov %rsp, %rbp; mov $ms, %edi; call _IOSleep; pop %rbp; jmp _vm_free_delayed_pages */
 	uint8_t code[] = {0x55, 0x48, 0x89, 0xe5, 0xbf, 0, 0, 0, 0, 0xe8, 0, 0, 0, 0, 0x5d, 0xe9, 0, 0, 0, 0}, *call;
-	static const char *const names[] = {"_kernel_bootstrap_thread", "_vm_free_delayed_pages", "_acpi_idle_kernel", "_IOSleep"};
-	uint64_t at[4], end[4];
+	static const char *const names[] = {"_kernel_bootstrap_thread", "_vm_free_delayed_pages", "_IOSleep"};
+	uint64_t at[3], end[3], room;
 	int32_t to_room, to_sleep, to_pages;
 
-	for (int i = 0; i < 4; i++)
+	for (int i = 0; i < 3; i++)
 		if (!symbol_range(kc, kc_size, names[i], &at[i], &end[i]) || at[i] < KERNEL_BASE || end[i] - KERNEL_BASE > lowmem) {
 			fprintf(stderr, "kcboot: no symbol %s, pages are freed as usual\n", names[i]);
 			return;
 		}
-	if (end[2] - at[2] < sizeof(code) || (call = call_to(at[0], end[0], at[1])) == NULL) {
-		fprintf(stderr, "kcboot: %s, pages are freed as usual\n", end[2] - at[2] < sizeof(code) ? "no room" : "no single call");
+	if ((room = text_end(kc, at[0], sizeof(code))) == 0 || (call = call_to(at[0], end[0], at[1])) == NULL) {
+		fprintf(stderr, "kcboot: %s, pages are freed as usual\n", room == 0 ? "no room" : "no single call");
 		return;
 	}
-	to_room = (int32_t)(at[2] - (at[0] + (uint64_t)(call - (uint8_t *)gpa(at[0] - KERNEL_BASE)) + 5));
-	to_sleep = (int32_t)(at[3] - (at[2] + 14));
-	to_pages = (int32_t)(at[1] - (at[2] + sizeof(code)));
+	to_room = (int32_t)(room - (at[0] + (uint64_t)(call - (uint8_t *)gpa(at[0] - KERNEL_BASE)) + 5));
+	to_sleep = (int32_t)(at[2] - (room + 14));
+	to_pages = (int32_t)(at[1] - (room + sizeof(code)));
 	memcpy(code + 5, &ms, 4);
 	memcpy(code + 10, &to_sleep, 4);
 	memcpy(code + 16, &to_pages, 4);
-	memcpy(gpa(at[2] - KERNEL_BASE), code, sizeof(code));
+	memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
 	memcpy(call + 1, &to_room, 4);
 	fprintf(stderr, "kcboot: the remaining pages are freed %u ms later\n", ms);
 }
