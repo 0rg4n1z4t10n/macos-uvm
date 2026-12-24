@@ -1,8 +1,5 @@
-# Direct kernel boot, round a: plain, then with extra vCPUs that map the guest's memory.
-make -C "$GITHUB_WORKSPACE/vmm/hv" -j4 > log/make.txt 2>&1 || { grep -A3 error log/make.txt | head -40; exit 1; }
-T="$GITHUB_WORKSPACE/vmm/ci/fwtrial.sh"
-base=(PID1=1 FB=0 KCBOOT=1 BOOT_TIMEOUT=45)
-"$T" kc-plain-a "${base[@]}"
-"$T" kc-warm-a "${base[@]}" UVM_VMM_MEM=warm
-grep -h "warm-up" log/vmm-kc-warm-a.err
+# Which starting states of a vCPU does Hypervisor.framework accept? The warm-up's 64-bit one fails with HV_ERROR.
 "$GITHUB_WORKSPACE/vmm/ci/vm-down.sh"
+t=$GITHUB_WORKSPACE/vmm/tools
+clang -O2 -o entrytest "$t/entrytest.c" -framework Hypervisor && codesign -f -s - --entitlements "$t/hv.entitlements" entrytest || exit 1
+./entrytest; echo "status $?"
