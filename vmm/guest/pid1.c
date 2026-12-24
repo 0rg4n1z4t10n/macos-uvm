@@ -1,9 +1,9 @@
 /* Process 1 on Intel: a static program, so that no dyld runs in process 1.
  *
  * In process 1 dyld looks for a file behind each of the 1000 libraries in its cache, to tell
- * other processes whether they have to look too (kern.dyld_flags). They do unless the
- * root volume is a snapshot, which ours isn't, though it is as read-only as one. This program
- * says so itself, runs uvm-init as its child, and becomes launchd when uvm-init asks for it.
+ * other processes whether any was replaced (kern.dyld_flags, which only process 1 may set).
+ * This program says that none was, runs uvm-init as its child, and becomes launchd when
+ * uvm-init asks for it.
  * It has no libc: Apple has no static one. */
 #include <stdint.h>
 #include <sys/event.h>
