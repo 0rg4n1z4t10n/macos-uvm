@@ -29,6 +29,18 @@ struct bintime {
 
 typedef int64_t sbintime_t;
 
+/* Whole ticks of 'freq' Hz in 't', and the time at which 'ticks' have passed. */
+static inline uint64_t sbt_to_ticks(sbintime_t t, uint32_t freq) {
+  uint64_t u = (uint64_t) t;
+
+  return ((u >> 32) * freq + (((u & 0xffffffffull) * freq) >> 32));
+}
+
+static inline sbintime_t ticks_to_sbt(uint64_t ticks, uint32_t freq) {
+  return ((sbintime_t) (((ticks / freq) << 32) +
+    (((ticks % freq) << 32) + freq - 1) / freq));
+}
+
 static inline sbintime_t bttosbt(const struct bintime bt) {
   return (sbintime_t) ((bt.sec << 32) + (bt.frac >> 32));
 }

@@ -180,6 +180,53 @@ test_rtc(void)
 	chips_free(vm);
 }
 
+static uint32_t
+clock_read(struct vm *vm, int clock)
+{
+	uint32_t v;
+
+	switch (clock) {
+	case 0: return ((uint32_t)hpet_get(vm, 0xf0, 4));
+	case 1: return (io_in(vm, 0x408, 4));
+	default:
+		io_out(vm, 0x43, 1, 0);
+		v = io_in(vm, 0x40, 1);
+		return (0u - (v | io_in(vm, 0x40, 1) << 8));
+	}
+}
+
+/* The clocks run at the rate they claim: HPET, ACPI timer, 8254. */
+static void
+test_clock_rates(void)
+{
+	static const struct { double hz; int ms; uint32_t mask; } clocks[] = {
+		{ 1e7, 300, ~0u }, { 3579545, 300, ~0u }, { 1193182, 50, 0xffff }
+	};
+	struct vm *vm = chips_new();
+
+	hpet_put(vm, 0x10, 8, 1);
+	pit(vm, 2, 0);
+	for (int c = 0; c < 3; c++)
+		for (int tries = 0;; tries++) {
+			double t[4];
+			uint32_t a, b;
+
+			t[0] = now_s();
+			a = clock_read(vm, c);
+			t[1] = now_s();
+			usleep((unsigned)clocks[c].ms * 1000);
+			t[2] = now_s();
+			b = clock_read(vm, c);
+			t[3] = now_s();
+			if ((t[1] - t[0] > 1e-5 || t[3] - t[2] > 1e-5 || (c == 2 && t[3] - t[0] > 0.0545)) && tries < 20)
+				continue;
+			CHECK(((b - a) & clocks[c].mask) / clocks[c].hz < (t[3] - t[0]) * 1.00002 + 1e-6);
+			CHECK(((b - a) & clocks[c].mask) / clocks[c].hz > (t[2] - t[1]) * 0.99998 - 1e-6);
+			break;
+		}
+	chips_free(vm);
+}
+
 /* The timer goes on counting the ticks it has left, at the new rate. */
 static void
 test_lapic_divisor(void)
@@ -208,6 +255,7 @@ main(void)
 	RUN(test_pit());
 	RUN(test_ports());
 	RUN(test_pic_init_again());
+	RUN(test_clock_rates());
 	RUN(test_lapic_nonsense());
 	RUN(test_rtc());
 	RUN(test_lapic_divisor());

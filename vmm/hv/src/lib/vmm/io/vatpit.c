@@ -84,7 +84,6 @@ struct channel {
 struct vatpit {
 	struct vm *vm;
 	pthread_mutex_t lock;
-	sbintime_t freq_sbt;
 	struct channel channel[3];
 };
 
@@ -101,7 +100,8 @@ vatpit_get_out(struct vatpit *vatpit, int channel)
 
 	switch (c->mode) {
 	case TIMER_INTTC:
-		delta_ticks = (sbinuptime() - c->now_sbt) / vatpit->freq_sbt;
+		delta_ticks = (sbintime_t) sbt_to_ticks(sbinuptime() - c->now_sbt,
+		    PIT_8254_FREQ);
 		out = ((c->initial - delta_ticks) <= 0);
 		break;
 	default:
@@ -156,7 +156,7 @@ pit_timer_start_cntr0(struct vatpit *vatpit)
 
 	c = &vatpit->channel[0];
 	if (c->initial != 0) {
-		delta = c->initial * vatpit->freq_sbt;
+		delta = ticks_to_sbt((uint64_t) c->initial, PIT_8254_FREQ);
 		c->callout_sbt = c->callout_sbt + delta;
 
 		/*
@@ -198,7 +198,8 @@ pit_update_counter(struct vatpit *vatpit, struct channel *c, bool latch)
 		c->status &= ~TIMER_STS_NULLCNT;
 	}
 
-	delta_ticks = (sbinuptime() - c->now_sbt) / vatpit->freq_sbt;
+	delta_ticks = (sbintime_t) sbt_to_ticks(sbinuptime() - c->now_sbt,
+		    PIT_8254_FREQ);
 
 	lval = (uint16_t) (c->initial - delta_ticks % c->initial);
 
@@ -410,7 +411,6 @@ struct vatpit *
 vatpit_init(struct vm *vm)
 {
 	struct vatpit *vatpit;
-	struct bintime bt;
 	struct vatpit_callout_arg *arg;
 	int i;
 
@@ -420,9 +420,6 @@ vatpit_init(struct vm *vm)
 	vatpit->vm = vm;
 
 	VATPIT_LOCK_INIT(vatpit);
-
-	FREQ2BT(PIT_8254_FREQ, &bt);
-	vatpit->freq_sbt = bttosbt(bt);
 
 	for (i = 0; i < 3; i++) {
 		callout_init(&vatpit->channel[i].callout, true);

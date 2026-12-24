@@ -43,7 +43,6 @@
 #define PMTMR_FREQ	3579545  /* 3.579545MHz */
 
 struct vpmtmr {
-	sbintime_t	freq_sbt;
 	sbintime_t	baseuptime;
 	uint32_t	baseval;
 };
@@ -52,16 +51,12 @@ struct vpmtmr *
 vpmtmr_init(UNUSED struct vm *vm)
 {
 	struct vpmtmr *vpmtmr;
-	struct bintime bt;
 
 	vpmtmr = malloc(sizeof(struct vpmtmr));
 	assert(vpmtmr);
 	bzero(vpmtmr, sizeof(struct vpmtmr));
 	vpmtmr->baseuptime = sbinuptime();
 	vpmtmr->baseval = 0;
-
-	FREQ2BT(PMTMR_FREQ, &bt);
-	vpmtmr->freq_sbt = bttosbt(bt);
 
 	return (vpmtmr);
 }
@@ -93,7 +88,7 @@ vpmtmr_handler(struct vm *vm, UNUSED int vcpuid, bool in, UNUSED int port,
 	delta = now - vpmtmr->baseuptime;
 	KASSERT(delta >= 0, ("vpmtmr_handler: uptime went backwards: "
 	    "%#llx to %#llx", vpmtmr->baseuptime, now));
-	*val = (uint32_t) (vpmtmr->baseval + (delta / vpmtmr->freq_sbt));
+	*val = (uint32_t) (vpmtmr->baseval + sbt_to_ticks(delta, PMTMR_FREQ));
 
 	return (0);
 }
