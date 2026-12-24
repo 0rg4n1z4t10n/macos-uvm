@@ -97,12 +97,12 @@ def product(p):
     return "?", None
 
 
-def catalogs():
-    """Catalogs copied before 2021: later ones list a product only while Apple does."""
+def catalogs(since="2016", until="2020", names=("10.12", "10.13-", "10.13.", "10.13s", "10.13b", "10.14", "10.15", "10.16")):
+    """Catalogs copied in some years: each lists a product only while Apple does."""
     seen, digests = set(), set()
     rows = []
-    for n in ("10.12", "10.13-", "10.13.", "10.13s", "10.13b", "10.14", "10.15", "10.16"):
-        rows += cdx("swscan.apple.com/content/catalogs/others/index-%s" % n, matchType="prefix", to="2020", filter="statuscode:200", collapse="digest")
+    for n in names:
+        rows += cdx("swscan.apple.com/content/catalogs/others/index-%s" % n, matchType="prefix", **{"from": since, "to": until}, filter="statuscode:200", collapse="digest")
     rows = sorted({tuple(r) for r in rows if ".sucatalog" in r[1]})
     print("== %d copies of catalogs" % len(rows))
     for stamp, url, _, _, digest, _ in rows:
@@ -123,6 +123,7 @@ def catalogs():
             seen.add(pid)
             what, dist = product(p)
             print("PRODUCT %s %s %s %s" % (stamp, pid, p.get("PostDate"), what))
+            print("  Apple today: %s" % (head(next((k["URL"] for k in files if k["URL"].endswith(("BaseSystem.dmg", "InstallESDDmg.pkg"))), files[0]["URL"])),))
             for k in files:
                 if not re.search(r"smd|languagedist", k["URL"]):
                     print("  FILE %s %s%s" % (k["URL"], k.get("Size"), " with integrity data" if k.get("IntegrityDataURL") else ""))
@@ -143,6 +144,16 @@ def kept(host):
         print("== %s %s: %d" % (host, part, len(rows)))
         for r in rows:
             print("KEPT %s %s %s %s" % (r[0], r[3], r[5], r[1]))
+
+
+def catalina():
+    catalogs("201910", "202005", ("10.15",))
+
+
+def heads():
+    """What Apple still serves of the folders in compat/folders.txt."""
+    for base in open(os.path.join(here, "..", "folders.txt")).read().split():
+        print("HEAD %s %s" % (base, [(n, head(base + n)) for n in ("BaseSystem.dmg", "BaseSystem.chunklist", "InstallESDDmg.pkg", "InstallAssistantAuto.pkg")]))
 
 
 if __name__ == "__main__":
