@@ -402,7 +402,7 @@ index 6d1e6fe..827310b 100644
   * from flash (SEC, PEI) can be fetched for MMIO emulation. */
  void *
 diff --git a/vmm/hv/src/lib/firmware/kcboot.c b/vmm/hv/src/lib/firmware/kcboot.c
-index 4fe015a..359c820 100644
+index 4fe015a..94d429a 100644
 --- a/vmm/hv/src/lib/firmware/kcboot.c
 +++ b/vmm/hv/src/lib/firmware/kcboot.c
 @@ -327,18 +327,28 @@ skip_zeroing(const uint8_t *kc, size_t kc_size)
@@ -438,7 +438,33 @@ index 4fe015a..359c820 100644
  			*(uint32_t *)gpa(start - KERNEL_BASE) = value;
  			fprintf(stderr, "kcboot: %s = %u\n", name + 1, value);
  		} else
-@@ -475,6 +485,38 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
+@@ -380,16 +390,17 @@ text_end(const uint8_t *kc, uint64_t inside, size_t size, uint64_t *start)
+ 			if (section_end > end)
+ 				end = section_end;
+ 		}
+-		end = (end + 15) & ~15ull;
+ 		*start = vmaddr;
+-		if (end <= inside || end + size > vmaddr + vmsize || end + size - KERNEL_BASE > lowmem)
+-			return 0;
+-		for (size_t n = 0; n < size; n++) {
+-			uint8_t byte = *(uint8_t *)gpa(end - KERNEL_BASE + n);
+-			if (byte != 0 && byte != 0xcc && byte != 0x90)
+-				return 0;
++		/* Past what an earlier change has put there. */
++		for (end = (end + 15) & ~15ull; end > inside && end + size <= vmaddr + vmsize && end + size - KERNEL_BASE <= lowmem;) {
++			size_t n = 0;
++			for (const uint8_t *p = gpa(end - KERNEL_BASE); n < size && (p[n] == 0 || p[n] == 0xcc || p[n] == 0x90); n++)
++				;
++			if (n == size)
++				return end;
++			end = (end + n + 16) & ~15ull;
+ 		}
+-		return end;
++		return 0;
+ 	}
+ 	return 0;
+ }
+@@ -475,6 +486,129 @@ small_page_chunks(const uint8_t *kc, size_t kc_size)
  	fprintf(stderr, "kcboot: page chunk found %d times, %s\n", found, one ? "now 16 MB" : "left as it is");
  }
  
@@ -474,15 +500,108 @@ index 4fe015a..359c820 100644
 +	fprintf(stderr, "kcboot: wait before interrupts between processors found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 +}
 +
++/*
++ * UVM_VMM_LAZY_TIMER=1: at each switch to a thread the kernel sets the APIC's timer to the end of the thread's 10 ms, and
++ * at each switch to idle it turns the timer off: three or four exits each. Here a timer that goes off earlier than
++ * needed stays as it is, and nothing turns it off. When it goes off, the kernel looks for what is due and sets it again.
++ *
++ * rtc_timer_lapic holds the two functions for the timer. In front of them go these two, in the unused end of the kernel's
++ * text, with the time for which each processor's timer is set in the unused end of its data.
++ */
++extern const uint8_t lazy[] __asm__("uvm_lazy_timer"), lazy_config[] __asm__("uvm_lazy_timer_config"), lazy_end[] __asm__("uvm_lazy_timer_end");
++#define LAZY_CPU_NUMBER 0x1111111111111111ull
++#define LAZY_SET_FOR 0x2222222222222222ull
++#define LAZY_SET 0x3333333333333333ull
++#define LAZY_CONFIG 0x4444444444444444ull
++__asm__(
++"	.data\n"
++"	.globl uvm_lazy_timer\n"
++"	.globl uvm_lazy_timer_config\n"
++"	.globl uvm_lazy_timer_end\n"
++"uvm_lazy_timer:\n"		/* uint64_t set(uint64_t deadline, uint64_t now): the time it's set for; deadline 0 is off */
++"	xorl	%eax, %eax\n"
++"	testq	%rdi, %rdi\n"
++"	je	3f\n"
++"	pushq	%rdi\n"
++"	pushq	%rsi\n"
++"	pushq	%rbx\n"
++"	movabsq	$0x1111111111111111, %rax\n"
++"	callq	*%rax\n"
++"	movl	%eax, %eax\n"
++"	movabsq	$0x2222222222222222, %rbx\n"
++"	leaq	(%rbx,%rax,8), %rbx\n"
++"	movq	8(%rsp), %rsi\n"
++"	movq	16(%rsp), %rdi\n"
++"	movq	(%rbx), %rax\n"
++"	cmpq	%rdi, %rax\n"
++"	ja	1f\n"
++"	leaq	100000(%rsi), %rcx\n"	/* within 100 us it may be about to go off */
++"	cmpq	%rcx, %rax\n"
++"	ja	2f\n"
++"1:	movabsq	$0x3333333333333333, %rax\n"
++"	callq	*%rax\n"
++"	movq	%rax, (%rbx)\n"
++"2:	popq	%rbx\n"
++"	popq	%rsi\n"
++"	popq	%rdi\n"
++"3:	retq\n"
++"uvm_lazy_timer_config:\n"
++"	pushq	%rbx\n"
++"	movabsq	$0x1111111111111111, %rax\n"
++"	callq	*%rax\n"
++"	movl	%eax, %eax\n"
++"	movabsq	$0x2222222222222222, %rbx\n"
++"	movq	$0, (%rbx,%rax,8)\n"
++"	popq	%rbx\n"
++"	movabsq	$0x4444444444444444, %rax\n"
++"	jmpq	*%rax\n"
++"uvm_lazy_timer_end:\n"
++"	.text\n"
++);
++
++static void
++lazy_timer(const uint8_t *kc, size_t kc_size)
++{
++	const size_t size = (size_t)(lazy_end - lazy);
++	uint64_t cpu_number, table, end, text = 0, data = 0, code, times, was[2], value;
++
++	if (!symbol_range(kc, kc_size, "_cpu_number", &cpu_number, &end) || !symbol_range(kc, kc_size, "_rtc_timer_lapic", &table, &end) ||
++	    table < KERNEL_BASE || table + sizeof(was) - KERNEL_BASE > lowmem || (code = text_end(kc, cpu_number, size, &text)) == 0 ||
++	    (times = text_end(kc, table, VM_MAXCPU * 8, &data)) == 0) {
++		fprintf(stderr, "kcboot: the timer as usual, no symbols or no room\n");
++		return;
++	}
++	memcpy(was, gpa(table - KERNEL_BASE), sizeof(was));
++	if (was[0] < text || was[0] >= code || was[1] < text || was[1] >= code) {
++		fprintf(stderr, "kcboot: the timer as usual, its functions aren't where they should be\n");
++		return;
++	}
++	uint8_t *p = gpa(code - KERNEL_BASE);
++	memcpy(p, lazy, size);
++	for (size_t i = 0; i + 8 <= size; i++) {
++		memcpy(&value, p + i, 8);
++		value = value == LAZY_CPU_NUMBER ? cpu_number : value == LAZY_SET_FOR ? times : value == LAZY_SET ? was[1] :
++		    value == LAZY_CONFIG ? was[0] : 0;
++		if (value != 0)
++			memcpy(p + i, &value, 8);
++	}
++	was[0] = code + (uint64_t)(lazy_config - lazy);
++	was[1] = code;
++	memcpy(gpa(table - KERNEL_BASE), was, sizeof(was));
++	fprintf(stderr, "kcboot: the timer is only set when it has to go off earlier\n");
++}
++
  /*
   * UVM_VMM_WATCH=NAME[,NAME...]: says when these variables of the kernel change, without slowing the guest down: a
   * thread looks at them every 0.5 ms for a minute. Seconds since UVM_T0 (an epoch), or since now.
-@@ -713,6 +755,8 @@ kcboot(void)
+@@ -713,6 +847,10 @@ kcboot(void)
  	if (getenv("UVM_VMM_PAGE_CHUNK") != NULL && *getenv("UVM_VMM_PAGE_CHUNK") == '1')
  		small_page_chunks(kc, (size_t)st.st_size);
  
 +	if (getenv("UVM_VMM_FAST_IPI") != NULL && *getenv("UVM_VMM_FAST_IPI") == '1')
 +		no_pending_ipi(kc, (size_t)st.st_size);
++	if (getenv("UVM_VMM_LAZY_TIMER") != NULL && *getenv("UVM_VMM_LAZY_TIMER") == '1')
++		lazy_timer(kc, (size_t)st.st_size);
  	if (getenv("UVM_VMM_SET") != NULL)
  		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
  
