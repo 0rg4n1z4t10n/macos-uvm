@@ -1,4 +1,4 @@
-# 2 GB and 2 CPUs against 4 GB and 4 CPUs on the direct boot, two boots each, interleaved.
+# 2 GB and 2 CPUs against 4 GB and 4 CPUs on the direct boot, two boots each, interleaved; both sides on virtio-blk.
 cd "$OUT"
 . "$GITHUB_WORKSPACE/vmm/ci/image.sh"
 K=com.apple.security.uvm-names-network-interfaces
