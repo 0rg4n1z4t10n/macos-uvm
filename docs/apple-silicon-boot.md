@@ -62,7 +62,7 @@ Details: [vz-boot-chain.md](apple-silicon/vz-boot-chain.md)
 
 ### 2. Our own monitor on Hypervisor.framework
 Details: [kernel-entry.md](apple-silicon/kernel-entry.md), [qemu-vmapple.md](apple-silicon/qemu-vmapple.md),
-[precedents.md](apple-silicon/precedents.md)
+[precedents.md](apple-silicon/precedents.md), [direct-boot-notes.md](apple-silicon/direct-boot-notes.md)
 
 - **Entry:** EL1, MMU off, x0 = physical address of `boot_args`. The kernel applies its own fixups, and the loader picks the
   random slide by where it places the kernel [V].
