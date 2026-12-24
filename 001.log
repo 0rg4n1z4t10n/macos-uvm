@@ -1,0 +1,718 @@
+== 1
++ cd /Users/runner/work/macos-uvm/macos-uvm/out
++ R=/Users/runner/work/macos-uvm/macos-uvm/runner/recovery
++ sw_vers
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
++ date -u
+Thu Dec 24 01:49:18 UTC 2026
++ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/get-basesystem.sh
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
++ /Users/runner/work/macos-uvm/macos-uvm/runner/recovery/layer.sh /Users/runner/work/macos-uvm/macos-uvm/out/layer
+layer: actions runner 2.339.1
+layer: git 2.39.5 from the Command Line Tools
+layer: 303M
++ mkdir -p /tmp/rec
++ hdiutil attach -nobrowse -readonly -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /tmp/rec BaseSystem.cdr
++ tail -2
+/dev/disk3s1        	41504653-0000-11AA-AA11-0030654	/private/tmp/rec
+/dev/disk3s2        	41504653-0000-11AA-AA11-0030654	
++ set +x
+ls: /Users/runner/work/macos-uvm/macos-uvm/out/layer/actions-runner/externals/node20*/bin/node: No such file or directory
+host shared cache: 3258 libraries
+recovery shared cache: 681 libraries
+== runner: 17 Mach-O files need 176 system libraries, 0 of them not in recovery; 198 more are optional (weak links); 0 unresolved []
+== node20: 0 Mach-O files need 0 system libraries, 0 of them not in recovery; 0 more are optional (weak links); 0 unresolved []
+== node24: 1 Mach-O files need 164 system libraries, 0 of them not in recovery; 198 more are optional (weak links); 0 unresolved []
+== git: 9 Mach-O files need 165 system libraries, 0 of them not in recovery; 198 more are optional (weak links); 0 unresolved []
+== miss-git.txt
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	optional	SpeechSynthesis
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	optional	libswiftAVFoundation.dylib
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	optional	CoreDuet
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	optional	AudioToolboxCore
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	optional	NaturalLanguage
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	optional	AVFCapture
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	optional	CinematicFraming
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	optional	MediaToolbox
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	optional	SharedWithYouCore
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	optional	CoreDuetContext
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	optional	libswiftMLCompute.dylib
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	optional	MPSBenchmarkLoop
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	optional	MPSNeuralNetwork
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	optional	MPSNDArray
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	optional	VideoToolbox
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	optional	Espresso
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	optional	libswiftNaturalLanguage.dylib
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	optional	CloudKit
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	optional	CoreServicesInternal
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	optional	CloudKit
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	optional	Network
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	optional	WiFiPeerToPeer
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	optional	SensitiveContentAnalysisML
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	optional	Vision
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	optional	AppleAccount
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	optional	Tightbeam
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	optional	Espresso
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	optional	AVFoundation
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	optional	libswiftAVFoundation.dylib
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	optional	vImage
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	optional	CFNetwork
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	optional	CascadeSets
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	optional	CloudKit
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	optional	Trial
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	optional	AppleAccount
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	optional	CMPhoto
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	optional	MediaToolbox
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	optional	IconServices
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	optional	libAudioStatistics.dylib
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	optional	AudioToolbox
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	optional	AudioSession
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	optional	CloudKit
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	optional	AVFCapture
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	optional	CMCapture
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	optional	CMCapture
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	optional	TextRecognition
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	optional	NetworkExtension
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	optional	IntelligencePlatformLibrary
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	optional	CMCapture
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	optional	CloudKit
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	optional	AppleMobileFileIntegrity
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	optional	MediaToolbox
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	optional	CoreDuetContext
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	optional	CoreDuet
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	optional	AppSupport
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	optional	Vision
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	optional	CoreMedia
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	optional	CoreUtils
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	optional	NetworkExtension
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	optional	CoreDisplay
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	optional	SiriInstrumentation
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	optional	CoreMotion
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	optional	CFNetwork
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	optional	IDSFoundation
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	optional	CMImaging
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	optional	FTServices
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	optional	CFNetwork
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	optional	libFontRegistry.dylib
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	optional	Metal
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	optional	TextRecognition
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	optional	VectorSearch
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	optional	FileProvider
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	optional	AssistantServices
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	optional	Intents
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	optional	GeoServices
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	optional	BackBoardServices
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	optional	CascadeSets
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	optional	FTServices
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	optional	FTAWD
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	optional	TimeSync
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	optional	Vision
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	optional	LaunchServices
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	optional	BiomeLibrary
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	optional	Intents
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	optional	Network
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	optional	ProactiveSupport
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	optional	AVFAudio
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	optional	libBNNS.dylib
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	optional	CoreML
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/Libraries/libmlc_rt.dylib	optional	MLCompilerRuntime
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	optional	MLCompilerServices
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	optional	Espresso
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	optional	Symbolication
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	optional	MediaToolbox
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	optional	IMFoundation
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	optional	AssistantServices
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	optional	MediaRemote
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	optional	MPSCore
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	optional	InstalledContentLibrary
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	optional	GenerativeFunctionsInstrumentation
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	optional	NaturalLanguage
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	optional	CoreWiFi
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	optional	CFNetwork
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	optional	CoreText
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	optional	SiriTTSService
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	optional	GeoServices
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	optional	PoirotSchematizer
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	optional	PoirotUDFs
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	optional	BiomeStreams
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	optional	MediaExperience
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	optional	Trial
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	optional	BiomeFoundation
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	optional	CMCapture
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	optional	C2
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	optional	CoreDuet
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	optional	GenerativeModels
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	optional	AssistantServices
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	optional	libnetworkextension.dylib
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	optional	CFNetwork
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	optional	Network
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	optional	Vision
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	optional	CoreMotion
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	optional	SensitiveContentAnalysisML
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	optional	GenerativeModels
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	optional	ModelCatalog
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	optional	GenerativeModels
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	optional	VideoToolbox
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	optional	TextRecognition
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	optional	SkyLight
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	optional	CoreWiFi
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	optional	MPSBenchmarkLoop
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	optional	libperfcheck.dylib
+/usr/lib/libAudioStatistics.dylib	optional	CoreAudio
+/usr/lib/libCheckFix.dylib	optional	CarbonCore
+/usr/lib/libapp_launch_measurement.dylib	optional	LaunchServices
+/usr/lib/libcupolicy.dylib	optional	Network
+/usr/lib/libmis.dylib	optional	SystemPolicy
+/usr/lib/libnetworkextension.dylib	optional	NetworkExtension
+/usr/lib/libnwswifttls.dylib	optional	Network
+/usr/lib/libobjc-env.dylib	optional	libobjc.A.dylib
+/usr/lib/libperfcheck.dylib	optional	AudioAnalytics
+/usr/lib/libquic.dylib	optional	Network
+/usr/lib/libtailspin.dylib	optional	SiriTTSService
+/usr/lib/swift/libswiftAVFoundation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCompression.dylib	optional	AppleAccount
+/usr/lib/swift/libswiftCoreImage.dylib	optional	GenerativeModels
+/usr/lib/swift/libswiftCoreLocation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMIDI.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMedia.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	optional	NetworkExtension
+/usr/lib/swift/libswiftMLCompute.dylib	optional	CoreML
+/usr/lib/swift/libswiftMetal.dylib	optional	libswiftQuartzCore.dylib
+/usr/lib/swift/libswiftNaturalLanguage.dylib	optional	GenerativeModels
+== miss-node20.txt
+== miss-node24.txt
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	optional	SpeechSynthesis
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	optional	libswiftAVFoundation.dylib
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	optional	CoreDuet
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	optional	AudioToolboxCore
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	optional	NaturalLanguage
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	optional	AVFCapture
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	optional	CinematicFraming
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	optional	MediaToolbox
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	optional	SharedWithYouCore
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	optional	CoreDuetContext
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	optional	libswiftMLCompute.dylib
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	optional	MPSBenchmarkLoop
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	optional	MPSNeuralNetwork
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	optional	MPSNDArray
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	optional	VideoToolbox
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	optional	Espresso
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	optional	libswiftNaturalLanguage.dylib
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	optional	CloudKit
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	optional	CoreServicesInternal
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	optional	CloudKit
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	optional	Network
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	optional	WiFiPeerToPeer
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	optional	SensitiveContentAnalysisML
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	optional	Vision
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	optional	AppleAccount
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	optional	Tightbeam
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	optional	Espresso
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	optional	AVFoundation
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	optional	libswiftAVFoundation.dylib
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	optional	vImage
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	optional	CFNetwork
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	optional	CascadeSets
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	optional	CloudKit
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	optional	Trial
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	optional	AppleAccount
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	optional	CMPhoto
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	optional	MediaToolbox
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	optional	IconServices
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	optional	libAudioStatistics.dylib
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	optional	AudioToolbox
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	optional	AudioSession
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	optional	CloudKit
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	optional	AVFCapture
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	optional	CMCapture
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	optional	CMCapture
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	optional	TextRecognition
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	optional	NetworkExtension
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	optional	IntelligencePlatformLibrary
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	optional	CMCapture
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	optional	CloudKit
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	optional	AppleMobileFileIntegrity
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	optional	MediaToolbox
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	optional	CoreDuetContext
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	optional	CoreDuet
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	optional	AppSupport
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	optional	Vision
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	optional	CoreMedia
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	optional	CoreUtils
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	optional	NetworkExtension
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	optional	CoreDisplay
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	optional	SiriInstrumentation
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	optional	CoreMotion
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	optional	CFNetwork
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	optional	IDSFoundation
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	optional	CMImaging
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	optional	FTServices
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	optional	CFNetwork
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	optional	libFontRegistry.dylib
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	optional	Metal
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	optional	TextRecognition
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	optional	VectorSearch
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	optional	FileProvider
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	optional	AssistantServices
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	optional	Intents
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	optional	GeoServices
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	optional	BackBoardServices
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	optional	CascadeSets
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	optional	FTServices
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	optional	FTAWD
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	optional	TimeSync
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	optional	Vision
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	optional	LaunchServices
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	optional	BiomeLibrary
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	optional	Intents
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	optional	Network
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	optional	ProactiveSupport
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	optional	AVFAudio
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	optional	libBNNS.dylib
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	optional	CoreML
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/Libraries/libmlc_rt.dylib	optional	MLCompilerRuntime
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	optional	MLCompilerServices
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	optional	Espresso
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	optional	Symbolication
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	optional	MediaToolbox
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	optional	IMFoundation
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	optional	AssistantServices
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	optional	MediaRemote
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	optional	MPSCore
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	optional	InstalledContentLibrary
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	optional	GenerativeFunctionsInstrumentation
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	optional	NaturalLanguage
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	optional	CoreWiFi
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	optional	CFNetwork
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	optional	CoreText
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	optional	SiriTTSService
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	optional	GeoServices
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	optional	PoirotSchematizer
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	optional	PoirotUDFs
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	optional	BiomeStreams
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	optional	MediaExperience
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	optional	Trial
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	optional	BiomeFoundation
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	optional	CMCapture
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	optional	C2
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	optional	CoreDuet
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	optional	GenerativeModels
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	optional	AssistantServices
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	optional	libnetworkextension.dylib
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	optional	CFNetwork
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	optional	Network
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	optional	Vision
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	optional	CoreMotion
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	optional	SensitiveContentAnalysisML
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	optional	GenerativeModels
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	optional	ModelCatalog
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	optional	GenerativeModels
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	optional	VideoToolbox
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	optional	TextRecognition
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	optional	SkyLight
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	optional	CoreWiFi
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	optional	MPSBenchmarkLoop
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	optional	libperfcheck.dylib
+/usr/lib/libAudioStatistics.dylib	optional	CoreAudio
+/usr/lib/libCheckFix.dylib	optional	CarbonCore
+/usr/lib/libapp_launch_measurement.dylib	optional	LaunchServices
+/usr/lib/libcupolicy.dylib	optional	Network
+/usr/lib/libmis.dylib	optional	SystemPolicy
+/usr/lib/libnetworkextension.dylib	optional	NetworkExtension
+/usr/lib/libnwswifttls.dylib	optional	Network
+/usr/lib/libobjc-env.dylib	optional	libobjc.A.dylib
+/usr/lib/libperfcheck.dylib	optional	AudioAnalytics
+/usr/lib/libquic.dylib	optional	Network
+/usr/lib/libtailspin.dylib	optional	SiriTTSService
+/usr/lib/swift/libswiftAVFoundation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCompression.dylib	optional	AppleAccount
+/usr/lib/swift/libswiftCoreImage.dylib	optional	GenerativeModels
+/usr/lib/swift/libswiftCoreLocation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMIDI.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMedia.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	optional	NetworkExtension
+/usr/lib/swift/libswiftMLCompute.dylib	optional	CoreML
+/usr/lib/swift/libswiftMetal.dylib	optional	libswiftQuartzCore.dylib
+/usr/lib/swift/libswiftNaturalLanguage.dylib	optional	GenerativeModels
+== miss-runner.txt
+/System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio	optional	SpeechSynthesis
+/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation	optional	libswiftAVFoundation.dylib
+/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit	optional	CoreDuet
+/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	optional	AudioToolboxCore
+/System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	optional	NaturalLanguage
+/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO	optional	AVFCapture
+/System/Library/Frameworks/CoreMotion.framework/Versions/A/CoreMotion	optional	CinematicFraming
+/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony	optional	MediaToolbox
+/System/Library/Frameworks/FileProvider.framework/Versions/A/FileProvider	optional	SharedWithYouCore
+/System/Library/Frameworks/Intents.framework/Versions/A/Intents	optional	CoreDuetContext
+/System/Library/Frameworks/MLCompute.framework/Versions/A/MLCompute	optional	libswiftMLCompute.dylib
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore	optional	MPSBenchmarkLoop
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage	optional	MPSNeuralNetwork
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix	optional	MPSNDArray
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector	optional	MetalPerformanceShaders
+/System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders	optional	VideoToolbox
+/System/Library/Frameworks/MetalPerformanceShadersGraph.framework/Versions/A/MetalPerformanceShadersGraph	optional	Espresso
+/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage	optional	libswiftNaturalLanguage.dylib
+/System/Library/Frameworks/PushKit.framework/Versions/A/PushKit	optional	CloudKit
+/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing	optional	CoreServicesInternal
+/System/Library/Frameworks/SharedWithYouCore.framework/Versions/A/SharedWithYouCore	optional	CloudKit
+/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData	optional	Network
+/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	optional	WiFiPeerToPeer
+/System/Library/Frameworks/Vision.framework/Versions/A/Vision	optional	SensitiveContentAnalysisML
+/System/Library/Frameworks/Vision.framework/libfaceCore.dylib	optional	Vision
+/System/Library/PrivateFrameworks/AAAFoundationSwift.framework/Versions/A/AAAFoundationSwift	optional	AppleAccount
+/System/Library/PrivateFrameworks/AFKUser.framework/Versions/A/AFKUser	optional	Tightbeam
+/System/Library/PrivateFrameworks/ANECompiler.framework/Versions/A/ANECompiler	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/ANEServices.framework/Versions/A/ANEServices	optional	Espresso
+/System/Library/PrivateFrameworks/AVFCapture.framework/Versions/A/AVFCapture	optional	AVFoundation
+/System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore	optional	libswiftAVFoundation.dylib
+/System/Library/PrivateFrameworks/AccelerateGPU.framework/Versions/A/AccelerateGPU	optional	vImage
+/System/Library/PrivateFrameworks/AppSSOCore.framework/Versions/A/AppSSOCore	optional	CFNetwork
+/System/Library/PrivateFrameworks/AppSupport.framework/Versions/A/AppSupport	optional	CascadeSets
+/System/Library/PrivateFrameworks/AppleAccount.framework/Versions/A/AppleAccount	optional	CloudKit
+/System/Library/PrivateFrameworks/AppleFlatBuffers.framework/Versions/A/AppleFlatBuffers	optional	Trial
+/System/Library/PrivateFrameworks/AppleIDSSOAuthentication.framework/Versions/A/AppleIDSSOAuthentication	optional	AppleAccount
+/System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL	optional	CMPhoto
+/System/Library/PrivateFrameworks/AppleNeuralEngine.framework/Versions/A/AppleNeuralEngine	optional	MetalPerformanceShadersGraph
+/System/Library/PrivateFrameworks/AppleVPA.framework/Versions/A/AppleVPA	optional	MediaToolbox
+/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/AssistantServices	optional	IconServices
+/System/Library/PrivateFrameworks/AudioAnalytics.framework/Versions/A/AudioAnalytics	optional	libAudioStatistics.dylib
+/System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession	optional	AudioToolbox
+/System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib	optional	AudioSession
+/System/Library/PrivateFrameworks/BiomeDSL.framework/Versions/A/BiomeDSL	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFlexibleStorage.framework/Versions/A/BiomeFlexibleStorage	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BiomeFoundation.framework/Versions/A/BiomeFoundation	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeLibrary.framework/Versions/A/BiomeLibrary	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomePubSub.framework/Versions/A/BiomePubSub	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeStorage.framework/Versions/A/BiomeStorage	optional	BiomePubSub
+/System/Library/PrivateFrameworks/BiomeStreams.framework/Versions/A/BiomeStreams	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/BiomeSync.framework/Versions/A/BiomeSync	optional	BiomeStreams
+/System/Library/PrivateFrameworks/BulkSymbolication.framework/Versions/A/BulkSymbolication	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/C2.framework/Versions/A/C2	optional	CloudKit
+/System/Library/PrivateFrameworks/CMCapture.framework/Versions/A/CMCapture	optional	AVFCapture
+/System/Library/PrivateFrameworks/CMCaptureDevice.framework/Versions/A/CMCaptureDevice	optional	CMCapture
+/System/Library/PrivateFrameworks/CMImaging.framework/Versions/A/CMImaging	optional	CMCapture
+/System/Library/PrivateFrameworks/CVNLP.framework/Versions/A/CVNLP	optional	TextRecognition
+/System/Library/PrivateFrameworks/CaptiveNetwork.framework/Versions/A/CaptiveNetwork	optional	NetworkExtension
+/System/Library/PrivateFrameworks/CascadeSets.framework/Versions/A/CascadeSets	optional	IntelligencePlatformLibrary
+/System/Library/PrivateFrameworks/CinematicFraming.framework/Versions/A/CinematicFraming	optional	CMCapture
+/System/Library/PrivateFrameworks/CloudAssets.framework/Versions/A/CloudAssets	optional	CloudKit
+/System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper	optional	AppleMobileFileIntegrity
+/System/Library/PrivateFrameworks/CoreAVCHD.framework/Versions/A/CoreAVCHD	optional	MediaToolbox
+/System/Library/PrivateFrameworks/CoreAudioOrchestration.framework/Versions/A/CoreAudioOrchestration	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/CoreDuet.framework/Versions/A/CoreDuet	optional	CoreDuetContext
+/System/Library/PrivateFrameworks/CoreDuetContext.framework/Versions/A/CoreDuetContext	optional	DuetActivityScheduler
+/System/Library/PrivateFrameworks/CoreDuetDaemonProtocol.framework/Versions/A/CoreDuetDaemonProtocol	optional	CoreDuet
+/System/Library/PrivateFrameworks/CorePhoneNumbers.framework/Versions/A/CorePhoneNumbers	optional	AppSupport
+/System/Library/PrivateFrameworks/CoreSceneUnderstanding.framework/Versions/A/CoreSceneUnderstanding	optional	Vision
+/System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime	optional	CoreMedia
+/System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras	optional	CoreUtils
+/System/Library/PrivateFrameworks/CryptoKitPrivate.framework/Versions/A/CryptoKitPrivate	optional	NetworkExtension
+/System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay	optional	CoreDisplay
+/System/Library/PrivateFrameworks/Darwinup.framework/Versions/A/Darwinup	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/Dendrite.framework/Versions/A/Dendrite	optional	SiriInstrumentation
+/System/Library/PrivateFrameworks/DistributedSensing.framework/Versions/A/DistributedSensing	optional	CoreMotion
+/System/Library/PrivateFrameworks/DuetActivityScheduler.framework/Versions/A/DuetActivityScheduler	optional	CFNetwork
+/System/Library/PrivateFrameworks/Engram.framework/Versions/A/Engram	optional	IDSFoundation
+/System/Library/PrivateFrameworks/Espresso.framework/Versions/A/Espresso	optional	CMImaging
+/System/Library/PrivateFrameworks/FTAWD.framework/Versions/A/FTAWD	optional	FTServices
+/System/Library/PrivateFrameworks/FTServices.framework/Versions/A/FTServices	optional	CFNetwork
+/System/Library/PrivateFrameworks/FeatureFlagsSupport.framework/Versions/A/FeatureFlagsSupport	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/FeedbackLogger.framework/Versions/A/FeedbackLogger	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib	optional	libFontRegistry.dylib
+/System/Library/PrivateFrameworks/FramePacing.framework/Versions/A/FramePacing	optional	Metal
+/System/Library/PrivateFrameworks/Futhark.framework/Versions/A/Futhark	optional	TextRecognition
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib	optional	Metal
+/System/Library/PrivateFrameworks/GRDBInternal.framework/Versions/A/GRDBInternal	optional	VectorSearch
+/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/GenerationalStorage	optional	FileProvider
+/System/Library/PrivateFrameworks/GenerativeFunctions.framework/Versions/A/GenerativeFunctions	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsFoundation.framework/Versions/A/GenerativeFunctionsFoundation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeFunctionsInstrumentation.framework/Versions/A/GenerativeFunctionsInstrumentation	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/GenerativeModels.framework/Versions/A/GenerativeModels	optional	AssistantServices
+/System/Library/PrivateFrameworks/GenerativeModelsFoundation.framework/Versions/A/GenerativeModelsFoundation	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/GeoServices.framework/Versions/A/GeoServices	optional	Intents
+/System/Library/PrivateFrameworks/GeoServicesCore.framework/Versions/A/GeoServicesCore	optional	GeoServices
+/System/Library/PrivateFrameworks/GraphicsServices.framework/Versions/A/GraphicsServices	optional	BackBoardServices
+/System/Library/PrivateFrameworks/IDS.framework/Versions/A/IDS	optional	CascadeSets
+/System/Library/PrivateFrameworks/IDSFoundation.framework/Versions/A/IDSFoundation	optional	FTServices
+/System/Library/PrivateFrameworks/IMFoundation.framework/Versions/A/IMFoundation	optional	FTAWD
+/System/Library/PrivateFrameworks/IOKitten.framework/Versions/A/IOKitten	optional	TimeSync
+/System/Library/PrivateFrameworks/InertiaCam.framework/Versions/A/InertiaCam	optional	Vision
+/System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary	optional	LaunchServices
+/System/Library/PrivateFrameworks/IntelligencePlatformLibrary.framework/Versions/A/IntelligencePlatformLibrary	optional	BiomeLibrary
+/System/Library/PrivateFrameworks/IntentsFoundation.framework/Versions/A/IntentsFoundation	optional	Intents
+/System/Library/PrivateFrameworks/InternalSwiftProtobuf.framework/Versions/A/InternalSwiftProtobuf	optional	Network
+/System/Library/PrivateFrameworks/InternationalTextSearch.framework/Versions/A/InternationalTextSearch	optional	ProactiveSupport
+/System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient	optional	AVFAudio
+/System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL	optional	libBNNS.dylib
+/System/Library/PrivateFrameworks/MLAssetIO.framework/Versions/A/MLAssetIO	optional	CoreML
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/Libraries/libmlc_rt.dylib	optional	MLCompilerRuntime
+/System/Library/PrivateFrameworks/MLCompilerRuntime.framework/Versions/A/MLCompilerRuntime	optional	MLCompilerServices
+/System/Library/PrivateFrameworks/MLCompilerServices.framework/Versions/A/MLCompilerServices	optional	Espresso
+/System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging	optional	Symbolication
+/System/Library/PrivateFrameworks/Mangrove.framework/Versions/A/Mangrove	optional	MediaToolbox
+/System/Library/PrivateFrameworks/Marco.framework/Versions/A/Marco	optional	IMFoundation
+/System/Library/PrivateFrameworks/MediaRemote.framework/Versions/A/MediaRemote	optional	AssistantServices
+/System/Library/PrivateFrameworks/MediaServices.framework/Versions/A/MediaServices	optional	MediaRemote
+/System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools	optional	MPSCore
+/System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices	optional	InstalledContentLibrary
+/System/Library/PrivateFrameworks/ModelCatalog.framework/Versions/A/ModelCatalog	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ModelManagerServices.framework/Versions/A/ModelManagerServices	optional	GenerativeFunctionsInstrumentation
+/System/Library/PrivateFrameworks/Montreal.framework/Versions/A/Montreal	optional	NaturalLanguage
+/System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb	optional	CoreWiFi
+/System/Library/PrivateFrameworks/NetworkServiceProxy.framework/Versions/A/NetworkServiceProxy	optional	CFNetwork
+/System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG	optional	CoreText
+/System/Library/PrivateFrameworks/Osprey.framework/Versions/A/Osprey	optional	SiriTTSService
+/System/Library/PrivateFrameworks/PhoneNumbers.framework/Versions/A/PhoneNumbers	optional	GeoServices
+/System/Library/PrivateFrameworks/PoirotSQLite.framework/Versions/A/PoirotSQLite	optional	PoirotSchematizer
+/System/Library/PrivateFrameworks/PoirotSchematizer.framework/Versions/A/PoirotSchematizer	optional	PoirotUDFs
+/System/Library/PrivateFrameworks/PoirotUDFs.framework/Versions/A/PoirotUDFs	optional	BiomeStreams
+/System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog	optional	MediaExperience
+/System/Library/PrivateFrameworks/ProactiveDaemonSupport.framework/Versions/A/ProactiveDaemonSupport	optional	GenerativeModelsFoundation
+/System/Library/PrivateFrameworks/ProactiveEventTracker.framework/Versions/A/ProactiveEventTracker	optional	Trial
+/System/Library/PrivateFrameworks/ProactiveSupport.framework/Versions/A/ProactiveSupport	optional	BiomeFoundation
+/System/Library/PrivateFrameworks/PromptKit.framework/Versions/A/PromptKit	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/Quagga.framework/Versions/A/Quagga	optional	CMCapture
+/System/Library/PrivateFrameworks/RTCReporting.framework/Versions/A/RTCReporting	optional	C2
+/System/Library/PrivateFrameworks/Rapport.framework/Versions/A/Rapport	optional	CoreDuet
+/System/Library/PrivateFrameworks/SAObjects.framework/Versions/A/SAObjects	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SensitiveContentAnalysisML.framework/Versions/A/SensitiveContentAnalysisML	optional	GenerativeModels
+/System/Library/PrivateFrameworks/SentencePieceInternal.framework/Versions/A/SentencePieceInternal	optional	TokenGenerationCore
+/System/Library/PrivateFrameworks/SignpostSupport.framework/Versions/A/SignpostSupport	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/SiriAnalytics.framework/Versions/A/SiriAnalytics	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitration.framework/Versions/A/SiriCrossDeviceArbitration	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriCrossDeviceArbitrationFeedback.framework/Versions/A/SiriCrossDeviceArbitrationFeedback	optional	AssistantServices
+/System/Library/PrivateFrameworks/SiriInstrumentation.framework/Versions/A/SiriInstrumentation	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/SiriPowerInstrumentation.framework/Versions/A/SiriPowerInstrumentation	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTS.framework/Versions/A/SiriTTS	optional	SiriTTSService
+/System/Library/PrivateFrameworks/SiriTTSService.framework/Versions/A/SiriTTSService	optional	AssistantServices
+/System/Library/PrivateFrameworks/SymptomDiagnosticReporter.framework/Versions/A/SymptomDiagnosticReporter	optional	libnetworkextension.dylib
+/System/Library/PrivateFrameworks/SymptomReporter.framework/Versions/A/SymptomReporter	optional	CFNetwork
+/System/Library/PrivateFrameworks/Symptoms.framework/Versions/A/Frameworks/SymptomAnalytics.framework/Versions/A/SymptomAnalytics	optional	Network
+/System/Library/PrivateFrameworks/TailspinSymbolication.framework/Versions/A/TailspinSymbolication	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/TextRecognition.framework/Versions/A/TextRecognition	optional	Vision
+/System/Library/PrivateFrameworks/Tightbeam.framework/Versions/A/Tightbeam	optional	IsolatedCoreAudioClient
+/System/Library/PrivateFrameworks/TimeSync.framework/Versions/A/TimeSync	optional	CoreMotion
+/System/Library/PrivateFrameworks/TokenGeneration.framework/Versions/A/TokenGeneration	optional	SensitiveContentAnalysisML
+/System/Library/PrivateFrameworks/TokenGenerationCore.framework/Versions/A/TokenGenerationCore	optional	GenerativeModels
+/System/Library/PrivateFrameworks/Trial.framework/Versions/A/Trial	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/TrialProto.framework/Versions/A/TrialProto	optional	UnifiedAssetFramework
+/System/Library/PrivateFrameworks/UnifiedAssetFramework.framework/Versions/A/UnifiedAssetFramework	optional	ModelCatalog
+/System/Library/PrivateFrameworks/VectorSearch.framework/Versions/A/VectorSearch	optional	GenerativeModels
+/System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport	optional	VideoToolbox
+/System/Library/PrivateFrameworks/VisionCore.framework/Versions/A/VisionCore	optional	TextRecognition
+/System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient	optional	SkyLight
+/System/Library/PrivateFrameworks/WiFiPeerToPeer.framework/Versions/A/WiFiPeerToPeer	optional	CoreWiFi
+/System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf	optional	MPSBenchmarkLoop
+/System/Library/PrivateFrameworks/kperfdata.framework/Versions/A/kperfdata	optional	libtailspin.dylib
+/System/Library/PrivateFrameworks/ktrace.framework/Versions/A/ktrace	optional	SampleAnalysis
+/System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata	optional	libperfcheck.dylib
+/usr/lib/libAudioStatistics.dylib	optional	CoreAudio
+/usr/lib/libCheckFix.dylib	optional	CarbonCore
+/usr/lib/libapp_launch_measurement.dylib	optional	LaunchServices
+/usr/lib/libcupolicy.dylib	optional	Network
+/usr/lib/libmis.dylib	optional	SystemPolicy
+/usr/lib/libnetworkextension.dylib	optional	NetworkExtension
+/usr/lib/libnwswifttls.dylib	optional	Network
+/usr/lib/libobjc-env.dylib	optional	libobjc.A.dylib
+/usr/lib/libperfcheck.dylib	optional	AudioAnalytics
+/usr/lib/libquic.dylib	optional	Network
+/usr/lib/libtailspin.dylib	optional	SiriTTSService
+/usr/lib/swift/libswiftAVFoundation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCompression.dylib	optional	AppleAccount
+/usr/lib/swift/libswiftCoreImage.dylib	optional	GenerativeModels
+/usr/lib/swift/libswiftCoreLocation.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMIDI.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCoreMedia.dylib	optional	CloudKit
+/usr/lib/swift/libswiftCryptoTokenKit.dylib	optional	NetworkExtension
+/usr/lib/swift/libswiftMLCompute.dylib	optional	CoreML
+/usr/lib/swift/libswiftMetal.dylib	optional	libswiftQuartzCore.dylib
+/usr/lib/swift/libswiftNaturalLanguage.dylib	optional	GenerativeModels
+== tools
+bash: /bin/bash
+sh: /bin/sh
+zsh: missing
+env: /usr/bin/env
+git: missing
+tar: /usr/bin/tar
+gzip: missing
+gunzip: missing
+bzip2: missing
+xz: missing
+zstd: missing
+unzip: /usr/bin/unzip
+zip: missing
+curl: /usr/bin/curl
+shasum: missing
+openssl: missing
+jq: /usr/bin/jq
+perl: /usr/bin/perl
+python3: missing
+ruby: missing
+ssh: /usr/bin/ssh
+sudo: missing
+id: /usr/bin/id
+whoami: /usr/bin/whoami
+uname: /usr/bin/uname
+sw_vers: /usr/bin/sw_vers
+hostname: /bin/hostname
+ps: /bin/ps
+kill: /bin/kill
+pkill: /usr/bin/pkill
+ln: /bin/ln
+sed: /usr/bin/sed
+awk: /usr/bin/awk
+grep: /usr/bin/grep
+find: /usr/bin/find
+xargs: /usr/bin/xargs
+mktemp: /usr/bin/mktemp
+chmod: /bin/chmod
+du: missing
+df: /bin/df
+security: /usr/bin/security
+codesign: /usr/bin/codesign
+hdiutil: /usr/bin/hdiutil
+ditto: /usr/bin/ditto
+rsync: missing
+make: missing
+== users in the data template
+
+== certificates
+EVRoots.plist
+SystemRootCertificates.keychain
+SystemTrustSettings.plist
+Anchors
+Anchors.plist
+AssetVersion.plist
+Blocked.plist
+CertificatePinning.plist
+ls: /tmp/rec/private/etc/ssl: No such file or directory
+/tmp/rec/System/Library/Templates/Data/private/etc/ssl:
+cert.pem
+certs
+openssl.cnf
+x509v3.cnf
+== launchd jobs the runner may rely on
+com.apple.configd.plist com.apple.coreservices.launchservicesd.plist com.apple.coreservices.sharedfilelistd.plist com.apple.coreservicesd.plist com.apple.diskarbitrationd.plist com.apple.installer.instlogd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.lsd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.notifyd.plist com.apple.opendirectorydInstaller.plist com.apple.recoverylogd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.sntpd.plist com.apple.srp-mdns-proxy.plist com.apple.syslogd.plist com.apple.timed.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist 
+== layer disk
+-rw-r--r--  1 runner  staff  8589934592 Dec 24 01:53 data.cdr
+== chroot: Recovery's files with this Mac's kernel and services
+-- Runner.Listener --version
+2.339.1
+rc=0
+-- externals/node24/bin/node
+/Volumes/uvmdata/chk.sh: line 3:  9122 Killed: 9               $n -e 'console.log(process.version, process.arch, require("tls").rootCertificates.length + " root certs")'
+rc=137
+-- git
+git version 2.39.5 (Apple Git-154)
+git init ok
+-- config.sh --help
+
+Commands:
+ ./config.sh         Configures the runner
+ ./config.sh remove  Unconfigures the runner
+ ./run.sh            Runs the runner interactively. Does not require any options.
+rc=0
+-- Runner.Worker
+-rwxr-xr-x  1 runner  staff  100992 Dec 16 14:39 bin/Runner.Worker
+umount(/private/tmp/uvm-rr/Volumes/uvmdata): Resource busy -- try 'diskutil unmount'
+umount(/private/tmp/uvm-rr): Resource busy -- try 'diskutil unmount'
+hdiutil: couldn't unmount "disk3" - Resource busy
+001 done
+[exit 0 after 334 s]

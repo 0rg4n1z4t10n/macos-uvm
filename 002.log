@@ -1,0 +1,67 @@
+== 2
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+disk6s1	macOS Base System
+disk6s2	Preboot
+mkrecovery: recovery attached at 3 s
+mkrecovery: recovery inspected at 3 s
+mkrecovery: image changed at 4 s
+mkrecovery: image written at 5 s
+first serial output     16.559 s  [=3hBdsDxe: loading Boot0001 "UEFI BHYVE SATA DISK BHYVE-2AF7-B1F4-9F98" from PciRoot(0x0
+OpenCore               -
+kernel banner           40.716 s  Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2
+ACPI/platform up        56.430 s  ACPI: RSDP 0x00000000BFBFA014 000024 (v02 BHYVE )
+BSD init                62.109 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+root mounted            62.109 s  Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/pci8086,2821@3/Ap
+launchd                 63.136 s  load_init_program: attempting to load /sbin/launchd
+uvm init               175.906 s  UVM-INIT pid 43 up (parent 1)
+uvm init done          -
+agent hello            -
+panic                  -
+serial lines           663
+ 175.906 UVM-INIT pid 43 up (parent 1)
+ 176.239 UVM-INIT up 115 s after kernel start
+ 177.033 UVM-SHELL ready (bash 3.2.57(1)-release, pid 43)
+host clock: 2026-12-24T02:01:52Z
+guest clock: 2026-12-24T02:01:54Z
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+df: /Volumes/uvmdata: No such file or directory
+/tmp/uvm-shell/19543077.sh: line 1: /Volumes/uvmdata/runner-env.sh: No such file or directory
+/tmp/uvm-shell/19543077.sh: line 1: cd: /Volumes/uvmdata/actions-runner: No such file or directory
+-- Runner.Listener --version
+/tmp/uvm-shell/19543077.sh: line 2: ./bin/Runner.Listener: No such file or directory
+rc=127
+-- externals/node*/bin/node
+/tmp/uvm-shell/19543077.sh: line 3: externals/node*/bin/node: No such file or directory
+rc=127
+-- git
+/tmp/uvm-shell/19543077.sh: line 4: git: command not found
+/tmp/uvm-shell/19543077.sh: line 4: git: command not found
+-- network
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+127.0.0.1          127.0.0.1          UH                    lo0       
+No DNS configuration available
+-- processes
+  108 /usr/libexec/configd
+  124 /usr/libexec/opendirectoryd
+  128 /usr/sbin/securityd -i
+  144 /usr/sbin/notifyd
+-- reach GitHub by address (no name lookup)
+curl: (7) Failed to connect to github.com port 443 after 0 ms: Couldn't connect to server
+github.com by IP: 000
+-- name lookup
+/tmp/uvm-shell/19543077.sh: line 10: dscacheutil: command not found
+curl: (6) Could not resolve host: api.github.com
+api.github.com: 000
+-- runner registration with a bogus token (shows how far .NET networking gets)
+rc=0
+002 done
+[exit 0 after 484 s]

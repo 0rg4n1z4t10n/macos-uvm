@@ -1,0 +1,4 @@
+== 4
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/vm-up.sh: line 42: 24496 Killed: 9               sleep 1
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/vm-up.sh: line 42: 24035 Killed: 9               nohup sleep 100000 > stdin 2> /dev/null
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-4.sh: line 7: 23369 Killed: 9               NET=1 CPUS=4 MEM=6G "$VMM/ci/vm-up.sh"
