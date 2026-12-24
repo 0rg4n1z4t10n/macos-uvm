@@ -458,11 +458,11 @@ def top(counter, n, whole, hide=None):
 
 
 def dump(p, sym, args, shift):
-    """Times in ns since the VMM's start. A sample: from, to, guest TSC, vCPU, kind, exit reason, number of its stack in "stacks"."""
+    """Times in ns since the VMM's start. A sample: taken at, from, to, guest TSC, vCPU, kind, exit reason, number of its stack in "stacks"."""
     stacks, samples = {}, []
     for s in p.samples:
         at = stacks.setdefault(sym.stack(s), len(stacks))
-        samples.append((s[1], s[1] + s[6] * p.interval, s[2], s[8], s[9], s[7], at))
+        samples.append((s[0], s[1], s[1] + s[6] * p.interval, s[2], s[8], s[9], s[7], at))
     slices = [(t0, t1, vcpu, [(exit_name(k, w, key) if k not in (0, 9) else ("guest", "profiler")[k == 9], k, n, ns)
                               for k, w, key, n, ns in entries if n or ns]) for t0, t1, vcpu, entries in p.slices]
     names = {}
