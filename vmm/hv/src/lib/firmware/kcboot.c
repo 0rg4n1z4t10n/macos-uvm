@@ -314,6 +314,9 @@ kcboot(void)
 	size_t chosen = dt_child(&t, root, "chosen");
 	dt_str(&t, chosen, "boot-uuid", config.uuid);
 	dt_str(&t, chosen, "apfs-preboot-uuid", config.uuid);
+	/* launchd reads this as hw.osenvironment: "upgrade" is its restore mode. */
+	if (getenv("UVM_VMM_OSENV") != NULL)
+		dt_str(&t, chosen, "osenvironment", getenv("UVM_VMM_OSENV"));
 	dt_str(&t, chosen, "boot-args", config.cmdline);
 	uint8_t seed[64];
 	arc4random_buf(seed, sizeof(seed));

@@ -166,9 +166,20 @@ vi_vq_init(struct virtio_softc *vs, uint32_t pfn)
 
 	vq = &vs->vs_queues[vs->vs_curq];
 	vq->vq_pfn = pfn;
+	/* Legacy drivers remove a queue by writing 0. */
+	if (pfn == 0) {
+		vq->vq_flags = 0;
+		return;
+	}
 	phys = (uint64_t)pfn << VRING_PFN;
 	size = vring_size(vq->vq_qsize);
 	base = paddr_guest2host(phys, size);
+	if (base == NULL) {
+		fprintf(stderr, "%s: queue %d at 0x%jx is not in memory\r\n",
+		    vs->vs_vc->vc_name, vs->vs_curq, (uintmax_t)phys);
+		vq->vq_flags = 0;
+		return;
+	}
 
 	/* First page(s) are descriptors... */
 	vq->vq_desc = (struct virtio_desc *)base;
@@ -190,20 +201,33 @@ vi_vq_init(struct virtio_softc *vs, uint32_t pfn)
 	vq->vq_save_used = 0;
 }
 
+void
+vq_disable(struct vqueue_info *vq)
+{
+	fprintf(stderr, "%s: bad request in queue %d, ignoring the queue until "
+	    "the guest sets it up again\r\n", vq->vq_vs->vs_vc->vc_name,
+	    vq->vq_num);
+	vq->vq_flags = 0;
+}
+
 /*
  * Helper inline for vq_getchain(): record the i'th "real"
  * descriptor.
  */
-static inline void
+static inline int
 _vq_record(int i, volatile struct virtio_desc *vd, struct iovec *iov, int n_iov,
 	uint16_t *flags)
 {
+	uint32_t len;
+
 	if (i >= n_iov)
-		return;
-	iov[i].iov_base = paddr_guest2host(vd->vd_addr, vd->vd_len);
-	iov[i].iov_len = vd->vd_len;
+		return (0);
+	len = vd->vd_len;
+	iov[i].iov_base = paddr_guest2host(vd->vd_addr, len);
+	iov[i].iov_len = len;
 	if (flags != NULL)
 		flags[i] = vd->vd_flags;
+	return (iov[i].iov_base == NULL ? -1 : 0);
 }
 #define	VQ_MAX_DESCRIPTORS	512	/* see below */
 
@@ -274,7 +298,8 @@ vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 	 * then trim off excess bits.
 	 */
 	idx = vq->vq_last_avail;
-	ndesc = (uint16_t)((u_int)vq->vq_avail->va_idx - idx);
+	ndesc = (uint16_t)((u_int)__atomic_load_n(&vq->vq_avail->va_idx,
+	    __ATOMIC_ACQUIRE) - idx);
 	if (ndesc == 0)
 		return (0);
 	if (ndesc > vq->vq_qsize) {
@@ -305,7 +330,8 @@ vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 		}
 		vdir = &vq->vq_desc[next];
 		if ((vdir->vd_flags & VRING_DESC_F_INDIRECT) == 0) {
-			_vq_record(i, vdir, iov, n_iov, flags);
+			if (_vq_record(i, vdir, iov, n_iov, flags) != 0)
+				goto badaddr;
 			i++;
 		} else if ((vs->vs_vc->vc_hv_caps &
 		    VIRTIO_RING_F_INDIRECT_DESC) == 0) {
@@ -315,15 +341,19 @@ vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 			    name);
 			return (-1);
 		} else {
-			n_indir = vdir->vd_len / 16;
-			if ((vdir->vd_len & 0xf) || n_indir == 0) {
+			uint32_t len = vdir->vd_len;
+
+			n_indir = len / 16;
+			if ((len & 0xf) || n_indir == 0) {
 				fprintf(stderr,
 				    "%s: invalid indir len 0x%x, "
 				    "driver confused?\r\n",
-				    name, (u_int)vdir->vd_len);
+				    name, len);
 				return (-1);
 			}
-			vindir = paddr_guest2host(vdir->vd_addr, vdir->vd_len);
+			vindir = paddr_guest2host(vdir->vd_addr, len);
+			if (vindir == NULL)
+				goto badaddr;
 			/*
 			 * Indirects start at the 0th, then follow
 			 * their own embedded "next"s until those run
@@ -341,7 +371,8 @@ vq_getchain(struct vqueue_info *vq, uint16_t *pidx, struct iovec *iov,
 					    name);
 					return (-1);
 				}
-				_vq_record(i, vp, iov, n_iov, flags);
+				if (_vq_record(i, vp, iov, n_iov, flags) != 0)
+					goto badaddr;
 				if (++i > VQ_MAX_DESCRIPTORS)
 					goto loopy;
 				if ((vp->vd_flags & VRING_DESC_F_NEXT) == 0)
@@ -363,6 +394,11 @@ loopy:
 	fprintf(stderr,
 	    "%s: descriptor loop? count > %d - driver confused?\r\n",
 	    name, i);
+	return (-1);
+badaddr:
+	fprintf(stderr,
+	    "%s: descriptor address is not in memory, driver confused?\r\n",
+	    name);
 	return (-1);
 }
 
@@ -410,7 +446,7 @@ vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen)
 	vue = &vuh->vu_ring[uidx++ & mask];
 	vue->vu_idx = idx;
 	vue->vu_tlen = iolen;
-	vuh->vu_idx = uidx;
+	__atomic_store_n(&vuh->vu_idx, uidx, __ATOMIC_RELEASE);
 }
 
 /*
@@ -427,9 +463,12 @@ vq_relchain(struct vqueue_info *vq, uint16_t idx, uint32_t iolen)
  * a snapshot of the ring state when he decided to finish interrupt
  * processing -- it's possible that descriptors became available after
  * that point.  (It's also typically a constant 1/True as well.)
+ *
+ * vq_endchains_need_intr() is for callers that can't take vs_mtx here:
+ * when it returns nonzero they must call vq_interrupt() later.
  */
-void
-vq_endchains(struct vqueue_info *vq, int used_all_avail)
+int
+vq_endchains_need_intr(struct vqueue_info *vq, int used_all_avail)
 {
 	struct virtio_softc *vs;
 	uint16_t event_idx, new_idx, old_idx;
@@ -447,6 +486,12 @@ vq_endchains(struct vqueue_info *vq, int used_all_avail)
 	vs = vq->vq_vs;
 	old_idx = vq->vq_save_used;
 	vq->vq_save_used = new_idx = vq->vq_used->vu_idx;
+	/*
+	 * The guest clears NO_INTERRUPT (or moves the event index) and then
+	 * looks at vu_idx; we wrote vu_idx and now look at NO_INTERRUPT.
+	 * Without a full barrier both can miss the other's write.
+	 */
+	__atomic_thread_fence(__ATOMIC_SEQ_CST);
 	if (used_all_avail &&
 	    (vs->vs_negotiated_caps & VIRTIO_F_NOTIFY_ON_EMPTY))
 		intr = 1;
@@ -460,10 +505,82 @@ vq_endchains(struct vqueue_info *vq, int used_all_avail)
 			(uint16_t)(new_idx - old_idx);
 	} else {
 		intr = new_idx != old_idx &&
-		    !(vq->vq_avail->va_flags & VRING_AVAIL_F_NO_INTERRUPT);
+		    !(__atomic_load_n(&vq->vq_avail->va_flags,
+		    __ATOMIC_RELAXED) & VRING_AVAIL_F_NO_INTERRUPT);
 	}
-	if (intr)
-		vq_interrupt(vs, vq);
+	return (intr);
+}
+
+void
+vq_endchains(struct vqueue_info *vq, int used_all_avail)
+{
+	if (vq_endchains_need_intr(vq, used_all_avail))
+		vq_interrupt(vq->vq_vs, vq);
+}
+
+/*
+ * Helpers for chains whose layout the guest is free to choose.  The caller
+ * makes sure that they are long enough.
+ */
+size_t
+vq_iov_total(const struct iovec *iov, int n)
+{
+	size_t total = 0;
+
+	while (n-- > 0)
+		total += (iov++)->iov_len;
+	return (total);
+}
+
+void
+vq_iov_skip(struct iovec **iov, int *n, size_t bytes)
+{
+	while (*n > 0 && bytes >= (*iov)->iov_len) {
+		bytes -= (*iov)->iov_len;
+		(*iov)++;
+		(*n)--;
+	}
+	if (*n > 0) {
+		(*iov)->iov_base = (char *)(*iov)->iov_base + bytes;
+		(*iov)->iov_len -= bytes;
+	}
+}
+
+void
+vq_iov_clip(struct iovec *iov, int *n, size_t bytes)
+{
+	int i;
+
+	for (i = 0; i < *n && bytes > 0; i++) {
+		if (iov[i].iov_len > bytes)
+			iov[i].iov_len = bytes;
+		bytes -= iov[i].iov_len;
+	}
+	*n = i;
+}
+
+void
+vq_iov_read(const struct iovec *iov, void *buf, size_t bytes)
+{
+	for (; bytes > 0; iov++) {
+		size_t c = min(bytes, iov->iov_len);
+
+		memcpy(buf, iov->iov_base, c);
+		buf = (char *)buf + c;
+		bytes -= c;
+	}
+}
+
+void
+vq_iov_write(const struct iovec *iov, const void *buf, size_t bytes)
+{
+	for (; bytes > 0; iov++) {
+		size_t c = min(bytes, iov->iov_len);
+
+		memcpy(iov->iov_base, buf, c);
+		buf = (const char *)buf + c;
+		bytes -= c;
+	}
 }
 
 /* Note: these are in sorted order to make for a fast search */
@@ -751,6 +868,8 @@ bad:
 		vs->vs_status = (uint8_t) value;
 		if (value == 0)
 			(*vc->vc_reset)(DEV_SOFTC(vs));
+		else if (vc->vc_set_status)
+			(*vc->vc_set_status)(DEV_SOFTC(vs), (uint8_t) value);
 		break;
 	case VTCFG_R_CFGVEC:
 		vs->vs_msix_cfg_idx = (uint16_t) value;

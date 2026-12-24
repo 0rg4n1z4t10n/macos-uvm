@@ -269,19 +269,22 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	 * XXX - note - this fails on crash dump, which does a
 	 * VIRTIO_BLK_T_FLUSH with a zero transfer length
 	 */
-	assert(n >= 2 && n <= BLOCKIF_IOV_MAX + 2);
+	if (n < 2 || n > BLOCKIF_IOV_MAX + 2 ||
+	    (flags[0] & VRING_DESC_F_WRITE) != 0 ||
+	    iov[0].iov_len != sizeof(struct virtio_blk_hdr) ||
+	    iov[n - 1].iov_len != 1 ||
+	    (flags[n - 1] & VRING_DESC_F_WRITE) == 0) {
+		vq_disable(vq);
+		return;
+	}
 
 	io = &sc->vbsc_ios[idx];
-	assert((flags[0] & VRING_DESC_F_WRITE) == 0);
-	assert(iov[0].iov_len == sizeof(struct virtio_blk_hdr));
 	vbh = iov[0].iov_base;
 	memcpy(&io->io_req.br_iov, &iov[1],
 	       sizeof(struct iovec) * ((size_t)n - 2));
 	io->io_req.br_iovcnt = n - 2;
 	io->io_req.br_offset = (off_t)(vbh->vbh_sector * DEV_BSIZE);
 	io->io_status = iov[--n].iov_base;
-	assert(iov[n].iov_len == 1);
-	assert(flags[n] & VRING_DESC_F_WRITE);
 
 	/*
 	 * XXX
@@ -298,7 +301,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		 * therefore test the inverse of the descriptor bit
 		 * to the op.
 		 */
-		assert(((flags[i] & VRING_DESC_F_WRITE) == 0) == expectro);
+		if (((flags[i] & VRING_DESC_F_WRITE) == 0) != expectro) {
+			vq_disable(vq);
+			return;
+		}
 		iolen += iov[i].iov_len;
 	}
 	io->io_req.br_resid = iolen;
@@ -316,8 +322,11 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 	case VBH_OP_DISCARD:
 		/* We currently limit the discard to one segment in the initial negotiation
 		   so expect exactly one correctly-sized payload descriptor. */
-		assert(iov[1].iov_len == sizeof(struct virtio_blk_discard_write_zeroes));
-		assert(n == 2);
+		if (n != 2 || iov[1].iov_len !=
+		    sizeof(struct virtio_blk_discard_write_zeroes)) {
+			vq_disable(vq);
+			return;
+		}
 		vbdiscard = iov[1].iov_base;
 		io->io_req.br_offset = (off_t) vbdiscard->sector * DEV_BSIZE;
 		io->io_req.br_resid = vbdiscard->num_sectors * DEV_BSIZE;
@@ -328,6 +337,10 @@ pci_vtblk_proc(struct pci_vtblk_softc *sc, struct vqueue_info *vq)
 		err = blockif_flush(sc->bc, &io->io_req);
 		break;
 	case VBH_OP_IDENT:
+		if (n < 2) {
+			vq_disable(vq);
+			return;
+		}
 		/* Assume a single buffer */
 		/* S/n equal to buffer is not zero-terminated. */
 		memset(iov[1].iov_base, 0, iov[1].iov_len);
