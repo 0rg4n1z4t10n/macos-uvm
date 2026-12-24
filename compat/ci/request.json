@@ -1,4 +1,1 @@
-{"vmm_ref": "96323d98cfa3031be81c819782763ada4dea46ee",
- "boot": [
-  {"hv": "uvm", "versions": ["10.6", "10.5"], "verbose": "1", "secs": "150"}
- ]}
+{"inspect": ["install-10.7", "install-10.8"]}

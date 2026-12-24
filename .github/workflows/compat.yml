@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: command -v dmg2img || sudo apt-get install -y -qq p7zip-full dmg2img sleuthkit
-      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
+      - run: case ${{ matrix.version }} in 10.4|10.5|10.6) compat/ci/inspect-update.sh ${{ matrix.version }} ;; install-*) v=${{ matrix.version }}; compat/ci/compare-install.sh ${v#install-} ;; *) compat/ci/inspect.sh ${{ matrix.version }} ;; esac
 
   firmware:
     needs: plan
