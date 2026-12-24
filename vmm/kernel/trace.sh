@@ -37,3 +37,25 @@ traced() {
 with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { cp "$main/kc/$kc.kc" "kit-$kc/boot.kc"; python3 "$W/vmm/guest/netkey.py" "kit-$kc/boot.kc" "$KEY"; }; 
   SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
   KIT=kit-$kc "$@"; SYM=''; }
+# turns ROUNDS NAME...: untraced starts that take turns, each round in another order. What each NAME changes on top of the full set is in as().
+as() {
+  local hash="UVM_VMM_SET=vm_page_bucket_count=131072" low="UVM_VMM_LOWMEM=512" lowargs="BOOT_ARGS=serial=0 delay_above_gb=1 keepsyms=1"
+  case $1 in
+    full) env= ;;
+    ahead*) env="UVM_VMM_AHEAD=$PWD/touched.txt" ;;
+    touched) env="UVM_VMM_TOUCHED=$PWD/touched.txt" ;;
+    read*) env="UVM_VMM_SET=preheat_min_bytes=32768:$((${1#read} * 1024))"$'\n'"UVM_VMM_FAST_IPI=1" ;;
+    ipi) env="UVM_VMM_FAST_IPI=1" ;;
+    hash) env=$hash ;;
+    low) env=$low$'\n'$lowargs ;;
+    more) env=$hash$'\n'$low$'\n'$lowargs ;;
+    now) env="UVM_VMM_PAGES_LATER=0" ;;
+    nopin) env="UVM_VMM_VIRTIO_PIN=0" ;;
+    *) echo "no set $1"; return 1 ;;
+  esac
+}
+try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; plain "$1-$2" ); }
+turns() {
+  local rounds=$1 r i; shift; local names=("$@")
+  for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
+}

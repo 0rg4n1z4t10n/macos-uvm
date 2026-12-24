@@ -27,6 +27,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <pthread.h>
 #include <sys/param.h>
 #include <sys/uio.h>
@@ -97,7 +98,7 @@ vi_reset_dev(struct virtio_softc *vs)
 	vs->vs_negotiated_caps = 0;
 	vs->vs_curq = 0;
 	/* vs->vs_status = 0; -- redundant */
-	if (vs->vs_isr)
+	if (vs->vs_isr && vs->vs_pi->pi_lintr.pin > 0)
 		pci_lintr_deassert(vs->vs_pi);
 	vs->vs_isr = 0;
 	vs->vs_msix_cfg_idx = VIRTIO_MSI_NO_VECTOR;
@@ -145,8 +146,13 @@ vi_intr_init(struct virtio_softc *vs, int barnum, int use_msix)
 	/* Only 1 MSI vector for bhyve */
 	pci_emul_add_msicap(vs->vs_pi, 1);
 
-	/* Legacy interrupts are mandatory for virtio devices */
-	pci_lintr_request(vs->vs_pi);
+	/*
+	 * Legacy interrupts are mandatory for virtio devices. But macOS takes one wherever there is one, and then writes to the
+	 * IOAPIC four times for each interrupt. UVM_VMM_VIRTIO_PIN=0 with -W: there is only MSI.
+	 */
+	const char *pin = getenv("UVM_VMM_VIRTIO_PIN");
+	if (use_msix || pin == NULL || *pin != '0')
+		pci_lintr_request(vs->vs_pi);
 
 	return (0);
 }
@@ -735,7 +741,7 @@ bad:
 	case VTCFG_R_ISR:
 		value = vs->vs_isr;
 		vs->vs_isr = 0;		/* a read clears this flag */
-		if (value)
+		if (value && pi->pi_lintr.pin > 0)
 			pci_lintr_deassert(pi);
 		break;
 	case VTCFG_R_CFGVEC:

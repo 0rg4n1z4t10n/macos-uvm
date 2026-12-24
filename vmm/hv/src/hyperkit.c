@@ -76,6 +76,7 @@
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/marks.h>
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
 #include <xhyve/firmware/multiboot.h>
 
@@ -301,6 +302,9 @@ vcpu_thread(void *param)
 		pthread_mutex_lock(&ap_lock);
 		mtp->mt_created = true;
 		pthread_cond_broadcast(&ap_cond);
+		pthread_mutex_unlock(&ap_lock);
+		uvm_ahead_run(vcpu);
+		pthread_mutex_lock(&ap_lock);
 		while (!mtp->mt_started)
 			pthread_cond_wait(&ap_cond, &ap_lock);
 		pthread_mutex_unlock(&ap_lock);
@@ -308,8 +312,10 @@ vcpu_thread(void *param)
 
 	if (vcpu == BSP) {
 		uvm_mark("first processor");
-		if (getenv("UVM_VMM_LATE_CPUS") == NULL)
+		if (getenv("UVM_VMM_LATE_CPUS") == NULL) {
+			uvm_ahead_init(guest_ncpus);
 			create_aps();
+		}
 		rip_entry = uvm_kboot_load(vcpu, fw_func());
 		uvm_mark("hand-over");
 	} else {
@@ -333,6 +339,7 @@ vcpu_add(int fromcpu, int newcpu, uint64_t rip)
 	int error;
 
 	(void) fromcpu;  /* uvm: XNU starts CPUs from APs too */
+	uvm_ahead_stop(newcpu);
 
 	/*
 	 * The 'newcpu' must be activated in the context of 'fromcpu'. If
