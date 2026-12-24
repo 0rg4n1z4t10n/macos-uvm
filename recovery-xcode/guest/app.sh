@@ -15,6 +15,7 @@ t=$SECONDS; "${x[@]}" > "/uvm/work/$1.log" 2>&1 & p=$!
 while sleep 5; kill -0 $p 2> /dev/null; do
   [ $(((SECONDS - t) % 120)) -lt 5 ] || continue
   echo "-- $((SECONDS - t)) s: $(tail -1 "/uvm/work/$1.log" | cut -c1-160)"
+  grep -aE "roleaccountd|rbiter|DTServiceHub" /var/log/system.log | grep -v "window system\|server port\|port lookup\|Invalid display" | tail -3 | cut -c1-260
   ps axo %cpu,time,command | sort -rn | head -4 | sed -E 's|/[^ ]*/||' | cut -c1-90
 done
 wait $p; rc=$?

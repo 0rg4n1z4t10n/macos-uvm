@@ -20,4 +20,5 @@ p=/Library/Apple/System/Library/Receipts; mkdir -p $p; cp -p $x/add/Receipts/* $
 while read -r p; do mkdir -p "$(dirname "$p")"; ln -sfn "${p#/Library/Apple}" "$p"; done < /usr/local/uvm/xcode-links
 # xpcroleaccountd refuses another mode, and then Xcode's dtarbiter, which every test needs, never starts
 a=/private/var/db/com.apple.xpc.roleaccountd.staging; mkdir -p $a; chown 0:0 $a; chmod 700 $a
+DevToolsSecurity -enable 2>&1 | tail -1
 mount | grep Volumes; ls $CS/Profiles/Runtimes
