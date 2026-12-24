@@ -1,4 +1,4 @@
-# The product's set (best) with an eighth and with a quarter of the page buckets, with a measure of the Mac before each start (HOST). On an ordinary Mac 2.99 and 2.63 s to the first
-# command against 7.93 and 5.54 for the set before (513-lost1.log of the last session).
-. "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-TURN=s turns 4 best best+hash4; cat log/rows.txt
+# The product's set (best) with the control channel's new disk (hashes only for the code in the library cache's signature, a shorter list of what to read ahead) against the one before (old),
+# with a measure of the Mac before each start (HOST). Then the pages that each of them uses.
+export OLD_DISK=1; . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
+TURN=s turns 5 best best+old; pages best best+old; python3 "$W/vmm/tools/pages.py" "$main"/log/pages-best*.txt; cat log/rows.txt

@@ -3,14 +3,17 @@
 main=$OUT; mkdir -p "$OUT/trace/log"; cd "$OUT/trace" || exit 1
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"
 T=$W/vmm/tools
+# With OLD_DISK=1 also hfsold (old in as()): the library cache's signature with hashes for all of it, and the longer list of what to read ahead.
 hfs_disk() {
   [ -f hfs/disk.img ] && return
   build && "$B/get-basesystem.sh" && VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null || return 1
   dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
   vol=$(python3 "$W/vmm/recovery/volumes.py" "$dev" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')
   mkdir -p mnt; sudo mount -t apfs -o rdonly,nobrowse "/dev/$vol" "$PWD/mnt"
-  sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" "$H/hostbase.sh" image hfs recovery; sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null
-  sudo chown -R "$(id -u)" hfs; [ -f hfs/disk.img ] && python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY" && ls -l hfs/disk.img kit
+  sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" "$H/hostbase.sh" image hfs recovery
+  [ -z "${OLD_DISK:-}" ] || sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" CACHE_HASHES=all WARM="$W/vmm/kernel/sets/warm-before.txt" "$H/hostbase.sh" image hfsold recovery
+  sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null
+  sudo chown -R "$(id -u)" hfs*; [ -f hfs/disk.img ] && python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY" && ls -l hfs/disk.img kit
 }
 export NET=1; SYM=''
 echo "client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start"
@@ -81,6 +84,7 @@ as() {
       colors1) args+=" colors=1" ;;
       clump2) args+=" clump_size=2" ;;
       reuse) args+=" colors=1 clump_size=2" ;;
+      old) env+="HFS=hfsold"$'\n' ;;
       nodelay) args=${args/ delay_above_gb=1/} ;;
       now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
       apple) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=0"$'\n' ;;
