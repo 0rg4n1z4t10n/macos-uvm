@@ -12,5 +12,5 @@ run fetch deps headers
 "$here/open/mkpatch.sh" "$work/lx/work/src/xnu" "$work/open.patch"
 PATCHES="$work/open.patch ${EXTRA_PATCHES:-}" run kernel
 out=$work/lx/work/variants/open/obj-lto0/RELEASE_X86_64
-ln -sfn "$out/kernel" "$work/kernel"
-ln -sfn "$out/kernel.dSYM" "$work/kernel.dSYM"
+rm -rf "$work"/kernel{,.dSYM}
+cp -R "$out"/kernel{,.dSYM} "$work/"

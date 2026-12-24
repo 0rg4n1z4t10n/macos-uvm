@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Time kernels against each other in QEMU, or show where one kernel spends its time.
+
+    bench.py compare --init FILE [--rounds N] [--args BOOT_ARGS] NAME=WORKDIR NAME=WORKDIR ...
+    bench.py profile --init FILE [--rounds N] [--args BOOT_ARGS] WORKDIR
+
+WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. NAME=WORKDIR,ARG,ARG adds boot arguments for
+that name. Compare differences between names, from one run: the times themselves say nothing about a Mac.
+"""
+import argparse
+import collections
+import json
+import mmap
+import os
+import pathlib
+import re
+import socket
+import statistics
+import struct
+import subprocess
+import tempfile
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+KVM = pathlib.Path("/sys/kernel/debug/kvm")
+MARKS = [("entry", "UVM-STUB"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
+         ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
+         ("BSD starts", "Copyright \\(c\\) 1982"), ("network", "dlil_init: Waiting"), ("root", "BSD root:"),
+         ("process 1 loads", "load_init_program:"), ("process 1 runs", "UVM-INIT hello from process")]
+
+
+def build(work, out, args, init):
+    subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init], check=True, stdout=subprocess.DEVNULL)
+    return out / "elf"
+
+
+def exits():
+    try:
+        return {f.name: int(f.read_text()) for f in KVM.iterdir() if f.is_file() and f.name.endswith("exits")}
+    except (OSError, ValueError):
+        return {}
+
+
+def boot(elf, options=(), started=None, limit=60):
+    """One start: the host time and KVM's exit counts at each mark."""
+    seen, log = {}, []
+    before = exits()
+    qemu = subprocess.Popen([HERE / "qemu.sh", elf, "-serial", "stdio", *options], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    end = time.monotonic() + limit
+    os.set_blocking(qemu.stdout.fileno(), False)
+    text, sampler = b"", None
+    try:
+        while time.monotonic() < end and MARKS[-1][0] not in seen:
+            data = os.read(qemu.stdout.fileno(), 65536) if _ready(qemu.stdout, 0.0005 if sampler else 0.05) else None
+            if data == b"":
+                break
+            now = time.monotonic()
+            if data:
+                text += data
+                *lines, text = text.split(b"\n")
+                for line in lines:
+                    line = line.decode(errors="replace").strip()
+                    log.append(line)
+                    for name, pattern in MARKS:
+                        if name not in seen and re.search(pattern, line):
+                            seen[name] = now, {k: v - before.get(k, 0) for k, v in exits().items()}
+            if started and "entry" in seen:
+                sampler = sampler or started()
+                next(sampler)
+    finally:
+        qemu.kill()
+        qemu.wait()
+    if MARKS[-1][0] not in seen:
+        raise SystemExit("no process 1; the last lines:\n" + "\n".join(log[-15:]))
+    return seen
+
+
+def _ready(stream, seconds):
+    import select
+    return bool(select.select([stream], [], [], seconds)[0])
+
+
+def compare(a):
+    names = {}
+    with tempfile.TemporaryDirectory() as t:
+        for item in a.kernels:
+            name, _, rest = item.partition("=")
+            work, *extra = rest.split(",")
+            out = pathlib.Path(t, name)
+            out.mkdir()
+            names[name] = build(pathlib.Path(work), out, " ".join([a.args, *extra]), a.init), []
+        order = list(names)
+        for elf, _ in names.values():
+            boot(elf)
+        for r in range(a.rounds):
+            for i in range(len(order)):
+                elf, runs = names[order[(i + r) % len(order)]]
+                runs.append(boot(elf))
+    first = order[0]
+
+    def spans(runs):
+        rows = {}
+        for (m0, _), (m1, _) in [*zip(MARKS, MARKS[1:]), (MARKS[0], MARKS[-1])]:
+            label = m1 if m0 != MARKS[0][0] or m1 == MARKS[1][0] else "all of it"
+            rows[label] = [(r[m1][0] - r[m0][0]) * 1000 for r in runs if m0 in r and m1 in r]
+        return rows
+
+    rows = {n: spans(runs) for n, (_, runs) in names.items()}
+    print(f"ms up to each mark from the one before: median (lowest to highest) of {a.rounds} rounds, rotating order")
+    print(f"{'':16}" + "".join(f"{n:>26}" for n in order))
+    for label in rows[first]:
+        cells = [f"{statistics.median(v):.1f} ({min(v):.1f} to {max(v):.1f})" if (v := rows[n][label]) else "-" for n in order]
+        print(f"{label:16}" + "".join(f"{c:>26}" for c in cells))
+    last = MARKS[-1][0]
+    for n in order[1:]:
+        both = [y - x for x, y in zip(rows[first]["all of it"], rows[n]["all of it"])]
+        print(f"{n} minus {first}, round by round: median {statistics.median(both):+.1f} ms, "
+              f"{sum(d < 0 for d in both)} of {len(both)} rounds faster")
+    if names[first][1][0][last][1]:
+        print("KVM exits from entry to process 1, median")
+        for k in sorted(names[first][1][0][last][1]):
+            v = [statistics.median(r[last][1][k] - r["entry"][1][k] for r in names[n][1]) for n in order]
+            if any(v):
+                print(f"{k:24}" + "".join(f"{x:>14.0f}" for x in v))
+
+
+class Sampler:
+    """Stops the guest every so often and reads each processor's stack from its memory."""
+
+    def __init__(self, sock, ram, below):
+        self.path, self.ram, self.below, self.samples = sock, ram, below, []
+
+    def command(self, name, **arguments):
+        self.io.write(json.dumps({"execute": name, "arguments": arguments}).encode() + b"\n")
+        self.io.flush()
+        while True:
+            answer = json.loads(self.io.readline())
+            if "return" in answer or "error" in answer:
+                return answer.get("return")
+
+    def read(self, phys):
+        if phys >= 1 << 32:
+            phys -= (1 << 32) - self.below
+        elif phys >= self.below:
+            return 0
+        return struct.unpack_from("<Q", self.mem, phys)[0] if phys + 8 <= len(self.mem) else 0
+
+    def virt(self, cr3, va):
+        table = cr3 & 0xFFFFFFFFFF000
+        for shift in (39, 30, 21, 12):
+            entry = self.read(table + (va >> shift & 511) * 8)
+            if not entry & 1:
+                return 0
+            if shift == 12 or (entry & 0x80 and shift != 39):
+                mask = (1 << shift) - 1
+                return self.read((entry & 0xFFFFFFFFFF000 & ~mask) | (va & mask))
+            table = entry & 0xFFFFFFFFFF000
+
+    def __call__(self):
+        s = socket.socket(socket.AF_UNIX)
+        s.connect(str(self.path))
+        self.io = s.makefile("rwb")
+        self.io.readline()
+        self.command("qmp_capabilities")
+        with open(self.ram, "rb") as f:
+            self.mem = mmap.mmap(f.fileno(), 0, prot=mmap.PROT_READ)
+        while True:
+            self.command("stop")
+            text = self.command("human-monitor-command", **{"command-line": "info registers -a"})
+            cpus = []
+            for cpu in text.split("CPU#")[1:]:
+                r = {k: int(v, 16) for k, v in re.findall(r"\b(RIP|RBP|RSP|CR3)=([0-9a-f]+)", cpu)}
+                if "RIP" not in r:
+                    continue
+                stack, frame = [r["RIP"]], r["RBP"]
+                while len(stack) < 40 and frame >> 47 == 0x1FFFF and not frame & 7:
+                    back = self.virt(r["CR3"], frame + 8)
+                    if back >> 47 != 0x1FFFF:
+                        break
+                    stack.append(back - 1)
+                    up = self.virt(r["CR3"], frame)
+                    if up <= frame:
+                        break
+                    frame = up
+                cpus.append(("HLT=1" in cpu, stack))
+            self.samples.append(cpus)
+            self.command("cont")
+            yield
+
+
+def profile(a):
+    work, mem = pathlib.Path(a.kernels[0]), int(os.environ.get("MEM", 2048))
+    below = (2048 if mem >= 2816 else mem) << 20
+    every, plain, sampled = [], [], []
+    with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory(dir="/dev/shm") as shm:
+        t = pathlib.Path(t)
+        elf = build(work, t, a.args, a.init)
+        boot(elf)
+        for _ in range(a.rounds):
+            r = boot(elf)
+            plain.append((r[MARKS[-1][0]][0] - r["entry"][0]) * 1000)
+            ram = pathlib.Path(shm, "ram")
+            s = Sampler(t / "qmp", ram, below)
+            r = boot(elf, ["-qmp", f"unix:{t}/qmp,server=on,wait=off", "-object", f"memory-backend-file,id=m,size={mem}M,mem-path={ram},share=on",
+                           "-machine", "memory-backend=m"], s)
+            sampled.append((r[MARKS[-1][0]][0] - r["entry"][0]) * 1000)
+            every += s.samples
+            ram.unlink()
+    total = statistics.median(plain)
+    print(f"{total:.0f} ms from entry to process 1 without sampling, {statistics.median(sampled):.0f} ms with; {len(every)} samples in {a.rounds} starts")
+    addresses = sorted({x for cpus in every for _, st in cpus for x in st if x >> 47})
+    names = symbols(work, addresses)
+    ms = total / len(every)
+    own, within, idle = collections.Counter(), collections.Counter(), 0
+    for cpus in every:
+        for halted, stack in cpus:
+            chain = [names.get(x, "?") for x in stack]
+            if halted or any(n in ("machine_idle", "acpi_idle", "processor_idle") for n in chain[:4]):
+                idle += 1
+                continue
+            own[chain[0]] += 1
+            within.update(set(chain))
+    print(f"all processors together: {sum(own.values()) * ms:.0f} ms busy, {idle * ms:.0f} ms idle")
+    for title, counter in (("in the function itself", own), ("in the function and what it calls", within)):
+        print(f"\nms {title}")
+        for n, c in counter.most_common(a.top):
+            print(f"{c * ms:8.1f}  {n}")
+
+
+def symbols(work, addresses):
+    out = subprocess.run([os.environ.get("SYMBOLIZER", "llvm-symbolizer-18"), "--no-inlines", "--output-style=JSON",
+                          f"--obj={work}/kernel.dSYM/Contents/Resources/DWARF/kernel"],
+                         input="\n".join(hex(x) for x in addresses) + "\n", text=True, capture_output=True, check=True).stdout
+    names = {}
+    for line in out.splitlines():
+        d = json.loads(line)
+        names[int(d["Address"], 16)] = (d.get("Symbol") or [{}])[0].get("FunctionName") or "?"
+    return names
+
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("what", choices=["compare", "profile"])
+p.add_argument("kernels", nargs="+")
+p.add_argument("--init", required=True)
+p.add_argument("--rounds", type=int, default=10)
+p.add_argument("--args", default="serial=3 rd=md0")
+p.add_argument("--top", type=int, default=45)
+a = p.parse_args()
+{"compare": compare, "profile": profile}[a.what](a)

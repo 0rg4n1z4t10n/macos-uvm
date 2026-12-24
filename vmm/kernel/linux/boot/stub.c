@@ -144,6 +144,9 @@ stub(const struct multiboot *mb)
 	*(uint32_t *)h->map_size_field = (uint32_t)((char *)r - (char *)first);
 	*(uint64_t *)h->memory_size_field = (total + (1 << 20) - 1) & ~((1ull << 20) - 1);
 
+	for (const char *c = "UVM-STUB\r\n"; *c; c++) {
+		outb(0x3f8, *c);
+	}
 	__asm__ volatile ("jmp *%1" : : "a" (h->boot_args), "r" (h->entry), "D" (0));
 	__builtin_unreachable();
 }

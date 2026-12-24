@@ -2,7 +2,7 @@ name: Kernel on Linux
 
 # Builds our own XNU from Apple's public source with open stand-ins, and starts it in QEMU with KVM.
 # The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 2
+# run 3
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ env:
 jobs:
   boot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -56,3 +56,27 @@ jobs:
             SMP=4 LINES_SHOWN=0 ARGS="serial=3" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel" 2>/dev/null || status=1
           done
           exit $status
+
+      - name: Kernels with changes
+        run: |
+          p=vmm/kernel/patches
+          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" serial $p/0001-*
+          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" free $p/0003-*
+          vmm/kernel/linux/variant.sh "$RUNNER_TEMP/kernel" both $p/0001-* $p/0003-*
+
+      - name: Time them against each other
+        run: |
+          sudo mount -o remount,mode=755 /sys/kernel/debug
+          k=$RUNNER_TEMP/kernel
+          for smp in 1 4; do
+            echo "== $smp processors, 4 GB"
+            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
+              unchanged="$k" serial="$k/serial" free="$k/free" both="$k/both" late="$k/both,delay_above_gb=1"
+          done
+
+      - name: Where the time goes
+        run: |
+          for smp in 1 4; do
+            echo "== $smp processors, 4 GB, both changes"
+            SMP=$smp MEM=4096 vmm/kernel/linux/boot/bench.py profile --init "$RUNNER_TEMP/init" --rounds 20 "$RUNNER_TEMP/kernel/both"
+          done
