@@ -57,6 +57,7 @@ Problems on the way that weren't Xcode's:
   and the user database kept every program waiting at boot, our shell included.
 
 Services of Recovery that the Simulator used or missed: `services-used.md`.
+What each program needs on top of the base: `layers.md`.
 
 ## What Recovery already has
 
