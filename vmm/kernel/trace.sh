@@ -1,0 +1,108 @@
+# Sourced by live scripts, in $OUT: starts of the fastest set (HFS+ root, static process 1, vmm/hostbase/ci/hfs.sh), untraced and traced.
+# plain N: as the product. traced N prof|kt|both: with the VMM's samples, the kernel's own trace, or both. What comes out is in log/trace-N.*, for tools/budget.py.
+main=$OUT; mkdir -p "$OUT/trace/log"; cd "$OUT/trace" || exit 1
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"
+T=$W/vmm/tools
+hfs_disk() {
+  [ -f hfs/disk.img ] && return
+  build && "$B/get-basesystem.sh" && VMM_CORE=/usr/bin/true "$B/direct-boot.sh" BaseSystem.cdr kit > /dev/null || return 1
+  dev=$(hdiutil attach -nobrowse -noverify -nomount -readonly -imagekey diskimage-class=CRawDiskImage BaseSystem.cdr | awk 'NR==1 {print $1}')
+  vol=$(python3 "$W/vmm/recovery/volumes.py" "$dev" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')
+  mkdir -p mnt; sudo mount -t apfs -o rdonly,nobrowse "/dev/$vol" "$PWD/mnt"
+  sudo env ROOT="$PWD/mnt" KERNEL="$PWD/kit/boot.kc" "$H/hostbase.sh" image hfs recovery; sudo umount "$PWD/mnt"; hdiutil detach "$dev" > /dev/null
+  sudo chown -R "$(id -u)" hfs; [ -f hfs/disk.img ] && python3 "$W/vmm/guest/netkey.py" kit/boot.kc "$KEY" && ls -l hfs/disk.img kit
+}
+export NET=1; SYM=''
+echo "client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start"
+bootargs="serial=0 delay_above_gb=1 max_valid_dma_addr=512 keepsyms=1"
+kdebug="trace=600000 trace_typefilter=C1,C3,C4,C5,C7,C0x1f"
+plain() { fresh "$1"; speed "$1"; one "hfs-$1"; [ -z "${UVM_VMM_TOUCHED:-}" ] || echo "PAGES $1 $(wc -l < "$UVM_VMM_TOUCHED") first uses of a page up to the first command" | tee -a log/rows.txt; after "$1"; keep "$1"; }
+# The VMM's messages go straight to the logs, which are saved while the VM runs: a lost Mac takes the rest along.
+# How quick the Mac is right before the start.
+speed() { [ -x hostspeed ] || cc -O2 -o hostspeed "$T/hostspeed.c"; echo "HOST $1 $(./hostspeed)" | tee -a log/rows.txt; }
+fresh() { mkdir -p "vm-hfs-$1"; ln -sf "$main/log/vmm-$1.txt" "vm-hfs-$1/vmm.err"; }
+# The first real work after the first command: a name lookup with an HTTP answer, and memory that is locked.
+after() {
+  local d=vm-hfs-$1; [ -s "$d/ready.json" ] || return
+  local uc=(sudo python3 "$B/uvmctl.py" --vsock "$d")
+  "${uc[@]}" put -m 755 "$W/vmm/guest/build/lookup" /tmp/lookup; "${uc[@]}" put -m 755 "$W/vmm/guest/build/memnow" /tmp/memnow
+  "${uc[@]}" exec --timeout "${AFTER:-40}" -- /bin/sh -c "${FIRSTCMD:-/tmp/memnow ${FIRST:-}}; /tmp/lookup -t github.com; ${MEMNOW:+/tmp/memnow -w $MEMNOW}" 2> "$main/log/after-$1.txt" | python3 -c '
+import sys, time
+t0 = float(open(sys.argv[1]).read())
+print("AFTER", sys.argv[2], " | ".join("%.2f %s" % (time.time() - t0, line.strip()) for line in iter(sys.stdin.readline, "")))' "$d/t0" "$1" | tee -a log/rows.txt
+}
+# When the first command began and ended, on the host's clock, for tools/budget.py.
+client() { python3 -c '
+import json, sys
+t0 = float(open(sys.argv[1] + "/t0").read()); c = json.loads(open(sys.argv[1] + "/ready.json").read().splitlines()[1])
+print("python %.6f\nend %.6f" % (t0 + c["t"] - c["command_ms"] / 1000, t0 + c["t"]))' "$1"; }
+keep() { local d=vm-hfs-$1; sleep "${HOLD:-0}"; { cat "$d/t0"; grep "mark " "$d/vmm.err"; client "$d"; cat "$d/marks.txt"; } > "$main/log/trace-$1.txt" 2> /dev/null; cat log/rows.txt | tail -1; [ -n "${HELD:-}" ] || down "hfs-$1"; rm -f "$d/boot.kc"; }
+traced() {
+  [ -f "$main/kdkroot.txt" ] || "$W/vmm/kernel/kdk.sh" > "$main/kdkroot.txt" 2> "$main/log/kdk.txt" || return
+  . "$main/kdkroot.txt"
+  local n=$1 d=vm-hfs-$1 args=${BOOT_ARGS:-$bootargs}; fresh "$n"
+  [ "$2" != prof ] && args="$args $kdebug"
+  [ "$2" != kt ] && export UVM_VMM_PROF="$PWD/$d/prof" UVM_VMM_PROF_SLICE_MS=10
+  BOOT_ARGS=$args one "hfs-$n"; unset UVM_VMM_PROF
+  if [ "$2" != prof ]; then
+    sudo python3 "$B/uvmctl.py" --vsock "$d" put -m 755 "$W/vmm/guest/build/ktrace" /tmp/ktrace
+    sudo python3 "$B/uvmctl.py" --vsock "$d" exec --timeout 60 -- /tmp/ktrace -b > "$d/kt" && python3 "$T/ktpack.py" "$d/kt" "$main/log/trace-$n.kt.xz"; ls -l "$d/kt"
+  fi
+  keep "$n"
+  if [ "$2" != kt ]; then
+    sudo chown "$USER" "$d/prof"
+    python3 "$T/kprof.py" "$d/prof" --kdk "$KDKROOT" $SYM --t0 "@$d/t0" --dump "$main/log/trace-$n.prof.json.gz" $([ -s "$d/kt" ] && echo "--ktrace $d/kt") 2>&1 | grep -v "not the guest's build"
+  fi
+  rm -f "$d/kt" "$d/prof"; ls -l "$main"/log/trace-"$n".*
+}
+# with KC COMMAND...: the same with collection kc/KC.kc.
+with() { local kc=$1; shift; mkdir -p "kit-$kc"; [ -f "kit-$kc/boot.kc" ] || { cp "$main/kc/$kc.kc" "kit-$kc/boot.kc"; python3 "$W/vmm/guest/netkey.py" "kit-$kc/boot.kc" "$KEY"; }; 
+  SYM=''; [ "$kc" = serial-loaded ] && { k=$(sed -n 's/^KERNEL=\([^ ]*\).*/\1/p' "$main/kernel-serial.txt"); nm -n "$k" > ours.nm; SYM="--sym kernel=$PWD/ours.nm,$k"; }
+  KIT=kit-$kc "$@"; SYM=''; }
+# turns ROUNDS NAME...: untraced starts that take turns, each round in another order. A NAME is one or more of the changes in as(), joined
+# with +, on top of the full set; all and most are the ones that are named there. Long names don't fit into a socket's path. ahead (or ahead1, ahead2: with so many of the other processors) needs the list of touched for the same rest.
+as() {
+  local part set='' rest all=${1//most/all+buf+kexts} args=$bootargs; all=${all//all/hash+low+read256+here+late}; env=''
+  for part in ${all//+/ }; do
+    case $part in
+      full) ;;
+      ahead*) rest=+$1+; rest=${rest/+$part+/+}; rest=${rest#+}; env+="UVM_VMM_AHEAD=$PWD/touched-${rest%+}.txt"$'\n'
+        [ "$part" = ahead ] || env+="UVM_VMM_AHEAD_CPUS=${part#ahead}"$'\n' ;;
+      touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;
+      read*) set+=",preheat_min_bytes=32768:$((${part#read} * 1024))"; env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
+      ipi) env+="UVM_VMM_FAST_IPI=1"$'\n' ;;
+      hash) set+=",vm_page_bucket_count=131072" ;;
+      hash4) set+=",vm_page_bucket_count=262144" ;;
+      low*) part=${part#low}; env+="UVM_VMM_LOWMEM=${part:-512}"$'\n'; args=${args/ max_valid_dma_addr=512/} ;;
+      link) env+="UVM_VMM_LINKEDIT=0"$'\n'; args=${args/ keepsyms=1/} ;;
+      kexts) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/loaded.txt"$'\n' ;;
+      prod) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/product.txt"$'\n' ;;
+      buf) args+=" nbuf=2048" ;;
+      colors1) args+=" colors=1" ;;
+      clump2) args+=" clump_size=2" ;;
+      reuse) args+=" colors=1 clump_size=2" ;;
+      nodelay) args=${args/ delay_above_gb=1/} ;;
+      now) env+="UVM_VMM_PAGES_LATER=0"$'\n' ;;
+      apple) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=0"$'\n' ;;
+      thread) env+="UVM_VMM_PAGES_LATER=0"$'\n'"UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
+      late) env+="UVM_VMM_PAGES_PRIORITY=20"$'\n' ;;
+      here) env+="UVM_VMM_READ_NOW=128"$'\n' ;;
+      lazy) env+="UVM_VMM_LAZY_TIMER=1"$'\n' ;;
+      copynow) set+=",vm_object_copy_delayed_paging_wait_disable=0:1" ;;
+      nopin) env+="UVM_VMM_VIRTIO_PIN=0"$'\n' ;;
+      *) echo "no change $part"; return 1 ;;
+    esac
+  done
+  [ "$args" = "$bootargs" ] || env+="BOOT_ARGS=$args"$'\n'
+  [ -z "$set" ] || env+="UVM_VMM_SET=${set#,}"
+}
+try() { local env line; as "$1" || return; ( while IFS= read -r line; do [ -n "$line" ] && export "${line?}"; done <<< "$env"; if [ -n "${KIND:-}" ]; then traced "$1-$2" "$KIND"; else plain "$1-$2"; fi ); }
+# KIND=prof, kt or both: traced starts instead.
+# lists NAME...: one start for each that writes the list for ahead; it stays up until the put-off page structs are set up too.
+lists() { local n; for n in "$@"; do HOLD=8 try "touched+$n" "${TURN:-}0"; sudo chmod a+r "touched-$n.txt"; wc -l "touched-$n.txt"; done; }
+# pages NAME...: one start for each that counts how many pages the guest uses up to the first command's answer.
+pages() { local n; for n in "$@"; do UVM_VMM_TOUCHED=$main/log/pages-$n.txt try "$n" p; done; }
+turns() {
+  local rounds=$1 r i; shift; local names=("$@")
+  for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
+}

@@ -28,6 +28,7 @@
  */
 
 #include <xhyve/uvm_kboot.h>
+#include <xhyve/ahead.h>
 #include <xhyve/uvm_prof.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -2162,6 +2163,7 @@ vmx_exit_process(struct vmx *vmx, int vcpu, struct vm_exit *vmexit)
 			vmexit->u.paging.gpa = gpa;
 			vmexit->u.paging.fault_type = ept_fault_type(qual);
 			vmm_stat_incr(vmx->vm, vcpu, VMEXIT_NESTED_FAULT, 1);
+			uvm_ahead_saw(gpa);
 		} else if (ept_emulation_fault(qual)) {
 			/* The address only serves to check the decoded instruction against. */
 			vmexit_inst_emul(vmexit, gpa, (gpa & ~0xfffull) == DEFAULT_APIC_BASE ?

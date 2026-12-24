@@ -8,7 +8,7 @@ build() {
   make -C "$H"
 }
 now() { python3 -c 'import time; print(time.time())'; }
-guest() { local t=$1; shift; ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
+guest() { local t=$1; shift; ${NET:+sudo ${UVMCTL_TIMES:+--preserve-env=UVMCTL_TIMES}} python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 60 -- /bin/sh -c "$*"; }
 # When the kernel's start reached a point (UVM_VMM_WATCH), for vmm/kernel/steps.py.
 steps() { grep "^watch" "vm-$1/vmm.err" > "log/steps-$1.txt"; awk '/no symbol/ {next} {printf "%s %s | ", $2, $3} END {print ""}' "log/steps-$1.txt" | cut -c1-900; }
 # boot TAG COMMAND... [with VMDIR for the VM's folder]: times one start, from the command to process 1's agent (ready) and to a command's end.
@@ -36,6 +36,7 @@ vmm = cmd + t0 - float(read("vmm.t")) if cmd and read("vmm.t").strip() else None
 print("ROW %-14s %s | guest: %sagent %s" % (tag, " ".join("%.2f" % x if x else "-" for x in (ready, cmd, vmm)), read("marks.txt"), " ".join("%s %.6f" % (k[:-2], told[k] / 1e9) for k in ("startNs", "listenNs", "nowNs") if k in told)))
 P
   grep -a "kcboot:\|changed since\|map of host" "$dir/vmm.err" | head -4
+  sed "s/^/$tag /" "$dir/ready.json" >> log/ready.txt
   cp "$dir/serial.log" "log/serial-$tag.log" 2> /dev/null; cp "$dir/vmm.err" "log/vmm-$tag.err" 2> /dev/null
   [ -s "$dir/ready.json" ] || { echo "last lines of $tag:"; tail -c 3000 "$dir/serial.log"; }
 }

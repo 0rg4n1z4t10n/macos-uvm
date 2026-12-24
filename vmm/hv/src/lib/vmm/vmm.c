@@ -1717,6 +1717,12 @@ vm_activate_cpu(struct vm *vm, int vcpuid)
 	return (0);
 }
 
+void
+vm_deactivate_cpu(struct vm *vm, int vcpuid)
+{
+	CPU_CLR_ATOMIC(((unsigned) vcpuid), &vm->active_cpus);
+}
+
 cpuset_t
 vm_active_cpus(struct vm *vm)
 {

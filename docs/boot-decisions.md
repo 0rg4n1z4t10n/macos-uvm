@@ -504,6 +504,23 @@ Off unless set. The first five were compared on one Mac, three or four boots eac
 - **Measured:** the base and eight more disks, one read-only: /dev/disk0 to disk8, all registered (`088.log` on 51649490277-kboot). Not a speed change.
 - **State:** default.
 
+## 42. The kernel thread's product setup by default
+
+- **What and where:** `direct-boot.sh` and `uvm-start` set these unless the caller does, each one empty to turn it off. 24 Dec.
+  - `UVM_VMM_KEXTS`: only the 86 bundles of `vmm/kernel/sets/product.txt` and what they need, so 132 kexts stay out (`kexts.txt` beside the program wins, for a package that has no source tree).
+  - `UVM_VMM_LINKEDIT=0`: the collection goes in without `__LINKEDIT` and the VMM does its fixups; `keepsyms=1` leaves the boot arguments.
+  - `UVM_VMM_LOWMEM=512`: page structs for 512 MB at the start, the rest later; `max_valid_dma_addr=512` leaves the boot arguments.
+  - `UVM_VMM_SET`: an eighth of the page buckets (`vm_page_bucket_count=131072`) and reads of 256 KB at a page fault (`preheat_min_bytes`).
+  - `UVM_VMM_FAST_IPI=1`, `UVM_VMM_READ_NOW=128`.
+  - `UVM_VMM_PAGES_LATER=5000` with `UVM_VMM_PAGES_PRIORITY=20`: the rest of the page structs 5 s on, by a thread that gives way.
+  - Disk buffers stay as many as before (no `nbuf=2048`).
+  - The VMM goes on after a page fault of the guest's that hits one of its own threads (the kernel thread's b6507f7), which ended some starts of this set with a SIGSEGV.
+- **Problem:** the guest touches some 26,700 pages before the first command and the host hands them out one at a time at 0.11 to 0.13 ms; the setup saves about 6,900 of them, and the start of BSD and the memory setup take half as long.
+- **Measured:** by the kernel thread, median 3.62 against 5.31 s over seven starts on two Macs (`505.log` on 51620132560-kernel); 1.92 to 2.80 s with the product's list on a quick Mac (`512.log` on 51641235054-kernel). Through plain `uvm-start`: `092.log`.
+  Each piece's own count of pages is in `vmm/kernel/BUDGET.md`.
+- **Turn it off:** set the variable to nothing, for instance `UVM_VMM_KEXTS=` for every bundle of the collection.
+- **State:** default.
+
 ## The benchmark
 
 `vmm/bench/` times the finished set with each piece turned off in turn, and the pieces added one by one in the order they came: both the first command and the first answer from the web, as a saving in

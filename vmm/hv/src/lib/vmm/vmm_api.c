@@ -816,6 +816,12 @@ xh_vm_activate_cpu(int vcpu)
 	return (error);
 }
 
+void
+xh_vm_deactivate_cpu(int vcpu)
+{
+	vm_deactivate_cpu(vm, vcpu);
+}
+
 int
 xh_vm_restart_instruction(int vcpu)
 {

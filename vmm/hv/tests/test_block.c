@@ -384,6 +384,19 @@ main(void)
 	RUN(test_short_write());
 	RUN(test_same_request_twice());
 	RUN(test_reset());
+	/* The small reads without the thread. */
+	unlink(image);
+	strcpy(image, "/tmp/test-block-XXXXXX");
+	image_fd = mkstemp(image);
+	CHECK(image_fd >= 0 && ftruncate(image_fd, SIZE) == 0);
+	setenv("UVM_VMM_READ_NOW", "128", 1);
+	dev = vm_add_device(test_pci_de_vblk, image);
+	CHECK(dev != NULL);
+	RUN(test_data(IRQ_MSI));
+	RUN(test_data(IRQ_INTX));
+	RUN(test_depth(IRQ_MSI));
+	RUN(test_out_of_range());
+	RUN(test_reset());
 	unlink(image);
 	return (0);
 }

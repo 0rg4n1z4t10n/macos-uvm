@@ -1,5 +1,6 @@
 /* Test tool, not part of uvm-init: which parts of files are in memory.
- *   resident [-l] FILE...      -l lists the ranges, as offset and length in KB */
+ *   resident [-l|-u] FILE...      -l lists the ranges, as offset and length in KB, -u only those of pages that were used,
+ *                                 not only read ahead */
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +13,7 @@
 
 int main(int argc, char **argv)
 {
-    int list = argc > 1 && !strcmp(argv[1], "-l");
+    int used = argc > 1 && !strcmp(argv[1], "-u"), list = used || (argc > 1 && !strcmp(argv[1], "-l"));
     size_t page = (size_t)getpagesize();
     for (int i = 1 + list; i < argc; i++) {
         struct stat st;
@@ -34,7 +35,7 @@ int main(int argc, char **argv)
             munmap(m, len);
             for (size_t p = 0; p * page < len; p++) {
                 size_t off = at + p * page;
-                int here = vec[p] & 1;
+                int here = (vec[p] & MINCORE_INCORE) && (!used || vec[p] & (MINCORE_REFERENCED | MINCORE_REFERENCED_OTHER));
                 in += (size_t)here;
                 if (here && off >> 16 != last_chunk) {
                     last_chunk = off >> 16;
@@ -51,8 +52,8 @@ int main(int argc, char **argv)
         }
         if (open_range && list)
             printf("%zu %zu\n", start >> 10, (size - start) >> 10);
-        fprintf(list ? stderr : stdout, "%s: %.1f of %.1f MB in memory, %zu ranges, in %zu parts of 64 KB (%.1f MB)\n", argv[i],
-                (double)(in * page) / 1048576, (double)size / 1048576, ranges, chunks, (double)chunks / 16);
+        fprintf(list ? stderr : stdout, "%s: %.1f of %.1f MB %s, %zu ranges, in %zu parts of 64 KB (%.1f MB)\n", argv[i],
+                (double)(in * page) / 1048576, (double)size / 1048576, used ? "used" : "in memory", ranges, chunks, (double)chunks / 16);
         free(vec);
         close(fd);
     }
