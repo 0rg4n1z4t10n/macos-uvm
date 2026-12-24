@@ -1,8 +1,8 @@
 name: Kernel on Linux
 
-# Builds our own XNU from Apple's public source with open stand-ins, and starts it with KVM, in QEMU and in uvm-vmm.
-# The kernel stays on the runner: no artifact, no cache (vmm/kernel/linux/README.md says why).
-# run 17
+# Starts our own Darwin kernels with KVM, in QEMU and in uvm-vmm. They're built from Apple's public source with open stand-ins and
+# published as a pre-release; a checkout whose kernels are already there doesn't build them again (vmm/kernel/linux/README.md).
+# run 18
 
 on:
   workflow_dispatch:
@@ -22,13 +22,25 @@ env:
   VMM_COMMIT: c5feba6
 
 jobs:
-  boot:
+  kernels:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.key.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Already published?
+        id: key
+        run: |
+          tag=$(vmm/kernel/linux/publish/key.sh)
+          echo "tag=$tag" | tee -a "$GITHUB_OUTPUT"
+          if curl -fsSIL "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/SHA256SUMS" > /dev/null; then echo there=1 >> "$GITHUB_OUTPUT"; fi
+
       - name: Tools
+        if: '!steps.key.outputs.there'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q clang-18 llvm-18 lld-18 bison flex m4 unifdef original-awk cmake ninja-build tcsh qemu-system-x86 bc
@@ -40,7 +52,64 @@ jobs:
           sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
 
       - name: Build
-        run: CCTOOLS="$RUNNER_TEMP/cctools" PUREDARWIN="$RUNNER_TEMP/puredarwin" vmm/kernel/linux/build.sh "$RUNNER_TEMP/kernel"
+        if: '!steps.key.outputs.there'
+        run: |
+          export CCTOOLS="$RUNNER_TEMP/cctools" PUREDARWIN="$RUNNER_TEMP/puredarwin"
+          vmm/kernel/linux/build.sh "$RUNNER_TEMP/kernel"
+          CLANG=clang-18 vmm/kernel/linux/init/build.sh "$RUNNER_TEMP/kernel/init"
+          linux=vmm/kernel/linux p=vmm/kernel/patches k=$RUNNER_TEMP/kernel
+          $linux/variant.sh "$k" both $p/0001-* $p/0003-*
+          $linux/variant.sh "$k" ours $p/0001-* $p/0003-* $linux/proposals/*.patch
+          $linux/variant.sh "$k" contiguous $linux/tests/contiguous-unchanged.patch
+
+      - name: Pack and check
+        if: '!steps.key.outputs.there'
+        run: |
+          linux=vmm/kernel/linux p=vmm/kernel/patches
+          list() { local IFS=,; echo "$*"; }
+          $linux/publish/pack.py "$RUNNER_TEMP/kernel" "$RUNNER_TEMP/puredarwin" "$RUNNER_TEMP/out" \
+            both="$(list $p/0001-* $p/0003-*)" ours="$(list $p/0001-* $p/0003-* $linux/proposals/*.patch)" contiguous="$linux/tests/contiguous-unchanged.patch"
+          cp "$RUNNER_TEMP/kernel/init" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out" && sha256sum * > "$RUNNER_TEMP/SHA256SUMS" && mv "$RUNNER_TEMP/SHA256SUMS" . && ls -l
+
+      - name: They start
+        if: '!steps.key.outputs.there'
+        run: |
+          sudo chmod 666 /dev/kvm
+          echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
+          for name in . both ours contiguous; do
+            SMP=4 LINES_SHOWN=2 INIT="$RUNNER_TEMP/kernel/init" STOP="UVM-INIT done" ARGS="serial=3" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/$name"
+          done
+
+      - name: Publish
+        if: '!steps.key.outputs.there'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.key.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "uvm test kernel ${{ steps.key.outputs.tag }} (for testing the VMM on Linux, nothing to install)" --notes-file "$RUNNER_TEMP/out/NOTICE.md" "$RUNNER_TEMP"/out/*
+
+  boot:
+    needs: kernels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools and kernels
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-18 llvm-18 lld-18 qemu-system-x86 bc
+          sudo ln -sf /usr/lib/llvm-18/bin/clang /usr/local/bin/clang
+          sudo ln -sf /usr/lib/llvm-18/bin/ld.lld /usr/local/bin/ld.lld
+          TAG=${{ needs.kernels.outputs.tag }} vmm/kernel/linux/publish/fetch.sh "$RUNNER_TEMP/kernel" both ours contiguous
+          mkdir "$RUNNER_TEMP/kernel/byte"
+          vmm/kernel/linux/proposals/skip-zeroing.py "$RUNNER_TEMP/kernel/kernel" "$RUNNER_TEMP/kernel/byte/kernel"
+          git init -q "$RUNNER_TEMP/xnu"
+          git -C "$RUNNER_TEMP/xnu" remote add origin https://github.com/apple-oss-distributions/xnu
+          git -C "$RUNNER_TEMP/xnu" sparse-checkout set EXTERNAL_HEADERS osfmk/mach libkern
+          git -C "$RUNNER_TEMP/xnu" fetch -q --depth 1 --filter=blob:none origin "$(sed -n 's/^XNU_COMMIT=//p' vmm/kernel/build-xnu.sh)"
+          git -C "$RUNNER_TEMP/xnu" checkout -q FETCH_HEAD
 
       - name: Start with KVM
         run: |
@@ -48,8 +117,7 @@ jobs:
           sudo chmod 666 /dev/kvm
           echo 1 | sudo tee /sys/module/kvm/parameters/ignore_msrs
           status=0
-          CCTOOLS="$RUNNER_TEMP/cctools" CLANG=clang-18 vmm/kernel/linux/init/build.sh "$RUNNER_TEMP/init"
-          export INIT="$RUNNER_TEMP/init" STOP="UVM-INIT done"
+          export INIT="$RUNNER_TEMP/kernel/init" STOP="UVM-INIT done"
           for smp in 1 4; do
             SMP=$smp vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel" || status=1
           done
@@ -58,15 +126,6 @@ jobs:
           done
           exit $status
 
-      - name: Kernels with changes
-        run: |
-          linux=vmm/kernel/linux p=vmm/kernel/patches k=$RUNNER_TEMP/kernel
-          $linux/variant.sh "$k" both $p/0001-* $p/0003-*
-          $linux/variant.sh "$k" ours $p/0001-* $p/0003-* $linux/proposals/*.patch
-          $linux/variant.sh "$k" contiguous $linux/tests/contiguous-unchanged.patch
-          mkdir "$k/byte"
-          $linux/proposals/skip-zeroing.py "$k/kernel" "$k/byte/kernel"
-
       - name: Memory is right with the proposals
         run: |
           late="delay_above_mb=256 delayed_low=1"
@@ -74,7 +133,7 @@ jobs:
             LINES_SHOWN=0 SECS=60 LOG="$RUNNER_TEMP/try.log" vmm/kernel/linux/boot/try.sh "$RUNNER_TEMP/kernel/$1"
             grep -aE "not zero|INIT (free|touched|wrong|lock|fillers|pages)|UVM-TEST" "$RUNNER_TEMP/try.log"
           }
-          export INIT="$RUNNER_TEMP/init" STOP="UVM-INIT done" FRESH=
+          export INIT="$RUNNER_TEMP/kernel/init" STOP="UVM-INIT done" FRESH=
           for smp in 1 4; do
             for n in 1 2 3; do
               SMP=$smp MEM=4096 ARGS="serial=3 uvm_touch=1 fresh_memory=2 $late" try ours
@@ -101,11 +160,11 @@ jobs:
       - name: Changes to the loaded collection
         run: |
           linux=vmm/kernel/linux hv=$RUNNER_TEMP/vmm/vmm/hv k=$RUNNER_TEMP/kernel
-          $linux/collection/test.sh "$hv" "$k/lx/work/variants/open/xnu" "$k/kernel"
+          $linux/collection/test.sh "$hv" "$RUNNER_TEMP/xnu" "$k/kernel"
           sudo mount -o remount,mode=755 /sys/kernel/debug
           $linux/collection/lists.py "$RUNNER_TEMP/lists"
           export VMM="$hv/build/uvm-vmm-core" MEM=4096
-          try() { $linux/boot/vmm-try.sh "$1" "$RUNNER_TEMP/init" "$2"; }
+          try() { $linux/boot/vmm-try.sh "$1" "$RUNNER_TEMP/kernel/init" "$2"; }
           for n in 1 2 3; do UVM_VMM_LINKEDIT=0 UVM_VMM_FRESH_MEMORY=1 try "$k" "delay_above_gb=1 max_valid_dma_addr=512"; done
 
       - name: Contiguous memory and what is put off
@@ -114,7 +173,7 @@ jobs:
           for chunk in 0 1; do
             echo "chunk $chunk"
             export UVM_VMM_PAGE_CHUNK=$chunk
-            try() { vmm/kernel/linux/boot/vmm-try.sh "$RUNNER_TEMP/kernel/contiguous" "$RUNNER_TEMP/init" "delay_above_gb=1 uvm_contiguous=1 ${1:-}"; }
+            try() { vmm/kernel/linux/boot/vmm-try.sh "$RUNNER_TEMP/kernel/contiguous" "$RUNNER_TEMP/kernel/init" "delay_above_gb=1 uvm_contiguous=1 ${1:-}"; }
             try max_valid_dma_addr=512
             UVM_VMM_LOWMEM=512 try
           done
@@ -124,12 +183,12 @@ jobs:
           linux=vmm/kernel/linux k=$RUNNER_TEMP/kernel
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
           UVM_VMM_DEFAULTS="kern.maxvnodes=20000 kern.maxkfsevents=512" \
-            $linux/boot/vmm-try.sh "$k/ours" "$RUNNER_TEMP/init" "uvm_press=1 mbuf_pool=32 dtrace_kernel_symbol_mode=0"
+            $linux/boot/vmm-try.sh "$k/ours" "$RUNNER_TEMP/kernel/init" "uvm_press=1 mbuf_pool=32 dtrace_kernel_symbol_mode=0"
           now="$k,delay_above_gb=1,UVM_VMM_LOWMEM=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0,UVM_VMM_TRIM=1"
           tables="UVM_VMM_DEFAULTS=kern.maxvnodes=20000 kern.maxkfsevents=512"
           for smp in 1 4; do
             echo "== $smp processors, 4 GB, 3000 made-up personalities"
-            COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/init" --rounds 20 \
+            COLLECTION="200 $RUNNER_TEMP/lists/all" SMP=$smp $linux/boot/bench.py compare --init "$RUNNER_TEMP/kernel/init" --rounds 20 \
               now="$now" wholelist="$k,delay_above_gb=1,UVM_VMM_LOWMEM=512,UVM_VMM_FRESH_MEMORY=1,UVM_VMM_LINKEDIT=0" "all=$now,mbuf_pool=32,dtrace_kernel_symbol_mode=0,$tables"
           done
 
@@ -139,6 +198,6 @@ jobs:
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" MEM=4096
           for smp in 1 4; do
             echo "== every exit, $smp processors, 4 GB, all changes"
-            sudo -E SMP=$smp vmm/kernel/linux/boot/bench.py leave --init "$RUNNER_TEMP/init" --rounds 10 --top 25 \
+            sudo -E SMP=$smp vmm/kernel/linux/boot/bench.py leave --init "$RUNNER_TEMP/kernel/init" --rounds 10 --top 25 \
               --args "serial=3 rd=md0 delay_above_mb=256 delayed_low=1 nbuf=1024" "$RUNNER_TEMP/kernel/ours"
           done
