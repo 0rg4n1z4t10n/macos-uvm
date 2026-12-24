@@ -19,7 +19,7 @@ concurrency:
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
-  VMM_REF: f25afb92f7d903ef1f6158dca86513c1a801d908
+  VMM_REF: 682de203e48355270afd04e4ebc4c777b906aaec
 
 jobs:
   firmware:
