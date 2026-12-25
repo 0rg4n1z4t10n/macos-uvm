@@ -24,7 +24,8 @@ code the VMM's changes have to recognize. A Mac has the last word.
 - `test.sh` starts the plain kernel, and one with drivers inside as Apple packs them up to 10.15: `../boot/mkprelink.py` adds a driver of ours, the kernel copies it to the
   address it was linked for, and it prints from there. Then each change of the VMM alone, and all of `direct-boot.sh`'s defaults together.
 - From 11 on the kernel starts from a collection, as Apple ships it, but with our kernel alone in it: how the VMM leaves kexts out is only tested with an empty one.
-- Each start also has to show that three waits of 100 ms in process 1 last that long, so that the clock and the timer are right.
+- Each start also has to show that three waits of 100 ms in process 1 last that long by the processor's clock, so that the kernel's clock and its timer are right. The times at which lines arrive
+  say less: with 4 processors the kernel's text waits in a buffer, up to 0.1 s on some runners.
 - In QEMU leave out `startup_debug=1`, one of `../boot/try.sh`'s defaults, when time counts: from 12 on it prints 2,000 lines, 4 to 7 seconds on GitHub's runners (`ARGS="serial=3 debug=8"`).
 - `common/` is not a version, but what 13 and 14 share. 12 is built by 11's scripts, and 11 uses some of 10.15's.
 

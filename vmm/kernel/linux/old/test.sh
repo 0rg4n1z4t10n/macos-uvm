@@ -20,14 +20,32 @@ else
 	echo org.uvm.none > "$work/kept.txt"
 fi
 
+# How fast the processor's clock runs, which the guest reads as it is. The times at which lines arrive don't do: the kernel's text can wait in its buffer.
+khz=$(gcc -O1 -x c -o "$work/khz" - <<'C' && "$work/khz"
+#include <stdio.h>
+#include <time.h>
+int main(void)
+{
+	struct timespec a, b;
+	clock_gettime(CLOCK_MONOTONIC, &a);
+	unsigned long long from = __builtin_ia32_rdtsc();
+	nanosleep(&(struct timespec){0, 200000000}, 0);
+	unsigned long long to = __builtin_ia32_rdtsc();
+	clock_gettime(CLOCK_MONOTONIC, &b);
+	printf("%.0f\n", (to - from) * 1e6 / ((b.tv_sec - a.tv_sec) * 1e9 + b.tv_nsec - a.tv_nsec));
+}
+C
+)
+echo "the processor's clock: $khz kHz"
+
 try() {
 	local name=$1 folder=$2 args="debug=8 $3" log waits status=0
 	shift 3
 	log=$(env "$@" "$here/../boot/vmm-try.sh" "$folder" "$work/init" "$args" 2>&1) || status=1
 	if [ "$folder" = "$work/packed" ] && ! grep -q "UVM-KEXT [1-5]: runs where it was linked for" <<< "$log"; then status=1; fi
-	waits=$(sed -nE 's/^== .* to the end: ([0-9.]+) ([0-9.]+)$/\1 \2/p' <<< "$log" | awk '{ print int(1000 * ($2 - $1)) }')
 	# Two processors can mix the letters of their lines, so that a mark is missing: 0.
-	if [ "${waits:=0}" != 0 ] && [ "$waits" -lt 280 ]; then status=1; fi
+	waits=$(sed -nE 's/^.*UVM-INIT clock: ([0-9]+)$/\1/p' <<< "$log" | awk -v khz="$khz" 'NR == 1 { first = $1 } { last = $1 } END { printf "%d", NR == 4 ? (last - first) / khz : 0 }')
+	if [ "$waits" != 0 ] && { [ "$waits" -lt 298 ] || [ "$waits" -gt 600 ]; }; then status=1; fi
 	if [ $status = 0 ]; then echo "ok    $name, process 1's three waits of 100 ms took $waits ms"; else echo "FAIL  $name"; failed=1; fi
 	{ [ $status = 0 ] && [ -z "${SHOW:-}" ]; } || sed 's/^/      /' <<< "$log"
 }

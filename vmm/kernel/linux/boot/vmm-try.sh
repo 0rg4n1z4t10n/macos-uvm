@@ -16,6 +16,6 @@ status=0
 wait $vmm 2>/dev/null || status=$?
 took=$(tr -d '\r' < "$out/log" | sed -nE 's/^([0-9.]+) .*UVM-INIT (child ended|done).*/\1/p' | paste -sd' ')
 echo "== ${1##*/}, ${SMP:-4} processors, ${MEM:-4096} MB, low ${UVM_VMM_LOWMEM:-3072}: $3${took:+, seconds to the end of its child and to the end: $took}"
-tr -d '\r' < "$out/log" | grep -aE "not zero|delayed init|INIT (Darwin|free|lock|wrong|fillers|touched|pages|vnodes|network|done)|UVM-TEST|ahead: |kcboot: |UVM-KEXT|Unsupported|panic\(" | cut -c1-140
+tr -d '\r' < "$out/log" | grep -aE "not zero|delayed init|INIT (Darwin|clock|free|lock|wrong|fillers|touched|pages|vnodes|network|done)|UVM-TEST|ahead: |kcboot: |UVM-KEXT|Unsupported|panic\(" | cut -c1-140
 [ -z "${WHOLE_LOG:-}" ] || { echo "== the whole log:"; tr -d '\r' < "$out/log"; }
 grep -qaE "$DONE" "$out/log" || { echo "== not done, the VMM ended with $status, the end of the log:"; tr -d '\r' < "$out/log" | tail -n 25; exit 1; }
