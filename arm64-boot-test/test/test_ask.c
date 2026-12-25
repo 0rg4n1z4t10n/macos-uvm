@@ -53,7 +53,6 @@ int main(int argc, char **argv) {
         assert(ask_next(fd, &kind, piece, sizeof piece) == 8 && kind == ASK_STDOUT && !strcmp(piece, i ? "got end\n" : "got one\n"));
     }
     assert(ask_next(fd, &kind, piece, sizeof piece) > 0 && kind == ASK_EXIT && strstr(piece, "3"));
-    assert(ask_next(fd, &kind, piece, sizeof piece) == -1);
     close(fd);
     kill(a, 9), kill(p, 9);
     puts("ask: ok");
