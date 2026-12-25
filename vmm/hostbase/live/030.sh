@@ -1,23 +1,8 @@
-# uvm with from: host, all of it, after the fixes (vmm/hostbase/uvm/from-host.patch): build an image, push it to a registry on this Mac, forget it, pull it, run it. Four starts.
-. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build || exit 1
-unset NET; onto=$(cat "$H/uvm/onto"); rm -rf uvm-src; git init -q uvm-src; cd uvm-src
-git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$onto" && git checkout -q FETCH_HEAD && git apply "$H/uvm/from-host.patch" || exit 1
-( time swift build --product uvm ) 2>&1 | grep "error\|Compiling uvm\|Build\|real" | tail -20; uvm=$PWD/.build/debug/uvm; [ -x "$uvm" ] || exit 1
-cc -O2 -Wall -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c"; cd ..
-uvm() { "$uvm" "$@"; }
-export UVM_VMM_CORE=$W/vmm/hv/build/uvm-vmm-core UVM_START=$B/uvm-start UVM_VMM_TREE=$W/vmm UVM_HOME=$PWD/uvm-home UVM_INSECURE_REGISTRIES=127.0.0.1:5055
-check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fi; }
-for i in recovery:mine apple-copy:bad; do f=${i%:*}; cp -R uvm-src/examples/$f "image-${i#*:}" 2> /dev/null || cp -R uvm-src/scripts/test-images/$f "image-${i#*:}"; done
-perl -pi -e 's/^from: recovery.*/from: host/' image-*/uvm.yaml; grep from: image-*/uvm.yaml
-( time uvm build -t local/host-test image-mine ) 2>&1 | tail -30; check "build from the host's macOS" 'uvm images | grep -q host-test'; uvm images | grep -q host-test || exit 1
-uvm inspect local/host-test | head -30
-for i in 1 2 3; do uvm build -t local/host-bad image-bad 2>&1 | tail -2 | cut -c1-250; uvm images | grep -q host-bad && uvm rmi local/host-bad && echo "layer $i mounts"; done; uvm build -t local/host-bad image-bad > /dev/null 2>&1; uvm push --dry-run local/host-bad > bad.log 2>&1; check "push refuses a copy of the host's files" 'grep -q "apple-file\|Apple" bad.log'; tail -2 bad.log
-python3 "$H/ci/registry.py" 5055 registry & reg=$!; sleep 1
-( time uvm push local/host-test 127.0.0.1:5055/test/host:1 ) 2>&1 | tail -15; du -sk registry; du -ah registry | sort -h | tail -4
-check "all that was pushed is smaller than 5 MB" '[ "$(du -sk registry | cut -f1)" -lt 5000 ]'
-uvm rmi local/host-test local/host-bad; rm -rf "$UVM_HOME/cache"
-( time uvm pull 127.0.0.1:5055/test/host:1 ) 2>&1 | tail -8
-out=$(uvm run --rm --timing 127.0.0.1:5055/test/host:1 -- /bin/zsh -c '/Volumes/uvmdata/bin/hello.sh 7' 2>&1); st=$?; echo "$out" | tail -20
-check "run: output and exit code 7 come back ($st)" '[ $st = 7 ] && grep -q "hello from macOS" <<< "$out"'
-( time uvm run --rm 127.0.0.1:5055/test/host:1 -- /usr/bin/sw_vers ) 2>&1 | tail -8
-kill $reg; rm -rf registry uvm-home
+# The rest of 029's first part: 40 programs at once as the first command of a VM on the host's files. Five starts, no network.
+. "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build || exit 1;
+unset NET; export LIMIT=60; mkdir -p log
+live() { "$H/hostbase.sh" live "$VMDIR"; }
+ask() { python3 "$B/uvmctl.py" --vsock "vm-$1" exec --timeout 40 -- /bin/sh -c "$2" 2>&1 | sed "s/^/$1: /" | cut -c1-200; }
+for f in early early-kill; do printf 'file\t%s\t/usr/local/uvm/%s\t755\n' "$W/vmm/guest/build/$f" $f; done > early.spec; export EXTRA=$PWD/early.spec; "$H/hostbase.sh" map 2> /dev/null
+early() { WEB="/usr/local/uvm/early $2" boot live-$1 live | grep "ROW\|commands wait" | cut -c1-120; tail -1 vm-live-$1/ready.json | cut -c1-900; ask live-$1 "dmesg | grep -c 'sending SIGKILL'"; down live-$1; }
+for r in 2 3 4 5; do early goes-$r $r; done; MORE_BOOT_ARGS=uvm.hold=0 UVM_VMM_KILL_UNSIGNED=1 early ends-3 3
