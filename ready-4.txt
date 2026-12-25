@@ -1,0 +1,24 @@
+ready at Fri Dec 25 11:22:38 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J10D01G1H, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 11:20:26 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 66:66:79:ab:c0:be, gateway MAC 16:9d:99:38:17:64, public address 13.105.49.130
+live-stubs {"host_time": 1798198029.048096, "t": 23.2902, "t_connected": 23.2879, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 4553952219, "listenNs": 4608218734, "nowNs": 4611726964}}
+live-stubs {"command_ms": 111.5, "status": 0, "t": 23.4047}
+rec-1 {"host_time": 1798198046.161044, "t": 5.1178, "t_connected": 5.113, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 4575568418, "listenNs": 4641025200, "nowNs": 4649545966}}
+rec-1 {"command_ms": 69.1, "status": 0, "t": 5.1878}
+live-goes-2 {"host_time": 1798198083.017407, "t": 2.9242, "t_connected": 2.9026, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2230088795, "listenNs": 2233594662, "nowNs": 2257458528}}
+live-goes-2 {"command_ms": 8218.4, "status": 0, "t": 11.1433}
+live-goes-3 {"host_time": 1798198098.043838, "t": 3.5596, "t_connected": 3.5413, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2771747270, "listenNs": 2776251199, "nowNs": 2795812545}}
+live-goes-3 {"command_ms": 8328.4, "status": 0, "t": 11.8894}
+live-goes-4 {"host_time": 1798198112.369018, "t": 3.0898, "t_connected": 3.0841, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2511014494, "listenNs": 2516248159, "nowNs": 2528291481}}
+live-goes-4 {"command_ms": 8191.6, "status": 0, "t": 11.2823}
+live-goes-5 {"host_time": 1798198126.17173, "t": 3.1648, "t_connected": 3.1552, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2528278424, "listenNs": 2536557983, "nowNs": 2548188820}}
+live-goes-5 {"command_ms": 8423.3, "status": 0, "t": 11.5893}
+live-ends-3 {"host_time": 1798198139.94254, "t": 2.8797, "t_connected": 2.8681, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2276744388, "listenNs": 2291486016, "nowNs": 2307672108}}
+live-ends-3 {"command_ms": 8169.2, "status": 0, "t": 11.0506}
+live-fsck {"host_time": 1798199230.3775, "t": 24.0514, "t_connected": 24.0496, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 23133304928, "listenNs": 23208838271, "nowNs": 23211746367}}
+live-fsck {"command_ms": 77.4, "status": 0, "t": 24.1293}
+live-1 {"host_time": 1798199270.216113, "t": 2.3758, "t_connected": 2.3715, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 1887614707, "listenNs": 1900110691, "nowNs": 1906660473}}
+live-1 {"command_ms": 139.6, "status": 0, "t": 2.5161}
+small-1 {"host_time": 1798199344.201163, "t": 3.1051, "t_connected": 3.0887, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2541007581, "listenNs": 2548089163, "nowNs": 2568192287}}
+small-1 {"command_ms": 136.7, "status": 0, "t": 3.2429}
+rec-1 {"host_time": 1798199417.899368, "t": 2.7743, "t_connected": 2.7689, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2291292511, "listenNs": 2297176314, "nowNs": 2303734348}}
+rec-1 {"command_ms": 120.9, "status": 0, "t": 2.8985}

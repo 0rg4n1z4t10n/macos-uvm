@@ -1,0 +1,85 @@
+== 34
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+MAC 16d0da22b60e 24H241 sealed: Yes made Dec 14 08:41:03 2026 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; 
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73776-039.dmg.root_hash.j185fap.im4m
+6b87b821d156627a13f6f0f2dbfa489b59a7b4264bc29966e9a8d48bef5e62e8  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73776-039.dmg.root_hash.j185fap.im4m
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73843-038.dmg.root_hash.j174ap.im4m
+1412bc2fda28d784de086ca09347c5c57e90c5b5bdb28e2fa57cda92421191f6  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73843-038.dmg.root_hash.j174ap.im4m
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73910-036.dmg.aea.x86.root_hash.j213ap.im4m
+6503febfe79bf8d923a0ab66a138edc74f025a218d86fd379a440100f6fa5a91  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73910-036.dmg.aea.x86.root_hash.j213ap.im4m
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "877796b15318556de28fdc488470118ef3e709fdeb18e299fbf6390f5b95ac43", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+Building for debugging...
+[226/231] Compiling UVMVirtualization Builder.swift
+[236/241] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (89.24s)
+real	1m52.708s

@@ -1,0 +1,19 @@
+== 30
+make: `build/hostfs' is up to date.
+/Users/runner/Library/Caches/macos-uvm/host/24H241-68b68c729221
+ROW live-goes-2    2.92 11.14 10.72 | guest: start 2.082632 process-1 1.404343 init 1.669411 mounted 2.088013 services 2
+{"command_ms": 8218.4, "status": 0, "t": 11.1433}
+live-goes-2: 0
+ROW live-goes-3    3.56 11.89 11.49 | guest: start 2.673464 process-1 1.962449 init 2.277657 mounted 2.677372 services 2
+{"command_ms": 8328.4, "status": 0, "t": 11.8894}
+live-goes-3: 0
+ROW live-goes-4    3.09 11.28 11.00 | guest: start 2.386753 process-1 1.758960 init 1.964387 mounted 2.393565 services 2
+{"command_ms": 8191.6, "status": 0, "t": 11.2823}
+live-goes-4: 0
+ROW live-goes-5    3.16 11.59 11.23 | guest: start 2.212256 process-1 1.405916 init 1.651015 mounted 2.215748 services 2
+{"command_ms": 8423.3, "status": 0, "t": 11.5893}
+live-goes-5: 0
+ROW live-ends-3    2.88 11.05 10.75 | guest: start 2.188182 process-1 1.515264 init 1.783719 mounted 2.192492 services 2
+{"command_ms": 8169.2, "status": 0, "t": 11.0506}
+live-ends-3: 25
+[exit 127 after 89 s]

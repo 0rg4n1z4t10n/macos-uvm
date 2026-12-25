@@ -1,0 +1,192 @@
+== 35
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+MAC 16d0da22b60e 24H241 sealed: Yes made Dec 14 08:41:03 2026 Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; 
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73776-039.dmg.root_hash.j185fap.im4m
+6b87b821d156627a13f6f0f2dbfa489b59a7b4264bc29966e9a8d48bef5e62e8  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73776-039.dmg.root_hash.j185fap.im4m
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73843-038.dmg.root_hash.j174ap.im4m
+1412bc2fda28d784de086ca09347c5c57e90c5b5bdb28e2fa57cda92421191f6  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73843-038.dmg.root_hash.j174ap.im4m
+-rw-r--r--  1 runner  staff  3657 Nov  5 09:04 /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73910-036.dmg.aea.x86.root_hash.j213ap.im4m
+6503febfe79bf8d923a0ab66a138edc74f025a218d86fd379a440100f6fa5a91  /System/Volumes/Preboot/9BF63B6D-A8A3-32F1-9535-868608D8A105/Firmware/141-73910-036.dmg.aea.x86.root_hash.j213ap.im4m
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+ls: stdout: Broken pipe
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+RECIPE {"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "877796b15318556de28fdc488470118ef3e709fdeb18e299fbf6390f5b95ac43", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+Building for debugging...
+[225/229] Compiling UVMVirtualization Builder.swift
+[234/241] Compiling uvm RecoveryBuilder.swift
+Build of product 'uvm' complete! (141.49s)
+real	2m46.160s
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.5 s
+layer xplain made anew from its files
+built local/plain:latest in 64.1 s
+local/plain:latest
+real	1m4.432s
+from-the-mac
+virtio-fs on /Volumes/s (AppleVirtIOFS, nodev, nosuid)
+real	0m12.039s
+PASS: -v: the guest reads the Mac's file
+PASS: -v: the Mac reads the guest's file
+from-the-mac
+/bin/sh: /Volumes/s/c: Read-only file system
+/bin/sh: /Volumes/s/a: Read-only file system
+rm: /Volumes/s/b: Read-only file system
+ended
+PASS: -v :ro: reads, and no write arrives
+live
+PASS: -v: changes arrive on both sides while the VM runs
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.3 s
+making the layer of Apple's services (code-signing) from this Mac's base
+layer xcode made anew from its files
+built local/code-signing:latest in 34.7 s
+local/code-signing:latest
+real	0m34.726s
+/sbin/launchd
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+timing: image 0.00s, clone 0.01s, start (vmm) 3.91s, boot 0.11s, command 5.75s, stop 0.57s, total 10.35s
+boot timeline: kernel at +1.61s, agent started +3.15s, agent answered +4.01s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.04 s, uvm-start to the guest agent's answer 3.77 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m10.421s
+FAIL: code-signing 1
+/sbin/launchd
+/bin/ls: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+changed: CSSMERR_TP_NOT_TRUSTED
+In architecture: x86_64
+good 1, changed 1
+timing: image 0.00s, clone 0.01s, start (vmm) 2.94s, boot 0.03s, command 5.17s, stop 0.55s, total 8.70s
+boot timeline: kernel at +1.19s, agent started +2.34s, agent answered +2.96s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.13 s, uvm-start to the guest agent's answer 2.73 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m8.761s
+FAIL: code-signing 2
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.2 s
+making the layer of Apple's services (network, disk-images) from this Mac's base
+layer xdisk made anew from its files
+built local/disk-images:latest in 27.9 s
+local/disk-images:latest
+real	0m27.967s
+timing: image 0.00s, clone 0.01s, start (vmm) 3.76s, boot 0.09s, command 6.99s, stop 0.57s, total 11.43s
+boot timeline: kernel at +1.42s, agent started +3.16s, agent answered +3.84s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.14 s, uvm-start to the guest agent's answer 3.48 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m11.636s
+FAIL: disk-images 1
+timing: image 0.00s, clone 0.01s, start (vmm) 4.61s, boot 0.09s, command 7.90s, stop 0.36s, total 13.00s
+boot timeline: kernel at +1.75s, agent started +3.79s, agent answered +4.70s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.04 s, uvm-start to the guest agent's answer 4.46 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m13.272s
+FAIL: disk-images 2
+listing this Mac's macOS (full), some seconds the first time
+base host-files:15.8.3@sha256:988089b3c832a34ed3dc5c83477e64cc2aa6f1dd99862dff85ddc32afbde0553 ready after 0.2 s
+making the layer of Apple's services (runner) from this Mac's base
+layer xrunner made anew from its files
+built local/runner:latest in 31.7 s
+local/runner:latest
+real	0m31.784s
+   4 /usr/local/uvm/uvm-init
+   2 sort
+   1 uniq
+   1 ps
+   1 head
+   1 /usr/local/uvm/uvm-net
+   1 /sbin/launchd
+   1 /bin/sh
+   1 (configd)
+timing: image 0.00s, clone 0.31s, start (vmm) 20.62s, boot 0.02s, command 3.67s, stop 0.56s, total 25.20s
+boot timeline: kernel at +18.19s, agent started +19.68s, agent answered +20.56s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.24 s, uvm-start to the guest agent's answer 20.24 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m25.255s
+FAIL: runner 1
+   4 /usr/local/uvm/uvm-init
+   2 sort
+   1 uniq
+   1 ps
+   1 head
+   1 /usr/local/uvm/uvm-net
+   1 /sbin/launchd
+   1 /bin/sh
+   1 (configd)
+timing: image 0.00s, clone 0.01s, start (vmm) 2.99s, boot 0.04s, command 3.82s, stop 0.27s, total 7.15s
+boot timeline: kernel at +1.31s, agent started +2.42s, agent answered +3.02s (macOS 15.8.3)
+uvm-vmm: uvm's own preparation 0.03 s, uvm-start to the guest agent's answer 2.90 s (try 1)
+uvm-vmm: kernel drivers: 125 left out (0 ms)
+real	0m7.259s
+FAIL: runner 2
+[exit 0 after 504 s]

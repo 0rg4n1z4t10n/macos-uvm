@@ -1,0 +1,561 @@
+PMAP: PCID enabled
+Darwin Kernel Version 24.6.0: Sun Oct 11 23:36:58 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_X86_64
+pmap_startup() delaying init/free of page nums > 0xc0000
+pmap_startup() init/release time: 249071 microsec
+pmap_startup() delayed init/release of 916100 pages
+vm_page_bootstrap: 109366 free pages, 931018 wired pages, (up to 916100 of which are delayed free)
+VM boostrap: 64 maps, 153 entries and 128 holes available
+Maximum number of VM swap files: 100
+kext submap [0x<ptr> - 0x<ptr>], kernel text [0x<ptr> - 0x<ptr>]
+"vm_compressor_mode" is 4
+VM bootstrap done: 48 maps, 113 entries and 117 holes left
+Log queues configured: slot count: 8, per-slot size: 32768, total size: 262144
+Long logs support configured: size: 16384
+OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+Firehose configured: 16 chunks, 8 io pages
+[trap_telemetry] trap_telemetry_init
+standard timeslicing quantum is 10000 us
+standard background quantum is 2500 us
+mig_table_max_displ = 54 mach_kobj_count = 379
+Darwin Image4 Extension Version 7.0.0: Sun Oct 11 23:19:27 PDT 2026; root:AppleImage4-320.100.22~2817/AppleImage4/RELEASE_X86_64
+ACPI: RSDP 0x00000000000F2400 000024 (v02 BHYVE )
+ACPI: XSDT 0x00000000000F2480 00004C (v01 BHYVE  BVXSDT   00000001 INTL 20140828)
+ACPI: APIC 0x00000000000F2500 000072 (v01 BHYVE  BVMADT   00000001 INTL 20140828)
+ACPI: FACP 0x00000000000F2A00 00010C (v05 BHYVE  BVFACP   00000001 INTL 20140828)
+ACPI: DSDT 0x00000000000F2C00 000A2D (v02 BHYVE  BVDSDT   00000001 INTL 20140828)
+ACPI: FACS 0x00000000000F2BC0 000040
+ACPI: FACS 0x00000000000F2BC0 000040
+ACPI: HPET 0x00000000000F2B40 000038 (v01 BHYVE  BVHPET   00000001 INTL 20140828)
+ACPI: MCFG 0x00000000000F2B80 00003C (v01 BHYVE  BVMCFG   00000001 INTL 20140828)
+ACPI: SSDT 0x00000000000F3800 00058A (v02 UVM    UVMCPUS  00000001 UVM  00000001)
+ACPI: 2 ACPI AML tables successfully acquired and loaded
+calling mpo_policy_init for AppleImage4
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+kern_return_t _initializeAppleMobileFileIntegrity(): signature enforcement disabled by boot-arg
+initUDIDEnforcement: /product node not found
+AMFI: queried model name from device tree: BHYVE
+calling mpo_policy_init for AMFI
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+AMFI: Booted in a VM
+calling mpo_policy_init for Sandbox
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+calling mpo_policy_init for Quarantine
+Security policy loaded: Quarantine policy (Quarantine)
+ACMTRM: initU32FromBootArg: acm_fastsim = 0xffffffff <--- not found.
+pci (build 23:13:06 Oct 11 2026), flags 0xc3080
+AppleACPICPU: ProcessorId=0 LocalApicId=0 Enabled
+AppleACPICPU: ProcessorId=1 LocalApicId=1 Enabled
+AppleACPICPU: ProcessorId=2 LocalApicId=2 Enabled
+AppleACPICPU: ProcessorId=3 LocalApicId=3 Enabled
+ASP: initializing bastion sandbox callback
+no external trust caches found (segment length is zero)
+IOAPIC: Version 0x11 Vectors 64:87
+ACPI: sleep states S5
+[addMemoryRange()] AppleVTD is not yet installed as gSystem
+[addMemoryRange()] AppleVTD is not yet installed as gSystem
+[ PCI configuration begin ]
+[IOPCIConfigurator::configure()] PCI configuration PC00
+[ PCI configuration end, bridges 1, devices 4 ]
+HPET: probeHPET() failed
+Previous shutdown cause: 3
+ACMTRM: initU32FromEDTProp: /defaults/insecure_hpr = 0x0 <--- not found.
+ACMTRM: isFastSimTarget: isFastSim = NO.
+apfs_module_start:3395: load: com.apple.filesystems.apfs, v2332.140.13, apfs-2332.140.13.704.3, 2026/10/11
+ktriage_register_subsystem_strings: set subsystem 7 strings
+ACMTRM: initU32FromEDTProp: /efi/platform/apple-coprocessor-version = 0x0 <--- not found.
+ACMTRM: getEOSDeviceType: eosDeviceType = 0.
+AppleCredentialManager: init: inited KE[1] (ready=NO AVP=NO SIM=NO SIMT=NO USESEP=NO) -> true.
+AppleCredentialManager: probe: probed KE[1] (ready=NO) -> true (score=0).
+AppleCredentialManager: start: starting KE[1] (ready=NO) -> true.
+AppleCredentialManager: initImpl: called, KE[1].
+AppleCredentialManager: initImpl: eosDeviceType=0, useOptionalSEP=NO.
+ACM: Env_SetVariableWithParams: set var[6] len=1 <00>.
+ACM: InitCredentialEngine: Global credential set created, CS[20].
+ACM: Env_SetVariableWithParams: set var[5] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[23] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[24] len=22 <4f637420313220323032362c2030313a30333a313100>.
+ACM: Env_SetDataProvider: data provider *set* for var[25].
+ACM: Env_SetDataProvider: data provider *set* for var[27].
+ACM: Env_SetDataProvider: data provider *set* for var[36].
+ACM: Env_SetDataProvider: data provider *set* for var[22].
+ACM: Env_SetDataProvider: data provider *set* for var[29].
+ACM: Env_SetVariableWithParams: set var[7] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[26] len=1 <00>.
+ACM: Env_SetVariableWithParams: set var[33] len=1 <01>.
+ACM: Env_SetVariableWithParams: set var[34] len=1 <00>.
+ACM: Env_SetDataProvider: data provider *set* for var[47].
+ACMFirstResponderKernelService: init: called, .
+ACMTRM-S: init: called, starting PersistentStore service.
+ACMTRM-A: init: called, starting TRM Analytics service.
+ACMTRM-C: init: called, starting AccessoryCache service.
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache size = 48 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: acc-cache expiration = 2592000 (default).
+ACM: TRMAccCache_SetupEmpty: called, cacheSize=48 expiration=2592000.
+ACMTRM: init: called, starting TRM service.
+ACMTRM: initU32FromBootArg: trm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_unification = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_all_policy_modes = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: trm_base_system = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: hidrm_default = 0xffffffff <--- not found.
+ACMTRM: initU32FromBootArg: hidrm_enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/hidrm-enabled = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /options/stress-rack = 0xffffffff <--- not found.
+ACMTRM: initU32FromEDTProp: /defaults/trm-profile = 0xffffffff <--- not found.
+ACMTRM: _queryConfigProfile: profile: 2 (default=2 ?boot-arg=-1 edt-prop=-1).
+ACMTRM: initU32FromBootArg: trm_profile = 0xffffffff <--- not found.
+ACMTRM: _queryConfigProfile: profile: 2 (default=2 boot-arg=-1 ?edt-prop=-1).
+ACMKernelService: initValueFromBootArgAliasesUInt32: policy mode timeout = 604800 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: grace period (bounded) timeout = 259200 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: relaxed period timeout = 259200 (default).
+ACMKernelService: initValueFromBootArgAliasesUInt32: unlocked period timeout = 86400 (default).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N* Arg=N HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=YES] (mask=0, DISABLED BY: Def=N Arg=N* HW=N DT=N Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y* Env=N Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMReACMTRM: _loadDisabledByOSEnvironment: disabled by OSEnvironment: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=10, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N* Ext=N Dev=N SEP=N SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: initU32FromEDTProp: /chosen/sepfw-load-at-boot = 0x0 <--- not found.
+ACMTRM: isSEPAvailable: isSEPAvailable = NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y* SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=110, DISABLED BY: Def=N Arg=N HW=N DT=Y Env=N Ext=N Dev=N SEP=Y SR=N* | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y* DT=Y Env=N Ext=N Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+AssertMacros: data (value: 0x0), 'external-boot' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/AppleCredentialManager/AppleCredentialManager/Services/ACMRestricteACMTRM: _loadDisabledByExternalBoot: disabled by ExternalBoot: NO.
+ACMTRM: _disableBy: [TRM ENABLED=NO] (mask=118, DISABLED BY: Def=N Arg=N HW=Y DT=Y Env=N Ext=N* Dev=N SEP=Y SR=N | MC=N DW=N CB=N GS=N CP=N BS=N MB=N SC=N AS=N IB=N DM=N).
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyTimeout = 604800.
+ACMTRM: _mapAndPublishTRM: set TRM_PolicyReason = Unrestricted(0).
+ACMTRM: _mapAndPublishTRM: set TRM_RelaxedPeriodTimeout = 259200.
+ACMTRM: _mapAndPublishTRM: set TRM_UnlockedPeriodTimeout = 86400.
+ACMTRM: _mapAndPublishTRM: set HIDRM_PolicyEnabled = False.
+ACMTRM: _mapAndPublishTRM: sending kIOMessageServicePropertyChange(#changes=5) while LOCKED(1), TRM: 604800/U(0) 4294967295/-(255) M=255/4294967295/4294967295 ---(255)/---(255) L=255 BS=255 R=255 RP=259200/255 UP=86400/255 HID=0, CUR: U(0) -(255).
+ACMLockdownModeKernelService: init: called, .
+ACMLockdownModeKernelService: init: returning, result = true.
+AppleCredentialManager: initImpl: KE[1] INITED.
+AppleCredentialManager: initImpl: returning, KE[1] -> true.
+AppleCredentialManager: startImpl: called, KE[1].
+ACMTRM: start: security.mac.acm.root_pivot_occurred sysctl registered.
+ACMLockdownModeKernelService: start: called, .
+ACMLockdownModeKernelService: start: returning, result = true.
+AppleCredentialManager: startImpl: registering notifications.
+AppleCredentialManager: startImpl: KE[1] STARTED.
+AppleCredentialManager: startImpl: returning, KE[1] -> true.
+AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+"AppleKeyStore":326:0: starting (BUILT: Oct 12 2026 01:20:50) ("normal" variant 🌽 , 1827.120.2.703.1)
+"AppleKeyStore":471:0: _sep_enabled = 0
+[AppleLockdownMode - start] started
+AppleSSE::start called
+[AppleLockdownMode - LDMShouldEnforceParity] restoreOS check passed
+AssertMacros: value (value: 0x0),  file: /AppleInternal/Library/BuildRoots/4~CakPugB_tfhAjGJjKklfuubv3HtNNSzcQd3WZ0Q/Library/Caches/com.apple.xbs/Sources/AppleSSE/AppleSSE/AppleSSE.cpp, line: 49
+AppleSSE::start returning, result = 1
+virtual bool CoreAnalyticsHub::start(IOService *)::150:CoreAnalyticsHub start
+Registered CoreAnalyticsHub functions with xnu.virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+DSMOS has arrived
+lockdown_mode: lockdown mode in nvram is off
+Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+MAC Framework successfully initialized
+"AppleKeyStore":1151:0: oy vey
+AMFI: unable to obtain local signing public key from AKS: e00002bc
+AMFI: developer mode is force enabled on this platform
+AMFI: finished: 1 1
+using 1024 buffer headers and 1024 cluster IO buffer headers
+ktriage_register_subsystem_strings: set subsystem 8 strings
+mcache: 4 CPU(s), 64 bytes CPU cache line size
+mbinit: done [96 MB total pool size, (64/32) split]
+dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless kmod start
+com.apple.AppleFSCompressionTypeZlib kmod start
+ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+com.apple.AppleFSCompressionTypeDataless load succeeded
+com.apple.AppleFSCompressionTypeZlib load succeeded
+Setting up notifier for CoreAnalyticsHub
+calling mpo_policy_init for ASP
+calling mpo_policy_initbsd for ASP
+ASP: NVRAM pointer initialized
+ASP: No recovery key set
+Security policy loaded: Apple System Policy (ASP)
+is_arv_enabled:3549: ================ ARV enabled ================
+apfs_sysctl_register:1423: done registering sysctls.
+ifnet_attach: Waiting for all kernel threads created for interface gif0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface gif0 have been scheduled at least once. Proceeding.
+skip attaching fsw to lo0 using legacy TX model
+ifnet_attach: Waiting for all kernel threads created for interface stf0 to get scheduled at least once.
+ifnet_attach: All kernel threads created for interface stf0 have been scheduled at least once. Proceeding.
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>UUID</key><string ID="2">FD99256E-F0B9-8AC7-AA5E-E3E9521562E3</string></dict>
+Got boot device = IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/scsi@3/AppleVirtIOPCITransport/AppleVirtIOBlockStorageDevice/IOBlockStorageDriver/Apple Inc. BHYVE-656C-E2C3-C1B6 Media/IOGUIDPartitionScheme/uvm@1
+BSD root: disk0s1, major 1, minor 1
+spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x1), isssd is (1)
+hfs: mounted uvm on device b(1, 1)
+ioqueue_depth = 128,   ioscale = 4
+BootCache: Root disk is an SSD, not caching
+load_init_program: attempting to load /sbin/launchd
+VM Swap Subsystem is ON
+shared_region: 0xe3e781aee585d583 [2(uvm-init)] check_np(0x7ff7b6ff1ce8) vm_shared_region_start_address() failed
+shared_region: 0xe3e781aee585d583 [2(uvm-init)] check_np(0x7ff7b6ff0c98) vm_shared_region_start_address() failed
+ASP: AMFI pointer initialized
+AMFI: [non-fatal] unable to accelerate context: uvm-net-5555494457947655865934a8bb3e309ca549fb08 | 245
+UVM-PID1 up: start 4.451511 process-1 3.719108 init 3.930758 mounted 4.454183 services 4.472007 data 4.554415 
+vnode_create_internal: alias vnode (vid = 646934368) is in state of change (start) v_flags = 0x820 v_numoutput = 0
+vnode_create_internal: alias vnode (vid = 646934368), is in state of change (end) v_flags = 0x820 v_numoutput = 0
+dns: listening on /var/run/mDNSResponder, 0 servers
+skip attaching fsw to lo0 using legacy TX model
+UVM-PID1 starting launchd at 7.103 s
+UVM-PID1 disks ended (signal 15)
+Darwin Ignition Sequence Version 1.0.0: Sun Oct 11 23:13:40 PDT 2026; root:libignition-56~62713/libignition_core/RELEASE_X86_64
+libignition: 1: arguments           :
+libignition: 1:   ignition level    : 0x5
+libignition: 1:   force dylib root  : 0x0
+libignition: 1:   halt after stage  : n/a
+libignition: 1: configuration         :
+libignition: 1:   program             : launchd.apple
+libignition: 1:   os environment      : n/a
+libignition: 1:   rd                  : n/a
+libignition: 1:   arp0                : n/a
+libignition: 1:   rp                  : n/a
+libignition: 1:   pivot src           : n/a
+libignition: 1:   root ramdisk        : 0x0
+libignition: 1:   restore             : 0x0
+libignition: 1:   root device info    : 0x0
+libignition: 1:   can haz debugger    : 0x0
+libignition: 1:   rootfs mount flags  : 0x400d001
+libignition: 1:   ecid                : 0x0
+libignition: 1:   volume group uuid   : 
+libignition: 1:   hardware target     : x86legacyap
+libignition: 1:   initproc            : 0x1
+libignition: 1:   single user         : 0x0
+libignition: 1:   userspace reboot    : 0x0
+libignition: 1:   x86 translated      : 0x0
+libignition: 1:   secure boot level   : 0x3
+libignition: 1:   os version          : n/a
+libignition: 1: parameters          :
+libignition: 1:   version           : 0x1
+libignition: 1:   argc              : 0x1
+libignition: 1:   log fd            : 0xffffffffffffffff
+libignition: 1:   platform          : 0x1
+libignition: 1: boot spec           :
+libignition: 1:   name              : local
+libignition: 1:   stage count       : 0x8
+libignition: 1:        hello: commence primary ignition
+libignition: 1:        hello: hello from launchd.apple.1
+libignition: 1:      preboot: mounting preboot
+libignition: 1: failed to lookup preboot: 25
+libignition: 1:      preboot: failed to get preboot device: 25
+libignition: 1:      preboot: ignition failed: 25
+libignition: 1: ignition boot failed: 25
+ignite() returned 25
+dyld: simulator status (/ rw: false; kernel: false, platform: false; pthread: false
+com.apple.xpc.launchd|2026-12-25 13:19:52.005368 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+com.apple.xpc.launchd|2026-12-25 13:19:52.023433 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.1~4/launchd/RELEASE_X86_64
+com.apple.xpc.launchd|2026-12-25 13:19:52.023534 <Notice>: boot-args = serial=3 -v delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.hold=0 uvm.clock=1798204784025
+com.apple.xpc.launchd|2026-12-25 13:19:52.023870 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-25 13:19:52.053669 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|2026-12-25 13:19:52.057565 (system) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:19:52.074667 (exclaves-boot) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:52.076541 (fsck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:52.076611 (mount-phase-1) <Notice>: Doing boot task
+Not booted from APFS, skipping apfs_boot_util
+com.apple.xpc.launchd|2026-12-25 13:19:55.206601 (data-protection) <Notice>: Doi[System Event] [11139300284] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+[System Event] [11139352935] [INFO] [Subsystem: launchd] [Event: fsck] Skipping boot-task
+[System Event] [11139394433] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Doing boot task
+[System Event] [11139422882] [INFO] [Subsystem: launchd] [Event: data-protection] Doing boot task
+[System Event] [11139449354] [ERROR] [Subsystem: launchd] [Event: data-protection] posix_spawn(): 86: Bad CPU type in executable
+[System Event] [11139477224] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Doing boot task
+ng boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.216199 (data-protection) <Error>: posix_spawn(): 86: Bad CPU type in executable
+com.apple.xpc.launchd|2026-12-25 13:19:55.216260 (detect-installed-roots) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.217428 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|2026-12-25 13:19:55.219722 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|2026-12-25 13:19:55.219766 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.219795 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.219824 (select-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.219850 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 2
+com.apple.xpc.launchd|2026-12-25 13:19:55.220639 <Warning>: Unable to get apfsprebootuuid
+com.apple.xpc.launchd|2026-12-25 13:19:55.220670 <Warning>: Unable to get bootuuid. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.220858 <Warning>: Unable to get apfsprebootuuid
+com.apple.xpc.launchd|2026-12-25 13:19:55.220908 <Warning>: Unable to get bootuuid. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.220934 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.220959 <Notice>: boot-mode committed: (null)
+com.apple.xpc.launchd|2026-12-25 13:19:55.221008 (auto-pivot-root) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.221050 (allow-non-platform-code) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.221090 <Notice>: allowing non-platform code now
+com.apple.xpc.launchd|2026-12-25 13:19:55.221691 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:55.824892 <Notice>: Last log repeated 1 times
+[System Event] [11766068944] [INFO] [Subsystem: launchd] [Event: select-boot-mode] Doing boot task
+[System Event] [11791285889] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+[System Event] [11812567318] [INFO] [Subsystem: launchd] [Event: auto-pivot-root] Doing boot task
+[System Event] [11835699456] [INFO] [Subsystem: launchd] [Event: allow-non-platform-code] Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.943350 <Notice>: Flushed 27 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-25 13:19:55.961766 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983200 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 13:19:55.983290 (mount-phase-2) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983343 (enable-swap) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983416 (sandbox-enable-root-translation) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983542 (rc.cdrom) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.071959 (rc.cdrom) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 13:19:56.072295 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.076572 (deferred_install) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.076618 (fips) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.251306 (keystore-init) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.251404 (cache-start) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.350788 (dirs_cleaner) <Notice>: Skippi[System Event] [12273929179] [INFO] [Subsystem: launchd] [Event: restore-datapartition] Doing boot task
+[System Event] [12273963677] [INFO] [Subsystem: launchd] [Event: restore-datapartition] optional boot task not present
+[System Event] [12273991293] [INFO] [Subsystem: launchd] [Event: mount-phase-2] Skipping boot-task
+[System Event] [12274017144] [INFO] [Subsystem: launchd] [Event: enable-swap] Skipping boot-task
+[System Event] [12274042399] [INFO] [Subsystem: launchd] [Event: sandbox-enable-root-translation] Doing boot task
+[System Event] [12274067818] [INFO] [Subsystem: launchd] [Event: rc.cdrom] Doing boot task
+[System Event] [12274093543] [INFO] [Subsystem: launchd] [Event: rc.cdrom] optional boot task not present
+[System Event] [12274119127] [INFO] [Subsystem: launchd] [Event: init-with-data-volume] Doing boot task
+[System Event] [12274144312] [INFO] [Subsystem: launchd] [Event: deferred_install] Skipping boot-task
+[System Event] [12274169217] [INFO] [Subsystem: launchd] [Event: fips] Doing boot task
+[System Event] [12274194254] [INFO] [Subsystem: launchd] [Event: keystore-init] Skipping boot-task
+[System Event] [12274219050] [INFO] [Subsystem: launchd] [Event: cache-start] Doing boot task
+[System Event] [12274244089] [INFO] [Subsystem: launchd] [Event: dirs_cleaner] Skipping boot-task
+ng boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351378 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+com.apple.xpc.launchd|2026-12-25 13:19:56.351386 (xpcroleaccountd) <Notice>: Skipping boot-task
+[System Event] [12669771191] [INFO] [Subsystem: launchd] [Event: xpcroleaccountd] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351390 (init_featureflags) <Notice>: Skipping boot-task
+[System Event] [12716585143] [INFO] [Subsystem: launchd] [Event: init_featureflags] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351394 (EndpointSecurity) <Notice>: Skipping boot-task
+[System Event] [12815881526] [INFO] [Subsystem: launchd] [Event: EndpointSecurity] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351398 (rc.server) <Notice>: Skipping boot-task
+[System Event] [12863030958] [INFO] [Subsystem: launchd] [Event: rc.server] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351401 (tzinit) <Notice>: Skipping boot-task
+[System Event] [12900636366] [INFO] [Subsystem: launchd] [Event: tzinit] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351404 (dirhelper) <Notice>: Skipping boot-task
+[System Event] [12934562578] [INFO] [Subsystem: launchd] [Event: dirhelper] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351408 (rootless-init) <Notice>: Skipping boot-task
+[System Event] [13003561590] [INFO] [Subsystem: launchd] [Event: rootless-init] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351412 (finish-demo-restore) <Notice>: Skipping boot-task
+[System Event] [13083004329] [INFO] [Subsystem: launchd] [Event: finish-demo-restore] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351874 (systemstats) <Notice>: Skipping boot-task
+[System Event] [13150948927] [INFO] [Subsystem: launchd] [Event: systemstats] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351879 (prng_seedctl) <Notice>: Skipping boot-task
+[System Event] [13222503289] [INFO] [Subsystem: launchd] [Event: prng_seedctl] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351972 (workload-properties-init) <Notice>: Skipping boot-task
+[System Event] [13279539566] [INFO] [Subsystem: launchd] [Event: workload-properties-init] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.351976 (init-exclavekit) <Notice>: Skipping boot-task
+[System Event] [13338178008] [INFO] [Subsystem: launchd] [Event: init-exclavekit] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:57.455483 <Notice>: Flushed 26 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-25 13:19:57.154343 (trial-factors-v1) <Notice>: reading known trial factors from 2 paths
+com.apple.xpc.launchd|2026-12-25 13:19:57.154348 (trial-factors-v1) <Notice>:   [0] => /System/Library/Trial/AllowedFactorsAndDefaults/KnownFactors.COREOS_FAST_PREWARMING.plist
+com.apple.xpc.launchd|2026-12-25 13:19:57.154349 (trial-factors-v1) <Notice>:   [1] => /System/Library/Trial/AllowedFactorsAndDefaults/KnownFactors.PROBABILISTIC_GUARD_MALLOC_TARGETED_COVERAGE.plist
+com.apple.xpc.launchd|2026-12-25 13:19:57.169653 (trial-factors-v1) <Notice>: reading active trial factors from /Library/Trial/NamespaceDescriptors/v2/activeLowLevelFactors.plist
+com.apple.xpc.launchd|2026-12-25 13:19:57.169715 (trial-factors-v1) <Warning>: failed to process path: /Library/Trial/NamespaceDescriptors/v2/activeLowLevelFactors.plist: No such file or directory: 2
+com.apple.xpc.launchd|2026-12-25 13:19:57.169716 (trial-factors-v1) <Error>: failed to create config from factors: 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:19:57.169721 (boot) <Notice>: Early boot complete. Continuing system boot.
+[System Event] [13754131528] [INFO] [Subsystem: launchd] [Event: boot] Early boot complete. Continuing system boot.
+com.apple.xpc.launchd|2026-12-25 13:19:57.170070 (system) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:19:57.214242 (com.github.uvm.agent) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-25 13:19:57.215805 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.agent
+com.apple.xpc.launchd|2026-12-25 13:19:57.215890 (com.github.uvm.dns) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-25 13:19:57.215902 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-25 13:19:57.215962 (com.github.uvm.net) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-25 13:19:57.215972 (system) <Notice>: pending spawn, domain in on-demand-only mode: com.github.uvm.net
+com.apple.xpc.launchd|2026-12-25 13:19:57.222489 (system) <Error>: Failed to bootstrap path: path = /System/Cryptexes/App/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:19:57.222494 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.dns.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 13:19:57.222496 (system) <Error>: Failed to bootstrap path: path = /private/var/db/ManagedConfigurationFiles/BackgroundTaskServices/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:19:57.222498 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.net.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 13:19:57.222499 (system) <Error>: Failed to bootstrap path: path = /System/Library/LaunchDaemons/com.github.uvm.agent.plist, error = 37: Operation already in progress
+com.apple.xpc.launchd|2026-12-25 13:19:57.222501 (system) <Error>: Failed to bootstrap path: path = /Library/Apple/System/Library/LaunchDaemons, error = 2: No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:19:57.222561 (system) <Critical>: No task-access server configured! The system will not get very far.
+com.apple.xpc.launchd|2026-12-25 13:19:57.222569 (system) <Notice>: exiting bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:19:57.222578 (cache-tag) <Notice>: Skipping boot-task
+[System Event] [14133144944] [INFO] [Subsystem: launchd] [Event: cache-tag] Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:57.222580 (system) <Notice>: exiting ondemand mode
+com.apple.xpc.launchd|2026-12-25 13:19:57.223242 (system/com.github.uvm.net) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.226624 (system/com.github.uvm.net) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:19:57.226629 (system/com.github.uvm.net) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:19:57.226725 (system/com.github.uvm.net) <Notice>: launching: speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.254227 (system/com.github.uvm.net [48]) <Notice>: xpcproxy spawned with pid 48
+com.apple.xpc.launchd|2026-12-25 13:19:57.254250 (system/com.github.uvm.net [48]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.254256 (system/com.github.uvm.net [48]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:19:57.254309 (system/com.github.uvm.dns) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.254320 (system/com.github.uvm.dns) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:19:57.254323 (system/com.github.uvm.dns) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:19:57.254922 (system/com.github.uvm.dns) <Notice>: launching: speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.276773 (system/com.github.uvm.dns [49]) <Notice>: xpcproxy spawned with pid 49
+com.apple.xpc.launchd|2026-12-25 13:19:57.276792 (system/com.github.uvm.dns [49]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.276796 (system/com.github.uvm.dns [49]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:19:57.276801 (system/com.github.uvm.agent) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.276815 (system/com.github.uvm.agent) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:19:57.276817 (system/com.github.uvm.agent) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:19:57.276848 (system/com.github.uvm.agent) <Notice>: launching: speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.299737 (system/com.github.uvm.agent [50]) <Notice>: xpcproxy spawned with pid 50
+com.apple.xpc.launchd|2026-12-25 13:19:57.299760 (system/com.github.uvm.agent [50]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.299778 (system/com.github.uvm.agent [50]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:19:57.300133 (system/com.github.uvm.net [48]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.300136 (system/com.github.uvm.dns [49]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.300139 (system/com.github.uvm.agent [50]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:58.626170 <Notice>: Flushed 48 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-25 13:19:57.684209 (system/com.github.uvm.net [48]) <Notice>: service state: running
+com.apple.xpc.launchd|2026-12-25 13:19:57.684212 (system/com.github.uvm.net [48]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.684225 (system/com.github.uvm.net [48]) <Notice>: Successfully spawned uvm-net[48] because speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.689436 (system/com.github.uvm.dns [49]) <Notice>: service state: running
+com.apple.xpc.launchd|2026-12-25 13:19:57.689440 (system/com.github.uvm.dns [49]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.689445 (system/com.github.uvm.dns [49]) <Notice>: Successfully spawned uvm-init[49] because speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.706304 (system/com.github.uvm.agent [50]) <Notice>: service state: running
+com.apple.xpc.launchd|2026-12-25 13:19:57.706310 (system/com.github.uvm.agent [50]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|2026-12-25 13:19:57.706315 (system/com.github.uvm.agent [50]) <Notice>: Successfully spawned uvm-init[50] because speculative
+com.apple.xpc.launchd|2026-12-25 13:19:57.735831 (pid/48 [uvm-net]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-25 13:19:57.735841 (pid/48 [uvm-net]) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:19:57.751101 (pid/49 [uvm-init]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-25 13:19:57.751119 (pid/49 [uvm-init]) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:19:57.784893 (pid/50 [uvm-init]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-25 13:19:57.784902 (pid/50 [uvm-init]) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:19:59.425985 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[155], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.427715 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = launchctl[155], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.486098 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:59.437156 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[155], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.447852 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[155], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.571861 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.573429 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.698898 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:59.698567 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.712662 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.741277 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.746385 (system) <Warning>: failed lookup: name = com.apple.cfprefsd.daemon, flags = 0x8, requestor = sw_vers[169], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.949151 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:19:59.952602 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.013507 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:59.987078 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.076038 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.077263 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.092937 (system) <Warning>: failed lookup: name = com.apple.trustd, flags = 0x8, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.139686 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = codesign[178], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.142027 (system) <Warning>: failed lookup: name = com.apple.cfprefsd.daemon, flags = 0x8, requestor = codesign[178], error = 3: No such process
+vfs_xattr: doubleagentd port not valid
+com.apple.xpc.launchd|2026-12-25 13:20:00.427132 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = chown[201], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.429116 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = chown[201], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.479526 <Notice>: Last log repeated 1 tvfs_xattr: doubleagentd port not valid
+imes
+com.apple.xpc.launchd|2026-12-25 13:20:00.457118 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[205], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.458733 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = launchctl[205], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.554561 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:00.467505 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[205], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.469173 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[205], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.470728 (system) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:00.471054 (system) <Notice>: Bootstrap by launchctl[205] for <private> succeeded (0: )
+com.apple.xpc.launchd|2026-12-25 13:20:00.471063 (system) <Notice>: exiting bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:00.492991 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = chown[209], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.494607 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = chown[209], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.709401 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:00.514580 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[212], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.516306 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = launchctl[212], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.774094 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:00.520624 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[212], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.522584 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[212], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.524588 (system) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:00.525021 (system/com.apple.MobileFileIntegrity) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:00.525026 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:20:00.525027 (system/com.apple.MobileFileIntegrity) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:20:00.525051 (system/com.apple.MobileFileIntegrity) <Notice>: launching: speculative
+com.apple.xpc.launchd|2026-12-25 13:20:00.918037 (system/com.apple.MobileFileIntvfs_xattr: doubleagentd port not valid
+egrity [214]) <Notice>: xpcproxy spawned with pid 214
+com.apple.xpc.launchd|2026-12-25 13:20:00.918191 (system/com.apple.MobileFileIntegrity [214]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:00.918194 (system/com.apple.MobileFileIntegrity [214]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:20:00.918211 (system) <Notice>: Bootstrap by launchctl[212] for <private> succeeded (0: )
+com.apple.xpc.launchd|2026-12-25 13:20:00.918355 (system) <Notice>: exiting bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:00.918529 (system/com.apple.MobileFileIntegrity [214]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:00.935203 (system/com.apple.MobileFileIntegrity [214]) <Notice>: service state: running
+com.apple.xpc.launchd|2026-12-25 13:20:00.935207 (system/com.apple.MobileFileIntegrity [214]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:00.935212 (system/com.apple.MobileFileIntegrity [214]) <Notice>: Successfully spawned amfid[214] because speculative
+com.apple.xpc.launchd|2026-12-25 13:20:00.941239 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = chown[242], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.942137 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = chown[242], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.179762 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:00.954915 (pid/214 [amfid]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-25 13:20:00.954925 (pid/214 [amfid]) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:20:00.968252 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = amfid[214], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.969479 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = amfid[214], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.994170 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = launchctl[245], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:00.995148 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = launchctl[245], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.320477 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:01.002440 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = launchctl[245], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.003341 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = launchctl[245], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.003782 (system) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:01.003952 (system/com.apple.bsd.dirhelper) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:01.003956 (system/com.apple.bsd.dirhelper) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:20:01.003957 (system/com.apple.bsd.dirhelper) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:20:01.003978 (system/com.apple.bsd.dirhelper) <Notice>: launching: speculative
+com.apple.xpc.launchd|2026-12-25 13:20:01.012304 (system/com.apple.bsd.dirhelper [248]) <Notice>: xpcproxy spawned with pid 248
+com.apple.xpc.launchd|2026-12-25 13:20:01.012325 (system/com.apple.bsd.dirhelper [248]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:01.012328 (system/com.apple.bsd.dirhelper [248]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:20:01.012343 (system) <Notice>: Bootstrap by launchctl[245] for <private> succeeded (0: )
+com.apple.xpc.launchd|2026-12-25 13:20:01.012489 (system) <Notice>: exiting bootstrap mode
+com.apple.xpc.launchd|2026-12-25 13:20:01.012512 (system/com.apple.bsd.dirhelper [248]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:01.044317 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = amfid[214], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.570535 <Notice>: Flushed 27 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-25 13:20:01.070981 (system/com.apple.bsd.dirhelper [248]) <Notice>: service state: running
+com.apple.xpc.launchd|2026-12-25 13:20:01.070985 (system/com.apple.bsd.dirhelper [248]) <Notice>: internal event: INIT, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:01.070989 (system/com.apple.bsd.dirhelper [248]) <Notice>: Successfully spawned dirhelper[248] because speculative
+com.apple.xpc.launchd|2026-12-25 13:20:01.143360 (pid/248 [dirhelper]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-25 13:20:01.143372 (pid/248 [dirhelper]) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:20:01.164043 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = dirhelper[248], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.165649 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = dirhelper[248], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:01.166912 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = dirhelper[248], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.052221 (system) <Warning>: failed lookup: name = com.apple.system.notification_center, flags = 0x9, requestor = codesign[313], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.058019 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = codesign[313], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.113892 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:20:02.067962 (system) <Warning>: failed lookup: name = com.apple.logd, flags = 0x9, requestor = codesign[313], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.074933 (system) <Warning>: failed lookup: name = com.apple.system.logger, flags = 0x9, requestor = codesign[313], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.076421 (system) <Warning>: failed lookup: name = com.apple.analyticsd, flags = 0x8, requestor = codesign[313], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.078737 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:02.078743 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:20:02.078745 (system/com.apple.trustd) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:20:02.078889 (system/com.apple.trustd) <Notice>: launching: ipc (mach)
+com.apple.xpc.launchd|2026-12-25 13:20:02.319281 (system/com.apple.trustd [316]) <Notice>: xpcproxy spawned with pid 316
+com.apple.xpc.launchd|2026-12-25 13:20:02.319458 (system/com.apple.trustd [316]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:02.319461 (system/com.apple.trustd [316]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:20:02.319475 (system/com.apple.trustd [316]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:02.374367 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[316], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:02.378068 (system/com.apple.trustd [316]) <Error>: Service could not initialize: getpwnam(_trustd), error 0x2 - No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:20:02.378084 (system/com.apple.trustd [316]) <Error>: initialization failure: 24H241: xpcproxy + 21859 [216][F0C3D138-212D-346F-9C97-A8A4BC8147A6]: 0x2
+com.apple.xpc.launchd|2026-12-25 13:20:02.378088 (system/com.apple.trustd [316]) <Notice>: internal event: INIT, code = 2
+com.apple.xpc.launchd|2026-12-25 13:20:02.380484 (system/com.apple.trustd [316]) <Notice>: xpcproxy exited due to exit(78)
+com.apple.xpc.launchd|2026-12-25 13:20:02.380492 (system/com.apple.trustd [316]) <Notice>: exited due to exit(78), ran for 300ms
+com.apple.xpc.launchd|2026-12-25 13:20:02.380496 (system/com.apple.trustd [316]) <Notice>: already handled failed init, ignoring
+com.apple.xpc.launchd|2026-12-25 13:20:02.380500 (system/com.apple.trustd [316]) <Notice>: service state: exited
+com.apple.xpc.launchd|2026-12-25 13:20:02.380505 (system/com.apple.trustd [316]) <Notice>: internal event: EXITED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:02.380509 (system) <Notice>: service inactive: com.apple.trustd
+com.apple.xpc.launchd|2026-12-25 13:20:02.380534 (system/com.apple.trustd [316]) <Notice>: service state: not running
+com.apple.xpc.launchd|2026-12-25 13:20:02.380549 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+com.apple.xpc.launchd|2026-12-25 13:20:02.380927 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:02.380951 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:20:02.380954 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+com.apple.xpc.launchd|2026-12-25 13:20:12.384158 (system/com.apple.trustd) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:20:12.384182 (system/com.apple.trustd) <Notice>: launching: ipc (mach)
+com.apple.xpc.launchd|2026-12-25 13:20:12.384705 (system/com.apple.trustd [993]) <Notice>: xpcproxy spawned with pid 993
+com.apple.xpc.launchd|2026-12-25 13:20:12.384714 (system/com.apple.trustd [993]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:12.384716 (system/com.apple.trustd [993]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:20:12.384720 (system/com.apple.trustd [993]) <Notice>: deferred event: domain spawn response: 0
+com.apple.xpc.launchd|2026-12-25 13:20:12.384724 (system/com.apple.trustd [993]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:12.404875 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[993], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:12.406119 (system/com.apple.trustd [993]) <Error>: Service could not initialize: getpwnam(_trustd), error 0x2 - No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:20:12.406124 (system/com.apple.trustd [993]) <Error>: initialization failure: 24H241: xpcproxy + 21859 [216][F0C3D138-212D-346F-9C97-A8A4BC8147A6]: 0x2
+com.apple.xpc.launchd|2026-12-25 13:20:12.406127 (system/com.apple.trustd [993]) <Notice>: internal event: INIT, code = 2
+com.apple.xpc.launchd|2026-12-25 13:20:12.408817 (system/com.apple.trustd [993]) <Notice>: xpcproxy exited due to exit(78)
+com.apple.xpc.launchd|2026-12-25 13:20:12.408823 (system/com.apple.trustd [993]) <Notice>: exited due to exit(78), ran for 23ms
+com.apple.xpc.launchd|2026-12-25 13:20:12.408826 (system/com.apple.trustd [993]) <Notice>: already handled failed init, ignoring
+com.apple.xpc.launchd|2026-12-25 13:20:12.408829 (system/com.apple.trustd [993]) <Notice>: service state: exited
+com.apple.xpc.launchd|2026-12-25 13:20:12.408834 (system/com.apple.trustd [993]) <Notice>: internal event: EXITED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:12.408837 (system) <Notice>: service inactive: com.apple.trustd
+com.apple.xpc.launchd|2026-12-25 13:20:12.408850 (system/com.apple.trustd [993]) <Notice>: service state: not running
+com.apple.xpc.launchd|2026-12-25 13:20:12.408862 (system/com.apple.trustd) <Notice>: Service only ran for 0 seconds. Pushing respawn out by 10 seconds.
+com.apple.xpc.launchd|2026-12-25 13:20:12.409391 (system/com.apple.trustd) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:12.409415 (system/com.apple.trustd) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-25 13:20:12.409418 (system/com.apple.trustd) <Notice>: service spawn deferred by 10 seconds due to throttle
+com.apple.xpc.launchd|2026-12-25 13:20:22.415730 (system/com.apple.trustd) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-25 13:20:22.416150 (system/com.apple.trustd) <Notice>: launching: ipc (mach)
+com.apple.xpc.launchd|2026-12-25 13:20:22.417055 (system/com.apple.trustd [1709]) <Notice>: xpcproxy spawned with pid 1709
+com.apple.xpc.launchd|2026-12-25 13:20:22.417068 (system/com.apple.trustd [1709]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:22.417071 (system/com.apple.trustd [1709]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-25 13:20:22.417077 (system/com.apple.trustd [1709]) <Notice>: deferred event: domain spawn response: 0
+com.apple.xpc.launchd|2026-12-25 13:20:22.417084 (system/com.apple.trustd [1709]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+com.apple.xpc.launchd|2026-12-25 13:20:22.426938 (system) <Warning>: failed lookup: name = com.apple.system.opendirectoryd.libinfo, flags = 0x8, requestor = xpcproxy[1709], error = 3: No such process
+com.apple.xpc.launchd|2026-12-25 13:20:22.428500 (system/com.apple.trustd [1709]) <Error>: Service could not initialize: getpwnam(_trustd), error 0x2 - No such file or directory
+com.apple.xpc.launchd|2026-12-25 13:20:22.428506 (system/com.apple.trustd [1709]) <Error>: initialization failure: 24H241: xpcproxy + 21859 [216][F0C3D138-212D-346F-9C97-A8A4BC8147A6]: 0x2
+com.apple.xpc.launchd|2026-12-25 13:20:22.428510 (system/com.apple.trustd [1709]) <Notice>: internal event: INIT, code = 2
+com.apple.xpc.launchd|2026-12-25 13:20:22.430339 (system/com.apple.trustd [1709]) <Notice>: xpcproxy exited due to exit(78)
+com.apple.xpc.launchd|2026-12-25 13:20:22.430345 (system/

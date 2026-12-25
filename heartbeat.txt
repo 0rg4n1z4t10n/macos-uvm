@@ -1,0 +1,14 @@
+13:30:49
+System-wide memory free percentage: 89%
+Pages free:                             1895402.
+Pages wired down:                        383611.
+Pages stored in compressor:                  92.
+Pages occupied by compressor:                44.
+/dev/disk1s5s1   325Gi    10Gi    93Gi    11%    426k  980M    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+43966 955556 224.4   00:15 /Users/runner/work/macos-uvm/macos-uvm/out/w-src/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridg
+  990  82024   0.9   20:50 /Users/runner/actions-runner/cached/bin/Runner.Worker spawnclient 143 146
+  592   2800   0.8   21:47 /usr/libexec/taskgated
+ 3799   1396   0.3   20:03 /bin/bash vmm/ci/live.sh
+  963  34080   0.1   20:55 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd490187037
+ps: stdout: Broken pipe

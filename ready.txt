@@ -1,0 +1,16 @@
+ready at Fri Dec 25 13:10:48 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J4174G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 13:08:03 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 0a:22:0a:49:3f:05, gateway MAC 16:9d:99:f7:63:64, public address 13.105.117.64
+live-1 {"host_time": 1798204644.627876, "t": 5.5469, "t_connected": 5.5426, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 3391130588, "listenNs": 3396405173, "nowNs": 3400709934}}
+live-1 {"command_ms": 130.6, "status": 0, "t": 5.6786}
+small-1 {"host_time": 1798204685.61528, "t": 3.0809, "t_connected": 3.0703, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2529200205, "listenNs": 2534061242, "nowNs": 2549429261}}
+small-1 {"command_ms": 234.8, "status": 0, "t": 3.3175}
+rec-1 {"host_time": 1798204724.942495, "t": 4.5348, "t_connected": 4.5288, "guest": {"event": "ready", "version": 1, "pid": 8, "startNs": 2322388164, "listenNs": 2337108086, "nowNs": 2342740078}}
+rec-1 {"command_ms": 70.5, "status": 0, "t": 4.606}
+live-2 {"host_time": 1798204746.013158, "t": 4.6447, "t_connected": 4.6326, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 3459938816, "listenNs": 3464453925, "nowNs": 3504306646}}
+live-2 {"command_ms": 157.6, "status": 0, "t": 4.8036}
+live-serial {"host_time": 1798204788.965995, "t": 5.448, "t_connected": 5.4244, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 4697376061, "listenNs": 4725831418, "nowNs": 4751231355}}
+live-serial {"command_ms": 374.1, "status": 0, "t": 5.8234}
+live-w1 {"host_time": 1798205415.781315, "t": 3.0326, "t_connected": 3.0206, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2446348068, "listenNs": 2454347095, "nowNs": 2471056678}}
+live-w1 {"command_ms": 206.5, "status": 0, "t": 3.2397}
+small-w1 {"host_time": 1798205438.504868, "t": 4.4462, "t_connected": 4.4434, "guest": {"event": "ready", "version": 1, "pid": 9, "startNs": 2174519357, "listenNs": 2180388819, "nowNs": 2184749815}}
+small-w1 {"command_ms": 134.9, "status": 0, "t": 4.5817}

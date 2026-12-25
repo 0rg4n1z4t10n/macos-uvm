@@ -1,0 +1,111 @@
+== 32
+make: `build/hostfs' is up to date.
+<key>basesystem-shutdown</key>
+<key>PerformInBaseSystem</key>
+<string>/usr/libexec/rc.basesystem_shutdown</string>
+after the userspace pivot & reboot, os_variant_is_basesystem() should not be true
+BaseSystem environment starting.
+basesystem-shutdown
+PerformInBaseSystem
+System/Volumes/BaseSystem
+
+real	4m56.980s
+user	2m22.686s
+sys	2m22.984s
+      74
+/Library/MobileInstallation
+/System/Installation
+/System/Installation/CDIS/Recovery Springboard.app/Contents/Resources
+/System/Installation/CDIS/launchprogresswindow
+/System/Installation/CDIS/macOS Installer.app/Contents/MacOS/macOS Installer
+/System/Installation/Packages/Extras/MacOSXInstaller.choiceChanges
+/System/Installation/Packages/Extras/minstallconfig.xml
+/System/Installation/Packages/OSInstall.mpkg
+/System/Library/BaseSystem
+/System/Library/PrivateFrameworks/Installation.framework/Resources/SearchTools
+/System/Library/PrivateFrameworks/MobileInstallation.framework/MobileInstallation
+/System/Library/PrivateFrameworks/MobileInstallation.framework/Support/appinstalld
+/System/Library/PrivateFrameworks/MobileInstallation.framework/Versions/A/MobileInstallation
+/System/Library/PrivateFrameworks/QuickLookNonBaseSystem.framework/Versions/A/QuickLookNonBaseSystem
+/com.apple.recovery.boot/BaseSystem.dmg
+/var/mobile/Library/SMS/CKAppInstallationWatcher.plist
+== in recovery only:
+/System/Installation
+/System/Installation/CDIS/Recovery Springboard.app/Contents/Resources
+/System/Installation/CDIS/launchprogresswindow
+/System/Library/BaseSystem
+/System/Volumes/macOS
+/Users/runner/Library/Caches/macos-uvm/host/24H241-c52071af80ca
+/Users/runner/Library/Caches/macos-uvm/host/24H241-95309230deb9
+/Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/ci/lib.sh: line 23: 43233 Terminated: 15          ${NET:+sudo} python3 "$B/uvmctl.py" --vsock "$dir" wait-ready --t0 "$dir/t0" --timeout "${LIMIT:-100}" -- ${WEB:-${FIRST:-/bin/sh} -c true} > "$dir/ready.json" 2> "$dir/ready.err"
+grep: vm-live-marks/vmm.err: No such file or directory
+tail: vm-live-marks/serial.log: No such file or directory
+ROW live-marks     - - - | guest: agent 
+live-marks: uvmctl: cannot connect to vm-live-marks/vsock/connect: No such file or directory
+live-marks: uvmctl: cannot connect to vm-live-marks/vsock/connect: No such file or directory
+/Users/runner/work/macos-uvm/macos-uvm/out/cmd-32.sh: line 28: vm-live-marks/serial.log: No such file or directory
+cp: vm-live-marks/serial.log: No such file or directory
+ROW live-fsck      24.05 24.13 23.64 | guest: start 22.96679
+live-fsck: uvmctl: nobody is listening in the guest (connection closed without an answer)
+live-fsck: uvmctl: cannot connect to vm-live-fsck/vsock/connect: Connection refused
+com.apple.xpc.launchd|2026-12-25 11:47:11.903566 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+com.apple.xpc.launchd|2026-12-25 11:47:11.925985 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.1~4/launchd/RELEASE_X86_64
+com.apple.xpc.launchd|2026-12-25 11:47:11.926080 <Notice>: boot-args = serial=3 -v delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.hold=0 uvm.clock=1798199207030
+com.apple.xpc.launchd|2026-12-25 11:47:11.935841 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|2026-12-25 11:47:11.936907 (system) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 11:47:11.985427 (exclaves-boot) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:11.986329 (fsck) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:12.318941 (mount-phase-1) <Notice>: Doing boot task
+Not booted from APFS, skipping apfs_boot_util
+com.apple.xpc.launchd|2026-12-25 11:47:16.817872 (data-protection) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.843707 (data-protection) <Error>: posix_spawn(): 86: Bad CPU type in executable
+com.apple.xpc.launchd|2026-12-25 11:47:16.843835 (detect-installed-roots) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.843985 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|2026-12-25 11:47:16.844037 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 11:47:16.844084 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 11:47:16.844133 (select-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.844197 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 2
+com.apple.xpc.launchd|2026-12-25 11:47:16.844257 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.844321 <Notice>: boot-mode committed: (null)
+com.apple.xpc.launchd|2026-12-25 11:47:16.844371 (auto-pivot-root) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.844434 (allow-non-platform-code) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:16.844486 <Notice>: allowing non-platform code now
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30359089673] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30396870216] [INFO] [Subsystem: launchd] [Event: fsck] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30437937779] [INFO] [Subsystem: launchd] [Event: mount-phase-1] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30491560076] [INFO] [Subsystem: launchd] [Event: data-protection] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30554361605] [ERROR] [Subsystem: launchd] [Event: data-protection] posix_spawn(): 86: Bad CPU type in executable
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30642391785] [INFO] [Subsystem: launchd] [Event: detect-installed-roots] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+com.apple.xpc.launchd|2026-12-25 11:47:17.609150 <Notice>: Last log repeated 1 times
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30843198273] [INFO] [Subsystem: launchd] [Event: select-boot-mode] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30939428316] [INFO] [Subsystem: launchd] [Event: commit-boot-mode] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [30992480757] [INFO] [Subsystem: launchd] [Event: auto-pivot-root] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+[System Event] [31031215217] [INFO] [Subsystem: launchd] [Event: allow-non-platform-code] Doing boot task
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+com.apple.xpc.launchd|2026-12-25 11:47:18.011521 <Notice>: Flushed 21 logs [limit: 20]
+launchd.log: open(/private/var/log/com.apple.xpc.launchd/launchd.log): 62
+com.apple.xpc.launchd|2026-12-25 11:47:18.074878 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 11:47:18.103969 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 11:47:18.104401 (mount-phase-2) <Notice>: Doing boot task
+AMFI: [non-fatal] unable to accelerate context: com.apple.mount_hfs | 245
+[exit 1 after 399 s]

@@ -1,0 +1,32 @@
+== 25
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+Building for debugging...
+[218/221] Compiling UVMVirtualization Builder.swift
+[221/233] Compiling uvm InstanceCommands.swift
+[222/233] Compiling uvm Main.swift
+[223/233] Compiling uvm QEMUBackend.swift
+[224/233] Compiling uvm DirectBootSession.swift
+[225/233] Compiling uvm HostBase.swift
+[226/233] Compiling uvm ImageCommands.swift
+[228/233] Compiling uvm RecoveryBase.swift
+[229/233] Compiling uvm RecoveryBuilder.swift
+[230/233] Compiling uvm RunCommand.swift
+[231/236] Compiling uvm ServiceLayerMaker.swift
+[232/236] Compiling uvm VMMBackend.swift
+[233/236] Compiling uvm Version.swift
+Build of product 'uvm' complete! (134.25s)
+real	2m33.899s
+image-bad/uvm.yaml:from: host
+image-mine/uvm.yaml:from: host
+listing this Mac's macOS (full), some seconds the first time
+uvm: error: bash /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/hostbase.sh map full failed (status 1): 							<key>Label</key>
+							<dict>
+--
+			<key>Label</key>
+			<string>com.github.uvm.agent</string>
+
+real	0m2.540s
+user	0m1.642s
+sys	0m0.326s
+FAIL: build from the host's macOS
+[exit 1 after 187 s]

@@ -1,0 +1,180 @@
+== 29
+make: `build/hostfs' is up to date.
+-rw-r--r--  1 root  admin  2179789 Nov  5 07:31 /System/Library/xpc/launchd.plist
+	<key>AppExtensions</key> 6
+	<key>SystemLibraryTreeState</key> 1
+	<key>LaunchDaemons</key> 845
+	<key>AppExtensions</key>
+	<key>AppExtensions</key>
+	<dict>
+		<key>/System/Library/CoreServices/AskToMessagesHost.app/Contents/Extensions/AskToExtensi
+		<dict>
+			<key>_executablePath</key>
+			<key>_infoPlist</key>
+			<dict>
+				<key>CFBundleExecutable</key>
+				<key>CFBundleIdentifier</key>
+				<key>CFBundleName</key>
+				<key>CFBundlePackageType</key>
+				<key>CFBundleVersion</key>
+				<key>EXAppExtensionAttributes</key>
+				<dict>
+	<key>AppRemovalServices</key>
+	<key>AppRemovalServices</key>
+	<key>LaunchDaemons</key>
+	<key>Symlinks</key>
+	<key>Symlinks</key>
+	<dict>
+		<key>/System/Library/CoreServices/AddPrinter.app/Contents/Frameworks/PMBrowser.framework
+		<key>/System/Library/CoreServices/Certificate Assistant.app/Contents/Frameworks/Certific
+		<key>/System/Library/CoreServices/MTLReplayer.app/Contents/Frameworks/MTLReplayControlle
+		<key>/System/Library/Frameworks/AGL.framework/AGL</key>
+		<key>/System/Library/Frameworks/AVFAudio.framework/AVFAudio</key>
+		<key>/System/Library/Frameworks/AVFoundation.framework/AVFoundation</key>
+		<key>/System/Library/Frameworks/AVKit.framework/AVKit</key>
+		<key>/System/Library/Frameworks/AVRouting.framework/AVRouting</key>
+		<key>/System/Library/Frameworks/Accelerate.framework/Accelerate</key>
+		<key>/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framew
+		<key>/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framew
+		<key>/System/Library/Frameworks/Accessibility.framework/Accessibility</key>
+	<key>SystemLibraryTreeState</key>
+	<key>SystemLibraryTreeState</key>
+	<dict>
+		<key>/System/Library/CoreServices/AddPrinter.app/Contents/Frameworks/PMBrowser.framework
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/CoreServices/Certificate Assistant.app/Contents/Frameworks/Certific
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/CoreServices/MTLReplayer.app/Contents/Frameworks/MTLReplayControlle
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/Frameworks/AGL.framework/Versions/A/AGL</key>
+		<dict>
+			<key>_serviceBundles</key>
+	<key>VersionNumber</key>
+	<key>VersionNumber</key>
+
+real	0m3.058s
+user	0m1.661s
+sys	0m0.952s
+9
+  "AppExtensions" => {
+  "AppRemovalServices" => {
+  "LaunchDaemons" => {
+  "Symlinks" => {
+  "SystemLibraryTreeState" => {
+  "VersionNumber" => 7
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-71c773e770e7 made in 20 s:  "disk": {"volume": "DB2D64E7-AB17-8259-B774-2ACD9820A3CE", "disk": 24678752256, "files": 291566, "folders": 157933, "links": 15246, "hostBytes": 23526461966, "ownBytes": 153223231, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 18}, "system": "226b7ebfbc5f2d51a66ffb2bb85db0bd1ee92e7224e658ca6767e7bab2533fde"}}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-71c773e770e7
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "full", "system": "226b7ebfbc5f2d51a66ffb2bb85db0bd1ee92e7224e658ca6767e7bab2533fde", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+
+real	0m2.639s
+user	0m1.449s
+sys	0m0.960s
+9
+  "AppExtensions" => {
+  "AppRemovalServices" => {
+  "LaunchDaemons" => {
+  "Symlinks" => {
+  "SystemLibraryTreeState" => {
+  "VersionNumber" => 7
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+/Users/runner/Library/Caches/macos-uvm/host/24H241-54b761727da1 made in 5 s:  "disk": {"volume": "A823B789-1806-87B8-9E49-5A59ADD0B296", "disk": 7380254720, "files": 31597, "folders": 7753, "links": 1160, "hostBytes": 7256685063, "ownBytes": 31398447, "changed": ["libnetwork"], "leftOut": {"private": 85, "names": 0}, "system": "39a9a7b8813d0fb9236df9e0401a90b72770cac967ef54db073d5f30c880c1d1"}}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-54b761727da1
+{"kind": "host-recipe", "macOS": "15.8.3", "build": "24H241", "arch": "x86_64", "files": "small", "system": "39a9a7b8813d0fb9236df9e0401a90b72770cac967ef54db073d5f30c880c1d1", "kernel": "de0a024929af4cb287b0933a8ef854e137b08d7fdb1c2c3fe1d1348904dbeb9c"}
+/Users/runner/Library/Caches/macos-uvm/host/24H241-71c773e770e7
+
+real	0m0.121s
+user	0m0.070s
+sys	0m0.055s
+/Users/runner/Library/Caches/macos-uvm/host/24H241-55bd561b18cf
+/Users/runner/Library/Caches/macos-uvm/host/24H241-55bd561b18cf:
+boot-uuid
+boot.kc
+disk.map
+image.json
+spec
+
+/Users/runner/Library/Caches/macos-uvm/host/24H241-71c773e770e7:
+boot-uuid
+boot.kc
+cache-in-parts
+disk.map
+image.json
+spec
+ROW live-1         3.32 3.46 3.05 | guest: start 2.460519 process-1 1.663073 init 1.953428 mounted 2.466215 services 2.485070 data 2.556168 agent start 2.564281 listen 2.568380 now 2.585530
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW one-1          4.03 4.12 3.82 | guest: start 3.384746 process-1 1.629904 init 1.893448 mounted 3.387491 services 3.404513 data 3.452499 agent start 3.460428 listen 3.466091 now 3.475110
+kcboot: kext list 222462 bytes, was 4326396 (31 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW small-1        3.10 3.19 2.89 | guest: start 2.334441 process-1 1.552578 init 1.766582 mounted 2.340272 services 2.375845 data 2.449526 agent start 2.463158 listen 2.474589 now 2.523043
+kcboot: kext list 222462 bytes, was 4326396 (36 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW rec-1          2.75 2.82 2.60 | guest: start 2.156321 process-1 1.531254 init 1.713182 mounted 2.159155 services 2.174314 data 2.210150 agent start 2.215400 listen 2.221558 now 2.226381
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW live-2         3.34 3.52 3.20 | guest: start 2.589053 process-1 1.839204 init 2.035324 mounted 2.593278 services 2.616736 data 2.697763 agent start 2.708597 listen 2.714012 now 2.718641
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+live-2: jobs: 3, apple's:      411, processes:       12
+live-2: uvmctl: agent connection closed before the command finished
+live-2: uvmctl: cannot connect to vm-live-2/vsock/connect: Connection refused
+ROW one-2          4.39 4.47 4.18 | guest: start 3.753264 process-1 1.971268 init 2.238242 mounted 3.756444 services 3.773506 data 3.808995 agent start 3.813679 listen 3.818869 now 3.824986
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+one-2: jobs: 3, apple's:      411, processes:       12
+one-2: uvmctl: agent connection closed before the command finished
+one-2: uvmctl: cannot connect to vm-one-2/vsock/connect: Connection refused
+ROW small-2        2.86 3.09 2.78 | guest: start 2.180144 process-1 1.495802 init 1.703832 mounted 2.184548 services 2.202225 data 2.291570 agent start 2.298507 listen 2.307448 now 2.315423
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+small-2: jobs: 3, apple's:      411, processes:       12
+small-2: uvmctl: agent connection closed before the command finished
+small-2: uvmctl: cannot connect to vm-small-2/vsock/connect: Connection refused
+ROW rec-2          2.79 2.88 2.67 | guest: start 2.248736 process-1 1.667303 init 1.858120 mounted 2.251740 services 2.266662 data 2.312870 agent start 2.319685 listen 2.327273 now 2.342443
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+rec-2: jobs: 3, apple's:      169, processes:       12
+rec-2: launchd after 100 tries: /sbin/launchd.apple
+rec-2:   PID  PPID COMM
+rec-2:     1     0 /sbin/launchd.apple
+rec-2:     8     1 /usr/local/uvm/uvm-init
+rec-2:    10     1 /usr/local/uvm/uvm-net
+rec-2:    11     1 /usr/local/uvm/uvm-init
+rec-2:    16     8 /bin/sh
+rec-2:    69     1 /usr/local/uvm/uvm-net
+rec-2:    72     1 /usr/local/uvm/uvm-init
+rec-2:    74     1 /usr/local/uvm/uvm-init
+rec-2:  1133    10 /usr/libexec/configd
+rec-2:  1134    16 ps
+rec-2:  1135    16 head
+rec-2: still answers, process 1: /sbin/launchd.apple
+/Users/runner/Library/Caches/macos-uvm/host/24H241-4d4a820a68d9
+ROW live-ends-1    3.28 11.43 11.01 | guest: start 2.455944 process-1 1.713096 init 1.957046 mounted 2.461377 services 2
+{"command_ms": 8143.9, "status": 0, "t": 11.4266}
+live-ends-1: 21
+ROW live-goes-1    3.13 11.39 11.08 | guest: start 2.267837 process-1 1.574799 init 1.793130 mounted 2.274948 services 2
+{"command_ms": 8261.1, "status": 0, "t": 11.3892}
+live-goes-1: 0
+ROW live-ends-2    3.21 11.32 11.00 | guest: start 2.317566 process-1 1.548745 init 1.761887 mounted 2.322770 services 2
+{"command_ms": 8112.0, "status": 0, "t": 11.324}
+live-ends-2: 25

@@ -1,0 +1,24 @@
+== 33
+make: `build/hostfs' is up to date.
+/Users/runner/Library/Caches/macos-uvm/host/24H241-f41f60ccabf6
+/Users/runner/Library/Caches/macos-uvm/host/24H241-1c3891af89d9
+ROW live-1         2.38 2.52 2.25 | guest: start 1.765783 pr
+live-1: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+live-1: after: /sbin/launchd.apple, 3 lines about our jobs,       12 processes, 24H241
+live-1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-1: In architecture: x86_64
+live-1: codesign -v without trustd: 1
+live-1: trustd: 0
+live-1: MobileFileIntegrity: 0
+live-1: uvmctl: timed out
+ROW small-1        3.11 3.24 2.94 | guest: start 2.440978 pr
+small-1: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+small-1: after: /sbin/launchd.apple, 3 lines about our jobs,       11 processes, 24H241
+small-1: /bin/ls: unknown error -2147409622=ffffffff8001212a
+small-1: In architecture: x86_64
+small-1: codesign -v without trustd: 1
+small-1: trustd: 0
+small-1: MobileFileIntegrity: 0
+small-1: uvmctl: timed out
+ROW rec-1          2.77 2.90 2.73 | guest: start 2.221806 pr
+rec-1: before: /System/Library/BaseSystem/, process 1 /sbin/launchd

@@ -1,0 +1,120 @@
+== 27
+make: `build/hostfs' is up to date.
+-rw-r--r--  1 root  admin  2179789 Nov  5 07:31 /System/Library/xpc/launchd.plist
+	<key>AppExtensions</key> 6
+	<key>SystemLibraryTreeState</key> 1
+	<key>LaunchDaemons</key> 845
+	<key>AppExtensions</key>
+	<key>AppExtensions</key>
+	<dict>
+		<key>/System/Library/CoreServices/AskToMessagesHost.app/Contents/Extensions/AskToExtensi
+		<dict>
+			<key>_executablePath</key>
+			<key>_infoPlist</key>
+			<dict>
+				<key>CFBundleExecutable</key>
+				<key>CFBundleIdentifier</key>
+				<key>CFBundleName</key>
+				<key>CFBundlePackageType</key>
+				<key>CFBundleVersion</key>
+				<key>EXAppExtensionAttributes</key>
+				<dict>
+	<key>AppRemovalServices</key>
+	<key>AppRemovalServices</key>
+	<key>LaunchDaemons</key>
+	<key>Symlinks</key>
+	<key>Symlinks</key>
+	<dict>
+		<key>/System/Library/CoreServices/AddPrinter.app/Contents/Frameworks/PMBrowser.framework
+		<key>/System/Library/CoreServices/Certificate Assistant.app/Contents/Frameworks/Certific
+		<key>/System/Library/CoreServices/MTLReplayer.app/Contents/Frameworks/MTLReplayControlle
+		<key>/System/Library/Frameworks/AGL.framework/AGL</key>
+		<key>/System/Library/Frameworks/AVFAudio.framework/AVFAudio</key>
+		<key>/System/Library/Frameworks/AVFoundation.framework/AVFoundation</key>
+		<key>/System/Library/Frameworks/AVKit.framework/AVKit</key>
+		<key>/System/Library/Frameworks/AVRouting.framework/AVRouting</key>
+		<key>/System/Library/Frameworks/Accelerate.framework/Accelerate</key>
+		<key>/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framew
+		<key>/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framew
+		<key>/System/Library/Frameworks/Accessibility.framework/Accessibility</key>
+	<key>SystemLibraryTreeState</key>
+	<key>SystemLibraryTreeState</key>
+	<dict>
+		<key>/System/Library/CoreServices/AddPrinter.app/Contents/Frameworks/PMBrowser.framework
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/CoreServices/Certificate Assistant.app/Contents/Frameworks/Certific
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/CoreServices/MTLReplayer.app/Contents/Frameworks/MTLReplayControlle
+		<dict>
+			<key>_serviceBundles</key>
+		<key>/System/Library/Frameworks/AGL.framework/Versions/A/AGL</key>
+		<dict>
+			<key>_serviceBundles</key>
+	<key>VersionNumber</key>
+	<key>VersionNumber</key>
+find: ./Library/Application Support/Apple/ParentalControls/Users: Permission denied
+find: ./private/etc/cups/certs: Permission denied
+find: ./private/var/install: Permission denied
+find: ./private/var/ma: Permission denied
+find: ./private/var/spool/mqueue: Permission denied
+find: ./private/var/spool/postfix/saved: Permission denied
+find: ./private/var/spool/postfix/trace: Permission denied
+find: ./private/var/spool/postfix/defer: Permission denied
+find: ./private/var/spool/postfix/flush: Permission denied
+find: ./private/var/spool/postfix/deferred: Permission denied
+find: ./private/var/spool/postfix/corrupt: Permission denied
+find: ./private/var/spool/postfix/public: Permission denied
+find: ./private/var/spool/postfix/private: Permission denied
+find: ./private/var/spool/postfix/incoming: Permission denied
+find: ./private/var/spool/postfix/active: Permission denied
+find: ./private/var/spool/postfix/maildrop: Permission denied
+find: ./private/var/spool/postfix/hold: Permission denied
+find: ./private/var/spool/postfix/bounce: Permission denied
+find: ./private/var/spool/cups: Permission denied
+find: ./private/var/jabberd: Permission denied
+find: ./private/var/audit: Permission denied
+find: ./private/var/root: Permission denied
+find: ./private/var/lib/postfix: Permission denied
+find: ./private/var/db/appinstalld: Permission denied
+find: ./private/var/db/diskimagesiod: Permission denied
+find: ./private/var/db/locationd: Permission denied
+find: ./private/var/db/modelmanagerd: Permission denied
+find: ./private/var/db/terminus: Permission denied
+find: ./private/var/db/sysdiagnose/com.apple.sysdiagnose: Permission denied
+find: ./private/var/db/analyticsd: Permission denied
+find: ./private/var/db/rmd: Permission denied
+find: ./private/var/db/knowledgegraphd: Permission denied
+find: ./private/var/db/coreml: Permission denied
+find: ./private/var/db/nsurlsessiond: Permission denied
+find: ./private/var/db/fpsd: Permission denied
+find: ./private/var/db/hidd: Permission denied
+find: ./private/var/db/installcoordinationd: Permission denied
+find: ./private/var/db/geod: Permission denied
+find: ./private/var/db/reportmemoryexception: Permission denied
+find: ./private/var/db/Sandbox: Permission denied
+find: ./private/var/db/lockdown: Permission denied
+find: ./private/var/db/biome: Permission denied
+find: ./private/var/db/datadetectors: Permission denied
+find: ./private/var/db/cmiodalassistants: Permission denied
+find: ./private/var/db/com.apple.xpc.roleaccountd.staging: Permission denied
+find: ./private/var/db/dslocal/nodes/Default: Permission denied
+find: ./private/var/db/nearbyd: Permission denied
+find: ./private/var/db/mmaintenanced: Permission denied
+find: ./private/var/db/timed: Permission denied
+find: ./private/var/db/applepay: Permission denied
+find: ./private/var/db/darwindaemon: Permission denied
+find: ./private/var/db/securityagent: Permission denied
+find: ./private/var/db/accessoryupdater: Permission denied
+find: ./private/var/db/ConfigurationProfiles/Store: Permission denied
+find: ./private/var/db/caches/opendirectory: Permission denied
+find: ./private/var/at/tabs: Permission denied
+find: ./private/var/at/tmp: Permission denied
+find: ./private/var/backups: Permission denied
+find: ./private/var/agentx: Permission denied
+
+real	0m1.367s
+user	0m0.936s
+sys	0m0.435s
+[exit 1 after 59 s]

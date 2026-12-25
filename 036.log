@@ -1,0 +1,21 @@
+== 36
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/Library/Caches/macos-uvm/host/24H241-ab169549ec54
+/Users/runner/Library/Caches/macos-uvm/host/24H241-425c86113966
+ROW live-w1        3.03 3.24 2.97 | guest: start 2.314701 pr
+
+real	0m4.738s
+/dev/disk0s1 on / (hfs, local, noatime)
+devfs on /dev (devfs, local, nobrowse)
+virtio-fs on /src (AppleVirtIOFS, nodev, nosuid)
+virtio-fs on /System/Volumes/Data/opt/ro (AppleVirtIOFS, nodev, nosuid)
+/dev/disk0s1    29Gi    23Gi   5.7Gi    81%    465k  4.3G    0%   /
+from-the-mac
+314572800 bytes transferred in 9.632941 secs (32655946 bytes/sec)
+mine
+ls: /.hotfiles*: No such file or directory
+PASS: live-w1: a shared folder at /src, both ways
+PASS: live-w1: :ro at /opt/ro
+PASS: live-w1: files in /usr/local
+655600 -rw-------  1 runner  staff  31126548118 Dec 25 13:30 vm-live-w1/disk.writes
+ROW small-w1       4.45 4.58 3.96 | guest: start 2.058440 pr

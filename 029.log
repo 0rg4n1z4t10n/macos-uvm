@@ -1,0 +1,75 @@
+== 29
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+  allow-non-platform-code                     | Block PerformAfterUserspaceReboot PerformInBaseSystem
+  auearlyboot                                auearlyboot --early-boot | PerformAfterUserspaceReboot PerformInBaseSystem
+  auto-pivot-root                             | Block PerformInBaseSystem
+  basesystem-shutdown                        /usr/libexec/rc.basesystem_shutdown | 
+  Bootstrap                                   | ChildDefaults Paths SafeBootPaths SafeBootUserPaths UserPaths
+  cache-start                                BootCacheControl start | AllowCrash PerformAfterUserspaceReboot PerformInBaseSystem
+  cache-tag                                  BootCacheControl tag | 
+  commit-boot-mode                            | Block PerformAlways
+  darwinos-boot-task                         /usr/libexec/darwinos-boot-task | RequireSuccess
+  data-protection                            /usr/libexec/init_data_protection | AssumeSingleUserSuccess PerformInBaseSystem RequireSuccess
+  deferred_install                           /private/var/install/deferred_install | PerformAfterUserspaceReboot RebootOnSuccess RequireSuccess
+  detect-installed-roots                      | Block PerformInBaseSystem
+  dirhelper                                  dirhelper -machineBoot | PerformAfterUserspaceReboot RequireSuccess
+  dirs_cleaner                               dirs_cleaner /tmp /var/run | PerformAfterUserspaceReboot RequireRun RequireSuccess
+  enable-swap                                 | Block PerformAfterUserspaceReboot PerformInBaseSystem
+  EndpointSecurity                           /usr/libexec/endpointsecurityd --init | PerformAfterUserspaceReboot RequireSuccess
+  exclaves-boot                               | Block PerformInBaseSystem PerformInRestore
+  finish-demo-restore                        /Library/Apple/usr/libexec/finish_demo_restore | PerformAfterUserspaceReboot RequireSuccess
+  finish-obliteration                        mobile_obliterator --init | AllowCrash RebootOnExitCode
+  fips                                       /usr/libexec/cc_fips_test | PerformAfterUserspaceReboot PerformInBaseSystem RequireRun RequireSuccess
+  fsck                                       fsck -qL -R 1 | RequireRun RequireSuccess SkipInNetBoot
+  fsck-safe                                  fsck -fy | RequireSuccess SkipInNetBoot
+  init_featureflags                          init_featureflags --boot | PerformAfterUserspaceReboot
+  init-exclavekit                            /usr/libexec/init_exclavekit --init | PerformAfterUserspaceReboot PerformInBaseSystem
+  init-with-data-volume                       | Block PerformAlways
+  keystore-init                              /usr/libexec/applekeystored --init | PerformAfterUserspaceReboot
+  mount-phase-1                              mount -P 1 | AssumeSingleUserSuccess PerformInBaseSystem RequireRun RequireSuccess SkipInNetBoot
+  mount-phase-2                              mount -P 2 | AssumeSingleUserSuccess PerformAfterUserspaceReboot RequireRun RequireSuccess SkipInNetBoot
+  not read: not well-formed (invalid token): line 3, column 21
+  pre-reboot                                 /usr/libexec/mantashutdownhelper | 
+  prng_seedctl                               /usr/libexec/prng_seedctl | AllowCrash PerformAfterUserspaceReboot
+  rc.cdrom                                   rc.cdrom | PassLaunchBootModeAsArgument PerformAfterUserspaceReboot PerformInBaseSystem
+  rc.netboot                                 rc.netboot init | RequireSuccess
+  rc.server                                  /etc/rc.server | AllowCrash PerformAfterUserspaceReboot
+  rc.trampoline                              /System/Library/CoreServices/rc.trampoline | AllowCrash PerformAfterUserspaceReboot
+  restore-datapartition                      /usr/libexec/rc.temporaryDataVolume | PerformAfterUserspaceReboot PerformInBaseSystem PerformInRestore RequireSuccess
+  rootless-init                              rootless-init -b | AllowCrash PerformAfterUserspaceReboot
+  sandbox-enable-root-translation             | Block PerformAfterUserspaceReboot PerformInBaseSystem
+  select-boot-mode                            | Block PerformAfterUserspaceReboot PerformInBaseSystem
+  shutdown_installer_tasks                   /private/var/install/shutdown_installer_tasks | PerformAfterUserspaceReboot RequireSuccess
+  shutdown-stall                             spindump -shutdownstall 2 -timelimit 5 | 
+  systemstats                                /usr/libexec/systemstats_boot | AllowCrash PerformAfterUserspaceReboot
+  tzinit                                     /usr/libexec/tzinit | PerformAfterUserspaceReboot RequireSuccess
+  workload-properties-init                    | Block
+  xpcroleaccountd                            xpcroleaccountd -boot | PerformAfterUserspaceReboot
+file	/usr/bin/true	/usr/libexec/cc_fips_test	755
+file	/usr/bin/true	/usr/libexec/endpointsecurityd	755
+file	/usr/bin/true	/usr/libexec/init_data_protection	755
+file	/usr/bin/true	/usr/libexec/tzinit	755
+ROW live-1         - - - | guest: agent 
+live-1: uvmctl: nobody is listening in the guest (connection closed without an answer)
+tail: illegal offset -- +: Invalid argument
+-- live-1: vtblk: write to bad offset/size 42/1 vtblk: write to bad offset/size 43/1 
+ROW live-stubs     23.29 23.40 4.95 | guest: start 4.408781 
+live-stubs: uvmctl: the guest stopped answering: cannot connect to vm-live-stubs/vsock/connect: Connection refused
+tail: illegal offset -- +: Invalid argument
+-- live-stubs: vtblk: write to bad offset/size 43/1 kcboot: the check of the library cache's signature is on 
+ROW rec-1          5.12 5.19 5.00 | guest: start 4.514430 pr
+rec-1:   PID  PPID COMM
+rec-1:     1     0 /sbin/launchd.apple
+rec-1:     8     1 /usr/local/uvm/uvm-init
+rec-1:    10     1 /usr/local/uvm/uvm-net
+rec-1:    11     1 /usr/local/uvm/uvm-init
+rec-1:    16     8 /bin/sh
+rec-1:    84     1 /usr/local/uvm/uvm-net
+rec-1:    94     1 /usr/local/uvm/uvm-init
+rec-1:    96     1 /usr/local/uvm/uvm-init
+rec-1:   406    16 ps
+rec-1:   407    16 head
+rec-1:   408    10 <defunct>
+tail: illegal offset -- +: Invalid argument
+-- rec-1: vtblk: write to bad offset/size 42/1 vtblk: write to bad offset/size 43/1 
+[exit 127 after 300 s]

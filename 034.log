@@ -1,0 +1,188 @@
+== 34
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+/Users/runner/Library/Caches/macos-uvm/host/24H241-5b0378473937
+/Users/runner/Library/Caches/macos-uvm/host/24H241-10c162ad046e
+ROW live-1         5.55 5.68 5.02 | guest: start 3.038599 pr
+live-1: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+live-1: after: /sbin/launchd.apple, 0 lines about our jobs,       13 processes, 24H241
+live-1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-1: In architecture: x86_64
+live-1: codesign -v without: 1, 3 halves of a second
+live-1: Bootstrap failed: 141: Reentrancy avoided
+live-1: trustd: 141
+live-1: Bootstrap failed: 141: Reentrancy avoided
+live-1: MobileFileIntegrity: 141
+live-1: Bootstrap failed: 141: Reentrancy avoided
+live-1: bsd.dirhelper: 141
+live-1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-1: In architecture: x86_64
+live-1: codesign -v with: 1, 1 halves of a second
+live-1:   PID  PPID STAT COMM
+live-1:     1     0 Ss   /sbin/launchd.apple
+live-1:     9     1 Ss   /usr/local/uvm/uvm-init
+live-1:    11     1 Ss   /usr/local/uvm/uvm-net
+live-1:    12     1 Ss   /usr/local/uvm/uvm-init
+live-1:    32     9 Ss   /bin/sh
+live-1:    58     1 Ss   /usr/local/uvm/uvm-net
+live-1:    61     1 Ss   /usr/local/uvm/uvm-init
+live-1:    62     1 Ss   /usr/local/uvm/uvm-init
+live-1:  1341    32 R    ps
+live-1:  1342    11 R    /usr/libexec/configd
+live-1:  1343    32 R    tail
+ROW small-1        3.08 3.32 3.03 | guest: start 2.401224 pr
+small-1: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+small-1: after: /sbin/launchd.apple, 3 lines about our jobs,       12 processes, 24H241
+small-1: /bin/ls: unknown error -2147409622=ffffffff8001212a
+small-1: In architecture: x86_64
+small-1: codesign -v without: 1, 1 halves of a second
+small-1: trustd: 0
+small-1: MobileFileIntegrity: 0
+small-1: bsd.dirhelper: 0
+small-1: /bin/sh: line 1:   361 Terminated: 15          codesign -v /bin/ls
+small-1: codesign -v with: 143, 40 halves of a second
+small-1:   PID  PPID STAT COMM
+small-1:     1     0 Ss   /sbin/launchd.apple
+small-1:    11     1 Ss   /usr/local/uvm/uvm-net
+small-1:    12     1 Ss   /usr/local/uvm/uvm-init
+small-1:    46     1 Ss   /usr/local/uvm/uvm-net
+small-1:    47     1 Ss   /usr/local/uvm/uvm-init
+small-1:    48     1 Ss   /usr/local/uvm/uvm-init
+small-1:   218    48 Ss   /bin/sh
+small-1:   294     1 Ss   /usr/libexec/dirhelper
+small-1:  1652    11 R    /usr/libexec/configd
+small-1:  1653   218 R    ps
+small-1:  1654   218 S    tail
+small-1: 46	0	com.github.uvm.net
+small-1: 48	0	com.github.uvm.agent
+small-1: -	78	com.apple.trustd
+small-1: 294	0	com.apple.bsd.dirhelper
+small-1: -	-11	com.apple.MobileFileIntegrity
+small-1: 47	0	com.github.uvm.dns
+ROW rec-1          4.53 4.61 2.99 | guest: start 2.237933 pr
+rec-1: before: /System/Library/BaseSystem/, process 1 /sbin/launchd
+rec-1: after: /sbin/launchd.apple, 3 lines about our jobs,       12 processes, 24H241
+rec-1: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+rec-1: In architecture: x86_64
+rec-1: codesign -v without: 1, 1 halves of a second
+rec-1: trustd: 0
+rec-1: MobileFileIntegrity: 0
+rec-1: bsd.dirhelper: 0
+rec-1: codesign -v with: 0, 4 halves of a second
+rec-1:    10     1 Ss   /usr/local/uvm/uvm-net
+rec-1:    11     1 Ss   /usr/local/uvm/uvm-init
+rec-1:    57     1 Ss   /usr/local/uvm/uvm-net
+rec-1:    58     1 Ss   /usr/local/uvm/uvm-init
+rec-1:    59     1 Ss   /usr/local/uvm/uvm-init
+rec-1:   119    59 Ss   /bin/sh
+rec-1:   181     1 Ss   /usr/libexec/amfid
+rec-1:   190     1 Ss   /usr/libexec/dirhelper
+rec-1:   219     1 Ss   /usr/libexec/trustd
+rec-1:   271   119 R    ps
+rec-1:   272   119 S    tail
+rec-1:   273    10 R    /usr/libexec/configd
+rec-1: 57	0	com.github.uvm.net
+rec-1: 59	0	com.github.uvm.agent
+rec-1: 219	0	com.apple.trustd
+rec-1: 190	0	com.apple.bsd.dirhelper
+rec-1: 181	0	com.apple.MobileFileIntegrity
+rec-1: 58	0	com.github.uvm.dns
+ROW live-2         4.64 4.80 4.41 | guest: start 3.350275 pr
+live-2: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+live-2: after: /sbin/launchd.apple, 3 lines about our jobs,       13 processes, 24H241
+live-2: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-2: In architecture: x86_64
+live-2: codesign -v without: 1, 2 halves of a second
+live-2: trustd: 0
+live-2: MobileFileIntegrity: 0
+live-2: bsd.dirhelper: 0
+live-2: /bin/sh: line 1:   176 Terminated: 15          codesign -v /bin/ls
+live-2: codesign -v with: 143, 40 halves of a second
+live-2:     1     0 Ss   /sbin/launchd.apple
+live-2:    11     1 Ss   /usr/local/uvm/uvm-net
+live-2:    12     1 Ss   /usr/local/uvm/uvm-init
+live-2:    42     1 Ss   /usr/local/uvm/uvm-net
+live-2:    43     1 Ss   /usr/local/uvm/uvm-init
+live-2:    44     1 Ss   /usr/local/uvm/uvm-init
+live-2:    62    44 Ss   /bin/sh
+live-2:   122     1 Ss   /usr/libexec/amfid
+live-2:   129     1 Ss   /usr/libexec/dirhelper
+live-2:  1198    11 R    /usr/libexec/configd
+live-2:  1199    62 R    ps
+live-2:  1200    62 R    tail
+live-2: 42	0	com.github.uvm.net
+live-2: 44	0	com.github.uvm.agent
+live-2: -	78	com.apple.trustd
+live-2: 129	0	com.apple.bsd.dirhelper
+live-2: 122	0	com.apple.MobileFileIntegrity
+live-2: 43	0	com.github.uvm.dns
+ROW live-serial    5.45 5.82 5.48 | guest: start 4.451511 pr
+live-serial: before: ls: /System/Library/BaseSystem/: No such file or directory, process 1 /sbin/launchd
+live-serial: after: /sbin/launchd.apple, 3 lines about our jobs,       12 processes, 24H241
+live-serial: /bin/ls: CSSMERR_TP_NOT_TRUSTED
+live-serial: In architecture: x86_64
+live-serial: codesign -v without: 1, 1 halves of a second
+live-serial: trustd: 0
+live-serial: MobileFileIntegrity: 0
+live-serial: bsd.dirhelper: 0
+live-serial: /bin/sh: line 1:   313 Terminated: 15          codesign -v /bin/ls
+live-serial: codesign -v with: 143, 40 halves of a second
+live-serial:     1     0 Rs   /sbin/launchd.apple
+live-serial:    11     1 Ss   /usr/local/uvm/uvm-net
+live-serial:    12     1 Ss   /usr/local/uvm/uvm-init
+live-serial:    48     1 Ss   /usr/local/uvm/uvm-net
+live-serial:    49     1 Ss   /usr/local/uvm/uvm-init
+live-serial:    50     1 Ss   /usr/local/uvm/uvm-init
+live-serial:   154    50 Ss   /bin/sh
+live-serial:   214     1 Ss   /usr/libexec/amfid
+live-serial:   248     1 Ss   /usr/libexec/dirhelper
+live-serial:  1721   154 R    ps
+live-serial:  1722   154 S    tail
+live-serial:  1723    11 R    /usr/libexec/configd
+live-serial: 48	0	com.github.uvm.net
+live-serial: 50	0	com.github.uvm.agent
+live-serial: -	78	com.apple.trustd
+live-serial: 248	0	com.apple.bsd.dirhelper
+live-serial: 214	0	com.apple.MobileFileIntegrity
+live-serial: 49	0	com.github.uvm.dns
+com.apple.xpc.launchd|2026-12-25 13:19:52.005368 <Notice>: hello, launchd UUID: 6D9282B3-0734-3635-9737-88BDE5C1F4C9
+com.apple.xpc.launchd|2026-12-25 13:19:52.023433 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Oct 12 01:36:31 PDT 2026; root:libxpc_executables-2894.140.12.706.1~4/launchd/RELEASE_X86_64
+com.apple.xpc.launchd|2026-12-25 13:19:52.023534 <Notice>: boot-args = serial=3 -v delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.hold=0 uvm.clock=1798204784025
+com.apple.xpc.launchd|2026-12-25 13:19:52.023870 <Notice>: BaseSystem environment starting.
+com.apple.xpc.launchd|2026-12-25 13:19:52.053669 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|2026-12-25 13:19:52.057565 (system) <Notice>: created
+com.apple.xpc.launchd|2026-12-25 13:19:52.074667 (exclaves-boot) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:52.076541 (fsck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:52.076611 (mount-phase-1) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.206601 (data-protection) <Notice>: Doi[System Event] [11139300284] [INFO] [Subsystem: launchd] [Event: exclaves-boot] Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.216199 (data-protection) <Error>: posix_spawn(): 86: Bad CPU type in executable
+com.apple.xpc.launchd|2026-12-25 13:19:55.216260 (detect-installed-roots) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.217428 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|2026-12-25 13:19:55.219722 <Notice>: No cookie from system volume
+com.apple.xpc.launchd|2026-12-25 13:19:55.219766 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.219795 <Warning>: Unable to get boot-object-path. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.219824 (select-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.219850 <Error>: fsctl(APFSIOC_GET_DEV_BY_ROLE) error: 2
+com.apple.xpc.launchd|2026-12-25 13:19:55.220639 <Warning>: Unable to get apfsprebootuuid
+com.apple.xpc.launchd|2026-12-25 13:19:55.220670 <Warning>: Unable to get bootuuid. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.220858 <Warning>: Unable to get apfsprebootuuid
+com.apple.xpc.launchd|2026-12-25 13:19:55.220908 <Warning>: Unable to get bootuuid. Giving up
+com.apple.xpc.launchd|2026-12-25 13:19:55.220934 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.220959 <Notice>: boot-mode committed: (null)
+com.apple.xpc.launchd|2026-12-25 13:19:55.221008 (auto-pivot-root) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.221050 (allow-non-platform-code) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.221090 <Notice>: allowing non-platform code now
+com.apple.xpc.launchd|2026-12-25 13:19:55.221691 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:55.824892 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-25 13:19:55.943350 <Notice>: Flushed 27 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-25 13:19:55.961766 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983200 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 13:19:55.983290 (mount-phase-2) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983343 (enable-swap) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983416 (sandbox-enable-root-translation) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:55.983542 (rc.cdrom) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.071959 (rc.cdrom) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-25 13:19:56.072295 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-25 13:19:56.076572 (deferred_install) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-25 13:19:56.076618 (fips) <Notice>: Doing boot task
+cut: stdout: Broken pipe
+[exit 1 after 578 s]
