@@ -281,7 +281,7 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 	config.cmdline = cmdline ? cmdline : "";
 	if (secure()) {
 		config.cmdline = stock_checks(config.cmdline);
-		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on, code signing decided by AMFI, no network driver change; a base made without "
+		fprintf(stderr, "kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, no network driver change; a base made without "
 		    "mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)\n");
 	} else if (weakens_unless("UVM_VMM_AMFI") && strstr(config.cmdline, "amfi") == NULL &&
 	    asprintf(&line, "%s%samfi_get_out_of_my_way=1", config.cmdline, *config.cmdline != '\0' ? " " : "") > 0)
@@ -1452,8 +1452,9 @@ prepared:
 	ba->FSBFrequency = FSB_FREQUENCY;
 	ba->pciConfigSpaceBaseAddress = 0xe0000000;
 	ba->pciConfigSpaceEndBusNumber = 255;
-	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. */
-	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0 : 0xfef;
+	/* UVM_VMM_CSR: System Integrity Protection's flags; 0xfef turns it off, so that a changed system volume and our process 1 run. SECURE's 0x2
+	 * leaves all of it on but the protection of system files, without which AMFI refuses our process 1, signed ad hoc (session 110). */
+	ba->csrActiveConfig = getenv("UVM_VMM_CSR") != NULL && *getenv("UVM_VMM_CSR") != '\0' ? (uint32_t)strtoul(getenv("UVM_VMM_CSR"), NULL, 0) : secure() ? 0x2 : 0xfef;
 	ba->Video.v_display = 2;
 	ba->KC_hdrs_vaddr = mh_vm;
 

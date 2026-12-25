@@ -1,1 +1,1 @@
-first=110  setup=""  # why SECURE starts did not answer: four SIP settings with kernel messages
+first=114  setup=""  # SECURE with SIP 0x2: the network through configd, two programs AMFI has to refuse

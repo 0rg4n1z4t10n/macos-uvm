@@ -698,14 +698,14 @@ A release should be checked once on a normal Mac, or in a VM with all of it on, 
 
 | It switches back | It doesn't yet |
 |---|---|
-| S1: SIP on, all of it | S3: the check of Apple's signature on the kernel |
+| S1: SIP on, all of it but the protection of system files (`csr-active-config` 0x2; `UVM_VMM_CSR` sets another). With that protection on too, AMFI refuses our process 1, which is signed ad hoc, and the kernel panics before anything runs (session 110, 25 Dec: 0 and 0x800 panic, 0x2 and 0x802 start) | S3: the check of Apple's signature on the kernel; S6: our process 1, so the protection of system files |
 | S5: `NETKEY` is ignored. On a disk made with `mkbase.sh`'s `SECURE=1`, start scripts add `uvm.net=0 uvm.launchd=1`: Apple's launchd takes over as soon as our services run, and Apple's `configd` names the card and gets the address, `mDNSResponder` looks names up (jobs from `recovery/jobs.sh`, our agent kept as a job). On any other disk nothing can name the card, so the VM has **no network** | S4: the random kernel address |
 | AMFI decides about each program as on a Mac: the VMM doesn't add `amfi_get_out_of_my_way=1`, its default since 25 Dec (`UVM_VMM_AMFI=1` does the same alone) | S2, S6, S7, S9 and S10 are part of the disk image. `SECURE=1` for `mkbase.sh` makes the HFS+ disk with `CACHE_HASHES=all LIBNETWORK=1` (S7 and S9, and a signature in one part) and marks it with `secure-base`; a secure start on a disk without that mark says which checks stay off and goes on. Apple's own signature needs an APFS disk with `RESIGN=0`, Apple's launchd `PID1=` |
 | S11: no page records put off, so the limit for locked memory stays Apple's | S8: left as it is, as the check is back on before the first command; so the default disk starts with it too |
 | S12 | |
 | boot arguments that turn checks off (`amfi…`, `-amfi…`, `cs_enforcement_disable`, `cs_debug`, `-no_compat_check`) are dropped; none is a default today | |
 
-- With SIP on it isn't known whether our base starts at all, as its system files are changed and process 1 is ours.
+- With all of SIP on our base doesn't start: AMFI refuses process 1 (`/sbin/launchd` is our `uvm-init`, signed ad hoc) while system files are protected. Apple's launchd as process 1 (`PID1=` on an APFS disk) would be the way to all of SIP.
 - A VM folder that was made from an APFS image with `NETKEY` keeps its changed kernel file. Make the folder again for a secure start.
 - The way back to Apple's kernel: `get-basesystem.sh` checks Apple's signature on the recovery image's chunklist and every chunk against the image (`chunklist.py`), and `mkbase.sh` writes `kernel-origin` beside the base with the image's SHA-256, the result of that check and the SHA-256 of the kernel collection as Apple made it, before any change. With `SECURE=1` a signature that doesn't match stops the base. The S3 check at start, done by Apple's boot loader on a Mac, isn't done by our loader.
 - Hostfs keeps Apple's restricted mark (`SF_RESTRICTED`) on the files it writes (Apple silicon thread's patch, 25 Dec), as the kernel wants it on the library cache with SIP on.
