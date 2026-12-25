@@ -1,0 +1,39 @@
+#!/bin/bash
+# The commpage's first write (UVM_VMM_COMMPAGE, vmm/hv/src/lib/firmware/kcboot.c): the kernel panics when time runs out between the page's address and that write.
+# Usage: VMM=uvm-vmm-core test-commpage.sh WORKDIR [ROUNDS]    WORKDIR holds kernel and init. Env: RAW=1 for a kernel up to 10.15, CROWD (starts at once)
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd -P) work=$(cd "$1" && pwd -P) rounds=${2:-20} crowd=${CROWD:-32} failed=0
+out=$(mktemp -d)
+trap 'rm -r "$out"' EXIT
+export SECS=60 MEM=2048 UVM_VMM_CPU_MODEL=${UVM_VMM_CPU_MODEL:-306a9}
+one() { "$here/../boot/vmm-try.sh" "$work" "$work/init" "debug=8" > "$1" 2>&1; }
+# count NAME WANTED-STARTS LOG...
+count() {
+	local name=$1 wanted=$2 good panics
+	shift 2
+	good=$(grep -la "UVM-INIT done" "$@" | wc -l) panics=$(grep -la "panic(cpu" "$@" | wc -l)
+	echo "$name: $good of $# started, $panics panicked"
+	[ "$wanted" = any ] || [ "$good" = "$wanted" ] || { failed=1; echo "FAIL  wanted $wanted"; tail -n 5 "$1"; }
+}
+
+for smp in 1 4; do
+	for on in 0 1; do
+		for ((i = 0; i < rounds; i++)); do SMP=$smp UVM_VMM_COMMPAGE=$on UVM_VMM_COMMPAGE_TEST=30 one "$out/held$smp$on-$i"; done
+		count "held for 30 ms, $smp processors, UVM_VMM_COMMPAGE=$on" $((on * rounds)) "$out/held$smp$on-"*
+	done
+done
+grep -ahoE "panic\(cpu .{0,90}" "$out"/held10-0 | head -1
+
+for ((i = 0; i < rounds; i++)); do UVM_VMM_COMMPAGE_TEST=0 one "$out/width-$i"; done
+echo "how long the first writes take, us (32-bit page):"
+grep -ahoE "first writes took [0-9.]+" "$out"/width-* | awk '{ print $4 }' | sort -n | paste -sd' '
+
+for on in 0 1; do
+	for ((round = 0; round < 6; round++)); do
+		for ((i = 0; i < crowd; i++)); do UVM_VMM_COMMPAGE=$on one "$out/crowd$on-$round-$i" & done
+		wait
+	done
+	count "$crowd at once, not held, UVM_VMM_COMMPAGE=$on" "$([ $on = 1 ] && echo $((6 * crowd)) || echo any)" "$out/crowd$on-"*
+done
+grep -ahoE "commpages' first writes.*" "$out"/crowd1-* | head -3
+exit $failed
