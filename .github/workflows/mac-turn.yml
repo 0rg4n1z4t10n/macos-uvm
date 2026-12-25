@@ -1,0 +1,35 @@
+name: Mac turn
+
+# Put before a job that needs a Mac, which then `needs` it: whose turn it is (vmm/ci/mac_desk.py). A run that has to wait
+# ends here, so that it holds no runner, and reads as cancelled; the Mac desk (session-watch.yml) starts it again.
+on:
+  workflow_call:
+    inputs:
+      stream:
+        description: One of the names in mac_desk.py's ORDER
+        type: string
+        required: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  turn:
+    name: Mac turn ${{ inputs.stream }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/ci
+      - id: turn
+        run: vmm/ci/mac_desk.py turn "$STREAM"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAM: ${{ inputs.stream }}
+      - name: Waits for its turn without a runner
+        if: steps.turn.outputs.park
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel" && sleep 600
+        env:
+          GH_TOKEN: ${{ github.token }}
