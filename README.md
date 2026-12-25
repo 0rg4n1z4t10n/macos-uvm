@@ -116,10 +116,15 @@ uvm push ghcr.io/ORG/hello:1
   `/Volumes/uvmwork`, fresh at every start. A layer with `writable: true` is instead
   given to each VM as its own clone, read-write, thrown away when the VM stops; such an
   image gets no `/Volumes/uvmwork`.
-- `services: [runner]` names layers of Apple's services by recipe (`vmm/recovery/services`).
+- The base starts none of Apple's services, even after the switch to Apple's launchd
+  (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
+  aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:
+  `services: [runner]` names layers of Apple's services by recipe (`vmm/recovery/services`),
+  and `services: [all]` gives every job of recovery's list.
   Each Mac makes them from its own base and keeps them in its cache; an image carries
   only the names, `uvm pull` makes them again, and `uvm push` refuses an image that
-  holds one. They are attached read-only at every start, after the image's own layers.
+  holds one. They are attached read-only at every start, after the image's own layers,
+  and launchd loads them when it takes over.
 - Build steps run in the VM through the agent; every step's layer is cached.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.

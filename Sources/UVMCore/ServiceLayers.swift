@@ -6,6 +6,8 @@ import Foundation
 public enum ServiceLayers {
     public static let volumeName = "uvm-services"
     public static let order = 10
+    /// Not a file: every job the base keeps switched off, recovery's full list (vmm/hostbase/base-spec.sh).
+    public static let all = "all"
     static let fields: Set<String> = ["why", "needs", "jobs", "own", "commands", "try", "cost"]
 
     public struct Recipe: Equatable, Sendable {
@@ -36,9 +38,12 @@ public enum ServiceLayers {
 
     public static func recipe(_ name: String, in recipes: URL) throws -> Recipe {
         try validate(names: [name])
+        if name == all {
+            return Recipe(why: "every job of Apple's that the base keeps switched off", needs: [], jobs: [], own: [], commands: [])
+        }
         let url = recipes.appendingPathComponent(name + ".json")
         guard let data = try? Data(contentsOf: url) else {
-            throw UVMError("no service recipe \(name); there are " + available(in: recipes).joined(separator: ", "), code: .notFound)
+            throw UVMError("no service recipe \(name); there are " + (available(in: recipes) + [all]).joined(separator: ", "), code: .notFound)
         }
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               Set(object.keys).isSubset(of: fields), let why = object["why"] as? String, !why.isEmpty
@@ -71,19 +76,25 @@ public enum ServiceLayers {
 
     /// Apple's jobs of a mounted system by label: LaunchDaemons first, then those a base keeps switched off.
     public static func appleJobs(root: URL) -> [String: URL] {
+        jobs(in: "LaunchDaemons", root: root).merging(switchedOff(root: root)) { first, _ in first }
+    }
+
+    /// The jobs a base keeps switched off, by label: all of recovery's for the direct-boot base.
+    public static func switchedOff(root: URL) -> [String: URL] {
+        jobs(in: "LaunchDaemons.uvm-disabled", root: root)
+    }
+
+    private static func jobs(in folder: String, root: URL) -> [String: URL] {
         var jobs: [String: URL] = [:]
-        let fm = FileManager.default
-        for folder in ["LaunchDaemons", "LaunchDaemons.uvm-disabled"] {
-            let dir = root.appendingPathComponent("System/Library/\(folder)")
-            let names = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasSuffix(".plist") }.sorted()
-            for name in names {
-                let url = dir.appendingPathComponent(name)
-                guard let data = try? Data(contentsOf: url),
-                      let job = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-                      let label = job["Label"] as? String, jobs[label] == nil
-                else { continue }
-                jobs[label] = url
-            }
+        let dir = root.appendingPathComponent("System/Library/\(folder)")
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasSuffix(".plist") }.sorted()
+        for name in names {
+            let url = dir.appendingPathComponent(name)
+            guard let data = try? Data(contentsOf: url),
+                  let job = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                  let label = job["Label"] as? String, jobs[label] == nil
+            else { continue }
+            jobs[label] = url
         }
         return jobs
     }
@@ -98,11 +109,17 @@ public enum ServiceLayers {
     @discardableResult
     public static func make(root: URL, out: URL, names: [String], recipes: URL, volume: String = volumeName) throws -> [String] {
         let fm = FileManager.default
-        let all = try resolve(names, in: recipes)
-        let chosen = try all.map { ($0, try recipe($0, in: recipes)) }
+        let chosen = try resolve(names, in: recipes).map { ($0, try recipe($0, in: recipes)) }
         let found = appleJobs(root: root)
         var labels: [String] = []
-        for (_, r) in chosen { for label in r.jobs where !labels.contains(label) { labels.append(label) } }
+        for (name, r) in chosen {
+            var wanted = r.jobs
+            if name == all {
+                wanted = switchedOff(root: root).keys.sorted()
+                if wanted.isEmpty { throw UVMError("services: all: the base keeps no jobs switched off (System/Library/LaunchDaemons.uvm-disabled)", code: .notFound) }
+            }
+            for label in wanted where !labels.contains(label) { labels.append(label) }
+        }
         let missing = labels.filter { found[$0] == nil }
         if !missing.isEmpty { throw UVMError("the base has no job " + missing.joined(separator: ", "), code: .notFound) }
         guard !fm.fileExists(atPath: out.path) else { throw UVMError.alreadyExists(out.path) }
@@ -148,10 +165,15 @@ public enum ServiceLayers {
     }
 
     /// What makes two service layers the same: Apple's file the base is made of (its job files are Apple's, whatever
-    /// uvm's recipe for the base), the recipes with their needs, and every file those recipes take.
+    /// uvm's recipe for the base), the recipes with their needs, and every file those recipes take. For `all`, which
+    /// jobs the base keeps switched off is uvm's recipe's choice, so that recipe counts too.
     public static func cacheKey(base: BaseImage, names: [String], recipes: URL) throws -> String {
         var parts = ["service-layer/1", volumeName, base.kind, base.sha256]
         for name in try resolve(names, in: recipes) {
+            if name == all {
+                parts.append(all + ":" + base.recipe)
+                continue
+            }
             let r = try recipe(name, in: recipes)
             parts.append(name + ":" + Digest.sha256(try Data(contentsOf: recipes.appendingPathComponent(name + ".json"))))
             for f in r.own + r.commands {

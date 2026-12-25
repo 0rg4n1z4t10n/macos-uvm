@@ -26,13 +26,13 @@ field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 make_base() { # KIND WHAT DIR
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
-  "$here/base-spec.sh" "$2" > "$new/spec"
+  WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
     "$hostfs" copy "$new/disk.map" "$new/disk.img"
     { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
       xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
-    rm "$new/disk.map"
+    rm -rf "$new/disk.map" "$new/work"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
   { printf '{"format": 1, "macOS": "%s", "build": "%s", "arch": "%s", "files": "%s", "volume": "%s",\n' \

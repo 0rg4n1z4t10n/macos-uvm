@@ -404,6 +404,9 @@ started, `031.log` on 51470727310-live, `nowire`), the clock rate in CPUID leaf 
 - **What and where:** `kill -USR1 1` turns process 1 into Apple's launchd in the running VM; connections and commands go on. ffb4b92, 24 Dec 01:18; without a gap since a86a07a, 11:41.
 - **Problem:** some programs need launchd's services, most starts don't.
 - **Measured:** about 4 s with one job and 12 with all of recovery's (thread's report, not checked). Costs nothing at the start.
+- **The list it starts:** since 25 Dec the direct-boot base's launchd has none of Apple's jobs, only ours (agent, net, dns), and Apple's job files are in
+  `System/Library/LaunchDaemons.uvm-disabled` (`base-spec.sh recovery`, as `launchd-edit.py --keep '^com\.github\.uvm\.'` does on APFS): the base keeps only what
+  can't be replaced. An image names what it needs with `services:`, `services: [all]` for all of recovery's. Not measured yet on a Mac.
 - **Risks and limits:** the signal has to come before the program that needs it.
 - **Turn it off:** it happens only on the signal.
 
