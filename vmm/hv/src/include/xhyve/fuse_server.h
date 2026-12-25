@@ -16,6 +16,8 @@ struct fuse_options {
 	unsigned cache_ms;	/* how long the guest may go without asking again */
 	/* Called when a guest introduces itself that keeps names and contents without ever checking them, as macOS does. */
 	void (*never_looks)(void *arg, uint64_t top_inode);
+	/* Called when such a guest asks for the file system's size (statfs), which its agent does before it runs a command. */
+	void (*settle)(void *arg);
 	void *arg;
 };
 

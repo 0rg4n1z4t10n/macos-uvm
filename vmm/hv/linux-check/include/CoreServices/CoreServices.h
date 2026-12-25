@@ -25,3 +25,4 @@ FSEventStreamRef FSEventStreamCreate(CFAllocatorRef, FSEventStreamCallback, FSEv
 	FSEventStreamEventId, CFTimeInterval, FSEventStreamCreateFlags);
 void FSEventStreamSetDispatchQueue(FSEventStreamRef, dispatch_queue_t);
 bool FSEventStreamStart(FSEventStreamRef);
+void FSEventStreamFlushSync(FSEventStreamRef);

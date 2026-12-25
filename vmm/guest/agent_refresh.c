@@ -56,6 +56,52 @@ static long refresh_at(const char *mount, const struct json *paths)
 	return n;
 }
 
+#ifdef __APPLE__
+/* Calls each() with every place where a shared folder is mounted. */
+static void shares_each(void (*each)(const char *mount, void *arg), void *arg)
+{
+	int count = getfsstat(NULL, 0, MNT_NOWAIT);
+	struct statfs *m = count > 0 ? calloc((size_t)count, sizeof(*m)) : NULL;
+
+	count = m ? getfsstat(m, count * (int)sizeof(*m), MNT_NOWAIT) : 0;
+	for (int i = 0; i < count; i++)
+		if (!strcmp(m[i].f_fstypename, "AppleVirtIOFS"))
+			each(m[i].f_mntonname, arg);
+	free(m);
+}
+
+struct refresh {
+	unsigned long long top;
+	const struct json *paths;
+	long n;
+};
+
+static void refresh_if_top(const char *mount, void *arg)
+{
+	struct refresh *r = arg;
+	struct stat st;
+
+	if (!stat(mount, &st) && st.st_ino == r->top)
+		r->n += refresh_at(mount, r->paths);
+}
+
+static void settle(const char *mount, void *arg)
+{
+	struct statfs s;
+
+	(void)arg;
+	/* uvm-vmm answers this one once it has passed on what the host's file events hold. */
+	statfs(mount, &s);
+}
+#endif
+
+void shares_settle(void)
+{
+#ifdef __APPLE__
+	shares_each(settle, NULL);
+#endif
+}
+
 void refresh_serve(struct conn *c, struct json *req)
 {
 	const char *at = json_string(json_get(req, "at")), *top = json_string(json_get(req, "top"));
@@ -71,16 +117,10 @@ void refresh_serve(struct conn *c, struct json *req)
 		n = refresh_at(at, paths);
 #ifdef __APPLE__
 	else {
-		unsigned long long inode = strtoull(top, NULL, 10);
-		int count = getfsstat(NULL, 0, MNT_NOWAIT);
-		struct statfs *m = count > 0 ? calloc((size_t)count, sizeof(*m)) : NULL;
-		struct stat st;
+		struct refresh r = { .top = strtoull(top, NULL, 10), .paths = paths };
 
-		count = m ? getfsstat(m, count * (int)sizeof(*m), MNT_NOWAIT) : 0;
-		for (int i = 0; i < count; i++)
-			if (!strcmp(m[i].f_fstypename, "AppleVirtIOFS") && !stat(m[i].f_mntonname, &st) && st.st_ino == inode)
-				n += refresh_at(m[i].f_mntonname, paths);
-		free(m);
+		shares_each(refresh_if_top, &r);
+		n = r.n;
 	}
 #endif
 	int len = snprintf(answer, sizeof(answer), "{\"refreshed\":%ld}", n);

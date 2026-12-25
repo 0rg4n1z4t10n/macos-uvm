@@ -221,6 +221,7 @@ pci_vtfs_init(struct pci_devinst *pi, char *opts)
 		return (1);
 	watch = share_watch_new(path);
 	o.never_looks = share_watch_begin;
+	o.settle = share_watch_settle;
 	o.arg = watch;
 	if (watch == NULL || (sc->fs = fuse_server_open(path, &o)) == NULL) {
 		fprintf(stderr, "virtio-fs: cannot share %s: %s\n", path, strerror(errno));

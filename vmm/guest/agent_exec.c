@@ -620,6 +620,7 @@ void exec_serve(struct conn *c, struct json *req)
 		conn_sendf(c, F_ERROR, "the signature of macOS's libraries didn't get to the kernel");
 		return;
 	}
+	shares_settle();
 	x.tty = json_true(json_get(req, "tty"));
 	argv = build_argv(args, &acct);
 	env = build_env(envs, &acct, x.tty);

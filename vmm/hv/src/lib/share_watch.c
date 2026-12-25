@@ -13,6 +13,7 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/un.h>
+#include <time.h>
 #include <unistd.h>
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
@@ -33,6 +34,7 @@
 #define ANSWER_WAIT 20
 #define TRIES 5
 #define TRY_AGAIN 200000
+#define SETTLE_MOST 1
 
 const char *uvm_vsock_dir(uint32_t *cid);
 
@@ -47,8 +49,13 @@ struct share_watch {
 	char path[MAXPATHLEN];
 	uint64_t top_inode;
 	pthread_mutex_t mtx;
-	pthread_cond_t work;
-	bool begun;
+	pthread_cond_t work, idle;
+	bool begun, telling;
+	void (*flush)(struct share_watch *);
+#ifdef __APPLE__
+	FSEventStreamRef stream;
+	__typeof__(FSEventStreamFlushSync) *flush_sync;
+#endif
 	struct paths changed;
 	char *text;
 	size_t len, in_text;
@@ -239,8 +246,11 @@ teller(void *arg)
 		struct paths batch, known = { 0 };
 
 		pthread_mutex_lock(&w->mtx);
+		w->telling = false;
+		pthread_cond_broadcast(&w->idle);
 		while (w->changed.count == 0 && !w->changed.all)
 			pthread_cond_wait(&w->work, &w->mtx);
+		w->telling = true;
 		batch = w->changed;
 		memset(&w->changed, 0, sizeof(w->changed));
 		pthread_mutex_unlock(&w->mtx);
@@ -282,6 +292,12 @@ events(ConstFSEventStreamRef stream, void *arg, size_t n, void *paths, const FSE
 	}
 }
 
+static void
+flush_events(struct share_watch *w)
+{
+	w->flush_sync(w->stream);
+}
+
 /* CoreServices only comes into the process here, because loading it would slow down every start. */
 static bool
 listen_for_events(struct share_watch *w)
@@ -296,7 +312,8 @@ listen_for_events(struct share_watch *w)
 	CFArrayRef paths;
 	FSEventStreamRef stream;
 
-	if (create == NULL || set_queue == NULL || start == NULL)
+	w->flush_sync = lib ? (__typeof__(w->flush_sync))dlsym(lib, "FSEventStreamFlushSync") : NULL;
+	if (create == NULL || set_queue == NULL || start == NULL || w->flush_sync == NULL)
 		return (false);
 	path = CFStringCreateWithFileSystemRepresentation(NULL, w->path);
 	paths = CFArrayCreate(NULL, (const void **)&path, 1, &kCFTypeArrayCallBacks);
@@ -308,6 +325,8 @@ listen_for_events(struct share_watch *w)
 	if (stream == NULL)
 		return (false);
 	set_queue(stream, dispatch_queue_create("uvm.folder", DISPATCH_QUEUE_SERIAL));
+	w->stream = stream;
+	w->flush = flush_events;
 	return (start(stream));
 }
 
@@ -336,6 +355,7 @@ share_watch_new(const char *path)
 	}
 	pthread_mutex_init(&w->mtx, NULL);
 	pthread_cond_init(&w->work, NULL);
+	pthread_cond_init(&w->idle, NULL);
 	return (w);
 }
 
@@ -343,6 +363,27 @@ void
 share_watch_serves(struct share_watch *w, struct fuse_server *fs)
 {
 	w->fs = fs;
+}
+
+void
+share_watch_settle(void *arg)
+{
+	struct share_watch *w = arg;
+	void (*flush)(struct share_watch *);
+	struct timespec until;
+
+	pthread_mutex_lock(&w->mtx);
+	flush = w->begun ? w->flush : NULL;
+	pthread_mutex_unlock(&w->mtx);
+	if (flush != NULL)
+		flush(w);
+	clock_gettime(CLOCK_REALTIME, &until);
+	until.tv_sec += SETTLE_MOST;
+	pthread_mutex_lock(&w->mtx);
+	while (w->begun && (w->telling || w->changed.count > 0 || w->changed.all) &&
+	    pthread_cond_timedwait(&w->idle, &w->mtx, &until) == 0)
+		;
+	pthread_mutex_unlock(&w->mtx);
 }
 
 void
