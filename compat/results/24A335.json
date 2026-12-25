@@ -1,0 +1,31 @@
+{
+ "version": "15.0",
+ "build": "24A335",
+ "source": "update",
+ "when": "2026-12-25T06:29:36Z",
+ "passed": false,
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  }
+ ],
+ "base_seconds": 114,
+ "settings": "every kernel change off",
+ "default": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  }
+ ]
+}
