@@ -52,7 +52,6 @@ rx_fill(void)
 		rx_buf[i].gpa = rx_mem + (uint64_t)i * BUF_SIZE;
 		rx_post(&rx_buf[i]);
 	}
-	gvq_kick(&rx);
 }
 
 /* The next frame the driver gets, or -1 after a second. */
@@ -133,6 +132,16 @@ start(enum irq_mode mode)
 	usleep(1000);
 	while (net_recv(junk, sizeof(junk)) > 0)
 		;
+	rx_fill();
+	gvq_kick(&rx);
+	works();
+}
+
+/* As the driver of macOS 11 to 15.0 does. */
+static void
+test_receive_buffers_without_notify(void)
+{
+	driver_start(IRQ_MSI, 0);
 	rx_fill();
 	works();
 }
@@ -264,6 +273,7 @@ test_reset_under_load(void)
 	for (int i = 0; i < 100; i++) {
 		driver_start(modes[i % 3], 0);
 		rx_fill();
+		gvq_kick(&rx);
 		for (int k = 0; k < rand() % 200; k++)
 			(void)tx_put(f, sizeof(f));
 		vio_write(dev, VTCFG_R_STATUS, 1, 0);
@@ -324,6 +334,7 @@ main(void)
 	vio_write(dev, VTCFG_R_QNOTIFY, 2, 0);
 	vio_write(dev, VTCFG_R_QNOTIFY, 2, 1);
 	RUN(test_frames());
+	RUN(test_receive_buffers_without_notify());
 #ifdef NET_VMNET
 	RUN(test_host_refuses());
 	RUN(test_burst());

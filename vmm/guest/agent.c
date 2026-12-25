@@ -244,26 +244,19 @@ static int connect_host(const char *to)
 		v.len = sizeof(v);
 #endif
 	}
-	int fd = socket(a->sa_family, SOCK_STREAM, 0), err = 0;
+	int fd = socket(a->sa_family, SOCK_STREAM, 0);
 	if (fd < 0)
 		return -1;
 	set_cloexec(fd);
-	/* A blocking connect never returns if the host doesn't answer. */
-	set_flag(fd, 1);
+	/* A blocking connect that gives up: up to macOS 14 the kernel forgets a vsock connection that connect() leaves in progress. */
+	struct timeval t = { READY_WAIT_MS / 1000, READY_WAIT_MS % 1000 * 1000 };
+	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &t, sizeof(t));
 	if (connect(fd, a, len)) {
-		struct pollfd p = { fd, POLLOUT, 0 };
-		socklen_t n = sizeof(err);
-		if (errno != EINPROGRESS && errno != EWOULDBLOCK)
-			err = errno;
-		if (!err && (poll(&p, 1, READY_WAIT_MS) != 1 || getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &n)))
-			err = ETIMEDOUT;
-	}
-	if (err) {
+		int err = errno;
 		close(fd);
 		errno = err;
 		return -1;
 	}
-	set_flag(fd, 0);
 	return fd;
 }
 
