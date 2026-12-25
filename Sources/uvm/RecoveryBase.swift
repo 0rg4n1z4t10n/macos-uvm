@@ -299,6 +299,12 @@ enum RecoveryBase {
         let marker = try? String(contentsOf: bundle.bootDirectory.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)
         let missing = BaseAgent.missing(for: shares, layout: config.base?.layout, marker: marker)
         guard let want = config.base, !missing.isEmpty else { return }
+        if DiskWrites.hasChanges(in: bundle.url) {
+            let name = bundle.url.lastPathComponent
+            throw UVMError("instance \(name)'s base predates shared folders (its agent lacks \(missing.joined(separator: ", "))); making it again would "
+                           + "replace the system disk that its changes in \(bundle.url.appendingPathComponent(DiskWrites.fileName).path) belong to. "
+                           + "Start it without these -v folders, or `uvm rm \(name)` and `uvm run` again", tag: "writes-mismatch")
+        }
         log(BaseAgent.remakeNotice(missing: missing))
         let (_, dir) = try await prepared(store: store, want: want, log: log)
         let made = try? String(contentsOf: dir.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)

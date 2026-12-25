@@ -136,9 +136,15 @@ uvm push ghcr.io/ORG/hello:1
   `System/Library` or `dyld`. Layers are made anew from their files at the end of a
   build, so nothing a step deleted is left in them.
 - The image's layers are read-only in a VM. Each VM gets its own empty writable disk,
-  `/Volumes/uvmwork`, fresh at every start. A layer with `writable: true` is instead
-  given to each VM as its own clone, read-write, thrown away when the VM stops; such an
-  image gets no `/Volumes/uvmwork`.
+  `/Volumes/uvmwork`, at its first start. As with docker's containers, what a VM writes
+  stays with it through `uvm stop`, `uvm start` and `uvm restart`, and goes with `uvm rm`
+  or `--rm`: `/Volumes/uvmwork`, and its changes to the system disk (any folder made
+  writable with `/usr/local/uvm/uvm-init writable DIR`, which `-v` does for its folder),
+  kept in `disk.writes` in the VM's folder. A new `uvm run` starts with neither. If the
+  VM's system disk has been replaced since (its base made again), `uvm start` refuses
+  rather than lose those changes, and says how to start fresh. A layer with
+  `writable: true` is instead given to each VM as its own clone, read-write, thrown away
+  when the VM stops; such an image gets no `/Volumes/uvmwork`.
 - The base starts none of Apple's services, even after the switch to Apple's launchd
   (`kill -USR1 1`): only uvm's own jobs are in its list, and Apple's job files are kept
   aside in `System/Library/LaunchDaemons.uvm-disabled`. An image names the ones it needs:
@@ -148,7 +154,10 @@ uvm push ghcr.io/ORG/hello:1
   only the names, `uvm pull` makes them again, and `uvm push` refuses an image that
   holds one. They are attached read-only at every start, after the image's own layers,
   and launchd loads them when it takes over.
-- Build steps run in the VM through the agent; every step's layer is cached.
+- Build steps run in the VM through the agent; every step's layer is cached. Only the
+  layer (`$UVM_DATA`, `/Volumes/uvmdata`) goes into the image, so a step that writes
+  to the system disk (after `uvm-init writable /opt`, say) fails with a hint instead of
+  losing its files.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.
 - For speed the guest runs with some of the stock kernel's security checks off. Code

@@ -92,7 +92,7 @@ final class RecoveryBuilder {
         if done < keys.count {
             let backend = try Backends.select(nil, for: config)
             try backend.require(.agent, for: config)
-            let control = ControlSocket.path(for: work, name: "build")
+            let control = try ControlSocket.path(for: work, name: "build")
             var options = LaunchOptions(controlPath: control)
             options.logPath = work.appendingPathComponent("console.log").path
             log("booting the recovery VM (\(backend.name))")
@@ -101,9 +101,15 @@ final class RecoveryBuilder {
             do {
                 let info = try await handle.waitForAgent(timeout: 600)
                 log("guest shell ready after \(Self.seconds(since: start)) (macOS \(info.osVersion))")
+                let writes = work.appendingPathComponent(DiskWrites.fileName)
+                let written = DiskWrites.writtenPages(of: writes)
                 for i in done..<keys.count {
                     let step = manifest.steps[i - 1]
                     try await run(step, number: i, handle: handle)
+                    _ = try await exec(handle, ["/bin/sync"], env: [:])
+                    if DiskWrites.writtenPages(of: writes) > written {
+                        throw UVMError(DiskWrites.lostInBuild(step: i, layer: guestData), tag: "build-failed")
+                    }
                     try await snapshot(handle: handle, bundle: bundle, key: keys[i])
                 }
                 await handle.stop(timeout: 60, force: false)
