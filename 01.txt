@@ -1,0 +1,10 @@
+9e0b22c The key store waits 2 s for its storage in uvm-start too, 43 s under emulation
+[32m==>[0m [1mInstalling [32mqemu[39m[0m
+[34m==>[0m [1mPouring qemu--11.1.4.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/qemu/11.1.4: 170 files, 729.2MB
+[QEMU ready at 27 s]
+window/host.m:168:14: error: expected identifier or '('
+  168 |         wide = x, high = y, copied = 0;
+      |              ^
+1 error generated.
+[try 1 took 39 s]
