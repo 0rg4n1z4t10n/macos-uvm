@@ -94,8 +94,9 @@ so there the check only says that the parts belong to this update. Measured on G
 | 14.8.10 | 2.19 GB, 4.09 GB, 28 s | 1.15 GB, 4.24 GB, 15 s |
 | 15.8.5 | 2.48 GB, 4.92 GB, 35 s | 1.35 GB, 4.98 GB, 18 s |
 | 26.7.5 | 3.19 GB, 5.81 GB, 46 s | 1.60 GB, 5.79 GB, 22 s |
+| 27.3.1 | 1.56 GB, 7.23 GB (82 files), 30 s | no Intel Macs from 27 on |
 
-macOS 27 packs the image in pieces of LZRAVEN ("pbzm") in place of xz ("pbzx"). Before 27 not even Apple's own library can unpack that, so `compat/ci/lzraven.c` does.
+macOS 27 packs the image in pieces of LZRAVEN ("pbzm") in place of xz ("pbzx"). Before 27 not even Apple's own library can unpack that, so `compat/ci/lzraven.c` does. Every page of the 7.23 GB is the one that the cache's signature names ([run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51808378414)).
 
 ## Sources that helped
 

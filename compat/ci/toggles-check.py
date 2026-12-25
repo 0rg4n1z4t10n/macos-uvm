@@ -117,12 +117,12 @@ def look(row, d):
             out[name] = ("fits" if re.search(mark, text) and not same else "no") + ": " + (text or "nothing said")
         if name in ("trim", "kexts", "firewall") and out[name].startswith("fits"):
             r = subprocess.run([sys.executable, "-I", here + "/prelink-list.py", d + "/kernel", d + "/memory"], capture_output=True, text=True)
-            if r.returncode:
+            if r.returncode if name != "kexts" else ", 0 references to nothing" not in r.stdout:
                 out[name] = "no: the driver list is broken: " + (r.stdout + r.stderr)[-200:]
     for name in ARGUMENTS:
         out["arg " + name] = "known" if re.search(rb"\0" + name.encode() + rb"\0", k) else "unknown"
     for name, text in SYSCTLS.items():
-        out[name] = "known" if text in k else "unknown"
+        out[name] = "known" if k.find(text + b"\0") >= 0 else "unknown"
     for name, text in DRIVERS.items():
         out[name] = "there" if re.search(text, k) else "missing"
     shutil.copy(d + "/kernel", d + "/changed")
@@ -139,7 +139,7 @@ def look(row, d):
                 f.write("dir\t/c\ncache\t%s\t/c\n" % caches[0])
             r = subprocess.run([work + "/hostfs", "map", d + "/spec", d + "/map"], env={**os.environ, **env}, capture_output=True, text=True)
             text = "; ".join(l.replace("hostfs: ", "").strip() for l in r.stderr.splitlines())
-            wrong = r.returncode or re.search(r"as it is|isn't|can't", text)
+            wrong = r.returncode or re.search(r"keeps its signature|as it is|isn't|can't", text)
             out[name] = ("no: " if wrong or name == "lookups" and "don't load libnetwork" not in text else "fits: ") + text.replace(d, "")[:300]
     k.close()
     return out
