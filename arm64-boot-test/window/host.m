@@ -134,7 +134,7 @@ static bool black(CGRect r) {
  * is copied from the screen, and what is covered stays as it was last seen. For that each window is also copied now and then while nothing covers it. */
 @implementation GuestView {
     uint32_t *own, *newest;
-    size_t wide, high;
+    size_t across, down;
     double copied;
     bool later;
     IOSurfaceRef shown[2];
@@ -160,13 +160,13 @@ static bool black(CGRect r) {
     double k = (double)IOSurfaceGetWidth(screen) / points.width, now = CFAbsoluteTimeGetCurrent();
     box w = [self box:_guest by:k];
     size_t x = (size_t)(w.x1 - w.x0), y = (size_t)(w.y1 - w.y0);
-    if (x != wide || y != high) {
+    if (x != across || y != down) {
         free(own);
         free(newest);
         own = calloc(x * y, 4), newest = calloc(x * y, 4);
         for (int i = 0; i < 2; i++) if (shown[i]) CFRelease(shown[i]), shown[i] = NULL;
-        wide = x, high = y, copied = 0;
-        if (!own || !newest) return wide = 0, NULL;
+        across = x, down = y, copied = 0;
+        if (!own || !newest) return across = 0, NULL;
         [self copy:&w count:1 of:w to:own];
     }
     int n = (int)(_fronts.length / sizeof(CGRect));
