@@ -503,8 +503,8 @@ static bool in_parts;
 static bool signature_in_parts(void)
 {
 	uint64_t head[8] = {0};
-	int fd = open(CACHE, O_RDONLY);
-	if (fd < 0)
+	int fd = open(CACHE "h", O_RDONLY);
+	if (fd < 0 && (fd = open(CACHE, O_RDONLY)) < 0)
 		return false;
 	bool parts = pread(fd, head, sizeof head, 0) == sizeof head && head[6] == 4096;
 	close(fd);

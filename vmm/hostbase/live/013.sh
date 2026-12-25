@@ -1,5 +1,5 @@
-# Live mode after 010 (6.8 s against recovery's 3.8): the map read by several threads, where the time goes, a list of what to read ahead, fewer
-# files; an image of the host's files; and what identifies the system, for the same on a second Mac (016). Nine starts at most, on macos-15-intel.
+# Live mode after 010 (6.8 s against recovery's 3.8): the map read by several threads, where the time goes, a list of what to read ahead, the
+# cache's signature in two parts, fewer files; an image of the host's files; and what identifies the system, for the same on a second Mac (016). Nine starts at most, on macos-15-intel.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; build && "$B/mkbase.sh" rec > mkbase.log 2>&1 || { tail -20 mkbase.log; exit 1; }
 grep "made in" mkbase.log | cut -c1-120
 export NET=1 NETKEY=$KEY LIMIT=60 UVM_VMM_WATCH=pmap_initialized,gIOCatalogue,real_ncpus,kernproc,rootdev,rootvp,rootvnode
@@ -14,7 +14,8 @@ rm -f *.map
 base=$("$H/hostbase.sh" map); cat "$base/image.json"
 once live-1; once rec-1
 "$B/warmlist.sh" "$base" "$PWD/log/warm-host.txt"; wc log/warm-host.txt; export WARM=$PWD/log/warm-host.txt
-"$H/hostbase.sh" map; once live-2; once rec-2; once live-3; once rec-3
+"$H/hostbase.sh" map; once live-2
+export CACHE_HASHES=later; "$H/hostbase.sh" map; once live-later-1; once rec-2; once live-later-2; unset CACHE_HASHES
 FILES=small once live-small
 unset UVM_VMM_WATCH
 
