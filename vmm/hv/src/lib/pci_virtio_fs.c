@@ -21,6 +21,7 @@
 #include <sys/uio.h>
 #include <xhyve/fuse_server.h>
 #include <xhyve/pci_emul.h>
+#include <xhyve/share_watch.h>
 #include <xhyve/support/misc.h>
 #include <xhyve/virtio.h>
 #include <xhyve/xhyve.h>
@@ -210,6 +211,7 @@ pci_vtfs_init(struct pci_devinst *pi, char *opts)
 {
 	const char *trace = getenv("UVM_VMM_FS_TRACE"), *tag, *path;
 	struct fuse_options o = { .trace = trace != NULL && strcmp(trace, "1") == 0 };
+	struct share_watch *watch;
 	struct pci_vtfs_softc *sc;
 	pthread_t thread;
 
@@ -217,11 +219,15 @@ pci_vtfs_init(struct pci_devinst *pi, char *opts)
 		return (1);
 	if ((sc = calloc(1, sizeof(*sc))) == NULL)
 		return (1);
-	if ((sc->fs = fuse_server_open(path, &o)) == NULL) {
+	watch = share_watch_new(path);
+	o.never_looks = share_watch_begin;
+	o.arg = watch;
+	if (watch == NULL || (sc->fs = fuse_server_open(path, &o)) == NULL) {
 		fprintf(stderr, "virtio-fs: cannot share %s: %s\n", path, strerror(errno));
 		free(sc);
 		return (1);
 	}
+	share_watch_serves(watch, sc->fs);
 	memcpy(sc->cfg.tag, tag, strlen(tag));
 	sc->cfg.num_request_queues = 1;
 	pthread_mutex_init(&sc->mtx, NULL);

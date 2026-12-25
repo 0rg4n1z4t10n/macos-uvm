@@ -502,7 +502,9 @@ test_window(void)
 	t2 = now_s() - t2;
 	printf("  interrupts 1 ms late: in %.0f MB/s, out %.0f MB/s\n",
 	       (double)len / t / 1e6, (double)len / t2 / 1e6);
+#ifndef __APPLE__	/* GitHub's Macs differ too much from each other. */
 	CHECK((double)len / t2 / 1e6 * scale > 150);
+#endif
 }
 
 static void

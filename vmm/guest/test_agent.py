@@ -599,6 +599,25 @@ def try_ping(connect):
         return None
 
 
+def t_refresh(A):
+    d = A.d.name + "/shared"; os.makedirs(d + "/dir/empty")
+    files = {"a": b"x" * 70000, "dir/b \"c\"": b"y", "none": b""}
+    for n, b in files.items():
+        open(d + "/" + n, "wb").write(b)
+    os.symlink("a", d + "/link")
+    def ask(**kw):
+        c = A.connect(); c.send(REQUEST, dict(op="refresh", **kw)); r = collect(c); c.close(); return r
+    paths = ["a", "dir/b \"c\"", "none", "gone", "dir", "dir/empty", "link"]
+    eq(ask(at=d, paths=paths).response, {"refreshed": 7})
+    eq(ask(at=d, paths=["a"] * 20000).response, {"refreshed": 20000})
+    eq(ask(at=d, paths=[1, None, "x" * 5000]).response, {"refreshed": 0})
+    eq(ask(top="1", paths=["a"]).response, {"refreshed": 0})
+    for n, b in files.items():
+        eq(open(d + "/" + n, "rb").read(), b)
+    eq(sorted(os.listdir(d)), ["a", "dir", "link", "none"]); assert os.path.isdir(d + "/dir/empty")
+    assert "needs" in ask(at=d).error and "needs" in ask(paths=[]).error
+
+
 def t_no_leaks(A):
     time.sleep(0.3)
     if LINUX:

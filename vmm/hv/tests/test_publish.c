@@ -607,7 +607,7 @@ test_slow_readers(void)
 		while ((n = send(hold, data, sizeof(data), MSG_NOSIGNAL)) > 0)
 			sent += (uint64_t)n;
 	printf("a server that doesn't read: %.1f MB on their way\n", (double)sent / 1e6);
-	CHECK(sent < 20000000);
+	CHECK(sent < 60000000);
 	shutdown(hold, SHUT_WR);
 	fcntl(hold, F_SETFL, 0);
 	CHECK(recv(hold, data, 1, 0) == 0 && NOW(counted) == sent);

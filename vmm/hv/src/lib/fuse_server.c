@@ -24,6 +24,9 @@
 #include <sys/queue.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
 #include <sys/statvfs.h>
 #include <sys/xattr.h>
 #include <time.h>
@@ -65,6 +68,8 @@ enum {
 #define INIT_FLAGS (INIT_ASYNC_READ | INIT_BIG_WRITES | INIT_AUTO_INVAL_DATA | INIT_READDIRPLUS | INIT_READDIRPLUS_AUTO | \
 	INIT_ASYNC_DIO | INIT_PARALLEL_DIROPS | INIT_MAX_PAGES)
 #define MAX_WRITE (1u << 20)
+/* macOS writes as much at once, and its driver can't pass on more than 124 pages. */
+#define BEST_SIZE (1u << 18)
 
 #define SET_MODE	(1u << 0)
 #define SET_SIZE	(1u << 3)
@@ -281,8 +286,9 @@ xattr_remove(int fd, const char *name)
 struct node;
 
 struct place {
-	struct node *dir;
-	char *name;
+	LIST_ENTRY(place) next;	/* in by_place */
+	struct node *node, *dir;
+	char name[];
 };
 
 struct node {
@@ -294,7 +300,7 @@ struct node {
 	bool found;		/* in by_file: the inode number still means this file */
 	uint64_t lookups;	/* the guest's references */
 	unsigned refs;		/* ours; all of the guest's count as one */
-	struct place *places;	/* where it was last seen, the newest first; more than one only with hard links */
+	struct place **places;	/* where it was last seen, the newest first; more than one only with hard links */
 	int nplaces;
 	TAILQ_HEAD(, handle) handles;
 };
@@ -319,6 +325,7 @@ struct dir_entry {
 };
 
 LIST_HEAD(bucket, node);
+LIST_HEAD(place_bucket, place);
 
 struct fuse_server {
 	struct fuse_options opt;
@@ -337,6 +344,7 @@ struct fuse_server {
 	pthread_mutex_t lock;	/* all that follows, and the nodes */
 	struct node *root;
 	struct bucket *by_id, *by_file;
+	struct place_bucket *by_place;
 	uint64_t next_id;
 	unsigned nnodes, nhandles;
 	struct handle **handles;
@@ -369,6 +377,16 @@ static struct bucket *
 file_bucket(struct fuse_server *fs, dev_t dev, ino_t ino)
 {
 	return (&fs->by_file[((uint64_t)ino * 0x9e3779b97f4a7c15ull ^ (uint64_t)dev) % BUCKETS]);
+}
+
+static struct place_bucket *
+place_bucket(struct fuse_server *fs, const struct node *dir, const char *name)
+{
+	uint64_t h = dir->id;
+
+	for (; *name != '\0'; name++)
+		h = (h ^ (uint8_t)*name) * 0x100000001b3ull;
+	return (&fs->by_place[h % BUCKETS]);
 }
 
 static struct node *
@@ -405,11 +423,12 @@ static void node_unref(struct fuse_server *fs, struct node *n);
 static void
 place_drop(struct fuse_server *fs, struct node *n, int i)
 {
-	struct place p = n->places[i];
+	struct place *p = n->places[i];
 
+	LIST_REMOVE(p, next);
 	memmove(&n->places[i], &n->places[i + 1], (size_t)(--n->nplaces - i) * sizeof(p));
-	free(p.name);
-	node_unref(fs, p.dir);
+	node_unref(fs, p->dir);
+	free(p);
 }
 
 static void
@@ -468,30 +487,32 @@ node_find(struct fuse_server *fs, const struct stat *st)
 static bool
 node_seen(struct fuse_server *fs, struct node *n, struct node *dir, const char *name, bool links)
 {
-	struct place p, *more;
+	struct place *p, **more;
+	size_t size = strlen(name) + 1;
 	int i;
 
 	if (n == fs->root)
 		return (true);
 	for (i = 0; i < n->nplaces; i++)
-		if (n->places[i].dir == dir && strcmp(n->places[i].name, name) == 0) {
+		if (n->places[i]->dir == dir && strcmp(n->places[i]->name, name) == 0) {
 			p = n->places[i];
 			memmove(&n->places[1], &n->places[0], (size_t)i * sizeof(p));
 			n->places[0] = p;
 			return (true);
 		}
 	/* The host may move folders while we look, but none may end up inside itself here. */
-	for (struct node *up = dir; up != fs->root; up = up->places[0].dir)
+	for (struct node *up = dir; up != fs->root; up = up->places[0]->dir)
 		if (up == n)
 			return (true);
-	if ((p.name = strdup(name)) == NULL)
+	if ((more = realloc(n->places, (size_t)(n->nplaces + 1) * sizeof(p))) == NULL)
 		return (false);
-	if ((more = realloc(n->places, (size_t)(n->nplaces + 1) * sizeof(p))) == NULL) {
-		free(p.name);
-		return (false);
-	}
 	n->places = more;
-	p.dir = dir;
+	if ((p = malloc(sizeof(*p) + size)) == NULL)
+		return (false);
+	p->node = n;
+	p->dir = dir;
+	memcpy(p->name, name, size);
+	LIST_INSERT_HEAD(place_bucket(fs, dir, name), p, next);
 	dir->refs++;
 	memmove(&n->places[1], &n->places[0], (size_t)n->nplaces++ * sizeof(p));
 	n->places[0] = p;
@@ -500,22 +521,27 @@ node_seen(struct fuse_server *fs, struct node *n, struct node *dir, const char *
 	return (true);
 }
 
-/* The path of a folder from the top, "." for the top itself. */
+/* The path of a folder, or of something in it, from the top; "." for the top itself. */
 static int
-dir_path(struct fuse_server *fs, const struct node *dir, char *buf, size_t size, const char **path)
+dir_path(struct fuse_server *fs, const struct node *dir, const char *in_it, char *buf, size_t size, const char **path)
 {
+	const char *name = in_it;
 	char *p = buf + size;
 
 	*--p = '\0';
-	for (; dir != fs->root; dir = dir->places[0].dir) {
-		size_t n = strlen(dir->places[0].name);
+	for (; name != NULL || dir != fs->root; name = NULL) {
+		if (name == NULL) {
+			name = dir->places[0]->name;
+			dir = dir->places[0]->dir;
+		}
+		size_t n = strlen(name);
 
 		if (n + 1 > (size_t)(p - buf))
 			return (ENAMETOOLONG);
 		if (*p != '\0')
 			*--p = '/';
 		p -= n;
-		memcpy(p, dir->places[0].name, n);
+		memcpy(p, name, n);
 	}
 	*path = *p != '\0' ? p : ".";
 	return (0);
@@ -549,7 +575,7 @@ open_dir(struct fuse_server *fs, struct node *dir, struct at *at)
 		return (0);
 	}
 	pthread_mutex_lock(&fs->lock);
-	e = dir_path(fs, dir, buf, sizeof(buf), &path);
+	e = dir_path(fs, dir, NULL, buf, sizeof(buf), &path);
 	pthread_mutex_unlock(&fs->lock);
 	if (e != 0)
 		return (e);
@@ -571,9 +597,9 @@ open_place(struct fuse_server *fs, struct node *n, struct at *at, struct stat *s
 	}
 	for (;;) {
 		pthread_mutex_lock(&fs->lock);
-		dir = n->places[0].dir;
+		dir = n->places[0]->dir;
 		dir->refs++;
-		snprintf(at->name, sizeof(at->name), "%s", n->places[0].name);
+		snprintf(at->name, sizeof(at->name), "%s", n->places[0]->name);
 		pthread_mutex_unlock(&fs->lock);
 
 		if ((e = open_dir(fs, dir, at)) == 0) {
@@ -587,7 +613,7 @@ open_place(struct fuse_server *fs, struct node *n, struct at *at, struct stat *s
 
 		pthread_mutex_lock(&fs->lock);
 		bool again = (e == ENOENT || e == ESTALE) && n->nplaces > 1;
-		if (again && n->places[0].dir == dir && strcmp(n->places[0].name, at->name) == 0)
+		if (again && n->places[0]->dir == dir && strcmp(n->places[0]->name, at->name) == 0)
 			place_drop(fs, n, 0);
 		node_unref(fs, dir);
 		pthread_mutex_unlock(&fs->lock);
@@ -937,6 +963,8 @@ do_init(struct request *r)
 	o->time_gran = 1;
 	o->max_pages = MAX_WRITE / 4096;
 	fs->auto_inval = (o->flags & INIT_AUTO_INVAL_DATA) != 0;
+	if (!fs->auto_inval && fs->opt.never_looks != NULL)
+		fs->opt.never_looks(fs->opt.arg, (uint64_t)fs->top_stat.st_ino);
 	if (o->minor < 23)
 		r->reply = 24;
 	return (0);
@@ -965,7 +993,7 @@ lookup_dots(struct request *r, bool up)
 		return (ENOTDIR);
 	pthread_mutex_lock(&fs->lock);
 	if (up && n != fs->root)
-		n = n->places[0].dir;
+		n = n->places[0]->dir;
 	n->refs++;
 	pthread_mutex_unlock(&fs->lock);
 	if ((e = node_stat(fs, n, &st)) == 0) {
@@ -1504,7 +1532,7 @@ do_statfs(struct request *r)
 	o->bavail = s.f_bavail;
 	o->files = s.f_files;
 	o->ffree = s.f_ffree;
-	o->bsize = (uint32_t)s.f_bsize;
+	o->bsize = BEST_SIZE;
 	o->namelen = (uint32_t)s.f_namemax;
 	o->frsize = (uint32_t)s.f_frsize;
 	return (0);
@@ -2022,6 +2050,48 @@ again:
 	pthread_rwlock_unlock(&fs->paths);
 }
 
+static bool
+place_known(struct fuse_server *fs, const char *path)
+{
+	struct node *dir = fs->root;
+	struct place *p;
+	char name[NAME_SIZE];
+
+	for (size_t n; *path != '\0'; path += n + (path[n] == '/')) {
+		n = strcspn(path, "/");
+		if (n == 0 || n >= sizeof(name))
+			return (false);
+		memcpy(name, path, n);
+		name[n] = '\0';
+		LIST_FOREACH(p, place_bucket(fs, dir, name), next)
+			if (p->dir == dir && strcmp(p->name, name) == 0)
+				break;
+		if (p == NULL)
+			return (false);
+		dir = p->node;
+	}
+	return (dir != fs->root);
+}
+
+void
+fuse_server_known(struct fuse_server *fs, const char *path, void (*tell)(void *, const char *), void *arg)
+{
+	char buf[PATH_MAX + 1];
+	const char *full;
+	struct place *p;
+
+	pthread_mutex_lock(&fs->lock);
+	if (path != NULL) {
+		if (place_known(fs, path))
+			tell(arg, path);
+	} else
+		for (int i = 0; i < BUCKETS; i++)
+			LIST_FOREACH(p, &fs->by_place[i], next)
+				if (dir_path(fs, p->dir, p->name, buf, sizeof(buf), &full) == 0)
+					tell(arg, full);
+	pthread_mutex_unlock(&fs->lock);
+}
+
 void
 fuse_server_count(struct fuse_server *fs, unsigned *handles, unsigned *nodes)
 {
@@ -2043,17 +2113,19 @@ fuse_server_open(const char *path, const struct fuse_options *options)
 	fs->opt = *options;
 	fs->by_id = calloc(BUCKETS, sizeof(*fs->by_id));
 	fs->by_file = calloc(BUCKETS, sizeof(*fs->by_file));
+	fs->by_place = calloc(BUCKETS, sizeof(*fs->by_place));
 	fs->next_id = FUSE_ROOT;
 	pthread_rwlock_init(&fs->paths, NULL);
 	pthread_mutex_init(&fs->lock, NULL);
 	fs->top = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-	if (fs->by_id == NULL || fs->by_file == NULL || fs->top < 0 || fstat(fs->top, &fs->top_stat) != 0 ||
+	if (fs->by_id == NULL || fs->by_file == NULL || fs->by_place == NULL || fs->top < 0 || fstat(fs->top, &fs->top_stat) != 0 ||
 	    (fs->root = node_new(fs, &fs->top_stat)) == NULL) {
 		e = errno;
 		if (fs->top >= 0)
 			close(fs->top);
 		free(fs->by_id);
 		free(fs->by_file);
+		free(fs->by_place);
 		free(fs);
 		errno = e;
 		return (NULL);
@@ -2080,6 +2152,14 @@ fuse_server_open(const char *path, const struct fuse_options *options)
 				files.rlim_cur = had;
 		}
 	}
+#ifdef __APPLE__
+	int most;
+	size_t size = sizeof(most);
+
+	/* setrlimit() takes more than a process then gets. */
+	if (sysctlbyname("kern.maxfilesperproc", &most, &size, NULL, 0) == 0)
+		files.rlim_cur = MIN(files.rlim_cur, (rlim_t)most);
+#endif
 	fs->most_handles = files.rlim_cur > 2 * FILES_TO_SPARE ? (unsigned)MIN(files.rlim_cur - FILES_TO_SPARE, MOST_HANDLES) :
 		(unsigned)files.rlim_cur / 2;
 	return (fs);

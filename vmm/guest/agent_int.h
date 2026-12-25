@@ -103,6 +103,7 @@ void exec_serve(struct conn *c, struct json *req);
 void put_serve(struct conn *c, struct json *req);
 void get_serve(struct conn *c, struct json *req);
 void connect_serve(struct conn *c, struct json *req);
+void refresh_serve(struct conn *c, struct json *req);
 
 /* --- accounts and processes --- */
 

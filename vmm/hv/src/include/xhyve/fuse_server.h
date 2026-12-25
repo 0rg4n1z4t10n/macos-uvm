@@ -14,6 +14,9 @@ struct fuse_options {
 	bool trace;		/* each request on stderr */
 	uint32_t uid, gid;	/* who owns the host user's files in the guest */
 	unsigned cache_ms;	/* how long the guest may go without asking again */
+	/* Called when a guest introduces itself that keeps names and contents without ever checking them, as macOS does. */
+	void (*never_looks)(void *arg, uint64_t top_inode);
+	void *arg;
 };
 
 /* One for each thread that serves requests. */
@@ -32,5 +35,7 @@ size_t fuse_server_request(struct fuse_server *fs, struct fuse_scratch *scratch,
 	struct iovec *out, int nout);
 /* Forgets what the guest had open. No request may be under way. */
 void fuse_server_reset(struct fuse_server *fs);
+/* Calls tell() with path, relative to the folder, if the guest knows a file or folder by it, or with all it knows if path is NULL. */
+void fuse_server_known(struct fuse_server *fs, const char *path, void (*tell)(void *arg, const char *path), void *arg);
 /* For tests: files the guest has open, and files and folders it knows besides the shared folder itself. */
 void fuse_server_count(struct fuse_server *fs, unsigned *handles, unsigned *nodes);
