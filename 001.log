@@ -1,0 +1,69 @@
+== 1
+-rwxr-xr-x  1 runner  staff  679088 Dec 25 04:54 /Users/runner/work/macos-uvm/macos-uvm/vmm/hv/build/uvm-vmm-core
+TOOK 1 s: make -s -C /Users/runner/work/macos-uvm/macos-uvm/vmm/hv
+build/uvm-net: replacing existing signature
+TOOK 15 s: make -s -C /Users/runner/work/macos-uvm/macos-uvm/vmm/guest
+TOOK 2 s: make -s -C /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase
+Volume Recovery on disk1s3 mounted
+-rw-r--r--  1 root  wheel  1338634905 Dec 14 08:53 /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg
+TOOK 6 s: sudo cp /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg base.dmg
+TOOK 8 s: hdiutil convert -quiet base.dmg -format UDTO -o BaseSystem
+-rw-r--r--  1 runner  staff  1338634905 Dec 25 04:55 base.dmg
+-rw-r--r--  1 runner  staff  1342211584 Dec 25 04:55 BaseSystem.cdr
+Format Description: UDIF read-only
+	Total Empty Bytes: 3604480
+	Total Bytes: 1342211584
+	Total Non-Empty Bytes: 1338607104
+Format: UDRO
+total 129176
+-rw-r--r--  1 runner  staff        37 Dec 25 04:55 boot-uuid
+-rwxr-xr-x  1 runner  staff  66125824 Dec 25 04:55 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 04:55 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 04:55 system-id
+-rw-r--r--  1 runner  staff         5 Dec 25 04:55 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 04:55 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 04:55 vsock
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 9 s, copied after 58, hashed after 135
+/Users/runner/work/macos-uvm/macos-uvm/out/one-1 made in 135 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C
+BASE one-1: 153 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  one-1/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  one-1/disk.img
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 9 s, copied after 75, hashed after 99
+/Users/runner/work/macos-uvm/macos-uvm/out/four-1 made in 99 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C
+hdiutil: couldn't eject "disk2" - Resource busy
+BASE four-1: 114 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  four-1/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  four-1/disk.img
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 10 s, copied after 39, hashed after 93
+/Users/runner/work/macos-uvm/macos-uvm/out/dmg-1 made in 93 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7
+BASE dmg-1: 100 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  dmg-1/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  dmg-1/disk.img
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 12 s, copied after 50, hashed after 71
+/Users/runner/work/macos-uvm/macos-uvm/out/four-2 made in 71 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C
+BASE four-2: 78 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  four-2/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  four-2/disk.img
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 7 s, copied after 39, hashed after 84
+/Users/runner/work/macos-uvm/macos-uvm/out/one-2 made in 84 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7
+BASE one-2: 94 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  one-2/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  one-2/disk.img
+1
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 8 s, copied after 32, hashed after 66
+/Users/runner/work/macos-uvm/macos-uvm/out/dmg-2 made in 66 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7
+BASE dmg-2: 76 s from attaching
+b164b18c093a55543151c228db0206a324c48afc  dmg-2/sources.sha256
+829711f642cac8dec564f238a52884acbc4c2771  dmg-2/disk.img
+[exit 0 after 737 s]

@@ -1,0 +1,13 @@
+== 2
+7690ecf
+4
+15032385536
+Target: x86_64-apple-macosx15.0
+TOOK 48 s: swift package resolve
+TOOK 132 s: arch arm64 .build
+TOOK 115 s: arch x86_64 .build
+TOOK 4 s: swift package resolve
+TOOK 153 s: both .build-arm64 .build
+TOOK 75 s: swift build --build-tests
+TOOK 18 s: swift test --skip-build
+[exit 0 after 564 s]

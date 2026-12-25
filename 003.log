@@ -1,0 +1,37 @@
+== 3
+-rw-r--r--  1 root  wheel  1338634905 Dec 14 08:53 /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+TOOK 6 s: get-basesystem.sh
+-rw-r--r--  1 runner  staff  1342211584 Dec 25 05:16 BaseSystem.cdr
+Volume Recovery on disk1s3 mounted
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 6 s, copied after 45, hashed after 47
+/Users/runner/work/macos-uvm/macos-uvm/out/c1-1 made in 47 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c1-1: 55 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c1-1/disk.img
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 7 s, copied after 37, hashed after 38
+/Users/runner/work/macos-uvm/macos-uvm/out/c2-1 made in 38 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c2-1: 48 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c2-1/disk.img
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 8 s, copied after 31, hashed after 36
+/Users/runner/work/macos-uvm/macos-uvm/out/c4-1 made in 36 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c4-1: 46 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c4-1/disk.img
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 7 s, copied after 23, hashed after 23
+/Users/runner/work/macos-uvm/macos-uvm/out/c4-2 made in 23 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c4-2: 34 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c4-2/disk.img
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 6 s, copied after 27, hashed after 28
+/Users/runner/work/macos-uvm/macos-uvm/out/c2-2 made in 28 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c2-2: 37 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c2-2/disk.img
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+files listed after 6 s, copied after 25, hashed after 26
+/Users/runner/work/macos-uvm/macos-uvm/out/c1-2 made in 26 s:  "disk": {"volume": "B7F075E4-07CB-8631-B9EA-C7E
+BASE c1-2: 34 s from attaching
+829711f642cac8dec564f238a52884acbc4c2771  c1-2/disk.img
+[exit 0 after 300 s]
