@@ -10,6 +10,15 @@ git config user.name "github-actions[bot]"; git config user.email "41898282+gith
 
 newest() { git fetch -q --depth 1 origin "$GITHUB_REF_NAME" && git checkout -q -f -B session FETCH_HEAD; }
 
+# Says what this Mac does now: GitHub loses one now and then, and tells only after 45 minutes.
+begins() { # ITEM
+  for _ in 1 2 3; do
+    newest && mkdir -p compat/results && echo "$(date -u +%FT%TZ) run $GITHUB_RUN_ID: $1" > "compat/results/lane-$lane.txt" && git add compat/results &&
+      git commit -qm "lane $lane: $1" && git push -q origin "session:$GITHUB_REF_NAME" && return
+    sleep $((RANDOM % 5 + 1))
+  done
+}
+
 save() { # BUILD
   local work f; work=$(mktemp -d)
   { echo "run $GITHUB_RUN_ID, $(sw_vers -productVersion), $(sysctl -n machdep.cpu.brand_string)"; echo "== log"; tail -c 6000 "out/results/$1.log"
@@ -39,10 +48,10 @@ while [ $SECONDS -lt $end ]; do
   key=$(cat compat/vmm-ref compat/vmm-patches/* | shasum | cut -c1-12)
   if [ "$key" != "$prepared" ]; then rm -rf "$top/vmm-src"; compat/ci/mac-prepare.sh && prepared=$key || { sleep 30; continue; }; fi
   done_items+=$item$'\n'
-  echo "::group::$item"
+  echo "::group::$item"; begins "$item"
   case " $item " in *" FRESH=1 "*) rm -rf "out/work/$build" ;; esac
   rm -f "out/results/$build".*
-  env KEEP=1 ${parts[@]+"${parts[@]:1}"} compat/test/versions.py --vmm vmm-src --out out "$build"
+  env KEEP=1 SEARCH=0 ${parts[@]+"${parts[@]:1}"} compat/test/versions.py --vmm vmm-src --out out "$build"
   [ -f "out/results/$build.json" ] && save "$build"
   echo "::endgroup::"; df -h / | tail -1
 done

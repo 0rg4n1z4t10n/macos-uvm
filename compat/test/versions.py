@@ -17,7 +17,7 @@ A build passes when all of these do, each within its time limit:
   shutdown  the guest halts when told to, and the VMM ends by itself
 Its times (ready, command, web, shutdown) are kept as well. A build whose entry in the plan says what
 it "waits" for is only named. BOOTS=n starts each build n times (3 unless said otherwise). QUICK=1 leaves out
-the search described next, LIMIT=n sets the seconds for a start.
+what is described next, SEARCH=0 only its last part, LIMIT=n sets the seconds for a start.
 
 It starts with direct-boot.sh's own settings. If a build doesn't come up with them, it is tried again with every
 change to its kernel off, and then with each change off alone, so the result names the one that doesn't fit. If it never comes up, a last start keeps the kernel's
@@ -279,7 +279,8 @@ def main():
                 result["default"] = result["boots"]
                 result["boots"], result["settings"] = boots(dict(env, **PLAIN)), "every kernel change off"
                 if result["boots"][-1]["checks"].get("command", {}).get("ok"):
-                    result["runs_without"] = find_change(vm, b, base, folder, min(limit, 10 + 3 * result["boots"][0]["times"]["ready"]))
+                    if os.environ.get("SEARCH") != "0":
+                        result["runs_without"] = find_change(vm, b, base, folder, min(limit, 10 + 3 * result["boots"][0]["times"]["ready"]))
                 else:
                     check(vm, b, base, dict(env, **dict(PLAIN, BOOT_ARGS="serial=3 debug=8 -v keepsyms=1")), folder, limit, ("boot", "command"))
                     keep(folder, out, b["build"], "verbose.")
