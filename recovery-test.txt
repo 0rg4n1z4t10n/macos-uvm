@@ -1,0 +1,38 @@
+0.0.4
+making the recovery base (macOS ? , direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 202.4 s
+uvm: error: hdiutil failed (status 1): 
+FAIL: build (218.1 s)
+IMAGE  MACOS  DISK  ON DISK  CREATED
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 38.8 s
+booting the recovery VM (vmm)
+guest shell ready after 51.4 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 79.1 s
+local/recovery-test:latest
+FAIL: cached rebuild (79.4 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+layer files: /bin/hello.sh /built.txt /uvm-layer.json /uvm-session 
+PASS: push --dry-run lists the layer's files, no Apple files
+PASS: the layer holds exactly the four expected files
+PASS: nothing of a deleted file is left in the layer (marker found 0 times)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: uvmdata.img holds a program signed by Apple (/bin/true); Apple's files can't be pushed
+PASS: push refuses a layer with Apple's files (apple-copy)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: layer uvmdata holds /System/Library/dyld/notes.txt, a place for Apple's files; such a layer can't be pushed
+PASS: push refuses a layer with Apple's files (dyld-path)
+not pushing: an earlier check failed
