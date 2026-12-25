@@ -1,0 +1,29 @@
+name: Parts of the boot test that a Mac built
+
+# Takes the artifact named in vmm/ci/arm64-parts apart on Linux and keeps what can't be built there: a branch vmm-logs/arm64-parts-ID.
+on:
+  push:
+    branches: [claude/project-thread-jbhtcc]
+    paths: [vmm/ci/arm64-parts]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(cut -d" " -f1 vmm/ci/arm64-parts)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip
+          unzip -q a.zip -d artifact
+          7z x -oapp artifact/*.dmg > 7z.log || tail -20 7z.log
+          mkdir -p out && find app -type f \( -path '*Contents*' -o -name '*.sh' \) ! -name gvproxy -size +0 | while read -r f; do cp "$f" "out/$(basename "$f")"; done
+          (cd artifact && sha256sum -- *.dmg) > out/FROM; ls -l out app/* | tee out/LIST
+          cd out && git init -q -b "vmm-logs/arm64-parts-$id" && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Parts of artifact $id"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/vmm-logs/arm64-parts-$id"
