@@ -94,3 +94,18 @@ switch to launchd at the job's start. What a job still misses there: every other
 securityd, opendirectoryd, cfprefsd, logd, notifyd, diskarbitrationd, mDNSResponder), so `security`,
 the keychain, codesign with real identities, `defaults`, `dscl`, `hdiutil` and `diskutil` don't work; the
 layer's jobs file adds any of them that a job needs.
+
+## What the runner itself calls on macOS (2.339.1, from its libraries; read on Linux, not traced)
+
+| Call | Where | Service behind it | In the VM |
+|---|---|---|---|
+| TLS to GitHub (broker, pipelines, results): SecureTransport and `SecTrustEvaluate` | System.Net.Security, libSystem.Security.Cryptography.Native.Apple | trustd (which needs dirhelper); trustd also fetches OCSP and intermediate certificates over the network | kept: `KEEP='trustd\|dirhelper'` |
+| the runner's RSA key (`.credentials_rsaparams`), signing its token requests: `SecKeyCreateWithData` | System.Security.Cryptography | none, in the process | works |
+| system proxy settings: `CFNetworkCopySystemProxySettings`, `CFNetworkCopyProxiesForURL` | System.Net.Http | configd | not kept: the call finds no configd and means no proxy |
+| proxy authentication: GSS (Kerberos, NTLM) | System.Net.Security | GSS, Heimdal | only with an authenticating proxy |
+| names: `getaddrinfo` | libSystem.Native | mDNSResponder's socket | our `dns` service answers it |
+| ICU for text | libSystem.Globalization.Native | none | works (`--version`, `--help`) |
+| keychain (`SecKeychain`) | Azure.Core, MSAL | securityd | only for Azure sign-in in jobs, not by the runner |
+
+The runner writes `.runner`, `.credentials`, `_diag` and `_work` inside its own folder, so that folder has to be
+writable.
