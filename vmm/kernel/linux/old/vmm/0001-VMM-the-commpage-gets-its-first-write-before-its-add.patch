@@ -1,4 +1,4 @@
-From 756d260cab9530ca984e1b82f0af057e46a9a7ce Mon Sep 17 00:00:00 2001
+From 4945d064bfc976a729649b84ce4d8e56ae140d86 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 08:46:33 +0000
 Subject: [PATCH] VMM: the commpage gets its first write before its address is

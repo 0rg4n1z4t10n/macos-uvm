@@ -1,0 +1,52 @@
+From ccdd8b146cdcd18c532a3c8d26f865179eec4d21 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:18:29 +0000
+Subject: [PATCH] Docs: the commpage's first write, entry 48 of the boot
+ decisions [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ docs/boot-decisions.md | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/docs/boot-decisions.md b/docs/boot-decisions.md
+index 2bfe814b..e8b528d2 100644
+--- a/docs/boot-decisions.md
++++ b/docs/boot-decisions.md
+@@ -99,6 +99,7 @@ Where the time of one start goes today, stretch by stretch, is in
+ | 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
+ | 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six default, two dropped | 0.5 s on ordinary Macs, nothing on a quick one | each variable set to nothing |
+ | 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | off again since 25 Dec 09:10 | 0.3 s | `CACHE_HASHES=later` and `UVM_VMM_CACHE_LATER=1` to turn it on |
++| 48 | [The commpage's first write before its address is known](#48-the-commpages-first-write-before-its-address-is-known) | default | nothing; against a rare panic | `UVM_VMM_COMMPAGE=0` |
+ 
+ ## 1. Apple's recovery system as the base
+ 
+@@ -652,6 +653,25 @@ Off unless set, except those marked "now 42", which became default with entry 42
+ - **Turn it on:** `CACHE_HASHES=later` when the image is made, and `UVM_VMM_CACHE_LATER=1`.
+ - **State:** the default of the release after 0.0.5 until 25 Dec 09:10; since then one signature is the default again (`CACHE_HASHES=code`, the check left on), as in 0.0.6, until the control channel's last starts with the kernel change (live 234, 236) are in. A kept kernel (`UVM_VMM_READY`) now keeps the place of the check and `uvm.hold=0` too, so the check comes back on and commands don't wait there either.
+ 
++## 48. The commpage's first write before its address is known
++
++- **What and where:** `commpage_first_write()` in `vmm/hv/src/lib/firmware/kcboot.c`. The first instructions of Apple's `commpage_allocate()` move to the unused end of the kernel's text, in the loaded copy only, behind a
++  few that call them and then write one zero byte to the new page.
++- **Problem:** a fault in Apple's source, from 10.13 to 15.6 at least (`commpage_populate_one()`, `osfmk/i386/commpage/commpage.c`). It puts the address of the page with the system's shared data into `commPagePtr32`, later `commPagePtr64`, and
++  then writes to the page for the first time. The page is still mapped read-only, so that write takes a page fault. Whatever ends a thread's time slice or switches threads until then, on any processor, writes the time to
++  the page as well (`commpage_update_mach_approximate_time()`), where the kernel can't take a fault: `panic: Kernel trap … type 14=page fault`.
++- **How wide the window is:** the length of that page fault, 2 to 4.5 µs (one 5.5) under KVM on GitHub's Linux runners, twice per start. It only hurts when the host takes the processor away in it, or another processor switches threads in it. So the busier the
++  machine, the likelier: 13 of 6,336 starts with 32 at once under KVM, 51 of 360 in emulation with 12 at once on 4 processors. Not measured on a Mac.
++- **Why this way:** the write then faults while nobody else knows the page. Holding back the timer's interrupt until the page exists would leave the other processors' thread switches, and would need a look into the guest's memory
++  at each interrupt. Changing the function that writes the time could miss copies of it, as Apple's builds move small functions into their callers.
++  `commpage_allocate()` has no symbol: the VMM takes the function whose result `commpage_text_populate()` stores in `commPageTextPtr32`, and leaves the kernel as it is, with a line in the log, if it doesn't find it.
++- **Measured, with kernels built from Apple's public source, on Linux only** (last run [51764823028](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51764823028), all of them together below): with `UVM_VMM_COMMPAGE_TEST=30`, which publishes the address and holds the kernel for 30 ms
++  before the write, all starts of 10.13, 10.15, 11, 12, 13, 14 and 15.6 panic, with 1 and 4 processors. With the change and the same hold none does (720 starts each). Without the hold, 32 starts at once: no panic in 5,952 starts with it.
++  In emulation, 12 at once: none in 360, 120 each of 11, 12 and 15.6. Exits up to process 1 are the same with and without it, within 2% either way.
++- **Risks and limits:** that Apple's own kernels have the same places is only read from the source. On a Mac the log has to say `kcboot: the commpage gets its first write before its address is known`. No Mac has started with it yet.
++- **Turn it off:** `UVM_VMM_COMMPAGE=0`. It turns no protection off, so `UVM_VMM_SECURE=1` keeps it.
++- **To see it on a Mac:** `UVM_VMM_COMMPAGE=0 UVM_VMM_COMMPAGE_TEST=30` should panic Apple's kernel at each start, `UVM_VMM_COMMPAGE_TEST=0` prints how long the two first writes take there.
++
+ ## Protections that are off by default
+ 
+ **The decision, 25 December 2026:** speed comes first for now, even where that turns off a protection of macOS, code signing checks included. Two conditions go with it: each change can be switched back for work that needs the
+-- 
+2.43.0
+

@@ -14,12 +14,12 @@ in `uvm-vmm` on GitHub's Linux runners with KVM, up to our own process 1 and its
 | 10.13.6 | `xnu-4570.71.2` | 2 minutes | 186 of 186 | [10.13](10.13/README.md) |
 | 10.9.5 | `xnu-2422.115.4` | 1.5 minutes | 124 of 124 | [10.9](10.9/README.md) |
 
-Run [51753705709](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51753705709), 25 December 2026, with the VMM at `43360b44` (branch `claude/project-thread-zzi2w0`). The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
+Run [51764823028](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51764823028), 25 December 2026, with the VMM at `f3632680` (branch `claude/project-thread-zzi2w0`) and the patch in `vmm/`. The kernel saw a Penryn, an Ivy Bridge (`UVM_VMM_CPU_MODEL=306a9`) and,
 but for 10.9, which doesn't know it, a Coffee Lake (`906ea`, GitHub's Macs). Not covered: Apple's drivers, launchd, disks, the network, and Apple's compiler, whose
 code the VMM's changes have to recognize. A Mac has the last word.
 
     CCTOOLS=$PWD/cctools old/10.13/build.sh /tmp/k13 && CCTOOLS=$PWD/cctools init/build.sh /tmp/k13/init
-    VMM=uvm-vmm-core old/test.sh /tmp/k13 306a9                # 62 starts; a VMM at 43360b44 or later
+    VMM=uvm-vmm-core old/test.sh /tmp/k13 306a9                # 62 starts; a VMM at f3632680 or later
 
 - `test.sh` starts the plain kernel, and one with drivers inside as Apple packs them up to 10.15: `../boot/mkprelink.py` adds a driver of ours, the kernel copies it to the
   address it was linked for, and it prints from there. Then each change of the VMM alone, and all of `direct-boot.sh`'s defaults together.
