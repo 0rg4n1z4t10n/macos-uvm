@@ -3,7 +3,7 @@
 # an Intel Mac: build examples/recovery, push it to REF, delete it, pull it back
 # (the base disk is made on this Mac, not downloaded from the registry), run a
 # command in it and check its output and exit code.
-# QUICK=1 is the short check for every release: one build, runs, an exec, cp, ports, start/restart and a stop; no rebuild,
+# QUICK=1 is the short check for every release: one build, runs, an exec, cp, ports, shared folders, start/restart and a stop; no rebuild,
 # push or pull.
 # Env: PUSH=1 to push to REF (a registry reference) and pull it back, with registry credentials (GITHUB_TOKEN
 # for ghcr.io); otherwise push --dry-run lists the layers' files and the local image is run.
@@ -106,16 +106,44 @@ else
   IMG=local/recovery-test
 fi
 
-before=$(uvm ps -a -q | sort | tr '\n' ' ')
-t0=$(python3 -c 'import time; print(time.time())')
-out=$(uvm run --rm -v /tmp:/mnt "$IMG" -- true 2>&1); st=$?; s=$(t "$t0")
+# Shared folders: live both ways, :ro refused in the guest by the VMM, and a base made before its agent had refresh made again.
+sh=$(mktemp -d); echo from-host > "$sh/file"; g=/Users/Shared/uvm-share
+uvm run -d --name vt -v "$sh:$g" -v "$sh:/tmp/uvm-ro:ro" "$IMG"; st=$?
+out=$(uvm exec vt -- cat "$g/file" 2>&1)
+check "-v shows the host's files in the guest" '[ $st = 0 ] && [ "$out" = from-host ]'
+echo changed-on-host > "$sh/file"; echo new-on-host > "$sh/new"
+out=$(uvm exec vt -- /bin/sh -c "cat $g/file $g/new" 2>&1)
+check "a write on the host is seen in the guest's next command" '[ "$(echo $out)" = "changed-on-host new-on-host" ]'
+out=$(uvm exec vt -- /bin/sh -c "echo from-guest > /tmp/uvm-ro/guest.txt" 2>&1); st=$?
 echo "$out"
-check "-v is refused before a VM starts, exit $st ($s s)" '[ $st = 2 ] && grep -q "isn.t available yet" <<< "$out" && awk "BEGIN{exit !($s < 10)}" && [ "$(uvm ps -a -q | sort | tr "\n" " ")" = "$before" ]'
-vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: [".:/src"]\n' >> "$vol/uvm.yaml"
-out=$(uvm build -t local/volumes-refused "$vol" 2>&1); st=$?
+check ":ro refuses a write in the guest (exit $st)" '[ $st != 0 ] && [ ! -e "$sh/guest.txt" ] && [ "$(uvm exec vt -- cat /tmp/uvm-ro/file 2>&1)" = changed-on-host ]'
+uvm exec vt -- /bin/sh -c "echo from-guest > $g/guest.txt && mkdir $g/d && echo deep > $g/d/f"; st=$?
+check "a write in the guest is seen on the host" '[ $st = 0 ] && [ "$(cat "$sh/guest.txt" "$sh/d/f" 2>&1 | tr "\n" " ")" = "from-guest deep " ]'
+out=$(uvm run --rm -v "$sh:/uvm-nowhere" "$IMG" -- true 2>&1); st=$?
+echo "$out"
+check "a folder on the guest's read-only / is refused with a hint (exit $st)" '[ $st != 0 ] && grep -q "read-only: pick a folder" <<< "$out"'
+uvm stop vt; uvm rm vt
+store_img=$(uvm inspect "$IMG" | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])')
+if [ -f "$store_img/boot/agent-features" ]; then
+  rm "$store_img/boot/agent-features"
+  t0=$(python3 -c 'import time; print(time.time())')
+  out=$(uvm run --rm -v "$sh:$g" "$IMG" -- cat "$g/file" 2>&1); st=$?
+  echo "$out"
+  check "an image whose base predates shared folders gets it made again, said once ($(t "$t0") s)" '[ $st = 0 ] && [ "$(grep -c "predates shared folders" <<< "$out")" = 1 ] && grep -q changed-on-host <<< "$out" && [ -f "$store_img/boot/agent-features" ]'
+else
+  check "the image's base records its agent's features ($store_img/boot/agent-features)" false
+fi
+if full; then
+vol=$(mktemp -d); cp "$here/examples/recovery/"* "$vol/"; printf 'volumes: ["%s:/Users/Shared/from-yaml:ro"]\n' "$sh" >> "$vol/uvm.yaml"
+out=$(uvm build -t local/volumes-yaml "$vol" 2>&1); st=$?
 echo "$out" | tail -2
-check "build refuses volumes: on from: recovery, exit $st" '[ $st = 2 ] && grep -q "volumes: isn.t available yet" <<< "$out" && ! uvm images -q | grep -q volumes-refused'
+out=$(uvm run --rm local/volumes-yaml -- cat /Users/Shared/from-yaml/file 2>&1); rst=$?
+echo "$out"
+check "volumes: in uvm.yaml on from: recovery is shared by uvm run (build $st, run $rst)" '[ $st = 0 ] && [ $rst = 0 ] && grep -q changed-on-host <<< "$out"'
+uvm rmi local/volumes-yaml > /dev/null 2>&1
 rm -rf "$vol"
+fi
+rm -rf "$sh"
 
 t0=$(python3 -c 'import time; print(time.time())')
 out=$(uvm run --rm --timing "$IMG" -- /Volumes/uvmdata/bin/hello.sh 7 2>&1); st=$?

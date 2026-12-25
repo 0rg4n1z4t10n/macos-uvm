@@ -548,6 +548,18 @@ serve(struct link *l, short client, short guest)
 	settle(l);
 }
 
+/* macOS takes a client from the queue and drops it when there is no file left for it; Linux leaves it there. */
+static int
+accept_client(int listener)
+{
+	int spare = dup(listener);
+
+	if (spare < 0)
+		return (-1);
+	close(spare);
+	return (accept(listener, NULL, NULL));
+}
+
 static void
 accept_clients(struct port *p)
 {
@@ -555,7 +567,7 @@ accept_clients(struct port *p)
 	int fd, on = 1;
 
 	while (nlinks < MOST_LINKS && npending < MOST_CALLS) {
-		if ((fd = accept(p->fd, NULL, NULL)) < 0) {
+		if ((fd = accept_client(p->fd)) < 0) {
 			if (!try_later() && errno != ECONNABORTED)
 				accept_after = now + ACCEPT_PAUSE;
 			return;

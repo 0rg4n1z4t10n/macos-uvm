@@ -153,8 +153,6 @@ public enum DirectBoot {
         return [cacheLaterVariable: cacheInParts(imageJSON ?? recorded ?? "code") ? "1" : "0"]
     }
 
-    public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base; copy files in with `uvm cp`"
-
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }
