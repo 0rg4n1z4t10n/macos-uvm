@@ -3,16 +3,21 @@
 | Layer (`layers/`) | Base | Disks above it | Writable disk | launchd | What it's for |
 |---|---|---|---|---|---|
 | `compile` | plain Recovery | `uvmxcode`: Xcode with the iOS and macOS SDKs, 11.6 GB | uvm's own, empty | never | `withsdk swiftc`, `withsdk clang` |
-| `build` | Recovery with full macOS's library cache, launchd's jobs and `added.txt`: 4.1 GB + 0.76 GB more | the same, `uvmbuild` (CoreSimulator, device types, receipts, our scripts; 30 MB) and the iOS runtime, 20.7 GB | uvm's own, empty | before the first build | `xcodebuild` for iPhone and the Simulator |
-| `simulator` | the same as `build` | the same, and `uvmsim`: iOS's library cache, 3.7 GB | `uvmwork` with an iPhone that has started once, 0.5 to 1 GB | before the first build | unit tests, UI tests |
+| `build` | Recovery with full macOS's library cache, launchd's jobs and `added.txt`: 4.1 GB + 0.76 GB more | the same, `uvmbuild` (CoreSimulator, device types, receipts, our scripts; 30 MB), `uvmsim`: iOS's library cache, 3.7 GB, and the iOS runtime, 20.7 GB | uvm's own, empty | before the first build | `xcodebuild` for iPhone and the Simulator |
+| `simulator` | the same as `build` | the same | `uvmwork` with an iPhone that has started once, 0.5 to 1 GB | before the first build | unit tests, UI tests |
 
 Sizes are what each part holds; on the Mac that builds them, only the iPhone is copied. The build layer has the iOS
 runtime because `ibtool` and `actool` refuse to work without one.
 
-Results so far come from the same files on two disks (`tools/mkmap.sh`), not yet from the three layers:
-build for iPhone 348 s (an earlier build), app and tests for the Simulator 111 s, all 4 unit tests 87 s after an
-iPhone start of 437 s (script 623). The UI test doesn't pass yet. Compiling has only been seen with full macOS's cache in the VM, and
-with plain Recovery in a chroot: `trylayers.sh` settles that.
+`uvmsim` can be left out of `build`, but then the VM makes iOS's cache itself during its first build: 415 s instead of 57 s.
+
+Each layer made and started on GitHub's `macos-15-intel` with `tools/trylayers.sh` (script 708, run 51729042549):
+
+| Layer | Made in | First command | Set up | Check |
+|---|---|---|---|---|
+| `compile` | 52 s | 4.6 s | - | Swift and C programs built and run, on plain Recovery |
+| `build`, still without `uvmsim` | 14 s, sharing Xcode's disk | 4.9 s | 60 s | app for iPhone, 415 s |
+| `simulator` | 669 s, most of it iOS's first start | 5.4 s | 44 s | SIMCHECK |
 
 ## Why the second addition is another base, not a layer
 
@@ -115,12 +120,10 @@ loads into holes. A layer doesn't store them and a sparse file has no blocks for
 | Recovery's own cache | 681 | 0.9 GB | measured |
 | Xcode adds what it must have | 333 | - | counted from the binaries; names in `xcode-libs.txt` |
 | Xcode adds through weak links | 204 | - | counted; dyld loads these too when the cache has them |
-| Smaller cache: all three | about 1,215 | 1.7 to 2.3 GB | **estimated**: Recovery's 0.9 GB, 537 more at the average 1.5 MB, up to 0.6 GB of shared tables. Packed like the full one (1.8 GB) that is 0.6 to 0.85 GB |
+| Smaller cache: all three and what they link to | 1,573 | 3.44 GB | measured, script 707: 2.3 GB of the libraries' own, 1.1 GB of shared tables and shared pages |
 
-It hasn't run on Apple's files yet, only on the made-up cache of
-`tools/test_slimcache.py`. That run's logs name the 333 (015.log) and, for the
-smaller programs, the weakly linked ones (003.log); of Recovery's 681 there is only the count. On a
-Mac the last two come from the caches themselves.
+The 1.5 GB saved are less than the 2.7 to 3.3 GB estimated before: links pull in 1,342 libraries for the 231 asked for,
+and kept data points into 353 MB of cut ones. A VM with it didn't start, twice (script 707), so the layers use the full cache.
 
 **What stays.** For each library to keep and all it links to: its segments, symbol
 table, export list and the pages of the string pool its symbols use. Everything

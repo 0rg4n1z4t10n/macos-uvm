@@ -1,8 +1,4 @@
-# The app built for the Simulator, the iPhone's first start in a new VM, unit tests, UI test, signing by certificate name.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm || { savelogs 709; exit 1; }
-g -t 1200 "/usr/local/uvm/app.sh sim"
-g -t 1000 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot709.txt; grep -E "^boot|where the time" -A22 log/boot709.txt | grep -v "^PNG\|Detected" | cut -c1-170; ctl get /uvm/tmp/shot.png log/shot709.png
-for t in test uitest; do g -t 900 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest709.log
-g "/usr/local/uvm/census.sh" > log/census709.txt; savelogs 709
-g -t 600 /usr/local/uvm/sign.sh | sed -n "/== certificate/,\$p"
+#now
+# Beside script 708: what the Simulator layer's iPhone is doing.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; VM=layervm
+g -t 50 'uptime; tail -8 /tmp/bs.txt; echo ==; tail -30 /tmp/profile.txt | cut -c1-150; echo ==; ps axo %cpu,time,rss,command | sort -rn | head -14 | cut -c1-150; ls /uvm/disabled.plist /private/var/tmp; ls -t /Library/Logs/DiagnosticReports /var/root/Library/Logs/DiagnosticReports | head -8; ps ax | grep -c coreaudiod'
