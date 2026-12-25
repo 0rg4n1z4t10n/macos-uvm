@@ -60,30 +60,36 @@ static bool get(task_t t, uint64_t at, uint64_t v[2]) {
     return !mach_vm_read_overwrite(t, at, 16, (mach_vm_address_t)v, &n) && n == 16;
 }
 
+static void show_thread(pid_t pid, task_t t, thread_t thread, bool registers) {
+    arm_thread_state64_t s;
+    mach_msg_type_number_t size = ARM_THREAD_STATE64_COUNT;
+    if (thread_get_state(thread, ARM_THREAD_STATE64, (thread_state_t)&s, &size)) return;
+    uint64_t raw[34], frame[2], fp, last = 0;
+    memcpy(raw, &s, sizeof raw);
+    char text[512];
+    name(pid, raw[32] & USER_BITS, text, sizeof text);
+    printf("    %s\n", text);
+    name(pid, raw[30] & USER_BITS, text, sizeof text);
+    printf("    %s\n", text);
+    fp = raw[29] & USER_BITS;
+    for (int depth = 0; depth < 40 && fp > last && get(t, fp, frame); depth++) {
+        last = fp, fp = frame[0] & USER_BITS;
+        if (!(frame[1] & USER_BITS)) break;
+        name(pid, frame[1] & USER_BITS, text, sizeof text);
+        printf("    %s\n", text);
+    }
+    for (int i = 0; registers && i < 29; i++) printf("%sx%d=%#llx", i % 8 ? " " : "\n    ", i, raw[i]);
+    if (registers) puts("");
+}
+
 static void show(pid_t pid, task_t t) {
     thread_act_array_t threads;
     mach_msg_type_number_t n;
     kern_return_t bad = t ? 0 : task_for_pid(mach_task_self(), pid, &t);
     if (bad || (bad = task_threads(t, &threads, &n))) { printf("  can't be read: %s\n", mach_error_string(bad)); return; }
     for (unsigned i = 0; i < n; i++) {
-        arm_thread_state64_t s;
-        mach_msg_type_number_t size = ARM_THREAD_STATE64_COUNT;
-        if (thread_get_state(threads[i], ARM_THREAD_STATE64, (thread_state_t)&s, &size)) continue;
-        uint64_t raw[34], frame[2], fp, last = 0;
-        memcpy(raw, &s, sizeof raw);
-        char text[512];
         printf("  thread %u\n", i);
-        name(pid, raw[32] & USER_BITS, text, sizeof text);
-        printf("    %s\n", text);
-        name(pid, raw[30] & USER_BITS, text, sizeof text);
-        printf("    %s\n", text);
-        fp = raw[29] & USER_BITS;
-        for (int depth = 0; depth < 40 && fp > last && get(t, fp, frame); depth++) {
-            last = fp, fp = frame[0] & USER_BITS;
-            if (!(frame[1] & USER_BITS)) break;
-            name(pid, frame[1] & USER_BITS, text, sizeof text);
-            printf("    %s\n", text);
-        }
+        show_thread(pid, t, threads[i], false);
     }
 }
 
@@ -109,7 +115,7 @@ static void *watch(void *unused) {
         crash c = {.head = {.msgh_size = sizeof c, .msgh_local_port = crashes}};
         if (mach_msg(&c.head, MACH_RCV_MSG, 0, sizeof c, crashes, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL)) continue;
         printf("crash: kind %d, codes %#llx %#llx\n", c.kind, c.codes[0], c.codes[1]);
-        show(child, c.task.name);
+        show_thread(child, c.task.name, c.thread.name, true);
         fflush(stdout);
         answer a = {.head = {.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(c.head.msgh_bits), 0), .msgh_size = sizeof a, .msgh_remote_port = c.head.msgh_remote_port,
                              .msgh_id = c.head.msgh_id + 100}, .ndr = c.ndr, .result = KERN_FAILURE};

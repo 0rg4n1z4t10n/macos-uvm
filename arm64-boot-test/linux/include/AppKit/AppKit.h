@@ -7,7 +7,7 @@ FRAMEWORK void NSRectFill(NSRect);
 typedef NSUInteger NSEventModifierFlags;
 enum { NSEventModifierFlagShift = 1 << 17, NSEventModifierFlagControl = 1 << 18, NSEventModifierFlagOption = 1 << 19, NSEventModifierFlagCommand = 1 << 20 };
 enum { NSEventTypeLeftMouseDown = 1, NSEventTypeKeyDown = 10, NSEventTypeScrollWheel = 22 };
-enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskScrollWheel = 1 << 22 };
+enum { NSEventMaskLeftMouseDown = 1 << 1, NSEventMaskKeyDown = 1 << 10, NSEventMaskKeyUp = 1 << 11, NSEventMaskScrollWheel = 1 << 22 };
 enum { NSTrackingMouseMoved = 2, NSTrackingActiveAlways = 0x80, NSTrackingInVisibleRect = 0x200 };
 enum { NSWindowStyleMaskBorderless = 0, NSWindowStyleMaskTitled = 1, NSWindowStyleMaskClosable = 2, NSWindowStyleMaskMiniaturizable = 4, NSWindowStyleMaskResizable = 8 };
 enum { NSBackingStoreBuffered = 2, NSWindowBelow = -1, NSWindowAbove = 1 };
@@ -209,6 +209,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @interface NSApplication : NSResponder
 @property (class, readonly, strong) NSApplication *sharedApplication;
 @property NSApplicationActivationPolicy activationPolicy;
+@property (readonly, weak) NSWindow *keyWindow;
 @property (weak) id<NSApplicationDelegate> delegate;
 @property (readonly, getter=isActive) BOOL active;
 @property (strong) NSMenu *mainMenu;

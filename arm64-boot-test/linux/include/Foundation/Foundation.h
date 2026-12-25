@@ -43,6 +43,11 @@ FRAMEWORK NSString *NSStringFromRect(NSRect);
 FRAMEWORK NSString *NSTemporaryDirectory(void);
 FRAMEWORK NSArray<NSString *> *NSSearchPathForDirectoriesInDomains(NSUInteger, NSUInteger, BOOL);
 FRAMEWORK Class NSClassFromString(NSString *);
+FRAMEWORK NSString *NSStringFromClass(Class);
+@interface NSObject (KeyValues)
+- (id)valueForKey:(NSString *)k;
+- (id)valueForKeyPath:(NSString *)k;
+@end
 FRAMEWORK SEL NSSelectorFromString(NSString *);
 enum { NSCachesDirectory = 13, NSUserDomainMask = 1 };
 enum { NSUTF8StringEncoding = 4, NSISOLatin1StringEncoding = 5 };
@@ -304,4 +309,12 @@ FRAMEWORK NSString *const NSFileTypeDirectory;
 @interface NSURLSession : NSObject
 @property (class, readonly, strong) NSURLSession *sharedSession;
 - (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h;
+@end
+typedef uint32_t AEEventID;
+enum { kCoreEventClass = 'aevt', kAEReopenApplication = 'rapp', kAEQuitApplication = 'quit', kAutoGenerateReturnID = -1, kAnyTransactionID = 0, errAETimeout = -1712, userCanceledErr = -128 };
+enum { NSAppleEventSendWaitForReply = 3 };
+@interface NSAppleEventDescriptor : NSObject
++ (instancetype)descriptorWithProcessIdentifier:(pid_t)p;
++ (instancetype)appleEventWithEventClass:(uint32_t)c eventID:(uint32_t)e targetDescriptor:(NSAppleEventDescriptor *)t returnID:(int16_t)r transactionID:(int32_t)n;
+- (NSAppleEventDescriptor *)sendEventWithOptions:(unsigned long)o timeout:(double)t error:(NSError **)e;
 @end

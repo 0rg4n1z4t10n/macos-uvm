@@ -52,6 +52,7 @@ typedef struct __CGEventSource *CGEventSourceRef;
 typedef uint16_t CGKeyCode;
 typedef uint32_t CGMouseButton;
 typedef uint64_t CGEventFlags;
+enum { kCGEventFlagMaskCommand = 1 << 20 };
 typedef enum : uint32_t {
     kCGEventLeftMouseDown = 1, kCGEventLeftMouseUp = 2, kCGEventRightMouseDown = 3, kCGEventRightMouseUp = 4, kCGEventMouseMoved = 5, kCGEventLeftMouseDragged = 6,
     kCGEventRightMouseDragged = 7, kCGEventOtherMouseDown = 25, kCGEventOtherMouseUp = 26, kCGEventOtherMouseDragged = 27

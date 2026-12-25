@@ -20,6 +20,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
   any program does. The report opens captive.apple.com and www.apple.com. Nothing is uploaded.
 - **Files:** the guest sees none of this Mac's but a copy of its Calculator app. Its disks are read-only, and what it writes is gone when it ends.
+- **Dock:** a VM app gets a small app folder of its own next to the disks, such as `Terminal.app`, with a copy of this program, because the Dock takes
+  the name from there. Remove Files deletes it too.
 - **Report:** chip, power mode, macOS version, memory size, timings and the guest kernel's log. Copies stay in the same folder as
   `check.txt`, `check-whole.txt`, `report.txt` and one file for each app, with pictures of the guest's screen: `screen.png` as this
   Mac got it, `guest-*.jpg` as the guest sees it.

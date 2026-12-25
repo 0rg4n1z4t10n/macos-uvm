@@ -163,6 +163,7 @@ static vm_command check_steps[] = {
     {"terminal_picture_file", PICTURE_FILE, 5000},
     {"window_server_later", SHELL("sleep 25"), 30000},
     {"drawing_again", SHELL(BIN "uvm-draw window"), 30000},
+    {"title_bar", SHELL(BIN "uvm-draw titlebar"), 30000},
     {"window_server_waits_now", SERVER_WAITS, 10000},
     {"window_server_says", SERVER_SAYS, 5000},
 };
@@ -575,7 +576,7 @@ static NSString *short_form(NSString *out) {
         NSString *line = l;
         NSRange notes = [l rangeOfString:@"[renderer]"];
         if ([l hasSuffix:@", from:"]) crash = 16;
-        if ([l hasPrefix:@"window_server_waits"] || [l hasPrefix:@"window_server_says"]) crash = 40;
+        if ([l hasPrefix:@"window_server_waits"] || [l hasPrefix:@"window_server_says"] || [l hasPrefix:@"title_bar"]) crash = 40;
         if (!l.length) crash = 0;
         bool keep = crash-- > 0 || notes.length || [l containsString:@": right, "] || [l containsString:@": WRONG, "];
         for (NSString *p in @[@"window_server took", @"first_command took", @"drawing took", @"drawing_again took", @"key_store took", @"key store",  @"terminal took", @"web_browser took", @"typed command", @"the guest's own picture", @"no picture", @"picture: ", @"error:",
@@ -679,7 +680,7 @@ static void end_app(const char *why, bool details) {
     static char out[1 << 17];
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
-    const vm_command last[] = {{"what the app printed", SHELL("grep -vE 'getIA|Keyboard Layouts:' /private/tmp/s | cut -c1-240 | head -c 5000; echo; echo ...; tail -c 1500 /private/tmp/s"), 3000},
+    const vm_command last[] = {{"what the app printed", SHELL("grep -vE 'getIA|Keyboard Layouts:' /private/tmp/s | cut -c1-240 | head -c 4000; echo; echo ...; tail -c 1000 /private/tmp/s; grep -A60 '^crash: ' /private/tmp/s"), 3000},
                                {"picture", PICTURE, 5000}, {"where the app was", APP_WAITS, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
     for (int i = 0; i < (details ? COUNT(last) : 4); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
@@ -758,7 +759,6 @@ static int open_app(const char *name) {
             const int at[] = {10, 35};
             for (int i = 0; i < COUNT(at); i++) {
                 sleep(at[i] - (i ? at[i - 1] : 0));
-                if (!i && !in_guest(SHELL(BIN "uvm-draw devices"), said, sizeof said, 15000)) printf("== graphics cards\n%s", said);
                 if (!in_guest(APP_WAITS, said, sizeof said, 10000)) printf("== where the app is, %d s after the window server started\n%s\n", at[i], busy_threads(said).UTF8String);
                 if (!in_guest(SERVER_WAITS, said, sizeof said, 10000)) printf("== where the window server is\n%s\n", busy_threads(said).UTF8String);
                 if (!in_guest(SERVER_NEWS, said, sizeof said, 5000) && strlen(said) > 2) printf("== what it said up to then\n%s\n", said);

@@ -3,6 +3,7 @@
  *   uvm-draw shader     a program for the card, which the compiler service has to translate first
  *   uvm-draw call NAME A B     what a function of SkyLight answers
  *   uvm-draw devices    the graphics cards that a program finds, as root and as the window server's user
+ *   uvm-draw titlebar   the look that programs get, what a title bar is made of, and its color on the screen with red behind it
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
 #import <AppKit/AppKit.h>
@@ -201,6 +202,55 @@ static void window(void) {
     }
 }
 
+static NSString *names(NSArray *filters) {
+    NSMutableArray *n = [NSMutableArray array];
+    for (id f in [filters isKindOfClass:NSArray.class] ? filters : @[]) [n addObject:[[f valueForKey:@"name"] description] ?: @"?"];
+    return n.count ? [n componentsJoinedByString:@" "] : @"-";
+}
+
+static void layers(CALayer *l, int depth) {
+    static int lines;
+    if (lines++ > 60) return;
+    CGRect r = l.frame;
+    id contents = l.contents, mix = [l valueForKey:@"compositingFilter"];
+    printf("  %*s%s %.0f x %.0f, opacity %s%s, color %s, contents %s, filters %s, behind %s, mix %s\n", depth * 2, "", NSStringFromClass(l.class).UTF8String, r.size.width, r.size.height,
+           [[l valueForKey:@"opacity"] description].UTF8String, [[l valueForKey:@"hidden"] boolValue] ? " hidden" : "", l.backgroundColor ? "yes" : "no",
+           contents ? NSStringFromClass([contents class]).UTF8String : "none", names([l valueForKey:@"filters"]).UTF8String, names([l valueForKey:@"backgroundFilters"]).UTF8String,
+           mix ? [mix description].UTF8String : "-");
+    for (CALayer *k in l.sublayers) layers(k, depth + 1);
+}
+
+static void titlebar(void) {
+    NSApplication *app = NSApplication.sharedApplication;
+    app.activationPolicy = NSApplicationActivationPolicyRegular;
+    double high = NSScreen.screens.firstObject.frame.size.height;
+    NSWindow *red = [[NSWindow alloc] initWithContentRect:CGRectMake(1000, 200, 500, 400) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+    red.contentView = [[Red alloc] initWithFrame:NSMakeRect(0, 0, 500, 400)];
+    NSWindow *w = [[NSWindow alloc] initWithContentRect:CGRectMake(1050, 250, 400, 250) styleMask:15 backing:NSBackingStoreBuffered defer:NO];
+    w.title = @"uvm title";
+    for (NSWindow *x in @[red, w]) x.level = NSFloatingWindowLevel, [x orderFrontRegardless], [x display];
+    [CATransaction flush];
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.5]];
+    printf("look %s, solid backgrounds %s\n", [[app valueForKeyPath:@"effectiveAppearance.name"] description].UTF8String,
+           [[[NSClassFromString(@"NSWorkspace") valueForKey:@"sharedWorkspace"] valueForKey:@"accessibilityDisplayShouldReduceTransparency"] description].UTF8String);
+    CGImageRef (*list)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    CGRect f = w.frame, bar = CGRectMake(f.origin.x + 100, high - f.origin.y - f.size.height + 2, 200, 24), body = CGRectMake(f.origin.x + 100, high - f.origin.y - 100, 200, 50);
+    for (int k = 0; k < 2; k++) {
+        CGImageRef i = list ? list(k ? body : bar, kCGWindowListOptionOnScreenOnly, 0, 0) : NULL;
+        if (!i) { puts("no picture"); break; }
+        size_t n = CGImageGetWidth(i), m = CGImageGetHeight(i);
+        uint8_t *p = calloc(n * m, 4);
+        CGContextDrawImage(CGBitmapContextCreate(p, n, m, 8, n * 4, CGColorSpaceCreateDeviceRGB(), (CGBitmapInfo)kCGImageAlphaNoneSkipLast), CGRectMake(0, 0, n, m), i);
+        unsigned long sum[3] = {0}, reds = 0;
+        for (size_t q = 0; q < n * m; q++) {
+            for (int c = 0; c < 3; c++) sum[c] += p[q * 4 + c];
+            reds += p[q * 4] > 180 && p[q * 4 + 1] < 90 && p[q * 4 + 2] < 90;
+        }
+        printf("the %s: average color %lu %lu %lu, %lu of %zu points show the red window behind\n", k ? "body" : "title bar", sum[0] / (n * m), sum[1] / (n * m), sum[2] / (n * m), reds, n * m);
+    }
+    layers([[w.contentView valueForKey:@"superview"] valueForKey:@"layer"], 0);
+}
+
 /* Opens the key store as containermanagerd does. Apps with a sandbox wait for that, so an open that never returns holds up all of them. */
 static void keys(void) {
     void *kit = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW), *bag = dlopen("/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag", RTLD_NOW);
@@ -252,6 +302,7 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "window")) window();
             else if (!strcmp(argv[i], "keys")) keys();
             else if (!strcmp(argv[i], "devices")) devices();
+            else if (!strcmp(argv[i], "titlebar")) titlebar();
             else return 64;
         }
     }
