@@ -128,12 +128,12 @@ use_block(struct ram *r, size_t n)
 }
 #endif
 
-/* The guest or a device is about to use [gpa, gpa + len). Before the guest runs, what loaders write is kept when its block is made. */
+/* The guest (or a loader) or a device is about to use [gpa, gpa + len). What a loader wrote without this call is kept when its block is made. */
 void
 vmm_mem_use(uint64_t gpa, size_t len, bool guest)
 {
 #ifndef __linux__
-	if (nrams == 0 || len == 0 || len > 32 * LARGE_PAGE || (!guest && !atomic_load(&running)))
+	if (nrams == 0 || len == 0 || (!guest && (len > 32 * LARGE_PAGE || !atomic_load(&running))))
 		return;
 	if (guest)
 		atomic_store(&running, true);

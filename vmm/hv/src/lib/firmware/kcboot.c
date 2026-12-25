@@ -36,6 +36,7 @@
 #define NANOSECONDS(st, which) ((st)->st_##which##tim.tv_nsec)
 #endif
 #include <xhyve/vmm/vmm_api.h>
+#include <xhyve/vmm/vmm_mem.h>
 #include <xhyve/firmware/kcboot.h>
 #include <xhyve/firmware/kcprep.h>
 #include <xhyve/firmware/kctrim.h>
@@ -922,6 +923,7 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
 static void
 load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
 {
+	vmm_mem_use(vmaddr - KERNEL_BASE, filesize, true);
 	if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
 		fprintf(stderr, "kcboot: %s ends early\n", config.kc);
 		exit(1);
