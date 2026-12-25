@@ -2,7 +2,7 @@
  "version": "10.9.5",
  "build": "13F34",
  "source": "recovery",
- "when": "2026-12-25T08:50:04Z",
+ "when": "2026-12-25T09:05:50Z",
  "passed": false,
  "boots": [
   {
@@ -33,10 +33,78 @@
     }
    },
    "times": {
-    "ready": 5.88,
-    "command": 7.03,
-    "layer": 11.77,
-    "name": 52.13
+    "ready": 7.02,
+    "command": 7.99,
+    "layer": 14.9,
+    "name": 55.41
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": false,
+     "detail": "the VMM still runs 30 s after the guest was told to halt"
+    }
+   },
+   "times": {
+    "ready": 6.53,
+    "command": 7.37,
+    "layer": 14.05,
+    "name": 54.48
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": false,
+     "detail": "the VMM still runs 30 s after the guest was told to halt"
+    }
+   },
+   "times": {
+    "ready": 7.96,
+    "command": 8.91,
+    "layer": 13.72,
+    "name": 54.11
    }
   }
  ],
