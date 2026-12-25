@@ -1,4 +1,2 @@
-metal-plain 1 +base-disk +pci +gfx uvm.layers=1
-metal-1 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=1 uvm.layers=1
-metal-2 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=2 uvm.layers=1
-metal-3 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=3 uvm.layers=1
+metal-isolated 1 +base-disk +pci +gfx gfx:enableProcessIsolation=1 uvm.layers=1
+metal-4 1 +base-disk +pci +gfx gfx:deviceFeatureLevel=4 uvm.layers=1

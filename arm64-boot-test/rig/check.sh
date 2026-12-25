@@ -41,6 +41,10 @@ grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; exp
   grep -rn -i "featurelevel\|taskSize\|largeTask" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | cut -c1-200
   grep -rhoE "(PGMemoryMap|PGGuest)[A-Za-z_]*|- *\(.*addRange.*;|(memoryMap|usingIOSurface)[A-Za-z]*;" "$(xcrun --show-sdk-path)/System/Library/Frameworks/ParavirtualizedGraphics.framework/Headers" | sort | uniq -c
   clang -fobjc-arc -Wall -o build/gfx-levels gfx/levels.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && OS_ACTIVITY_DT_MODE=enable build/gfx-levels
+  for right in extended-virtual-addressing increased-memory-limit; do
+    printf '<plist version="1.0"><dict><key>com.apple.developer.kernel.%s</key><true/></dict></plist>' $right > "$WORK/right.plist"
+    codesign -s - -f --entitlements "$WORK/right.plist" build/gfx-levels 2> /dev/null; echo "-- with $right"; build/gfx-levels short
+  done
   clang -fobjc-arc -Wall -o build/gfx-probe gfx/probe.m -framework Foundation -framework Metal -framework ParavirtualizedGraphics && build/gfx-probe; }
 names=()
 while read -r name cpus args; do

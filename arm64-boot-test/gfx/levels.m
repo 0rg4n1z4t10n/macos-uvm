@@ -25,7 +25,7 @@ static NSString *facts(id<PGDevice> dev) {
     return s;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
     @autoreleasepool {
         id<PGDevice> (*make)(PGDeviceDescriptor *) = dlsym(RTLD_DEFAULT, "PGCreateDeviceWithDescriptor");
         NSArray *flags = @[@"enableArgumentBuffers", @"enableProcessIsolation", @"enableProtectedContent", @"enableResourceDetachment"];
@@ -34,7 +34,7 @@ int main(void) {
         for (NSString *f in flags) printf(" %s=%s", f.UTF8String, [[(id)plain valueForKey:f] description].UTF8String);
         printf("\n");
         NSString *before = nil;
-        for (int level = -1; level < 24; level++) {
+        for (int level = -1; level < (argc > 1 ? 0 : 6); level++) {
             for (NSUInteger f = 0; f <= (level < 0 ? flags.count : 0); f++) {
                 @autoreleasepool {
                     PGDeviceDescriptor *d = [PGDeviceDescriptor new];
