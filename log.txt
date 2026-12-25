@@ -1,0 +1,76 @@
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+-rw-r--r-- 1 runner runner 1593462546 Dec 25 16:37 /tmp/tmp.kSwbs7NDPL/osx.pkg
+total 24
+-rw-r--r-- 1 runner runner  4095 Dec 25 16:37 Distribution
+-rw-r--r-- 1 runner runner 14795 Dec 25 16:37 [TOC].xml
+drwx------ 2 runner runner  4096 Jan  1  1970 swift-6.4.3-RELEASE-osx-package.pkg
+xar/swift-6.4.3-RELEASE-osx-package.pkg/Payload: gzip compressed data, from Unix, original size modulo 2^32 952309760 gzip compressed data, unknown method, has CRC, extra field, encrypted, from FAT filesystem (MS-DOS, OS/2, NT), original size modulo 2^32 952309760
+library: /root/usr/lib/swift
+2.2G	/tmp/tmp.kSwbs7NDPL/root/usr/lib/swift
+== x86_64
+warning: Could not read SDKSettings.json for SDK at: /tmp/tmp.kSwbs7NDPL/sdk
+warning: unable to open library directory '/tmp/tmp.kSwbs7NDPL/root/usr/lib/swift/macosx/x86_64': FileNotFound
+error: undefined symbol: _$sSS4hash4intoys6HasherVz_tF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$ss22__RawDictionaryStorageC4findys10_HashTableV6BucketV6bucket_Sb5foundtxSHRzlFSS_Tg5
+error: undefined symbol: _$sSS6appendyySSF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZTY6_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$sSlsE3mapySayqd__Gqd__7ElementQzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lFSDySSSdG_SSs5NeverOTg547$s4main5HelloVAAyyYaFZS2S3key_Sd5valuet_tXEfU0_Tf1cn_n
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$sSlsE3mapySayqd__Gqd__7ElementQzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lFSDySSSdG_SSs5NeverOTg547$s4main5HelloVAAyyYaFZS2S3key_Sd5valuet_tXEfU0_Tf1cn_n
+error: undefined symbol: _$sSSN
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZTY6_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$ss22_ContiguousArrayBufferV20_consumeAndCreateNew14bufferIsUnique15minimumCapacity13growForAppendAByxGSb_SiSbtFSS_Tg5
+error: undefined symbol: _$sScA15unownedExecutorScevgTj
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZ
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZTY0_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY0_
+    note: referenced 2 more times
+error: undefined symbol: _$sScG17makeAsyncIteratorScG0C0Vyx_GyF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY1_
+error: undefined symbol: _$sScG22awaitAllRemainingTasksyyYaF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZTQ3_
+error: undefined symbol: _$sScG22awaitAllRemainingTasksyyYaFTu
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZTQ3_
+error: undefined symbol: _$sScG8IteratorVMn
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_symbolic _____ySi_G ScG8IteratorV
+error: undefined symbol: _$sScG8IteratorVyx_GScIsMc
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$sScG8IteratorVySi_GAByx_GScIsWl
+error: undefined symbol: _$sScI4next7ElementQzSgyYaKFTj
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY1_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-x86_64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY3_
+error: undefined symbol: _$sScI4next7ElementQzSgyYaKFTjTu
+/tmp/tmp.kSwbs7NDPL/hello-x86_64: empty
+== arm64
+warning: Could not read SDKSettings.json for SDK at: /tmp/tmp.kSwbs7NDPL/sdk
+warning: unable to open library directory '/tmp/tmp.kSwbs7NDPL/root/usr/lib/swift/macosx/arm64': FileNotFound
+error: undefined symbol: _$sSS4hash4intoys6HasherVz_tF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$ss22__RawDictionaryStorageC4findys10_HashTableV6BucketV6bucket_Sb5foundtxSHRzlFSS_Tg5
+error: undefined symbol: _$sSS6appendyySSF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTY6_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$sSlsE3mapySayqd__Gqd__7ElementQzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lFSDySSSdG_SSs5NeverOTg547$s4main5HelloVAAyyYaFZS2S3key_Sd5valuet_tXEfU0_Tf1cn_n
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$sSlsE3mapySayqd__Gqd__7ElementQzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lFSDySSSdG_SSs5NeverOTg547$s4main5HelloVAAyyYaFZS2S3key_Sd5valuet_tXEfU0_Tf1cn_n
+error: undefined symbol: _$sSSN
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTY6_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTY6_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$ss22_ContiguousArrayBufferV20_consumeAndCreateNew14bufferIsUnique15minimumCapacity13growForAppendAByxGSb_SiSbtFSS_Tg5
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$ss22_ContiguousArrayBufferV20_consumeAndCreateNew14bufferIsUnique15minimumCapacity13growForAppendAByxGSb_SiSbtFSS_Tg5
+error: undefined symbol: _$sScA15unownedExecutorScevgTj
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZ
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTY0_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY0_
+    note: referenced 2 more times
+error: undefined symbol: _$sScG17makeAsyncIteratorScG0C0Vyx_GyF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZSiScGySiGzYaXEfU_TY1_
+error: undefined symbol: _$sScG22awaitAllRemainingTasksyyYaF
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTQ3_
+error: undefined symbol: _$sScG22awaitAllRemainingTasksyyYaFTu
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTQ3_
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$s4main5HelloVAAyyYaFZTQ3_
+error: undefined symbol: _$sScG8IteratorVMn
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_symbolic _____ySi_G ScG8IteratorV
+error: undefined symbol: _$sScG8IteratorVyx_GScIsMc
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$sScG8IteratorVySi_GAByx_GScIsWl
+    note: referenced by /tmp/tmp.kSwbs7NDPL/hello-arm64.o:_$sScG8IteratorVySi_GAByx_GScIsWl
+/tmp/tmp.kSwbs7NDPL/hello-arm64: empty
