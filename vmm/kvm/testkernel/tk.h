@@ -70,6 +70,9 @@ extern uint8_t stubs[], trampoline[], trampoline_end[], image_end[];
 uint64_t checkpoint(uint64_t state[8]) __attribute__((returns_twice));
 void rewind(uint64_t state[8]) __attribute__((noreturn));
 
+#define USER_DATA (8 * (4 + 2 * MAX_CPUS) + 3)
+#define USER_CODE (USER_DATA + 8)
+
 extern volatile uint32_t irqs[MAX_CPUS][256];
 extern void (*volatile irq_hook[256])(struct frame *);
 extern bool level_vector[256];
