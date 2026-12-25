@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     # master, plus the VM tool's work branch (other work branches run CI through pull requests).
-    branches: [master, claude/project-thread-nnsngh]
+    branches: [master, claude/project-thread-nnsngh, claude/uvm-runners-nnsngh]
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
   pull_request:
     paths-ignore: [.github/workflows/vmm.yml, docs/**, '**/*.md']
