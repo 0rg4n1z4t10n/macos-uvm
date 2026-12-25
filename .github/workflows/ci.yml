@@ -236,3 +236,13 @@ jobs:
       - name: Unit and end-to-end tests (real binary, fake GitHub, fake uvm)
         working-directory: runner
         run: go test -race ./...
+      - name: The runner image's layer as uvm build makes it, file by file (GitHub's runner and our scripts only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          GIT=none bash runner/recovery/layer.sh "$RUNNER_TEMP/layer"
+          runner/recovery/ci/layer-files.sh "$RUNNER_TEMP/layer" runner-layer-files.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-layer-files
+          path: runner-layer-files.txt
