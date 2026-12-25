@@ -827,6 +827,7 @@ static int remote_session(NSString *key) {
         child = vm.processIdentifier;
         if (ask_ready(ready, 60000)) printf("note: the guest's agent didn't answer within a minute\n");
         close(ready);
+        while (vm.running && !atomic_load(&stopping) && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(50000);
         if (open) bridge_vm(app_socket);
         else if (remote_open(app_socket, key)) kill(child, SIGQUIT);
         else open = true;

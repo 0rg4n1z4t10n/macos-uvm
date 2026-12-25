@@ -103,11 +103,13 @@ static NSString *icon(NSString *list) {
     return nil;
 }
 
-/* The window server watches its displays' settings and goes on with them once the file has made way for a new one. */
-static void renew_displays(void) {
-    NSString *file = @"/Library/Preferences/com.apple.windowserver.displays.plist", *next = [file stringByAppendingString:@".new"];
-    NSData *d = [NSData dataWithContentsOfFile:file];
-    if (!d || ![d writeToFile:next atomically:NO] || rename(next.fileSystemRepresentation, file.fileSystemRepresentation)) perror("the displays' settings weren't renewed");
+/* Recovery has the drawings of the dark look only (SystemAppearance.bundle). In the light one, which is the window server's default, windows get no backgrounds,
+ * title bars no color, and a tab bar ends its app. The window server keeps this for all programs that start later. */
+static void dark(void) {
+    int (*me)(void) = dlsym(dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW), "SLSMainConnectionID");
+    void (*set)(int) = dlsym(RTLD_DEFAULT, "SLSSetAppearanceThemeLegacy");
+    if (me && set) me(), set(1);
+    else fputs("the dark look can't be set\n", stderr);
 }
 
 static int wait_for_window(int seconds) {
@@ -154,7 +156,7 @@ int main(int argc, char **argv) {
         mach_port_t server;
         kern_return_t bad = bootstrap_look_up(bootstrap_port, "com.apple.windowserver.active", &server);
         if (bad) return fprintf(stderr, "the window server isn't there: %d\n", bad), 75;
-        if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? renew_displays(), 0 : 75;
+        if (argc == 2 && !strcmp(argv[1], "--ready")) return listing() ? dark(), 0 : 75;
         if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
         if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
     }
