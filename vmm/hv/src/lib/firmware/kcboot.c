@@ -212,25 +212,32 @@ dt_defaults(struct dt *t, size_t node, const char *list)
 	exit(1);
 }
 
+static char line[1024];
+
+static void
+add_argument(const char *argument)
+{
+	size_t used = strlen(line);
+	snprintf(line + used, sizeof(line) - used, "%s%s", used ? " " : "", argument);
+}
+
 /*
  * Checks of the guest's that cost time are off. Each has a switch that leaves it on, and UVM_VMM_SECURE=1 leaves all of them on.
  * UVM_VMM_AMFI=1: macOS's code signing driver decides about each program as on a Mac, which needs amfid for programs signed by a developer.
  */
-static char *
-faster_arguments(char *cmdline)
+static void
+faster_arguments(const char *cmdline)
 {
 	static const char *const off[][3] = {{"UVM_VMM_AMFI", "amfi", "amfi_get_out_of_my_way=1"}};
-	static char line[1024];
 	const char *secure = getenv("UVM_VMM_SECURE");
 
 	snprintf(line, sizeof(line), "%s", cmdline);
+	config.cmdline = line;
 	for (size_t i = 0; (secure == NULL || atoi(secure) == 0) && i < sizeof(off) / sizeof(off[0]); i++) {
 		const char *on = getenv(off[i][0]);
-		size_t used = strlen(line);
 		if ((on == NULL || atoi(on) == 0) && strstr(line, off[i][1]) == NULL)
-			snprintf(line + used, sizeof(line) - used, "%s%s", used ? " " : "", off[i][2]);
+			add_argument(off[i][2]);
 	}
-	return line;
 }
 
 int
@@ -240,7 +247,7 @@ kcboot_init(char *kc, char *uuid, char *cmdline)
 		return 1;
 	config.kc = kc;
 	config.uuid = uuid;
-	config.cmdline = faster_arguments(cmdline ? cmdline : "");
+	faster_arguments(cmdline ? cmdline : "");
 	return 0;
 }
 
@@ -426,6 +433,36 @@ call_to(uint64_t start, uint64_t end, uint64_t target)
 		}
 	}
 	return found == 1 ? place : NULL;
+}
+
+/*
+ * With a signature in two parts, programs run before the kernel has the hash of every page of the library cache. The kernel judges a fault in
+ * the cache by the shared region's own map, which always enforces signatures: code without a hash counts as a violation, and that ends
+ * programs with CS_KILL and CS_HARD, such as many of Apple's. That one map stops enforcing, so a page without a hash is taken, and a page that
+ * differs from its hash still ends them. uvm.hold=0 tells process 1 that commands needn't wait for the second part.
+ * UVM_VMM_KILL_UNSIGNED=1 and UVM_VMM_SECURE=1 leave the map alone; commands then wait.
+ */
+static void
+pages_before_their_hash(const uint8_t *kc, size_t kc_size)
+{
+	static const uint8_t yes[] = {0xbe, 1, 0, 0, 0};	/* mov esi, 1 */
+	const char *keep = getenv("UVM_VMM_KILL_UNSIGNED"), *secure = getenv("UVM_VMM_SECURE");
+	uint64_t start, end, set, set_end;
+	uint8_t *call = NULL;
+
+	if ((keep != NULL && atoi(keep) != 0) || (secure != NULL && atoi(secure) != 0))
+		return;
+	if (symbol_range(kc, kc_size, "_vm_shared_region_create", &start, &end) && symbol_range(kc, kc_size, "_vm_map_cs_enforcement_set", &set, &set_end) &&
+	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem)
+		call = call_to(start, end, set);
+	for (int back = sizeof(yes); call != NULL && back <= 16; back++)
+		if (memcmp(call - back, yes, sizeof(yes)) == 0) {
+			call[1 - back] = 0;
+			if (strstr(config.cmdline, "uvm.hold=") == NULL)
+				add_argument("uvm.hold=0");
+			return;
+		}
+	fprintf(stderr, "kcboot: commands wait for the library cache's whole signature\n");
 }
 
 /* The end of the code in the kernel's segment that holds INSIDE, if SIZE more bytes fit into its last page; START is its beginning. */
@@ -999,6 +1036,7 @@ kcboot(void)
 		lazy_timer(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CACHE_LATER") == NULL || atoi(getenv("UVM_VMM_CACHE_LATER")) != 0)
 		cache_check_off(kc, (size_t)st.st_size);
+	pages_before_their_hash(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_SET") != NULL)
 		set_variables(kc, (size_t)st.st_size, getenv("UVM_VMM_SET"));
 
