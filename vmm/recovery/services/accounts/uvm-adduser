@@ -10,3 +10,5 @@ add() { # FILE LINE MODE: a new file in its place, as it may be a link to one of
 add master.passwd "$name:*:$uid:20::0:0:$name:$home:/bin/bash" 600
 add passwd "$name:*:$uid:20:$name:$home:/bin/bash" 644
 mkdir -p "$home"; chown "$uid:20" "$home"
+# Apple's rules for su ask opendirectoryd about the account, even for root.
+[ ! -e "$etc/pam.d/su" ] || { rm -f "$etc/pam.d/su"; printf '%s\n' 'auth sufficient pam_rootok.so' 'auth required pam_deny.so' 'account required pam_permit.so' 'session required pam_permit.so' > "$etc/pam.d/su"; }

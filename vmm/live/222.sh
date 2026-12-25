@@ -43,6 +43,6 @@ python3 "$W/vmm/recovery/service-layer.py" --try accounts > try.sh
 t=hfs-runnerset-1; rm -f rw.dmg; cp -c tools.dmg rw.dmg; HFS=hfsnone DISKS="rw.dmg network.dmg:ro keychain.dmg:ro accounts.dmg:ro" BOOT_ARGS="$KCARGS uvm.layers=4" one $t | cut -c1-60
 vm() { sudo python3 "$B/uvmctl.py" --vsock "vm-$t" exec --timeout 100 -- /bin/bash "$@" 2>&1 | cut -c1-500; }
 for f in run.sh try.sh; do sudo python3 "$B/uvmctl.py" --vsock "vm-$t" put $f /private/var/tmp/$f; done
-echo "== accounts"; vm /private/var/tmp/try.sh; echo "== runner without launchd"; vm /private/var/tmp/run.sh 14
+guest $t "ls -la /etc/pam.d /usr/lib/pam | head -40"; echo "== accounts"; vm /private/var/tmp/try.sh; echo "== runner without launchd"; vm /private/var/tmp/run.sh 14
 guest $t 'mkdir -p /private/var/tmp/off; kill -USR1 1'; sleep 6; echo "== all of network and keychain"; vm /private/var/tmp/run.sh
 for j in com.apple.mDNSResponderHelper.reloaded com.apple.notifyd com.apple.bsd.dirhelper com.apple.MobileFileIntegrity com.apple.securityd com.apple.trustd; do guest $t "launchctl bootout system/$j"; echo "== without $j too"; vm /private/var/tmp/run.sh 3; done; down $t
