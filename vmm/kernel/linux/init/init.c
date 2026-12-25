@@ -69,6 +69,13 @@ pause_ms(long ms)
 	call(SYS_select, 0, 0, 0, 0, (long)&t, 0);
 }
 
+/* The processor's own clock, to compare with the time at which the line arrives outside. */
+static void
+clock_line(void)
+{
+	report("UVM-INIT clock: ", (long)__builtin_ia32_rdtsc());
+}
+
 static int has(const char *text, const char *word);
 
 static long
@@ -235,8 +242,10 @@ run(void)
 		call(SYS_wait4, child, (long)&status, 0, 0, 0, 0);
 		report("UVM-INIT child ended with ", (status >> 8) & 0xff);
 	}
+	clock_line();
 	for (int i = 1; i <= 3; i++) {
 		pause_ms(100);
+		clock_line();
 		report("UVM-INIT waited, times 100 ms: ", i);
 	}
 	static char args[1024];
