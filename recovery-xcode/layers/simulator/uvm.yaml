@@ -6,3 +6,4 @@ memory: 9GiB
 provision:
   - offline: ../host.sh
     env: { PARTS: "base xcode support iphone ioscache runtime" }
+  - run: /Volumes/uvmbuild/guest/firststart.sh

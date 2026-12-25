@@ -36,13 +36,17 @@ check_simulator() {
   g -t 1500 "/Volumes/uvmbuild/guest/app.sh test"
 }
 one() {
-  local t=$SECONDS disks work
+  local t=$SECONDS disks work RUN
   "$T/mklayer.sh" "$1" > "log/make-$1.txt" 2>&1 || { tail -20 "log/make-$1.txt"; return 1; }
   echo "$1 made in $((SECONDS - t)) s"
   down > /dev/null 2>&1
   . "layers/$1.vm"; export MEM CPUS
-  work=layers/$1-vm.img; rm -f "$work"; cp -c "$WORK" "$work" 2> /dev/null || cp "$WORK" "$work" || return
   read -r -a disks <<< "$DISKS"
+  if [ -n "$RUN" ]; then
+    t=$SECONDS; up "$BASE" "${disks[@]}" "$WORK" && ready "$1-run" && g -t 1500 "$RUN" || return
+    down > /dev/null 2>&1; echo "$1's run step took $((SECONDS - t)) s"
+  fi
+  work=layers/$1-vm.img; rm -f "$work"; cp -c "$WORK" "$work" 2> /dev/null || cp "$WORK" "$work" || return
   up "$BASE" "${disks[@]}" "$work" || return
   "check_$1"
 }
