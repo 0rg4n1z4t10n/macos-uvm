@@ -1,4 +1,4 @@
-# The byte that keeps libnetwork out of name lookups (quiet) against Apple's way (apple), with the new defaults: first command and web answer, six starts each in turns; what lookups answer on both sides: IPv4, IPv6 only, no such name, no server that answers. Then 300 short programs and a dozen different ones right after the first command, with the new signature and with hashes for the whole file (whole), four starts each.
+# The byte that keeps libnetwork out of name lookups (quiet) against Apple's way (apple), with the new defaults: first command and web answer, six starts each in turns; what lookups answer on both sides: IPv4, IPv6 only, no such name, no server that answers.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; build || exit 1
 export NET=1 KCARGS="serial=0 delay_above_gb=1 nbuf=2048"; eval "$(sed -n '/^mounted()/,/^}/p; /^hfsimage()/p' "$W/vmm/live/166.sh")"
 "$B/get-basesystem.sh"; export WARM=$W/vmm/guest/warm/24H241.txt
@@ -17,4 +17,3 @@ turns() { # ROUNDS VARIANTS WHAT: starts in turns
 turns "171 172 173 174 175 176" "apple quiet" net
 python3 "$H/ci/marks.py" <(grep -E -- "-17[1-6] " log/rows.txt) apple quiet; python3 "$H/ci/hostspeed.py" <(grep -E -- "-17[1-6] " log/rows.txt) log apple quiet
 sed 's/[0-9.]* ms/N ms/' log/192-apple.txt > a.txt; sed 's/[0-9.]* ms/N ms/' log/192-quiet.txt > q.txt; diff a.txt q.txt && echo same answers
-rm -rf hfsnet; CACHE_HASHES=all mounted hfsimage hfswhole; cat hfswhole/disk.img > /dev/null; turns "181 182 183 184" "whole new" storm

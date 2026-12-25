@@ -8,10 +8,12 @@
  * Environment: direct-boot.sh's (CPUS, MEM, NET, NETKEY, BOOT_ARGS, FRESH_MEMORY, TRIM, VSOCK, DISKDEV, VMM_CORE,
  * FOREGROUND, and the product's kernel setup with the same defaults: UVM_VMM_KEXTS from kexts.txt beside this program or
  * ../kernel/sets/product.txt, UVM_VMM_LINKEDIT, UVM_VMM_LOWMEM, UVM_VMM_SET, UVM_VMM_FAST_IPI, UVM_VMM_READ_NOW,
- * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, each one empty to turn it off), and
+ * UVM_VMM_PAGES_LATER, UVM_VMM_PAGES_PRIORITY, UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST,
+ * UVM_VMM_READY (off), each one empty to turn it off), and
  *   DISKS=PATH[:ro],...   more disks after the base, in order (commas or spaces), read-only where marked
  *   SERIAL=PATH           the serial console's file (default VMDIR/serial.log)
  *   MORE_BOOT_ARGS=ARGS   added after BOOT_ARGS or the default set
+ *   UVM_VMM_SECURE=1      the stock kernel's security checks (docs/boot-decisions.md, "Security checks"); NETKEY is then ignored
  *   EVENTS_FD=N           stay the VMM's parent and write one JSON line per event to descriptor N:
  *                         {"event":"started","pid":P,"time":T} and {"event":"exited","code":C,"signal":S,"time":T}
  * Stopping: SIGTERM presses the guest's ACPI power button, which macOS recovery ignores, so a graceful stop goes through
@@ -180,7 +182,8 @@ main(int argc, char **argv)
 {
 	char image[1024], vmdir[1024], src[1024], path[1200], kc[1200], uuid[256], sysid[64], buf[256];
 	char core[1200], cpus[16], disk[1200], vsock[1300], kcarg[2048], kexts[1200], fast[128], preserve[4096] = "--preserve-env=";
-	const char *netkey = getenv("NETKEY"), *net = getenv("NET");
+	const char *secure = getenv("UVM_VMM_SECURE"), *net = getenv("NET");
+	const char *netkey = secure != NULL && strcmp(secure, "1") == 0 ? NULL : getenv("NETKEY");
 	char *args[64];
 	int n = 0, fd;
 	char *p;
@@ -201,6 +204,10 @@ main(int argc, char **argv)
 		fallback(argv);
 	snprintf(src, sizeof(src), "%s", image);
 	*strrchr(src, '/') = '\0';
+	snprintf(path, sizeof(path), "%s/secure-base", src);
+	if (secure != NULL && strcmp(secure, "1") == 0 && access(path, F_OK) != 0)
+		fprintf(stderr, "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only "
+		    "and libnetwork stays changed (S7, S9)\n");
 
 	snprintf(path, sizeof(path), "%s/boot-uuid", src);
 	if (strcmp(src, vmdir) != 0 && slurp(path, uuid, sizeof(uuid)) != NULL && strncmp(uuid, "media=", 6) == 0) {
@@ -252,7 +259,8 @@ main(int argc, char **argv)
 	const char *product[][2] = {
 		{"UVM_VMM_KEXTS", kexts}, {"UVM_VMM_LINKEDIT", "0"}, {"UVM_VMM_LOWMEM", "512"},
 		{"UVM_VMM_SET", "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144"}, {"UVM_VMM_FAST_IPI", "1"},
-		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
+		{"UVM_VMM_READ_NOW", "128"}, {"UVM_VMM_READY", ""},
+		{"UVM_VMM_CLOCK_LATER", "1"}, {"UVM_VMM_KEEP_KLD", "1"}, {"UVM_VMM_FRESH_PANIC", "1"}, {"UVM_VMM_WHOLE_NEST", "1"}, {"UVM_VMM_PAGES_LATER", "5000"}, {"UVM_VMM_PAGES_PRIORITY", "20"},
 	};
 	for (size_t i = 0; i < sizeof(product) / sizeof(product[0]); i++) {
 		const char *v = env_or(product[i][0], product[i][1]);
@@ -324,7 +332,7 @@ main(int argc, char **argv)
 		args[n++] = "-s"; args[n++] = vsock;
 	}
 	args[n++] = "-s"; args[n++] = "31,lpc"; args[n++] = "-l"; args[n++] = "com1,stdio";
-	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=2048%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
+	snprintf(fast, sizeof(fast), "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2%s%s", getenv("UVM_VMM_LOWMEM") == NULL ? " max_valid_dma_addr=512" : "",
 	    getenv("UVM_VMM_LINKEDIT") == NULL ? " keepsyms=1" : "");
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)

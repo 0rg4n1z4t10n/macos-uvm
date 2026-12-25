@@ -4,6 +4,7 @@
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
+#include <xhyve/firmware/kcboot.h>
 #include <xhyve/xhyve.h>
 
 #define GET(x) __atomic_load_n(&(x), __ATOMIC_RELAXED)
@@ -305,4 +306,8 @@ pattern_ok(uint32_t seed, uint64_t off, const void *buf, size_t len)
 		len -= c;
 	}
 	return (true);
+}
+
+void kcboot_guest_called(void)
+{
 }

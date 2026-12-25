@@ -155,7 +155,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ONCE=1 vmm/ci/beacon.sh "vmm-test.txt" "recovery-test.txt" "logs/*"
       - if: always()
-        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|after|Darwin|launchd" vmm-test.txt recovery-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+        run: '{ echo "### uvm-vmm from the PKG"; echo "\`\`\`"; grep -hsE "PASS|FAIL|INFO|after|Darwin|launchd|kernel drivers|preparation" vmm-test.txt recovery-test.txt || true; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
 
   macos-arm64:
     name: Apple silicon build and tests (best effort)

@@ -92,9 +92,27 @@ out=$(uvm exec rt -- cat /Volumes/uvmwork/cp-in.txt 2>&1)
 check "cp into the instance (its own writable disk)" '[ $st = 0 ] && [ "$out" = "copied-in-$$" ]'
 uvm cp rt:/Volumes/uvmdata/built.txt cp-out.txt; st=$?
 check "cp out of the instance" '[ $st = 0 ] && grep -q "hello from macOS" cp-out.txt'
+node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
+if [ -n "$node" ]; then
+  uvm cp "$node" rt:/Volumes/uvmwork/node; st=$?
+  t0=$(python3 -c 'import time; print(time.time())')
+  out=$(perl -e 'alarm 60; exec @ARGV' uvm exec rt -- /Volumes/uvmwork/node -e 'console.log("node " + process.version)' 2>&1); nst=$?
+  echo "$out"
+  check "the runner's signed Node answers in the VM, without launchd ($(t "$t0") s)" '[ $st = 0 ] && [ $nst = 0 ] && grep -q "^node v" <<< "$out"'
+else
+  check "the runner's signed Node answers in the VM (no Node in ~/actions-runner/cached/externals)" false
+fi
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
 uvm rm rt
 uvm ls
+t0=$(python3 -c 'import time; print(time.time())')
+out=$(perl -e 'alarm 180; exec @ARGV' uvm run --rm --secure --timing "$IMG" -- /bin/sh -c 'echo secure-start-ok; csrutil status' 2>&1); st=$?
+echo "$out" | tail -40
+if [ $st = 0 ] && grep -q secure-start-ok <<< "$out"; then
+  echo "INFO: uvm run --secure started and answered ($(t "$t0") s)"
+else
+  echo "INFO: uvm run --secure did not answer (exit $st, $(t "$t0") s); not counted as a failure"
+fi
 exit $fail

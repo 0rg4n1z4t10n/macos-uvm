@@ -6,6 +6,8 @@
 # For a macOS build that vmm/guest/warm has no list for, it starts the image once to make the list, then makes the
 # image again with it (WARMLIST=0: not). Commit the new list.
 # LIBNETWORK=1, CACHE_HASHES and WARM go on to hostbase.sh (vmm/hostbase/hostfs.c, base-spec.sh); they apply to HFS+.
+# SECURE=1 makes a base for UVM_VMM_SECURE=1: the library cache signed in one part with hashes for all of it, and libnetwork as Apple made it
+# (CACHE_HASHES=all LIBNETWORK=1, HFS+); DIR/secure-base says so. Our process 1 and our signature on the cache stay (docs/boot-decisions.md, S6, S10).
 # direct-boot.sh patches NETKEY into its own copy of boot.kc. Needs sudo.
 # PREBUILT=1 uses the guest programs and hostfs already built (an installed tree); VOLUMES=CMD lists a disk's APFS
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
@@ -13,6 +15,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
 mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
+[ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
 [ "${PREBUILT:-}" = 1 ] || make -s -C "$here/../guest" > /dev/null
 "$here/get-basesystem.sh"
 if [ "${ROOTFS:-hfs}" = apfs ]; then
@@ -40,5 +43,6 @@ image() {
 image
 build=$(plutil -extract ProductBuildVersion raw "$mnt/System/Library/CoreServices/SystemVersion.plist")
 if [ "${WARMLIST:-1}" = 1 ] && [ ! -f "$here/../guest/warm/$build.txt" ] && "$here/warmlist.sh" "$out" "$here/../guest/warm/$build.txt"; then image; fi
-rm -f boot.kc.src
+rm -f boot.kc.src secure-base
+[ "${SECURE:-}" = 1 ] && echo "CACHE_HASHES=all LIBNETWORK=1" > secure-base
 echo "$out/disk.img: $(cat boot-uuid)"
