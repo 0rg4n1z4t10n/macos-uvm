@@ -1,7 +1,6 @@
-# From started.dmg, whose iPhone started once in a VM: the start, both tests, the certificate's signature.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=6G
-down > /dev/null 2>&1; [ -s started.dmg ] || exit 1; cp -c started.dmg work.dmg; simvm | grep -E "VM ready|set up" || { savelogs 788; exit 1; }
-u true > /dev/null 2>&1; iosoff off.txt > /dev/null
-u -t 1000 "WAIT=900 /tmp/simboot.sh" > log/boot788.txt; sed -n '/^boot/,/== phases/p' log/boot788.txt | cut -c1-140; sed -n '/== phases/,/== proc/p' log/boot788.txt | tail -5; ctl get /uvm/tmp/shot.png log/shot788.png
-for t in test uitest; do u -t 900 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-788.log"; done; savelogs 788
-u -t 200 "/tmp/sign.sh certificate"
+#now
+# In 780's VM, whose iPhone has settled: does the start finish, then both tests; at the end the iPhone is shut down and its disk kept.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
+for i in $(seq 12); do g -t 20 'grep -q Finished /tmp/bs2.txt' && break; sleep 10; done; g -t 20 'grep -v "^ *$" /tmp/bs2.txt | tail -2'
+u -t 100 '/tmp/stacks.sh CoreSimulatorBridge > /uvm/tmp/st.txt 2>&1; grep -v "libdispatch\|libsystem\|dyld" /uvm/tmp/st.txt | head -40'
+for t in test uitest; do u -t 700 "/tmp/app.sh $t" 2>&1 | grep -v "system.log: Perm"; ctl get "/uvm/work/$t.log" "log/$t-788.log"; done
