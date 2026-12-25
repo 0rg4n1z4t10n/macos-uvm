@@ -252,5 +252,8 @@ because the runner's disk reads slowly at first.
 - `guest/`: what runs in the VM: `mounts.sh` and `setup.sh`, `simboot.sh`,
   `app.sh` (build and test), `sign.sh`, `census.sh` (services that ran), and
   `probe.sh`, `stuck.sh`, `crashes.sh` for a test that hangs.
-- `uvm-layer.json`, `layers.md`, `services-used.md`: Xcode as a layer.
+- `layers/`: recipes for uvm's three layers (compile, build, simulator), explained in
+  `layers.md`; `tools/mklayer.sh` makes them, `tools/checklayers.sh` checks them on
+  Linux, `tools/trylayers.sh` tries them on a Mac.
+- `uvm-layer.json`, `services-used.md`: what Xcode's layer adds, and what it uses.
 - `ci/live.sh`: keeps one runner and runs the scripts pushed to `live/`.
