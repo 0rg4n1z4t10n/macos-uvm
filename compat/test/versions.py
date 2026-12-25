@@ -161,10 +161,7 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
 
     def shutdown():
         t = time.time()
-        try:
-            vm.guest("sync; kill -TERM 1", 10)
-        except Failed:
-            pass
+        run(vm.ctl + ["shutdown"], 15, log=vm.log)
         while vm.running():
             if time.time() - t > build.get("halt", 30):
                 raise Failed("the VMM still runs %d s after the guest was told to halt" % build.get("halt", 30))

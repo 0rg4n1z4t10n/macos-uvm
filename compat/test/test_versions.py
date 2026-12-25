@@ -39,7 +39,10 @@ write(os.path.join(ci, "uvmctl.py"), """
         print('{"t": 1.5}')
         sys.exit()
     build = open(d + "/build").read().strip()
-    if cmd == "put":
+    if cmd == "shutdown":
+        if build != "nohalt":
+            subprocess.run(["pkill", "-f", "fake-uvm-vmm-core"])
+    elif cmd == "put":
         shutil.copy(rest[-2], d + "/file")
     elif cmd == "get":
         shutil.copy(d + "/file", rest[-1])
@@ -55,8 +58,6 @@ write(os.path.join(ci, "uvmctl.py"), """
             print("started" + ("" if build == "noname" else "\\nlookup (3 ms)\\nconnected\\nanswer HTTP/1.1 200"))
         elif "curl" in text:
             print("Success" if build != "noweb" else "sorry")
-        elif "kill -TERM 1" in text and build != "nohalt":
-            subprocess.run(["pkill", "-f", "fake-uvm-vmm-core"])
     """)
 builds = ["good", "wrong", "badfile", "noweb", "noname", "nohalt", "nolayer", "picky", "silent", "nostart"]
 plan, out = os.path.join(d, "plan.json"), os.path.join(d, "out")

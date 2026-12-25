@@ -1,0 +1,103 @@
+From b8fe436d9710edcf8ea7a204c7517fcfbf1bb180 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 06:31:52 +0000
+Subject: [PATCH] uvmctl.py: shutdown, the agent's own way to halt the guest
+
+A signal to process 1 is refused, to root too (seen on 26.0).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vmm/ci/test_uvmctl.py |  6 ++++++
+ vmm/ci/uvmctl.py      | 15 +++++++++++----
+ 2 files changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/vmm/ci/test_uvmctl.py b/vmm/ci/test_uvmctl.py
+index 5f00e8b0..079c5740 100755
+--- a/vmm/ci/test_uvmctl.py
++++ b/vmm/ci/test_uvmctl.py
+@@ -38,6 +38,8 @@ class FakeAgent:
+         r = json.loads(got[1])
+         if r["op"] == "ping":
+             return send(10, json.dumps({"version": 1, "osVersion": "fake", "hostname": "fake"}).encode())
++        if r["op"] == "shutdown":
++            return send(10, b"{}")
+         if r["op"] != "exec":
+             return send(8, b"unknown operation")
+         argv = r["argv"] or ["/bin/sh"]
+@@ -335,6 +337,10 @@ class Operations:
+         self.assertEqual(len(lines), 3)
+         self.assertEqual(json.loads(lines[0].rsplit(b" ", 2)[0])["version"], 1)
+ 
++    def test_shutdown(self):
++        r = self.tool("shutdown")
++        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
++
+     def test_streams_and_status(self):
+         r = self.tool("exec", "-e", "A=b c", "-w", "/usr", "--", "/bin/sh", "-c", 'echo "$A"; pwd; echo bad >&2; exit 7')
+         self.assertEqual((r.returncode, r.stdout, r.stderr), (7, b"b c\n/usr\n", b"bad\n"))
+diff --git a/vmm/ci/uvmctl.py b/vmm/ci/uvmctl.py
+index 6bb4c6f8..90b94f1b 100755
+--- a/vmm/ci/uvmctl.py
++++ b/vmm/ci/uvmctl.py
+@@ -17,6 +17,7 @@ Transports:
+ 
+ Commands:
+   ping [-n COUNT]                     the agent's information, and the round trip time
++  shutdown                            tell the guest to halt; it does so after the answer
+   exec [-i] [-t] [-u USER] [-w DIR] [-e K=V]... [--timeout SECONDS] -- ARGV...
+                                       -i passes standard input, -t gives the command a
+                                       terminal. Exits with the command's exit code
+@@ -580,18 +581,18 @@ def request(op, **fields):
+     return r
+ 
+ 
+-def ping(ep, timeout=CONNECT_TIMEOUT):
++def ping(ep, timeout=CONNECT_TIMEOUT, op="ping"):
+     deadline = after(timeout)
+     conn = ep.connect(deadline)
+     try:
+-        conn.send(REQUEST, request("ping"), deadline)
++        conn.send(REQUEST, request(op), deadline)
+         got = conn.recv(deadline)
+         if not got:
+             raise Closed(getattr(conn, "why", None) or "nobody is listening in the guest (connection closed without an answer)")
+         if got[0] == ERROR:
+             raise AgentError(got[1].decode("utf-8", "replace"))
+         if got[0] != RESPONSE:
+-            raise Failure("unexpected answer to a ping (frame type %d)" % got[0])
++            raise Failure("unexpected answer to a %s (frame type %d)" % (op, got[0]))
+         return json.loads(got[1])
+     finally:
+         conn.close()
+@@ -904,6 +905,11 @@ def cmd_ping(ep, a):
+     return 0
+ 
+ 
++def cmd_shutdown(ep, a):
++    ping(ep, op="shutdown")
++    return 0
++
++
+ def cmd_exec(ep, a):
+     env = {}
+     for item in a.env:
+@@ -1118,6 +1124,7 @@ def main(args):
+     sub = ap.add_subparsers(dest="command", required=True)
+     p = sub.add_parser("ping")
+     p.add_argument("-n", "--count", type=int, default=1)
++    sub.add_parser("shutdown")
+     p = sub.add_parser("exec")
+     p.add_argument("-i", "--interactive", action="store_true")
+     p.add_argument("-t", "--tty", action="store_true")
+@@ -1177,7 +1184,7 @@ def main(args):
+         else:
+             ep = endpoint(a)
+         try:
+-            return {"ping": cmd_ping, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
++            return {"ping": cmd_ping, "shutdown": cmd_shutdown, "exec": cmd_exec, "put": cmd_put, "get": cmd_get,
+                     "proxy": cmd_proxy}[a.command](ep, a)
+         finally:
+             if getattr(ep, "skipped", 0):
+-- 
+2.43.0
+
