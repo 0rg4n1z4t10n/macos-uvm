@@ -243,10 +243,12 @@ jobs:
       group: vmm-live-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
       name: live
+      stream: channel
       dir: vmm/live
       firmware: firmware
 
@@ -259,10 +261,12 @@ jobs:
       group: vmm-kboot-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
       name: kboot
+      stream: vmm
       dir: vmm/kboot
       firmware: firmware
 

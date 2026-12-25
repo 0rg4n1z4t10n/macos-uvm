@@ -1,6 +1,7 @@
 #!/bin/bash
 # watch-session.sh RUN NAME: runs on Linux beside a Mac session of run RUN whose
-# logs go to vmm-logs/RUN-NAME. A session pushes at least once a minute. When its
+# logs go to vmm-logs/RUN-NAME. A session pushes every few seconds; the longest pause of a
+# healthy one was 89 s among 5,867 (docs/what-runs-where.md). When its
 # Mac has been silent for SILENT seconds, this ends the run and starts it again,
 # at most RETRIES times; live.sh then goes on where the lost Mac stopped.
 # GitHub itself takes about 45 minutes to notice. A run that GitHub gave up on before
@@ -9,7 +10,7 @@
 # Needs gh with GH_TOKEN (actions: write) and GITHUB_REPOSITORY.
 set -uo pipefail
 run=$1 branch=refs/heads/vmm-logs/$1-$2
-SILENT=${SILENT:-300} RETRIES=${RETRIES:-3} STEP=${STEP:-20} STEPS=${STEPS:-^Scripts from} RERUN=${RERUN:-rerun}
+SILENT=${SILENT:-120} RETRIES=${RETRIES:-5} STEP=${STEP:-20} STEPS=${STEPS:-^Scripts from} RERUN=${RERUN:-rerun}
 api=repos/$GITHUB_REPOSITORY/actions/runs/$run
 url=${LOG_URL:-https://github.com/$GITHUB_REPOSITORY}
 say() { echo "$(date -u +%T) $*"; }

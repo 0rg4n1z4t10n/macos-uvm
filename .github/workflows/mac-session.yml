@@ -13,6 +13,10 @@ on:
         description: Folder with the numbered scripts
         type: string
         required: true
+      stream:
+        description: Whose turn it is to have a Mac, a name in the ORDER of vmm/ci/turn.sh
+        type: string
+        required: true
       labels:
         description: The two runners to ask for, a JSON list. macos-15-intel twice where times are compared
         type: string
@@ -23,13 +27,20 @@ on:
         default: ""
 
 permissions:
+  actions: read    # turn.sh
   contents: write  # logs and claim.sh
 
 env:
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
 
 jobs:
+  turn:
+    uses: ./.github/workflows/mac-turn.yml
+    with:
+      stream: ${{ inputs.stream }}
+
   session:
+    needs: turn
     name: ${{ inputs.name }} (ask ${{ matrix.ask }})
     strategy:
       fail-fast: false
@@ -51,12 +62,26 @@ jobs:
         with:
           name: ${{ inputs.firmware }}
           path: fw
+      # The VMM as a Mac built it before from the same sources; make goes by the times, so its files must be the newer ones.
+      - id: built
+        if: steps.claim.outputs.won
+        uses: actions/cache/restore@v4
+        with:
+          path: vmm/hv/build
+          key: uvm-vmm-${{ fromJSON(inputs.labels)[matrix.ask] }}-${{ hashFiles('vmm/hv/Makefile', 'vmm/hv/uvm-vmm.entitlements', 'vmm/hv/src/**', 'vmm/launcher/**', 'VERSION') }}
       - name: OpenCore files and uvm-vmm
         if: steps.claim.outputs.won
         run: |
+          [ ! -d vmm/hv/build ] || { make -C vmm/hv src/include/xhyve/dtrace.h && find vmm/hv/build -type f -exec touch {} +; }
           git init -q osx-kvm
           git -C osx-kvm fetch -q --depth 1 https://github.com/kholia/OSX-KVM.git "$OSXKVM_COMMIT" && git -C osx-kvm checkout -q FETCH_HEAD
           make -C vmm/hv -j"$(sysctl -n hw.ncpu)" > make.log 2>&1 || { grep -A3 error make.log | head -60; exit 1; }
+      - if: steps.claim.outputs.won && steps.built.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: vmm/hv/build
+          key: uvm-vmm-${{ fromJSON(inputs.labels)[matrix.ask] }}-${{ hashFiles('vmm/hv/Makefile', 'vmm/hv/uvm-vmm.entitlements', 'vmm/hv/src/**', 'vmm/launcher/**', 'VERSION') }}
       - name: Scripts from ${{ inputs.dir }}
         if: steps.claim.outputs.won
         env:

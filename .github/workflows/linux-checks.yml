@@ -33,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: vmm/ci/test-session.sh
+      - run: python3 vmm/ci/test_turn.py
 
   bench:
     name: vmm/bench/test.sh

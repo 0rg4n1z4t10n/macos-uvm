@@ -26,9 +26,10 @@ jobs:
           names=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' | sed -n 's|^vmm/ci/\(.*\)-start$|\1|p; s|^recovery-xcode/ci/start$|xcode|p; s|^runner/recovery/ci/start$|runner|p')
           for name in $names; do
             (
-              for _ in $(seq 180); do
+              for _ in $(seq 720); do
                 for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].name' | grep -qF "$name (ask" || continue
+                  [ "$name" = xcode ] && export SILENT=200  # copies tens of gigabytes, and loses hours with a Mac
                   echo "$name: run $run"; exec vmm/ci/watch-session.sh "$run" "$name"
                 done
                 sleep 20

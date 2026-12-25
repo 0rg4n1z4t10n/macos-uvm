@@ -1,0 +1,29 @@
+name: Checks of the shared scripts on a Mac
+
+# What the sessions' own scripts cost on a Mac, without starting a VM: vmm/ci/checks/NNN.sh, from a push that changes vmm/ci/checks-start.
+on:
+  push:
+    branches: [claude/project-thread-jbhtcc]
+    paths: [vmm/ci/checks-start]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  session:
+    name: Shared scripts
+    needs: check
+    concurrency:
+      group: vmm-checks-${{ github.run_id }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: checks
+      stream: checks
+      dir: vmm/ci/checks

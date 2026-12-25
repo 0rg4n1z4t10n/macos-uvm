@@ -22,16 +22,25 @@ abs() { mkdir -p "$1"; (cd "$1" && pwd); }
 version() { plutil -extract "$1" raw "${ROOT:-}/System/Library/CoreServices/SystemVersion.plist"; }
 field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 
+# The SHA-256 of each file named on standard input, sorted by name; DIR holds the parts. perl's shasum takes one processor, so several run at once.
+sums() { # DIR
+  mkdir "$1"
+  tr '\n' '\0' | xargs -0 -n 200 -P "$(getconf _NPROCESSORS_ONLN)" sh -c 'shasum -a 256 "$@" >> "$0/$$"' "$1"
+  LC_ALL=C sort -k2 "$1"/*
+  rm -r "$1"
+}
+
 # A folder with image.json and disk.map, or disk.img and boot.kc.
 make_base() { # KIND WHAT DIR
-  local new=$3.new t0=$SECONDS
+  local new=$3.new t0=$SECONDS mapped copied=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
   "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
+  mapped=$SECONDS
   if [ "$1" = image ]; then
     "$hostfs" copy "$new/disk.map" "$new/disk.img"
-    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
-      xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
+    copied=$SECONDS
+    { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | sums "$new/sums" > "$new/sources.sha256"
     rm "$new/disk.map"
   fi
   [ "$1" = map ] || { cp "$kernel" "$new/boot.kc"; chmod u+w "$new/boot.kc"; }
@@ -42,6 +51,7 @@ make_base() { # KIND WHAT DIR
     printf ' "disk": %s}\n' "$(cat "$new/disk.json")"; } > "$new/image.json"
   rm "$new/disk.json"
   rm -rf "$3"; mv "$new" "$3"
+  [ "$1" = map ] || echo "files listed after $((mapped - t0)) s, copied after $((copied - t0)), hashed after $((SECONDS - t0))"
   echo "$3 made in $((SECONDS - t0)) s: $(tail -1 "$3/image.json")"
 }
 

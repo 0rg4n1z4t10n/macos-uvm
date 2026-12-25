@@ -1,0 +1,28 @@
+name: Mac turn
+
+# Put before a job that needs a Mac, which then `needs` it: waits on Linux for the stream's turn (vmm/ci/turn.sh).
+on:
+  workflow_call:
+    inputs:
+      stream:
+        description: One of the names in turn.sh's ORDER
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  turn:
+    name: Mac turn ${{ inputs.stream }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: vmm/ci
+      - run: vmm/ci/turn.sh "$STREAM"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STREAM: ${{ inputs.stream }}
