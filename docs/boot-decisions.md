@@ -101,7 +101,7 @@ Where the time of one start goes today, stretch by stretch, is in
 | 47 | [The library cache's signature in two parts](#47-the-library-caches-signature-in-two-parts) | default, not in the uvm tool yet | 0.3 s | `CACHE_HASHES=code` when the image is made |
 | 48 | [The code signing driver is off](#48-the-code-signing-driver-is-off) | default after 0.0.5 | nothing at the start; 6 s to the first answer of a program signed by a developer | `UVM_VMM_AMFI=1` |
 | 49 | [Library code without a hash yet ends no program](#49-library-code-without-a-hash-yet-ends-no-program) | open | nothing by itself; keeps entry 47's saving without holding commands back. Not timed yet | `UVM_VMM_KILL_UNSIGNED=1` |
-| 50 | [Guest memory from the Mac's 2 MB pages](#50-guest-memory-from-the-macs-2-mb-pages) | open, by choice only | 0.5 to 1.3 s on two of GitHub's Macs, few starts | leave `UVM_VMM_MEM` out |
+| 50 | [Guest memory from the Mac's 2 MB pages](#50-guest-memory-from-the-macs-2-mb-pages) | open, by choice only | 1.1 to 1.3 s on one of GitHub's Macs, three starts each | leave `UVM_VMM_MEM` out |
 | 51 | [Four small cuts not timed on a Mac yet](#51-four-small-cuts-not-timed-on-a-mac-yet) | open | not timed | each has its own switch |
 
 ## 1. Apple's recovery system as the base
@@ -637,7 +637,7 @@ Off unless set, except those marked "now 42", which became default with entry 42
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
 - **`mbuf_pool=64` under load:** eight downloads of 400 MB at once took 27 and 31 s with it (`528.log` on 51687036025-kernel) and 31 s without, and 40 of 20 MB and four uploads came through too. In the first try three of eight downloads never connected
   (`526.log`, the same). That wasn't the setting: the first start of the next session, without it, had to wait 67 s to connect as well, and the test's own server had a queue of only five connections.
-- **Later addition, not timed:** the VMM also gives the kernel its first time, entry 51.
+- **Tried on top:** the VMM gives the kernel its first time too, which so far works in our own kernel only, entry 51.
 - **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
 - **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
 - **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
@@ -689,9 +689,9 @@ Off unless set, except those marked "now 42", which became default with entry 42
 
 | Setting | What it does | State |
 |---|---|---|
-| `UVM_VMM_MEM=blocks` | the VMM looks for the blocks itself. They lie 1 MB off, so that the VM's tables hold 512 small entries for each and none for 2 MB | open |
+| `UVM_VMM_MEM=blocks` | the VMM looks for the blocks itself. They lie 1 MB off, so that the VM's tables hold 512 small entries for each and none for 2 MB | dropped: 0.6 to 1.1 s faster in 548 too, but it lost two Macs, in `543-lost4.log` and most likely in `548.log`. `uvm-mem` hasn't lost one in 18 starts |
 | `UVM_VMM_MEM_KEEPER=1`, with `uvm-mem MB` running | a process takes the blocks early, lends each to one VM at a time and clears it once that VM's process has ended | open, by choice only |
-| `UVM_VMM_MEM_REST=MS` | a thread makes all other blocks, from MS after the start on | no result: all four starts failed on a path in the test that was too long |
+| `UVM_VMM_MEM_REST=MS` | a thread makes all other blocks, from MS after the start on | dropped with `blocks`: 1.80, 1.00 and 1.33 s with 500 (`548.log`), no better than without |
 | `UVM_VMM_MEM=large` | one entry for 2 MB in place of 512 | dropped: each trial lost its Mac, the last one today (`545.log` ends after its first lines) |
 | `UVM_VMM_MEM_LIST=FILE` | blocks made ahead from a list | dropped, entry 35 |
 
@@ -701,25 +701,29 @@ Off unless set, except those marked "now 42", which became default with entry 42
 | Mac | `new` | With 2 MB pages | Log |
 |---|---|---|---|
 | quick, `blocks` | 1.73, 1.88, 1.86 s | 0.97, 0.96, 1.39 s | `543-lost4.log` |
+| quick to average, `blocks` | 2.22, 2.38 s | 1.10, 1.75 s | `548.log` |
 | average, `uvm-mem` | 2.24, 2.14, 2.39 s | 1.16, 1.00, 1.06 s | `543.log` |
+| quick to average, `uvm-mem`, ten starts | none beside it | 0.92 to 1.96 s, middle 1.36 | `546.log` |
 | average, `uvm-mem`, each start followed by a job | 3.11, 2.75 s | 2.26, 2.60, 1.32 s | the same |
 
+  The ten starts of `546.log` were to compare two settings that turned out the same. Their two halves have middle values of 1.23 and 1.57 s, so with five starts each a difference of 0.3 s says nothing.
   The job (1,000 MB used for the first time, 12 C files compiled) took 23.5, 25.7 and 15.2 s with `uvm-mem` against 62.5 and 45.9 (`543.log`).
-- **Risks and limits:** a Mac runs out of 2 MB pages. After some 25 minutes of use it had about 100 left, and each search that finds none takes 0.8 s. The start then took 12.6 to 15.8 s against 1.9 and 2.4 of `new`, and the job 35 to 37 s against 27
-  (`542.log`, with the list of `UVM_VMM_MEM_LIST` too). Since then the VMM uses ordinary memory after the first search in vain.
-  A block counts in full on the Mac even if the guest uses one page of it. `uvm-mem` keeps its memory from the Mac as long as it runs, VM or not, and has only eight starts behind it.
-- **Isolation between VMs:** `uvm-mem` hands memory from one VM to the next, so clearing it is what keeps them apart. By its description it takes a block back only after macOS says that the VM's process has exited, and clears it before it lends it again. No test shows that yet.
+- **Risks and limits:** a Mac runs out of 2 MB pages. After some 25 minutes of use it had about 100 left, and each search that finds none takes 0.8 s. The start then took 12.6 to 15.8 s against 1.9 and 2.4 of `new`, and the job, whose compile failed, 35 to 37 s against 27
+  (`542.log`, with the list of `UVM_VMM_MEM_LIST` too). Since then the VMM uses ordinary memory after the first search in vain, which nobody has tried on a used Mac.
+  A block counts in full on the Mac even if the guest uses one page of it. `uvm-mem` keeps its memory from the Mac as long as it runs, VM or not, and has 18 starts behind it.
+- **Isolation between VMs:** `uvm-mem` hands memory from one VM to the next, so clearing it is what keeps them apart. By its description it takes a block back only after macOS says that the VM's process has exited, and clears it before it lends it again. In `547.log` a process filled 512 blocks
+  and was killed, and the next one found only zeroes, ten times in ten. The test itself isn't proven yet: whether it would notice memory that wasn't cleared, and memory that a VM has used, comes in session 549. `uvm` offers this to nobody before.
 - **Turn it off:** it's off unless `UVM_VMM_MEM` is set.
-- **State:** open. It isn't meant for a physical Mac, where a page costs far less (the kernel thread's estimate).
+- **State:** open, `uvm-mem` only. It isn't meant for a physical Mac, where a page costs far less (the kernel thread's estimate).
 
 ## 51. Four small cuts not timed on a Mac yet
 
-All on `claude/own-kernel-e8u16e`, 25 Dec, for the loaded copy of the kernel. None is a default here; sessions 546 and 547 are to time the first three.
+All on `claude/own-kernel-e8u16e`, 25 Dec, for the loaded copy of the kernel. None is a default here. The starts that were to time the slide and `hcalls` never ran, as the test script garbled their names.
 
 | Switch | What | Why | Known so far |
 |---|---|---|---|
-| `UVM_VMM_CLOCK_LATER=1` does more; `UVM_VMM_CLOCK_ASK=1` for as before | the VMM also gives the kernel its first time | after the two waits that entry 46 takes out, the kernel still asked for the time, and in one trace waited 0.15 s for the clock's driver | not timed. dcf0550 |
-| `UVM_VMM_SLIDE=0` | the kernel doesn't go over the headers of all kexts to add its slide | the slide is 0 (S4), so this adds nothing to anything | not timed. 8227af7. It has to go if the kernel ever gets a random address |
+| `UVM_VMM_CLOCK_LATER=1` does more; `UVM_VMM_CLOCK_ASK=1` for as before | the VMM also gives the kernel its first time | after the two waits that entry 46 takes out, the kernel still asked for the time, and in one trace waited 0.15 s for the clock's driver | **no effect in Apple's kernel**: the VMM finds no place there to change and says so (`546.log` on 51723313648-kernel), so the wait stays. It works in our own kernel only. dcf0550 |
+| `UVM_VMM_SLIDE=0` | the kernel doesn't go over the headers of all kexts to add its slide | the slide is 0 (S4), so this adds nothing to anything | not timed on a Mac. On Linux with our own kernel 406 ms against 408, so nothing there (the kernel thread's account). 8227af7. It has to go if the kernel ever gets a random address |
 | boot argument `hcalls=0` | the kernel doesn't search 255 CPUID leaves for Apple's own hypervisor | each question stops the VM, and ours isn't there | about 22 ms by the kernel thread's estimate |
 | none | the VMM finds the places it changes with a table of the symbols and `memchr` | the search ran over the whole kernel for each place | 18 ms down to 7 on Linux, and the same memory byte for byte by its sum (the kernel thread's account). bdbc191 |
 

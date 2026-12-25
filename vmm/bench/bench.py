@@ -177,10 +177,9 @@ LEFT_OUT = [
 # one, it goes into FINISHED if a setting turns it on, and into OFF_SETTINGS and ADD.
 WAITING = [
     (49, "Library code without a hash yet ends no program", {"UVM_VMM_KILL_UNSIGNED": "1"}, "ten more clean starts, its timing and the merge of claude/guest-init-zojnqy"),
-    (50, "Guest memory from the Mac's 2 MB pages", {"UVM_VMM_MEM": "blocks", "UVM_VMM_MEM_KEEPER": "1"}, "more starts and Macs. It needs uvm-mem started first, on a Mac that has just come up"),
-    (51, "No slide added to the kexts' headers", {"UVM_VMM_SLIDE": "0"}, "its timing (live 546 and 547)"),
-    (51, "No search for Apple's own hypervisor", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " hcalls=0"}, "its timing (live 546 and 547)"),
-    (51, "The kernel's first time from the VMM", {"UVM_VMM_CLOCK_ASK": "1"}, "its timing (live 546 and 547)"),
+    (50, "Guest memory from the Mac's 2 MB pages", {"UVM_VMM_MEM": "blocks", "UVM_VMM_MEM_KEEPER": "1"}, "session 549, which checks that memory is cleared between VMs. It needs uvm-mem started first, on a Mac that has just come up"),
+    (51, "No slide added to the kexts' headers", {"UVM_VMM_SLIDE": "0"}, "its timing on a Mac"),
+    (51, "No search for Apple's own hypervisor", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " hcalls=0"}, "its timing on a Mac"),
 ]
 
 
