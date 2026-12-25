@@ -1,6 +1,6 @@
 # 019: the runner layer on the fast-boot base, launchd with amfid, trustd and dirhelper: the runner's start and a job's steps.
 cd "$OUT"; R=$GITHUB_WORKSPACE/runner/recovery
-. "$VMM/ci/image.sh"
+ws=$GITHUB_WORKSPACE; GITHUB_WORKSPACE=$(cd "$VMM/.." && pwd); . "$VMM/ci/image.sh"; GITHUB_WORKSPACE=$ws
 export UNCOMPRESS="System/Library/dyld usr/lib/dyld" NETKEY=com.apple.security.uvm-names-network-interfaces KCBOOT=1 NET=1
 "$R/layer.sh" "$OUT/layer" || exit 1
 rm -rf layerdir; mkdir layerdir; ditto layer layerdir
