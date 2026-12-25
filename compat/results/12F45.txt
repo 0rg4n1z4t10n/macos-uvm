@@ -1,0 +1,220 @@
+run 51779446602, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+== log
+vmm 7561: disk.img, system-id a15f4d9c7f0b3f48582615e72843c986, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 7683: disk.img, system-id 219ca520715f8a9db3050a37b4787cf5, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>12F45</string>
+	<key>ProductCopyright</key>
+	<string>1983-2013 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.8.5</string>
+	<key>ProductVersion</key>
+	<string>10.8.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
+cat: /etc/resolv.conf: No such file or directory
+disk2s1 /Volumes/uvmtest 5.322
+start 4.479914
+process-1 3.611835
+init 3.675317
+writable 5.017228
+services 5.026487
+data 5.079953
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=3<RXCSUM,TXCSUM>
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+Routing tables
+
+Internet6:
+Destination                             Gateway                         Flags         Netif Expire
+fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0
+fe80::1%lo0                             link#1                          UHLI            lo0
+ff01::%lo0/32                           fe80::1%lo0                     UmCI            lo0
+ff02::%lo0/32                           fe80::1%lo0                     UmCI            lo0
+ifconfig: interface en0 does not exist
++-o AppleIntel8254XEthernet  <class AppleIntel8254XEthernet, id 0x100000152, !registered, !matched, active, busy 0 (0 ms), retain 7>
+  | {
+  |   "IOClass" = "AppleIntel8254XEthernet"
+  |   "IOActiveMedium" = ""
+  |   "IOMinPacketSize" = 64
+  |   "IOPowerManagement" = {"MaxPowerState"=1,"CurrentPowerState"=1}
+  |   "IOProviderClass" = "IOPCIDevice"
+  |   "IOLinkStatus" = 1
+  |   "IOVendor" = "Intel"
+  |   "IOPacketFilters" = {"IONetworkFilterGroup"=275,"IOEthernetWakeOnLANFilterGroup"=0}
+  |   "Driver Parameters" = {"EnableLowPwr"=1,"RxAbsoluteTimer100"=300,"Maximum Interrupt Rate"=4000,"RxAbsoluteTimer10"=300,"Dump EEPROM"=No,"Offload TCP/IP Checksum"=Yes,"RxDelayTimer1000"=0,"RxDel$
+  |   "IODefaultMedium" = "00000020"
+  |   "IOProbeScore" = 10000
+  |   "IOMediumDictionary" = {"00500026"={"Index"=10,"Type"=5242918,"Flags"=0,"Speed"=100000000},"00100026"={"Index"=8,"Type"=1048614,"Flags"=0,"Speed"=100000000},"08100023"={"Index"=5,"Type"=1352663$
+  |   "IOPCIPrimaryMatch" = "0x10008086&0x0000ffff"
+  |   "IOMACAddress" = <3a1af6b6023b>
+  |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   "CFBundleIdentifier" = "com.apple.driver.AppleIntel8254XEthernet"
+  |   "IOMaxPacketSize" = 9018
+  |   "IOModel" = "82545EM Copper"
+  |   "IOSelectedMedium" = ""
+  |   "IOLinkSpeed" = 0
+  |   "IOFeatures" = 26
+  |   "IOPCIClassMatch" = "0x02000000&0xffff0000"
+  | }
+  | 
+  +-o IOEthernetInterface  <class IOEthernetInterface, id 0x100000189, registered, matched, active, busy 0 (0 ms), retain 8>
+    +-o IONetworkStack  <class IONetworkStack, id 0x100000180, registered, matched, active, busy 0 (0 ms), retain 6>
+
+dyld: lazy symbol binding failed: Symbol not found: ___strlcpy_chk
+  Referenced from: /usr/local/uvm/uvm-init
+  Expected in: /usr/lib/libSystem.B.dylib
+
+dyld: Symbol not found: ___strlcpy_chk
+  Referenced from: /usr/local/uvm/uvm-init
+  Expected in: /usr/lib/libSystem.B.dylib
+
+/bin/sh: line 1:    41 Trace/BPT trap: 5       $n net en0 --timeout 5000
+/bin/sh: line 0: kill: (41) - No such process
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 8937: disk.img, system-id 2cfc6325c8ddc8e384fc35e55663c777, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm
+uvm-vmm 9056: disk.img, system-id 480aa59cb37bf5ae871b82547124f552, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm/serial.log
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ProductBuildVersion</key>
+	<string>12F45</string>
+	<key>ProductCopyright</key>
+	<string>1983-2013 Apple Inc.</string>
+	<key>ProductName</key>
+	<string>Mac OS X</string>
+	<key>ProductUserVisibleVersion</key>
+	<string>10.8.5</string>
+	<key>ProductVersion</key>
+	<string>10.8.5</string>
+</dict>
+</plist>
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
+from the layer
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
+started
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm exec --timeout 60 -- /bin/sh -c cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; /usr/local/uvm/uvm-init dns -v --socket /private/var/tmp/d 2>&1 & sleep 1; DNSSD_UDS_PATH=/private/var/tmp/d RES_OPTIONS=debug /usr/local/uvm/lookup captive.apple.com; kill $!; netstat -s -p udp; else ioreg -w 200 -rc IONetworkController | head -70; n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true
+cat: /etc/resolv.conf: No such file or directory
+disk1s1 /Volumes/uvmtest 5.001
+start 4.441056
+process-1 3.640046
+init 3.686996
+writable 4.810962
+services 4.819866
+data 4.867808
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=3<RXCSUM,TXCSUM>
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+Routing tables
+
+Internet6:
+Destination                             Gateway                         Flags         Netif Expire
+fe80::%lo0/64                           fe80::1%lo0                     UcI             lo0
+fe80::1%lo0                             link#1                          UHLI            lo0
+ff01::%lo0/32                           fe80::1%lo0                     UmCI            lo0
+ff02::%lo0/32                           fe80::1%lo0                     UmCI            lo0
+ifconfig: interface en0 does not exist
++-o AppleIntel8254XEthernet  <class AppleIntel8254XEthernet, id 0x100000153, !registered, !matched, active, busy 0 (1 ms), retain 7>
+  | {
+  |   "IOClass" = "AppleIntel8254XEthernet"
+  |   "IOActiveMedium" = ""
+  |   "IOMinPacketSize" = 64
+  |   "IOPowerManagement" = {"MaxPowerState"=1,"CurrentPowerState"=1}
+  |   "IOProviderClass" = "IOPCIDevice"
+  |   "IOLinkStatus" = 1
+  |   "IOVendor" = "Intel"
+  |   "IOPacketFilters" = {"IONetworkFilterGroup"=275,"IOEthernetWakeOnLANFilterGroup"=0}
+  |   "Driver Parameters" = {"EnableLowPwr"=1,"RxAbsoluteTimer100"=300,"Maximum Interrupt Rate"=4000,"RxAbsoluteTimer10"=300,"Dump EEPROM"=No,"Offload TCP/IP Checksum"=Yes,"RxDelayTimer1000"=0,"RxDel$
+  |   "IODefaultMedium" = "00000020"
+  |   "IOProbeScore" = 10000
+  |   "IOMediumDictionary" = {"00500026"={"Index"=10,"Type"=5242918,"Flags"=0,"Speed"=100000000},"00100026"={"Index"=8,"Type"=1048614,"Flags"=0,"Speed"=100000000},"08100023"={"Index"=5,"Type"=1352663$
+  |   "IOPCIPrimaryMatch" = "0x10008086&0x0000ffff"
+  |   "IOMACAddress" = <a6a641e53dd0>
+  |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   "CFBundleIdentifier" = "com.apple.driver.AppleIntel8254XEthernet"
+  |   "IOMaxPacketSize" = 9018
+  |   "IOModel" = "82545EM Copper"
+  |   "IOSelectedMedium" = ""
+  |   "IOLinkSpeed" = 0
+  |   "IOFeatures" = 26
+  |   "IOPCIClassMatch" = "0x02000000&0xffff0000"
+  | }
+  | 
+  +-o IOEthernetInterface  <class IOEthernetInterface, id 0x100000189, registered, matched, active, busy 0 (0 ms), retain 8>
+    +-o IONetworkStack  <class IONetworkStack, id 0x100000180, registered, matched, active, busy 0 (0 ms), retain 6>
+
+dyld: lazy symbol binding failed: Symbol not found: ___strlcpy_chk
+  Referenced from: /usr/local/uvm/uvm-init
+  Expected in: /usr/lib/libSystem.B.dylib
+
+dyld: Symbol not found: ___strlcpy_chk
+  Referenced from: /usr/local/uvm/uvm-init
+  Expected in: /usr/lib/libSystem.B.dylib
+
+/bin/sh: line 1:    42 Trace/BPT trap: 5       $n net en0 --timeout 5000
+/bin/sh: line 0: kill: (42) - No such process
+
+$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/vm shutdown
+
+
+== 12F45.vmm.err
+/Users/runner/work/macos-uvm/macos-uvm/out/work/12F45/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: the commpage gets its first write before its address is known
+kcboot: kernel collection at 0x100000-0x2552000, boot_args at 0x2552000, 6 memory ranges, device tree 2452 bytes
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x35 on vcpu 0

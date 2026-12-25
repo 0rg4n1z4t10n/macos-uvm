@@ -1,0 +1,142 @@
+{
+ "version": "10.8.5",
+ "build": "12F45",
+ "source": "recovery",
+ "when": "2026-12-25T12:15:37Z",
+ "passed": false,
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 10.56,
+    "command": 11.48,
+    "layer": 19.51,
+    "name": 60.01,
+    "shutdown": 2.47
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 8.56,
+    "command": 9.58,
+    "layer": 18.43,
+    "name": 59.16,
+    "shutdown": 2.24
+   }
+  }
+ ],
+ "base_seconds": 136,
+ "settings": "every kernel change off",
+ "default": [
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": false,
+     "detail": "no address: started\n"
+    },
+    "web": {
+     "ok": false,
+     "detail": "no answer: started\n"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 6.95,
+    "command": 7.5,
+    "layer": 13.46,
+    "name": 53.88,
+    "shutdown": 2.9
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "the VMM ended before the guest was ready"
+    }
+   },
+   "times": {}
+  }
+ ]
+}
