@@ -226,13 +226,14 @@ it stopped. `compat/test/test_versions.py` checks the script itself with a stand
 ### Results of the fast start
 
 Times count from the start of the VM and are medians. `compat/results/BUILD.json` holds each start, `compat/results/BUILD.txt` the logs' ends. GitHub's `macos-26-intel` Macs start the same guest
-more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the first command), so only times from the same kind compare.
+more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the first command), but Macs of one kind differ as much (15.8.5 took 2.94 s on another
+`macos-26-intel` Mac), so a difference of a few seconds between two versions says little.
 
 | macOS | Build | Mac | Starts | First command | Web answer | What fails or is open |
 |---|---|---|---|---|---|---|
 | 26.7.5 | 25G450 | macos-15-intel | 3 of 3 | 3.29 s | 5.34 s | nothing |
-| 26.0 | 25A354 | macos-15-intel | 3 of 3 | 3.57 s | 5.71 s | the shutdown is to be tried again: the test itself asked for it in a wrong way |
-| 15.8.5 | 24H350 | macos-15-intel | 3 of 3 | 4.54 s | 6.49 s | nothing |
+| 26.0 | 25A354 | macos-26-intel | 3 of 3 | 3.53 s | 5.34 s | nothing |
+| 15.8.5 | 24H350 | macos-26-intel | 3 of 3 | 2.94 s | 4.53 s | nothing |
 | 15.0 | 24A335 | macos-26-intel | 3 of 3 | 6.76 s | 9.34 s | nothing |
 | 14.8.10 | 23J643 | macos-26-intel | 3 of 3 | 4.56 s | 6.79 s | nothing, since patch 0020 |
 | 14.0 | 23A344 | macos-26-intel | 3 of 3 | 3.75 s | 6.02 s | nothing |
