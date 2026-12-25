@@ -58,7 +58,7 @@ else
   sudo mount -t hfs -o rdonly,nobrowse "$hfs" "$root"; unmount=("$root")
 fi
 [ -d "$root/System/Library" ] || { echo "no macOS system in $image:" >&2; ls "$root" >&2; exit 1; }
-kc=$(sudo find "$root/System/Library/KernelCollections" "$pre" -name BootKernelExtensions.kc 2> /dev/null | head -1)
+kc=$(sudo find "$root/System/Library/KernelCollections" "$pre" -name BootKernelExtensions.kc 2> /dev/null | head -1 || true)
 [ -n "$kc" ] || kc=$(sudo python3 "$here/../ci/find-kernel.py" "$root")
 echo "kernel: ${kc#"$work"}"
 sudo cp "$kc" "$work/kernel" && sudo chown "$(id -u)" "$work/kernel" && kc=$work/kernel
