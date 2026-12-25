@@ -7,6 +7,7 @@ runners, for each branch that has the file. `vmm-linux-reference.yml` runs the s
 | --- | --- |
 | `probe/kvmprobe.c` | prints KVM's capabilities, runs a real-mode VM without an in-kernel irqchip |
 | `local-kvm.sh` | runs a command where `/dev/kvm` exists, on a machine without it |
+| `load.py` | nine disks, hundreds of connections, stops in the middle of writes, many starts with every device |
 | `starts.py` | starts a firmware or our own XNU many times and counts the good ones |
 | `fetch-kernel.sh` | downloads and unpacks Ubuntu's kernel into `~/.cache/uvm-kvm` |
 
@@ -125,6 +126,27 @@ files that grow while others read them lose pieces over 9p:
         -t 500 -k uvm.patience=100 -a vsock-from-host,ports-early,ports,ports-load -o /dev/shm/lg
 
 `UVM_AGENT` is `vmm/guest/build/agent-linux`, built with `CFLAGS="-Os -static"`, to save building it in there.
+
+## Load
+
+    vmm/kvm/load.py [-b qemu|uvm] [-n starts] [-j at once] [-c cpus] [-m megabytes] [-T tap] load|starts|stop [HOW]...
+
+Boots the same kernel with one program of ours (`loadguest/load.c`) and every device at once: five virtio and four
+AHCI disks, network card, vsock, virtio-console, virtio-rng. `load` works all of them together for 15 s, with 300
+connections each over TCP and vsock in both directions; `starts` does a little of it and is for `-n 200`; `stop` ends
+the VM while 36 writers are busy, by SIGKILL, by SIGQUIT, or by the guest's kernel (power off, restart, restart
+without shutting anything down).
+
+Every sector says which disk, place and write it is from, and the guest names each write that a flush has followed.
+Afterwards the images are read on the host: all those writes must be there, and nothing in a place where it was not
+written. QEMU (`-b qemu`) has no vsock here and gets one connection at a time from the host.
+
+In `local-kvm.sh`, build first by running it once outside with the same `-o`, and make it small:
+
+    vmm/kvm/local-kvm.sh -c 2 -m 3500 -t 110 vmm/kvm/load.py -o FOLDER -c 1 -m 512 -s many=3 -s short=2 \
+        -s bytes=3000 -s console=300 -s limit=70 starts
+
+`tests/test_disks.c` and `tests/test_vsock.c` in `vmm/hv` put the same kind of load on the devices without a VM.
 
 ## Firmware and our own XNU
 
