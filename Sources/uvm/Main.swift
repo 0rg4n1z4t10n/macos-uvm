@@ -13,7 +13,7 @@ struct UVM: AsyncParsableCommand {
         version: uvmVersion,
         subcommands: [
             Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Port.self, Logs.self,
-            Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
+            Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self, RecoveryCommand.self,
             Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self, VMMBackendCommand.self,
         ]
     )

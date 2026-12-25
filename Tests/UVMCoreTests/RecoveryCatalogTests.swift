@@ -26,7 +26,7 @@ final class RecoveryCatalogTests: XCTestCase {
 
     func testAMissingVersionNamesTheNearest() {
         XCTAssertEqual(failure("15.3"), "macos-version: uvm knows no download of macOS 15.3; the nearest that uvm can fetch from Apple: "
-            + "15.1 (24B2083), 15.2 (24C101), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350)")
+            + "15.1 (24B2083), 15.2 (24C101), 15.8.5 (24H350); `recovery:15` is the newest, 15.8.5 (24H350). With its installer at hand: uvm recovery add \"Install macOS ….app\"")
         XCTAssertTrue(failure("14.1").contains("macOS 14.1; the nearest that uvm can fetch from Apple: 14.0 (23A344);"), failure("14.1"))
         XCTAssertTrue(failure("24A336").contains("build 24A336; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.0.1 (24A348), 15.1 (24B83);"), failure("24A336"))
         XCTAssertTrue(failure("12").contains("uvm can fetch macOS 11 to 26 from Apple"), failure("12"))
@@ -69,8 +69,8 @@ final class RecoveryCatalogTests: XCTestCase {
         for entry in entries {
             XCTAssertEqual(entry.sha256.count, 64, entry.name)
             XCTAssertTrue((400 << 20..<2 << 30).contains(Int(entry.size)), entry.name)
-            XCTAssertEqual(entry.update.host, "updates.cdn-apple.com")
-            XCTAssertTrue(entry.update.path.contains("/com_apple_MobileAsset_MacSoftwareUpdate/") && entry.update.pathExtension == "zip", entry.name)
+            XCTAssertEqual(entry.update?.host, "updates.cdn-apple.com")
+            XCTAssertTrue(entry.update!.path.contains("/com_apple_MobileAsset_MacSoftwareUpdate/") && entry.update!.pathExtension == "zip", entry.name)
             XCTAssertEqual(try RecoveryCatalog.find(.build(entry.build)), entry)
             XCTAssertEqual(try RecoveryCatalog.Request(entry.build).major, AppleRecovery.majorVersion(entry.version))
             XCTAssertEqual(RecoveryCatalog.entry(sha256: entry.sha256), entry)

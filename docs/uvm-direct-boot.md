@@ -114,9 +114,13 @@ uvm looks, in order, and stops at the first that gives the same files:
    would have to be downloaded.
 3. For an image whose recovery system isn't in the table: Apple's recovery service, for each board ID known to offer that
    macOS version (chunk list and Apple's signature checked).
-4. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
+4. What the user added with `uvm recovery add FILE`, for versions Apple no longer offers: an installer app,
+   `InstallAssistant.pkg`, `InstallESD.dmg` or `BaseSystem.dmg` with its chunk list. uvm finds the recovery system in it, checks
+   Apple's signature as for a download, and keeps a copy in its cache, where step 1 finds it. The manifest names the version
+   or build, never the file, so it is the same for everybody.
+5. A file the user points at (`UVM_RECOVERY_DMG`, `--base-dmg`), for example kept from an earlier pull on their own Mac. uvm never
    uploads or shares it.
-5. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
+6. Otherwise a clear error, exit code 3: the build needed, where uvm looked, the builds this Mac can make, and the two ways on:
    `uvm pull --base-build 24H241` takes a neighbouring build explicitly (same macOS major and minor only; the instance records
    which base it really runs on, and `uvm inspect` shows both), or rebuild the image from its uvm.yaml on a build that is still
    available. Never a silent substitute: reproducible means the same files or a refusal.

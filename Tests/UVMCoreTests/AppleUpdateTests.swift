@@ -153,7 +153,7 @@ final class AppleUpdateTests: XCTestCase {
         for version in versions.split(separator: " ") {
             let entry = try RecoveryCatalog.find(try RecoveryCatalog.Request(String(version)))
             let start = Date()
-            let file = try await AppleUpdate.download(entry.update, to: directory)
+            let file = try await AppleUpdate.download(entry.update!, to: directory)
             XCTAssertEqual(try Digest.sha256(file: file), "sha256:" + entry.sha256, entry.name)
             print("\(entry.name): \(entry.size) bytes, \(Int(Date().timeIntervalSince(start))) s")
         }

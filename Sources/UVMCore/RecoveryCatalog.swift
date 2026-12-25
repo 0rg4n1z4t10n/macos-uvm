@@ -9,8 +9,16 @@ public enum RecoveryCatalog {
         /// Of BaseSystem.dmg.
         public var sha256: String
         public var size: UInt64
-        /// Apple's whole update, a zip that holds the recovery system.
-        public var update: URL
+        /// Apple's whole update, a zip that holds the recovery system; nil for one that the user added.
+        public var update: URL?
+
+        public init(version: String, build: String, sha256: String, size: UInt64, update: URL?) {
+            self.version = version
+            self.build = build
+            self.sha256 = sha256
+            self.size = size
+            self.update = update
+        }
 
         public var name: String { "\(version) (\(build))" }
     }
@@ -66,6 +74,12 @@ public enum RecoveryCatalog {
 
     public static func entry(sha256: String) -> Entry? { entries.first { $0.sha256 == sha256 } }
 
+    /// The list with what the user added.
+    public static func entries(with added: AddedRecoveries) -> [Entry] {
+        let own = added.entries.filter { entry(sha256: $0.sha256) == nil }
+        return own.isEmpty ? entries : (entries + own).sorted { isOlder($1, $0) }
+    }
+
     /// The newest build that fits; the error names the nearest versions there are.
     public static func find(_ request: Request, in entries: [Entry] = entries) throws -> Entry {
         if let found = entries.first(where: { request.fits(version: $0.version, build: $0.build) }) { return found }
@@ -87,7 +101,8 @@ public enum RecoveryCatalog {
         case let .newest(text), let .exact(text): what = text
         case let .build(text): what = "build " + text
         }
-        return UVMError("uvm knows no download of macOS \(what); \(choices)", code: .notFound, tag: "macos-version")
+        return UVMError("uvm knows no download of macOS \(what); \(choices). With its installer at hand: uvm recovery add \"Install macOS ….app\"",
+                        code: .notFound, tag: "macos-version")
     }
 
     /// "15.0" and "15.0.0" are the same version.

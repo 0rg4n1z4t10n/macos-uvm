@@ -25,6 +25,9 @@ public enum AppleUpdate {
     /// every chunk of the image has to match it.
     public static func download(_ update: URL, to directory: URL,
                                 progress: (@Sendable (UInt64, UInt64) -> Void)? = nil) async throws -> URL {
+        if update.isFileURL {
+            return try await download(from: LocalFile(update), to: directory, modulus: AppleRecovery.appleEFIROMKey, progress: progress)
+        }
         let session = AppleRecovery.makeSession()
         defer { session.finishTasksAndInvalidate() }
         return try await download(from: try await WebFile.open(update, session: session), to: directory,
@@ -259,6 +262,27 @@ enum Unpack {
 protocol RandomAccessSource: Sendable {
     var size: UInt64 { get }
     func read(_ range: Range<UInt64>) async throws -> Data
+}
+
+/// A file on this Mac.
+struct LocalFile: RandomAccessSource {
+    let url: URL
+    let size: UInt64
+
+    init(_ url: URL) throws {
+        guard let size = AppleRecovery.fileSize(url) else { throw UVMError.notFound(url.path) }
+        self.url = url
+        self.size = size
+    }
+
+    func read(_ range: Range<UInt64>) async throws -> Data {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        try handle.seek(toOffset: range.lowerBound)
+        let data = handle.readData(ofLength: Int(range.upperBound - range.lowerBound))
+        guard data.count == Int(range.upperBound - range.lowerBound) else { throw UVMError("\(url.lastPathComponent) ends too early") }
+        return data
+    }
 }
 
 struct WebFile: RandomAccessSource {

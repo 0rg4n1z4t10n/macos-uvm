@@ -168,7 +168,7 @@ enum RecoveryBase {
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let request = try version.flatMap { want == nil ? try RecoveryCatalog.Request($0) : nil }
-        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
+        if let request, request != .newest(request.major), let entry = try? RecoveryCatalog.find(request, in: RecoveryCatalog.entries(with: added(store))), let ready = cached(root: root, sha: entry.sha256, recipe: recipeHash) {
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
@@ -297,6 +297,10 @@ enum RecoveryBase {
             && fm.fileExists(atPath: dir.appendingPathComponent("base.json").path) ? dir : nil
     }
 
+    static func added(_ store: Store) -> AddedRecoveries {
+        AddedRecoveries(folder: store.paths.cache.appendingPathComponent("recovery/apple", isDirectory: true))
+    }
+
     static func sha256(of url: URL) throws -> String {
         try Digest.sha256(file: url)
     }
@@ -329,7 +333,8 @@ enum RecoveryBase {
         let asked = want == nil ? try version.map(RecoveryCatalog.Request.init)
             : version.flatMap { try? RecoveryCatalog.Request($0) }.map { RecoveryCatalog.Request.newest($0.major) }
         let request = asked ?? hostMajor
-        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request))
+        let known = RecoveryCatalog.entries(with: AddedRecoveries(folder: downloads))
+        let entry = want.map { RecoveryCatalog.entry(sha256: $0.sha256) } ?? (try? RecoveryCatalog.find(request, in: known))
         if case .newest = request {} else if let entry, let file = kept(entry.sha256) { return file }
 
         var tried: [String] = []
@@ -351,10 +356,11 @@ enum RecoveryBase {
         }
         let dir = downloads.appendingPathComponent("download", isDirectory: true)
         if want == nil || entry != nil {
-            let entry = try entry ?? RecoveryCatalog.find(request)
+            let entry = try entry ?? RecoveryCatalog.find(request, in: known)
             if let file = kept(entry.sha256) { return file }
+            guard let update = entry.update else { throw UVMError.notFound("the recovery system of macOS \(entry.name) that was added") }
             log("fetching the recovery system of macOS \(entry.name) from Apple (\(ByteSize.format(entry.size)))")
-            let dmg = try await AppleUpdate.download(entry.update, to: dir)
+            let dmg = try await AppleUpdate.download(update, to: dir)
             let sha = hex(try sha256(of: dmg))
             guard sha == entry.sha256 else {
                 try? fm.removeItem(at: dmg)
@@ -377,6 +383,58 @@ enum RecoveryBase {
                            (tried.isEmpty ? "" : tried.joined(separator: "; ") + "; ") + "rebuild the image on `from: recovery`")
         }
         return try keep(dmg, sha)
+    }
+
+    /// Takes the recovery system out of a file of the user's, checks Apple's signature on it and keeps it for `from: recovery:VERSION`.
+    static func add(_ file: URL, store: Store, log: (String) -> Void) async throws -> RecoveryCatalog.Entry {
+        let fm = FileManager.default
+        let downloads = store.paths.cache.appendingPathComponent("recovery/apple", isDirectory: true)
+        let work = downloads.appendingPathComponent("add-\(getpid())", isDirectory: true)
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        var mounted: [URL] = []
+        defer {
+            for mount in mounted.reversed() { _ = try? HostTool.run(["/usr/bin/hdiutil", "detach", "-force", mount.path], quiet: true) }
+            try? fm.removeItem(at: work)
+        }
+        var found = try RecoveryFile.look(at: file), depth = 0
+        while true {
+            depth += 1
+            guard depth < 6 else { throw UVMError.notFound("a recovery system in \(file.lastPathComponent)") }
+            switch found {
+            case let .package(package):
+                log("taking SharedSupport.dmg out of \(package.lastPathComponent)")
+                try HostTool.run(["/usr/bin/xar", "-x", "-f", package.path, "-C", work.path, "SharedSupport.dmg"])
+                found = .image(work.appendingPathComponent("SharedSupport.dmg"))
+            case let .image(image):
+                let mount = work.appendingPathComponent("image-\(depth)", isDirectory: true)
+                try fm.createDirectory(at: mount, withIntermediateDirectories: true)
+                try HostTool.run(["/usr/bin/hdiutil", "attach", "-readonly", "-nobrowse", "-noverify", "-mountpoint", mount.path, image.path])
+                mounted.append(mount)
+                found = try RecoveryFile.look(at: mount)
+            case let .update(zip):
+                log("reading the recovery system out of \(zip.lastPathComponent)")
+                let dmg = try await AppleUpdate.download(zip, to: work)
+                return try keepAdded(dmg, in: downloads)
+            case let .system(dmg, chunklist):
+                log("checking Apple's signature on \(dmg.lastPathComponent)")
+                let copy = work.appendingPathComponent("copy.dmg")
+                try fm.copyItem(at: dmg, to: copy)
+                try RecoveryFile.check(dmg: copy, chunklist: chunklist)
+                return try keepAdded(copy, in: downloads)
+            }
+        }
+    }
+
+    private static func keepAdded(_ dmg: URL, in downloads: URL) throws -> RecoveryCatalog.Entry {
+        let sha = hex(try sha256(of: dmg))
+        guard case let (version?, build?) = try systemVersion(of: dmg) else { throw UVMError("the recovery system doesn't say which macOS it is") }
+        let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0
+        let entry = RecoveryCatalog.Entry(version: version, build: build, sha256: sha, size: size, update: nil)
+        let to = downloads.appendingPathComponent("\(sha).dmg")
+        try? FileManager.default.removeItem(at: to)
+        try FileManager.default.moveItem(at: dmg, to: to)
+        try AddedRecoveries(folder: downloads).add(entry)
+        return entry
     }
 
     /// Only a request for one version needs a look into the file.
