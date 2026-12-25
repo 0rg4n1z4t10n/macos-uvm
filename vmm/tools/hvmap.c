@@ -1,8 +1,9 @@
 /* Which memory hv_vm_map takes, without a processor in the VM: blocks of 2 MB from VM_FLAGS_SUPERPAGE_SIZE_2MB, lined up in the guest's
  * memory or not, whole or in part, and as another mapping of the same memory. One line each with what every call answered.
  * hvmap parts: whether a part of a mapped block can be changed. hvmap FLAGS: a block that is mapped with FLAGS first, then split.
- * hvmap count [MOST]: how many there are. hvmap alias: blocks through a second mapping. hvmap refused: plain memory where a block was refused. Build like hvbench.c. */
+ * hvmap count [MOST]: how many there are. hvmap steps FILE: what handing them over costs. hvmap alias: blocks through a second mapping. hvmap refused: plain memory where a block was refused. Build like hvbench.c. */
 #include <Hypervisor/hv.h>
+#include <fcntl.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <pthread.h>
@@ -12,6 +13,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <time.h>
+#include <unistd.h>
 
 #define MB (1ull << 20)
 #define ALL (HV_MEMORY_READ | HV_MEMORY_WRITE | HV_MEMORY_EXEC)
@@ -184,6 +186,65 @@ static void count(int most)
 	}
 }
 
+/* What each step of handing 32 blocks to the guest costs, one by one and all at once, and then the first and second use here. */
+static void steps(const char *file)
+{
+	enum { N = 32 };
+	mach_port_t entry[2 * N];
+	uint64_t gpa = 1024 * MB;
+	int fd = open(file, O_RDONLY);
+	double t;
+
+	for (int i = 0; i < 2 * N; i++) {
+		uint8_t *p = block(2 * MB);
+		mach_vm_size_t size = 2 * MB;
+
+		if (p == NULL)
+			return;
+		memset(p, 0, 2 * MB);
+		mprotect(p, 2 * MB, PROT_READ | PROT_WRITE | PROT_EXEC);
+		mach_make_memory_entry_64(mach_task_self(), &size, (mach_vm_address_t)p, VM_PROT_ALL, &entry[i], MACH_PORT_NULL);
+	}
+	for (int whole = 0; whole < 2; whole++) {
+		uint8_t *base = mmap(NULL, (N + 1) * 2 * MB, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+		hv_return_t r = HV_SUCCESS;
+		double here = 0, guest = 0;
+
+		base = (uint8_t *)(((uintptr_t)base + 2 * MB - 1) & ~(2 * MB - 1));
+		for (int i = 0; i < N; i++) {
+			mach_vm_address_t at = (mach_vm_address_t)base + (uint64_t)i * 2 * MB;
+
+			t = ms();
+			mach_vm_map(mach_task_self(), &at, 2 * MB, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, entry[whole * N + i], 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
+			here += ms() - t;
+			if (whole)
+				continue;
+			t = ms();
+			r |= hv_vm_map(base + (uint64_t)i * 2 * MB, gpa + (uint64_t)(2 * i + 1) * MB, 2 * MB, ALL);
+			guest += ms() - t;
+		}
+		if (whole) {
+			t = ms();
+			r = hv_vm_map(base, gpa + MB, N * 2 * MB, ALL);
+			guest = ms() - t;
+		}
+		printf("%s: mach_vm_map %.1f ms, hv_vm_map %.1f ms (0x%x)", whole ? "32 blocks at once" : "32 blocks one by one", here, guest, (unsigned)r);
+		for (int round = 0; round < 2; round++) {
+			t = ms();
+			for (uint64_t i = 0; i < N * 2 * MB; i += 4096)
+				base[i] = (uint8_t)round;
+			printf(", a write to each page %.1f ms", ms() - t);
+		}
+		for (int round = 0; fd >= 0 && round < 2; round++) {
+			t = ms();
+			ssize_t got = pread(fd, base, 50 * MB, 0);
+			printf(", %zd MB of a file %.1f ms", got >> 20, ms() - t);
+		}
+		printf("\n");
+		gpa += 128 * MB;
+	}
+}
+
 int main(int argc, char **argv)
 {
 	int failed = 0;
@@ -209,6 +270,8 @@ int main(int argc, char **argv)
 	if (argc > 1) {
 		if (strcmp(argv[1], "refused") == 0)
 			refused();
+		else if (strcmp(argv[1], "steps") == 0)
+			steps(argc > 2 ? argv[2] : "/dev/null");
 		else if (strcmp(argv[1], "alias") == 0)
 			failed = alias(MB, 2 * MB) | alias(0, MB) << 1 | alias(0, 2 * MB) << 2;
 		else

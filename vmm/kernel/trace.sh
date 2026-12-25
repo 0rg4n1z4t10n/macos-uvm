@@ -135,7 +135,8 @@ turns() {
   for ((r = 1; r <= rounds; r++)); do for ((i = 0; i < ${#names[@]}; i++)); do try "${names[$(((i + r - 1) % ${#names[@]}))]}" "${TURN:-}$r"; done; done
 }
 # supply [MOST]: how many 2 MB pages the Mac can give now. It gets them back.
-supply() { [ -x hvmap ] || { clang -O2 -o hvmap "$T/hvmap.c" -framework Hypervisor && codesign -f -s - --entitlements "$T/hv.entitlements" hvmap; } || return; ./hvmap count "${1:-4096}" | tail -1 | tee -a log/rows.txt; }
+hvmap() { [ -x hvmap ] || { clang -O2 -o hvmap "$T/hvmap.c" -framework Hypervisor && codesign -f -s - --entitlements "$T/hv.entitlements" hvmap; } || return; ./hvmap "$@"; }
+supply() { hvmap count "${1:-4096}" | tail -1 | tee -a log/rows.txt; }
 # keeper MB: a process that holds that much memory in 2 MB pages for the starts to come (kept in as()). keeper 0 ends it.
 keeper() {
   sudo pkill -x uvm-mem; [ "$1" = 0 ] && return
