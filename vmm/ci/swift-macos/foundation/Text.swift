@@ -3,16 +3,21 @@ import FoundationEssentials
 
 public struct CharacterSet: Sendable {
     let holds: @Sendable (Unicode.Scalar) -> Bool
+    var members: Set<Unicode.Scalar>?
 
     init(_ holds: @escaping @Sendable (Unicode.Scalar) -> Bool) { self.holds = holds }
     public init(charactersIn text: String) {
         let set = Set(text.unicodeScalars)
         self.init { set.contains($0) }
+        members = set
     }
 
     public func contains(_ scalar: Unicode.Scalar) -> Bool { holds(scalar) }
     public func union(_ other: CharacterSet) -> CharacterSet { CharacterSet { holds($0) || other.holds($0) } }
     public func subtracting(_ other: CharacterSet) -> CharacterSet { CharacterSet { holds($0) && !other.holds($0) } }
+    public func isSuperset(of other: CharacterSet) -> Bool {
+        other.members?.allSatisfy(holds) ?? (0...0x10FFFF).lazy.compactMap(Unicode.Scalar.init).allSatisfy { !other.holds($0) || holds($0) }
+    }
     public var inverted: CharacterSet { CharacterSet { !holds($0) } }
     public mutating func insert(charactersIn text: String) { self = union(CharacterSet(charactersIn: text)) }
 
@@ -126,8 +131,9 @@ public final class NSRegularExpression: @unchecked Sendable {
     }
     public typealias MatchingOptions = Options
 
+    public let pattern: String
     let regex: Regex<AnyRegexOutput>
-    public init(pattern: String, options: Options = []) throws { regex = try Regex(pattern) }
+    public init(pattern: String, options: Options = []) throws { (self.pattern, regex) = (pattern, try Regex(pattern).matchingSemantics(.unicodeScalar)) }
 
     public func firstMatch(in text: String, options: MatchingOptions = [], range: NSRange) -> NSTextCheckingResult? {
         guard let match = try? regex.firstMatch(in: text) else { return nil }
