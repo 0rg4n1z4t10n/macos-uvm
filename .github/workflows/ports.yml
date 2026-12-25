@@ -1,0 +1,30 @@
+name: Ports and folders on a Mac
+
+# Runs vmm/ports/NNN.sh with a macOS guest on one Intel Mac; a push that changes vmm/ci/ports-start begins a session.
+on:
+  push:
+    branches: [claude/project-thread-41damb]
+    paths: [vmm/ci/ports-start]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/linux-checks.yml
+
+  ports:
+    name: Ports session
+    needs: check
+    concurrency:
+      group: vmm-ports-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write
+    uses: ./.github/workflows/mac-session.yml
+    with:
+      name: ports
+      stream: ports
+      dir: vmm/ports
+      asks: '[0]'
