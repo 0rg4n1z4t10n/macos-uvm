@@ -8,6 +8,7 @@ import Glibc
 /// Options for starting a VM, whatever runs it.
 public struct LaunchOptions: Sendable {
     public var shares: [Share] = []
+    public var ports: [PublishedPort] = []
     public var graphics = false
     public var recovery = false
     /// Unix socket the backend serves (see ControlSocket for the protocol).
@@ -41,6 +42,8 @@ public enum BackendFeature: String, CaseIterable, Sendable {
     case agent
     /// Host folders shared into the guest (--volume).
     case shares
+    /// TCP ports of the guest published on the host (--publish).
+    case ports
     /// A window with the VM's display (--graphics).
     case graphics
     /// Booting into macOS Recovery (--recovery).
@@ -50,6 +53,7 @@ public enum BackendFeature: String, CaseIterable, Sendable {
         switch self {
         case .agent: return "can't reach the guest agent yet, so it can't run commands in the guest (run COMMAND, exec, shell, logs, build)"
         case .shares: return "can't share host folders with the guest yet (--volume)"
+        case .ports: return "can't publish the guest's ports yet (--publish)"
         case .graphics: return "can't show the VM's display yet (--graphics)"
         case .recovery: return "can't boot into Recovery yet (--recovery)"
         }
@@ -67,11 +71,14 @@ public protocol VMBackend {
     func features(for config: VMConfig) -> Set<BackendFeature>
     /// nil when usable here, else why not.
     func unavailableReason() -> String?
+    /// Where uvm mounts a shared folder in the guest once its agent answers; nil when the backend or the guest does it.
+    func mountPoint(for share: Share, config: VMConfig) -> String?
     func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle
 }
 
 extension VMBackend {
     public func features(for config: VMConfig) -> Set<BackendFeature> { features }
+    public func mountPoint(for share: Share, config: VMConfig) -> String? { share.guestPath }
 
     public func require(_ feature: BackendFeature, for config: VMConfig) throws {
         guard features(for: config).contains(feature) else {
@@ -82,13 +89,16 @@ extension VMBackend {
 
 /// A backend that is a separate program. Contract (also what uvm-vmm implements):
 ///
-///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]... [--graphics] [--recovery]
+///     <program> run --bundle DIR --control SOCKET [--share TAG=PATH[:ro]]...
+///         [--publish IP:HOSTPORT:GUESTPORT]... [--graphics] [--recovery]
 ///
 /// - DIR holds config.json, disk.img, nvram.bin and any backend files (firmware/).
 /// - The program boots the VM, then listens on SOCKET and serves one command
 ///   line per connection: STATUS -> "running"; STOP -> "OK", clean shutdown;
+///   PORTS -> "OK" and the published ports as IP:HOSTPORT:GUESTPORT, with the host ports taken for 0;
 ///   KILL -> "OK", power off; PAUSE / RESUME -> "OK" or "ERR msg";
 ///   AGENT -> "OK" then the connection is a byte pipe to uvm-agent in the guest.
+/// - Each --share is a virtio-fs device named TAG; uvm mounts it through the agent (mountPoint).
 /// - It exits when the VM stops: 0 after a clean stop, 75 when the host's VM
 ///   limit is reached, anything else on error (message on stderr).
 /// - Optionally, `<program> features` prints the BackendFeature names it
@@ -104,13 +114,18 @@ public final class ExternalBackend: VMBackend {
     private var probedFeatures: Set<BackendFeature>?
     /// Narrows `features` for one image.
     public var imageFeatures: ((VMConfig, Set<BackendFeature>) -> Set<BackendFeature>)?
+    public var imageMountPoint: ((VMConfig, Share) -> String?)?
+
+    public func mountPoint(for share: Share, config: VMConfig) -> String? {
+        imageMountPoint.map { $0(config, share) } ?? share.guestPath
+    }
 
     public func features(for config: VMConfig) -> Set<BackendFeature> {
         imageFeatures.map { $0(config, features) } ?? features
     }
 
     public init(name: String, program: URL, architectures: [String], extraArguments: [String] = [],
-                features: Set<BackendFeature> = Set(BackendFeature.allCases)) {
+                features: Set<BackendFeature> = Set(BackendFeature.allCases).subtracting([.ports])) {
         self.name = name
         self.program = program
         self.architectures = architectures
@@ -151,6 +166,7 @@ public final class ExternalBackend: VMBackend {
     public func launch(bundle: VMBundle, config: VMConfig, options: LaunchOptions) async throws -> VMHandle {
         var args = extraArguments + ["run", "--bundle", bundle.url.path, "--control", options.controlPath]
         for s in options.shares { args += ["--share", "\(s.tag)=\(s.hostPath)\(s.readOnly ? ":ro" : "")"] }
+        for p in options.ports { args += ["--publish", p.description] }
         if options.graphics { args.append("--graphics") }
         if options.recovery { args.append("--recovery") }
         let p = Process()

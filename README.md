@@ -41,8 +41,18 @@ The PKG also installs the example manifests: `uvm build --example minimal -t NAM
 builds the trimmed base, `uvm build --example runner -t NAME` the runner image
 (files in /usr/local/share/macos-uvm).
 
-Shared folders: `-v HOST_DIR[:TAG][:ro]` shows up in the guest at
-`/Volumes/My Shared Files/TAG`.
+Shared folders: `-v HOST_DIR:GUEST_DIR[:ro]` is the live folder, to read and write
+unless `:ro` is there. With `-v HOST_DIR[:TAG][:ro]` it is at
+`/Volumes/My Shared Files/TAG` (`/Volumes/TAG` on Intel). On Intel seven per VM.
+
+Ports (Intel for now): `-p 8080:80` publishes the guest's TCP port 80 at the Mac's
+127.0.0.1:8080, without a network card or `sudo`. Unlike docker's it is not on every
+network interface unless you write `-p 0.0.0.0:8080:80`. `-p 80` takes any free port;
+`uvm port NAME` and `uvm ps` say which. No UDP.
+
+`ports:` and `volumes:` in uvm.yaml, written the same way, are what `uvm run` uses for
+the image without being asked. They stay with the image on the Mac that built it:
+an image from a registry never opens a port or shares a folder by itself.
 
 ## Build images
 
@@ -53,6 +63,8 @@ cpus: 4
 memory: 4GiB
 disk: 48GiB
 user: { name: admin, password: admin, autologin: false }
+ports: ["8080:80"]           # run options of this Mac, not pushed (see "Shared folders")
+volumes: [".:/src:ro"]
 provision:
   - offline: ./strip.sh      # host-side, guest Data volume at $UVM_DATA, before boot
   - disable: [system/com.apple.metadata.mds, user/com.apple.Siri.agent]

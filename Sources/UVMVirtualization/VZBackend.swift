@@ -9,7 +9,7 @@ public final class VZBackend: VMBackend {
     public init() {}
     public var name: String { "vz" }
     public var architectures: [String] { [Arch.arm64] }
-    public var features: Set<BackendFeature> { Set(BackendFeature.allCases) }
+    public var features: Set<BackendFeature> { Set(BackendFeature.allCases).subtracting([.ports]) }
 
     public func unavailableReason() -> String? {
         VZVirtualMachine.isSupported ? nil : "Virtualization.framework is not supported on this Mac"

@@ -12,7 +12,7 @@ struct UVM: AsyncParsableCommand {
         abstract: "Isolated, reproducible macOS VMs: build from a manifest, push and pull from OCI registries, run like containers.",
         version: uvmVersion,
         subcommands: [
-            Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Logs.self,
+            Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Port.self, Logs.self,
             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
             Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self, VMMBackendCommand.self,
         ]
@@ -146,7 +146,13 @@ func registerBackends() {
     let vmm = ExternalBackend(name: "vmm", program: me, architectures: [Arch.amd64],
                               extraArguments: ["backend-vmm"], features: [.agent])
     vmm.availability = { VMM.unavailableReason() }
-    vmm.imageFeatures = { config, features in config.base == nil ? features.subtracting([.agent]) : features.union([.shares]) }
+    vmm.imageFeatures = { config, features in
+        guard let base = config.base else { return features.subtracting([.agent]) }
+        return features.union(base.layout == BaseImage.hfsKCBoot ? [.shares, .ports] : [.shares])
+    }
+    vmm.imageMountPoint = { config, share in
+        config.base?.layout == BaseImage.hfsKCBoot ? share.guestPath ?? "/Volumes/\(share.tag)" : nil
+    }
     list.append(vmm)
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
     let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64],
