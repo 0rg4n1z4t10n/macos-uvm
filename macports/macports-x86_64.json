@@ -1,0 +1,58 @@
+{
+ "name": "macports x86_64",
+ "mb": 28,
+ "files": 1271,
+ "arch": {
+  "arm64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "IOKit.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libcurl.4.dylib",
+    "libedit.3.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "15.0",
+   "sign": {
+    "developer QTA3A3B7F3 hardened": 21
+   },
+   "programs": 6,
+   "unresolved": [
+    "/opt/local/libexec/macports/lib/libtcl8.6.dylib"
+   ]
+  },
+  "x86_64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "IOKit.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libcurl.4.dylib",
+    "libedit.3.dylib",
+    "libz.1.dylib"
+   ],
+   "minos": "15.0",
+   "sign": {
+    "developer QTA3A3B7F3 hardened": 21
+   },
+   "programs": 6,
+   "unresolved": [
+    "/opt/local/libexec/macports/lib/libtcl8.6.dylib"
+   ]
+  }
+ },
+ "interpreters": {
+  "/bin/bash": 1,
+  "tclsh": 3,
+  "/bin/sh": 2,
+  "/opt/local/libexec/macports/bin/tclsh8.6": 3
+ },
+ "commands": {
+  "/bin/port": "setup.sh",
+  "/usr/bin/vi": "local/bin/port",
+  "/usr/bin/arch": "local/bin/port",
+  "/bin/tclsh8.6": "local/bin/port"
+ },
+ "dyld": []
+}
