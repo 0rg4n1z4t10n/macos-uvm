@@ -180,6 +180,9 @@ int main(int argc, char **argv) {
                     if ((*w & 0xffc00000) == 0x91000000 && page[*w >> 5 & 31]) said = text_at(page[*w >> 5 & 31] + (*w >> 10 & 0xfff));
                     if (said) printf("  +%#x \"%.90s\"\n", (int)((uint64_t)w - a), said);
                     if ((*w & 0x7fe0001f) < 0x52800008 && (*w & 0x7fe00000) == 0x52800000) printf("  +%#x x%u = %#x\n", (int)((uint64_t)w - a), *w & 31, *w >> 5 & 0xffff);
+                    if ((*w & 0xff000010) == 0x54000000 || (*w & 0x7e000000) == 0x34000000) printf("  +%#x if to +%#x\n", (int)((uint64_t)w - a), (int)((uint64_t)w - a) + ((int32_t)(*w << 8) >> 13) * 4);
+                    if ((*w & 0x7e000000) == 0x36000000) printf("  +%#x bit to +%#x\n", (int)((uint64_t)w - a), (int)((uint64_t)w - a) + ((int32_t)(*w << 13) >> 18) * 4);
+                    if ((*w & 0xfffff000) == 0xd73f0000 || (*w & 0xfffffc1f) == 0xd63f0000) printf("  +%#x calls a pointer\n", (int)((uint64_t)w - a));
                     if ((*w & 0xfc000000) == 0x94000000) printf("  +%#x calls %s\n", (int)((uint64_t)w - a), name((uint64_t)w + (uint64_t)((int64_t)((uint64_t)*w << 38) >> 36)));
                 }
             }

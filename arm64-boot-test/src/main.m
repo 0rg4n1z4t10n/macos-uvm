@@ -726,7 +726,7 @@ static int open_app(const char *name) {
     vm.executableURL = [NSURL fileURLWithPath:folder_for(@(title))];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : !strcmp(name, "terminal-card") ? @"uvm.layers=1 uvm.pivot=1" : @"uvm.layers=1",
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     /* The newest mode of the graphics card needs more address space than Apple's framework gives a program like this one, but not in a process of its own. */
     if (!strcmp(name, "terminal-card")) env[@"UVM_GFX"] = @"frames=1,enableProcessIsolation=1,deviceFeatureLevel=0";
