@@ -1024,14 +1024,42 @@ test_watch(void)
 	CHECK(agent_asked(&a, 5000));
 	CHECK(strstr(a.text, "\"f\"") != NULL && strstr(a.text, "\"d/a ") != NULL && strstr(a.text, "\"d\"") == NULL && strstr(a.text, "seen") == NULL);
 
-	/* Once the agent asks, the file is gone until it is looked up again, and then a new one; the old number still works. */
+	/* From then on the file is gone until it is looked up again, and then a new one; the old number still works. */
 	d = look(g, 1, "f");
 	CHECK(look(g, 1, "f") == d);
 	share_watch_changed(w, "f");
-	CHECK(agent_asked(&a, 5000) && look(g, 1, "f") == d && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
-	CHECK(look(g, 1, ".uvm-forget:1f:f") == 0 && errno == ENOENT && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
+	CHECK(agent_asked(&a, 5000) && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT);
 	CHECK((fh = look(g, 1, "f")) != d && fh != 0 && look(g, 1, "f") == fh && call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
-	CHECK(look(g, 1, ".uvm-forget:2:") == 0 && errno == ENOENT && look(g, 1, ".uvm-forget:3:never seen") == 0 && errno == ENOENT);
+
+	/* Until it learns of another file by the name, it can open and read the old one. */
+	d = look(g, 1, "f");
+	CHECK(open_it(g, OPEN, d, O_RDWR, &fh) == 0);
+	release(g, RELEASE, fh);
+	host_file("new", "the new one");
+	CHECK(rename(host("new"), host("f")) == 0);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 1);
+	CHECK(open_it(g, OPEN, d, O_RDWR, &fh) == ESTALE && open_it(g, OPEN, d, O_RDONLY, &fh) == 0);
+	CHECK(io(g, READ, fh, 0, 100, NULL) == 0 && g->reply == 1 && g->out[0] == 'x');
+	release(g, RELEASE, fh);
+	share_watch_changed(w, "f");
+	CHECK(agent_asked(&a, 5000) && look(g, 1, "f") != d);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && open_it(g, OPEN, d, O_RDONLY, &fh) == ESTALE);
+
+	/* What the guest removes isn't kept. */
+	host_file("big", "x");
+	CHECK(open_it(g, OPEN, d = look(g, 1, "big"), O_RDONLY, &fh) == 0);
+	release(g, RELEASE, fh);
+	CHECK(call(g, UNLINK, 1, NAMED("big"), NULL, 0) == 0 && open_it(g, OPEN, d, O_RDONLY, &fh) != 0);
+	for (int i = 0; i < 600; i++) {
+		snprintf(name, sizeof(name), "k%d", i);
+		host_file(name, "");
+		CHECK(open_it(g, OPEN, look(g, 1, name), O_RDONLY, &fh) == 0);
+		release(g, RELEASE, fh);
+		CHECK(unlink(host(name)) == 0);
+	}
+	CHECK((count = open("/dev/null", O_RDONLY)) >= 0 && count < 500);
+	close(count);
+	count = 0;
 
 	/* What is open keeps its name, unless that leads to another file now. */
 	CHECK(open_it(g, OPEN, d = look(g, 1, "f"), O_RDONLY, &fh) == 0);
@@ -1042,9 +1070,8 @@ test_watch(void)
 	share_watch_changed(w, "f");
 	CHECK(agent_asked(&a, 5000) && strstr(a.text, "\"names\":[\"f\"]}") != NULL);
 	/* The program that has the old file open keeps it. */
-	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 1);
-	CHECK(look(g, 1, ".uvm-forget:1f:f") == 0 && call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
-	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == ENOENT && look(g, 1, "f") != d);
+	CHECK(call(g, GETATTR, d, NULL, 0, NULL, 0) == 0 && REPLY(g, struct fattr_out)->attr.size == 11);
 	CHECK(rmdir(host("d")) == 0);
 	host_file("d", "a file now");
 	share_watch_changed(w, "d");
