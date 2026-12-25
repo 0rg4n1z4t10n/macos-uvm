@@ -231,13 +231,15 @@ more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the
 | 26.7.5 | 25G450 | macos-15-intel | 3 of 3 | 3.29 s | 5.34 s | nothing |
 | 26.0 | 25A354 | macos-15-intel | 3 of 3 | 3.57 s | 5.71 s | the shutdown is to be tried again: the test itself asked for it in a wrong way |
 | 15.8.5 | 24H350 | macos-15-intel | 3 of 3 | 4.54 s | 6.49 s | nothing |
-| 15.0 | 24A335 | macos-26-intel | 3 of 3 | 5.24 s | | before patch 0014, so without network |
-| 14.8.10 | 23J643 | macos-26-intel | 3 of 3 | 3.20 s | | names: the network is up, the DNS server's answers don't arrive |
-| 14.0, 13.7.8, 13.0, 12.7.6, 12.0.1 | 23A344, 22H730, 22A380, 21H1320, 21A559 | | | | | failed before patch 0014; being repeated |
+| 15.0 | 24A335 | macos-26-intel | 3 of 3 | 6.76 s | 9.34 s | nothing |
+| 14.8.10 | 23J643 | macos-26-intel | 3 of 3 | 4.56 s | 6.79 s | nothing, since patch 0020 |
+| 14.0 | 23A344 | macos-26-intel | 3 of 3 | 4.39 s | | names, before patch 0020; to be repeated |
+| 13.7.8 | 22H730 | macos-26-intel | 3 of 3 | 3.76 s | | names, before patch 0020; to be repeated |
+| 13.0, 12.7.6, 12.0.1 | 22A380, 21H1320, 21A559 | | | | | failed before patch 0014; being repeated |
 | 11.7.11, 11.0.1 | 20G1443, 20B29 | | | | | not tried yet |
 | 10.15.7, 10.13.6, 10.12.6, 10.11.6, 10.10.5, 10.8.5 | 19H2, 17G65, 16G29, 15G31, 14F27, 12F45 | | | | | not tried yet |
-| 10.14.6 | 18G87 | macos-26-intel | 3 of 3 | 11.84 s | | names, as 14.8.10; the internet itself answers |
-| 10.9.5 | 13F34 | macos-26-intel | 3 of 3 | 7.99 s | | names, as 14.8.10; the shutdown takes longer than 30 s, see patch 0019 |
+| 10.14.6 | 18G87 | macos-26-intel | 3 of 3 | 11.84 s | | names, before patch 0020; the internet itself answers |
+| 10.9.5 | 13F34 | macos-26-intel | 3 of 3 | 7.99 s | | names, before patch 0020; the shutdown took longer than 30 s, before patch 0019 |
 
 ### Order of work
 
