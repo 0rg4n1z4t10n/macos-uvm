@@ -1,12 +1,9 @@
-# Full builds as a layer again: recovery's own boot disk, and a layer that stands in for /System/Library. If the VM falls silent, once more with the kernel's messages.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map
-down > /dev/null 2>&1; DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files 2>&1 | tail -1 | cut -c1-200; DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files 2>&1 | tail -1 | cut -c1-200
-export BOOT=rest SYSLIB=syslib; cp -c fresh.dmg work.dmg
-if simvm; then
-  g "mount | grep -E 'System/Library|uvmsyslib'; cat /var/run/uvm-layers/*; sysctl vm.shared_region_pivot; launchctl list | wc -l"
-  g -t 600 "/usr/local/uvm/app.sh device"; savelogs 764; exit
-fi
-down; export BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=2048 max_valid_dma_addr=512 -v"
-once rest syslib/disk.map:ro xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg
-for c in 'mount | cut -c1-120' 'cat /var/run/uvm-disks.log /var/run/uvm-layers/*' 'ls /System/Library/dyld | head -4' 'ls -l /uvm; ps ax | head -30'; do echo "-- $c"; g -t 20 "$c" 2>&1; done
-sudo cat vm/serial.log > log/764-serial.log; tail -c 5000 log/764-serial.log | cut -c1-220; sudo grep -v "bad offset\|msr" vm/vmm.err | tail -5; down
+# 752 again (4 processors, 7 GB, 245 services off, profiled) with timers that stay set (UVM_VMM_LAZY_TIMER=1): do they save their 37 %?
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map; export MEM=7G PROF=$PWD/prof
+down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; sudo rm -f prof; . ./kdkroot.txt
+simvm > /dev/null || { savelogs 764; exit 1; }
+u true > /dev/null 2>&1; iosoff off.txt > /dev/null; t=$(python3 -c 'import time; print(int(time.time() - float(open("vm/t0").read())))'); echo "iPhone's start $t s after the VM's"
+u -t 330 "WAIT=240 /tmp/simboot.sh" > log/boot764.txt; sed -n '/^boot/,/== phases/p' log/boot764.txt | cut -c1-140
+g -t 20 'tail -14 /tmp/profile.txt | cut -c1-150'; down > /dev/null 2>&1; sudo chown "$(id -u)" prof; ls -l prof
+for w in "10 60" "60 120" "120 240"; do set -- $w; python3 "$VMM/tools/kprof.py" prof --kdk "$KDKROOT" --t0 @vm/t0 --slice 20 --from $((t + $1)) --to $((t + $2)) --top 45 > "log/kprof764-$1.txt" 2>&1 & done; wait
+for f in log/kprof764-*; do sed -n '/^-- self/,/^$/p' $f | head -8; grep -E "timer count|first touch, write|EPT viol" $f; done
