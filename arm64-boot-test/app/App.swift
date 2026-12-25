@@ -17,7 +17,7 @@ final class Runner: ObservableObject {
         p.standardError = pipe
         text = ""
         running = true
-        let copy = ["report", "browser", "safari"].contains(arguments.first) ? copyFile(arguments[0] + ".txt") : nil
+        let copy = ["report", "open"].contains(arguments.first) ? copyFile(arguments.last! + ".txt") : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
@@ -45,16 +45,16 @@ struct ContentView: View {
     @StateObject private var runner = Runner()
 
     private let facts = [
-        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Open Safari downloads 2.5 GB more, once. Nothing is uploaded."),
-        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Open Safari, which needs 20 GB free while it makes its disks. Remove Files deletes it."),
-        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and with the two browsers the pages you visit, through this Mac's connection."),
-        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. The browsers end when you quit them, when you press Stop, or by itself after 20 minutes."),
+        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari downloads 2.5 GB more, once. Nothing is uploaded."),
+        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari, which needs 20 GB free while it makes its disks. Remove Files deletes it."),
+        ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open Web Browser shows recovery's own browser, on Safari's engine, from the virtual machine in a window of this Mac. Open Safari does the same with Safari itself.")
+            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 ForEach(facts, id: \.0) { f in
                     GridRow { Text(f.0).bold(); Text(f.1) }
@@ -63,8 +63,12 @@ struct ContentView: View {
             HStack {
                 Button("Download and Run") { runner.start(["report"]) }
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
-                Button("Open Web Browser in the VM") { runner.start(["browser"]) }.disabled(runner.running)
-                Button("Open Safari in the VM") { runner.start(["safari"]) }.disabled(runner.running)
+                Menu("Open in the VM") {
+                    Button("Terminal") { runner.start(["open", "terminal"]) }
+                    Button("Disk Utility") { runner.start(["open", "disk-utility"]) }
+                    Button("Web Browser") { runner.start(["open", "web-browser"]) }
+                    Button("Safari (2.5 GB more)") { runner.start(["open", "safari"]) }
+                }.fixedSize().disabled(runner.running)
                 Button("Stop") { runner.stop() }.disabled(!runner.running)
                 if runner.running { ProgressView().controlSize(.small) }
                 Spacer()

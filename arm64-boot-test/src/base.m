@@ -184,6 +184,13 @@ int base_prepare(NSString *helpers) {
     [[NSData dataWithBytesNoCopy:list.data length:list.len] writeToFile:in_cache(@"base-trust.raw") atomically:YES];
     NSString *at = mounted(@"base.dmg", @"uvm-base");
     if (!at) return -1;
+    for (NSString *dir in @[@"/System/Applications", @"/System/Applications/Utilities"])
+        for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[at stringByAppendingString:dir] error:nil]) {
+            NSString *rights;
+            if (![n hasSuffix:@".app"]) continue;
+            run_tool(@[@"/usr/bin/codesign", @"-d", @"--xml", @"--entitlements", @"-", [NSString stringWithFormat:@"%@%@/%@", at, dir, n]], &rights);
+            printf("app %s/%s, %s\n", dir.UTF8String, n.UTF8String, [rights containsString:@"com.apple.security.app-sandbox"] ? "in a sandbox" : "no sandbox");
+        }
     [spec_of(at, helpers) writeToFile:spec atomically:YES encoding:NSUTF8StringEncoding error:nil];
     int bad = run_tool(@[[helpers stringByAppendingPathComponent:@"hostfs"], @"image", spec, disk], &made);
     close_image(at);
