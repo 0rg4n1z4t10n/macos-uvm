@@ -157,6 +157,7 @@ linux_errno(int e)
 	case ENOTEMPTY: return (39);
 	case ELOOP: return (40);
 	case ENOATTR: case ENODATA: return (61);
+	case EPROTO: return (71);
 	case EOVERFLOW: return (75);
 	case EILSEQ: return (84);
 	case ENOTSUP: case EOPNOTSUPP: return (95);

@@ -23,7 +23,7 @@
 
 struct ask { uint64_t len; uint32_t seed; } __attribute__((packed));
 
-extern const void *test_pci_de_vsock;
+TEST_DEVICE(test_pci_de_vsock);
 static struct vm_dev *dev;
 static void test_many_open(void);
 static char dir[64];
@@ -1201,7 +1201,7 @@ main(int argc, char **argv)
 	CHECK(mkdtemp(dir) != NULL);
 	snprintf(opts, sizeof(opts), "guest_cid=%d,path=%s,guest_forwards=%d",
 		 CID, dir, PORT_FORWARD);
-	dev = vm_add_device(test_pci_de_vsock, opts);
+	dev = vm_add_device(DEVICE(test_pci_de_vsock), opts);
 	CHECK(dev != NULL);
 	guest_init(dev);
 	guest_driver_start(&guest_default);
