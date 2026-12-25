@@ -88,7 +88,7 @@ class Place:
         self.folder.mkdir(exist_ok=True)
         self.sockets = pathlib.Path(tempfile.mkdtemp(prefix="uvm-load.", dir="/tmp"))
         self.tap = f"{o.tap}{number}" if o.tap else None
-        self.port = 21000 + os.getpid() % 1000 * 32 + number * 2
+        self.port = 21000 + os.getpid() % 350 * 32 + number * 2  # below those the system hands out
         self.servers = []
         if self.tap:
             make_tap(self.tap, number)

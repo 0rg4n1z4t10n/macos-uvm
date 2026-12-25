@@ -39,6 +39,18 @@ drop(const char *path, const struct stat *st, int flag, struct FTW *f)
 	return (0);
 }
 
+/* The guest may have closed a folder to its owner, too. */
+static int
+unlock(const char *path, const struct stat *st, int flag, struct FTW *f)
+{
+	(void)f;
+	if (flag == FTW_D || flag == FTW_DNR)
+		(void)chmod(path, 0755);
+	if (flag == FTW_DNR && (st->st_mode & 0700) != 0700)
+		nftw(path, unlock, 16, FTW_PHYS);
+	return (0);
+}
+
 static void
 file(const char *name, const char *text)
 {
@@ -50,6 +62,7 @@ file(const char *name, const char *text)
 static void
 folder_new(void)
 {
+	nftw(at("top"), unlock, 16, FTW_PHYS);
 	nftw(at("top"), drop, 16, FTW_DEPTH | FTW_PHYS);
 	CHECK(mkdir(at("top/d"), 0755) == 0);
 	file("top/f", "0123456789");
@@ -61,6 +74,7 @@ folder_new(void)
 static void
 cleanup(void)
 {
+	nftw(base, unlock, 16, FTW_PHYS);
 	nftw(base, drop, 16, FTW_DEPTH | FTW_PHYS);
 	rmdir(base);
 }
