@@ -57,9 +57,9 @@ simvm() {
   g -t 10 "[ -d /uvm/Xcode.app/Contents ] && [ -d /uvm/runtime/Library ]" > /dev/null 2>&1 && return
   down > /dev/null 2>&1
   up "${BOOT:-all}" ${SYSLIB:+"$SYSLIB/disk.map:ro"} xcode/disk.map:ro "${IOSDISK:-$("$T/runtimedisk.sh")}:ro" work.dmg || return
-  put "$X/guest/mounts.sh" && g /tmp/mounts.sh || return
+  put "$X/guest/mounts.sh" "$X/guest/setup.sh" && g /tmp/mounts.sh || return
   tolaunchd || return
-  local t=$SECONDS; g -t 120 /usr/local/uvm/setup.sh || return; echo "set up in $((SECONDS - t)) s"
+  local t=$SECONDS; g -t 120 /tmp/setup.sh || return; echo "set up in $((SECONDS - t)) s"
 }
 # u [-t SECONDS] COMMAND: as g, but as the user runner, like on a Mac (guest/user.sh)
 u() {
