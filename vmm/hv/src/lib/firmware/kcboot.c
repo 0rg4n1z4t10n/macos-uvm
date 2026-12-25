@@ -948,15 +948,21 @@ watch(const uint8_t *kc, size_t kc_size, const char *names)
 		pthread_detach(thread);
 }
 
+static uint64_t copy_us[2];
+
 /* The rest of the segment stays as it is: the VM's memory is new, so it's zero. */
 static void
 load_segment(int fd, uint64_t vmaddr, uint64_t fileoff, uint64_t filesize)
 {
+	double before = seconds();
 	vmm_mem_use(vmaddr - KERNEL_BASE, filesize, true);
+	double have = seconds();
 	if (pread(fd, gpa(vmaddr - KERNEL_BASE), filesize, (off_t)fileoff) != (ssize_t)filesize) {
 		fprintf(stderr, "kcboot: %s ends early\n", config.kc);
 		exit(1);
 	}
+	__atomic_fetch_add(&copy_us[0], (uint64_t)((have - before) * 1e6), __ATOMIC_RELAXED);
+	__atomic_fetch_add(&copy_us[1], (uint64_t)((seconds() - have) * 1e6), __ATOMIC_RELAXED);
 }
 
 /* Most of the time goes into the host's page faults on new memory, which several threads can take at once. */
@@ -1205,6 +1211,8 @@ kcboot(void)
 	for (int i = 0; i < COPY_THREADS; i++)
 		if (copier[i] != 0)
 			pthread_join(copier[i], NULL);
+	uvm_mark("segments copied");
+	fprintf(stderr, "kcboot: %.0f ms for memory and %.0f ms for the file, all threads together\n", (double)copy_us[0] / 1e3, (double)copy_us[1] / 1e3);
 	/* UVM_VMM_LINKEDIT=0 leaves __LINKEDIT out, so the kernel has nothing to free there. */
 	if (link_size != 0) {
 		const char *why = "as usual";
