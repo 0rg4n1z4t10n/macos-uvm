@@ -39,7 +39,7 @@ def recovery(root, daemons):
     write(lib + "/LaunchAgents/com.apple.Installer.plist", plistlib.dumps(job("com.apple.Installer")))
     cache = {"LaunchDaemons": daemons,
              "LaunchAgents": {"/System/Library/LaunchAgents/com.apple.Installer.plist": job("com.apple.Installer")},
-             "AppExtensions": {"com.apple.point": {"/System/Library/A.appex": {"Plist": job("com.apple.A"), "Order": [1, 2]}},
+             "AppExtensions": {"com.apple.point": {"/System/Library/A.appex": {"Plist": job("com.apple.A"), "Order": [1, 2], "Label": {"text": "deep"}}},
                                "com.apple.list": [job("com.apple.B"), "a string"]},
              "SystemLibraryTreeState": job("com.apple.state"), "Text": "two\nlines of text", "Data": bytes(range(200)),
              "Paths": ["/System/Library/LaunchDaemons"], "Version": 3}
@@ -97,7 +97,7 @@ def check(hostfs, work, daemons, what):
     cache = plistlib.loads(got[lib + "/xpc/launchd.plist"][1])
     assert cache["Paths"] == ["/System/Library/LaunchDaemons"] and cache["Version"] == 3, cache
     assert cache["LaunchAgents"] == {}, cache["LaunchAgents"]
-    assert cache["AppExtensions"] == {"com.apple.point": {"/System/Library/A.appex": {"Order": [1, 2]}}, "com.apple.list": ["a string"]}, cache["AppExtensions"]
+    assert cache["AppExtensions"] == {"com.apple.point": {"/System/Library/A.appex": {"Order": [1, 2], "Label": {"text": "deep"}}}, "com.apple.list": ["a string"]}, cache["AppExtensions"]
     assert "SystemLibraryTreeState" not in cache and cache["Text"] == "two\nlines of text" and cache["Data"] == bytes(range(200)), cache
     wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
     kept = {k: v for k, v in daemons.items() if not (isinstance(v, dict) and "Label" in v)}

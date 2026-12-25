@@ -71,9 +71,13 @@ launchd_cache() {
       for (i = 1; i <= lines; i++) if (line[i] == "<dict>") { i = value(i, 0) - 1 } else kept[++n] = line[i]
       for (i = 1; i <= n; i++) print kept[i]
     }' > "$out.xml"
-  [ "$(grep -c '<key>Label</key>' "$out.xml")" = $# ] || { echo "base-spec.sh: $in keeps jobs that aren't ours:" >&2; grep -A1 '<key>Label</key>' "$out.xml" | head -20 >&2; exit 1; }
+  # Some Label keys hold no name but a dictionary.
+  grep -A1 '<key>Label</key>' "$out.xml" | grep '<string>' > "$out.labels" || true
+  if [ "$(grep -c '>com\.github\.uvm\.' "$out.labels")" != $# ] || grep -qv '>com\.github\.uvm\.' "$out.labels"; then
+    echo "base-spec.sh: $in keeps jobs that aren't ours: $(head -5 "$out.labels" | tr -s '\t\n' ' ')" >&2; exit 1
+  fi
   plutil -convert binary1 -o "$out" "$out.xml"
-  rm "$out.ours" "$out.xml"
+  rm "$out.ours" "$out.xml" "$out.labels"
   touch -r "$in" "$out"
 }
 
