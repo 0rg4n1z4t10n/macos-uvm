@@ -1,8 +1,8 @@
-# 024: a real job. A one-time registration with this session's label first (a refusal ends it in seconds), a VM of 026's image with it, uvm-probe.yml for it to take.
+# 024: a real job, on an image without the unpacked library cache (no repack.sh: its Preboot copy failed in run 51827648494). A one-time registration with this session's label first (a refusal ends it in seconds), a VM of 026's image with it, uvm-probe.yml for it to take.
 cd "$OUT"; R=$GITHUB_WORKSPACE/runner/recovery
 [ -s "$UVM_GH_HEADER" ] || { echo "no repository secret UVM_RUNNER_TOKEN: nothing to do"; exit 0; }
 ws=$GITHUB_WORKSPACE; GITHUB_WORKSPACE=$(cd "$VMM/.." && pwd); . "$VMM/ci/image.sh"; GITHUB_WORKSPACE=$ws
-export UNCOMPRESS="System/Library/dyld usr/lib/dyld" NETKEY=com.apple.security.uvm-names-network-interfaces KCBOOT=1 NET=1
+export NETKEY=com.apple.security.uvm-names-network-interfaces KCBOOT=1 NET=1
 api="https://api.github.com/repos/$GITHUB_REPOSITORY/actions"
 gh() { curl -fsS -H @"$1" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "${@:2}"; }
 label=uvm-$GITHUB_RUN_ID-$RANDOM
@@ -13,8 +13,11 @@ python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); open(sys.argv[2],"w
 rm -f jit/reply.json
 id=$(cat jit/id); gone() { gh "$UVM_GH_HEADER" -X DELETE "$api/runners/$id" > /dev/null 2>&1 && echo "-- runner $id removed"; }
 trap 'rm -f jit/jitconfig; gone' EXIT
-[ -f layer.cdr ] || { "$R/layer.sh" "$OUT/layer" && rm -rf layerdir && mkdir layerdir && ditto layer layerdir && "$R/mkdisk.sh" "$OUT/layerdir" "$OUT/layer.cdr" actions-runner 4g; } || exit 1
-[ -f rec-runner.cdr ] || image runner JOB="agent net dns" TRIM=1 BOOT_ARGS="serial=0 amfi_get_out_of_my_way=1" KEEP='securityd$|trustd|dirhelper' || exit 1
+[ -f layer.cdr ] || { "$R/layer.sh" "$OUT/layer" && rm -rf layerdir && mkdir layerdir && ditto layer layerdir && "$R/mkdisk.sh" "$OUT/layerdir" "$OUT/layer.cdr" actions-runner 4g; } ||
+  { echo "024: the layer build failed, see above; stopping"; exit 1; }
+[ -f rec-runner.cdr ] || image runner JOB="agent net dns" TRIM=1 BOOT_ARGS="serial=0 amfi_get_out_of_my_way=1" KEEP='securityd$|trustd|dirhelper' ||
+  { echo "024: the image build failed, see above; stopping"; exit 1; }
+[ -s rec-runner.cdr ] || { echo "024: no image after the build; stopping"; exit 1; }
 down; cp -c layer.cdr vm/data.cdr
 boot runner runner-job BOOT_ARGS="serial=0 amfi_get_out_of_my_way=1"
 uc exec -- /bin/mkdir -p -m 700 /private/var/run/uvm-runner && uc put -m 600 jit/jitconfig /private/var/run/uvm-runner/jitconfig; rm -f jit/jitconfig
