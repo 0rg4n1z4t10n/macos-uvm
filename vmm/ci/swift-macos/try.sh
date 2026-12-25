@@ -79,18 +79,19 @@ for f in foundation/Sources/_FoundationCShims/*.c yams/Sources/CYaml/src/*.c uvm
 done
 echo '.section __TEXT,__info_plist
 .incbin "uvm/Resources/Info.plist"' > c/plist.s
-mkdir -p bin bin-lld && rm -f bin/* bin-lld/*
-lld=$(find /usr/bin/ld64.lld* /usr/lib/llvm-*/bin/ld64.lld 2> /dev/null | tail -1); echo "lld: $lld"
+mkdir -p bin && rm -f bin/*
+find_lld() { find /usr/bin/ld64.lld* /usr/lib/llvm-*/bin/ld64.lld 2> /dev/null | tail -1; } # not the one that comes with Swift, which refuses macOS
+[ -n "$(find_lld)" ] || { sudo apt-get update -qq && sudo apt-get install -y -qq lld > /dev/null; }
+lld=$(find_lld) && "$lld" --version
 libsystem=$(dirname "$(dirname "$zig")")/darwin
 program() { # NAME MODULE FILE...: link a program with uvm's core and what that needs
   local name=$1 main=$2; shift 2
   [ -e "modules/$main.stamp" ] || return 0
   python3 "$here/stubs.py" stubs "$main.o" ./*.o c/*.o
-  "${cc[@]}" -o "bin/$name" "$main.o" "$@" -Lstubs -Fstubs -Llib/swift/macosx -Wl,-dead_strip -lswiftCore -lswift_Concurrency -lswift_StringProcessing -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
+  "$lld" -arch "$arch" -platform_version macos 14.0 15.0 -dead_strip -o "bin/$name" "$main.o" "$@" -L"$libsystem" -Lstubs -Fstubs -Llib/swift/macosx -lSystem -lswiftCore -lswift_Concurrency -lswift_StringProcessing \
+    -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc > "$out/link-$name.txt" 2>&1
   echo "link $name: exit $?"; sort -u "$out/link-$name.txt" | cut -c1-200 | head -50; ls -l "bin/$name"
-  [ -z "$lld" ] || "$lld" -arch "$arch" -platform_version macos 14.0 15.0 -dead_strip -o "bin-lld/$name" "$main.o" "$@" -L"$libsystem" -Lstubs -Fstubs -Llib/swift/macosx -lSystem -lswiftCore -lswift_Concurrency -lswift_StringProcessing \
-    -framework Foundation -framework CoreFoundation -framework Security -lcompression -lobjc 2>&1 | sort -u | cut -c1-200 | head -20
-  ls -l "bin-lld/$name"
+  python3 "$here/metadata.py" "bin/$name" || rm -f "bin/$name"
   strings "bin/$name" | grep -E "^(/usr/lib|/System/Library|@rpath)/.*(dylib|Versions/./[A-Za-z]+)$" | sort -u | tr "\n" " "; echo
 }
 core=(UVMCore.o Yams.o Crypto.o Security.o Foundation.o FoundationEssentials.o OrderedCollections.o _RopeModule.o InternalCollectionsUtilities.o os.o Darwin.o c/*.o)
@@ -107,4 +108,4 @@ module checks -- "$here/checks"
 program swift-check checks "${core[@]}"
 module steps -- "$here/steps"
 program swift-steps steps "${core[@]}"
-cp -R bin bin-lld "$out/" 2> /dev/null
+cp -R bin "$out/" 2> /dev/null

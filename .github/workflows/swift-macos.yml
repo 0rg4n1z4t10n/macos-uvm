@@ -16,7 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m pip install -q --user --break-system-packages ziglang==0.15.2
-      - run: ls /usr/lib/llvm-*/bin/ld64.lld || { sudo apt-get update -qq && sudo apt-get install -y -qq lld > /dev/null; }
       - uses: actions/cache@v4
         with:
           path: |
@@ -30,9 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: swift-programs-from-linux
-          path: |
-            /tmp/out/bin
-            /tmp/out/bin-lld
+          path: /tmp/out/bin
           if-no-files-found: ignore
           retention-days: 14
       - if: always()

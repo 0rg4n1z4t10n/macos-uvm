@@ -32,9 +32,11 @@ try.sh changes uvm's sources in one way: `(path as NSString).expandingTildeInPat
 
 **How it is checked:** `checks/main.swift` asks Foundation what uvm asks of it. Compiled with our Foundation and with the open source one of Ubuntu's Swift, all 109 answers that need no macOS are alike. The other 60, about files, programs, threads and web requests, are compared with Apple's Foundation on the Mac that checks release 0.0.8, together with the installed PKG and a short round trip by the programs from Linux.
 
+**The first try on a Mac** (25 December, with release 0.0.8, run 51836127117): Installer takes the PKG from Linux, and `uvm` in it runs. The Swift programs stopped at their first use of a type. The cause was zig's linker: with `-dead_strip` it took the part of a Swift type that follows the type's own symbol for unused and left it out. 105 of 546 types in a test program were broken. Ubuntu's `ld64.lld` keeps them all, so it links now, and `metadata.py` checks each program for this. A Mac hasn't run the new ones yet.
+
 **What is open:**
 
-- No program built this way has run on a Mac yet.
+- No program built this way has worked on a Mac yet.
 - swift-foundation is compiled without the check that every call exists in macOS 14. macOS 26 comes first.
 - Messages of failed file operations have other words than Apple's.
 - A program is about 10 MB, most of it swift-foundation.
