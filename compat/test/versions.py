@@ -149,8 +149,9 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
         answers.append(out)
         if "lookup (" not in out:
             # For the log: what the guest's own programs say of the network.
-            vm.guest("cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; ps ax; ioreg -w 200 -rc IONetworkController | head -70; "
-                     "n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; true", 30)
+            vm.guest("cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; ps ax; if ifconfig en0; then g=`sed -n 's/^nameserver //p' /etc/resolv.conf`; "
+                     "for a in $g 1.1.1.1; do ping -c 2 -t 3 $a; done; curl -s -m 5 -i http://1.1.1.1/ | head -3; /usr/local/uvm/lookup %s; else ioreg -w 200 -rc IONetworkController | head -70; "
+                     "n=/usr/local/uvm/uvm-net; [ -x $n ] || n=/usr/local/uvm/uvm-init; $n net en0 --timeout 5000 & sleep 7; kill $!; fi; true" % WEB[0], 60)
             raise Failed("no address: " + out[:200])
 
     def web():
