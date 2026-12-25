@@ -45,10 +45,17 @@ struct Exec: AsyncParsableCommand {
 
 struct Copy: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "cp", abstract: "Copy a file into or out of a running instance.",
-        discussion: "One side is INSTANCE:PATH. - stands for stdin or stdout. uvm cp ./tool vm1:/Volumes/uvmdata/bin/tool")
+        commandName: "cp", abstract: "Copy files or folders into or out of a running instance.",
+        discussion: """
+        One side is INSTANCE:PATH. - stands for stdin or stdout (a single file; a folder copied out to - is written as a \
+        tar archive). Folders follow docker cp: copied to a path that doesn't exist, the folder becomes that path; copied \
+        to an existing folder, it goes inside it, unless the source ends in /. which copies only its contents.
 
-    @Option(name: [.customShort("u"), .long], help: "Owner of a file copied in (default: the image's user).") var user: String?
+        uvm cp ./tool vm1:/Volumes/uvmdata/bin/tool
+        uvm cp ./site/. vm1:/Users/admin/site
+        """)
+
+    @Option(name: [.customShort("u"), .long], help: "Owner of what is copied in (default: the image's user).") var user: String?
     @Option(name: [.customShort("m"), .long], help: "Mode of a file copied in, in octal (default: the local file's, or 644).") var mode: String?
     @Argument(help: "Source: a local path, - or INSTANCE:PATH.") var source: String
     @Argument(help: "Destination: a local path, - or INSTANCE:PATH.") var destination: String
@@ -72,55 +79,119 @@ struct Copy: AsyncParsableCommand {
         let control = ControlSocket.path(for: instance.bundle.url, name: remote.instance)
         signal(SIGPIPE, SIG_IGN)
         if to != nil {
-            var fileMode: UInt16 = 0o644
-            let fd: Int32
-            if source == "-" {
-                fd = 0
-            } else {
-                fd = open(source, O_RDONLY)
-                guard fd >= 0 else { throw UVMError.notFound(source) }
-                var st = stat()
-                if fstat(fd, &st) == 0 {
-                    guard (st.st_mode & S_IFMT) == S_IFREG else { close(fd); throw UVMError.usage("\(source) is not a regular file") }
-                    fileMode = UInt16(st.st_mode & 0o777)
-                }
-            }
-            defer { if fd != 0 { close(fd) } }
-            if let mode {
-                guard let m = UInt16(mode, radix: 8), m <= 0o7777 else { throw UVMError.usage("bad mode \(mode)") }
-                fileMode = m
-            }
-            let defaultUser = try instance.bundle.config().defaultUser
-            let owner = user ?? defaultUser
-            let bytes = try await Task.detached {
-                try AgentClient.put(try ControlSocket.openAgent(control), path: remote.path, mode: fileMode, user: owner, from: fd)
-            }.value
-            Console.info("copied \(bytes) bytes to \(destination)")
+            let owner = try user ?? instance.bundle.config().defaultUser
+            try await copyIn(to: remote.path, control: control, owner: owner)
         } else {
-            let out: Int32
-            var temp: String?
-            if destination == "-" {
-                out = 1
-            } else {
-                temp = destination + ".uvm-\(getpid())"
-                out = open(temp!, O_WRONLY | O_CREAT | O_TRUNC, 0o600)
-                guard out >= 0 else { throw UVMError("cannot write \(destination): \(String(cString: strerror(errno)))") }
-            }
-            do {
-                let info = try await Task.detached {
-                    try AgentClient.get(try ControlSocket.openAgent(control), path: remote.path) { try FD.writeAll(out, $0) }
-                }.value
-                if let temp {
-                    fchmod(out, mode_t(info.mode & 0o777))
-                    close(out)
-                    guard rename(temp, destination) == 0 else {
-                        throw UVMError("cannot write \(destination): \(String(cString: strerror(errno)))")
-                    }
+            try await copyOut(from: remote.path, control: control)
+        }
+    }
+
+    private func guestKind(_ control: String, _ path: String) async -> CopyRules.Kind? {
+        try? await Task.detached { try TreeCopy.guestKind(try ControlSocket.openAgent(control), path) }.value
+    }
+
+    private func copyIn(to remotePath: String, control: String, owner: String) async throws {
+        var target = remotePath
+        if source != "-" {
+            let kind = CopyRules.hostKind(source)
+            guard kind != .missing else { throw UVMError.notFound(source) }
+            if kind == .directory {
+                guard mode == nil else { throw UVMError.usage("--mode is for a single file") }
+                guard let destinationKind = await guestKind(control, remotePath) else {
+                    throw UVMError("cannot check \(remotePath) in the guest")
                 }
-            } catch {
-                if let temp { close(out); unlink(temp) }
-                throw error
+                let plan = try CopyRules.plan(source: source, sourceKind: .directory, destination: remotePath, destinationKind: destinationKind)
+                guard case .directory(let tarSource, let directory, let create) = plan else { return }
+                try await Task.detached {
+                    if create { try TreeCopy.makeGuestDirectory(try ControlSocket.openAgent(control), directory, user: owner) }
+                    try TreeCopy.send(tarSource, to: try ControlSocket.openAgent(control), into: directory, user: owner)
+                }.value
+                Console.info("copied \(source) to \(destination)")
+                return
             }
+            let destinationKind = await guestKind(control, remotePath) ?? .missing
+            if case .file(let path) = try CopyRules.plan(source: source, sourceKind: .file, destination: remotePath,
+                                                         destinationKind: destinationKind) {
+                target = path
+            }
+        }
+        var fileMode: UInt16 = 0o644
+        let fd: Int32
+        if source == "-" {
+            fd = 0
+        } else {
+            fd = open(source, O_RDONLY)
+            guard fd >= 0 else { throw UVMError.notFound(source) }
+            var st = stat()
+            if fstat(fd, &st) == 0 {
+                guard (st.st_mode & S_IFMT) == S_IFREG else { close(fd); throw UVMError.usage("\(source) is not a regular file") }
+                fileMode = UInt16(st.st_mode & 0o777)
+            }
+        }
+        defer { if fd != 0 { close(fd) } }
+        if let mode {
+            guard let m = UInt16(mode, radix: 8), m <= 0o7777 else { throw UVMError.usage("bad mode \(mode)") }
+            fileMode = m
+        }
+        let path = target
+        let bytes = try await Task.detached {
+            try AgentClient.put(try ControlSocket.openAgent(control), path: path, mode: fileMode, user: owner, from: fd)
+        }.value
+        Console.info("copied \(bytes) bytes to \(Self.split(destination)!.instance):\(path)")
+    }
+
+    private func copyOut(from remotePath: String, control: String) async throws {
+        let kind = await guestKind(control, remotePath) ?? .file
+        let remote = Self.split(source)!
+        guard kind != .missing else { throw UVMError.notFound("\(remote.instance):\(remotePath)") }
+        if kind == .directory {
+            let destinationKind: CopyRules.Kind = destination == "-" ? .directory : CopyRules.hostKind(destination)
+            let plan = try CopyRules.plan(source: remotePath, sourceKind: .directory, destination: destination, destinationKind: destinationKind)
+            guard case .directory(let tarSource, let directory, let create) = plan else { return }
+            if destination == "-" {
+                try await Task.detached {
+                    try TreeCopy.receive(tarSource, from: try ControlSocket.openAgent(control), user: nil) { try FD.writeAll(1, $0) }
+                }.value
+                return
+            }
+            if create {
+                guard mkdir(directory, 0o755) == 0 else {
+                    throw UVMError("cannot create \(directory): \(String(cString: strerror(errno)))")
+                }
+            }
+            try await Task.detached {
+                try TreeCopy.extract(tarSource, from: try ControlSocket.openAgent(control), user: nil, into: directory)
+            }.value
+            return
+        }
+        var target = destination
+        if destination != "-", case .file(let path) = try CopyRules.plan(source: remotePath, sourceKind: .file, destination: destination,
+                                                                          destinationKind: CopyRules.hostKind(destination)) {
+            target = path
+        }
+        let out: Int32
+        var temp: String?
+        if target == "-" {
+            out = 1
+        } else {
+            temp = target + ".uvm-\(getpid())"
+            out = open(temp!, O_WRONLY | O_CREAT | O_TRUNC, 0o600)
+            guard out >= 0 else { throw UVMError("cannot write \(target): \(String(cString: strerror(errno)))") }
+        }
+        do {
+            let info = try await Task.detached {
+                try AgentClient.get(try ControlSocket.openAgent(control), path: remotePath) { try FD.writeAll(out, $0) }
+            }.value
+            if let temp {
+                fchmod(out, mode_t(info.mode & 0o777))
+                close(out)
+                guard rename(temp, target) == 0 else {
+                    throw UVMError("cannot write \(target): \(String(cString: strerror(errno)))")
+                }
+            }
+        } catch {
+            if let temp { close(out); unlink(temp) }
+            throw error
         }
     }
 }

@@ -87,8 +87,11 @@ public struct InstanceMeta: Codable, Equatable, Sendable {
     /// Backend that runs the VM, and whether uvm can reach its guest agent.
     public var backend: String?
     public var agentReachable: Bool?
-    /// The command given to `uvm run`, and its exit status once it ended.
+    /// The command given to `uvm run`, how it was run (`uvm start` runs it again), and its exit status once it ended.
     public var command: [String]?
+    public var commandUser: String?
+    public var commandWorkdir: String?
+    public var commandEnv: [String: String]?
     public var exitCode: Int32?
 
     public init(name: String, image: String, created: Date = Date(), ephemeral: Bool = false, shares: [Share] = [],

@@ -12,7 +12,7 @@ struct UVM: AsyncParsableCommand {
         abstract: "Isolated, reproducible macOS VMs: build from a manifest, push and pull from OCI registries, run like containers.",
         version: uvmVersion,
         subcommands: [
-            Run.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Logs.self,
+            Run.self, Start.self, Restart.self, Exec.self, Copy.self, Shell.self, Stop.self, Kill.self, Wait.self, Remove.self, List.self, IP.self, Logs.self,
             Build.self, Pull.self, Push.self, Images.self, Tag.self, RemoveImage.self, Inspect.self, Import.self,
             Login.self, Logout.self, Prune.self, Bench.self, BackendsCommand.self, QEMUBackendCommand.self, VMMBackendCommand.self,
         ]

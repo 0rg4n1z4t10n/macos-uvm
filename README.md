@@ -27,7 +27,9 @@ uvm run -d --name dev ghcr.io/0rg4n1z4t10n/macos-minimal:latest      # backgroun
 uvm shell dev                                                        # interactive login shell
 uvm exec dev -- xcodebuild -version                                  # stdin/stdout/exit code pass through
 uvm run --graphics --name gui IMAGE                                  # with a window
+uvm cp ./project dev:/Users/admin/                                   # files or folders, both ways, docker cp's rules
 uvm ls                                                               # BOOT column = seconds to agent ready
+uvm stop dev && uvm start dev                                        # boots dev's own disk again (uvm restart dev)
 uvm stop dev && uvm rm dev
 ```
 

@@ -23,4 +23,20 @@ check "wait on a missing instance fails" '! "$uvm" wait nothing'
 check "kill on a missing instance fails" '! "$uvm" kill nothing'
 check "logs --tail refuses a bad count" '! "$uvm" logs --tail -3 nothing'
 check "run -dt is refused" '! "$uvm" run -d -t local/x:1 -- true'
+for flag in --backend --agent-timeout --stop-timeout; do
+  check "start --help lists $flag" '"$uvm" start --help | grep -q -- "$flag"'
+done
+check "restart takes -t" '"$uvm" restart --help | grep -q -- "-t, --timeout"'
+check "cp --help mentions folders" '"$uvm" cp --help | grep -q -- "folders"'
+check "start on a missing instance is not found" '"$uvm" start nothing; [ $? -eq 3 ]'
+check "restart on a missing instance is not found" '"$uvm" restart nothing; [ $? -eq 3 ]'
+mkdir -p "$UVM_HOME/instances/stopped1"
+echo '{"arch":"arm64"}' > "$UVM_HOME/instances/stopped1/config.json"
+echo '{"name":"stopped1","image":"local/x:1","created":"2026-01-01T00:00:00Z","ephemeral":false,"shares":[],"backend":"none-here","exitCode":3}' \
+  > "$UVM_HOME/instances/stopped1/instance.json"
+check "ps -aq lists a stopped instance" '[ "$("$uvm" ps -aq)" = stopped1 ]'
+check "start refuses a backend that isn't here, before booting" '"$uvm" start stopped1 2>&1 | grep -q "backend none-here (have"; [ ! -e "$UVM_HOME/instances/stopped1/ready" ]'
+check "start --backend overrides the instance's backend" '"$uvm" start --backend other stopped1 2>&1 | grep -q "backend other (have"'
+check "restart of a stopped instance goes to start" '"$uvm" restart stopped1 2>&1 | grep -q "backend none-here (have"'
+check "cp of a folder needs a running instance" '"$uvm" cp "$UVM_HOME" stopped1:/tmp/x 2>&1 | grep -q "not running"'
 exit $fail

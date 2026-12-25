@@ -71,7 +71,11 @@ struct Run: AsyncParsableCommand {
         let instanceName = name ?? store.uniqueInstanceName()
 
         if detach && ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
-            try await spawnDetached(store: store, name: instanceName)
+            var args = Array(CommandLine.arguments.dropFirst())
+            let end = args.firstIndex(of: "--") ?? args.count
+            args = args[..<end].filter { $0 != "-d" && $0 != "--detach" } + args[end...]
+            if self.name == nil { args.insert(contentsOf: ["--name", instanceName], at: 1) }
+            try await spawnDetached(store: store, name: instanceName, arguments: args, timeout: agentTimeout + 120)
             return
         }
 
@@ -82,43 +86,109 @@ struct Run: AsyncParsableCommand {
             env: try mergedEnv(env, files: envFile), tty: tty, timing: timing, backendName: backend)
         throw ExitCodeError(code: status)
     }
+}
 
-    /// Re-runs this command in a new session with output to the instance log,
-    /// and returns once the instance is ready.
-    private func spawnDetached(store: Store, name: String) async throws {
-        var args = Array(CommandLine.arguments.dropFirst())
-        let end = args.firstIndex(of: "--") ?? args.count
-        args = args[..<end].filter { $0 != "-d" && $0 != "--detach" } + args[end...]
-        if self.name == nil { args.insert(contentsOf: ["--name", name], at: 1) }
-        let exe = Executable.url
-        let logURL = store.paths.tmp.appendingPathComponent("\(name).start.log")
-        FileManager.default.createFile(atPath: logURL.path, contents: nil)
-        let logHandle = try FileHandle(forWritingTo: logURL)
-        let p = Process()
-        p.executableURL = exe
-        p.arguments = args
-        var environment = ProcessInfo.processInfo.environment
-        environment["UVM_DETACHED"] = "1"
-        p.environment = environment
-        p.standardInput = FileHandle.nullDevice
-        p.standardOutput = logHandle
-        p.standardError = logHandle
-        try p.run()
-        let deadline = Date().addingTimeInterval(agentTimeout + 120)
-        while Date() < deadline {
-            if FileManager.default.fileExists(atPath: store.instanceURL(name).appendingPathComponent(VMSessionFiles.ready).path) {
-                Console.output(name)
-                return
-            }
-            if !p.isRunning {
-                let log = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
-                FileHandle.standardError.write(Data(log.utf8))
-                throw ExitCodeError(code: p.terminationStatus == 0 ? ExitCode.failure.rawValue : p.terminationStatus)
-            }
-            try await Task.sleep(nanoseconds: 100_000_000)
+struct StartOptions: ParsableArguments {
+    @Option(name: .long, help: "VM backend (default: the one the instance ran on).") var backend: String?
+    @Flag(name: .long, help: "Intel recovery images: start with the stock kernel's security checks on.") var secure = false
+    @Option(name: .long, help: "Seconds to wait for a clean shutdown before forcing the VM off.") var stopTimeout: Double = 30
+    @Option(name: .long, help: "Seconds to wait for the guest agent.") var agentTimeout: Double = 600
+
+    /// Starts a stopped instance in the background and prints its name once it is up.
+    func start(_ store: Store, _ name: String) async throws {
+        if secure { setenv("UVM_VMM_SECURE", "1", 1) }
+        let inst = try store.instance(name)
+        if ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil {
+            let status = try await VMSession.start(store: store, instance: inst, stopTimeout: stopTimeout,
+                                                   agentTimeout: agentTimeout, backendName: backend)
+            throw ExitCodeError(code: status)
         }
-        throw UVMError("instance \(name) did not become ready in time; see \(logURL.path)")
+        if inst.state == .running {
+            Console.output(name)
+            return
+        }
+        let config = try inst.bundle.config()
+        _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares,
+                                              graphics: false, recovery: false, command: inst.meta.command ?? [])
+        if store.runningCount() >= 2 {
+            throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
+        }
+        var args = ["start", "--stop-timeout", String(stopTimeout), "--agent-timeout", String(agentTimeout)]
+        if let backend { args += ["--backend", backend] }
+        try await spawnDetached(store: store, name: name, arguments: args + [name], timeout: agentTimeout + 120)
     }
+}
+
+struct Start: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Start stopped instances in the background and print their names.",
+        discussion: """
+        The instance boots from its own disk, so what was written to it is kept (except on images on the macOS \
+        recovery base, whose /Volumes/uvmwork disk starts empty at every start), with the CPUs, memory and shared \
+        folders it was created with, and without a window. An instance created with a command (uvm run IMAGE -- COMMAND) \
+        runs that command again with the same user, environment and working directory; its output is added to \
+        `uvm logs` and the VM stops when it ends. Instances created with --rm are deleted when they stop.
+        """)
+
+    @OptionGroup var options: StartOptions
+    @Argument(help: "Instance names.") var names: [String]
+
+    func run() async throws {
+        let store = try openStore()
+        for name in names { try await options.start(store, name) }
+    }
+}
+
+struct Restart: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Stop instances (if running) and start them again in the background.",
+        discussion: "See `uvm start`. Instances created with --rm are deleted when they stop, so they can't be restarted.")
+
+    @Option(name: [.customShort("t"), .long, .customLong("time")], help: "Seconds to wait for a clean shutdown.") var timeout: Double = 60
+    @OptionGroup var options: StartOptions
+    @Argument(help: "Instance names.") var names: [String]
+
+    func run() async throws {
+        let store = try openStore()
+        for name in names {
+            try await stopInstance(store, try store.instance(name), force: false, timeout: timeout)
+            try await options.start(store, name)
+        }
+    }
+}
+
+/// Runs uvm with `arguments` in a new session with output to the instance's start log,
+/// and returns once the instance is ready.
+func spawnDetached(store: Store, name: String, arguments args: [String], timeout: Double) async throws {
+    try? FileManager.default.removeItem(at: store.instanceURL(name).appendingPathComponent(VMSessionFiles.ready))
+    let exe = Executable.url
+    let logURL = store.paths.tmp.appendingPathComponent("\(name).start.log")
+    FileManager.default.createFile(atPath: logURL.path, contents: nil)
+    let logHandle = try FileHandle(forWritingTo: logURL)
+    let p = Process()
+    p.executableURL = exe
+    p.arguments = args
+    var environment = ProcessInfo.processInfo.environment
+    environment["UVM_DETACHED"] = "1"
+    p.environment = environment
+    p.standardInput = FileHandle.nullDevice
+    p.standardOutput = logHandle
+    p.standardError = logHandle
+    try p.run()
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+        if FileManager.default.fileExists(atPath: store.instanceURL(name).appendingPathComponent(VMSessionFiles.ready).path) {
+            Console.output(name)
+            return
+        }
+        if !p.isRunning {
+            let log = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
+            FileHandle.standardError.write(Data(log.utf8))
+            throw ExitCodeError(code: p.terminationStatus == 0 ? ExitCode.failure.rawValue : p.terminationStatus)
+        }
+        try await Task.sleep(nanoseconds: 100_000_000)
+    }
+    throw UVMError("instance \(name) did not become ready in time; see \(logURL.path)")
 }
 
 enum VMSessionFiles {
@@ -159,24 +229,56 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
     return env
 }
 
-/// Runs one VM in this process from creation to cleanup.
+/// Runs one VM in this process from creation (or start) to cleanup.
 @MainActor
 enum VMSession {
     static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], cpus: Int?,
                     memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
                     agentTimeout: Double, command: [String], user: String?, workdir: String? = nil, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
-        let backend = try Backends.select(backendName, for: image.config)
-        if !shares.isEmpty { try backend.require(.shares, for: image.config) }
-        if graphics { try backend.require(.graphics, for: image.config) }
-        if recovery { try backend.require(.recovery, for: image.config) }
-        if !command.isEmpty { try backend.require(.agent, for: image.config) }
-        let agentReachable = image.config.agent && backend.features(for: image.config).contains(.agent)
-        let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
-        if detached { _ = setsid() }
+        let backend = try selectBackend(backendName, for: image.config, shares: shares, graphics: graphics,
+                                        recovery: recovery, command: command)
         let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
                                                 cpus: cpus, memory: memory)
         timing.mark("clone")
+        return try await boot(store: store, instance: instance, imageConfig: image.config, title: "\(name) (\(image.reference))",
+                              backend: backend, ephemeral: ephemeral, shares: shares, graphics: graphics, recovery: recovery,
+                              stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user,
+                              workdir: workdir, env: env, tty: tty, timing: timing)
+    }
+
+    /// Boots an existing, stopped instance headless with the settings it was created with, running its command again.
+    static func start(store: Store, instance: Instance, stopTimeout: Double, agentTimeout: Double,
+                      backendName: String?) async throws -> Int32 {
+        let meta = instance.meta
+        let config = try instance.bundle.config()
+        let command = meta.command ?? []
+        let backend = try selectBackend(backendName ?? meta.backend, for: config, shares: meta.shares, graphics: false,
+                                        recovery: false, command: command)
+        return try await boot(store: store, instance: instance, imageConfig: config, title: "\(meta.name) (\(meta.image))",
+                              backend: backend, ephemeral: meta.ephemeral, shares: meta.shares, graphics: false, recovery: false,
+                              stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: meta.commandUser,
+                              workdir: meta.commandWorkdir, env: meta.commandEnv ?? [:], tty: false, timing: Timing(enabled: false))
+    }
+
+    static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], graphics: Bool, recovery: Bool,
+                              command: [String]) throws -> VMBackend {
+        let backend = try Backends.select(name, for: config)
+        if !shares.isEmpty { try backend.require(.shares, for: config) }
+        if graphics { try backend.require(.graphics, for: config) }
+        if recovery { try backend.require(.recovery, for: config) }
+        if !command.isEmpty { try backend.require(.agent, for: config) }
+        return backend
+    }
+
+    private static func boot(store: Store, instance: Instance, imageConfig: VMConfig, title: String, backend: VMBackend,
+                             ephemeral: Bool, shares: [Share], graphics: Bool, recovery: Bool, stopTimeout: Double,
+                             agentTimeout: Double, command: [String], user: String?, workdir: String?, env: [String: String],
+                             tty: Bool, timing: Timing) async throws -> Int32 {
+        let name = instance.name
+        let agentReachable = imageConfig.agent && backend.features(for: imageConfig).contains(.agent)
+        let detached = ProcessInfo.processInfo.environment["UVM_DETACHED"] != nil
+        if detached { _ = setsid() }
         var lock: InstanceLock? = try InstanceLock(url: instance.lockURL)
         var cleanedUp = false
         func cleanup() {
@@ -191,9 +293,12 @@ enum VMSession {
             $0.backend = backend.name
             $0.agentReachable = agentReachable
             $0.command = command.isEmpty ? nil : command
+            $0.commandUser = command.isEmpty ? nil : user
+            $0.commandWorkdir = command.isEmpty ? nil : workdir
+            $0.commandEnv = command.isEmpty || env.isEmpty ? nil : env
             $0.exitCode = nil
         }
-        if image.config.agent && !agentReachable && !detached {
+        if imageConfig.agent && !agentReachable && !detached {
             Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
         }
 
@@ -257,8 +362,11 @@ enum VMSession {
             let channel = try await runner.connectAgent()
             var io = AgentClient.IO(stdin: 0)
             if detached {
-                FileManager.default.createFile(atPath: instance.outputURL.path, contents: nil)
+                if !FileManager.default.fileExists(atPath: instance.outputURL.path) {
+                    FileManager.default.createFile(atPath: instance.outputURL.path, contents: nil)
+                }
                 let out = try FileHandle(forWritingTo: instance.outputURL)
+                out.seekToEndOfFile()
                 io = AgentClient.IO(stdin: nil, stdout: { out.write($0) }, stderr: { out.write($0) })
             }
             let streams = io
@@ -276,7 +384,7 @@ enum VMSession {
         timing.report()
         #if os(macOS) && arch(arm64)
         if graphics, !runner.stopped, let vz = runner as? VMRunner {
-            let window = VMWindow(vm: vz.vm, title: "\(name) (\(image.reference))", config: config) {
+            let window = VMWindow(vm: vz.vm, title: title, config: config) {
                 Task { @MainActor in await vz.stop(timeout: stopTimeout, force: false) }
             }
             vz.onStop = { error in
