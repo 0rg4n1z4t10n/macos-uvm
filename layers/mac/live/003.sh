@@ -1,5 +1,5 @@
-# The tests of the tools that Actions jobs use most, in two VMs, one after the other.
-. "$GITHUB_WORKSPACE/layers/mac/lib.sh"
-tests one basics node python git java cmake go
-tests two basics cc rust ruby git go cmake
-grep -h "^FAIL\|^DONE" log/test-*.log
+# The same layers read-only in a new VM, with Apple's certificate services, then Rust.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare && services runner accounts || exit 1
+SVC="trustd and securityd"; round again git basics node python cc go svc; SVC=
+round rust cc basics rust
+summary

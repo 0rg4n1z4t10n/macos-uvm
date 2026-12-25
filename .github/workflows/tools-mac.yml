@@ -1,6 +1,7 @@
 name: Tools on a Mac
 
-# Runs the layers' test scripts in a VM: a live session (vmm/ci/live.sh) with layers/mac/live/NNN.sh. A push that changes
+# Runs the layers' test scripts in a VM: a live session (vmm/ci/live.sh) with layers/mac/live/NNN.sh,
+# in sessions that begin at 001, 011 and 021. A push that changes
 # vmm/ci/tools-start asks for a Mac, in turn with the other streams (mac-turn.yml).
 on:
   push:
@@ -15,6 +16,7 @@ concurrency:
   group: tools-mac
 
 env:
+  SERVICES_REF: f2bb294fdf4509b500fee5960e458d8da6652591
   OSXKVM_COMMIT: 4c378a4b5e0b219783683012bec680325eb40719
   VMM_REF: 206adfb20b47313591b32ea32b5fc9fdc5b2d204
 
@@ -45,7 +47,7 @@ jobs:
       matrix:
         ask: [0, 1]
     runs-on: macos-15-intel
-    timeout-minutes: 240
+    timeout-minutes: 75
     env:
       OSXKVM: ${{ github.workspace }}/osx-kvm
     steps:
@@ -59,6 +61,12 @@ jobs:
         with:
           ref: ${{ env.VMM_REF }}
           path: vmm-src
+      - uses: actions/checkout@v4
+        if: steps.claim.outputs.won
+        with:
+          ref: ${{ env.SERVICES_REF }}
+          path: svc-src
+          sparse-checkout: vmm/recovery
       - if: steps.claim.outputs.won
         run: |
           git init -q osx-kvm
