@@ -1,0 +1,27 @@
+{
+ "name": "dockercli x86_64",
+ "mb": 35,
+ "files": 1,
+ "arch": {
+  "x86_64": {
+   "unknown": [
+    "CoreFoundation.framework",
+    "Security.framework",
+    "libSystem.B.dylib",
+    "libresolv.9.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "none": 1
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {},
+ "commands": {
+  "/usr/libexec/docker": "docker-29.10.2.tgz.d/docker/docker",
+  "/usr/sbin/ioregexporting": "docker-29.10.2.tgz.d/docker/docker"
+ },
+ "dyld": []
+}

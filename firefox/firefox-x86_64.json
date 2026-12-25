@@ -1,0 +1,135 @@
+{
+ "name": "firefox x86_64",
+ "mb": 558,
+ "files": 114,
+ "arch": {
+  "arm64": {
+   "missing": [
+    "AVFoundation.framework",
+    "AddressBook.framework",
+    "CoreMIDI.framework",
+    "MetalKit.framework",
+    "Vision.framework"
+   ],
+   "unknown": [
+    "Accelerate.framework",
+    "Accessibility.framework",
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "AudioToolbox.framework",
+    "AudioUnit.framework",
+    "AuthenticationServices.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreAudio.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreLocation.framework",
+    "CoreMedia.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "CoreVideo.framework",
+    "Foundation.framework",
+    "IOBluetooth.framework",
+    "IOKit.framework",
+    "IOSurface.framework",
+    "ImageIO.framework",
+    "LocalAuthentication.framework",
+    "MediaPlayer.framework",
+    "Metal.framework",
+    "OpenGL.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "ServiceManagement.framework",
+    "SystemConfiguration.framework",
+    "VideoToolbox.framework",
+    "libSystem.B.dylib",
+    "libbsm.0.dylib",
+    "libc++.1.dylib",
+    "libcups.2.dylib",
+    "libiconv.2.dylib",
+    "libobjc.A.dylib",
+    "libresolv.9.dylib"
+   ],
+   "missing (optional)": [
+    "ScreenCaptureKit.framework"
+   ],
+   "unknown (optional)": [
+    "UniformTypeIdentifiers.framework"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "developer 43AQ936H96 hardened": 27
+   },
+   "programs": 11,
+   "unresolved": []
+  },
+  "x86_64": {
+   "missing": [
+    "AVFoundation.framework",
+    "AddressBook.framework",
+    "CoreMIDI.framework",
+    "MetalKit.framework",
+    "Vision.framework"
+   ],
+   "unknown": [
+    "Accelerate.framework",
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "AudioToolbox.framework",
+    "AudioUnit.framework",
+    "AuthenticationServices.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreAudio.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreLocation.framework",
+    "CoreMedia.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "CoreVideo.framework",
+    "Foundation.framework",
+    "IOBluetooth.framework",
+    "IOKit.framework",
+    "IOSurface.framework",
+    "ImageIO.framework",
+    "LocalAuthentication.framework",
+    "MediaPlayer.framework",
+    "Metal.framework",
+    "OpenGL.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "ServiceManagement.framework",
+    "SystemConfiguration.framework",
+    "VideoToolbox.framework",
+    "libSystem.B.dylib",
+    "libbsm.0.dylib",
+    "libc++.1.dylib",
+    "libcups.2.dylib",
+    "libiconv.2.dylib",
+    "libobjc.A.dylib",
+    "libresolv.9.dylib"
+   ],
+   "unknown (optional)": [
+    "Accessibility.framework",
+    "UniformTypeIdentifiers.framework"
+   ],
+   "missing (optional)": [
+    "ScreenCaptureKit.framework"
+   ],
+   "minos": "10.15",
+   "sign": {
+    "developer 43AQ936H96 hardened": 27
+   },
+   "programs": 11,
+   "unresolved": []
+  }
+ },
+ "interpreters": {},
+ "commands": {
+  "/usr/bin/metal": "Firefox.dmg.d/Firefox/Firefox.app/Contents/MacOS/libmozinference.dylib",
+  "/usr/bin/xattr": "Firefox.dmg.d/Firefox/Firefox.app/Contents/MacOS/XUL"
+ },
+ "dyld": []
+}

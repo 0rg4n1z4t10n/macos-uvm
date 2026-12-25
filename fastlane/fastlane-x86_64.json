@@ -1,0 +1,60 @@
+{
+ "name": "fastlane x86_64",
+ "mb": 80,
+ "files": 5339,
+ "arch": {
+  "arm64": {
+   "unknown": [
+    "AppKit.framework",
+    "Cocoa.framework",
+    "CoreFoundation.framework",
+    "Foundation.framework",
+    "libSystem.B.dylib",
+    "libobjc.A.dylib"
+   ],
+   "missing": [
+    "UserNotifications.framework"
+   ],
+   "minos": "11.0",
+   "sign": {
+    "adhoc": 1
+   },
+   "programs": 1,
+   "unresolved": []
+  },
+  "x86_64": {
+   "unknown": [
+    "AppKit.framework",
+    "Cocoa.framework",
+    "CoreFoundation.framework",
+    "Foundation.framework",
+    "libSystem.B.dylib",
+    "libobjc.A.dylib"
+   ],
+   "missing": [
+    "UserNotifications.framework"
+   ],
+   "minos": "10.14",
+   "sign": {
+    "none": 3,
+    "adhoc": 1
+   },
+   "programs": 1,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "ruby": 64,
+  "rake": 2,
+  "bash": 13,
+  "/bin/bash": 4,
+  "perl": 1,
+  "/bin/sh": 1,
+  "/bin/zsh": 1
+ },
+ "commands": {
+  "/usr/bin/openssl": "gems/fastlane-2.243.0/sigh/lib/assets/resign.sh",
+  "/bin/zsh": "gems/fastlane-2.243.0/fastlane/lib/assets/completions/completion.zsh"
+ },
+ "dyld": []
+}

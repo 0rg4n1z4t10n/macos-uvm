@@ -1,0 +1,5 @@
+.
+./docker-29.10.2.tgz.d
+./docker-29.10.2.tgz.d/docker
+./podman-remote-release-darwin_arm64.zip.d
+./podman-remote-release-darwin_arm64.zip.d/podman-6.2.1

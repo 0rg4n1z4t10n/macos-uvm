@@ -1,0 +1,29 @@
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion zip.c
+zip.c:1031:12: warning: format string is not a string literal (potentially insecure) [-Wformat-security]
+ 1031 |     printf(text[i]);
+      |            ^~~~~~~
+zip.c:1031:12: note: treat the string as an argument to avoid this
+ 1031 |     printf(text[i]);
+      |            ^
+      |            "%s", 
+zip.c:1228:12: warning: format string is not a string literal (potentially insecure) [-Wformat-security]
+ 1228 |     printf(cryptnote[i]);
+      |            ^~~~~~~~~~~~
+zip.c:1228:12: note: treat the string as an argument to avoid this
+ 1228 |     printf(cryptnote[i]);
+      |            ^
+      |            "%s", 
+2 warnings generated.
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion zipfile.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion zipup.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion fileio.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion util.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion globals.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion crypt.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion ttyio.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion unix/unix.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion crc32.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion zbz2err.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion deflate.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -c -Os -I. -DUNIX -DUIDGID_NOT_16BIT -DLARGE_FILE_SUPPORT -DZIP64_SUPPORT -DUNICODE_SUPPORT -DSTORE_UNIX_UIDs_GIDs -DHAVE_DIRENT_H -DHAVE_TERMIOS_H -DNO_BZIP2_SUPPORT -Wno-implicit-function-declaration -Wno-implicit-int -Wno-deprecated-non-prototype -Wno-date-time -Wno-int-conversion trees.c
+/tmp/tmp.7CwDi5G4Ap/x86_64/zip-tools/cc -o zip  zip.o zipfile.o zipup.o fileio.o util.o globals.o crypt.o ttyio.o unix.o crc32.o zbz2err.o deflate.o trees.o  -s

@@ -1,0 +1,126 @@
+{
+ "name": "android x86_64",
+ "mb": 3548,
+ "files": 3765,
+ "arch": {
+  "arm64": {
+   "unknown": [
+    "AppKit.framework",
+    "CoreFoundation.framework",
+    "CoreServices.framework",
+    "Foundation.framework",
+    "IOKit.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libbz2.1.0.dylib",
+    "libedit.3.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libobjc.A.dylib",
+    "libsqlite3.dylib",
+    "libz.1.dylib"
+   ],
+   "missing": [
+    "libffi.dylib",
+    "libpanel.5.4.dylib"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "developer EQHXZ8M8AV hardened": 96
+   },
+   "programs": 15,
+   "unresolved": []
+  },
+  "x86_64": {
+   "unknown": [
+    "Accelerate.framework",
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "AudioToolbox.framework",
+    "AudioUnit.framework",
+    "CFNetwork.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreAudio.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreMedia.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "CoreVideo.framework",
+    "ExceptionHandling.framework",
+    "Foundation.framework",
+    "IOKit.framework",
+    "IOSurface.framework",
+    "JavaRuntimeSupport.framework",
+    "Kerberos.framework",
+    "Metal.framework",
+    "OpenGL.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "UniformTypeIdentifiers.framework",
+    "VideoToolbox.framework",
+    "libSystem.B.dylib",
+    "libbz2.1.0.dylib",
+    "libc++.1.dylib",
+    "libc++abi.dylib",
+    "libcompression.dylib",
+    "libedit.3.dylib",
+    "libiconv.2.dylib",
+    "libncurses.5.4.dylib",
+    "libobjc.A.dylib",
+    "libsqlite3.dylib",
+    "libz.1.dylib"
+   ],
+   "missing": [
+    "CoreMIDI.framework",
+    "libffi.dylib",
+    "libpanel.5.4.dylib"
+   ],
+   "minos": "13.3",
+   "sign": {
+    "developer EQHXZ8M8AV hardened": 216
+   },
+   "programs": 51,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "python": 5,
+  "python3": 15,
+  "/bin/sh": 4,
+  "/system/bin/sh": 1,
+  "bash": 6,
+  "/bin/bash": 1
+ },
+ "commands": {
+  "/bin/java": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/jbr/Contents/Home/lib/libsaproc.dylib",
+  "/bin/idmap": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/design-tools/resources/layoutlib/data/mac/lib64/libandroid_runtime.dylib",
+  "/bin/dsymForUUID": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/bin/ld": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/bin/ld": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/bin/linker": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/bin/xcrun": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/libexec/ld-elf.so.2": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/bin/xcode-select": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/libexec/ld.so": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/bin/linker64": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/libexec/webinspector-wasm-lldb-platform": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/bin/arch": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/usr/libexec/oah": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/bin/linker_hwasan64": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/liblldb.dylib",
+  "/bin/pythonFT": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib64/libpython3.13.dylib",
+  "/bin/mail": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/bin/LLDBFrontend",
+  "/bin/ldH": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/cidr-clangd/bin/clang/mac/x64/bin/clangd",
+  "/bin/wireless": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android/resources/native/libots_jni.dylib",
+  "/bin/tools": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android/resources/native/libjni_object_tagger.dylib",
+  "/bin/surfaceflinger": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android/resources/trace_processor_server/trace-processor",
+  "/bin/hw": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android/resources/trace_processor_server/trace-processor",
+  "/bin/external": "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android/resources/trace_processor_server/trace-processor"
+ },
+ "dyld": [
+  "android-studio-rabbit3-patch1-mac.dmg.d/Android Studio - Rabbit 3 | Patch 1/Android Studio.app/Contents/plugins/android-ndk/resources/lldb/lib/python3.13/ctypes/macholib/dyld.py"
+ ]
+}

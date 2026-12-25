@@ -1,0 +1,112 @@
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.big_sur.bottle.tar.gz checked
+== homebrew x86_64: 58 MB in 4014 files
+-- x86_64: 1 programs, 31 libraries, needs macOS 11.0, 5 of Apple's libraries
+   signed: none (5)
+   missing: libffi.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/x86_64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+   unknown: CoreFoundation.framework < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby, libSystem.B.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/x86_64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle, libobjc.A.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby, libz.1.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:197:  # Allow Azure Pipelines/GitHub Actions/Docker/Podman/Concourse/Kubernetes to do everything as root (as it's normal there)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:198:  [[ -f /.dockerenv ]] && return
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:199:  [[ -f /run/.containerenv ]] && return
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:213:    # Need to disable Bootsnap when running as root to avoid permission errors:
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:220:  # It's fine to run this as root as it's not changing anything.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:224:Running Homebrew as root is extremely dangerous and no longer supported.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/utils/emudhra_certificates.rb:5:# This script does not load brew or download dependencies while running as root.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:377:# - Library/Homebrew/os/mac/xcode/versions.rb (latest_version), (minimum_version)
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:386:# - HOMEBREW_MACOS_OLDEST_SUPPORTED in .github/workflows/release.yml
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:389:HOMEBREW_MACOS_OLDEST_SUPPORTED="15"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:390:HOMEBREW_MACOS_OLDEST_ALLOWED="11"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:446:export HOMEBREW_MACOS_OLDEST_SUPPORTED
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:447:export HOMEBREW_MACOS_OLDEST_ALLOWED
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:72:          # We need the developer tools for `codesign` on Intel:
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:84:            check_xcode_minimum_version
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:85:            check_clt_minimum_version
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:94:            check_xcode_minimum_version
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:95:            check_clt_minimum_version
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:128:          elsif ::Hardware::CPU.intel?
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:130:            version = "on Intel x86_64"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:134:              Apple have stopped selling Intel Macs and dropped Intel x86_64 support
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:136:              GitHub Actions are dropping macOS Intel x86_64 runners in 2027.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:138:              As macOS and CI support for Intel x86_64 goes away, we cannot keep
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:154:            remediation: macos_bottle_remediation(MacOS.version, intel: ::Hardware::CPU.intel?),
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:166:            return if MacOS::CLT.below_minimum_version? # Handled by other diagnostics.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:171:            return if MacOS::Xcode.below_minimum_version? # Handled by other diagnostics.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb:220:      def fatal_preinstall_checks
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-221-        %w[
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-222-          check_access_directories
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-223-        ].freeze
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-224-      end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-225-
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-226-      sig { returns(T::Array[String]) }
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-227-      def fatal_build_from_source_checks
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-228-        %w[
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-229-          check_for_installed_developer_tools
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-230-        ].freeze
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-231-      end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/diagnostic.rb-232-
+--
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb:66:        def fatal_preinstall_checks
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-67-          checks = %w[
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-68-            check_access_directories
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-69-            check_homebrew_prefix_in_sandbox
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-70-          ]
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-71-
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-72-          # We need the developer tools for `codesign` on Intel:
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-73-          # https://github.com/Homebrew/brew/issues/23418
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-74-          checks << "check_for_installed_developer_tools" unless ::Hardware::CPU.arm?
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-75-
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-76-          checks.freeze
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-77-        end
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/extend/os/mac/diagnostic.rb-78-
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:314:if [[ -n "${HOMEBREW_MACOS}" && -x "/usr/bin/xcode-select" ]]
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:316:  XCODE_SELECT_PATH="$('/usr/bin/xcode-select' --print-path 2>/dev/null)"
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:455:if [[ -n "${HOMEBREW_MACOS}" && -x "/usr/bin/xcode-select" ]]
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:460:Your xcode-select path is currently set to '/'.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:461:This causes the 'xcrun' tool to hang, and can render Homebrew unusable.
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:463:  sudo xcode-select --switch /Applications/Xcode.app
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:465:  sudo rm -rf /usr/share/xcode-select
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:469:  # Don't check xcrun if Xcode and the CLT aren't installed, as that opens
+/home/runner/work/_temp/layer/homebrew-x86_64/Homebrew/Library/Homebrew/brew.sh:473:    XCRUN_OUTPUT="$(/usr/bin/xcrun --find clang 2>&1)"
+bottles by system, of 8803 formulae: {'x86_64_linux': 7514, 'arm64_tahoe': 7500, 'arm64_linux': 7496, 'arm64_sequoia': 7495, 'arm64_golden_gate': 7403, 'arm64_sonoma': 3311, 'sonoma': 3179, 'ventura': 1610, 'arm64_ventura': 1605, 'monterey': 1138, 'arm64_monterey': 1137, 'all': 1122, 'big_sur': 927, 'arm64_big_sur': 925, 'sequoia': 30, 'tahoe': 28}
+jq 1.8.2 {'sonoma': ':any'}
+wget 1.25.0 {}
+git 2.98.0 {}
+openssl@3 3.5.10 {}
+python@3.14 3.14.11 {}
+node 26.15.1 {}
+cmake 4.5.2 {}
+ffmpeg 9.1 {}
+gh 2.108.0 {}
+coreutils 9.13 {}
+postgresql@18 18.7 {}
+imagemagick 7.1.2-38 {}
+swiftlint 0.65.1 {}
+xcbeautify 3.2.1 {'sonoma': ':any'}
+carthage 0.40.0 {'sonoma': ':any_skip_relocation', 'ventura': ':any_skip_relocation', 'monterey': ':any_skip_relocation'}
+homebrew: brew-7.0.22.tar.gz checked
+homebrew: portable-ruby-4.0.10.arm64_big_sur.bottle.tar.gz checked
+== homebrew arm64: 58 MB in 4010 files
+-- arm64: 1 programs, 31 libraries, needs macOS 11.0, 5 of Apple's libraries
+   signed: adhoc (5)
+   missing: libffi.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/arm64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle
+   unknown: CoreFoundation.framework < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby, libSystem.B.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/lib/ruby/gems/4.0.0/extensions/arm64-darwin-20/4.0.0-static/fiddle-1.1.8/fiddle.bundle, libobjc.A.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby, libz.1.dylib < Homebrew/Library/Homebrew/vendor/portable-ruby/4.0.10/bin/ruby
+   script needs ruby: 15 files, such as Homebrew/Library/Homebrew/.simplecov
+   script needs python3: 1 files, such as Homebrew/Library/Homebrew/attestation/tuf/update_trusted_root.py
+   named inside, recovery lacks: /bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/clang < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/clang++ < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/git < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/ld < Homebrew/Library/Homebrew/shims/super/cc, /usr/bin/make < Homebrew/Library/Homebrew/shims/mac/super/bin/make, /usr/bin/xcode-select < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/xcrun < Homebrew/Library/Homebrew/shims/mac/super/bin/xcrun
+   named inside, not known: /bin/brew < Homebrew/.vscode/ruby-lsp-activate.sh, /bin/pkg-config < Homebrew/Library/Homebrew/shims/mac/super/bin/pkg-config, /bin/svn < Homebrew/Library/Homebrew/shims/shared/git, /usr/bin/svn < Homebrew/Library/Homebrew/shims/shared/git
+   uvm push would refuse 1 paths with dyld in them: Homebrew/Library/Homebrew/os/mac/ffi/dyld.rb
+== homebrew: test script with this runner's own programs
+PASS version 0.06 s: Homebrew 7.0.21
+PASS config 4.73 s: xorg: N/A
+PASS install-relocatable 4.01 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/jq/1.8.2: 21 files, 1.5MB
+PASS jq 0.01 s: 2
+PASS install-with-libraries 25.95 s: 🍺  /home/linuxbrew/.linuxbrew/Cellar/wget/1.25.0_2: 92 files, 5.2MB
+PASS wget 0.11 s: 
+PASS list 0.02 s: zlib-ng-compat 2.3.3_1
+PASS uninstall 0.66 s: Uninstalling /home/linuxbrew/.linuxbrew/Cellar/oniguruma/6.9.10... (16 files, 1.8MB)
+DONE 8 passed, 0 failed

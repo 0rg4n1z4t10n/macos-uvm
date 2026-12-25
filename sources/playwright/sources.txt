@@ -1,0 +1,11 @@
+# Playwright 1.66.1, Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2
+universal playwright-1.66.1.tgz 572dae9215ae554dcb8356ca57ca636766ca7968bf0acee666156c06dc2af1c2 https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz computed
+universal playwright-core-1.66.1.tgz 278b23535e0c0047aba3e773dc6733320afcc029d045664ee56b6e0d272ec743 https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz computed
+x86_64 chromium_headless_shell-1260.zip 92462e2436870bcefffb92ddcfc02d3f6132cd121761d48aa97819ba984b321a https://cdn.playwright.dev/builds/cft/161.0.8219.4/mac-x64/chrome-headless-shell-mac-x64.zip computed
+x86_64 firefox-1589.zip 07b3298c2a51fdc8a7cb3816345f19005166f577b389df193c2f806468ec036c https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1589/firefox-mac.zip computed
+x86_64 webkit-2413.zip 2fc8ce6c7db5b61c428028486ff1976c68174913d6ab1df33e59fc7a995148b7 https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2413/webkit-mac-15.zip computed
+x86_64 ffmpeg-1013.zip ffdf08ab13def2b63e81ed9782e39debc5bd498220e8e134f9a36e984db6d9db https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-mac.zip computed
+arm64 chromium_headless_shell-1260.zip e83e1a940a6cda44cdc72a07c85da0452997723018761cf560de28cb7d3535c7 https://cdn.playwright.dev/builds/cft/161.0.8219.4/mac-arm64/chrome-headless-shell-mac-arm64.zip computed
+arm64 firefox-1589.zip 1d48210153238e1bee32531866cb920199d3acadc88abe8e17f3a8bdea9392e1 https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1589/firefox-mac-arm64.zip computed
+arm64 webkit-2413.zip 2f8f07eee3a47d32d04631d8c1ee6eb45897634541bb374aedc33aff67bd770b https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2413/webkit-mac-15-arm64.zip computed
+arm64 ffmpeg-1013.zip 63e48ce8d4a6d9d496383e5ac557b26466e719fa29126bbbd5f5f7016ac9229c https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-mac-arm64.zip computed

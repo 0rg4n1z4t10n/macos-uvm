@@ -1,0 +1,37 @@
+rust: rustc-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: rust-std-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: cargo-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: clippy-1.101.0-x86_64-apple-darwin.tar.xz checked
+rust: rustfmt-1.101.0-x86_64-apple-darwin.tar.xz checked
+== rust x86_64: 531 MB in 147 files
+-- arm64: 0 programs, 8 libraries, needs macOS 14.0, 4 of Apple's libraries
+   signed: adhoc (8)
+   unknown: libSystem.B.dylib < lib/librustc-stable_rt.lsan.dylib, libc++.1.dylib < lib/librustc-stable_rt.lsan.dylib, libc++abi.dylib < lib/librustc-stable_rt.lsan.dylib, libobjc.A.dylib < lib/librustc-stable_rt.tsan.dylib
+-- x86_64: 15 programs, 36 libraries, needs macOS 13.1, 10 of Apple's libraries
+   signed: none (35), adhoc (16)
+   unknown: CoreFoundation.framework < bin/cargo, Foundation.framework < libexec/rust-analyzer-proc-macro-srv, Security.framework < bin/cargo, libSystem.B.dylib < libexec/rust-analyzer-proc-macro-srv, libc++.1.dylib < libexec/rust-analyzer-proc-macro-srv, libc++abi.dylib < lib/librustc-stable_rt.lsan.dylib, libcurl.4.dylib < bin/cargo, libiconv.2.dylib < libexec/rust-analyzer-proc-macro-srv, libobjc.A.dylib < libexec/rust-analyzer-proc-macro-srv, libz.1.dylib < libexec/rust-analyzer-proc-macro-srv
+   named inside, not known: /bin/cargo < bin/cargo, /bin/lldb < bin/rust-lldb, /bin/main.rs < bin/rustfmt, /usr/bin/atos < lib/librustc-stable_rt.lsan.dylib, /usr/bin/strip-x-X32_64-l-rno < lib/librustc_driver-568c0c6a76644e9a.dylib
+rust: rustc-1.101.0-aarch64-apple-darwin.tar.xz checked
+rust: rust-std-1.101.0-aarch64-apple-darwin.tar.xz checked
+rust: cargo-1.101.0-aarch64-apple-darwin.tar.xz checked
+rust: clippy-1.101.0-aarch64-apple-darwin.tar.xz checked
+rust: rustfmt-1.101.0-aarch64-apple-darwin.tar.xz checked
+== rust arm64: 454 MB in 130 files
+-- arm64: 15 programs, 11 libraries, needs macOS 14.0, 10 of Apple's libraries
+   signed: adhoc (26)
+   unknown: CoreFoundation.framework < bin/cargo, Foundation.framework < libexec/rust-analyzer-proc-macro-srv, Security.framework < bin/cargo, libSystem.B.dylib < libexec/rust-analyzer-proc-macro-srv, libc++.1.dylib < libexec/rust-analyzer-proc-macro-srv, libc++abi.dylib < lib/librustc-stable_rt.lsan.dylib, libcurl.4.dylib < bin/cargo, libiconv.2.dylib < libexec/rust-analyzer-proc-macro-srv, libobjc.A.dylib < libexec/rust-analyzer-proc-macro-srv, libz.1.dylib < libexec/rust-analyzer-proc-macro-srv
+-- x86_64: 0 programs, 16 libraries, needs macOS 14.0, 4 of Apple's libraries
+   signed: adhoc (16)
+   unknown: libSystem.B.dylib < lib/librustc-stable_rt.lsan.dylib, libc++.1.dylib < lib/librustc-stable_rt.lsan.dylib, libc++abi.dylib < lib/librustc-stable_rt.lsan.dylib, libobjc.A.dylib < lib/librustc-stable_rt.tsan.dylib
+   named inside, not known: /bin/cargo < bin/cargo, /bin/lldb < bin/rust-lldb, /bin/main.rs < bin/rustfmt, /usr/bin/as < lib/libLLVM.dylib, /usr/bin/atos < lib/librustc-stable_rt.lsan.dylib, /usr/bin/strip-x-X32_64-l-rno < lib/librustc_driver-6e544efbe63d5fb8.dylib
+== rust: test script with this runner's own programs
+PASS version 0.14 s: rustc 1.100.1 (20ddd0171 2026-11-25)
+PASS cargo-version 0.66 s: cargo 1.100.1 (3acc79c0c 2026-11-05)
+PASS fmt 0.88 s: 
+PASS check 3.66 s:     Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.59s
+PASS clippy 0.89 s:     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s
+PASS library 0.37 s: 
+PASS build 4.10 s:     Finished `release` profile [optimized] target(s) in 4.07s
+PASS run 0.02 s: 6765 4
+PASS test 1.36 s: 
+DONE 9 passed, 0 failed
