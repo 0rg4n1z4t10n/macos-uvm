@@ -18,6 +18,7 @@
 # volumes in place of recovery/volumes.py, so that neither make nor python3 is needed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/../recovery/mount.sh"
 [ $# -eq 1 ] || { sed -n '2,/^set /s/^# \{0,1\}//p' "$0" | grep -v '^set '; exit 2; }
 mkdir -p "$1"; out=$(cd "$1" && pwd); cd "$out"
 [ "${SECURE:-}" = 1 ] && CACHE_HASHES=all LIBNETWORK=1
@@ -38,12 +39,12 @@ mnt=$(mktemp -d) pre=$(mktemp -d)
 cleanup() { sudo umount "$mnt" "$pre" 2> /dev/null || true; hdiutil detach "$dev" > /dev/null 2>&1 || true; rmdir "$mnt" "$pre" 2> /dev/null || true; }
 trap cleanup EXIT
 vols=$(${VOLUMES:-python3 "$here/../recovery/volumes.py"} "$dev")
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')" "$pre"
+mount_volume rdonly,nobrowse "$(echo "$vols" | awk -F'\t' '$2 == "Preboot" {print $1}')" "$pre"
 kc=$(sudo find "$pre" -path "*/boot/System/Library/KernelCollections/BootKernelExtensions.kc" | head -1)
 [ -n "$kc" ] || { echo "no kernel collection in BaseSystem.cdr" >&2; exit 1; }
 sudo cp "$kc" boot.kc.src && sudo chown "$(id -u)" boot.kc.src
 { cat BaseSystem.origin 2> /dev/null || echo "BaseSystem.dmg: origin not recorded"; echo "kernel collection ${kc#"$pre"} sha256 $(shasum -a 256 boot.kc.src | cut -d' ' -f1)"; } > kernel-origin
-sudo mount -t apfs -o rdonly,nobrowse "/dev/$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
+mount_volume rdonly,nobrowse "$(echo "$vols" | awk -F'\t' '$2 != "Preboot" {print $1; exit}')" "$mnt"
 KEEP=; [ "${SECURE:-}" = 1 ] && KEEP='amfid|MobileFileIntegrity|trustd|dirhelper|notifyd|syslogd|logd|cfprefsd|opendirectoryd|securityd|securityd_service|diskarbitrationd|coreservicesd|secinitd|containermanagerd|UserEventAgent'
 image() {
   sudo env ROOT="$mnt" KERNEL="$out/boot.kc.src" ${KEEP:+KEEP="$KEEP"} ${LIBNETWORK:+LIBNETWORK=$LIBNETWORK} ${CACHE_HASHES:+CACHE_HASHES=$CACHE_HASHES} ${WARM:+WARM=$WARM} "$here/../hostbase/hostbase.sh" image "$out/hfs" recovery
