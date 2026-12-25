@@ -1,1 +1,5 @@
-stop
+# In a VM that uvm starts on the host's files, launchd takes over but lists no jobs, also after 30 s: what does it wait for? With what 041 kept. No network.
+cd "$GITHUB_WORKSPACE/out"; W=$PWD/kept B=$W/vmm/ci; export UVM_VMM_CORE=$W/vmm/hv/build/uvm-vmm-core UVM_START=$B/uvm-start UVM_VMM_TREE=$W/vmm UVM_HOME=$W/uvm-home
+uvm() { perl -e 'alarm 100; exec @ARGV' "$W/uvm" "$@"; }
+for n in plain code-signing; do echo "== $n"; uvm run --rm "local/$n" -- /bin/sh -c 'mount | cut -c1-80; ls -l /System/Library/BaseSystem /private/var/run | head -20; kill -USR1 1; for s in 3 6 10; do sleep $s; echo "-- after $s s more"; ps axww -o pid,ppid,stat,etime,command | grep -v "ps axww\|sleep"; launchctl list 2>&1 | head -12; echo "list: $?"; done; launchctl print system 2>&1 | head -30; ls /private/var/log /private/var/run' 2>&1 | cut -c1-170; done
+find "$W/uvm-home" -name "*.log" -newer "$0" | head; for f in $(find "$W/uvm-home" -name "serial*.log" -newer "$0" | head -2); do tail -30 "$f" | cut -c1-200; done
