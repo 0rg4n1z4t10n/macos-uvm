@@ -1,0 +1,10 @@
+jobs/com.apple.securityd.plist
+jobs/com.apple.trustd.plist
+jobs/com.apple.bsd.dirhelper.plist
+jobs/com.apple.coreservices.launchservicesd.plist
+jobs/com.apple.coreservicesd.plist
+jobs/com.apple.lsd.plist
+jobs/com.apple.cfprefsd.xpc.daemon.plist
+jobs/com.apple.distnoted.xpc.daemon.plist
+jobs/com.apple.notifyd.plist
+jobs/com.apple.WindowServer.plist

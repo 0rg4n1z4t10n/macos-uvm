@@ -1,0 +1,47 @@
+== 58
+prepared after 0 s
+ROW apps           3.79 4.13 4.07 | guest: start 3.230534 process-1 2.526265 init 2.709920 mounted 3.234554 services 3.249832 data 3.302447 net 3.487 agent start 3.309628 listen 3.323345 now 3.333679
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+PID	Status	Label;-	0	com.apple.coreservicesd;51	0	com.apple.securityd;45	0	com.github.uvm.net;-	0	com.apple.lsd;47	0	com.github.uvm.agent;-	0	com.apple.trustd;67	0	com.apple.distnoted.xpc.daemon;54	0	com.apple.bsd.dirhelper;-	0	com.apple.cfprefsd.xpc.daemon;46	0	com.github.uvm.dns;56	0	com.apple.coreservices.launchservicesd;
+=== apps: node
+abc
+status 0
+=== apps: firefox
+*** You are running in headless mode.
+/bin/bash: line 1:    80 Killed: 9               TRACE=$PWD/t.txt DYLD_INSERT_LIBRARIES=$T DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/firefox/stubs DYLD_FALLBACK_LIBRARY_PATH=/Volumes/firefox/stubs:/usr/lib perl -e 'alarm 90; exec @ARGV' $S /Volumes/firefox/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile $HOME/p --screenshot $PWD/a.png file://$PWD/page.html
+status 137
+ls: a.png: No such file or directory
+head: t.txt: No such file or directory
+=== apps: webkit
+/bin/bash: line 1:    90 Alarm clock: 14         DYLD_INSERT_LIBRARIES=$T TRACE=$PWD/t.txt perl -e "alarm 15; exec @ARGV" $S /Volumes/playwright/browsers/webkit*/pw_run.sh --headless --inspector-pipe < /dev/null 3< /dev/null 4> /dev/null
+status 142
+head: t.txt: No such file or directory
+=== apps: playwright
+firefox 42 6850
+/bin/bash: line 4:   107 Alarm clock: 14         perl -e "alarm 60; exec @ARGV" $S node page.js $k
+PID	Status	Label;75	0	com.apple.coreservicesd;51	0	com.apple.securityd;45	0	com.github.uvm.net;-	0	com.apple.authd;76	0	com.apple.lsd;47	0	com.github.uvm.agent;69	0	com.apple.notifyd;74	0	com.apple.trustd;67	0	com.apple.distnoted.xpc.daemon;54	0	com.apple.bsd.dirhelper;73	0	com.apple.cfprefsd.xpc.daemon;46	0	com.github.uvm.dns;56	0	com.apple.coreservices.launchservicesd;82	0	com.apple.CodeSigningHelper;ROW windows        3.75 4.44 4.39 | guest: start 3.046718 process-1 2.220163 init 2.457661 mounted 3.053725 services 3.076204 data 3.203991 net 3.590 agent start 3.272413 listen 3.293877 now 3.322079
+kcboot: kext list 222462 bytes, was 4326396 (60 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+PID	Status	Label;-	0	com.apple.coreservicesd;51	0	com.apple.securityd;47	0	com.github.uvm.net;-	0	com.apple.lsd;49	0	com.github.uvm.agent;-	0	com.apple.trustd;57	0	com.apple.bsd.dirhelper;48	0	com.github.uvm.dns;59	0	com.apple.coreservices.launchservicesd;
+=== windows: node
+abc
+status 0
+=== windows: firefox
+*** You are running in headless mode.
+/bin/bash: line 1:    81 Alarm clock: 14         TRACE=$PWD/t.txt DYLD_INSERT_LIBRARIES=$T DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/firefox/stubs DYLD_FALLBACK_LIBRARY_PATH=/Volumes/firefox/stubs:/usr/lib perl -e 'alarm 90; exec @ARGV' $S /Volumes/firefox/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile $HOME/p --screenshot $PWD/a.png file://$PWD/page.html
+status 142
+ls: a.png: No such file or directory
+head: t.txt: No such file or directory
+=== windows: webkit
+/bin/bash: line 1:    89 Alarm clock: 14         DYLD_INSERT_LIBRARIES=$T TRACE=$PWD/t.txt perl -e "alarm 15; exec @ARGV" $S /Volumes/playwright/browsers/webkit*/pw_run.sh --headless --inspector-pipe < /dev/null 3< /dev/null 4> /dev/null
+status 142
+head: t.txt: No such file or directory
+=== windows: playwright
+/bin/bash: line 4:   101 Alarm clock: 14         perl -e "alarm 60; exec @ARGV" $S node page.js $k
+/bin/bash: line 4:   103 Alarm clock: 14         perl -e "alarm 60; exec @ARGV" $S node page.js $k
+PID	Status	Label;76	0	com.apple.coreservicesd;83	0	com.apple.WindowServer;51	0	com.apple.securityd;47	0	com.github.uvm.net;-	0	com.apple.authd;77	0	com.apple.lsd;49	0	com.github.uvm.agent;70	0	com.apple.notifyd;75	0	com.apple.trustd;67	0	com.apple.distnoted.xpc.daemon;57	0	com.apple.bsd.dirhelper;74	0	com.apple.cfprefsd.xpc.daemon;48	0	com.github.uvm.dns;59	0	com.apple.coreservices.launchservicesd;-	0	com.apple.CodeSigningHelper;[exit 127 after 442 s]

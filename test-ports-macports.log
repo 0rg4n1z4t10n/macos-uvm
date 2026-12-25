@@ -1,0 +1,16 @@
+PASS setup 2.00 s: 
+PASS version 1.00 s: Version: 2.12.7
+FAIL sync status 1
+  | --->  Updating the ports tree
+  | Error: Extracting https://distfiles.macports.org/ports.tar.gz failed (can't read "verboseflag": no such variable)
+  | port sync failed: Synchronization of 1 source failed
+FAIL search status 1
+  | Warning: Can't open index file for source: https://distfiles.macports.org/ports.tar.gz
+  | Error: search for name jq failed: No index(es) found! Have you synced your port definitions? Try running 'port selfupdate'.
+  | No match for jq found
+FAIL install status 1
+  | Error: Port jq not found
+FAIL jq status 1
+  | -: /opt/local/bin/jq: No such file or directory
+  | 
+DONE 2 passed, 4 failed

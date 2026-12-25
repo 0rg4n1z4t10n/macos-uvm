@@ -1,0 +1,79 @@
+== 56
+prepared after 1 s
+LaunchAgents: com.apple.AccessibilityVisualsAgent.plist com.apple.appsleepd.plist com.apple.AssetCacheLocatorService.plist com.apple.AssistiveControl.plist com.apple.audio.AudioComponentRegistrar.plist com.apple.backgroundtaskmanagement.agent.plist com.apple.cfprefsd.xpc.agent.plist com.apple.cmio.LaunchCMIOUserExtensionsAgent.plist com.apple.containermanagerd.plist com.apple.ContainerMigrationService.plist com.apple.CoreAuthentication.agent.plist com.apple.coreservices.sharedfilelistd.plist com.apple.CryptoTokenKit.ahp.agent.plist com.apple.ctkd.plist com.apple.cvmsCompAgent_arm64_1.plist com.apple.cvmsCompAgent_arm64.plist com.apple.cvmsCompAgent_x86_64_1.plist com.apple.cvmsCompAgent_x86_64.plist com.apple.cvmsCompAgent3600_arm64_1.plist com.apple.cvmsCompAgent3600_arm64.plist com.apple.distnoted.xpc.agent.plist com.apple.DwellControl.plist com.apple.FilesystemUI.plist com.apple.findmymacmessenger.plist com.apple.fontd.useragent.plist com.apple.FontWorker.plist com.apple.fskit.fskit_agent.plist com.apple.iconservices.iconservicesagent.plist com.apple.imklaunchagent.plist com.apple.installd.user.plist com.apple.installerauthagent.plist com.apple.KeyboardAccessAgent.plist com.apple.locationaccessstored.plist com.apple.loginwindowLite.plist com.apple.lsd.plist com.apple.macFieldDiags.DiagsLoader.plist com.apple.netauth.user.auth.plist com.apple.netauth.user.gui.plist com.apple.pboard.plist com.apple.powerchime.plist com.apple.recoveryos_agent.plist com.apple.ReportCrash.plist com.apple.SafariHistoryServiceAgent.plist com.apple.SafariLaunchAgent.plist com.apple.SafariNotificationAgent.plist com.apple.secd.plist com.apple.security.agent.plist com.apple.security.KeychainStasher.plist com.apple.ServicesUIAgent.plist com.apple.speech.speechsynthesisd.x86_64.plist com.apple.tccd.plist com.apple.testmanagerd.plist com.apple.TextInputMenuAgent.plist com.apple.TextInputSwitcher.plist com.apple.trustd.agent.plist com.apple.TrustEvaluationAgent.plist com.apple.universalaccessd.plist com.apple.UserEventAgent-CryptexContainer.plist com.apple.VoiceOver.plist com.apple.webkit.webpushd.plist  LaunchDaemons: com.apple.adid.plist com.apple.afpfs_afpLoad.plist com.apple.afpfs_checkafp.plist com.apple.airport.wps.plist com.apple.airportd.plist com.apple.akd.plist com.apple.alf.agent.plist com.apple.AppleCredentialManagerDaemon.plist com.apple.appleh16camerad.recovery.plist com.apple.applekeystored.plist com.apple.AppleQEMUGuestAgent.plist com.apple.AppSSOAgent.login.plist com.apple.AppSSODaemon.plist com.apple.apsd.plist com.apple.asr.plist com.apple.AssetCacheLocatorService.plist com.apple.audio.AudioComponentRegistrar.daemon.plist com.apple.audio.coreaudiod.plist com.apple.audio.systemsoundserverd.plist com.apple.audiomxd.plist com.apple.automation.trampoline.plist com.apple.backgroundtaskmanagementd.plist com.apple.BlueTool.plist com.apple.bluetoothd.plist com.apple.bootinstalld.plist com.apple.bosreporter.plist com.apple.bridgeOSUpdateProxy.plist com.apple.bsd.dirhelper.plist com.apple.BTServer.le.plist com.apple.cfprefsd.xpc.daemon.plist com.apple.cmio.registerassistantservice.plist com.apple.configd.plist com.apple.containermanagerd.system.plist com.apple.ContainerMigrationService.plist com.apple.CoreAuthentication.daemon.plist com.apple.corecaptured.plist com.apple.coreservices.launchservicesd.plist com.apple.coreservices.sharedfilelistd.plist com.apple.coreservicesd.plist com.apple.corestorage.corestoragehelperd.installer.plist com.apple.CryptoTokenKit.ahp.plist com.apple.ctkd.plist com.apple.cvmsServ.plist com.apple.DesktopServicesHelper.plist com.apple.dfrRecoveryd.plist com.apple.diagnosticd.plist com.apple.diagnosticservicesd.plist com.apple.diskarbitrationd.plist com.apple.diskimagesiod.plist com.apple.diskimagesiod.ram.plist com.apple.diskimagesiod.spb.plist com.apple.diskmanagementstartup.plist com.apple.displaypolicyd.plist com.apple.distnoted.xpc.daemon.plist com.apple.DumpPanicRecoveryOS.plist com.apple.efilogin-helper.plist com.apple.FileCoordination.plist com.apple.filesystems.fskitd.plist com.apple.filesystems.userfs_helper.plist com.apple.filesystems.userfsd.plist com.apple.findmymac.plist com.apple.findmymacmessenger.plist com.apple.fontmover.plist com.apple.fseventsd.plist com.apple.fskit.fskit_helper.plist com.apple.gkreport.plist com.apple.GSSCred.plist com.apple.gssd.plist com.apple.hdiejectd.plist com.apple.hidd.darwinos.plist com.apple.hidd.plist com.apple.icloud.findmydeviced.FMM_recovery.plist com.apple.iconservices.iconservicesagent.plist com.apple.iconservices.iconservicesd.plist com.apple.ifdreader.plist com.apple.imklaunchdaemon.plist com.apple.installandsetup.migrationModeSwitcher.plist com.apple.installd.plist com.apple.installer.instlogd.plist com.apple.InstallerDiagnostics.installerdiagd.BaseSystem.plist com.apple.InstallerProgress.plist com.apple.ioupsd.plist com.apple.kcgend.plist com.apple.Kerberos.kcm.plist com.apple.KernelEventAgent.plist com.apple.kernelmanager_helper.plist com.apple.kernelmanagerd.plist com.apple.kuncd.plist com.apple.lightsoutmanagementRecoveryOSd.plist com.apple.locationd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.lsd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.mobile.NRDUpdated.plist com.apple.mobile.obliteration.plist com.apple.mobile.softwareupdated.plist com.apple.mobile.storage_mounter_proxy.plist com.apple.mobile.storage_mounter.plist com.apple.mobile.usermanagerd.plist com.apple.mobileactivationd.plist com.apple.mobileassetd.plist com.apple.MobileFileIntegrity.plist com.apple.msrpc.srvsvc.plist com.apple.netauth.sys.auth.plist com.apple.netauth.sys.gui.plist com.apple.newsyslog.plist com.apple.notifyd.plist com.apple.ocspd.plist com.apple.opendirectorydInstaller.plist com.apple.osanalytics.osanalyticshelper.plist com.apple.pboard.plist com.apple.pluginkit.pkd.plist com.apple.postupgraded.plist com.apple.powerd.plist com.apple.powerd.swd.plist com.apple.recovery.storeaccountd.plist com.apple.recovery.storeassetd.plist com.apple.recovery.storedownloadd.plist com.apple.recovery.storeuid.plist com.apple.recoverydiagnosed.plist com.apple.recoverylogd.plist com.apple.recoveryosd.plist com.apple.remoted.plist com.apple.ReportCrash.Root.plist com.apple.ReportSystemMemory.plist com.apple.runningboardd.plist com.apple.sandboxd.plist com.apple.SCHelper.plist com.apple.scrod.plist com.apple.secinitd.plist com.apple.SecureBackupDaemon.recovery.plist com.apple.security.agent.login.plist com.apple.security.authhost.plist com.apple.security.authtrampoline.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.smbd.mac-sharing-mode.plist com.apple.sntpd.plist com.apple.softwareupdatemaccontrollerd.plist com.apple.srp-mdns-proxy.plist com.apple.startupdiskhelper.plist com.apple.storagekitd.plist com.apple.storereceiptinstaller.plist com.apple.SubmitDiagInfo.plist com.apple.syslogd.plist com.apple.system_installd.plist com.apple.systemkeychain.plist com.apple.taskgated.plist com.apple.tccd.system.plist com.apple.timed.plist com.apple.tmp_cleaner.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist com.apple.TrustEvaluationAgent.system.plist com.apple.tzlinkd.plist com.apple.usbsmartcardreaderd.plist com.apple.UserEventAgent-System.plist com.apple.wifi.WiFiAgent.BaseSystem.plist com.apple.wifiFirmwareLoader.plist com.apple.WindowServer.plist com.apple.xartstorageremoted.plist com.apple.xpc.roleaccountd.plist com.apple.xpc.smd.plist com.apple.xpc.uscwoap.plist ssh.plist 
+== LaunchDaemons/com.apple.coreservices.launchservicesd.plist
+{"ProgramArguments":["\/System\/Library\/CoreServices\/launchservicesd"],"Label":"com.apple.coreservices.launchservicesd","MachServices":{"com.apple.coreservices.launchservicesd":true},"POSIXSpawnType":"Adaptive","RunAtLoad":true}
+== LaunchDaemons/com.apple.coreservicesd.plist
+{"ProgramArguments":["\/System\/Library\/CoreServices\/coreservicesd"],"Label":"com.apple.coreservicesd","MachServices":{"com.apple.CoreServices.coreservicesd":{"ResetAtClose":true}},"POSIXSpawnType":"Interactive","EnableTransactions":true}
+== LaunchDaemons/com.apple.WindowServer.plist
+{"ProgramArguments":["\/System\/Library\/PrivateFrameworks\/SkyLight.framework\/Resources\/WindowServer","-daemon"],"Label":"com.apple.WindowServer","MachServices":{"com.apple.windowserver":true,"com.apple.CARenderServer":{"HideUntilCheckIn":true},"com.apple.CoreDisplay.master":{"HideUntilCheckIn":true},"com.apple.SpatialConnect.host":{"HideUntilCheckIn":true},"com.apple.iohideventsystem":{"ResetAtClose":true},"com.apple.windowserver.active":{"HideUntilCheckIn":true},"com.apple.CoreDisplay.Notification":{"HideUntilCheckIn":true,"ResetAtClose":true},"com.apple.VirtualDisplay":{"HideUntilCheckIn":true},"com.apple.windowserver.watchdog":{"HideUntilCheckIn":true}},"POSIXSpawnType":"Interactive"}
+== LaunchDaemons/com.apple.lsd.plist
+{"PublishesEvents":"com.apple.launchservices.LSObserver","EnvironmentVariables":{},"ThrottleInterval":1,"POSIXSpawnType":"Adaptive","MachServices":{"com.apple.lsd.advertisingidentifiers":true,"com.apple.lsd.dissemination":true,"com.apple.lsd.diagnostics":true,"com.apple.lsd.plugin":true,"com.apple.lsd.extensions":true,"com.apple.lsd.openurl":true,"com.apple.lsd.modifydb":true,"com.apple.lsd.mapdb":true,"com.apple.lsd.personaobserver":true,"com.apple.lsd.encryption":true,"com.apple.lsd.trustedsignatures":true,"com.apple.security.translocation":true,"com.apple.lsd.open":true},"EnableTransactions":true,"ProgramArguments":["\/usr\/libexec\/lsd","runAsRoot"],"EnablePressuredExit":false,"Label":"com.apple.lsd"}
+ROW pods           3.17 3.46 3.42 | guest: start 2.681963 process-1 1.948253 init 2.171068 mounted 2.686969 services 2.705328 data 2.755477 net 2.924 agent start 2.764210 listen 2.772060 now 2.782712
+kcboot: kext list 222462 bytes, was 4326396 (41 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER cocoapods: 453 MB on disk
+LAYER cocoapods: FAILED, status 1
+10:   }
+11: 
+12:   return !!argv[argc];
+13: }
+14: 
+15: int t(void) { ; return 0; }
+/* end */
+
+--------------------
+
+have_header: checking for syslog.h... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <syslog.h>
+/* end */
+
+--------------------
+
+have_func: checking for openlog()... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-prot
+apple-clt.log:DONE 10 passed, 0 failed
+apple-homebrew.log:DONE 9 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:DONE 8 passed, 0 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:FAIL sync status 1
+ports-macports.log:FAIL search status 1
+ports-macports.log:FAIL install status 1
+ports-macports.log:FAIL jq status 1
+ports-macports.log:DONE 2 passed, 4 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 1
+ports-zed.log:FAIL help status 1
+ports-zed.log:DONE 0 passed, 2 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 189 s]

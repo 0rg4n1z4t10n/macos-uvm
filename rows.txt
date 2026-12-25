@@ -1,0 +1,19 @@
+ROW look           4.42 4.65 2.09 | guest: start 1.626271 process-1 1.186062 init 1.310142 mounted 1.628168 services 1.637836 data 1.667581 net 1.774 agent start 1.671333 listen 1.674734 now 1.679296
+ROW brew           2.21 2.39 2.34 | guest: start 1.840904 process-1 1.428918 init 1.538104 mounted 1.843131 services 1.853029 data 1.883621 net 1.978 agent start 1.888563 listen 1.892839 now 1.899248
+ROW tools          3.27 3.55 3.49 | guest: start 2.794448 process-1 2.195247 init 2.361272 mounted 2.797922 services 2.808711 data 2.852994 net 2.994 agent start 2.857526 listen 2.865018 now 2.875141
+ROW java           4.53 4.64 2.20 | guest: start 1.861935 process-1 1.482150 init 1.574352 mounted 1.863757 services 1.873655 data 1.897558 net 1.983 agent start 1.901304 listen 1.904446 now 1.909177
+ROW pods           3.41 3.62 3.53 | guest: start 2.870346 process-1 2.352983 init 2.491970 mounted 2.872748 services 2.884730 data 2.920467 net 3.035 agent start 2.925799 listen 2.932026 now 2.936918
+ROW lane           5.80 6.10 6.04 | guest: start 3.718651 process-1 2.174227 init 2.824185 mounted 3.722450 services 3.746378 data 3.802993 net 4.038 agent start 3.810469 listen 3.819643 now 3.829965
+ROW browsers       3.13 3.33 3.28 | guest: start 2.419682 process-1 1.797363 init 1.949355 mounted 2.422535 services 2.437058 data 2.481330 net 2.609 agent start 2.485941 listen 2.490706 now 2.497839
+ROW web            2.71 2.95 2.88 | guest: start 2.138812 process-1 1.576870 init 1.747801 mounted 2.142144 services 2.157007 data 2.221318 net 2.364 agent start 2.227811 listen 2.242518 now 2.254329
+ROW ports          2.79 3.03 2.96 | guest: start 2.280240 process-1 1.762013 init 1.893764 mounted 2.284228 services 2.302414 data 2.344260 net 2.466 agent start 2.347725 listen 2.354330 now 2.363455
+ROW apple          2.75 3.19 3.13 | guest: start 2.259293 process-1 1.703853 init 1.856741 mounted 2.262692 services 2.280024 data 2.339601 net 2.590 agent start 2.348271 listen 2.353390 now 2.363184
+ROW why            - - - | guest: agent 
+ROW why            5.62 6.16 6.11 | guest: start 2.798093 process-1 2.012798 init 2.252626 mounted 2.800472 services 2.822981 data 2.882339 net 3.062 agent start 2.888561 listen 2.896430 now 2.906339
+ROW why            2.50 2.78 2.73 | guest: start 2.085624 process-1 1.631782 init 1.764128 mounted 2.088614 services 2.105900 data 2.154713 net 2.275 agent start 2.161147 listen 2.167643 now 2.173451
+ROW java           3.78 4.24 4.18 | guest: start 2.805774 process-1 1.983263 init 2.159165 mounted 2.808182 services 2.914508 data 3.319079 net 3.696 agent start 3.345018 listen 3.355443 now 3.413500
+ROW pods           3.17 3.46 3.42 | guest: start 2.681963 process-1 1.948253 init 2.171068 mounted 2.686969 services 2.705328 data 2.755477 net 2.924 agent start 2.764210 listen 2.772060 now 2.782712
+ROW chrome         4.66 5.14 5.08 | guest: start 3.986293 process-1 3.210993 init 3.426645 mounted 3.996942 services 4.017093 data 4.175771 net 4.420 agent start 4.185730 listen 4.197315 now 4.212722
+ROW apps           3.79 4.13 4.07 | guest: start 3.230534 process-1 2.526265 init 2.709920 mounted 3.234554 services 3.249832 data 3.302447 net 3.487 agent start 3.309628 listen 3.323345 now 3.333679
+ROW windows        3.75 4.44 4.39 | guest: start 3.046718 process-1 2.220163 init 2.457661 mounted 3.053725 services 3.076204 data 3.203991 net 3.590 agent start 3.272413 listen 3.293877 now 3.322079
+ROW pods           4.00 4.41 4.35 | guest: start 3.099453 process-1 2.177665 init 2.443542 mounted 3.102103 services 3.140790 data 3.244914 net 3.499 agent start 3.252091 listen 3.282849 now 3.300867

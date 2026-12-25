@@ -1,0 +1,59 @@
+== 44
+cc: ziglang-0.17.1-py3-none-macosx_13_0_x86_64.whl checked
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+base and disks after 145 s
+prepared after 145 s
+ROW java           4.53 4.64 2.20 | guest: start 1.861935 process-1 1.482150 init 1.574352 mounted 1.863757 services 1.873655 data 1.897558 net 1.983 agent start 1.901304 listen 1.904446 now 1.909177
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER basics: 5 MB on disk
+LAYER basics: made in 2 s
+== basics 
+PASS gzip 0.00 s: 
+PASS tar-gz 0.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 1.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 1.00 s: t.txt
+PASS zstd 1.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 1.00 s: t.txt
+PASS zip 1.00 s: 
+PASS make 0.00 s: made
+PASS rsync 0.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 1.00 s: 
+PASS install 0.00 s: 
+PASS timeout 1.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed
+LAYER java: 195 MB on disk
+LAYER java: made in 15 s
+== java 
+PASS version 1.00 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+PASS javac 2.00 s: 
+PASS run 0.00 s: ba7816bf 500500
+PASS jar 1.00 s: 
+PASS run-jar 0.00 s: ba7816bf 500500
+PASS image 4.00 s: ba7816bf 500500
+FAIL fonts status 1
+  | #
+PASS https 5.00 s: 200
+DONE 7 passed, 1 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+[exit 0 after 206 s]

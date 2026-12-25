@@ -1,0 +1,11 @@
+PASS version 0.00 s: InstalledDir: /Volumes/clt/CommandLineTools/usr/bin
+PASS objective-c 1.00 s: 
+PASS run-objective-c 1.00 s: abc
+PASS c++ 1.00 s: 
+PASS run-c++ 0.00 s: 42
+PASS swift 55.00 s: 
+PASS run-swift 0.00 s: 123 /a
+PASS make 0.00 s: made
+PASS xcrun 1.00 s: /Volumes/uvmwork/tmp/uvm-layer-test.b1JuM2/a
+PASS sign 0.00 s: 
+DONE 10 passed, 0 failed

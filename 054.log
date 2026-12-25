@@ -1,0 +1,181 @@
+== 54
+prepared after 0 s
+67108864 ./basics.img 4294967296 ./chrome.img 5368709120 ./clt.img 1610612736 ./firefox.img 268435456 ./git.img 536870912 ./homebrew.img 536870912 ./java.img 268435456 ./macports.img 1073741824 ./new-cocoapods.img 1073741824 ./new-fastlane.img 536870912 ./node.img 2684354560 ./playwright.img 4294967296 ./vscode.img 8589934592 ./work-apple.img 8589934592 ./work-browsers.img 8589934592 ./work-java.img 8589934592 ./work-lane.img 8589934592 ./work-pods.img 8589934592 ./work-ports.img 8589934592 ./work-web.img 8589934592 ./work-why.img 536870912 ./zed.img 
+ROW why            2.50 2.78 2.73 | guest: start 2.085624 process-1 1.631782 init 1.764128 mounted 2.088614 services 2.105900 data 2.154713 net 2.275 agent start 2.161147 listen 2.167643 now 2.173451
+kcboot: kext list 222462 bytes, was 4326396 (44 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+=== glyphs
+glyphs 1 87 91
+CoreGraphics: 1 11 0 982 1071 of 2048
+CoreText: 0.0751953 0 6.71289 7.32129
+status 0
+glyphs 1 87 91
+CoreGraphics: 1 11 0 982 1071 of 2048
+CoreText: 0.00537109 0 0.479492 0.522949
+status 0
+=== java
+/bin/bash: line 1:    30 Abort trap: 6           java -Djava.awt.headless=true Draw.java > out.txt 2>&1
+siginfo: si_signo: 11 (SIGSEGV), si_code: 1 (SEGV_MAPERR), si_addr: 0x0000000000000000
+
+Registers:
+RAX=0xaaaaaaaaaaaaaaaa, RBX=0x0000700008149d10, RCX=0x0000000000000003, RDX=0x0000000000000001
+Registers:
+RAX=0xaaaaaaaaaaaaaaaa, RBX=0x0000700008149d10, RCX=0x0000000000000003, RDX=0x0000000000000001
+RSP=0x0000700008149400, RBP=0x00007000081498c0, RSI=0x0000000000000000, RDI=0x00007000081494d8
+R8 =0x0000700008149fd0, R9 =0x0000000000000000, R10=0x0000000023200000, R11=0x00000000000007fb
+R12=0x0000000000000000, R13=0x0000700008149fd0, R14=0x0000000000000001, R15=0x0000700008149de0
+RIP=0x00007ff8210b49d5, EFLAGS=0x0000000000010206, ERR=0x0000000000000004
+  TRAPNO=0x000000000000000e
+
+
+Register to memory mapping:
+
+RAX=0xaaaaaaaaaaaaaaaa is an unknown value
+RBX=0x0000700008149d10 is pointing into the stack for thread: 0x00007f7ea181fa00
+RCX=0x0000000000000003 is an unknown value
+RDX=0x0000000000000001 is an unknown value
+RSP=0x0000700008149400 is pointing into the stack for thread: 0x00007f7ea181fa00
+RBP=0x00007000081498c0 is pointing into the stack for thread: 0x00007f7ea181fa00
+RSI=0x0 is null
+RDI=0x00007000081494d8 is pointing into the stack for thread: 0x00007f7ea181fa00
+R8 =0x0000700008149fd0 is pointing into the stack for thread: 0x00007f7ea181fa00
+R9 =0x0 is null
+R10=0x0000000023200000 is an unknown value
+R11=0x00000000000007fb is an unknown value
+R12=0x0 is null
+Instructions: (pc=0x00007ff8210b49d5)
+  0x00007ff8210b48d5:   89 ff 4c 89 f6 e8 85 7a 18 00 4d 01 fe 48 8b 33
+  0x00007ff8210b48e5:   48 8b 53 08 48 29 f2 49 29 d7 4c 89 ff e8 d5 7b
+  0x00007ff8210b48f5:   18 00 48 8b 3b 48 8b 43 10 4c 89 3b 4c 89 73 08
+  0x00007ff8210b4905:   4c 89 6b 10 48 85 ff 74 49 49 39 fc 0f 96 c1 48
+=== node
+/bin/bash: line 1:    37 Abort trap: 6           node -e "process.title=\"abc\"; console.log(process.title)"
+status 134
+abc
+with a session: status 0
+=== firefox
+*** You are running in headless mode.
+/bin/bash: line 1:    42 Abort trap: 6           TRACE=$PWD/t.txt DYLD_INSERT_LIBRARIES=$T DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/firefox/stubs DYLD_FALLBACK_LIBRARY_PATH=/Volumes/firefox/stubs:/usr/lib perl -e 'alarm 60; exec @ARGV' $S /Volumes/firefox/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile $HOME/p --screenshot $PWD/a.png file://$PWD/page.html
+status 134
+ls: a.png: No such file or directory
+== firefox ended by signal 6
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  libsystem_c.dylib abort + 126 (0x80476)
+  HIServices _RegisterApplication + 14303 (0x4dfc)
+  HIServices TransformProcessType + 138 (0x9d55)
+  XUL ? + 0 (0x19b560a)
+  XUL uprofiler_get + 3135916 (0x63b258c)
+  XUL uprofiler_get + 3137367 (0x63b2b37)
+  firefox ? + 0 (0x1323)
+  dyld start + 3056 (0x6530)
+  message of /libsystem_c.dylib: abort() called
+  message of /HIServices: _RegisterApplication(), unable to get application ASN from launchservicesd, and this application requires an ASN, so aborting.  error=#-1.
+
+=== webkit
+/Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:    55 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+status 134
+== Playwright ended by signal 6
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  libsystem_c.dylib abort + 126 (0x80476)
+  HIServices _RegisterApplication + 14303 (0x4dfc)
+  HIServices GetCurrentProcess + 23 (0x1525)
+  AppKit -[NSMenuBarPresentationInstance _getAggregateUIMode:withOptions:] + 141 (0xf898e1)
+  AppKit _NSGetAggregateUIMode + 105 (0xf8a612)
+  AppKit -[NSMenuBarPresentationInstance _isVisible] + 53 (0xf89647)
+  AppKit +[NSMenuBarPresentationInstance _isMenuBarVisible] + 47 (0xf8ca69)
+  AppKit _NSInitializeAppContext + 59 (0x7f8f)
+  AppKit -[NSApplication init] + 748 (0x5c58)
+  AppKit +[NSApplication sharedApplication] + 120 (0x574a)
+  AppKit NSApplicationMain + 412 (0x3e7e)
+  dyld start + 3056 (0x6530)
+  message of /libsystem_c.dylib: abort() called
+  message of /HIServices: _RegisterApplication(), unable to get application ASN from launchservicesd, and this application requires an ASN, so aborting.  error=#-1.
+
+=== playwright, all with a session
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-l6EalK -juggler-pipe -silent
+<launched> pid=61
+[pid=61][err] *** You are running in headless mode.
+[pid=61] <process did exit: exitCode=null, signal=SIGABRT>
+[pid=61] starting temporary directories cleanup
+Call log:
+  - <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-l6EalK -juggler-pipe -silent
+  - <launched> pid=61
+  - [pid=61][err] *** You
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+<launched> pid=63
+[pid=63][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:    70 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+Call log:
+  - <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  - <launched> pid=63
+  - [pid=63][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:    70 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYL
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-defau
+=== chromium by its own name
+/bin/bash: line 1:    98 Trace/BPT trap: 5       DYLD_INSERT_LIBRARIES=$T TRACE=$PWD/t.txt DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/playwright/stubs/$n perl -e "alarm 30; exec @ARGV" $S own/chrome-headless-shell --no-sandbox --disable-gpu --enable-logging=stderr --v=1 --user-data-dir=$HOME/c --dump-dom "data:text/html,<p>42</p>"
+status 133
+== chrome-headless-shell ended by signal 5
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  chrome-headless-shell cxxbridge1$rust_vec$rust_icc$Curve$drop + 357638 (0x24090a6)
+  chrome-headless-shell cxxbridge1$rust_vec$rust_icc$Curve$drop + 356600 (0x2408c98)
+  chrome-headless-shell media$cxxbridge1$205$init_symphonia_decoder + 10126870 (0x3d44af6)
+  chrome-headless-shell media$cxxbridge1$205$init_symphonia_decoder + 10130264 (0x3d45838)
+  dyld start + 3056 (0x6530)
+=== chrome signed again
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+x: resource fork, Finder information, or similar detritus not allowed
+dyld[154]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/uvmwork/gc.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz' (code signature in <F3806389-F49A-35B0-8A89-E
+/bin/bash: line 1:   154 Abort trap: 6           "$a/MacOS/Google Chrome" --version
+status 134
+dyld[155]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/uvmwork/gc.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz' (code signature in <F3806389-F49A-35B0-8A89-E
+cat: t.txt: No such file or directory
+=== macports
+x perl/p5-time-period/
+x perl/p5-time-period/Portfile
+x perl/p5-time-piece/
+x perl/p5-time-piece/Portfile
+x perl/p5-time-progress/
+x perl/p5-time-progress/Portfile
+x perl/p5-time-warp/
+x perl/p5-time-warp/Portfile
+x perl/p5-time-y2038/
+x perl/p5-time-y2038/Portfile
+x perl/p5-time-y2038/files/
+x perl/p5-time-y2038/files/patch-inc-Local-Module-Build.pm.diff
+x perl/p5-timedate/
+x perl/p5-timedate/Portfile
+x perl/p5-tk/
+x perl/p5-tk/Portfile
+x perl/p5-tk/files/
+x perl/p5-tk/files/fix-precedence-warning.patch
+x perl/p5-tk/files/gh-100.patch
+x perl/p5-tk/files/gh-101.patch
+x perl/p5-tk/files/gh-126.patch
+x perl/p5-tk/files/gh-128.patch
+x perl/p5-tk/files/gh-130.patch
+x perl/p5-tk/files/gh-131.patch
+x perl/p5-tk/files/gh-132.patch
+[exit 127 after 228 s]

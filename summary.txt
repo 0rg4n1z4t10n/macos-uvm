@@ -1,0 +1,35 @@
+apple-clt.log:DONE 10 passed, 0 failed
+apple-homebrew.log:DONE 9 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:DONE 8 passed, 0 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:FAIL sync status 1
+ports-macports.log:FAIL search status 1
+ports-macports.log:FAIL install status 1
+ports-macports.log:FAIL jq status 1
+ports-macports.log:DONE 2 passed, 4 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 1
+ports-zed.log:FAIL help status 1
+ports-zed.log:DONE 0 passed, 2 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed

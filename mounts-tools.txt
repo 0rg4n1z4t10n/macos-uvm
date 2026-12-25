@@ -1,0 +1,12 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/cc (hfs, local, read-only)
+/dev/disk1s1 on /Volumes/go (hfs, local)
+/dev/disk2s1 on /Volumes/ruby (hfs, local)
+/dev/disk4s1 on /Volumes/basics (hfs, local, read-only)
+/dev/disk5s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk6s1 on /Volumes/node (hfs, local)
+2.961 disk1s1 on /Volumes/go
+2.997 disk2s1 on /Volumes/ruby
+3.025 disk4s1 on /Volumes/basics
+3.056 disk5s1 on /Volumes/uvmwork
+3.096 disk6s1 on /Volumes/node

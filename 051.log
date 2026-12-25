@@ -1,0 +1,13 @@
+== 51
+prepared after 0 s
+node: node-v26.15.1-darwin-x64.tar.xz checked
+uvm build: status 1
+making the recovery base (macOS 15.8.3 24H241, direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 117.3 s
+booting the recovery VM (vmm)
+last console lines:
+uvm-vmm: uvm's own preparation 0.01 s, uvm-start to the guest agent's answer 4.27 s (try 1)
+uvm: error: agent-timeout: guest agent did not answer within 600 s (agent-unavailable: guest vsock not reachable)
+uvm run: status 3
+uvm: error: not-found: image layer-node:test not found
+[exit 0 after 763 s]

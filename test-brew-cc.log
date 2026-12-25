@@ -1,0 +1,15 @@
+PASS version 1.00 s: InstalledDir: /Volumes/cc/zig
+PASS c 0.00 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 3.00 s: 
+PASS run-c++ 0.00 s: abc
+PASS object 0.00 s: 
+PASS archive 0.00 s: 
+PASS static 22.00 s: 
+PASS run-static 0.00 s: 42
+PASS shared 0.00 s: 
+PASS link-shared 0.00 s: 
+PASS run-shared 0.00 s: 42
+PASS framework 0.00 s: 
+PASS run-framework 0.00 s: 4
+DONE 14 passed, 0 failed

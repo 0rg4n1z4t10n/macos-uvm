@@ -1,0 +1,10 @@
+PASS version 0.00 s: v26.15.1
+PASS javascript 0.00 s: 832040
+PASS sha256 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 1.00 s: 42
+PASS subprocess 0.00 s: hi
+PASS npm-version 0.00 s: 11.21.3
+PASS npm-install 1.00 s: added 2 packages in 853ms
+PASS npm-test 1.00 s: odd
+PASS https 0.00 s: 200
+DONE 9 passed, 0 failed

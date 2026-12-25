@@ -1,0 +1,84 @@
+== 42
+prepared after 0 s
+ROW brew           2.21 2.39 2.34 | guest: start 1.840904 process-1 1.428918 init 1.538104 mounted 1.843131 services 1.853029 data 1.883621 net 1.978 agent start 1.888563 listen 1.892839 now 1.899248
+kcboot: kext list 222462 bytes, was 4326396 (34 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER git: 116 MB on disk
+LAYER git: made in 11 s
+== git 
+PASS version 0.00 s: git version 2.56.1
+PASS lfs-version 0.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 0.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 1.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 3.00 s: 
+DONE 12 passed, 0 failed
+LAYER basics: 5 MB on disk
+LAYER basics: made in 1 s
+== basics 
+PASS gzip 0.00 s: 
+PASS tar-gz 0.00 s: t.txt
+PASS bzip2 0.00 s: 
+PASS tar-bz2 0.00 s: t.txt
+PASS xz 0.00 s: 
+PASS tar-xz 0.00 s: t.txt
+PASS zstd 1.00 s: t.txt                :  5.94%   (   204 KiB =>   12.1 KiB, t.txt.zst) 
+PASS tar-zst 0.00 s: t.txt
+PASS zip 0.00 s: 
+PASS make 0.00 s: made
+PASS rsync 0.00 s: 
+PASS base64 0.00 s: a b
+PASS diff 0.00 s: 
+PASS links 0.00 s: 
+PASS install 0.00 s: 
+PASS timeout 1.00 s: 124
+PASS du 0.00 s: 
+PASS sha256sum 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum 1.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+PASS shasum-c 0.00 s: t.txt: OK
+PASS sudo 0.00 s: 0
+DONE 21 passed, 0 failed
+LAYER cc: 359 MB on disk
+LAYER cc: made in 117 s
+== cc 
+PASS version 1.00 s: InstalledDir: /Volumes/cc/zig
+PASS c 0.00 s: 
+PASS run-c 0.00 s: 42 0
+PASS c++ 3.00 s: 
+PASS run-c++ 0.00 s: abc
+PASS object 0.00 s: 
+PASS archive 0.00 s: 
+PASS static 22.00 s: 
+PASS run-static 0.00 s: 42
+PASS shared 0.00 s: 
+PASS link-shared 0.00 s: 
+PASS run-shared 0.00 s: 42
+PASS framework 0.00 s: 
+PASS run-framework 0.00 s: 4
+DONE 14 passed, 0 failed
+LAYER homebrew: 67 MB on disk
+LAYER homebrew: made in 6 s
+== homebrew 
+PASS setup 0.00 s: Homebrew is in /usr/local
+PASS version 0.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+PASS config 8.00 s: Xcode: N/A
+PASS install-relocatable 10.00 s: 🍺  /usr/local/Cellar/jq/1.8.2: 20 files, 1.2MB
+PASS jq 0.00 s: 2
+PASS install-swift-tool 6.00 s:   /usr/local/etc/bash_completion.d
+PASS xcbeautify 0.00 s: 3.2.1
+PASS list 0.00 s: xcbeautify 3.2.1
+PASS uninstall 1.00 s: Uninstalling /usr/local/Cellar/oniguruma/6.9.10... (15 files, 1.5MB)
+DONE 9 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+[exit 0 after 211 s]

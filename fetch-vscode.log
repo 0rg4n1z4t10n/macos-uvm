@@ -1,0 +1,17 @@
+vscode: VSCode.zip checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 7 constants, 15 classes
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 8 constants, 4 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+QuickLookUI.framework: 1 classes
+StoreKit.framework: 3 classes
+UserNotifications.framework: 9 classes, 3 constants
+Vision.framework: 3 classes, 17 constants

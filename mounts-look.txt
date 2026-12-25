@@ -1,0 +1,5 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk2s1 on /Volumes/basics (hfs, local)
+1.711 disk0s1 on /Volumes/uvmwork
+1.747 disk2s1 on /Volumes/basics

@@ -1,0 +1,55 @@
+FAIL chromium status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable
+  | <launched> pid=222
+  | [pid=222] <process did exit: exitCode=null, signal=SIGTRAP>
+  | [pid=222] starting temporary directories cleanup
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/chromium_headless_shell-1260/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --dis
+  | 
+FAIL firefox status 1
+  | Error: browserType.launch: Failed to launch the browser process.
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-ZNN8dS -juggler-pipe -silent
+  | <launched> pid=239
+  | [pid=239][err] *** You are running in headless mode.
+  | [pid=239] <process did exit: exitCode=null, signal=SIGABRT>
+  | [pid=239] starting temporary directories cleanup
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /Volumes/uvmwork/tmp/playwright_firefoxdev_profile-ZNN8dS -juggler-pipe -silent
+  |   - <launched> pid=239
+  |   - [pid=239][err] *** You are running in headless mode.
+  |   - [pid=239] <process did exit: exitCode=null, signal=SIGABRT>
+  |   - [pid=239] starting temporary directories cleanup
+  |   - [pid=239] <gracefully close start>
+  |   - [pid=239] <kill>
+  |   - [pid=239] <skipped force kill spawnedProcess.killed=false processClosed=true>
+  |   - [pid=239] finished temporary directories cleanup
+  |   - [pid=239] <gracefully close end>
+  | 
+  | 
+FAIL webkit status 1
+  | Error: browserType.launch: Target page, context or browser has been closed
+  | Browser logs:
+  | 
+  | <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  | <launched> pid=256
+  | [pid=256][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   263 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  | Call log:
+  |   - <launching> /Volumes/playwright/browsers/webkit-2413/pw_run.sh --inspector-pipe --headless --no-startup-window
+  |   - <launched> pid=256
+  |   - [pid=256][err] /Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:   263 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+  |   - [pid=256] <gracefully close start>
+  |   - [pid=256] <kill>
+  |   - [pid=256] <will force kill>
+  |   - [pid=256] exception while trying to kill process: Error: kill EPERM
+  |   - [pid=256] <process did exit: exitCode=134, signal=null>
+  |   - [pid=256] starting temporary directories cleanup
+  |   - [pid=256] finished temporary directories cleanup
+  |   - [pid=256] <gracefully close end>
+  | 
+  | 
+DONE 0 passed, 3 failed

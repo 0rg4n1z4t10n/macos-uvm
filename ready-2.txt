@@ -1,0 +1,8 @@
+ready at Fri Dec 25 13:56:56 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J9F20G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 13:54:55 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC ba:d4:77:38:89:ab, gateway MAC 16:9d:99:38:fa:64, public address 13.105.49.132
+look {"host_time": 1798207467.405923, "t": 4.4198, "t_connected": 4.4172, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1671333373, "listenNs": 1674734388, "nowNs": 1679295534}}
+look {"command_ms": 224.8, "status": 0, "t": 4.6451}
+brew {"host_time": 1798207480.991038, "t": 2.2077, "t_connected": 2.2035, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1888562504, "listenNs": 1892839029, "nowNs": 1899247816}}
+brew {"command_ms": 177.3, "status": 0, "t": 2.3855}
+tools {"host_time": 1798207694.04625, "t": 3.2716, "t_connected": 3.2663, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 2857526402, "listenNs": 2865018448, "nowNs": 2875141340}}
+tools {"command_ms": 274.3, "status": 0, "t": 3.5467}

@@ -1,0 +1,41 @@
+== 41
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+base and disks after 436 s
+prepared after 436 s
+ls: mnt/Library/Fonts: No such file or directory ls: mnt/System/Library/Fonts/Supplemental: No such file or directory mnt/System/Library/Fonts: Base 
+ 83M	mnt/System/Library/Fonts
+grep: mnt/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist: No such file or directory
+grep: mnt/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist: No such file or directory
+grep: mnt/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist: No such file or directory
+grep: mnt/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist: No such file or directory
+mnt/System/Library/LaunchDaemons/com.apple.fontmover.plist
+mnt/System/Library/LaunchAgents/com.apple.fontd.useragent.plist
+mnt/System/Library/LaunchAgents/com.apple.FontWorker.plist
+mnt/System/Library/LaunchAgents/com.apple.fontd.useragent.plist
+mnt/System/Library/PrivateFrameworks/FontServices.framework
+mnt/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/com.apple.fontd.sb
+mnt/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/FontRegistryUIAgent.app/Contents/Resources/Base.lproj/FontDownloadWindow.nib
+mnt/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontd
+mnt/usr/share/sandbox/com.apple.fontd.internal.sb
+mnt/usr/share/sandbox/com.apple.fontd.support.sb
+== mnt/System/Library/LaunchAgents/com.apple.fontd.useragent.plist
+<key>EnableTransactions</key><key>Label</key><string>com.apple.xtyped</string><key>MachServices</key><key>com.apple.fonts</key><key>com.apple.fonts.atsbridge</key><key>POSIXSpawnType</key><string>Adaptive</string><key>ProgramArguments</key><string>/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd</string>
+== mnt/System/Library/LaunchDaemons/com.apple.fontmover.plist
+<key>EnablePressuredExit</key><key>Label</key><string>com.apple.fontmover</string><key>MachServices</key><key>com.apple.fontmover</key><key>POSIXSpawnType</key><string>Interactive</string><key>ProgramArguments</key><string>/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontmover</string><string>-d</string>
+families: 180
+Helvetica: Helvetica, 183 pixels
+Menlo: Menlo-Regular, 207 pixels
+the system's: .SFNS-Regular, 175 pixels
+ROW look           4.42 4.65 2.09 | guest: start 1.626271 process-1 1.186062 init 1.310142 mounted 1.628168 services 1.637836 data 1.667581 net 1.774 agent start 1.671333 listen 1.674734 now 1.679296
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+       1
+families: 130
+Helvetica: Helvetica, 183 pixels
+Menlo: Menlo-Regular, 207 pixels
+the system's: .SFNS-Regular, 175 pixels
+own.ttf: Geneva, 192 pixels
+status 0
+[exit 127 after 456 s]

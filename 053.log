@@ -1,0 +1,231 @@
+== 53
+prepared after 0 s
+65856 sudo --preserve-env=UVM_LAYERS_CACHE UVM_VMM_SYSTEM_ID UVM_VMM_SMC UVM_VMM_FRESH_MEMORY UVM_VMM_TRIM UVM_VMM_DROP_CLASSES UVM_VMM_PAGE_CHUNK UVM_VMM_KEXTS UVM_VMM_LINKEDIT UVM_VMM_LOWMEM UVM_VMM_SET UVM_VMM_FAST_IPI UVM_VMM_READ_NOW UVM_VMM_PAGES_LATER UVM_VMM_PAGES_PRIORITY /usr/local/libexec
+65857 /usr/local/libexec/macos-uvm/uvm-vmm-core -A -H -u -w -W -c 4 -m 4096M -s 0:0,hostbridge -s 3,virtio-blk,/Users/runner/Library/Application Support/macos-uvm/tmp/build-e5e6c568/disk.img -s 6,virtio-net -s 8,virtio-blk,/Users/runner/Library/Application Support/macos-uvm/tmp/build-e5e6c568/disks/
+macos-uvm
+67108864 ./basics.img 4294967296 ./chrome.img 5368709120 ./clt.img 1610612736 ./firefox.img 268435456 ./git.img 536870912 ./homebrew.img 536870912 ./java.img 268435456 ./macports.img 1073741824 ./new-cocoapods.img 1073741824 ./new-fastlane.img 536870912 ./node.img 2684354560 ./playwright.img 4294967296 ./vscode.img 8589934592 ./work-apple.img 8589934592 ./work-browsers.img 8589934592 ./work-java.img 8589934592 ./work-lane.img 8589934592 ./work-pods.img 8589934592 ./work-ports.img 8589934592 ./work-web.img 8589934592 ./work-why.img 536870912 ./zed.img 
+ROW why            5.62 6.16 6.11 | guest: start 2.798093 process-1 2.012798 init 2.252626 mounted 2.800472 services 2.822981 data 2.882339 net 3.062 agent start 2.888561 listen 2.896430 now 2.906339
+kcboot: kext list 222462 bytes, was 4326396 (93 ms)
+kcboot: no __LINKEDIT in memory (7 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+=== java
+/bin/bash: line 1:    25 Abort trap: 6           java -Djava.awt.headless=true Draw.java > out.txt 2>&1
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00007ff81ab7f9d5, pid=25, tid=4611
+#
+# JRE version: OpenJDK Runtime Environment Temurin-25.0.5.1+2 (25.0.5.1+2) (build 25.0.5.1+2-LTS)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (25.0.5.1+2-LTS, mixed mode, tiered, compressed oops, compressed class ptrs, g1 gc, bsd-amd64)
+# Problematic frame:
+# C  [CoreText+0xa9d5]  TFont::GetBoundingBoxesForGlyphs(unsigned short const*, CGRect*, long, CTFontOrientation) const+0x57
+#
+# No core dump will be written. Core dumps have been disabled. To enable core dumping, try "ulimit -c unlimited" before starting Java again
+#
+# An error report file with more information is saved as:
+# /Volumes/uvmwork/s/hs_err_pid25.log
+#
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+# The crash happened outside the Java Virtual Machine in native code.
+# See problematic frame for where to report the bug.
+#
+# Problematic frame:
+# C  [CoreText+0xa9d5]  TFont::GetBoundingBoxesForGlyphs(unsigned short const*, CGRect*, long, CTFontOrientation) const+0x57
+#
+# No core dump will be written. Core dumps have been disabled. To enable core dumping, try "ulimit -c unlimited" before starting Java again
+#
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+# The crash happened outside the Java Virtual Machine in native code.
+# See problematic frame for where to report the bug.
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Djava.awt.headless=true --add-modules=ALL-DEFAULT jdk.compiler/com.sun.tools.javac.launcher.SourceLauncher Draw.java
+
+Host: "BHYVE" x86_64 3190 MHz, 4 cores, 6G, Darwin 24.6.0, macOS  ()
+Time: Fri Dec 25 15:44:52 2026 UTC elapsed time: 15.118700 seconds (0d 0h 0m 15s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x00007fa56481c800):  JavaThread "main"             [_thread_in_native, id=4611, stack(0x000070000fdf5000,0x000070000fef5000) (1024K)]
+
+Stack: [0x000070000fdf5000,0x000070000fef5000],  sp=0x000070000fef3400,  free space=1017k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+C  [CoreText+0xa9d5]  TFont::GetBoundingBoxesForGlyphs(unsigned short const*, CGRect*, long, CTFontOrientation) const+0x57
+C  [CoreText+0xa7dc]  CTFontGetBoundingRectsForGlyphs+0xca
+C  [JavaRuntimeSupport+0x16d1]  JRSFontGetBoundingBoxesForGlyphsAndStyle+0x2f
+C  [libawt_lwawt.dylib+0x2736c]  CGGlyphImages_GetGlyphMetrics+0x33c
+C  [libawt_lwawt.dylib+0x269e3]  CGGI_CreateGlyphsAndScanForComplexities+0x233
+C  [libawt_lwawt.dylib+0x2662b]  CGGlyphImages_GetGlyphImagePtrs+0x10b
+C  [libawt_lwawt.dylib+0x5509]  Java_sun_font_CStrike_getGlyphImagePtrsNative+0x79
+j  sun.font.CStrike.getGlyphImagePtrsNative(J[J[II)V+0 java.desktop@25.0.5.1
+j  sun.font.CStrike.getFilteredGlyphImagePtrs([J[II)V+7 java.desktop@25.0.5.1
+j  sun.font.CStrike.getGlyphImagePtrs([I[JI)V+214 java.desktop@25.0.5.1
+j  sun.font.GlyphList.mapChars(Lsun/java2d/loops/FontInfo;I)Z+37 java.desktop@25.0.5.1
+j  sun.font.GlyphList.setFromString(Lsun/java2d/loops/FontInfo;Ljava/lang/String;FF)Z+71 java.desktop@25.0.5.1
+j  sun.java2d.pipe.GlyphListPipe.drawString(Lsun/java2d/SunGraphics2D;Ljava/lang/String;DD)V+155 java.desktop@25.0.5.1
+j  sun.java2d.pipe.ValidatePipe.drawString(Lsun/java2d/SunGraphics2D;Ljava/lang/String;DD)V+17 java.desktop@25.0.5.1
+j  sun.java2d.SunGraphics2D.drawString(Ljava/lang/String;II)V+68 java.desktop@25.0.5.1
+j  Draw.main([Ljava/lang/String;)V+40
+j  java.lang.invoke.LambdaForm$DMH+0x00000001290ac000.invokeStatic(Ljava/lang/Object;Ljava/lang/Object;)V+10 java.base@25.0.5.1
+j  java.lang.invoke.LambdaForm$MH+0x0000000129215400.invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;+33 java.base@25.0.5.1
+j  java.lang.invoke.Invokers$Holder.invokeExact_MT(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;+20 java.base@25.0.5.1
+j  jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;+55 java.base@25.0.5.1
+j  jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;+23 java.base@25.0.5.1
+j  java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;+102 java.base@25.0.5.1
+j  com.sun.tools.javac.launcher.SourceLauncher.execute(Lcom/sun/tools/javac/launcher/MemoryContext;[Ljava/lang/String;)Ljava/lang/Class;+479 jdk.compiler@25.0.5.1
+j  com.sun.tools.javac.launcher.SourceLauncher.run([Ljava/lang/String;[Ljava/lang/String;)Lcom/sun/tools/javac/launcher/Result;+62 jdk.compiler@25.0.5.1
+j  com.sun.tools.javac.launcher.SourceLauncher.main([Ljava/lang/String;)V+14 jdk.compiler@25.0.5.1
+v  ~StubRoutines::call_stub 0x0000000117f50fa6
+V  [libjvm.dylib+0x60d29e]  JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)+0x2de
+V  [libjvm.dylib+0x691eae]  jni_invoke_static(JNIEnv_*, JavaValue*, _jobject*, JNICallType, _jmethodID*, JNI_ArgumentPusher*, JavaThread*)+0x16e
+V  [libjvm.dylib+0x695931]  jni_CallStaticVoidMethod+0x171
+C  [libjli.dylib+0x8fc5]  JavaMain+0x815
+C  [libjli.dylib+0xbc89]  ThreadJavaMain+0x9
+C  [libsystem_pthread.dylib+0x5e05]  _pthread_start+0x73
+C  [libsystem_pthread.dylib+0x1857]  thread_start+0xf
+Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+j  sun.font.CStrike.getGlyphImagePtrsNative(J[J[II)V+0 java.desktop@25.0.5.1
+j  sun.font.CStrike.getFilteredGlyphImagePtrs([J[II)V+7 java.desktop@25.0.5.1
+j  sun.font.CStrike.getGlyphImagePtrs([I[JI)V+214 java.desktop@25.0.5.1
+j  sun.font.GlyphList.mapChars(Lsun/java2d/loops/FontInfo;I)Z+37 java.desktop@25.0.5.1
+j  sun.font.GlyphList.setFromString(Lsun/java2d/loops/FontInfo;Ljava/lang/String;FF)Z+71 java.desktop@25.0.5.1
+j  sun.java2d.pipe.GlyphListPipe.drawString(Lsun/java2d/SunGraphics2D;Ljava/lang/String;DD)V+155 java.desktop@25.0.5.1
+j  sun.java2d.pipe.ValidatePipe.drawString(Lsun/java2d/SunGraphics2D;Ljava/lang/String;DD)V+17 java.desktop@25.0.5.1
+j  sun.java2d.SunGraphics2D.drawString(Ljava/lang/String;II)V+68 java.desktop@25.0.5.1
+j  Draw.main([Ljava/lang/String;)V+40
+j  java.lang.invoke.LambdaForm$DMH+0x00000001290ac000.invokeStatic(Ljava/lang/Object;Ljava/lang/Object;)V+10 java.base@25.0.5.1
+j  java.lang.invoke.LambdaForm$MH+0x0000000129215400.invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;+33 java.base@25.0.5.1
+=== firefox
+*** You are running in headless mode.
+/bin/bash: line 1:    32 Abort trap: 6           DYLD_INSERT_LIBRARIES=$T TRACE=$PWD/t.txt DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/firefox/stubs DYLD_FALLBACK_LIBRARY_PATH=/Volumes/firefox/stubs:/usr/lib perl -e "alarm 60; exec @ARGV" /Volumes/firefox/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile "$HOME/p" --screenshot "$PWD/a.png" "file://$PWD/page.html"
+== firefox ended by signal 6
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  libsystem_c.dylib abort + 126 (0x80476)
+  LaunchServices _Z23CFBetterGetBooleanValuePKvb.cold.1 + 0 (0x2262ab)
+  LaunchServices ___Z17GetOurLSSessionIDv_block_invoke + 75 (0x4a15c)
+  libdispatch.dylib _dispatch_client_callout + 6 (0x179fc)
+  libdispatch.dylib _dispatch_once_callout + 20 (0x38ed)
+  LaunchServices _Z20NormalizeLSSessionID11LSSessionID + 72 (0x3f29)
+  LaunchServices _LSCopyMetaApplicationInformationItem + 15 (0xbba4)
+  HIServices _RegisterApplication + 5556 (0x2bd1)
+  HIServices TransformProcessType + 138 (0x9d55)
+  XUL ? + 0 (0x19b560a)
+  XUL uprofiler_get + 3135916 (0x63b258c)
+  XUL uprofiler_get + 3137367 (0x63b2b37)
+  firefox ? + 0 (0x1323)
+  dyld start + 3056 (0x6530)
+  message of /libsystem_c.dylib: abort() called
+  message of /LaunchServices: LaunchServices: GetOurLSSessionIDInit() SessionGetInfo( callerSecuritySession, ... ) returned noErr but securitySessionID == noSecuritySession, vers=277872640 uid=0 euid=0 (cf rdar://problem/7970758
+=== chrome
+dyld[36]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz' (code signature in <F3806389-F49A-35B0-8A89-E77A07CF9832> '/Volumes/chrome/stubs/Quartz.framework/Versions/A/Quartz' not valid for use in process: mapped file has no cdhash, completely unsigned? Code has to be at least ad-hoc signed.)
+/bin/bash: line 1:    36 Abort trap: 6           chrome --version
+=== playwright chromium
+/bin/bash: line 1:    45 Trace/BPT trap: 5       DYLD_INSERT_LIBRARIES=$T TRACE=$PWD/t.txt DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/playwright/stubs/$n DYLD_FALLBACK_LIBRARY_PATH=/Volumes/playwright/stubs/$n:/usr/lib perl -e "alarm 40; exec @ARGV" ${d}chrome-headless-shell.real --no-sandbox --disable-gpu --user-data-dir=$HOME/c --dump-dom "data:text/html,<p>42</p>"
+== chrome-headless-shell.real ended by signal 5
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  chrome-headless-shell.real cxxbridge1$rust_vec$rust_icc$Curve$drop + 357638 (0x24090a6)
+  chrome-headless-shell.real cxxbridge1$rust_vec$rust_icc$Curve$drop + 356600 (0x2408c98)
+  chrome-headless-shell.real media$cxxbridge1$205$init_symphonia_decoder + 10126870 (0x3d44af6)
+  chrome-headless-shell.real media$cxxbridge1$205$init_symphonia_decoder + 10130264 (0x3d45838)
+  dyld start + 3056 (0x6530)
+=== playwright webkit
+#!/usr/bin/env bash
+export DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/playwright/stubs/webkit-2413 DYLD_FALLBACK_LIBRARY_PATH=/Volumes/playwright/stubs/webkit-2413:/usr/lib
+
+# When run from the source tree, the WebKit checkout is the repository root.
+function getWebkitCheckoutPath() {
+  echo "${WK_CHECKOUT_PATH:-$(cd "$SCRIPT_PATH/.." ; pwd -P)}"
+}
+
+function runOSX() {
+  # if script is run as-is
+  WK_CHECKOUT_PATH=$(getWebkitCheckoutPath)
+  if [[ -f "${SCRIPT_PATH}/EXPECTED_BUILDS" && -d "$WK_CHECKOUT_PATH/WebKitBuild/Release/Playwright.app" ]]; then
+    DYLIB_PATH="$WK_CHECKOUT_PATH/WebKitBuild/Release"
+  elif [[ -d $SCRIPT_PATH/Playwright.app ]]; then
+    DYLIB_PATH="$SCRIPT_PATH"
+  elif [[ -d $SCRIPT_PATH/WebKitBuild/Release/Playwright.app ]]; then
+    DYLIB_PATH="$SCRIPT_PATH/WebKitBuild/Release"
+  else
+    echo "Cannot find a Playwright.app in neither location" 1>&2
+    exit 1
+  fi
+  PLAYWRIGHT="$DYLIB_PATH/Playwright.app/Contents/MacOS/Playwright"
+  DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+}
+
+function runLinux() {
+  # if script is run as-is
+  GIO_DIR="";
+  LD_PATH="";
+  BUNDLE_DIR="";
+  DEPENDENCIES_FOLDER="WebKitBuild/DependenciesGTK";
+  MINIBROWSER_FOLDER="minibrowser-gtk";
+  BUILD_FOLDER="WebKitBuild/GTK";
+  if [[ "$*" == *--headless* ]]; then
+    DEPENDENCIES_FOLDER="WebKitBuild/DependenciesWPE";
+    MINIBROWSER_FOLDER="minibrowser-wpe";
+    BUILD_FOLDER="WebKitBuild/WPE";
+  fi
+  # Setting extra environment variables like LD_LIBRARY_PATH or WEBKIT_INJECTED_BUNDLE_PATH
+  # is only needed when calling MiniBrowser from the build folder. The MiniBrowser from
+  # the zip bundle wrapper already sets itself the needed env variables.
+  WK_CHECKOUT_PATH=$(getWebkitCheckoutPath)
+  if [[ -d $SCRIPT_PATH/$MINIBROWSER_FOLDER ]]; then
+    MINIBROWSER="$SCRIPT_PATH/$MINIBROWSER_FOLDER/MiniBrowser"
+  elif [[ -d $WK_CHECKOUT_PATH/$BUILD_FOLDER ]]; then
+    LD_PATH="$WK_CHECKOUT_PATH/$DEPENDENCIES_FOLDER/Root/lib:$WK_CHECKOUT_PATH/$BUILD_FOLDER/Release/bin"
+    GIO_DIR="$WK_CHECKOUT_PATH/$DEPENDENCIES_FOLDER/Root/lib/gio/modules"
+    BUNDLE_DIR="$WK_CHECKOUT_PATH/$BUILD_FOLDER/Release/lib"
+    MINIBROWSER="$WK_CHECKOUT_PATH/$BUILD_FOLDER/Release/bin/MiniBrowser"
+  elif [[ -f $SCRIPT_PATH/MiniBrowser ]]; then
+    MINIBROWSER="$SCRIPT_PATH/MiniBrowser"
+  elif [[ -d $SCRIPT_PATH/$BUILD_FOLDER ]]; then
+    LD_PATH="$SCRIPT_PATH/$DEPENDENCIES_FOLDER/Root/lib:$SCRIPT_PATH/$BUILD_FOLDER/Release/bin"
+    GIO_DIR="$SCRIPT_PATH/$DEPENDENCIES_FOLDER/Root/lib/gio/modules"
+    BUNDLE_DIR="$SCRIPT_PATH/$BUILD_FOLDER/Release/lib"
+    MINIBROWSER="$SCRIPT_PATH/$BUILD_FOLDER/Release/bin/MiniBrowser"
+  else
+    echo "Cannot find a MiniBrowser.app in neither location" 1>&2
+    exit 1
+  fi
+
+  if [[ -n "$GIO_DIR" ]]; then
+    export GIO_EXTRA_MODULES="$GIO_DIR"
+  fi
+
+  if [[ -n "$LD_PATH" ]]; then
+    export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$LD_PATH"
+  fi
+
+  if [[ -n "$BUNDLE_DIR" ]]; then
+    export WEBKIT_INJECTED_BUNDLE_PATH="$BUNDLE_DIR"
+  fi
+
+  WEBKIT_FORCE_COMPLEX_TEXT="1" "$MINIBROWSER" "$@"
+}
+
+SCRIPT_PATH="$(cd "$(dirname "$0")" ; pwd -P)"
+if [[ "$(uname)" == "Darwin" ]]; then
+  runOSX "$@"
+elif [[ "$(uname)" == "Linux" ]]; then
+  runLinux "$@"
+else
+  echo "ERROR: cannot run on this platform!" 1>&2
+  exit 1;
+fi
+/Volumes/playwright/browsers/webkit-2413/pw_run.sh: line 9:    58 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+== Playwright ended by signal 6
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  libsystem_c.dylib abort + 126 (0x80476)
+  LaunchServices _Z23CFBetterGetBooleanValuePKvb.cold.1 + 0 (0x2262ab)
+=== macports
+uvmctl: timed out
+[exit 127 after 206 s]

@@ -1,0 +1,65 @@
+== 57
+prepared after 0 s
+ROW chrome         4.66 5.14 5.08 | guest: start 3.986293 process-1 3.210993 init 3.426645 mounted 3.996942 services 4.017093 data 4.175771 net 4.420 agent start 4.185730 listen 4.197315 now 4.212722
+kcboot: kext list 222462 bytes, was 4326396 (68 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+=== macports
+--->  Updating the ports tree
+Synchronizing local ports tree from https://distfiles.macports.org/ports.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0  126M    0  511k    0     0   312k      0  0:06:54  0:00:01  0:06:53  312k  1  126M    1 1583k    0     0   599k      0  0:03:36  0:00:02  0:03:34  600k  4  126M    4 6399k    0     0  1762k      0  0:01:13  0:00:03  0:01:10 1764k  9  126M    9 11.7M    0     0  2595k      0  0:00:49  0:00:04  0:00:45 2597k 11  126M   11 14.8M    0
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   156  100   156    0     0  29082      0 --:--:-- --:--:-- --:--:-- 31200
+--->  Computing dependencies for jq
+--->  Dependencies to be installed: oniguruma6
+Error: Binary-only mode requested with no usable archive sites configured
+Error: Unable to execute port jq: Binary-only mode requested with no usable archive sites configured
+
+real	0m0.529s
+user	0m0.280s
+sys	0m0.272s
+/bin/bash: /opt/local/bin/jq: No such file or directory
+=== chrome
+
+real	1m14.640s
+user	0m0.061s
+sys	1m13.031s
+signed Google Chrome Helper (Alerts)
+signed Google Chrome Helper (Aperitif Alerts)
+signed Google Chrome Helper (Aperitif GPU)
+signed Google Chrome Helper (Aperitif Renderer)
+signed Google Chrome Helper (Aperitif)
+signed Google Chrome Helper (GPU)
+signed Google Chrome Helper (Renderer)
+signed Google Chrome Helper
+signed GoogleSoftwareUpdate
+signed GoogleSoftwareUpdateAgent
+signed GoogleUpdater
+signed Google Chrome
+/bin/bash: line 1:    94 Trace/BPT trap: 5       perl -e "alarm 60; exec @ARGV" "$c" --version
+status 133
+== Google Chrome ended by signal 5
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  Google Chrome Framework ChromeMain + 41572278 (0x27a8eb6)
+  Google Chrome Framework ChromeMain + 41571017 (0x27a89c9)
+  Google Chrome Framework ChromeMain + 591 (0x394f)
+  Google Chrome main + 9 (0x5a9)
+  dyld start + 3056 (0x6530)
+== Google Chrome ended by signal 6
+  libsystem_platform.dylib _sigtramp + 29 (0x331d)
+  libsystem_c.dylib abort + 126 (0x80476)
+  HIServices _RegisterApplication + 14303 (0x4dfc)
+  HIServices TransformProcessType + 138 (0x9d55)
+  Google Chrome Framework ChromeMain + 146817968 (0x8c07ab0)
+  Google Chrome Framework ChromeMain + 146816816 (0x8c07630)
+  Google Chrome Framework ChromeMain + 1047 (0x3b17)
+  Google Chrome main + 9 (0x5a9)
+  dyld start + 3056 (0x6530)
+  message of /libsystem_c.dylib: abort() called
+  message of /HIServices: _RegisterApplication(), unable to get application ASN from launchservicesd, and this application requires an ASN, so aborting.  error=#-1.
+
+[exit 127 after 288 s]

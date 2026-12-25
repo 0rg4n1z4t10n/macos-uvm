@@ -1,0 +1,12 @@
+PASS node 2.00 s: 42
+PASS version 0.00 s: x64
+PASS extensions 2.00 s: [1225/151909.100848:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2
+FAIL install-extension status 1
+  | [1225/151910.222573:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2147409622)
+  | Installing extensions...
+  | (node:231) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+  | (Use `Code --trace-deprecation ...` to show where the warning was created)
+  | Installing extension 'editorconfig.editorconfig'...
+  | Error while installing extension editorconfig.editorconfig: Signature verification failed with 'Untrusted' error.
+  | Failed Installing Extensions: editorconfig.editorconfig
+DONE 3 passed, 1 failed

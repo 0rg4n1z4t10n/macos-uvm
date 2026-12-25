@@ -1,0 +1,46 @@
+== 46
+prepared after 14 s
+ROW lane           5.80 6.10 6.04 | guest: start 3.718651 process-1 2.174227 init 2.824185 mounted 3.722450 services 3.746378 data 3.802993 net 4.038 agent start 3.810469 listen 3.819643 now 3.829965
+kcboot: kext list 222462 bytes, was 4326396 (187 ms)
+kcboot: no __LINKEDIT in memory (21 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER fastlane: 535 MB on disk
+LAYER fastlane: FAILED, status 1
+10:   }
+11: 
+12:   return !!argv[argc];
+13: }
+14: 
+15: int t(void) { ; return 0; }
+/* end */
+
+--------------------
+
+have_header: checking for syslog.h... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <syslog.h>
+/* end */
+
+--------------------
+
+have_func: checking for openlog()... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-prot
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+pods-git.log:DONE 12 passed, 0 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+[exit 0 after 262 s]

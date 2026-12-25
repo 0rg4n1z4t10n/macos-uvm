@@ -1,0 +1,3 @@
+java: OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz checked
+CoreMIDI.framework: 15 functions, 4 constants
+JavaRuntimeSupport.framework: 23 functions, 6 of our own

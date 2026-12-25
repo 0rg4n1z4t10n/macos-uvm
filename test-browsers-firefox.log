@@ -1,0 +1,12 @@
+PASS version 2.00 s: Mozilla Firefox 162.0.2
+FAIL screenshot status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    57 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --window-size 400,300 --screenshot "$PWD/shot.png" "file://$PWD/page.html"
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    73 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --screenshot "$PWD/web.png" https://example.com
+  | bash: web.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+DONE 1 passed, 2 failed

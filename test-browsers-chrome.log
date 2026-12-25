@@ -1,0 +1,21 @@
+layers/chrome/../tools/lib.sh: line 7:   107 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL version status 134
+  | dyld[107]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+FAIL script status 1
+  | dyld[121]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+FAIL screenshot status 2
+  | dyld[136]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+  | bash: line 1:   136 Abort trap: 6           chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/Volumes/uvmwork/tmp/uvm-layer-test.sHAfEq/p --window-size=400,300 --screenshot=/Volumes/uvmwork/tmp/uvm-layer-test.sHAfEq/shot.png file:///Volumes/uvmwork/tmp/uvm-layer-test.s
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 1
+  | dyld[152]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+DONE 0 passed, 4 failed

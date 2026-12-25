@@ -1,0 +1,55 @@
+== 55
+prepared after 3 s
+ROW java           3.78 4.24 4.18 | guest: start 2.805774 process-1 1.983263 init 2.159165 mounted 2.808182 services 2.914508 data 3.319079 net 3.696 agent start 3.345018 listen 3.355443 now 3.413500
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER java: 195 MB on disk
+LAYER java: made in 26 s
+== java 
+PASS version 1.00 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+PASS javac 2.00 s: 
+PASS run 0.00 s: ba7816bf 500500
+PASS jar 1.00 s: 
+PASS run-jar 0.00 s: ba7816bf 500500
+PASS image 1.00 s: ba7816bf 500500
+PASS fonts 4.00 s: drawn
+PASS https 2.00 s: 200
+DONE 8 passed, 0 failed
+apple-clt.log:DONE 10 passed, 0 failed
+apple-homebrew.log:DONE 9 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:DONE 8 passed, 0 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:FAIL sync status 1
+ports-macports.log:FAIL search status 1
+ports-macports.log:FAIL install status 1
+ports-macports.log:FAIL jq status 1
+ports-macports.log:DONE 2 passed, 4 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 1
+ports-zed.log:FAIL help status 1
+ports-zed.log:DONE 0 passed, 2 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 55 s]

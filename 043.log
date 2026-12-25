@@ -1,0 +1,56 @@
+== 43
+prepared after 0 s
+ROW tools          3.27 3.55 3.49 | guest: start 2.794448 process-1 2.195247 init 2.361272 mounted 2.797922 services 2.808711 data 2.852994 net 2.994 agent start 2.857526 listen 2.865018 now 2.875141
+kcboot: kext list 222462 bytes, was 4326396 (40 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER node: 236 MB on disk
+LAYER node: made in 19 s
+== node 
+PASS version 0.00 s: v26.15.1
+PASS javascript 0.00 s: 832040
+PASS sha256 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+PASS worker 1.00 s: 42
+PASS subprocess 0.00 s: hi
+PASS npm-version 0.00 s: 11.21.3
+PASS npm-install 1.00 s: added 2 packages in 853ms
+PASS npm-test 1.00 s: odd
+PASS https 0.00 s: 200
+DONE 9 passed, 0 failed
+LAYER go: 265 MB on disk
+LAYER go: made in 63 s
+== go 
+PASS version 0.00 s: go version go1.27.5 darwin/amd64
+PASS build 67.00 s: 
+PASS run 0.00 s: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 6765
+PASS test 26.00 s: ok  	hello	0.056s
+PASS vet 13.00 s: 
+PASS user 0.00 s: root
+PASS https 0.00 s: 200
+PASS install 2.00 s: go: downloading golang.org/x/example v0.0.0-20250915201037-7f05d217867b
+PASS cgo 51.00 s: 42
+DONE 9 passed, 0 failed
+LAYER ruby: 71 MB on disk
+LAYER ruby: made in 6 s
+== ruby 
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 0.00 s: ok
+PASS fiddle 1.00 s: 5
+PASS user 0.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 7.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 16.00 s: 2 gems installed
+PASS gem-c-runs 0.00 s: 0.3e1
+DONE 11 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+[exit 0 after 293 s]

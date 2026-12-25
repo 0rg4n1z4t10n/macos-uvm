@@ -1,0 +1,90 @@
+== 49
+prepared after 74 s
+ROW ports          2.79 3.03 2.96 | guest: start 2.280240 process-1 1.762013 init 1.893764 mounted 2.284228 services 2.302414 data 2.344260 net 2.466 agent start 2.347725 listen 2.354330 now 2.363455
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER macports: 32 MB on disk
+LAYER macports: made in 6 s
+== macports 
+PASS setup 2.00 s: 
+PASS version 1.00 s: Version: 2.12.7
+FAIL sync status 1
+  | --->  Updating the ports tree
+  | Error: Extracting https://distfiles.macports.org/ports.tar.gz failed (can't read "verboseflag": no such variable)
+  | port sync failed: Synchronization of 1 source failed
+FAIL search status 1
+  | Warning: Can't open index file for source: https://distfiles.macports.org/ports.tar.gz
+  | Error: search for name jq failed: No index(es) found! Have you synced your port definitions? Try running 'port selfupdate'.
+  | No match for jq found
+FAIL install status 1
+  | Error: Port jq not found
+FAIL jq status 1
+  | -: /opt/local/bin/jq: No such file or directory
+  | 
+DONE 2 passed, 4 failed
+LAYER zed: 234 MB on disk
+LAYER zed: made in 9 s
+== zed 
+FAIL version status 1
+  | Error: Running Zed as root or via sudo is unsupported.
+  |        Doing so (even once) may subtly break things for all subsequent non-root usage of Zed.
+  |        It is untested and not recommended, don't complain when things break.
+  |        If you wish to proceed anyways, set `ZED_ALLOW_ROOT=true` in your environment.
+FAIL help status 1
+  | Error: Running Zed as root or via sudo is unsupported.
+  |        Doing so (even once) may subtly break things for all subsequent non-root usage of Zed.
+  |        It is untested and not recommended, don't complain when things break.
+  |        If you wish to proceed anyways, set `ZED_ALLOW_ROOT=true` in your environment.
+DONE 0 passed, 2 failed
+LAYER vscode: 1488 MB on disk
+LAYER vscode: made in 196 s
+== vscode 
+PASS node 2.00 s: 42
+PASS version 0.00 s: x64
+PASS extensions 2.00 s: [1225/151909.100848:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2
+FAIL install-extension status 1
+  | [1225/151910.222573:ERROR:electron/shell/common/mac/codesign_util.cc:149] SecCodeCheckValidity: Error Domain=NSOSStatusErrorDomain Code=-2147409622 "(null)" (-2147409622)
+  | Installing extensions...
+  | (node:231) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+  | (Use `Code --trace-deprecation ...` to show where the warning was created)
+  | Installing extension 'editorconfig.editorconfig'...
+  | Error while installing extension editorconfig.editorconfig: Signature verification failed with 'Untrusted' error.
+  | Failed Installing Extensions: editorconfig.editorconfig
+DONE 3 passed, 1 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:FAIL sync status 1
+ports-macports.log:FAIL search status 1
+ports-macports.log:FAIL install status 1
+ports-macports.log:FAIL jq status 1
+ports-macports.log:DONE 2 passed, 4 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 1
+ports-zed.log:FAIL help status 1
+ports-zed.log:DONE 0 passed, 2 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 380 s]

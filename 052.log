@@ -1,0 +1,11 @@
+== 52
+prepared after 0 s
+67108864 ./basics.img 4294967296 ./chrome.img 5368709120 ./clt.img 1610612736 ./firefox.img 268435456 ./git.img 536870912 ./homebrew.img 536870912 ./java.img 268435456 ./macports.img 1073741824 ./new-cocoapods.img 1073741824 ./new-fastlane.img 536870912 ./node.img 2684354560 ./playwright.img 4294967296 ./vscode.img 8589934592 ./work-apple.img 8589934592 ./work-browsers.img 8589934592 ./work-java.img 8589934592 ./work-lane.img 8589934592 ./work-pods.img 8589934592 ./work-ports.img 8589934592 ./work-web.img 536870912 ./zed.img 
+why: not started
+another VM is still running, not starting a second one
+ROW why            - - - | guest: agent 
+grep: vm-why/vmm.err: No such file or directory
+last lines of why:
+tail: vm-why/serial.log: No such file or directory
+cat: vm-why/vmm.err: No such file or directory
+[exit 1 after 109 s]

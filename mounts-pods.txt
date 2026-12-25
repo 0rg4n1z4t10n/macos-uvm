@@ -1,0 +1,9 @@
+tmpfs on /System/Volumes/Data (tmpfs, local)
+/dev/disk0s1 on /Volumes/uvmwork (hfs, local)
+/dev/disk2s1 on /Volumes/cocoapods (hfs, local)
+/dev/disk4s1 on /Volumes/basics (hfs, local, read-only)
+/dev/disk3s1 on /Volumes/git (hfs, local, read-only)
+3.403 disk0s1 on /Volumes/uvmwork
+3.488 disk2s1 on /Volumes/cocoapods
+3.557 disk4s1 on /Volumes/basics
+3.631 disk3s1 on /Volumes/git

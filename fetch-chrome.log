@@ -1,0 +1,17 @@
+chrome: googlechrome.dmg checked
+AVFAudio.framework: 3 classes, 2 constants
+AVFoundation.framework: 10 classes, 17 constants
+AuthenticationServices.framework: 14 classes, 6 constants
+CoreHaptics.framework: 4 classes, 5 constants
+CoreMIDI.framework: 14 functions, 4 constants
+CoreML.framework: 9 classes
+CoreMediaIO.framework: 1 functions
+ForceFeedback.framework: 9 functions
+GameController.framework: 4 classes, 8 constants
+LocalAuthenticationEmbeddedUI.framework: 1 classes
+MediaPlayer.framework: 3 classes, 8 constants
+MetalKit.framework: no symbols
+Quartz.framework: no symbols
+SafariServices.framework: 1 classes
+UserNotifications.framework: 8 classes, 4 constants
+Vision.framework: 3 classes, 17 constants

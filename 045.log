@@ -1,0 +1,62 @@
+== 45
+prepared after 10 s
+ROW pods           3.41 3.62 3.53 | guest: start 2.870346 process-1 2.352983 init 2.491970 mounted 2.872748 services 2.884730 data 2.920467 net 3.035 agent start 2.925799 listen 2.932026 now 2.936918
+kcboot: kext list 222462 bytes, was 4326396 (70 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER git: 116 MB on disk
+LAYER git: made in 23 s
+== git 
+PASS version 1.00 s: git version 2.56.1
+PASS lfs-version 0.00 s: git-lfs/3.8.1 (GitHub; darwin amd64; go 1.27.3; git a662a6db)
+PASS init 0.00 s: 
+PASS commit 0.00 s: 
+PASS merge 0.00 s:  create mode 100644 b.txt
+PASS log 1.00 s: 3
+PASS rebase-script 0.00 s: 
+PASS lfs-install 1.00 s: Git LFS initialized.
+PASS lfs-pointer 0.00 s: size 100000
+PASS fsck 0.00 s: 
+PASS worktree 0.00 s: 
+PASS https-clone 4.00 s: 
+DONE 12 passed, 0 failed
+LAYER cocoapods: 452 MB on disk
+LAYER cocoapods: FAILED, status 1
+10:   }
+11: 
+12:   return !!argv[argc];
+13: }
+14: 
+15: int t(void) { ; return 0; }
+/* end */
+
+--------------------
+
+have_header: checking for syslog.h... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-protector-strong
+checked program was:
+/* begin */
+1: #include "ruby.h"
+2: 
+3: #include <syslog.h>
+/* end */
+
+--------------------
+
+have_func: checking for openlog()... -------------------- yes
+
+DYLD_LIBRARY_PATH=.:../../../../.. ASAN_OPTIONS=detect_leaks=0 "clang -o conftest -I../../../../../.ext/include/x86_64-darwin24 -I../../../../.././include -I../../../../.././.bundle/gems/syslog-0.2.0/ext/syslog -D_XOPEN_SOURCE -D_DARWIN_C_SOURCE -D_DARWIN_UNLIMITED_SELECT -D_REENTRANT   -fstack-prot
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+pods-git.log:DONE 12 passed, 0 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+[exit 0 after 213 s]

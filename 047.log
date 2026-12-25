@@ -1,0 +1,66 @@
+== 47
+prepared after 66 s
+ROW browsers       3.13 3.33 3.28 | guest: start 2.419682 process-1 1.797363 init 1.949355 mounted 2.422535 services 2.437058 data 2.481330 net 2.609 agent start 2.485941 listen 2.490706 now 2.497839
+kcboot: kext list 222462 bytes, was 4326396 (77 ms)
+kcboot: no __LINKEDIT in memory (9 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER firefox: 542 MB on disk
+LAYER firefox: made in 70 s
+== firefox 
+PASS version 2.00 s: Mozilla Firefox 162.0.2
+FAIL screenshot status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    57 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --window-size 400,300 --screenshot "$PWD/shot.png" "file://$PWD/page.html"
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 2
+  | *** You are running in headless mode.
+  | bash: line 1:    73 Abort trap: 6           firefox --headless --no-remote --profile "$PWD/p" --screenshot "$PWD/web.png" https://example.com
+  | bash: web.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+DONE 1 passed, 2 failed
+LAYER chrome: 772 MB on disk
+LAYER chrome: made in 86 s
+== chrome 
+layers/chrome/../tools/lib.sh: line 7:   107 Abort trap: 6           perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null
+FAIL version status 134
+  | dyld[107]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+FAIL script status 1
+  | dyld[121]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+FAIL screenshot status 2
+  | dyld[136]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+  | bash: line 1:   136 Abort trap: 6           chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/Volumes/uvmwork/tmp/uvm-layer-test.sHAfEq/p --window-size=400,300 --screenshot=/Volumes/uvmwork/tmp/uvm-layer-test.sHAfEq/shot.png file:///Volumes/uvmwork/tmp/uvm-layer-test.s
+  | bash: shot.png: No such file or directory
+  | bash: line 0: [: -gt: unary operator expected
+FAIL https status 1
+  | dyld[152]: Library not loaded: /System/Library/Frameworks/Quartz.framework/Versions/A/Quartz
+  |   Referenced from: <4C4C4486-5555-3144-A17B-CF0CBDBB7610> /Volumes/chrome/GoogleChrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Google Chrome Framework
+  |   Reason: tried: '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Cryptexes/OS/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file), '/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz' (no such file, not in dyld cache), '/Vo
+DONE 0 passed, 4 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+pods-git.log:DONE 12 passed, 0 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+[exit 0 after 246 s]

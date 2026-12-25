@@ -1,0 +1,7 @@
+== 59
+prepared after 0 s
+ROW pods           4.00 4.41 4.35 | guest: start 3.099453 process-1 2.177665 init 2.443542 mounted 3.102103 services 3.140790 data 3.244914 net 3.499 agent start 3.252091 listen 3.282849 now 3.300867
+kcboot: kext list 222462 bytes, was 4326396 (52 ms)
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out

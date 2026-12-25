@@ -1,0 +1,12 @@
+PASS version 0.00 s: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-darwin24]
+PASS ruby 0.00 s: 832040
+PASS modules 0.00 s: ok
+PASS fiddle 1.00 s: 5
+PASS user 0.00 s: root
+PASS gem-version 0.00 s: 3.6.9
+PASS https 0.00 s: 200
+PASS gem-install 1.00 s: 1 gem installed
+PASS bundle 7.00 s: Use `bundle info [gemname]` to see where a bundled gem is installed.
+PASS gem-with-c 16.00 s: 2 gems installed
+PASS gem-c-runs 0.00 s: 0.3e1
+DONE 11 passed, 0 failed

@@ -1,0 +1,71 @@
+== 50
+prepared after 0 s
+ROW apple          2.75 3.19 3.13 | guest: start 2.259293 process-1 1.703853 init 1.856741 mounted 2.262692 services 2.280024 data 2.339601 net 2.590 agent start 2.348271 listen 2.353390 now 2.363184
+kcboot: kext list 222462 bytes, was 4326396 (29 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+LAYER clt: 1354 MB on disk
+LAYER clt: made in 300 s
+== clt 
+PASS version 0.00 s: InstalledDir: /Volumes/clt/CommandLineTools/usr/bin
+PASS objective-c 1.00 s: 
+PASS run-objective-c 1.00 s: abc
+PASS c++ 1.00 s: 
+PASS run-c++ 0.00 s: 42
+PASS swift 55.00 s: 
+PASS run-swift 0.00 s: 123 /a
+PASS make 0.00 s: made
+PASS xcrun 1.00 s: /Volumes/uvmwork/tmp/uvm-layer-test.b1JuM2/a
+PASS sign 0.00 s: 
+DONE 10 passed, 0 failed
+LAYER homebrew: 67 MB on disk
+LAYER homebrew: made in 8 s
+== homebrew 
+PASS setup 0.00 s: Homebrew is in /usr/local
+PASS version 0.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+PASS config 5.00 s: Xcode: N/A
+PASS install-relocatable 8.00 s: 🍺  /usr/local/Cellar/jq/1.8.2: 20 files, 1.2MB
+PASS jq 0.00 s: 2
+PASS install-swift-tool 4.00 s:   /usr/local/etc/bash_completion.d
+PASS xcbeautify 0.00 s: 3.2.1
+PASS list 1.00 s: xcbeautify 3.2.1
+PASS uninstall 1.00 s: Uninstalling /usr/local/Cellar/oniguruma/6.9.10... (15 files, 1.5MB)
+DONE 9 passed, 0 failed
+apple-clt.log:DONE 10 passed, 0 failed
+apple-homebrew.log:DONE 9 passed, 0 failed
+brew-basics.log:DONE 21 passed, 0 failed
+brew-cc.log:DONE 14 passed, 0 failed
+brew-git.log:DONE 12 passed, 0 failed
+brew-homebrew.log:DONE 9 passed, 0 failed
+browsers-chrome.log:FAIL version status 134
+browsers-chrome.log:FAIL script status 1
+browsers-chrome.log:FAIL screenshot status 2
+browsers-chrome.log:FAIL https status 1
+browsers-chrome.log:DONE 0 passed, 4 failed
+browsers-firefox.log:FAIL screenshot status 2
+browsers-firefox.log:FAIL https status 2
+browsers-firefox.log:DONE 1 passed, 2 failed
+java-basics.log:DONE 21 passed, 0 failed
+java-java.log:FAIL fonts status 1
+java-java.log:DONE 7 passed, 1 failed
+pods-git.log:DONE 12 passed, 0 failed
+ports-macports.log:FAIL sync status 1
+ports-macports.log:FAIL search status 1
+ports-macports.log:FAIL install status 1
+ports-macports.log:FAIL jq status 1
+ports-macports.log:DONE 2 passed, 4 failed
+ports-vscode.log:FAIL install-extension status 1
+ports-vscode.log:DONE 3 passed, 1 failed
+ports-zed.log:FAIL version status 1
+ports-zed.log:FAIL help status 1
+ports-zed.log:DONE 0 passed, 2 failed
+tools-go.log:DONE 9 passed, 0 failed
+tools-node.log:DONE 9 passed, 0 failed
+tools-ruby.log:DONE 11 passed, 0 failed
+web-node.log:DONE 9 passed, 0 failed
+web-playwright.log:FAIL chromium status 1
+web-playwright.log:FAIL firefox status 1
+web-playwright.log:FAIL webkit status 1
+web-playwright.log:DONE 0 passed, 3 failed
+[exit 0 after 598 s]

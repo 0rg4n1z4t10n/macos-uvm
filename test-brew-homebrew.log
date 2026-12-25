@@ -1,0 +1,10 @@
+PASS setup 0.00 s: Homebrew is in /usr/local
+PASS version 0.00 s: Homebrew >=4.3.0 (shallow or no git repository)
+PASS config 8.00 s: Xcode: N/A
+PASS install-relocatable 10.00 s: 🍺  /usr/local/Cellar/jq/1.8.2: 20 files, 1.2MB
+PASS jq 0.00 s: 2
+PASS install-swift-tool 6.00 s:   /usr/local/etc/bash_completion.d
+PASS xcbeautify 0.00 s: 3.2.1
+PASS list 0.00 s: xcbeautify 3.2.1
+PASS uninstall 1.00 s: Uninstalling /usr/local/Cellar/oniguruma/6.9.10... (15 files, 1.5MB)
+DONE 9 passed, 0 failed

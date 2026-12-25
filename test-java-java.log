@@ -1,0 +1,9 @@
+PASS version 1.00 s: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+PASS javac 2.00 s: 
+PASS run 0.00 s: ba7816bf 500500
+PASS jar 1.00 s: 
+PASS run-jar 0.00 s: ba7816bf 500500
+PASS image 1.00 s: ba7816bf 500500
+PASS fonts 4.00 s: drawn
+PASS https 2.00 s: 200
+DONE 8 passed, 0 failed
