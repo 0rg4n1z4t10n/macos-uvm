@@ -1,0 +1,14 @@
+04:00:13
+System-wide memory free percentage: 91%
+Pages free:                              701439.
+Pages wired down:                        316104.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi    97Gi    10%    426k  1.0G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+  981  35716   1.6   22:05 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd3768408195
+  402  13896   1.5   23:08 /usr/libexec/findmylocateagent
+  431  22788   1.1   23:07 /usr/libexec/knowledge-agent
+ 3821   1512   0.6   21:05 /bin/bash vmm/ci/live.sh
+  578   2764   0.5   22:45 /usr/libexec/taskgated
+ps: stdout: Broken pipe

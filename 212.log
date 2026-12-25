@@ -1,0 +1,60 @@
+== 212
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-signlog-2  2.29 2.37 2.24 | guest: start 1.816199 pr
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.617 pmap_initialized | 0.790 kernproc | 0.864 gIOCatalogue
+curl: (6) Could not resolve host: ocsp.apple.com
+ocsp.apple.com 000 1.867727
+curl: (6) Could not resolve host: ocsp2.apple.com
+ocsp2.apple.com 000 0.016580
+No network information
+DNS configuration
+
+resolver #1
+  flags    : 
+  reach    : 0x00000000 (Not Reachable)
+
+resolver #2
+  domain   : local
+  -- codesign
+Call graph:
+551 Thread_595   DispatchQueue_1: com.apple.main-thread  (serial)
++ 551 start  (in dyld) + 3056 
++   551 ???  (in codesign)  load address 0x106b4c000 + 0x1d35 
++     551 ???  (in codesign)  load address 0x106b4c000 + 0xa861 
++       551 SecStaticCodeCheckValidityWithErrors  (in Security) + 182 
++         551 Security::CodeSigning::SecStaticCode::staticValidate(unsigned int, Security::CodeSigning::SecRequirement const*)  (in Security) + 309 
++           551 Security::CodeSigning::SecStaticCode::staticValidateCore(unsigned int, Security::CodeSigning::SecRequirement const*)  (in Security) + 
++             551 Security::CodeSigning::CodeDirectory::multipleHashFileData(Security::UnixPlusPlus::FileDesc, unsigned long, std::set<unsigned int>, 
++               550 Security::CodeSigning::scanFileData(Security::UnixPlusPlus::FileDesc, unsigned long, void (void const*, unsigned long) block_point
++               ! 550 Security::UnixPlusPlus::FileDesc::read(void*, unsigned long)  (in Security) + 38 
++               !   550 read  (in libsystem_kernel.dylib) + 10 
++               1 Security::CodeSigning::scanFileData(Security::UnixPlusPlus::FileDesc, unsigned long, void (void const*, unsigned long) block_pointer
++                 1 invocation function for block in Security::CodeSigning::CodeDirectory::multipleHashFileData(Security::UnixPlusPlus::FileDesc, unsi
++                   1 CCDigestUpdate  (in libcommonCrypto.dylib) + 47 
++                     1 ccdigest_update_internal  (in libcorecrypto.dylib) + 292 
++                       1 AccelerateCrypto_SHA256_compress_AVX2  (in libcorecrypto.dylib) + 840 
+551 Thread_596
+551 Thread_597
+Total number in stack (recursive counted multiple, when >=5):
+  -- /usr/libexec/trustd
+Call graph:
+690 Thread_468: Main Thread   DispatchQueue_<multiple>
+690 Thread_483
+  690 _dispatch_sig_thread  (in libdispatch.dylib) + 49 
+    690 _dispatch_sigsuspend  (in libdispatch.dylib) + 36 
+      690 __sigsuspend_nocancel  (in libsystem_kernel.dylib) + 10 
+Total number in stack (recursive counted multiple, when >=5):
+32.21 s
+status 0
+30.68 s
+again: status 0
+       1 /private/tmp/log
+Filtering the log data using "process == "trustd" OR process == "codesign" OR process == "nsurlsessiond""
+[exit 127 after 86 s]

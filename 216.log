@@ -1,0 +1,22 @@
+== 216
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-changed-1  1.94 2.04 1.86 | guest: start 1.478981 pr
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.653 pmap_initialized | 0.849 kernproc | 0.911 gIOCatalogue
+/bin/dd
+/bin/sh: cmp: command not found
+whole: 0
+q: invalid signature (code or signature have been modified)
+In architecture: x86_64
+changed: 1
+/bin/sh: line 1: cmp: command not found
+n: invalid signature (code or signature have been modified)
+In architecture: x86_64
+changed node: 1
+[exit 127 after 33 s]

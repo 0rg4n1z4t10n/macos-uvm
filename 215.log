@@ -1,0 +1,61 @@
+== 215
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfsthree made in 138 s:  "disk": {"volume": "C5307306-7E1B-8B47-A767-9531F445625B", "disk": 2191749120, "files": 4745
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+-rw-r--r--  1 runner  staff  2341 Dec 25 03:59 id.p12
+ROW hfs-setthree-1 2.08 2.20 1.98 | guest: start 1.604682 pr
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.760 pmap_initialized | 0.964 kernproc | 1.024 gIOCatalogue
+com.github.uvm.net com.github.uvm.agent com.apple.trustd com.apple.bsd.dirhelper com.apple.MobileFileIntegrity com.github.uvm.dns 
+codesign -f -s - q: 0.39 s status 0 
+codesign -v q: 0.04 s status 0 
+codesign -v /bin/ls: 0.84 s status 0 
+codesign -v /Volumes/tools/node: 0.57 s status 0 
+codesign -v /Volumes/tools/node: 0.49 s status 0 
+codesign -v -R =anchor apple generic /Volumes/tools/node: 0.51 s status 0 
+codesign -v -R =anchor apple /Volumes/tools/node: 0.56 s status 3 test-requirement: code failed to satisfy specified code requirement(s) 
+spctl -a -t exec /Volumes/tools/node: 0.51 s status 1 /Volumes/tools/node: internal error in Code Signing subsystem 
+codesign -v q: 0.03 s status 0 
+security create-keychain -p x /private/var/tmp/t.keychain: 0.06 s status 206 security: SecKeychainCreate /private/var/tmp/t.keychain: One or more parameters passed to a function were not valid. 
+security unlock-keychain -p x /private/var/tmp/t.keychain: 0.04 s status 206 security: SecKeychainUnlock /private/var/tmp/t.keychain: One or more parameters passed to a function were not valid. 
+security import id.p12 -k /private/var/tmp/t.keychain -P x -T /usr/bin/codesign: 0.06 s status 1 security: SecKeychainItemImport: One or more parameters passed to a function were not valid. 
+security list-keychains -s /private/var/tmp/t.keychain: 0.04 s status 1 security: SecKeychainSetSearchList: One or more parameters passed to a function were not valid. 
+security set-key-partition-list -S apple-tool:,apple: -s -k x /private/var/tmp/t.keychain: 0.05 s status 1 security: SecKeychainUnlock: One or more parameters passed to a function were not valid. 
+security find-identity -p codesigning: 0.06 s status 0  Policy: Code Signing   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+codesign -f -s uvm test signer --keychain /private/var/tmp/t.keychain q: 0.06 s status 1 error: One or more parameters passed to a function were not valid. 
+codesign -dvv q: 0.03 s status 1 q: code object is not signed at all 
+codesign -v q: 0.03 s status 1 q: code object is not signed at all In architecture: x86_64 
+./q: 0.00 s status 0 whole program 
+ROW hfs-setsign-1  2.07 2.14 2.01 | guest: start 1.615311 pr
+kcboot: kext list 222462 bytes, was 4326396 (25 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.614 pmap_initialized | 0.802 kernproc | 0.865 gIOCatalogue
+com.apple.securityd com.github.uvm.net com.apple.systemkeychain com.apple.trustdFileHelper com.github.uvm.agent com.apple.notifyd com.apple.trustd com.apple.bsd.dirhelper com.apple.cfprefsd.xpc.daemon com.apple.MobileFileIntegrity com.github.uvm.dns com.apple.opendirectoryd 
+codesign -f -s - q: 0.75 s status 0 
+codesign -v q: 0.03 s status 0 
+codesign -v /bin/ls: 0.97 s status 0 
+codesign -v /Volumes/tools/node: 0.56 s status 0 
+codesign -v /Volumes/tools/node: 0.48 s status 0 
+codesign -v -R =anchor apple generic /Volumes/tools/node: 0.48 s status 0 
+codesign -v -R =anchor apple /Volumes/tools/node: 0.52 s status 3 test-requirement: code failed to satisfy specified code requirement(s) 
+spctl -a -t exec /Volumes/tools/node: 0.49 s status 1 /Volumes/tools/node: internal error in Code Signing subsystem 
+codesign -v q: 0.02 s status 0 
+security create-keychain -p x /private/var/tmp/t.keychain: 0.52 s status 0 
+security unlock-keychain -p x /private/var/tmp/t.keychain: 0.04 s status 0 
+security import id.p12 -k /private/var/tmp/t.keychain -P x -T /usr/bin/codesign: 0.12 s status 0 1 identity imported. 
+security list-keychains -s /private/var/tmp/t.keychain: 0.04 s status 0 
+security set-key-partition-list -S apple-tool:,apple: -s -k x /private/var/tmp/t.keychain: 0.06 s status 0 uint32>=0x00000001      0x00000016 <uint32>=0x00000001      0x00000017 <uint32>=0x00000001      0x00000018 <uint32>=0x00000001      0x00000019 <uint32>=0x00000001      0x0000001A <uint32>=0x00000001  
+security find-identity -p codesigning: 0.11 s status 0 e Signing   Matching identities   1) D199D5DE75EA870ADFD7FBDCAE8915C2C8E8D711 "uvm test signer" (CSSMERR_TP_NOT_TRUSTED)      1 identities found    Valid identities only      0 valid identities found 
+codesign -f -s uvm test signer --keychain /private/var/tmp/t.keychain q: 0.12 s status 0 
+codesign -dvv q: 0.05 s status 0 =embedded Signature size=1617 Authority=uvm test signer Signed Time=24 Dec 2026 at 7:59:56 PM Info.plist=not bound TeamIdentifier=not set Sealed Resources=none Internal requirements count=1 size=80 
+codesign -v q: 0.03 s status 0 
+./q: 0.04 s status 0 whole program 
+[exit 127 after 185 s]

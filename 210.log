@@ -1,0 +1,193 @@
+== 210
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfslater made in 95 s:  "disk": {"volume": "692F210E-E1CD-89CF-B6DA-A0EF1433C0E2", "disk": 2191761408, "files": 47451
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+237M	tools
+Identifier=node CodeDirectory v=20500 size=974736 flags=0x10000(runtime) hashes=30450+7 location=embedded TeamIdentifier=HX7739G8FX 
+Identifier=apphost-55554944947e52f5a9193b61aa41565deea0a2a7 CodeDirectory v=20400 size=873 flags=0x2(adhoc) hashes=21+2 location=embedded TeamIdentifier=not set 
+Identifier=com.apple.git CodeDirectory v=20400 size=27537 flags=0x2000(library-validation) hashes=855+2 location=embedded TeamIdentifier=59GAB85EFG 
+ROW hfs-signsecure-1 6.57 6.77 6.36 | guest: start 5.531721 
+kcboot: kext list 222462 bytes, was 4326396 (57 ms)
+kcboot: no __LINKEDIT in memory (5 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.608 pmap_initialized | 1.924 kernproc | 2.034 gIOCatalogue
+com.apple.bsd.dirhelper.plist com.apple.cfprefsd.xpc.daemon.plist com.apple.configd.plist com.apple.containermanagerd.system.plist com.apple.coreservicesd.plist com.apple.diskarbitrationd.plist com.apple.diskimagesiod.plist com.apple.diskimagesiod.ram.plist com.apple.diskimagesiod.spb.plist com.apple.distnoted.xpc.daemon.plist com.apple.hdiejectd.plist com.apple.installer.instlogd.plist com.apple.kernelmanagerd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.mobile.usermanagerd.plist com.apple.MobileFileIntegrity.plist com.apple.notifyd.plist com.apple.ocspd.plist com.apple.opendirectorydInstaller.plist com.apple.recoverylogd.plist com.apple.secinitd.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.storagekitd.plist com.apple.syslogd.plist com.apple.systemkeychain.plist com.apple.taskgated.plist com.apple.tccd.system.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist com.apple.UserEventAgent-System.plist com.github.uvm.agent.plist com.github.uvm.dns.plist com.github.uvm.net.plist == plain
+codesign -f -s - q: status 0, 1 
+codesign -v q: status 0, 1 
+codesign -v /bin/ls: status 1, 0 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+codesign -v /Volumes/tools/node: status 1, 0 /Volumes/tools/node: invalid signature (code or signature have been modified) In architecture: x86_64 
+codesign -d --verbose=2 /Volumes/tools/node: status 0, 1 0450+7 location=embedded Signature size=8986 Authority=(unavailable) Info.plist=not bound TeamIdentifier=HX7739G8FX Runtime Version=15.0.0 Sealed Resources=none Internal requirements count=1 size=164 
+security find-identity: status 0, 1  Policy: X.509 Basic   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+security list-keychains: status 1, 0 security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid. 
+codesign -v /Volumes/tools/node: status 1, 0 /Volumes/tools/node: invalid signature (code or signature have been modified) In architecture: x86_64 
+== launchd, secure
+codesign -f -s - q: status 0, 1 
+codesign -v q: status 0, 1 
+codesign -v /bin/ls: status 0, 1 
+codesign -v /Volumes/tools/node: waits after 5 s
+  -- codesign
+ 0x7ff838407000 -     0x7ff8384116d3  libGL.dylib (21.1.2) <FBF4389F-E642-3916-A64B-6114F5DF28BD> /System/Libr
+ 0x7ff838d0f000 -     0x7ff838d65d27  com.apple.opencl (5.5 - 5.5) <56AFC05D-B20A-3F73-B9A1-47031E5F27A1> /Sys
+ 0x7ff8394d9000 -     0x7ff8395978d4  com.apple.ExtensionFoundation (97 - 97) <4E1DF9F7-BB8A-36A5-9211-744DB3D
+ 0x7ff91a86b000 -     0x7ff91a8ba267  com.apple.AppleKeyStore (1.0 - 1.0) <0712A4B5-A7B5-3735-8ED9-9F7D5BF94B3
+ 0x7ff91a8bb000 -     0x7ff91a8d2b5e  com.apple.private.AppleMobileFileIntegrity-fmk (1.0 - 1) <7D5ABD2F-3275-
+ 0x7ff91ae22000 -     0x7ff91af413cf  com.apple.CollectionsInternal (1.1.0 - 103.5) <FF4277F7-6505-320C-B8B1-1
+ 0x7ff91b424000 -     0x7ff91b424773  com.apple.FontServices (1.0 - 1) <A5D1B544-03CC-3F2E-AFDC-D5237C41842B> 
+ 0x7ff91b778000 -     0x7ff91b7cfcd9  MessageSecurity (115.100.9) <43F38A11-7DD7-3244-BFA2-3BBB4B00A3A1> /Syst
+ 0x7ff91b8b5000 -     0x7ff91b96ffbf  com.apple.ParsingInternal (0.0.1 - 103.5) <F764CCD4-DE7E-38CD-B0D6-DED2C
+ 0x7ff91b970000 -     0x7ff91b98f006  com.apple.accessibility.PhotosensitivityProcessing (1.0 - 1) <96F2511A-2
+ 0x7ff91ba8d000 -     0x7ff91baf8f7f  com.apple.ProDisplayLibrary (9.4.6 - 9.4.6) <B16E902B-3D92-3175-9E6E-C4D
+ 0x7ff91bb02000 -     0x7ff91bb0ae0f  com.apple.ReflectionInternal (1.0.0 - 103.5) <246417A0-7815-3484-AD69-E2
+ 0x7ff91bb0b000 -     0x7ff91bb206af  com.apple.RuntimeInternal (1.0.0 - 103.5) <3AE6C11E-BD1D-301F-BEF4-F665A
+ 0x7ff91c057000 -     0x7ff91c080f5f  com.apple.security.SwiftASN1Internal (1.0 - 1) <118D9F32-80D7-3AB4-A6C9-
+ 0x7ff91c8d3000 -     0x7ff91c9722af  libAppleArchive.dylib (423.100.6.701.1) <9B047B55-1CDF-37D2-8677-F309F4A
+ 0x7ff91c979000 -     0x7ff91c984ae8  libCoreEntitlements.dylib (69.100.2) <3782F7AB-AEE9-31B8-B32F-6902D980A5
+ 0x7ff91ca87000 -     0x7ff91ca8e707  libRosetta.dylib (349) <A7484538-A51A-3402-8897-670EEAC80FC9> /usr/lib/l
+ 0x7ff91caaa000 -     0x7ff91cab2ad8  libTLE.dylib (69.100.2) <D3F30CF0-C3DE-362A-955F-DD1C68CDBADF> /usr/lib/
+ 0x7ff91cd14000 -     0x7ff91ce2da4f  libcrypto.46.dylib (107.0.0.699.3) <8552F4EE-8478-3A6A-AEA7-5369E0F7D632
+ 0x7ff91ce38000 -     0x7ff91ce5379f  libhvf.dylib (9) <88562827-1656-392C-85EF-1B3244A2BFD2> /usr/lib/libhvf.
+ 0x7ff91cead000 -     0x7ff91cee51cb  libssl.48.dylib (107.0.0.699.3) <CD841F25-95BF-3C89-9774-7414DEA7EEBE> /
+ 0x7ff91d068000 -     0x7ff91d07a587  libswiftDistributed.dylib (6.1.2 - 6.1.2.1.102) <938336AD-49E6-36F4-A45C
+ 0x7ff91d07b000 -     0x7ff91d088cd7  libswiftObservation.dylib (6.1.2 - 6.1.2.1.102) <72A0600D-829B-33C1-B67C
+ 0x7ff91d089000 -     0x7ff91d09309f  libswiftRegexBuilder.dylib (6.1.2 - 6.1.2.1.102) <E0470F1D-7890-33F6-923
+ 0x7ff91d094000 -     0x7ff91d09d217  libswiftSynchronization.dylib (6.1.2 - 6.1.2.1.102) <A40A407D-655B-3797-
+ 0x7ff91d09e000 -     0x7ff91d0b571f  libswiftSystem.dylib (64) <A62C3EE7-DF58-3DC8-8CF2-46F714A4D6D0> /usr/li
+ 0x7ff91d0f7000 -     0x7ff91d0f99f3  libswift_Builtin_float.dylib (6.1.2 - 6.1.2.1.102) <61B4D6E8-83F8-3EF0-B
+ 0x7ff91d0fa000 -     0x7ff91d15fe07  libswift_Concurrency.dylib (6.1.2 - 6.1.2.1.102) <5E9A0824-B885-3F55-BD6
+ 0x7ff91d195000 -     0x7ff91d24256f  libswift_RegexParser.dylib (6.1.2 - 6.1.2.1.102) <A41298BA-CB8D-341D-AAF
+ 0x7ff91d243000 -     0x7ff91d2c4e3f  libswift_StringProcessing.dylib (6.1.2 - 6.1.2.1.102) <CB1D24F7-6A23-38E
+ 0x7ff91d2c8000 -     0x7ff91d2c932f  libswift_errno.dylib (310.100.8.0.1) <929354FA-5411-378A-88B2-C6013EDFBF
+ 0x7ff91d2ca000 -     0x7ff91d2cc7f7  libswift_math.dylib (310.100.8.0.1) <B8409739-F23A-364B-9D40-DA63B618036
+ 0x7ff91d2cd000 -     0x7ff91d2cd5ad  libswift_signal.dylib (310.100.8.0.1) <BCF64B51-F85D-3508-BE0B-A41E5118C
+ 0x7ff91d2ce000 -     0x7ff91d2cebdf  libswift_stdio.dylib (310.100.8.0.1) <A17F5118-843D-31C7-9F5A-05EE2D74D3
+ 0x7ff91d2cf000 -     0x7ff91d2cf797  libswift_time.dylib (310.100.8.0.1) <7EB27BF2-E46F-3756-92D0-B48EE0D1466
+ 0x7ff91d2d0000 -     0x7ff91d2d0707  libswiftsys_time.dylib (310.100.8.0.1) <3A41360D-A016-3885-BB73-27CEFEAC
+ 0x7ff91d2d1000 -     0x7ff91d2d194f  libswiftunistd.dylib (310.100.8.0.1) <A705C0EF-52EC-330F-A9A8-A7823267A8
+ 0x7ff91d42a000 -     0x7ff91d42e023  libsystem_darwindirectory.dylib (122) <E73FDFE5-8EB1-33BE-8B80-4668EB16B
+ 0x7ff91d42f000 -     0x7ff91d436323  libsystem_eligibility.dylib (181.140.5) <4F540AE6-9874-342E-AA2A-11F13F5
+ 0x7ff91d437000 -     0x7ff91d43c27f  libsystem_sanitizers.dylib (19) <010EEE9D-BA86-3DBC-A719-667D24CDC50F> /
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+codesign -d --verbose=2 /Volumes/tools/node: status 0, 1 ority Authority=Apple Root CA Timestamp=20 Oct 2026 at 11:25:04 AM Info.plist=not bound TeamIdentifier=HX7739G8FX Runtime Version=15.0.0 Sealed Resources=none Internal requirements count=1 size=164 
+security find-identity: status 0, 1  Policy: X.509 Basic   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+security list-keychains: status 0, 1     "/System/Volumes/Data/Library/Keychains/System.keychain"     "/System/Volumes/Data/Library/Keychains/System.keychain" 
+codesign -v /Volumes/tools/node: waits after 5 s
+Label com.apple.coreservicesd com.apple.storagekitd com.apple.syslogd com.apple.securityd com.apple.UserEventAgent-System com.github.uvm.net com.apple.tccd.system com.apple.kernelmanagerd com.apple.mDNSResponderHelper.reloaded com.apple.authd com.apple.installer.instlogd com.apple.systemkeychain com.apple.configd com.apple.trustdFileHelper com.github.uvm.agent com.apple.notifyd com.apple.trustd com.apple.mDNSResponder.reloaded com.apple.distnoted.xpc.daemon com.apple.bsd.dirhelper com.apple.mobile.usermanagerd com.apple.cfprefsd.xpc.daemon com.apple.MobileFileIntegrity com.github.uvm.dns com.apple.diskarbitrationd com.apple.opendirectoryd 
+ls: /private/var/db/crls: No such file or directory /Library/Keychains/System.keychain-db /private/var/db/mds /private/var/db/SystemPolicyConfiguration /private/var/protected/trustd /System/Library/Keychains/EVRoots.plist /System/Library/Keychains/SystemRootCertificates.keychain /System/Library/Keychains/SystemTrustSettings.plist /System/Library/Security/Certificates.bundle 
+without Label: codesign -v /Volumes/tools/node: waits after 5 s
+Bootstrap failed: 5: Input/output error
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.coreservicesd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.storagekitd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.syslogd: codesign -v /Volumes/tools/node: waits after 5 s
+Bootstrap failed: 5: Input/output error
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.securityd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.UserEventAgent-System: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.tccd.system: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.kernelmanagerd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.mDNSResponderHelper.reloaded: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.authd: codesign -v /Volumes/tools/node: waits after 5 s
+Bootstrap failed: 5: Input/output error
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.installer.instlogd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.systemkeychain: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.configd: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.trustdFileHelper: codesign -v /Volumes/tools/node: waits after 5 s
+codesign -v /Volumes/tools/node: waits after 5 s
+without com.apple.notifyd: codesign -v /Volumes/tools/node: waits after 5 s
+uvmctl: timed out
+ROW hfs-signfree-1 1.99 2.10 1.94 | guest: start 1.483859 pr
+kcboot: kext list 222462 bytes, was 4326396 (48 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.702 pmap_initialized | 0.892 kernproc | 0.953 gIOCatalogue
+com.apple.bsd.dirhelper.plist com.apple.cfprefsd.xpc.daemon.plist com.apple.configd.plist com.apple.containermanagerd.system.plist com.apple.coreservicesd.plist com.apple.diskarbitrationd.plist com.apple.diskimagesiod.plist com.apple.diskimagesiod.ram.plist com.apple.diskimagesiod.spb.plist com.apple.distnoted.xpc.daemon.plist com.apple.hdiejectd.plist com.apple.installer.instlogd.plist com.apple.kernelmanagerd.plist com.apple.logd_helper.plist com.apple.logd_reporter.plist com.apple.logd.plist com.apple.mDNSResponder.plist com.apple.mDNSResponderHelper.plist com.apple.mobile.usermanagerd.plist com.apple.MobileFileIntegrity.plist com.apple.notifyd.plist com.apple.ocspd.plist com.apple.opendirectorydInstaller.plist com.apple.recoverylogd.plist com.apple.secinitd.plist com.apple.security.cryptexd.plist com.apple.securityd.plist com.apple.securityd.system.plist com.apple.storagekitd.plist com.apple.syslogd.plist com.apple.systemkeychain.plist com.apple.taskgated.plist com.apple.tccd.system.plist com.apple.trustd.plist com.apple.trustdFileHelper.plist com.apple.UserEventAgent-System.plist com.github.uvm.agent.plist com.github.uvm.dns.plist com.github.uvm.net.plist == plain
+codesign -f -s - q: status 0, 1 
+codesign -v q: status 0, 1 
+codesign -v /bin/ls: status 1, 0 /bin/ls: CSSMERR_TP_NOT_TRUSTED In architecture: x86_64 
+codesign -v /Volumes/tools/node: status 1, 0 /Volumes/tools/node: invalid signature (code or signature have been modified) In architecture: x86_64 
+codesign -d --verbose=2 /Volumes/tools/node: status 0, 1 0450+7 location=embedded Signature size=8986 Authority=(unavailable) Info.plist=not bound TeamIdentifier=HX7739G8FX Runtime Version=15.0.0 Sealed Resources=none Internal requirements count=1 size=164 
+security find-identity: status 0, 1  Policy: X.509 Basic   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+security list-keychains: status 1, 0 security: SecKeychainCopySearchList: One or more parameters passed to a function were not valid. 
+codesign -v /Volumes/tools/node: status 1, 0 /Volumes/tools/node: invalid signature (code or signature have been modified) In architecture: x86_64 
+== launchd, free
+codesign -f -s - q: status 0, 1 
+codesign -v q: status 0, 1 
+codesign -v /bin/ls: status 0, 1 
+codesign -v /Volumes/tools/node: waits after 5 s
+  -- codesign
+ 0x7ff82c930000 -     0x7ff82c93a6d3  libGL.dylib (21.1.2) <FBF4389F-E642-3916-A64B-6114F5DF28BD> /System/Libr
+ 0x7ff82d238000 -     0x7ff82d28ed27  com.apple.opencl (5.5 - 5.5) <56AFC05D-B20A-3F73-B9A1-47031E5F27A1> /Sys
+ 0x7ff82da02000 -     0x7ff82dac08d4  com.apple.ExtensionFoundation (97 - 97) <4E1DF9F7-BB8A-36A5-9211-744DB3D
+ 0x7ff90ed94000 -     0x7ff90ede3267  com.apple.AppleKeyStore (1.0 - 1.0) <0712A4B5-A7B5-3735-8ED9-9F7D5BF94B3
+ 0x7ff90ede4000 -     0x7ff90edfbb5e  com.apple.private.AppleMobileFileIntegrity-fmk (1.0 - 1) <7D5ABD2F-3275-
+ 0x7ff90f34b000 -     0x7ff90f46a3cf  com.apple.CollectionsInternal (1.1.0 - 103.5) <FF4277F7-6505-320C-B8B1-1
+ 0x7ff90f94d000 -     0x7ff90f94d773  com.apple.FontServices (1.0 - 1) <A5D1B544-03CC-3F2E-AFDC-D5237C41842B> 
+ 0x7ff90fca1000 -     0x7ff90fcf8cd9  MessageSecurity (115.100.9) <43F38A11-7DD7-3244-BFA2-3BBB4B00A3A1> /Syst
+ 0x7ff90fdde000 -     0x7ff90fe98fbf  com.apple.ParsingInternal (0.0.1 - 103.5) <F764CCD4-DE7E-38CD-B0D6-DED2C
+ 0x7ff90fe99000 -     0x7ff90feb8006  com.apple.accessibility.PhotosensitivityProcessing (1.0 - 1) <96F2511A-2
+ 0x7ff90ffb6000 -     0x7ff910021f7f  com.apple.ProDisplayLibrary (9.4.6 - 9.4.6) <B16E902B-3D92-3175-9E6E-C4D
+ 0x7ff91002b000 -     0x7ff910033e0f  com.apple.ReflectionInternal (1.0.0 - 103.5) <246417A0-7815-3484-AD69-E2
+ 0x7ff910034000 -     0x7ff9100496af  com.apple.RuntimeInternal (1.0.0 - 103.5) <3AE6C11E-BD1D-301F-BEF4-F665A
+ 0x7ff910580000 -     0x7ff9105a9f5f  com.apple.security.SwiftASN1Internal (1.0 - 1) <118D9F32-80D7-3AB4-A6C9-
+ 0x7ff910dfc000 -     0x7ff910e9b2af  libAppleArchive.dylib (423.100.6.701.1) <9B047B55-1CDF-37D2-8677-F309F4A
+ 0x7ff910ea2000 -     0x7ff910eadae8  libCoreEntitlements.dylib (69.100.2) <3782F7AB-AEE9-31B8-B32F-6902D980A5
+ 0x7ff910fb0000 -     0x7ff910fb7707  libRosetta.dylib (349) <A7484538-A51A-3402-8897-670EEAC80FC9> /usr/lib/l
+ 0x7ff910fd3000 -     0x7ff910fdbad8  libTLE.dylib (69.100.2) <D3F30CF0-C3DE-362A-955F-DD1C68CDBADF> /usr/lib/
+ 0x7ff91123d000 -     0x7ff911356a4f  libcrypto.46.dylib (107.0.0.699.3) <8552F4EE-8478-3A6A-AEA7-5369E0F7D632
+ 0x7ff911361000 -     0x7ff91137c79f  libhvf.dylib (9) <88562827-1656-392C-85EF-1B3244A2BFD2> /usr/lib/libhvf.
+ 0x7ff9113d6000 -     0x7ff91140e1cb  libssl.48.dylib (107.0.0.699.3) <CD841F25-95BF-3C89-9774-7414DEA7EEBE> /
+ 0x7ff911591000 -     0x7ff9115a3587  libswiftDistributed.dylib (6.1.2 - 6.1.2.1.102) <938336AD-49E6-36F4-A45C
+ 0x7ff9115a4000 -     0x7ff9115b1cd7  libswiftObservation.dylib (6.1.2 - 6.1.2.1.102) <72A0600D-829B-33C1-B67C
+ 0x7ff9115b2000 -     0x7ff9115bc09f  libswiftRegexBuilder.dylib (6.1.2 - 6.1.2.1.102) <E0470F1D-7890-33F6-923
+ 0x7ff9115bd000 -     0x7ff9115c6217  libswiftSynchronization.dylib (6.1.2 - 6.1.2.1.102) <A40A407D-655B-3797-
+ 0x7ff9115c7000 -     0x7ff9115de71f  libswiftSystem.dylib (64) <A62C3EE7-DF58-3DC8-8CF2-46F714A4D6D0> /usr/li
+ 0x7ff911620000 -     0x7ff9116229f3  libswift_Builtin_float.dylib (6.1.2 - 6.1.2.1.102) <61B4D6E8-83F8-3EF0-B
+ 0x7ff911623000 -     0x7ff911688e07  libswift_Concurrency.dylib (6.1.2 - 6.1.2.1.102) <5E9A0824-B885-3F55-BD6
+ 0x7ff9116be000 -     0x7ff91176b56f  libswift_RegexParser.dylib (6.1.2 - 6.1.2.1.102) <A41298BA-CB8D-341D-AAF
+ 0x7ff91176c000 -     0x7ff9117ede3f  libswift_StringProcessing.dylib (6.1.2 - 6.1.2.1.102) <CB1D24F7-6A23-38E
+ 0x7ff9117f1000 -     0x7ff9117f232f  libswift_errno.dylib (310.100.8.0.1) <929354FA-5411-378A-88B2-C6013EDFBF
+ 0x7ff9117f3000 -     0x7ff9117f57f7  libswift_math.dylib (310.100.8.0.1) <B8409739-F23A-364B-9D40-DA63B618036
+ 0x7ff9117f6000 -     0x7ff9117f65ad  libswift_signal.dylib (310.100.8.0.1) <BCF64B51-F85D-3508-BE0B-A41E5118C
+ 0x7ff9117f7000 -     0x7ff9117f7bdf  libswift_stdio.dylib (310.100.8.0.1) <A17F5118-843D-31C7-9F5A-05EE2D74D3
+ 0x7ff9117f8000 -     0x7ff9117f8797  libswift_time.dylib (310.100.8.0.1) <7EB27BF2-E46F-3756-92D0-B48EE0D1466
+ 0x7ff9117f9000 -     0x7ff9117f9707  libswiftsys_time.dylib (310.100.8.0.1) <3A41360D-A016-3885-BB73-27CEFEAC
+ 0x7ff9117fa000 -     0x7ff9117fa94f  libswiftunistd.dylib (310.100.8.0.1) <A705C0EF-52EC-330F-A9A8-A7823267A8
+ 0x7ff911953000 -     0x7ff911957023  libsystem_darwindirectory.dylib (122) <E73FDFE5-8EB1-33BE-8B80-4668EB16B
+ 0x7ff911958000 -     0x7ff91195f323  libsystem_eligibility.dylib (181.140.5) <4F540AE6-9874-342E-AA2A-11F13F5
+ 0x7ff911960000 -     0x7ff91196527f  libsystem_sanitizers.dylib (19) <010EEE9D-BA86-3DBC-A719-667D24CDC50F> /
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+codesign -d --verbose=2 /Volumes/tools/node: status 0, 1 ority Authority=Apple Root CA Timestamp=20 Oct 2026 at 11:25:04 AM Info.plist=not bound TeamIdentifier=HX7739G8FX Runtime Version=15.0.0 Sealed Resources=none Internal requirements count=1 size=164 
+security find-identity: status 0, 1  Policy: X.509 Basic   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+security list-keychains: status 0, 1     "/System/Volumes/Data/Library/Keychains/System.keychain"     "/System/Volumes/Data/Library/Keychains/System.keychain" 
+codesign -v /Volumes/tools/node: waits after 5 s
+Label com.apple.coreservicesd com.apple.storagekitd com.apple.syslogd com.apple.securityd com.apple.UserEventAgent-System com.github.uvm.net com.apple.tccd.system com.apple.kernelmanagerd com.apple.mDNSResponderHelper.reloaded com.apple.authd com.apple.installer.instlogd com.apple.systemkeychain com.apple.configd com.apple.trustdFileHelper com.github.uvm.agent com.apple.notifyd com.apple.trustd com.apple.mDNSResponder.reloaded com.apple.distnoted.xpc.daemon com.apple.bsd.dirhelper com.apple.mobile.usermanagerd com.apple.cfprefsd.xpc.daemon com.apple.MobileFileIntegrity com.github.uvm.dns com.apple.diskarbitrationd com.apple.opendirectoryd 
+ls: /private/var/db/crls: No such file or directory /Library/Keychains/System.keychain-db /private/var/db/mds /private/var/db/SystemPolicyConfiguration /private/var/protected/trustd /System/Library/Keychains/EVRoots.plist /System/Library/Keychains/SystemRootCertificates.keychain /System/Library/Keychains/SystemTrustSettings.plist /System/Library/Security/Certificates.bundle 
+[exit 127 after 451 s]

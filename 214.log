@@ -1,0 +1,27 @@
+== 214
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-signread-1 2.90 3.01 2.82 | guest: start 1.847349 pr
+kcboot: kext list 222462 bytes, was 4326396 (263 ms)
+kcboot: no __LINKEDIT in memory (13 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+1.348 pmap_initialized | 1.558 kernproc | 1.622 gIOCatalogue
+2000 reads of 4096 bytes past the cache: 1.475 s, 737 us each
+2000 reads of 4096 bytes past the cache: 3.224 s, 1612 us each
+200 reads of 65536 bytes past the cache: 0.208 s, 1038 us each
+50 reads of 1048576 bytes past the cache: 0.080 s, 1605 us each
+5.53 s
+2000 reads of 4096 bytes past the cache: 0.003 s, 1 us each
+4.12 s
+node read before, 1: status 0
+0.98 s
+node read before, 2: status 0
+2.05 s
+git: status 0
+8.01 s
+0.88 s
+copy in memory: status 0
+[exit 127 after 44 s]

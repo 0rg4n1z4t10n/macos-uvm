@@ -1,0 +1,38 @@
+== 213
+make: `build/hostfs' is up to date.
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/hfssign made in 52 s:  "disk": {"volume": "6F2C7C19-D891-88A4-9418-9C69E65F78EA", "disk": 2191753216, "files": 47451,
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-signsmall-1 2.15 2.25 1.96 | guest: start 1.589202 p
+kcboot: kext list 222462 bytes, was 4326396 (30 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.772 pmap_initialized | 0.966 kernproc | 1.025 gIOCatalogue
+36:com.apple.securityd 32:com.github.uvm.net -:com.apple.systemkeychain -:com.apple.trustdFileHelper 37:com.github.uvm.agent 39:com.apple.notifyd -:com.apple.trustd 38:com.apple.bsd.dirhelper -:com.apple.cfprefsd.xpc.daemon 33:com.apple.MobileFileIntegrity 34:com.github.uvm.dns 35:com.apple.opendirectoryd 
+curl -sS -m 5 -o /dev/null -w %{http_code} http://ocsp.apple.com/: 0.69 s status 0 403
+codesign -f -s - q: 0.30 s status 0 
+codesign -v q: 0.04 s status 0 
+codesign -v /bin/ls: 1.02 s status 0 
+codesign -v /Volumes/tools/node: 30.43 s status 0 
+codesign -v /Volumes/tools/node: 29.34 s status 0 
+security find-identity: 0.66 s status 0  Policy: X.509 Basic   Matching identities      0 identities found    Valid identities only      0 valid identities found 
+608 Thread_467: Main Thread   DispatchQueue_<multiple>
+36:com.apple.securityd 32:com.github.uvm.net 94:com.apple.systemkeychain 72:com.apple.trustdFileHelper 37:com.github.uvm.agent 39:com.apple.notifyd 71:com.apple.trustd 38:com.apple.bsd.dirhelper 48:com.apple.cfprefsd.xpc.daemon 33:com.apple.MobileFileIntegrity 34:com.github.uvm.dns 35:com.apple.opendirectoryd 
+without com.apple.securityd too
+codesign -v /Volumes/tools/node: 40.40 s status 0 
+codesign -f -s - q: 0.06 s status 0 q: replacing existing signature 
+codesign -v q: 0.02 s status 0 
+without com.apple.systemkeychain too
+codesign -v /Volumes/tools/node: 41.46 s status 0 
+codesign -f -s - q: 0.07 s status 0 q: replacing existing signature 
+codesign -v q: 0.03 s status 0 
+without com.apple.cfprefsd.xpc.daemon too
+codesign -v /Volumes/tools/node: 43.01 s status 0 
+codesign -f -s - q: 0.06 s status 0 q: replacing existing signature 
+codesign -v q: 0.02 s status 0 
+without com.apple.opendirectoryd too
+uvmctl: timed out
+[exit 127 after 307 s]

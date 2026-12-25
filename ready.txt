@@ -1,0 +1,20 @@
+ready at Fri Dec 25 03:39:08 UTC 2026
+HOST macOS 15.8.3, Macmini6,2, serial C02J2377G1HW, UUID 4203018E-580F-C1B5-9525-B745CECA79EB, booted Fri Dec 25 03:36:36 2026, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz, TSC 3192000000, microcode 0, MAC 6a:0e:32:bf:d5:f6, gateway MAC 16:9d:99:18:51:64, public address 13.105.49.150
+hfs-signsecure-1 {"host_time": 1798170144.769442, "t": 6.5739, "t_connected": 6.487, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 5612546075, "listenNs": 5619636901, "nowNs": 5709006042}}
+hfs-signsecure-1 {"command_ms": 197.8, "status": 0, "t": 6.7722}
+hfs-signfree-1 {"host_time": 1798170370.910131, "t": 1.9876, "t_connected": 1.9853, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1520418892, "listenNs": 1522526235, "nowNs": 1527350516}}
+hfs-signfree-1 {"command_ms": 114.2, "status": 0, "t": 2.1024}
+hfs-signlog-1 {"host_time": 1798170407.634454, "t": 2.0772, "t_connected": 2.0771, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1630846302, "listenNs": 1632953194, "nowNs": 1642775235}}
+hfs-signlog-1 {"command_ms": 93.8, "status": 0, "t": 2.1715}
+hfs-signlog-2 {"host_time": 1798170497.434785, "t": 2.2924, "t_connected": 2.2899, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1869341111, "listenNs": 1896960901, "nowNs": 1905533611}}
+hfs-signlog-2 {"command_ms": 75.2, "status": 0, "t": 2.3679}
+hfs-signsmall-1 {"host_time": 1798170665.735076, "t": 2.1525, "t_connected": 2.1516, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1641052418, "listenNs": 1651049565, "nowNs": 1658924925}}
+hfs-signsmall-1 {"command_ms": 94.0, "status": 0, "t": 2.2471}
+hfs-signread-1 {"host_time": 1798170921.903203, "t": 2.8973, "t_connected": 2.8925, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1895060949, "listenNs": 1899209770, "nowNs": 1910554148}}
+hfs-signread-1 {"command_ms": 112.4, "status": 0, "t": 3.0115}
+hfs-setthree-1 {"host_time": 1798171160.638478, "t": 2.0829, "t_connected": 2.08, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1646033951, "listenNs": 1650859840, "nowNs": 1656288669}}
+hfs-setthree-1 {"command_ms": 116.2, "status": 0, "t": 2.1994}
+hfs-setsign-1 {"host_time": 1798171179.883015, "t": 2.0686, "t_connected": 2.0662, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1666720313, "listenNs": 1672152084, "nowNs": 1685614481}}
+hfs-setsign-1 {"command_ms": 73.6, "status": 0, "t": 2.1426}
+hfs-changed-1 {"host_time": 1798171222.890221, "t": 1.9436, "t_connected": 1.9409, "guest": {"event": "ready", "version": 1, "pid": 7, "startNs": 1520465581, "listenNs": 1524735268, "nowNs": 1529177401}}
+hfs-changed-1 {"command_ms": 91.7, "status": 0, "t": 2.0359}

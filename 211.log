@@ -1,0 +1,62 @@
+== 211
+make: `build/hostfs' is up to date.
+/Library/Developer/CommandLineTools/usr/bin/git
+/Users/runner/actions-runner/cached
+/Users/runner/actions-runner/cached/externals/node24/bin/node
+ROW hfs-signlog-1  2.08 2.17 2.01 | guest: start 1.556909 pr
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (14 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+0.710 pmap_initialized | 0.889 kernproc | 0.946 gIOCatalogue
+curl: (6) Could not resolve host: ocsp.apple.com
+ocsp.apple.com 000 1.333402
+curl: (6) Could not resolve host: ocsp2.apple.com
+ocsp2.apple.com 000 0.011181
+Network information
+
+IPv4 network interface information
+   No IPv4 states found
+
+   REACH : flags 0x00000007 (Reachable,Transient Connection,Connection Required)
+
+IPv6 network interface information
+   No IPv6 states found
+
+
+   REACH : flags 0x00000007 (Reachable,Transient Connection,Connection Required)
+DNS configuration
+
+resolver #1
+  flags    : 
+  reach    : 0x00000000 (Not Reachable)
+
+resolver #2
+  domain   : local
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+  -- codesign
+Call graph:
+289 Thread_598   DispatchQueue_1: com.apple.main-thread  (serial)
++ 289 start  (in dyld) + 3056 
++   289 ???  (in codesign)  load address 0x1012fd000 + 0x1d35 
++     289 ???  (in codesign)  load address 0x1012fd000 + 0xa861 
++       289 SecStaticCodeCheckValidityWithErrors  (in Security) + 182 
++         289 Security::CodeSigning::SecStaticCode::staticValidate(unsigned int, Security::CodeSigning::SecRequirement const*)  (in Security) + 309 
++           289 Security::CodeSigning::SecStaticCode::staticValidateCore(unsigned int, Security::CodeSigning::SecRequirement const*)  (in Security) + 
++             289 Security::CodeSigning::CodeDirectory::multipleHashFileData(Security::UnixPlusPlus::FileDesc, unsigned long, std::set<unsigned int>, 
++               289 Security::CodeSigning::scanFileData(Security::UnixPlusPlus::FileDesc, unsigned long, void (void const*, unsigned long) block_point
++                 289 Security::UnixPlusPlus::FileDesc::read(void*, unsigned long)  (in Security) + 38 
++                   289 read  (in libsystem_kernel.dylib) + 10 
+289 Thread_599
+179 Thread_600
+Total number in stack (recursive counted multiple, when >=5):
+sysmon request failed with error: sysmond service not found
+pgrep: Cannot get process list
+37.16 s
+status 0
+31.51 s
+again: status 0
+       1 /private/tmp/log
+Filtering the log data using "process == "trustd" OR process == "codesign" OR process == "nsurlsessiond""
+[exit 127 after 89 s]
