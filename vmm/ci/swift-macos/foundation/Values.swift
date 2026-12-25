@@ -182,11 +182,7 @@ extension Error {
 }
 
 extension Data {
-    public struct SearchOptions: OptionSet, Sendable {
-        public let rawValue: UInt
-        public init(rawValue: UInt) { self.rawValue = rawValue }
-    }
-    public func range(of other: Data, options: SearchOptions = [], in place: Range<Index>? = nil) -> Range<Index>? {
+    public func range(of other: Data, in place: Range<Index>? = nil) -> Range<Index>? {
         let place = place ?? startIndex..<endIndex
         guard !other.isEmpty, place.count >= other.count else { return nil }
         let at = withUnsafeBytes { all in
