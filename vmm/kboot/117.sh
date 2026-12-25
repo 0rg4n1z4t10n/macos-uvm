@@ -1,4 +1,4 @@
-# On macOS 26 (kboot2): the versions thread's patches 0003 to 0008 (112.patch) against today's VMM, kcboot's lines, NETKEY's change and
+# On macOS 26 (kboot2): the patches for older kernels, 0001 to 0011 of claude/project-thread-iwph1p (112.patch), against today's VMM, kcboot's lines, NETKEY's change and
 # starts in turns (115 found them the same on macOS 15); then a SECURE start with NETKEY kept (our net and dns as launchd jobs): a web answer,
 # and a program that runs vmcall gets SIGILL (status 132) while the VM goes on.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"
