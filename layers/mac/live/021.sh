@@ -1,6 +1,5 @@
-# Session 3. Playwright's browsers without a window, with empty stand-ins for the frameworks that recovery lacks.
+# Session 3. Browsers without a window, on empty stand-ins for the frameworks that recovery lacks: Playwright's own, then Firefox and Chrome.
 . "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare || exit 1
-"$L/tools/fetch.sh" playwright x86_64 > log/fetch-playwright.log && "$L/tools/fetch.sh" cc x86_64 > /dev/null && mkdir -p zig && unzip -qo "$L"/cc/files/ziglang-*.whl -d zig && chmod 755 zig/ziglang/zig || exit 1
-"$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-seen.txt" || exit 1
-READY=playwright round web basics node playwright
+round web basics node playwright macports
+round apps basics firefox chrome zed vscode
 summary

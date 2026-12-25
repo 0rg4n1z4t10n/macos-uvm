@@ -3,7 +3,7 @@
 L=$GITHUB_WORKSPACE/layers S=$GITHUB_WORKSPACE/svc-src/vmm/recovery
 mine=$GITHUB_WORKSPACE; GITHUB_WORKSPACE=$mine/vmm-src; . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; GITHUB_WORKSPACE=$mine
 export NET=1 LIMIT=100 CPUS=4 MEM=${MEM:-6G} UVM_LAYERS_CACHE=$OUT/cache
-BASEPATH=/usr/bin:/bin:/usr/sbin:/sbin
+APP=/Volumes/uvmwork/layers/tools/app-install.sh BASEPATH=/usr/bin:/bin:/usr/sbin:/sbin
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 uc() { sudo python3 "$B/uvmctl.py" --vsock "vm-$VM" "$@"; }
 # prepare: the VMM, the base and an empty work disk, once per Mac.
@@ -49,8 +49,17 @@ if m: d["order"] = int(m.group(1))
 print(json.dumps(d))
 P
 }
-size() { case $1 in basics) echo 64 ;; git) echo 256 ;; cc|rust|cocoapods|fastlane) echo 1024 ;; playwright) echo 2560 ;; clt) echo 5120 ;; *) echo 512 ;; esac; }
-download() { if [ "$1" = clt ]; then "$L/clt/copy.sh"; else "$L/tools/fetch.sh" "$1" x86_64; fi; }
+size() { case $1 in basics) echo 64 ;; git) echo 256 ;; cc|rust|cocoapods|fastlane) echo 1024 ;; playwright) echo 2560 ;; clt) echo 5120 ;; chrome|vscode) echo 4096 ;; firefox) echo 1536 ;; *) echo 512 ;; esac; }
+zig() { [ -x zig/ziglang/zig ] || { "$L/tools/fetch.sh" cc x86_64 && mkdir -p zig && unzip -qo "$L"/cc/files/ziglang-*.whl -d zig && chmod 755 zig/ziglang/zig; }; }
+download() {
+  [ "$1" = clt ] && { "$L/clt/copy.sh"; return; }
+  "$L/tools/fetch.sh" "$1" x86_64 || return
+  case $1 in
+    macports) "$L/macports/files.sh" ;;
+    playwright) zig && "$L/playwright/stubs.sh" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-seen.txt" ;;
+    firefox|chrome|vscode|zed) zig && "$L/tools/app-files.sh" "$1" "$PWD/zig/ziglang/zig" --have "$L/base/24H241-seen.txt" ;;
+  esac
+}
 # start NAME LAYER...: a VM with those layers and an empty work disk; NEW is the list of those still to be made.
 start() {
   VM=$1; shift
@@ -58,7 +67,7 @@ start() {
   for l in "$@"; do
     if [ -s "$l.img" ]; then disks+="$OUT/$l.img:ro,"
     else
-      case " basics ${READY:-} " in *" $l "*) ;; *) download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; } ;; esac
+      case " basics " in *" $l "*) ;; *) download "$l" > "log/fetch-$l.log" 2>&1 || { tail -5 "log/fetch-$l.log"; echo "LAYER $l: download failed"; continue; } ;; esac
       disk "new-$l" "$(size "$l")" "$l" || { echo "LAYER $l: no disk"; continue; }
       disks+="$OUT/new-$l.img,"; NEW+=" $l"
     fi
@@ -81,6 +90,10 @@ recipe() {
     cocoapods|fastlane) into "$L/basics/files/x86_64/bin" . "$v/make-bin" &&
       in_layer "$tool" -c 'cd /Volumes/uvmwork/layers/cc && cp -R bin $UVM_DATA/cc-bin && cp stubs.sh $UVM_DATA/ && cp install.sh $UVM_DATA/cc-install.sh' &&
       in_layer "$tool" /Volumes/uvmwork/layers/tools/gems.sh "$tool" "$(if [ "$tool" = cocoapods ]; then echo pod; else echo fastlane; fi)" ;;
+    firefox) in_layer firefox "$APP" firefox firefox Firefox.app/Contents/MacOS/firefox ;;
+    chrome) in_layer chrome "$APP" chrome chrome "GoogleChrome.app/Contents/MacOS/Google Chrome" ;;
+    vscode) in_layer vscode "$APP" vscode code-app VisualStudioCode.app/Contents/MacOS/Electron ;;
+    zed) in_layer zed "$APP" zed zed Zed.app/Contents/MacOS/zed ;;
     basics) in_layer basics -c 'cp -R files/x86_64/. . && mv files /Volumes/uvmwork/basics-files' ;;
     *) in_layer "$tool" -c "for f in bin stubs.sh setup.sh; do [ -e /Volumes/uvmwork/layers/$tool/\$f ] && cp -R /Volumes/uvmwork/layers/$tool/\$f .; done; exec /bin/bash /Volumes/uvmwork/layers/$tool/install.sh" ;;
   esac

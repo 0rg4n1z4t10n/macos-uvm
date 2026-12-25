@@ -20,6 +20,7 @@ fi
     pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
     "$here/playwright/stubs.sh" "${RUNNER_TEMP:-/tmp}/zig/ziglang/zig" --missing "$here/base/24H241-missing.txt"
   fi
+  [ "$tool" = macports ] && { command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null; "$here/macports/files.sh"; }
   case $tool in firefox|chrome|zed|vscode)
     command -v 7z > /dev/null || sudo apt-get install -qq p7zip-full > /dev/null
     [ -d "${RUNNER_TEMP:-/tmp}/zig" ] || pip install -q --target "${RUNNER_TEMP:-/tmp}/zig" ziglang
