@@ -1,4 +1,4 @@
-# Apple's own Command Line Tools from this Mac, for frameworks and Swift, and Homebrew on top of them.
-. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare git || exit 1
-round apple basics git clt homebrew
+# Playwright's browsers without a window, on empty stand-ins for the frameworks that recovery lacks.
+. "$GITHUB_WORKSPACE/layers/mac/rounds.sh"; prepare node playwright || exit 1
+round web basics node playwright
 summary

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Empty stand-ins for Apple's libraries that the base lacks, so that a program which links them starts and can do everything else.
 
-stubs.py --missing LIST | --have LIST  --zig ZIG  OUT FILE...
+stubs.py --missing LIST | --have LIST  --zig ZIG  [--own FOLDER]  OUT FILE...
 
 LIST: names of libraries (X.framework, libx.dylib) or their paths, one per line: those that the base lacks, or all that it has.
 For each missing library that a FILE needs, writes OUT/X.framework/Versions/A/X or OUT/libx.dylib with just the symbols that the files take
-from it. Functions return 0, classes answer every message with 0, constants are strings with their own name. No file or header of
+from it. Functions return 0, classes answer every message with 0, constants are strings with their own name; what FOLDER/X.c defines for X is taken from there. No file or header of
 Apple's is used. The loader finds them with DYLD_FALLBACK_FRAMEWORK_PATH=OUT and DYLD_FALLBACK_LIBRARY_PATH=OUT:/usr/lib,
 which it ignores for programs with a hardened runtime that doesn't allow it.
 """
@@ -97,27 +97,31 @@ def source(symbols):
     return "".join(out)
 
 
-def make(zig, out, arch, path, symbols):
+def make(zig, out, arch, path, symbols, own):
     name = short(path)
+    base = name[:-10] if name.endswith(".framework") else name
+    mine = [os.path.join(own, base + ".c")] if own and os.path.isfile(os.path.join(own, base + ".c")) else []
+    done_there = {"_" + f for p in mine for f in re.findall(r"^\w[\w *]*?[ *](\w+)\(.*\)\n\{", open(p).read(), re.M)}
+    symbols = {s: f for s, f in symbols.items() if s not in done_there}
     folder = os.path.join(out, name, "Versions/A") if name.endswith(".framework") else out
     os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, name[:-10] if name.endswith(".framework") else name)
+    target = os.path.join(folder, base)
     with tempfile.TemporaryDirectory() as d:
         m = os.path.join(d, "stub.m")
         with open(m, "w") as f:
             f.write(source(symbols))
-        done = subprocess.run([zig, "cc", "-target", arch + "-macos.13.0", "-shared", "-Os", "-w", "-Wl,-undefined,dynamic_lookup", "-install_name", path, "-o", os.path.join(d, "stub"), m],
+        done = subprocess.run([zig, "cc", "-target", arch + "-macos.13.0", "-shared", "-Os", "-w", "-Wl,-undefined,dynamic_lookup", "-install_name", path, "-o", os.path.join(d, "stub"), m, *mine],
                               capture_output=True, text=True)
         if done.returncode:
             return "%s: FAILED\n%s" % (name, done.stderr[-1500:])
         os.replace(os.path.join(d, "stub"), target) if os.stat(d).st_dev == os.stat(folder).st_dev else subprocess.run(["cp", os.path.join(d, "stub"), target], check=True)
     kinds = collections.Counter("classes" if "CLASS_$_" in s else "functions" if f else "constants" for s, f in symbols.items())
-    return "%s: %s" % (name, ", ".join("%d %s" % (n, k) for k, n in kinds.items()) or "no symbols")
+    return "%s: %s%s" % (name, ", ".join("%d %s" % (n, k) for k, n in kinds.items()) or "no symbols", ", %d of our own" % len(done_there) if mine else "")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--missing"); ap.add_argument("--have"); ap.add_argument("--zig", default="zig"); ap.add_argument("--arch", default="x86_64")
+    ap.add_argument("--missing"); ap.add_argument("--have"); ap.add_argument("--zig", default="zig"); ap.add_argument("--arch", default="x86_64"); ap.add_argument("--own")
     ap.add_argument("out"); ap.add_argument("files", nargs="+")
     a = ap.parse_args()
     with open(a.missing or a.have) as f:
@@ -144,7 +148,7 @@ def main():
                     needs[name]
     os.makedirs(a.out, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        said = list(pool.map(lambda n: make(a.zig, a.out, a.arch, paths[n], needs[n]), sorted(needs)))
+        said = list(pool.map(lambda n: make(a.zig, a.out, a.arch, paths[n], needs[n], a.own), sorted(needs)))
     print("\n".join(said) or "nothing is missing")
     return any("FAILED" in s for s in said)
 
