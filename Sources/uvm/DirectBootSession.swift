@@ -141,6 +141,7 @@ final class DirectBootSession: @unchecked Sendable {
         }
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
+        if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
                                cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)

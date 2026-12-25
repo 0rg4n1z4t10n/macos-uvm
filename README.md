@@ -117,11 +117,14 @@ uvm push ghcr.io/ORG/hello:1
 - Build steps run in the VM through the agent; every step's layer is cached.
 - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
   except with a network card (`NET=1`), which needs root for now.
-- For speed the guest runs with some of the stock kernel's security checks off:
-  System Integrity Protection, Apple's own signature on the shared library cache
-  (ours replaces it) and others. There is no switch yet to turn them back on for a
-  workload that needs them; it comes once it has been shown to work. Every check is
-  in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
+- For speed the guest runs with some of the stock kernel's security checks off. Code
+  signing checks are off by default: the kernel runs programs whatever their signature,
+  signed by a developer, ad hoc or not at all. `uvm run --code-signing-checks`, or
+  `code-signing-checks: true` in uvm.yaml for every start of an image and its build
+  steps, turns them back on; programs signed by a developer then also need Apple's
+  services in the image (`layer: {services: ...}`). System Integrity Protection, Apple's
+  own signature on the shared library cache and a few others have no switch yet. Every
+  check is in [docs/boot-decisions.md](docs/boot-decisions.md), "Protections that are off by default".
 
 ## Registries
 

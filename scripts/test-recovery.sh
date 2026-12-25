@@ -18,6 +18,46 @@ check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; 
 t() { python3 -c 'import time; print(round(time.time() - '"$1"', 1))'; }
 
 uvm --version
+store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
+# A small one-step layer that can't be read after its build: what the disk looks like, and which change makes it build.
+diagnose() {
+  local img="$store/cache/build-logs/last-layer/uvmdata.img" d v
+  if [ -f "$img" ]; then
+    echo "DIAG: kept layer $(stat -f %z "$img") bytes, $(du -k "$img" | cut -f1) KB allocated"
+    echo "DIAG: GPT header at 512: $(dd if="$img" bs=512 skip=1 count=1 2>/dev/null | head -c 8 | od -An -c | tr -s ' ')"
+    echo "DIAG: nonzero bytes in the first 1 MiB: $(dd if="$img" bs=1m count=1 2>/dev/null | tr -d '\0' | wc -c | tr -d ' ')"
+    echo "DIAG: HFS+ signature at 20480+1024: $(dd if="$img" bs=1 skip=21504 count=2 2>/dev/null | od -An -c | tr -s ' ')"
+    hdiutil imageinfo -format "$img" 2>&1 | sed 's/^/DIAG: /' | head -3
+    cp -c "$img" diag-rw.img && m=$(mktemp -d) &&
+      if hdiutil attach -nobrowse -noverify -imagekey diskimage-class=CRawDiskImage -mountpoint "$m" diag-rw.img > diag-attach.txt 2>&1; then
+        echo "DIAG: attached read-write (journal replayed): $(find "$m" -type f | sed "s|$m||" | sort | tr '\n' ' ')"
+        hdiutil detach -force "$m" > /dev/null 2>&1
+      else
+        echo "DIAG: read-write attach fails too: $(tail -1 diag-attach.txt)"
+      fi
+    rm -f diag-rw.img
+  fi
+  for v in "TRIM=0" "UVM_VMM_CLOCK_LATER= UVM_VMM_KEEP_KLD= UVM_VMM_FRESH_PANIC= UVM_VMM_WHOLE_NEST=" "MORE=1" "DISK=1GiB"; do
+    d=$(mktemp -d); cp "$here/scripts/test-images/$1/uvm.yaml" "$d/"
+    case $v in
+      MORE=1) printf '  - run: sync\n' >> "$d/uvm.yaml" ;;
+      DISK=1GiB) sed -i '' 's/^disk: .*/disk: 1GiB/' "$d/uvm.yaml" ;;
+    esac
+    case $v in MORE=1|DISK=1GiB) e="" ;; *) e=$v ;; esac
+    env $e uvm build --no-cache -t "local/diag-$1" "$d" > diag.log 2>&1 && r=builds || r="fails: $(grep -m1 error diag.log | cut -c1-120)"
+    echo "INFO: $1 with $v $r"
+    uvm rmi "local/diag-$1" > /dev/null 2>&1; rm -rf "$d"
+  done
+}
+
+# First, so that a failure shows early. The first build also makes the base.
+for bad in apple-copy dyld-path; do
+  uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" > "refused-$bad.log" 2>&1; bst=$?
+  uvm push --dry-run "local/refused-$bad" >> "refused-$bad.log" 2>&1; st=$?
+  if [ $bst = 0 ]; then tail -3 "refused-$bad.log"; else cat "refused-$bad.log"; [ "$bad" = apple-copy ] && diagnose "$bad"; fi
+  check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
+  uvm rmi "local/refused-$bad" > /dev/null 2>&1
+done
 t0=$(python3 -c 'import time; print(time.time())')
 uvm build -t local/recovery-test "$here/examples/recovery"; st=$?
 check "build ($(t "$t0") s)" '[ $st = 0 ]'
@@ -31,7 +71,6 @@ cat rebuild.log
 check "cached rebuild ($(t "$t0") s)" '[ $st = 0 ] && grep -q "from cache" rebuild.log'
 fi
 
-store="${UVM_HOME:-$HOME/Library/Application Support/macos-uvm}"
 layer() { find "$store/images" -path "*disks/uvmdata.img" 2>/dev/null | head -1; }
 marker() { f=$(layer); [ -n "$f" ] && LC_ALL=C grep -a -c "UVM-DELETED-MARKER" "$f" || true; }
 
@@ -44,13 +83,6 @@ check "the layer holds exactly the four expected files" '[ "$files" = "/bin/hell
 n=$(marker)
 check "nothing of a deleted file is left in the layer (marker found $n times)" '[ "$n" = 0 ]'
 
-for bad in apple-copy dyld-path; do
-  uvm build -t "local/refused-$bad" "$here/scripts/test-images/$bad" > "refused-$bad.log" 2>&1; bst=$?
-  uvm push --dry-run "local/refused-$bad" >> "refused-$bad.log" 2>&1; st=$?
-  if [ $bst = 0 ]; then tail -3 "refused-$bad.log"; else cat "refused-$bad.log"; ls -la "$store/cache/build-logs/last" 2>/dev/null && tail -30 "$store/cache/build-logs/last"/*/serial.log 2>/dev/null; fi
-  check "push refuses a layer with Apple's files ($bad)" '[ $bst = 0 ] && [ $st != 0 ] && grep -q "apple-file" "refused-$bad.log"'
-  uvm rmi "local/refused-$bad" > /dev/null 2>&1
-done
 fi
 
 if [ "$PUSH" = 1 ] && [ $fail = 0 ]; then
@@ -98,6 +130,17 @@ uvm run -d --name rt "$IMG"; st=$?
 check "run -d" '[ $st = 0 ]'
 out=$(uvm exec rt -- /bin/echo exec-ok 2>&1); st=$?
 check "exec in the running instance" '[ $st = 0 ] && [ "$out" = exec-ok ]'
+node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
+nodejs='console.log("node " + process.version)'
+if [ -n "$node" ]; then
+  uvm cp "$node" rt:/Volumes/uvmwork/node; st=$?
+  t0=$(python3 -c 'import time; print(time.time())')
+  out=$(perl -e 'alarm 60; exec @ARGV' uvm exec rt -- /Volumes/uvmwork/node -e "$nodejs" 2>&1); nst=$?
+  echo "$out"
+  check "the runner's signed Node answers in the VM, without launchd ($(t "$t0") s)" '[ $st = 0 ] && [ $nst = 0 ] && grep -q "^node v" <<< "$out"'
+else
+  check "the runner's signed Node answers in the VM (no Node in ~/actions-runner/cached/externals)" false
+fi
 if full; then
 echo "copied-in-$$" > cp-in.txt
 uvm cp cp-in.txt rt:/Volumes/uvmwork/cp-in.txt; st=$?
@@ -105,20 +148,19 @@ out=$(uvm exec rt -- cat /Volumes/uvmwork/cp-in.txt 2>&1)
 check "cp into the instance (its own writable disk)" '[ $st = 0 ] && [ "$out" = "copied-in-$$" ]'
 uvm cp rt:/Volumes/uvmdata/built.txt cp-out.txt; st=$?
 check "cp out of the instance" '[ $st = 0 ] && grep -q "hello from macOS" cp-out.txt'
-node=$(ls -d ~/actions-runner/cached/externals/node2*/bin/node 2>/dev/null | tail -1)
-if [ -n "$node" ]; then
-  uvm cp "$node" rt:/Volumes/uvmwork/node; st=$?
-  t0=$(python3 -c 'import time; print(time.time())')
-  out=$(perl -e 'alarm 60; exec @ARGV' uvm exec rt -- /Volumes/uvmwork/node -e 'console.log("node " + process.version)' 2>&1); nst=$?
-  echo "$out"
-  check "the runner's signed Node answers in the VM, without launchd ($(t "$t0") s)" '[ $st = 0 ] && [ $nst = 0 ] && grep -q "^node v" <<< "$out"'
-else
-  check "the runner's signed Node answers in the VM (no Node in ~/actions-runner/cached/externals)" false
-fi
 fi
 t0=$(python3 -c 'import time; print(time.time())')
 uvm stop rt; st=$?
 check "stop through the agent ($(t "$t0") s)" '[ $st = 0 ]'
 uvm rm rt
+if [ -n "$node" ]; then
+  uvm run -d --code-signing-checks --name cs "$IMG"; st=$?
+  uvm cp "$node" cs:/Volumes/uvmwork/node
+  out=$(perl -e 'alarm 60; exec @ARGV' uvm exec cs -- /Volumes/uvmwork/node -e "$nodejs" 2>&1); nst=$?
+  echo "$out (exit $nst)"
+  ls=$(uvm exec cs -- /bin/echo apple-ok 2>&1)
+  check "--code-signing-checks: Apple's programs run, the developer-signed Node is refused without Apple's services (exit $nst)" '[ $st = 0 ] && [ "$ls" = apple-ok ] && [ $nst != 0 ] && ! grep -q "^node v" <<< "$out"'
+  uvm stop cs; uvm rm cs
+fi
 uvm ls
 exit $fail

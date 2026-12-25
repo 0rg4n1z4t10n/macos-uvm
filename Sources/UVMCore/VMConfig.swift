@@ -56,6 +56,8 @@ public struct VMConfig: Codable, Equatable, Sendable {
     public var base: BaseImage?
     /// Further disks, attached after disk.img in this order (bundle file disks/NAME.img).
     public var disks: [DiskSpec]
+    /// Recovery base on Intel: the kernel checks programs' code signatures as on a Mac (UVM_VMM_AMFI=1); off by default.
+    public var codeSigningChecks: Bool?
 
     public init(
         cpuCount: Int = 4,
@@ -80,7 +82,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case version, os, arch, hardwareModel, machineIdentifier, cpuCount, memorySize, diskSize,
-             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks
+             macAddress, display, defaultUser, agent, osVersion, osBuild, labels, created, base, disks, codeSigningChecks
     }
 
     public init(from decoder: Decoder) throws {
@@ -103,6 +105,7 @@ public struct VMConfig: Codable, Equatable, Sendable {
         created = try c.decodeIfPresent(Date.self, forKey: .created)
         base = try c.decodeIfPresent(BaseImage.self, forKey: .base)
         disks = try c.decodeIfPresent([DiskSpec].self, forKey: .disks) ?? []
+        codeSigningChecks = try c.decodeIfPresent(Bool.self, forKey: .codeSigningChecks)
     }
 
     /// A locally administered, unicast MAC address in the range Apple uses for VMs.

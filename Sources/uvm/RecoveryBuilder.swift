@@ -43,6 +43,7 @@ final class RecoveryBuilder {
                               defaultUser: "root", agent: true)
         config.arch = Arch.amd64
         config.base = base
+        if manifest.codeSigningChecks { config.codeSigningChecks = true }
         config.osVersion = base.osVersion
         config.osBuild = base.osBuild
         config.disks = [DiskSpec(name: dataDisk, size: dataSize)]
@@ -124,7 +125,17 @@ final class RecoveryBuilder {
             try? FileManager.default.removeItem(at: bundle.diskURL(named: dataDisk))
             try FileManager.default.copyItem(at: clean, to: bundle.diskURL(named: dataDisk))
         }
-        try Self.remake(layer: bundle.diskURL(named: dataDisk), name: dataDisk, size: dataSize, log: log)
+        do {
+            try Self.remake(layer: bundle.diskURL(named: dataDisk), name: dataDisk, size: dataSize, log: log)
+        } catch {
+            let kept = store.paths.cache.appendingPathComponent("build-logs/last-layer", isDirectory: true)
+            try? FileManager.default.removeItem(at: kept)
+            try? FileManager.default.createDirectory(at: kept, withIntermediateDirectories: true)
+            if (try? FileManager.default.copyItem(at: bundle.diskURL(named: dataDisk), to: kept.appendingPathComponent("\(dataDisk).img"))) != nil {
+                log("the layer that could not be read is kept in \(kept.path)")
+            }
+            throw error
+        }
         var final = try bundle.config()
         final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
         try bundle.writeConfig(final)
