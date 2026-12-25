@@ -6,7 +6,7 @@ What `uvm` needs so that a manifest can name any macOS from 10.8 to 26 as its ba
 ## In short
 
 - **Direct from Apple:** the newest version of each major release from 10.8 to 26, and for 11 to 26 the first one too. All 26 files of the table came
-  whole today, in 3 to 9 seconds each (three took 40 seconds to two minutes) on GitHub's Linux machines; 0.4 to 1.4 GB to keep.
+  whole today, in 2 to 21 seconds each (four took 40 seconds to two minutes) on GitHub's Linux machines; 0.4 to 1.4 GB to keep.
 - **Needs a file from the user:** the first versions of 10.8 to 10.15, and other old ones between the first and the last. Apple has taken them down.
 - **Interface:** the spelling that exists, `recovery:VERSION`, taken at its word, a table in `uvm` that knows Apple's address and the SHA-256 for each version, and one
   new command, `uvm recovery add FILE`, for the rest.
