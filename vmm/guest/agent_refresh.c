@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,19 +41,50 @@ static void forget_contents(const char *path)
 	close(fd);
 }
 
+struct refresh_list {
+	const char *mount;
+	int contents;
+	pthread_mutex_t lock;
+	const struct json *next;
+	long n;
+};
+
+static void *refresh_some(void *arg)
+{
+	struct refresh_list *l = arg;
+	char path[PATH_MAX];
+
+	for (;;) {
+		pthread_mutex_lock(&l->lock);
+		const struct json *p = l->next;
+		l->next = p ? p->next : NULL;
+		pthread_mutex_unlock(&l->lock);
+		if (!p)
+			return NULL;
+		const char *name = json_string(p);
+		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", l->mount, name) >= sizeof(path))
+			continue;
+		(l->contents ? forget_contents : forget_name)(path);
+		__atomic_add_fetch(&l->n, 1, __ATOMIC_RELAXED);
+	}
+}
+
+/* Nearly all of the time goes into waiting for the host's answers. */
 static long refresh_at(const char *mount, const struct json *paths, int contents)
 {
-	char path[PATH_MAX];
-	long n = 0;
+	struct refresh_list l = { .mount = mount, .contents = contents, .next = paths ? paths->child : NULL };
+	pthread_t helper[7];
+	int helpers = 0;
 
-	for (const struct json *p = paths ? paths->child : NULL; p; p = p->next) {
-		const char *name = json_string(p);
-		if (!name || (size_t)snprintf(path, sizeof(path), "%s/%s", mount, name) >= sizeof(path))
-			continue;
-		(contents ? forget_contents : forget_name)(path);
-		n++;
-	}
-	return n;
+	pthread_mutex_init(&l.lock, NULL);
+	for (const struct json *p = l.next; p && p->next && helpers < 7; p = p->next)
+		if (start_thread(&helper[helpers], refresh_some, &l) == 0)
+			helpers++;
+	refresh_some(&l);
+	while (helpers > 0)
+		pthread_join(helper[--helpers], NULL);
+	pthread_mutex_destroy(&l.lock);
+	return l.n;
 }
 
 #ifdef __APPLE__
