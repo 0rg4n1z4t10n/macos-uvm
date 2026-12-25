@@ -1,0 +1,57 @@
+{
+ "name": "java x86_64",
+ "mb": 192,
+ "files": 372,
+ "arch": {
+  "x86_64": {
+   "there": [
+    "Accelerate.framework",
+    "AppKit.framework",
+    "ApplicationServices.framework",
+    "AudioToolbox.framework",
+    "AudioUnit.framework",
+    "CFNetwork.framework",
+    "Carbon.framework",
+    "Cocoa.framework",
+    "CoreAudio.framework",
+    "CoreFoundation.framework",
+    "CoreGraphics.framework",
+    "CoreServices.framework",
+    "CoreText.framework",
+    "CoreVideo.framework",
+    "ExceptionHandling.framework",
+    "Foundation.framework",
+    "IOSurface.framework",
+    "Kerberos.framework",
+    "Metal.framework",
+    "OpenGL.framework",
+    "QuartzCore.framework",
+    "Security.framework",
+    "SystemConfiguration.framework",
+    "libSystem.B.dylib",
+    "libc++.1.dylib",
+    "libiconv.2.dylib",
+    "libobjc.A.dylib"
+   ],
+   "missing": [
+    "CoreMIDI.framework",
+    "JavaRuntimeSupport.framework"
+   ],
+   "minos": "13.0",
+   "sign": {
+    "none": 2,
+    "developer JCDTMS22B4 hardened": 73
+   },
+   "programs": 31,
+   "unresolved": []
+  }
+ },
+ "interpreters": {
+  "/bin/bash": 1
+ },
+ "commands": {
+  "/bin/java.bin": "Contents/Home/bin/java",
+  "/bin/java": "Contents/Home/lib/libsaproc.dylib"
+ },
+ "dyld": []
+}
