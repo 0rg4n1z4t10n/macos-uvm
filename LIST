@@ -1,0 +1,26 @@
+-rw-r--r-- 1 runner runner  1460 Dec 25 07:24 app/LICENSES.txt
+-rw-r--r-- 1 runner runner  5583 Dec 25 07:24 app/README.md
+-rw-r--r-- 1 runner runner   232 Dec 25 07:24 app/entitlements.plist
+-rw-r--r-- 1 runner runner 85634 Dec 25 07:24 app/gvproxy-licenses.txt
+-rwxr-xr-x 1 runner runner  1221 Dec 25 07:24 app/sign.sh
+
+app/macOS Boot Test.app:
+total 4
+drwxr-xr-x 5 runner runner 4096 Dec 25 07:24 Contents
+
+out:
+total 1292
+-rwxr-xr-x 1 runner runner 192240 Dec 25 16:18 BootTest
+-rw-r--r-- 1 runner runner   4353 Dec 25 16:18 CodeResources
+-rw-r--r-- 1 runner runner     92 Dec 25 16:18 FROM
+-rw-r--r-- 1 runner runner    602 Dec 25 16:18 Info.plist
+-rw-r--r-- 1 runner runner      0 Dec 25 16:18 LIST
+-rwxr-xr-x 1 runner runner  54248 Dec 25 16:18 hello
+-rwxr-xr-x 1 runner runner 105744 Dec 25 16:18 hostfs
+-rwxr-xr-x 1 runner runner   1221 Dec 25 16:18 sign.sh
+-rwxr-xr-x 1 runner runner 113424 Dec 25 16:18 uvm-base-key
+-rwxr-xr-x 1 runner runner 364720 Dec 25 16:18 uvm-boot-test
+-rwxr-xr-x 1 runner runner 162544 Dec 25 16:18 uvm-init
+-rwxr-xr-x 1 runner runner 163040 Dec 25 16:18 uvm-net
+-rwxr-xr-x 1 runner runner  54576 Dec 25 16:18 uvm-where
+-rwxr-xr-x 1 runner runner  74832 Dec 25 16:18 uvm-window
