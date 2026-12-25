@@ -5,6 +5,7 @@ final class Runner: ObservableObject {
     @Published var text = ""
     @Published var running = false
     private var process: Process?
+    private var last = ""
 
     private var tool: URL { Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/uvm-boot-test") }
 
@@ -16,8 +17,9 @@ final class Runner: ObservableObject {
         p.standardOutput = pipe
         p.standardError = pipe
         text = ""
+        last = arguments.first ?? ""
         running = true
-        let copy = ["report", "open"].contains(arguments.first) ? copyFile(arguments.last! + ".txt") : nil
+        let copy = ["check", "report", "open"].contains(arguments.first) ? copyFile(arguments.last! + ".txt") : nil
         pipe.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil; return }
@@ -39,30 +41,41 @@ final class Runner: ObservableObject {
     }
 
     func stop() { process?.terminate() }
+
+    func saveWhole() {
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
+        let whole = caches.appendingPathComponent("macos-uvm-boot-test/check-whole.txt")
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "macos-boot-test-report.txt"
+        guard panel.runModal() == .OK, let to = panel.url else { return }
+        let more = last == "check" ? (try? String(contentsOf: whole, encoding: .utf8)) ?? "" : ""
+        try? (text + more).write(to: to, atomically: true, encoding: .utf8)
+    }
 }
 
 struct ContentView: View {
     @StateObject private var runner = Runner()
 
     private let facts = [
-        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari downloads 2.5 GB more, once. Nothing is uploaded."),
-        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari, which needs 20 GB free while it makes its disks. Remove Files deletes it."),
+        ("Downloads", "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."),
+        ("Disk", "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."),
         ("Permissions", "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."),
-        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
+        ("Load", "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."),
         ("Report", "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Starts macOS in a small virtual machine and times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
+            Text("Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.")
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 ForEach(facts, id: \.0) { f in
                     GridRow { Text(f.0).bold(); Text(f.1) }
                 }
             }
             HStack {
-                Button("Download and Run") { runner.start(["report"]) }
+                Button("Test Drawing") { runner.start(["check"]) }
                     .keyboardShortcut(.defaultAction).disabled(runner.running)
+                Button("Time Starts") { runner.start(["report"]) }.disabled(runner.running)
                 Menu("Open in the VM") {
                     Button("Terminal") { runner.start(["open", "terminal"]) }
                     Button("Calculator (with Safari's files)") { runner.start(["open", "calculator"]) }
@@ -77,6 +90,7 @@ struct ContentView: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(runner.text, forType: .string)
                 }.disabled(runner.text.isEmpty)
+                Button("Save Whole Report…") { runner.saveWhole() }.disabled(runner.text.isEmpty || runner.running)
                 Button("Remove Files") { runner.start(["clean"]) }.disabled(runner.running)
             }
             ScrollView {

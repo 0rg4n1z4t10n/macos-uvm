@@ -91,6 +91,7 @@ jobs:
           ./macOS Boot Test.app/Contents/Helpers/hostfs
           ./macOS Boot Test.app/Contents/Helpers/uvm-base-key
           ./macOS Boot Test.app/Contents/Helpers/uvm-boot-test
+          ./macOS Boot Test.app/Contents/Helpers/uvm-draw
           ./macOS Boot Test.app/Contents/Helpers/uvm-init
           ./macOS Boot Test.app/Contents/Helpers/uvm-net
           ./macOS Boot Test.app/Contents/Helpers/uvm-where

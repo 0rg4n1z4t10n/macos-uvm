@@ -31,6 +31,7 @@ typedef struct {
     int nsites;
     uint32_t sleep_at, sleep_ms, root_check_at, halt_at; /* likewise, for the places below; 0 if there is none */
     const char *root_volume; /* the UUID of the partition to start from; NULL starts the RAM disk */
+    bool key_storage; /* the tree promises a storage for the key store */
     bool graphics; /* keep the graphics card and its surface mapper in the tree */
     const char *tree_values; /* "node/property=number ...", set last */
 } boot_inputs;
