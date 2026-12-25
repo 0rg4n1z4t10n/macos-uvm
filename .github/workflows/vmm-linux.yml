@@ -1,6 +1,7 @@
 name: vmm-linux
 
-# uvm-vmm on Linux with KVM: device tests, fuzzing, hundreds of starts and our own XNU, started directly.
+# uvm-vmm on Linux with KVM: device tests, fuzzing, load on every device, hundreds of starts and our own XNU,
+# started directly.
 # Every push to a branch that has this file and changes the VMM runs it. "gate" sums it up; a workflow with
 # Mac jobs can call this one ahead of them. It takes about 10 minutes.
 on:
@@ -9,6 +10,7 @@ on:
     paths:
       - 'vmm/hv/**'
       - 'vmm/kvm/**'
+      - 'vmm/hostbase/*'
       - '!vmm/**/*.md'
       - '.github/workflows/vmm-linux.yml'
   workflow_call:
@@ -31,13 +33,17 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libblocksruntime-dev > /dev/null
+          sudo apt-get install -y -qq libblocksruntime-dev hfsprogs > /dev/null
           # More random bits than this are too many for ThreadSanitizer.
           sudo sysctl -q vm.mmap_rnd_bits=28
           clang --version | head -1
           echo "OUT=$RUNNER_TEMP/devices" >> "$GITHUB_ENV"
       - name: Tests
         run: vmm/hv/tests/run.sh plain
+      - name: The base disk of a VM, also written to
+        run: |
+          sudo modprobe hfsplus || { sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null && sudo modprobe hfsplus; }
+          make -s -C vmm/hostbase && python3 vmm/hostbase/test_hostfs.py vmm/hostbase/build/hostfs | tee said && grep -q 'written to by Linux' said
       - name: Tests with the address and undefined behaviour sanitizers
         if: ${{ !cancelled() }}
         run: vmm/hv/tests/run.sh asan
@@ -106,6 +112,31 @@ jobs:
         with:
           name: ${{ github.job }}
           path: ${{ runner.temp }}/tk/**/*.txt
+
+  load:
+    name: load on every device
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - *open-kvm
+      - *build
+      - name: Packages
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends cpio zstd > /dev/null
+      - name: Nine disks, 1200 connections, 4 CPUs
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -c 4 -m 5120 -T uvmload -o "$RUNNER_TEMP/tk/load" load
+      - name: The same without message-signalled interrupts, 1 CPU
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -c 1 -m 2048 -T uvmload -k pci=nomsi -s many=100 -s short=300 -o "$RUNNER_TEMP/tk/lines" load
+      - name: 60 stops in the middle of writes, 4 at a time
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -n 60 -j 4 -c 2 -m 1024 -o "$RUNNER_TEMP/tk/stop" stop
+      - name: 200 starts with every device, 4 at a time
+        if: ${{ !cancelled() }}
+        run: vmm/kvm/load.py -n 200 -j 4 -c 2 -m 1024 -t 60 -T uvmload -o "$RUNNER_TEMP/tk/starts" starts
+      - *keep-output
 
   uvm-vmm:
     name: test kernel on uvm-vmm
@@ -255,7 +286,7 @@ jobs:
 
   gate:
     name: gate
-    needs: [devices, uvm-vmm-linux, uvm-vmm, firmware, xnu]
+    needs: [devices, uvm-vmm-linux, load, uvm-vmm, firmware, xnu]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
