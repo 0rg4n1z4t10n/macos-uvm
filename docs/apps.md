@@ -19,7 +19,7 @@ script of the Mac session (`layers/mac/live/001.sh`) takes the full list.
 | Java (Temurin) | 25.0.5.1 | nothing but the tool | 192 / 254 MB | 11 | analysed, test 8 of 8 | sound (`CoreMIDI` missing); windows; whether text can be drawn without Apple's font service is for the Mac |
 | Git, Git LFS | 2.56.1, 3.8.1 | a self-contained build of Git (GitHub Desktop's); recovery has none | 116 / 120 MB | 13 | analysed, test 12 of 12 | no keychain helper |
 | CMake, Ninja | 4.5.2, 1.13.2 | nothing but the tool | 140 MB, both in one | 11 | analysed, test 10 of 10 | compiling needs `cc`; Xcode projects need Xcode |
-| Ruby | 3.4.13 | nothing but the tool (portable build); `cc` for gems with C parts | 63 / 66 MB | 15 / 14 | analysed, test 9 of 10; Bundler wasn't on the Linux machine | `fiddle` (`libffi` missing), which few programs use |
+| Ruby | 3.4.13 | nothing but the tool (portable build); `cc` for gems with C parts | 63 / 66 MB | 15 / 14 | analysed, test 10 of 10 | `fiddle` (`libffi` missing), which few programs use |
 | CocoaPods | 1.17.0 | Ruby, 48 gems of which 3 are compiled during the build, `git` | about 80 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | building the app needs Xcode |
 | fastlane | 2.243.0 | Ruby, 107 gems of which 7 are compiled during the build | about 145 MB with Ruby | 15 / 14 | analysed, test 5 of 5 | notifications (`UserNotifications` missing); its script for signing an app again calls `openssl`, which recovery lacks; building, signing and TestFlight need Xcode |
 | Homebrew | 7.0.22 | its own Ruby 4.0.10, `git`, a writable `/usr/local` | 58 MB | 11 | analysed, test 8 of 8 | on Intel it installs nothing without a compiler in Apple's place (`homebrew-setup` puts `cc` or `clt` there), and has 2,514 of its 8,803 packages complete, not Node, Git, Python or CMake; on ARM 8,618. `uvm push` refuses `dyld.rb` because of its name |
@@ -28,7 +28,7 @@ Two layers of our own fill what recovery lacks for nearly all of them:
 
 | Layer | What it adds | Size | State |
 |---|---|---|---|
-| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts | BASICSIZE | BASICSTATE |
+| `basics` | gzip, bzip2, xz, zstd, zip, make, rsync, du, sha256sum and its family, compiled from source; `shasum` and `sudo` as short scripts | 3 MB, 4 on ARM | compiled for both kinds of Mac; test 15 of 15 on Linux |
 | `cc` | a C and C++ compiler without Apple's SDK: zig 0.17.1's clang with its own headers, and `cc`, `clang`, `ar`, `strip`, `xcrun` as Rust, Go, CMake and RubyGems call them | 275 MB, and the C++ library built once | test 12 of 12 on Linux; programs for macOS from C, C++, Rust, cgo and CMake projects link there; needs macOS 15 |
 
 `cc` is not for code that includes headers of Apple's frameworks, nor for Swift. That needs `clt`, a third layer that copies Apple's Command Line Tools from your own Mac and must stay on your Macs, or Xcode.
@@ -94,3 +94,15 @@ Nothing is published yet. Our reading of each licence, not legal advice:
 | Node, Python, uv, Go, Rust, Git LFS, CMake, Ninja, Ruby, CocoaPods, fastlane, Homebrew, MacPorts, Docker's client, Playwright and Chromium | Git, Java (Temurin), gzip, make, rsync, coreutils, Firefox, WebKit, Zed | Google Chrome, Visual Studio Code (Microsoft's build), Android Studio and SDK: their terms forbid passing them on. The recipe is published, the layer stays on the user's Mac |
 
 `cc` stays unpublished until its headers are sorted: of 574 macOS headers that zig ships, 455 carry Apple's open source licence and 57 no open licence that we could find.
+
+## What the Mac session has to show
+
+One Intel Mac, one VM at a time, about two hours: `layers/mac/live/001.sh` to `007.sh`, started by `.github/workflows/tools-mac.yml`.
+
+1. The full list of recovery's commands and libraries, which turns every "unknown" above into yes or no.
+2. Each recipe makes its layer inside the VM, with its size and time.
+3. The tests of the eleven tools pass there, above all: programs signed with a Developer ID start, user names are found, HTTPS works, Java draws text, `cc` links.
+4. Homebrew installs a package on the read-only base, and the gems of CocoaPods and fastlane compile.
+5. Playwright's browsers start on the empty stand-ins.
+6. Apple's Command Line Tools from the Mac compile Swift in the VM.
+7. `uvm build` with the published PKG makes the same Node layer, and what a program that uses the processor's `vmcall` instruction does to the VM.
