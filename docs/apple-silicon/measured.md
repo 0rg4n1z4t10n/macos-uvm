@@ -1,5 +1,29 @@
 # Measured on a real Apple silicon Mac
 
+## Boot test 0.0.7: the real base, with network and layers
+
+Pedro's M5 Max, macOS 26.7.2, 2026-12-25, high power mode. Guest: Apple's recovery system 27.3.1 as the base, our first process, 4
+processors, 4 GB. Milliseconds from the start of our tool, lowest to highest of five starts.
+
+| Start | Kernel entered | Agent ready | First command answered | First web answer | First https answer |
+|---|---|---|---|---|---|
+| As 0.0.6's best (small RAM disk) | 8 to 11 | 123 to 127 (first 181) | 133 to 138 (first 192) | - | - |
+| **Base on our disk device** | 17 to 18 | 106 to 112 | **141 to 150** | - | - |
+| Base mapped as a RAM disk | 16 | 99 to 106 | 133 to 142 | - | - |
+| Base on our disk device, read anew from the Mac's disk | 17 to 18 | 155 to 166 | 191 to 202 | - | - |
+| Base as a RAM disk, read anew | 6 to 7 | 134 to 138 | 170 to 173 | - | - |
+| Disk, one layer | 17 to 18 | 107 to 112 | 148 to 155 | - | - |
+| Disk, two layers | 17 to 18 | 107 to 111 | 146 to 155 | - | - |
+| Disk and network | 18 | 109 to 111 | 144 to 148 | 593 to 621 | 754 to 850 |
+| RAM disk and network | 6 to 17 | 91 to 102 | 126 to 137 | 565 to 621 | 730 to 868 |
+
+- **45 of 45 starts answered.** `uvm-start`, the command that uvm calls, answered after 149 and 155 ms, and its layer's command ran.
+- **The first command takes about 35 ms, later ones less than 5**, against 11 for the first one on the small RAM disk. Probably because it is the first program that maps
+  recovery's library cache.
+- **The web answer is mostly not the network:** curl counts about 175 ms of the 440 between the first command and the answer.
+- **The start with all protection on failed** (status 137). Repaired since, seen working under emulation only.
+- **TERM didn't end the VM within 10 s:** the guest halts its processors and nobody told the monitor. Repaired since, not seen on a Mac yet.
+
 ## Boot test 0.0.6: our first process answers a command
 
 Pedro's M5 Max, macOS 26.7.2, 2026-12-24. Same guest, with our own first process in front of Apple's launchd. Milliseconds from the start

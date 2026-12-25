@@ -96,6 +96,9 @@ static NSArray<NSString *> *options_of(const variant *v) {
 #define FETCH(url) SHELL("curl -sS -m 20 -o /dev/null -w 'http %{http_code}, name after %{time_namelookup} s, all after %{time_total} s' " url)
 static const vm_command steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 5000},
+    /* What the web answer waits for before curl counts: the shell, then curl's libraries. */
+    {"shell", SHELL("true"), 5000},
+    {"curl_itself", SHELL("curl --version | head -c 20; curl -V > /dev/null"), 25000},
     {"first_web_answer", FETCH("http://captive.apple.com/"), 25000},
     {"https_answer", FETCH("https://www.apple.com/"), 25000},
     {"addresses", SHELL("cat /var/run/uvm-init.txt /var/run/uvm-net.txt; ifconfig en0"), 5000},
