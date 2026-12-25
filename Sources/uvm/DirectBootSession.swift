@@ -130,11 +130,12 @@ final class DirectBootSession: @unchecked Sendable {
 
     func spec(uvmStart: URL) throws -> DirectBoot.Spec {
         let fm = FileManager.default
+        if let base = config.base { try HostBase.checkUnchanged(base) }
         try? fm.removeItem(at: vmDirectory)
         try fm.createDirectory(at: vmDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        for name in ["boot.kc", "boot-uuid", "secure-base"] {
+        for name in ["boot.kc", "boot-uuid", "secure-base", "image.json"] {
             let dst = vmDirectory.appendingPathComponent(name)
-            if name == "secure-base", !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
+            if !name.hasPrefix("boot"), !fm.fileExists(atPath: bundle.bootDirectory.appendingPathComponent(name).path) { continue }
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
@@ -152,7 +153,8 @@ final class DirectBootSession: @unchecked Sendable {
         var more = disks.isEmpty ? [:] : ["MORE_BOOT_ARGS": "uvm.layers=\(disks.count)"]
         if config.base?.secure == true { more["UVM_VMM_SECURE"] = "1" }
         if config.codeSigningChecks == true { more["UVM_VMM_AMFI"] = "1" }
-        for (k, v) in DirectBoot.cacheEnvironment where ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
+        // Those bases say in image.json that their library cache is signed in two parts.
+        for (k, v) in DirectBoot.cacheEnvironment where config.base?.kind != BaseImage.hostFiles && ProcessInfo.processInfo.environment[k] == nil { more[k] = v }
         more.merge(pause.environment) { _, ours in ours }
         return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),

@@ -114,7 +114,9 @@ enum RecoveryBase {
         guard let tree = vmmTree() else { throw UVMError.notFound("uvm's base tools (vmm/ci/mkbase.sh); reinstall macos-uvm or set UVM_VMM_TREE") }
         var parts = ["layout=\(BaseImage.hfsKCBoot)"] + directFlags(secure: secure).sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         let fm = FileManager.default
-        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh", "recovery/volumes.py", "hostbase", "guest"] {
+        let fromRecovery = ["volumes.py", "com.github.uvm.agent.plist", "com.github.uvm.net.plist", "com.github.uvm.dns.plist",
+                            "datavolume.sh", "rc.cdrom.sh"].map { "recovery/" + $0 }
+        for top in ["ci/mkbase.sh", "ci/get-basesystem.sh"] + fromRecovery + ["hostbase", "guest"] {
             let url = tree.appendingPathComponent(top)
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
@@ -254,15 +256,21 @@ enum RecoveryBase {
     static func materialize(store: Store, bundle: VMBundle, quiet: Bool) async throws {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
-        guard want.kind == BaseImage.appleRecovery else { throw UVMError.usage("unknown image base \(want.kind)") }
-        let (_, dir) = try await prepare(store: store, want: want, version: want.osVersion) { if !quiet { Console.info($0) } }
+        let log: (String) -> Void = { if !quiet { Console.info($0) } }
+        let dir: URL
+        switch want.kind {
+        case BaseImage.appleRecovery: (_, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        case BaseImage.hostFiles: (_, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+        default: throw UVMError.usage("unknown image base \(want.kind)")
+        }
         try install(base: dir, into: bundle)
     }
 
     /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
     static func install(base dir: URL, into bundle: VMBundle) throws {
         let fm = FileManager.default
-        try fm.copyItem(at: dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+        let map = dir.appendingPathComponent("disk.map")
+        try fm.copyItem(at: fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)
         try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)

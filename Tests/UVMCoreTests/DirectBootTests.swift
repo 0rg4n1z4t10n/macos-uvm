@@ -211,6 +211,41 @@ final class LayerManifestTests: XCTestCase {
     }
 }
 
+final class HostFilesTests: XCTestCase {
+    func testManifest() throws {
+        let dir = URL(fileURLWithPath: "/tmp")
+        XCTAssertEqual(try BuildManifest.parse("from: host", baseDirectory: dir).source, .host(selection: "full"))
+        XCTAssertEqual(try BuildManifest.parse("from: host:small\nlayer: {path: [bin]}", baseDirectory: dir).source, .host(selection: "small"))
+        XCTAssertThrowsError(try BuildManifest.parse("from: host:everything", baseDirectory: dir))
+        for text in ["from: host\nservices: [all]", "from: host:small\nlayer: {services: [jobs/a.plist]}"] {
+            XCTAssertThrowsError(try BuildManifest.parse(text, baseDirectory: dir)) { XCTAssertTrue("\($0)".contains("from: host yet"), "\($0)") }
+        }
+    }
+
+    func testBaseIsPushedAsARecipeOnly() throws {
+        let base = BaseImage(kind: BaseImage.hostFiles, sha256: String(repeating: "a", count: 64), size: 1, osBuild: "24H241", recipe: "r",
+                             layout: BaseImage.hfsKCBoot, selection: "full", kernel: "k")
+        XCTAssertNoThrow(try PushPolicy.check(base: base))
+        XCTAssertEqual(try JSONDecoder().decode(BaseImage.self, from: JSONEncoder().encode(base)), base)
+    }
+
+    func testCopiesOfHostFilesAreRefused() throws {
+        let h = String(repeating: "1", count: 64)
+        var hashed: [String] = []
+        let (files, paths) = PushPolicy.hostFiles(listing: "10\t/usr/bin/true\n11\t/usr/share/dict/a b\n0\t/usr/share/empty\nbad\n",
+                                                  layerSizes: [10, 0]) { hashed.append($0); return h.uppercased() }
+        XCTAssertEqual(hashed, ["/usr/bin/true"])
+        XCTAssertEqual(files, [h: "/usr/bin/true"])
+        XCTAssertEqual(paths, ["/usr/bin/true", "/usr/share/dict/a b", "/usr/share/empty"])
+        func check(_ path: String, _ hash: String) throws {
+            try PushPolicy.checkLayer(name: "l", files: [(path, hash)], baseFiles: files, basePaths: paths)
+        }
+        XCTAssertThrowsError(try check("/bin/mine", h))
+        XCTAssertThrowsError(try check("/usr/share/dict/a b", String(repeating: "2", count: 64)))
+        XCTAssertNoThrow(try check("/bin/mine", String(repeating: "2", count: 64)))
+    }
+}
+
 final class PushPolicyTests: XCTestCase {
     func testBaseChecks() throws {
         var base = BaseImage(sha256: String(repeating: "a", count: 64), size: 1, recipe: "r", layout: BaseImage.hfsKCBoot,

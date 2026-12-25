@@ -29,12 +29,18 @@ final class RecoveryBuilder {
     private var cacheRoot: URL { store.paths.cache.appendingPathComponent("recovery-steps", isDirectory: true) }
 
     func build(tag: ImageReference) async throws -> LocalImage {
-        guard case let .recovery(version, sha) = manifest.source else { throw UVMError("not a recovery manifest") }
         let start = Date()
         let waitForWorkDisk = DirectBootSession.workDiskTemplateInBackground()
-        var want: BaseImage?
-        if let sha { want = BaseImage(sha256: sha, size: 0, osVersion: version, recipe: "") }
-        let (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
+        let base: BaseImage, baseDirectory: URL
+        switch manifest.source {
+        case let .recovery(version, sha):
+            let want = sha.map { BaseImage(sha256: $0, size: 0, osVersion: version, recipe: "") }
+            (base, baseDirectory) = try await RecoveryBase.prepare(store: store, want: want, version: version, secure: manifest.secure, log: log)
+        case let .host(selection):
+            if manifest.secure { throw UVMError.usage("secure: true needs `from: recovery`") }
+            (base, baseDirectory) = try HostBase.prepare(store: store, want: nil, selection: selection, log: log)
+        default: throw UVMError("not a recovery or host manifest")
+        }
         log("base \(base.reference) ready after \(Self.seconds(since: start))")
 
         let dataSize = manifest.disk ?? 2 * 1024 * 1024 * 1024

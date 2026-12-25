@@ -119,10 +119,13 @@ public struct VMConfig: Codable, Equatable, Sendable {
 /// A base disk that each Mac makes for itself from a file Apple publishes.
 public struct BaseImage: Codable, Equatable, Sendable {
     public static let appleRecovery = "apple-recovery"
+    /// This Mac's own macOS, read while the VM runs. Another Mac makes the same base from its own files if it has the same build.
+    public static let hostFiles = "host-files"
 
     /// "apple-recovery": Apple's BaseSystem.dmg, turned into a boot disk by uvm's recovery scripts.
     public var kind: String
-    /// SHA-256 (hex) and size of the file Apple publishes.
+    /// SHA-256 (hex) and size of the file Apple publishes. For host-files the hash of what the system volume holds
+    /// (hostbase.sh's "system"), and the bytes the VM sees.
     public var sha256: String
     public var size: UInt64
     public var osVersion: String?
@@ -140,13 +143,19 @@ public struct BaseImage: Codable, Equatable, Sendable {
     public var changed: [String]?
     /// Made for the stock kernel's security checks (mkbase.sh SECURE=1); its VMs start with them (UVM_VMM_SECURE=1).
     public var secure: Bool?
+    /// host-files: which of the Mac's files the VM sees, "full" or "small", and the SHA-256 of its kernel collection.
+    public var selection: String?
+    public var kernel: String?
 
     public static let hfsKCBoot = "hfs-kcboot"
     public static let apfsOpenCore = "apfs-opencore"
 
     public init(kind: String = BaseImage.appleRecovery, sha256: String, size: UInt64, osVersion: String? = nil,
                 osBuild: String? = nil, boardID: String? = nil, recipe: String, layout: String? = nil,
-                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil) {
+                files: String? = nil, changed: [String]? = nil, secure: Bool? = nil,
+                selection: String? = nil, kernel: String? = nil) {
+        self.selection = selection
+        self.kernel = kernel
         self.secure = secure
         self.layout = layout
         self.files = files
