@@ -1,1 +1,1 @@
-safari 3 +base-disk +pci +net +gfx +display +safari uvm.launchd=1 uvm.layers=2
+jobs 3 +base-disk +pci +net +safari uvm.launchd=1 uvm.layers=2
