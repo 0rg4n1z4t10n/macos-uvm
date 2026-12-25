@@ -1,5 +1,5 @@
-# The last script of a session: does it help that one waiting processor uses the pages first (ahead1), on a slow Mac too? A Mac was lost at a start
-# with two of them, so nothing comes after this, and everything else is saved before.
-ls "$OUT"/log/532-lost*.log > /dev/null 2>&1 && { echo "a Mac was lost in this script before"; exit 0; }
+# The sandbox and the six other policy kexts really left out (UVM_VMM_SANDBOX=0; in 529 the VMM kept the security extensions among them). Does it start, with how many pages,
+# and what does it save at the start and for 100 commands in a row (AFTER)?
 . "$GITHUB_WORKSPACE/vmm/kernel/trace.sh"; build && hfs_disk || exit 1
-export EXTRA=+nest TURN=o; lists new+ready; turns 6 new+ready ahead1+new+ready; grep -h "ahead: " "$main"/log/vmm-ahead*-o*.txt; cat log/rows.txt
+export EXTRA=+nest FIRSTCMD="/bin/bash -c 'time for i in {1..100}; do /bin/ls / > /dev/null; done' 2>&1 | paste -sd ' ' -; /usr/sbin/sysctl kern.boottime; /usr/bin/curl -sI https://github.com | head -1"
+pages light light+nobox; grep -h "kexts left out" "$main"/log/vmm-light+nobox-p.txt; TURN=b turns 5 light light+nobox; cat log/rows.txt

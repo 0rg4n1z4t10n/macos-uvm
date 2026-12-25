@@ -75,7 +75,7 @@ as() {
       sums) env+="UVM_VMM_PANIC_KEXTS=0"$'\n' ;;
       nodt) env+="UVM_VMM_DTRACE=0"$'\n' ;;
       fips) env+="UVM_VMM_SELF_TESTS=0"$'\n' ;;
-      nobox) env+="UVM_VMM_KEXTS=$W/vmm/kernel/sets/nosandbox.txt"$'\n' ;;
+      nobox) env+="UVM_VMM_SANDBOX=0"$'\n' ;;
       own) env+="UVM_VMM_READY_HOW=own"$'\n' ;;
       whole) env+="UVM_VMM_READY_HOW=read"$'\n' ;;
       touched) rest=+$1+; rest=${rest/+touched+/+}; rest=${rest#+}; env+="UVM_VMM_TOUCHED=$PWD/touched-${rest%+}.txt"$'\n' ;;

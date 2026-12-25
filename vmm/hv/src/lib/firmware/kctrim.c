@@ -416,8 +416,7 @@ required(const struct trim *s, uint32_t kext, uint32_t bundle)
 	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
 		if (equal(id, len, names[i]))
 			return 1;
-	return is_true(s, kext, "OSKernelResource") || is_true(s, kext, "OSKernelResource_x86_64") ||
-	    is_true(s, kext, "AppleSecurityExtension") || is_true(s, kext, "AppleKernelExternalComponent");
+	return is_true(s, kext, "OSKernelResource") || is_true(s, kext, "OSKernelResource_x86_64") || is_true(s, kext, "AppleKernelExternalComponent");
 }
 
 static int
@@ -553,7 +552,7 @@ choose(struct trim *s)
 		}
 		int library = find(s, k, personality_keys[0]) == 0 && find(s, k, personality_keys[1]) == 0;
 		if (!required(s, k, s->n[c].bundle))
-			s->n[c].drop = (uint8_t)ask(s, library ? KC_TRIM_LIBRARY : KC_TRIM_KEXT, s->n[c].bundle, 0);
+			s->n[c].drop = (uint8_t)ask(s, is_true(s, k, "AppleSecurityExtension") ? KC_TRIM_SECURITY : library ? KC_TRIM_LIBRARY : KC_TRIM_KEXT, s->n[c].bundle, 0);
 		if (unshared(s, c))
 			choose_personalities(s, c, s->n[c].bundle, s->n[c].drop);
 	}

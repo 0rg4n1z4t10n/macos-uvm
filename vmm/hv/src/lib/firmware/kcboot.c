@@ -554,26 +554,6 @@ skip_zeroing_tables(const uint8_t *kc, size_t kc_size)
 	fprintf(stderr, "kcboot: zeroing of the first page tables found %d times, %s\n", found, found == 1 ? "taken out" : "left as it is");
 }
 
-/*
- * Parts of the guest's kernel that a job seldom needs: SETTING=0 leaves them out, and UVM_VMM_SECURE=1 keeps all of them, whatever the settings say.
- * What each one is for and what it costs is in vmm/kernel/PROTECTIONS.md.
- */
-static const struct part {
-	const char *setting, *functions;
-} parts[] = {
-	{"UVM_VMM_PANIC_KEXTS", "__ZN6OSKext25updateLoadedKextSummariesEv"},
-	{"UVM_VMM_DTRACE", "_dtrace_postinit,_fbt_init,_sdt_init"},
-	{"UVM_VMM_SELF_TESTS", "com.apple.kec.corecrypto:_fipspost_post"},
-};
-
-static bool
-part_off(const char *setting)
-{
-	const char *secure = getenv("UVM_VMM_SECURE"), *value = getenv(setting);
-
-	return value != NULL && *value == '0' && !(secure != NULL && *secure == '1');
-}
-
 /* UVM_VMM_SKIP=[BUNDLE:]SYMBOL[,...]: these functions of the kernel, or of a kext, return 0 at once. For trying out what a part of the kernel costs. */
 static void
 skip_functions(const uint8_t *kc, size_t kc_size, const char *names)
@@ -654,7 +634,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SECURE", "SKIP", "SET"};
+	    "FRESH_TABLES", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SANDBOX", "SECURE", "SKIP", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1001,6 +981,29 @@ static struct kext_choice {
 	struct { const char *bundle; size_t len; } gone[1024];
 } choice;
 
+/*
+ * Parts of the guest's kernel that a job seldom needs: SETTING=0 leaves them out, and UVM_VMM_SECURE=1 keeps all of them, whatever the settings say.
+ * What each one is for and what it costs is in vmm/kernel/PROTECTIONS.md.
+ */
+static const struct part {
+	const char *setting, *functions;
+} parts[] = {
+	{"UVM_VMM_PANIC_KEXTS", "__ZN6OSKext25updateLoadedKextSummariesEv"},
+	{"UVM_VMM_DTRACE", "_dtrace_postinit,_fbt_init,_sdt_init"},
+	{"UVM_VMM_SELF_TESTS", "com.apple.kec.corecrypto:_fipspost_post"},
+};
+
+#define SANDBOX "com.apple.security.sandbox,com.apple.security.quarantine,com.apple.kext.AppleMatch,com.apple.AppleSystemPolicy,com.apple.private.KextAudit," \
+    "com.apple.iokit.EndpointSecurity,com.apple.nke.applicationfirewall"
+
+static bool
+part_off(const char *setting)
+{
+	const char *secure = getenv("UVM_VMM_SECURE"), *value = getenv(setting);
+
+	return value != NULL && *value == '0' && !(secure != NULL && *secure == '1');
+}
+
 static bool
 kept_kext(const char *bundle, size_t len)
 {
@@ -1019,6 +1022,11 @@ may_go(void *ctx, enum kc_trim_what what, const char *bundle, size_t bundle_len,
 	if (what == KC_TRIM_GONE && choice.count < sizeof(choice.gone) / sizeof(choice.gone[0]) &&
 	    (choice.gone[choice.count].bundle = strndup(bundle, bundle_len)) != NULL)
 		choice.gone[choice.count++].len = bundle_len;
+	/* UVM_VMM_SANDBOX=0. AMFI, which checks signatures, is a security extension too and stays. */
+	if ((what == KC_TRIM_KEXT || what == KC_TRIM_LIBRARY || what == KC_TRIM_SECURITY) && part_off("UVM_VMM_SANDBOX") && listed(SANDBOX, bundle, bundle_len))
+		return 1;
+	if (what == KC_TRIM_SECURITY)
+		return 0;
 	if (what == KC_TRIM_KEXT || what == KC_TRIM_LIBRARY)
 		return choice.kexts != NULL && !kept_kext(bundle, bundle_len);
 	if (what == KC_TRIM_WAIT)

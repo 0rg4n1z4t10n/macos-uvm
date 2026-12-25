@@ -40,7 +40,7 @@ info = value(root[0] if root.tag == "plist" else root, {})
 kexts = info["_PrelinkInfoDictionary"]
 if sys.argv[2:3] == ["--needs"]:
     kept = set(open(sys.argv[3]).read().split())
-    left_out = {k["CFBundleIdentifier"] for k in kexts} - kept
+    left_out = {k["CFBundleIdentifier"] for k in kexts if ".kpi." not in k["CFBundleIdentifier"]} - kept
     for k in kexts:
         needs = left_out & (set(k.get("OSBundleLibraries") or {}) | set(k.get("OSBundleLibraries_x86_64") or {}))
         if k["CFBundleIdentifier"] in kept:
