@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 21
+# run 22
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VMM_COMMIT: "f3632680"
+  VMM_COMMIT: "775c2dd5"
 
 jobs:
   old:
@@ -26,13 +26,7 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {version: '10.9', models: '306a9'}
-          - {version: '10.13', models: '306a9 906ea'}
-          - {version: '10.15', models: '306a9 906ea'}
-          - {version: '11', models: '906ea'}
           - {version: '12', models: '906ea'}
-          - {version: '13', models: '906ea'}
-          - {version: '14', models: '906ea'}
           - {version: '15.6', models: ''}
     name: ${{ matrix.version }}
     runs-on: ubuntu-24.04
