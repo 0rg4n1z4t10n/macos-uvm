@@ -1,0 +1,31 @@
+{
+ "version": "12.7.6",
+ "build": "21H1320",
+ "source": "installer",
+ "when": "2026-12-25T07:18:32Z",
+ "passed": false,
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "not ready after 60 s"
+    }
+   },
+   "times": {}
+  }
+ ],
+ "base_seconds": 143,
+ "settings": "every kernel change off",
+ "default": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "not ready after 60 s"
+    }
+   },
+   "times": {}
+  }
+ ]
+}
