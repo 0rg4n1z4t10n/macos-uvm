@@ -32,6 +32,7 @@ run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt
 grep -q "+own\|+base" rig/runs && { guest/build.sh build/helpers && cp build/uvm-base-key build/helpers/ || exit; }
 grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
+[ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; export PATH=$PATH:$PWD/build/net; }
 names=()
 while read -r name cpus args; do

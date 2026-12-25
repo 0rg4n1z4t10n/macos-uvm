@@ -1,0 +1,8 @@
+c=~/Library/Caches/macos-uvm-boot-test
+for n in safari base; do mkdir -p /tmp/look-$n; hdiutil attach -quiet -nobrowse -noverify -readonly -mountpoint /tmp/look-$n $c/$n.dmg; done
+echo "-- safari: folders"; cd /tmp/look-safari; du -k -d 5 . | sort -rn | head -70
+echo "-- Safari.framework"; find /tmp/look-safari /tmp/look-base -name "Safari*.framework" -o -name "WebKit*.framework" -o -name "*SafariShared*" 2>/dev/null | head -40
+find /tmp/look-safari -name "*.dylib" -o -name "Safari" | head; find /tmp/look-safari -path "*dyld*" | head
+echo "-- caches"; ls -la /tmp/look-base/System/Library/dyld /tmp/look-base/System/Cryptexes/OS/System/Library/dyld /tmp/look-base/System/Library/dyld* 2>/dev/null | head -40
+otool -L "/tmp/look-safari/System/Applications/Safari.app/Contents/MacOS/Safari"
+cd /; for n in safari base; do hdiutil detach -quiet /tmp/look-$n; done

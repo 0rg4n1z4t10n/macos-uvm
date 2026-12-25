@@ -41,7 +41,7 @@ static NSString *write_file(NSString *name, NSData *data) {
     return [data writeToFile:at atomically:YES] ? at : nil;
 }
 
-/* The jobs of recovery that a program with windows needs: signatures, settings, accounts, notes between programs, the window server and input,
+/* The jobs of recovery that a program with windows needs: signatures, settings, notes between programs, the window server and input,
  * fonts, copy and paste, sound, permissions. Recovery has about 240, and starting them all takes long. */
 static NSString *kept_jobs = @"^com\\.apple\\.(MobileFileIntegrity|trustd|trustd\\.agent|cfprefsd\\..*|notifyd|distnoted\\..*|coreservicesd|lsd|"
                              "coreservices\\.launchservicesd|syslogd|WindowServer|hidd|fontd\\..*|FontWorker|pboard|runningboardd|tccd|tccd\\.system|secinitd|"
