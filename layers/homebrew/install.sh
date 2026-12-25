@@ -11,6 +11,7 @@ rm -rf files Homebrew/docs Homebrew/manpages Homebrew/Library/Homebrew/test
 grep -rl '/\.dockerenv' Homebrew/Library/Homebrew --include='*.sh' --include='*.rb' | while read -r f; do
   sed 's#/\.dockerenv#/var/run/.dockerenv#g' "$f" > "$f.new" && cat "$f.new" > "$f" && rm "$f.new"
 done
+"$(dirname "${BASH_SOURCE[0]}")/../tools/use-libffi.sh" "$vendor"
 cp setup.sh bin/homebrew-setup; rm setup.sh; chmod 755 bin/homebrew-setup
 cat > env.sh <<'ENV'
 export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_INSTALL_CLEANUP=1

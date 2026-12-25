@@ -1,4 +1,4 @@
-# gzip, bzip2, xz, zstd, zip, make, rsync, diff, cmp, patch, base64, readlink, realpath, install, timeout, du, shasum and sha256sum, sudo: what workflow scripts expect and Apple's recovery lacks.
+# gzip, bzip2, xz, zstd, zip, make, rsync, diff, cmp, patch, base64, readlink, realpath, install, timeout, du, shasum and sha256sum, sudo, and libffi: what workflow scripts expect and Apple's recovery lacks.
 # First: layers/basics/build.sh layers/basics/files (on Linux, with zig), which compiles them from source.
 from: recovery
 disk: 64MiB

@@ -1,4 +1,4 @@
-# Homebrew with its own Ruby. In the VM run homebrew-setup once before the first brew. Needs the git layer for taps, and on Intel the cc or clt layer. First: layers/tools/fetch.sh homebrew
+# Homebrew with its own Ruby. In the VM run homebrew-setup once before the first brew. Needs the git and basics layers, and on Intel the cc or clt layer. First: layers/tools/fetch.sh homebrew
 from: recovery
 disk: 512MiB
 layer: { name: homebrew, path: [bin] }

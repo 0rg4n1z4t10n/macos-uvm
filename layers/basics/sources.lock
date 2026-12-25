@@ -7,5 +7,6 @@ patch 2.8.1 https://ftp.gnu.org/gnu/patch/patch-2.8.1.tar.xz 3240c7959c5347c8ed3
 rsync 3.5.2 https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 bzip2 1.0.8 https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
 zip 3.0 https://downloads.sourceforge.net/infozip/zip30.tar.gz f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369
+libffi 3.5.2 https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
 xz 5.8.5 https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz 753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2
 zstd 1.6.0 https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8

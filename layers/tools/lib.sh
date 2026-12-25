@@ -10,7 +10,7 @@ check() {
   perl -e 'alarm shift; exec @ARGV or die "$ARGV[0]: $!\n"' "${LIMIT:-120}" "$@" > "$work/out.txt" 2>&1 < /dev/null; st=$?
   end=$(now)
   if [ $st = 0 ]; then passed=$((passed + 1)); took=$(awk -v a="$start" -v b="$end" 'BEGIN {printf "%.2f", b - a}'); echo "PASS $name $took s: $(tail -1 "$work/out.txt" | cut -c1-160)"
-  else failed=$((failed + 1)); echo "FAIL $name status $st"; { if [ "$(wc -l < "$work/out.txt")" -le 60 ]; then cat "$work/out.txt"; else head -40 "$work/out.txt"; echo ...; tail -20 "$work/out.txt"; fi; } | cut -c1-300 | sed 's/^/  | /'; fi
+  else failed=$((failed + 1)); echo "FAIL $name status $st"; { if [ "$(wc -l < "$work/out.txt")" -le 60 ]; then cat "$work/out.txt"; else head -40 "$work/out.txt"; echo ...; tail -20 "$work/out.txt"; fi; } | cut -c1-300 | sed 's/^/  | /'; return $st; fi
 }
 # same NAME EXPECTED COMMAND...: the last line of the output has to be EXPECTED.
 same() {

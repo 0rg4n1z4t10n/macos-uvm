@@ -1,5 +1,7 @@
 # cross-gem.rb RUBY GEMFOLDER, on Linux: a gem's C part with the settings of the macOS Ruby in RUBY, as `gem install` has them in the VM: runs
 # its extconf.rb, then make, and shows mkmf.log if that fails. CC, CXX: our cc layer's.
+require "fileutils"
+require "tmpdir"
 root, folder = ARGV.map { |a| File.expand_path(a) }
 config = Dir["#{root}/lib/ruby/*/*/rbconfig.rb"].first
 Object.send(:remove_const, :RUBY_PLATFORM)
@@ -11,7 +13,10 @@ Dir["#{folder}/ext/**/extconf.rb"].sort.each do |ext|
   pid = fork do
     Dir.chdir(File.dirname(ext))
     ARGV.replace([])
-    load File.join(File.dirname(config, 2), "mkmf.rb")
+    dir = Dir.mktmpdir
+    FileUtils.cp(File.join(File.dirname(config, 2), "mkmf.rb"), dir)
+    $:.unshift(dir)
+    require "mkmf"
     $0 = "extconf.rb"
     load ext
     exec "make", "-s"
