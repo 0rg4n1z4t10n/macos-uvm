@@ -30,12 +30,19 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends libblocksruntime-dev busybox-static cpio zstd > /dev/null
           make -C vmm/hv -j4 core
           vmm/net/gvproxy/build.sh "$RUNNER_TEMP/gvproxy" "$RUNNER_TEMP/gvproxy-licences.txt"
+      - name: The same downloads on the host, without the VM
+        run: |
+          curl -fsS http://archive.ubuntu.com/ubuntu/dists/noble/Contents-amd64.gz | sha256sum | cut -c1-64 | tee "$RUNNER_TEMP/http.sha"
+          busybox wget -q -O /dev/null https://api.github.com/repos/actions/runner/releases/latest && echo "busybox wget: GitHub's API answers on the host" || echo "busybox wget: GitHub's API fails on the host too"
       - name: gvproxy's socket and filter
         run: GVPROXY=$RUNNER_TEMP/gvproxy vmm/net/test/run.sh
       - name: A Linux guest on uvm-vmm with NET=user, as the runner user
         run: |
           id -un
           UVM_GVPROXY=$RUNNER_TEMP/gvproxy vmm/kvm/linuxguest.sh -b uvm -c 2 -t 300 -n user \
-            -a cpus,net-dhcp,net-github,net-runner,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
+            -a cpus,net-dhcp,net-github,net-http,net-runner,net-refused,vsock-to-host,vsock-from-host,ports-early,ports,ports-load -o "$RUNNER_TEMP/usernet"
+      - name: The guest's HTTP download is the host's, byte for byte
+        if: always()
+        run: grep -a -o "http-sha256 [0-9a-f]*" "$RUNNER_TEMP/usernet/output.txt" | head -1 | grep -q " $(cat "$RUNNER_TEMP/http.sha")$" && echo same || { echo "different or missing"; exit 1; }
       - if: always()
         run: tail -40 "$RUNNER_TEMP/usernet/gvproxy.log" 2> /dev/null || true

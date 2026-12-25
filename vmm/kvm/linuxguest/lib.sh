@@ -230,6 +230,16 @@ net_runner() {
 	[ "$got" = "$sha" ] || { echo "checksum $got, the release says $sha"; return 1; }
 }
 
+# A large file by plain HTTP through gvproxy (Ubuntu's frozen noble index): its SHA-256, which the workflow compares
+# with the host's own download, so damaged data shows apart from TLS.
+net_http() {
+	t0=$(date +%s)
+	got=$(wget -q -T 30 -O - http://archive.ubuntu.com/ubuntu/dists/noble/Contents-amd64.gz | tee /tmp/big | sha256sum | cut -c1-64)
+	echo "http-sha256 $got $(wc -c < /tmp/big) bytes in $(( $(date +%s) - t0 )) s"
+	rm -f /tmp/big
+	[ -n "$got" ]
+}
+
 # TCP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on PORT, is
 # refused; linuxguest.sh checks on its side that nothing arrived. (UDP: vmm/net/test/run.sh, as busybox's nc has no -u.)
 net_refused() { # host-address port
