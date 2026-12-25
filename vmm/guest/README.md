@@ -60,7 +60,7 @@ with `codesign -o kill` is killed either way (live 209).
 ### Signing and verifying
 
 `codesign` and `security` ask services, whether the driver is on or not. `vmm/recovery/signing-layer.py` makes a layer with their jobs, so that the
-base stays without them; they are there once launchd runs (`kill -USR1 1`):
+base stays without them; they are there once launchd runs (`kill -USR1 1`; tried with a base that has none of them, live 218):
 
 | Work | Jobs |
 |---|---|
