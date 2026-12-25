@@ -1,0 +1,31 @@
+== 3
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+HOST new+kept-q1 first use of a page 2.78 us, arithmetic 50 ms
+ROW hfs-new+kept-q1 3.87 4.06 3.71 | guest: start 2.780396 process-1 2.012281 init 2.098460 mounted 2.788268 services 2.802811 data 2.909586 net 5.506 agent start 2.917501 listen 2.924577 now 2.939212
+kcboot: kext list 221641 bytes, was 4526995 (45 ms)
+kcboot: 0 ms for memory and 70 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+1.519 pmap_initialized | 1.792 kernproc | 1.880 gIOCatalogue | 1.933 kernelcache_uuid_valid | 2.209 real_ncpus | 2.212 real_ncpus | 2.483 nbuf_headers | 2.870 rootdev | 2.878 rootvp | 2.921 rootvnode | 
+AFTER new+kept-q1 7.90 mlock 1 MB 6.960 ok, wired 3758 MB | 7.94 started | 8.01 lookup (57 ms) | 8.04 connected | 8.08 answer HTTP/1.1 301
+AFTER new+kept-q1 7.90 mlock 1 MB 6.960 ok, wired 3758 MB | 7.94 started | 8.01 lookup (57 ms) | 8.04 connected | 8.08 answer HTTP/1.1 301
+GONE q1: 1 says that there is none
+uvm-mem: 44 blocks of 2 MB in 5299 ms
+uvm-mem: ready
+HOST new+kept-q2 first use of a page 2.54 us, arithmetic 47 ms
+ROW hfs-new+kept-q2 3.04 3.37 2.88 | guest: start 2.007027 process-1 1.156986 init 1.222041 mounted 2.015410 services 2.056990 data 2.148002 net 5.331 agent start 2.154200 listen 2.158321 now 2.164775
+kcboot: kext list 221641 bytes, was 4526995 (55 ms)
+kcboot: 202 ms for memory and 37 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+1.041 pmap_initialized | 1.128 kernproc | 1.149 gIOCatalogue | 1.174 kernelcache_uuid_valid | 1.334 real_ncpus | 1.513 nbuf_headers | 1.980 rootdev | 1.988 rootvp | 2.017 rootvnode | 
+AFTER new+kept-q2 7.53 mlock 1 MB 6.607 ok, wired 3227 MB | 7.65 started | 7.72 lookup (66 ms) | 7.75 connected | 7.78 answer HTTP/1.1 301
+AFTER new+kept-q2 7.53 mlock 1 MB 6.607 ok, wired 3227 MB | 7.65 started | 7.72 lookup (66 ms) | 7.75 connected | 7.78 answer HTTP/1.1 301
+mlock 1 MB 7.939 ok, wired 2252 MB
+use 7.997 200 MB in 11.117 s, 0 pages wrong
+GONE q2: use 19.528 600 MB in 26.144 s, 0 pages wrong; uvm-vmm: no more memory from uvm-mem after 88 MB (0x0), plain memory from here on
+/Users/runner/work/macos-uvm/macos-uvm/out/product/vmm/kernel/trace.sh: line 183: 35491 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 44 blocks of 2 MB in 1584 ms
+uvm-mem: ready
+HOST new+kept-q3 first use of a page 4.26 us, arithmetic 56 ms

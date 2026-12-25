@@ -1,0 +1,143 @@
+== 3
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+make: `build/hostfs' is up to date.
+recovery image: /Volumes/Recovery/EC52D3DE-1EB4-3FE8-94C5-3846CFFEFEAE/BaseSystem.dmg (1.4G)
+BaseSystem.dmg sha256 a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b, Apple's signature on its chunklist checked
+hostfs: name lookups don't load libnetwork (0x7ff8007a7a0c, 54 bytes before its name is used)
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs made in 219 s:  "disk": {"volume": "83709BC5-5E4A-8B27-9A5D-CAC4BD5AFA44", "disk": 8871362560, "files": 47994, "folders": 13180, "links": 6204, "hostBytes": 2221764955, "ownBytes": 26887343, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}, "system": "a0fc581cce68113fafab6a4857145625b8f7c8c3867bd9595b111b63c55db805"}}
+kit/boot.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+-rw-------  1 runner  staff  8871362560 Dec 25 16:21 hfs/disk.img
+
+kit:
+total 132056
+-rw-r--r--  1 runner  staff        37 Dec 25 16:17 boot-uuid
+-rwxr-xr-x  1 runner  staff  67600384 Dec 25 16:17 boot.kc
+-rw-r--r--  1 runner  staff         0 Dec 25 16:17 serial.log
+-rw-r--r--  1 runner  staff        32 Dec 25 16:17 system-id
+-rw-r--r--  1 runner  staff         6 Dec 25 16:17 uvm-vmm.pid
+-rw-r--r--  1 runner  staff         0 Dec 25 16:17 vmm.err
+drwxr-xr-x  2 runner  staff        64 Dec 25 16:17 vsock
+HOST new+kept-q1 first use of a page 2.35 us, arithmetic 48 ms
+ROW hfs-new+kept-q1 5.25 5.45 5.06 | guest: start 4.149938 process-1 3.077778 init 3.172746 mounted 4.166023 services 4.193446 data 4.416288 net 9.297 agent start 4.423120 listen 4.428085 now 4.431562
+kcboot: kext list 221641 bytes, was 4526995 (40 ms)
+kcboot: 0 ms for memory and 583 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+1.758 pmap_initialized | 2.464 kernproc | 2.564 gIOCatalogue | 2.631 kernelcache_uuid_valid | 3.070 real_ncpus | 3.073 real_ncpus | 3.235 nbuf_headers | 3.793 rootdev | 3.795 rootvp | 3.872 rootvnode | 
+AFTER new+kept-q1 11.63 mlock 1 MB 10.771 ok, wired 1380 MB | 11.72 started | 11.78 lookup (64 ms) | 11.82 connected | 11.85 answer HTTP/1.1 301
+AFTER new+kept-q1 11.63 mlock 1 MB 10.771 ok, wired 1380 MB | 11.72 started | 11.78 lookup (64 ms) | 11.82 connected | 11.85 answer HTTP/1.1 301
+GONE q1: 1 says that there is none
+uvm-mem: 9 blocks of 2 MB in 3801 ms
+uvm-mem: ready
+HOST new+kept-q2 first use of a page 1.94 us, arithmetic 47 ms
+ROW hfs-new+kept-q2 6.68 7.00 6.64 | guest: start 5.557861 process-1 4.212987 init 4.295804 mounted 5.575307 services 5.596840 data 5.733449 net 21.119 agent start 5.756088 listen 5.779706 now 5.784715
+kcboot: kext list 221641 bytes, was 4526995 (134 ms)
+kcboot: 251 ms for memory and 24 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+1.846 pmap_initialized | 2.249 kernproc | 2.414 gIOCatalogue | 2.628 kernelcache_uuid_valid | 3.028 real_ncpus | 3.034 real_ncpus | 3.060 real_ncpus | 4.329 nbuf_headers | 5.022 rootdev | 5.025 rootvp | 5.095 rootvnode | 
+AFTER new+kept-q2 24.02 mlock 1 MB 23.050 ok, wired 234 MB | 24.14 started | 24.19 lookup (52 ms) | 24.23 connected | 24.26 answer HTTP/1.1 301
+AFTER new+kept-q2 24.02 mlock 1 MB 23.050 ok, wired 234 MB | 24.14 started | 24.19 lookup (52 ms) | 24.23 connected | 24.26 answer HTTP/1.1 301
+mlock 1 MB 23.911 ok, wired 234 MB
+use 23.926 200 MB in 8.617 s, 0 pages wrong
+GONE q2: use 32.871 600 MB in 17.177 s, 0 pages wrong; uvm-vmm: no more memory from uvm-mem after 18 MB (0x0), plain memory from here on
+/Users/runner/work/macos-uvm/macos-uvm/out/product/vmm/kernel/trace.sh: line 183: 17073 Terminated: 15          sudo "$W/vmm/hv/build/${KEEPER:-uvm-mem}" "$1" > "$main/log/keeper.txt" 2>&1
+uvm-mem: 10 blocks of 2 MB in 3518 ms
+uvm-mem: ready
+HOST new+kept-q3 first use of a page 9.51 us, arithmetic 46 ms
+ROW hfs-new+kept-q3 4.24 4.41 4.08 | guest: start 2.911884 process-1 1.998879 init 2.073059 mounted 2.927723 services 2.944815 data 3.037410 net 5.184 agent start 3.065884 listen 3.097170 now 3.111719
+kcboot: kext list 221641 bytes, was 4526995 (29 ms)
+kcboot: 0 ms for memory and 81 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (3 ms)
+1.812 pmap_initialized | 2.044 kernproc | 2.121 gIOCatalogue | 2.174 kernelcache_uuid_valid | 2.458 real_ncpus | 2.463 real_ncpus | 2.649 nbuf_headers | 3.066 rootdev | 3.068 rootvp | 3.112 rootvnode | 
+AFTER new+kept-q3 7.25 mlock 1 MB 6.120 ok, wired 3758 MB | 7.28 started | 7.32 lookup (31 ms) | 7.35 connected | 7.38 answer HTTP/1.1 301
+AFTER new+kept-q3 7.25 mlock 1 MB 6.120 ok, wired 3758 MB | 7.28 started | 7.32 lookup (31 ms) | 7.35 connected | 7.38 answer HTTP/1.1 301
+GONE q3: uvm-vmm: uvm-mem took 501 ms to answer;uvm-vmm: no memory from uvm-mem after 0 MB (0x10004003), plain memory from here on
+uvm-mem: 0 blocks of 2 MB in 2195 ms
+HOST new-t1 first use of a page 6.00 us, arithmetic 77 ms
+ROW hfs-new-t1     8.23 8.48 6.49 | guest: start 5.392810 process-1 3.886039 init 3.994348 mounted 5.403712 services 5.422920 data 5.578664 net 8.228 agent start 5.589185 listen 5.594244 now 5.602332
+kcboot: kext list 221641 bytes, was 4526995 (49 ms)
+kcboot: 0 ms for memory and 77 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (5 ms)
+3.346 pmap_initialized | 3.639 kernproc | 3.957 gIOCatalogue | 4.077 kernelcache_uuid_valid | 4.438 real_ncpus | 4.441 real_ncpus | 4.443 real_ncpus | 5.703 nbuf_headers | 6.320 rootdev | 6.337 rootvp | 6.496 rootvnode | 
+AFTER new-t1 12.35 mlock 1 MB 9.677 ok, wired 3265 MB | 12.41 started | 12.49 lookup (79 ms) | 12.53 connected | 12.56 answer HTTP/1.1 301
+AFTER new-t1 12.35 mlock 1 MB 9.677 ok, wired 3265 MB | 12.41 started | 12.49 lookup (79 ms) | 12.53 connected | 12.56 answer HTTP/1.1 301
+HOST new+kept-t1 first use of a page 2.31 us, arithmetic 47 ms
+ROW hfs-new+kept-t1 5.37 5.56 4.99 | guest: start 4.181627 process-1 3.248559 init 3.349506 mounted 4.211288 services 4.243217 data 4.446377 net 6.993 agent start 4.454265 listen 4.459253 now 4.471048
+kcboot: kext list 221641 bytes, was 4526995 (35 ms)
+kcboot: 0 ms for memory and 85 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+1.804 pmap_initialized | 2.282 kernproc | 2.403 gIOCatalogue | 2.480 kernelcache_uuid_valid | 2.854 real_ncpus | 2.858 real_ncpus | 2.862 real_ncpus | 3.645 nbuf_headers | 4.019 rootdev | 4.027 rootvp | 4.093 rootvnode | 
+AFTER new+kept-t1 8.98 mlock 1 MB 8.079 ok, wired 3758 MB | 9.02 started | 9.07 lookup (53 ms) | 9.11 connected | 9.14 answer HTTP/1.1 301
+AFTER new+kept-t1 8.98 mlock 1 MB 8.079 ok, wired 3758 MB | 9.02 started | 9.07 lookup (53 ms) | 9.11 connected | 9.14 answer HTTP/1.1 301
+HOST new+kept-t2 first use of a page 2.68 us, arithmetic 48 ms
+ROW hfs-new+kept-t2 5.03 5.22 4.92 | guest: start 3.922321 process-1 2.832398 init 2.913018 mounted 3.938570 services 3.979273 data 4.339234 net 7.260 agent start 4.355626 listen 4.363948 now 4.369646
+kcboot: kext list 221641 bytes, was 4526995 (53 ms)
+kcboot: 0 ms for memory and 62 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (10 ms)
+1.480 pmap_initialized | 1.994 kernproc | 2.088 gIOCatalogue | 2.145 kernelcache_uuid_valid | 2.490 real_ncpus | 2.497 real_ncpus | 2.824 nbuf_headers | 3.399 rootdev | 3.399 rootvp | 3.473 rootvnode | 
+AFTER new+kept-t2 9.32 mlock 1 MB 8.605 ok, wired 2985 MB | 9.38 started | 9.45 lookup (72 ms) | 9.50 connected | 9.53 answer HTTP/1.1 301
+AFTER new+kept-t2 9.32 mlock 1 MB 8.605 ok, wired 2985 MB | 9.38 started | 9.45 lookup (72 ms) | 9.50 connected | 9.53 answer HTTP/1.1 301
+HOST new-t2 first use of a page 2.36 us, arithmetic 47 ms
+ROW hfs-new-t2     5.21 5.48 5.16 | guest: start 4.230691 process-1 3.255860 init 3.337818 mounted 4.240602 services 4.260893 data 4.409093 net 6.898 agent start 4.416775 listen 4.422737 now 4.432546
+kcboot: kext list 221641 bytes, was 4526995 (49 ms)
+kcboot: 0 ms for memory and 121 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (6 ms)
+1.693 pmap_initialized | 2.065 kernproc | 2.188 gIOCatalogue | 2.302 kernelcache_uuid_valid | 2.754 real_ncpus | 2.755 real_ncpus | 2.756 real_ncpus | 3.099 nbuf_headers | 3.949 rootdev | 3.956 rootvp | 4.011 rootvnode | 
+AFTER new-t2 8.67 mlock 1 MB 7.899 ok, wired 3758 MB | 8.69 started | 8.73 lookup (41 ms) | 8.77 connected | 8.79 answer HTTP/1.1 301
+AFTER new-t2 8.67 mlock 1 MB 7.899 ok, wired 3758 MB | 8.69 started | 8.73 lookup (41 ms) | 8.77 connected | 8.79 answer HTTP/1.1 301
+HOST new-t3 first use of a page 5.37 us, arithmetic 142 ms
+ROW hfs-new-t3     8.51 8.77 7.42 | guest: start 6.123267 process-1 4.991673 init 5.086246 mounted 6.134174 services 6.152938 data 6.272242 net 9.326 agent start 6.400875 listen 6.407167 now 6.423012
+kcboot: kext list 221641 bytes, was 4526995 (36 ms)
+kcboot: 0 ms for memory and 77 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (5 ms)
+3.062 pmap_initialized | 3.355 kernproc | 3.591 gIOCatalogue | 3.673 kernelcache_uuid_valid | 4.344 real_ncpus | 4.348 real_ncpus | 4.349 real_ncpus | 6.494 nbuf_headers | 6.988 rootdev | 6.992 rootvp | 7.059 rootvnode | 
+AFTER new-t3 12.79 mlock 1 MB 10.650 ok, wired 3140 MB | 12.87 started | 12.96 lookup (79 ms) | 12.99 connected | 13.03 answer HTTP/1.1 301
+AFTER new-t3 12.79 mlock 1 MB 10.650 ok, wired 3140 MB | 12.87 started | 12.96 lookup (79 ms) | 12.99 connected | 13.03 answer HTTP/1.1 301
+HOST new+kept-t3 first use of a page 2.27 us, arithmetic 46 ms
+ROW hfs-new+kept-t3 3.94 4.18 3.90 | guest: start 3.096063 process-1 2.207420 init 2.286117 mounted 3.104277 services 3.126150 data 3.311599 net 6.992 agent start 3.319784 listen 3.346067 now 3.358836
+kcboot: kext list 221641 bytes, was 4526995 (35 ms)
+kcboot: 0 ms for memory and 73 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (15 ms)
+1.106 pmap_initialized | 1.361 kernproc | 1.446 gIOCatalogue | 1.508 kernelcache_uuid_valid | 1.812 real_ncpus | 1.813 real_ncpus | 1.818 real_ncpus | 2.137 nbuf_headers | 2.698 rootdev | 2.703 rootvp | 2.761 rootvnode | 
+AFTER new+kept-t3 9.23 mlock 1 MB 8.528 ok, wired 2704 MB | 9.33 started | 9.41 lookup (81 ms) | 9.44 connected | 9.47 answer HTTP/1.1 301
+AFTER new+kept-t3 9.23 mlock 1 MB 8.528 ok, wired 2704 MB | 9.33 started | 9.41 lookup (81 ms) | 9.44 connected | 9.47 answer HTTP/1.1 301
+HOST new+kept-q1 first use of a page 2.35 us, arithmetic 48 ms
+ROW hfs-new+kept-q1 5.25 5.45 5.06 | guest: start 4.149938 process-1 3.077778 init 3.172746 mounted 4.166023 services 4.193446 data 4.416288 net 9.297 agent start 4.423120 listen 4.428085 now 4.431562
+AFTER new+kept-q1 11.63 mlock 1 MB 10.771 ok, wired 1380 MB | 11.72 started | 11.78 lookup (64 ms) | 11.82 connected | 11.85 answer HTTP/1.1 301
+GONE q1: 1 says that there is none
+HOST new+kept-q2 first use of a page 1.94 us, arithmetic 47 ms
+ROW hfs-new+kept-q2 6.68 7.00 6.64 | guest: start 5.557861 process-1 4.212987 init 4.295804 mounted 5.575307 services 5.596840 data 5.733449 net 21.119 agent start 5.756088 listen 5.779706 now 5.784715
+AFTER new+kept-q2 24.02 mlock 1 MB 23.050 ok, wired 234 MB | 24.14 started | 24.19 lookup (52 ms) | 24.23 connected | 24.26 answer HTTP/1.1 301
+GONE q2: use 32.871 600 MB in 17.177 s, 0 pages wrong; uvm-vmm: no more memory from uvm-mem after 18 MB (0x0), plain memory from here on
+HOST new+kept-q3 first use of a page 9.51 us, arithmetic 46 ms
+ROW hfs-new+kept-q3 4.24 4.41 4.08 | guest: start 2.911884 process-1 1.998879 init 2.073059 mounted 2.927723 services 2.944815 data 3.037410 net 5.184 agent start 3.065884 listen 3.097170 now 3.111719
+AFTER new+kept-q3 7.25 mlock 1 MB 6.120 ok, wired 3758 MB | 7.28 started | 7.32 lookup (31 ms) | 7.35 connected | 7.38 answer HTTP/1.1 301
+GONE q3: uvm-vmm: uvm-mem took 501 ms to answer;uvm-vmm: no memory from uvm-mem after 0 MB (0x10004003), plain memory from here on
+HOST new-t1 first use of a page 6.00 us, arithmetic 77 ms
+ROW hfs-new-t1     8.23 8.48 6.49 | guest: start 5.392810 process-1 3.886039 init 3.994348 mounted 5.403712 services 5.422920 data 5.578664 net 8.228 agent start 5.589185 listen 5.594244 now 5.602332
+AFTER new-t1 12.35 mlock 1 MB 9.677 ok, wired 3265 MB | 12.41 started | 12.49 lookup (79 ms) | 12.53 connected | 12.56 answer HTTP/1.1 301
+HOST new+kept-t1 first use of a page 2.31 us, arithmetic 47 ms
+ROW hfs-new+kept-t1 5.37 5.56 4.99 | guest: start 4.181627 process-1 3.248559 init 3.349506 mounted 4.211288 services 4.243217 data 4.446377 net 6.993 agent start 4.454265 listen 4.459253 now 4.471048
+AFTER new+kept-t1 8.98 mlock 1 MB 8.079 ok, wired 3758 MB | 9.02 started | 9.07 lookup (53 ms) | 9.11 connected | 9.14 answer HTTP/1.1 301
+HOST new+kept-t2 first use of a page 2.68 us, arithmetic 48 ms
+ROW hfs-new+kept-t2 5.03 5.22 4.92 | guest: start 3.922321 process-1 2.832398 init 2.913018 mounted 3.938570 services 3.979273 data 4.339234 net 7.260 agent start 4.355626 listen 4.363948 now 4.369646
+AFTER new+kept-t2 9.32 mlock 1 MB 8.605 ok, wired 2985 MB | 9.38 started | 9.45 lookup (72 ms) | 9.50 connected | 9.53 answer HTTP/1.1 301
+HOST new-t2 first use of a page 2.36 us, arithmetic 47 ms
+ROW hfs-new-t2     5.21 5.48 5.16 | guest: start 4.230691 process-1 3.255860 init 3.337818 mounted 4.240602 services 4.260893 data 4.409093 net 6.898 agent start 4.416775 listen 4.422737 now 4.432546
+AFTER new-t2 8.67 mlock 1 MB 7.899 ok, wired 3758 MB | 8.69 started | 8.73 lookup (41 ms) | 8.77 connected | 8.79 answer HTTP/1.1 301
+HOST new-t3 first use of a page 5.37 us, arithmetic 142 ms
+ROW hfs-new-t3     8.51 8.77 7.42 | guest: start 6.123267 process-1 4.991673 init 5.086246 mounted 6.134174 services 6.152938 data 6.272242 net 9.326 agent start 6.400875 listen 6.407167 now 6.423012
+AFTER new-t3 12.79 mlock 1 MB 10.650 ok, wired 3140 MB | 12.87 started | 12.96 lookup (79 ms) | 12.99 connected | 13.03 answer HTTP/1.1 301
+HOST new+kept-t3 first use of a page 2.27 us, arithmetic 46 ms
+ROW hfs-new+kept-t3 3.94 4.18 3.90 | guest: start 3.096063 process-1 2.207420 init 2.286117 mounted 3.104277 services 3.126150 data 3.311599 net 6.992 agent start 3.319784 listen 3.346067 now 3.358836
+AFTER new+kept-t3 9.23 mlock 1 MB 8.528 ok, wired 2704 MB | 9.33 started | 9.41 lookup (81 ms) | 9.44 connected | 9.47 answer HTTP/1.1 301
+[exit 0 after 521 s]

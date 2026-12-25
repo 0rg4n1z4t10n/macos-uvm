@@ -1,0 +1,181 @@
+uvm-vmm: mark       0 us (+     0) main
+uvm-vmm: mark     383 us (+   383) started
+uvm-vmm: mark     578 us (+   195) arguments
+uvm-vmm: mark     626 us (+    47) options
+uvm-vmm: mark    1448 us (+   821) VM
+uvm-vmm: mark    4134 us (+  2686) memory
+uvm-vmm: mark    5316 us (+  1182) chips
+uvm-vmm: mark    5359 us (+    42) hostbridge
+/Users/runner/work/macos-uvm/macos-uvm/out/trace/hfs/disk.img: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
+uvm-vmm: mark    5911 us (+   552) virtio-blk
+uvm-vmm: mark    5993 us (+    82) virtio-net
+vsock init 7:0 = /Users/runner/work/macos-uvm/macos-uvm/out/trace/vm-hfs-new+kept-k1/vsock, guest_cid = 00000003
+uvm-vmm: mark    6278 us (+   285) virtio-sock
+uvm-vmm: mark    6447 us (+   168) lpc
+uvm-vmm: mark    6514 us (+    67) SMBIOS
+uvm-vmm: mark    6574 us (+    59) ACPI
+uvm-vmm: mark    6651 us (+    76) signals
+Error return from kevent change: Invalid argument
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    7396 us (+   744) first processor
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 12 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 4 bit: 20 unspecified don't care: bit is 0
+vmx_set_ctlreg: cap_field: 3 bit: 13 unspecified don't care: bit is 0
+uvm-vmm: mark    8849 us (+  1453) other processors
+uvm-vmm: 1 blocks looked through, 0 not empty
+uvm-vmm: 2 blocks looked through, 0 not empty
+uvm-vmm: 3 blocks looked through, 0 not empty
+uvm-vmm: 4 blocks looked through, 0 not empty
+uvm-vmm: 5 blocks looked through, 0 not empty
+uvm-vmm: 6 blocks looked through, 0 not empty
+uvm-vmm: 7 blocks looked through, 0 not empty
+uvm-vmm: 8 blocks looked through, 0 not empty
+uvm-vmm: 9 blocks looked through, 0 not empty
+uvm-vmm: 10 blocks looked through, 0 not empty
+uvm-vmm: 11 blocks looked through, 0 not empty
+uvm-vmm: 12 blocks looked through, 0 not empty
+uvm-vmm: 13 blocks looked through, 0 not empty
+uvm-vmm: 14 blocks looked through, 0 not empty
+uvm-vmm: 15 blocks looked through, 0 not empty
+uvm-vmm: 16 blocks looked through, 0 not empty
+uvm-vmm: 17 blocks looked through, 0 not empty
+uvm-vmm: 18 blocks looked through, 0 not empty
+uvm-vmm: 19 blocks looked through, 0 not empty
+uvm-vmm: 20 blocks looked through, 0 not empty
+uvm-vmm: 21 blocks looked through, 0 not empty
+uvm-vmm: 22 blocks looked through, 0 not empty
+uvm-vmm: 23 blocks looked through, 0 not empty
+uvm-vmm: 24 blocks looked through, 0 not empty
+uvm-vmm: 25 blocks looked through, 0 not empty
+uvm-vmm: 26 blocks looked through, 0 not empty
+kcboot: kext list 221641 bytes, was 4526995 (40 ms)
+kcboot: 185 ms for memory and 11 ms for the file, all threads together
+kcboot: com.apple.nke.applicationfirewall isn't loaded at the start
+kcboot: no __LINKEDIT in memory (4 ms)
+kcboot: 119 kexts left out (0 ms)
+uvm-vmm: mark  139948 us (+131098) kernel collection copied
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: 328 KB of the kernel's start stay in memory
+kcboot: the panic buffer isn't zeroed any more in 0 places
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: the wait for the clock's driver taken out
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: wait before interrupts between processors found 1 times, taken out
+kcboot: the commpage gets its first write before its address is known
+kcboot: commands wait for the library cache's whole signature
+kcboot: vm_page_bucket_count = 131072
+kcboot: preheat_min_bytes = 262144
+uvm-vmm: mark  177817 us (+ 37869) kernel prepared
+kcboot: kernel collection at 0x100000-0x3401000, boot_args at 0x3401000, 7 memory ranges, device tree 2520 bytes
+uvm-vmm: mark  192224 us (+ 14407) hand-over
+uvm-vmm: 27 blocks looked through, 0 not empty
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+rdmsr to register 0x199 on vcpu 0
+rdmsr to register 0x198 on vcpu 0
+uvm-vmm: 28 blocks looked through, 0 not empty
+uvm-vmm: 29 blocks looked through, 0 not empty
+uvm-vmm: 30 blocks looked through, 0 not empty
+uvm-vmm: 31 blocks looked through, 0 not empty
+uvm-vmm: 32 blocks looked through, 0 not empty
+uvm-vmm: 33 blocks looked through, 0 not empty
+uvm-vmm: 34 blocks looked through, 0 not empty
+uvm-vmm: 35 blocks looked through, 0 not empty
+uvm-vmm: 36 blocks looked through, 0 not empty
+uvm-vmm: 37 blocks looked through, 0 not empty
+uvm-vmm: 38 blocks looked through, 0 not empty
+watch    0.746 pmap_initialized 0x1
+uvm-vmm: 39 blocks looked through, 0 not empty
+uvm-vmm: 40 blocks looked through, 0 not empty
+uvm-vmm: 41 blocks looked through, 0 not empty
+rdmsr to register 0x35 on vcpu 0
+rdmsr to register 0x1d9 on vcpu 0
+wrmsr to register 0x1d9(0) on vcpu 0
+watch    0.809 kernproc 0xaa4391b8
+watch    0.827 gIOCatalogue 0xaa454c40
+uvm-vmm: 42 blocks looked through, 0 not empty
+watch    0.845 kernelcache_uuid_valid 0x1
+uvm-vmm: 43 blocks looked through, 0 not empty
+watch    0.938 real_ncpus 0x2
+uvm-vmm: 44 blocks looked through, 0 not empty
+watch    0.942 real_ncpus 0x4
+uvm-vmm: 45 blocks looked through, 0 not empty
+rdmsr to register 0x1d9 on vcpu 1
+wrmsr to register 0x1d9(0) on vcpu 1
+uvm-vmm: 46 blocks looked through, 0 not empty
+rdmsr to register 0x1d9 on vcpu 2
+wrmsr to register 0x1d9(0) on vcpu 2
+uvm-vmm: 47 blocks looked through, 0 not empty
+rdmsr to register 0x1d9 on vcpu 3
+wrmsr to register 0x1d9(0) on vcpu 3
+uvm-vmm: 48 blocks looked through, 0 not empty
+watch    1.109 nbuf_headers 0x400
+vtblk: write to bad offset/size 40/1
+vtblk: write to bad offset/size 41/1
+vtblk: write to bad offset/size 42/1
+vtblk: write to bad offset/size 43/1
+uvm-vmm: 49 blocks looked through, 0 not empty
+uvm-vmm: 50 blocks looked through, 0 not empty
+uvm-vmm: 51 blocks looked through, 0 not empty
+uvm-vmm: 52 blocks looked through, 0 not empty
+vtnet: read from bad offset/size 32/1
+vtnet: read from bad offset/size 33/1
+vtnet: read from bad offset/size 34/1
+vtnet: read from bad offset/size 35/1
+vtnet: read from bad offset/size 36/1
+watch    1.389 rootdev 0x1000001
+watch    1.390 rootvp 0x1099a218
+watch    1.412 rootvnode 0x1099a428
+uvm-vmm: 53 blocks looked through, 0 not empty
+uvm-vmm: 54 blocks looked through, 0 not empty
+uvm-vmm: 55 blocks looked through, 0 not empty
+uvm-vmm: 56 blocks looked through, 0 not empty
+uvm-vmm: 57 blocks looked through, 0 not empty
+uvm-vmm: 58 blocks looked through, 0 not empty
+uvm-vmm: 59 blocks looked through, 0 not empty
+uvm-vmm: 60 blocks looked through, 0 not empty
+uvm-vmm: 61 blocks looked through, 0 not empty
+uvm-vmm: 62 blocks looked through, 0 not empty
+uvm-vmm: 63 blocks looked through, 0 not empty
+uvm-vmm: 64 blocks looked through, 0 not empty
+uvm-vmm: 65 blocks looked through, 0 not empty
+uvm-vmm: 66 blocks looked through, 0 not empty
+kcboot: the check of the library cache's signature is on
+uvm-vmm: 67 blocks looked through, 0 not empty
+uvm-vmm: 68 blocks looked through, 0 not empty
+uvm-vmm: 69 blocks looked through, 0 not empty
+uvm-vmm: 70 blocks looked through, 0 not empty
+uvm-vmm: 71 blocks looked through, 0 not empty
+uvm-vmm: 72 blocks looked through, 0 not empty
+uvm-vmm: 73 blocks looked through, 0 not empty
+uvm-vmm: 74 blocks looked through, 0 not empty
+uvm-vmm: 75 blocks looked through, 0 not empty
+uvm-vmm: 76 blocks looked through, 0 not empty
+uvm-vmm: 77 blocks looked through, 0 not empty
+uvm-vmm: 78 blocks looked through, 0 not empty
+uvm-vmm: 79 blocks looked through, 0 not empty
+uvm-vmm: 80 blocks looked through, 0 not empty
+uvm-vmm: 81 blocks looked through, 0 not empty
+uvm-vmm: 82 blocks looked through, 0 not empty
+uvm-vmm: 83 blocks looked through, 0 not empty
+uvm-vmm: 84 blocks looked through, 0 not empty
+uvm-vmm: 85 blocks looked through, 0 not empty
+uvm-vmm: no more memory from uvm-mem after 170 MB (0x0), plain memory from here on

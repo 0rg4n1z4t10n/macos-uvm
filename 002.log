@@ -1,0 +1,78 @@
+== 2
+client: wait-ready -- COMMAND (0.2 s less than in 503 and before). ROW: agent, first command, first command from the VMM's start
+make: `build/hostfs' is up to date.
+uvm-mem: 85 blocks of 2 MB in 2486 ms
+uvm-mem: ready
+KILLED: gone after 0 s
+VMTOVM uvm-mem k1 after a VM that was: none; 85 blocks looked through, 0 not empty; fill finished: 0
+uvm-mem: 85 blocks back from 31221, cleared in 73 ms
+KILLED: gone after 0 s
+VMTOVM uvm-mem k2 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 0
+uvm-mem: 85 blocks back from 31982, cleared in 12 ms
+KILLED: gone after 0 s
+VMTOVM uvm-mem k3 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 0
+uvm-mem: 85 blocks back from 32475, cleared in 11 ms
+VMTOVM uvm-mem k4 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 1
+uvm-mem: 85 blocks back from 32999, cleared in 92 ms
+HOST alone-1 first use of a page 1.86 us, arithmetic 46 ms
+HOST alone-2 first use of a page 1.97 us, arithmetic 46 ms
+HOST alone-3 first use of a page 1.76 us, arithmetic 46 ms
+HOST new-a1 first use of a page 1.94 us, arithmetic 46 ms
+ROW hfs-new-a1     4.40 4.60 4.19 | guest: start 3.256875 process-1 2.352199 init 2.451370 mounted 3.265378 services 3.284006 data 3.387364 net 6.396 agent start 3.396224 listen 3.401187 now 3.407028
+AFTER new-a1 8.85 mlock 1 MB 7.800 ok, wired 3359 MB | 8.89 started | 8.95 lookup (64 ms) | 8.99 connected | 9.01 answer HTTP/1.1 301
+HOST new+kept-v1 first use of a page 2.08 us, arithmetic 48 ms
+ROW hfs-new+kept-v1 1.96 2.04 1.64 | guest: start 1.099873 process-1 0.717677 init 0.744216 mounted 1.105247 services 1.111905 data 1.161122 net 3.156 agent start 1.164187 listen 1.167493 now 1.171654
+AFTER new+kept-v1 4.77 mlock 1 MB 3.965 ok, wired 3758 MB | 4.79 started | 4.81 lookup (20 ms) | 4.83 connected | 4.86 answer HTTP/1.1 301
+VMTOVM uvm-mem-dirty v1 after a VM that was: none; 92 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v2 first use of a page 2.31 us, arithmetic 43 ms
+ROW hfs-new+kept-v2 1.68 1.77 1.52 | guest: start 1.127668 process-1 0.691546 init 0.721141 mounted 1.131213 services 1.140176 data 1.188176 net 2.842 agent start 1.190311 listen 1.191885 now 1.195473
+AFTER new+kept-v2 4.19 mlock 1 MB 3.702 ok, wired 3758 MB | 4.22 started | 4.24 lookup (19 ms) | 4.26 connected | 4.29 answer HTTP/1.1 301
+VMTOVM uvm-mem-dirty v2 after a VM that was: full; 92 blocks looked through, 91 not empty; fill finished: 1
+HOST new+kept-v3 first use of a page 2.94 us, arithmetic 49 ms
+ROW hfs-new+kept-v3 2.71 2.80 2.22 | guest: start 1.453644 process-1 0.962183 init 1.000539 mounted 1.458055 services 1.462992 data 1.540412 net 3.144 agent start 1.542408 listen 1.543523 now 1.546315
+AFTER new+kept-v3 5.41 mlock 1 MB 4.240 ok, wired 3758 MB | 5.42 started | 5.45 lookup (25 ms) | 5.48 connected | 5.50 answer HTTP/1.1 301
+VMTOVM uvm-mem v3 after a VM that was: none; 97 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v4 first use of a page 3.11 us, arithmetic 54 ms
+ROW hfs-new+kept-v4 2.35 2.46 2.10 | guest: start 1.475825 process-1 1.012201 init 1.044084 mounted 1.480029 services 1.485024 data 1.561209 net 3.227 agent start 1.564194 listen 1.566676 now 1.571857
+AFTER new+kept-v4 4.90 mlock 1 MB 4.113 ok, wired 3758 MB | 4.91 started | 4.94 lookup (22 ms) | 4.96 connected | 4.98 answer HTTP/1.1 301
+VMTOVM uvm-mem v4 after a VM that was: full; 97 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-v5 first use of a page 35.54 us, arithmetic 244 ms
+ROW hfs-new+kept-v5 3.51 3.63 3.18 | guest: start 2.490646 process-1 1.572842 init 1.604994 mounted 2.494749 services 2.499647 data 2.572189 net 4.675 agent start 2.577836 listen 2.579465 now 2.582233
+AFTER new+kept-v5 6.63 mlock 1 MB 5.698 ok, wired 3758 MB | 6.64 started | 6.66 lookup (20 ms) | 6.68 connected | 6.71 answer HTTP/1.1 301
+VMTOVM uvm-mem v5 after a VM that was: middle; 97 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v6 first use of a page 3.44 us, arithmetic 46 ms
+ROW hfs-new+kept-v6 2.52 2.84 2.50 | guest: start 1.365020 process-1 0.793520 init 0.845160 mounted 1.378242 services 1.385438 data 1.638268 net 5.079 agent start 1.690401 listen 1.693076 now 1.704519
+AFTER new+kept-v6 8.52 mlock 1 MB 7.522 ok, wired 2966 MB | 8.69 started | 8.79 lookup (96 ms) | 8.87 connected | 8.90 answer HTTP/1.1 301
+VMTOVM uvm-mem v6 after a VM that was: full; 97 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v7 first use of a page 34.69 us, arithmetic 102 ms
+ROW hfs-new+kept-v7 2.67 2.84 2.57 | guest: start 1.912623 process-1 0.835245 init 0.919926 mounted 1.919553 services 1.924561 data 1.999188 net 3.892 agent start 2.000984 listen 2.002364 now 2.007013
+AFTER new+kept-v7 5.98 mlock 1 MB 5.302 ok, wired 3758 MB | 5.99 started | 6.01 lookup (23 ms) | 6.04 connected | 6.06 answer HTTP/1.1 301
+VMTOVM uvm-mem v7 after a VM that was: quick; 97 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-v8 first use of a page 4.01 us, arithmetic 46 ms
+ROW hfs-new+kept-v8 3.92 4.33 3.19 | guest: start 2.152868 process-1 1.309529 init 1.351488 mounted 2.160747 services 2.169573 data 2.297230 net 5.767 agent start 2.300110 listen 2.323940 now 2.394687
+AFTER new+kept-v8 8.96 mlock 1 MB 7.385 ok, wired 2774 MB | 9.23 started | 9.30 lookup (67 ms) | 9.34 connected | 9.36 answer HTTP/1.1 301
+VMTOVM uvm-mem v8 after a VM that was: middle; 97 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-v9 first use of a page 2.42 us, arithmetic 39 ms
+ROW hfs-new+kept-v9 1.71 1.83 1.64 | guest: start 1.108784 process-1 0.720201 init 0.754224 mounted 1.114140 services 1.120819 data 1.171833 net 2.446 agent start 1.174218 listen 1.176319 now 1.180973
+AFTER new+kept-v9 3.71 mlock 1 MB 3.180 ok, wired 3758 MB | 3.73 started | 3.75 lookup (19 ms) | 3.77 connected | 3.79 answer HTTP/1.1 301
+VMTOVM uvm-mem v9 after a VM that was: full; 97 blocks looked through, 0 not empty; fill finished: 1
+HOST new+kept-k1 first use of a page 2.32 us, arithmetic 46 ms
+ROW hfs-new+kept-k1 1.97 2.05 1.73 | guest: start 1.282967 process-1 0.808885 init 0.837379 mounted 1.287532 services 1.292377 data 1.357617 net 3.732 agent start 1.359253 listen 1.362176 now 1.366971
+AFTER new+kept-k1 5.43 mlock 1 MB 4.818 ok, wired 3758 MB | 5.45 started | 5.47 lookup (20 ms) | 5.50 connected | 5.52 answer HTTP/1.1 301
+KILLED: gone after 0 s
+VMTOVM uvm-mem k1 after a VM that was: none; 85 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-k2 first use of a page 2.87 us, arithmetic 50 ms
+ROW hfs-new+kept-k2 2.20 2.33 2.05 | guest: start 1.422788 process-1 0.898280 init 0.941793 mounted 1.428502 services 1.434458 data 1.493012 net 3.470 agent start 1.496059 listen 1.499964 now 1.506893
+AFTER new+kept-k2 5.17 mlock 1 MB 4.480 ok, wired 3758 MB | 5.22 started | 5.26 lookup (32 ms) | 5.28 connected | 5.30 answer HTTP/1.1 301
+KILLED: gone after 0 s
+VMTOVM uvm-mem k2 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-k3 first use of a page 2.22 us, arithmetic 45 ms
+ROW hfs-new+kept-k3 1.94 2.05 1.80 | guest: start 1.307389 process-1 0.769904 init 0.799372 mounted 1.313524 services 1.318533 data 1.383902 net 3.634 agent start 1.386713 listen 1.388145 now 1.393041
+AFTER new+kept-k3 5.34 mlock 1 MB 4.773 ok, wired 3758 MB | 5.36 started | 5.38 lookup (21 ms) | 5.40 connected | 5.43 answer HTTP/1.1 301
+KILLED: gone after 0 s
+VMTOVM uvm-mem k3 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 0
+HOST new+kept-k4 first use of a page 2.54 us, arithmetic 47 ms
+ROW hfs-new+kept-k4 2.22 2.40 2.13 | guest: start 1.319470 process-1 0.826033 init 0.857319 mounted 1.329269 services 1.334239 data 1.407966 net 4.013 agent start 1.615822 listen 1.617961 now 1.625706
+AFTER new+kept-k4 5.66 mlock 1 MB 5.027 ok, wired 3758 MB | 5.69 started | 5.71 lookup (24 ms) | 5.74 connected | 5.76 answer HTTP/1.1 301
+VMTOVM uvm-mem k4 after a VM that was: kill; 85 blocks looked through, 0 not empty; fill finished: 1
+[exit 0 after 123 s]

@@ -1,0 +1,14 @@
+16:24:54
+System-wide memory free percentage: 87%
+Pages free:                                   323736.
+Pages wired down:                             457712.
+Pages stored in compressor:                       35.
+Pages occupied by compressor:                     20.
+/dev/disk1s5s1   325Gi    12Gi   123Gi     9%    459k  1.3G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+23561 186724 170.2   00:07 /Users/runner/work/macos-uvm/macos-uvm/out/product/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbri
+23922   5716  16.1   00:00 diskutil info disk1s2
+  257  11128  13.5   12:37 /usr/libexec/storagekitd
+  122   5384   6.4   12:44 /usr/libexec/diskarbitrationd
+    1  25332   4.1   13:00 /sbin/launchd
+ps: stdout: Broken pipe
