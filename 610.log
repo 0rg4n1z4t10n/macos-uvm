@@ -1,0 +1,13 @@
+== 610
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 137 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 22 s: {"volume": "1600E832-FA83-8FDA-BC9E-559A3FE49485", "disk": 6930407424, "files": 48718, "folders": 14689, "links": 6430, "hostBytes": 6704204495, "ownBytes": 47785434, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+folders
+jobs.txt
+root
+[exit 0 after 28 s]

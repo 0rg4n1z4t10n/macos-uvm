@@ -1,0 +1,92 @@
+== 632
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+device: rc 0 after 57 s
+** BUILD SUCCEEDED **
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+== ad hoc
+rc 0, 7 s: xcrun --sdk macosx swiftc a.swift -o mac
+    
+rc 0, 0 s: codesign -f -s - --identifier dev.uvm.probe -o runtime mac
+    
+rc 0, 0 s: codesign --verify --deep --strict -v mac
+    mac: valid on disk
+    mac: satisfies its Designated Requirement
+rc 0, 0 s: ./mac
+    signed program runs
+rc 1, 0 s: codesign --verify --strict -v mac
+    mac: main executable failed strict validation
+rc 0, 81 s: xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dds -destination platform=iOS Simulator,id=2B91F2B8-0690-4BCE-8D46-538C
+        /usr/bin/touch -c /uvm/work/dds/Build/Products/Debug-iphonesimulator/Probe.app
+    
+    ** BUILD SUCCEEDED **
+rc 0, 0 s: codesign --verify --deep --strict -v /uvm/work/dds/Build/Products/Debug-iphonesimulator/Probe.app
+    /uvm/work/dds/Build/Products/Debug-iphonesimulator/Probe.app: valid on disk
+    /uvm/work/dds/Build/Products/Debug-iphonesimulator/Probe.app: satisfies its Designated Requirement
+rc 0, 0 s: codesign -dvv /uvm/work/dds/Build/Products/Debug-iphonesimulator/Probe.app
+    Identifier=dev.uvm.probe
+    Format=app bundle with Mach-O thin (x86_64)
+    CodeDirectory v=20400 size=422 flags=0x2(adhoc) hashes=7+3 location=embedded
+    Signature=adhoc
+    Info.plist entries=26
+    TeamIdentifier=not set
+    Sealed Resources version=2 rules=10 files=8
+    Internal requirements count=0 size=12
+rc 0, 0 s: codesign -f -s - Probe.app
+    
+rc 0, 0 s: codesign --verify --deep --strict -v Probe.app
+    Probe.app: valid on disk
+    Probe.app: satisfies its Designated Requirement
+== certificate in a temporary keychain
+rc 0, 1 s: openssl req -x509 -newkey rsa:2048 -nodes -days 2 -config c.cnf -keyout k.pem -out c.pem
+    ........................................................+++++
+    writing new private key to 'k.pem'
+    -----
+rc 0, 0 s: openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout pass:uvm
+    
+rc 0, 0 s: security create-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security unlock-keychain -p uvm /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security import c.p12 -k /uvm/work/sign/test.keychain-db -P uvm -T /usr/bin/codesign
+    1 identity imported.
+rc 0, 0 s: security set-key-partition-list -S apple-tool:,apple: -s -k uvm /uvm/work/sign/test.keychain-db
+        0x00000018 <uint32>=0x00000001 
+        0x00000019 <uint32>=0x00000001 
+        0x0000001A <uint32>=0x00000001 
+rc 0, 0 s: security list-keychains -d user -s /uvm/work/sign/test.keychain-db
+    
+rc 0, 0 s: security find-identity -p codesigning /uvm/work/sign/test.keychain-db
+      1) A89D3D73601988F1618BDCA4ECF3CE599CF48436 "uvm signing test" (CSSMERR_TP_NOT_TRUSTED)
+         1 identities found
+    
+      Valid identities only
+         0 valid identities found
+rc 0, 0 s: xcrun --sdk macosx swiftc a.swift -o mac2
+    
+rc 1, 0 s: codesign -f -s A89D3D73601988F1618BDCA4ECF3CE599CF48436 --keychain /uvm/work/sign/test.keychain-db mac2
+    error: The specified item could not be found in the keychain.
+rc 1, 0 s: security add-trusted-cert -d -r trustRoot -p codeSign -k /uvm/work/sign/test.keychain-db c.pem
+    SecTrustSettingsSetTrustSettings: unknown error 13=d
+rc 0, 0 s: security find-identity -v -p codesigning /uvm/work/sign/test.keychain-db
+         0 valid identities found
+rc 1, 0 s: codesign -f -s A89D3D73601988F1618BDCA4ECF3CE599CF48436 --keychain /uvm/work/sign/test.keychain-db mac2
+    error: The specified item could not be found in the keychain.
+rc 1, 0 s: codesign -dvv mac2
+    mac2: code object is not signed at all
+rc 1, 0 s: codesign --verify --strict -v mac2
+    mac2: code object is not signed at all
+    In architecture: x86_64
+rc 0, 1 s: ./mac2
+    signed program runs
+rc 1, 0 s: codesign -f -s A89D3D73601988F1618BDCA4ECF3CE599CF48436 --keychain /uvm/work/sign/test.keychain-db --deep Probe.app
+    error: The specified item could not be found in the keychain.
+rc 0, 0 s: codesign --verify --deep --strict -v Probe.app
+    Probe.app: valid on disk
+    Probe.app: satisfies its Designated Requirement
+rc 0, 0 s: security delete-keychain /uvm/work/sign/test.keychain-db
+    
+a.swift
+mac
+mac2
+Probe.app
+[exit 0 after 155 s]

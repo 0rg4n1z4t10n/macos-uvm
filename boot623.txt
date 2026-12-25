@@ -1,0 +1,166 @@
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: 2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4
+boot rc 0 after 27 s
+    uvm-iphone (2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4) (Booted) 
+bootstatus after 437 s
+	Waiting on System App
+
+[2026-12-25 03:47:35 +0000] Status=4294967295, isTerminal=YES, Elapsed=06:53.
+	Finished
+
+== where the time went
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   17 s   80%     25        0        0        0  SpringBoard 6, sharingd 4, mobiletimerd 3, replicatord 3 | Booting
+   46 s   67%     53        0        0        0  SpringBoard 7, locationd 4, backboardd 3, mobiletimerd 3 | Waiting on BackBoard
+   75 s   75%     80        0        0        0  SpringBoard 8, lsd 4, launchd_bootstrap.plis 4, identityservicesd 4 | Waiting on System App
+   91 s  139%     76        0        0        0  diagnosticd 10, SpringBoard 8, lsd 5, locationd 5 | Waiting on System App
+  112 s   74%     30        0        0        0  diagnosticd 12, lsd 4, diagnosticd 2, PosterBoard 2 | Waiting on System App
+  128 s  103%     28        0        0        0  diagnosticd 12, lsd 5, diagnosticd 3, CoreSimulatorBridge 3 | Waiting on System App
+  144 s   83%     14        0        0        0  diagnosticd 9, lsd 6, launchd_bootstrap.plis 3, CoreSimulatorBridge 3 | Waiting on System App
+  161 s   84%     10        0        0        0  diagnosticd 11, assistantd 6, lsd 6, corespeechd 3 | Waiting on System App
+  181 s   77%      6        0        0        0  diagnosticd 13, lsd 8, icloudmailagent 6, biomed 4 | Waiting on System App
+  196 s   93%      5        0        0        0  diagnosticd 15, lsd 10, diagnosticd 7, CoreSimulatorBridge 4 | Waiting on System App
+  212 s   55%      4        0        0        0  diagnosticd 12, lsd 12, diagnosticd 5, CoreSimulatorBridge 2 | Waiting on System App
+  227 s   48%      2        0        0        0  lsd 12, diagnosticd 9, diagnosticd 3, CoreSimulatorBridge 2 | Waiting on System App
+  262 s   40%     51        0        0        0  diagnosticd 14, lsd 10, SpringBoard 5, diagnosticd 4 | Waiting on System App
+  283 s  117%     87        0        0        0  diagnosticd 17, SpringBoard 8, linkd 6, chronod 5 | Waiting on System App
+  302 s   93%     73        0        0        0  diagnosticd 14, SpringBoard 9, iconservicesagent 5, spotlightknowledged 3 | Waiting on System App
+  333 s   56%     59        0        0        0  diagnosticd 11, SpringBoard 7, spotlightknowledged 6, NewsToday2 4 | Waiting on System App
+  349 s  148%     30        0        0        0  SpringBoard 11, diagnosticd 11, (NewsToday2) 6, assetsd 6 | Waiting on System App
+  368 s   79%     11        0        0        0  diagnosticd 12, NewsToday2 5, searchd 3, healthd 3 | Waiting on System App
+  383 s   99%      3        0        0        0  diagnosticd 15, searchd 6, backboardd 6, diagnosticd 5 | Waiting on System App
+== phases
+[2026-12-25 03:47:05 +0000] Status=4, isTerminal=NO, Elapsed=06:23.
+	Waiting on System App
+[2026-12-25 03:47:06 +0000] Status=4, isTerminal=NO, Elapsed=06:24.
+	Waiting on System App
+[2026-12-25 03:47:07 +0000] Status=4, isTerminal=NO, Elapsed=06:25.
+	Waiting on System App
+[2026-12-25 03:47:08 +0000] Status=4, isTerminal=NO, Elapsed=06:26.
+	Waiting on System App
+[2026-12-25 03:47:09 +0000] Status=4, isTerminal=NO, Elapsed=06:27.
+	Waiting on System App
+[2026-12-25 03:47:10 +0000] Status=4, isTerminal=NO, Elapsed=06:28.
+	Waiting on System App
+[2026-12-25 03:47:11 +0000] Status=4, isTerminal=NO, Elapsed=06:29.
+	Waiting on System App
+[2026-12-25 03:47:12 +0000] Status=4, isTerminal=NO, Elapsed=06:30.
+	Waiting on System App
+[2026-12-25 03:47:14 +0000] Status=4, isTerminal=NO, Elapsed=06:31.
+	Waiting on System App
+[2026-12-25 03:47:14 +0000] Status=4, isTerminal=NO, Elapsed=06:32.
+	Waiting on System App
+[2026-12-25 03:47:15 +0000] Status=4, isTerminal=NO, Elapsed=06:33.
+	Waiting on System App
+[2026-12-25 03:47:16 +0000] Status=4, isTerminal=NO, Elapsed=06:34.
+	Waiting on System App
+[2026-12-25 03:47:17 +0000] Status=4, isTerminal=NO, Elapsed=06:35.
+	Waiting on System App
+[2026-12-25 03:47:18 +0000] Status=4, isTerminal=NO, Elapsed=06:36.
+	Waiting on System App
+[2026-12-25 03:47:19 +0000] Status=4, isTerminal=NO, Elapsed=06:37.
+	Waiting on System App
+[2026-12-25 03:47:20 +0000] Status=4, isTerminal=NO, Elapsed=06:38.
+	Waiting on System App
+[2026-12-25 03:47:22 +0000] Status=4, isTerminal=NO, Elapsed=06:40.
+	Waiting on System App
+[2026-12-25 03:47:23 +0000] Status=4, isTerminal=NO, Elapsed=06:40.
+	Waiting on System App
+[2026-12-25 03:47:23 +0000] Status=4, isTerminal=NO, Elapsed=06:41.
+	Waiting on System App
+[2026-12-25 03:47:24 +0000] Status=4, isTerminal=NO, Elapsed=06:42.
+	Waiting on System App
+[2026-12-25 03:47:25 +0000] Status=4, isTerminal=NO, Elapsed=06:43.
+	Waiting on System App
+[2026-12-25 03:47:26 +0000] Status=4, isTerminal=NO, Elapsed=06:44.
+	Waiting on System App
+[2026-12-25 03:47:27 +0000] Status=4, isTerminal=NO, Elapsed=06:45.
+	Waiting on System App
+[2026-12-25 03:47:28 +0000] Status=4, isTerminal=NO, Elapsed=06:46.
+	Waiting on System App
+[2026-12-25 03:47:29 +0000] Status=4, isTerminal=NO, Elapsed=06:47.
+	Waiting on System App
+[2026-12-25 03:47:30 +0000] Status=4, isTerminal=NO, Elapsed=06:48.
+	Waiting on System App
+[2026-12-25 03:47:32 +0000] Status=4, isTerminal=NO, Elapsed=06:50.
+	Waiting on System App
+[2026-12-25 03:47:32 +0000] Status=4, isTerminal=NO, Elapsed=06:50.
+	Waiting on System App
+[2026-12-25 03:47:34 +0000] Status=4, isTerminal=NO, Elapsed=06:51.
+	Waiting on System App
+[2026-12-25 03:47:35 +0000] Status=4294967295, isTerminal=YES, Elapsed=06:53.
+	Finished
+-rw-r--r--  1 root  wheel  329156 Dec 25 03:47 /uvm/tmp/shot.png
+== processes
+  193     1   0.6  16284 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  195     1   0.4   2792 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimL
+  196     1   0.0   8516 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  198     1   0.0   8772 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  293    68   0.0    944 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; WAIT=1200 /usr/local/uvm/simboot.sh
+  294   293  16.4   1188 /bin/bash /usr/local/uvm/simboot.sh
+  305     1   0.0  10428 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimAudioProcessorServices.simdeviceio/Conte
+  306     1   0.0   8956 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimStreamProcessorServices.simdeviceio/Cont
+  307     1   1.7  98204 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/X
+  335     1   0.1  24684 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/launchd_bootstrap.plis
+  346   335   0.0  21028 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/UserEventAgent (Sys
+  347   335   4.2 284844 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/Spr
+  348   335   0.3  24964 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  349   335   0.0 112640 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  350   335   0.0  32352 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+  351   335   0.0  37448 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  352   335   0.0  31732 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  353   335   0.0  64568 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Accou
+  354   335   0.0  49416 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  355   335   0.0  67680 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/routined LAUNCHED_B
+  356   335   0.0  43936 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  357   335   0.0  94836 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Healt
+  358   335   0.0  16948 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  359   335   0.0  29296 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  360   335   0.0  80620 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  361   335   0.0  33872 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  362   335   0.0  38720 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  363   335   0.0  57988 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  364   335   0.0   8764 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+  365   335   0.0  39156 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/appprotectiond
+  366   335   0.0  26580 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/wcd
+  367   335   0.0  36724 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  368   335   0.3 105816 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  369   335   0.0 106060 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharingd
+  370   335   0.0  37696 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Manag
+  371   335   0.0  68352 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locationd
+  372   335   0.0  24020 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  373   335   0.0  41892 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  374   335   0.0  14088 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/distnoted daemon
+  375   335   0.0  86976 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+== processor time
+  3:43.93 105276 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnos
+  1:23.05  44908 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+  1:15.36 284844 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Core
+  1:02.25   7288 /usr/libexec/diagnosticd
+  0:45.59  47908 /usr/libexec/CoreSimulatorBridge
+  0:36.25  24684 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/launchd_bo
+  0:27.17 105816 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboa
+  0:19.69 118620 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:19.27  68352 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locatio
+  0:18.50   1720 /usr/sbin/syslogd
+  0:16.49  24964 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  0:16.41   4780 /sbin/launchd.apple
+  0:14.19 112640 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:13.93 106060 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharing
+  0:12.64 107764 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Poster
+  0:12.64  32352 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/running
+  0:12.61 127008 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/icloudm
+  0:12.36  80620 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:12.35  57988 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:12.12  93412 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+== CoreSimulator.log
+Dec 25 03:38:24 Mac CoreSimulatorService[193] <Notice>: com.apple.CoreSimulator.CoreSimulatorService 1051.17.8 starting.
+Dec 25 03:38:55 Mac CoreSimulatorService[193] <Warning>: Device 94DD0723-EB9B-4654-86A7-C5A5BBE8E9D8 encountered in creation state at launch.  The device will be re-created.
+Dec 25 03:39:02 Mac CoreSimulatorService[193] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 25 03:40:42 Mac CoreSimulatorService[193] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 25 03:40:42 Mac CoreSimulatorService[193] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 25 03:40:42 Mac CoreSimulatorService[193] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 25 03:40:42 Mac CoreSimulatorService[193] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 25 03:40:42 Mac CoreSimulatorService[193] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+== crashes
+/Library/Logs/DiagnosticReports:

@@ -1,0 +1,210 @@
+== 620
+== 1070
+pid/1070 = {
+	type = pid
+	handle = 1070
+	active count = 1
+	on-demand count = 1
+	creator = launchctl[1734]
+	creator euid = 0
+	uniqueid = 1070
+	security context = {
+		uid = 0
+		asid = 100000
+	}
+	death port = 0x1dbb
+	services = {
+	}
+	unmanaged processes = {
+	}
+	endpoints = {
+	}
+	task-special ports = {
+			  0x7003 4       bootstrap  (unknown)
+			  0x1603 9          access  (unknown)
+	}
+	properties = 
+}
+== 1720
+pid/1720 = {
+	type = pid
+	handle = 1720
+	active count = 2
+	on-demand count = 1
+	service count = 1
+	active service count = 1
+	originator = /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/Resources
+	creator = DTServiceHub[1720]
+	creator euid = 0
+	uniqueid = 1720
+	security context = {
+		uid = 0
+		asid = 100000
+	}
+	bringup time = 114 ms
+	death port = 0xc23f
+	environment = {
+	}
+	services = {
+		    1740     78 	com.apple.dt.instruments.dtarbiter.xpc
+	}
+	service stubs = {
+		com.apple.audio.DriverHelper
+		com.apple.OSLogService
+		com.apple.StreamingUnzipService.privileged
+		com.apple.coremedia.videodecoder.zonto
+		com.apple.security.XPCAcmeService
+		com.apple.foundation.UserScriptService
+		com.apple.corelocation.GNSSLocationService
+		com.apple.corelocation.maphelperservice
+		com.apple.dt.DTMLModelRunnerService
+		com.apple.CoreDisplay.XPCService
+		com.apple.CoreGraphics.CGPDFService
+		com.apple.CMValidateMovieDataReferenceService
+		com.apple.filesystems.netfs.PlugInLibraryService
+		com.apple.dt.instruments.dtsecurity.xpc
+		com.apple.StreamingUnzipService
+		com.apple.coremedia.videoencoder
+		com.apple.ColorSyncXPCAgent
+		com.apple.AppleDeviceQueryService
+		com.apple.ImageIOXPCService
+		com.apple.extensionkitservice
+		com.apple.audio.Core-Audio-Driver-Service
+		com.apple.coremedia.videodecoder
+		com.apple.coremedia.videoencoder.zonto
+		com.apple.internal.DataDetectorsRemoteScanner
+		com.apple.IPConfiguration.IPConfigurationHelper
+	}
+	unmanaged processes = {
+	}
+	endpoints = {
+		       0    A   D   com.apple.PerfPowerTelemetryClientRegistrationService
+		  0xfb0b    A   A   com.apple.CodeSigningHelper
+		       0    A   D   com.apple.security.XPCTimeStampingService
+		       0    A   D   com.apple.DictionaryServiceHelper
+		       0    A   D   com.apple.geod
+		  0x1e3f    M   D   com.apple.dt.instruments.dtarbiter.xpc
+		  0xaa07    A   A   com.apple.authd
+		       0    A   D   com.apple.hiservices-xpcservice
+  PID  PPID STAT ELAPSED COMMAND
+ 1068   295 Ts     07:48 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/Probe
+== /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/XPCServices/com.apple.dt.instruments.dtarbiter.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.kernel.get-kext-info
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.pluginkit.manager
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.xpc.role-account
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.xpc.service-attach
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.iokit-user-client-class
+	[Value]
+		[Array]
+			[String] AppleHWAccessUserClient
+			[String] AppleProcessorTraceUserClient
+	[Key] com.apple.system-task-ports
+	[Value]
+		[Bool] true
+	[Key] com.apple.system-task-ports.control
+	[Value]
+		[Bool] true
+dyld[1758]: <186F144D-4590-3201-B28E-086189D25DE7> /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/XPCServices/com.apple.dt.instruments.dtarbiter.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+dyld[1758]: <851DAD3F-B3C0-3690-A61F-B9CDF2E9DD09> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[1758]: <88AA23BF-F45D-3A23-960D-8C093783C3DC> /usr/lib/libobjc.A.dylib
+dyld[1758]: <D23A9D3B-A476-3D45-A6AB-E4DF1EEDA35B> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[1758]: <88CE9191-0277-359A-A6AE-225B30288FDA> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[1758]: <D0A90A67-B251-3BC6-B979-1D2AB31F1DF4> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[1758]: <F631D076-22FE-3436-93BD-9FA79A835F2A> /usr/lib/libz.1.dylib
+dyld[1758]: <5AEE935E-84AA-3F08-931E-B6DC7C2B3DC6> /usr/lib/libfakelink.dylib
+dyld[1758]: <EEB957E7-FC23-3D12-941D-48E69DFF9664> /usr/lib/libcompression.dylib
+dyld[1758]: <F660A98D-AB9E-3FAF-B365-8CCACDD385B9> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[1758]: <2D9EF5BD-17D1-3544-BF2F-39AE517923AC> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[1758]: <18175480-62A1-37DB-892C-9EFA833673C7> /usr/lib/libarchive.2.dylib
+dyld[1758]: <2C33D87F-C618-3F91-950A-2FAD065A7D42> /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[1758]: <E408B242-AF1A-39E3-9B9A-F0960F0CACB7> /usr/lib/libicucore.A.dylib
+dyld[1758]: <7DC6D526-282A-3E3C-8115-16FC2DC2637F> /usr/lib/libxml2.2.dylib
+dyld[1758]: <07852E40-A7BC-3DFE-A349-7AF57CA0B7D2> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[1758]: <67B0CBFA-6F28-3AA8-96FD-1FA905D9CE43> /usr/lib/liblangid.dylib
+dyld[1758]: <4CE185DC-B51E-37E0-A9BA-4373500B30CA> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[1758]: <7BB66B40-0533-36A1-9DCC-E4CBAAAE1F75> /usr/lib/libSystem.B.dylib
+dyld[1758]: <CEC15027-81A0-3A9E-8AEB-810B082B0FF8> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+== /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/XPCServices/com.apple.dt.instruments.dtsecurity.xpc/Contents/MacOS/com.apple.dt.instruments.dtsecurity
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.kernel.get-kext-info
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.pluginkit.manager
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.xpc.role-account
+	[Value]
+		[Bool] true
+	[Key] com.apple.private.xpc.service-attach
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.iokit-user-client-class
+	[Value]
+		[Array]
+			[String] AppleHWAccessUserClient
+			[String] AppleProcessorTraceUserClient
+	[Key] com.apple.system-task-ports
+	[Value]
+		[Bool] true
+	[Key] com.apple.system-task-ports.control
+	[Value]
+		[Bool] true
+dyld[1771]: <8D7A0C5B-9BA3-34D5-A580-CFA3D537B946> /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/XPCServices/com.apple.dt.instruments.dtsecurity.xpc/Contents/MacOS/com.apple.dt.instruments.dtsecurity
+dyld[1771]: <8B0BAD1F-E9FF-3E9D-94E6-9D4F9272DA11> /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+dyld[1771]: <09C6AE94-BC4A-3F06-AF4B-550F2924602A> /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+dyld[1771]: <A7484538-A51A-3402-8897-670EEAC80FC9> /usr/lib/libRosetta.dylib
+dyld[1771]: <D23A9D3B-A476-3D45-A6AB-E4DF1EEDA35B> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[1771]: <4CE185DC-B51E-37E0-A9BA-4373500B30CA> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[1771]: <8B12A903-6375-38A8-88C7-1DB258194767> /usr/lib/libc++.1.dylib
+dyld[1771]: <7BB66B40-0533-36A1-9DCC-E4CBAAAE1F75> /usr/lib/libSystem.B.dylib
+dyld[1771]: <9B047B55-1CDF-37D2-8677-F309F4A9CA5F> /usr/lib/libAppleArchive.dylib
+dyld[1771]: <07852E40-A7BC-3DFE-A349-7AF57CA0B7D2> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[1771]: <851DAD3F-B3C0-3690-A61F-B9CDF2E9DD09> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[1771]: <88AA23BF-F45D-3A23-960D-8C093783C3DC> /usr/lib/libobjc.A.dylib
+dyld[1771]: <E8B64E30-6049-3813-83C2-49B92AF8C4C5> /usr/lib/swift/libswiftCore.dylib
+dyld[1771]: <5C06598F-BECA-3861-A1E3-D078DEBC8E82> /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[1771]: <36E13DCA-AEA3-3B44-AB8C-5D454C97F86E> /usr/lib/swift/libswiftDarwin.dylib
+dyld[1771]: <92CDE918-E276-3C2E-A28B-E54E994D9BC1> /usr/lib/swift/libswiftDispatch.dylib
+dyld[1771]: <41184BC5-A5ED-3868-B1AF-86809B50880D> /usr/lib/swift/libswiftIOKit.dylib
+dyld[1771]: <5BC1AA7A-AA05-3157-B5FE-10B05AC31DDC> /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[1771]: <5845182D-F43D-3760-B591-32BAAFBA0A7C> /usr/lib/swift/libswiftXPC.dylib
+dyld[1771]: <61B4D6E8-83F8-3EF0-BB26-48747FF0288F> /usr/lib/swift/libswift_Builtin_float.dylib
+Dec 24 23:42:42 Mac DTServiceHub[1348]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:42:52 Mac DTServiceHub[1382]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:43:02 Mac DTServiceHub[1382]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:43:44 Mac DTServiceHub[1399]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:43:52 Mac DTServiceHub[1399]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:43:56 Mac DTServiceHub[1511]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:07 Mac DTServiceHub[1511]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:20 Mac DTServiceHub[1565]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:30 Mac DTServiceHub[1565]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:35 Mac xcodebuild[1033]: [Arbitration] Error Domain=DTServiceHubClient Code=1 "Failed to establish connection with DTServiceHub service '/Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Resources/DTServiceHub'" UserInfo={NSLocalizedDescription=Failed to establish connection with DTServiceHub service '/Volumes/uvmxcode/Xcode.app/Contents/SharedFr
+Dec 24 23:44:40 Mac DTServiceHub[1698]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:50 Mac DTServiceHub[1698]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:45:09 Mac DTServiceHub[1720]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:45:19 Mac DTServiceHub[1720]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:45:27 Mac DTServiceHub[1764]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+
+  "XPCService" => {
+    "_AllowedClients" => [
+      0 => " identifier = com.apple.dt.Instruments and (anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9])) and info[DTXPCServiceClientToken] = "3681ab3c715ce7b087080868f04009bb9f6d81df""
+      1 => " identifier = com.apple.dt.InstrumentsCLI and (anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9])) and info[DTXPCServiceClientToken] = "3681ab3c715ce7b087080868f04009bb9f6d81df""
+      2 => " identifier = com.apple.DTServiceHub and (anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9])) and info[DTXPCServiceClientToken] = "3681ab3c715ce7b087080868f04009bb9f6d81df""
+      3 => " identifier = com.apple.dt.instruments.backgroundinstruments and (anchor apple or (anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9])) and info[DTXPCServiceClientToken] = "3681ab3c715ce7b087080868f04009bb9f6d81df""
+    ]
+    "_RoleAccount" => "root"
+    "ServiceType" => "Application"
+  }
+}
+[exit 0 after 38 s]

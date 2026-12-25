@@ -1,0 +1,27 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=B84C6E15-9D39-452B-9C34-DAEA79856398" -parallel-testing-enabled NO "-only-testing:ProbeUITests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 23:41:09.888 xcodebuild[1033:7225]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+2026-12-24 23:44:35.122 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+2026-12-24 23:46:48.793 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 939.520 elapsed -- Testing started completed.
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 939.521 sec, +939.520 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (1068) encountered an error (Test runner never began executing tests after launching)
+
+** TEST EXECUTE FAILED **
+
+Testing started

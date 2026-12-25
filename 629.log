@@ -1,0 +1,21 @@
+== 629
+
+	disabled services = (no disabled services)
+== without the audio service
+uvmctl: timed out
+on the Mac's clock: 700 s
+== and without the iOS services no test needs
+/usr/local/uvm/restart.sh: line 8:  4309 Terminated: 15          $S bootstatus "$id" > /tmp/bs.txt 2>&1
+started in 55 s: 
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   15 s   98%     31        0        0        0  backboardd 5, diagnosticd 4, identityservicesd 4, launchd_bootstrap.plis 3 | Waiting on BackBoard
+   32 s   89%     20        0        0        0  backboardd 6, diagnosticd 6, launchd_bootstrap.plis 5, SpringBoard 3 | Waiting on BackBoard
+  1:25.77   0.3 /sbin/launchd.apple
+  1:03.59   0.7 /usr/sbin/syslogd
+  0:25.58   0.0 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimula
+  0:24.33   3.8 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+  0:24.27  49.0 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  0:18.61  90.5 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+  0:14.70  11.4 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  0:13.84  16.4 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/l
+[exit 143 after 827 s]

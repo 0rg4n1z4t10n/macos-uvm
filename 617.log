@@ -1,0 +1,318 @@
+== 617
+device B84C6E15-9D39-452B-9C34-DAEA79856398
+23:29  up 8 mins, 0 users, load averages: 132.05 54.23 22.65
+  595   295   01:22 (xpcproxy_sim)
+  609   128   00:58 (bash)
+  640   295   00:48 (com.apple.datami)
+  650   128   00:37 (sleep)
+  676   128   00:15 (sleep)
+  703   128   00:09 (bash)
+== iOS jobs that ended badly
+PID	Status	Label
+-	78	com.apple.tipsd
+/bin/bash: line 10:   719 Terminated: 15          ( sleep "$1"; kill -9 $p ) 2> /dev/null
+     335
+== Xcode's helper
+-	0	com.apple.instruments.deviceservice
+-	0	com.apple.testmanagerd
+  370 /usr/libexec/CoreSimulatorBridge
+Bad request.
+Could not find service "com.apple.pairedsyncd" in domain for system
+Warning: Please switch to user/foreground/com.apple.testmanagerd service identifier (rdar://78126471)
+	state = not running
+	program = /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+	exit timeout = 3
+	runs = 0
+	last exit code = (never exited)
+	properties = supports transactions | supports pressured exit | exponential throttling | tle system
+== crash reporter
+Bad request.
+Could not find service "com.apple.ReportCrash" in domain for system
+    401 Thread_1059: Main Thread   DispatchQueue_<multiple>
+    + 401 start  (in dyld) + 3056  [0x7ff8079f4530]
+    +   401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x25412  [0x1080c5412]
+    +     401 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 76  [0x7ff8090485f7]
+    +       401 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 216  [0x7ff808fc8023]
+    +         401 CFRunLoopRunSpecific  (in CoreFoundation) + 536  [0x7ff807e82332]
+    +           401 __CFRunLoopRun  (in CoreFoundation) + 1430  [0x7ff807e82eff]
+    +             401 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff807e844b2]
+    +               401 mach_msg  (in libsystem_kernel.dylib) + 19  [0x7ff807d57e3b]
+    +                 401 mach_msg_overwrite  (in libsystem_kernel.dylib) + 574  [0x7ff807d5ebc3]
+    +                   401 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x7ff807d57b4a]
+    401 Thread_1145: ExceptionSafeThread
+    + 401 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff807d95857]
+    +   401 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff807d99e05]
+    +     401 thread_runloop_init(CSCppExceptionSafeThread*)  (in CoreSymbolication) + 22  [0x7ff82083530a]
+    +       401 CSCppExceptionSafeThread::runloop()  (in CoreSymbolication) + 66  [0x7ff820835676]
+    +         401 invocation function for block in CSCppSymbolOwnerCache::data_for_symbol_owner(CSCppSymbolOwner*, bool)  (in CoreSymbolication) + 404  [0x7ff8207ab060]
+    +           401 CSCppExceptionSafeThread::run(void () block_pointer, void () block_pointer)  (in CoreSymbolication) + 75  [0x7ff82083535f]
+    +             401 invocation function for block in CSCppSymbolOwnerCache::data_for_symbol_owner(CSCppSymbolOwner*, bool)  (in CoreSymbolication) + 21  [0x7ff8207ab0d6]
+    +               401 CSCppSymbolOwnerCache::create_symbol_owner_data(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 542  [0x7ff8207511e6]
+    +                 401 CSCppExceptionSafeThread::run(void () block_pointer, void () block_pointer)  (in CoreSymbolication) + 75  [0x7ff82083535f]
+    +                   401 invocation function for block in CSCppSymbolOwnerCache::create_symbol_owner_data(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 22  [0x7ff8207aade2]
+    +                     401 create_symbol_owner_data2(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 184  [0x7ff820751495]
+    +                       401 CSCppSymbolOwnerData* create_symbol_owner_data_arch_specific<SizeAndEndianness<Pointer64, LittleEndian>>(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolica
+    +                         401 TRawSymbolOwnerData<SizeAndEndianness<Pointer64, LittleEndian>::SIZE>* create_traw_symbol_owner_data_arch_specific<SizeAndEndianness<Pointer64, LittleEndian
+    +                           401 extract_stabs_data_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(unsigned int, TRange<Pointer64>, CSCppDyldSharedCache::StrippedLocalsData const
+    +                             265 extract_direct_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSymb
+    +                             136 extract_direct_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSymb
+    +                               136 TMemoryView<SizeAndEndianness<Pointer64, LittleEndian>>::string_at(unsigned long long) const  (in CoreSymbolication) + 38  [0x7ff82074fcf4]
+    401 Thread_1311
+    + 401 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff807d95857]
+    +   401 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff807d99e05]
+    +     401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x22cfd  [0x1080c2cfd]
+    +       401 mach_msg_server_once  (in libsystem_kernel.dylib) + 419  [0x7ff807d60cd7]
+    +         401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x26247  [0x1080c6247]
+    +           401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x26067  [0x1080c6067]
+    +             401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x24e3f  [0x1080c4e3f]
+    +               401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x24a8f  [0x1080c4a8f]
+    +                 401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x78dc  [0x1080a78dc]
+    +                   401 ???  (in ReportCrash)  load address 0x1080a0000 + 0x6130  [0x1080a6130]
+    +                     401 ???  (in ReportCrash)  load address 0x1080a0000 + 0xc9a7  [0x1080ac9a7]
+    +                       401 CSSymbolicatorForeachSymbolOwnerAtTime  (in CoreSymbolication) + 81  [0x7ff820758b91]
+    +                         401 ???  (in ReportCrash)  load address 0x1080a0000 + 0xcd36  [0x1080acd36]
+    +                           401 ???  (in ReportCrash)  load address 0x1080a0000 + 0xc137  [0x1080ac137]
+    +                             401 CSSymbolOwnerForeachSymbolWithMangledName  (in CoreSymbolication) + 49  [0x7ff820754210]
+/bin/bash: line 15:   983 Terminated: 15          ( sleep "$1"; kill -9 $p ) 2> /dev/null
+/usr/bin/sample
+/usr/bin/log
+/usr/sbin/lsof
+log: Could not open local log store: Connection to logd failed
+Dec 24 23:36:18 Mac kernel[0]: [  905.391297]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:19 Mac kernel[0]: [  905.910122]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:19 Mac kernel[0]: [  906.421309]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:19 Mac kernel[0]: [  906.466700]: AMFI: [non-fatal] unable to accelerate context: com.apple.managedappdistributiond | 245
+Dec 24 23:36:20 Mac kernel[0]: [  906.873524]: AMFI: [non-fatal] unable to accelerate context: com.apple.remotemanagement.ManagementTestSubscriber | 245
+Dec 24 23:36:20 Mac kernel[0]: [  906.927385]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:20 Mac kernel[0]: [  907.430916]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:21 Mac kernel[0]: [  907.942938]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:21 Mac kernel[0]: [  908.449379]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:22 Mac kernel[0]: [  908.987958]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:23 Mac kernel[0]: [  909.521487]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:23 Mac kernel[0]: [  910.156423]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:24 Mac kernel[0]: [  910.700406]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:24 Mac kernel[0]: [  911.390742]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:25 Mac kernel[0]: [  911.896260]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:25 Mac kernel[0]: [  912.429415]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:26 Mac kernel[0]: [  912.940451]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:26 Mac xcodebuild[976]: [General] Couldn't find en0. Using hostUUIDDerivedMachineAddress...
+Dec 24 23:36:26 Mac lsd[94]: [General] Couldn't find en0. Using hostUUIDDerivedMachineAddress...
+Dec 24 23:36:26 Mac kernel[0]: [  913.462350]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:27 Mac kernel[0]: [  913.965651]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:27 Mac kernel[0]: [  914.472401]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:28 Mac kernel[0]: [  915.032236]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:28 Mac kernel[0]: [  915.249789]: AMFI: [non-fatal] unable to accelerate context: com.apple.AuthenticationServices.ASConfigurationSubscriber | 245
+Dec 24 23:36:28 Mac xcodebuild[976]: [registration] Failed to get unit 168 from store <private>
+Dec 24 23:36:29 Mac kernel[0]: [  915.540323]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:29 Mac kernel[0]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:30 Mac kernel[0]: [  916.597694]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:30 Mac kernel[0]: [  917.102939]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:31 Mac kernel[0]: [  917.606832]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:31 Mac kernel[0]: [  918.112434]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:32 Mac kernel[0]: [  918.617391]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:32 Mac kernel[0]: [  918.892112]: AMFI: [non-fatal] unable to accelerate context: com.apple.remotemanagement.ManagedSettingsSubscriber | 245
+Dec 24 23:36:32 Mac kernel[0]: [  919.121941]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:33 Mac kernel[0]: [  919.625735]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:33 Mac kernel[0]: [  919.917448]: tx_flush:1362: disk4 xid 1117 tx stats: # 360 owait 21 22205us finish 361 bar2 360 f 25 enter 656 fq 18 23 130us close 0us prep 1074us flush 84585us
+Dec 24 23:36:33 Mac kernel[0]: [  920.129646]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:34 Mac kernel[0]: [  920.634048]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:34 Mac kernel[0]: [  921.138614]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:36:35 Mac kernel[0]: [  921.642598]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+-rw-r-----  1 root  wheel  280 Dec 24 23:31 /uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/system.log
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/AppConduit:
+total 8
+-rw-r--r--  1 root  wheel  339 Dec 24 23:35 AppConduit.log.0
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/com.apple.assetsd:
+total 8
+-rw-r--r--  1 root  wheel  303 Dec 24 23:33 PhotosSearch.aapbz
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/MobileInstallation:
+total 8
+-rw-r--r--  1 root  wheel  565 Dec 24 23:31 mobile_installation.log.0
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/asl:
+total 24
+-rw-r--r--  1 root  wheel   12 Dec 24 23:31 StoreData
+drwxr-xr-x  2 root  wheel   88 Dec 24 23:31 Logs
+-rw-------  1 root  wheel  642 Dec 24 23:26 2026.12.24.G80.asl
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/com.apple.itunesstored:
+total 0
+-rw-------  1 root  wheel  0 Dec 24 23:31 itunesstored.log
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/CrashReporter:
+total 8
+drwxr-xr-x  4 root  wheel  176 Dec 24 23:32 Assistant
+drwxr-xr-x  2 root  wheel    0 Dec 24 23:23 DiagnosticLogs
+
+/var/root/Library/Logs/CoreSimulator:
+total 56
+drwxr-xr-x  8 root  wheel    616 Dec 24 23:35 B84C6E15-9D39-452B-9C34-DAEA79856398
+-rw-r--r--  1 root  wheel  24012 Dec 24 23:34 CoreSimulator.log
+
+/Library/Logs/DiagnosticReports:
+total 0
+
+=== while the test runs
+device B84C6E15-9D39-452B-9C34-DAEA79856398
+23:40  up 19 mins, 0 users, load averages: 9.63 41.44 44.53
+ 1159   295   00:01 (managedappdistri)
+== iOS jobs that ended badly
+PID	Status	Label
+-	78	com.apple.tipsd
+/bin/bash: line 10:  1174 Terminated: 15          ( sleep "$1"; kill -9 $p ) 2> /dev/null
+     359
+== Xcode's helper
+1070	0	com.apple.instruments.deviceservice
+1047	0	com.apple.testmanagerd
+  370 /usr/libexec/CoreSimulatorBridge
+ 1047 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+ 1070 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework/DTServiceHub
+ 1151 /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Resources/DTServiceHub
+Warning: Please switch to user/foreground/com.apple.pairedsyncd service identifier (rdar://78126471)
+	state = not running
+	program = /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd
+	exit timeout = 3
+	runs = 1
+	last exit code = 0
+		"com.apple.pairedsyncd.syncstate" = {
+Warning: Please switch to user/foreground/com.apple.testmanagerd service identifier (rdar://78126471)
+	state = running
+	program = /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+	exit timeout = 3
+	runs = 1
+	immediate reason = ipc (socket)
+	last exit code = (never exited)
+	properties = supports transactions | supports pressured exit | exponential throttling | tle system
+== crash reporter
+Bad request.
+Could not find service "com.apple.ReportCrash" in domain for system
+    666 Thread_1059: Main Thread   DispatchQueue_<multiple>
+    + 666 start  (in dyld) + 3056  [0x7ff8079f4530]
+    +   666 ???  (in ReportCrash)  load address 0x1080a0000 + 0x25412  [0x1080c5412]
+    +     666 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 76  [0x7ff8090485f7]
+    +       666 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 216  [0x7ff808fc8023]
+    +         666 CFRunLoopRunSpecific  (in CoreFoundation) + 536  [0x7ff807e82332]
+    +           666 __CFRunLoopRun  (in CoreFoundation) + 1430  [0x7ff807e82eff]
+    +             666 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff807e844b2]
+    +               666 mach_msg  (in libsystem_kernel.dylib) + 19  [0x7ff807d57e3b]
+    +                 666 mach_msg_overwrite  (in libsystem_kernel.dylib) + 574  [0x7ff807d5ebc3]
+    +                   666 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x7ff807d57b4a]
+    666 Thread_1145: ExceptionSafeThread
+    + 666 thread_start  (in libsystem_pthread.dylib) + 15  [0x7ff807d95857]
+    +   666 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x7ff807d99e05]
+    +     666 thread_runloop_init(CSCppExceptionSafeThread*)  (in CoreSymbolication) + 22  [0x7ff82083530a]
+    +       666 CSCppExceptionSafeThread::runloop()  (in CoreSymbolication) + 66  [0x7ff820835676]
+    +         666 invocation function for block in CSCppSymbolOwnerCache::data_for_symbol_owner(CSCppSymbolOwner*, bool)  (in CoreSymbolication) + 404  [0x7ff8207ab060]
+    +           666 CSCppExceptionSafeThread::run(void () block_pointer, void () block_pointer)  (in CoreSymbolication) + 75  [0x7ff82083535f]
+    +             666 invocation function for block in CSCppSymbolOwnerCache::data_for_symbol_owner(CSCppSymbolOwner*, bool)  (in CoreSymbolication) + 21  [0x7ff8207ab0d6]
+    +               666 CSCppSymbolOwnerCache::create_symbol_owner_data(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 542  [0x7ff8207511e6]
+    +                 666 CSCppExceptionSafeThread::run(void () block_pointer, void () block_pointer)  (in CoreSymbolication) + 75  [0x7ff82083535f]
+    +                   666 invocation function for block in CSCppSymbolOwnerCache::create_symbol_owner_data(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 22  [0x7ff8207aade2]
+    +                     666 create_symbol_owner_data2(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolication) + 184  [0x7ff820751495]
+    +                       666 CSCppSymbolOwnerData* create_symbol_owner_data_arch_specific<SizeAndEndianness<Pointer64, LittleEndian>>(CSCppSymbolOwner*, CSCppDsymData*)  (in CoreSymbolica
+    +                         367 TRawSymbolOwnerData<SizeAndEndianness<Pointer64, LittleEndian>::SIZE>* create_traw_symbol_owner_data_arch_specific<SizeAndEndianness<Pointer64, LittleEndian
+    +                         ! 350 extract_stabs_data_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(unsigned int, TRange<Pointer64>, CSCppDyldSharedCache::StrippedLocalsData const
+    +                         ! : 229 extract_direct_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSymb
+    +                         ! : | 229 TMemoryView<SizeAndEndianness<Pointer64, LittleEndian>>::string_at(unsigned long long) const  (in CoreSymbolication) + 38  [0x7ff82074fcf4]
+    +                         ! : 111 extract_direct_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSymb
+    +                         ! : 10 extract_direct_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSymbo
+    +                         ! :   5 TRawSymbolOwnerData<Pointer64>::emplace_symbol(unsigned long long, unsigned long long, char const*, char const*, unsigned int, RawSymbolSourceInfo const
+    +                         ! :   + 5 <deduplicated_symbol>  (in CoreSymbolication) + 153  [0x7ff82078de8b]
+    +                         ! :   4 TRawSymbolOwnerData<Pointer64>::emplace_symbol(unsigned long long, unsigned long long, char const*, char const*, unsigned int, RawSymbolSourceInfo const
+    +                         ! :   + 4 std::__hash_table<std::__hash_value_type<unsigned long long, unsigned long>>::__emplace_unique_key_args<unsigned long long, std::pair<unsigned long lo
+    +                         ! :   +   4 operator new(unsigned long)  (in libc++abi.dylib) + 52  [0x7ff807d5337b]
+    +                         ! :   +     4 nanov2_malloc_type  (in libsystem_malloc.dylib) + 575  [0x7ff807bc7489]
+    +                         ! :   1 TRawSymbolOwnerData<Pointer64>::emplace_symbol(unsigned long long, unsigned long long, char const*, char const*, unsigned int, RawSymbolSourceInfo const
+    +                         ! :     1 TRawSymbol<Pointer64>* std::vector<TRawSymbol<Pointer64>>::__emplace_back_slow_path<unsigned long long&, unsigned long long&, char const*&, char const
+    +                         ! :       1 std::__uninitialized_allocator_relocate[abi:ne190102]<std::allocator<TRawSymbol<Pointer64>>, TRawSymbol<Pointer64>>(std::allocator<TRawSymbol<Pointe
+    +                         ! :         1 std::vector<TRawSymbol<Pointer64>>::__destroy_vector::operator()[abi:ne190102]()  (in CoreSymbolication) + 20  [0x7ff8207cb3d0]
+    +                         ! 17 extract_stabs_data_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(unsigned int, TRange<Pointer64>, CSCppDyldSharedCache::StrippedLocalsData const*
+    +                         !   17 extract_indirect_stabs_from_header<SizeAndEndianness<Pointer64, LittleEndian>>(TExtendedMachOHeader<SizeAndEndianness<Pointer64, LittleEndian>>&, TRawSym
+    +                         !     17 <deduplicated_symbol>  (in CoreSymbolication) + 73,309  [0x7ff820763cf3,0x7ff820763ddf]
+    +                         153 TRawSymbolOwnerData<SizeAndEndianness<Pointer64, LittleEndian>::SIZE>* create_traw_symbol_owner_data_arch_specific<SizeAndEndianness<Pointer64, LittleEndian
+    +                         ! 153 sod_header_from_on_disk_binary<SizeAndEndianness<Pointer64, LittleEndian>, Pointer64>(CSCppSymbolOwner*, TRawSymbolOwnerData<Pointer64>*)  (in CoreSymboli
+/bin/bash: line 15:  1423 Terminated: 15          ( sleep "$1"; kill -9 $p ) 2> /dev/null
+/usr/bin/sample
+/usr/bin/log
+/usr/sbin/lsof
+log: Could not open local log store: Connection to logd failed
+Dec 24 23:44:43 Mac kernel[0]: [ 1410.189085]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:44 Mac kernel[0]: [ 1410.690207]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:44 Mac kernel[0]: [ 1411.193694]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:45 Mac kernel[0]: [ 1411.699664]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:45 Mac kernel[0]: [ 1412.211382]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:47 Mac kernel[0]: [ 1413.445677]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:47 Mac kernel[0]: [ 1413.954324]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:47 Mac kernel[0]: [ 1414.470233]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:49 Mac kernel[0]: [ 1415.681010]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:49 Mac kernel[0]: [ 1416.184807]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:50 Mac kernel[0]: [ 1416.687827]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:50 Mac xpcroleaccountd[1078]: [default] bad ownership/permissions on staging area (/com.apple.xpc.roleaccountd.staging) (0,1,0)
+Dec 24 23:44:50 Mac DTServiceHub[1698]: [Arbitration] dtarbiter XPC call failure (DTArbiterCopySendRightToBlessedDomainService): (os/kern) failure
+Dec 24 23:44:50 Mac kernel[0]: [ 1417.190574]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:50 Mac CoreDeviceService[1036]: Failed to register with usbmux: No such file or directory (2)
+Dec 24 23:44:51 Mac kernel[0]: [ 1417.694697]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:51 Mac kernel[0]: [ 1418.197747]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:52 Mac kernel[0]: [ 1418.702001]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:52 Mac kernel[0]: [ 1419.204295]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:53 Mac kernel[0]: [ 1419.706167]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:53 Mac kernel[0]: [ 1420.209946]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:54 Mac kernel[0]: [ 1420.712495]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:54 Mac kernel[0]: [ 1421.216190]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:55 Mac kernel[0]: [ 1421.719777]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:55 Mac kernel[0]: [ 1422.224191]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:56 Mac kernel[0]: [ 1422.726282]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:56 Mac kernel[0]: [ 1423.231627]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:57 Mac kernel[0]: [ 1423.735198]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:57 Mac kernel[0]: [ 1424.242912]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:58 Mac kernel[0]: [ 1424.834774]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:58 Mac kernel[0]: [ 1425.341216]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:59 Mac kernel[0]: [ 1425.845487]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:44:59 Mac kernel[0]: [ 1426.349080]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:01 Mac kernel[0]: [ 1427.337685]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:03 Mac kernel[0]: [ 1428.677346]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:03 Mac kernel[0]: [ 1429.303786]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:03 Mac kernel[0]: [ 1430.168045]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:04 Mac kernel[0]: [ 1430.964473]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:05 Mac kernel[0]: [ 1431.480278]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+Dec 24 23:45:05 Mac kernel[0]: [ 1431.994386]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 2 available events
+-rw-r-----  1 root  wheel  280 Dec 24 23:31 /uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/system.log
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/AppConduit:
+total 8
+-rw-r--r--  1 root  wheel  339 Dec 24 23:35 AppConduit.log.0
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/com.apple.assetsd:
+total 8
+-rw-r--r--  1 root  wheel  303 Dec 24 23:33 PhotosSearch.aapbz
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/MobileInstallation:
+total 224
+-rw-r--r--  1 root  wheel  112193 Dec 24 23:37 mobile_installation.log.0
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/asl:
+total 24
+-rw-r--r--  1 root  wheel   12 Dec 24 23:31 StoreData
+drwxr-xr-x  2 root  wheel   88 Dec 24 23:31 Logs
+-rw-------  1 root  wheel  642 Dec 24 23:26 2026.12.24.G80.asl
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/com.apple.itunesstored:
+total 0
+-rw-------  1 root  wheel  0 Dec 24 23:31 itunesstored.log
+
+/uvm/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Library/Logs/CrashReporter:
+total 8
+drwxr-xr-x  4 root  wheel  176 Dec 24 23:32 Assistant
+drwxr-xr-x  2 root  wheel    0 Dec 24 23:23 DiagnosticLogs
+
+/var/root/Library/Logs/CoreSimulator:
+total 80
+-rw-r--r--  1 root  wheel  33134 Dec 24 23:42 CoreSimulator.log
+drwxr-xr-x  8 root  wheel    616 Dec 24 23:35 B84C6E15-9D39-452B-9C34-DAEA79856398
+
+/Library/Logs/DiagnosticReports:
+total 0
+[exit 0 after 1209 s]

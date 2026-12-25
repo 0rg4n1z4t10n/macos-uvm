@@ -1,0 +1,125 @@
+== 621
+drwxr-xr-x  115 root  wheel  3680 Dec 24 22:19 /private/var/db
+drwx------@   2 root  wheel    64 Nov  5 07:31 /private/var/db/com.apple.xpc.roleaccountd.staging
+0:0 700 restricted
+com.apple.rootless: RoleAccountStaging
+/private/var/db/com.apple.xpc.roleaccountd.staging
+/private/var/db/com.apple.xpc.roleaccountd.staging/exec
+/private/var/db/com.apple.xpc.roleaccountd.staging/tmp
+RoleAccountStaging
+staging area is not restricted: %{errno}d
+bad ownership/permissions on staging area (%s) (%d,%d,%d)
+staging area exists but is weird (%s): %{errno}d
+could not create staging directory (%s): %{errno}d
+staging area for bundle: %s
+moving staging area to secured destination: %s
+ls: /com.apple.xpc.roleaccountd.staging: No such file or directory
+drwxr-xr-x  28 0  0  2288 Dec 24 23:30 /private/var
+drwxr-xr-x  73 0  0  6424 Dec 24 23:34 /private/var/db
+drwxr-xr-x   2 0  0     0 Dec 24 23:22 /private/var/db/com.apple.xpc.roleaccountd.staging
+drwx------  2 0  0  0 Dec 24 23:22 /private/var/db/com.apple.xpc.roleaccountd.staging
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 23:41:09.888 xcodebuild[1033:7225]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to 
+2026-12-24 23:44:35.122 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to 
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      10:35 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1068 Ts     09:40 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/P
+ 1842 Ss     00:24 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+-- 20 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      11:01 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1068 Ts     10:06 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/P
+ 1842 Ss     00:50 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+-- 40 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      11:43 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1068 Ts     10:48 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/P
+ 1842 Ss     01:32 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+-- 60 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      12:41 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1068 Ts     11:46 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/P
+ 1842 Ss     02:30 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+-- 80 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      13:13 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1068 Ts     12:18 /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/Containers/Bundle/Application/8685589E-F399-4954-85B0-28FCFAD4494C/P
+ 1842 Ss     03:02 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+-- 100 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      13:33 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1842 Ss     03:22 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+-- 120 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+uvmctl: timed out
+-- 140 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      15:06 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1842 Ss     04:55 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+-- 160 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      15:31 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1842 Ss     05:20 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+-- 180 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1033 S      15:52 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENAB
+ 1842 Ss     05:41 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+-- 200 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1842 Ss     06:02 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+Test session results, code coverage, and logs:
+** TEST EXECUTE FAILED **
+-- 220 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1842 Ss     06:22 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+Test session results, code coverage, and logs:
+** TEST EXECUTE FAILED **
+-- 240 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1842 Ss     06:43 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+Test session results, code coverage, and logs:
+** TEST EXECUTE FAILED **
+-- 260 s
+Dec 24 23:46:48 Mac com.apple.dt.instruments.dtarbiter[1839]: [Arbitration] lock file <private> did not have contents or failed to read: <no content>
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+ 1842 Ss     07:03 /System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec/16777220.89449.xpc/Contents/MacOS/com.apple.dt.instruments.dtarbiter
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+Test session results, code coverage, and logs:
+** TEST EXECUTE FAILED **
+-- 280 s
+[exit 0 after 444 s]

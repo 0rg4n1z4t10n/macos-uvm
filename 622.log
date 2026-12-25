@@ -1,0 +1,128 @@
+== 622
+handling %{public}srequest "%{public}s" from %d, domain: "%{public}s" lock file: %{public}s
+attempt %d: exclusive create/open of lock file failed: %s, will try again
+failed to close lock file %s, this will interfere with further requests: %s
+lock file %s did not have contents or failed to read: %s
+lock file %s failed to parse contents for pid
+lock file %s failed to parse pid value
+lock file %s tokenizing sanity check failed
+lock file %s failed to parse contents for registration port
+lock file %s failed to parse registration port value
+parsed domain lock file: {singleton: %d, foreign receive port: %#04x}
+failed to reset write pointer to start of lock file %s: %s
+failed to write lock file contents to %s: %s
+failed to truncate lock file %s after writing but will continue: %s
+/var/run/com.apple.dt.instruments.servicehub_%s_%u.pid
+== Mac
+rc 0 [anchor apple]
+rc 0 [anchor apple generic]
+test-requirement: code failed to satisfy specified code requirement(s)
+rc 0 [identifier com.apple.dt.DTServiceHub]
+test-requirement: code failed to satisfy specified code requirement(s)
+rc 0 [identifier com.apple.dt.DTServiceHub and anchor apple]
+Executable=/Applications/Xcode_16.4.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/Resources/DTServiceHub
+designated => identifier "com.apple.DTServiceHub" and anchor apple
+Identifier=com.apple.DTServiceHub
+CodeDirectory v=20400 size=634 flags=0x2000(library-validation) hashes=9+7 location=embedded
+Authority=Software Signing
+Authority=Apple Code Signing Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=59GAB85EFG
+/private/tmp:
+total 8
+drwxrwxrwt  8 root    wheel  256 Dec 24 22:25 .
+drwxr-xr-x  6 root    wheel  192 Dec 24 22:17 ..
+-rw-r--r--  1 runner  wheel   54 Dec 24 22:18 anka.log
+-rw-r--r--  1 runner  wheel    0 Dec 24 22:22 CalNotificationsAvailable
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.0t1TytwLAU
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.AfI7kGgmfb
+drwx------  3 runner  wheel   96 Dec 24 22:17 com.apple.launchd.uMmDcmn9WS
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.Y8ZfRmsqss
+
+/tmp/:
+total 8
+drwxrwxrwt  8 root    wheel  256 Dec 24 22:25 .
+drwxr-xr-x  6 root    wheel  192 Dec 24 22:17 ..
+-rw-r--r--  1 runner  wheel   54 Dec 24 22:18 anka.log
+-rw-r--r--  1 runner  wheel    0 Dec 24 22:22 CalNotificationsAvailable
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.0t1TytwLAU
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.AfI7kGgmfb
+drwx------  3 runner  wheel   96 Dec 24 22:17 com.apple.launchd.uMmDcmn9WS
+drwx------  3 runner  wheel   96 Dec 24 22:20 com.apple.launchd.Y8ZfRmsqss
+Developer mode is currently enabled.
+System Integrity Protection status: disabled.
+Wall Clock adjustment detected - results might be strange while using --end
+Timestamp               Ty Process[PID:TID]
+== VM
+rc 0 [anchor apple]
+rc 0 [anchor apple generic]
+test-requirement: code failed to satisfy specified code requirement(s)
+rc 0 [identifier com.apple.dt.DTServiceHub]
+test-requirement: code failed to satisfy specified code requirement(s)
+rc 0 [identifier com.apple.dt.DTServiceHub and anchor apple]
+Executable=/Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/Resources/DTServiceHub
+designated => identifier "com.apple.DTServiceHub" and anchor apple
+Identifier=com.apple.DTServiceHub
+CodeDirectory v=20400 size=634 flags=0x2000(library-validation) hashes=9+7 location=embedded
+Authority=Software Signing
+Authority=Apple Code Signing Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=59GAB85EFG
+/private/tmp:
+total 1176
+drwxrwxrwt  5 root  wheel    1056 Dec 24 23:43 .
+drwxr-xr-x  6 root  wheel     352 Dec 24 23:22 ..
+-rw-r--r--  1 root  wheel    6660 Dec 24 23:34 bs.txt
+-rw-r--r--  1 root  wheel       0 Dec 24 23:31 CalNotificationsAvailable
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.NPc3WM7wBU
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.W8XtH00qjl
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.yPi2zTFVRG
+-rw-r--r--  1 root  wheel  144473 Dec 24 23:43 rc.txt
+-rw-r--r--  1 root  wheel  201731 Dec 24 23:42 s.1033
+-rw-r--r--  1 root  wheel    2100 Dec 24 23:42 s.1047
+-rw-r--r--  1 root  wheel   84554 Dec 24 23:42 s.1070
+-rw-r--r--  1 root  wheel  100575 Dec 24 23:42 s.1248
+-rw-r--r--  1 root  wheel   11523 Dec 24 23:40 simlist
+-rw-r--r--  1 root  wheel   15341 Dec 24 23:43 sys
+
+/tmp/:
+total 1176
+drwxrwxrwt  5 root  wheel    1056 Dec 24 23:43 .
+drwxr-xr-x  6 root  wheel     352 Dec 24 23:22 ..
+-rw-r--r--  1 root  wheel    6660 Dec 24 23:34 bs.txt
+-rw-r--r--  1 root  wheel       0 Dec 24 23:31 CalNotificationsAvailable
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.NPc3WM7wBU
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.W8XtH00qjl
+drwx------  2 root  wheel      88 Dec 24 23:24 com.apple.launchd.yPi2zTFVRG
+-rw-r--r--  1 root  wheel  144473 Dec 24 23:43 rc.txt
+-rw-r--r--  1 root  wheel  201731 Dec 24 23:42 s.1033
+-rw-r--r--  1 root  wheel    2100 Dec 24 23:42 s.1047
+-rw-r--r--  1 root  wheel   84554 Dec 24 23:42 s.1070
+Developer mode is currently disabled.
+System Integrity Protection status: unknown (Custom Configuration).
+
+Configuration:
+	Apple Internal: disabled
+	Kext Signing: disabled
+	Filesystem Protections: disabled
+	Debugging Restrictions: disabled
+	DTrace Restrictions: disabled
+	NVRAM Protections: disabled
+	BaseSystem Verification: disabled
+
+This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.
+Dec 24 23:46:48 Mac DTServiceHub[1838]: <private>(1838) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: Code validity check error: Error Domain=NSOSStatusErrorDomain Code=-67050 "(null)"
+Dec 24 23:46:49 Mac com.apple.dt.instruments.dtarbiter[1842]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] Server root port lookup error - bootstrap: unknown service
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] Server root port lookup error at fallback - bootstrap: unknown service
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] Server root port lookup error - bootstrap: unknown service
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] Server root port lookup error at fallback - bootstrap: unknown service
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] failed to resolve server port
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] This user is not allowed access to the window system right now.
+Dec 24 23:46:49 Mac DTServiceHub[1841]: [default] Invalid display 0x00000000
+Dec 24 23:46:49 Mac DTServiceHub[1841]: Failed to retrieve Processor Trace service
+Dec 24 23:46:49 Mac DTServiceHub[1841]: <private>(1841) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+
+[exit 0 after 92 s]

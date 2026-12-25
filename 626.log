@@ -1,0 +1,4 @@
+== 626
+== 1 with
+/usr/local/uvm/restart.sh: line 7:  3478 Terminated: 15          $S boot "$id"
+[exit 1 after 173 s]

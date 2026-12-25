@@ -1,0 +1,21 @@
+== 625
+ls: /uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/private/var/db/com.apple.xpc.launchd/: No such file or directory
+ls: /uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/com.apple.xpc.launchd/: No such file or directory
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/com.apple.xpc.launchd/disabled*        1
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/com.apple.xpc.launchd/disabled*: file does not exist or is not readable or is not a regular file (Error Domain=NSCocoaErrorDomain Code=260 "The file “disabled*” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/com.apple.xpc.launchd/disabled*, NSURL=file:///uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/com.apple.xpc.launchd/disabled*, NSUnderlyingError=0x600003c487e0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}})
+    uvm-iphone (2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4) (Booted) 
+     360 /tmp/l
+-	0	com.apple.modelcatalogd
+3059	0	com.apple.syslogd
+3052	0	com.apple.healthd
+3170	0	com.apple.searchd
+-	0	com.apple.logd_reporter
+
+	disabled services = {
+		"com.apple.nanonewscd" => enabled
+		"com.apple.assistant_service" => disabled
+		"com.apple.biomed" => disabled
+		"com.apple.cloudphotod" => disabled
+		"com.apple.fitnesscoachingd" => disabled
+		"com.apple.GeoServices.MapsOfflineServices" => disabled
+[exit 0 after 6 s]

@@ -1,0 +1,89 @@
+== 619
+com.apple.dt com.apple.dt.instruments.dtarbiter.xpc com.apple.DTServiceHub com.apple.DTServiceHub.listener com.apple.instruments.dtservicehub
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/Resources:
+DTServiceHub
+Info.plist
+LeakAgent
+liboainject.dylib
+libRemoteInjectionPayload.dylib
+RemoteInjectionAgent
+version.plist
+
+/Applications/Xcode_16.4.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Versions/A/Resources/../XPCServices:
+com.apple.dt.DTMLModelRunnerService.xpc
+com.apple.dt.instruments.dtarbiter.xpc
+com.apple.dt.instruments.dtsecurity.xpc
+== jobs with these names here
+com.apple.dt /System/Library/LaunchDaemons/com.apple.dt.automationmode-writer.plist
+com.apple.dt /System/Library/LaunchDaemons/com.apple.dt.fetchsymbolsd.plist
+com.apple.dt /System/Library/LaunchDaemons/com.apple.jetsamproperties.Mac.plist
+com.apple.dt /System/Library/LaunchDaemons/com.apple.testmanagerd.plist
+com.apple.dt /System/Library/LaunchAgents/com.apple.dt.AutomationModeUI.plist
+com.apple.dt /System/Library/LaunchAgents/com.apple.dt.CommandLineTools.installondemand.plist
+com.apple.dt /System/Library/LaunchAgents/com.apple.dt.previewsd.plist
+com.apple.dt /System/Library/LaunchAgents/com.apple.testmanagerd.plist
+		       0      - 	com.apple.dt.automationmode-writer
+		       0      - 	com.apple.dt.RemotePairingDataVaultHelper
+		       0      - 	com.apple.dt.fetchsymbolsd
+		       0    M   D   com.apple.dt.RemotePairingDataVaultHelper
+		       0    M   D   com.apple.dt.automationmode.reader
+		       0    M   D   com.apple.dt.automationmode.writer
+		       0    M   D   com.apple.dt.xctestd.remote.target
+		       0    M   D   com.apple.dt.xctestd.remote.runner
+== in the VM
+	__DTX_SpawnParentPidKey => 1033
+	SHLVL => 2
+	__CF_USER_TEXT_ENCODING => 0x0:0:0
+	PWD => /uvm/app
+	OLDPWD => /System/Volumes/Data/private/var/root
+	_ => /usr/bin/xcodebuild
+}
+bsd proc info = {
+	pid = 1399
+	unique pid = 1399
+	ppid = 1033
+	pgid = 1399
+	status = stopped
+== jobs without a program
+com.apple.alf.agent.plist /System/Library/LaunchDaemons/com.apple.alf.agent.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/ApplicationFirewall/socketfilterfw
+com.apple.applekeystored.plist /System/Library/LaunchDaemons/com.apple.applekeystored.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/applekeystored
+com.apple.ContainerMigrationService.plist /System/Library/LaunchDaemons/com.apple.ContainerMigrationService.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/ContainerMigrationService
+com.apple.corestorage.corestoragehelperd.installer.plist corestoragehelperd
+com.apple.DesktopServicesHelper.plist /System/Library/LaunchDaemons/com.apple.DesktopServicesHelper.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Resources/DesktopServicesHelper
+com.apple.diagnosticd.plist /System/Library/LaunchDaemons/com.apple.diagnosticd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/diagnosticd
+com.apple.diskarbitrationd.plist /System/Library/LaunchDaemons/com.apple.diskarbitrationd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/diskarbitrationd
+com.apple.FileCoordination.plist /System/Library/LaunchDaemons/com.apple.FileCoordination.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/sbin/filecoordinationd
+com.apple.logd_helper.plist /System/Library/LaunchDaemons/com.apple.logd_helper.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/logd_helper
+com.apple.logd.plist /System/Library/LaunchDaemons/com.apple.logd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/logd
+com.apple.opendirectorydInstaller.plist /System/Library/LaunchDaemons/com.apple.opendirectorydInstaller.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/opendirectoryd
+com.apple.pluginkit.pkd.plist /System/Library/LaunchDaemons/com.apple.pluginkit.pkd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/pkd
+com.apple.powerd.plist /System/Library/LaunchDaemons/com.apple.powerd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/System/Library/CoreServices/powerd.bundle/powerd
+com.apple.runningboardd.plist /System/Library/LaunchDaemons/com.apple.runningboardd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/runningboardd
+com.apple.SCHelper.plist /System/Library/LaunchDaemons/com.apple.SCHelper.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/Helpers/SCHelper
+com.apple.secinitd.plist /System/Library/LaunchDaemons/com.apple.secinitd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/secinitd
+com.apple.security.cryptexd.plist /System/Library/LaunchDaemons/com.apple.security.cryptexd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/cryptexd
+com.apple.sysmond.plist /System/Library/LaunchDaemons/com.apple.sysmond.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/sysmond
+com.apple.TrustEvaluationAgent.system.plist trustevaluationagent
+com.apple.tzlinkd.plist /System/Library/LaunchDaemons/com.apple.tzlinkd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/tzlinkd
+com.apple.xpc.smd.plist /System/Library/LaunchDaemons/com.apple.xpc.smd.plist: Could not extract value, error: No value at that key path or invalid key path: ProgramArguments.0
+/usr/libexec/smd
+ssh.plist sshd-keygen-wrapper
+[exit 0 after 55 s]

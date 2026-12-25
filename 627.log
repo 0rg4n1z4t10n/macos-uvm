@@ -1,0 +1,120 @@
+== 627
+== lists
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/lsd/SystemDataOnly-System-com.apple.LaunchServices-6291460-v2.csstore
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/lsd/System-com.apple.LaunchServices-6291460-v2.csstore
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/0000000000000004.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/000000000000000d.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/0000000000000008.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/000000000000000a.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/0000000000000002.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Special/0000000000000003.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Persist/0000000000000006.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db/diagnostics/Persist/0000000000000007.tracev3
+/uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data: .DocumentRevisions-V100 .DocumentRevisions-V100-bad-1 Containers Documents Downloads Library Media private Root tmp var  /uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var: db run spool  /uvm/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/db: com.apple.dt.automationmode diagnostics lsd uuidtext  3478 S    01:14   0:00.25 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl boot 2B91F2B8-0690-4BCE-8D46-5
+Call graph:
+    950 Thread_20880   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 950 start  (in dyld) 
+    +   950 ???  (in simctl) 
+    +     950 -[NSRunLoop(NSRunLoop) run]  (in Foundation) 
+    +       950 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+    950 Thread_20881   DispatchQueue_97: com.apple.CoreSimulator.SimDevice.bootstrapQueue.2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4  (serial)
+        950 _pthread_wqthread  (in libsystem_pthread.dylib) 
+          950 _dispatch_worker_thread2  (in libdispatch.dylib) 
+            950 _dispatch_root_queue_drain  (in libdispatch.dylib) 
+              950 _dispatch_root_queue_drain.cold.3  (in libdispatch.dylib) 
+                950 _dispatch_client_callout  (in libdispatch.dylib) 
+                  950 _dispatch_call_block_and_release  (in libdispatch.dylib) 
+                    950 ???  (in simctl) 
+                      950 ???  (in simctl) 
+                        950 -[SimDevice bootWithOptions:error:]  (in CoreSimulator) 
+                          950 -[SimDevice bootstrapQueueSync:]  (in CoreSimulator) 
+                            950 _dispatch_lane_barrier_sync_invoke_and_complete  (in libdispatch.dylib) 
+                              950 _dispatch_client_callout  (in libdispatch.dylib) 
+                                950 __32-[SimDevice bootstrapQueueSync:]_block_invoke  (in CoreSimulator) 
+                                  950 __35-[SimDevice bootWithOptions:error:]_block_invoke  (in CoreSimulator) 
+                                    950 -[SimDevice _onBootstrapQueue_bootWithOptions:error:]  (in CoreSimulator) 
+                                      950 -[SimServiceContext sendRequest:reply:error:]  (in CoreSimulator) 
+                                        950 simservice_send_request_sync  (in CoreSimulatorUtilities) 
+                                          950 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) 
+                                            950 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) 
+                                              950 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+  193 S    49:37   0:20.19 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimul
+Call graph:
+    974 Thread_1000   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 974 start  (in dyld) 
+    +   974 main  (in com.apple.CoreSimulator.CoreSimulatorService) 
+    +     974 xpc_main  (in libxpc.dylib) 
+    +       974 _xpc_main  (in libxpc.dylib) 
+    +         974 _xpc_objc_main  (in libxpc.dylib) 
+    +           974 NSApplicationMain  (in AppKit) 
+    +             974 -[NSApplication run]  (in AppKit) 
+    +               974 -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]  (in AppKit) 
+    +                 974 _DPSNextEvent  (in AppKit) 
+    +                   974 _BlockUntilNextEventMatchingListInModeWithFilter  (in HIToolbox) 
+    +                     974 ReceiveNextEventCommon  (in HIToolbox) 
+    +                       974 RunCurrentEventLoopInMode  (in HIToolbox) 
+    974 Thread_17202   DispatchQueue_90: com.apple.CoreSimulator.SimDevice.bootstrapQueue.2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4  (serial)
+        974 _pthread_wqthread  (in libsystem_pthread.dylib) 
+          974 _dispatch_workloop_worker_thread  (in libdispatch.dylib) 
+            974 _dispatch_root_queue_drain_deferred_wlh  (in libdispatch.dylib) 
+              974 _dispatch_lane_invoke  (in libdispatch.dylib) 
+                974 _dispatch_lane_serial_drain  (in libdispatch.dylib) 
+                  974 _dispatch_client_callout  (in libdispatch.dylib) 
+                    974 _dispatch_call_block_and_release  (in libdispatch.dylib) 
+                      974 __67-[SimDevice bootstrapQueueAsync:completionQueue:completionHandler:]_block_invoke  (in CoreSimulator) 
+                        974 -[SimDevice _onBootstrapQueue_bootWithOptions:error:]  (in CoreSimulator) 
+                          974 -[SimDevice _onBootstrapQueue_bootWithOptions:deathMonitorPort:error:]  (in CoreSimulator) 
+                            974 -[SimDevice _onBootstrapQueue_initializeDeviceIO:]  (in CoreSimulator) 
+                              974 -[SimDeviceIOServer(SimDeviceIOLoadedBundle) loadAllBundlesWithError:]  (in CoreSimulator) 
+                                974 ???  (in SimAudioProcessorServices) 
+                                  974 _CF_forwarding_prep_0  (in CoreFoundation) 
+                                    974 ___forwarding___  (in CoreFoundation) 
+                                      974 -[ROCKRemoteProxy(_forwardStackInvocation) _forwardStackInvocation:]  (in ROCKit) 
+                                        974 rock_ROCKInvocationInterfaceInvokeWithRemoteProxy  (in ROCKit) 
+                                          974 _dispatch_group_wait_slow  (in libdispatch.dylib) 
+                                            974 _dlock_wait  (in libdispatch.dylib) 
+                                              974 __ulock_wait  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+  195 S    49:40   0:01.95 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.x
+Call graph:
+    988 Thread_1012: Main Thread   DispatchQueue_<multiple>
+    + 988 _dispatch_sig_thread  (in libdispatch.dylib) 
+    +   988 _dispatch_sigsuspend  (in libdispatch.dylib) 
+    +     988 __sigsuspend_nocancel  (in libsystem_kernel.dylib) 
+    988 Thread_20604
+        988 _pthread_wqthread  (in libsystem_pthread.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+Fri Dec 25 04:28:06 UTC 2026
+      62
+ 3478 S    01:34   0:00.25 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl boot 2B91F2B8-0690-4BCE-8D46-5
+  193 S    49:53   0:20.19 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimul
+  195 S    49:55   0:01.95 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.x
+Fri Dec 25 04:28:20 UTC 2026
+      62
+ 3478 S    01:48   0:00.25 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl boot 2B91F2B8-0690-4BCE-8D46-5
+  193 S    50:08   0:20.19 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimul
+  195 S    50:09   0:01.95 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.x
+Fri Dec 25 04:28:35 UTC 2026
+      62
+Dec 25 04:26:30 Mac com.apple.CoreSimulator.simctl[3456] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:30 Mac com.apple.CoreSimulator.simctl[3456] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:26:30 Mac com.apple.CoreSimulator.simctl[3460] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:30 Mac com.apple.CoreSimulator.simctl[3460] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:26:36 Mac com.apple.CoreSimulator.simctl[3472] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:36 Mac com.apple.CoreSimulator.simctl[3472] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:26:36 Mac com.apple.CoreSimulator.simctl[3476] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:36 Mac com.apple.CoreSimulator.simctl[3476] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:26:42 Mac com.apple.CoreSimulator.simctl[3478] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:42 Mac com.apple.CoreSimulator.simctl[3478] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:26:53 Mac com.apple.CoreSimulator.simctl[3478] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro (at 2732x2048).simdevicety
+Dec 25 04:26:53 Mac com.apple.CoreSimulator.simctl[3478] <Error>: Error Domain=com.apple.CoreSimulator.SimError Code=402 "Unable to determine supported architectures for device type (/System/Volumes/Data/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Res
+Dec 25 04:28:42 Mac kernel[0]: [ 3065.815391]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 3 available events
+Dec 25 04:28:43 Mac kernel[0]: [ 3066.318642]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 3 available events
+Dec 25 04:28:43 Mac kernel[0]: [ 3066.821913]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 3 available events
+Dec 25 04:28:44 Mac kernel[0]: [ 3067.325087]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 3 available events
+Dec 25 04:28:44 Mac kernel[0]: [ 3067.828488]: void CoreAnalyticsHub::handleNagTimerExpiry(IOTimerEventSource *)::838:messageClients of 3 available events
+[exit 0 after 94 s]

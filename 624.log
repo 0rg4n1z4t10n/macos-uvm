@@ -1,0 +1,126 @@
+== 624
+== first start in a VM
+== where the time went
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   17 s   80%     25        0        0        0  SpringBoard 6, sharingd 4, mobiletimerd 3, replicatord 3 | Booting
+   46 s   67%     53        0        0        0  SpringBoard 7, locationd 4, backboardd 3, mobiletimerd 3 | Waiting on BackBoard
+   75 s   75%     80        0        0        0  SpringBoard 8, lsd 4, launchd_bootstrap.plis 4, identityservicesd 4 | Waiting on System App
+   91 s  139%     76        0        0        0  diagnosticd 10, SpringBoard 8, lsd 5, locationd 5 | Waiting on System App
+  112 s   74%     30        0        0        0  diagnosticd 12, lsd 4, diagnosticd 2, PosterBoard 2 | Waiting on System App
+  128 s  103%     28        0        0        0  diagnosticd 12, lsd 5, diagnosticd 3, CoreSimulatorBridge 3 | Waiting on System App
+  144 s   83%     14        0        0        0  diagnosticd 9, lsd 6, launchd_bootstrap.plis 3, CoreSimulatorBridge 3 | Waiting on System App
+  161 s   84%     10        0        0        0  diagnosticd 11, assistantd 6, lsd 6, corespeechd 3 | Waiting on System App
+  181 s   77%      6        0        0        0  diagnosticd 13, lsd 8, icloudmailagent 6, biomed 4 | Waiting on System App
+  196 s   93%      5        0        0        0  diagnosticd 15, lsd 10, diagnosticd 7, CoreSimulatorBridge 4 | Waiting on System App
+  212 s   55%      4        0        0        0  diagnosticd 12, lsd 12, diagnosticd 5, CoreSimulatorBridge 2 | Waiting on System App
+  227 s   48%      2        0        0        0  lsd 12, diagnosticd 9, diagnosticd 3, CoreSimulatorBridge 2 | Waiting on System App
+  262 s   40%     51        0        0        0  diagnosticd 14, lsd 10, SpringBoard 5, diagnosticd 4 | Waiting on System App
+  283 s  117%     87        0        0        0  diagnosticd 17, SpringBoard 8, linkd 6, chronod 5 | Waiting on System App
+  302 s   93%     73        0        0        0  diagnosticd 14, SpringBoard 9, iconservicesagent 5, spotlightknowledged 3 | Waiting on System App
+  333 s   56%     59        0        0        0  diagnosticd 11, SpringBoard 7, spotlightknowledged 6, NewsToday2 4 | Waiting on System App
+  349 s  148%     30        0        0        0  SpringBoard 11, diagnosticd 11, (NewsToday2) 6, assetsd 6 | Waiting on System App
+  368 s   79%     11        0        0        0  diagnosticd 12, NewsToday2 5, searchd 3, healthd 3 | Waiting on System App
+  383 s   99%      3        0        0        0  diagnosticd 15, searchd 6, backboardd 6, diagnosticd 5 | Waiting on System App
+== phases
+[2026-12-25 03:47:05 +0000] Status=4, isTerminal=NO, Elapsed=06:23.
+	Waiting on System App
+[2026-12-25 03:47:06 +0000] Status=4, isTerminal=NO, Elapsed=06:24.
+	Waiting on System App
+[2026-12-25 03:47:07 +0000] Status=4, isTerminal=NO, Elapsed=06:25.
+	Waiting on System App
+[2026-12-25 03:47:08 +0000] Status=4, isTerminal=NO, Elapsed=06:26.
+	Waiting on System App
+[2026-12-25 03:47:09 +0000] Status=4, isTerminal=NO, Elapsed=06:27.
+	Waiting on System App
+[2026-12-25 03:47:10 +0000] Status=4, isTerminal=NO, Elapsed=06:28.
+	Waiting on System App
+[2026-12-25 03:47:11 +0000] Status=4, isTerminal=NO, Elapsed=06:29.
+	Waiting on System App
+[2026-12-25 03:47:12 +0000] Status=4, isTerminal=NO, Elapsed=06:30.
+	Waiting on System App
+[2026-12-25 03:47:14 +0000] Status=4, isTerminal=NO, Elapsed=06:31.
+	Waiting on System App
+[2026-12-25 03:47:14 +0000] Status=4, isTerminal=NO, Elapsed=06:32.
+	Waiting on System App
+[2026-12-25 03:47:15 +0000] Status=4, isTerminal=NO, Elapsed=06:33.
+	Waiting on System App
+[2026-12-25 03:47:16 +0000] Status=4, isTerminal=NO, Elapsed=06:34.
+	Waiting on System App
+[2026-12-25 03:47:17 +0000] Status=4, isTerminal=NO, Elapsed=06:35.
+	Waiting on System App
+[2026-12-25 03:47:18 +0000] Status=4, isTerminal=NO, Elapsed=06:36.
+	Waiting on System App
+[2026-12-25 03:47:19 +0000] Status=4, isTerminal=NO, Elapsed=06:37.
+	Waiting on System App
+[2026-12-25 03:47:20 +0000] Status=4, isTerminal=NO, Elapsed=06:38.
+	Waiting on System App
+[2026-12-25 03:47:22 +0000] Status=4, isTerminal=NO, Elapsed=06:40.
+	Waiting on System App
+[2026-12-25 03:47:23 +0000] Status=4, isTerminal=NO, Elapsed=06:40.
+	Waiting on System App
+[2026-12-25 03:47:23 +0000] Status=4, isTerminal=NO, Elapsed=06:41.
+	Waiting on System App
+[2026-12-25 03:47:24 +0000] Status=4, isTerminal=NO, Elapsed=06:42.
+	Waiting on System App
+[2026-12-25 03:47:25 +0000] Status=4, isTerminal=NO, Elapsed=06:43.
+	Waiting on System App
+[2026-12-25 03:47:26 +0000] Status=4, isTerminal=NO, Elapsed=06:44.
+	Waiting on System App
+[2026-12-25 03:47:27 +0000] Status=4, isTerminal=NO, Elapsed=06:45.
+	Waiting on System App
+[2026-12-25 03:47:28 +0000] Status=4, isTerminal=NO, Elapsed=06:46.
+	Waiting on System App
+[2026-12-25 03:47:29 +0000] Status=4, isTerminal=NO, Elapsed=06:47.
+	Waiting on System App
+[2026-12-25 03:47:30 +0000] Status=4, isTerminal=NO, Elapsed=06:48.
+	Waiting on System App
+[2026-12-25 03:47:32 +0000] Status=4, isTerminal=NO, Elapsed=06:50.
+	Waiting on System App
+[2026-12-25 03:47:32 +0000] Status=4, isTerminal=NO, Elapsed=06:50.
+	Waiting on System App
+[2026-12-25 03:47:34 +0000] Status=4, isTerminal=NO, Elapsed=06:51.
+	Waiting on System App
+[2026-12-25 03:47:35 +0000] Status=4294967295, isTerminal=YES, Elapsed=06:53.
+	Finished
+-rw-r--r--  1 root  wheel  329156 Dec 25 03:47 /uvm/tmp/shot.png
+== processes
+== without them
+started in 961 s: 
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   18 s   89%     72        0        0        0  diagnosticd 8, backboardd 5, SpringBoard 4, locationd 3 | Waiting on BackBoard
+   38 s   91%     96        0        0        0  diagnosticd 11, backboardd 7, launchd_bootstrap.plis 3, SpringBoard 3 | Waiting on System App
+   61 s   91%    104        0        0        0  diagnosticd 11, SpringBoard 6, backboardd 5, sociallayerd 2 | Waiting on System App
+   78 s  103%    118        0        0        0  backboardd 7, diagnosticd 7, SpringBoard 6, launchd_bootstrap.plis 3 | Waiting on System App
+  102 s   75%    114        0        0        0  diagnosticd 7, backboardd 7, launchd_bootstrap.plis 6, SpringBoard 6 | Waiting on System App
+  117 s  128%     65        0        0        0  diagnosticd 10, backboardd 8, SpringBoard 7, ScreenTimeAgent 5 | Waiting on System App
+  137 s   84%     47        0        0        0  diagnosticd 14, backboardd 7, NewsToday2 6, launchd_bootstrap.plis 3 | Waiting on System App
+  152 s  110%     28        0        0        0  diagnosticd 9, launchd_bootstrap.plis 6, backboardd 5, SpringBoard 3 | Waiting on System App
+  168 s   94%     11        0        0        0  diagnosticd 14, diagnosticd 4, nanotimekitcompaniond 3, healthd 3 | Waiting on System App
+  1:45.29  39.3 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  1:30.55  25.1 /usr/libexec/diagnosticd
+  0:53.37  13.9 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  0:44.96   0.0 /sbin/launchd.apple
+  0:39.52   3.1 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+  0:34.57   1.9 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/l
+  0:33.85   8.9 /usr/sbin/syslogd
+  0:17.14   0.0 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+== with all services
+started in 904 s: 
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   17 s   86%     51        0        0        0  diagnosticd 5, SpringBoard 4, backboardd 3, sharingd 2 | Reason:(null)
+   34 s   97%     87        0        0        0  diagnosticd 14, backboardd 6, identityservicesd 4, launchd_bootstrap.plis 3 | Waiting on System App
+   54 s   88%    110        0        0        0  diagnosticd 12, backboardd 6, SpringBoard 4, callservicesd 2 | Waiting on System App
+   70 s  108%    129        0        0        0  diagnosticd 8, backboardd 8, SpringBoard 7, launchd_bootstrap.plis 4 | Waiting on System App
+   90 s   76%     99        0        0        0  SpringBoard 8, diagnosticd 8, backboardd 6, launchd_bootstrap.plis 4 | Waiting on System App
+  105 s  119%     45        0        0        0  diagnosticd 15, backboardd 8, launchd_bootstrap.plis 4, NewsToday2 4 | Waiting on System App
+  121 s   96%     24        0        0        0  diagnosticd 12, backboardd 6, launchd_bootstrap.plis 4, diagnosticd 3 | Waiting on System App
+  136 s   92%      5        0        0        0  diagnosticd 18, diagnosticd 6, healthd 4, CoreSimulatorBridge 3 | Waiting on System App
+  1:58.53  58.3 /usr/libexec/diagnosticd
+  1:50.14 117.7 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  0:59.06   0.7 /sbin/launchd.apple
+  0:46.31   0.1 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexe
+  0:43.70   4.7 /usr/sbin/syslogd
+  0:35.14   0.3 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Lib
+  0:27.37   0.1 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/l
+  0:20.04   6.3 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+[exit 0 after 1999 s]

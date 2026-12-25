@@ -1,0 +1,61 @@
+== 609
+/dev/disk6 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        +20.7 GB    disk6
+   1:                 Apple_APFS Container disk7         20.7 GB    disk6s1
+   Device / Media Name:       Disk Image
+   Content (IOContent):       GUID_partition_scheme
+   Protocol:                  Disk Image
+   Disk Size:                 20.7 GB (20747159040 Bytes) (exactly 40521795 512-Byte-Units)
+   Device Block Size:         512 Bytes
+   Media Read-Only:           Yes
+   Volume Read-Only:          Not applicable (no file system)
+   Virtual:                   Yes
+image-type      : read-only disk image
+blocksize       : 512
+autodiskmount   : false
+00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00000020: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00000200: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00000210: 6b9d d71c 0000 0000 0100 0000 0000 0000  k...............
+00000220: 4250 6a02 0000 0000 2200 0000 0000 0000  BPj.....".......
+00001000: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00001010: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00001020: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+VM ready at 8.19 s, first command done at 28.32 s
+6.797 disk1s1 on /Volumes/uvmxcode
+      |   "Content" = "GUID_partition_scheme"
+      |   "BSD Name" = "disk2"
+      |   "Preferred Block Size" = 512
+      |   "Size" = 6930403328
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000192, !registered, !matched, active, busy 0 (3 ms), retain 6>
+        |   "IOClass" = "IOGUIDPartitionScheme"
+          |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+          |   "BSD Name" = "disk2s1"
+          |   "Preferred Block Size" = 512
+          |   "Partition ID" = 1
+          |   "Size" = 6928306176
+      |   "Content" = ""
+      |   "BSD Name" = "disk0"
+      |   "Preferred Block Size" = 512
+      |   "Size" = 0
+      |   "Content" = "GUID_partition_scheme"
+      |   "BSD Name" = "disk1"
+      |   "Preferred Block Size" = 512
+      |   "Size" = 15309201408
+      +-o IOGUIDPartitionScheme  <class IOGUIDPartitionScheme, id 0x100000193, !registered, !matched, active, busy 0 (2 ms), retain 6>
+        |   "IOClass" = "IOGUIDPartitionScheme"
+          |   "Content" = "48465300-0000-11AA-AA11-00306543ECAC"
+          |   "BSD Name" = "disk1s1"
+          |   "Preferred Block Size" = 512
+          |   "Partition ID" = 1
+          |   "Size" = 15307104256
+0000000    00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+[    1.395125]: [0 (ctx)] virtual bool AppleDiskImagesController::start(IOService *)::163: kext version: 385.140.4
+[    2.974856]: BSD root: disk2s1, major 1, minor 4
+[    3.028820]: BootCache: Root disk is an SSD, not caching
+[    6.789843]: hfs: mounted uvmxcode on device disk1s1
+[    6.789849]: hfs: set VeryLowDisk: vol:uvmxcode, freeblks:0, dangerlimit:37370
+[    6.790549]: disk1s1: I/O error.
+[exit 1 after 38 s]

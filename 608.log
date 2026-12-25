@@ -1,0 +1,11 @@
+== 608
+1 plain: VM ready at 5.80 s, first command done at 5.89 s
+1 cache: VM ready at 5.03 s, first command done at 5.16 s
+1 all: VM ready at 6.71 s, first command done at 26.82 s
+2 plain: VM ready at 2.81 s, first command done at 2.90 s
+2 cache: VM ready at 4.65 s, first command done at 4.77 s
+2 all: VM ready at 5.57 s, first command done at 25.74 s
+3 plain: VM ready at 3.50 s, first command done at 3.63 s
+3 cache: VM ready at 8.04 s, first command done at 8.19 s
+3 all: VM ready at 6.99 s, first command done at 27.10 s
+[exit 127 after 133 s]

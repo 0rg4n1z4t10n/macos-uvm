@@ -1,0 +1,16 @@
+Command line invocation:
+    /Volumes/uvmxcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destination "platform=iOS Simulator,id=B84C6E15-9D39-452B-9C34-DAEA79856398" -parallel-testing-enabled NO "-only-testing:ProbeTests" test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 23:06:56.968 xcodebuild[1193:10277]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fccb709d300), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+2026-12-24 23:10:32.825 xcodebuild[1193:11136]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fccb709d300), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+2026-12-24 23:14:19.413 xcodebuild[1193:12754]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fccb709d300), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_14-55-17--0800.xcresult
+
+2026-12-24 23:17:51.700 xcodebuild[1193:11092]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fccb709d300), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+** BUILD INTERRUPTED **

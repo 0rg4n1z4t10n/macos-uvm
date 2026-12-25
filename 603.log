@@ -1,0 +1,43 @@
+== 603
+VM ready at 5.00 s, first command done at 25.21 s
+      99
+launchd up after about 8 s
+ls: /Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes: No such file or directory
+a disk is missing
+3.604 disk2s1 on /Volumes/uvmxcode
+3.606 can't read /dev/rdisk4s1: Permission denied
+3.610 can't read /dev/rdisk4s1: Permission denied
+3.615 can't read /dev/rdisk4s1: Permission denied
+3.626 can't read /dev/rdisk4s1: Permission denied
+3.644 can't read /dev/rdisk4s1: Permission denied
+3.678 can't read /dev/rdisk4s1: Permission denied
+3.744 can't read /dev/rdisk4s1: Permission denied
+3.875 can't read /dev/rdisk4s1: Permission denied
+3.978 can't read /dev/rdisk4s1: Permission denied
+4.080 can't read /dev/rdisk4s1: Permission denied
+4.182 can't read /dev/rdisk4s1: Permission denied
+4.284 can't read /dev/rdisk4s1: Permission denied
+4.386 can't read /dev/rdisk4s1: Permission denied
+4.488 can't read /dev/rdisk4s1: Permission denied
+4.590 can't read /dev/rdisk4s1: Permission denied
+4.692 can't read /dev/rdisk4s1: Permission denied
+4.795 can't read /dev/rdisk4s1: Permission denied
+4.897 can't read /dev/rdisk4s1: Permission denied
+4.999 can't read /dev/rdisk4s1: Permission denied
+5.101 can't read /dev/rdisk4s1: Permission denied
+/dev/disk0
+/dev/disk0s1
+/dev/disk1
+/dev/disk1s1
+/dev/disk1s2
+/dev/disk2
+/dev/disk2s1
+/dev/disk3
+/dev/disk4
+/dev/disk4s1
+root_device on / (hfs, local, read-only)
+devfs on /dev (devfs, local, nobrowse)
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk2s1 on /Volumes/uvmxcode (hfs, local)
+[exit 1 after 37 s]

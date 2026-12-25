@@ -1,0 +1,127 @@
+== 631
+   6 may not appear in standard system log files or in the ASL database.
+   6 .apple.contacts.ContactsAutocomplete" claims selected messages.
+   1 Mac syslogd[4294]: Configuration Notice:
+   1 Mac syslogd[4294]: --- syslogd restarted ---
+   1 Mac syslogd[3713]: Configuration Notice:
+(lldb) target create "/usr/sbin/coreaudiod"
+Current executable set to '/usr/sbin/coreaudiod' (x86_64).
+(lldb) command source -s 0 '/tmp/l.cmds'
+Executing commands in '/tmp/l.cmds'.
+(lldb) run
+2026-12-25 04:46:58.681415+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { com.apple.coreaudio, kCFPreferencesCurrentUser, current host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.682885+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { com.apple.coreaudio, kCFPreferencesCurrentUser, any host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.683392+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, current host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.684494+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, any host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.820166+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { com.apple.audio.coreaudiod, kCFPreferencesCurrentUser, current host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.820582+0000 coreaudiod[4425:27164] [User Defaults] Disabling saving preferences for { com.apple.audio.coreaudiod, kCFPreferencesCurrentUser, any host, (null) } because home directory is inaccessible
+2026-12-25 04:46:58.900493+0000 coreaudiod[4425:27164] [loading] Cannot find executable for CFBundle/CFPlugIn 0x60000202c380 </System/Library/Audio/Plug-Ins/HAL/MacAudio.driver> (not loaded)
+2026-12-25 04:46:58.901485+0000 coreaudiod[4425:27164] [plugin] Cannot find function pointer MacAudioFactory for factory <CFUUID 0x60000192e700> D03D8017-03A2-4852-A338-ECA21E01EA6B in CFBundle/CFPlugIn 0x60000202c380 </System/Lib
+2026-12-25 04:46:58.901698+0000 coreaudiod[4425:27164]         HALS_UCPlugIn.cpp:123    HALS_UCPlugIn::Construct_New: couldn't create the IUnknown interface
+2026-12-25 04:46:59.051403+0000 coreaudiod[4425:27164]         HALS_UCPlugIn.cpp:219    HALS_UCPlugIn::Construct_Old: preflighting the bundle failed
+2026-12-25 04:46:59.051479+0000 coreaudiod[4425:27164]         HALS_UCPlugIn.cpp:58     HALS_UCPlugIn::HALS_UCPlugIn: construction failed, probably because this isn't a server plug-in, Error: 4 ()
+2026-12-25 04:46:59.358839+0000 coreaudiod[4425:27164] [audio_dsp_manager] Device tuning directory not found: /System/Library/Audio/Tunings/Mac-AA95B1DDAB278B95
+2026-12-25 04:46:59.359195+0000 coreaudiod[4425:27164] [audio_dsp_manager] unable to load system configuration
+Process 4425 launched: '/usr/sbin/coreaudiod' (x86_64)
+Process 4425 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGABRT
+    frame #0: 0x00007ff818532846 libsystem_kernel.dylib`__pthread_kill + 10
+libsystem_kernel.dylib`__pthread_kill:
+->  0x7ff818532846 <+10>: jae    0x7ff818532850            ; <+20>
+    0x7ff818532848 <+12>: movq   %rax, %rdi
+    0x7ff81853284b <+15>: jmp    0x7ff81852c29a            ; cerror_nocancel
+    0x7ff818532850 <+20>: retq   
+Target 0: (coreaudiod) stopped.
+(lldb) bt 40
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGABRT
+  * frame #0: 0x00007ff818532846 libsystem_kernel.dylib`__pthread_kill + 10
+    frame #1: 0x00007ff81856db12 libsystem_pthread.dylib`pthread_kill + 259
+    frame #2: 0x00007ff81848c476 libsystem_c.dylib`abort + 126
+    frame #3: 0x00007ff81848c5eb libsystem_c.dylib`abort_report_np + 180
+    frame #4: 0x00007ffa17c4a1aa AudioDSPManager`invocation function for block in getRegisterAudioUnits_InternalSymbolLoc() + 229
+    frame #5: 0x00007ffa17c48faa AudioDSPManager`-[AudioDSPManager init] + 266
+    frame #6: 0x00007ffa17c4b102 AudioDSPManager`CreateAudioDSPManager + 97
+    frame #7: 0x00007ff81b002eb4 CoreAudio`-[DSP_ADM createFactory] + 375
+    frame #8: 0x00007ff81aed30e2 CoreAudio`DSP_Host::DSP_Host(DSP_Factory_Bridge*, DSP_Host::DefaultConstruction) + 484
+    frame #9: 0x00007ff81af29d57 CoreAudio`HALS_System::Activate() + 3153
+    frame #10: 0x00007ff81af3debd CoreAudio`HALS_System::StartServer(HALS_System::Server_Start_Options) + 999
+    frame #11: 0x00007ff81af3daa3 CoreAudio`AudioHardwareStartServer_mac_imp + 23
+    frame #12: 0x0000000100017ce2 coreaudiod`main + 178
+    frame #13: 0x00007ff8181c8530 dyld`start + 3056
+(lldb) register read rdi rsi
+     rdi = 0x0000000000000103
+     rsi = 0x0000000000000006
+(lldb) image lookup -a $pc
+      Address: libsystem_kernel.dylib[0x00007ff801e98846] (libsystem_kernel.dylib.__TEXT.__text + 28870)
+      Summary: libsystem_kernel.dylib`__pthread_kill + 10
+(lldb) quit
+ls: /Library/Audio: No such file or directory
+/System/Library/Audio:
+total 0
+drwxr-xr-x   4 root  wheel   136 Nov  5 08:22 .
+drwxr-xr-x  73 root  admin  2482 Nov  5 08:23 ..
+drwxr-xr-x   3 root  wheel   102 Nov  5 08:22 Plug-Ins
+drwxr-xr-x   5 root  wheel   170 Nov  5 08:22 Tunings
+
+/System/Library/Components:
+total 0
+drwxr-xr-x   3 root  wheel   102 Nov  5 08:22 .
+drwxr-xr-x  73 root  admin  2482 Nov  5 08:23 ..
+drwxr-xr-x   3 root  wheel   102 Nov  5 08:22 CoreAudio.component
+
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices:
+total 0
+drwxr-xr-x  11 root  wheel  374 Nov  5 07:31 .
+drwxr-xr-x   6 root  wheel  204 Nov  5 08:22 ..
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 AUCrashHandlerService.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 AudioConverterService.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 AUHostingServiceXPC_arrow.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 AUHostingServiceXPC.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 aupbregistrarservice.internal.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 CarbonComponentScannerXPC.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 com.apple.audio.ComponentTagHelper.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 com.apple.audio.InfoHelper.xpc
+drwxr-xr-x   3 root  wheel  102 Nov  5 07:31 com.apple.audio.SandboxHelper.xpc
+
+/System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices:
+total 0
+drwxr-xr-x  5 root  wheel  170 Nov  5 08:22 .
+drwxr-xr-x  5 root  wheel  170 Nov  5 08:22 ..
+drwxr-xr-x  3 root  wheel  102 Nov  5 08:22 com.apple.audio.Core-Audio-Driver-Service.helper.xpc
+drwxr-xr-x  3 root  wheel  102 Nov  5 08:22 com.apple.audio.Core-Audio-Driver-Service.xpc
+drwxr-xr-x  3 root  wheel  102 Nov  5 08:22 com.apple.audio.DriverHelper.xpc
+== this Mac
+/System/Library/Audio:
+MIDI Devices
+Plug-Ins
+Tunings
+
+/System/Library/Components:
+AppleScript.component
+AudioCodecs.component
+AudioDSP.component
+AUSpeechSynthesis.component
+CoreAudio.component
+JavaScript.component
+
+/System/Library/Frameworks/AudioToolbox.framework/XPCServices:
+AUCrashHandlerService.xpc
+AudioConverterService.xpc
+AUHostingServiceXPC_arrow.xpc
+AUHostingServiceXPC.xpc
+aupbregistrarservice.internal.xpc
+CarbonComponentScannerXPC.xpc
+com.apple.audio.ComponentTagHelper.xpc
+com.apple.audio.InfoHelper.xpc
+com.apple.audio.SandboxHelper.xpc
+
+/System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices:
+com.apple.audio.Core-Audio-Driver-Service.helper.xpc
+com.apple.audio.Core-Audio-Driver-Service.xpc
+com.apple.audio.DriverHelper.xpc
+_coreaudiod      /usr/sbin/coreaudiod
+_coreaudiod      /usr/sbin/distnoted agent
+_coreaudiod      Core Audio Driver (NullAudio.driver)
+_coreaudiod      /System/Library/Frameworks/CoreAudio.framework/Versions/A/XPCServices/com.apple.audio.DriverHelper.xpc/Contents/MacOS/com.apple.audio.DriverHelper
+_coreaudiod      /System/Library/Frameworks/AudioToolbox.framework/XPCServices/com.apple.audio.SandboxHelper.xpc/Contents/MacOS/com.apple.audio.SandboxHelper
+[exit 0 after 227 s]

@@ -1,0 +1,150 @@
+== 618
+=== DTServiceHub 1070: 04:19   0:02.67 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework/DT
+Call graph:
+    226 Thread_7573   DispatchQueue_1: com.apple.main-thread  (serial)
+      226 start  (in dyld) 
+        226 start_sim  (in dyld_sim) 
+          226 ???  (in DTServiceHub) 
+            226 -[NSRunLoop(NSRunLoop) run]  (in Foundation) 
+              226 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+                226 CFRunLoopRunSpecific  (in CoreFoundation) 
+                  226 __CFRunLoopRun  (in CoreFoundation) 
+                    226 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+                      226 mach_msg  (in libsystem_kernel.dylib) 
+                        226 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+                          226 mach_msg2_internal  (in libsystem_kernel.dylib) 
+                            226 mach_msg2_trap  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+=== DTServiceHub 1248: 00:18   0:00.13 /Volumes/uvmxcode/Xcode.app/Contents/SharedFrameworks/DVTInstrumentsFoundation.framework/Resources/DTServiceHub
+Call graph:
+    659 Thread_8752   DispatchQueue_16: com.apple.root.user-initiated-qos  (concurrent)
+    + 659 start  (in dyld) 
+    +   659 ???  (in DTServiceHub) 
+    +     659 ???  (in DTServiceHub) 
+    +       659 ???  (in DTServiceHub) 
+    +         659 ???  (in DTServiceHub) 
+    +           659 ???  (in DTServiceHub) 
+    +             659 ???  (in DTServiceHub) 
+    +               659 ???  (in DTServiceHub) 
+    +                 659 ???  (in DTServiceHub) 
+    +                   659 _dispatch_sync_function_invoke  (in libdispatch.dylib) 
+    +                     659 _dispatch_client_callout  (in libdispatch.dylib) 
+    +                       659 ???  (in DTServiceHub) 
+    +                         659 xpc_connection_send_message_with_reply_sync  (in libxpc.dylib) 
+    +                           659 dispatch_mach_send_with_result_and_wait_for_reply  (in libdispatch.dylib) 
+    +                             659 _dispatch_mach_send_and_wait_for_reply  (in libdispatch.dylib) 
+    +                               659 mach_msg  (in libsystem_kernel.dylib) 
+    +                                 659 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    +                                   659 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    +                                     659 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    659 Thread_8755
+      659 start_wqthread  (in libsystem_pthread.dylib) 
+        659 _pthread_wqthread  (in libsystem_pthread.dylib) 
+          659 __workq_kernreturn  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+=== xcodebuild 1033: 05:35   0:29.92 /uvm/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/work/dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -destin
+Call graph:
+    541 Thread_7084   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 541 start  (in dyld) 
+    +   541 main  (in xcodebuild) 
+    +     541 -[XcodebuildPreIDEHandler runWithArguments:]  (in xcodebuild) 
+    +       541 -[XcodebuildPreIDEHandler loadXcode3ProjectSupportAndRunXcode3CommandLineBuildToolWithArguments:]  (in xcodebuild) 
+    +         541 XcodeBuildMain  (in libxcodebuildLoader.dylib) 
+    +           541 -[Xcode3CommandLineBuildTool run]  (in Xcode3Core) 
+    +             541 -[Xcode3CommandLineBuildTool _buildWithTimingSection:]  (in Xcode3Core) 
+    +               541 -[Xcode3CommandLineBuildTool doBuildForBuildAction:timingSection:colorize:colorizeFailure:error:]  (in Xcode3Core) 
+    +                 541 -[Xcode3CommandLineBuildTool waitForBuildWithBuildLog:buildActionTimingSection:executionEnvironment:title:operationToEnqueue:error:]  (in Xcode3
+    +                   541 CFRunLoopRun  (in CoreFoundation) 
+    +                     541 CFRunLoopRunSpecific  (in CoreFoundation) 
+    +                       541 __CFRunLoopRun  (in CoreFoundation) 
+    +                         541 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    +                           541 mach_msg  (in libsystem_kernel.dylib) 
+    +                             541 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    +                               541 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    +                                 541 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    541 Thread_7110
+    + 541 thread_start  (in libsystem_pthread.dylib) 
+    +   541 _pthread_start  (in libsystem_pthread.dylib) 
+    +     541 __NSThread__start__  (in Foundation) 
+    +       541 +[DTDKRemoteDeviceConnection startServiceBrowsers]  (in DTDeviceKitBase) 
+    +         541 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) 
+    +           541 CFRunLoopRunSpecific  (in CoreFoundation) 
+    +             541 __CFRunLoopRun  (in CoreFoundation) 
+    +               541 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    +                 541 mach_msg  (in libsystem_kernel.dylib) 
+    +                   541 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    +                     541 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    +                       541 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    541 Thread_7112: com.apple.CFSocket.private
+    + 541 thread_start  (in libsystem_pthread.dylib) 
+    +   541 _pthread_start  (in libsystem_pthread.dylib) 
+    +     541 __CFSocketManager  (in CoreFoundation) 
+    +       541 __select  (in libsystem_kernel.dylib) 
+    541 Thread_7172
+    + 541 thread_start  (in libsystem_pthread.dylib) 
+    +   541 _pthread_start  (in libsystem_pthread.dylib) 
+    +     541 __NSThread__start__  (in Foundation) 
+    +       541 @objc ThreadImpl.main()  (in SwiftPM) 
+    +         541 <deduplicated_symbol>  (in SwiftPM) 
+    +           541 closure #1 in Thread.init(task:)  (in SwiftPM) 
+    +             541 closure #1 in FSEventStream.start()  (in SwiftPM) 
+    +               541 CFRunLoopRun  (in CoreFoundation) 
+    +                 541 CFRunLoopRunSpecific  (in CoreFoundation) 
+    +                   541 __CFRunLoopRun  (in CoreFoundation) 
+    +                     541 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+    +                       541 mach_msg  (in libsystem_kernel.dylib) 
+    +                         541 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+    +                           541 mach_msg2_internal  (in libsystem_kernel.dylib) 
+    +                             541 mach_msg2_trap  (in libsystem_kernel.dylib) 
+    541 Thread_7176: NIO-ELT-0-#0
+    + 541 thread_start  (in libsystem_pthread.dylib) 
+    +   541 _pthread_start  (in libsystem_pthread.dylib) 
+    +     541 closure #1 in static ThreadOpsPosix.run(handle:args:detachThread:)  (in XCResultKit) 
+    +       541 thunk for @escaping @callee_guaranteed (@guaranteed NIOThread) -> ()  (in XCResultKit) 
+    +         541 partial apply for closure #1 in static MultiThreadedEventLoopGroup.setupThreadAndEventLoop(name:parentGroup:selectorFactory:initializer:)  (in XCResultK
+    +           541 closure #1 in static MultiThreadedEventLoopGroup.setupThreadAndEventLoop(name:parentGroup:selectorFactory:initializer:)  (in XCResultKit) 
+    +             541 specialized static MultiThreadedEventLoopGroup.runTheLoop(thread:parentGroup:canEventLoopBeShutdownIndividually:selectorFactory:initializer:_:)  (in
+    +               541 SelectableEventLoop.run()  (in XCResultKit) 
+    +                 541 specialized Selector.whenReady0(strategy:onLoopBegin:_:)  (in XCResultKit) 
+    +                   541 specialized Optional.withUnsafeOptionalPointer<A>(_:)  (in XCResultKit) 
+    +                     541 specialized static KQueue.kevent(kq:changelist:nchanges:eventlist:nevents:timeout:)  (in XCResultKit) 
+    +                       541 kevent  (in libsystem_kernel.dylib) 
+    541 Thread_7179   DispatchQueue_720: ConcurrentQueue: -[DVTDevice startODRAssetServiceForAppAtPath:runsOnProxy:]_block_invoke_2  (concurrent)
+    + 541 start_wqthread  (in libsystem_pthread.dylib) 
+    +   541 _pthread_wqthread  (in libsystem_pthread.dylib) 
+    +     541 _dispatch_worker_thread2  (in libdispatch.dylib) 
+=== testmanagerd 1047: 05:25   0:01.93 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+Call graph:
+    526 Thread_7228   DispatchQueue_1: com.apple.main-thread  (serial)
+      526 start  (in dyld) 
+        526 start_sim  (in dyld_sim) 
+          526 main  (in testmanagerd) 
+            526 static testmanagerd.$main()  (in testmanagerd) 
+              526 static testmanagerd.main()  (in testmanagerd) 
+                526 -[XCTDDaemon run]  (in testmanagerd) 
+                  526 CFRunLoopRun  (in CoreFoundation) 
+                    526 CFRunLoopRunSpecific  (in CoreFoundation) 
+                      526 __CFRunLoopRun  (in CoreFoundation) 
+                        526 __CFRunLoopServiceMachPort  (in CoreFoundation) 
+                          526 mach_msg  (in libsystem_kernel.dylib) 
+                            526 mach_msg_overwrite  (in libsystem_kernel.dylib) 
+                              526 mach_msg2_internal  (in libsystem_kernel.dylib) 
+                                526 mach_msg2_trap  (in libsystem_kernel.dylib) 
+
+Total number in stack (recursive counted multiple, when >=5):
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+2026-12-24 23:41:09.888 xcodebuild[1033:7225]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+AppConduit
+com.apple.assetsd
+MobileInstallation
+system.log
+asl
+com.apple.itunesstored
+CrashReporter
+/uvm/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult/Staging
+[exit 0 after 43 s]

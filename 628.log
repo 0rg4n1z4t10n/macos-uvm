@@ -1,0 +1,23 @@
+== 628
+	state = spawn scheduled
+	program = /usr/sbin/coreaudiod
+	username = _coreaudiod
+	exit timeout = 5
+	runs = 19
+	last terminating signal = Abort trap: 6
+	properties = supports transactions | supports pressured exit | inferred program | system service | exponential throttling | tle system
+id: failed to retrieve group list: Undefined error: 0
+uid=202(_coreaudiod) gid=202(_coreaudiod)
+ls: /Library/Audio/*: No such file or directory
+drwxr-xr-x  3 root  wheel  88 Dec 25 03:37 /Library/Preferences/Audio
+drwxr-xr-x  2 root  wheel   0 Dec 25 03:37 /private/var/db/audiomxd
+/bin/bash: line 1:  3593 Abort trap: 6           /usr/sbin/coreaudiod 2>&1
+/bin/bash: line 1: kill: (3593) - No such process
+Dec 25 04:29:25 Mac coreaudiod[3593]:         HALS_UCPlugIn.cpp:219    HALS_UCPlugIn::Construct_Old: preflighting the bundle failed
+Dec 25 04:29:25 Mac coreaudiod[3593]:         HALS_UCPlugIn.cpp:58     HALS_UCPlugIn::HALS_UCPlugIn: construction failed, probably because this isn't a server plug-in, Error: 4 (<private>)
+Dec 25 04:29:25 Mac coreaudiod[3593]: [audio_dsp_manager] Device tuning directory not found: /System/Library/Audio/Tunings/Mac-AA95B1DDAB278B95
+Dec 25 04:29:25 Mac coreaudiod[3593]: [audio_dsp_manager] unable to load system configuration
+Dec 25 04:29:25 Mac kernel[0]: [ 3109.013667]: coreaudiod[3593] Corpse allowed 1 of 5
+Dec 25 04:29:25 Mac com.apple.CoreSimulator.CoreSimulatorService[193]: Could not register service com.apple.audio.coreaudiod: Failed to lookup com.apple.audio.coreaudiod: 0x44e
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/disabled.plist
+[exit 0 after 27 s]

@@ -1,0 +1,120 @@
+== 614
+runtime: com.apple.CoreSimulator.SimRuntime.iOS-18-5
+device: B84C6E15-9D39-452B-9C34-DAEA79856398
+boot rc 0 after 42 s
+    uvm-iphone (B84C6E15-9D39-452B-9C34-DAEA79856398) (Booted) 
+bootstatus after 788 s
+	Waiting on System App
+
+[2026-12-24 22:51:55 +0000] Status=4294967295, isTerminal=YES, Elapsed=12:30.
+	Finished
+
+Detected file type 'PNG' from extension
+** OpenCL Error Notification: [CL_DEVICE_NOT_AVAILABLE] : OpenCL Error : Error: build program driver returned (-2) **
+** OpenCL Error Notification: OpenCL Warning : clBuildProgram failed: could not build program for 0xffffffff (Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz) (err:-2) **
+** OpenCL Error Notification: [CL_BUILD_ERROR] : OpenCL Build Error : Compiler build log:
+fatal error: malformed or corrupted PCH file: 'Unable to load module "/System/Library/Frameworks/OpenCL.framework/Resources/cl_kernel.x86_64.fmath.pch": file not found'
+
+ **
+Native OpenCL program build failed:
+fatal error: malformed or corrupted PCH file: 'Unable to load module "/System/Library/Frameworks/OpenCL.framework/Resources/cl_kernel.x86_64.fmath.pch": file not found'
+Wrote screenshot to: /uvm/tmp/shot.png
+-rw-r--r--  1 root  wheel  52809 Dec 24 22:52 /uvm/tmp/shot.png
+== processes
+  189     1   0.5  16428 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorServ
+  191     1   0.1   2780 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.x86.xpc/Contents/MacOS/SimL
+  192     1   0.0   8464 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  194     1   0.0   8808 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/Si
+  289    68   0.0    944 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; WAIT=1200 /usr/local/uvm/simboot.sh
+  290   289   4.3   1216 /bin/bash /usr/local/uvm/simboot.sh
+  301     1   0.0  10392 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimAudioProcessorServices.simdeviceio/Conte
+  302     1   0.0   8964 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimStreamProcessorServices.simdeviceio/Cont
+  303     1   0.7  98096 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/X
+  336     1   1.8  24672 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/var/run/launchd_bootstrap.plis
+  343   336   0.0  21080 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/UserEventAgent (Sys
+  344   336   0.1 272880 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/Spr
+  345   336   1.1  25408 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  347   336   0.0 111280 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  348   336   0.2  32216 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+  349   336   0.0  38416 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  350   336   0.0  31736 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  351   336   0.4  47012 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Accou
+  352   336   0.0  49136 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  353   336   0.0  67148 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/routined LAUNCHED_B
+  354   336   4.1  43792 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  355   336  25.5  85972 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Healt
+  356   336   0.0  16956 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  357   336   0.0  29244 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  358   336   0.0  78532 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  359   336   0.0  33904 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  360   336   0.0  37952 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  361   336   0.0  58000 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  362   336   0.0   8796 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+  363   336   0.0  39164 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/appprotectiond
+  364   336   0.0  26632 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/wcd
+  365   336   0.0  36712 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  366   336   1.9 106024 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  367   336   0.0 105988 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharingd
+  368   336   0.0  31444 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Manag
+  370   336   0.0  24044 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  371   336   0.0  41600 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  372   336   0.0  14136 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/distnoted daemon
+  373   336   0.0  86124 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFramework
+  374   336   0.0  47828 /usr/libexec/CoreSimulatorBridge
+== processor time
+  4:53.70 122160 /System/Library/CoreServices/ReportCrash daemon
+  2:55.32 272736 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Core
+  2:21.40  45232 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+  1:52.44  13872 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnos
+  1:28.95  47828 /usr/libexec/CoreSimulatorBridge
+  1:21.30 106012 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboa
+  1:18.92  24680 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/var/run/launchd_bo
+  0:59.25  16420 /System/Volumes/Data/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreS
+  0:50.45   4736 /sbin/launchd.apple
+  0:46.78   1700 /usr/sbin/syslogd
+  0:38.09  25416 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+  0:34.51  27772 /usr/libexec/mobileassetd
+  0:33.22 108064 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/Applications/Poster
+  0:32.80  94056 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:31.28  16992 /usr/libexec/lsd runAsRoot
+  0:30.65 111280 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+  0:28.55 105988 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/sharing
+  0:27.12  55904 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Fram
+  0:26.80  32216 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/running
+  0:24.50 127312 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/icloudm
+== CoreSimulator.log
+Dec 24 22:34:32 Mac CoreSimulatorService[189] <Notice>: com.apple.CoreSimulator.CoreSimulatorService 1051.17.8 starting.
+Dec 24 22:34:33 Mac CoreSimulatorService[189] <Warning>: Device F4A955FB-51CA-4D09-9692-4185AAAEAD27 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:34:43 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:34:43 Mac CoreSimulatorService[189] <Warning>: Device BADE2055-6643-4F27-A046-8C4702B60322 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:34:49 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:34:49 Mac CoreSimulatorService[189] <Warning>: Device AA18648D-9832-4985-8816-2777D13B6903 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:34:55 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:34:55 Mac CoreSimulatorService[189] <Warning>: Device 12149680-D7CA-4F2A-A988-BE95BD884A98 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:01 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:01 Mac CoreSimulatorService[189] <Warning>: Device 6DA3B12A-EA06-47E8-BBAA-0EF9F0CBEE5C encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:07 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:07 Mac CoreSimulatorService[189] <Warning>: Device 9CB4F3A0-DF06-40CD-B51E-0069E3E24905 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:14 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:14 Mac CoreSimulatorService[189] <Warning>: Device BB5FB689-7D35-4DB0-8743-1B14AA8B53D8 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:22 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:22 Mac CoreSimulatorService[189] <Warning>: Device E0C4DD0B-A436-4FFB-8BDD-2D1B409A71DB encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:30 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:30 Mac CoreSimulatorService[189] <Warning>: Device AB30CC24-ACD5-4774-BFE1-DE6ABF8A657A encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:40 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:40 Mac CoreSimulatorService[189] <Warning>: Device 2436A9F5-CBE9-4A29-9F99-87D7EA2BB5C8 encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:49 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:35:49 Mac CoreSimulatorService[189] <Warning>: Device BD1F62CE-FF59-4184-AB14-3AB07FF376CB encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:35:55 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:36:37 Mac CoreSimulatorService[189] <Warning>: Device EB66CEF1-690D-4250-A72F-CCBCAB7FB70A encountered in creation state at launch.  The device will be re-created.
+Dec 24 22:36:55 Mac CoreSimulatorService[189] <Notice>: Could not locate default .GlobalPreferences.plist for iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+Dec 24 22:39:24 Mac CoreSimulatorService[189] <Error>: Could not register service com.apple.gputools.agent.producer.sim: Failed to lookup com.apple.gputools.agent.producer.sim: 0x44e
+Dec 24 22:39:24 Mac CoreSimulatorService[189] <Error>: Could not register service com.apple.fpsd.sim: Failed to lookup com.apple.fpsd.sim: 0x44e
+Dec 24 22:39:24 Mac CoreSimulatorService[189] <Error>: Could not register service com.apple.coreservices.lsuseractivity.simulatorsupport: Failed to lookup com.apple.coreservices.lsuseractivity.simulatorsupport: 0x44e
+Dec 24 22:39:24 Mac CoreSimulatorService[189] <Error>: Could not register service com.apple.storekitservice.sim2host: Failed to lookup com.apple.storekitservice.sim2host: 0x44e
+Dec 24 22:39:24 Mac CoreSimulatorService[189] <Error>: Could not register service com.apple.FileProvider.sim2host: Failed to lookup com.apple.FileProvider.sim2host: 0x44e
+== crashes
+/Library/Logs/DiagnosticReports:
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+uvmctl: timed out
+[exit 0 after 2442 s]

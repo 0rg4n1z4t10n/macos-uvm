@@ -1,0 +1,11 @@
+== 602 again, on a new Mac
+first start on this Mac: 101 s
+
+start again on this Mac, all services: 39 s
+      71 of iOS's      340 services switched off
+start again on this Mac, without them: 24 s
+     273
+969	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.XFaVe9hRcn/root/Library/Developer/CoreSimulator/Devices
+1	/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.XFaVe9hRcn/app
+/dev/rdisk6
+[exit 0 after 377 s]

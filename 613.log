@@ -1,0 +1,20 @@
+== 613
+VM ready at 13.45 s, first command done at 13.64 s
+      99
+launchd up after about 8 s
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 41 s
+xcrun version 70.
+Xcode 16.4
+Build version 16F6
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+uvmctl: timed out
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+sim: rc 0 after 168 s
+** TEST BUILD SUCCEEDED **
+[exit 0 after 389 s]

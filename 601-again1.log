@@ -1,0 +1,30 @@
+== 601 again, on a new Mac
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+	<string>24H241</string>
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+plain in 4 s: {"volume": "A69A48A1-3D0B-820D-9065-B5F988071ADC", "disk": 2193485824, "files": 47447, "folders": 12729, "links": 6246, "hostBytes": 1992006573, "ownBytes": 26990476, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+cache in 2 s: {"volume": "C445AD4A-8E20-8229-AE1E-2A3BA248CA93", "disk": 6270705664, "files": 47452, "folders": 12729, "links": 6246, "hostBytes": 6049279033, "ownBytes": 46942092, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+com.apple.SafariHistoryServiceAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariHistoryServiceAgent.plist'
+com.apple.SafariLaunchAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariLaunchAgent.plist'
+com.apple.SafariNotificationAgent.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.SafariNotificationAgent.plist'
+com.apple.webkit.webpushd.plist: [Errno 2] No such file or directory: 'all.jobs/root/System/Library/LaunchAgents/com.apple.webkit.webpushd.plist'
+demand: 135 jobs wait to be asked, 13 taken out
+hostfs: name lookups don't load libnetwork (0x7ff8006adafe, 54 bytes before its name is used)
+hostfs: name lookups don't load libnetwork (0x7ff801f2cafe, 54 bytes before its name is used)
+all in 3 s: {"volume": "2420C18E-498E-8FC7-BEB7-A29388E3E0E2", "disk": 7028502528, "files": 48769, "folders": 14691, "links": 6431, "hostBytes": 6802164324, "ownBytes": 47814129, "changed": ["libnetwork"], "leftOut": {"private": 0, "names": 0}}
+xcode in 7 s: {"volume": "6CB16577-B67B-8707-99FF-5276DF33BA14", "disk": 15309201408, "files": 67336, "folders": 18644, "links": 8568, "hostBytes": 15081824895, "ownBytes": 31539603, "changed": [], "leftOut": {"private": 0, "names": 1}}
+290721	/System/Library/PrivateFrameworks/GPUCompiler.framework
+113690	/System/Library/Frameworks/MetalPerformanceShaders.framework
+103798	/System/Library/Frameworks/OpenCL.framework
+71748	/System/Library/CoreServices/SystemAppearance.bundle
+31165	/System/Library/PrivateFrameworks/DataDetectorsCore.framework
+23802	/System/Library/Frameworks/CoreImage.framework
+22541	/System/Library/PrivateFrameworks/SpeechRecognitionCore.framework
+21710	/Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework
+18605	/System/Library/Frameworks/Security.framework
+13108	/System/Library/Frameworks/Metal.framework
+8965	/Library/Apple/System/Library/PrivateFrameworks/RemotePairing.framework
+8093	/System/Library/PrivateFrameworks/StorageManagement.framework
+[exit 0 after 45 s]

@@ -1,0 +1,171 @@
+== 615
+
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_14-55-17--0800.xcresult
+
+2026-12-24 23:17:51.700 xcodebuild[1193:11092]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fccb709d300), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-9C34-DAEA79856398> unable to connect to "com.apple.instruments.deviceservice.lockdown" - timed out after 120 seconds
+** BUILD INTERRUPTED **
+ 1561 199.3   1:52.91 lsdiagnose
+  220  99.7  18:38.33 /System/Library/CoreServices/ReportCrash daemon
+ 2870  62.9   0:01.66 (pairedsyncd)
+  344   5.9   7:18.30 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SpringBoard.app/SpringBoard
+ 2871   3.1   0:00.02 /bin/bash -c export HOME=/var/root PATH=/usr/bin:/bin:/usr/sbin:/sbin; tail -5 /uvm/work/test.log | cut -c1-300; ps axo pid,%cpu,time,command | sort -k2 -rn | head -12 | cut -c1-
+  790   0.7   1:15.21 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locationd
+  366   0.3   4:11.24 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  497   0.2   0:21.78 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ClipServices.framework/clipserv
+  417   0.2   3:01.45 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+   72   0.2   1:41.74 /usr/sbin/syslogd
+  538   0.1   1:09.50 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mobileassetd
+  383   0.1   0:40.16 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
+uvmctl: cannot read /uvm/tmp/sample.txt: No such file or directory
+       0
+uvmctl: cannot read /uvm/tmp/last.ips: No such file or directory
+all in 61 s: {"volume": "622E32D9-FCE6-8AE1-B412-193D4FA36586", "disk": 7028490240, "files": 48766, "folders": 14691, "links": 6431, "hostBytes": 6802159510, "ownBytes": 47814129, "changed": ["libnetw
+VM ready at 30.54 s, first command done at 31.45 s
+      99
+launchd up after about 6 s
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk1s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 33 s
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 105 s
+    uvm-iphone (B84C6E15-9D39-452B-9C34-DAEA79856398) (Booted) 
+bootstatus after 692 s
+	Waiting on System App
+
+[2026-12-24 23:34:32 +0000] Status=4294967295, isTerminal=YES, Elapsed=10:30.
+	Finished
+
+-rw-r--r--  1 root  wheel  325909 Dec 24 23:34 /uvm/tmp/shot.png
+--
+== processor time
+  2:50.82 261840 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Core
+  2:37.99  72320 /System/Library/CoreServices/ReportCrash daemon
+  2:36.22 120976 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnos
+  1:56.35  24336 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/B84C6E15-9D39-452B-9C34-DAEA79856398/data/var/run/launchd_bo
+  0:52.02 106024 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboa
+  0:51.31  67828 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/locatio
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 123 s: 
+ 48.7   4:15.91 ReportCrash daemon
+ 16.3   0:00.38 bash /usr/local/uvm/app.sh uitest
+ 13.5   0:00.75 (managedappdistri)
+  4.5   3:09.27 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+-- 241 s: 
+ 14.7   0:00.08 head -4
+  9.0   0:01.31 sed -E s|/[^ ]*/||
+  6.0   3:47.07 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+  5.9   0:01.86 ps axo %cpu,time,command
+-- 362 s: 2026-12-24 23:41:09.888 xcodebuild[1033:7225]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-
+ 54.3   6:33.05 ReportCrash daemon
+  3.3   3:39.05 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+  1.2   0:05.27 bash /usr/local/uvm/app.sh uitest
+  0.7   3:56.27 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+-- 482 s: 2026-12-24 23:44:35.122 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-
+ 73.5   0:06.48 (pairedsyncd)
+ 41.4   0:25.98 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/nsurlsessio
+ 32.6   4:05.23 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 28.5   7:40.50 ReportCrash daemon
+-- 602 s: 2026-12-24 23:44:35.122 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-
+106.2   0:30.71 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/routined LA
+ 67.7   0:07.93 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 20.8   8:59.97 ReportCrash daemon
+ 20.5   0:00.24 (bash)
+-- 722 s: 2026-12-24 23:46:48.793 xcodebuild[1033:7179]  iOSSimulator: 📱<DVTiPhoneSimulator (0x7fea0c09bad0), uvm-iphone, unknown class, 18.5 (22F77), B84C6E15-9D39-452B-
+136.0   0:41.08 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 13.6   1:45.39 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+  9.1   0:11.01 bash /usr/local/uvm/app.sh uitest
+  8.7   4:19.02 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+-- 843 s: 
+ 77.4   0:04.56 xcodebuild -sdk /Volumes/uvmxcode/Xcode.app/Contents/Developer/Platforms/i
+ 40.4   0:06.59 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateF
+ 22.6   0:21.61 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/rapportd
+ 21.5   0:43.53 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/routined LA
+-- 962 s: 2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 939.521 sec, +939.520 sec -- end
+102.0   0:55.90 xcodebuild -project Probe.xcodeproj -scheme Probe -derivedDataPath /uvm/wo
+  8.5   0:01.38 launchservicesd
+  4.3   4:54.80 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+  0.3   4:43.93 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+uitest: rc 65 after 968 s
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+	ProbeUITests-Runner (1068) encountered an error (Test runner never began executing tests after launching)
+** TEST EXECUTE FAILED **
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 939.520 elapsed -- Testing started completed.
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-24 23:52:35.848 xcodebuild[1033:7084] [MT] IDETestOperationsObserverDebug: 939.521 sec, +939.520 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_15-36-55--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (1068) encountered an error (Test runner never began executing tests after launching)
+
+** TEST EXECUTE FAILED **
+
+Testing started
+   1    187   10:13.98 system com.apple.ReportCrash.Root
+   1    295    2:27.74 user/0 com.apple.CoreSimulator.SimDevice.B84C6E15-9D39-452B-9C34-DAEA79856398
+   1    449    1:30.21 system com.apple.diagnosticd
+   1     71    1:15.29 system com.apple.syslogd
+   1     99    0:41.63 system com.apple.mobileassetd
+   1     94    0:33.96 system com.apple.lsd
+   1    230    0:23.41 system com.apple.sysmond
+   1     88    0:19.08 system com.apple.fseventsd
+   1    175    0:18.96 system com.apple.apsd
+   1    143    0:12.05 user/0 com.apple.CoreSimulator.CoreSimulatorService
+   1    152    0:11.90 system com.apple.iconservices.iconservicesagent
+   1    182    0:09.18 system com.apple.mDNSResponder.reloaded
+   1     70    0:08.27 system com.apple.notifyd
+   1    149    0:07.40 system com.apple.secinitd
+   1     97    0:05.49 system com.apple.trustd
+   1     67    0:05.39 system com.github.uvm.agent
+   1     75    0:05.27 system com.apple.cfprefsd.xpc.daemon
+   1     76    0:04.70 system com.apple.tccd.system
+   1     89    0:04.14 system com.apple.diskarbitrationd
+   1     92    0:04.06 system com.apple.powerd
+   1     90    0:03.92 system com.apple.configd
+   1    136    0:03.91 system com.apple.runningboardd
+   1    151    0:03.72 system com.apple.authd
+   1    189    0:03.55 system com.apple.mDNSResponderHelper.reloaded
+   1     64    0:03.52 system com.apple.UserEventAgent-System
+   1     95    0:03.33 system com.apple.containermanagerd.system
+   1    188    0:03.15 system com.apple.securityd
+   1   1036    0:02.98 user/0 com.apple.CoreDevice.CoreDeviceService
+   1    155    0:02.46 system com.apple.storagekitd
+   1     66    0:02.46 system com.apple.remoted
+   1     91    0:02.37 system com.apple.coreservicesd
+   1    156    0:02.24 user/0 com.apple.CoreSimulator.SimulatorTrampoline
+   1   1078    0:02.13 system com.apple.xpc.roleaccountd
+   1    147    0:01.89 system com.apple.CoreSimulator.simdiskimaged
+   1     78    0:01.87 system com.apple.backgroundtaskmanagementd
+   1     77    0:01.71 system com.apple.distnoted.xpc.daemon
+   1    297    0:01.68 system com.apple.MobileFileIntegrity
+   1    180    0:01.39 system com.apple.opendirectoryd
+   1    157    0:01.38 system com.apple.coreservices.launchservicesd
+   1   1040    0:01.37 user/0 com.apple.containermanagerd
+   1    145    0:01.23 user/0 com.apple.distnoted.xpc.agent
+   1    146    0:01.15 user/0 com.apple.CoreSimulator.SimLaunchHost-x86
+   1     65    0:01.14 system com.apple.xpc.smd
+   1    181    0:01.08 system com.apple.audio.AudioComponentRegistrar
+   1    159    0:00.94 system com.apple.cvmsServ
+   1    812    0:00.88 system com.apple.diagnosticservicesd
+   1     98    0:00.79 system com.apple.trustdFileHelper
+   1   1038    0:00.75 system com.apple.FileCoordination
+   1    153    0:00.69 system com.apple.iconservices.iconservicesd
+   1    164    0:00.67 system com.apple.CodeSigningHelper
+   1    158    0:00.65 system com.apple.pboard
+   1     96    0:00.61 user/0 com.apple.carboncore.csnameddata
+   1     85    0:00.34 system com.apple.bsd.dirhelper
+   1    150    0:00.26 system com.apple.fskit.fskit_helper
+  17      -          - user/0 com.apple.CoreDevice.remotepairingd
+   1      -          - system com.apple.systemkeychain
+   3      -          - system com.apple.filesystems.fskitd
+  18      -          - system com.apple.audio.coreaudiod
+       0
+[exit 0 after 2008 s]

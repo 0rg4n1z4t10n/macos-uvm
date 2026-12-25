@@ -1,0 +1,151 @@
+== 623
+/Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh: line 25: cd: /Users/runner/work/macos-uvm/macos-uvm/out/vm: No such file or directory
+all in 7 s: {"volume": "004EA234-A5A1-8C69-982F-4B13E901957A", "disk": 7028502528, "files": 48769, "folders": 14691, "li
+VM ready at 4.30 s, first command done at 4.44 s
+      98
+launchd up after about 3 s
+Developer mode is now enabled.
+tmpfs on /System/Volumes/Data (tmpfs, local)
+tmpfs on /Volumes (tmpfs, local)
+/dev/disk3s1 on /Volumes/uvmxcode (hfs, local)
+/dev/disk4s1 on /Volumes/uvmdev (apfs, local, journaled, noatime)
+/dev/disk5s1 on /Volumes/ios (apfs, sealed, local, read-only, journaled, noatime)
+iOS 18.5.simruntime
+set up in 18 s
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+sim: rc 0 after 111 s
+** TEST BUILD SUCCEEDED **
+Detected file type 'PNG' from extension
+Wrote screenshot to: /uvm/tmp/shot.png
+boot rc 0 after 27 s
+    uvm-iphone (2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4) (Booted) 
+bootstatus after 437 s
+	Waiting on System App
+
+[2026-12-25 03:47:35 +0000] Status=4294967295, isTerminal=YES, Elapsed=06:53.
+	Finished
+
+== where the time went
+  time  busy waiting  faults   zeroed  read-MB  most time since the last line | phase
+   17 s   80%     25        0        0        0  SpringBoard 6, sharingd 4, mobiletimerd 3, replicatord 3 | Booting
+--
+== processor time
+  3:43.93 105276 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnos
+  1:23.05  44908 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+  1:15.36 284844 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Core
+  1:02.25   7288 /usr/libexec/diagnosticd
+  0:45.59  47908 /usr/libexec/CoreSimulatorBridge
+  0:36.25  24684 launchd_sim /Volumes/uvmdev/root/Library/Developer/CoreSimulator/Devices/2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4/data/var/run/launchd_bo
+  0:27.17 105816 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboa
+  0:19.69 118620 /Volumes/ios/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/Priv
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+test: rc 0 after 87 s
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' started.
+Test Case '-[ProbeTests.CounterXCTests testIncrement]' passed (0.010 seconds).
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' started.
+Test Case '-[ProbeTests.CounterXCTests testRunsInsideTheAppOnIOS]' passed (0.006 seconds).
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' started.
+Test Case '-[ProbeTests.CounterXCTests testURLSessionReadsAFile]' passed (0.089 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.108) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.110) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.119) seconds
+◇ Test run started.
+​✔ Test label(count:expected:) passed after 0.003 seconds.
+✔ Test run with 1 test passed after 0.005 seconds.
+** TEST EXECUTE SUCCEEDED **
+Install Failed: There is not enough space available on “uvm” to install the software. An additional 443.1 MB is required.
+-- 123 s: 
+Dec 25 03:49:30 Mac com.apple.dt.instruments.dtarbiter[1180]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+Dec 25 03:49:31 Mac DTServiceHub[1178]: Failed to retrieve Processor Trace service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: <private>(1178) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+ 52.6   0:00.29 xcodebuild -sdk /Volumes/uvmxcode/Xcode.app/Contents/Developer/Platforms/M
+  6.3   0:00.05 sh -c xcodebuild -sdk /Volumes/uvmxcode/Xcode.app/Contents/Developer/Platf
+  3.4   0:22.91 syslogd
+  2.6   1:33.67 iOS 18.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServ
+uitest: rc 65 after 226 s
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_19-49-10--0800.xcresult
+** TEST EXECUTE FAILED **
+*** If you believe this error represents a bug, please attach the result bundle at /Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_19-49-10--0800.xcresult
+
+2026-12-25 03:52:12.889 xcodebuild[1170:8302] [MT] IDETestOperationsObserverDebug: 182.000 elapsed -- Testing started completed.
+2026-12-25 03:52:12.889 xcodebuild[1170:8302] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 03:52:12.889 xcodebuild[1170:8302] [MT] IDETestOperationsObserverDebug: 182.000 sec, +182.000 sec -- end
+
+Test session results, code coverage, and logs:
+	/Volumes/uvmdev/work/dd/Logs/Test/Test-Probe-2026.12.24_19-49-10--0800.xcresult
+
+Testing failed:
+	ProbeUITests-Runner (1174) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while loading Accessibility.))
+
+** TEST EXECUTE FAILED **
+
+Testing started
+Dec 25 03:48:14 Mac DTServiceHub[1132]: Failed to retrieve Processor Trace service
+Dec 25 03:48:14 Mac DTServiceHub[1132]: <private>(1132) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+Dec 25 03:49:30 Mac com.apple.dt.instruments.dtarbiter[1180]: [Arbitration] DTXTransferMachPortRights() acquisition of send right to service hub's internal port failed, err=15
+Dec 25 03:49:30 Mac DTServiceHub[1178]: [default] Server root port lookup error - bootstrap: unknown service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] Server root port lookup error at fallback - bootstrap: unknown service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] Server root port lookup error - bootstrap: unknown service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] Server root port lookup error at fallback - bootstrap: unknown service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] failed to resolve server port
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] This user is not allowed access to the window system right now.
+Dec 25 03:49:31 Mac DTServiceHub[1178]: [default] Invalid display 0x00000000
+Dec 25 03:49:31 Mac DTServiceHub[1178]: Failed to retrieve Processor Trace service
+Dec 25 03:49:31 Mac DTServiceHub[1178]: <private>(1178) [error]: 'fileDescriptorHandshakeWithReceivePort:' failed: (5)
+   1    407    1:14.07 system com.apple.diagnosticd
+   1    335    0:47.63 user/0 com.apple.CoreSimulator.SimDevice.2B91F2B8-0690-4BCE-8D46-538CFA7C6EA4
+   1     72    0:28.09 system com.apple.syslogd
+   1     89    0:12.34 system com.apple.fseventsd
+   1     96    0:12.01 system com.apple.lsd
+   1    193    0:10.45 user/0 com.apple.CoreSimulator.CoreSimulatorService
+   1    100    0:07.86 system com.apple.mobileassetd
+   1    147    0:05.61 system com.apple.iconservices.iconservicesagent
+   1    166    0:04.08 system com.apple.mDNSResponder.reloaded
+   1     98    0:03.11 system com.apple.trustd
+   1     69    0:02.48 system com.apple.notifyd
+   1     90    0:02.48 system com.apple.diskarbitrationd
+   1     65    0:02.46 system com.apple.UserEventAgent-System
+   1    164    0:02.39 system com.apple.apsd
+   1     77    0:02.07 system com.apple.tccd.system
+   1     94    0:02.04 system com.apple.powerd
+   1    142    0:02.03 system com.apple.secinitd
+   1    107    0:02.00 system com.apple.runningboardd
+   1     91    0:01.91 system com.apple.configd
+   1     76    0:01.86 system com.apple.cfprefsd.xpc.daemon
+   1     68    0:01.45 system com.github.uvm.agent
+   1    171    0:01.31 system com.apple.mDNSResponderHelper.reloaded
+   1     95    0:01.25 system com.apple.containermanagerd.system
+   1     92    0:01.18 system com.apple.coreservicesd
+   1     67    0:01.12 system com.apple.remoted
+   1    205    0:01.06 user/0 com.apple.CoreDevice.CoreDeviceService
+   1     85    0:01.06 system com.apple.backgroundtaskmanagementd
+   1    161    0:01.04 system com.apple.cvmsServ
+   1    170    0:01.01 system com.apple.securityd
+   1    140    0:00.92 system com.apple.authd
+   1    199    0:00.80 system com.apple.coreservices.launchservicesd
+   1     81    0:00.79 system com.apple.distnoted.xpc.daemon
+   1    197    0:00.76 system com.apple.storagekitd
+   1    198    0:00.67 user/0 com.apple.CoreSimulator.SimulatorTrampoline
+   1   1135    0:00.67 system com.apple.xpc.roleaccountd
+   1    238    0:00.59 system com.apple.MobileFileIntegrity
+   1    156    0:00.51 system com.apple.iconservices.iconservicesd
+   1     66    0:00.49 system com.apple.xpc.smd
+   1    165    0:00.40 system com.apple.opendirectoryd
+   1    196    0:00.35 system com.apple.CoreSimulator.simdiskimaged
+   1    194    0:00.32 user/0 com.apple.distnoted.xpc.agent
+   1    206    0:00.30 user/0 com.apple.containermanagerd
+   1    202    0:00.26 system com.apple.CodeSigningHelper
+   1     99    0:00.24 system com.apple.trustdFileHelper
+   1    313    0:00.22 system com.apple.audio.AudioComponentRegistrar
+   1    201    0:00.20 system com.apple.pboard
+   1    208    0:00.20 system com.apple.FileCoordination
+   1     86    0:00.20 system com.apple.bsd.dirhelper
+   1    195    0:00.17 user/0 com.apple.CoreSimulator.SimLaunchHost-x86
+   1     97    0:00.13 user/0 com.apple.carboncore.csnameddata
+   1    143    0:00.11 system com.apple.fskit.fskit_helper
+   1   1128    0:00.05 system com.apple.taskgated
+  17      -          - user/0 com.apple.CoreDevice.remotepairingd
+   1      -          - system com.apple.systemkeychain
+   3      -          - system com.apple.filesystems.fskitd
+  17      -          - system com.apple.audio.coreaudiod
+[exit 0 after 939 s]
