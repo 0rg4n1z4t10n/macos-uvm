@@ -19,6 +19,7 @@ How to read it:
   expected to take 0.2 s off, but doesn't: from "agent ready" to the command's end it takes 0.31 s now (20 starts, `170.log` on 51617151300-live) and took 0.32 to 0.35 before (47 starts of the same session). So older and newer figures
   can be compared.
 - **Precision:** the sessions that timed starts with `vmm/hostbase/ci/lib.sh` (`007.log`, `071.log`) looked for the VM's answer every 0.1 s, so their times can be up to 0.1 s too long, on both sides alike.
+- **Protections of macOS** that a change turns off, who needs them and how to switch them back: [Protections that are off by default](#protections-that-are-off-by-default).
 - **State:** *default* (in `vmm/ci/direct-boot.sh`, `vmm/ci/mkbase.sh` or the code), *image* (part of the documented image build, `vmm/recovery/README.md`),
   *fallback*, *open* (written, not settled) or *dropped*.
 - **Reasons** come from the commits, scripts and READMEs. Where nobody had written one down, the thread that made the change was asked on 24 December, and the entry says so.
@@ -107,7 +108,7 @@ Where the time of one start goes today, stretch by stretch, is in
 - **Why this way:** recovery is a small macOS (1.1 GB) without a seal, so its files can be changed, and every Mac has it or can get it from Apple (`vmm/README.md`).
   Considered: a trimmed full macOS, and since 24 Dec the Mac's own files (`docs/host-base.md`), whose library cache alone is 5 GB against 0.9.
 - **Measured:** nothing against a full macOS.
-- **Risks and limits:** few tools and a fifth of macOS's libraries. A changed system volume needs System Integrity Protection off in the guest (`0xFEF`). Code signing checks stay on.
+- **Risks and limits:** few tools and a fifth of macOS's libraries. A changed system volume needs System Integrity Protection off in the guest (`0xFEF`). Code signing checks stay on in the kernel. See [Protections that are off by default](#protections-that-are-off-by-default).
 - **Turn it off:** no switch; it is the design.
 
 ## 2. Our own VMM
@@ -644,6 +645,61 @@ Off unless set, except those marked "now 42", which became default with entry 42
   only one of Apple's had that (`181.log`, the guest thread's count, not checked). More in [`vmm/guest/DECISIONS.md`](../vmm/guest/DECISIONS.md).
 - **Turn it off:** `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0`.
 - **State:** default on that branch.
+
+## Protections that are off by default
+
+**The decision, 25 December 2026:** speed comes first for now, even where that turns off a protection of macOS, code signing checks included. Two conditions go with it: each change can be switched back for work that needs the
+protection, and each is written down here. The project's owner decided this; before, signature checks stayed as they were (`vmm/guest/DECISIONS.md`).
+
+All of this is inside the VM. Nothing changes on the Mac that runs it. "Saves" is what the entry measured, and "not measured" means just that.
+
+| # | What is off or changed | Entry | Saves | What is no longer protected | Switch back by itself |
+|---|---|---|---|---|---|
+| S1 | System Integrity Protection: `csr-active-config` is 0xFEF, which turns off every part of it | 1 | nothing by itself; without it changed system files aren't expected to work | a program that runs as root can change system files, look into any process, set any NVRAM value and trace the kernel; kernel extensions without Apple's approval are allowed | **no switch yet**: the value is fixed in `kcboot.c`. On the firmware path `OC_FLAGS="--csr 0"` for `vm-up.sh`, not tried |
+| S2 | The system disk has no seal. Recovery comes without one, and HFS+ can't have one | 1, 30 | 0.37 s for HFS+ | macOS doesn't notice a changed system file when it reads it | none. An image from a registry is checked as a whole when it's fetched |
+| S3 | The kernel isn't checked before it starts: the VMM loads it and changes it in memory | 12, and 14, 22, 23, 28, 29, 42, 46, 47 | 8 to 15 s for the direct boot | nobody checks Apple's signature on the kernel file at a start. Whoever can write that file on the Mac decides what runs in the VM | each change has its switch in its entry; the signature check has **no switch yet**. The firmware path doesn't check it either |
+| S4 | The kernel always starts at the same address (`kslide` 0) | 12 | not measured | attacks on the kernel don't have to guess where it lies | **no switch yet** |
+| S5 | The network driver accepts our entitlement beside Apple's | 14 | network 5 to 9 s sooner | any program signed ad hoc with that entitlement can name network cards | `NETKEY=` |
+| S6 | The library cache has our signature, not Apple's | 11 | 0.3 s | that the system libraries are Apple's. Changes made later are still noticed, by our hashes | `RESIGN=0` for an APFS disk (`mkrecovery.sh`); none for the HFS+ disk |
+| S7 | The library cache's data has no hashes, only its code | 43 | about 0.35 s from process 1 on, 0.5 s with the shorter list | a changed or damaged data page of the system libraries isn't noticed | `CACHE_HASHES=all` when the image is made |
+| S8 | One check of the kernel is off until the agent first calls: that a single signature covers the library cache | 47 | 0.3 s | nothing once commands run: the check is on again before the first one. Until the full signature is there, 2 s after the start at most, pages that the small one doesn't cover aren't checked | `CACHE_HASHES=code` when the image is made, and `UVM_VMM_CACHE_LATER=0` |
+| S9 | A byte of the system libraries is changed, so that name lookups don't load libnetwork | 38 | 1.2 s to the first web answer | a VPN that is set to start for certain names doesn't, so that traffic would go out without it | `LIBNETWORK=1` when the image is made |
+| S10 | Apple's services don't run, `amfid`, `trustd`, `securityd` and `tccd` among them | 4 | 3 to 5 s | nobody checks developers' certificates or asks for privacy permissions. The kernel refuses programs signed by a developer, but ran one without any signature and one whose content had been changed (`150.log` on 51576788335-live) | `uvm.launchd=1` or `kill -USR1 1`, with the services in the image (`KEEP`, `vmm/guest/README.md`) |
+| S11 | Programs can lock more memory than Apple allows, for the first seconds | 29 | 0.5 s or more | one program can take memory from all others in that time | `UVM_VMM_PAGES_LATER=` and `UVM_VMM_PAGES_PRIORITY=` |
+
+**Still on:** the kernel's own code signing check. A program signed to insist on its signature was killed after one word in it was changed, in each start of `206.log` (51684846461-live). Apple's drivers for code signing, the sandbox, quarantine and Endpoint
+Security stay in the kernel (`vmm/kernel/sets/product.txt`). Each VM gets a new random seed at each start.
+
+### Who needs which
+
+| Work | Needs back | Why |
+|---|---|---|
+| Building, unit tests, scripts, tools signed ad hoc | nothing | none of it asks for these protections |
+| Signing an app, `codesign --verify`, `security` | S10 | they ask `trustd` and `securityd` |
+| Running programs signed by a developer, such as GitHub's Node | S10: `amfid`, `trustd` and `dirhelper` are enough | without `amfid` the kernel stops them (`vmm/guest/README.md`) |
+| Tests of entitlements | S1, S5, S10 | with SIP off some checks are looser, so a test can pass here and fail on a user's Mac |
+| Notarisation and Gatekeeper | S1, S10 | sending an app to Apple needs only the network and signing. How Gatekeeper treats a downloaded app in this VM hasn't been tried |
+| Security software and tests: SIP, kernel address, system extensions, privacy permissions | all | they test the very things that are off |
+| VPN software | S9, S10 | see S9; system extensions haven't been tried |
+
+A release should be checked once on a normal Mac, or in a VM with all of it on, whatever was used to build it.
+
+### All at once
+
+`UVM_VMM_SECURE=1` is to switch everything back in one step. **It isn't in the code yet** (25 December, 02:15 UTC). What it can't do from the VMM alone:
+
+- S2, S6, S7, S9 and the services of S10 are part of the disk image, so they need an image made with other settings.
+- A start with SIP on, with a random kernel address or with a checked kernel has never been tried. Our process 1 and the changed library cache may not run then.
+
+### Not off, but possible now
+
+These were left alone because of the signature checks. After the decision they can be tried. None is a default, and none has a measured saving yet.
+
+| Change | What it would turn off | Known so far |
+|---|---|---|
+| `amfi_allow_any_signature=1` | the kernel accepts any signature | GitHub's Node, signed by its developer, runs with it without `amfid` (`150.log` on 51576788335-live). Its time isn't measured |
+| `cs_enforcement_disable=1` | the check of S8 for the VM's whole life, and in Apple's public source also what the row above does | used in the first tries of entry 47. No time of its own against S8's way |
+| No hashes for the library cache at all | that changed code in the system libraries is noticed | not tried |
 
 ## The benchmark
 
