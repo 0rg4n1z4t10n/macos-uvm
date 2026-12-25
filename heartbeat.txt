@@ -1,0 +1,14 @@
+00:26:24
+System-wide memory free percentage: 91%
+Pages free:                              604621.
+Pages wired down:                        322941.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   101Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 9709 113940 171.3   00:03 /Users/runner/work/macos-uvm/macos-uvm/vmm/ci/../hv/build/uvm-vmm-core -A -H -u -w -W -c 4 -m 4G -s 0:0,hostbridge -s 3,vir
+ 4632  11112  59.7   03:47 /System/Library/PrivateFrameworks/StreamingZip.framework/Versions/A/XPCServices/com.apple.StreamingUnzipService.privileged.
+  424  13420  20.5   05:56 /usr/libexec/trustd --agent
+  474  13392  12.1   05:54 /usr/libexec/triald
+  236  28348  10.3   06:06 /usr/libexec/nsurlsessiond --privileged
+ps: stdout: Broken pipe
