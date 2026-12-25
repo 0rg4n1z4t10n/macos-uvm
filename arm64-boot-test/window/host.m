@@ -2,6 +2,7 @@
 #include "../src/ask.h"
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
+#include "place.h"
 #include <IOSurface/IOSurfaceRef.h>
 #include <dlfcn.h>
 #include <pthread.h>
@@ -67,12 +68,7 @@ static bool black(CGRect r) {
     [CATransaction commit];
 }
 
-/* Counted from this window's corner, so it's right even when macOS didn't put the window where it should be. */
-- (CGPoint)place {
-    NSPoint m = NSEvent.mouseLocation;
-    NSRect f = self.window.frame;
-    return CGPointMake(_guest.origin.x + m.x - NSMinX(f), _guest.origin.y + NSMaxY(f) - m.y);
-}
+- (CGPoint)place { return place_in_guest(NSEvent.mouseLocation, self.window.frame, _guest); }
 
 - (void)resetCursorRects { if (pointer) [self addCursorRect:self.bounds cursor:pointer]; }
 

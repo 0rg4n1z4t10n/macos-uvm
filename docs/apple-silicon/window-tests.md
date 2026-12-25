@@ -79,3 +79,20 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). "Cause"
 - Without a Mac: window positions, pointer mapping and Dock limits as unit tests with made-up screens and frames.
 - On a Mac: read the guest's pointer position, window list and own picture from inside, and compare them with what the Mac's window shows. No phone photos needed.
 - GitHub's Macs only where the graphics card or the hypervisor is needed, in one session per release.
+
+## Recovery's own apps
+
+In the order they are worked on. "Given" is what the app needed beyond the minimal base and the jobs of the window layer.
+
+| App | Starts | Draws | Usable | Given |
+|---|---|---|---|---|
+| Terminal | Yes | Text yes, title bar no; picture 30 s late | Yes, except Cmd+T | Nothing yet |
+| Disk Utility | Yes | Only its window buttons | No | |
+| Startup Disk | Yes, from Terminal | Only its window buttons | No | |
+| Web Browser | Waits for the key store | | No | |
+| Startup Security Utility | Untested | | | |
+| RepairAssistant | Ends with a segmentation fault, from Terminal | | No | |
+| Language Chooser | Runs; reports a missing `VibrantLight.car` | Untested | | |
+| MenuBarAgent and the other helpers | When an app needs one | | | |
+
+Not from recovery: Safari (from Apple's full system) and Calculator (from the user's Mac). Both wait for the key store.

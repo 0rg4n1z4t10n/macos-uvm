@@ -147,6 +147,7 @@ static vm_command window_steps[] = {
     {"translated_program", SHELL(BIN "uvm-draw shader"), 20000},
 };
 /* Where the window server waits, without the threads that have nothing to do. */
+#define SERVER_SAYS SHELL("grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' /private/tmp/window-server | cut -c12-230 | head -70")
 #define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110 | head -70")
 static vm_command check_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
@@ -158,7 +159,7 @@ static vm_command check_steps[] = {
     {"terminal_picture_file", PICTURE_FILE, 5000},
     {"drawing_again", SHELL(BIN "uvm-draw window"), 30000},
     {"window_server_waits_now", SERVER_WAITS, 10000},
-    {"window_server_says", SHELL("tail -c 6000 /private/tmp/window-server"), 5000},
+    {"window_server_says", SERVER_SAYS, 5000},
 };
 static vm_command key_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
@@ -661,8 +662,9 @@ static void end_app(const char *why, bool details) {
     static char out[1 << 17];
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
-    const vm_command last[] = {{"what the app printed", SHELL("tail -c 3000 /private/tmp/s"), 3000}, {"picture", PICTURE, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}, {"what the window server said", SHELL("tail -c 6000 /private/tmp/window-server"), 3000}};
-    for (int i = 0; i < (details ? COUNT(last) : 2); i++) {
+    const vm_command last[] = {{"what the app printed", SHELL("grep -vE 'getIA|Keyboard Layouts:' /private/tmp/s | cut -c1-240 | head -c 5000; echo; echo ...; tail -c 1500 /private/tmp/s"), 3000},
+                               {"picture", PICTURE, 5000}, {"what the window server said", SERVER_SAYS, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
+    for (int i = 0; i < (details ? COUNT(last) : 3); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
         printf("== %s\n%s\n", last[i].stage, out);
         if (i == 1 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
