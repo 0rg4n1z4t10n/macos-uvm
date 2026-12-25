@@ -1,0 +1,82 @@
+From e1493f369a9b9c6e4e8cd2f2dce8445ff4b16ba0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 09:33:57 +0000
+Subject: [PATCH] A halt that doesn't wait for our own first programs
+
+The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10. uvm-init caught it and then waited for the
+halt that waited for it. Where it isn't process 1 it now ends, and process 1 doesn't start it again but asks for the halt itself.
+---
+ vmm/guest/init.c |  9 ++++++---
+ vmm/guest/pid1.c | 13 ++++++++++---
+ 2 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/vmm/guest/init.c b/vmm/guest/init.c
+index 5be8d40e..80ee6653 100644
+--- a/vmm/guest/init.c
++++ b/vmm/guest/init.c
+@@ -639,9 +639,12 @@ static void catch_signals(sigset_t *blocked)
+ static void halt(void)
+ {
+ 	sync();
+-	if (reboot(RB_HALT) == 0 || errno == EBUSY)
+-		while (1)
+-			pause();
++	int busy = reboot(RB_HALT) && errno == EBUSY;
++	/* The kernel waits for whoever catches SIGTERM: 3 s, up to macOS 10.10 for 30. */
++	if (busy && getpid() != 1)
++		_exit(0);
++	while (busy)
++		pause();
+ 	say("UVM-PID1 can't halt: %s\n", strerror(errno));
+ }
+ 
+diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
+index 8b2fe44d..9088559b 100644
+--- a/vmm/guest/pid1.c
++++ b/vmm/guest/pid1.c
+@@ -10,6 +10,7 @@
+ #include <stdint.h>
+ #include <sys/event.h>
+ #include <sys/fcntl.h>
++#include <sys/reboot.h>
+ #include <sys/signal.h>
+ #include <sys/wait.h>
+ #include "uvm.h"
+@@ -22,7 +23,7 @@ static int helpers = HELPERS;
+ #define FORCE_CUSTOMER_CACHE 1ull
+ 
+ enum {
+-	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
++	SYS_exit = 1, SYS_fork = 2, SYS_read = 3, SYS_write = 4, SYS_open = 5, SYS_close = 6, SYS_wait4 = 7, SYS_access = 33, SYS_kill = 37, SYS_reboot = 55, SYS_setpriority = 96, SYS_sigaction = 46, SYS_pread = 153, SYS_execve = 59,
+ 	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
+ };
+ 
+@@ -240,7 +241,7 @@ __attribute__((used, noreturn)) void start(void)
+ 	helpers -= ahead >> 9 & 1;
+ 	if (ahead & 2)
+ 		warm(ADVISE, 0, 0);
+-	for (int first = 1;; first = 0, sleep_us(1000000)) {
++	for (int first = 1, halting = 0;; first = 0, sleep_us(1000000)) {
+ 		int status = 0;
+ 		long pid = fork_(), ended;
+ 		if (pid == 0) {
+@@ -264,9 +265,15 @@ __attribute__((used, noreturn)) void start(void)
+ 			long wait[2] = {5, 0};
+ 			while ((ended = SYS(SYS_wait4, -1, &status, WNOHANG, 0, 0, 0)) > 0 && ended != pid)
+ 				;
+-			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD)
++			if (ended != pid && SYS(SYS_kevent, kq, 0, 0, &e, 1, wait) == 1 && e.ident != SIGCHLD) {
++				halting |= e.ident == SIGTERM || e.ident == SIGINT;
+ 				SYS(SYS_kill, pid, e.ident, 1, 0, 0, 0);
++			}
+ 		} while (pid > 0 && ended != pid);
++		while (halting) {
++			SYS(SYS_reboot, RB_HALT, 0, 0, 0, 0, 0);
++			sleep_us(1000000);
++		}
+ 		if (WIFEXITED(status) && WEXITSTATUS(status) == EXIT_FOR_LAUNCHD) {
+ 			run(LAUNCHD, 0);
+ 			handle_all((void *)SIG_IGN);
+-- 
+2.43.0
+
