@@ -470,6 +470,10 @@ static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
     waitpid(pid, status, 0);
     child = 0;
     dispatch_source_cancel(t);
+    if (WIFEXITED(*status) && [args.firstObject isEqual:@"boot"] && ![args containsObject:@"--show"] && [s rangeOfString:@"stopped after"].location == NSNotFound) {
+        [s appendFormat:@"error: ended early with status %d\n", WEXITSTATUS(*status)];
+        if (show) printf("error: ended early with status %d\n", WEXITSTATUS(*status));
+    }
     if (WIFSIGNALED(*status)) {
         NSString *how = [NSString stringWithFormat:@"ended by signal %d\n", WTERMSIG(*status)];
         if (show) printf("%s", how.UTF8String);
@@ -557,12 +561,14 @@ static int plan(void) {
 /* The lines that answer something, cut to a length that can be pasted. */
 static NSString *short_form(NSString *out) {
     NSMutableString *s = [NSMutableString string];
+    int crash = 0;
     for (NSString *l in [out componentsSeparatedByString:@"\n"]) {
         NSString *line = l;
         NSRange notes = [l rangeOfString:@"[renderer]"];
-        bool keep = notes.length || [l containsString:@": right, "] || [l containsString:@": WRONG, "];
+        if ([l hasSuffix:@", from:"]) crash = 16;
+        bool keep = crash-- > 0 || notes.length || [l containsString:@": right, "] || [l containsString:@": WRONG, "];
         for (NSString *p in @[@"window_server took", @"first_command took", @"terminal took", @"web_browser took", @"typed command", @"the guest's own picture", @"no picture", @"picture: ", @"error:",
-                              @"stopped after", @"guest's panic", @"ended with", @"gfx: ", @"dyld["])
+                              @"stopped after", @"ended by", @"guest's panic", @"ended with", @"gfx: ", @"dyld["])
             keep |= [l hasPrefix:p];
         if (!keep) continue;
         if (notes.length) line = [@"Apple's framework: " stringByAppendingString:[l substringFromIndex:NSMaxRange(notes) + 1]];

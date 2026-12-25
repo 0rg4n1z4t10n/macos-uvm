@@ -4,6 +4,8 @@
 #import <Metal/Metal.h>
 #import <ParavirtualizedGraphics/ParavirtualizedGraphics.h>
 #include <dlfcn.h>
+#include <execinfo.h>
+#include <signal.h>
 #include <stdatomic.h>
 
 /* What the framework has on macOS 15.4 and later but its headers don't always show. The second device is private: it gives the card
@@ -51,7 +53,29 @@ static void measure(id<MTLTexture> t) {
     fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
 }
 
+/* Apple's framework runs in this process, so when the process ends early, who ended it matters. */
+static atomic_bool finished;
+
+static void where_from(const char *what) {
+    void *at[48];
+    dprintf(2, "\ngfx: %s, from:\n", what);
+    backtrace_symbols_fd(at, backtrace(at, 48), 2);
+}
+
+static void on_exit(void) {
+    if (!finished) where_from("the program ends before the card is done");
+}
+
+static void on_crash(int sig) {
+    char what[40];
+    signal(sig, SIG_DFL);
+    snprintf(what, sizeof what, "crash with signal %d", sig);
+    where_from(what);
+    raise(sig);
+}
+
 void gfx_finish(void) {
+    finished = true;
     if (!C.picture || !display) return;
     dispatch_sync(frames, ^{
         size_t w = fullest.w, h = fullest.h;
@@ -150,6 +174,8 @@ static int start_devices(void) {
 int gfx_start(const gfx_config *c) {
     @autoreleasepool {
         C = *c;
+        atexit(on_exit);
+        for (const int *s = (const int[]){SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, 0}; *s; s++) signal(*s, on_crash);
         if (!NSClassFromString(@"PGMemoryMapDescriptor") || !NSClassFromString(@"PGIOSurfaceHostDevice"))
             return fprintf(stderr, "gfx: this macOS lacks the parts, 15.4 or later has them\n"), -1;
         gpu = MTLCreateSystemDefaultDevice();
