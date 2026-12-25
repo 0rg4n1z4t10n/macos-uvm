@@ -1,4 +1,4 @@
-// What tools/apfs-volumes.c uses of CoreFoundation, written from its public documentation.
+// What tools/apfs-volumes.c and vmm/hv use of CoreFoundation, written from its public documentation.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -17,6 +17,8 @@ typedef unsigned long CFOptionFlags, CFTypeID;
 typedef uint32_t CFStringEncoding;
 typedef unsigned char Boolean;
 typedef uint8_t UInt8;
+typedef double CFTimeInterval;
+typedef struct { CFIndex version; const void *(*retain)(CFAllocatorRef, const void *); } CFArrayCallBacks;
 
 enum { kCFStringEncodingUTF8 = 0x08000100, kCFPropertyListImmutable = 0 };
 #define CFSTR(text) ((CFStringRef)__builtin___CFStringMakeConstantString("" text ""))
@@ -31,3 +33,7 @@ CFPropertyListRef CFPropertyListCreateWithData(CFAllocatorRef, CFDataRef, CFOpti
 const void *CFDictionaryGetValue(CFDictionaryRef, const void *);
 CFIndex CFArrayGetCount(CFArrayRef);
 const void *CFArrayGetValueAtIndex(CFArrayRef, CFIndex);
+extern const CFArrayCallBacks kCFTypeArrayCallBacks;
+CFStringRef CFStringCreateWithFileSystemRepresentation(CFAllocatorRef, const char *);
+CFArrayRef CFArrayCreate(CFAllocatorRef, const void **, CFIndex, const CFArrayCallBacks *);
+void CFRelease(CFTypeRef);
