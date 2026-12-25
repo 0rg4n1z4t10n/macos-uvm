@@ -1,0 +1,89 @@
+{
+  "text": "Starts macOS in a small virtual machine. Test Drawing tries several settings of its graphics card and says which of them draw. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.",
+  "facts": [
+    {
+      "name": "Downloads",
+      "text": "@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."
+    },
+    {
+      "name": "Disk",
+      "text": "@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."
+    },
+    {
+      "name": "Permissions",
+      "text": "None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."
+    },
+    {
+      "name": "Load",
+      "text": "Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 5 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."
+    },
+    {
+      "name": "Report",
+      "text": "Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Test Drawing",
+      "run": [
+        "check"
+      ]
+    },
+    {
+      "label": "Time Starts",
+      "run": [
+        "report"
+      ]
+    },
+    {
+      "label": "Open in the VM",
+      "menu": [
+        {
+          "label": "Terminal",
+          "run": [
+            "open",
+            "terminal"
+          ]
+        },
+        {
+          "label": "Calculator (with Safari's files)",
+          "run": [
+            "open",
+            "calculator"
+          ]
+        },
+        {
+          "label": "Disk Utility",
+          "run": [
+            "open",
+            "disk-utility"
+          ]
+        },
+        {
+          "label": "Web Browser",
+          "run": [
+            "open",
+            "web-browser"
+          ]
+        },
+        {
+          "label": "Safari (2.5 GB more)",
+          "run": [
+            "open",
+            "safari"
+          ]
+        }
+      ]
+    }
+  ],
+  "copy_output_of": [
+    "check",
+    "report",
+    "open"
+  ],
+  "whole": {
+    "check": "check-whole.txt"
+  },
+  "report_name": "macos-boot-test-report.txt",
+  "folder": "macos-uvm-boot-test"
+}
