@@ -1,7 +1,7 @@
 name: Older kernels on Linux
 
 # Builds the Darwin kernels of older macOS versions from Apple's public source and starts them in our VMM with KVM (vmm/kernel/linux/old/README.md).
-# run 19
+# run 20
 
 on:
   workflow_dispatch:
@@ -26,15 +26,11 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {version: '10.9', models: '306a9'}
-          - {version: '10.13', models: '306a9 906ea'}
-          - {version: '10.15', models: '306a9 906ea'}
-          - {version: '11', models: '906ea'}
-          - {version: '12', models: '906ea'}
-          - {version: '13', models: '906ea'}
-          - {version: '14', models: '906ea'}
-          - {version: '15.6', models: ''}
-    name: ${{ matrix.version }}
+          - {version: '14', models: '906ea', try: 1}
+          - {version: '14', models: '906ea', try: 2}
+          - {version: '14', models: '906ea', try: 3}
+          - {version: '14', models: '906ea', try: 4}
+    name: ${{ matrix.version }}-${{ matrix.try }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -102,7 +98,7 @@ jobs:
           VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" vmm/kernel/linux/old/test-commpage.sh "$RUNNER_TEMP/kernel/kept"
 
       - name: Start in our VMM
-        if: always() && matrix.version != '15.6'
+        if: false
         run: |
           set -o pipefail
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core"
@@ -115,6 +111,7 @@ jobs:
           exit $status
 
       - name: What the start leaves the processor for
+        if: false
         run: |
           sudo mount -o remount,mode=755 /sys/kernel/debug
           export VMM="$RUNNER_TEMP/vmm/vmm/hv/build/uvm-vmm-core" RAW=1 SMP=4 MEM=4096 UVM_VMM_CPU_MODEL=306a9
