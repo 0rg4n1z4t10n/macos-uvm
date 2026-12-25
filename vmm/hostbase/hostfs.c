@@ -12,6 +12,7 @@
  * SPEC is a list of lines with fields separated by tabs; a later line replaces what an earlier one made:
  *   volume NAME
  *   room MEGABYTES                    free space, for a guest that writes to the volume; takes none in the file
+ *   journal                           the volume has an empty journal of 8 MB, as macOS's own disks do
  *   tree HOST_FOLDER GUEST_FOLDER [all]  everything below, on the same volume, that everyone may read,
  *                                     or with "all" that we may
  *   file HOST_FILE GUEST_FILE [MODE]  owned by root
@@ -78,6 +79,7 @@ struct item {
 static char volume[256] = "uvm";
 static uint32_t room;           /* in blocks */
 static struct item *root;
+static struct item *journal, *journal_info;     /* files without contents of their own; put_journal() writes the start of each */
 static bool all_root;
 static bool ours;               /* what the spec adds from now on is ours, not macOS's */
 static bool changed_cache;      /* an image with changed code of Apple's says so, in /usr/local/uvm/changed and in what's printed */
@@ -100,6 +102,8 @@ static void *need(void *p)
 		die("out of memory");
 	return p;
 }
+
+enum { JOURNAL = 8 << 20, JOURNAL_SECTOR = 512 };
 
 /* The tree */
 
@@ -776,6 +780,12 @@ static void read_spec(const char *path)
 			ours = true;
 			continue;
 		}
+		if (!strcmp(what, "journal")) {
+			(journal_info = at_path("/.journal_info_block", S_IFREG | 0400))->size = BLOCK;
+			(journal = at_path("/.journal", S_IFREG | 0400))->size = JOURNAL;
+			journal_info->ours = journal->ours = true;
+			continue;
+		}
 		if (!strcmp(what, "system")) {
 			know_macos();
 			continue;
@@ -999,6 +1009,12 @@ static void be(struct buf *b, uint64_t v, int bytes)
 #define be32(b, v) be(b, v, 4)
 #define be64(b, v) be(b, v, 8)
 
+static void le(uint8_t *p, uint64_t v, int bytes)
+{
+	for (int i = 0; i < bytes; i++)
+		p[i] = (uint8_t)(v >> 8 * i);
+}
+
 static void zeros(struct buf *b, size_t n)
 {
 	while (n--)
@@ -1101,7 +1117,8 @@ static void value(struct buf *b, const struct record *r)
 	be32(b, dir ? 0 : 1);
 	be32(b, sym ? 0x736c6e6b : 0);
 	be32(b, sym ? 0x72686170 : 0);
-	zeros(b, 8 + 16 + 4 + 4);
+	be16(b, i == journal || i == journal_info ? 0x4000 : 0);        /* hidden */
+	zeros(b, 6 + 16 + 4 + 4);
 	if (!dir) {
 		fork_data(b, content_size(i), 0, i->block, blocks_of(content_size(i)));
 		zeros(b, 80);
@@ -1332,9 +1349,37 @@ static void put_contents(const struct item *dir, uint64_t volume_at)
 			put_contents(i, volume_at);
 		else if (S_ISLNK(i->mode))
 			put(at, i->target, strlen(i->target));
-		else if (i->size)
+		else if (i->size && (i->host || i->tail))
 			put_file(at, i);
 	}
+}
+
+/* An empty journal, with the header that the kernel gives a new one. It is in the byte order of the machine that wrote it, and all ours are little-endian. */
+static void put_journal(uint64_t volume_at)
+{
+	struct buf info = {0};
+	uint8_t head[JOURNAL_SECTOR] = {0};
+	uint32_t sum = 0;
+
+	be32(&info, 1);         /* it is in this volume */
+	zeros(&info, 32);
+	be64(&info, (uint64_t)journal->block * BLOCK);
+	be64(&info, JOURNAL);
+	put(volume_at + (uint64_t)journal_info->block * BLOCK, info.p, info.len);
+	free(info.p);
+
+	le(head, 0x4a4e4c78, 4);
+	le(head + 4, 0x12345678, 4);
+	le(head + 8, JOURNAL_SECTOR, 8);        /* start and end: nothing in between */
+	le(head + 16, JOURNAL_SECTOR, 8);
+	le(head + 24, JOURNAL, 8);
+	le(head + 32, BLOCK, 4);
+	le(head + 40, JOURNAL_SECTOR, 4);
+	for (int i = 0; i < 44; i++)
+		sum = sum << 8 ^ (sum + head[i]);
+	le(head + 36, ~sum, 4);
+	le(head + 44, 1, 4);
+	put(volume_at + (uint64_t)journal->block * BLOCK, head, sizeof head);
 }
 
 static uint64_t mix(uint64_t h, const void *data, size_t len)
@@ -1355,12 +1400,6 @@ static uint32_t crc32(const void *data, size_t len)
 			c = c >> 1 ^ (0xedb88320u & (0u - (c & 1)));
 	}
 	return ~c;
-}
-
-static void le(uint8_t *p, uint64_t v, int bytes)
-{
-	for (int i = 0; i < bytes; i++)
-		p[i] = (uint8_t)(v >> 8 * i);
 }
 
 static void gpt(uint64_t disk_size, uint64_t part_size, const uint8_t disk_id[16], const uint8_t part_id[16])
@@ -1465,9 +1504,9 @@ static void make_disk(void)
 	be16(&vh, 0x482b);
 	be16(&vh, 4);
 	/* Unmounted as it should be. Bit 31: the catalog's unused nodes are zeros, or macOS writes each when the volume becomes writable. */
-	be32(&vh, 1u << 8 | 1u << 31);
-	be32(&vh, 0x31302e30);
-	be32(&vh, 0);
+	be32(&vh, 1u << 8 | (journal ? 1u << 13 : 0) | 1u << 31);
+	be32(&vh, journal ? 0x4846534a : 0x31302e30);
+	be32(&vh, journal ? journal_info->block : 0);
 	for (int i = 0; i < 4; i++)
 		be32(&vh, i == 2 ? 0 : hfs_time(newest));
 	be32(&vh, nfiles + nlinks);
@@ -1490,6 +1529,8 @@ static void make_disk(void)
 	zeros(&vh, 80);
 
 	put_contents(root, volume_at);
+	if (journal)
+		put_journal(volume_at);
 	put(volume_at + (uint64_t)cat_at * BLOCK, cat.nodes, (size_t)cat.used * NODE);
 	if (attr_nodes)
 		put(volume_at + (uint64_t)attr_at * BLOCK, attr.nodes, NODE);
