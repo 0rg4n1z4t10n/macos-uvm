@@ -16,6 +16,7 @@
 
 #define SIGNED "/var/run/uvm-signed"
 #define TOUCHED 400
+#define LIMIT 45
 
 extern char **environ;
 extern const void *_dyld_get_shared_cache_range(size_t *length);
@@ -92,7 +93,7 @@ int main(int argc, char **argv)
 	}
 	int started = left, after = access(SIGNED, F_OK) == 0;
 	double spawned = now();
-	while (left > 0 && now() < start + 8) {
+	while (left > 0 && now() < start + LIMIT) {
 		int s;
 		pid_t ended = waitpid(-1, &s, WNOHANG);
 		if (ended <= 0) {
@@ -118,6 +119,6 @@ int main(int argc, char **argv)
 			fprintf(stderr, " %s(%#x) ended by signal %d", name, flags[i], WTERMSIG(status[i]));
 		}
 	}
-	fprintf(stderr, "; %d with kill or hard, %d ended by a signal\n", kills, bad);
+	fprintf(stderr, "; %d with kill or hard, %d ended by a signal; all over after %.2f s\n", kills, bad, now() - start);
 	return 0;
 }
