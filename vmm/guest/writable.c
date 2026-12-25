@@ -90,12 +90,11 @@ static int make_folders(char *path)
 		if (was != '/' && was != '\0')
 			continue;
 		*p = '\0';
-		int e = mkdir(path, 0755) == 0 || errno == EEXIST || errno == EISDIR ? 0 : errno;
-		if (e && stat(path, &st) == 0 && S_ISDIR(st.st_mode))
-			e = 0;
+		/* Over a volume of cover()'s mkdir() would hide a folder that is below it. */
+		int e = stat(path, &st) == 0 ? S_ISDIR(st.st_mode) ? 0 : ENOTDIR : mkdir(path, 0755) == 0 ? 0 : errno;
 		*p = was;
 		if (e || was == '\0')
-			return e ? e : stat(path, &st) ? errno : S_ISDIR(st.st_mode) ? 0 : ENOTDIR;
+			return e;
 	}
 }
 

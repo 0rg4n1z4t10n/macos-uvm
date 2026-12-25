@@ -20,7 +20,7 @@ diskarbitrationd, trustd, amfid, ...) is for layers that need it, see below.
 
 `/usr/local/uvm/uvm-init writable FOLDER...` makes each folder if it isn't there, so that files can be made in it: `/src` to mount a
 shared folder on, or `/usr/local` for Homebrew. The system disk starts read-only. The first folder that needs it has it mounted
-writable, and it stays so until the VM ends. A start that doesn't need this pays nothing. `hostfs` leaves 8 GB free on the disk
+writable, and it stays so until the VM ends. A start that doesn't need this pays nothing. `hostfs` leaves 6 GB free on the disk
 (`free` in `base-spec.sh`), and the VM's changes are in a file of its own (`writes=` in `../hv/README.md`). On a disk that can't be
 written to, like a layer that is shared, a volume in memory goes over the nearest folder; what was there still shows, but folders
 below stay read-only.
