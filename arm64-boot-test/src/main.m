@@ -149,6 +149,9 @@ static vm_command window_steps[] = {
 /* Where the window server waits, without the threads that have nothing to do. */
 #define SERVER_SAYS SHELL("grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' /private/tmp/window-server | cut -c12-230 | head -70")
 #define SERVER_WAITS SHELL(BIN "uvm-where WindowServer 2>&1 | grep -vE 'wqthread|workq|sigsuspend|_pthread_start|thread_start' | cut -c1-110 | head -70")
+/* The same two at two moments of an app's start: where it waits, and what it said since the last time. */
+#define SERVER_LOG "/private/tmp/window-server"
+#define SERVER_NEWS SHELL("n=$(cat /private/tmp/n 2>/dev/null || echo 0); grep -c '' " SERVER_LOG " > /private/tmp/n; tail -n +$((n + 1)) " SERVER_LOG " | grep -vE 'BackBoard|ApplePCIe|DisplayContainerID' | cut -c12-230 | head -50")
 static vm_command check_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
     {"open_folder", SHELL("chmod 1777 /private/tmp; ls -ld /private/tmp"), 5000},
@@ -157,13 +160,10 @@ static vm_command check_steps[] = {
     {"window_server_waits", SERVER_WAITS, 10000},
     {"terminal", TRY("Terminal", "Terminal", TYPE), 30000},
     {"terminal_picture_file", PICTURE_FILE, 5000},
+    {"window_server_later", SHELL("sleep 25"), 30000},
     {"drawing_again", SHELL(BIN "uvm-draw window"), 30000},
     {"window_server_waits_now", SERVER_WAITS, 10000},
     {"window_server_says", SERVER_SAYS, 5000},
-};
-static vm_command key_steps[] = {
-    {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
-    {"key_store", SHELL(BIN "uvm-draw keys"), 15000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
@@ -270,7 +270,6 @@ static int boot(int argc, char **argv) {
             window_steps[5].save = strdup(in_cache(@"guest-window.b64").fileSystemRepresentation);
             window_steps[9].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
         }
-        if (v.keys) o.commands = key_steps, o.ncommands = COUNT(key_steps);
         words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
     if (v.root && v.cold) {
@@ -541,17 +540,8 @@ static const variant windows[] = {
 
 /* Each question of this build as a start of its own. */
 #define PICTURES QUICK, .root = BASE_ON_DISK, .net = true, .screen = "1440x900", .check = true
-#define KEYS 4, 4096, 0, .log = true, .map_disk = true, .map_kernel = true, .command = true, .root = BASE_ON_DISK, .layers = 1, .keys = true
 static const variant checks[] = {
     {"pictures fetched 60 times a second", PICTURES, .card = "frames=1"},
-    {"pictures fetched when told", PICTURES, .card = "frames=0"},
-    {"60 times a second, and interrupts repeated", PICTURES, .card = "frames=2"},
-    {"card in a process of its own, 60 times a second", PICTURES, .card = "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"},
-    {"card in a process of its own, interrupts repeated", PICTURES, .card = "frames=2,enableProcessIsolation=1,deviceFeatureLevel=0"},
-    {"key store, as the apps start: storage not promised", KEYS},
-    {"key store, storage promised", KEYS, .words = "+key-storage"},
-    {"key store, without the kernel's -restore", KEYS, .words = "+no-restore"},
-    {"key store, storage promised, without -restore", KEYS, .words = "+key-storage +no-restore"},
 };
 
 static NSString *run_variant(const variant *v, NSArray<NSString *> *more, int limit, bool show) {
@@ -678,6 +668,9 @@ static void end_app(const char *why, bool details) {
 
 static const struct { const char *name, *json; } apps[] = {
     {"terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
+    /* Dark, since recovery may only have the materials of the light look left out, and with solid backgrounds in place of see-through ones. */
+    {"terminal-dark", SHELL("cd /private/var/root/Library/Preferences && cp /usr/local/uvm/universalaccess.plist com.apple.universalaccess.plist && cp /usr/local/uvm/dark.plist .GlobalPreferences.plist; "
+                            TO_FILE("( " OPEN("Terminal") " -AppleInterfaceStyle Dark )", "/private/tmp/s") "true")},
     {"disk-utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
     {"web-browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
@@ -731,6 +724,16 @@ static int open_app(const char *name) {
             int none = in_guest(SHELL(BIN "uvm-window --wait 60"), first, sizeof first, 70000);
             if (!none) atomic_store(&window_seen, true), printf("first window after %.0f ms: %s", now_ms() - t, first);
             else if (none > 0) end_app(none == 1 ? "no window opened within 60 s, so this ends by itself" : "the window server went away, so this ends by itself", true);
+        });
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            char said[1 << 15];
+            const int at[] = {10, 35};
+            for (int i = 0; i < COUNT(at); i++) {
+                sleep(at[i] - (i ? at[i - 1] : 0));
+                if (in_guest(SERVER_WAITS, said, sizeof said, 10000)) continue;
+                printf("== where the window server is, %d s after it started\n%s\n", at[i], said);
+                if (!in_guest(SERVER_NEWS, said, sizeof said, 5000)) printf("== what it said up to then\n%s\n", said);
+            }
         });
         while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
         if (vm.running) end_app("the app ended", !atomic_load(&window_seen));

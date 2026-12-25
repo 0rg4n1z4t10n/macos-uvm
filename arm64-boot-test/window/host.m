@@ -31,18 +31,19 @@ static const struct { unsigned short code; NSEventModifierFlags flag; } modifier
 
 @interface GuestView : NSView
 @property CGRect guest; /* in points of the guest's screen, from its top left corner */
-@property double pictured; /* when it last had a picture that isn't black */
+@property double opened, pictured; /* when it opened, when it last had a picture that isn't black */
 @end
 
-/* 64 points of the window are enough to tell. */
+/* 64 points of the window, and 32 along its title bar with the buttons, are enough to tell. */
 static bool black(CGRect r) {
     size_t w = IOSurfaceGetWidth(screen), h = IOSurfaceGetHeight(screen), row = IOSurfaceGetBytesPerRow(screen);
     double k = w / points.width;
     uint32_t any = 0;
     IOSurfaceLock(screen, kIOSurfaceLockReadOnly, NULL);
     const uint8_t *at = IOSurfaceGetBaseAddress(screen);
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < 96; i++) {
         double x = (r.origin.x + r.size.width * (i % 8 + 0.5) / 8) * k, y = (r.origin.y + r.size.height * (i / 8 + 0.5) / 8) * k;
+        if (i >= 64) x = (r.origin.x + (i - 64) * 3) * k, y = (r.origin.y + 15) * k;
         if (x >= 0 && y >= 0 && x < w && y < h) any |= *(const uint32_t *)(at + (size_t)y * row + (size_t)x * 4) & 0xffffff;
     }
     IOSurfaceUnlock(screen, kIOSurfaceLockReadOnly, NULL);
@@ -58,7 +59,10 @@ static bool black(CGRect r) {
     if (!screen || !points.width) return;
     /* The guest's window server may draw a window black for a moment, such as while it closes. */
     double now = CFAbsoluteTimeGetCurrent();
-    if (!black(_guest)) _pictured = now;
+    if (!black(_guest)) {
+        if (!_pictured) printf("a window's first picture came %.1f s after it opened\n", now - _opened);
+        _pictured = now;
+    }
     else if (_pictured && now - _pictured < 3) return;
     CALayer *whole = self.layer.sublayers.firstObject;
     [CATransaction begin];
@@ -129,6 +133,7 @@ static bool black(CGRect r) {
 static NSWindow *new_window(CGRect r, int layer) {
     GuestWindow *w = [[GuestWindow alloc] initWithContentRect:here(r) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
     GuestView *v = [[GuestView alloc] initWithFrame:NSMakeRect(0, 0, r.size.width, r.size.height)];
+    v.opened = CFAbsoluteTimeGetCurrent();
     v.layer = [CALayer layer];
     v.wantsLayer = YES;
     [v.layer addSublayer:[CALayer layer]];

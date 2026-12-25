@@ -14,7 +14,7 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
   Safari and Calculator also take Safari and the full system's libraries out of the same image, 2.5 GB more.
 - **Disk:** About 5.5 GB in `~/Library/Caches/macos-uvm-boot-test`, and 7.9 GB more with Safari or Calculator. **Remove Files** deletes it. While the disks are made, the app
   opens Apple's disk images in the temporary folder, read-only, then closes them. Safari's disks need 20 GB of free space while they are made.
-- **Time:** Test Drawing takes about 4 minutes, Time Starts at most 12, after the download. Each start has its own time limit. An app opened in the VM ends
+- **Time:** Test Drawing takes about 2 minutes, Time Starts at most 12, after the download. Each start has its own time limit. An app opened in the VM ends
   when you quit it there, when you press **Stop**, or by itself after 20 minutes.
 - **Permissions:** none, and no administrator password. It needs only the public `com.apple.security.hypervisor` entitlement.
 - **Network:** the guest goes online through `gvproxy`, a program in the app that acts like a small router and uses this Mac's connection as
@@ -28,9 +28,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 
 ## Buttons
 
-- **Test Drawing** starts the VM nine times: five times with a window and different ways to fetch the VM's pictures, then four short starts that ask the
-  key store. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
-- **Open in the VM** opens one app.
+- **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
+- **Open in the VM** opens one app. "Terminal, dark and solid" is Terminal with a dark look and without see-through parts.
 - **Time Starts** is the long report with the times of many starts.
 
 ## Signing

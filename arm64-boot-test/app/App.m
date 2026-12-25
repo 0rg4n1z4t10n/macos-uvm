@@ -5,10 +5,10 @@ static NSString *const facts[][2] = {
     {@"Downloads", @"@DOWNLOAD@ from Apple's download server, once, and the keys for two parts from Apple's key server. Safari and Calculator download 2.5 GB more, once. Nothing is uploaded."},
     {@"Disk", @"@DISK@ in ~/Library/Caches/macos-uvm-boot-test, and @SAFARI@ more with Safari or Calculator, which need 20 GB free while their disks are made. Remove Files deletes it."},
     {@"Permissions", @"None. No administrator password and no change to system settings. The virtual machine sees no files of this Mac but a copy of its Calculator. It opens captive.apple.com and www.apple.com, and the pages you visit in a browser there, through this Mac's connection."},
-    {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 4 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
+    {@"Load", @"Up to 8 GB of memory and four processor cores, for 12 minutes at most after the download, about 2 for Test Drawing. An app opened in the VM ends when you quit it, when you press Stop, or by itself after 20 minutes."},
     {@"Report", @"Chip, macOS version, timings and the test kernel's log. No names, serial numbers or files."}};
-static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing tries several ways to get its pictures and asks its key store. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
-static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
+static NSString *const about = @"Starts macOS in a small virtual machine. Test Drawing checks the pictures it draws. Time Starts times each stage up to the first command answered inside it. Open in the VM shows an app of the virtual machine in windows of this Mac: Terminal, Calculator, Disk Utility, recovery's Web Browser or Safari. If no window opens within a minute, it says so and stops.";
+static NSString *const apps[][2] = {{@"Terminal", @"terminal"}, {@"Terminal, dark and solid", @"terminal-dark"}, {@"Calculator (with Safari's files)", @"calculator"}, {@"Disk Utility", @"disk-utility"}, {@"Web Browser", @"web-browser"}, {@"Safari (2.5 GB more)", @"safari"}};
 #define COUNT(a) (sizeof(a) / sizeof *(a))
 
 @interface BootTest : NSObject <NSApplicationDelegate>
