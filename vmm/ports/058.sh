@@ -7,6 +7,7 @@ up; for i in $(seq 14); do
   (guest $k "$w writable /usr/local; mkdir -p /usr/local/n$i; cd /usr/local/n$i; (dd if=/dev/zero of=big bs=1m count=300 2> /dev/null) & (while :; do cp -R /usr/share/zoneinfo z; rm -r z; done) & (while :; do sync; sleep 0.2; done) & for f in \$(seq 90000); do echo \$f > f\$f; done" > /dev/null 2>&1) &
   sleep "$(python3 -c 'import random; print(round(random.uniform(1, 4), 1))')"; pkill -9 -f uvm-vmm-core; gone; wait; rm -f before; cp -c vm-$k/disk.writes before
   up && continue
+  pgrep -fl uvm-vmm-core | cut -c1-80; for t in $(seq 20); do guest $k "echo it answers after all" 2> /dev/null && break; sleep 1; done; cat vm-$k/start.log vm-$k/ready.err | tail -5 | cut -c1-200
   echo "kill $i: the next start ended by itself"; grep -a "uvm-vmm:" vm-$k/vmm.err | cut -c1-500; cp vm-$k/vmm.err log/vmm-ended$i.err
   for again in 1 2 3; do pkill -9 -f uvm-vmm-core; gone; cp -c before vm-$k/disk.writes; up && echo "again $again: starts" || { echo "again $again: ended"; grep -a "uvm-vmm:" vm-$k/vmm.err | cut -c1-500; }; done
   pkill -9 -f uvm-vmm-core; gone; cp -c before vm-$k/disk.writes; BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 max_valid_dma_addr=512 keepsyms=1" up || echo "with messages: ended"
