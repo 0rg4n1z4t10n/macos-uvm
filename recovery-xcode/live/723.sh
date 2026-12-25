@@ -4,5 +4,5 @@ g -t 100 'S=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Version
 down; cp -c work.dmg warm.dmg
 simvm > /dev/null || { savelogs 723; exit 1; }
 g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'
-g -t 800 "WAIT=700 /usr/local/uvm/simboot.sh" > log/boot723.txt; grep -E "^boot|where the time" -A40 log/boot723.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot723.png
+g -t 1250 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot723.txt; grep -E "^boot|where the time" -A40 log/boot723.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot723.png
 for t in test uitest; do g -t 600 "/usr/local/uvm/app.sh $t"; done; ctl get /uvm/work/uitest.log log/uitest723.log; savelogs 723

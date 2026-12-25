@@ -9,6 +9,6 @@ for v in log first second; do
   esac
   g "for f in /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist; do { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' <<< "$l"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; done"
   [ $v = log ] && g 'launchctl bootout system/com.apple.diagnosticd'
-  g -t 640 "WAIT=600 /usr/local/uvm/simboot.sh" > "log/boot727-$v.txt"
+  g -t 900 "WAIT=600 /usr/local/uvm/simboot.sh" > "log/boot727-$v.txt"
   echo "== $v: $(grep -E '^boot' "log/boot727-$v.txt" | tr '\n' ' ')"; sed -n '/processor time/,/== Core/p' "log/boot727-$v.txt" | sed -n 2,7p | sed -E 's|/.*/||' | cut -c1-70
 done
