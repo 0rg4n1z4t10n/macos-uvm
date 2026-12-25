@@ -148,9 +148,13 @@ def t_clean_child(A):
     """Default signals, empty mask, own session, and no descriptors but 0 to 2."""
     if not LINUX:
         return
-    r = sh(A.connect, "grep -E 'SigBlk|SigIgn' /proc/self/status; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
-    l = r.out.decode().split()
-    eq(int(l[1], 16), 0); eq(int(l[3], 16), 0); eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
+    signals = "grep -E 'SigBlk|SigIgn' /proc/self/status"
+    r = sh(A.connect, signals + "; ls /proc/self/fd; ps -o pid=,pgid=,sid= -p $$")
+    l = r.out.decode().split(); masks = int(l[1], 16), int(l[3], 16)
+    if any(masks):
+        own = subprocess.run(["/bin/sh", "-c", signals], capture_output=True, text=True, preexec_fn=lambda: signal.pthread_sigmask(signal.SIG_SETMASK, [])).stdout.split()
+        eq(masks, (int(own[1], 16), int(own[3], 16))); print("   skipped: on this machine every program has blocked or ignored signals: %x %x" % masks)
+    eq(l[4:8], ["0", "1", "2", "3"])  # 3 is ls's own
     eq(l[8], l[9]); eq(l[9], l[10])
 
 

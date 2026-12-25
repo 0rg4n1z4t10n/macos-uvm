@@ -59,7 +59,7 @@ build/uvm-pid1: build/uvm-pid1.o
 
 build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
 	mkdir -p build
-	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - 1, v + 1); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
+	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { int named = c > 1 && !strcmp(v[1], "agent"); if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - named, v + named); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DLAYERS='"/tmp/uvm-layers"' -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm
 
 clean: ; rm -rf build
