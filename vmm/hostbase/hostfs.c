@@ -310,8 +310,8 @@ static bool read_at(int fd, void *to, size_t len, uint64_t at)
  * With CACHE_HASHES=later dyld is shown a signature of one page, the file's last as dyld wants it, which covers only
  * itself. The full one is in front of it, for uvm-pid1 to hand to the kernel beside the start, and reaches up to it. The
  * ranges don't overlap, so the kernel takes both. The last page ends with where the full one is and how long.
- * CACHE_HASHES=all,later does both. The kernel maps a cache like this only with the boot argument
- * cs_enforcement_disable=1, and until then kills programs with CS_ENFORCEMENT that need a page without a hash. */
+ * CACHE_HASHES=all,later does both. The kernel maps a cache like this only while the VMM has its check off
+ * (cache_check_off() in kcboot.c), and until it has the full one kills programs with CS_ENFORCEMENT that need a page without a hash. */
 static uint64_t code_pages(const uint8_t *head, uint64_t pages)
 {
 	uint64_t end = 0;

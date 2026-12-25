@@ -95,11 +95,11 @@ The first program with libraries also has the kernel read the library cache's si
 that a new program such as `true` takes about 25 ms.
 
 Reading it means a first use of memory twice for each page of it, for the file and for the kernel's copy, so it has hashes for the code
-only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). An image made with
-`CACHE_HASHES=later` (`hostbase/hostfs.c`) shows dyld a signature of one page and keeps the full one behind it, which `uvm-pid1`
-hands to the kernel after the first command, or 2 s after the start. Such an image
-needs `UVM_VMM_CACHE_LATER=1` for the VMM, or the boot argument `cs_enforcement_disable=1`, which turns off much more: the kernel otherwise wants one
-signature to cover the whole cache when the first program maps it.
+only, 2.9 MB (`CACHE_HASHES=all` gives the whole file hashes, 4.3 MB). `hostbase.sh` also has
+`hostfs` show dyld a signature of one page and keep the full one behind it (`CACHE_HASHES=later`), which `uvm-pid1`
+hands to the kernel after the first command, or 2 s after the start. The kernel wants one signature to cover the whole cache when the first program
+maps it, so the VMM turns that check off in the loaded kernel and on again when the agent first calls, before any command
+(`kcboot.c`). `CACHE_HASHES=code` makes an image with one signature, `UVM_VMM_CACHE_LATER=0` leaves the kernel's check alone.
 Until the full one is there, the kernel would kill a program with `CS_ENFORCEMENT` that uses a page without a hash. Only one of launchd's
 is known to be such, so `uvm-init` starts launchd only once `/var/run/uvm-signed` says that the kernel has it. `uvm.hold=1` holds commands too, for use with
 `uvm.warm=31`, which hands it over beside the start. `build/signed`
