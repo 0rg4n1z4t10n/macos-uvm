@@ -21,6 +21,18 @@ curl -fsSL --retry 5 -o "$tgz" "https://github.com/actions/runner/releases/downl
 rm -rf "$dir/actions-runner" "$dir/tools"; mkdir -p "$dir/actions-runner"
 tar -xzf "$tgz" -C "$dir/actions-runner"; rm -f "$tgz"
 echo "layer: actions runner $ver"
+# The licence texts of what the layer redistributes: GitHub's runner, the .NET runtime it carries (at that runtime's
+# version) and Node, which it bundles.
+raw=https://raw.githubusercontent.com
+net=$(grep -o '"runtimepack\.Microsoft\.NETCore\.App\.Runtime\.osx-x64/[0-9][0-9.]*' "$dir/actions-runner/bin/Runner.Listener.deps.json" | head -n1 | sed 's|.*/||')
+[ -n "$net" ] || { echo "layer: cannot read the runner's .NET version" >&2; exit 1; }
+rm -rf "$dir/licenses"; mkdir -p "$dir/licenses"
+curl -fsSL --retry 5 -o "$dir/licenses/actions-runner.txt" "$raw/actions/runner/v$ver/LICENSE"
+curl -fsSL --retry 5 -o "$dir/licenses/dotnet-runtime.txt" "$raw/dotnet/runtime/v$net/LICENSE.TXT"
+curl -fsSL --retry 5 -o "$dir/licenses/dotnet-runtime-third-party-notices.txt" "$raw/dotnet/runtime/v$net/THIRD-PARTY-NOTICES.TXT"
+node=$(ls -d "$dir"/actions-runner/externals/node*/ | tail -n1)
+cp "$node/LICENSE" "$dir/licenses/node.txt"
+echo "layer: licences of the runner $ver, .NET $net and $(basename "$node")"
 [ -e /Library/Developer/CommandLineTools/usr/bin/git ] && git=${GIT:-clt} || git=${GIT:-none}
 case $git in
   clt)

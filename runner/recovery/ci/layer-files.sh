@@ -11,7 +11,7 @@ find . -mindepth 1 \( -type f -o -type l \) -print0 | sort -z | while IFS= read 
   else printf '%s %s %s %s\n' "$(stat -c %a "$f")" "$(stat -c %s "$f")" "$(sha256sum "$f" | cut -c1-16)" "$f"; fi
 done > "$out"
 bad=$(awk '{print ($1 == "link") ? $2 : $4}' "$out" |
-  grep -vE '^(actions-runner|tools)/|^jobs(\.d/[^/]+)?$|^uvm-layer\.json$|^(runner-env|run-job|uvm-run|job|services)\.sh$' |
+  grep -vE '^(actions-runner|tools|licenses)/|^jobs(\.d/[^/]+)?$|^uvm-layer\.json$|^(runner-env|run-job|uvm-run|job|services)\.sh$' |
   head -20 || true)
 apple=$(awk '{print ($1 == "link") ? $2 : $4}' "$out" | grep -E '(^|/)(System|usr|Library)/|dyld_shared_cache|\.framework/' | head -20 || true)
 echo "layer: $(grep -vc '^link' "$out") files, $(grep -c '^link' "$out") links, $(du -sh . | cut -f1)"
