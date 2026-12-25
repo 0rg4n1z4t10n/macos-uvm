@@ -1,0 +1,45 @@
+name: Which changes fit which macOS version
+
+# compat/ci/toggles-check.py for the builds that compat/ci/request-toggles.json names ("all": the whole list), on Linux. Runs nothing of Apple's and keeps nothing of it.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/request-toggles.json]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.p.outputs.ref }}
+      groups: ${{ steps.p.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'END'
+          import json
+          r = json.load(open("compat/ci/request-toggles.json"))
+          builds = r["builds"] if r["builds"] != "all" else [x["build"] for x in json.load(open("compat/recoveries.json"))["recoveries"]]
+          n = min(18, len(builds))
+          print("ref=" + r["ref"])
+          print("groups=" + json.dumps([" ".join(builds[i::n]) for i in range(n)]))
+          END
+
+  look:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        builds: ${{ fromJSON(needs.plan.outputs.groups) }}
+    name: ${{ matrix.builds }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dmg2img p7zip-full lzfse > /dev/null
+      - run: |
+          sudo mkdir -p /mnt/w && sudo chown "$(id -u)" /mnt/w
+          compat/ci/toggles.sh ${{ needs.plan.outputs.ref }} /mnt/w/toggles ${{ matrix.builds }}
