@@ -205,6 +205,12 @@ On a quick Mac (36 to 38 ms) there is no difference (`529-lost2.log` on `vmm-log
 20 MB in 9 and 10 s against 8; four uploads of 100 MB at once with the right SHA-256 both ways. 9 % of the pool is in use at the end. In the first VM on a fresh Mac a connection to the Mac itself takes 67 s
 to come up, with the setting or without; `526.log` had put that down to the setting.
 
+### A waiting processor that uses the pages first, on the new set
+
+`UVM_VMM_AHEAD` with one processor, a slow Mac (50 to 57 ms), five rounds in turns (`533.log` on `vmm-logs/51707019342-kernel`): 4.72, 3.27, 3.61, 7.16, 4.82 s, median 4.72, against 3.74, 2.92, 5.28, 3.56, 4.15,
+median **3.74**; slower in four of five. The memory setup takes as long as without (1.14 s against 1.10), and the start is behind from the disk on. The 0.7 s of `500.log` came from a set that used twice as many pages
+before the other processors start. It stays out.
+
 ### Timers set only when they go off earlier
 
 `UVM_VMM_LAZY_TIMER=1` keeps every timer on time (`519.log`) but saves nothing: on top of the new set, a slow Mac (48 to 55 ms), five rounds in turns (`527.log` on `vmm-logs/51687036025-kernel`), 4.26, 2.93,
