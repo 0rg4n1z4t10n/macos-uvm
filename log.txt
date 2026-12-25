@@ -1,0 +1,24 @@
+Swift version 6.4.3 (swift-6.4.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+-rw-r--r-- 1 runner runner 1593462546 Dec 25 16:40 /tmp/tmp.yqzNqp8sun/osx.pkg
+total 24
+-rw-r--r-- 1 runner runner  4095 Dec 25 16:40 Distribution
+-rw-r--r-- 1 runner runner 14795 Dec 25 16:40 [TOC].xml
+drwx------ 2 runner runner  4096 Jan  1  1970 swift-6.4.3-RELEASE-osx-package.pkg
+xar/swift-6.4.3-RELEASE-osx-package.pkg/Payload: gzip compressed data, from Unix, original size modulo 2^32 952309760 gzip compressed data, unknown method, has CRC, extra field, encrypted, from FAT filesystem (MS-DOS, OS/2, NT), original size modulo 2^32 952309760
+library: /root/usr/lib/swift
+2.2G	/tmp/tmp.yqzNqp8sun/root/usr/lib/swift
+== x86_64
+warning: Could not read SDKSettings.json for SDK at: /tmp/tmp.yqzNqp8sun/sdk
+/tmp/tmp.yqzNqp8sun/hello-x86_64: Mach-O 64-bit x86_64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|NO_REEXPORTED_DYLIBS|PIE>
+/usr/lib/swift/libswiftCore.dylib
+/usr/lib/swift/libswift_Concurrency.dylib
+/usr/lib/swift/libswift_StringProcessing.dylib
+/usr/lib/libSystem.B.dylib
+== arm64
+warning: Could not read SDKSettings.json for SDK at: /tmp/tmp.yqzNqp8sun/sdk
+/tmp/tmp.yqzNqp8sun/hello-arm64: Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|NO_REEXPORTED_DYLIBS|PIE>
+/usr/lib/swift/libswiftCore.dylib
+/usr/lib/swift/libswift_Concurrency.dylib
+/usr/lib/swift/libswift_StringProcessing.dylib
+/usr/lib/libSystem.B.dylib
