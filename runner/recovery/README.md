@@ -132,3 +132,28 @@ What this path still needs from uvm and its base, none of it tried yet:
    on the RAM Data volume. A clone of the layer's disk for each VM avoids that.
 4. uvm-runner's `command` field (`Command` in config.Pool, passed as `uvm run ... IMAGE -- CMD`) is on
    claude/project-thread-b2nk1c, not on master yet.
+
+## The real job (024, run 51829880629, 25 December)
+
+A one-time runner registered for macos-uvm took uvm-probe.yml's job (run 51830546588) inside our VM on macOS 15.8.3
+(24H241), booted with `amfi_get_out_of_my_way=1`: checkout, setup-node 22, github-script reaching the API, bash
+steps. Job asked for 18:38:47Z, runner listening 18:39:12Z, job done 18:41:04Z; no runner left afterwards.
+
+Found there: setup-node's "Adding to the cache" took 49 s. The tool cache sits in `_work` on the layer disk (HFS+ on
+the emulated AHCI controller, in a nested VM) and Node is a few thousand small files. To measure in the next Mac
+session: the same extraction on the layer disk, on the RAM volume and with virtio-blk; then `RUNNER_TOOL_CACHE` or the
+disk model. Common tool versions can come as an optional layer on top (not in the base). The VM was named localhost;
+`uvm-run.sh` now names it after its runner (from the JIT config's `.runner`).
+
+What stands between this and Pedro's own jobs:
+1. Host service (small): this branch's runner/ (command field, job-ran fix, registration fix, e2e tests) merged and
+   in the PKG, then one check on a Mac with the real uvm. Planned for 0.0.9.
+2. uvm (medium, uvm tool thread): boot arguments per image or run, the three-job service layer made on each Mac,
+   a writable layer clone per VM.
+3. Image (small to medium): examples/runner-recovery built, checked against the push policy, pushed; one real job
+   through uvm-runner and uvm.
+4. Apple silicon (large): arm64 fast boot with network, disks and agent, an arm64 recovery base, the osx-arm64 runner;
+   only Pedro's Mac can host it.
+
+The repository secret UVM_RUNNER_TOKEN serves only 024 and runner-token-check.yml; uvm-runner keeps its own
+credential. It can go once item 3 has passed its real job, unless 024 becomes a regular test.
