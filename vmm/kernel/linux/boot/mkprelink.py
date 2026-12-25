@@ -2,7 +2,8 @@
 """Put drivers of our own into a kernel of macOS 10.15 or older, as kextcache does: mkprelink.py KERNEL OUT [LIST]
 
 Up to 10.15 the kernel is one program with its drivers in __PRELINK_TEXT and their list in __PRELINK_INFO, and it copies each driver to
-the address it was linked for. The driver here prints a line from there, through a pointer in its data, and counts in its data. LIST is a
+the address it was linked for. The driver here prints from there, through a pointer in its data, and counts in its data;
+more than once, since old kernels let the lines of two processors mix. LIST is a
 file with more entries for the list (<dict>...</dict>, drivers without a program).
 """
 import pathlib
@@ -14,7 +15,8 @@ LC_SYMTAB, LC_DYSYMTAB, LC_SEGMENT_64 = 2, 0xB, 0x19
 MH_KEXT_BUNDLE = 11
 LOAD = 0xFFFFFF7F80A00000
 NAME = "org.uvm.moved"
-LINE = b"UVM-KEXT started where it was linked for, %d\n\0"
+LINE = b"UVM-KEXT %d: runs where it was linked for\n\0"
+TIMES = 5
 
 
 def page_up(n):
@@ -42,12 +44,14 @@ def segment(name, addr, offset, prot):
 def driver(printf):
     text, info = LOAD + PAGE, LOAD + 2 * PAGE
     start, stop, line, pointer, count = text, text + 0x80, text + 0x100, info + 0x200, info + 0x208
-    code = b"\x55\x48\x89\xe5"                                                          # push %rbp; mov %rsp, %rbp
+    code = b"\x55\x48\x89\xe5\x53\x50\xbb" + struct.pack("<I", TIMES)                        # push %rbp; mov %rsp, %rbp; push %rbx; push %rax; mov $TIMES, %ebx
+    again = len(code)
     code += b"\xff\x05" + struct.pack("<i", count - (start + len(code) + 6))            # incl count(%rip)
     code += b"\x8b\x35" + struct.pack("<i", count - (start + len(code) + 6))            # mov count(%rip), %esi
     code += b"\x48\x8b\x3d" + struct.pack("<i", pointer - (start + len(code) + 7))      # mov pointer(%rip), %rdi
     code += b"\x49\xbb" + struct.pack("<Q", printf) + b"\x31\xc0\x41\xff\xd3"           # movabs $printf, %r11; xor %eax, %eax; call *%r11
-    code += b"\x31\xc0\x5d\xc3"                                                         # xor %eax, %eax; pop %rbp; ret
+    code += b"\xff\xcb\x75" + struct.pack("<b", again - len(code) - 4)                  # dec %ebx; jne again
+    code += b"\x31\xc0\x59\x5b\x5d\xc3"                                                 # xor %eax, %eax; pop %rcx; pop %rbx; pop %rbp; ret
     commands = [segment(b"__TEXT", text, PAGE, 5), segment(b"__DATA", info, 2 * PAGE, 3), struct.pack("<2I", 0x1B, 24) + bytes(range(16))]
     head = struct.pack("<8I", 0xFEEDFACF, 0x01000007, 3, MH_KEXT_BUNDLE, len(commands), sum(map(len, commands)), 1, 0) + b"".join(commands)
     page = code.ljust(0x80, b"\0") + b"\x31\xc0\xc3".ljust(0x80, b"\0") + LINE

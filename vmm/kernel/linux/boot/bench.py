@@ -8,7 +8,7 @@
 WORKDIR holds build.sh's kernel. SMP, MEM, CPU and ACCEL are qemu.sh's. With VMM=uvm-vmm-core compare starts them in our
 own VMM instead of QEMU; that one says by itself whether its memory is fresh, so --fresh-memory has no place there. NAME=WORKDIR,ARG,ARG adds boot arguments for
 that name, mkboot.py's options where ARG starts with --, or variables for our VMM where it starts with UVM_.
-COLLECTION="PAGES LIST" goes to mkcollection.py. Compare differences between names, from one run: the times themselves say nothing about a Mac.
+COLLECTION="PAGES LIST" goes to mkcollection.py; RAW=1 takes the kernel file as it is (10.15 and older). Compare differences between names, from one run: the times themselves say nothing about a Mac.
 """
 import argparse
 import collections
@@ -17,6 +17,7 @@ import mmap
 import os
 import pathlib
 import re
+import shutil
 import socket
 import statistics
 import struct
@@ -28,6 +29,7 @@ import uuid
 HERE = pathlib.Path(__file__).resolve().parent
 KVM = pathlib.Path("/sys/kernel/debug/kvm")
 VMM = os.environ.get("VMM")
+RAW = os.environ.get("RAW") == "1"
 COLLECTION = os.environ.get("COLLECTION", "").split()
 MARKS = [("entry", "UVM-STUB|mark .* (kernel or firmware|hand-over)$"), ("first line", "Darwin Kernel Version"), ("page structs", "pmap_startup\\(\\) init/release"),
          ("VM up", "vm_compressor_mode"), ("IPC tables", "mig_table_max"), ("drivers", "UVMPlatformExpert:"),
@@ -37,7 +39,10 @@ MARKS = [("entry", "UVM-STUB|mark .* (kernel or firmware|hand-over)$"), ("first 
 
 
 def build(work, out, args, init, options=()):
-    subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc", *COLLECTION], check=True, stdout=subprocess.DEVNULL)
+    if RAW:
+        shutil.copy(work / "kernel", out / "kc")
+    else:
+        subprocess.run([HERE / "mkcollection.py", work / "kernel", out / "kc", *COLLECTION], check=True, stdout=subprocess.DEVNULL)
     subprocess.run([HERE / "mkboot.py", out / "kc", out / "elf", "--args", args, "--ramdisk", init, *(e for e in options if e[:2] == "--")], check=True, stdout=subprocess.DEVNULL)
     if VMM:
         pathlib.Path(out, "kc.json").write_text(json.dumps([args, str(pathlib.Path(init).resolve()), dict(e.split("=", 1) for e in options if e[:2] != "--")]))

@@ -16,7 +16,7 @@ try() {
 	local name=$1 folder=$2 args="debug=8 $3" log status=0
 	shift 3
 	log=$(env "$@" "$here/../boot/vmm-try.sh" "$folder" "$work/init" "$args" 2>&1) || status=1
-	if [ "$folder" = "$work/packed" ] && ! grep -q "UVM-KEXT started where it was linked for, 1" <<< "$log"; then status=1; fi
+	if [ "$folder" = "$work/packed" ] && ! grep -q "UVM-KEXT [1-5]: runs where it was linked for" <<< "$log"; then status=1; fi
 	if [ $status = 0 ]; then echo "ok    $name"; else echo "FAIL  $name"; failed=1; fi
 	{ [ $status = 0 ] && [ -z "${SHOW:-}" ]; } || sed 's/^/      /' <<< "$log"
 }
