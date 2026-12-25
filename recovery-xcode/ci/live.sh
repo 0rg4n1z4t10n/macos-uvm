@@ -9,7 +9,7 @@
 # so far, runs the scripts in ci/start's setup="NNN NNN" again and goes on with the
 # script that was cut off.
 set -uo pipefail
-IDLE_MIN=${IDLE_MIN:-25}
+IDLE_MIN=${IDLE_MIN:-8}
 root=$GITHUB_WORKSPACE; branch=$GITHUB_REF_NAME
 token=$GITHUB_TOKEN; unset GITHUB_TOKEN
 export OUT=$root/out; mkdir -p "$OUT/log"
