@@ -1,3 +1,5 @@
 until uvm-window --ready
-launchctl print system/com.apple.WindowServer | grep -v "^		\"" | cut -c1-160 | head -70; date
-for f in "SLSSetLoginwindowConnection 1 0" "SLSSetLoginwindowConnection 0 0"; do uvm-draw call $f; done; cut -c1-230 /private/tmp/window-server | head -50
+launchctl print system/com.apple.WindowServer | grep -A8 "environment = \|stderr\|path ="| cut -c1-160 | head -30; cut -c1-260 /private/tmp/window-server | head -170
+export HOME=/var/root OS_ACTIVITY_DT_MODE=enable; ("/System/Applications/Utilities/Disk Utility.app/Contents/MacOS/Disk Utility" > /private/tmp/s 2>&1 &) ; uvm-window --wait 100; sleep 40; cut -c1-260 /private/tmp/s | grep -v getIA | head -90
+cut -c1-260 /private/tmp/window-server | tail -n +171 | head -200
+uvm-window --picture /private/tmp/p; rm -f /private/tmp/p

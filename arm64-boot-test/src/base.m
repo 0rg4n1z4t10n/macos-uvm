@@ -79,6 +79,8 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
                 env[@"OS_ACTIVITY_DT_MODE"] = @"enable";
                 j[@"EnvironmentVariables"] = env;
                 j[@"StandardErrorPath"] = @"/private/tmp/window-server";
+                /* launchd reads this job from its own file and not from the list. */
+                [spec appendFormat:@"file\t%@\t%@\t644\n", write_file(@"window-server.plist", [NSPropertyListSerialization dataWithPropertyList:j format:NSPropertyListXMLFormat_v1_0 options:0 error:nil]), path];
             }
             if (!drop) continue;
             [spec appendFormat:@"drop\t%@\n", path];
