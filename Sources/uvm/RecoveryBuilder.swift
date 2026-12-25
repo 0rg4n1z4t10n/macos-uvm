@@ -140,7 +140,8 @@ final class RecoveryBuilder {
         final.disks = final.disks.map { DiskSpec(name: $0.name, size: $0.size, readOnly: true) }
         try bundle.writeConfig(final)
         let image = try store.saveImage(from: bundle, as: tag,
-                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)"))
+                                        meta: ImageMeta(reference: tag.description, source: "build:\(manifest.baseDirectory.path)",
+                                                        run: manifest.run))
         waitForWorkDisk()
         log("built \(tag) in \(Self.seconds(since: start))")
         return image

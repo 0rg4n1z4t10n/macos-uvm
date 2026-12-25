@@ -13,6 +13,9 @@ struct Run: AsyncParsableCommand {
         The image is cloned (APFS copy-on-write, instant) and cold booted. With a
         command after --, uvm waits for the guest agent, runs the command and exits
         with its status. --timing prints how long cloning and booting took.
+
+        An image built on this Mac with ports: or volumes: in its uvm.yaml gets them too; -p for the same guest port
+        and -v for the same guest folder go first.
         """)
 
     @Option(name: .long, help: "Instance name (default: random).") var name: String?
@@ -20,8 +23,10 @@ struct Run: AsyncParsableCommand {
     @Flag(name: [.customShort("d"), .long], help: "Run in the background and print the instance name.") var detach = false
     @Option(name: .long, help: "Number of virtual CPUs.") var cpus: Int?
     @Option(name: .long, help: "Memory size, for example 8G.") var memory: String?
-    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a host directory: HOST_DIR[:TAG][:ro]. The guest sees /Volumes/My Shared Files/TAG.")
+    @Option(name: [.customShort("v"), .customLong("volume")], help: "Share a folder of this Mac: HOST_DIR:GUEST_DIR[:ro]. With HOST_DIR[:TAG][:ro] the guest sees /Volumes/My Shared Files/TAG (/Volumes/TAG on Intel).")
     var volumes: [String] = []
+    @Option(name: [.customShort("p"), .long], help: "Publish a TCP port of the guest: [IP:][HOST_PORT:]GUEST_PORT. On 127.0.0.1 unless an IP is given; without HOST_PORT on any free port (see uvm port).")
+    var publish: [String] = []
     @Flag(name: .long, help: "Run without a window (default).") var headless = false
     @Flag(name: .long, help: "Show the VM's display in a window.") var graphics = false
     @Flag(name: .long, help: "Boot into macOS Recovery.") var recovery = false
@@ -51,7 +56,8 @@ struct Run: AsyncParsableCommand {
         if codeSigningChecks { setenv("UVM_VMM_AMFI", "1", 1) }
         let store = try openStore()
         let ref = try ImageReference(parsing: image)
-        let shares = try volumes.map(Share.parse)
+        let shares = try volumes.map { try Share.parse($0) }
+        let ports = try publish.flatMap(PublishedPort.parse)
         let memoryBytes = try memory.map(ByteSize.parse)
 
         var localImage: LocalImage
@@ -64,6 +70,11 @@ struct Run: AsyncParsableCommand {
             throw UVMError.notFound("image \(ref)")
         }
         timing.mark("image")
+        let options = (localImage.meta.run ?? RunDefaults()).merged(ports: ports, shares: shares)
+        let fromImage = options.ports.filter { !ports.contains($0) }.map { "-p \($0)" } + options.shares.filter { !shares.contains($0) }.map { "-v \($0.argument)" }
+        if !fromImage.isEmpty, ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
+            Console.info("uvm: from the uvm.yaml \(ref) was built from: \(fromImage.joined(separator: " "))")
+        }
 
         if store.runningCount() >= 2 {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
@@ -71,6 +82,8 @@ struct Run: AsyncParsableCommand {
         let instanceName = name ?? store.uniqueInstanceName()
 
         if detach && ProcessInfo.processInfo.environment["UVM_DETACHED"] == nil {
+            _ = try VMSession.selectBackend(backend, for: localImage.config, shares: options.shares, ports: options.ports,
+                                            graphics: graphics, recovery: recovery, command: command)
             var args = Array(CommandLine.arguments.dropFirst())
             let end = args.firstIndex(of: "--") ?? args.count
             args = args[..<end].filter { $0 != "-d" && $0 != "--detach" } + args[end...]
@@ -80,7 +93,7 @@ struct Run: AsyncParsableCommand {
         }
 
         let status = try await VMSession.run(
-            store: store, image: localImage, name: instanceName, ephemeral: rm, shares: shares,
+            store: store, image: localImage, name: instanceName, ephemeral: rm, shares: options.shares, ports: options.ports,
             cpus: cpus, memory: memoryBytes, graphics: graphics, recovery: recovery,
             stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user, workdir: workdir,
             env: try mergedEnv(env, files: envFile), tty: tty, timing: timing, backendName: backend)
@@ -108,7 +121,7 @@ struct StartOptions: ParsableArguments {
             return
         }
         let config = try inst.bundle.config()
-        _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares,
+        _ = try await VMSession.selectBackend(backend ?? inst.meta.backend, for: config, shares: inst.meta.shares, ports: inst.meta.ports ?? [],
                                               graphics: false, recovery: false, command: inst.meta.command ?? [])
         if store.runningCount() >= 2 {
             throw UVMError.vmLimit("two VMs are already running on this Mac (macOS allows two at a time)")
@@ -232,17 +245,17 @@ func parseEnv(_ items: [String]) throws -> [String: String] {
 /// Runs one VM in this process from creation (or start) to cleanup.
 @MainActor
 enum VMSession {
-    static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], cpus: Int?,
+    static func run(store: Store, image: LocalImage, name: String, ephemeral: Bool, shares: [Share], ports: [PublishedPort], cpus: Int?,
                     memory: UInt64?, graphics: Bool, recovery: Bool, stopTimeout: Double,
                     agentTimeout: Double, command: [String], user: String?, workdir: String? = nil, env: [String: String], tty: Bool,
                     timing: Timing, backendName: String?) async throws -> Int32 {
-        let backend = try selectBackend(backendName, for: image.config, shares: shares, graphics: graphics,
+        let backend = try selectBackend(backendName, for: image.config, shares: shares, ports: ports, graphics: graphics,
                                         recovery: recovery, command: command)
-        let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares,
+        let instance = try store.createInstance(name: name, from: image, ephemeral: ephemeral, shares: shares, ports: ports,
                                                 cpus: cpus, memory: memory)
         timing.mark("clone")
         return try await boot(store: store, instance: instance, imageConfig: image.config, title: "\(name) (\(image.reference))",
-                              backend: backend, ephemeral: ephemeral, shares: shares, graphics: graphics, recovery: recovery,
+                              backend: backend, ephemeral: ephemeral, shares: shares, ports: ports, graphics: graphics, recovery: recovery,
                               stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: user,
                               workdir: workdir, env: env, tty: tty, timing: timing)
     }
@@ -253,26 +266,52 @@ enum VMSession {
         let meta = instance.meta
         let config = try instance.bundle.config()
         let command = meta.command ?? []
-        let backend = try selectBackend(backendName ?? meta.backend, for: config, shares: meta.shares, graphics: false,
+        let backend = try selectBackend(backendName ?? meta.backend, for: config, shares: meta.shares, ports: meta.ports ?? [], graphics: false,
                                         recovery: false, command: command)
         return try await boot(store: store, instance: instance, imageConfig: config, title: "\(meta.name) (\(meta.image))",
-                              backend: backend, ephemeral: meta.ephemeral, shares: meta.shares, graphics: false, recovery: false,
+                              backend: backend, ephemeral: meta.ephemeral, shares: meta.shares, ports: meta.ports ?? [], graphics: false, recovery: false,
                               stopTimeout: stopTimeout, agentTimeout: agentTimeout, command: command, user: meta.commandUser,
                               workdir: meta.commandWorkdir, env: meta.commandEnv ?? [:], tty: false, timing: Timing(enabled: false))
     }
 
-    static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], graphics: Bool, recovery: Bool,
+    static func selectBackend(_ name: String?, for config: VMConfig, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool,
                               command: [String]) throws -> VMBackend {
+        if !shares.isEmpty, config.base?.layout == BaseImage.hfsKCBoot { throw UVMError.usage(DirectBoot.volumesRefusal) }
         let backend = try Backends.select(name, for: config)
         if !shares.isEmpty { try backend.require(.shares, for: config) }
+        try Share.requireDistinct(shares)
+        for share in shares {
+            try share.requireFolder()
+            if share.guestPath != nil, backend.mountPoint(for: share, config: config) == nil {
+                throw UVMError.usage("the \(backend.name) backend shares a folder of this image only at /Volumes/TAG: -v \(share.hostPath):TAG")
+            }
+        }
+        if !ports.isEmpty { try backend.require(.ports, for: config) }
         if graphics { try backend.require(.graphics, for: config) }
         if recovery { try backend.require(.recovery, for: config) }
         if !command.isEmpty { try backend.require(.agent, for: config) }
         return backend
     }
 
+    private static func mount(_ shares: [Share], through runner: VMHandle) async throws {
+        for (share, argv) in Share.mountCommands(shares) {
+            let channel = try await runner.connectAgent()
+            let (status, output) = try await Task.detached {
+                var output = Data()
+                let status = try AgentClient.exec(channel, AgentProtocol.Request(op: .exec, argv: argv, user: "root"),
+                                                  io: .init(stdin: nil, stdout: { output.append($0) }, stderr: { output.append($0) }),
+                                                  stdinData: Data())
+                return (status, String(decoding: output, as: UTF8.self))
+            }.value
+            guard status == 0 else {
+                throw UVMError("\(share.hostPath) can't be shared at \(share.guestPath ?? ""): \(output.trimmingCharacters(in: .whitespacesAndNewlines))",
+                               tag: "mount-failed")
+            }
+        }
+    }
+
     private static func boot(store: Store, instance: Instance, imageConfig: VMConfig, title: String, backend: VMBackend,
-                             ephemeral: Bool, shares: [Share], graphics: Bool, recovery: Bool, stopTimeout: Double,
+                             ephemeral: Bool, shares: [Share], ports: [PublishedPort], graphics: Bool, recovery: Bool, stopTimeout: Double,
                              agentTimeout: Double, command: [String], user: String?, workdir: String?, env: [String: String],
                              tty: Bool, timing: Timing) async throws -> Int32 {
         let name = instance.name
@@ -297,13 +336,20 @@ enum VMSession {
             $0.commandWorkdir = command.isEmpty ? nil : workdir
             $0.commandEnv = command.isEmpty || env.isEmpty ? nil : env
             $0.exitCode = nil
+            $0.publishedPorts = nil
         }
         if imageConfig.agent && !agentReachable && !detached {
             Console.info("uvm: the \(backend.name) backend \(BackendFeature.agent.missingMessage); `uvm logs --console \(name)` shows the console, `uvm stop \(name)` presses the power button")
         }
 
         var options = LaunchOptions(controlPath: ControlSocket.path(for: instance.bundle.url, name: name))
+        let shares = shares.map { share in
+            var share = share
+            share.guestPath = backend.mountPoint(for: share, config: imageConfig)
+            return share
+        }
         options.shares = shares
+        options.ports = ports
         options.graphics = graphics
         options.recovery = recovery
         options.logPath = instance.logURL.path
@@ -311,6 +357,21 @@ enum VMSession {
         let bootStart = Date()
         let runner = try await backend.launch(bundle: instance.bundle, config: config, options: options)
         timing.mark("start (\(backend.name))")
+        if !ports.isEmpty {
+            let published = (try? ControlSocket.publishedPorts(options.controlPath)) ?? []
+            let missing = PublishedPort.unpublished(ports, in: published)
+            guard missing.isEmpty else {
+                await runner.stop(timeout: 0, force: true)
+                throw UVMError("the \(backend.name) backend didn't publish \(missing.map(\.description).joined(separator: ", ")) (an older VMM?)",
+                               tag: "port-not-published")
+            }
+            try? store.updateInstanceMeta(name) { $0.publishedPorts = published }
+            if !detached {
+                for p in published where ports.contains(where: { $0.hostPort == 0 && $0.guestPort == p.guestPort }) {
+                    Console.info("uvm: port \(p.guestPort) of the VM is at \(p.hostAddress)")
+                }
+            }
+        }
 
         // The boot time is until the agent answers. Wait for it when something
         // needs the guest; otherwise record it in the background for `uvm ls`.
@@ -322,8 +383,9 @@ enum VMSession {
                 timing.mark("boot")
                 timing.guest(start: bootStart, info: info)
                 try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
+                try await mount(shares, through: runner)
             } catch {
-                if !command.isEmpty { await runner.stop(timeout: 0, force: true); throw error }
+                if !command.isEmpty || (error as? UVMError)?.tag == "mount-failed" { await runner.stop(timeout: 0, force: true); throw error }
                 Console.info("uvm: \(error)")
             }
         } else if agentReachable && !recovery {
@@ -331,6 +393,7 @@ enum VMSession {
                 if (try? await runner.waitForAgent(timeout: agentTimeout)) != nil {
                     let seconds = Date().timeIntervalSince(bootStart)
                     try? store.updateInstanceMeta(name) { $0.bootSeconds = seconds }
+                    do { try await mount(shares, through: runner) } catch { Console.info("uvm: \(error)") }
                 }
             }
         }

@@ -6,7 +6,7 @@ export UVM_HOME=$(mktemp -d)
 trap 'rm -rf "$UVM_HOME"' EXIT
 fail=0
 check() { if eval "$2" > /dev/null 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
-for flag in --env-file --workdir --interactive; do
+for flag in --env-file --workdir --interactive --publish --volume; do
   check "run --help lists $flag" '"$uvm" run --help | grep -q -- "$flag"'
 done
 for flag in --env-file --detach --interactive; do
@@ -39,4 +39,7 @@ check "start refuses a backend that isn't here, before booting" '"$uvm" start st
 check "start --backend overrides the instance's backend" '"$uvm" start --backend other stopped1 2>&1 | grep -q "backend other (have"'
 check "restart of a stopped instance goes to start" '"$uvm" restart stopped1 2>&1 | grep -q "backend none-here (have"'
 check "cp of a folder needs a running instance" '"$uvm" cp "$UVM_HOME" stopped1:/tmp/x 2>&1 | grep -q "not running"'
+check "port of a stopped instance fails" '"$uvm" port stopped1 2>&1 | grep -q "not running"'
+check "ps has a PORTS column" '"$uvm" ps | grep -q "PORTS"'
+check "run -p refuses UDP before pulling" '"$uvm" run -p 53:53/udp example.invalid/x:1; [ $? -eq 2 ]'
 exit $fail

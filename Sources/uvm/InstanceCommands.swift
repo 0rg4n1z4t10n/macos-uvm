@@ -331,6 +331,7 @@ struct InstanceRow: Codable {
     var ephemeral: Bool
     var boot_seconds: Double?
     var exit_code: Int32?
+    var ports: [PublishedPort]
 }
 
 struct List: AsyncParsableCommand {
@@ -351,15 +352,17 @@ struct List: AsyncParsableCommand {
             return InstanceRow(name: inst.name, image: inst.meta.image, state: inst.state.rawValue,
                                pid: inst.state == .running ? inst.meta.pid : nil, created: iso(inst.meta.created),
                                cpus: config?.cpuCount ?? 0, memory_bytes: config?.memorySize ?? 0,
-                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds, exit_code: inst.meta.exitCode)
+                               ephemeral: inst.meta.ephemeral, boot_seconds: inst.meta.bootSeconds, exit_code: inst.meta.exitCode,
+                               ports: inst.state == .running ? inst.meta.publishedPorts ?? [] : [])
         }
         switch format {
         case .json:
             Console.output(String(decoding: try JSON.encoder().encode(rows), as: UTF8.self))
         case .table:
-            Table.print(["NAME", "IMAGE", "STATE", "BOOT", "CPUS", "MEMORY", "CREATED"], rows.map {
+            Table.print(["NAME", "IMAGE", "STATE", "BOOT", "CPUS", "MEMORY", "CREATED", "PORTS"], rows.map {
                 [$0.name, $0.image, $0.state + ($0.state == "stopped" ? $0.exit_code.map { " (\($0))" } ?? "" : ""), $0.boot_seconds.map { String(format: "%.1fs", $0) } ?? "-",
-                 String($0.cpus), ByteSize.format($0.memory_bytes), $0.created]
+                 String($0.cpus), ByteSize.format($0.memory_bytes), $0.created,
+                 $0.ports.map { "\($0.hostAddress)->\($0.guestPort)/tcp" }.joined(separator: ", ")]
             })
         }
     }
@@ -384,6 +387,27 @@ struct IP: AsyncParsableCommand {
             try await Task.sleep(nanoseconds: 500_000_000)
         } while Date() < deadline
         throw UVMError.notFound("IP address for \(name)")
+    }
+}
+
+struct Port: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Print where a running instance's ports are published on this Mac.")
+
+    @Argument(help: "Instance name.") var name: String
+    @Argument(help: "Port in the guest, to print only its address on the host.") var port: String?
+
+    func run() async throws {
+        let inst = try openStore().instance(name)
+        guard inst.state == .running else { throw UVMError("instance \(name) is not running", tag: "not-running") }
+        let published = inst.meta.publishedPorts ?? []
+        guard let port else {
+            for p in published { Console.output("\(p.guestPort)/tcp -> \(p.hostAddress)") }
+            return
+        }
+        let wanted = try PublishedPort.parse(port).map(\.guestPort)
+        let found = published.filter { wanted.contains($0.guestPort) }
+        guard !found.isEmpty else { throw UVMError.notFound("published port \(port) of \(name)") }
+        for p in found { Console.output(p.hostAddress) }
     }
 }
 

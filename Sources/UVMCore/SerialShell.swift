@@ -242,7 +242,7 @@ public enum AgentBridge {
                 } else {
                     try session.command()
                 }
-            case .put, .get:
+            case .put, .get, .connect:
                 fail(channel, "copying files needs the vsock agent; this VM was started through the serial shell")
             }
         } catch {

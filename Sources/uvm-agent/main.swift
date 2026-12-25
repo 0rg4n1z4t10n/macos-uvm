@@ -138,7 +138,8 @@ final class Session: @unchecked Sendable {
         case .ping:
             let info = AgentProtocol.Info(version: AgentProtocol.version, osVersion: osVersion(),
                                           hostname: ProcessInfo.processInfo.hostName,
-                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime)
+                                          kernelBootTime: kernelBootTime(), agentStartTime: agentStartTime,
+                                          features: ["connect"])
             if let frame = try? Frame.json(.response, info) { try? channel.send(frame) }
         case .shutdown:
             try? channel.send(Frame(.response, Data("{}".utf8)))
@@ -155,6 +156,8 @@ final class Session: @unchecked Sendable {
             put(request)
         case .get:
             get(request)
+        case .connect:
+            connect(request)
         }
     }
 
@@ -209,6 +212,27 @@ final class Session: @unchecked Sendable {
         } catch {
             fail("cannot read \(path): \(error)")
         }
+    }
+
+    /// The connection becomes that of a TCP port of this machine (docs/spec/agent-protocol.md).
+    func connect(_ request: AgentProtocol.Request) {
+        guard let port = request.port, port > 0 else { fail("connect needs a port from 1 to 65535"); return }
+        let host = request.host ?? PublishedPort.localhost
+        var fd = uvm_tcp_open(host, port, 0)
+        if fd < 0, errno == ECONNREFUSED, request.host == nil {
+            fd = uvm_tcp_open("::1", port, 0)
+            if fd < 0 { errno = ECONNREFUSED }
+        }
+        guard fd >= 0 else {
+            let why = errno
+            fail(why == ECONNREFUSED ? "refused: nothing listens on port \(port)" + (request.host.map { " of \($0)" } ?? "")
+                : "failed: \(host) port \(port): \(String(cString: strerror(why)))")
+            return
+        }
+        guard (try? channel.send(Frame(.response, Data(#"{"connected":true}"#.utf8)))) != nil else { uvm_tcp_reset(fd); return }
+        let first = channel.takeBuffered(), tunnel = fcntl(channel.fd, F_DUPFD_CLOEXEC, 0)
+        guard tunnel >= 0 else { uvm_tcp_reset(fd); return }
+        _ = first.withUnsafeBytes { uvm_relay(fd, tunnel, $0.baseAddress, first.count, 500) }
     }
 
     func exec(_ request: AgentProtocol.Request) {
@@ -323,6 +347,7 @@ while true {
         sleep(1)
         continue
     }
+    _ = fcntl(client, F_SETFD, FD_CLOEXEC)
     Thread.detachNewThread {
         Session(fd: client).run()
     }

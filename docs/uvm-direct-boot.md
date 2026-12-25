@@ -76,8 +76,9 @@ Backend `vmm` = `uvm backend-vmm run --bundle DIR --control SOCKET` [done for th
 - **Network:** off by default; `uvm run --network` (and images that ask for it) runs the core through `sudo -n` until the
   root helper of docs/network-helper.md exists; I build that helper after the round trip works (PKG-installed LaunchDaemon,
   hands back a vmnet fd, VMM runs as the user).
-- **-v DIR:TAG:ro** [done]: a 0600 HFS+ disk made from DIR at start, in a 0700 run folder, attached read-only, deleted when the
-  VM ends; never in the image or the step cache. Read-write shares later.
+- **-v DIR:GUEST_DIR[:ro]** [done]: the live folder as a virtio-fs device (`SHARES` for uvm-start); uvm mounts it through the agent
+  once that answers. A tag instead of GUEST_DIR means `/Volumes/TAG`.
+- **-p** [done]: `PORTS` for uvm-start; exit 15 and a line in vmm.err when a port is taken. No second start then.
 
 ## push and pull
 
