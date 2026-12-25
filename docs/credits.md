@@ -44,6 +44,9 @@ None of these is copied into our repository or shipped.
 | [cctools and ld64](https://github.com/conda-forge/cctools-and-ld64-feedstock) | Apple, built by conda-forge | APSL-2.0; the recipe BSD-3-Clause | Links our test kernel on Linux |
 | LLVM and clang, GCC, [NASM](https://github.com/netwide-assembler/nasm), [ACPICA](https://github.com/acpica/acpica) | their projects | not checked one by one | Compile the firmware, the kernel and the tests |
 | [Zig](https://ziglang.org) | the Zig Software Foundation | MIT | Compiles programs for macOS on Linux |
+| [mtools](https://www.gnu.org/software/mtools/) | David Niemi, Alain Knaff and others | GPL-3.0 | Fills `opencore.img` when the PKG is built on Linux; only run, not in the PKG |
+| [bomutils](https://github.com/hogliux/bomutils) | Fabian Renn-Giles | GPL-2.0 | Its `lsbom` read the file list of our PKG writer in a test; its source was read for the names of the fields, nothing is copied |
+| [Swift's toolchain for macOS](https://www.swift.org), [swift-foundation](https://github.com/swiftlang/swift-foundation) and [swift-collections](https://github.com/apple/swift-collections) | Apple and the Swift project | Apache-2.0 with the runtime exception | A trial that compiles uvm's Swift for macOS on Linux; not in the PKG yet |
 | [Capstone](https://github.com/capstone-engine/capstone) | Nguyen Anh Quynh | BSD-3-Clause | Disassembles kernels while we look for what to change |
 | [dmg2img](https://github.com/Lekensteyn/dmg2img), [The Sleuth Kit](https://github.com/sleuthkit/sleuthkit), [lzfse](https://github.com/lzfse/lzfse), 7-Zip, hfsprogs | their projects | GPL-2.0; several; BSD-3-Clause; not checked; not checked | Read Apple's disk images on Linux while we compare macOS versions; the images are deleted at once |
 | [ShellCheck](https://github.com/koalaman/shellcheck), [actionlint](https://github.com/rhysd/actionlint) | Vidar Holen; rhysd | GPL-3.0; MIT | Check our scripts and workflows |

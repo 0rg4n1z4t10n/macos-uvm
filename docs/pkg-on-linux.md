@@ -18,7 +18,26 @@ The test app for Apple silicon comes from ubuntu-latest in 20 seconds since 25 D
 
 Ubuntu's runner has Swift 6.4.3, and its compiler can produce code for macOS. The standard library it needs for that comes with Swift's own open source toolchain for macOS (Apache-2.0, from swift.org). A program with tasks, task groups, strings and dictionaries compiles for both processors that way, with no file from Apple's SDK (run 51815677676). It hasn't run on a Mac yet.
 
-What the toolchain doesn't have is Foundation: its Swift side is only in Apple's SDK, and the open source one now asks for macOS 27. uvm uses about 30 of its types, most of them for files, addresses, JSON, programs and dates. So the Linux build gets a small `Foundation` module of our own with those types, written in Swift on the C library, and web requests go to the system's NSURLSession through a few lines of Objective-C. The sources of uvm stay as they are. uvm's tests can run on Linux against the same module.
+What the toolchain doesn't have is Foundation: its Swift side is only in Apple's SDK. The trial of 25 December (`vmm/ci/swift-macos/try.sh`, its log on the branch `vmm-logs/swift-macos`) shows how far open source takes us:
+
+| Compiled for Intel Macs on Ubuntu | Result |
+|---|---|
+| Swift's own `Darwin` additions, 200 lines of ours over zig's headers | compiles |
+| [swift-foundation](https://github.com/swiftlang/swift-foundation) 6.0.3, its smaller half (files, addresses, JSON, dates; later versions ask for macOS 15 or 27) | compiles unchanged, 70 to 104 s, kept between runs |
+| swift-collections, ArgumentParser | compile unchanged |
+| `UVMCore` | 170 errors, which come from about 25 missing types |
+| Yams | 118 errors: its C header isn't mapped yet, and it uses regular expressions and `NSNull` |
+
+What is missing, and would be ours in a module named `Foundation`:
+
+- Programs, pipes and files: `Process`, `Pipe`, `FileHandle`.
+- Web requests: `URLSession`, `URLRequest`, `HTTPURLResponse` and the delegate for downloads, over the system's NSURLSession through a few lines of Objective-C.
+- Threads: `Thread`, `NSLock`, `NSCondition`, and the few names of Dispatch that uvm uses.
+- Text: trimming, replacing and searching in strings, `CharacterSet`, `String(format:)`, `JSONSerialization`, `ISO8601DateFormatter`, `NSRegularExpression` for Yams.
+
+The sources of uvm stay as they are. uvm's tests can run on Linux against the same module.
+
+**The estimate:** a day's work at most for uvm, uvm-agent and uvm-vmm on Intel, not a week's. The compiler stops at the first kind of error, so the count will rise once before it falls. The open risk is behavior: nothing built this way has run on a Mac.
 
 `Crypto` (one SHA-256), `Compression` and `Security` (the keychain) are C interfaces with a handful of functions each: our own declarations. ArgumentParser and Yams are open source and compile from their pinned sources.
 
@@ -26,7 +45,7 @@ The Virtualization.framework backend is Objective-C underneath, so its calls mov
 
 ## Order
 
-1. **Everything but Swift**, and the PKG writer. The Swift programs come from the last Mac build as long as `Sources`, `Package.swift` and `vmm/launcher` are unchanged. 33 of the last 80 commits left them alone.
+1. **Everything but Swift**, and the PKG writer. Done on 25 December: a patch for uvm's branch, 81 s on ubuntu-latest (run 51818046965), not installed on a Mac yet. The Swift programs come from the last Mac build as long as `Sources`, `Package.swift` and `vmm/launcher` are unchanged. 33 of the last 80 commits left them alone.
 2. **uvm, uvm-agent and uvm-vmm** for Intel, with our Foundation module.
 3. **The Virtualization.framework backend**, for Apple silicon.
 
