@@ -253,7 +253,8 @@ static int boot(int argc, char **argv) {
     boot_layout l;
     make_room(&m, args.UTF8String);
     if (load(&m, args.UTF8String, 1 + arc4random_uniform(15), 0, v.map_disk, v.map_kernel, &ram, &l)) return 1;
-    printf("stage placed_in_memory %.2f\n", now_ms() - process_start_ms);
+    printf("stage loading_begins %.2f\nstage parts_open %.2f\nstage parts_placed %.2f\nstage placed_in_memory %.2f\n", load_ms[0] - process_start_ms, load_ms[1] - process_start_ms,
+           load_ms[2] - process_start_ms, now_ms() - process_start_ms);
     vm_create(&m, ram);
     printf("stage vm_created %.2f\n", now_ms() - process_start_ms);
     int r = vm_boot(&m, ram, &l, &o);

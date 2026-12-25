@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 machine plain_machine(int cpus) {
@@ -116,7 +117,10 @@ bool make_room(machine *m, const char *args) {
     return base;
 }
 
+double load_ms[3];
+
 int load(const machine *m, const char *all_args, unsigned slide, uint64_t machine_id, bool map_disk, bool map_kernel, uint8_t **ram, boot_layout *l) {
+    load_ms[0] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     NSMutableString *tree = [NSMutableString string];
     words_given g = {0};
     const char *args = take_words(@(all_args), tree, &g).UTF8String;
@@ -145,12 +149,14 @@ int load(const machine *m, const char *all_args, unsigned slide, uint64_t machin
     for (NSString *p in more_trust)
         if (!(in.trustcache = trust_merge(in.trustcache, map_file(p))).data) return fprintf(stderr, "error: %s can't be read\n", p.UTF8String), -1;
     arc4random_buf(in.seed, sizeof in.seed);
+    load_ms[1] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     *ram = mmap(NULL, m->ram_size, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0);
     if (*ram == MAP_FAILED) return -1;
     if (boot_place(m, &in, *ram, l)) {
         fprintf(stderr, "error: %s\n", l->error);
         return -1;
     }
+    load_ms[2] = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6;
     if (map_kernel && map_over(*ram + (l->kc_pa - m->ram_base), l->kc_size, in_cache(@"kernel-placed.raw"), 0)) return -1;
     uint32_t *wait = (uint32_t *)(*ram + (l->sleep_va - l->virt_base));
     if (!l->sleep_va) printf("note the wait after each nonce slot wasn't found in this kernel\n");
