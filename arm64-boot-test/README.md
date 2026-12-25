@@ -32,8 +32,8 @@ The guest's system is Apple's recovery system out of the macOS restore image, wi
 ## Buttons
 
 - **Test Drawing** starts the VM once and draws in several ways, before and after the window server's first 35 seconds. Its report is short enough to paste. **Save Whole Report** writes every line to a file.
-- **Open in the VM** opens one app. "Terminal, graphics card in its own process" lets the VM's graphics card run in its
-  newest mode.
+- **Open in the VM** opens one app. The VM's graphics card runs in a process of its own, Apple's, in its newest mode, because blurred parts of windows need that.
+  "Terminal, graphics card in the VM's own process" is the older way, to compare.
 - **Remote Session…** lets one SSH key into the test VM from outside. See below.
 - **Time Starts** is the long report with the times of many starts.
 

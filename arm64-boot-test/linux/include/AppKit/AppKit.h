@@ -59,6 +59,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 @end
 
 @interface NSView : NSResponder
+@property (getter=isHidden) BOOL hidden;
 @property NSRect frame;
 @property (readonly) NSRect bounds;
 @property (strong) CALayer *layer;
@@ -79,6 +80,7 @@ FRAMEWORK NSString *const NSDeviceRGBColorSpace, *const NSImageCompressionFactor
 - (void)cacheDisplayInRect:(NSRect)r toBitmapImageRep:(NSBitmapImageRep *)b;
 @end
 @interface NSControl : NSView
+@property (copy) NSString *stringValue;
 @property (getter=isEnabled) BOOL enabled;
 @property (strong) NSFont *font;
 @end
@@ -165,6 +167,7 @@ FRAMEWORK NSString *const NSPasteboardTypeString;
 @end
 
 @interface NSWindow : NSResponder
+@property (weak) NSView *initialFirstResponder;
 @property (readonly) NSRect frame;
 @property NSInteger level;
 @property (readonly) NSInteger windowNumber;

@@ -45,6 +45,9 @@ void save_guest_clock_rate(uint64_t hz) {
 
 #endif
 
+/* The card in a process of its own and at its newest level: only so do blurred materials draw (docs/apple-silicon/window-tests.md, D2). */
+#define CARD "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0"
+
 static int usage(void) {
     fprintf(stderr, "usage: uvm-boot-test check | report | open terminal|calculator|disk-utility|web-browser|safari | probe | fetch [URL] | tree [NODE] | prepare PROGRAM | clean\n"
                     "       uvm-boot-test boot [--log] [--cpus N] [--memory MB] [--seconds N] [--check-us N] [--args \"BOOT ARGS\"]\n"
@@ -699,7 +702,7 @@ static void end_app(const char *why, bool details) {
 
 static const struct { const char *name, *title, *json; } apps[] = {
     {"terminal", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
-    {"terminal-card", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
+    {"terminal-in-process", "Terminal", SHELL(TO_FILE("( " OPEN("Terminal") " )", "/private/tmp/s") "true")},
     {"disk-utility", "Disk Utility", SHELL(TO_FILE("( " OPEN("Disk*Utility") " )", "/private/tmp/s") "true")},
     {"calculator", "Calculator", SHELL(TO_FILE("( " OPEN("Calculator") " )", "/private/tmp/s") "true")},
     {"web-browser", "Web Browser", SHELL(TO_FILE("( " OPEN("Web*") " )", "/private/tmp/s") "true")},
@@ -732,7 +735,7 @@ static int open_app(const char *name) {
     [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": full ? @"uvm.layers=4" : @"uvm.layers=1",
                                     @"WINDOWS": @BIN "uvm-window", @"UVM_HELPERS": [beside(@"uvm-start") stringByDeletingLastPathComponent], @"PICTURE": in_cache(@"screen.png")}];
     /* The newest mode of the graphics card needs more address space than Apple's framework gives a program like this one, but not in a process of its own. */
-    if (!strcmp(name, "terminal-card")) env[@"UVM_GFX"] = @"frames=1,enableProcessIsolation=1,deviceFeatureLevel=0";
+    env[@"UVM_GFX"] = strcmp(name, "terminal-in-process") ? @CARD : @"frames=1";
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
@@ -780,12 +783,12 @@ static int open_app(const char *name) {
 
 /* What a remote session can start the VM with. "echo NAME > /private/tmp/next" in the guest picks one. */
 static const struct { const char *name, *card, *args; } remote_starts[] = {
-    {"usual", "frames=1", ""},
-    {"card", "frames=1,enableProcessIsolation=1,deviceFeatureLevel=0", ""},
+    {"usual", CARD, ""},
+    {"card-in-process", "frames=1", ""},
     {"level-2", "frames=1,deviceFeatureLevel=2", ""},
-    {"no-storage", "frames=1", " +no-storage"},
-    {"key-storage", "frames=1", " +key-storage"},
-    {"no-restore", "frames=1", " +no-restore"},
+    {"no-storage", CARD, " +no-storage"},
+    {"key-storage", CARD, " +key-storage"},
+    {"no-restore", CARD, " +no-restore"},
 };
 
 static int remote_session(NSString *key) {

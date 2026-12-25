@@ -19,7 +19,7 @@ Status in 0.0.11: **works**, **broken**, or **missing** (not built yet). The 0.0
 | # | Test | Expected | 0.0.11 | 0.0.12 |
 |---|---|---|---|---|
 | D1 | Terminal's text, colors and cursor | Same as in the guest | Works | As before |
-| D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title | Dark variant to compare: recovery lacks `VibrantLight.car` and has the dark look's files |
+| D2 | Terminal's title bar | Opaque, with the title | Broken: see-through, no title | 0.0.13 with the graphics card in a process of its own at its newest level: blurred instead of see-through, so that is the usual way from 0.0.14. Still without the material's color, because programs get the light look and recovery has only the dark one's files; and another guest window or the guest's black desktop shows in the blur |
 | D3 | Terminal's translucent body over another window | What's behind is blurred | Broken: shows through sharply. Blur and material layers suspected | As D2 |
 | D4 | Disk Utility | Whole window drawn | Broken: only the close and zoom buttons | As before |
 | D5 | Startup Disk, opened from the VM's Terminal | Whole window drawn | Broken: see-through, only the buttons | As before |
