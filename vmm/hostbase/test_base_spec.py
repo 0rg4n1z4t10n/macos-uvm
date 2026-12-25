@@ -140,7 +140,7 @@ def check(hostfs, work, daemons, what):
     for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
-    assert (got.get("/usr/libexec/rc.temporaryDataVolume") == got["/usr/libexec/rc.temporaryDataVolume.sh"]) == (what != "recovery")
+    assert got["/usr/libexec/rc.temporaryDataVolume"] == got["/usr/libexec/rc.temporaryDataVolume.sh"]
     assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"
     return len(got)
 

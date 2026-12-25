@@ -276,7 +276,7 @@ index 47afbe85..bc4589a7 100644
  clean: ; rm -rf build
  .PHONY: test clean
 diff --git a/vmm/hostbase/base-spec.sh b/vmm/hostbase/base-spec.sh
-index 0c19d0e4..25173c9f 100755
+index 0c19d0e4..9451cffc 100755
 --- a/vmm/hostbase/base-spec.sh
 +++ b/vmm/hostbase/base-spec.sh
 @@ -109,7 +109,7 @@ apple_launchd() { file /sbin/launchd | sed 's|/sbin/launchd$|/sbin/launchd.apple
@@ -288,7 +288,7 @@ index 0c19d0e4..25173c9f 100755
    mkdir -p "$work"
    for j in ${JOB:-agent net dns}; do ours+=("$here/../recovery/com.github.uvm.$j.plist"); done
    for d in LaunchDaemons LaunchAgents; do
-@@ -137,11 +137,20 @@ jobs() {
+@@ -137,18 +137,30 @@ jobs() {
    if [ -d "$root/System/Library/Templates/Data" ]; then
      # Folders that only root may look into are listed without what is in them.
      (cd "$root/System/Library/Templates/Data" && find . -type d ! -path './private/etc*' -print0 2> /dev/null || true) > "$work/folders"
@@ -307,9 +307,11 @@ index 0c19d0e4..25173c9f 100755
 +  # What programs take for recovery's system: launchd then skips the checks and mounts of a Mac's start. The link leads nowhere until it takes over.
 +  [ -e "$root/System/Library/BaseSystem" ] || [ "$what" = recovery ] || line link /System/Library/BaseSystem /private/var/run/uvm-as-recovery
    line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume.sh 755
++  # Recovery has a program under this name that starts the script; a whole macOS has none, and launchd then leaves the folders out.
++  [ -e "$root/usr/libexec/rc.temporaryDataVolume" ] || line file "$here/../recovery/datavolume.sh" /usr/libexec/rc.temporaryDataVolume 755
    line file "$here/../recovery/rc.cdrom.sh" /System/Library/Templates/Data/private/etc/rc.cdrom.sh 555
  }
-@@ -149,6 +158,7 @@ jobs() {
+ 
  line volume uvm
  # For a guest that makes the volume writable (uvm-init writable). Recovery's stays below 10 GB, from where on macOS sets a zone apart for often read files.
  line room 6144
@@ -317,7 +319,7 @@ index 0c19d0e4..25173c9f 100755
  # Folders of the system volume that lead to the Data volume.
  links() { [ "$what" = recovery ] || [ ! -f "$root/usr/share/firmlinks" ] || grep '^/usr/\|^/System/' "$root/usr/share/firmlinks"; }
  while IFS=$'\t' read -r from to; do line skip "$root$from"; done < <(links)
-@@ -185,6 +195,8 @@ done
+@@ -185,6 +197,8 @@ done
  line drop /System/Library/dyld/aot_shared_cache
  # Two Macs with the same macOS agree on this much, also when they have different versions of what follows.
  line system
@@ -925,7 +927,7 @@ index bec2ca7a..96d198db 100644
 +int hfs_clean(const char *path);
  #endif
 diff --git a/vmm/hostbase/test_base_spec.py b/vmm/hostbase/test_base_spec.py
-index b11e3913..ca83adbd 100644
+index b11e3913..600ae908 100644
 --- a/vmm/hostbase/test_base_spec.py
 +++ b/vmm/hostbase/test_base_spec.py
 @@ -46,6 +46,7 @@ def recovery(root, daemons):
@@ -936,7 +938,7 @@ index b11e3913..ca83adbd 100644
      os.makedirs(lib + "/Templates/Data/Library/Keychains")
      os.makedirs(lib + "/Templates/Data/private/var/root/deeper")
      os.chmod(lib + "/Templates/Data/private/var/root", 0)
-@@ -131,6 +132,9 @@ def check(hostfs, work, daemons, what):
+@@ -131,11 +132,15 @@ def check(hostfs, work, daemons, what):
      wanted = {"%s/LaunchDaemons/%s.plist" % (lib, label): plistlib.load(open("%s/%s.plist" % (RECOVERY, label), "rb")) for label in OURS}
      kept = {k: v for k, v in daemons.items() if not isinstance(v, dict)}
      assert cache["LaunchDaemons"] == dict(kept, **wanted), cache["LaunchDaemons"]
@@ -946,6 +948,12 @@ index b11e3913..ca83adbd 100644
      folders = got["/usr/local/uvm/folders"][1].split(b"\0")
      assert b"./Library/Keychains" in folders and b"./private/var/root" in folders and not [f for f in folders if f.startswith(b"./private/etc")], folders
      for f in (lib + "/Filesystems/apfs.fs/Contents/Resources/apfs_boot_util", "/usr/libexec/cc_fips_test"):
+         assert got[f] == (stat.S_IFREG | 0o755, b"true"), f
+     assert got["/usr/libexec/rc.temporaryDataVolume.sh"][1] == open(RECOVERY + "/datavolume.sh", "rb").read()
++    assert got["/usr/libexec/rc.temporaryDataVolume"] == got["/usr/libexec/rc.temporaryDataVolume.sh"]
+     assert got["/sbin/launchd.apple"][1] == b"apple's launchd" and got["/sbin/launchd"][1] == b"ours"
+     return len(got)
+ 
 diff --git a/vmm/hostbase/test_hfsclean.py b/vmm/hostbase/test_hfsclean.py
 new file mode 100644
 index 00000000..c113c72b
