@@ -17,7 +17,7 @@ on:
         default: "vz-boot uvm-vmm"
   push:
     branches: ['claude/**', '!claude/project-thread-41damb']
-    paths: [vmm/**, '!vmm/**/*.md', '!vmm/live/**', '!vmm/kboot/**', .github/workflows/vmm.yml]
+    paths: [vmm/ci/live-start, vmm/ci/kboot-start, vmm/ci/kboot2-start]
 
 permissions:
   contents: read
@@ -244,63 +244,53 @@ jobs:
       group: vmm-live-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
+      actions: write
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
       name: live
+      stream: channel
       dir: vmm/live
       firmware: firmware
-
-  # Before the direct boot sessions take a place in the line for a Mac: the runs in vmm/ci/gate-runs (or newer ones of their workflows
-  # on their branches) have their Macs or have ended.
-  gate:
-    name: Wait for the runs ahead
-    needs: plan
-    if: contains(needs.plan.outputs.jobs, 'kboot')
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - run: vmm/ci/gate.sh $(cat vmm/ci/gate-runs 2> /dev/null)
-        env:
-          GH_TOKEN: ${{ github.token }}
 
   # A second live session, for the direct kernel boot: vmm/kboot/NNN.sh from vmm/ci/kboot-start.
   kboot:
     name: Direct kernel boot session
-    needs: [plan, firmware, gate]
+    needs: [plan, firmware]
     if: contains(format('{0} ', needs.plan.outputs.jobs), 'kboot ')
     concurrency:
       group: vmm-kboot-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
+      actions: write
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
       name: kboot
+      stream: vmm
       dir: vmm/kboot
       firmware: firmware
       asks: '[0]'
 
-  # The same scripts on a second Mac at the same time, from vmm/ci/kboot2-start; a script tells the two apart by LIVE_NAME.
+  # The same scripts on a second Mac at the same time, with macOS 26, from vmm/ci/kboot2-start; a script tells the two apart by LIVE_NAME.
   kboot2:
     name: Direct kernel boot, second Mac
-    needs: [plan, firmware, gate]
+    needs: [plan, firmware]
     if: contains(format('{0} ', needs.plan.outputs.jobs), 'kboot2 ')
     concurrency:
       group: vmm-kboot2-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
+      actions: write
       contents: write
     uses: ./.github/workflows/mac-session.yml
     with:
       name: kboot2
+      stream: vmm
       dir: vmm/kboot
       firmware: firmware
       asks: '[0]'
+      labels: '["macos-26-intel"]'
 
   uvm-vmm:
     name: Build uvm-vmm and boot bhyve UEFI

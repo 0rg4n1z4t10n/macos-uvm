@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests how each live.sh goes on after a lost Mac, and watch-session.sh, on Linux
+# Tests how each live.sh goes on after a lost Mac, on Linux
 # with stand-ins for macOS's tools and for GitHub. Takes under a minute.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,38 +10,12 @@ tool() { cat > "$t/bin/$1"; chmod +x "$t/bin/$1"; }
 tool md5 <<< $'#!/bin/bash\nmd5sum | cut -d" " -f1'
 tool stat <<< $'#!/bin/bash\nshift 2; exec /usr/bin/stat -c "%n %s %Y" "$@"'
 for x in memory_pressure vm_stat sudo; do tool $x <<< $'#!/bin/bash\ntrue'; done
-tool gh <<'E'
-#!/bin/bash
-case "$*" in
-  *force-cancel*) echo "completed cancelled" > $FAKE/state ;;
-  */rerun*) echo "in_progress " > $FAKE/state; echo again >> $FAKE/reruns ;;
-  *jobs*) cat $FAKE/steps ;;
-  *"--jq .status") cut -d' ' -f1 $FAKE/state ;;
-  *) cat $FAKE/state ;;
-esac
-E
 export PATH=$t/bin:$PATH GIT_CONFIG_GLOBAL=$t/gitconfig
 git config --global user.name t; git config --global user.email t@example.com
 git config --global init.defaultBranch master; git config --global push.negotiate false
 git config --global url."$t/origin.git".insteadOf https://x-access-token:tok@github.com/x/y
 git config --global url."$t/origin.git/".insteadOf https://github.com/x/y
 git init -q --bare "$t/origin.git"
-
-echo 'in_progress ' > "$t/state"; echo "Scripts from x" > "$t/steps"
-git init -q "$t/quiet"; git -C "$t/quiet" commit -q --allow-empty -m x; git -C "$t/quiet" push -q "$t/origin.git" HEAD:refs/heads/vmm-logs/9-t
-( cd /tmp && LOG_URL=$t/origin.git GITHUB_REPOSITORY=x/y SILENT=3 STEP=1 RETRIES=1 timeout 20 "$here/watch-session.sh" 9 t ) > "$t/watch.out" 2>&1
-code=$?
-ok "a silent session is started again, as often as allowed" '[ "$(cat $t/reruns)" = again ] && [ $code = 1 ]'
-ok "and then given up" 'grep -q "last try" $t/watch.out'
-
-over() { # STATE STEPS: how often a run that ended this way is started again
-  mkdir "$t/over"; echo "$1" > "$t/over/state"; printf "$2" > "$t/over/steps"
-  ( cd /tmp && FAKE=$t/over GITHUB_REPOSITORY=x/y STEP=1 timeout 4 "$here/watch-session.sh" 8 t ) > /dev/null 2>&1
-  cat "$t/over/reruns" 2> /dev/null | wc -l; rm -r "$t/over"
-}
-ok "a run that never got a Mac is started again" '[ "$(over "completed failure" "Set up job\\n(no machine)\\n")" = 1 ]'
-ok "one that ran its session isn't, whatever became of the spare" '[ "$(over "completed failure" "Scripts from x\\n(no machine)\\n")" = 0 ]'
-ok "nor is one that failed or was cancelled" '[ "$(over "completed failure" "Set up job\\n")$(over "completed cancelled" "(no machine)\\n")" = 00 ]'
 
 session() {
   git clone -q -b "$name" "$t/origin.git" "$w/$1"; git -C "$w/$1" checkout -q "$first"
