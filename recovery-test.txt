@@ -1,0 +1,128 @@
+0.0.6
+base: apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: uvmdata.img holds a program signed by Apple (/bin/true); Apple's files can't be pushed
+PASS: push refuses a layer with Apple's files (apple-copy)
+base: apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+uvm: error: apple-file: layer uvmdata holds /System/Library/dyld/notes.txt, a place for Apple's files; such a layer can't be pushed
+PASS: push refuses a layer with Apple's files (dyld-path)
+base apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b ready after 8.2 s
+booting the recovery VM (vmm)
+guest shell ready after 19.3 s (macOS 26.7.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 46.6 s
+local/recovery-test:latest
+PASS: build (46.8 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  26.7.3  0 B   3.3 GiB  2026-12-25T10:49:19Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "776e3aa9573457524a0b323783fb341941c5133e4c7cd059cc426ecdb7cb7556",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "25G342",
+      "osVersion" : "26.7.3",
+      "recipe" : "92e07545d4b284e59963da280d3cfa9281f585a6dd003f842b83936891a7a604",
+      "sha256" : "a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b",
+      "size" : 1462025716
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "25G342",
+    "osVersion" : "26.7.3",
+    "version" : 1
+base apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b ready after 12.6 s
+steps 1-4 from cache
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 40.1 s
+local/recovery-test:latest
+PASS: cached rebuild (40.5 s)
+base: apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 9f257dda5917)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+layer files: /bin/hello.sh /built.txt /uvm-layer.json /uvm-session 
+PASS: push --dry-run lists the layer's files, no Apple files
+PASS: the layer holds exactly the four expected files
+PASS: nothing of a deleted file is left in the layer (marker found 0 times)
+base: apple-recovery:26.7.3@sha256:a50b68cc5e3880a598dccc0dec09d2adc9ba00e2934acff85d8d380faf1b035b (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 9f257dda5917)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+push 25% (256 MiB of 1 GiB, 0 B transferred)
+push 75% (768 MiB of 1 GiB, 1.6 MiB transferred)
+push 100% (1 GiB of 1 GiB, 3.1 MiB transferred)
+pushed ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51757930769 in 7 s
+sha256:cc11da8a824e17fa395022719b427234ce3247f24d944948ffa9d0785fce3b1f
+PASS: push to ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51757930769 (12.4 s)
+PASS: nothing of the build is left on this Mac
+pull 50% (256 MiB of 512 MiB, 1.6 MiB transferred)
+pull 100% (512 MiB of 512 MiB, 3.1 MiB transferred)
+making the recovery base (macOS ? , direct boot, needs sudo)
+pulled ghcr.io/0rg4n1z4t10n/uvm-test-recovery:ci-51757930769 (sha256:cc11da8a824e)
+PASS: pull, with the base made again from Apple's file (137.3 s)
+PASS: the pulled layer has nothing of the deleted file (marker found 0 times)
+hello from macOS 26.7.3 recovery, x86_64
+timing: image 0.01s, clone 0.02s, start (vmm) 4.47s, boot 0.02s, command 5.51s, stop 0.46s, total 10.49s
+boot timeline: kernel at +2.03s, agent started +3.91s, agent answered +4.49s (macOS 26.7.3)
+PASS: run COMMAND: exit code 7 comes back (10.6 s)
+PASS: run COMMAND: output comes back
+FAIL: the first run after build or pull waits for nothing (uvm's own preparation ? s)
+FAIL: the VM boots with the PKG's short driver list (kernel drivers: not reported)
+hello from macOS 26.7.3 recovery, x86_64
+PASS: the build step's file is in the pulled image
+shell-42
+PASS: stdin reaches the command
+hello from macOS 26.7.3 recovery, x86_64
+PASS: the layer's bin folder is on PATH (uvm-layer.json)
+rt
+PASS: run -d
+PASS: exec in the running instance
+copied 125715808 bytes to rt:/Volumes/uvmwork/node
+node v24.22.1
+PASS: the runner's signed Node answers in the VM, without launchd (2.0 s)
+copied 15 bytes to rt:/Volumes/uvmwork/cp-in.txt
+PASS: cp into the instance (its own writable disk)
+PASS: cp out of the instance
+PASS: stop through the agent (1.0 s)
+cs
+copied 125715808 bytes to cs:/Volumes/uvmwork/node
+ (exit 137)
+PASS: --code-signing-checks: Apple's programs run, the developer-signed Node is refused without Apple's services (exit 137)
+NAME  IMAGE  STATE  BOOT  CPUS  MEMORY  CREATED
