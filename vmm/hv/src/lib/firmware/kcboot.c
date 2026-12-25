@@ -621,6 +621,30 @@ clock_later(const uint8_t *kc, size_t kc_size)
 	return found > 0;
 }
 
+/*
+ * The two waits aren't all of it: clock_initialize_calendar() then asks PEGetUTCTimeOfDay() for the time, and the platform's driver waits for the
+ * clock's again (UVM_VMM_CLOCK_ASK=1 leaves it so). That one call goes to a few instructions in the unused end of the kernel's text instead, which say SECS.
+ */
+static void
+clock_from_us(const uint8_t *kc, size_t kc_size, uint32_t secs)
+{
+	/* xorl %eax, %eax; movl %eax, (%rsi); movl $secs, %eax; movq %rax, (%rdi); ret */
+	uint8_t code[] = {0x31, 0xc0, 0x89, 0x06, 0xb8, 0, 0, 0, 0, 0x48, 0x89, 0x07, 0xc3}, *call = NULL;
+	uint64_t start, end, asked, asked_end, text = 0, room = 0;
+
+	if (kc_symbol_range(kc, kc_size, kernel_header(kc), "_clock_initialize_calendar", &start, &end) &&
+	    kc_symbol_range(kc, kc_size, kernel_header(kc), "_PEGetUTCTimeOfDay", &asked, &asked_end) &&
+	    start >= KERNEL_BASE && end - KERNEL_BASE <= lowmem && end - start < 0x4000 && (room = text_end(kc, start, sizeof(code), &text)) != 0)
+		call = call_to(start, end, asked);
+	if (call != NULL) {
+		int32_t to = (int32_t)(room - (start + (uint64_t)(call - (uint8_t *)gpa(start - KERNEL_BASE)) + 5));
+		memcpy(code + 5, &secs, 4);
+		memcpy(gpa(room - KERNEL_BASE), code, sizeof(code));
+		memcpy(call + 1, &to, 4);
+	}
+	fprintf(stderr, "kcboot: the kernel %s\n", call != NULL ? "gets its first time from us" : "asks the clock's driver for the time");
+}
+
 static void
 tell_the_time(void)
 {
@@ -640,7 +664,7 @@ static char *
 ready_key(const struct stat *kc, bool drop_linkedit)
 {
 	static const char *settings[] = {"TRIM", "LINKEDIT", "KEXTS", "DROP_CLASSES", "DROP_DRIVERS", "EARLY_CLASSES", "DEFAULTS", "BOOT_FLAGS", "FRESH_MEMORY",
-	    "FRESH_TABLES", "SLIDE", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SANDBOX", "SECURE", "SKIP", "SET"};
+	    "FRESH_TABLES", "SLIDE", "FRESH_PANIC", "KEEP_KLD", "CLOCK_LATER", "CLOCK_ASK", "WHOLE_NEST", "PAGES_LATER", "PAGES_PRIORITY", "PAGE_CHUNK", "FAST_IPI", "LAZY_TIMER", "PANIC_KEXTS", "DTRACE", "SELF_TESTS", "SANDBOX", "SECURE", "SKIP", "SET"};
 	struct stat self = {0}, kexts = {0};
 	char program[4096] = "", *key = NULL;
 	size_t size = 0;
@@ -1222,6 +1246,8 @@ kcboot(void)
 		whole_nest(kc, (size_t)st.st_size);
 	if (getenv("UVM_VMM_CLOCK_LATER") != NULL && *getenv("UVM_VMM_CLOCK_LATER") == '1')
 		kept.clock_later = clock_later(kc, (size_t)st.st_size);
+	if (kept.clock_later && getenv("UVM_VMM_CLOCK_ASK") == NULL)
+		clock_from_us(kc, (size_t)st.st_size, ready == NULL ? (uint32_t)time(NULL) : 0);
 	uint32_t later = getenv("UVM_VMM_PAGES_LATER") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_LATER")) : 0;
 	uint32_t priority = getenv("UVM_VMM_PAGES_PRIORITY") != NULL ? (uint32_t)atoi(getenv("UVM_VMM_PAGES_PRIORITY")) : 0;
 	if (later > 0 || priority > 0)
