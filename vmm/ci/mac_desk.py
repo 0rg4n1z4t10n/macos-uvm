@@ -204,7 +204,7 @@ class Line:
             run = entry[0]["id"]
             if self.ahead(run, entry[1]) is not None:
                 return (-1, self.ahead(run, entry[1]), since[run])
-            return (0, since[run]) if now - since[run] >= AGE else (1, min(map(place, entry[1])), since[run])
+            return (0, since[run]) if now - since[run] >= AGE else (1, min(map(place, entry[1]), default=len(ORDER)), since[run])
         self.waiting.sort(key=rank)
 
     def asked(self, run):
