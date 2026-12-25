@@ -8,4 +8,5 @@ if ! grep -q "^runner:" /etc/master.passwd; then
   mkdir -p $h/Library && ln -sfn /uvm/root/Library/Developer $h/Library/Developer
   chown -R 501:20 $h /uvm/ 2> /dev/null
 fi
-[ -z "${1:-}" ] || exec launchctl asuser 501 su runner -c "export PATH=$PATH; $1"
+as="launchctl asuser 501"; $as true 2> /dev/null || { [ -n "${1:-}" ] || $as true; as=; }
+[ -z "${1:-}" ] || exec $as su runner -c "export PATH=$PATH; $1"
