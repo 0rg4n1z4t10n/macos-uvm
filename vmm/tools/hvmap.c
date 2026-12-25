@@ -1,12 +1,14 @@
 /* Which memory hv_vm_map takes, without a processor in the VM: blocks of 2 MB from VM_FLAGS_SUPERPAGE_SIZE_2MB, lined up in the guest's
  * memory or not, whole or in part, and as another mapping of the same memory. One line each with what every call answered.
- * Build like hvbench.c. */
+ * hvmap parts: whether a part of a mapped block can be changed. hvmap FLAGS: a block that is mapped with FLAGS first, then split.
+ * hvmap alias: blocks through a second mapping. hvmap refused: plain memory where a block was refused. Build like hvbench.c. */
 #include <Hypervisor/hv.h>
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 
@@ -71,8 +73,6 @@ static void *several(void *arg)
 }
 
 /* A mapping that no longer is the whole block can't become one large entry. */
-static int split;
-
 static void parts(void)
 {
 	uint64_t at = next;
@@ -87,19 +87,73 @@ static void parts(void)
 	printf("without its first half: 0x%x\n", (unsigned)hv_vm_unmap(at, MB));
 	printf("without the rest: 0x%x\n", (unsigned)hv_vm_unmap(at + MB, MB - 4096));
 	at = next;
-	if (map("one block, not to be used yet", block(2 * MB), 0, 2 * MB, 0) == HV_SUCCESS) {
-		hv_return_t a = hv_vm_protect(at + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE), b = hv_vm_protect(at, 2 * MB - 4096, ALL);
-		printf("in two parts: 0x%x 0x%x\n", (unsigned)a, (unsigned)b);
-		split = a == HV_SUCCESS && b == HV_SUCCESS;
-	}
-	at = next;
 	if (map("four blocks in one call", block(8 * MB), 0, 8 * MB, ALL) == HV_SUCCESS)
 		for (int i = 0; i < 4; i++)
 			printf("4 KB of number %d not executable: 0x%x\n", i, (unsigned)hv_vm_protect(at + (uint64_t)i * 2 * MB + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE));
 }
 
+/* A block that is mapped with FLAGS first, then in two parts. */
+static int split(unsigned flags)
+{
+	uint64_t at = next;
+	hv_return_t a, b;
+	char what[64];
+
+	snprintf(what, sizeof(what), "one block with flags %u", flags);
+	if (map(what, block(2 * MB), 0, 2 * MB, flags) != HV_SUCCESS)
+		return 1;
+	a = hv_vm_protect(at + 2 * MB - 4096, 4096, HV_MEMORY_READ | HV_MEMORY_WRITE);
+	b = hv_vm_protect(at, 2 * MB - 4096, ALL);
+	printf("in two parts: 0x%x 0x%x\n", (unsigned)a, (unsigned)b);
+	return a != HV_SUCCESS || b != HV_SUCCESS;
+}
+
+/* A second mapping of a block, through a memory entry, doesn't say that it is a large page. */
+static int alias(uint64_t shift, size_t size)
+{
+	uint8_t *p = block(2 * MB);
+	mach_vm_size_t whole = 2 * MB;
+	mach_vm_address_t a = 0;
+	mach_port_t entry = MACH_PORT_NULL;
+	kern_return_t kr;
+	char what[64];
+
+	if (p == NULL)
+		return 1;
+	kr = mprotect(p, 2 * MB, PROT_READ | PROT_WRITE | PROT_EXEC);
+	printf("mprotect rwx: %d\n", kr);
+	kr = mach_make_memory_entry_64(mach_task_self(), &whole, (mach_vm_address_t)p, VM_PROT_ALL, &entry, MACH_PORT_NULL);
+	printf("mach_make_memory_entry_64: %d (%s), %llu KB\n", kr, mach_error_string(kr), (unsigned long long)whole >> 10);
+	if (kr == KERN_SUCCESS)
+		kr = mach_vm_map(mach_task_self(), &a, whole, 0, VM_FLAGS_ANYWHERE, entry, 0, FALSE, VM_PROT_DEFAULT, VM_PROT_ALL, VM_INHERIT_NONE);
+	printf("mach_vm_map: %d (%s)\n", kr, mach_error_string(kr));
+	if (kr != KERN_SUCCESS)
+		return 1;
+	p[MB + 7] = 0x5a;
+	printf("the second mapping has %s\n", ((uint8_t *)a)[MB + 7] == 0x5a ? "the same memory" : "OTHER MEMORY");
+	snprintf(what, sizeof(what), "%zu KB of it, %llu KB off", size >> 10, (unsigned long long)shift >> 10);
+	return map(what, (uint8_t *)a, shift, size, ALL) != HV_SUCCESS;
+}
+
+/* Plain memory where a block was refused. */
+static void refused(void)
+{
+	uint64_t at = next;
+
+	map("one block, 1 MB off", block(2 * MB), MB, 2 * MB, ALL);
+	next = at;
+	map("plain memory there", mmap(NULL, 2 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0), MB, 2 * MB, ALL);
+	at = next;
+	uint8_t *p = block(2 * MB);
+	map("one block, 1 MB off", p, MB, 2 * MB, ALL);
+	next = at;
+	printf("%s\n", mmap(p, 2 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0) == p ? "plain memory in its place" : "NOT replaced");
+	map("and mapped there", p, MB, 2 * MB, ALL);
+}
+
 int main(int argc, char **argv)
 {
+	int failed = 0;
 	pthread_t t[4];
 	uint8_t *p, *q, *plain = mmap(NULL, 32 * MB, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
 	mach_vm_address_t a = 0;
@@ -113,7 +167,17 @@ int main(int argc, char **argv)
 	if (argc > 1 && strcmp(argv[1], "parts") == 0) {
 		parts();
 		printf("hv_vm_destroy 0x%x\n", (unsigned)hv_vm_destroy());
-		return !split;
+		return 0;
+	}
+	if (argc > 1) {
+		if (strcmp(argv[1], "refused") == 0)
+			refused();
+		else if (strcmp(argv[1], "alias") == 0)
+			failed = alias(MB, 2 * MB) | alias(0, MB) << 1 | alias(0, 2 * MB) << 2;
+		else
+			failed = split((unsigned)atoi(argv[1]));
+		printf("hv_vm_destroy 0x%x\n", (unsigned)hv_vm_destroy());
+		return failed;
 	}
 	map("plain, 32 MB", plain, 0, 32 * MB, ALL);
 	map("one block, lined up", block(2 * MB), 0, 2 * MB, ALL);
