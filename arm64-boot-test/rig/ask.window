@@ -3,3 +3,4 @@ uvm-draw metal
 uvm-draw shader
 uvm-draw window
 head -c 20000 /private/var/log/uvm-window-server.log; ps -axo pid,etime,time,command | cut -c1-120
+ioreg -w0 -l | grep -i -A25 "keystore" | cut -c1-160 | head -80; kextstat 2>/dev/null | grep -i "keystore\|VP\|sep" | cut -c1-140
