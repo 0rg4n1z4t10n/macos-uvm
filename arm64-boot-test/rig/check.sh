@@ -34,17 +34,17 @@ grep -q "+own\|+base" rig/runs && { guest/build.sh build/helpers && cp build/uvm
 grep -q "+own" rig/runs && "$T" prepare "$PWD/build/helpers/uvm-init"
 grep -q "+base" rig/runs && { time "$T" prepare-base "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; }
 grep -q "+safari" rig/runs && { df -h /; time "$T" prepare-safari "$PWD/build/helpers" | grep -v progress; ls -la ~/Library/Caches/macos-uvm-boot-test; df -h /; }
-[ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; build/helpers/uvm-draw metal shader; }
+[ "$(uname -m)" = arm64 ] && { echo "== drawing on this Mac itself"; cp build/helpers/uvm-draw "$WORK/draw"; codesign -s - -f "$WORK/draw" 2> /dev/null; "$WORK/draw" metal shader; }
 [ -s rig/look ] && { echo "== look"; bash rig/look; }
 grep -q "+net" rig/runs && { mkdir -p build/net; guest/gvproxy.sh build/net; export PATH=$PATH:$PWD/build/net; }
 names=()
 while read -r name cpus args; do
   [ -z "$name" ] && continue
-  names+=("$name"); run "$name" "$cpus" "$args" < /dev/null &
+  names+=("$name"); { run "$name" "$cpus" "$args" < /dev/null; echo "[$name ended]" >> "$WORK/$name/out.txt"; } &
+  python3 rig/follow.py "$name" "$WORK/$name/out.txt" &
   ((${#names[@]} % 2 == 0)) && wait
 done < rig/runs
 wait
-for n in "${names[@]}"; do echo "== $n"; cat "$WORK/$n/out.txt"; done
 first=${names[0]}; [ -s rig/addresses ] && { echo "== names"; python3 rig/names.py "$WORK/$first" < rig/addresses; }
 [ -s rig/find ] && { echo "== functions"; grep -E -f rig/find "$WORK/$first/symbols.txt" | sort -u | cut -c1-160 | head -150; }
 for n in "${names[@]}"; do [ -s "$WORK/$n/picture.png" ] && { echo "== picture of $n"; python3 rig/picture.py "$WORK/$n/picture.png"; rm "$WORK/$n/picture.png"; }; done
