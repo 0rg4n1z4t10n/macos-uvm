@@ -1,10 +1,11 @@
 #!/bin/bash
 # support-check.sh BUILD: does Apple's file of a build of compat/test/plan.json give a whole recovery system for Intel?
+# support-check.sh ADDRESS: the same for a whole update that isn't in the plan.
 # support-check.sh service-MAJOR: which build does Apple's recovery service give for a major version today?
 # Prints the version, the build and the SHA-256 of BaseSystem.dmg, by which uvm names a base. Nothing is kept.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-sudo mkdir -p /mnt/w; sudo chown "$(id -u)" /mnt/w; cd /mnt/w
+sudo mkdir -p /mnt/w; sudo chown "$(id -u)" /mnt/w; cd /mnt/w; rm -rf ./*
 case $1 in
   service-*)
     # The boards that uvm asks with (Sources/UVMCore/AppleRecovery.swift): BOARD SERIAL OS
@@ -18,6 +19,7 @@ case $1 in
 BOARDS
     )
     source=$(jq -n --arg b "$2" --arg m "$3" --arg o "$4" '{kind: "recovery", board: $b, mlb: $m, os: $o}') ;;
+  https://*) source=$(jq -n --arg u "$1" '{kind: "update", url: $u}') ;;
   *) source=$(jq -c --arg b "$1" '.[]|select(.build==$b)|.source' "$here/../test/plan.json") ;;
 esac
 url=$(jq -r '.url // ""' <<< "$source")
