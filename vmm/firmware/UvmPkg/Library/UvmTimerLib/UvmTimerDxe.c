@@ -1,7 +1,7 @@
 /** @file
   The TSC frequency for DXE modules: from SEC's HOB, or detected once per module.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/UvmPlatform.h>

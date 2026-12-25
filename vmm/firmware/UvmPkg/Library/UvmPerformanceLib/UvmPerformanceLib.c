@@ -4,7 +4,7 @@
   GUID as the value (0 for images that don't come from a firmware volume).
   fwmarks.py turns the marks into a table.
 
-  SPDX-License-Identifier: BSD-2-Clause-Patent
+  SPDX-License-Identifier: Apache-2.0
 **/
 #include <PiDxe.h>
 #include <Guid/ExtendedFirmwarePerformance.h>

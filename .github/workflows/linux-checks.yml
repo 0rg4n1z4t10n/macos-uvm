@@ -38,6 +38,7 @@ jobs:
           vmm/ci/test-session.sh > "$RUNNER_TEMP/1" 2>&1 & pids+=($!)
           { python3 vmm/ci/test_mac_desk.py && python3 vmm/hosts/test_others.py; } > "$RUNNER_TEMP/2" 2>&1 & pids+=($!)
           vmm/bench/test.sh > "$RUNNER_TEMP/3" 2>&1 & pids+=($!)
+          python3 vmm/ci/check/test_licences.py > "$RUNNER_TEMP/3" 2>&1 & pids+=($!)
           code=0
           for pid in "${pids[@]}"; do wait "$pid" || code=1; done
           cat "$RUNNER_TEMP"/[0-9]

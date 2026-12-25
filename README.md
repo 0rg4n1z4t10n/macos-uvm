@@ -121,3 +121,6 @@ Layout: `Sources/UVMCore` (store, manifests, OCI, agent protocol; portable),
 `Sources/UVMVirtualization` (VM lifecycle, install, build; macOS),
 `Sources/uvm` (CLI), `Sources/uvm-agent` (guest agent, vsock port 7070),
 `runner/` (uvm-runner, Go), `docs/` (design notes).
+
+[docs/credits.md](docs/credits.md) lists the open source and research that this
+project is built on or learned from.
