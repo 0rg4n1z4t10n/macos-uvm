@@ -1,0 +1,66 @@
+== 114
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+In architecture: x86_64
+1
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 82 s:  "disk": {"vol
+base/secure-base
+ROW s1             4.53 4.67 4.63 | guest: start 4.204958 process-1 3.414268 init 3.574919 mounted 4.208609 services 4.220316 data 4.257281 agent start 4.277188 listen 4.285844 now 4.289012
+kcboot: UVM_VMM_SECURE=1: SIP on but for system files, code signing decided by AMFI, no network driver change; a base made without mkbase.sh's SECURE=1 keeps its own changes (docs/boot-decisions.md)
+kcboot: kext list 222462 bytes, was 4326396 (27 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+GUEST s1 System Integrity Protection status: unknown (Custom Configuration).
+GUEST s1 serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 uvm.net=0 uvm.launchd=1 uvm.clock=1798174492977
+GUEST s1 web after 40 tries: 000 0.013409
+GUEST s1 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384 	inet 127.0.0.1 netmask 0xff000000 gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280 stf0: flags=0<> mtu 1280 
+GUEST s1 . .. com.apple.smb.server.plist preferences.plist 
+GUEST s1 No network information 
+GUEST s1   subKey [2] = Setup:   subKey [3] = State:/Network/Global/DNS   subKey [4] = State:/Network/Interface   subKey [5] = State:/Network/Interface/lo0/IPv4   subKey [6] = State:/Network/Interface/lo0/IPv6   subKey [7] = State:/Network/Interface/lo0/LinkQuality   subKey [8] = State:/Network/MulticastDNS   subKey [9] = State:/Network/PrivateDNS   subKey [10] = State:/Network/mDNSResponder/DebugState 
+GUEST s1 # # macOS Notice # 
+GUEST s1 /bin/sh: line 7:   672 Killed: 9               /private/tmp/$p
+GUEST s1 ent status 137
+GUEST s1 /bin/sh: line 7:   673 Segmentation fault: 11  /private/tmp/$p
+GUEST s1 rt status 139
+SERIAL s1 com.apple.xpc.launchd|2026-12-25 04:55:58.907790 (system/com.apple.mDNSResponderHelper.reloaded [535]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+SERIAL s1 com.apple.xpc.launchd|2026-12-25 04:55:58.943143 (system/com.apple.mDNSResponderHelper.reloaded [535]) <Notice>: internal event: INIT, code = 0
+SERIAL s1 com.apple.xpc.launchd|2026-12-25 04:55:59.150045 (system) <Warning>: failed lookup: name = com.apple.PowerManagement.control, flags = 0x9, requestor = mDNSResponder[534], error = 3: No such process
+SERIAL s1 com.apple.xpc.launchd|2026-12-25 04:55:59.325972 (system) <Warning>: failed lookup: name = com.apple.PowerManagement.control, flags = 0x9, requestor = mDNSResponder[534], error = 3: No such process
+SERIAL s1 AMFI: '/System/Volumes/Data/private/tmp/ent' is adhoc signed.
+SERIAL s1 AMFI: code signature validation failed.
+SERIAL s1 AMFI: bailing out because of restricted entitlements.
+SERIAL s1 AMFI: When validating /System/Volumes/Data/private/tmp/ent:
+SERIAL s1 mac_vnode_check_signature: /System/Volumes/Data/private/tmp/ent: code signature validation failed fatally: When validating /System/Volumes/Data/private/tmp/ent:
+SERIAL s1 proc 672: load code signature error 4 for file "ent"
+SERIAL s1 AMFI: '/System/Volumes/Data/private/tmp/rt' is adhoc signed.
+SERIAL s1 AMFI: code signature validation failed.
+ROW d1             4.53 4.63 4.58 | guest: start 3.915351 process-1 3.223640 init 3.386332 mounted 3.918232 services 3.932611 data 3.968442 net 6.106 agent start 3.973767 listen 3.978302 now 3.998728
+kcboot: kext list 222462 bytes, was 4326396 (32 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+GUEST d1 System Integrity Protection status: unknown (Custom Configuration).
+GUEST d1 serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 amfi_get_out_of_my_way=1 uvm.clock=1798174585660
+GUEST d1 web after 1 tries: 200 1.023373
+GUEST d1 lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384 	inet 127.0.0.1 netmask 0xff000000 gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280 stf0: flags=0<> mtu 1280 en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500 	inet 192.168.65.2 netmask 0xffffff00 broadcast 192.168.65.255 
+GUEST d1 
+GUEST d1 nwi_state: registration failed (9) No network information 
+GUEST d1 
+GUEST d1 nameserver 192.168.65.1 
+GUEST d1 ent status 0
+GUEST d1 /bin/sh: line 7:    54 Segmentation fault: 11  /private/tmp/$p
+GUEST d1 rt status 139
+SERIAL d1 calling mpo_policy_init for AMFI
+SERIAL d1 Security policy loaded: Apple Mobile File Integrity (AMFI)
+SERIAL d1 AMFI: Booted in a VM
+SERIAL d1 AssertMacros: data (value: 0x0), 'disable-transport-rm' property not found, file: /AppleInternal/Library/BuildRoots/4~CakMugCSDJ-mX_8dlcsc4_sMM5Gd3jFBNw-i9Js/Library/Caches/com.apple.xbs/Sources/Apple
+SERIAL d1 no external trust caches found (segment length is zero)
+SERIAL d1 AMFI: unable to obtain local signing public key from AKS: e00002bc
+SERIAL d1 AMFI: developer mode is force enabled on this platform
+SERIAL d1 AMFI: finished: 1 1
+SERIAL d1 ASP: AMFI pointer initialized
+SERIAL d1 AMFI: [non-fatal] unable to accelerate context: uvm-net-555549443ef965d70ba53e12b24d4f564dc53520 | 245
+SERIAL d1 Forcing CS_RUNTIME for hardened entitlement
+SERIAL d1 AMFI: [non-fatal] unable to accelerate context: ent-5555494454e5c569ef4b45b0b933cbace21dd2fe | 245
+[exit 127 after 263 s]

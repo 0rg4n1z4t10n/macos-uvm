@@ -1,0 +1,76 @@
+== 115
+make: `build/hostfs' is up to date.
+ProductName:		macOS ProductVersion:		15.8.3 BuildVersion:		24H241 
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 72 s:  "disk": {"vol
+netkey old: 0 k-old.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+netkey new: 0 k-new.kc: 2 checks accept com.apple.security.uvm-names-network-interfaces too
+netkey: the same collection
+ROW old1           1.67 1.74 1.70 | guest: start 1.387598 process-1 1.176404 init 1.266328 mounted 1.389929 services 1.399555 data 1.426762 net 1.519 agent start 1.430250 listen 1.433857 now 1.441166
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+ROW new1           1.60 1.65 1.61 | guest: start 1.292239 process-1 1.063975 init 1.176032 mounted 1.294227 services 1.301690 data 1.327780 net 1.445 agent start 1.330728 listen 1.334138 now 1.337449
+kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+kcboot: no __LINKEDIT in memory (2 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+new2: not started
+another VM is still running, not starting a second one
+ROW new2           - - - | guest: agent 
+grep: vm-new2/vmm.err: No such file or directory
+last lines of new2:
+tail: vm-new2/serial.log: No such file or directory
+grep: vm-new2/vmm.err: No such file or directory
+old2: not started
+another VM is still running, not starting a second one
+ROW old2           - - - | guest: agent 
+grep: vm-old2/vmm.err: No such file or directory
+last lines of old2:
+tail: vm-old2/serial.log: No such file or directory
+grep: vm-old2/vmm.err: No such file or directory
+old3: not started
+another VM is still running, not starting a second one
+ROW old3           - - - | guest: agent 
+grep: vm-old3/vmm.err: No such file or directory
+last lines of old3:
+tail: vm-old3/serial.log: No such file or directory
+grep: vm-old3/vmm.err: No such file or directory
+new3: not started
+another VM is still running, not starting a second one
+ROW new3           - - - | guest: agent 
+grep: vm-new3/vmm.err: No such file or directory
+last lines of new3:
+tail: vm-new3/serial.log: No such file or directory
+grep: vm-new3/vmm.err: No such file or directory
+kcboot lines 1 differ:
+1c1
+< kcboot: 125 kexts left out (1 ms)
+---
+> kcboot: 125 kexts left out (0 ms)
+5,6c5,6
+< kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+< kcboot: no __LINKEDIT in memory (3 ms)
+---
+> kcboot: kext list 222462 bytes, was 4326396 (22 ms)
+> kcboot: no __LINKEDIT in memory (2 ms)
+kcboot lines 2: the same
+kcboot lines 3: the same
+kcboot: 125 kexts left out (1 ms)
+kcboot: 30 s in IOKitInitializeTime: 0 on the stack, 1 in registers
+kcboot: 320 KB of the kernel's start stay in memory
+kcboot: kernel collection at 0x100000-0x32bb000, boot_args at 0x32bb000, 7 memory ranges, device tree 2520 bytes
+kcboot: kext list 222462 bytes, was 4326396 (24 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: page chunk found 2 times, now 16 MB
+kcboot: pmap_init's zeroing found 1 times, taken out
+kcboot: preheat_min_bytes = 262144
+kcboot: size of the library cache's region in vm_shared_region_enter: 0 times
+kcboot: size of the library cache's region in vm_shared_region_lookup: 1 times
+kcboot: the check of the library cache's signature is on
+kcboot: the panic buffer isn't zeroed any more in 2 places
+kcboot: the remaining pages are freed 5000 ms later, by a thread of their own
+kcboot: the wait for the clock's driver taken out
+kcboot: vm_page_bucket_count = 131072
+kcboot: wait before interrupts between processors found 1 times, taken out
+[exit 0 after 496 s]
