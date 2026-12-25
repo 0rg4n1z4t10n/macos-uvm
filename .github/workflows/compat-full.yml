@@ -1,0 +1,23 @@
+name: What all of macOS weighs
+
+# Sizes and folders in Apple's whole updates, on Linux; compat/ci/full-facts.py.
+on:
+  push:
+    branches: ['claude/**']
+    paths: [compat/ci/full-facts.py, .github/workflows/compat-full.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  facts:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['11.0.1', '11.7.11', '12.0.1', '12.7.6', '13.0', '13.7.8', '14.0', '14.8.10', '15.0', '15.8.5', '26.0', '26.7.5']
+    name: macOS ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u compat/ci/full-facts.py ${{ matrix.version }}
