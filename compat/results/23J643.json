@@ -2,18 +2,29 @@
  "version": "14.8.10",
  "build": "23J643",
  "source": "installer",
- "when": "2026-12-25T08:11:42Z",
+ "when": "2026-12-25T08:22:55Z",
  "passed": false,
  "boots": [
   {
    "checks": {
     "boot": {
      "ok": false,
-     "detail": "not ready after 40 s"
+     "detail": "not ready after 60 s"
     }
    },
    "times": {}
   }
  ],
- "settings": "default"
+ "settings": "every kernel change off",
+ "default": [
+  {
+   "checks": {
+    "boot": {
+     "ok": false,
+     "detail": "not ready after 60 s"
+    }
+   },
+   "times": {}
+  }
+ ]
 }
