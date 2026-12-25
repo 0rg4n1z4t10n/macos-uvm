@@ -6,7 +6,7 @@ cc -O2 -Wall -Wextra -o "$B/uvm-start" "$W/vmm/tools/uvm-start.c" || exit 1
 guard
 "$B/get-basesystem.sh"
 SECURE=1 "$B/mkbase.sh" base > mkbase.log 2>&1; grep -a "made in" mkbase.log | cut -c1-80; ls base/secure-base || { tail -20 mkbase.log; exit 1; }
-grep -c . base/jobs/jobs.txt; grep -v DISABLED base/jobs/jobs.txt | cut -c1-110
+cat base/kernel-origin; grep -c . base/jobs/jobs.txt; grep -v DISABLED base/jobs/jobs.txt | cut -c1-110
 export NET=1
 cat > checks.sh <<'C'
 echo "pid1 $(ps -p 1 -o comm= 2>&1)"; csrutil status 2>&1 | head -1; sysctl -n kern.bootargs
