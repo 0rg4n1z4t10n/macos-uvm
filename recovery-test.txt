@@ -1,0 +1,93 @@
+0.0.5
+making the recovery base (macOS ? , direct boot, needs sudo)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 142.0 s
+booting the recovery VM (vmm)
+guest shell ready after 152.8 s (macOS 15.8.3)
+step 1: copy hello.sh to /Volumes/uvmdata/bin/hello.sh
+step 2: run chmod 755 bin/hello.sh && bin/hello.sh > built.txt
+step 3: run i=0; while [ $i -lt 20000 ]; do printf 'UVM-DEL%sMARKER %d\n' ETED- $i; i=$((i + 1)); done > scratch.txt && sync
+step 4: run rm scratch.txt && sync
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 169.0 s
+local/recovery-test:latest
+PASS: build (169.1 s)
+IMAGE                       MACOS   DISK  ON DISK  CREATED
+local/recovery-test:latest  15.8.3  0 B   3.0 GiB  2026-12-25T05:09:48Z
+{
+  "config" : {
+    "agent" : true,
+    "arch" : "amd64",
+    "base" : {
+      "changed" : [
+        "libnetwork"
+      ],
+      "files" : "1a8db61ad963d505620c8f386427d7c120576247a06bc4a8510700326098fc50",
+      "kind" : "apple-recovery",
+      "layout" : "hfs-kcboot",
+      "osBuild" : "24H241",
+      "osVersion" : "15.8.3",
+      "recipe" : "d360f224443875dd6e8d2b2a78bdf7bfe4106beb508ec50b1b5faaa30df2480d",
+      "sha256" : "54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903",
+      "size" : 1338634905
+    },
+    "cpuCount" : 4,
+    "defaultUser" : "root",
+    "diskSize" : 0,
+    "disks" : [
+      {
+        "name" : "uvmdata",
+        "readOnly" : true,
+        "size" : 1073741824
+      }
+    ],
+    "display" : {
+      "height" : 800,
+      "pixelsPerInch" : 72,
+      "width" : 1280
+    },
+    "labels" : {
+
+    },
+    "memorySize" : 4294967296,
+    "os" : "darwin",
+    "osBuild" : "24H241",
+    "osVersion" : "15.8.3",
+    "version" : 1
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 6.8 s
+steps 1-4 from cache
+layer uvmdata made anew from its files
+built local/recovery-test:latest in 18.1 s
+local/recovery-test:latest
+PASS: cached rebuild (18.2 s)
+base: apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 (each Mac makes it from Apple's file; not pushed)
+layer files (no file of the base's, nothing under System/Library or dyld):
+disk uvmdata: 4 files
+  /bin/hello.sh (100 bytes, sha256 0707432f9b26)
+  /built.txt (41 bytes, sha256 cada9d35571c)
+  /uvm-layer.json (16 bytes, sha256 79e1edf94c61)
+  /uvm-session (0 bytes, sha256 e3b0c44298fc)
+dry run: nothing uploaded
+layer files: /bin/hello.sh /built.txt /uvm-layer.json /uvm-session 
+PASS: push --dry-run lists the layer's files, no Apple files
+PASS: the layer holds exactly the four expected files
+PASS: nothing of a deleted file is left in the layer (marker found 0 times)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 5.1 s
+booting the recovery VM (vmm)
+guest shell ready after 14.1 s (macOS 15.8.3)
+step 1: run mkdir -p bin && cp /usr/bin/true bin/true
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-4578 /Users/runner/Library/Application Support/macos-uvm/tmp/build-99d646ce/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-4578 /Users/runner/Library/Application Support/macos-uvm/tmp/build-99d646ce/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-4578 /Users/runner/Library/Application Support/macos-uvm/tmp/build-99d646ce/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems
+uvm: error: not-found: image local/refused-apple-copy:latest not found
+FAIL: push refuses a layer with Apple's files (apple-copy)
+base apple-recovery:15.8.3@sha256:54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903 ready after 8.4 s
+data disk from cache
+booting the recovery VM (vmm)
+guest shell ready after 11.8 s (macOS 15.8.3)
+step 1: run mkdir -p System/Library/dyld && echo ours > System/Library/dyld/notes.txt
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-5283 /Users/runner/Library/Application Support/macos-uvm/tmp/build-1f150cf9/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-5283 /Users/runner/Library/Application Support/macos-uvm/tmp/build-1f150cf9/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems; trying again
+uvm: error: hdiutil attach -readonly -nobrowse -noverify -owners on -imagekey diskimage-class=CRawDiskImage -mountpoint /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/uvm-layer-5283 /Users/runner/Library/Application Support/macos-uvm/tmp/build-1f150cf9/disks/uvmdata.img failed (status 1): hdiutil: attach failed - no mountable file systems
+uvm: error: not-found: image local/refused-dyld-path:latest not found
+FAIL: push refuses a layer with Apple's files (dyld-path)
+not pushing: an earlier check failed
