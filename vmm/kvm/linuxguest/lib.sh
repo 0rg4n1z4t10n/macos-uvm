@@ -240,6 +240,15 @@ net_http() {
 	[ -n "$got" ]
 }
 
+# busybox's TLS to a few sites through gvproxy.
+net_https() {
+	bad=0
+	for u in https://github.com/ https://api.github.com/ https://www.google.com/ https://archive.ubuntu.com/; do
+		if wget -q -T 10 -O /dev/null "$u" 2> /tmp/err; then echo "$u ok"; else echo "$u: $(tr '\n' ' ' < /tmp/err)"; bad=1; fi
+	done
+	[ $bad = 0 ]
+}
+
 # TCP to the host's own address and to gvproxy's way to the host (192.168.127.254), where the host listens on PORT, is
 # refused; linuxguest.sh checks on its side that nothing arrived. (UDP: vmm/net/test/run.sh, as busybox's nc has no -u.)
 net_refused() { # host-address port

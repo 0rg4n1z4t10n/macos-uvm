@@ -134,7 +134,7 @@ threading.Thread(target=tcp, daemon=True).start(); udp()
 PY
 		pids+=($!)
 		network=(-s "6,virtio-tap,unixgram=$sockets/net.sock")
-		arguments+=" uvm.usernet=1 uvm.hostip=$hostip uvm.refport=$refport"
+		arguments+=" uvm.usernet=1 uvm.hostip=$hostip uvm.refport=$refport uvm.echoport=$port uvm.netlocal=${UVM_NET_LOCAL:-0}"
 	elif [ -n "$tap" ]; then
 		if ! ip link show "$tap" > /dev/null 2>&1; then
 			as_root=()

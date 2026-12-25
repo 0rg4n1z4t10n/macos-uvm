@@ -78,7 +78,13 @@ if [ -n "$usernet" ]; then
 	check net-github 30 net_github
 	check net-http 120 net_http
 	check net-runner 120 net_runner
-	check net-refused 40 net_refused "$hostip" "$refport"
+	if [ "$netlocal" = 1 ]; then
+		check net-echo 40 tool echo tcp:$hostip:$echoport 8000000 4
+		check net-echo-small 40 tool echo tcp:$hostip:$echoport 1000 40
+		check net-https 40 net_https
+	else
+		check net-refused 40 net_refused "$hostip" "$refport"
+	fi
 elif [ -n "$net" ]; then
 	ip link set eth0 up
 	ip addr add ${address:-10.0.2.15}/24 dev eth0
