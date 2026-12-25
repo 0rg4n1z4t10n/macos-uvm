@@ -37,7 +37,7 @@ ios_cache() {
   local p; p=$(ios_cache_folder); [ -n "$p" ] || return 0
   line tree "$p" "/caches/dyld/$(basename "$(dirname "$p")")/com.apple.CoreSimulator.SimRuntime.$IOS_ID.$IOS_BUILD" all
 }
-guest_scripts() { local p; for p in "$T"/../guest/*; do line file "$p" "$1/${p##*/}" 755; done; }
+guest_scripts() { local p; for p in "${2:-$T/../guest}"/*; do line file "$p" "$1/${p##*/}" 755; done; }
 # base_extra NAME PART...: changes to recovery's system, mounted at ROOT; mkmap.sh says what the parts are. NAME (a full
 # path) begins the names of files that the lines refer to, so they have to stay.
 base_extra() {
@@ -61,7 +61,9 @@ base_extra() {
       done < "$T/../added.txt"
       grep '^/Library/Apple/' "$T/../added.txt" > "$name.links"; line file "$name.links" /usr/local/uvm/xcode-links 644
       line link /Applications/Xcode.app /uvm/Xcode.app ;;
-    files) base_extra "$name" added | tail -n +2; guest_scripts /usr/local/uvm ;;
+    files) base_extra "$name" added | tail -n +2; 
+      # a copy, as a map's files must not change while a VM uses it
+      rm -rf "$name.guest"; cp -R "$T/../guest" "$name.guest"; guest_scripts /usr/local/uvm "$name.guest" ;;
     *) echo "$what?" >&2; return 64 ;;
   esac; done
 }
