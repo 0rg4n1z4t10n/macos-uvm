@@ -21,7 +21,7 @@ begins() { # ITEM
 
 save() { # BUILD
   local work f; work=$(mktemp -d)
-  { echo "run $GITHUB_RUN_ID, $(sw_vers -productVersion), $(sysctl -n machdep.cpu.brand_string)"; echo "== log"; tail -c 6000 "out/results/$1.log"
+  { echo "run $GITHUB_RUN_ID, $(sw_vers -productVersion), $(sysctl -n machdep.cpu.brand_string)"; echo "== log"; tail -c 12000 "out/results/$1.log"
     for f in "out/results/$1".*serial.log "out/results/$1".*vmm.err; do
       [ -s "$f" ] || continue
       printf '\n== %s\n' "${f##*/}"; LC_ALL=C tr -cd '\11\12\40-\176' < "$f" | cut -c1-400 > "$work/part"

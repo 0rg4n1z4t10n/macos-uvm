@@ -148,6 +148,8 @@ def check(vm, build, base, env, folder, limit, steps=CHECKS):
         times["name"] = vm.since()
         answers.append(out)
         if "lookup (" not in out:
+            # For the log: what the guest's own programs say of the network.
+            vm.guest("cat /var/run/uvm-*.txt /etc/resolv.conf; ifconfig -a; netstat -rn; netstat -i; ps ax; true", 30)
             raise Failed("no address: " + out[:200])
 
     def web():
