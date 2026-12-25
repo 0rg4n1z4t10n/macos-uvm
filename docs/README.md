@@ -9,3 +9,4 @@
 - [spec/manifest.md](spec/manifest.md): the `uvm.yaml` image manifest and a proposed lock file.
 - [spec/oci-image.md](spec/oci-image.md): how a VM is stored in an OCI registry.
 - [spec/agent-protocol.md](spec/agent-protocol.md): the vsock protocol between host and guest agent.
+- [journey/](journey/README.md): the history of the project from its first day: timeline, chapters, dead ends, open questions.

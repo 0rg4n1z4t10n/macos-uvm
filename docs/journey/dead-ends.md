@@ -66,6 +66,6 @@ What led nowhere, and what we believed until something disproved it. Boot settin
 ## What they have in common
 
 1. **One start proves nothing** on machines that differ by a factor of two. The false gains nearly all came from single starts or from comparing across Macs.
-2. **A dump beats a guess.** The two longest hunts, the direct boot and the 30 s of black, ended within minutes of seeing who waits or who calls.
+2. **A dump beats a guess.** The two longest hunts, the direct boot and the 30 s of black, ended once we saw who waits and who calls.
 3. **Look for your own mistake first**: old builds, leftover processes, labels in the wrong order, old scripts.
 4. **A stop that looks like speed's enemy may be somebody's safety net.** The 30 s timer was one: without it the screen would have stayed black for ever.

@@ -3,7 +3,7 @@
 From 77 s to under 2 s on GitHub's Intel Macs, 23 December 20:00 to 25 December 14:00 UTC.
 Every setting with its reasons and logs is in [boot-decisions.md](../../boot-decisions.md); this is the story and the order.
 
-**What is counted:** from the start of the VMM to the answer to the first command. The first answer from a web server is tracked separately.
+**What is counted:** from the start of the VMM to the answer to the first command. The first answer from a web server is tracked separately. Logs up to about noon on 24 December count from the command that starts the VM, which is 0.05 to 0.4 s more; the same start can therefore appear with two figures (`106.log`: 2.01 s this way, 2.07 the other).
 
 ## The way down
 
@@ -19,7 +19,7 @@ Every setting with its reasons and logs is in [boot-decisions.md](../../boot-dec
 | 14:30 | HFS+ root, process 1 without libraries, everything together | 4.0 s, 5.8 for the defaults of that hour | 4, `071.log` |
 | 18:41 | 132 drivers left out, fewer pages used | 2.4 s on a quick Mac, 2.6 and 3.0 on an ordinary one | 4, `509.log`, `512.log`, `513.log` |
 | 21:18 | Hashes for code only, a shorter list of files to read ahead | **1.8 s** (1.77 to 1.79) on a quick Mac; 3.6 on a slower one | 4, `096.log`; `094.log` |
-| 25 Dec 03:35 | Six smaller cuts in the kernel | 2.07 s middle (1.62 to 2.23) | 5, `106.log` |
+| 25 Dec 03:35 | Six smaller cuts in the kernel | 2.01 s middle (1.59 to 2.18) | 5, `106.log` |
 
 The rows come from different Macs, so the steps are only roughly comparable. The gain of each change below was measured in turns on one Mac wherever that was possible.
 

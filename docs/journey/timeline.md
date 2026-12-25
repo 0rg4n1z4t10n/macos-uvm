@@ -93,7 +93,7 @@ Times are UTC. How the marks in the last column are meant is in [README.md](READ
 | 01:41 | The owner allows switching off checks inside the VM, as long as each can be switched on again | | docs/boot-decisions.md, S1 to S14 |
 | 02:32 | First full round trip: build, push, pull, run | build 179 s, push 8 s, pull 96 s | run 51699883635, log |
 | 03:08 | **Release 0.0.5: the fast start for Intel** | 2.7 to 4.1 s in its test | release v0.0.5, run 51709850428 |
-| 03:35 | New defaults, five starts | 2.07 s median (1.62 to 2.23) | `106.log` on 51711202870-kboot |
+| 03:35 | New defaults, five starts | 2.01 s median from the VMM's start (1.59 to 2.18); 2.07 from the command that starts it | `106.log` on 51711202870-kboot |
 | 04:05 | **Apple silicon with the real base, disk, layers and network** | first command 0.141 s, web page 0.60 s, 45 of 45 | M5 Max, boot test 0.0.7 |
 | 04:12 | An iOS app's unit tests pass inside recovery | 4 of 4; build 111 s, tests 87 s | `623.log` on 51673501263-xcode |
 | 04:18 | A VM started from the Mac's own files | 2.76 s with the host's kernel | `010.log` on 51673436211-hostbase |

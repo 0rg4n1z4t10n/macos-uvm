@@ -1,10 +1,26 @@
 # The journey of macos-uvm
 
+In three days, 23 to 25 December 2026, from an empty repository to macOS that starts from nothing and answers its first command in **1.8 s on a quick one of GitHub's Intel Macs**, 2 to 5 s on the others, and in **0.14 s on an M5 Max**, with images in a registry, versions from 10.8 to 26, developer tools, an iPhone simulator, a real GitHub Actions job and Terminal in a window of the Mac.
+
 The history of this project from its first day, kept as the base for a write-up: what was tried, what happened, what was wrong, what fixed it and how that was shown.
 
 - [timeline.md](timeline.md): one line for each milestone, with its time, source and figure
 - [runs.md](runs.md): the runs that matter, with their key lines, because GitHub deletes run logs after a while
-- Chapters: [chapters/](chapters/)
+- Chapters:
+  1. [First boot: a VMM of our own, and firmware](chapters/01-first-boot.md)
+  2. [Direct boot: the VMM starts Apple's kernel itself](chapters/02-direct-boot.md)
+  3. [A kernel of our own](chapters/03-own-kernel.md)
+  4. [Boot time, step by step](chapters/04-boot-time.md)
+  5. [Recovery as the base, and layers on top](chapters/05-recovery-and-layers.md)
+  6. [Images, the registry and the command line](chapters/06-images-and-registry.md)
+  7. [A VM from the Mac's own files](chapters/07-from-host.md)
+  8. [Every macOS from 10.8 to 26](chapters/08-older-macos.md)
+  9. [Making applications work: tools, browsers, Xcode](chapters/09-tools-and-xcode.md)
+  10. [A real GitHub Actions job in our VM](chapters/10-runners.md)
+  11. [Apple silicon: 0.14 s, and windows](chapters/11-apple-silicon.md)
+  12. [A shell in the VM on the owner's Mac](chapters/12-remote-session.md)
+  13. [Working with few Macs](chapters/13-few-macs.md)
+- [data/](data/): every timed VM start and every workflow run, as tables
 - [dead-ends.md](dead-ends.md): ways that led nowhere and guesses that were wrong, with what disproved them
 - [open-questions.md](open-questions.md): what nobody has explained or checked yet
 - [notes/](notes/): short notes that a work stream writes when it finds something new

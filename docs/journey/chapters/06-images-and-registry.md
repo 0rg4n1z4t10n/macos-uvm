@@ -44,4 +44,4 @@ Fourteen hours lie between 0.0.5 and 0.0.6. The package was ready at noon; it wa
 
 The repository was opened without one. On 25 December the owner put all their projects under Apache-2.0, with other licences only on the files that need them. An audit followed: every file that isn't Apache-2.0 is named with its source, a check keeps that list right, and a configuration without any licence was replaced by our own. What helped us is in [credits.md](../../credits.md); code under the GPL was read, not copied.
 
-Sources: [docs/releases/](../../releases/), [runs.md](../runs.md), the tool stream's notes.
+Sources: [docs/releases](https://github.com/0rg4n1z4t10n/macos-uvm/tree/master/docs/releases), [runs.md](../runs.md), the tool stream's notes.
