@@ -13,7 +13,8 @@ Measured from every GitHub Actions run of this repository between 2026-12-23 00:
 | Firmware, OpenCore, edk2 variants | Linux |
 | Portable Swift core, registry round trip, Go runner | Linux |
 | uvm-vmm's devices, our own kernel | Linux with KVM (separate work, in progress) |
-| Swift app, PKG, signing | Mac |
+| The test app for Apple silicon, its signature and DMG | Linux |
+| uvm in Swift, its PKG | Mac; plan for Linux in `pkg-on-linux.md` |
 | Booting macOS, boot times, Xcode | Mac |
 
 ## Where Mac time goes

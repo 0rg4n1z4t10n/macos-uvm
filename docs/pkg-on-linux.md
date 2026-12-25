@@ -1,0 +1,41 @@
+# Building uvm's PKG on Linux
+
+The test app for Apple silicon comes from ubuntu-latest in 20 seconds since 25 December 2026. This is the plan for uvm's PKG, so that test builds need no Mac.
+
+## What is in the PKG
+
+| Part | Made of | On Linux |
+|---|---|---|
+| `uvm-vmm-core`, `uvm-start`, `apfs-volumes`, `smc-osk`, the guest's and host base's programs | C, for Hypervisor, vmnet, IOKit and CoreFoundation | zig with our own declarations, as in the test app. `vmm/ci/check.sh` already compiles them there on every push |
+| `uvm-runner` | Go | already cross-compiled |
+| Firmware, `opencore.img` | EDK II, OpenCore, a FAT disk | the firmware already comes from Linux; the FAT disk needs a writer in place of `hdiutil` |
+| Signatures, two processors in one file | `codesign`, `lipo` | our own, from the test app |
+| The PKG itself | an xar archive with a cpio archive and a list of files (BOM) | needs a writer in place of `pkgbuild` and `productbuild` |
+| `uvm`, `uvm-agent`, `uvm-vmm` | 9,600 lines of Swift | see below |
+| The Virtualization.framework backend | 1,500 lines of Swift with AppKit | see below |
+
+## Swift
+
+Ubuntu's runner has Swift 6.4.3, and its compiler can produce code for macOS. The standard library it needs for that comes with Swift's own open source toolchain for macOS (Apache-2.0, from swift.org). A program with tasks, task groups, strings and dictionaries compiles for both processors that way, with no file from Apple's SDK (run 51815677676). It hasn't run on a Mac yet.
+
+What the toolchain doesn't have is Foundation: its Swift side is only in Apple's SDK, and the open source one now asks for macOS 27. uvm uses about 30 of its types, most of them for files, addresses, JSON, programs and dates. So the Linux build gets a small `Foundation` module of our own with those types, written in Swift on the C library, and web requests go to the system's NSURLSession through a few lines of Objective-C. The sources of uvm stay as they are. uvm's tests can run on Linux against the same module.
+
+`Crypto` (one SHA-256), `Compression` and `Security` (the keychain) are C interfaces with a handful of functions each: our own declarations. ArgumentParser and Yams are open source and compile from their pinned sources.
+
+The Virtualization.framework backend is Objective-C underneath, so its calls move to a C interface with an Objective-C file behind it, as in the test app.
+
+## Order
+
+1. **Everything but Swift**, and the PKG writer. The Swift programs come from the last Mac build as long as `Sources`, `Package.swift` and `vmm/launcher` are unchanged. 33 of the last 80 commits left them alone.
+2. **uvm, uvm-agent and uvm-vmm** for Intel, with our Foundation module.
+3. **The Virtualization.framework backend**, for Apple silicon.
+
+## What a Mac still does
+
+- Installs the PKG and runs uvm's check on Apple's hypervisor, once per release. A release takes three Mac jobs today: build, check, and a check on macOS 26 that blocks nothing. The first goes.
+- Tests of code that calls macOS itself: vmnet, the keychain, the window.
+- Boot times.
+
+## If step 2 fails
+
+A Mac compiles the Swift programs when they change, and nothing else. Rewriting uvm in Go would also remove the Mac, but it would stop other work on uvm for longer than it saves.
