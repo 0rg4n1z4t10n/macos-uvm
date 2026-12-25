@@ -22,9 +22,9 @@ get foundation https://github.com/swiftlang/swift-foundation swift-6.0.3-RELEASE
 zig=$(python3 -c 'import os, ziglang; print(os.path.dirname(ziglang.__file__))')/lib/libc/include/any-macos-any
 mkdir -p sdk/usr/lib modules
 rm -rf sdk/usr/include && cp -R "$zig" sdk/usr/include && cp -R "$here/include/." sdk/usr/include/
-swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -Xcc -Ifoundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
+swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "$work/lib/swift" -I modules -I maps -I foundation/Sources/_FoundationCShims/include -swift-version 5 -O -wmo -parse-as-library -disable-bridging-pch)
 mkdir -p maps
-for map in _FoundationCShims:foundation/Sources/_FoundationCShims CYaml:yams/Sources/CYaml CUVMShims:uvm/Sources/CUVMShims; do
+for map in CYaml:yams/Sources/CYaml CUVMShims:uvm/Sources/CUVMShims; do
   mkdir -p "maps/${map%%:*}"
   echo "module ${map%%:*} { umbrella header \"$work/${map#*:}/include/${map%%:*}.h\" export * }" > "maps/${map%%:*}/module.modulemap"
 done
