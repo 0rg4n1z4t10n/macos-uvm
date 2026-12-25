@@ -53,6 +53,9 @@ At each start Apple's Image4 driver writes about ten settings and looks every 10
 Holding the settings ready beforehand doesn't help, because the driver writes them again each time. The test sets that wait to 0, also in
 memory only. The first line of the report keeps the wait, for comparison.
 
+With the base on a disk, one branch in the kernel is skipped, also in memory only: the kernel stops for a root disk that Apple hasn't sealed, and
+ours is written anew without the parts for real Macs. With the base mapped as a RAM disk nothing needs to change.
+
 ## Parts
 
 - `src/loader.c`, `src/dt.c`: unpack and place the kernel, trust cache, device tree, boot arguments and RAM disk.
