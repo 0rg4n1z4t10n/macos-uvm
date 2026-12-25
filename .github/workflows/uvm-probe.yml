@@ -1,0 +1,34 @@
+name: uvm runner probe
+
+# The job a runner VM of runner/recovery takes: started by live/024.sh with the label of that VM's
+# one-time registration. Checkout, a Node action, a downloaded Developer ID signed program, bash steps.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: The label of the one-time runner
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: [self-hosted, "${{ inputs.label }}"]
+    timeout-minutes: 15
+    steps:
+      - run: echo "started $(date -u +%T) on $(uname -rm), $(sw_vers -productVersion)"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: runner/recovery
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node -e 'console.log("downloaded node", process.version)'
+      - uses: actions/github-script@v7
+        with:
+          script: console.log("API reached:", (await github.rest.meta.root()).status)
+      - run: |
+          ls runner/recovery | head -5
+          sha256sum runner/recovery/layer.sh
+          echo "finished $(date -u +%T)"

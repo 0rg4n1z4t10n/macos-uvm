@@ -107,6 +107,7 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: write  # logs go to vmm-logs/<run>-runner
+      actions: write  # starts uvm-probe.yml for the runner to take
     env:
       VMM: ${{ github.workspace }}/vmm-src/vmm
       FW: ${{ github.workspace }}/fw
@@ -139,4 +140,5 @@ jobs:
         if: steps.claim.outputs.won
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UVM_RUNNER_TOKEN: ${{ secrets.UVM_RUNNER_TOKEN }}
         run: runner/recovery/ci/live.sh
