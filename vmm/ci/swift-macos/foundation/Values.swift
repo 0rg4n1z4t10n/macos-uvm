@@ -172,7 +172,8 @@ public enum JSONSerialization {
                 j += 1
             }
         }
-        return (one.count - i, a) < (two.count - j, b)
+        if one.count - i != two.count - j { return one.count - i < two.count - j }
+        return a.utf8.count == b.utf8.count ? a > b : a.utf8.count < b.utf8.count
     }
 }
 
@@ -208,7 +209,18 @@ public final class ISO8601DateFormatter: @unchecked Sendable {
 extension Error {
     public var localizedDescription: String {
         if let text = (self as? LocalizedError)?.errorDescription { return text }
-        if let error = self as? CocoaError { return "\(error)" }
+        if let error = self as? POSIXError { return String(cString: strerror(error.code.rawValue)) }
+        if let error = self as? CocoaError {
+            let reason: String
+            switch error.code {
+            case .fileNoSuchFile, .fileReadNoSuchFile: reason = "there is no such file"
+            case .fileReadNoPermission, .fileWriteNoPermission: reason = "permission denied"
+            case .fileWriteFileExists: reason = "it exists already"
+            case .fileWriteOutOfSpace: reason = "the disk is full"
+            default: reason = error.underlying?.localizedDescription ?? "error \(error.code.rawValue)"
+            }
+            return [error.filePath ?? error.url?.path, reason].compactMap { $0 }.joined(separator: ": ")
+        }
         return "The operation couldn’t be completed. (\(String(reflecting: Self.self)))"
     }
 }

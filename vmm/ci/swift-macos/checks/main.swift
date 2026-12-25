@@ -128,7 +128,7 @@ show("link to", try fm.destinationOfSymbolicLink(atPath: work.appendingPathCompo
 try fm.copyItem(at: one, to: work.appendingPathComponent("copy"))
 try fm.moveItem(at: work.appendingPathComponent("copy"), to: work.appendingPathComponent("moved"))
 show("equal", fm.contentsEqual(atPath: one.path, andPath: work.appendingPathComponent("moved").path))
-func words(_ name: String, _ body: () throws -> Void) { do { try body(); show(name, "works") } catch { show(name, error.localizedDescription) } }
+func words(_ name: String, _ body: () throws -> Void) { do { try body(); show(name, "works") } catch { show(name, (error as? CocoaError)?.code.rawValue); fputs("\(error.localizedDescription)\n", stderr) } }
 words("read what isn't there") { _ = try Data(contentsOf: work.appendingPathComponent("none")) }
 words("copy onto a file") { try fm.copyItem(at: one, to: work.appendingPathComponent("moved")) }
 words("remove what isn't there") { try fm.removeItem(at: work.appendingPathComponent("none")) }
