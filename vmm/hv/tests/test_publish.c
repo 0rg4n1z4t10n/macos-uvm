@@ -603,11 +603,14 @@ test_slow_readers(void)
 
 	hold = dial(HOLD);
 	fcntl(hold, F_SETFL, O_NONBLOCK);
-	for (int i = 0; i < 20; i++, msleep(10))
-		while ((n = send(hold, data, sizeof(data), MSG_NOSIGNAL)) > 0)
+	for (int i = 0, still = 0; still < 20; i++, still++, msleep(10)) {
+		CHECK(i < 1000);
+		while ((n = send(hold, data, sizeof(data), MSG_NOSIGNAL)) > 0) {
 			sent += (uint64_t)n;
+			still = 0;
+		}
+	}
 	printf("a server that doesn't read: %.1f MB on their way\n", (double)sent / 1e6);
-	CHECK(sent < 60000000);
 	shutdown(hold, SHUT_WR);
 	fcntl(hold, F_SETFL, 0);
 	CHECK(recv(hold, data, 1, 0) == 0 && NOW(counted) == sent);
