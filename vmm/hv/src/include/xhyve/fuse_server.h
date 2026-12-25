@@ -37,7 +37,13 @@ size_t fuse_server_request(struct fuse_server *fs, struct fuse_scratch *scratch,
 	struct iovec *out, int nout);
 /* Forgets what the guest had open. No request may be under way. */
 void fuse_server_reset(struct fuse_server *fs);
-/* Calls tell() with path, relative to the folder, if the guest knows a file or folder by it, or with all it knows if path is NULL. */
-void fuse_server_known(struct fuse_server *fs, const char *path, void (*tell)(void *arg, const char *path), void *arg);
+/*
+ * After a change on the host: what a guest that never looks should forget of a path, which is relative to the folder. A name
+ * looked up again is a new file to macOS, with contents of its own, so that does for files it doesn't have open.
+ */
+enum fuse_stale { FUSE_STALE_NOTHING, FUSE_STALE_NAME, FUSE_STALE_CONTENTS };
+enum fuse_stale fuse_server_stale(struct fuse_server *fs, const char *path);
+/* Calls tell() with the path of everything the guest knows. */
+void fuse_server_known(struct fuse_server *fs, void (*tell)(void *arg, const char *path), void *arg);
 /* For tests: files the guest has open, and files and folders it knows besides the shared folder itself. */
 void fuse_server_count(struct fuse_server *fs, unsigned *handles, unsigned *nodes);

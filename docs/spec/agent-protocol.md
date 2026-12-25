@@ -37,7 +37,7 @@ Frames larger than 1 MiB are split. Unknown frame types close the connection.
 | `put` | `path`, `mode`, `owner`, `size` | Host sends `data` frames, then an empty one; agent writes atomically |
 | `get` | `path` | Agent streams `data` frames, then an empty one |
 | `connect` | `port`, `host` | Connects to a TCP port in the guest; the connection then carries its bytes, see below |
-| `refresh` | `paths`, `top` or `at` | Makes macOS look again at files of a shared folder that changed on the host, see below |
+| `refresh` | `names`, `contents`, `top` or `at` | Makes macOS look again at files of a shared folder that changed on the host, see below |
 | `mount` | `tag`, `path`, `readOnly` | Runs `mount_virtiofs tag path` |
 | `env` | `set` | Persists default env for later execs |
 | `time` | `unixNanos` | Sets the guest clock (after host sleep or long pauses) |
@@ -63,11 +63,15 @@ an end, and what it still sends fails. Not available over the serial link (`agen
 ## Changes on the host in a shared folder (`refresh`)
 
 macOS never asks a virtio-fs again about a name it has looked up or contents it has read, so it keeps showing a file as it
-was before the host changed, replaced or removed it. `{"op": "refresh", "top": "12888215676", "paths": ["a", "src/b.c"]}`
-makes it forget both: a `rename()` that must fail drops the name, `msync(MS_INVALIDATE)` the contents. `paths` are relative
-to the folder. `top` is the inode number of the folder itself, a decimal text, which finds every place it is mounted at;
-`at` gives the place instead. The answer is a response `{"refreshed": 2}` with the number of paths. A file that a program
-holds open under a name it made itself keeps its contents until it is opened again.
+was before the host changed, replaced or removed it. The request
+
+    {"op": "refresh", "top": "12888215676", "names": ["a", "src/b.c"], "contents": ["log"]}
+
+makes it forget. `names` are looked up again, which macOS then takes for new files with contents of their own: a `rename()` that
+must fail does that. `contents` is for files that a program in the guest has open, which would keep the old ones otherwise:
+`msync(MS_INVALIDATE)`. Paths are relative to the folder. `top` is the inode number of the folder itself, a decimal text, which
+finds every place it is mounted at; `at` gives the place instead. The answer is a response `{"refreshed": 3}` with the number of
+paths.
 
 `uvm-vmm` sends this by itself when the host's file events tell of a change to something the guest knows. `ping` lists
 `refresh` among its `features`.
