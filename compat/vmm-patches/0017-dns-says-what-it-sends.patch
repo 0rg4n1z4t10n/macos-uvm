@@ -1,7 +1,7 @@
-From 726831e2aa8bf91355efcd7758883018f1780afb Mon Sep 17 00:00:00 2001
+From 207b50969a4c7329c8e01f8e814ddb920f70284a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:14:48 +0000
-Subject: [PATCH] dns -v says what it sent and got, and lookup asks a DNS
+Subject: [PATCH 6/8] dns -v says what it sent and got, and lookup asks a DNS
  server over a plain, a bound and a connected socket
 
 The name service gets no answers on macOS 10.14 and 14, though res_query does; this shows which kind of socket fails there.

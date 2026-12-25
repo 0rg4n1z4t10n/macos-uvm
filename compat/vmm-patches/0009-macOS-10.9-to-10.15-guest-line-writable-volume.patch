@@ -1,7 +1,7 @@
-From 807e2445534ddeb871a96e83ffba83ab9eab5423 Mon Sep 17 00:00:00 2001
+From 0e3a558e247edff0b3849b036da3e9ea25f460f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 07:56:08 +0000
-Subject: [PATCH 2/6] macOS 10.9 to 10.15 as a guest: commands over a small
+Subject: [PATCH 2/8] macOS 10.9 to 10.15 as a guest: commands over a small
  disk, a writable system volume
 
 ---
@@ -12,6 +12,7 @@ Subject: [PATCH 2/6] macOS 10.9 to 10.15 as a guest: commands over a small
  vmm/guest/Makefile                        |  25 +++-
  vmm/guest/README.md                       |   3 +
  vmm/guest/agent.c                         |   2 +-
+ vmm/guest/agent_connect.c                 |   7 +-
  vmm/guest/agent_int.h                     |   2 +
  vmm/guest/agent_line.c                    | 175 ++++++++++++++++++++++
  vmm/guest/agent_mux.c                     |   4 +
@@ -30,17 +31,17 @@ Subject: [PATCH 2/6] macOS 10.9 to 10.15 as a guest: commands over a small
  vmm/hostbase/hostfs.c                     |  12 +-
  vmm/hostbase/test_hostfs.py               |   7 +-
  vmm/hv/linux-check/include/net/ethernet.h |   2 +
- 25 files changed, 630 insertions(+), 41 deletions(-)
+ 26 files changed, 634 insertions(+), 44 deletions(-)
  create mode 100644 vmm/guest/agent_line.c
 
 diff --git a/vmm/ci/direct-boot.sh b/vmm/ci/direct-boot.sh
-index e208b8f8..6b6372ae 100755
+index 46054a0b..5806dc81 100755
 --- a/vmm/ci/direct-boot.sh
 +++ b/vmm/ci/direct-boot.sh
-@@ -17,6 +17,10 @@
- # UVM_VMM_PAGES_LATER (5000 ms) and UVM_VMM_PAGES_PRIORITY (20: the rest of the page structs by a thread of that priority),
+@@ -18,6 +18,10 @@
  # UVM_VMM_CLOCK_LATER, UVM_VMM_KEEP_KLD, UVM_VMM_FRESH_PANIC, UVM_VMM_WHOLE_NEST (1 each: §42), UVM_VMM_READY (off; 1: the kernel as prepared by the first start, kept beside the collection for the next, one file for each set of settings, §44),
- # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
+ # DISKS (more raw images after the base, such as layers and a data disk, separated by commas or spaces, PATH:ro read-only),
+ # PORTS ([IP:]HOSTPORT:GUESTPORT, separated by commas or spaces, as in vmm/hv/README.md), DISKDEV (virtio-blk, or ahci-hd), PAUSE_EXIT=1 (an exit at each PAUSE, which the VMM only counts: 7,000 in a boot, 084), VMM_CORE (uvm-vmm-core), FOREGROUND=1 (stay attached; serial on stdout),
 +# A base of macOS 10.x (image.json beside it says so; base-spec.sh made it, boot.kc is from tools/unpack-kernel.py) starts otherwise: on a copy of
 +# its own, VMDIR/disk.img, new at each start, as the guest writes to it; disks at ahci-hd; NETDEV (e1000; virtio-net from 10.15 on); no vsock but
 +# LINE=1, a disk that carries the agent's stream (guest/agent_line.c; uvmctl.py --vsock VMDIR finds it); of the changes to the kernel only
@@ -48,7 +49,7 @@ index e208b8f8..6b6372ae 100755
  # UVM_VMM_SECURE=1 (the stock kernel's security checks, NETKEY kept as a named exception: docs/boot-decisions.md, "Security checks"; on a base made
  # with mkbase.sh's SECURE=1 it adds uvm.launchd=1, so Apple's launchd runs amfid and the other services that the checks need).
  set -euo pipefail
-@@ -25,13 +29,27 @@ here=$(cd "$(dirname "$0")" && pwd)
+@@ -26,7 +30,7 @@ here=$(cd "$(dirname "$0")" && pwd)
  . "$here/stopvmm.sh"
  VMM_CORE=${VMM_CORE:-$here/../hv/build/uvm-vmm-core}
  if [ "$1" = --stop ]; then
@@ -57,8 +58,9 @@ index e208b8f8..6b6372ae 100755
  fi
  image=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
  here_was=$PWD; mkdir -p "$2"; cd "$2"
- [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -f "$(dirname "$image")/secure-base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.launchd=1"
- [ "${UVM_VMM_SECURE:-}" = 1 ] && [ ! -f "$(dirname "$image")/secure-base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
+@@ -34,6 +38,20 @@ secure_base=; { [ -f "$(dirname "$image")/secure-base" ] || [ -f secure-base ];
+ [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -n "$secure_base" ] && MORE_BOOT_ARGS="${MORE_BOOT_ARGS:+$MORE_BOOT_ARGS }uvm.launchd=1"
+ [ "${UVM_VMM_SECURE:-}" = 1 ] && [ -z "$secure_base" ] && echo "UVM_VMM_SECURE=1 on a base made without mkbase.sh's SECURE=1: its library cache keeps hashes for its code only and libnetwork stays changed (S7, S9)" >&2
  
 +extradev=virtio-blk
 +older=$(sed -n 's/.*"macOS": "\(10\.[0-9.]*\)".*/\1/p' "$(dirname "$image")/image.json" 2> /dev/null | head -1)
@@ -77,7 +79,7 @@ index e208b8f8..6b6372ae 100755
  disk=$image
  if [ "${image##*.}" = dmg ]; then
    disk=$PWD/disk.cdr
-@@ -71,6 +89,11 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
+@@ -74,6 +92,11 @@ if ! grep -qs '^media=' boot-uuid && { [ ! -f boot.kc ] || [ "$disk" -nt boot.kc
    [ -n "${NETKEY:-}" ] && python3 "$here/../guest/netkey.py" boot.kc "$NETKEY" > /dev/null
  fi
  
@@ -89,7 +91,7 @@ index e208b8f8..6b6372ae 100755
  [ -s system-id ] || od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > system-id
  kexts=$here/kexts.txt; [ -f "$kexts" ] || kexts=$here/../kernel/sets/product.txt
  export UVM_VMM_KEXTS=${UVM_VMM_KEXTS-$kexts} UVM_VMM_LINKEDIT=${UVM_VMM_LINKEDIT-0} UVM_VMM_LOWMEM=${UVM_VMM_LOWMEM-512}
-@@ -90,13 +113,15 @@ UVM_VMM_SYSTEM_ID=$(cat system-id)
+@@ -93,13 +116,15 @@ UVM_VMM_SYSTEM_ID=$(cat system-id)
  
  onevm
  asroot=(); [ -n "${NET:-}" ] && asroot=(sudo --preserve-env="$(env | sed -n 's/^\(UVM_[A-Z0-9_]*\)=.*/\1/p' | paste -sd, -)")
@@ -105,14 +107,14 @@ index e208b8f8..6b6372ae 100755
  disks=${DISKS:-}; slot=8; for d in ${disks//,/ }; do ro=; case $d in *:ro) d=${d%:ro} ro=,ro ;; esac
 -  args+=(-s $slot,virtio-blk,"$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")$ro"); slot=$((slot + 1)); done
 +  args+=(-s "$slot,$extradev,$(cd "$here_was" && cd "$(dirname "$d")" && pwd)/$(basename "$d")$ro"); slot=$((slot + 1)); done
+ ports=${PORTS:-}; for d in ${ports//,/ }; do args+=(-p "$d"); done
  args+=(-s 31,lpc -l com1,stdio -f "kcboot,$PWD/boot.kc,$(cat boot-uuid),$bootargs")
  if [ -n "${FOREGROUND:-}" ]; then
-   exec ${asroot[@]+"${asroot[@]}"} "$VMM_CORE" "${args[@]}"
 diff --git a/vmm/ci/test_uvmctl.py b/vmm/ci/test_uvmctl.py
-index 7fb985e8..5f00e8b0 100755
+index 40103222..079c5740 100755
 --- a/vmm/ci/test_uvmctl.py
 +++ b/vmm/ci/test_uvmctl.py
-@@ -698,6 +698,77 @@ class TestMuxFifoLog(MuxBase, Base):
+@@ -704,6 +704,77 @@ class TestMuxFifoLog(MuxBase, Base):
          return uvmctl.StreamEndpoint(self.fifo + "," + self.log)
  
  
@@ -191,7 +193,7 @@ index 7fb985e8..5f00e8b0 100755
      try:
          while True:
 diff --git a/vmm/ci/uvmctl.py b/vmm/ci/uvmctl.py
-index 0ad775ef..6bb4c6f8 100755
+index 68f62f33..90b94f1b 100755
 --- a/vmm/ci/uvmctl.py
 +++ b/vmm/ci/uvmctl.py
 @@ -5,12 +5,15 @@
@@ -213,7 +215,7 @@ index 0ad775ef..6bb4c6f8 100755
  
  Commands:
    ping [-n COUNT]                     the agent's information, and the round trip time
-@@ -27,6 +30,7 @@ Commands:
+@@ -28,6 +31,7 @@ Commands:
                                        before the VM. With --stream: the line the agent
                                        sends when it opens its end of the stream. COMMAND then
                                        runs at once, and a second line says how that went
@@ -221,7 +223,7 @@ index 0ad775ef..6bb4c6f8 100755
    proxy [PORT]                        connect stdin and stdout to a guest vsock port, as
                                        ssh -o ProxyCommand='uvmctl.py --vsock DIR proxy 22'
  
-@@ -260,6 +264,78 @@ class MuxConn:
+@@ -261,6 +265,78 @@ class MuxConn:
          self.stream.forget(self)
  
  
@@ -300,7 +302,7 @@ index 0ad775ef..6bb4c6f8 100755
  class StreamEndpoint:
      """See vmm/guest/agent_mux.c for the protocol. Whichever thread waits for
      something and finds nobody else reading does the reading for all, so a round
-@@ -268,7 +344,7 @@ class StreamEndpoint:
+@@ -269,7 +345,7 @@ class StreamEndpoint:
      STALL = 2.0
  
      def __init__(self, path):
@@ -309,7 +311,7 @@ index 0ad775ef..6bb4c6f8 100755
          self.follow = False
          self.lock = threading.Lock()
          self.linking = threading.Lock()
-@@ -293,6 +369,9 @@ class StreamEndpoint:
+@@ -294,6 +370,9 @@ class StreamEndpoint:
              elif stat.S_ISSOCK(os.stat(path).st_mode):
                  self.sock = unix_connect(path, after(CONNECT_TIMEOUT))
                  self.rfd = self.wfd = self.sock.fileno()
@@ -319,7 +321,7 @@ index 0ad775ef..6bb4c6f8 100755
              else:
                  self.rfd = self.wfd = os.open(path, os.O_RDWR | os.O_NONBLOCK | os.O_NOCTTY)
              for fd in {self.rfd, self.wfd}:
-@@ -309,6 +388,8 @@ class StreamEndpoint:
+@@ -310,6 +389,8 @@ class StreamEndpoint:
  
      def link_locked(self, deadline):
          attempt = 0
@@ -328,7 +330,7 @@ index 0ad775ef..6bb4c6f8 100755
          while not self.linked:
              filler = b"" if attempt < 2 else bytes(MUX_PAYLOAD if attempt % 4 == 3 else 4200)
              attempt += 1
-@@ -351,8 +432,21 @@ class StreamEndpoint:
+@@ -352,8 +433,21 @@ class StreamEndpoint:
              self.unsent = b""
              while view:
                  try:
@@ -351,7 +353,7 @@ index 0ad775ef..6bb4c6f8 100755
                      try:
                          select.select([], [self.wfd], [], left(deadline))
                      except TimedOut:
-@@ -395,9 +489,12 @@ class StreamEndpoint:
+@@ -396,9 +490,12 @@ class StreamEndpoint:
          while True:
              until = min((t for t in (deadline, stall) if t is not None), default=None)
              try:
@@ -366,7 +368,7 @@ index 0ad775ef..6bb4c6f8 100755
                  if data:
                      return data
                  time.sleep(min(0.0005, left(until) or 1))
-@@ -468,7 +565,9 @@ class StreamEndpoint:
+@@ -469,7 +566,9 @@ class StreamEndpoint:
              self.dead = True
              self.end_all("closed")
              self.cond.notify_all()
@@ -377,7 +379,7 @@ index 0ad775ef..6bb4c6f8 100755
              self.sock.close()
          else:
              for fd in {self.rfd, self.wfd}:
-@@ -712,6 +811,7 @@ class ReadyListener:
+@@ -713,6 +812,7 @@ class ReadyListener:
  
      def __init__(self, vmdir, port=READY_PORT):
          self.dir = os.path.join(vmdir, "vsock")
@@ -385,7 +387,7 @@ index 0ad775ef..6bb4c6f8 100755
          self.path = os.path.join(self.dir, "%08x.%08x" % (2, port))
          self.sel = selectors.DefaultSelector()
          self.sock = None
-@@ -744,6 +844,8 @@ class ReadyListener:
+@@ -745,6 +845,8 @@ class ReadyListener:
          """Yields (time connected, time of the line, line)."""
          deadline = after(timeout)
          while True:
@@ -394,7 +396,7 @@ index 0ad775ef..6bb4c6f8 100755
              if not self.ours():
                  self.bind()
              try:
-@@ -917,10 +1019,25 @@ def stream_events(path, timeout):
+@@ -923,10 +1025,25 @@ def stream_events(path, timeout):
                  if ep is None or ep.dead:
                      ep = StreamEndpoint(path)
                      seen = None
@@ -421,7 +423,7 @@ index 0ad775ef..6bb4c6f8 100755
              except Closed:
                  pass
              try:
-@@ -965,6 +1082,7 @@ def cmd_wait_ready(a):
+@@ -971,6 +1088,7 @@ def cmd_wait_ready(a):
                  out["guest"] = line
              print(json.dumps(out), flush=True)
              if n >= a.count:
@@ -429,7 +431,7 @@ index 0ad775ef..6bb4c6f8 100755
                  return first_command(a, t0) if a.argv else 0
      finally:
          if listener:
-@@ -985,7 +1103,8 @@ def endpoint(a):
+@@ -991,7 +1109,8 @@ def endpoint(a):
          return UnixEndpoint(a.unix)
      if a.stream:
          return StreamEndpoint(a.stream)
@@ -439,7 +441,7 @@ index 0ad775ef..6bb4c6f8 100755
  
  
  def main(args):
-@@ -1023,6 +1142,8 @@ def main(args):
+@@ -1030,6 +1149,8 @@ def main(args):
      p.add_argument("--timeout", type=float, default=600)
      p.add_argument("--count", type=int, default=1)
      p.add_argument("argv", nargs="*", help="a command to run as soon as the guest is ready")
@@ -448,7 +450,7 @@ index 0ad775ef..6bb4c6f8 100755
      p = sub.add_parser("proxy")
      p.add_argument("port_number", type=int, nargs="?", default=22, metavar="PORT")
      a = ap.parse_args(args)
-@@ -1031,6 +1152,9 @@ def main(args):
+@@ -1038,6 +1159,9 @@ def main(args):
              ap.error("-- goes before the command of exec or wait-ready")
          a.argv = argv
      try:
@@ -459,10 +461,10 @@ index 0ad775ef..6bb4c6f8 100755
              if a.unix:
                  raise Failure("wait-ready needs --vsock or --stream")
 diff --git a/vmm/guest/DECISIONS.md b/vmm/guest/DECISIONS.md
-index 882278fa..c21b5f41 100644
+index fa1e2542..16ef2282 100644
 --- a/vmm/guest/DECISIONS.md
 +++ b/vmm/guest/DECISIONS.md
-@@ -31,6 +31,8 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
+@@ -32,6 +32,8 @@ longer than on a Mac of your own. "Live N" is `vmm/live/N.sh`; its log is on the
  | An HFS+ disk that wasn't unmounted is checked with `fsck_hfs -p` before it is mounted, and mounted read-only if that fails; a disk the VMM gives read-only is mounted read-only at once (`mount_disk()` in `disks.c`) | A VM that was stopped hard leaves its disks marked as in use, and macOS refuses to mount such a disk for writing. Layers stayed unmounted and commands waited for them (live 189, three of four starts, always after the first) | only trying again: 20 tries over 3 s all failed (live 189) | none on a clean disk | the check of a large disk takes long; a layer should be read-only or a clone for each VM | give the layer as `PATH:ro` |
  | The agent starts `/bin/bash` itself for `/bin/sh`, with the name it was given (`shell_itself()` in `agent_exec.c`) | Apple's `/bin/sh` is a program that only starts the shell that `/private/var/select/sh` names | a shell that does nothing started beside `uvm-init`, so that the first command finds its memory in use: nothing gained (live 195, four starts); the disk's reads asked for by another process: nothing gained (five starts) | 0.06 s from the agent's answer to the first command's end against 0.12 (medians of five starts each, live 195) | none known: the shell sees the same name, options and environment; where the link names another shell, Apple's program runs | none |
  | While memory is still being set up, `uvm-init` raises the limit for wired memory by what is missing (`raise_limit()` in `init.c`) | With `UVM_VMM_PAGES_LATER` the kernel counts that memory as wired, so `mlock` fails for every program | leaving the setup in the start: about 0.3 s on a slow Mac, more on others (kernel thread) | makes that saving possible, nothing by itself | For the first seconds a program could wire more than Apple allows. It ends at Apple's value | nothing happens when no memory is missing |
@@ -472,17 +474,17 @@ index 882278fa..c21b5f41 100644
  Tried and left out:
  
 diff --git a/vmm/guest/Makefile b/vmm/guest/Makefile
-index 1c422d65..117bf528 100644
+index 4c0962fd..7564ce91 100644
 --- a/vmm/guest/Makefile
 +++ b/vmm/guest/Makefile
 @@ -4,16 +4,20 @@
  CFLAGS ?= -Os -g0
  CFLAGS += -std=gnu11 -Wall -Wextra
  MIN    := 12.0
--SRC    := main.c init.c disks.c agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c \
+-SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c \
 +# make old: build/old has what a macOS 10.9 to 10.15 needs (UVM_OLD in uvm.h)
 +OLD    := 10.9
-+SRC    := main.c init.c disks.c agent.c agent_conn.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
++SRC    := main.c init.c disks.c agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c \
            net.c net_dhcp.c net_iokit.c dns.c dns_msg.c
  HDR    := $(wildcard *.h)
  
@@ -496,12 +498,12 @@ index 1c422d65..117bf528 100644
 +CC_old    := clang -arch x86_64 -mmacosx-version-min=$(OLD)
  endif
  
- all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident build/memnow build/naps build/ktrace build/mapwrite build/signed build/uvm-pid1
-@@ -52,10 +56,25 @@ build/uvm-pid1: build/uvm-pid1.o
+ all: build/uvm-init build/uvm-net build/uvm-ifname.dylib build/lookup build/resident build/memnow build/naps build/ktrace build/mapwrite build/signed build/early build/early-kill build/uvm-pid1
+@@ -57,10 +61,25 @@ build/uvm-pid1: build/uvm-pid1.o
  	ld -arch x86_64 -static -platform_version macos $(MIN) $(MIN) -e _begin -o $@ $<
  	codesign -f -s - $@
  
--build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
+-build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
 +# macOS up to 10.10 knows only the older kind of hash in a signature; codesign adds it for programs with such a minimum.
 +old: build/old/uvm-init build/old/lookup build/old/uvm-pid1
 +build/old/uvm-init: $(SRC) $(HDR)
@@ -517,7 +519,7 @@ index 1c422d65..117bf528 100644
 +	ld -arch x86_64 -static -platform_version macos $(OLD) $(OLD) -e _begin -o $@ $<
 +	codesign -f -s - $@
 +
-+build/agent-linux: agent.c agent_conn.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
++build/agent-linux: agent.c agent_conn.c agent_connect.c agent_exec.c agent_file.c agent_line.c agent_mux.c agent_spawn.c layers.c json.c $(HDR)
  	mkdir -p build
  	printf '#include "uvm.h"\n#include <string.h>\nint main(int c, char **v) { if (c < 3 || strcmp(v[1], "layer")) return agent_main(c - 1, v + 1); int bad = 0; for (int i = 2; i < c; i++) bad += layer_found(v[i]); return bad; }' > build/agent-main.c
  	$(CC) $(CFLAGS) -D_GNU_SOURCE -DLAYERS='"/tmp/uvm-layers"' -I. -o $@ $(filter %.c,$^) build/agent-main.c -lpthread -lutil -lm
@@ -526,10 +528,10 @@ index 1c422d65..117bf528 100644
 -.PHONY: all clean
 +.PHONY: all old clean
 diff --git a/vmm/guest/README.md b/vmm/guest/README.md
-index a7128617..4c72cba9 100644
+index 4bb1207a..0133635a 100644
 --- a/vmm/guest/README.md
 +++ b/vmm/guest/README.md
-@@ -183,5 +183,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
+@@ -187,5 +187,8 @@ Host side: `vmm/ci/uvmctl.py` (`exec`, `put`, `get`, `ping`, `wait-ready`, `prox
  `--ready PORT` the agent connects to the host as soon as it runs, so nothing has to poll.
  
  Build: `make` on macOS, `make CROSS=1 build/uvm-init-x86_64` elsewhere (ziglang from PyPI).
@@ -539,10 +541,10 @@ index a7128617..4c72cba9 100644
  Tests on Linux: `test_net.py`, `test_dns.py`, and `make build/agent-linux && ./test_agent.py
  "build/agent-linux agent"`.
 diff --git a/vmm/guest/agent.c b/vmm/guest/agent.c
-index 8e49f1cc..c28dd82a 100644
+index b5f6de22..6f9e68cb 100644
 --- a/vmm/guest/agent.c
 +++ b/vmm/guest/agent.c
-@@ -108,7 +108,7 @@ void agent_log(const char *fmt, ...)
+@@ -114,7 +114,7 @@ void agent_log(const char *fmt, ...)
  uint64_t now_ns(void)
  {
  #ifdef __APPLE__
@@ -551,11 +553,36 @@ index 8e49f1cc..c28dd82a 100644
  #else
  	struct timespec ts;
  	clock_gettime(CLOCK_MONOTONIC, &ts);
+diff --git a/vmm/guest/agent_connect.c b/vmm/guest/agent_connect.c
+index ee737d4f..210fd8b1 100644
+--- a/vmm/guest/agent_connect.c
++++ b/vmm/guest/agent_connect.c
+@@ -8,6 +8,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <sys/socket.h>
++#include <sys/time.h>
+ #include <time.h>
+ #include <unistd.h>
+ 
+@@ -131,9 +132,9 @@ static enum end wait_for_server(struct pipe *p)
+ 	int done = 0;
+ 
+ 	while (!done) {
+-		struct timespec ts;
+-		clock_gettime(CLOCK_REALTIME, &ts);
+-		ts.tv_sec += CHECK_MS / 1000;
++		struct timeval now;
++		gettimeofday(&now, NULL);
++		struct timespec ts = { now.tv_sec + CHECK_MS / 1000, now.tv_usec * 1000 };
+ 		pthread_mutex_lock(&p->lock);
+ 		if (!p->done)
+ 			pthread_cond_timedwait(&p->cond, &p->lock, &ts);
 diff --git a/vmm/guest/agent_int.h b/vmm/guest/agent_int.h
-index 186a41e3..2487d35b 100644
+index 976b22e0..510a8311 100644
 --- a/vmm/guest/agent_int.h
 +++ b/vmm/guest/agent_int.h
-@@ -141,6 +141,8 @@ int session_signal(pid_t sid, int sig);
+@@ -143,6 +143,8 @@ int session_signal(pid_t sid, int sig);
  
  /* --- mux --- */
  
@@ -856,7 +883,7 @@ index 4ef4ddf1..e1b3df46 100644
  
  static uint16_t random16(void)
 diff --git a/vmm/guest/init.c b/vmm/guest/init.c
-index 5b7016c7..5be8d40e 100644
+index 641d69c5..00a8a472 100644
 --- a/vmm/guest/init.c
 +++ b/vmm/guest/init.c
 @@ -13,6 +13,7 @@
@@ -995,7 +1022,7 @@ index 5b7016c7..5be8d40e 100644
  static void start(struct service *s)
  {
  	s->started = now_ns();
-@@ -634,14 +693,16 @@ int init_main(int argc, char **argv)
+@@ -636,14 +695,16 @@ int init_main(int argc, char **argv)
  	if (on("uvm.look", false))
  		services[DNS].argv[2] = "--look";
  	services[DISKS].enabled = on("uvm.disks", true);
@@ -1010,13 +1037,13 @@ index 5b7016c7..5be8d40e 100644
 +		add_arg(&services[AGENT], layers);
  	}
  	in_parts = signature_in_parts();
- 	if (in_parts && on("uvm.hold", false))
+ 	if (in_parts && on("uvm.hold", true))
 -		services[AGENT].argv[services[AGENT].argv[6] ? 8 : 6] = "--signature";
 +		add_arg(&services[AGENT], "--signature");
  	services[SHELL].enabled = on("uvm.shell", false);
  	char later[16];
  	uint64_t wait = bootarg("uvm.later", later, sizeof later) ? now_ns() + strtoull(later, NULL, 10) * 1000000 : 0;
-@@ -660,7 +721,7 @@ int init_main(int argc, char **argv)
+@@ -662,7 +723,7 @@ int init_main(int argc, char **argv)
  		mark("services");
  	}
  	pthread_t rest;
@@ -1025,7 +1052,7 @@ index 5b7016c7..5be8d40e 100644
  	if (gate >= 0 && !beside)
  		start_all();
  	fill_data();
-@@ -691,7 +752,9 @@ int init_main(int argc, char **argv)
+@@ -693,7 +754,9 @@ int init_main(int argc, char **argv)
  		}
  		start_all();
  		if (!written) {
@@ -1064,7 +1091,7 @@ index 20cf5579..f21abd15 100644
  
  static void in_child(const char *what, void (*fn)(const char *), const char *arg)
 diff --git a/vmm/guest/net.c b/vmm/guest/net.c
-index ccd1d432..ad4cd457 100644
+index cd71f54e..cdff89a6 100644
 --- a/vmm/guest/net.c
 +++ b/vmm/guest/net.c
 @@ -1,4 +1,5 @@
@@ -1073,7 +1100,7 @@ index ccd1d432..ad4cd457 100644
  
  #include <arpa/inet.h>
  #include <errno.h>
-@@ -546,7 +547,7 @@ static int run(const struct options *o)
+@@ -555,7 +556,7 @@ static int run(const struct options *o)
              o->is_static ? 0 : l.seconds, (double)(t1 - t0) / 1e3, (double)(t2 - t1) / 1e3,
              (double)(t3 - t2) / 1e3, (double)(t4 - t3) / 1e3, (double)(t4 - (first ? start : t0)) / 1e3);
  #ifdef __APPLE__
@@ -1163,7 +1190,7 @@ index 4446a13f..93e8fb80 100644
              return m.fail.err.RetCode ? m.fail.err.RetCode : MIG_TYPE_ERROR;
          stack = m.out.service.name;
 diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
-index 4dae8152..8b2fe44d 100644
+index 9a777db1..96415079 100644
 --- a/vmm/guest/pid1.c
 +++ b/vmm/guest/pid1.c
 @@ -23,7 +23,7 @@ static int helpers = HELPERS;
@@ -1203,7 +1230,7 @@ index 4dae8152..8b2fe44d 100644
  		const char *a = name, *q = p;
  		while (*a && *a == *q)
 diff --git a/vmm/guest/uvm.h b/vmm/guest/uvm.h
-index b881ff43..54a21b78 100644
+index 9c71b1a2..1bee0431 100644
 --- a/vmm/guest/uvm.h
 +++ b/vmm/guest/uvm.h
 @@ -1,6 +1,29 @@
@@ -1273,7 +1300,7 @@ index d80d58df..a3a0872a 100755
    ours; exit
  fi
 diff --git a/vmm/hostbase/hostbase.sh b/vmm/hostbase/hostbase.sh
-index ab5554c0..e237a296 100755
+index db438c1a..af95d27a 100755
 --- a/vmm/hostbase/hostbase.sh
 +++ b/vmm/hostbase/hostbase.sh
 @@ -7,7 +7,7 @@

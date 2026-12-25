@@ -1,7 +1,7 @@
-From d326b122927212bb86836e738f2662b6e9b1fff3 Mon Sep 17 00:00:00 2001
+From 7a5f4f93f967c56051d138e6c9d2fca70b6ddeeb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:33:57 +0000
-Subject: [PATCH] A halt that doesn't wait for our own first programs
+Subject: [PATCH 8/8] A halt that doesn't wait for our own first programs
 
 The kernel gives programs that catch SIGTERM 3 s to end, 30 s up to macOS 10.10. uvm-init caught it and asked for the halt too,
 which fails with EBUSY and also bars every further signal, so that SIGKILL didn't end it either: 10 s more, up to 10.10 60.
@@ -12,7 +12,7 @@ Where it isn't process 1 it now ends, and process 1 doesn't start it again but a
  2 files changed, 18 insertions(+), 6 deletions(-)
 
 diff --git a/vmm/guest/init.c b/vmm/guest/init.c
-index 5be8d40e..80ee6653 100644
+index 00a8a472..9e92ed1b 100644
 --- a/vmm/guest/init.c
 +++ b/vmm/guest/init.c
 @@ -639,9 +639,12 @@ static void catch_signals(sigset_t *blocked)
@@ -32,7 +32,7 @@ index 5be8d40e..80ee6653 100644
  }
  
 diff --git a/vmm/guest/pid1.c b/vmm/guest/pid1.c
-index 8b2fe44d..37c4d332 100644
+index 96415079..3931567c 100644
 --- a/vmm/guest/pid1.c
 +++ b/vmm/guest/pid1.c
 @@ -20,9 +20,12 @@
@@ -49,7 +49,7 @@ index 8b2fe44d..37c4d332 100644
  	SYS_fcntl = 92, SYS_sysctl = 202, SYS_gettimeofday = 116, SYS_select = 93, SYS_sysctlbyname = 274, SYS_kqueue = 362, SYS_kevent = 363,
  };
  
-@@ -240,7 +243,7 @@ __attribute__((used, noreturn)) void start(void)
+@@ -242,7 +245,7 @@ __attribute__((used, noreturn)) void start(void)
  	helpers -= ahead >> 9 & 1;
  	if (ahead & 2)
  		warm(ADVISE, 0, 0);
@@ -58,7 +58,7 @@ index 8b2fe44d..37c4d332 100644
  		int status = 0;
  		long pid = fork_(), ended;
  		if (pid == 0) {
-@@ -264,9 +267,15 @@ __attribute__((used, noreturn)) void start(void)
+@@ -266,9 +269,15 @@ __attribute__((used, noreturn)) void start(void)
  			long wait[2] = {5, 0};
  			while ((ended = SYS(SYS_wait4, -1, &status, WNOHANG, 0, 0, 0)) > 0 && ended != pid)
  				;

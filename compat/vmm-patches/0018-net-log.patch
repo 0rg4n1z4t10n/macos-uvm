@@ -1,8 +1,8 @@
-From 693c1447c1e2e964c51a6774e5d599c880159bfb Mon Sep 17 00:00:00 2001
+From c5ecdf9a9eaafde65f042943ccdc4f02e39ba9a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 09:24:18 +0000
-Subject: [PATCH] UVM_VMM_NET_LOG=1: a line for each IPv4 frame, with whether
- its checksum holds
+Subject: [PATCH 7/8] UVM_VMM_NET_LOG=1: a line for each IPv4 frame, with
+ whether its checksum holds
 
 And lookup's test of a DNS server also asks from a random port, as Apple's libresolv does.
 ---
