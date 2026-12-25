@@ -17,7 +17,7 @@ import calendar, collections, concurrent.futures, json, os, re, subprocess, sys,
 
 ORDER = "uvm arm64 checks hostbase versions ports runner vmm channel xcode tools memory".split()
 MAC = "macos-15-intel"
-LINE, OTHER_LINE, AGE = {MAC: 7}, 3, 30 * 60
+LINE, OTHER_LINE, AGE = {MAC: 7}, 5, 30 * 60
 SILENT, RETRIES, IDLE, STEP, LONGEST = 120, 5, 600, 20, 340 * 60
 # Copies tens of gigabytes at a time, and loses hours with a Mac.
 PATIENT = {"xcode": 200}
