@@ -95,8 +95,8 @@ Where the time of one start goes today, stretch by stretch, is in
 | 42 | [The kernel thread's product setup](#42-the-kernel-threads-product-setup-by-default) | default | about 1.7 s | each variable set to nothing |
 | 43 | [Hashes for the code only, a shorter list to read ahead](#43-hashes-for-the-code-only-and-a-shorter-list-to-read-ahead) | default | 0.5 s from process 1 on | `CACHE_HASHES=all`, `WARM=` with the old list, when the image is made |
 | 44 | [The agent starts bash itself](#44-the-agent-starts-bash-itself) | default on the guest branch | 0.06 s for a first shell command | no switch |
-| 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | open, a Mac was lost with it | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
-| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six chosen, one waits, one dropped | 0.45 s on a slow Mac; not the same on every Mac | off unless set |
+| 45 | [The kernel kept ready for the next start](#45-the-kernel-kept-ready-for-the-next-start) | off on GitHub's Macs: two Macs lost around its starts; to test on a physical Mac | 0.15 s of the VMM's own work | `UVM_VMM_READY=` |
+| 46 | [Eight smaller cuts in the kernel's start](#46-eight-smaller-cuts-in-the-kernels-start) | six chosen and default, one waits, one dropped | 0.5 s through plain `uvm-start` (`100.log`) | each variable set to nothing |
 
 ## 1. Apple's recovery system as the base
 
@@ -588,7 +588,8 @@ Off unless set, except those marked "now 42", which became default with entry 42
   faster in three of five). The four files used last are kept. They hold Apple's kernel, so they stay on the Mac that made them and never go into an image, a release or a log.
 - **Turn it off:** `UVM_VMM_READY=`.
 - **State:** open, off by default since 0b1d8d5, 24 Dec 23:09. The kernel thread wants it as a default. But in the VMM thread's session the Mac was lost at the second start, the first one that mapped the file (`098.log` on 51678303673-kboot).
-  In the kernel thread's sessions more than 15 such starts went well, and GitHub's Macs are lost without it too, so the cause isn't known. Script 100 tries it again.
+  In the kernel thread's sessions more than 15 such starts went well, and GitHub's Macs are lost without it too, so the cause isn't known. In `100.log` (51689845087-kboot) it mapped its file at 4 GB, 2 GB, 8 GB and with one processor, 7 starts, each with its own machine ID and boot session and the clock right; the second ready start was 2.13 s. Then the Mac was lost after the second start with one processor, around the first with two, which would have mapped the file too.
+  So it stays off on GitHub's Macs, and it is to be tried on a physical Mac.
 
 ## 46. Eight smaller cuts in the kernel's start
 
@@ -614,15 +615,15 @@ Off unless set, except those marked "now 42", which became default with entry 42
 | the same | 4.65 s | 2.92 s (2.69 to 6.12) | all eight, with entry 45; faster in four |
 | `524-lost3.log`, another ordinary Mac, four rounds until the Mac was lost | 3.19 s | 3.48 s (2.44 to 4.18) | all eight, with entry 45: **slower**, faster in two of four |
 | the same, three of its rounds | 3.30 s | 3.02 s | without `UVM_VMM_WHOLE_NEST`, `UVM_VMM_LOWMEM` and entry 45; faster in two |
+| `100.log` on 51689845087-kboot, plain `uvm-start`, five rounds | 3.29 s (2.90 to 5.38) | 2.81 s (2.44 to 3.46) | the chosen six alone, without entry 45 and `mbuf_pool=64`; faster in four |
 
-  So the gain isn't the same on every Mac, and the 1.7 s of `524.log` come mostly from two very slow starts of the defaults: the three quick ones took 2.96 to 4.65 s. The chosen six without entry 45 and without `mbuf_pool=64`, which is what would
-  become the default now, haven't been timed by themselves.
+  So the gain isn't the same on every Mac, and the 1.7 s of `524.log` come mostly from two very slow starts of the defaults: the three quick ones took 2.96 to 4.65 s. The chosen six alone, without entry 45 and `mbuf_pool=64`, were timed in `100.log`: faster in four of five rounds, though two of that session's starts with today's defaults fell into a slow stretch of the Mac (5.38 and 4.91 s, first use of a page 2.5 to 3.8 µs). The guest's clock was within two seconds of the host's in every start.
   The step in which the start's code goes back takes 0.21 to 0.37 s with them against 0.34 to 1.36 (`521.log`), and the time in the VM is right to the second.
   Pages used up to the first command, one start each: 16,780 with the first set, 15,848 with `UVM_VMM_WHOLE_NEST` too, 15,258 with the first set and `UVM_VMM_LOWMEM=256`.
 - **Earlier try:** four cuts without the clock's one showed no clear gain, 3.12 s against 3.28 (`515.log` on 51657793070-kernel), because the start then waits for the clock's driver.
 - **Risks and limits:** `UVM_VMM_CLOCK_LATER` needs a disk whose process 1 knows `uvm.clock`, or the VM's clock starts in 1970.
-- **Turn it off:** leave them out.
-- **State:** open. The kernel thread chose the six marked so on 24 Dec, 23:28; `direct-boot.sh` doesn't set them yet.
+- **Turn it off:** each variable set to nothing; `BOOT_ARGS` for the boot arguments.
+- **State:** the six marked chosen are the default of `direct-boot.sh` and `uvm-start` since 25 Dec, 00:45.
 
 ## The benchmark
 

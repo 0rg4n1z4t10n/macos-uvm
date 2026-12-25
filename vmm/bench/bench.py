@@ -21,12 +21,14 @@ PRODUCT = {
     "UVM_VMM_SET": "vm_page_bucket_count=131072,preheat_min_bytes=32768:262144", "UVM_VMM_FAST_IPI": "1", "UVM_VMM_READ_NOW": "128",
     "UVM_VMM_PAGES_LATER": "5000", "UVM_VMM_PAGES_PRIORITY": "20",
 }
+# Six smaller cuts in the kernel's start (46), the boot arguments' part in FINISHED.
+CUTS = {"UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1"}
 
 # The finished set: vmm/ci/direct-boot.sh's defaults, written out, on mkbase.sh's disk.
 FINISHED = {
     "START": "direct", "IMAGE": "hfs", "CPUS": "4", "MEM": "4G", "NETKEY": "1", "DISKDEV": "virtio-blk",
-    "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
-    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT,
+    "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2", "FRESH_MEMORY": "1", "TRIM": "1", "UVM_VMM_BOOT_FLAGS": "0x49",
+    "UVM_VMM_PAGE_CHUNK": "1", **PRODUCT, **CUTS,
 }
 # The VMM's ways of before, each with a switch. The VMM only looks whether they are set, so None in a change takes one out.
 OLD_WAYS = {
@@ -65,7 +67,7 @@ FIRMWARE = {"START": "firmware", "CPUS": "4", "MEM": "4G", "FWNAME": "BHYVE-min"
 # Turned off one at a time in the finished set. The first number is the entry in docs/boot-decisions.md.
 OFF_SETTINGS = {
     "serial": (6, "Silent serial line", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace("serial=0", "serial=3")}),
-    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 nbuf=2048"}),
+    "pages": (20, "Page records set up later", {"BOOT_ARGS": "serial=0 nbuf=1024 lq_nslots=2"}),
     "keepsyms": (21, "Symbol table left out, fixups by the VMM", {"BOOT_ARGS": FINISHED["BOOT_ARGS"] + " keepsyms=1", "UVM_VMM_LINKEDIT": ""}),
     "fresh": (22, "No zeroing of zeros", {"FRESH_MEMORY": "0"}),
     "trim": (23, "Shorter driver list", {"TRIM": "0"}),
@@ -95,7 +97,8 @@ OFF_SETTINGS = {
     "pause": (40, "No exit at each PAUSE", {"PAUSE_EXIT": "1"}),
     "hashes": (43, "Cache hashes for the code only", {"IMAGE": "hfs-hashes"}),
     "list": (43, "Only used pages read ahead", {"IMAGE": "hfs-list"}),
-    "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=2048", "")}),
+    "nbuf": (42, "Few disk buffers at the start", {"BOOT_ARGS": FINISHED["BOOT_ARGS"].replace(" nbuf=1024", "")}),
+    "cuts": (46, "Six smaller cuts in the kernel's start, together", {**dict.fromkeys(CUTS, ""), "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048"}),
 }
 OFF_IMAGES = {
     "static": (27, "Process 1 without libraries", {"IMAGE": "init"}),
@@ -109,10 +112,6 @@ OFF = {**OFF_SETTINGS, **OFF_IMAGES}
 TRY = {
     "program": (39, "uvm-start in place of direct-boot.sh", {"START": "program"}),
     "ready": (45, "The kernel kept ready for the next start", {"UVM_VMM_READY": "1"}),
-    "cuts": (46, "Six smaller cuts in the kernel's start, together", {
-        "UVM_VMM_CLOCK_LATER": "1", "UVM_VMM_KEEP_KLD": "1", "UVM_VMM_FRESH_PANIC": "1", "UVM_VMM_WHOLE_NEST": "1",
-        "BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=1024 lq_nslots=2",
-    }),
 }
 
 # Added one by one, in the order they came. FIRST is recovery on 23 December, before any of them.
@@ -146,9 +145,10 @@ ADD = [
     ("warm", 37, "Files asked for ahead", {"BOOT_ARGS": BEFORE_PRODUCT}),
     ("lookups", 38, "Name lookups without libnetwork", {"IMAGE": "hfs-before"}),
     ("pause", 40, "No exit at each PAUSE", {"PAUSE_EXIT": None}),
-    ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": FINISHED["BOOT_ARGS"], **PRODUCT}),
+    ("product", 42, "The kernel thread's product setup", {"BOOT_ARGS": "serial=0 delay_above_gb=1 nbuf=2048", **PRODUCT}),
     ("hashes", 43, "Cache hashes for the code only", {"IMAGE": "hfs-list"}),
     ("list", 43, "Only used pages read ahead", {"IMAGE": "hfs"}),
+    ("cuts", 46, "Six smaller cuts in the kernel's start", {**CUTS, "BOOT_ARGS": FINISHED["BOOT_ARGS"]}),
 ]
 
 LEFT_OUT = [
@@ -172,7 +172,7 @@ def steps():
         if name == "direct":
             config = {"START": "direct", "IMAGE": config["IMAGE"], "CPUS": "4", "MEM": "4G", "NETKEY": "", "DISKDEV": "ahci-hd",
                       "BOOT_ARGS": "serial=0" + OLD_ARGS, "FRESH_MEMORY": "0", "TRIM": "0", "UVM_VMM_BOOT_FLAGS": "0x79",
-                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys(PRODUCT, "")}
+                      "UVM_VMM_PAGE_CHUNK": "0", **OLD_WAYS, **dict.fromkeys({**PRODUCT, **CUTS}, "")}
         else:
             config = apply(config, change)
         out.append((name, config))
@@ -206,7 +206,7 @@ def blocks(rounds, repeats):
     for r in range(max(rounds, repeats)):
         if r < rounds:
             for ref, pieces, label in (("ref:finished", ["off:" + p for p in OFF_SETTINGS] + ["try:" + p for p in TRY], "s"), ("ref:apfs", ["off:" + p for p in OFF_IMAGES], "i")):
-                turned = pieces[1 * r % len(pieces):] + pieces[:1 * r % len(pieces)]
+                turned = pieces[3 * r % len(pieces):] + pieces[:3 * r % len(pieces)]
                 if r % 2:
                     turned.reverse()
                 for i, some in enumerate(groups(turned, 5)):
