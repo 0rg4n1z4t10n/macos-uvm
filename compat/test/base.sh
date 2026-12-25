@@ -28,8 +28,7 @@ case $(field kind) in
     python3 "$here/../ci/pkgcheck.py" "$(field url)" save SharedSupport.dmg "$work/SharedSupport.dmg"
     mount_image "$work/SharedSupport.dmg" support
     zip=$(find "$work/support" -name '*.zip' -path '*MacSoftwareUpdate*' | head -1)
-    unzip -l "$zip" | grep -E '\.dmg|chunklist'
-    unzip -q -j "$zip" '*Restore/BaseSystem.dmg' -d "$work"
+    python3 "$here/../ci/base-from-zip.py" "$zip" "$work/BaseSystem.dmg"
     sudo hdiutil detach -quiet "$work/support" && mounted=() && rm "$work/SharedSupport.dmg"
     image=$work/BaseSystem.dmg ;;
   ipsw)
