@@ -26,15 +26,17 @@ swiftc=(swiftc -target "$arch-apple-macosx14.0" -sdk "$work/sdk" -resource-dir "
 module() { # NAME FLAGS... -- FILES: compile a module, say how many errors
   local name=$1 flags=() t=$SECONDS; shift
   while [ "$1" != -- ]; do flags+=("$1"); shift; done; shift
-  "${swiftc[@]}" "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "$@" -o "$name.o" > "$out/$name.txt" 2>&1
+  rm -rf "flat/$name"; mkdir -p "flat/$name"
+  find "$1" -name '*.swift' | while read -r f; do ln -s "$(realpath "$f")" "flat/$name/$(tr ' /' '__' <<< "${f#"$1"/}")"; done
+  "${swiftc[@]}" "${flags[@]}" -module-name "$name" -emit-module -emit-module-path "modules/$name.swiftmodule" -c "flat/$name"/*.swift -o "$name.o" > "$out/$name.txt" 2>&1
   echo "$name: exit $?, $(grep -c ': error:' "$out/$name.txt") errors, $((SECONDS - t)) s"
   grep ': error:' "$out/$name.txt" | sed -E 's/.*error: //' | sort | uniq -c | sort -rn | head -"${SHOW:-15}"
 }
 c=collections/Sources
-module InternalCollectionsUtilities -- $(find $c/InternalCollectionsUtilities -name '*.swift')
-module _RopeModule -- $(find $c/RopeModule -name '*.swift')
-module OrderedCollections -- $(find $c/OrderedCollections -name '*.swift')
+module InternalCollectionsUtilities -- $c/InternalCollectionsUtilities
+module _RopeModule -- $c/RopeModule
+module OrderedCollections -- $c/OrderedCollections
 flags=(-enable-experimental-feature VariadicGenerics -enable-experimental-feature AccessLevelOnImport)
-for n in 0.1 0.2 0.3 0.4 6.0.2 6.1; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 14, iOS 17, tvOS 17, watchOS 10"); done
+for n in 0.1 0.2 0.3 0.4; do flags+=(-enable-experimental-feature "AvailabilityMacro=FoundationPreview $n:macOS 13.3" -enable-experimental-feature "AvailabilityMacro=FoundationPredicate $n:macOS 14" -enable-experimental-feature "AvailabilityMacro=FoundationPredicateRegex $n:macOS 15"); done
 module FoundationEssentials "${flags[@]}" -disable-availability-checking -I foundation/Sources/_FoundationCShims/include -Xcc -fmodule-map-file=foundation/Sources/_FoundationCShims/include/module.modulemap \
-  -- $(find foundation/Sources/FoundationEssentials -name '*.swift')
+  -- foundation/Sources/FoundationEssentials
