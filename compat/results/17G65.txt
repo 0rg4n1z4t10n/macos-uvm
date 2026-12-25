@@ -1,14 +1,24 @@
-run 51764420559, 15.8.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+run 51795324732, 26.7.3, Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
 == log
 $ /Users/runner/work/macos-uvm/macos-uvm/compat/test/base.sh {"kind": "recovery", "board": "Mac-7BA5B2D9E42DDD94", "mlb": "00000000000J80300"} /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base
+build/uvm-net: replacing existing signature
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+ktrace.c:61:8: warning: initializer-string for character array is too long, array size is 8 but initializer has size 9 (including the null terminating character); did you mean to use the 'nonstring' attribute? [-Wunterminated-string-initialization]
+   61 |                     {"UVMKTRC1", tb.numer, tb.denom, 0, 0, n_names, len};
+      |                      ^~~~~~~~~~
+1 warning generated.
+build/early-kill: replacing existing signature
 macOS - recovery 091-63921: 486219126 bytes, 47 chunks verified
-/dev/disk2: no APFS volumes
+/dev/disk24: no APFS volumes
 kernel: /system/System/Library/PrelinkedKernels/prelinkedkernel
-/Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/hfs made in 56 s:  "disk": {"volume": "E9C84E1C-0E53-8504-AB30-F83D11AFBF55", "disk": 2364190720, "files": 33769, "folders": 9708, "links": 1705, "hostBytes": 1166031194, "ownBytes": 14929436, "changed": [], "leftOut": {"private": 0, "names": 0}}}
-/Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base:  "disk": {"volume": "E9C84E1C-0E53-8504-AB30-F83D11AFBF55", "disk": 2364190720, "files": 33769, "folders": 9708, "links": 1705, "hostBytes": 1166031194, "ownBytes": 14929436, "changed": [], "leftOut":
+/Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/hfs made in 41 s:  "disk": {"volume": "4D498326-5B9E-874F-933F-3F3548B6E921", "disk": 2368385024, "files": 33769, "folders": 9708, "links": 1705, "hostBytes": 1165830890, "ownBytes": 15080988, "changed": [], "leftOut": {"private": 0, "names": 0}, "system": "601cab0db0843f3bde1fdddefff9a005690fa02e89c4c06042478fa2966df54e"}}
+/Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base:  "disk": {"volume": "4D498326-5B9E-874F-933F-3F3548B6E921", "disk": 2368385024, "files": 33769, "folders": 9708, "links": 1705, "hostBytes": 1165830890, "ownBytes": 15080988, "changed": [], "leftOut":
 
 $ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm
-uvm-vmm 17491: disk.img, system-id 12ac3435106355b73654d1e7549c4980, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm/serial.log
+uvm-vmm 57922: disk.img, system-id f28494f16a0b430da4f014fa12a2ade2, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm/serial.log
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
 <?xml version="1.0" encoding="UTF-8"?>
@@ -35,81 +45,7 @@ from the layer
 
 $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
 started
-lookup (78 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm
-uvm-vmm 18156: disk.img, system-id 672d47b16e23833c55f989c65fb2754a, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>17G65</string>
-	<key>ProductCopyright</key>
-	<string>1983-2018 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>Mac OS X</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>10.13.6</string>
-	<key>ProductVersion</key>
-	<string>10.13.6</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (67 ms)
-connected
-answer HTTP/1.1 200
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 40 -- /bin/sh -c if [ -x /usr/bin/curl ]; then curl -s -m 20 http://captive.apple.com/hotspot-detect.html; else echo has no curl; fi
-<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm shutdown
-
-$ /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/direct-boot.sh /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/disk.img /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm
-uvm-vmm 18691: disk.img, system-id 4bffc0f447bda1aff503f59bf5e36cf1, serial in /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm/serial.log
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c cat /System/Library/CoreServices/SystemVersion.plist
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>17G65</string>
-	<key>ProductCopyright</key>
-	<string>1983-2018 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>Mac OS X</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>10.13.6</string>
-	<key>ProductVersion</key>
-	<string>10.13.6</string>
-</dict>
-</plist>
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c cp /private/var/tmp/uvm-test /private/var/tmp/uvm-copy && sync
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 30 -- /bin/sh -c uvm-layer-hello
-from the layer
-
-$ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/macos-uvm/vmm-src/vmm/ci/uvmctl.py --vsock /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm exec --timeout 50 -- /bin/sh -c /usr/local/uvm/lookup -t captive.apple.com; true
-started
-lookup (65 ms)
+lookup (95 ms)
 connected
 answer HTTP/1.1 200
 
@@ -120,6 +56,7 @@ $ sudo /usr/local/opt/python@3.14/bin/python3.14 /Users/runner/work/macos-uvm/ma
 
 
 == 17G65.vmm.err
+/Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/vm/disk.img: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
 /Users/runner/work/macos-uvm/macos-uvm/out/work/17G65/base/layer.cdr: fcntl(F_PUNCHHOLE) Operation not permitted: block device will not support TRIM/DISCARD
 Error return from kevent change: Invalid argument
 vmx_set_ctlreg: cap_field: 2 bit: 22 unspecified don't care: bit is 0
