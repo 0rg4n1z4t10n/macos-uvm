@@ -1,7 +1,5 @@
-# A new VM with that disk: iOS finds its apps where its database has them. The iPhone's start, what backboardd waits on (the UI test's message to it isn't taken), both tests, signing by certificate name.
+#now
+# Beside the iPhone's first start: what iOS's lsd does, which backboardd waits for (724), and CoreSimulatorBridge.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 725; exit 1; }
-g -t 1100 "WAIT=900 /usr/local/uvm/simboot.sh" > log/boot725.txt; grep -E "^boot|where the time" -A40 log/boot725.txt | grep -v "^PNG\|Detected" | cut -c1-150; ctl get /uvm/tmp/shot.png log/shot725.png
-put "$X"/guest/{app,stuck,stacks,sign}.sh; g -t 400 "/tmp/stacks.sh backboardd" > log/backboardd725.txt; wc -l log/backboardd725.txt; grep -E "Thread_|AX|Accessib|Audio|mach_msg2_trap|semaphore|xpc" log/backboardd725.txt | head -90
-for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-725.log"; done; savelogs 725
-g -t 300 "/tmp/sign.sh certificate"
+put "$X/guest/stacks.sh"; g -t 15 'tail -2 /tmp/bs.txt; tail -4 /tmp/profile.txt | cut -c1-130; ps axo pid,time,command | grep "[/]lsd" | cut -c1-200'
+g -t 400 "sed 's#\"/\$n(#\"RuntimeRoot/.*/\$n(#' /tmp/stacks.sh > /tmp/iosstacks.sh; chmod 755 /tmp/iosstacks.sh; /tmp/iosstacks.sh lsd CoreSimulatorBridge" > log/lsd725.txt; wc -l < log/lsd725.txt; grep -vE "Foundation\)|libdispatch|libxpc|CoreFoundation\)" log/lsd725.txt | head -120
