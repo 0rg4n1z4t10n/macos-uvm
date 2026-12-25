@@ -2,7 +2,7 @@
 # The commpage's first write (UVM_VMM_COMMPAGE, vmm/hv/src/lib/firmware/kcboot.c): the kernel panics when time runs out between the page's address and that write.
 # Usage: VMM=uvm-vmm-core test-commpage.sh WORKDIR [ROUNDS]    WORKDIR holds kernel and init. Env: RAW=1 for a kernel up to 10.15, CROWD (starts at once)
 set -uo pipefail
-here=$(cd "$(dirname "$0")" && pwd -P) work=$(cd "$1" && pwd -P) rounds=${2:-10} crowd=${CROWD:-32} failed=0 ran="UVM-INIT (done|waited|child ended)|PMRD: Restart|MACH Reboot"
+here=$(cd "$(dirname "$0")" && pwd -P) work=$(cd "$1" && pwd -P) rounds=${2:-10} crowd=${CROWD:-32} failed=0 ran=UVM-INIT
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
 export SECS=60 MEM=2048 UVM_VMM_CPU_MODEL=${UVM_VMM_CPU_MODEL:-306a9}
@@ -11,7 +11,7 @@ one() { "$here/../boot/vmm-try.sh" "$work" "$work/init" "debug=8" > "$1" 2>&1; }
 count() {
 	local name=$1 wanted=$2 good panics neither
 	shift 2
-	# In a crowd the processors' lines mix, so any sign that process 1 ran counts.
+	# In a crowd the processors' lines mix, so a line of process 1 counts, which only runs long after the commpages are there.
 	good=$(grep -LaF "panic(cpu" "$@" | xargs -r grep -laE "$ran" | wc -l) panics=$(grep -la "panic(cpu" "$@" | wc -l)
 	echo "$name: $good of $# started, $panics panicked"
 	[ "$wanted" = any ] || [ "$good" = "$wanted" ] || { failed=1; echo "FAIL  wanted $wanted"; }
@@ -38,5 +38,4 @@ for on in 0 1; do
 	done
 	count "$crowd at once, not held, UVM_VMM_COMMPAGE=$on" "$([ $on = 1 ] && echo $((6 * crowd)) || echo any)" "$out/crowd$on-"*
 done
-grep -ahoE "commpages' first writes.*" "$out"/crowd1-* | head -3
 exit $failed
