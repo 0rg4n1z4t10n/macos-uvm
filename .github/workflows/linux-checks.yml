@@ -52,4 +52,4 @@ jobs:
         kind: [plain, address, thread, services]
     steps:
       - uses: actions/checkout@v4
-      - run: vmm/guest/test-linux.sh ${{ matrix.kind }}
+      - run: sudo vmm/guest/test-linux.sh ${{ matrix.kind }}

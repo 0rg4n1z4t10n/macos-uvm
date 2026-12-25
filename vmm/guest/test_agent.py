@@ -3,7 +3,7 @@
 Usage: test_agent.py AGENT [-k WORD] [--bench]
 AGENT is a command line that ends where agent_main's arguments start, such as
 "./uvm-init agent". Runs on Linux and macOS; run as root to cover user=."""
-import argparse, hashlib, json, os, pty, random, select, shlex, shutil, signal, socket, struct, subprocess, sys
+import argparse, atexit, hashlib, json, os, pty, random, select, shlex, shutil, signal, socket, struct, subprocess, sys
 import tempfile, threading, time, tty
 
 REQUEST, STDIN, STDIN_CLOSE, STDOUT, STDERR, EXIT, RESIZE, ERROR, SIGNAL, RESPONSE, ACK, CLOSE = range(1, 13)
@@ -521,7 +521,7 @@ def t_layers(A):
             if text is not None:
                 with open(d + "/" + name + "/uvm-layer.json", "w") as f: f.write(text)
             return d + "/" + name
-        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"]}'),
+        layers = [layer("late", '{"path": ["bin"]}'), layer("plain", None), layer("early", '{"order": 5, "path": ["bin", "../x", "/etc", "a:b"], "services": ["jobs/a.plist"], "libraries": true}'),
                   layer("broken", '{"path": ["bin"]'), layer("list", "[]"), layer("odd", '{"order": "x", "path": "bin"}')]
         p = subprocess.Popen(A.cmd + ["--no-vsock", "--unix", d + "/a", "--layers", "6"])
         assert wait_for(lambda: os.path.exists(d + "/a")); connect = lambda: Conn(d + "/a")
@@ -531,7 +531,7 @@ def t_layers(A):
         w.join(5); eq((got[0].out, got[0].status), (b"early\n", 0))
         eq(sh(connect, "echo $PATH").out.decode().split(":")[:3], [d + "/early/bin", d + "/late/bin", "/opt/homebrew/bin"])
         eq(run(connect, ["/bin/sh", "-c", "echo $PATH"], env={"PATH": "/bin"}).out, b"/bin\n")
-        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\n" % (d, d))
+        eq(open(notes + "/005-002").read(), "path %s/early/bin\nservice %s/early/jobs/a.plist\nlibraries %s/early\n" % (d, d, d))
         p.kill(); p.wait()
     shutil.rmtree(notes)
 
@@ -767,6 +767,11 @@ def main():
     ap.add_argument("--fuzz", type=int, default=2000)
     ap.add_argument("--file", type=int, default=1000)
     a = ap.parse_args()
+    if LINUX and os.getuid():
+        sys.exit("test_agent.py: the agent starts commands as another user, so run this as root")
+    popen, started = subprocess.Popen, []
+    subprocess.Popen = lambda *args, **kw: started.append(popen(*args, **kw)) or started[-1]
+    atexit.register(lambda: [p.kill() for p in started if p.poll() is None])
     A = Agent(shlex.split(a.agent), a.bulk, a.fuzz, a.file); failed = 0
     if a.bench:
         bench(A); A.p.terminate(); return

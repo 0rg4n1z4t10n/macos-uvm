@@ -502,6 +502,12 @@ static void to_launchd(void)
 {
 	if (in_parts && !signature_wait())
 		say("UVM-PID1 the signature of macOS's libraries didn't get to the kernel\n");
+	char count[8];
+	if (services[DISKS].enabled && bootarg("uvm.layers", count, sizeof count))
+		layers_wait(atoi(count), now_ns());
+	/* What starts from now on looks for Apple's libraries again and finds the layer's. */
+	if (layers_bring_libraries() && sysctlbyname("vm.shared_region_pivot", NULL, NULL, &(int){1}, sizeof(int)))
+		say("UVM-PID1 the libraries of a layer can't be used: %s\n", strerror(errno));
 	say("UVM-PID1 starting launchd at %.3f s\n", (double)now_ns() / 1e9);
 	for (int i = 0; i < SERVICES; i++) {
 		char p[128], pid[16];
