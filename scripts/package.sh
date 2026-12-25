@@ -87,6 +87,7 @@ if [ -z "$vmm_missing" ]; then
   clang -O2 -arch x86_64 -o "$LIBEXEC/smc-osk" vmm/tools/smc-osk.c -framework IOKit
   codesign --force --sign - "$LIBEXEC/smc-osk"
   cp vmm/hv/LICENSE.hyperkit "$SHARE/licenses/hyperkit.txt"
+  python3 scripts/notices.py vmm/hv/src > "$SHARE/licenses/hyperkit-notices.txt"
   [ -d "$FW_DIR/licenses" ] && cp "$FW_DIR"/licenses/* "$SHARE/licenses/"
 elif [ "${UVM_REQUIRE_VMM:-0}" = 1 ]; then
   echo "missing for the Intel VMM:$vmm_missing" >&2; exit 1
@@ -105,6 +106,11 @@ for dep in swift-argument-parser:LICENSE.txt swift-crypto:LICENSE.txt swift-asn1
   f=".build/checkouts/${dep%%:*}/${dep##*:}"
   [ -f "$f" ] && cp "$f" "$SHARE/licenses/${dep%%:*}.txt"
 done
+cp LICENSE "$SHARE/licenses/macos-uvm-LICENSE.txt"
+for dep in swift-crypto swift-asn1; do cp ".build/checkouts/$dep/NOTICE.txt" "$SHARE/licenses/$dep-NOTICE.txt"; done
+[ -f "$BIN_DIR/uvm-runner" ] && cp "$(go env GOROOT)/LICENSE" "$SHARE/licenses/Go.txt"
+missing=$(grep -oE '`[A-Za-z0-9-]+\.txt`' packaging/licenses/NOTICE.md | tr -d '`' | sort -u | while read -r f; do [ -s "$SHARE/licenses/$f" ] || echo "$f"; done)
+[ -z "$missing" ] || [ "${UVM_REQUIRE_VMM:-0}" != 1 ] || { echo "licence texts that NOTICE.md names are missing: $missing" >&2; exit 1; }
 chmod -R a+rX "$SHARE" "$LIBEXEC"
 
 ENTITLEMENTS=$(codesign --display --entitlements - "$BIN_DIR/uvm" 2>&1)

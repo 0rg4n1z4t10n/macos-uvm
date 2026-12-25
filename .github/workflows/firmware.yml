@@ -28,6 +28,8 @@ jobs:
         run: |
           mkdir -p fw/licenses
           cp edk2/License.txt fw/licenses/edk2.txt
+          cp edk2/OvmfPkg/License.txt fw/licenses/edk2-OvmfPkg.txt
+          cp edk2/OvmfPkg/Bhyve/License.txt fw/licenses/edk2-Bhyve.txt
           git -C edk2 submodule foreach --quiet --recursive \
             'for f in LICENSE LICENSE.txt LICENSE.md License.txt COPYING; do [ -f "$f" ] && cp "$f" "'"$PWD"'/fw/licenses/edk2-$(echo "$sm_path" | tr / -).txt" && break; done; true'
           ls fw/licenses

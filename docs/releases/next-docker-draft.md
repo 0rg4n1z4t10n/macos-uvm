@@ -71,6 +71,11 @@ folder that the guest can write to, unless `:ro` is given.
 
 As in 0.0.6: an Intel Mac with macOS 15 and a Recovery volume, and `sudo` once to make the base.
 
+### Licence
+
+macos-uvm is now licensed under the Apache License 2.0. The PKG also installs the notices that the licences of its
+third-party parts ask for, and a release stops if one is missing.
+
 ### Known limits
 
 - uvm starts one VM at a time on an Intel Mac; a second `uvm run` or `uvm start` while one runs stops at once with
