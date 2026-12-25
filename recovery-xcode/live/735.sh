@@ -1,14 +1,12 @@
-# The iPhone's first start in a new VM, three ways. renamed: the iPhone from the Mac, with its app database under the name that root's Simulator looks for; log: the disk of 723 without the logging service, the VM's and iOS's; off: that disk without the 71 services no test needs.
+# Full builds as a layer again: recovery's own boot disk, and a layer that stands in for /System/Library. If the VM falls silent, once more with the kernel's messages.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map
-for v in renamed log off; do
-  from=warm.dmg; [ $v = renamed ] && from=fresh.dmg
-  down > /dev/null 2>&1; cp -c $from work.dmg; simvm > /dev/null || { echo "$v: no VM"; continue; }
-  g 'rm -f /private/var/tmp/com.apple.CoreSimulator.SimDevice.*/disabled*.plist'
-  l=; [ $v = log ] && l=com.apple.diagnosticd; [ $v = off ] && l=$(cat ios-off.txt)
-  [ $v = renamed ] && g 'cd /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd && for f in com.apple.LaunchServices-*; do mv $f System-$f; mv SystemDataOnly-$f SystemDataOnly-System-$f; done; ls'
-  [ -n "$l" ] && g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' <<< "$l"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; done"
-  [ $v = log ] && g 'launchctl bootout system/com.apple.diagnosticd'
-  g -t 900 "WAIT=600 /usr/local/uvm/simboot.sh" > "log/boot735-$v.txt"
-  echo "== $v: $(grep -E '^boot' "log/boot735-$v.txt" | tr '\n' ' ')"; g 'cd /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*/data/var/db/lsd && ls -lT; uptime'
-  sed -n '/processor time/,/== Core/p' "log/boot735-$v.txt" | sed -n 2,7p | sed -E 's|/.*/||' | cut -c1-70
-done
+down > /dev/null 2>&1; DEMAND=1 REST=1 "$T/mkmap.sh" rest cache jobs files 2>&1 | tail -1 | cut -c1-200; DEMAND=1 "$T/mkmap.sh" syslib syslib cache jobs files 2>&1 | tail -1 | cut -c1-200
+export BOOT=rest SYSLIB=syslib; cp -c fresh.dmg work.dmg
+if simvm; then
+  g "mount | grep -E 'System/Library|uvmsyslib'; cat /var/run/uvm-layers/*; sysctl vm.shared_region_pivot; launchctl list | wc -l"
+  g -t 600 "/usr/local/uvm/app.sh device"; savelogs 735; exit
+fi
+down; export BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=2048 max_valid_dma_addr=512 -v"
+once rest syslib/disk.map:ro xcode/disk.map:ro "$("$T/runtimedisk.sh"):ro" work.dmg
+for c in 'mount | cut -c1-120' 'cat /var/run/uvm-disks.log /var/run/uvm-layers/*' 'ls /System/Library/dyld | head -4' 'ls -l /uvm; ps ax | head -30'; do echo "-- $c"; g -t 20 "$c" 2>&1; done
+sudo cat vm/serial.log > log/735-serial.log; tail -c 5000 log/735-serial.log | cut -c1-220; sudo grep -v "bad offset\|msr" vm/vmm.err | tail -5; down

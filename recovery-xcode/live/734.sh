@@ -1,8 +1,10 @@
-# iOS's files as a map, read through the Mac's file cache, in place of its raw disk: two iPhone starts from 723's disk, each in a new VM, the second with the cache filled by the first.
-. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; "$T/runtimedisk.sh" > /dev/null; "$T/mkmap.sh" ios runtime 2>&1 | tail -2 | cut -c1-250; export IOSDISK=ios/disk.map
-for r in 1 2; do
-  down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 734; exit 1; }
-  g -t 900 "WAIT=700 /usr/local/uvm/simboot.sh" > "log/boot734-$r.txt"
-  echo "== $r: $(grep -E '^boot' "log/boot734-$r.txt" | tr '\n' ' ')"; sed -n '/where the time/,/== phases/p' "log/boot734-$r.txt" | cut -c1-140 | head -30
+# As 733's start, a normal user's iPhone from the Mac, two ways: log: without the logging service, the VM's and iOS's; off: without the 71 services no test needs.
+. "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"; [ -s ios/disk.map ] && export IOSDISK=ios/disk.map
+for v in log off; do
+  down > /dev/null 2>&1; cp -c fresh.dmg work.dmg; simvm > /dev/null || { echo "$v: no VM"; continue; }
+  u id > /dev/null; l=$(cat ios-off.txt); [ $v = log ] && { l=com.apple.diagnosticd; g 'launchctl bootout system/com.apple.diagnosticd'; }
+  g "for d in /uvm/root/Library/Developer/CoreSimulator/Devices/*-*-*; do t=/private/var/tmp/com.apple.CoreSimulator.SimDevice.\${d##*/}; mkdir -p \$t; f=\$t/disabled.plist; { echo '<plist version=\"1.0\"><dict>'; for s in $(tr '\n' ' ' <<< "$l"); do echo \"<key>\$s</key><true/>\"; done; echo '</dict></plist>'; } > \$f; plutil -lint \$f; chown -R 501:20 \$t; done"
+  u -t 900 "WAIT=600 /tmp/simboot.sh" > "log/boot734-$v.txt"
+  echo "== $v: $(grep -E '^boot' "log/boot734-$v.txt" | tr '\n' ' ')"; sed -n '/processor time/,/== Core/p' "log/boot734-$v.txt" | sed -n 2,7p | sed -E 's|/.*/||' | cut -c1-70
 done
+u -t 300 "/tmp/sign.sh certificate"
