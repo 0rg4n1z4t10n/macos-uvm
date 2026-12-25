@@ -51,10 +51,16 @@ Each device gives the guest one folder of the host, as it is at every moment, bo
 - Everything happens as the user who runs the VMM. That user's files belong to `uid` in the guest, others keep their number.
   `chown` succeeds without effect. Setuid bits are neither shown nor set. If root runs the VMM, new files are given to whom the
   folder belongs.
-- What the host changes, the guest sees within 100 ms. It isn't notified, so programs that watch files (fsevents, inotify) don't
-  learn of the host's changes.
+- What the host changes, a Linux guest sees within 100 ms (`cache=`). macOS as the guest would never see it, because Apple's
+  driver asks only once for a name and for contents. So `src/lib/share_watch.c` listens to the host's file events, and has the
+  agent in the guest refresh what the guest knows (the operation `refresh` of `../../docs/spec/agent-protocol.md`). A command
+  that starts through the agent sees everything the host changed before it. Without our agent in the guest, only new files show.
+- Programs in the guest that watch files (fsevents, inotify) don't learn of the host's changes.
+- Apple's driver treats two names of one file (hard links) as two files, and so a file that a program holds open since it made
+  it and the same file opened by its name: each keeps the contents it has read. Nothing the device answers changes that.
 - Locks (`flock`, `fcntl`) work among the guest's programs, not between guest and host.
 - `fsync` in the guest is `fsync` on the host.
+- A macOS guest doesn't change a file's access time by reading it or by `touch -a`.
 - macOS asks the user before it lets the VMM into Desktop, Documents, Downloads or a removable disk.
 
 `src/lib/fuse_server.c` serves the FUSE protocol and knows nothing of VMs; `src/lib/pci_virtio_fs.c` is the device.
