@@ -1,0 +1,24 @@
+== 127
+cc -O2 -std=gnu11 -Wall -Wextra -pthread -o build/hostfs hostfs.c
+recovery image: /Volumes/Recovery/9BF63B6D-A8A3-32F1-9535-868608D8A105/BaseSystem.dmg (1.2G)
+BaseSystem.dmg sha256 54bd71da910666f676ada5b46316d9865726789e861b7b22d92ff90edeadb903, Apple's signature on its chunklist checked
+/Users/runner/work/macos-uvm/macos-uvm/out/base/hfs made in 67 s:  "disk": {"vol
+ROW d1             2.26 2.32 2.26 | guest: start 1.854925 process-1 1.391672 init 1.544287 mounted 1.857593 services 1.868740 data 1.897849 agent start 1.901634 listen 1.905925 now 1.910797
+kcboot: kext list 222462 bytes, was 4326396 (35 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+d1 kcboot: the commpage gets its first write before its address is known
+ROW d2             2.86 2.93 2.90 | guest: start 2.539045 process-1 2.073612 init 2.194543 mounted 2.541893 services 2.555549 data 2.586646 agent start 2.589922 listen 2.593717 now 2.599989
+kcboot: kext list 222462 bytes, was 4326396 (28 ms)
+kcboot: no __LINKEDIT in memory (3 ms)
+kcboot: 125 kexts left out (0 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+d2 kcboot: the commpage gets its first write before its address is known
+ROW d3             3.33 3.40 3.18 | guest: start 2.602820 process-1 2.134281 init 2.297091 mounted 2.605091 services 2.616746 data 2.649113 agent start 2.653672 listen 2.657845 now 2.662094
+kcboot: kext list 222462 bytes, was 4326396 (97 ms)
+kcboot: no __LINKEDIT in memory (11 ms)
+kcboot: 125 kexts left out (1 ms)
+kcboot: pmap_init's zeroing found 1 times, taken out
+d3 kcboot: the commpage gets its first write before its address is known
+[exit 1 after 149 s]

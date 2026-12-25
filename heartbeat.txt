@@ -1,0 +1,14 @@
+12:22:15
+System-wide memory free percentage: 90%
+Pages free:                                4024.
+Pages wired down:                        362471.
+Pages stored in compressor:                   0.
+Pages occupied by compressor:                 0.
+/dev/disk1s5s1   325Gi    10Gi   102Gi    10%    426k  1.1G    0%   /
+  PID    RSS  %CPU ELAPSED COMMAND
+ 6080  18788 126.9   00:52 /Users/runner/work/macos-uvm/macos-uvm/vmm/hostbase/build/hostfs copy /Users/runner/work/macos-uvm/macos-uvm/out/base/hfs.n
+ 5870  11556  37.1   00:59 /System/Library/PrivateFrameworks/DiskImages.framework/Resources/diskimages-helper -uuid 35C843C8-D102-4F35-8DA4-2CADAD78A4
+  976  34628   7.3   02:54 /var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/provjobd1873948289
+ 3887   1344   0.6   02:05 /bin/bash vmm/ci/live.sh
+ 5113  33688   0.5   01:35 /System/Cryptexes/App/usr/libexec/PasswordBreachAgent
+ps: stdout: Broken pipe
