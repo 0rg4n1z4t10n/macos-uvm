@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """windowed.py CTL VM JOBS START APP...: start only WindowServer and an app under launchd, and load a job of Apple's when a program looks up
 its service in vain, as launchd's log says. JOBS is the folder of all job files on this side, START the labels to begin with, by commas.
-The layer with the same files is /Volumes/apps in the guest. The end is a list of who asked for what."""
-import json, pathlib, plistlib, re, subprocess, sys, time
+The layer with the same files is /Volumes/apps in the guest. The end is a list of who asked for what. SERIAL
+names the VM's serial log if launchd writes there."""
+import os, pathlib, plistlib, re, subprocess, sys, time
 
 ctl, vm, jobs, start, app = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3]), sys.argv[4].split(","), sys.argv[5:]
 LOG = "/private/var/log/com.apple.xpc.launchd/launchd.log"
@@ -42,7 +43,10 @@ while time.time() - t0 < 150 and (time.time() - quiet < 15 or not launched):
         launched = True
         print("%6.1f the window server %s; %s starts" % (time.time() - t0, "answers" if time.time() - t0 <= 20 else "doesn't answer", app[0].split("/")[-1]), flush=True)
         guest("cd /; (exec '%s' > /private/var/tmp/app.log 2>&1 < /dev/null &)" % "' '".join(app)); quiet = time.time()
-    st, out, _ = guest("tail -n +%d %s" % (seen + 1, LOG))
+    if os.environ.get("SERIAL"):
+        out = "".join(open(os.environ["SERIAL"], errors="replace").readlines()[seen:])
+    else:
+        out = guest("tail -n +%d %s" % (seen + 1, LOG))[1]
     lines = out.splitlines(); seen += len(lines)
     for line in lines:
         m = LOOKUP.search(line)
@@ -58,6 +62,7 @@ print("%6.1f quiet" % (time.time() - t0))
 print(guest("ps -axo pid,etime,rss,stat,command | grep -v 'ps -axo\\|bash -c' | cut -c1-150")[1])
 print("WINDOWS", guest("/private/var/tmp/win")[1][:3000])
 print("APP'S OUTPUT", guest("tail -c 2500 /private/var/tmp/app.log")[1])
+print("THE WINDOW SERVER'S JOB", guest("launchctl print system/com.apple.WindowServer | grep -v '^$' | head -60")[1])
 print("LAUNCHD'S LOG", guest("grep -v 'failed lookup' %s | tail -40 | cut -c1-220" % LOG)[1])
 print("CRASHES", guest("ls /Library/Logs/DiagnosticReports /private/var/root/Library/Logs/DiagnosticReports 2> /dev/null")[1][:600])
 for service, who in sorted(asked.items(), key=lambda x: (name not in x[1], "WindowServer" not in x[1], x[0])):
