@@ -134,6 +134,7 @@ final class DirectBootSession: @unchecked Sendable {
         if !config.disks.contains(where: { !$0.readOnly }), ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0" {
             disks.append(.init(path: try freshWorkDisk(), readOnly: false))
         }
+        for disk in disks { try DirectBoot.waitForDisk(disk.path, readOnly: disk.readOnly) }
         disks = try disks.enumerated().map { i, disk in
             let link = vmDirectory.appendingPathComponent("disk\(i).img")
             try fm.createSymbolicLink(atPath: link.path, withDestinationPath: disk.path)

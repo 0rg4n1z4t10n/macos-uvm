@@ -76,6 +76,23 @@ public enum DirectBoot {
         return ""
     }
 
+    /// The VMM gives up at once on a disk it can't lock, and the Mac holds a disk image for a moment after hdiutil
+    /// detaches it. Waits up to `timeout` for the lock the VMM will take, then names the disk.
+    public static func waitForDisk(_ path: String, readOnly: Bool, timeout: TimeInterval = 10) throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while true {
+            let fd = open(path, readOnly ? O_RDONLY : O_RDWR)
+            if fd < 0 { throw UVMError("can't open \(path): \(String(cString: strerror(errno)))") }
+            let locked = flock(fd, LOCK_NB | (readOnly ? LOCK_SH : LOCK_EX)) == 0
+            close(fd)
+            if locked { return }
+            if Date() >= deadline {
+                throw UVMError("\(path) is still in use on this Mac (another VM, or hdiutil hasn't let go of it); try again in a moment", tag: "disk-busy")
+            }
+            usleep(200_000)
+        }
+    }
+
     public static func newSystemID() -> String {
         (0..<16).map { _ in String(format: "%02x", UInt8.random(in: 0...255)) }.joined()
     }

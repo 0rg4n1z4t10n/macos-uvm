@@ -255,6 +255,20 @@ final class BaseIdentityTests: XCTestCase {
         XCTAssertEqual(try PushPolicy.contentHash(sourcesList: a), try PushPolicy.contentHash(sourcesList: b))
     }
 
+    func testWaitForDisk() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("uvm-busy-\(getpid()).img")
+        FileManager.default.createFile(atPath: file.path, contents: Data(count: 4096))
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 0))
+        let holder = open(file.path, O_RDWR)
+        XCTAssertEqual(flock(holder, LOCK_EX), 0)
+        XCTAssertThrowsError(try DirectBoot.waitForDisk(file.path, readOnly: true, timeout: 0.3)) {
+            XCTAssertTrue("\($0)".contains(file.path), "\($0)")
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.4) { close(holder) }
+        XCTAssertNoThrow(try DirectBoot.waitForDisk(file.path, readOnly: false, timeout: 5))
+    }
+
     func testKextSummary() {
         XCTAssertEqual(DirectBoot.kextSummary(log: "x\nkcboot: kext list 900 bytes, was 0 (1 ms)\nkcboot: 412 kexts left out (8 ms)\n"), "412 left out (8 ms)")
         XCTAssertEqual(DirectBoot.kextSummary(log: "kcboot: every kext stays: no list\n"), "all loaded (no list)")
