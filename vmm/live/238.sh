@@ -1,6 +1,6 @@
 # What the first command costs with the signature in two parts and the kernel change (new) against one part (code): nine starts each in turns, `true` as the command. 234 on 51727728503 had five rounds, also with commands held.
 . "$GITHUB_WORKSPACE/vmm/hostbase/ci/lib.sh"; . "$H/ci/hfs.sh"; . "$W/vmm/live/bases.sh"; base hfslater; base hfscode code
-k=(new code); n=2; rm -f log/rows.txt
+k=(new code); n=2; mv log/rows.txt log/rows-before.txt 2> /dev/null
 for r in 0 1 2 3 4 5 6 7 8 9; do for ((i = 0; i < n; i++)); do
   v=${k[$(((i * (r % 2 ? 1 : n - 1) + r) % n))]}; HFS=hfslater; a=""; [ $v != hold ] || a=" uvm.hold=1"; [ $v != code ] || HFS=hfscode
   BOOT_ARGS="$KCARGS$a" one hfs-$v-$r | grep ROW | cut -c1-200; [ $r != 0 ] || grep -h "commands wait" vm-hfs-$v-$r/vmm.err; down hfs-$v-$r; rm -f "vm-hfs-$v-$r/boot.kc"
