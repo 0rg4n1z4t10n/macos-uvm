@@ -5,6 +5,7 @@ virtual machine in windows of the Mac: Terminal, Calculator, Disk Utility, recov
 
 - **New since 0.0.11:** one pointer, which is where the VM thinks it is; the app's icon and name in the Dock; no black flash when a window closes, and
   no icon left in the Dock after the last one. Terminal can also open in a dark look with solid backgrounds, to find out why its title bar is see-through.
+  A third way starts the VM's window server 5 seconds later, when the graphics card is surely ready.
   The report says where the VM's window server is 10 and 35 seconds after its start, because it draws nothing in the first 30. All of it is unproven on
   a real Mac.
 - **Downloads:** nothing for the report and recovery's apps if the files of 0.0.7 or later are still there, else about 1.7 GB. Safari and Calculator download 2.5 GB more,

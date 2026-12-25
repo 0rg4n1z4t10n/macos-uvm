@@ -2,6 +2,7 @@
  *   uvm-draw metal      the graphics card without the window server: a copy, a cleared picture, one in a shared surface
  *   uvm-draw shader     a program for the card, which the compiler service has to translate first
  *   uvm-draw call NAME A B     what a function of SkyLight answers
+ *   uvm-draw devices    the graphics cards that a program finds, as root and as the window server's user
  *   uvm-draw keys       whether the key store answers
  *   uvm-draw window     a red window, as the window server shows it on the screen and as it keeps it */
 #import <AppKit/AppKit.h>
@@ -230,6 +231,18 @@ static void call(const char *name, int a, int b) {
     else printf("%s answered %d\n", name, f(me(), a, b));
 }
 
+static void devices(void) {
+    CFArrayRef (*all)(void) = dlsym(RTLD_DEFAULT, "MTLCopyAllDevices");
+    for (int k = 0; k < 2; k++) {
+        if (k && setuid(88)) return perror("setuid");
+        double t = now();
+        CFArrayRef found = all ? all() : NULL;
+        long n = found ? CFArrayGetCount(found) : -1;
+        id<MTLDevice> d = n > 0 ? (__bridge id)CFArrayGetValueAtIndex(found, 0) : nil;
+        printf("user %d finds %ld graphics cards in %.0f ms %s\n", getuid(), n, now() - t, d.name.UTF8String ?: "");
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc == 5 && !strcmp(argv[1], "call")) return call(argv[2], atoi(argv[3]), atoi(argv[4])), 0;
     for (int i = 1; i < argc; i++) {
@@ -238,6 +251,7 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "shader")) metal(true);
             else if (!strcmp(argv[i], "window")) window();
             else if (!strcmp(argv[i], "keys")) keys();
+            else if (!strcmp(argv[i], "devices")) devices();
             else return 64;
         }
     }
