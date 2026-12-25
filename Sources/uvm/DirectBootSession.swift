@@ -187,10 +187,9 @@ final class DirectBootSession: @unchecked Sendable {
         lock.unlock()
         FileHandle.standardError.write(Data(String(format: "uvm-vmm: uvm's own preparation %.2f s, uvm-start to the guest agent's answer %.2f s (try %d)\n",
                                                    prepared, started.seconds, started.attempt).utf8))
-        if let log = try? String(contentsOf: vmDirectory.appendingPathComponent("uvm-start.log"), encoding: .utf8) {
-            let drivers = DirectBoot.kextSummary(log: log)
-            if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
-        }
+        let log = ["vmm.err", "uvm-start.log"].compactMap { try? String(contentsOf: vmDirectory.appendingPathComponent($0), encoding: .utf8) }.joined(separator: "\n")
+        let drivers = DirectBoot.kextSummary(log: log)
+        if !drivers.isEmpty { FileHandle.standardError.write(Data("uvm-vmm: kernel drivers: \(drivers)\n".utf8)) }
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .global())
