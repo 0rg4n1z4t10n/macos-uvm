@@ -152,7 +152,9 @@ func registerBackends() {
         guard let base = config.base else { return features.subtracting([.agent]) }
         return features.union(base.layout == BaseImage.hfsKCBoot ? [.ports, .shares] : [.shares])
     }
-    vmm.imageMountPoint = { _, _ in nil }
+    vmm.imageMountPoint = { config, share in
+        config.base?.layout == BaseImage.hfsKCBoot ? share.recoveryBaseMountPoint : nil
+    }
     list.append(vmm)
     // QEMU runs as `uvm backend-qemu run ...` (the external backend contract).
     let qemu = ExternalBackend(name: "qemu", program: me, architectures: [Arch.amd64, Arch.arm64],
