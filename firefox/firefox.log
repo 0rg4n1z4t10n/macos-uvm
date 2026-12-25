@@ -1,0 +1,101 @@
+firefox: Firefox.dmg checked
+AVFoundation.framework: 15 constants, 12 classes
+AddressBook.framework: no symbols
+CoreMIDI.framework: 16 functions, 1 constants
+MetalKit.framework: no symbols
+Vision.framework: 2 classes
+== firefox x86_64: 556 MB in 115 files
+-- arm64: 11 programs, 16 libraries, needs macOS 11.0, 45 of Apple's libraries
+   signed: developer 43AQ936H96 hardened (27)
+   missing: AVFoundation.framework < Firefox.app/Contents/MacOS/XUL, AddressBook.framework < Firefox.app/Contents/MacOS/XUL, CoreMIDI.framework < Firefox.app/Contents/MacOS/XUL, MetalKit.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Vision.framework < Firefox.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < Firefox.app/Contents/MacOS/XUL
+   unknown: Accelerate.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Accessibility.framework < Firefox.app/Contents/MacOS/XUL, AppKit.framework < Firefox.app/Contents/MacOS/XUL, ApplicationServices.framework < Firefox.app/Contents/MacOS/XUL, AudioToolbox.framework < Firefox.app/Contents/MacOS/XUL, AudioUnit.framework < Firefox.app/Contents/MacOS/XUL, AuthenticationServices.framework < Firefox.app/Contents/MacOS/XUL, Carbon.framework < Firefox.app/Contents/MacOS/XUL, Cocoa.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreAudio.framework < Firefox.app/Contents/MacOS/XUL, CoreFoundation.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, CoreGraphics.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreLocation.framework < Firefox.app/Contents/MacOS/XUL, CoreMedia.framework < Firefox.app/Contents/MacOS/XUL, CoreServices.framework < Firefox.app/Contents/MacOS/XUL, CoreText.framework < Firefox.app/Contents/MacOS/XUL, CoreVideo.framework < Firefox.app/Contents/MacOS/XUL, Foundation.framework < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, IOBluetooth.framework < Firefox.app/Contents/MacOS/XUL, IOKit.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, IOSurface.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, ImageIO.framework < Firefox.app/Contents/MacOS/XUL, LocalAuthentication.framework < Firefox.app/Contents/MacOS/XUL, MediaPlayer.framework < Firefox.app/Contents/MacOS/XUL, Metal.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, OpenGL.framework < Firefox.app/Contents/MacOS/XUL, QuartzCore.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, Security.framework < Firefox.app/Contents/MacOS/XUL, ServiceManagement.framework < Firefox.app/Contents/MacOS/XUL, SystemConfiguration.framework < Firefox.app/Contents/MacOS/XUL, VideoToolbox.framework < Firefox.app/Contents/MacOS/XUL, libSystem.B.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libbsm.0.dylib < Firefox.app/Contents/MacOS/XUL, libc++.1.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libcups.2.dylib < Firefox.app/Contents/MacOS/XUL, libiconv.2.dylib < Firefox.app/Contents/MacOS/libonnxruntime.dylib, libobjc.A.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libresolv.9.dylib < Firefox.app/Contents/MacOS/XUL
+   unknown (optional): UniformTypeIdentifiers.framework < Firefox.app/Contents/MacOS/XUL
+-- x86_64: 11 programs, 21 libraries, needs macOS 13.0, 45 of Apple's libraries
+   signed: developer 43AQ936H96 hardened (27), none (5)
+   missing: AVFoundation.framework < Firefox.app/Contents/MacOS/XUL, AddressBook.framework < Firefox.app/Contents/MacOS/XUL, CoreMIDI.framework < Firefox.app/Contents/MacOS/XUL, MetalKit.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Vision.framework < Firefox.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < Firefox.app/Contents/MacOS/XUL
+   unknown: Accelerate.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, AppKit.framework < Firefox.app/Contents/MacOS/XUL, ApplicationServices.framework < Firefox.app/Contents/MacOS/XUL, AudioToolbox.framework < Firefox.app/Contents/MacOS/XUL, AudioUnit.framework < Firefox.app/Contents/MacOS/XUL, AuthenticationServices.framework < Firefox.app/Contents/MacOS/XUL, Carbon.framework < Firefox.app/Contents/MacOS/XUL, Cocoa.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreAudio.framework < Firefox.app/Contents/MacOS/XUL, CoreFoundation.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, CoreGraphics.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreLocation.framework < Firefox.app/Contents/MacOS/XUL, CoreMedia.framework < Firefox.app/Contents/MacOS/XUL, CoreServices.framework < Firefox.app/Contents/MacOS/XUL, CoreText.framework < Firefox.app/Contents/MacOS/XUL, CoreVideo.framework < Firefox.app/Contents/MacOS/XUL, Foundation.framework < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, IOBluetooth.framework < Firefox.app/Contents/MacOS/XUL, IOKit.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, IOSurface.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, ImageIO.framework < Firefox.app/Contents/MacOS/XUL, LocalAuthentication.framework < Firefox.app/Contents/MacOS/XUL, MediaPlayer.framework < Firefox.app/Contents/MacOS/XUL, Metal.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, OpenGL.framework < Firefox.app/Contents/MacOS/XUL, QuartzCore.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, Security.framework < Firefox.app/Contents/MacOS/XUL, ServiceManagement.framework < Firefox.app/Contents/MacOS/XUL, SystemConfiguration.framework < Firefox.app/Contents/MacOS/XUL, VideoToolbox.framework < Firefox.app/Contents/MacOS/XUL, libSystem.B.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libbsm.0.dylib < Firefox.app/Contents/MacOS/XUL, libc++.1.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libcups.2.dylib < Firefox.app/Contents/MacOS/XUL, libiconv.2.dylib < Firefox.app/Contents/MacOS/libonnxruntime.dylib, libobjc.A.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libresolv.9.dylib < Firefox.app/Contents/MacOS/XUL
+   unknown (optional): Accessibility.framework < Firefox.app/Contents/MacOS/XUL, UniformTypeIdentifiers.framework < Firefox.app/Contents/MacOS/XUL
+   named inside, not known: /usr/bin/metal < Firefox.app/Contents/MacOS/libmozinference.dylib, /usr/bin/xattr < Firefox.app/Contents/MacOS/XUL
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/XUL
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/crashhelper
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/crashreporter.app
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/firefox
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/gpu-helper.app
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libEGL.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libGLESv2.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libfreebl3.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libgkcodecs.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/liblgpllibs.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libmozavcodec.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libmozavutil.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libmozglue.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libmozinference.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libnss3.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libonnxruntime.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/libsoftokn3.dylib
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/media-plugin-helper.app
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/nmhproxy
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/pingsender
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/plugin-container.app
+/home/runner/work/_temp/layer/firefox-x86_64/Firefox.app/Contents/MacOS/updater.app
+firefox: Firefox.dmg checked
+AVFoundation.framework: 15 constants, 12 classes
+AddressBook.framework: no symbols
+CoreMIDI.framework: 16 functions, 1 constants
+MetalKit.framework: no symbols
+Vision.framework: 2 classes
+== firefox arm64: 556 MB in 115 files
+-- arm64: 11 programs, 16 libraries, needs macOS 11.0, 45 of Apple's libraries
+   signed: developer 43AQ936H96 hardened (27)
+   missing: AVFoundation.framework < Firefox.app/Contents/MacOS/XUL, AddressBook.framework < Firefox.app/Contents/MacOS/XUL, CoreMIDI.framework < Firefox.app/Contents/MacOS/XUL, MetalKit.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Vision.framework < Firefox.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < Firefox.app/Contents/MacOS/XUL
+   unknown: Accelerate.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Accessibility.framework < Firefox.app/Contents/MacOS/XUL, AppKit.framework < Firefox.app/Contents/MacOS/XUL, ApplicationServices.framework < Firefox.app/Contents/MacOS/XUL, AudioToolbox.framework < Firefox.app/Contents/MacOS/XUL, AudioUnit.framework < Firefox.app/Contents/MacOS/XUL, AuthenticationServices.framework < Firefox.app/Contents/MacOS/XUL, Carbon.framework < Firefox.app/Contents/MacOS/XUL, Cocoa.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreAudio.framework < Firefox.app/Contents/MacOS/XUL, CoreFoundation.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, CoreGraphics.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreLocation.framework < Firefox.app/Contents/MacOS/XUL, CoreMedia.framework < Firefox.app/Contents/MacOS/XUL, CoreServices.framework < Firefox.app/Contents/MacOS/XUL, CoreText.framework < Firefox.app/Contents/MacOS/XUL, CoreVideo.framework < Firefox.app/Contents/MacOS/XUL, Foundation.framework < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, IOBluetooth.framework < Firefox.app/Contents/MacOS/XUL, IOKit.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, IOSurface.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, ImageIO.framework < Firefox.app/Contents/MacOS/XUL, LocalAuthentication.framework < Firefox.app/Contents/MacOS/XUL, MediaPlayer.framework < Firefox.app/Contents/MacOS/XUL, Metal.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, OpenGL.framework < Firefox.app/Contents/MacOS/XUL, QuartzCore.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, Security.framework < Firefox.app/Contents/MacOS/XUL, ServiceManagement.framework < Firefox.app/Contents/MacOS/XUL, SystemConfiguration.framework < Firefox.app/Contents/MacOS/XUL, VideoToolbox.framework < Firefox.app/Contents/MacOS/XUL, libSystem.B.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libbsm.0.dylib < Firefox.app/Contents/MacOS/XUL, libc++.1.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libcups.2.dylib < Firefox.app/Contents/MacOS/XUL, libiconv.2.dylib < Firefox.app/Contents/MacOS/libonnxruntime.dylib, libobjc.A.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libresolv.9.dylib < Firefox.app/Contents/MacOS/XUL
+   unknown (optional): UniformTypeIdentifiers.framework < Firefox.app/Contents/MacOS/XUL
+-- x86_64: 11 programs, 21 libraries, needs macOS 13.0, 45 of Apple's libraries
+   signed: developer 43AQ936H96 hardened (27), none (5)
+   missing: AVFoundation.framework < Firefox.app/Contents/MacOS/XUL, AddressBook.framework < Firefox.app/Contents/MacOS/XUL, CoreMIDI.framework < Firefox.app/Contents/MacOS/XUL, MetalKit.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, Vision.framework < Firefox.app/Contents/MacOS/XUL
+   missing (optional): ScreenCaptureKit.framework < Firefox.app/Contents/MacOS/XUL
+   unknown: Accelerate.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, AppKit.framework < Firefox.app/Contents/MacOS/XUL, ApplicationServices.framework < Firefox.app/Contents/MacOS/XUL, AudioToolbox.framework < Firefox.app/Contents/MacOS/XUL, AudioUnit.framework < Firefox.app/Contents/MacOS/XUL, AuthenticationServices.framework < Firefox.app/Contents/MacOS/XUL, Carbon.framework < Firefox.app/Contents/MacOS/XUL, Cocoa.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreAudio.framework < Firefox.app/Contents/MacOS/XUL, CoreFoundation.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, CoreGraphics.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, CoreLocation.framework < Firefox.app/Contents/MacOS/XUL, CoreMedia.framework < Firefox.app/Contents/MacOS/XUL, CoreServices.framework < Firefox.app/Contents/MacOS/XUL, CoreText.framework < Firefox.app/Contents/MacOS/XUL, CoreVideo.framework < Firefox.app/Contents/MacOS/XUL, Foundation.framework < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, IOBluetooth.framework < Firefox.app/Contents/MacOS/XUL, IOKit.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, IOSurface.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, ImageIO.framework < Firefox.app/Contents/MacOS/XUL, LocalAuthentication.framework < Firefox.app/Contents/MacOS/XUL, MediaPlayer.framework < Firefox.app/Contents/MacOS/XUL, Metal.framework < Firefox.app/Contents/MacOS/libmozinference.dylib, OpenGL.framework < Firefox.app/Contents/MacOS/XUL, QuartzCore.framework < Firefox.app/Contents/MacOS/libGLESv2.dylib, Security.framework < Firefox.app/Contents/MacOS/XUL, ServiceManagement.framework < Firefox.app/Contents/MacOS/XUL, SystemConfiguration.framework < Firefox.app/Contents/MacOS/XUL, VideoToolbox.framework < Firefox.app/Contents/MacOS/XUL, libSystem.B.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libbsm.0.dylib < Firefox.app/Contents/MacOS/XUL, libc++.1.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libcups.2.dylib < Firefox.app/Contents/MacOS/XUL, libiconv.2.dylib < Firefox.app/Contents/MacOS/libonnxruntime.dylib, libobjc.A.dylib < Firefox.app/Contents/Frameworks/ChannelPrefs.framework/ChannelPrefs, libresolv.9.dylib < Firefox.app/Contents/MacOS/XUL
+   unknown (optional): Accessibility.framework < Firefox.app/Contents/MacOS/XUL, UniformTypeIdentifiers.framework < Firefox.app/Contents/MacOS/XUL
+   named inside, not known: /usr/bin/metal < Firefox.app/Contents/MacOS/libmozinference.dylib, /usr/bin/xattr < Firefox.app/Contents/MacOS/XUL
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/XUL
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/crashhelper
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/crashreporter.app
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/firefox
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/gpu-helper.app
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libEGL.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libGLESv2.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libfreebl3.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libgkcodecs.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/liblgpllibs.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libmozavcodec.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libmozavutil.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libmozglue.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libmozinference.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libnss3.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libonnxruntime.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/libsoftokn3.dylib
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/media-plugin-helper.app
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/nmhproxy
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/pingsender
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/plugin-container.app
+/home/runner/work/_temp/layer/firefox-arm64/Firefox.app/Contents/MacOS/updater.app
+== firefox: test script with this runner's own programs
+PASS version 1.47 s: Mozilla Firefox 162.0
+FAIL screenshot status 2
+  | [2575] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+  | *** You are running in headless mode.
+  | Could not find profile folder.
+  | bash: line 1: shot.png: No such file or directory
+  | bash: line 1: [: -gt: unary operator expected
+FAIL https status 2
+  | [2597] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+  | *** You are running in headless mode.
+  | Could not find profile folder.
+  | bash: line 1: web.png: No such file or directory
+  | bash: line 1: [: -gt: unary operator expected
+DONE 1 passed, 2 failed

@@ -1,0 +1,15 @@
+.
+./VisualStudioCode.app
+./VisualStudioCode.app/Contents
+./files
+./stubs
+./stubs/AVFAudio.framework
+./stubs/AVFoundation.framework
+./stubs/CoreMIDI.framework
+./stubs/CoreML.framework
+./stubs/CoreMediaIO.framework
+./stubs/MetalKit.framework
+./stubs/Quartz.framework
+./stubs/QuickLookUI.framework
+./stubs/UserNotifications.framework
+./stubs/Vision.framework
