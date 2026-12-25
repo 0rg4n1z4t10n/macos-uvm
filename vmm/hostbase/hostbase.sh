@@ -8,7 +8,7 @@
 # (none with build/no-sums, for the test sessions: hashing takes as long as the copy).
 # Env: BUILD (refuse a Mac with another build of macOS, such as 24H241), those of ci/direct-boot.sh (CPUS, MEM, NET, NETKEY, BOOT_ARGS ...), CACHE (where maps are kept, one for each
 # version of macOS), KERNEL (a kernel collection to use in place of the host's, or the packed kernel of macOS up to 10.15), CACHE_HASHES (later: the library cache's signature in two parts,
-# for a VMM that starts the kernel itself; code: in one; hostfs.c has more).
+# for a VMM that starts the kernel itself; code: in one, the default; hostfs.c has more), KEEP and JOB (base-spec.sh recovery).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hostfs=${HOSTFS:-$here/build/hostfs}
@@ -27,7 +27,7 @@ field() { sed -n "s/.*\"$1\": \"\{0,1\}\([^\",}]*\).*/\1/p" "$2" | head -1; }
 make_base() { # KIND WHAT DIR
   local new=$3.new t0=$SECONDS
   rm -rf "$new"; mkdir -p "$new"
-  "$here/base-spec.sh" "$2" > "$new/spec"
+  WORK=$new/work "$here/base-spec.sh" "$2" > "$new/spec"
   "$hostfs" map "$new/spec" "$new/disk.map" > "$new/disk.json"
   if [ "$1" = image ]; then
     if [ -e "$here/build/no-sums" ]; then
@@ -37,7 +37,7 @@ make_base() { # KIND WHAT DIR
       { "$hostfs" list "$new/disk.map" | cut -f2-; echo "$kernel"; } | tr '\n' '\0' |
         xargs -0 shasum -a 256 | LC_ALL=C sort -k2 > "$new/sources.sha256"
     fi
-    rm "$new/disk.map"
+    rm -rf "$new/disk.map" "$new/work"
   fi
   if [ "$1" != map ]; then
     case $(head -c 4 "$kernel" | od -An -tx1 | tr -d ' ') in
