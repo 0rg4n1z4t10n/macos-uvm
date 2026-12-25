@@ -4,7 +4,7 @@ name: What all of macOS weighs
 on:
   push:
     branches: ['claude/**']
-    paths: [compat/ci/full-facts.py, .github/workflows/compat-full.yml]
+    paths: [compat/ci/full-facts.py, compat/ci/cryptex-facts.py, .github/workflows/compat-full.yml]
 
 permissions:
   contents: read
@@ -21,3 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u compat/ci/full-facts.py ${{ matrix.version }}
+
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['10', '13.0', '14.8.10', '15.8.5', '26.0', '26.7.5']
+    name: images of ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u compat/ci/cryptex-facts.py ${{ matrix.version }}
