@@ -118,7 +118,7 @@ that kind of file and leave out the collection's address. Entry point, hand-over
 further work. With an HFS+ root, `media=UUID` works everywhere.
 
 **Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0` at the commit in `compat/vmm-ref`.
-All but 0019 to 0021 are merged there and no longer in the folder. What has run on a Mac is under "Results of the fast start".
+All but 0019 to 0022 are merged there and no longer in the folder. What has run on a Mac is under "Results of the fast start".
 
 | Patch | What it does | Why this way | Checked on Linux |
 |---|---|---|---|
@@ -140,7 +140,8 @@ All but 0019 to 0021 are merged there and no longer in the folder. What has run 
 | 0018 | `UVM_VMM_NET_LOG=1` prints a line for each IPv4 frame between guest and host: addresses, ports, length, whether the checksum holds | To see whether a question to the DNS server leaves the VM and whether its answer comes back, which neither side's programs tell | compiles for the Mac; the line itself tried on Linux |
 | 0019 | `uvm-init` ends when the kernel is already halting, and process 1 asks for the halt itself in place of starting it again | Every version took about 14 s to shut down, and 10.9 more than 30: the kernel waits 3 s (30 s up to 10.10) for programs that catch SIGTERM. Ours caught it and called `reboot` too, which fails as a halt is under way and marks the program so that no signal reaches it any more, SIGKILL included: 10 s more (60 s up to 10.10; public source, `bsd/kern/kern_shutdown.c`, `kern_xxx.c`) | on Macs 10.14.6 shuts down in 3.2 s in place of 16, 14.8.10 in 1.3 in place of 14 |
 | 0020 | `UVM_VMM_NOT_LOADED`: the kernel doesn't load the security extensions named there by itself; `direct-boot.sh` names the application firewall, `com.apple.nke.applicationfirewall`. Empty, or `UVM_VMM_SECURE=1`, loads it again | Up to macOS 14 this driver keeps back every UDP packet that comes in until Apple's firewall service has decided on the program, and our start has no such service: the DNS server's answers reached the guest (0018) and `netstat -s` counted all of them as "dropped due to full socket buffers". TCP and ping work. The driver of 15 and 26 lets them pass. Its key in the driver list gets another name of the same length, because a shorter list (`UVM_VMM_TRIM=1`) stops 10.14.6 at once | a made-up kernel and Apple's own (`loader-check.sh`); on Macs names answer on 10.9.5 to 14.8.10 |
-| 0021 | The agent never writes more than 64 KB at once to a vsock | Of an 8 MB file 2 MB came out of 11.7.11, and the guest was told that all went out. `UVM_VMM_VSOCK_DEBUG=1` shows one packet of 65,536 bytes and three of 0 for each write of 256 KB: the kernel cuts a write into packets of 64 KB, and in macOS 11 only the first one has its length filled in. 12 and later do it for all. A guest's own programs that use vsock need the same care on 11 | the agent's tests on Linux; a Mac follows |
+| 0021 | The agent never writes more than 64 KB at once to a vsock | Of an 8 MB file 2 MB came out of 11.7.11, and the guest was told that all went out. `UVM_VMM_VSOCK_DEBUG=1` shows one packet of 65,536 bytes and three of 0 for each write of 256 KB: the kernel cuts a write into packets of 64 KB, and in macOS 11 only the first one has its length filled in. 12 and later do it for all. A guest's own programs that use vsock need the same care on 11 | the agent's tests on Linux; on a Mac all files come out of 11.7.11 whole |
+| 0022 | `make old` builds without `_FORTIFY_SOURCE` | The network helper ended at once on 10.8.5: `strlcpy` had become `__strlcpy_chk`, which came with 10.9 | on a Mac 10.8.5 gets its address and reaches the web |
 
 **Interrupts of virtio devices.** `compat/ci/driver-calls.sh BUILD` lists the functions of Apple's virtio driver and what each one calls, by name.
 Between 14 and 15 Apple rewrote how the driver takes interrupts: 14.8.10 has one handler for all queues of a device, 15.8.5 gives each queue a handler and a vector of its own when there is more than one.
@@ -238,17 +239,17 @@ more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the
 | 13.7.8 | 22H730 | macos-26-intel | 3 of 3 | 3.62 s | 5.76 s | nothing |
 | 13.0 | 22A380 | macos-26-intel | 3 of 3 | 3.25 s | 5.30 s | nothing |
 | 12.7.6 | 21H1320 | macos-26-intel | 3 of 3 | 4.71 s | 6.84 s | nothing |
-| 12.0.1 | 21A559 | | | | | being tried |
-| 11.7.11 | 20G1443 | macos-26-intel | 3 of 3 | 3.42 s | 5.49 s | files over 64 KB came out incomplete, before patch 0021 |
-| 11.0.1 | 20B29 | | | | | not tried yet |
+| 12.0.1 | 21A559 | macos-26-intel | 3 of 3 | 3.44 s | 5.00 s | nothing |
+| 11.7.11 | 20G1443 | macos-26-intel | 3 of 3 | 4.02 s | 6.69 s | nothing, since patch 0021 |
+| 11.0.1 | 20B29 | macos-26-intel | 3 of 3 | 3.39 s | 5.45 s | nothing |
 | 10.15.7 | 19H2 | macos-15-intel | 3 of 3 | 10.04 s | 14.84 s | nothing |
 | 10.14.6 | 18G87 | macos-15-intel | 3 of 3 | 9.94 s | 16.24 s | nothing |
 | 10.13.6 | 17G65 | macos-15-intel | 3 of 3 | 7.91 s | 12.98 s | nothing |
 | 10.12.6 | 16G29 | macos-15-intel | 3 of 3 | 8.41 s | 12.29 s | nothing |
 | 10.11.6 | 15G31 | macos-15-intel | 3 of 3 | 7.68 s | 11.26 s | nothing |
-| 10.10.5 | 14F27 | | | | | being tried |
+| 10.10.5 | 14F27 | macos-15-intel | 3 of 3 | 11.70 s | 16.58 s | nothing |
 | 10.9.5 | 13F34 | macos-15-intel | 3 of 3 | 5.22 s | 9.28 s | nothing |
-| 10.8.5 | 12F45 | | | | | not tried yet |
+| 10.8.5 | 12F45 | macos-15-intel | 6 of 6 | 8.50 s | 15.02 s | nothing with the kernel's serial messages on; without them, 3 of 6 earlier starts stopped before the first program (before patch 0022), being repeated |
 
 ### Order of work
 
