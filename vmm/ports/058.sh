@@ -1,14 +1,15 @@
-# Attributes of files that macOS keeps for a second (hold=), against none, in turns.
+# The start after a kill that now and then ends by itself: the VM's own files from before it are kept, and it is tried again with them.
 . "$GITHUB_WORKSPACE/vmm/ports/prep.sh"
-pkill -f uvm-vmm-core; gone; h=share/t; mkdir -p $h; rm -rf vt; cp -R "$W/vmm" vt; rm -rf vt/hv/build
-python3 - <<'P' || exit 1
-p = "vt/hv/src/lib/pci_virtio_fs.c"; s = open(p).read(); a = "	watch = share_watch_new(path);\n"; assert s.count(a) == 1
-open(p, "w").write(s.replace(a, "	if (getenv(\"T_HOLD\") != NULL)\n		o.hold_ms = (unsigned)atoi(getenv(\"T_HOLD\"));\n" + a))
-P
-make -C vt/hv -j4 > vt.log 2>&1 || { grep -A3 error: vt.log | head -40; exit 1; }
-export VMM_CORE=$PWD/vt/hv/build/uvm-vmm-core
-t() { guest $k "cd $T; time ($1) > /dev/null 2>&1" 2>&1 | awk '/real/ {sub("0m", "", $2); printf "%s ", $2}'; }
-for i in 1 2 3 4; do for T_HOLD in 0 1000; do export T_HOLD; k=aq$i-$T_HOLD; begin $k > /dev/null
-  mkdir $h/a; for f in $(seq 50); do echo $f > $h/a/$f; done; rm -rf $h/z; cp -R /usr/share/zoneinfo/America $h/z
-  echo "hold $T_HOLD: 50 made $(t 'mkdir n; for f in $(seq 50); do echo $f > n/$f; done')read $(t 'cat a/*')again $(t 'cat a/*')copied $(t 'cp -R a b')listed $(t 'ls -lR z')tar $(t 'tar cf /private/tmp/z.tar z')untar $(t 'mkdir u; tar xf /private/tmp/z.tar -C u')removed $(t 'rm -r u b n')"
-  "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone; done; done
+pkill -f uvm-vmm-core; gone; w=/usr/local/uvm/uvm-init; k=ay; rm -rf vm-$k; export UVM_VMM_STACK=1
+g() { guest $k "$@" 2>&1; }
+up() { boot $k "$B/uvm-start" base/disk.img vm-$k 2>&1 | grep ROW | cut -c1-40; [ -s vm-$k/ready.json ]; }
+up; for i in $(seq 14); do
+  (guest $k "$w writable /usr/local; mkdir -p /usr/local/n$i; cd /usr/local/n$i; (dd if=/dev/zero of=big bs=1m count=300 2> /dev/null) & (while :; do cp -R /usr/share/zoneinfo z; rm -r z; done) & (while :; do sync; sleep 0.2; done) & for f in \$(seq 90000); do echo \$f > f\$f; done" > /dev/null 2>&1) &
+  sleep "$(python3 -c 'import random; print(round(random.uniform(1, 4), 1))')"; pkill -9 -f uvm-vmm-core; gone; wait; rm -f before; cp -c vm-$k/disk.writes before
+  up && continue
+  echo "kill $i: the next start ended by itself"; grep -a "uvm-vmm:" vm-$k/vmm.err | cut -c1-500; cp vm-$k/vmm.err log/vmm-ended$i.err
+  for again in 1 2 3; do pkill -9 -f uvm-vmm-core; gone; cp -c before vm-$k/disk.writes; up && echo "again $again: starts" || { echo "again $again: ended"; grep -a "uvm-vmm:" vm-$k/vmm.err | cut -c1-500; }; done
+  pkill -9 -f uvm-vmm-core; gone; cp -c before vm-$k/disk.writes; BOOT_ARGS="serial=3 delay_above_gb=1 nbuf=1024 lq_nslots=2 max_valid_dma_addr=512 keepsyms=1" up || echo "with messages: ended"
+  tr -d '\r' < vm-$k/serial.log | grep -a -A25 "panic(\|hfs\|jnl" | head -50 | cut -c1-200; break
+done
+echo "$i kills"; "$B/direct-boot.sh" --stop vm-$k > /dev/null 2>&1; gone; rm -f before
