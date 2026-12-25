@@ -96,7 +96,7 @@ def payload(name):
             path = h.get("PAT", b"").decode("utf-8", "replace")
             kind = h.get("TYP", b"?").decode("latin-1")
             kinds[kind] += 1
-            keys.update(h)
+            keys.update(h.keys())
             first, last = first or path, path or last
             n = h.get("DAT", 0) if isinstance(h.get("DAT", 0), int) else 0
             sizes[path] += n
@@ -120,7 +120,7 @@ for i in z.infolist():
 for g, n in groups.most_common(14):
     print("  zip %12s %s" % (mb(n), g))
 for i in z.infolist():
-    if re.search("cryptex|image_patches", i.filename) and i.file_size > 1000:
+    if "image_patches/" in i.filename and i.file_size > 1e6:
         head = z.open(i).read(64)
         print("  image %12s %s%s" % (mb(i.file_size), i.filename.split("AssetData/", 1)[-1], "; %s, %s when unpacked" % (head[:8].decode("latin-1"), mb(struct.unpack_from("<Q", head, 16)[0])) if head[:6] == b"BXDIFF" else "; %r" % head[:8]))
 names = sorted((i.filename for i in z.infolist() if re.search(r"payloadv2/payload\.\d+$", i.filename)), key=lambda n: -z.getinfo(n).file_size)
