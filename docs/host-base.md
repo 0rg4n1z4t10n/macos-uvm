@@ -147,13 +147,19 @@ VM doesn't need them on the host any more, and an upgrade of uvm can't break a b
 
 **An image with the host's files stays off every registry**, because it would put Apple's files there. `uvm push` refuses one. What is shared:
 
-- **the recipe:** macOS version and build, which files, the SHA-256 of what the system volume holds (`system`: every name, mode, owner, size and time, in order) and of
+- **the recipe:** macOS version and build, which files, the SHA-256 of what the system volume holds (`system`: every name, mode, owner, size and link target, sorted) and of
   the kernel. `hostbase.sh from` refuses another build, other files or another kernel, so nobody gets a base that differs without knowing.
 - **our own layers**, as with the recovery base.
 
-`system` doesn't read the contents, since hashing 23.5 GB takes more than 7 minutes **[M]** (014.log). macOS seals the system volume with a hash of
-everything, so on a Mac whose seal is whole the same build has the same contents. Two of GitHub's Macs gave the same `system` and the same kernel for `full` and `small`,
-with a whole seal on the second **[M]** (014.log, 016.log). They start from the same image of GitHub's, so a Mac that somebody updated by hand is still to be compared.
+`system` has to be the same on every Mac of a build, or no other Mac could use the image. So it leaves out file times, the order in which a folder's names
+are read, and all that `base-spec.sh` adds or takes away (the line `system` in the spec comes before that), so two versions of uvm agree too. A longer list for
+`small` does change its hash. The first version had the times in it. Two of GitHub's Macs agreed even so (014.log, 016.log), as
+they start from one image of GitHub's and as the seal covers times as well; but a time says nothing about a file, so nothing is lost without it. `test_hostfs.py` makes
+the same system twice with other times and another order, and changes six things one at a time **[L]**.
+
+`system` doesn't read the contents, since hashing 23.5 GB takes more than 7 minutes **[M]** (014.log). macOS seals the system volume with a hash of everything, and
+the build brings Apple's signatures of such hashes along, in the Preboot volume (`Firmware/*.root_hash.*.im4m`) **[M]** (034.log; which of them is for the system volume wasn't looked at). A Mac whose volume is still sealed
+(`diskutil info /`, as GitHub's are) therefore has the build's own contents. On a Mac whose owner has broken the seal, a changed file of the same size goes unnoticed.
 
 **The limit:** only a Mac with the same build can make the same base. An image that has to run on Macs with other versions uses `from: recovery`, which each Mac can
 fetch from Apple. This replaces the first plan, an image with everything in it for any Intel Mac.
