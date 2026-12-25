@@ -112,7 +112,7 @@ AHCI disks work on all of them (their driver is in every file), so `DISKDEV=ahci
 that kind of file and leave out the collection's address. Entry point, hand-over and device tree are the same in all versions, and fixed addresses need no
 further work. With an HFS+ root, `media=UUID` works everywhere.
 
-**Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0` at 9b694a0; all but 0005 fit `claude/own-kernel-e8u16e` at bb6ad98 too.
+**Patches for `vmm/`**, in `compat/vmm-patches`, not merged. They go on top of `claude/project-thread-zzi2w0` at the commit in `compat/vmm-ref`.
 None has started a version of macOS yet.
 
 | Patch | What it does | Why this way | Checked on Linux |
@@ -123,9 +123,10 @@ None has started a version of macOS yet.
 | 0006 | The smaller step for page records on 11 to 13 | The same number stands near the same variable in a second function there, so the loader left both alone | now one place in each |
 | 0007 | `netkey.py` on 26 | There is room behind the driver's code when there is none before it | 26.6.2's own collection: both checks accept our key |
 | 0008 | `UVM_VMM_CPU_MODEL`: the processor model that the guest sees | One value serves every old kernel; the features stay the Mac's own | compiles only |
+| 0009 | Everything else that 10.8 to 10.15 need: guest programs for old systems (`make old`), commands over a 1 MB AHCI disk that both sides read and write, a writable system volume with 1 GB free, and `direct-boot.sh` choosing all this by itself | No vsock below 11, and the serial card's driver isn't in the kernel file, while the AHCI driver is in all. TCP would need the network first and would open a root shell to it. No memory disks there, so each start gets its own copy of the disk | the disk line with its own tests, the free space with Apple's `fsck_hfs`; the guest programs only compile |
 
 `compat/ci/loader-check.sh VERSION` does the check: it builds the VMM's own loader as a Linux program, gives it Apple's kernel from the recovery system, and compares
-guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([all 15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510); [10.9, 10.15, 11, 15 and 26 on today's branches](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51673865404)).
+guest memory, registers and hand-over with the file. Nothing of Apple's runs or is kept ([all 15](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51631341510); [10.8 to 26 with all of the product's settings together, on 242f74c](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51723074755)).
 `vmm/hv/tests/test_kcboot.py` does the same with made-up kernels in a few seconds and needs no download.
 
 #### Which changes find their place by themselves
@@ -163,11 +164,17 @@ when the place isn't the only one.
 | Our process 1 (`uvm-pid1`) | 10.7 | nothing: it needs no library and only system calls that all of them have |
 | `uvm-init`, agent, network, names | 13; 11 with patch 0005 | Below 10.15 also a build for the older system, another clock call and another way to start programs |
 | `uvm-net` as its own program | 14 | up to 13 `uvm-init` should start the network itself. Its entitlement isn't needed there and may get it killed |
-| Commands without vsock | | a listener on TCP in our agent, small; the serial line works already |
+| Commands without vsock | | a small AHCI disk as the line between host and agent (patch 0009) |
 | Memory disks for the writable parts | 11 | a copy of the disk for each VM, with the system volume writable |
 | Name lookups (`dns.c`) | 10.7 | nothing, the same socket in all |
 | Hand-over to Apple's launchd | 10.10, expected | 10.7 to 10.9: leave `/etc/rc.cdrom` out, and keep our sockets away from `/var/run` |
 | One signature check, `SIP` value 0xFEF | all | older ones ignore the bits they don't know |
+
+**What the recovery systems of 10.8 to 10.15 have** (`compat/ci/old-check.sh`, [run](https://github.com/0rg4n1z4t10n/macos-uvm/actions/runs/51726499427), 10.8.5, 10.9.5, 10.10.5, 10.11.6, 10.12.6, 10.13.6, 10.14.6 and 10.15.7):
+
+- The drivers for the AHCI disk and the e1000 card are in the kernel file of all eight. The serial card's is in none, only on the disk.
+- Every library function that our programs call is there, but for one that is optional.
+- `uname` is missing in all of them, and `curl` in 10.8 to 10.10. The test does without both; its web check then uses our own `lookup -t`.
 
 **Libraries:** what Apple's recovery service sends for versions up to 15.4.1 has its libraries as single files and no cache; 26's has the cache. So
 starts may be slower there than with the recovery system on a Mac's own disk, which has a cache in 15.8.3. Not measured. On those the step that signs the cache again has nothing to do.
@@ -179,9 +186,13 @@ starts may be slower there than with the recovery system on a Mac's own disk, wh
 1. **Boot:** the VM starts, and our agent reports from inside.
 2. **Command:** the first command answers, and the system says it is the build that was asked for.
 3. **Files:** 8 MB go in, are copied inside, and come back the same.
-4. **Name:** a name lookup finds an address.
-5. **Web:** a web server answers a request made by name.
-6. **Shutdown:** the guest halts when told to, and the VMM ends by itself.
+4. **Layer:** a second disk is mounted as a layer, and a program on it runs by its name.
+5. **Name:** a name lookup finds an address.
+6. **Web:** a web server answers a request made by name.
+7. **Shutdown:** the guest halts when told to, and the VMM ends by itself.
+
+It starts with the settings of `direct-boot.sh`. A build that doesn't come up is tried again with every change to its kernel off, then with each one off alone, so the
+result names the one that doesn't fit. If it never comes up, the kernel's messages of one more start are kept. `compat/test/table.py` makes the table of the results.
 
 It notes the time to the agent's report, the first command, the web answer and the shutdown. Each result is saved at once, so a run that was cut off goes on where
 it stopped. `compat/test/test_versions.py` checks the script itself with a stand-in VM (passes on Linux). `base.sh`, which makes the disks from Apple's files, hasn't run on a Mac yet.
