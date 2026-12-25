@@ -10,8 +10,10 @@ echo "device: $id"
 t=$SECONDS; $S boot "$id"; rc=$?; echo "boot rc $rc after $((SECONDS - t)) s"; [ $rc = 0 ] || exit 1
 $S list devices | grep "$id"
 $S bootstatus "$id" > /tmp/bs.txt 2>&1 & p=$!
+/usr/local/uvm/profile.sh $p > /tmp/profile.txt 2>&1 &
 for _ in $(seq "${WAIT:-60}"); do kill -0 $p 2> /dev/null || break; sleep 1; done
 echo "bootstatus after $((SECONDS - t)) s"; tail -5 /tmp/bs.txt
+echo "== where the time went"; cat /tmp/profile.txt; echo "== phases"; grep -vE '^\s*$' /tmp/bs.txt | cut -c1-150 | uniq | tail -60
 kill -0 $p 2> /dev/null || { $S io "$id" screenshot /uvm/tmp/shot.png; ls -la /uvm/tmp/shot.png; }
 echo "== processes"; ps axo pid,ppid,%cpu,rss,command | grep -iE "sim" | grep -v grep | cut -c1-170 | head -40
 echo "== processor time"; ps axo time,rss,command | sort -r | head -20 | cut -c1-150

@@ -89,11 +89,12 @@ Results, GitHub's `macos-15-intel`, VM with 4 processors, logs on branch
 | 613 | from the VM's start to a shell with all disks and launchd | 41 s |
 | 613 | app and its tests built for the Simulator | succeeded, 168 s |
 | 614 | iPhone starts (its first start was on the Mac, 134 s) | 788 s to a finished start |
-| 614 | unit tests | not measured yet |
-| 615 | UI test | not measured yet |
-| 624 | app built for iPhone; signing | not measured yet |
+| 614, 615 | unit tests, UI test | failed: Xcode's `dtarbiter` didn't start |
+| 623 | unit tests and UI test, with `xpcroleaccountd`'s folder repaired | not measured yet |
+| 624 | where the iPhone's start goes, and what fewer iOS services save | not measured yet |
+| 625 | app built for iPhone; signing | not measured yet |
 | 626 | iPhone's start with and without `diagnosticd` | not measured yet |
-| 625 | the VM's start with each addition | not measured yet |
+| 627 | the VM's start with each addition | not measured yet |
 
 ### Where the time goes
 
