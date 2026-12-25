@@ -144,7 +144,8 @@ up names), 8 (second part), 16 (only after the first command), 32 (helpers hand 
 
 `uvm-init` starts the agent and the disks first, then the network's program in a thread while it sets up the folders
 (`uvm.beside=0`: one after the other). It starts `agent`, `dns` and `disks` as copies of itself: a new program would cost dyld's start each time
-(`uvm.fork=0` does that). `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
+(`uvm.fork=0` does that). `uvm.check=1` has the system disk repaired by `fsck_hfs` before anything else if the VM was stopped hard
+after it had written to it; `uvm-start` and `direct-boot.sh` set it when there is a `disk.writes`. `uvm.later=MS` starts all but the agent later; a name lookup in that time waits for `dns`.
 
 ## Name lookups
 

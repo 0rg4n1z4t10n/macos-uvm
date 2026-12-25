@@ -308,6 +308,8 @@ main(int argc, char **argv)
 	args[n++] = "-m"; args[n++] = (char *)env_or("MEM", "4G");
 	args[n++] = "-s"; args[n++] = "0:0,hostbridge";
 	static char diskarg[1400];
+	struct stat writes;
+	int written = stat("disk.writes", &writes) == 0 && writes.st_size > 0;
 	snprintf(diskarg, sizeof(diskarg), "3,%s,%s,writes=disk.writes", env_or("DISKDEV", "virtio-blk"), disk);
 	args[n++] = "-s"; args[n++] = diskarg;
 	if (net != NULL && *net != '\0') {
@@ -377,8 +379,8 @@ main(int argc, char **argv)
 	const char *bootargs = getenv("BOOT_ARGS"), *more = getenv("MORE_BOOT_ARGS");
 	if (bootargs == NULL)
 		bootargs = atoi(cpus) <= 1 ? "serial=0" : fast;
-	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s", vmdir, uuid, bootargs,
-	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "");
+	snprintf(kcarg, sizeof(kcarg), "kcboot,%s/boot.kc,%s,%s%s%s%s%s", vmdir, uuid, bootargs,
+	    more != NULL && *more != '\0' ? " " : "", more != NULL ? more : "", secure_base ? " uvm.launchd=1" : "", written ? " uvm.check=1" : "");
 	args[n++] = "-f"; args[n++] = kcarg;
 	args[n] = NULL;
 

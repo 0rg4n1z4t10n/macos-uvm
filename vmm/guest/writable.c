@@ -39,11 +39,24 @@ static bool update(const char *device, const char *place)
 	return mount("hfs", place, MNT_UPDATE | MNT_NOATIME, &args) == 0;
 }
 
+/* The bit that HFS+ takes away while a volume is in use, in the volume's header */
+static bool in_use(const char *raw)
+{
+	enum { HEADER = 1024, UNMOUNTED = 1 << 8 };
+	uint8_t block[4096] = {0};
+	int fd = open(raw, O_RDONLY | O_CLOEXEC);
+	bool read_it = fd >= 0 && pread(fd, block, sizeof block, 0) == sizeof block;
+
+	if (fd >= 0)
+		close(fd);
+	return read_it && block[HEADER] == 'H' && !((block[HEADER + 6] << 8 | block[HEADER + 7]) & UNMOUNTED);
+}
+
 static bool check(const char *raw)
 {
 	posix_spawn_file_actions_t files;
-	const char *argv[] = {"/sbin/fsck_hfs", "-p", raw, NULL};
-	int status = -1;
+	const char *argv[] = {"/sbin/fsck_hfs", "-fy", raw, NULL};
+	int status;
 	pid_t pid;
 
 	posix_spawn_file_actions_init(&files);
@@ -55,21 +68,37 @@ static bool check(const char *raw)
 		return false;
 	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
 		;
-	return status == 0;
+	/* Its status also tells that it changed a volume that is mounted. */
+	return !in_use(raw);
+}
+
+/* The kernel calls the disk that it started from "root_device". */
+static const char *device_of(const char *place)
+{
+	struct stat st;
+
+	return stat(place, &st) ? NULL : devname(st.st_dev, S_IFBLK);
 }
 
 static bool make_writable(const struct statfs *fs)
 {
-	char device[64], raw[64], *name;
-	struct stat st;
+	const char *name;
+	char device[64], raw[64];
 
-	/* The kernel calls the disk that it started from "root_device". */
-	if (strcmp(fs->f_fstypename, "hfs") || stat(fs->f_mntonname, &st) || (name = devname(st.st_dev, S_IFBLK)) == NULL)
+	if (strcmp(fs->f_fstypename, "hfs") || (name = device_of(fs->f_mntonname)) == NULL)
 		return false;
 	snprintf(device, sizeof device, "/dev/%s", name);
 	snprintf(raw, sizeof raw, "/dev/r%s", name);
-	/* A VM that was stopped hard after it had written leaves its disk marked as in use. */
-	return update(device, fs->f_mntonname) || (check(raw) && update(device, fs->f_mntonname));
+	return (!in_use(raw) || check(raw)) && update(device, fs->f_mntonname);
+}
+
+bool system_disk_check(void)
+{
+	const char *name = device_of("/");
+	char raw[64];
+
+	snprintf(raw, sizeof raw, "/dev/r%s", name ? name : "");
+	return !name || !in_use(raw) || check(raw);
 }
 
 /* Through a volume mounted with MNT_UNION the names below show that it doesn't have itself. */
