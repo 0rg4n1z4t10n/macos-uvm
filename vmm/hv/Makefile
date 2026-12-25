@@ -43,6 +43,11 @@ build/uvm-mem: keeper/uvm-mem.c src/include/xhyve/vmm/vmm_keeper.h
 	$(CC) $(CFLAGS) $(INC) -o $@ $<
 	codesign -f -s - $@
 
+# For tests on a Mac: is what one VM leaves in uvm-mem's memory gone for the next?
+build/kept: tests/kept.c src/lib/vmm/vmm_keeper.c src/include/xhyve/vmm/vmm_keeper.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(INC) -o $@ tests/kept.c src/lib/vmm/vmm_keeper.c
+
 # uvm backend front end (bundle + control socket); runs uvm-vmm-core.
 build/uvm-vmm: ../launcher/main.swift
 	@mkdir -p build

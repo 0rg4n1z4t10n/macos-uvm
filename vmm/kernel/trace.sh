@@ -143,6 +143,8 @@ keeper() {
   sudo "$W/vmm/hv/build/uvm-mem" "$1" > "$main/log/keeper.txt" 2>&1 &
   for _ in $(seq 100); do sleep 0.2; grep -q "ready\|no service" "$main/log/keeper.txt" && break; done; cat "$main/log/keeper.txt"
 }
+# kept_test ROUNDS: is a block that one process filled empty for the next? Needs keeper.
+kept_test() { make -s -C "$W/vmm/hv" build/kept && sudo "$W/vmm/hv/build/kept" "$1" | tee -a log/rows.txt; tail -5 "$main/log/keeper.txt"; }
 # A layer with this Mac's clang, linker and the SDK's C headers, for job. It stays on this Mac.
 tools_layer() {
   [ -f tools.dmg ] && return

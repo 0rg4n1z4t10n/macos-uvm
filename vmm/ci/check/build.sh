@@ -21,7 +21,7 @@ problems() { # DIR LOG RC
   echo "vmm/$1: build failed:"
   grep -E 'error:|No rule' "$2" | sort -u | grep . | head -10 || tail -5 "$2"
 }
-targets() { [ "$1" = hv ] && echo build/uvm-vmm-core build/uvm-mem || echo all; }
+targets() { [ "$1" = hv ] && echo build/uvm-vmm-core build/uvm-mem build/kept || echo all; }
 
 pids=()
 : > "$work/none.out"

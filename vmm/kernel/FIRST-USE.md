@@ -62,9 +62,11 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 |---|---|---|---|
 | Average, `uvm-mem` | 62.5, 45.9 | 23.5, 25.7, 15.2 | `543.log` |
 | of it the 1,000 MB | 51.4, 39.8 | 12.7, 19.6, 8.5 | |
-| Quick, in use for 25 minutes and more, the VMM's own blocks | 26.7, 26.7 | 36.3, 35.2, 37.5 | `542.log`: the pages had run out |
+| Quick, in use for 25 minutes and more, the VMM's own blocks and `UVM_VMM_MEM_LIST` | 26.7, 26.7 | 36.3, 35.2, 37.5 | `542.log`: the pages had run out. All five without the compile, which failed |
 
 - 8 to 19 s for 1,000 MB are still far from the 0.5 s of a program without a VM. Our VM isn't stopped for each 4 KB any more, but Anka has tables of its own for a VM inside its VM and most likely fills them 4 KB at a time: about 0.03 to 0.08 ms a page.
+- In `542` the start itself took 12.6 to 15.8 s with the VMM's own blocks and the list, against 1.9 to 2.4: some 105 to 125 pages were left, and the VMM went on looking for more, most of a second each time.
+  Since then it uses plain memory after the first search in vain. The last starts of `548` show whether that is enough.
 - Large entries could end that too. The two trials with them lost their Macs (24 December, and `545`), so they're out.
 - `uvm-mem` got 830 blocks (1.6 GB) in 2.2 s on a Mac that had been up for some minutes. It clears 1.2 GB in 2.7 s, and a VM that starts meanwhile starts slower (2.60 s instead of some 1.3 with a layer).
 
@@ -76,4 +78,5 @@ One fixed job (`job` in `trace.sh`): 1,000 MB used for the first time, then 12 C
 - It lends each block to one process at a time. It takes a block back only when macOS says that this process has exited, which it does after all its threads are gone, so no processor of the old VM can still write.
 - Then it clears the block, and only then can another VM get it. The next VM finds zeroes, as in new memory.
 - It answers only root and its own user, and it passes a right to that one block, not to its own memory.
+- The test is `vmm/hv/tests/kept.c`, on a Mac: a process fills all blocks with four threads, is killed while they write, and the next one, started at once, looks for anything but zeroes. Not run yet; it comes in `547`, and `uvm` offers the memory to nobody before it has passed.
 - What is left: the memory stays wired as long as `uvm-mem` runs, VM or not.
