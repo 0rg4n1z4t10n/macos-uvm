@@ -95,3 +95,4 @@ jobs:
       name: hostbase
       dir: vmm/hostbase/live
       labels: ${{ needs.plan.outputs.labels }}
+      asks: '[0]'
