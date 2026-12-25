@@ -222,16 +222,21 @@ it stopped. `compat/test/test_versions.py` checks the script itself with a stand
 
 ### Results of the fast start
 
-Measured on GitHub's `macos-15-intel` Macs, 3 starts each, times from the start of the VM, median. `compat/results/BUILD.json` holds each start, `compat/results/BUILD.txt` the logs' ends.
+Times count from the start of the VM and are medians. `compat/results/BUILD.json` holds each start, `compat/results/BUILD.txt` the logs' ends. GitHub's `macos-26-intel` Macs start the same guest
+more slowly than its `macos-15-intel` ones (15.8.5: 8.96 s against 4.54 s to the first command), so only times from the same kind compare.
 
-| macOS | Build | Runs | First command | Web answer | Remarks |
-|---|---|---|---|---|---|
-| 26.7.5 | 25G450 | yes, all checks | 3.29 s | 5.34 s | |
-| 26.0 | 25A354 | yes; the shutdown is to be tried again | 3.57 s | 5.71 s | the test itself asked for the shutdown in a wrong way |
-| 15.8.5 | 24H350 | yes, all checks | 4.54 s | 6.49 s | |
-| 15.0 | 24A335 | partly | 5.24 s | none | before patch 0014: no network |
-| 14.8.10, 14.0, 13.7.8, 13.0, 12.7.6, 12.0.1 | 23J643, 23A344, 22H730, 22A380, 21H1320, 21A559 | no | | | before patch 0014; being repeated |
-| 11 and older | | not tried yet | | | |
+| macOS | Build | Mac | Starts | First command | Web answer | What fails or is open |
+|---|---|---|---|---|---|---|
+| 26.7.5 | 25G450 | macos-15-intel | 3 of 3 | 3.29 s | 5.34 s | nothing |
+| 26.0 | 25A354 | macos-15-intel | 3 of 3 | 3.57 s | 5.71 s | the shutdown is to be tried again: the test itself asked for it in a wrong way |
+| 15.8.5 | 24H350 | macos-15-intel | 3 of 3 | 4.54 s | 6.49 s | nothing |
+| 15.0 | 24A335 | macos-26-intel | 3 of 3 | 5.24 s | | before patch 0014, so without network |
+| 14.8.10 | 23J643 | macos-26-intel | 3 of 3 | 3.20 s | | names: the network is up, the DNS server's answers don't arrive |
+| 14.0, 13.7.8, 13.0, 12.7.6, 12.0.1 | 23A344, 22H730, 22A380, 21H1320, 21A559 | | | | | failed before patch 0014; being repeated |
+| 11.7.11, 11.0.1 | 20G1443, 20B29 | | | | | not tried yet |
+| 10.15.7, 10.13.6, 10.12.6, 10.11.6, 10.10.5, 10.8.5 | 19H2, 17G65, 16G29, 15G31, 14F27, 12F45 | | | | | not tried yet |
+| 10.14.6 | 18G87 | macos-26-intel | 3 of 3 | 11.84 s | | names, as 14.8.10; the internet itself answers |
+| 10.9.5 | 13F34 | macos-26-intel | 3 of 3 | 7.99 s | | names, as 14.8.10; the shutdown takes longer than 30 s, see patch 0019 |
 
 ### Order of work
 
