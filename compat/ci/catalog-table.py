@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """catalog-table.py UVM_TREE LOG...: puts the ENTRY lines that catalog.py printed into compat/recoveries.json (what is there and
 starts keeps its "started") and writes uvm's Sources/UVMCore/RecoveryCatalogTable.swift from it, newest first."""
-import json, os, re, sys
+import datetime, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PREFIX = "https://updates.cdn-apple.com/"
@@ -42,7 +42,8 @@ twice = sorted({b for b in builds if builds.count(b) > 1})
 if twice:
     sys.exit("two files for one build: " + " ".join(twice))
 with open(os.path.join(sys.argv[1], "Sources/UVMCore/RecoveryCatalogTable.swift"), "w") as f:
-    f.write('extension RecoveryCatalog {\n    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update\'s path on updates.cdn-apple.com, or \"service\" for the recovery service.\n    static let table = """\n')
+    f.write('extension RecoveryCatalog {\n    /// The day the table was made.\n    public static let listed = "%s"\n\n' % datetime.date.today())
+    f.write('    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update\'s path on updates.cdn-apple.com, or \"service\" for the recovery service.\n    static let table = """\n')
     for r in table:
         f.write("        %s %s %d %s %s\n" % (r["version"], r["build"], r["size"], r["sha256"], r["update"][len(PREFIX):] if r.get("update") else "service"))
     f.write('        """\n}\n')

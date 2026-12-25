@@ -1,4 +1,4 @@
-From af1c3916d9081591e3d4c36e26f95344d132a82d Mon Sep 17 00:00:00 2001
+From 32177129eaf21140d1bf5c8aefd654d330d8f9dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:00:21 +0000
 Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
@@ -6,24 +6,24 @@ Subject: [PATCH 3/3] from: recovery:10.8 to 10.15, from Apple's recovery
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- README.md                                     |  7 ++--
- Sources/UVMCore/AppleRecovery.swift           |  2 +-
- Sources/UVMCore/Manifest.swift                |  9 ++++
- Sources/UVMCore/RecoveryCatalog.swift         | 22 ++++++----
- Sources/UVMCore/RecoveryCatalogTable.swift    | 10 ++++-
+ README.md                                     |  7 ++-
+ Sources/UVMCore/AppleRecovery.swift           |  8 ++-
+ Sources/UVMCore/Manifest.swift                |  9 +++
+ Sources/UVMCore/RecoveryCatalog.swift         | 47 +++++++++++++---
+ Sources/UVMCore/RecoveryCatalogTable.swift    | 13 ++++-
  Sources/UVMCore/RecoveryFile.swift            |  2 +-
- Sources/uvm/RecoveryBase.swift                | 42 ++++++++++++-------
+ Sources/uvm/RecoveryBase.swift                | 55 ++++++++++++-------
  Sources/uvm/RecoveryCommand.swift             |  2 +-
- Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 ++-
- Tests/UVMCoreTests/RecoveryCatalogTests.swift | 29 +++++++++----
- Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 ++--
- docs/releases/recovery-versions-draft.md      | 11 +++--
+ Tests/UVMCoreTests/AppleUpdateTests.swift     |  6 +-
+ Tests/UVMCoreTests/RecoveryCatalogTests.swift | 46 +++++++++++++---
+ Tests/UVMCoreTests/RecoveryFileTests.swift    |  7 +--
+ docs/releases/recovery-versions-draft.md      | 17 ++++--
  docs/uvm-direct-boot.md                       |  1 +
  scripts/package.sh                            |  2 +-
- 14 files changed, 106 insertions(+), 46 deletions(-)
+ 14 files changed, 168 insertions(+), 54 deletions(-)
 
 diff --git a/README.md b/README.md
-index 3971e46b..da964aa7 100644
+index 3971e46b..8ec2f068 100644
 --- a/README.md
 +++ b/README.md
 @@ -131,9 +131,10 @@ uvm push ghcr.io/ORG/hello:1
@@ -33,7 +33,7 @@ index 3971e46b..da964aa7 100644
 -- **Any macOS from 11 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
 -  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.7 to 1.5 GB, read out of Apple's own
 -  update for that version and checked against Apple's signature. A version that uvm can't get is refused, with the
-+- **Any macOS from 10.8 to 26.** `recovery:15` takes the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
++- **Any macOS from 10.8 to 26.** `recovery:15` takes this Mac's own if it runs 15, else the newest 15 that uvm knows, `recovery:15.0` exactly 15.0 and
 +  `recovery:24A335` that build. What isn't on this Mac comes from Apple, about 0.5 to 1.5 GB, read out of Apple's own
 +  update for that version and checked against Apple's signature. Of 10.8 to 10.15 Apple still offers the last build of each;
 +  `uvm recovery add "Install macOS ….app"` adds another one from its installer. `uvm recovery ls` lists them all. A version that uvm can't get is refused, with the
@@ -41,10 +41,23 @@ index 3971e46b..da964aa7 100644
  - Build steps run in the VM through the agent; every step's layer is cached.
  - Making the base needs `sudo` (it reads the Recovery volume); running a VM doesn't,
 diff --git a/Sources/UVMCore/AppleRecovery.swift b/Sources/UVMCore/AppleRecovery.swift
-index 828ace61..2060df94 100644
+index 828ace61..5a9c0df7 100644
 --- a/Sources/UVMCore/AppleRecovery.swift
 +++ b/Sources/UVMCore/AppleRecovery.swift
-@@ -327,7 +327,7 @@ public enum AppleRecovery {
+@@ -67,6 +67,12 @@ public enum AppleRecovery {
+         return try await locate(boardID: s.boardID, mlb: s.mlb, os: s.os)
+     }
+ 
++    /// The newest macOS that Apple's recovery service has.
++    public static func locateNewest() async throws -> Image {
++        guard let newest = sources.max(by: { (Int($0.key) ?? 0) < (Int($1.key) ?? 0) })?.value else { throw UVMError.notFound("recovery source") }
++        return try await locate(boardID: newest.boardID, mlb: newest.mlb, os: "latest")
++    }
++
+     static func requestBody(boardID: String, mlb: String, os: String) -> String {
+         [("cid", randomHex(16)), ("sn", mlb), ("bid", boardID), ("k", randomHex(64)), ("fg", randomHex(64)), ("os", os)]
+             .map { "\($0.0)=\($0.1)" }
+@@ -327,7 +333,7 @@ public enum AppleRecovery {
          "26": Source(boardID: "Mac-CFF7D910A743CAAF", mlb: zeroMLB, os: "latest"),
      ]
  
@@ -74,7 +87,7 @@ index 1b019b89..d1a1f2aa 100644
              guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }
              for (i, item) in list.enumerated() {
 diff --git a/Sources/UVMCore/RecoveryCatalog.swift b/Sources/UVMCore/RecoveryCatalog.swift
-index bc53cf04..1f66566a 100644
+index bc53cf04..310583d1 100644
 --- a/Sources/UVMCore/RecoveryCatalog.swift
 +++ b/Sources/UVMCore/RecoveryCatalog.swift
 @@ -9,20 +9,28 @@ public enum RecoveryCatalog {
@@ -130,18 +143,57 @@ index bc53cf04..1f66566a 100644
          }
          let older = same.filter { isOlder($0, request) }.prefix(2).reversed()
          let newer = same.filter { !isOlder($0, request) }.suffix(2).reversed()
+@@ -101,10 +109,35 @@ public enum RecoveryCatalog {
+         case let .newest(text), let .exact(text): what = text
+         case let .build(text): what = "build " + text
+         }
++        if isNewerThanList(request) {
++            return UVMError("macOS \(what) is newer than this uvm's list of \(listed); update uvm, or build on a Mac that runs it", code: .notFound, tag: "macos-version")
++        }
+         return UVMError("uvm knows no download of macOS \(what); \(choices). With its installer at hand: uvm recovery add \"Install macOS ….app\"",
+                         code: .notFound, tag: "macos-version")
+     }
+ 
++    /// Whether Apple brought it out after the list was made, as far as its number tells.
++    public static func isNewerThanList(_ request: Request, in entries: [Entry] = entries) -> Bool {
++        let same = entries.filter { AppleRecovery.majorVersion($0.version) == request.major }
++        guard let newest = same.first else {
++            return entries.first.map { numbers($0.version).lexicographicallyPrecedes(numbers(request.major)) } ?? true
++        }
++        switch request {
++        case .newest: return false
++        case let .exact(version): return numbers(newest.version).lexicographicallyPrecedes(numbers(version))
++        case let .build(build): return !same.contains { parts(ofBuild: $0.build) >= parts(ofBuild: build) }
++        }
++    }
++
++    /// For an image whose recovery system is neither in the list nor on this Mac nor with Apple's recovery service.
++    public static func missing(base: BaseImage) -> UVMError {
++        if let version = base.osVersion, let build = base.osBuild, let request = try? Request(build), isNewerThanList(request) {
++            return UVMError("the image needs macOS \(version) (\(build)), which is newer than this uvm's list of \(listed); update uvm", code: .notFound, tag: "macos-version")
++        }
++        return UVMError("Apple no longer gives the recovery system that the image was built on (\(base.reference)); with that macOS's installer at hand: "
++            + "uvm recovery add \"Install macOS ….app\", or rebuild the image", code: .notFound, tag: "macos-version")
++    }
++
+     /// "15.0" and "15.0.0" are the same version.
+     static func numbers(_ version: String) -> [Int] {
+         let parts = version.split(separator: ".").map { Int($0) ?? 0 }
 diff --git a/Sources/UVMCore/RecoveryCatalogTable.swift b/Sources/UVMCore/RecoveryCatalogTable.swift
-index 861ac850..c1fb2298 100644
+index 861ac850..f46dba6c 100644
 --- a/Sources/UVMCore/RecoveryCatalogTable.swift
 +++ b/Sources/UVMCore/RecoveryCatalogTable.swift
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,8 @@
  extension RecoveryCatalog {
 -    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com.
++    /// The day the table was made.
++    public static let listed = "2026-12-25"
++
 +    /// Version, build, size and SHA-256 of BaseSystem.dmg, and the whole update's path on updates.cdn-apple.com, or "service" for the recovery service.
      static let table = """
          26.7.5 25G450 1463910174 f9bc50fbfc50aeaba6b511a34304ca0d6001e42982f61020182fb69b75f0ef26 2026FallFCS/fbc8aaec-1eb7-4ca5-9fb7-f6475a922e4c/com_apple_MobileAsset_MacSoftwareUpdate/5dd880d1173896f9a24a996579c685642ea8d884.zip
          26.0 25A354 1419819997 1c87720c6312eed80bc6408ce5872658c6683e43a97a261cda172da7a913d354 2025FallFCS/patches/093-37977/9B66D531-1CD7-437A-BF7C-BB827160F61B/com_apple_MobileAsset_MacSoftwareUpdate/3c8b3896452a3fe8966a742b652c4ee4ff96706b.zip
-@@ -160,5 +160,13 @@ extension RecoveryCatalog {
+@@ -160,5 +163,13 @@ extension RecoveryCatalog {
          11.2 20D64 610413678 83dabc92fe1329a23177ec9069fde12801a2a29b3031a1bb7b85f1a19fb9277e 2021WinterFCS/patches/071-00837/5A1F595D-DCCE-4F91-B0DD-C528CBBF94EB/com_apple_MobileAsset_MacSoftwareUpdate/984feaca037acacf6da3c2040477c9960ea8d783.zip
          11.1 20C69 610378184 697103399ba6c2beb6f69317afe5edd099c7435e89f21b247689c244dbdbf26b 2020FallFCS/patches/001-86595/20869A85-EB4F-42F3-8C95-BC8CBEF4A0D8/com_apple_MobileAsset_MacSoftwareUpdate/6c799f422b6d995ccc7f3fb669fe3246fd9f61aa.zip
          11.0.1 20B29 652236311 a5041f36e4b6bf07b109a969578cb6c56403224ef0c2c39a96948e3d6e5edd0a 2020FallFCS/patches/001-79701/254F035F-F12F-4932-8C23-A21D6F5C902A/com_apple_MobileAsset_MacSoftwareUpdate/ee3ab6c04234b360dd8fca93c0ae49f957bf0843.zip
@@ -169,7 +221,7 @@ index 232025b4..3ce39bef 100644
  
      public func add(_ entry: RecoveryCatalog.Entry) throws {
 diff --git a/Sources/uvm/RecoveryBase.swift b/Sources/uvm/RecoveryBase.swift
-index 62645bb8..859c00f1 100644
+index 62645bb8..ebe12381 100644
 --- a/Sources/uvm/RecoveryBase.swift
 +++ b/Sources/uvm/RecoveryBase.swift
 @@ -180,11 +180,14 @@ enum RecoveryBase {
@@ -190,8 +242,12 @@ index 62645bb8..859c00f1 100644
          }
          log("making the recovery base (macOS \(osVersion ?? "?") \(osBuild ?? ""), \(direct ? "direct boot" : "firmware boot"), needs sudo)")
          let work = root.appendingPathComponent("work-\(getpid())", isDirectory: true)
-@@ -351,9 +354,13 @@ enum RecoveryBase {
-         if want == nil || entry != nil {
+@@ -348,12 +351,16 @@ enum RecoveryBase {
+             }
+         }
+         let dir = downloads.appendingPathComponent("download", isDirectory: true)
+-        if want == nil || entry != nil {
++        if entry != nil || want == nil && !(version == nil && RecoveryCatalog.isNewerThanList(request)) {
              let entry = try entry ?? RecoveryCatalog.find(request, in: known)
              if let file = kept(entry.sha256) { return file }
 -            guard let update = entry.update else { throw UVMError.notFound("the recovery system of macOS \(entry.name) that was added") }
@@ -206,7 +262,34 @@ index 62645bb8..859c00f1 100644
              let sha = hex(try sha256(of: dmg))
              guard sha == entry.sha256 else {
                  try? fm.removeItem(at: dmg)
-@@ -422,7 +429,7 @@ enum RecoveryBase {
+@@ -361,19 +368,22 @@ enum RecoveryBase {
+             }
+             return try keep(dmg, sha)
+         }
+-        guard let want else { throw UVMError("no recovery system") }
+         log("asking Apple's recovery service for macOS \(request.major)")
+         let image: AppleRecovery.Image
+-        if let board = want.boardID {
++        if let board = want?.boardID {
+             image = try await AppleRecovery.locate(boardID: board, os: "default")
++        } else if AppleRecovery.source(forMajor: request.major) == nil {
++            image = try await AppleRecovery.locateNewest()
+         } else {
+             image = try await AppleRecovery.locate(major: request.major)
+         }
+         let dmg = try await AppleRecovery.download(image, to: dir)
+         let sha = hex(try sha256(of: dmg))
++        guard let want else { return try keep(dmg, sha) }
+         guard want.sha256 == sha else {
+-            throw UVMError("Apple's recovery service now serves another file than the image's base (\(want.reference)); " +
+-                           (tried.isEmpty ? "" : tried.joined(separator: "; ") + "; ") + "rebuild the image on `from: recovery`")
++            try? fm.removeItem(at: dmg)
++            for line in tried { log(line) }
++            throw RecoveryCatalog.missing(base: want)
+         }
+         return try keep(dmg, sha)
+     }
+@@ -422,7 +432,7 @@ enum RecoveryBase {
          let sha = hex(try sha256(of: dmg))
          guard case let (version?, build?) = try systemVersion(of: dmg) else { throw UVMError("the recovery system doesn't say which macOS it is") }
          let size = (try FileManager.default.attributesOfItem(atPath: dmg.path)[.size] as? NSNumber)?.uint64Value ?? 0
@@ -215,7 +298,7 @@ index 62645bb8..859c00f1 100644
          let to = downloads.appendingPathComponent("\(sha).dmg")
          try? FileManager.default.removeItem(at: to)
          try FileManager.default.moveItem(at: dmg, to: to)
-@@ -483,17 +490,20 @@ enum RecoveryBase {
+@@ -483,17 +493,20 @@ enum RecoveryBase {
          return dest
      }
  
@@ -277,19 +360,36 @@ index 411a2235..060dd65d 100644
              print("\(entry.name): \(entry.size) bytes, \(Int(Date().timeIntervalSince(start))) s")
          }
 diff --git a/Tests/UVMCoreTests/RecoveryCatalogTests.swift b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
-index 3fe499f2..41c56cba 100644
+index 3fe499f2..4718f19b 100644
 --- a/Tests/UVMCoreTests/RecoveryCatalogTests.swift
 +++ b/Tests/UVMCoreTests/RecoveryCatalogTests.swift
-@@ -30,8 +30,6 @@ final class RecoveryCatalogTests: XCTestCase {
+@@ -30,8 +30,23 @@ final class RecoveryCatalogTests: XCTestCase {
          XCTAssertTrue(failure("14.1").contains("macOS 14.1; the nearest that uvm can fetch from Apple: 14.0 (23A344);"), failure("14.1"))
          XCTAssertTrue(failure("24A336").contains("build 24A336; the nearest that uvm can fetch from Apple: 15.0 (24A335), 15.0.1 (24A348), 15.1 (24B83);"), failure("24A336"))
          XCTAssertTrue(failure("12").contains("uvm can fetch macOS 11 to 26 from Apple"), failure("12"))
 -        XCTAssertTrue(failure("10.13").contains("10.15 and older aren't bases for uvm yet"), failure("10.13"))
 -        XCTAssertTrue(failure("17A365").contains("10.15 and older aren't bases for uvm yet"), failure("17A365"))
++    }
++
++    func testWhatIsNewerThanTheListSaysSo() throws {
++        for (asked, newer) in ["26.0": false, "26.0.1": true, "25A354": false, "25A355": true, "25B1": true, "26": false, "27": true, "27.1": true, "26A428": true,
++                               "15.8.5": false, "15.8.6": true, "24H351": true, "24B9999": false, "15": false, "10.13": false, "12": false] {
++            XCTAssertEqual(RecoveryCatalog.isNewerThanList(try RecoveryCatalog.Request(asked), in: Self.some), newer, asked)
++        }
++        let newest = RecoveryCatalog.entries[0]
++        XCTAssertThrowsError(try RecoveryCatalog.find(.exact("99.1"))) {
++            XCTAssertEqual("\($0)", "macos-version: macOS 99.1 is newer than this uvm's list of \(RecoveryCatalog.listed); update uvm, or build on a Mac that runs it")
++        }
++        XCTAssertFalse(RecoveryCatalog.isNewerThanList(.exact(newest.version)))
++        var base = BaseImage(sha256: String(repeating: "a", count: 64), size: 1, osVersion: "99.1", osBuild: "98B1", recipe: "r")
++        XCTAssertTrue("\(RecoveryCatalog.missing(base: base))".contains("needs macOS 99.1 (98B1), which is newer than this uvm's list"), "\(RecoveryCatalog.missing(base: base))")
++        base.osVersion = "15.0"
++        base.osBuild = "24A336"
++        XCTAssertTrue("\(RecoveryCatalog.missing(base: base))".contains("uvm recovery add"), "\(RecoveryCatalog.missing(base: base))")
      }
  
      func testRequests() throws {
-@@ -59,23 +57,40 @@ final class RecoveryCatalogTests: XCTestCase {
+@@ -59,23 +74,40 @@ final class RecoveryCatalogTests: XCTestCase {
          XCTAssertEqual(try BuildManifest.parse("from: recovery:24A335", baseDirectory: here).source, .recovery(version: "24A335", sha256: nil))
          XCTAssertEqual(try BuildManifest.parse("from: recovery", baseDirectory: here).source, .recovery(version: nil, sha256: nil))
          XCTAssertThrowsError(try BuildManifest.parse("from: recovery:sequoia", baseDirectory: here))
@@ -357,16 +457,17 @@ index 12dba8fd..3d19716e 100644
          try FileManager.default.removeItem(at: directory.appendingPathComponent("cafe.dmg"))
          XCTAssertEqual(added.entries, [])
 diff --git a/docs/releases/recovery-versions-draft.md b/docs/releases/recovery-versions-draft.md
-index 28455fc5..6728d91f 100644
+index 28455fc5..447f7382 100644
 --- a/docs/releases/recovery-versions-draft.md
 +++ b/docs/releases/recovery-versions-draft.md
-@@ -4,22 +4,27 @@ Everything in the `from: host` release, plus a choice of macOS for Intel images.
+@@ -4,24 +4,29 @@ Everything in the `from: host` release, plus a choice of macOS for Intel images.
  
  ### New
  
 -- **`from: recovery:VERSION`** takes any macOS from 11.0.1 to 26, whatever the Mac itself runs:
+-  - `recovery:15` takes the newest macOS 15 that this uvm knows.
 +- **`from: recovery:VERSION`** takes any macOS from 10.8 to 26, whatever the Mac itself runs:
-   - `recovery:15` takes the newest macOS 15 that this uvm knows.
++  - `recovery:15` takes this Mac's own macOS 15 if it runs one, else the newest that this uvm knows.
    - `recovery:15.0` takes exactly 15.0.
    - `recovery:24A335` takes that build.
  - **Nothing else is taken silently.** A version that isn't there is refused before anything is downloaded, and the
@@ -385,12 +486,16 @@ index 28455fc5..6728d91f 100644
  ### Limits
  
 -- 10.8 to 10.15 start in our tests but aren't in uvm yet.
+-- The list is part of uvm, so a macOS that Apple releases later needs a newer uvm, or a Mac that runs it
+-  (`from: recovery`).
 +- Of 10.8 to 10.15 Apple still offers only the last build of each.
 +- On 10.8 to 10.15, `services:`, `ports:` and `-p` don't work: uvm doesn't start Apple's launchd there, and those
 +  systems lack the driver that published ports need.
- - The list is part of uvm, so a macOS that Apple releases later needs a newer uvm, or a Mac that runs it
-   (`from: recovery`).
++- The list is part of uvm. For a macOS that Apple releases later, uvm says so and asks for an update of itself. On a
++  Mac that runs it, `from: recovery`, and its exact version, work without one.
  - The first build on a version makes its base once, as before, after the download. Each version's base is kept in
+   uvm's cache folder.
+ - Intel only.
 diff --git a/docs/uvm-direct-boot.md b/docs/uvm-direct-boot.md
 index a3a404cf..82ff9fff 100644
 --- a/docs/uvm-direct-boot.md
