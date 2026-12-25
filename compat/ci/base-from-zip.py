@@ -68,7 +68,7 @@ name = next((n for n in (plain, patch) if n in names), None)
 if not name:
     print("\n".join("%14d %s" % (s, n) for n, s in names.items() if ".dmg" in n or n.endswith(".chunklist")))
     sys.exit("no recovery system in this zip")
-print("recovery system: %s, %d bytes" % (name, names[name]))
+print("recovery system: %s, %d bytes; %s" % (name, names[name], ", ".join("%s %s at %d, %d bytes" % (n.rsplit("/", 1)[1], {0: "stored", 8: "deflated"}.get(z.getinfo(n).compress_type), z.getinfo(n).header_offset, z.getinfo(n).compress_size) for n in (name, chunks))))
 if len(sys.argv) < 3:
     sys.exit()
 
