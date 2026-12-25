@@ -34,6 +34,7 @@ void dt_set64(dt_node *n, const char *name, uint64_t v);
 void dt_setstr(dt_node *n, const char *name, const char *s);
 void dt_setrange(dt_node *n, const char *name, uint64_t addr, uint64_t size);
 int dt_remove(dt_node *n, const char *name);
+int dt_remove_everywhere(dt_node *n, const char *name);
 
 void dt_resolve_placeholders(dt_node *n);
 void dt_dump_shape(const dt_node *n, int depth);

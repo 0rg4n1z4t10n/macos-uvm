@@ -166,6 +166,12 @@ int dt_remove(dt_node *n, const char *name) {
     return 1;
 }
 
+int dt_remove_everywhere(dt_node *n, const char *name) {
+    int gone = dt_remove(n, name);
+    for (uint32_t i = 0; i < n->nkids; i++) gone += dt_remove_everywhere(n->kids[i], name);
+    return gone;
+}
+
 /* A placeholder's value names where the firmware finds the data, for example
    "syscfg/SrNm/20,zeroes/20". Only "zeroes/<hex length>" can be served here. */
 void dt_resolve_placeholders(dt_node *n) {

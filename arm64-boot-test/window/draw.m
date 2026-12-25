@@ -107,7 +107,7 @@ static void metal(bool shader) {
     }
     since = now();
     NSError *bad = nil;
-    id<MTLLibrary> l = [d newLibraryWithSource:@"kernel void red(texture2d<float, access::write> t [[texture(0)]], uint2 at [[thread_position_in_grid]]) { t.write(float4(1, 0, 0, 1), at); }"
+    id<MTLLibrary> l = [d newLibraryWithSource:@"#include <metal_stdlib>\nusing namespace metal;\nkernel void red(texture2d<float, access::write> t [[texture(0)]], uint2 at [[thread_position_in_grid]]) { t.write(float4(1, 0, 0, 1), at); }"
                                         "struct corner { float4 at [[position]]; }; vertex corner over(uint i [[vertex_id]]) { return {float4(i == 1 ? 3 : -1, i == 2 ? 3 : -1, 0, 1)}; }"
                                         "fragment float4 paint() { return float4(1, 0, 0, 1); }" options:nil error:&bad];
     say("translated program", l != nil, since, l ? @"made" : bad.localizedDescription ?: @"nothing");

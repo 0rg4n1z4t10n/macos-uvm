@@ -55,6 +55,7 @@ static blob make_tree(void) {
     dt_setstr(r, "name", "device-tree");
     dt_ensure(r, "chosen/memory-map");
     dt_setrange(dt_path(r, "chosen/memory-map"), "AuxKC", 0, 0);
+    dt_set32(dt_ensure(r, "product"), "has-xart", 1);
     dt_setstr(dt_ensure(r, "cpus/cpu0"), "state", "running");
     dt_setstr(dt_ensure(r, "cpus/cpu1"), "state", "waiting");
     uint64_t ranges[3] = {0, 0, 0x100000000};
@@ -113,6 +114,7 @@ int main(void) {
 
     dt_node *t = dt_parse(P(l.dt_pa), l.dt_size);
     assert(t && dt_get(t, "serial-number")->len == 0x20 && dt_path(t, "cpus")->nkids == 1);
+    assert(dt_path(t, "product") && !dt_get(dt_path(t, "product"), "has-xart"));
     assert(dt_get(dt_path(t, "chosen"), "random-seed")->len == 256 && !dt_path(t, "arm-io/avp-ctrr"));
     assert(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->len == 0x10000 && !memcmp(dt_get(dt_path(t, "chosen"), "nvram-proxy-data")->data, "3VVN", 4));
     assert(dt_path(t, "arm-io/avp-sealed-registers") && dt_path(t, "arm-io/avp-rtc") && !dt_path(t, "arm-io/pl031-rtc"));

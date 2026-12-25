@@ -2,6 +2,6 @@ until uvm-window --ready
 uvm-draw metal
 uvm-draw shader
 uvm-draw window
-head -c 20000 /private/var/log/uvm-window-server.log; ps -axo pid,etime,time,command | cut -c1-120
+head -c 20000 /private/tmp/window-server; ps -axo pid,etime,time,command | cut -c1-120
 ioreg -w0 -l | grep -i -A25 "keystore" | cut -c1-160 | head -80; kextstat 2>/dev/null | grep -i "keystore\|VP\|sep" | cut -c1-140
 ioreg -w0 -l | grep -i "ean\b\|xart\|aux" | cut -c1-200 | head -40; for k in AppleVirtualPlatform AppleVirtIOStorage AppleVPKeyStore; do plutil -convert xml1 -o - /System/Library/Extensions/$k.kext/Contents/Info.plist | grep -A1 "IOClass\|IOProviderClass\|NameMatch\|IOPropertyMatch" | grep string | tr -d '\t\n'; echo; done

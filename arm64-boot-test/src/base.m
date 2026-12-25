@@ -73,12 +73,12 @@ static void change_jobs(NSMutableString *spec, NSString *root) {
             NSString *label = j[@"Label"];
             bool drop = ![keep firstMatchInString:label options:0 range:NSMakeRange(0, label.length)];
             [facts appendFormat:@"%@ %@%@\n", section, drop ? @"(off) " : @"", what];
-            /* The system's log doesn't run, so what the window server has to say goes to a file. */
+            /* The system's log doesn't run, so what the window server has to say goes to a file. It runs as its own user, who may only write there. */
             if ([label isEqual:@"com.apple.WindowServer"]) {
                 NSMutableDictionary *env = [NSMutableDictionary dictionaryWithDictionary:j[@"EnvironmentVariables"]];
                 env[@"OS_ACTIVITY_DT_MODE"] = @"enable";
                 j[@"EnvironmentVariables"] = env;
-                j[@"StandardErrorPath"] = @"/private/var/log/uvm-window-server.log";
+                j[@"StandardErrorPath"] = @"/private/tmp/window-server";
             }
             if (!drop) continue;
             [spec appendFormat:@"drop\t%@\n", path];
@@ -186,7 +186,7 @@ int trust_folder(NSString *at, NSString *disk) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"7 " stringByAppendingString:kept_jobs] mutableCopy];
+    NSMutableString *recipe = [[@"8 " stringByAppendingString:kept_jobs] mutableCopy];
     for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-draw", @"uvm-where", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;

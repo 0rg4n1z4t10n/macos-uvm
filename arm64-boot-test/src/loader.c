@@ -279,6 +279,9 @@ static void set_values(dt_node *root, const char *list) {
 
 static int fill_tree(const machine *m, const boot_inputs *in, dt_node *root, boot_layout *l, uint64_t panic_pa) {
     dt_resolve_placeholders(root);
+    /* They promise a small storage for the key store. Without that device the key store's driver waits for it, and so does each program in a sandbox. */
+    dt_remove_everywhere(root, "has-xart");
+    dt_remove_everywhere(root, "ean-storage-present");
     dt_node *chosen = dt_ensure(root, "chosen");
     dt_set64(chosen, "dram-base", m->ram_base);
     dt_set64(chosen, "dram-size", m->ram_size);

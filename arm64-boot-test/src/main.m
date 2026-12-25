@@ -125,6 +125,7 @@ static const vm_command steps[] = {
 static vm_command window_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
     {"window_server", SERVER_RUNS, 20000, .again = true},
+    {"drawing", SHELL(BIN "uvm-draw metal shader window"), 60000},
     {"own_window", SHELL("export HOME=/var/root; " TO_FILE(BIN "hello 10", "/private/tmp/h") "for i in $(seq 500); do grep -q ^shown /private/tmp/h && break; sleep 0.02; done; cat /private/tmp/h"), 30000},
     {"guest_picture", SHELL("sleep 1; " BIN "uvm-window --picture /private/tmp/p"), 20000},
     {"guest_picture_file", PICTURE_FILE, 5000},
@@ -137,6 +138,7 @@ static vm_command window_steps[] = {
     {"web_browser", TRY("Web*", "Browser", ""), 40000},
     {"processes", STUCK, 30000},
     {"journal", JOURNAL, 20000},
+    {"window_server_says", SHELL("tail -c 20000 /private/tmp/window-server"), 5000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
 
@@ -234,8 +236,8 @@ static int boot(int argc, char **argv) {
             o.ncommands = COUNT(window_steps);
             sscanf(v.screen, "%dx%d", &o.width, &o.height);
             o.picture = in_cache(@"screen.png").fileSystemRepresentation;
-            window_steps[4].save = strdup(in_cache(@"guest-window.b64").fileSystemRepresentation);
-            window_steps[8].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
+            window_steps[5].save = strdup(in_cache(@"guest-window.b64").fileSystemRepresentation);
+            window_steps[9].save = strdup(in_cache(@"guest-terminal.b64").fileSystemRepresentation);
         }
         words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
@@ -387,6 +389,28 @@ static NSString *power(void) {
     return [kept componentsJoinedByString:@", "];
 }
 
+static char *last_of(const void *at, char c, size_t n) {
+    for (const char *p = (const char *)at + n; p > (const char *)at;) if (*--p == c) return (char *)p;
+    return NULL;
+}
+
+/* Without the notes that Apple's frameworks repeat: "DATE TIME PROGRAM[..] [subject] text" shows three times at most for each text. */
+static NSString *without_repeats(NSString *text) {
+    static NSCountedSet *seen;
+    if (!seen) seen = [NSCountedSet set];
+    NSMutableArray *kept = [NSMutableArray array];
+    for (NSString *l in [text componentsSeparatedByString:@"\n"]) {
+        NSRange program = [l rangeOfString:@"] ["];
+        if (l.length > 30 && [l characterAtIndex:4] == '-' && [l characterAtIndex:10] == ' ' && program.length) {
+            NSString *said = [[l substringFromIndex:program.location] stringByReplacingOccurrencesOfString:@"0x[0-9a-f]+" withString:@"" options:NSRegularExpressionSearch range:NSMakeRange(0, l.length - program.location)];
+            [seen addObject:said];
+            if ([seen countForObject:said] > 3) continue;
+        }
+        [kept addObject:l];
+    }
+    return [kept componentsJoinedByString:@"\n"];
+}
+
 static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
     int ended = 0, *status = &ended;
     char path[4096];
@@ -411,20 +435,28 @@ static NSString *run_self(NSArray<NSString *> *args, int limit, bool show) {
     dispatch_source_set_event_handler(t, ^{ kill(pid, SIGKILL); });
     dispatch_resume(t);
     NSMutableData *all = [NSMutableData data];
+    NSMutableString *s = [NSMutableString string];
     char buf[4096];
     for (ssize_t r; (r = read(fd[0], buf, sizeof buf)) > 0;) {
         [all appendBytes:buf length:(NSUInteger)r];
-        if (show) fwrite(buf, 1, (size_t)r, stdout), fflush(stdout);
+        char *end = last_of(all.bytes, '\n', all.length);
+        if (!end) continue;
+        NSUInteger whole = (NSUInteger)(end - (char *)all.bytes) + 1;
+        NSData *lines = [all subdataWithRange:NSMakeRange(0, whole)];
+        NSString *more = without_repeats([[NSString alloc] initWithData:lines encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:lines encoding:NSISOLatin1StringEncoding]);
+        [all replaceBytesInRange:NSMakeRange(0, whole) withBytes:NULL length:0];
+        [s appendString:more];
+        if (show) printf("%s", more.UTF8String), fflush(stdout);
     }
+    [s appendString:[[NSString alloc] initWithData:all encoding:NSISOLatin1StringEncoding]];
     close(fd[0]);
     waitpid(pid, status, 0);
     child = 0;
     dispatch_source_cancel(t);
-    NSString *s = [[NSString alloc] initWithData:all encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:all encoding:NSISOLatin1StringEncoding];
     if (WIFSIGNALED(*status)) {
         NSString *how = [NSString stringWithFormat:@"ended by signal %d\n", WTERMSIG(*status)];
         if (show) printf("%s", how.UTF8String);
-        s = [s stringByAppendingString:how];
+        [s appendString:how];
     }
     return s;
 }
@@ -461,6 +493,8 @@ static const variant quiet[] = {
     {"disk, two layers", QUICK, .root = BASE_ON_DISK, .layers = 2},
     {"disk and network", QUICK, .root = BASE_ON_DISK, .net = true},
     {"memory and network", QUICK, .root = BASE_IN_MEMORY, .net = true},
+    {"memory, protection, one key set", QUICK, .root = BASE_IN_MEMORY, .words = "+sip +sleep"},
+    {"memory, keys per process", QUICK, .root = BASE_IN_MEMORY, .own_keys = true},
     {"memory, all protection on", QUICK, .root = BASE_IN_MEMORY, .own_keys = true, .words = "+sip +sleep"},
 };
 
@@ -535,7 +569,7 @@ static void end_app(const char *why, bool details) {
     static char out[1 << 17];
     if (atomic_flag_test_and_set(&begun)) return;
     printf("%s\n", why);
-    const vm_command last[] = {{"what the app printed", SHELL("tail -c 3000 /private/tmp/s"), 3000}, {"picture", PICTURE, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
+    const vm_command last[] = {{"what the app printed", SHELL("tail -c 3000 /private/tmp/s"), 3000}, {"picture", PICTURE, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}, {"what the window server said", SHELL("tail -c 6000 /private/tmp/window-server"), 3000}};
     for (int i = 0; i < (details ? COUNT(last) : 2); i++) {
         in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
         printf("== %s\n%s\n", last[i].stage, out);
@@ -591,6 +625,8 @@ static int open_app(const char *name) {
         printf("agent after %.0f ms\n", now_ms() - t);
         while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
         printf("window server after %.0f ms\n", now_ms() - t);
+        int drawn = in_guest(SHELL(BIN "uvm-draw metal shader window"), out, sizeof out, 60000);
+        printf("%s\n%s", drawn ? "DRAWING FAILS in the VM. A red window should be red:" : "DRAWING WORKS in the VM: a red window is red.", out);
         signal(SIGTERM, SIG_IGN);
         dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
         dispatch_source_set_event_handler(stop, ^{ end_app("stopped by hand", !atomic_load(&window_seen)); });
@@ -609,7 +645,7 @@ static int open_app(const char *name) {
     }
     [vm waitUntilExit];
     child = 0;
-    printf("%s", [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil].UTF8String ?: "");
+    printf("%s", without_repeats([NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil] ?: @"").UTF8String);
     base_clean();
     return status;
 }
@@ -696,6 +732,8 @@ int main(int argc, char **argv) {
         if (argc < 2) return usage();
         NSString *cmd = @(argv[1]);
 #ifdef __arm64__
+        /* Apple's graphics framework tells what it refuses only in the system's log, which this copies to stderr. */
+        if ([cmd isEqual:@"report"] || [cmd isEqual:@"open"]) setenv("OS_ACTIVITY_DT_MODE", "enable", 1);
         if ([cmd isEqual:@"report"]) return report();
         if ([cmd isEqual:@"open"] && argc > 2) return open_app(argv[2]);
         if ([cmd isEqual:@"plan"]) return plan();
