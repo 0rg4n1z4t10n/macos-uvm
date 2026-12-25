@@ -1,0 +1,113 @@
+{
+ "version": "10.10.5",
+ "build": "14F27",
+ "source": "recovery",
+ "when": "2026-12-25T12:21:38Z",
+ "passed": true,
+ "boots": [
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 16.53,
+    "command": 17.37,
+    "layer": 25.62,
+    "name": 26.14,
+    "web": 26.14,
+    "shutdown": 2.12
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 10.4,
+    "command": 11.7,
+    "layer": 16.27,
+    "name": 16.58,
+    "web": 16.58,
+    "shutdown": 2.25
+   }
+  },
+  {
+   "checks": {
+    "boot": {
+     "ok": true
+    },
+    "command": {
+     "ok": true
+    },
+    "files": {
+     "ok": true
+    },
+    "layer": {
+     "ok": true
+    },
+    "name": {
+     "ok": true
+    },
+    "web": {
+     "ok": true,
+     "detail": "without curl"
+    },
+    "shutdown": {
+     "ok": true
+    }
+   },
+   "times": {
+    "ready": 7.33,
+    "command": 7.89,
+    "layer": 12.41,
+    "name": 12.8,
+    "web": 12.8,
+    "shutdown": 1.94
+   }
+  }
+ ],
+ "base_seconds": 128,
+ "settings": "default"
+}
