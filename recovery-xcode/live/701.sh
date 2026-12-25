@@ -1,6 +1,6 @@
 # The VMM's helpers, recovery's files, and the disks as maps of this Mac's files.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-grep -q VTBLK_F_RO "$VMM/hv/src/lib/pci_virtio_block.c" || git -C "$VMM/.." apply "$X/readonly-disks.patch" && make -C "$VMM/hv" > make.log 2>&1 || tail make.log
+grep -q VTBLK_F_RO "$VMM/hv/src/lib/pci_virtio_block.c" || git -C "$VMM/.." apply "$X/readonly-disks.patch" && git -C "$VMM/.." apply "$X/reads-side-by-side.patch"; make -C "$VMM/hv" > make.log 2>&1 || tail make.log
 make -s -C "$VMM/guest" > guest.log 2>&1 || tail guest.log; make -s -C "$VMM/hostbase"
 "$T/recovery.sh"
 "$T/mkmap.sh" plain
