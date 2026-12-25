@@ -135,12 +135,44 @@ public enum JSONSerialization {
 
     public static func data(withJSONObject object: Any, options: WritingOptions = []) throws -> Data {
         let encoder = JSONEncoder()
-        var format: JSONEncoder.OutputFormatting = []
-        if options.contains(.prettyPrinted) { format.insert(.prettyPrinted) }
-        if options.contains(.sortedKeys) { format.insert(.sortedKeys) }
-        if options.contains(.withoutEscapingSlashes) { format.insert(.withoutEscapingSlashes) }
-        encoder.outputFormatting = format
-        return try encoder.encode(Loose(object))
+        if options.contains(.withoutEscapingSlashes) { encoder.outputFormatting = .withoutEscapingSlashes }
+        func write(_ value: Any, _ margin: String) throws -> String {
+            let pretty = options.contains(.prettyPrinted), inside = margin + "  "
+            func list(_ open: String, _ items: [String], _ close: String) -> String {
+                pretty ? open + "\n" + items.map { inside + $0 }.joined(separator: ",\n") + "\n" + margin + close : open + items.joined(separator: ",") + close
+            }
+            func plain(_ value: Any) throws -> String { String(decoding: try encoder.encode(Loose(value)), as: UTF8.self) }
+            if let map = value as? [String: Any] {
+                let keys = options.contains(.sortedKeys) ? map.keys.sorted(by: before) : Array(map.keys)
+                return list("{", try keys.map { try plain($0) + (pretty ? " : " : ":") + write(map[$0]!, inside) }, "}")
+            }
+            if let items = value as? [Any] { return list("[", try items.map { try write($0, inside) }, "]") }
+            return try plain(value)
+        }
+        return Data(try write(object, "").utf8)
+    }
+
+    /// Apple's order for keys: numbers by value, capitals beside small letters.
+    static func before(_ a: String, _ b: String) -> Bool {
+        let one = Array(a.lowercased().utf8), two = Array(b.lowercased().utf8)
+        var i = 0, j = 0
+        func number(_ text: [UInt8], _ at: inout Int) -> ArraySlice<UInt8> {
+            let start = at
+            while at < text.count, (48...57).contains(text[at]) { at += 1 }
+            return text[start..<at].drop { $0 == 48 }
+        }
+        while i < one.count, j < two.count {
+            if (48...57).contains(one[i]), (48...57).contains(two[j]) {
+                let x = number(one, &i), y = number(two, &j)
+                if x.count != y.count { return x.count < y.count }
+                if !x.elementsEqual(y) { return x.lexicographicallyPrecedes(y) }
+            } else {
+                if one[i] != two[j] { return one[i] < two[j] }
+                i += 1
+                j += 1
+            }
+        }
+        return (one.count - i, a) < (two.count - j, b)
     }
 }
 

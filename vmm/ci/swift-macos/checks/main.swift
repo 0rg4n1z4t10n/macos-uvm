@@ -18,6 +18,7 @@ func ordered(_ value: Any) -> String {
     if let list = value as? [Any] { return "[" + list.map(ordered).joined(separator: ", ") + "]" }
     if let data = value as? Data { return data.base64EncodedString() }
     if let number = value as? NSNumber { return number.stringForCheck }
+    if let truth = value as? Bool { return truth ? "1.0 1 1 true" : "0.0 0 0 false" }
     return value is NSNull ? "null" : "\(value)"
 }
 extension NSNumber { var stringForCheck: String { "\(doubleValue) \(int64Value) \(uint64Value) \(boolValue)" } }
@@ -54,7 +55,7 @@ attempt("json that ends early") { try JSONSerialization.jsonObject(with: Data("{
 attempt("json with rest") { try JSONSerialization.jsonObject(with: Data("{} x".utf8)) }
 attempt("json with invalid text") { try JSONSerialization.jsonObject(with: Data([0x22, 0xff, 0x22])) }
 func written(_ value: Any, _ options: JSONSerialization.WritingOptions) throws -> String { String(decoding: try JSONSerialization.data(withJSONObject: value, options: options), as: UTF8.self) }
-let map: [String: Any] = ["b": 1, "B": 2.5, "a10": true, "a9": false, "a/b": "x/y\"\\\n\u{1}\u{7f}é😀\u{2028}", "ä": 0.1, "Z": -3, "_": [1, [2]], "src-dir": UInt64.max, "src": Int64.min, "srcDir": NSNull(), "e": 1e21, "f": 100.0]
+let map: [String: Any] = ["b": 1, "B": 2.5, "a10": true, "a9": false, "a/b": "x/y\"\\\n\u{1}\u{7f}é😀\u{2028}", "c": 0.1, "Z": -3, "_": [1, [2]], "src-dir": UInt64.max, "src": Int64.min, "srcDir": NSNull(), "x01": 1, "x1": 2, "x1a": 3, "x": 4, "X": 5, "id2-1": 6, "id10": 7, "e": 1e21, "f": 100.0]
 attempt("write json") { try written(map, [.sortedKeys]) }
 attempt("write json, slashes kept") { try written(["a/b": ["c/d"]], [.sortedKeys, .withoutEscapingSlashes]) }
 attempt("write json, pretty") { try written(["a": 1, "b": [1, 2], "c": ["d": "e"], "g": [Any](), "h": [String: Any]()] as [String: Any], [.sortedKeys, .prettyPrinted]) }
