@@ -284,9 +284,6 @@ public struct BuildManifest: Equatable, Sendable {
         manifest.labels = try stringMap(root["labels"], "labels")
         manifest.run.ports = try strings(text, "ports").flatMap(PublishedPort.parse)
         manifest.run.shares = try strings(text, "volumes").map { try Share.parse($0, relativeTo: baseDirectory) }
-        if !manifest.run.shares.isEmpty, case .recovery = source {
-            throw UVMError.usage("volumes: isn't available yet for images on the macOS recovery base; copy files in with a copy: step or `uvm cp`")
-        }
 
         if let provision = root["provision"] {
             guard let list = provision as? [Any] else { throw UVMError.usage("provision must be a list") }

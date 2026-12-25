@@ -1,5 +1,5 @@
 #!/bin/bash
-# `uvm run -p` from the command line to the guest's agent, and -v refused, on Linux as root: uvm-start is stood in for by a
+# `uvm run -p` and `-v` from the command line to the guest's agent, on Linux as root: uvm-start is stood in for by a
 # program (test-ports-start.py) that runs the recovery base's agent on this machine as "the guest". Needs UVM_GUEST_AGENT.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -8,23 +8,26 @@ UVM_HOME=$(mktemp -d /tmp/uvmports.XXXX); W=$(mktemp -d /tmp/uvmw.XXXX)
 export UVM_HOME UVM_START=$here/test-ports-start.py UVM_WORK_DISK=0
 fail=0
 check() { if eval "$2" > "$W/out" 2>&1; then echo "PASS: $1"; else echo "FAIL: $1"; head -c 1500 "$W/out"; fail=1; fi; }
-end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W"; }
+end() { for i in a b c d; do "$uvm" rm -f $i; done > /dev/null 2>&1; [ -s "$W/pids" ] && kill $(cat "$W/pids") 2> /dev/null; rm -rf "$UVM_HOME" "$W" /tmp/guest-src /tmp/guest-look /Volumes/uvm-test-cfg; [ -z "${made:-}" ] || rm -f /sbin/mount_virtiofs; }
 trap end EXIT
-image() { # name [image.json's run]
+[ -e /sbin/mount_virtiofs ] || { made=1; printf '#!/bin/sh\n[ -L "$2" ] && exit\nrmdir "$2" && ln -s "$(cat "/tmp/uvm-share-$1")" "$2"\n' > /sbin/mount_virtiofs; chmod 755 /sbin/mount_virtiofs; }
+image() { # name [old: a base made before its agent had connect and refresh] [base kind]
 	local d="$UVM_HOME/new"; mkdir -p "$d/boot"; : > "$d/disk.img"; echo kc > "$d/boot/boot.kc"; echo uuid > "$d/boot/boot-uuid"
+	[ "${2:-}" = old ] || echo "put get started connect refresh" > "$d/boot/agent-features"
 	echo '{"arch":"amd64","agent":true,"defaultUser":"root","memorySize":1073741824,"cpuCount":1,
-	       "base":{"kind":"apple-recovery","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot","cacheHashes":"code"}}' > "$d/config.json"
+	       "base":{"kind":"'"${3:-apple-recovery}"'","sha256":"00","size":1,"recipe":"r","layout":"hfs-kcboot","cacheHashes":"code"}}' > "$d/config.json"
 	"$uvm" import "$d" "$1" > /dev/null || exit 1
 	rm -rf "$d"
 }
 image local/x:1
-mkdir -p "$W/src" "$W/look"
+image local/old:1 old
+image local/oldhost:1 old host-files
+mkdir -p "$W/src" "$W/look"; echo from-host > "$W/src/file"
 web() { "$uvm" exec -d "$1" -- /bin/sh -c "cd $W/look && echo \$\$ >> $W/pids && exec python3 -m http.server $2 --bind 127.0.0.1"; }
 fetch() { for _ in $(seq 50); do curl -sf -m 5 "http://$1/hello" && return; sleep 0.1; done; return 1; }
 echo hello > "$W/look/hello"
 
-check "-v is refused before a VM starts" '"$uvm" run -d --name a -p 18080:18081 -v "$W/src:/tmp/guest-src" local/x:1 2> "$W/err"; [ $? -eq 2 ] && grep -q "isn.t available yet for images on the macOS recovery base" "$W/err" && ! "$uvm" ps -a | grep -q "^a "'
-check "a VM starts with ports" '"$uvm" run -d --name a -p 18080:18081 -p 18082 local/x:1'
+check "a VM starts with ports and folders" '"$uvm" run -d --name a -p 18080:18081 -p 18082 -v "$W/src:/tmp/guest-src" -v "$W/look:/tmp/guest-look:ro" local/x:1 2> "$W/err" && ! grep -q "predates" "$W/err"'
 web a 18081; web a 18082
 check "the published port answers" 'fetch 127.0.0.1:18080 | grep hello'
 check "uvm port prints it" '[ "$("$uvm" port a 18081)" = 127.0.0.1:18080 ]'
@@ -33,13 +36,22 @@ check "uvm port lists all" '"$uvm" port a | grep "^18081/tcp -> 127.0.0.1:18080$
 check "uvm port of another port is not found" '"$uvm" port a 1; [ $? -eq 3 ]'
 check "uvm ps shows the ports" '"$uvm" ps | grep "127.0.0.1:18080->18081/tcp, 127.0.0.1:"'
 check "a port that is taken is named" '! "$uvm" run -d --name b -p 18080:80 local/x:1 2> "$W/err"; cat "$W/err"; grep -q "port-taken: cannot publish port 127.0.0.1:18080" "$W/err"'
+check "the folder is mounted where asked" '[ "$("$uvm" exec a -- cat /tmp/guest-src/file)" = from-host ]'
+check "the guest writes to it" '"$uvm" exec a -- /bin/sh -c "echo from-guest > /tmp/guest-src/new" && grep from-guest "$W/src/new"'
+check "the VMM is told which folder is read-only" 'cat "$W/shares"; grep -q "look:ro$" "$W/shares" && ! grep -q "src:ro$" "$W/shares"'
 check "a stopped VM has no ports" '"$uvm" stop a; "$uvm" ps -a | grep "^a " | grep -v "18080"'
 check "uvm start publishes them again" '"$uvm" start a && [ "$("$uvm" port a 18081)" = 127.0.0.1:18080 ]'
 "$uvm" rm -f a
-check "run --rm -v with a command is refused too" '"$uvm" run --rm -v "$W/src:/tmp/guest-src" local/x:1 -- true 2>&1 | grep -q "uvm cp"'
+check "run --rm with a command sees the folder" 'rm -rf /tmp/guest-src; [ "$("$uvm" run --rm -v "$W/src:/tmp/guest-src" local/x:1 -- cat /tmp/guest-src/file)" = from-host ]'
+check "a tag alone is at /Volumes/TAG" '[ "$("$uvm" run --rm -v "$W/src:uvm-test-cfg:ro" local/x:1 -- cat /Volumes/uvm-test-cfg/file)" = from-host ]'
+check "a missing folder is refused" '"$uvm" run --rm -v "$W/none:/tmp/x" local/x:1; [ $? -eq 3 ]'
+check "an old base is noticed and made again before the VM starts" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/old:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders (its agent lacks connect and refresh): making the base again" "$W/err" && [ "$(grep -c predates "$W/err")" = 1 ] && ! "$uvm" ps -a | grep -q local/old'
+check "an old base of this Mac's files is made again from them" '! "$uvm" run --rm -v "$W/src:/tmp/guest-src" local/oldhost:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "predates shared folders" "$W/err" && grep -q "images from the host.s macOS run on Intel Macs" "$W/err" && ! grep -q "recovery-based images" "$W/err"'
+check "an old base without -v runs as it is" '"$uvm" run --rm local/old:1 -- true 2> "$W/err" && ! grep -q predates "$W/err"'
 check "UDP is refused" '"$uvm" run --rm -p 53:53/udp local/x:1 2>&1 | grep "only TCP"'
-check "0.0.0.0 is passed on" '"$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
+check "0.0.0.0 is passed on" 'rm -rf /tmp/guest-src; "$uvm" run -d --name c -p 0.0.0.0:18090:80 local/x:1 && [ "$("$uvm" port c 80)" = 0.0.0.0:18090 ]'
 "$uvm" rm -f c
+check "two folders for one place are refused" '"$uvm" run --rm -v "$W/src:/tmp/x" -v "$W/look:/tmp/x/" local/x:1 -- true; [ $? -eq 2 ]'
 check "a VMM that publishes nothing is refused" '! TEST_OLD_VMM=1 "$uvm" run --rm -p 18095:80 local/x:1 -- true 2> "$W/err"; cat "$W/err"; grep -q "port-not-published" "$W/err"'
 python3 - "$UVM_HOME" "$W" <<'P'
 import glob, json, sys

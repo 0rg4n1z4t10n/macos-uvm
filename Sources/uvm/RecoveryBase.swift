@@ -161,6 +161,7 @@ enum RecoveryBase {
         let root = store.paths.cache.appendingPathComponent(direct ? "bases" : "recovery", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if let want, let ready = cached(root: root, sha: want.sha256, recipe: recipeHash) {
+            if direct { writeAgentMarker(into: ready, onlyIfMissing: true) }
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let dmg = try await fetch(root: store.paths.cache.appendingPathComponent("recovery", isDirectory: true),
@@ -172,6 +173,7 @@ enum RecoveryBase {
                            "Apple no longer serves that file here: rebuild the image on `from: recovery`", code: .notFound)
         }
         if let ready = cached(root: root, sha: sha, recipe: recipeHash) {
+            if direct { writeAgentMarker(into: ready, onlyIfMissing: true) }
             return (try JSON.read(BaseImage.self, from: ready.appendingPathComponent("base.json")), ready)
         }
         let (osVersion, osBuild) = (try? systemVersion(of: dmg)) ?? (nil, nil)
@@ -196,7 +198,8 @@ enum RecoveryBase {
             let tree = try writableTree(store: store, recipe: recipeHash)
             try HostTool.run(["/bin/bash", tree.appendingPathComponent("ci/mkbase.sh").path, work.path],
                              environment: BaseRecipe.flags(secure: secure).merging(prebuiltFlags(installed: vmmTree()), uniquingKeysWith: { a, _ in a }))
-            outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256"] + (secure ? [SecureBase.marker] : [])
+            writeAgentMarker(into: work, onlyIfMissing: false)
+            outputs += ["boot.kc", "boot-uuid", "image.json", "sources.sha256", BaseAgent.markerName] + (secure ? [SecureBase.marker] : [])
             if FileManager.default.fileExists(atPath: work.appendingPathComponent("kernel-origin").path) { outputs.append("kernel-origin") }
             base.files = try PushPolicy.contentHash(sourcesList: work.appendingPathComponent("sources.sha256"))
             base.changed = try changedFiles(imageJSON: work.appendingPathComponent("image.json"))
@@ -261,14 +264,10 @@ enum RecoveryBase {
         let config = try bundle.config()
         guard let want = config.base, !bundle.hasDisk else { return }
         let log: (String) -> Void = { if !quiet { Console.info($0) } }
-        let made: BaseImage, dir: URL
-        switch want.kind {
-        case BaseImage.appleRecovery: (made, dir) = try await prepare(store: store, want: want, version: want.osVersion, log: log)
-        case BaseImage.hostFiles:
-            if config.services?.isEmpty == false { throw UVMError.usage("services: doesn't work with from: host yet; this image can't run") }
-            (made, dir) = try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
-        default: throw UVMError.usage("unknown image base \(want.kind)")
+        if want.kind == BaseImage.hostFiles, config.services?.isEmpty == false {
+            throw UVMError.usage("services: doesn't work with from: host yet; this image can't run")
         }
+        let (made, dir) = try await prepared(store: store, want: want, log: log)
         try install(base: dir, into: bundle)
         if let services = config.services, !services.isEmpty {
             try ServiceLayers.validate(names: services)
@@ -276,15 +275,61 @@ enum RecoveryBase {
         }
     }
 
-    /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot.
-    static func install(base dir: URL, into bundle: VMBundle) throws {
+    /// The folder of the base an image names, made on this Mac if it isn't there: Apple's recovery or this Mac's own files.
+    static func prepared(store: Store, want: BaseImage, log: (String) -> Void) async throws -> (BaseImage, URL) {
+        switch want.kind {
+        case BaseImage.appleRecovery: return try await prepare(store: store, want: want, version: want.osVersion, log: log)
+        case BaseImage.hostFiles: return try HostBase.prepare(store: store, want: want, selection: want.selection ?? "full", log: log)
+        default: throw UVMError.usage("unknown image base \(want.kind)")
+        }
+    }
+
+    /// The agent features of a direct-boot base, read from the agent's source in the tree whose recipe made it.
+    static func writeAgentMarker(into dir: URL, onlyIfMissing: Bool) {
+        let file = dir.appendingPathComponent(BaseAgent.markerName)
+        if onlyIfMissing, FileManager.default.fileExists(atPath: file.path) { return }
+        guard let source = vmmTree().flatMap({ try? String(contentsOf: $0.appendingPathComponent("guest/agent.c"), encoding: .utf8) }) else { return }
+        try? Data(BaseAgent.marker(BaseAgent.features(agentSource: source)).utf8).write(to: file)
+    }
+
+    /// Makes the base of an image or instance again when its agent lacks what these shares need, and installs it under the
+    /// bundle's layers; says so in one line.
+    static func remakeIfStale(store: Store, bundle: VMBundle, shares: [Share], log: (String) -> Void) async throws {
+        let config = try bundle.config()
+        let marker = try? String(contentsOf: bundle.bootDirectory.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)
+        let missing = BaseAgent.missing(for: shares, layout: config.base?.layout, marker: marker)
+        guard let want = config.base, !missing.isEmpty else { return }
+        log(BaseAgent.remakeNotice(missing: missing))
+        let (_, dir) = try await prepared(store: store, want: want, log: log)
+        let made = try? String(contentsOf: dir.appendingPathComponent(BaseAgent.markerName), encoding: .utf8)
+        let still = BaseAgent.missing(for: shares, layout: want.layout, marker: made)
+        guard still.isEmpty else { throw UVMError(BaseAgent.toolsTooOld(missing: still)) }
+        try install(base: dir, into: bundle, replacing: true)
+    }
+
+    /// Clones a prepared base into a bundle: disk.img, and boot/ for the direct boot. `replacing` puts it in place of the
+    /// bundle's own in one step, so that a failure leaves the old one.
+    static func install(base dir: URL, into bundle: VMBundle, replacing: Bool = false) throws {
         let fm = FileManager.default
         let map = dir.appendingPathComponent("disk.map")
-        try fm.copyItem(at: fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img"), to: bundle.diskURL)
+        let source = fm.fileExists(atPath: map.path) ? map : dir.appendingPathComponent("disk.img")
+        if replacing {
+            let fresh = bundle.url.appendingPathComponent("disk.img.new")
+            try? fm.removeItem(at: fresh)
+            try fm.copyItem(at: source, to: fresh)
+            guard rename(fresh.path, bundle.diskURL.path) == 0 else {
+                let error = String(cString: strerror(errno))
+                try? fm.removeItem(at: fresh)
+                throw UVMError("can't put the new base in place of \(bundle.diskURL.path): \(error)")
+            }
+        } else {
+            try fm.copyItem(at: source, to: bundle.diskURL)
+        }
         guard fm.fileExists(atPath: dir.appendingPathComponent("boot.kc").path) else { return }
         try? fm.removeItem(at: bundle.bootDirectory)
         try fm.createDirectory(at: bundle.bootDirectory, withIntermediateDirectories: true)
-        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256", SecureBase.marker] where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+        for name in ["boot.kc", "boot-uuid", "image.json", "sources.sha256", SecureBase.marker, BaseAgent.markerName]
+        where fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
             try fm.copyItem(at: dir.appendingPathComponent(name), to: bundle.bootDirectory.appendingPathComponent(name))
         }
     }

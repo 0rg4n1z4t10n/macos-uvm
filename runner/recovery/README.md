@@ -58,10 +58,11 @@ job-like script (live 012-013 are ready), and the slow mount of the layer.
 ## Into uvm-runner
 
 uvm-runner gives each VM its one-time config through `uvm run -v
-DIR:uvm-runner:ro`. uvm-vmm has no virtio-fs yet, so for this backend the VM
-tool would turn that into a small read-only disk named `uvm-runner`, which
-`guest/uvm-run.sh` already looks for. The layer is a second disk of the image.
-Nothing else in uvm-runner changes.
+DIR:uvm-runner:ro`. uvm-vmm shares DIR as a read-only virtio-fs folder that uvm
+mounts at `/Volumes/uvm-runner` before the command runs, where
+`guest/uvm-run.sh` looks for it; the VMM refuses the guest's writes there, so
+its `rm` of the config fails quietly and uvm-runner deletes DIR on the host. The
+layer is a second disk of the image. Nothing else in uvm-runner changes.
 
 ## Open for Pedro
 

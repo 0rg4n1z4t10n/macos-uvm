@@ -92,7 +92,6 @@ public enum DirectBoot {
             case clone(String)
             /// A clone of the layer of Apple's services this Mac made for the image.
             case services
-            case share(String)
             /// The VM's own empty disk, /Volumes/uvmwork.
             case work
         }
@@ -106,14 +105,13 @@ public enum DirectBoot {
         }
     }
 
-    /// The image's layers keep their places; Apple's services come after them, then shared folders, then the work disk,
-    /// which only VMs without a writable disk of their image get.
-    public static func startDisks(config: VMConfig, shares: [String], workDisk: Bool) -> [StartDisk] {
+    /// The image's layers keep their places; Apple's services come after them, then the work disk, which only VMs without
+    /// a writable disk of their image get. Shared folders are virtio-fs devices, not disks.
+    public static func startDisks(config: VMConfig, workDisk: Bool) -> [StartDisk] {
         var disks = config.disks.map { disk in
             disk.ephemeral == true ? StartDisk(.clone(disk.name), readOnly: false) : StartDisk(.image(disk.name), readOnly: disk.readOnly)
         }
         if !(config.services ?? []).isEmpty { disks.append(StartDisk(.services, readOnly: true)) }
-        disks += shares.map { StartDisk(.share($0), readOnly: true) }
         if workDisk, !config.disks.contains(where: { !$0.readOnly }) { disks.append(StartDisk(.work, readOnly: false)) }
         return disks
     }
@@ -205,13 +203,6 @@ public enum DirectBoot {
                                         environment: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
         if environment[cacheLaterVariable] != nil { return [:] }
         return [cacheLaterVariable: cacheInParts(imageJSON ?? recorded ?? "code") ? "1" : "0"]
-    }
-
-    public static let volumesRefusal = "-v isn't available yet for images on the macOS recovery base, but for a read-only folder by name (-v HOST_DIR:NAME:ro, a disk at /Volumes/NAME); copy files in with `uvm cp`"
-
-    /// The recovery base takes a folder only as a read-only disk named by its tag, made at each start.
-    public static func sharesRefusal(_ shares: [Share]) -> String? {
-        shares.contains { $0.guestPath != nil || !$0.readOnly } ? volumesRefusal : nil
     }
 
     public static func newSystemID() -> String {

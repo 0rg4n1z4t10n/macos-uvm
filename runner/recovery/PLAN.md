@@ -11,17 +11,17 @@ process 1, which runs four services of ours: the agent (commands over vsock), ne
 1. uvm-runner registers a just-in-time runner with GitHub on the host and writes the one-time
    config into a private folder (0700), as it does now.
 2. It runs `uvm run --rm --name N -v DIR:uvm-runner:ro IMAGE -- /Volumes/actions-runner/uvm-run.sh`.
-   The image is the base plus the runner layer. The VM tool attaches DIR as a small read-only disk
-   (done on claude/project-thread-nnsngh); process 1's disks service mounts both layers.
+   The image is the base plus the runner layer. The VM tool shares DIR as a read-only virtio-fs
+   folder at `/Volumes/uvm-runner` (the shared folders release); process 1's disks service mounts the layer.
 3. `uvm run` waits for the agent and runs the command over vsock. `uvm-run.sh` starts the Apple
    services the runner needs (below), copies the config into memory, deletes nothing on the host
    and runs `run-job.sh`, which hands the config to `run.sh --jitconfig` and the runner does
    exactly one job.
-4. The command ends with the job. `uvm run` stops the VM, deletes its clone and the config disk.
+4. The command ends with the job. `uvm run` stops the VM and deletes its clone.
    uvm-runner removes the registration if GitHub hasn't already, and starts the next VM.
 
-The config never touches the image or a log: it lives in the host's private folder, the per-VM
-config disk and the guest's RAM, and all three are gone when the VM is. With uvm-vmm's control
+The config never touches the image or a log: it lives in the host's private folder, shared read-only
+with the VM, and the guest's RAM, and both are gone when the VM is. With uvm-vmm's control
 channel alone (no `-v`), the host can instead `uvmctl put - /private/var/run/uvm-runner/jitconfig`
 from stdin; uvm-run.sh looks there too.
 

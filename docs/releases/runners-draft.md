@@ -11,8 +11,10 @@ on them, such as one that ran `hdiutil` or `codesign -v` after the switch, adds 
 [code-signing]` or `services: [all]` to its uvm.yaml. Every Mac makes its base again on the first build or start after the
 update.
 
-## A read-only folder for a VM on the recovery base
+## uvm-runner's config folder is a live read-only share
 
-`uvm run -v HOST_DIR:TAG:ro` on an image on the macOS recovery base gives the VM a read-only disk made from the folder at each
-start, at `/Volumes/TAG`, which is how uvm-runner hands a VM its one-time runner config. Other forms of `-v` are still refused
-there before a VM starts.
+uvm-runner hands each VM its one-time runner config with `uvm run -v HOST_DIR:uvm-runner:ro`. With the shared folders
+release this is a virtio-fs share at `/Volumes/uvm-runner`, as every `-v HOST_DIR:TAG:ro` on the recovery base, instead of a
+disk image made from the folder at each start: nothing is copied before the VM starts, and the VM gets one disk fewer. A
+runner image built before shared folders gets its base made again once, at its first job, which needs `sudo` on that Mac;
+building the image again with this release avoids that.

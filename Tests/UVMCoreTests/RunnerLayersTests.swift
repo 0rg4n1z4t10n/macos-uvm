@@ -16,12 +16,12 @@ private func runnerManifest() throws -> BuildManifest {
     try BuildManifest.load(from: repo.appendingPathComponent("examples/runner-recovery/uvm.yaml"))
 }
 
-private func spec(_ config: VMConfig, shares: [String] = [], bootArguments: String? = nil) -> DirectBoot.Spec {
-    let disks = DirectBoot.startDisks(config: config, shares: shares, workDisk: true).enumerated().map {
+private func spec(_ config: VMConfig, shares: [Share] = [], bootArguments: String? = nil) -> DirectBoot.Spec {
+    let disks = DirectBoot.startDisks(config: config, workDisk: true).enumerated().map {
         DirectBoot.Disk(path: "/tmp/vm/disk\($0.offset).img", readOnly: $0.element.readOnly)
     }
     return DirectBoot.Spec(uvmStart: URL(fileURLWithPath: "/x/uvm-start"), base: URL(fileURLWithPath: "/b/disk.img"),
-                           vmDirectory: URL(fileURLWithPath: "/tmp/vm"), disks: disks, cpus: config.cpuCount,
+                           vmDirectory: URL(fileURLWithPath: "/tmp/vm"), disks: disks, shares: shares, cpus: config.cpuCount,
                            memoryMB: Int(config.memorySize >> 20), systemID: "00", bootArguments: bootArguments,
                            environment: DirectBoot.environment(config: config, disks: disks.count))
 }
@@ -35,11 +35,12 @@ final class RunnerStartTests: XCTestCase {
         var config = manifest.recoveryBuildConfig(base: base)
         config.disks = manifest.recoveryImageDisks(config.disks)
         XCTAssertNil(config.codeSigningChecks)
-        let start = spec(config, shares: ["uvm-runner"])
+        let start = spec(config, shares: [try Share.parse("/tmp/config:uvm-runner:ro")])
         let env = start.startEnvironment(eventsFD: 3)
         XCTAssertNil(env["UVM_VMM_AMFI"])
         XCTAssertNil(env["UVM_VMM_SECURE"])
-        XCTAssertEqual(env["MORE_BOOT_ARGS"], "uvm.layers=3")
+        XCTAssertEqual(env["MORE_BOOT_ARGS"], "uvm.layers=2")
+        XCTAssertEqual(env["SHARES"], "uvm-runner=/tmp/config:ro")
         XCTAssertFalse(env.values.contains { $0.contains("amfi") }, "kcboot adds amfi_get_out_of_my_way=1 only when no boot argument names amfi")
         XCTAssertTrue(start.codeSigningChecksOff(inherited: [:]))
         XCTAssertTrue(start.codeSigningChecksOff(inherited: ["UVM_VMM_AMFI": "0"]))
@@ -82,16 +83,16 @@ final class RunnerStartTests: XCTestCase {
     func testDisksOfAStart() throws {
         var plain = VMConfig()
         plain.disks = [DiskSpec(name: "uvmdata", size: 1, readOnly: true)]
-        XCTAssertEqual(DirectBoot.startDisks(config: plain, shares: ["s"], workDisk: true),
-                       [.init(.image("uvmdata"), readOnly: true), .init(.share("s"), readOnly: true), .init(.work, readOnly: false)])
-        XCTAssertEqual(DirectBoot.startDisks(config: plain, shares: [], workDisk: false), [.init(.image("uvmdata"), readOnly: true)])
+        XCTAssertEqual(DirectBoot.startDisks(config: plain, workDisk: true),
+                       [.init(.image("uvmdata"), readOnly: true), .init(.work, readOnly: false)])
+        XCTAssertEqual(DirectBoot.startDisks(config: plain, workDisk: false), [.init(.image("uvmdata"), readOnly: true)])
         XCTAssertEqual(DirectBoot.environment(config: plain, disks: 2), ["MORE_BOOT_ARGS": "uvm.layers=2"])
         XCTAssertEqual(DirectBoot.environment(config: plain, disks: 0), [:])
 
         var building = plain
         building.disks = [DiskSpec(name: "uvmdata", size: 1)]
         building.services = ["runner"]
-        XCTAssertEqual(DirectBoot.startDisks(config: building, shares: [], workDisk: true),
+        XCTAssertEqual(DirectBoot.startDisks(config: building, workDisk: true),
                        [.init(.image("uvmdata"), readOnly: false), .init(.services, readOnly: true)],
                        "a build writes its layer in place and gets no work disk")
 
@@ -99,13 +100,13 @@ final class RunnerStartTests: XCTestCase {
         var runner = manifest.recoveryBuildConfig(base: base)
         runner.disks = manifest.recoveryImageDisks(runner.disks)
         XCTAssertEqual(runner.disks, [DiskSpec(name: "actions-runner", size: 4 << 30, readOnly: false, ephemeral: true)])
-        XCTAssertEqual(DirectBoot.startDisks(config: runner, shares: ["uvm-runner"], workDisk: true),
-                       [.init(.clone("actions-runner"), readOnly: false), .init(.services, readOnly: true), .init(.share("uvm-runner"), readOnly: true)])
+        XCTAssertEqual(DirectBoot.startDisks(config: runner, workDisk: true),
+                       [.init(.clone("actions-runner"), readOnly: false), .init(.services, readOnly: true)])
 
         var two = runner
         two.disks.insert(DiskSpec(name: "tools", size: 1, readOnly: true), at: 0)
         two.services = nil
-        XCTAssertEqual(DirectBoot.startDisks(config: two, shares: [], workDisk: true),
+        XCTAssertEqual(DirectBoot.startDisks(config: two, workDisk: true),
                        [.init(.image("tools"), readOnly: true), .init(.clone("actions-runner"), readOnly: false)])
     }
 
@@ -122,11 +123,12 @@ final class RunnerStartTests: XCTestCase {
         XCTAssertEqual(c.arch, Arch.amd64)
     }
 
-    func testRecoveryBaseTakesOnlyReadOnlyFoldersByName() throws {
-        XCTAssertNil(DirectBoot.sharesRefusal([try Share.parse("/tmp/config:uvm-runner:ro")]))
-        XCTAssertNil(DirectBoot.sharesRefusal([]))
-        XCTAssertEqual(DirectBoot.sharesRefusal([try Share.parse("/tmp/config:uvm-runner")]), DirectBoot.volumesRefusal)
-        XCTAssertEqual(DirectBoot.sharesRefusal([try Share.parse("/tmp/src:/src:ro")]), DirectBoot.volumesRefusal)
+    func testRunnerConfigFolderIsALiveReadOnlyShare() throws {
+        let share = try Share.parse("/tmp/config:uvm-runner:ro")
+        XCTAssertEqual(share.tag, "uvm-runner")
+        XCTAssertNil(share.guestPath)
+        XCTAssertTrue(share.readOnly)
+        XCTAssertEqual(share.recoveryBaseMountPoint, "/Volumes/uvm-runner")
     }
 }
 

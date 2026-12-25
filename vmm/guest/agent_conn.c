@@ -291,6 +291,8 @@ void conn_serve(int fd, struct mux_stream *mux)
 			get_serve(&c, doc.root);
 		else if (!strcmp(op, "connect"))
 			connect_serve(&c, doc.root);
+		else if (!strcmp(op, "refresh"))
+			refresh_serve(&c, doc.root);
 		else if (!strcmp(op, "shutdown"))
 			shutdown_serve(&c);
 		else

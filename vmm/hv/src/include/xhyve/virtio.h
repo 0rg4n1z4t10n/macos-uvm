@@ -203,6 +203,7 @@ struct vring_used {
 #define	VIRTIO_TYPE_SCSI	8
 #define	VIRTIO_TYPE_9P		9
 #define VIRTIO_TYPE_SOCK	19
+#define VIRTIO_TYPE_FS		26
 
 /* experimental IDs start at 65535 and work down */
 
@@ -216,6 +217,7 @@ struct vring_used {
 #define	VIRTIO_DEV_RANDOM	0x1005
 #define VIRTIO_DEV_9P		0x1009
 #define VIRTIO_DEV_SOCK		0x103f /* In the legacy range. */
+#define VIRTIO_DEV_FS		0x103e /* So is this. */
 
 /*
  * PCI config space constants.

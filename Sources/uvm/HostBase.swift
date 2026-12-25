@@ -34,6 +34,7 @@ enum HostBase {
         }
         guard let path = output.split(separator: "\n").last else { throw UVMError("hostbase.sh named no folder") }
         let dir = URL(fileURLWithPath: String(path), isDirectory: true)
+        RecoveryBase.writeAgentMarker(into: dir, onlyIfMissing: true)
         return (try base(imageJSON: Data(contentsOf: dir.appendingPathComponent("image.json")), recipe: recipe), dir)
         #else
         throw UVMError.usage("images from the host's macOS run on Intel Macs")

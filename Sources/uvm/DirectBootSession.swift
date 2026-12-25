@@ -170,13 +170,11 @@ final class DirectBootSession: @unchecked Sendable {
             try fm.copyItem(at: bundle.bootDirectory.appendingPathComponent(name), to: dst)
             try fm.setAttributes([.modificationDate: Date()], ofItemAtPath: dst.path)
         }
-        let plan = DirectBoot.startDisks(config: config, shares: shares.map(\.tag),
-                                         workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
+        let plan = DirectBoot.startDisks(config: config, workDisk: ProcessInfo.processInfo.environment["UVM_WORK_DISK"] != "0")
         for case let .image(name) in plan.map(\.source) where !fm.fileExists(atPath: bundle.diskURL(named: name).path) {
             throw UVMError("\(bundle.diskURL(named: name).path) is missing")
         }
         var disks: [DirectBoot.Disk] = []
-        var nextShare = shares.makeIterator()
         for (i, disk) in plan.enumerated() {
             let path: String
             switch disk.source {
@@ -186,9 +184,6 @@ final class DirectBootSession: @unchecked Sendable {
                 path = try clone(bundle.diskURL(named: name), as: "layer\(i)-\(name).img")
             case .services:
                 path = try clone(try serviceLayer(), as: "\(ServiceLayers.volumeName).img")
-            case .share:
-                guard let share = nextShare.next() else { throw UVMError("a shared folder is missing") }
-                path = try VMMShares.makeDisk(tag: share.tag, folder: share.hostPath, in: vmDirectory)
             case .work:
                 path = try freshWorkDisk()
             }
@@ -201,7 +196,7 @@ final class DirectBootSession: @unchecked Sendable {
         more.merge(checks) { _, new in new }
         more.merge(cache) { _, new in new }
         more.merge(pause.environment) { _, ours in ours }
-        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks,
+        return DirectBoot.Spec(uvmStart: uvmStart, base: bundle.diskURL, vmDirectory: vmDirectory, disks: disks, shares: shares,
                                ports: ports, cpus: config.cpuCount, memoryMB: Int(config.memorySize >> 20), systemID: try systemID(),
                                bootArguments: ProcessInfo.processInfo.environment["BOOT_ARGS"], environment: more)
     }
@@ -377,33 +372,5 @@ enum SocketPair {
         done.wait()
         close(guest)
         close(client)
-    }
-}
-
-/// Read-only folders given to a direct-boot guest as disks made at start (volume name = tag, at /Volumes/TAG).
-enum VMMShares {
-    /// A disk made from the folder, readable only by this user, in `directory` (deleted with it).
-    static func makeDisk(tag: String, folder: String, in directory: URL) throws -> String {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDir), isDir.boolValue else {
-            throw UVMError.notFound("folder \(folder)")
-        }
-        #if os(macOS)
-        let out = directory.appendingPathComponent("share-\(tag)")
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
-        p.arguments = ["create", "-quiet", "-fs", "JHFS+", "-volname", tag, "-layout", "GPTSPUD", "-format", "UDTO",
-                       "-srcfolder", folder, out.path]
-        try p.run()
-        p.waitUntilExit()
-        let image = out.appendingPathExtension("cdr")
-        guard p.terminationStatus == 0, FileManager.default.fileExists(atPath: image.path) else {
-            throw UVMError("could not make a disk from \(folder)")
-        }
-        chmod(image.path, 0o600)
-        return image.path
-        #else
-        throw UVMError("shared folders need macOS")
-        #endif
     }
 }
