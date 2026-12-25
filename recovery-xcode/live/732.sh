@@ -1,8 +1,5 @@
-# iOS's files as a map, read through the Mac's file cache, in place of its raw disk: two iPhone starts from 723's disk, each in a new VM, the second with the cache filled by the first.
+# In 728's VM, whose iPhone is up: the app and its tests built, unit tests, UI test.
 . "$GITHUB_WORKSPACE/recovery-xcode/tools/lib.sh"
-down > /dev/null 2>&1; "$T/runtimedisk.sh" > /dev/null; "$T/mkmap.sh" ios runtime 2>&1 | tail -2 | cut -c1-250; export IOSDISK=ios/disk.map
-for r in 1 2; do
-  down > /dev/null 2>&1; cp -c warm.dmg work.dmg; simvm > /dev/null || { savelogs 732; exit 1; }
-  g -t 900 "WAIT=700 /usr/local/uvm/simboot.sh" > "log/boot732-$r.txt"
-  echo "== $r: $(grep -E '^boot' "log/boot732-$r.txt" | tr '\n' ' ')"; sed -n '/where the time/,/== phases/p' "log/boot732-$r.txt" | cut -c1-140 | head -30
-done
+put "$X"/guest/{app,stuck,sign}.sh
+g -t 900 "/tmp/app.sh sim"; for t in test uitest; do g -t 600 "/tmp/app.sh $t"; ctl get "/uvm/work/$t.log" "log/$t-732.log"; done; savelogs 732
+g -t 200 "/tmp/sign.sh certificate"
