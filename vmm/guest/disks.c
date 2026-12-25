@@ -213,7 +213,9 @@ static bool mount_disk(const char *disk)
 		snprintf(path, sizeof path, "/Volumes/%s %d", name, i);
 	if ((hfs && (mount_hfs(dev, path, writable ? 0 : MNT_RDONLY) || mount_unclean(raw, dev, path))) || run(program, dev, path)) {
 		const char *place = hfs ? layer_place(path) : NULL;
-		if (place && unmount(path, 0) == 0) {
+		if (place && unmount(path, MNT_FORCE))
+			say("can't move %s to %s: %s", disk, place, strerror(errno));
+		else if (place) {
 			if (mount_hfs(dev, place, MNT_RDONLY)) {
 				rmdir(path);
 				snprintf(path, sizeof path, "%s", place);
