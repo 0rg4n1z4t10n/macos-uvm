@@ -11,7 +11,7 @@ typedef struct {
     void (*interrupt)(void *ctx, uint32_t irq);
     void *ctx;
     void (*frame)(void *surface); /* gets each new picture as an IOSurface; may be NULL */
-    const char *picture; /* where the newest frame is kept as a PNG, at most once a second; may be NULL */
+    const char *picture; /* where gfx_finish leaves the frame with the most pixels that aren't black, as a PNG; may be NULL */
 } gfx_config;
 
 /* The graphics card of Apple's own virtual machines: the guest's driver talks to Apple's ParavirtualizedGraphics framework, which draws on
@@ -19,5 +19,7 @@ typedef struct {
 int gfx_start(const gfx_config *c);
 /* False when the address isn't one of the card's. */
 bool gfx_access(uint64_t pa, unsigned size, bool write, uint64_t *value);
+/* Writes the picture and says how much of it isn't black. */
+void gfx_finish(void);
 /* Frames that the guest has shown so far. */
 unsigned long gfx_frames(void);

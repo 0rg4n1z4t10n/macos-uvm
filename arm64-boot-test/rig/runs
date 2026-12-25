@@ -1,2 +1,2 @@
-safari 3 +base-disk +pci +net +safari uvm.launchd=1 uvm.layers=3
-secure 2 +base +pci +sip +sleep uvm.net=0 uvm.disks=0
+safari 3 +base-disk +pci +net +safari uvm.launchd=1 uvm.layers=4
+browser 3 +base-disk +pci +net uvm.launchd=1 uvm.layers=1

@@ -6,7 +6,6 @@
 #include <unistd.h>
 
 #define FOLDERS "/tmp/uvm-boot-test"
-#define CRYPTEXES @"/System/Volumes/Preboot/Cryptexes"
 
 NSString *beside(NSString *name) {
     char path[4096], real[4096];
@@ -111,15 +110,6 @@ static NSString *spec_of(NSString *root, NSString *helpers) {
     [s appendFormat:@"file\t%@/uvm-init\t/sbin/launchd\t755\n", helpers];
     for (NSString *n in @[@"uvm-init", @"uvm-net"]) [s appendFormat:@"file\t%@/%@\t/usr/local/uvm/%@\t755\n", helpers, n, n];
     change_jobs(s, root);
-    /* Where the full system has the parts that Apple updates by themselves: Safari, and the libraries with WebKit. A layer can bring them. */
-    [s appendString:@"dir\t" CRYPTEXES @"\t755\n"];
-    for (NSString *n in @[@"App", @"OS"]) {
-        NSString *link = [@"/System/Cryptexes/" stringByAppendingString:n];
-        NSDictionary *is = [NSFileManager.defaultManager attributesOfItemAtPath:[root stringByAppendingString:link] error:nil];
-        NSUInteger holds = [is.fileType isEqual:NSFileTypeDirectory] ? [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingString:link] error:nil].count : 0;
-        if (holds) printf("note the base has %lu things in %s, so no layer can bring it\n", (unsigned long)holds, link.UTF8String);
-        else [s appendFormat:@"%@link\t%@\t" CRYPTEXES @"/%@\n", is ? [NSString stringWithFormat:@"drop\t%@\n", link] : @"", link, n];
-    }
     return s;
 }
 
@@ -174,8 +164,8 @@ static NSString *mounted(NSString *image, NSString *name) {
 
 int base_prepare(NSString *helpers) {
     NSString *disk = in_cache(@"base.img"), *spec = in_cache(@"base-spec.txt"), *made = nil;
-    NSMutableString *recipe = [[@"7 " stringByAppendingString:kept_jobs] mutableCopy];
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"hostfs"]) {
+    NSMutableString *recipe = [[@"6 " stringByAppendingString:kept_jobs] mutableCopy];
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-where", @"hostfs"]) {
         NSData *d = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint64_t sum = 14695981039346656037ull;
         for (NSUInteger i = 0; i < d.length; i++) sum = (sum ^ ((const uint8_t *)d.bytes)[i]) * 1099511628211ull;
@@ -184,7 +174,7 @@ int base_prepare(NSString *helpers) {
     if ([[NSString stringWithContentsOfFile:in_cache(@"base-recipe.txt") encoding:NSUTF8StringEncoding error:nil] isEqual:recipe]) return 0;
     if (fetch_base() || open_image(@"base", helpers)) return fprintf(stderr, "error: Apple's recovery system couldn't be fetched\n"), -1;
     blob list = map_file(@"base-trustcache.raw");
-    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window"]) {
+    for (NSString *n in @[@"uvm-init", @"uvm-net", @"uvm-window", @"uvm-where"]) {
         NSData *code = [NSData dataWithContentsOfFile:[helpers stringByAppendingPathComponent:n]];
         uint8_t hash[20];
         if (!code || code_hash((blob){(uint8_t *)code.bytes, code.length}, hash)) return fprintf(stderr, "error: %s isn't a signed program\n", n.UTF8String), -1;
@@ -216,10 +206,10 @@ static int make_layer_image(NSString *name, NSString *about, NSString *spec, NSS
     return rename(part.fileSystemRepresentation, file.fileSystemRepresentation);
 }
 
-/* Safari needs the full system's libraries, which recovery's lack. Two layers bring them and all else that the full system has in these
- * places, so that the base and its start stay as they are. */
+/* Safari needs the full system's libraries, which recovery's lack. The layers bring them and all else that the full system has in
+ * these places, so that the base and its start stay as they are. */
 int safari_prepare(NSString *helpers) {
-    static const char *version = "1";
+    static const char *version = "2";
     NSString *recipe = in_cache(@"safari-recipe.txt");
     if ([[NSString stringWithContentsOfFile:recipe encoding:NSUTF8StringEncoding error:nil] isEqual:@(version)]) return 0;
     struct statfs space;
@@ -240,8 +230,9 @@ int safari_prepare(NSString *helpers) {
         if (!keep) [spec appendFormat:@"drop\t/%@\n", n];
     }
     int bad = !kept || make_layer_image(@"libraries", @"{\"order\": 10, \"mount\": \"/System/Library/dyld\", \"libraries\": true}\n", spec, helpers) ||
-              make_layer_image(@"system", @"{\"order\": 11, \"mount\": \"" CRYPTEXES @"\"}\n",
-                               [NSString stringWithFormat:@"tree\t%@\t/OS\tall\ndrop\t/OS%@\ndrop\t/OS/.fseventsd\ntree\t%@\t/App\tall\ndrop\t/App/.fseventsd\n", system, libraries, app], helpers);
+              make_layer_image(@"system", @"{\"order\": 11, \"mount\": \"/System/Cryptexes/OS\"}\n",
+                               [NSString stringWithFormat:@"tree\t%@\t/\tall\ndrop\t%@\ndrop\t/.fseventsd\n", system, libraries], helpers) ||
+              make_layer_image(@"safari", @"{\"order\": 12, \"mount\": \"/System/Cryptexes/App\"}\n", [NSString stringWithFormat:@"tree\t%@\t/\tall\ndrop\t/.fseventsd\n", app], helpers);
     close_image(app);
     close_image(system);
     if (bad) return fprintf(stderr, "error: Safari's disks couldn't be made (%d library files)\n", kept), -1;

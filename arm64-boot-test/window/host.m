@@ -141,7 +141,7 @@ static void take_list(NSArray<NSString *> *lines, CGSize size) {
             [win setFrameOrigin:place_of(r, layer ? behind : nil)];
             [win orderFront:nil];
             if (!layer) [win makeKeyWindow];
-            if (!any) any = true, [NSApp activateIgnoringOtherApps:YES];
+            if (!any) any = true, NSApp.activationPolicy = NSApplicationActivationPolicyRegular, [NSApp activateIgnoringOtherApps:YES];
             printf("window %d of the guest, layer %d, %.0f x %.0f\n", id, layer, w, h);
         }
         GuestView *v = (GuestView *)win.contentView;
@@ -211,7 +211,7 @@ void windows_run(const char *vsock_dir, const char *helper) {
     args[1] = strdup(helper);
     windows = [NSMutableDictionary dictionary];
     NSApplication *app = NSApplication.sharedApplication;
-    app.activationPolicy = NSApplicationActivationPolicyRegular;
+    app.activationPolicy = NSApplicationActivationPolicyAccessory;
     pthread_t t;
     pthread_create(&t, NULL, talk, args);
     [app run];

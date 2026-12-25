@@ -241,8 +241,9 @@ def ask():
     for l in lines:
         t = time.time()
         deadline = max(deadline, t + 200)
-        status = lib.ask_run(folder.encode(), 3, 7070, json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]}).encode(), out, 60000, 180000)
+        status = lib.ask_run(folder.encode(), 3, 7070, (l if l[0] == "{" else json.dumps({"op": "exec", "argv": ["/bin/sh", "-c", l]})).encode(), out, 60000, 180000)
         print(f"{time.time() - start:7.2f} COMMAND {l!r} status {status} after {time.time() - t:.2f} s:\n{out.value.decode(errors='replace')}", flush=True)
+        if l[0] == "{": time.sleep(40)
     state, deadline = "the commands were answered", time.time()
 
 
@@ -480,7 +481,7 @@ print(f"{seen['lookup']} lookups by name")
 print(f"ended after {time.time() - start:.1f} s: {state}; {where(pc)}; now: " + " < ".join(trace()))
 for (who, ms, after, code), n in slept.items(): print(f"slept {n} times {ms} ms in {who}{' after the first program' if after else ''}, call {code}")
 print(f"encryption device: {engine.commands} commands, {engine.failures} failed")
-if lay.get("gfx0"): print("graphics:", {k: v for k, v in counts.items() if isinstance(k, str)}, "frames", lib.gfx_frames())
+if lay.get("gfx0"): sys.stdout.flush(); lib.gfx_finish(); C.CDLL(None).fflush(None); print("graphics:", {k: v for k, v in counts.items() if isinstance(k, str)}, "frames", lib.gfx_frames())
 hmp("log int,unimp"); send("c"); time.sleep(2); s.sendall(b"\x03"); recv(5); hmp("log none")
 log = open(notes, errors="replace").read()
 print("exceptions in 2 s:", dict(collections.Counter(re.findall(r"Taking exception (.*?) on", log))))

@@ -1,7 +1,9 @@
 /* The smallest program with a window, to see whether one opens in the guest: hello [SECONDS]. */
 #import <AppKit/AppKit.h>
+#import <QuartzCore/QuartzCore.h>
 
 int main(int argc, char **argv) {
+    uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     @autoreleasepool {
         int seconds = argc > 1 ? atoi(argv[1]) : 30;
         NSApplication *app = NSApplication.sharedApplication;
@@ -32,6 +34,12 @@ int main(int argc, char **argv) {
             fflush(stdout);
         });
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, seconds * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ exit(0); });
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [w display];
+            [CATransaction flush];
+            printf("shown %.0f ms after main\n", (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) / 1e6);
+            fflush(stdout);
+        });
         fflush(stdout);
         [app run];
     }

@@ -35,27 +35,45 @@ static id<MTLCommandQueue> commands;
 static id<MTLTexture> targets[SURFACES], target;
 static int turn;
 static dispatch_queue_t frames;
-static CFAbsoluteTime kept_at;
+static struct { uint8_t *pixels; size_t w, h, lit; unsigned long frame; } fullest;
+static unsigned long measured;
 
-static void keep_picture(void) {
-    size_t w = target.width, h = target.height;
-    NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:8 samplesPerPixel:4
-        hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:(NSInteger)w * 4 bitsPerPixel:32];
-    [target getBytes:r.bitmapData bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
-    for (uint8_t *p = r.bitmapData, *end = p + w * h * 4; p < end; p += 4) { uint8_t b = p[0]; p[0] = p[2]; p[2] = b; p[3] = 255; }
-    [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:@(C.picture) atomically:YES];
+/* Of all frames, the one with the most pixels that aren't black is kept. */
+static void measure(id<MTLTexture> t) {
+    size_t w = t.width, h = t.height, lit = 0;
+    uint32_t *p = malloc(w * h * 4);
+    [t getBytes:p bytesPerRow:w * 4 fromRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0];
+    for (size_t i = 0; i < w * h; i++) lit += (p[i] & 0xffffff) != 0;
+    measured++;
+    if (fullest.pixels && lit <= fullest.lit) return free(p);
+    free(fullest.pixels);
+    fullest = (typeof(fullest)){(uint8_t *)p, w, h, lit, measured};
+}
+
+void gfx_finish(void) {
+    if (!C.picture || !display) return;
+    dispatch_sync(frames, ^{
+        size_t w = fullest.w, h = fullest.h;
+        printf("picture: %zu of %zu pixels aren't black in the fullest frame, number %lu of %lu\n", fullest.lit, w * h, fullest.frame, measured);
+        if (!fullest.pixels) return;
+        NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:(NSInteger)w pixelsHigh:(NSInteger)h bitsPerSample:8 samplesPerPixel:4
+            hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:(NSInteger)w * 4 bitsPerPixel:32];
+        const uint8_t *from = fullest.pixels;
+        for (uint8_t *p = r.bitmapData, *end = p + w * h * 4; p < end; p += 4, from += 4) p[0] = from[2], p[1] = from[1], p[2] = from[0], p[3] = 255;
+        [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:@(C.picture) atomically:YES];
+    });
 }
 
 static void new_frame(void) {
-    bool keep = C.picture && CFAbsoluteTimeGetCurrent() - kept_at > 1;
-    if (!C.frame && !keep) return;
-    if (keep) kept_at = CFAbsoluteTimeGetCurrent();
+    if (!C.frame && !C.picture) return;
     id<MTLTexture> to = target = targets[turn = (turn + 1) % SURFACES];
     id<MTLCommandBuffer> b = [commands commandBuffer];
     if (![display encodeCurrentFrameToCommandBuffer:b texture:to region:MTLRegionMake2D(0, 0, to.width, to.height)]) return;
     [b addCompletedHandler:^(id<MTLCommandBuffer> done) {
+        static bool told;
+        if (done.error && !told) told = true, printf("gfx: %s\n", done.error.localizedDescription.UTF8String);
         if (C.frame) C.frame(to.iosurface);
-        if (keep) dispatch_async(frames, ^{ keep_picture(); });
+        if (C.picture) dispatch_async(frames, ^{ measure(to); });
     }];
     [b commit];
 }

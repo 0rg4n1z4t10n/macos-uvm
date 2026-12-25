@@ -20,12 +20,12 @@ layer() {
   printf '#include <stdio.h>\nint main(void) { puts("program of layer %s"); }\n' "$1" > "$WORK/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -o "$at/bin/program-$1" "$WORK/src/p.c"
   clang -arch arm64 -mmacosx-version-min=15.0 -fobjc-arc -o "$at/bin/hello" window/hello.m -framework AppKit
-  cp build/helpers/uvm-window "$at/bin/"
+  cp build/helpers/uvm-window build/helpers/uvm-where "$at/bin/"
   hdiutil create -quiet -srcfolder "$at" -volname "layer-$1" -fs HFS+ -format UDTO -o "$at"
   echo "disk $at.cdr" >> "$WORK/$2/layout.txt"
 }
 run() { mkdir -p "$WORK/$1"; "$T" place "$WORK/$1" "$2" "$3" > "$WORK/$1/out.txt" 2>&1 &&
-  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 2)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
+  { [[ "$3" != *uvm.layers=* ]] || n=${3##*uvm.layers=}; [[ "$3" == *+safari* ]] && n=$((n - 3)); for i in $(seq $((n))); do layer "$i" "$1"; done; } >> "$WORK/$1/out.txt" 2>&1 &&
   python3 rig/gdbrun.py "$WORK/$1" "${SECONDS_EACH:-100}" >> "$WORK/$1/out.txt" 2>&1; }
 
 

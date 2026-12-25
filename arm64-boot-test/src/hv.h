@@ -16,7 +16,12 @@
 /* How a VM ended, as the uvm tool knows it. */
 enum { VM_POWERED_OFF = 0, VM_BAD_ARGUMENTS = 2, VM_RESTARTED = 10, VM_CRASHED = 11, VM_FAILED = 12, VM_NOT_RUN = 13, VM_FORCED_OFF = 14 };
 
-typedef struct { const char *stage, *json; int wait_ms; } vm_command;
+typedef struct {
+    const char *stage, *json;
+    int wait_ms;
+    bool again;       /* until its status is 0, for as long as wait_ms */
+    const char *save; /* the file for what it prints */
+} vm_command;
 
 typedef struct {
     bool quiet;

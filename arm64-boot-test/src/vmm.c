@@ -543,17 +543,20 @@ enum { AGENT_PORT = 7070, READY_PORT = 7071, GUEST = 3 };
 
 static void *ask(void *arg) {
     int listener = *(int *)arg;
-    static char out[1 << 16];
+    static char out[1 << 18];
     if (ask_ready(listener, O->seconds * 1000)) return NULL;
     printf("stage agent_ready %.2f\n", now_ms() - process_start_ms);
     for (int i = 0; i < O->ncommands && !atomic_load(&stopping); i++) {
         const vm_command *c = &O->commands[i];
         double t = now_ms(), end;
-        int status = ask_run(O->vsock_dir, GUEST, AGENT_PORT, c->json, out, sizeof out, c->wait_ms);
+        int status;
+        while ((status = ask_run(O->vsock_dir, GUEST, AGENT_PORT, c->json, out, sizeof out, c->wait_ms)) && c->again && now_ms() < t + c->wait_ms && !atomic_load(&stopping)) usleep(20000);
         end = now_ms();
         if (!i && status >= 0) answered_ms = end;
         if (!status) printf("stage %s %.2f\n", c->stage, end - process_start_ms);
-        printf("%s took %.2f ms, status %d: %s\n", c->stage, end - t, status, out);
+        FILE *to = c->save ? fopen(c->save, "w") : NULL;
+        if (to) fputs(out, to), fclose(to);
+        printf("%s took %.2f ms, status %d: %s\n", c->stage, end - t, status, to ? "kept in a file" : out);
     }
     stop(answered_ms ? "the commands were answered" : "the guest's agent didn't answer the command");
     return NULL;
@@ -661,6 +664,7 @@ int vm_boot(const machine *m, uint8_t *ram, const boot_layout *l, const vm_optio
     }
     double stopped = now_ms();
     if (line_len) uart_char('\n');
+    if (o->graphics) gfx_finish();
     if (o->serial) return stop_how == VM_RESTARTED && print_panic() ? VM_CRASHED : stop_how;
 
     printf("kernel uuid %s at %#llx, physical %#llx, memory starts at %#llx, entry %#llx\n", l->kernel_uuid, l->kc_va, l->kc_pa,

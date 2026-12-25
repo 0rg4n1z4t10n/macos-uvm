@@ -28,6 +28,7 @@ static int usage(void) {
             "IMAGE is base.img of such a folder. VMDIR keeps system-id, serial.log, vmm.err, uvm-vmm.pid and vsock/.\n"
             "Settings: CPUS (4), MEM (4G), DISKS (PATH[:ro],... with PATH.trust, the programs of that disk that the kernel shall trust), NET=1, BOOT_ARGS (serial=0), MORE_BOOT_ARGS, SERIAL (serial.log),\n"
             "          WINDOWS (the program in the guest that tells about its windows; each one is shown as a window of this Mac),\n"
+            "          PICTURE (with WINDOWS: a file for the fullest picture of the guest's screen),\n"
             "          ROOT (disk, or memory to map IMAGE as a RAM disk), EVENTS_FD (one line of JSON when it starts and when it ends)\n"
             "          SECONDS (0: no limit; else the VM is powered off by force after so many)\n"
             "Changes for speed, each can be taken back; UVM_VMM_SECURE=1 takes back all of them:\n"
@@ -224,6 +225,7 @@ int start_vm(int argc, char **argv) {
         r.o.height = (int)screen.height * dots;
         r.o.per_inch = 110 * dots;
         r.o.frame = windows_frame;
+        r.o.picture = setting("PICTURE", NULL);
     }
     snprintf(text, sizeof text, "{\"event\":\"started\",\"pid\":%d,\"system_id\":\"%016llx\",\"time\":%.6f}\n", getpid(), id, wall_clock());
     tell(text);

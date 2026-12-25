@@ -1,8 +1,11 @@
 /* Runs in the guest beside a program with windows, started through the agent. Its output lists the windows after each change:
  *   windows N WIDTH HEIGHT (of the screen), then N lines "ID PID LAYER X Y WIDTH HEIGHT TITLE", front to back, in points from the top left corner of the screen.
  * Its input is what the host's windows get, one line each:
- *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS     (types, codes and flags as in CGEventTypes.h) */
+ *   mouse TYPE BUTTON CLICKS X Y FLAGS     scroll X Y DX DY     key CODE DOWN FLAGS     (types, codes and flags as in CGEventTypes.h)
+ * uvm-window --wait SECONDS      ends with status 0 once a program shows a window, else with 1
+ * uvm-window --picture FILE      a small JPEG of the screen as the window server sees it, in base64, and facts about the display */
 #import <AppKit/AppKit.h>
+#include <dlfcn.h>
 
 static NSString *listing(void) {
     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
@@ -46,7 +49,49 @@ static void input(const char *line) {
     }
 }
 
-int main(void) {
+static int wait_for_window(int seconds) {
+    for (int i = 0; i < seconds * 50; i++, usleep(20000)) {
+        @autoreleasepool {
+            for (NSString *l in [listing() componentsSeparatedByString:@"\n"]) {
+                int id, pid, layer;
+                double x, y, w, h;
+                if (sscanf(l.UTF8String, "%d %d %d %lf %lf %lf %lf", &id, &pid, &layer, &x, &y, &w, &h) == 7 && !layer && w > 50 && h > 50) return puts(l.UTF8String), 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static int picture(const char *file) {
+    CGDirectDisplayID d = CGMainDisplayID();
+    float red[256], green[256], blue[256];
+    uint32_t n = 0;
+    CGGetDisplayTransferByTable(d, 256, red, green, blue, &n);
+    printf("display %u active %d online %d asleep %d, brightest %.2f %.2f %.2f\n", d, CGDisplayIsActive(d), CGDisplayIsOnline(d), CGDisplayIsAsleep(d), n ? red[n - 1] : -1, n ? green[n - 1] : -1,
+           n ? blue[n - 1] : -1);
+    printf("session %s\n", [[(__bridge_transfer NSDictionary *)CGSessionCopyCurrentDictionary() description] stringByReplacingOccurrencesOfString:@"\n" withString:@""].UTF8String ?: "none");
+    /* Not in the headers since macOS 15, but still in the library. */
+    CGImageRef (*take)(CGDirectDisplayID) = dlsym(RTLD_DEFAULT, "CGDisplayCreateImage"), i = take ? take(d) : NULL;
+    if (!i) return puts("no picture"), 1;
+    size_t w = CGImageGetWidth(i), h = CGImageGetHeight(i), lit = 0, small = 720;
+    uint32_t *p = calloc(w * h, 4);
+    CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+    CGContextRef c = CGBitmapContextCreate(p, w, h, 8, w * 4, rgb, (CGBitmapInfo)kCGImageAlphaNoneSkipLast);
+    CGContextDrawImage(c, CGRectMake(0, 0, w, h), i);
+    for (size_t k = 0; k < w * h; k++) lit += (p[k] & 0xffffff) != 0;
+    printf("the guest's own picture: %zu of %zu pixels aren't black\n", lit, w * h);
+    CGContextRef s = CGBitmapContextCreate(NULL, small, small * h / w, 8, small * 4, rgb, (CGBitmapInfo)kCGImageAlphaNoneSkipLast);
+    CGContextDrawImage(s, CGRectMake(0, 0, small, small * h / w), i);
+    CGImageRef out = CGBitmapContextCreateImage(s);
+    NSData *jpeg = [[[NSBitmapImageRep alloc] initWithCGImage:out] representationUsingType:NSBitmapImageFileTypeJPEG properties:@{NSImageCompressionFactor: @0.6}];
+    return ![[jpeg base64EncodedStringWithOptions:0] writeToFile:@(file) atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+int main(int argc, char **argv) {
+    @autoreleasepool {
+        if (argc == 3 && !strcmp(argv[1], "--wait")) return wait_for_window(atoi(argv[2]));
+        if (argc == 3 && !strcmp(argv[1], "--picture")) return picture(argv[2]);
+    }
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         char line[256];

@@ -12,6 +12,7 @@
 #include <fcntl.h>
 #include <getopt.h>
 #include <mach-o/dyld.h>
+#include <stdatomic.h>
 #include <spawn.h>
 #include <sys/clonefile.h>
 #include <sys/mman.h>
@@ -102,17 +103,36 @@ static const vm_command steps[] = {
 /* Recovery's own browser. Its program's name isn't ours to guess. */
 #define BROWSER "export HOME=/var/root; IFS=; $(ls -d /System/Applications/Web*/Contents/MacOS/* | head -1)"
 #define SAFARI "export HOME=/var/root; exec /System/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari https://www.apple.com/"
-#define TO_FILE(command) "(" command " > /private/tmp/s 2>&1; echo ended with $? >> /private/tmp/s) & "
-#define UNTIL(test) "for i in $(seq 600); do " test " && break; sleep 0.05; done; "
-static const vm_command window_steps[] = {
+#define TO_FILE(command, file) "( " command " > " file " 2>&1; echo ended with $? >> " file ") & "
+#define BIN "/Volumes/layer-1/bin/"
+#define SERVER_RUNS SHELL("launchctl print system/com.apple.WindowServer | grep 'state = running'")
+#define PICTURE SHELL(BIN "uvm-window --picture /private/tmp/p")
+#define PICTURE_FILE SHELL("cat /private/tmp/p; rm /private/tmp/p")
+/* What a program without a window waits for. */
+#define STUCK SHELL("ps -axo pid,etime,time,command | cut -c1-140; " BIN "uvm-where Browser Safari WebKit secinitd containermanagerd 2>&1 | head -c 60000")
+#define JOURNAL SHELL("grep -vE 'com.apple.logd|opendirectoryd|diskarbitrationd|Last log' /private/var/log/com.apple.xpc.launchd/launchd.log | tail -60 | cut -c1-220; ls /Library/Logs/DiagnosticReports")
+static vm_command window_steps[] = {
     {"first_command", "{\"op\":\"exec\",\"argv\":[\"/bin/echo\",\"hello from macOS\"]}", 30000},
-    {"window_server", SHELL(UNTIL("launchctl print system/com.apple.WindowServer 2>/dev/null | grep -q 'state = running'") "launchctl list | grep -c com.apple"), 40000},
-    {"own_window", SHELL("export HOME=/var/root; /Volumes/layer-1/bin/hello 6 2>&1"), 40000},
-    {"browser", SHELL(TO_FILE(BROWSER) "sleep 20; tail -c 3000 /private/tmp/s; ps -axo pid,etime,time,command | grep -i 'browser|webkit' -E | cut -c1-160; "
-                      "(sleep 4) | /Volumes/layer-1/bin/uvm-window"), 60000},
-    {"after_all", SHELL("ps -axo pid,etime,time,command | cut -c1-140; tail -40 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220; ls /Library/Logs/DiagnosticReports"), 20000},
+    {"window_server", SERVER_RUNS, 20000, .again = true},
+    {"own_window", SHELL("export HOME=/var/root; " TO_FILE(BIN "hello 10", "/private/tmp/h") "for i in $(seq 500); do grep -q ^shown /private/tmp/h && break; sleep 0.02; done; cat /private/tmp/h"), 30000},
+    {"guest_picture", SHELL("sleep 1; " BIN "uvm-window --picture /private/tmp/p"), 20000},
+    {"guest_picture_file", PICTURE_FILE, 5000},
+    {"own_window_end", SHELL("sleep 9; tail -14 /private/tmp/h"), 20000},
+    {"browser", SHELL(TO_FILE(BROWSER, "/private/tmp/s") BIN "uvm-window --wait 15; echo wait ended with $?; tail -c 3000 /private/tmp/s"), 30000},
+    {"browser_picture", PICTURE, 20000},
+    {"browser_picture_file", PICTURE_FILE, 5000},
+    {"processes", STUCK, 30000},
+    {"journal", JOURNAL, 20000},
 };
 #define COUNT(a) ((int)(sizeof(a) / sizeof *(a)))
+
+/* NAME.jpg from the text that the guest sent. */
+static void picture_from(NSString *name) {
+    NSString *text = in_cache([name stringByAppendingString:@".b64"]);
+    NSData *d = [[NSData alloc] initWithBase64EncodedString:[NSString stringWithContentsOfFile:text encoding:NSUTF8StringEncoding error:nil] ?: @"" options:NSDataBase64DecodingIgnoreUnknownCharacters];
+    unlink(text.fileSystemRepresentation);
+    if (d.length) [d writeToFile:in_cache([name stringByAppendingString:@".jpg"]) atomically:YES];
+}
 
 static NSString *layer_path(int i) { return in_cache([NSString stringWithFormat:@"layer-%d.cdr", i]); }
 
@@ -122,7 +142,7 @@ static int make_layer(int i) {
     NSString *tool = [bin stringByAppendingPathComponent:[NSString stringWithFormat:@"layer-%d", i]], *disk = layer_path(i);
     [NSFileManager.defaultManager createDirectoryAtPath:bin withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSString stringWithFormat:@"{\"order\": %d, \"path\": [\"bin\"]}\n", i] writeToFile:[from stringByAppendingPathComponent:@"uvm-layer.json"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    for (NSString *n in @[@"hello", @"uvm-window"]) {
+    for (NSString *n in @[@"hello", @"uvm-window", @"uvm-where"]) {
         NSString *to = [bin stringByAppendingPathComponent:n];
         unlink(to.fileSystemRepresentation);
         [NSFileManager.defaultManager copyItemAtPath:beside(n) toPath:to error:nil];
@@ -194,6 +214,8 @@ static int boot(int argc, char **argv) {
             o.ncommands = COUNT(window_steps);
             sscanf(v.screen, "%dx%d", &o.width, &o.height);
             o.picture = in_cache(@"screen.png").fileSystemRepresentation;
+            window_steps[4].save = strdup(in_cache(@"guest-window.b64").fileSystemRepresentation);
+            window_steps[8].save = strdup(in_cache(@"guest-browser.b64").fileSystemRepresentation);
         }
         words = v.layers ? [words stringByAppendingFormat:@" uvm.layers=%d", v.layers] : [words stringByAppendingString:@" uvm.disks=0"];
     }
@@ -215,6 +237,7 @@ static int boot(int argc, char **argv) {
     vm_create(&m, ram);
     printf("stage vm_created %.2f\n", now_ms() - process_start_ms);
     int r = vm_boot(&m, ram, &l, &o);
+    if (v.screen) picture_from(@"guest-window"), picture_from(@"guest-browser");
     if (fresh) unlink(fresh.fileSystemRepresentation);
     if (v.command) [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
     return r;
@@ -281,7 +304,7 @@ static int place(const char *dir, int cpus, const char *extra) {
             [j appendFormat:@"impdef %#llx %#x\n", l.kc_va + i * 4, w[i]];
     }
     if (strstr(extra, "+base-disk")) [j appendFormat:@"disk %@\n", in_cache(@"base.img")];
-    for (NSString *d in strstr(extra, "+safari") ? @[@"libraries.img", @"system.img"] : @[]) [j appendFormat:@"disk %@\n", in_cache(d)];
+    for (NSString *d in strstr(extra, "+safari") ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) [j appendFormat:@"disk %@\n", in_cache(d)];
     if (base) [j appendFormat:@"memdisk %#llx %#x %@\n", l.ramdisk_pa, VOLUME_AT, in_cache(@"base.img")];
     for (int i = 0; i < 2 && strstr(extra, "+gfx"); i++)
         [j appendFormat:@"gfx%d %#llx\ngfx%d_len %#llx\ngfx%d_irq %#x\n", i, l.graphics[i].pa, i, l.graphics[i].len, i, l.graphics[i].irq];
@@ -479,43 +502,77 @@ static void try_uvm_start(void) {
     [NSFileManager.defaultManager removeItemAtPath:@(dir) error:nil];
 }
 
-/* Recovery's browser or Safari in a VM, each of its windows a window of this Mac. The VM ends with it. */
+/* Recovery's browser or Safari in a VM, each of its windows a window of this Mac. The VM ends with it, when no window opens, and on Stop. Then
+ * the report gets what the guest was doing. */
+static char browser_socket[64];
+static atomic_bool window_seen;
+
+static int in_guest(const char *json, char *out, unsigned size, int wait_ms) { return ask_run(browser_socket, 3, 7070, json, out, size, wait_ms); }
+
+static void end_browser(const char *why) {
+    static atomic_flag begun = ATOMIC_FLAG_INIT;
+    static char out[1 << 17];
+    if (atomic_flag_test_and_set(&begun)) return;
+    printf("%s\n", why);
+    const vm_command last[] = {{"what the browser printed", SHELL("tail -c 3000 /private/tmp/s"), 3000}, {"picture", PICTURE, 5000}, {"processes", STUCK, 15000}, {"journal", JOURNAL, 3000}};
+    for (int i = 0; i < COUNT(last); i++) {
+        in_guest(last[i].json, out, sizeof out, last[i].wait_ms);
+        printf("== %s\n%s\n", last[i].stage, out);
+        if (i == 1 && !in_guest(PICTURE_FILE, out, sizeof out, 3000)) {
+            [@(out) writeToFile:in_cache(@"guest-browser.b64") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+            picture_from(@"guest-browser");
+        }
+        fflush(stdout);
+    }
+    if (child > 0) kill(child, SIGQUIT);
+}
+
 static int browser(bool safari) {
-    char dir[32], socket[64], out[4096], kind;
+    char dir[32], out[4096];
     signal(SIGTERM, end_with_child);
     signal(SIGINT, end_with_child);
     if (fetch_all(nil) || prepare_kernel() || base_prepare(beside(@"")) || make_layer(1) || (safari && safari_prepare(beside(@""))))
         return printf("stopped: the disks couldn't be made\n"), 1;
     if (!new_folder(dir)) return 1;
-    snprintf(socket, sizeof socket, "%s/vsock", dir);
-    mkdir(socket, 0700);
+    snprintf(browser_socket, sizeof browser_socket, "%s/vsock", dir);
+    mkdir(browser_socket, 0700);
     double t = now_ms();
-    int listener = ask_listen(socket, 7071), status = 1, n;
+    int listener = ask_listen(browser_socket, 7071);
     NSString *disks = [layer_path(1) stringByAppendingString:@":ro"];
-    for (NSString *d in safari ? @[@"libraries.img", @"system.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
+    for (NSString *d in safari ? @[@"libraries.img", @"system.img", @"safari.img"] : @[]) disks = [disks stringByAppendingFormat:@",%@:ro", in_cache(d)];
     NSTask *vm = [NSTask new];
     vm.executableURL = [NSURL fileURLWithPath:beside(@"uvm-start")];
     vm.arguments = @[base_image(), @(dir)];
     NSMutableDictionary *env = [NSProcessInfo.processInfo.environment mutableCopy];
-    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": safari ? @"uvm.layers=3" : @"uvm.layers=1",
-                                    @"WINDOWS": @"/Volumes/layer-1/bin/uvm-window"}];
+    [env addEntriesFromDictionary:@{@"EVENTS_FD": @"1", @"NET": @"1", @"SECONDS": @"1200", @"DISKS": disks, @"MORE_BOOT_ARGS": safari ? @"uvm.layers=4" : @"uvm.layers=1",
+                                    @"WINDOWS": @BIN "uvm-window", @"PICTURE": in_cache(@"screen.png")}];
     vm.environment = env;
     if (listener < 0 || ![vm launchAndReturnError:nil]) return printf("error: uvm-start didn't start\n"), 1;
     child = vm.processIdentifier;
-    if (ask_ready(listener, 60000)) printf("error: the guest's agent didn't answer\n");
-    else {
+    int status = 1;
+    if (ask_ready(listener, 60000)) {
+        printf("error: the guest's agent didn't answer\n");
+        kill(child, SIGQUIT);
+    } else {
         printf("agent after %.0f ms\n", now_ms() - t);
-        ask_run(socket, 3, 7070, window_steps[1].json, out, sizeof out, 40000);
+        while (now_ms() - t < 20000 && in_guest(SERVER_RUNS, out, sizeof out, 5000)) usleep(20000);
         printf("window server after %.0f ms\n", now_ms() - t);
-        int fd = ask_open(socket, 3, 7070, safari ? SHELL(SAFARI) : SHELL(BROWSER));
-        while (fd >= 0 && (n = ask_next(fd, &kind, out, sizeof out)) >= 0) {
-            printf("%s%s", kind == ASK_EXIT ? "the browser ended: " : "", out);
-            if (kind == ASK_EXIT) { status = 0; break; }
-        }
-        ask_run(socket, 3, 7070, SHELL("tail -60 /private/var/log/com.apple.xpc.launchd/launchd.log | cut -c1-220"), out, sizeof out, 5000);
-        printf("\n%s\n", out);
+        signal(SIGTERM, SIG_IGN);
+        dispatch_source_t stop = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(0, 0));
+        dispatch_source_set_event_handler(stop, ^{ end_browser("stopped by hand"); });
+        dispatch_resume(stop);
+        int before = in_guest(safari ? SHELL(TO_FILE("(" SAFARI ")", "/private/tmp/s") "true") : SHELL(TO_FILE("(" BROWSER ")", "/private/tmp/s") "true"), out, sizeof out, 10000);
+        if (before) printf("the browser couldn't be started: %d %s\n", before, out);
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            char first[4096];
+            int none = in_guest(SHELL(BIN "uvm-window --wait 40"), first, sizeof first, 50000);
+            if (!none) atomic_store(&window_seen, true), printf("first window after %.0f ms: %s", now_ms() - t, first);
+            else end_browser("no window opened within 40 s, so this ends by itself");
+        });
+        while (vm.running && in_guest(SHELL("tail -1 /private/tmp/s | grep -q '^ended with' && exit 7"), out, sizeof out, 5000) != 7) sleep(1);
+        if (vm.running) end_browser("the browser ended");
+        status = !atomic_load(&window_seen);
     }
-    kill(vm.processIdentifier, SIGQUIT);
     [vm waitUntilExit];
     child = 0;
     printf("%s", [NSString stringWithContentsOfFile:[@(dir) stringByAppendingPathComponent:@"vmm.err"] encoding:NSUTF8StringEncoding error:nil].UTF8String ?: "");
@@ -575,7 +632,7 @@ static int report(void) {
     }
     if (now_ms() >= limit) printf("stopped: the time for this report is up\n");
     base_clean();
-    printf("the last picture of the guest's screen: %s\n", in_cache(@"screen.png").UTF8String);
+    printf("pictures of the guest's screen, as this Mac and as the guest see it: screen.png, guest-window.jpg and guest-browser.jpg in %s\n", cache_dir().UTF8String);
     printf("\nend of report\n");
     return 0;
 }
