@@ -15,6 +15,7 @@ jobs:
     outputs:
       ref: ${{ steps.p.outputs.ref }}
       groups: ${{ steps.p.outputs.groups }}
+      functions: ${{ steps.p.outputs.functions }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -25,6 +26,7 @@ jobs:
           builds = r["builds"] if r["builds"] != "all" else [x["build"] for x in json.load(open("compat/recoveries.json"))["recoveries"]]
           n = min(18, len(builds))
           print("ref=" + r["ref"])
+          print("functions=" + " ".join(r.get("functions", [])))
           print("groups=" + json.dumps([" ".join(builds[i::n]) for i in range(n)]))
           END
 
@@ -43,3 +45,5 @@ jobs:
       - run: |
           sudo mkdir -p /mnt/w && sudo chown "$(id -u)" /mnt/w
           compat/ci/toggles.sh ${{ needs.plan.outputs.ref }} /mnt/w/toggles ${{ matrix.builds }}
+        env:
+          FUNCTIONS: ${{ needs.plan.outputs.functions }}

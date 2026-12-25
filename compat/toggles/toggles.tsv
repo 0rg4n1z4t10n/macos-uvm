@@ -1,0 +1,38 @@
+# Written by compat/ci/toggles-table.py: one line per setting. VALUE holds for the macOS versions under ON, OFF for all others (- is empty). A version that isn't here gets the
+# lines of KIND boot and works whose span reaches the newest one here, and no line of KIND speed. TRY: the change's place is found there, but no start on a Mac has shown it yet.
+# Several lines with one SETTING go together, UVM_VMM_SET with commas and BOOT_ARGS with spaces. WHEN: at a VM's start, or when the base image is made. ENTRY: docs/boot-decisions.md.
+#NAME	KIND	WHEN	SETTING	VALUE	OFF	ON	TRY	ENTRY
+cpu-model	boot	start	UVM_VMM_CPU_MODEL	306a9	-	10.9.5-10.11.6	-	-
+disk	boot	start	DISKDEV	ahci-hd	virtio-blk	10.9.5-10.14.6	-	19
+netdev	works	start	NETDEV	e1000	virtio-net	10.9.5-10.14.6	-	-
+line	works	start	LINE	1	-	10.9.5-10.14.6	-	-
+own-copy	works	start	OWN_DISK	1	-	10.9.5-10.14.6	-	-
+netkey	works	start	NETKEY	1	-	14.8.10-26.7.5	-	14
+firewall	works	start	UVM_VMM_NOT_LOADED	com.apple.nke.applicationfirewall	-	10.9.5-14.8.10,26.0-26.7.5	15.0	-
+commpage	works	start	UVM_VMM_COMMPAGE	1	0	10.9.5-14.8.10,26.0-26.7.5	15.0	48
+fresh	speed	start	UVM_VMM_FRESH_MEMORY	1	0	10.9.5-26.7.5	-	22
+pages	speed	start	BOOT_ARGS	delay_above_gb=1	-	11.0.1-26.7.5	10.14.6	20
+lowmem	speed	start	UVM_VMM_LOWMEM	512	-	11.0.1-26.7.5	10.14.6	42
+chunk	speed	start	UVM_VMM_PAGE_CHUNK	1	0	10.14.6-26.7.5	-	28
+pages-later	speed	start	UVM_VMM_PAGES_LATER	5000	-	10.14.6-26.7.5	-	29
+pages-later	speed	start	UVM_VMM_PAGES_PRIORITY	20	-	10.14.6-26.7.5	-	29
+set-buckets	speed	start	UVM_VMM_SET	vm_page_bucket_count=131072	-	10.9.5-26.7.5	-	42
+set-preheat	speed	start	UVM_VMM_SET	preheat_min_bytes=32768:262144	-	10.11.6-26.7.5	-	42
+nbuf	speed	start	BOOT_ARGS	nbuf=1024	-	11.0.1-26.7.5	10.9.5-10.14.6	46
+logs	speed	start	BOOT_ARGS	lq_nslots=2	-	12.7.6-26.7.5	-	46
+clock	speed	start	UVM_VMM_CLOCK_LATER	1	-	10.9.5-26.7.5	-	46
+kld	speed	start	UVM_VMM_KEEP_KLD	1	-	10.9.5-26.7.5	-	46
+panic	speed	start	UVM_VMM_FRESH_PANIC	1	-	-	-	46
+nest	speed	start	UVM_VMM_WHOLE_NEST	1	-	12.7.6-26.7.5	-	46
+fast-ipi	speed	start	UVM_VMM_FAST_IPI	1	-	10.9.5-26.7.5	-	42
+keepsyms	speed	start	UVM_VMM_LINKEDIT	0	-	11.0.1-26.7.5	-	42
+keepsyms-arg	speed	start	BOOT_ARGS	keepsyms=1	-	10.9.5-10.14.6	-	21
+trim	speed	start	UVM_VMM_TRIM	1	0	11.0.1-26.7.5	10.9.5-10.13.6	23
+trim	speed	start	UVM_VMM_DROP_CLASSES	IOUSB*,IOHIDInterface,IOBluetooth*,AppleHSBluetooth*,IOThunderbolt*	-	11.0.1-26.7.5	10.9.5-10.13.6	23
+kexts	speed	start	UVM_VMM_KEXTS	product.txt	-	-	-	42
+lookups	speed	image	LIBNETWORK	-	1	12.7.6-26.7.5	-	38
+hashes	speed	image	CACHE_HASHES	code	all	11.0.1-26.7.5	-	43
+parts	speed	image	CACHE_HASHES	later	code	15.0	11.0.1-14.8.10	47
+serial	speed	start	BOOT_ARGS	serial=0	-	10.9.5-26.7.5	-	6
+flags	speed	start	UVM_VMM_BOOT_FLAGS	0x49	0x79	10.9.5-26.7.5	-	26
+read-now	speed	start	UVM_VMM_READ_NOW	128	-	10.9.5-26.7.5	-	42

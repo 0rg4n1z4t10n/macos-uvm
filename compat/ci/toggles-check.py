@@ -3,7 +3,7 @@
 
 Fetches each build's recovery system from Apple (compat/recoveries.json), checks its SHA-256, takes the kernel and the library cache out of it, and lets the VMM's own
 loader (kcload, WORK/kcload), netkey.py and hostfs make each change by itself. A line per build goes to standard output: RESULT {"build": …, "NAME": "fits…"|"no…"}.
-WORK/vmm is a checkout of the VMM. compat/ci/toggles.sh prepares both. Nothing of Apple's is printed but names, sizes and counts."""
+With FUNCTIONS="name name" it prints the numbers in those functions instead. WORK/vmm is a checkout of the VMM. compat/ci/toggles.sh prepares both. Nothing of Apple's is printed but names, sizes and counts."""
 import json, mmap, os, re, shutil, struct, subprocess, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -145,7 +145,49 @@ def look(row, d):
     return out
 
 
+def numbers(row, d, functions):
+    """The numbers that a few functions of the kernel load into registers: what a change could look for in versions where it finds nothing."""
+    root = fetch(row, d)
+    kernel = subprocess.run([sys.executable, "-I", here + "/find-kernel.py", root], capture_output=True, text=True, check=True).stdout.strip()
+    subprocess.run([sys.executable, "-I", vmm + "/tools/unpack-kernel.py", kernel, d + "/kernel"], check=True, stdout=subprocess.DEVNULL)
+    with open(d + "/kernel", "rb") as f:
+        k = f.read()
+
+    def commands(h):
+        at = h + 32
+        for _ in range(struct.unpack_from("<I", k, h + 16)[0]):
+            cmd, size = struct.unpack_from("<2I", k, at)
+            yield cmd, at
+            at += size
+
+    name = lambda at: k[at:k.index(b"\0", at)].decode("latin1")
+    h = next((struct.unpack_from("<Q", k, at + 16)[0] for cmd, at in commands(0) if cmd == 0x80000035 and name(at + struct.unpack_from("<I", k, at + 24)[0]) == "com.apple.kernel"), 0)
+    symbols, segments = {}, []
+    for cmd, at in commands(h):
+        if cmd == 2:
+            so, n, sto, _ = struct.unpack_from("<4I", k, at + 8)
+            for i in range(n):
+                x, t, _, _, v = struct.unpack_from("<IBBHQ", k, so + 16 * i)
+                if t & 0xEE == 0xE:
+                    symbols[name(sto + x)] = v
+        elif cmd == 0x19:
+            segments.append(struct.unpack_from("<4Q", k, at + 24))
+    order, out = sorted(set(symbols.values())), {"version": row["version"], "build": row["build"]}
+    for f in functions:
+        if "_" + f not in symbols:
+            out[f] = None
+            continue
+        a = symbols["_" + f]
+        end = min([v for v in order if v > a] + [a + 0x4000])
+        va, _, fo, _ = next(s for s in segments if s[0] <= a < s[0] + s[1])
+        code = k[fo + a - va:fo + end - va]
+        out[f] = sorted({"%s %#x" % (m.group(1).hex(), int.from_bytes(m.group(2), "little")) for m in re.finditer(rb"(?=(\xb9|\xba|\xbe|\x41\xb8|\x41\xb9|[\x48\x49][\xb8-\xbf])(.{4}(?:(?<=[\x48\x49][\xb8-\xbf]....).{4})?))", code, re.S)
+                         if int.from_bytes(m.group(2), "little") >= 0x40})[:60]
+    return out
+
+
 rows = {r["build"]: r for r in json.load(open(here + "/../recoveries.json"))["recoveries"]}
+functions = os.environ.get("FUNCTIONS", "").split()
 bad = 0
 for build in sys.argv[2:]:
     d = work + "/now"
@@ -154,7 +196,7 @@ for build in sys.argv[2:]:
         os.makedirs(d)
         start = time.time()
         try:
-            r = look(rows[build], d)
+            r = look(rows[build], d) if not functions else numbers(rows[build], d, functions)
             r["seconds"] = round(time.time() - start)
             print("RESULT " + json.dumps(r), flush=True)
             break
