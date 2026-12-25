@@ -444,6 +444,9 @@ enum VMSession {
             timing.mark("stop")
         }
 
+        if timing.enabled, let log = try? String(contentsOf: instance.logURL, encoding: .utf8) {
+            timing.backendLines = DirectBoot.timingLines(log: log)
+        }
         timing.report()
         #if os(macOS) && arch(arm64)
         if graphics, !runner.stopped, let vz = runner as? VMRunner {

@@ -115,6 +115,7 @@ final class Timing {
     }
 
     private var guestLine: String?
+    var backendLines: [String] = []
 
     /// Splits the boot into host start -> guest kernel -> agent started -> agent answered,
     /// from the times the agent reports (the guest clock starts from the host's).
@@ -131,6 +132,7 @@ final class Timing {
         let parts = phases.map { "\($0.0) \(String(format: "%.2f", $0.1))s" }
         Console.info("timing: " + parts.joined(separator: ", ") + ", total \(String(format: "%.2f", Date().timeIntervalSince(start)))s")
         if let guestLine { Console.info(guestLine) }
+        for line in backendLines { Console.info(line) }
     }
 }
 
