@@ -584,6 +584,8 @@ int agent_main(int argc, char **argv)
 	} else {
 		if (unix_path) {
 			int u = listen_unix(unix_path);
+			if (u >= 0)
+				listening();
 			if (u < 0 || start_thread(NULL, accept_thread, (void *)(intptr_t)u))
 				agent_log("%s: %s", unix_path, strerror(errno));
 			else
